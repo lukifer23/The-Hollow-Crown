@@ -22,6 +22,10 @@ def read(path, samples, continuous):
                 float(frame["phase"])!=(1+i%samples)/samples):
             raise ValueError(f"Unexpected sample {i} in {path}.")
         frame["raw"] = digest
+        if i%samples==samples-1:
+            frame["uploads"] = sum(int(f["cell_loads"]) for f in frames[i-samples+1:i+1])
+            if frame["uploads"]>1:
+                raise ValueError(f"Multiple terrain uploads on tick {frame['tick']} in {path}.")
         if i:
             if frame["changed_pixels"]=="0":
                 duplicates += 1
@@ -42,7 +46,8 @@ def compare(slow,fast,continuous=False):
     other,b = read(fast,2,continuous)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
-    checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch","raw")
+    checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
+              "triangles","plants","shadow_triangles","uploads","raw")
     differences = 0
     for left,right in zip(a,b):
         fields = [f for f in checks if left[f]!=right[f]]

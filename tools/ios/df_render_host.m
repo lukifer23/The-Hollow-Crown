@@ -614,7 +614,7 @@ static bool captureMotion(Game *g, int tick) {
         float phase = (float)k/motion.subframes;
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
-        if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
+        if (!dfGLBeginFrame(width,height,NULL) || !dfMotionDraw(&view,g)) return false;
         if (tick<motion.first) {
             dfGLDrain();
             if (*dfGLLastError()) return false;

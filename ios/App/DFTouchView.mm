@@ -5,7 +5,7 @@
 
 // Track each finger by identity. Button presses never turn into camera moves,
 // and a drag through a button never activates it.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
@@ -254,9 +254,9 @@ static UIColor *mint(void) {
         dfTouchCancel();
         _expanded = NO;
     }
-    if (changed || now.trims != _layout.trims || now.target != _layout.target ||
+    if (changed || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
-        now.closeUp != _layout.closeUp || now.scale != _layout.scale ||
+        now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
     _layout = now;
@@ -309,25 +309,9 @@ static UIColor *mint(void) {
     _ring.hidden = _thumb.hidden = YES;
     if (_usingPad || !_layout.scale) return;
     CGRect safe = UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets);
-    CGFloat left = CGRectGetMinX(safe), right = CGRectGetMaxX(safe);
-    CGFloat top = CGRectGetMinY(safe), bottom = CGRectGetMaxY(safe);
+    CGFloat left = CGRectGetMinX(safe), top = CGRectGetMinY(safe);
     CGFloat w = safe.size.width, h = safe.size.height;
-    CGFloat unit = MIN(64, MAX(46, MIN(h/7.2, w/13.)));
-    CGFloat gap = unit+6, l = left+gap*.55, r = right-gap*.55;
-    CGFloat low = bottom-gap*.56, high = top+gap*.56;
-#define BUTTON(bit,txt,icon,px,py) [self add:DF_BIT_##bit label:@txt symbol:@icon x:(px) y:(py) size:unit]
-#define MAIN(txt,icon,px,py) [self add:DF_BIT_A label:(txt) symbol:@icon x:(px) y:(py) size:unit+8]
     switch (_layout.screen) {
-        case DFCreate:
-        case DFDress:
-            BUTTON(B,"Back","chevron.left",l,high);
-            BUTTON(X,"Zoom","magnifyingglass",l,low);
-            BUTTON(Y,"Turn","arrow.triangle.2.circlepath",l+gap,low);
-            if (_layout.screen == DFCreate) BUTTON(START,"Name","pencil",l+gap*2,low);
-            [self add:DF_BIT_SELECT label:_layout.trims ? @"Style" : @"Details"
-               symbol:@"paintbrush.fill" x:r-gap y:low size:unit];
-            MAIN(_layout.screen == DFCreate ? @"Begin" : @"Keep","checkmark",r-2,low);
-            break;
         case DFPlay: {
             DFControlPlan plan = dfPlayLayout(_layout,left,top,w,h,_expanded);
             const DFControlFrame *at = plan.controls;
@@ -371,8 +355,6 @@ static UIColor *mint(void) {
             // The renderer paints and hit-tests the controls in each panel.
             break;
     }
-#undef BUTTON
-#undef MAIN
     [self updateButtons];
 }
 
@@ -452,7 +434,7 @@ static UIColor *mint(void) {
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
                 c.action = p.x < CGRectGetMidX(self.bounds) ? Move : Look;
             } else if (!c.hit && _layout.rotatable && x < 260)
-                c.action = Look;
+                c.action = _layout.preview ? Rotate : Look;
             else c.action = MenuTap;
             for (DFContact *old in _contacts.objectEnumerator) {
                 if (_layout.zoom && _contacts.count == 1 && c.action != Press) {
@@ -495,6 +477,11 @@ static UIColor *mint(void) {
     switch (c.action) {
     case Move:
         [self updateStick:c];
+        break;
+    case Rotate:
+        // A drag across the pedestal turns the live model through half
+        // a circle independently of the player's world camera sensitivity.
+        dfHostTurn((p.x-prev.x)*M_PI/(210*_layout.scale));
         break;
     case Look:
         dfTouchAddLook((p.x-prev.x)*.135,(p.y-prev.y)*.10);

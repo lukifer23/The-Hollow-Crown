@@ -40,16 +40,27 @@ static void cloth(const Save *p, int selected, int y) {
 
 void quiltPreview(const Game *g) {
     const Save *p = &g->p;
-    panel(25, 91, 590, 369);
-    label(-320, 104, 1, GOLD, "A Quilt of Voices");
-    label(-320, 147, 0, TEAL, "%d voices    /    %d of %d stories", storyCount(heard(p)),
-          storyCount(p->nightTales) + storyCount(p->dawnTales), 2 * PATCHES);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchBox(16,144,608,263,11,INK,245);
+        drawText(35,148,1,GOLD,"A Quilt of Voices",248);
+        label(303,153,0,TEAL,"%d voices    /    %d of %d stories",storyCount(heard(p)),
+              storyCount(p->nightTales)+storyCount(p->dawnTales),2*PATCHES);
+    } else
+#endif
+    {
+        panel(25, 91, 590, 369);
+        label(-320, 104, 1, GOLD, "A Quilt of Voices");
+        label(-320, 147, 0, TEAL, "%d voices    /    %d of %d stories", storyCount(heard(p)),
+              storyCount(p->nightTales) + storyCount(p->dawnTales), 2 * PATCHES);
+    }
     cloth(p, -1, 188);
     const char *task = p->woven      ? "Stitch a different memory to change your coat."
                        : canWeave(p) ? "Pip is ready to sew your coat in Brindlewick."
                                      : "Ask Pip and four others for stories with L1 + A.";
     label(-320, 354, 0, CREAM, "%s", task);
-    label(-320, 406, 0, GOLD, "Up / Down    Pets      A    Read stories      B    Close");
+    label(-320, 406, 0, GOLD, TOUCH_UI ? "A    Read stories      B    Close" :
+          "Up / Down    Pets      A    Read stories      B    Close");
 }
 
 void albumPanel(const Game *g) {

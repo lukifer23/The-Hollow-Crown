@@ -2,6 +2,9 @@
 #include "animal.h"
 #include "room.h"
 #include "friends.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 bool visiting(const Game *g) {
     return g->page == KEEPSAKES || g->page == FIELD_GUIDE || g->page == NAMING ||
@@ -9,7 +12,7 @@ bool visiting(const Game *g) {
 }
 void portraitPet(Game *g) {
     int k = g->row;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     eye = (V){.732f, 1.486f, -2.911f};
     pitch = .159f;
     yaw = 0;
@@ -36,7 +39,7 @@ void portraitPet(Game *g) {
     stats.actors++;
 }
 void partyMembers(Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     for (int k = 0; k < PETS; k++) {
         const Buddy *b = g->party.pet + k;
         float d = dist(b->x - eye.x, b->z - eye.z);
@@ -106,6 +109,12 @@ static void notesPanel(const Game *g) {
         int y = paragraph(n.memory, 306, 223, 294, CREAM);
         paragraph(n.next, 306, y + 13, 294, GOLD);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfPetNotes(g,k,next);
+        return;
+    }
+#endif
     rect(304, 397, 297, 1, GOLD, 125);
     label(307, 411, 0, MUTED, "B   Back");
     if (next >= 0)
@@ -125,23 +134,36 @@ static void lodgerPanel(const Game *g, int pet) {
                                                 "Knows three things worth knowing."};
     const Save *p = &g->p;
     bool known = metPet(p, pet);
-    panel(288, 86, 328, 371);
     bool named = known || pet == ANDARNA_PET;
-    label(-452, 100, 0, TEAL, "Up / Down    %s", named ? kinds[pet] : "Somebody new");
     static const char *const signs[HOUSE_PETS] = {"A blue feather", "A small brush", "A red ball"};
-    label(-452, 133, 1, GOLD, "%s", named ? names[pet] : signs[pet]);
+#if defined(__APPLE__)
+    if (TOUCH_UI)
+        dfFriendTitle(named ? names[pet] : signs[pet],named ? kinds[pet] : "Somebody new");
+    else
+#endif
+    {
+        panel(288, 86, 328, 371);
+        label(-452, 100, 0, TEAL, "Up / Down    %s", named ? kinds[pet] : "Somebody new");
+        label(-452, 133, 1, GOLD, "%s", named ? names[pet] : signs[pet]);
+    }
     if (!known && !petFindable(p, pet)) {
         paragraph(pet == ANDARNA_PET
                       ? "She's on the Glass Coast. Finish this story, then look here for the next step."
                       : "You'll need a cottage first. Check Friends once you've stepped inside.",
                   307, 185, 290, CREAM);
         paragraph(questTitle(leadFirst(p, friendStory(pet))), 307, 295, 290, GOLD);
+#if defined(__APPLE__)
+        if (TOUCH_UI) return dfFriendLead(g,"Follow this story");
+#endif
         label(307, 359, 0, TEAL, "A   Follow this story");
         label(307, 406, 0, MUTED, "B   Close");
         return;
     }
     if (!known) {
         paragraph(clues[pet], 313, 197, 283, CREAM);
+#if defined(__APPLE__)
+        if (TOUCH_UI) return dfFriendLead(g,"Show me the way");
+#endif
         label(313, 359, 0, TEAL, "A   Show me the way");
         label(313, 406, 0, MUTED, "B   Close");
         return;
@@ -158,6 +180,14 @@ static void lodgerPanel(const Game *g, int pet) {
     bool mounted = pet == STELLUM_PET && along && p->riding;
     label(-451, 268, 0, TEAL, "%s", mounted ? "Back when you get off" : along ? "Traveling together" :
           pet == ANDARNA_PET ? "On the Glass Coast" : pet == SASHA_PET ? "In the back yard" : "In the big room");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!petFindable(p,pet)) drawText(309,305,0,MUTED,mounted ? "Riding Rowan" :
+                                          pet==STELLUM_PET ? "On your shoulder" : "Right beside you",290);
+        dfLodgerCommands(g,pet);
+        return;
+    }
+#endif
     rect(304, 301, 297, 1, GOLD, 125);
     if (petFindable(p, pet))
         label(309, 314, 0, CREAM, "A   Show me the way");
@@ -169,18 +199,26 @@ static void lodgerPanel(const Game *g, int pet) {
 
 void friendPanel(Game *g) {
     if (g->page == NAMING) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) return dfNamePanel(g);
+#endif
         namePanel(g);
         return;
     }
     int k = g->row;
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfFriendPages(g);
+#endif
     if (k == PETS) {
         quiltPreview(g);
         return;
     }
-    bool notes = friendKnown(&g->p, k);
-    panel(24, 403, 257, 51);
-    const char *caption = notes ? (g->hint ? "Start  Back" : "Start  Notes") : "Up / Down";
-    label(-152, 416, 0, CREAM, "%s%s", caption, g->p.braid ? (TOUCH_UI ? "   L2  Finders" : "   L2 Finders") : notes ? "" : "    Pets & quilt");
+    if (!TOUCH_UI) {
+        bool notes = friendKnown(&g->p, k);
+        panel(24, 403, 257, 51);
+        const char *caption = notes ? (g->hint ? "Start  Back" : "Start  Notes") : "Up / Down";
+        label(-152, 416, 0, CREAM, "%s%s", caption, g->p.braid ? "   L2 Finders" : notes ? "" : "    Pets & quilt");
+    }
     if (k >= FIRST_LODGER) {
         lodgerPanel(g, k - FIRST_LODGER);
         return;
@@ -192,9 +230,16 @@ void friendPanel(Game *g) {
     int hearts = bond(p, k);
     char name[7];
     nameText(petName(p, k), name);
-    panel(288, 86, 328, 371);
-    label(-452, 100, 0, TEAL, "Up / Down    %s", k ? "Bellwing" : "Rabbit");
-    label(-452, 133, 1, GOLD, "%s", known && *name ? name : k == HARE ? "Reed" : known ? "Cinder" : "A new friend");
+    const char *who = known && *name ? name : k == HARE ? "Reed" : known ? "Cinder" : "A new friend";
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfFriendTitle(who,k ? "Bellwing" : "Rabbit");
+    else
+#endif
+    {
+        panel(288, 86, 328, 371);
+        label(-452, 100, 0, TEAL, "Up / Down    %s", k ? "Bellwing" : "Rabbit");
+        label(-452, 133, 1, GOLD, "%s", who);
+    }
     if (!known) {
         const char *clue = k == BELLWING ? "A tiny voice in the darkness. Where did the bell's echo go?"
                          : p->flags & FAVOR ? "From the fishing spot, walk west on the same bank. Look for a little bell with rabbit ears."
@@ -202,6 +247,9 @@ void friendPanel(Game *g) {
                          : p->picked == 15 ? "Wait for dawn with Marn at the inn. Pick a blue starbloom for Len, the shepherd."
                          : "Pick a blue starbloom in Hearthvale. Give it to Len, the shepherd, to hear about Reed.";
         paragraph(clue, 307, 187, 290, CREAM);
+#if defined(__APPLE__)
+        if (TOUCH_UI) return dfFriendLead(g,"Follow the story");
+#endif
         label(307, 359, 0, TEAL, "A   Follow the story");
         label(313, 406, 0, MUTED, "B   Close");
         return;
@@ -216,6 +264,9 @@ void friendPanel(Game *g) {
     bool home = p->flags & DEED;
     paragraph(friendDetail(p, k), 306, 212, 294, CREAM);
     label(-451, 268, 0, g->notice ? GOLD : TEAL, "%s", g->notice ? g->msg : friendWhere(p, k));
+#if defined(__APPLE__)
+    if (TOUCH_UI) return dfPetCommands(g,first);
+#endif
     rect(304, 301, 297, 1, GOLD, 125);
     if (guard)
         label(309, 314, 0, MUTED, "Guards the bell");

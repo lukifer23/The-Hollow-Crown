@@ -6,6 +6,7 @@ static struct {
     bool tapped, pointing, openMap, enterMap, horizontal;
     TouchRegion region;
     Point point;
+    float turn;
     int steps, zoom;
 } pending;
 
@@ -198,6 +199,13 @@ static unsigned scrollCommand(Game *g) {
             n = journalCount(&g->p);
             row = journalRow(&g->p,g->row);
         } else if (g->bookTab == PACK) n = weaponCount(&g->p);
+        else if (g->bookTab == SKILLS) n = SKILL_COUNT+(g->p.club&IN_CLUB ? TRADES : 0);
+        else if (g->bookTab == OUTFITS) n = noutfits+1;
+        else if (g->bookTab == FRIENDS) {
+            // Reed and Cinder, the four lodgers, then the quilt.
+            n = FRIEND_PAGES;
+            row = g->row==PETS ? n-1 : g->row>=FIRST_LODGER ? g->row-1 : g->row;
+        }
         break;
     }
     if (n && (row+dir < 0 || row+dir >= n)) {
@@ -231,10 +239,21 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_ROW:
         if (g->page == TITLE && g->shelf.mode == SHELF_SLOTS && (unsigned)i < TRAVELERS &&
             i != g->row && (g->slotState[i] || g->shelf.lost[i])) r.button = 0;
-        if (g->page == BOOK && g->row != i) g->hint = 0;
+        if (g->page == BOOK && g->row != i) {
+            g->hint = 0;
+            if (g->bookTab==FRIENDS) g->notice = g->respond = 0;
+        }
+        if ((g->page==CREATE || g->page==DRESSING) && g->trims && g->row!=i) {
+            g->spin = lookRow(g,i)==CLOAK_SIGN ? PI : 0;
+            g->closeUp = lookRow(g,i)==STREAK_DYE;
+        }
         g->row = i;
         break;
-    case TOUCH_LETTER: g->pen.letter = i; break;
+    case TOUCH_LETTER:
+        if (g->page==NAMING) g->letter = i;
+        else if (g->pen.open) g->pen.letter = i;
+        else return 0;
+        break;
     case TOUCH_TAB: journalTab(g,i); break;
     case TOUCH_FILTER: contentsFilter(g,i); break;
     case TOUCH_NOTICE:
@@ -341,10 +360,20 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     return r.button;
 }
 
+void dfNavTurn(float radians) {
+    pending.turn = remainderf(pending.turn+radians,2*PI);
+}
 void dfNavApply(Game *g, Cmd *cmd) {
     if (cmd->hit) {
         dfNavCancel();
         return;
+    }
+    if (pending.turn) {
+        if (fittingRoom(g) && !g->pen.open) {
+            g->spin = remainderf(g->spin+pending.turn,2*PI);
+            appleDisplay.mirror.dragTick = g->poseTime+1;
+        }
+        pending.turn = 0;
     }
     if (pending.pointing) {
         if (g->page == MAP) atlasPoint(g, pending.point.x, pending.point.z);

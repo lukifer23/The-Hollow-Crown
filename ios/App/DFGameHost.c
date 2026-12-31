@@ -18,7 +18,7 @@
 
 static Game g;
 static FILE *profile;
-static int samples, screenHz = 60, fastFrames;
+static int samples, screenHz = 60, fastFrames, previewFrames;
 static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
 int dfHostProfile(const char *path) {
     if (profile) fclose(profile);
@@ -65,8 +65,6 @@ DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
     layout.target = g.target >= 0;
-    layout.trims = g.trims;
-    layout.closeUp = g.closeUp;
     layout.armed = !!g.p.weapon;
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
@@ -83,8 +81,8 @@ DFTouchLayout dfHostLayout(void) {
                                               g.winds.night.stage == NIGHT_FIGHT)) ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
-    layout.rotatable = g.page == KEEPSAKES || g.page == MOVES || g.page == PORTRAIT_PAGE ||
-                       g.page == CREATE || g.page == DRESSING;
+    layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g));
+    layout.rotatable = !g.pen.open && (g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
     layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
     layout.rowPitch = appleDisplay.list.pitch*layout.scale;
     layout.atlasX = appleDisplay.atlas.left;
@@ -93,8 +91,6 @@ DFTouchLayout dfHostLayout(void) {
     layout.atlasRight = appleDisplay.atlas.right;
     layout.screen = DFMenu;
     if (!g.pen.open) switch (g.page) {
-        case CREATE: layout.screen = DFCreate; break;
-        case DRESSING: layout.screen = DFDress; break;
         case PLAY: if (!riding) layout.screen = DFPlay; break;
         case ANGLING: if (fishing) layout.screen = DFReel; break;
         case TALK: if (!g.stories.mode) layout.screen = DFTalk; break;
@@ -252,6 +248,19 @@ int dfHostTap(double x, double y) {
     return 1;
 }
 void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }
+void dfHostTurn(double radians) {
+    if (!ready || paused || !appleDisplay.touch || !fittingRoom(&g) || g.pen.open ||
+        !isfinite(radians) || !radians) return;
+    DFMirrorState *m = &appleDisplay.mirror;
+    if (m->key && m->offset) {
+        // Grab the angle currently visible, even midway through a button turn.
+        // Discard the old target before the next interpolation snapshot.
+        g.spin = m->target = remainderf(m->angle,2*PI);
+        m->offset = 0;
+        dfMotionReset();
+    }
+    dfNavTurn((float)remainder(radians,2*PI));
+}
 void dfHostPoint(float x, float z) { if (!paused) dfNavPoint(x,z); }
 void dfHostZoom(int steps) { if (!paused) dfNavZoom(steps); }
 void dfHostMap(void) { if (!paused) dfNavMap(); }
@@ -327,7 +336,7 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
     }
     dfInputInit();
     dfMotionReset();
-    fastFrames = 0;
+    fastFrames = previewFrames = 0;
     dfNavCancel();
     appleDisplay.touch = true;
     paused = false;
@@ -362,7 +371,10 @@ DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
     return (DFDisplayPlan){hz < limit ? hz : limit, quality};
 }
 
-bool dfHostFastMotion(void) { return ready && (g.page == PLAY || g.page == ANGLING); }
+bool dfHostFastMotion(void) {
+    return ready && (g.page==PLAY || g.page==ANGLING ||
+                     (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
+}
 
 void dfHostConfigureDisplay(int hz, int qualityCap) {
     if (hz <= 0 || hz > 120 || qualityCap < 0 || qualityCap > 3) return;
@@ -413,7 +425,8 @@ void dfHostPause(void) {
     dfGLDrain();
     dfInputFocusLost();
     dfMotionReset();
-    fastFrames = 0;
+    fastFrames = previewFrames = 0;
+    appleDisplay.mirror.key = 0;
     acc = 0;
 }
 void dfHostResume(void) {
@@ -452,10 +465,17 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
             c.tilt = look.z;
         }
         int before = context();
+        float spin = g.spin;
+        bool close = g.closeUp;
         if (appleDisplay.touch) dfNavApply(&g, &c);
         visitInput(&g, c);
         step(&g, c);
         dfNavAfterStep(&g);
+        if (!fittingRoom(&g) || g.pen.open) {
+            previewFrames = 0;
+            appleDisplay.mirror.key = 0;
+        } else if (g.spin!=spin || g.closeUp!=close) previewFrames = 24;
+        else if (previewFrames>0) --previewFrames;
         if (!j || g.sound) dfAudioSync(&g, updateAudio);
         if (g.save) finishSave(&g);
         if (g.page == TITLE && !g.shelf.mode && g.row > TRAVELERS)
@@ -480,7 +500,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     float phase = (float)(acc*60.);
     if (screenHz == 120 && fabs(dt-1./120.) < .0001) phase += .5f;
     Game *picture = fastFrames ? dfMotionSample(&g,phase) : &g;
-    if (!frame(picture)) {
+    if (!dfMotionDraw(picture,&g)) {
         snprintf(errorText, sizeof errorText, "frame failed in %s", places[g.p.area].name);
         return;
     }

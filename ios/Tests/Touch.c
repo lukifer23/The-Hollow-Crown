@@ -248,25 +248,65 @@ static void navigation(void) {
     chooseRow(TOUCH_ROW,0,A);
     action(SELECT);
     assert(g->page == BOOK);
+    checkPanel("journal");
     saveFrame("journal");
-    tap(214,57);
+    chooseRow(TOUCH_TAB,PACK,0);
     assert(g->bookTab == PACK);
+    checkPanel("pack");
     saveFrame("pack");
-    tap(318,189);
+    chooseRow(TOUCH_ROW,1,0);
     assert(g->row == 1 && g->p.weapon != BOW);
     activate(A);
     assert(g->p.weapon == BOW);
-    if (g->page == PLAY) { action(SELECT); tap(212,56); }
+    if (g->page == PLAY) { action(SELECT); chooseRow(TOUCH_TAB,PACK,0); }
     assert(g->page == BOOK && g->bookTab == PACK);
     dfHostScroll(1, 1);
     draw();
     assert(g->bookTab == SKILLS);
-    tap(134,177);
+    checkPanel("skills");
+    chooseRow(TOUCH_ROW,2,0);
     assert(g->row == 2);
     saveFrame("skills");
-    tap(397,51);
+    chooseRow(TOUCH_TAB,OUTFITS,0);
     assert(g->bookTab == OUTFITS);
+    checkPanel("outfits");
     saveFrame("outfits");
+    for (int i=0; i<noutfits+3; ++i) {
+        dfHostScroll(0,1);
+        draw();
+    }
+    assert(g->row==noutfits);
+    checkPanel("pretty-things");
+    chooseRow(TOUCH_TAB,FRIENDS,0);
+    assert(g->bookTab==FRIENDS);
+    checkPanel("friends");
+    chooseRow(TOUCH_ROW,BELLWING,0);
+    assert(g->row==BELLWING);
+    checkPanel("bellwing");
+    if (adopted(&g->p,BELLWING)) {
+        int name = g->p.drakeName;
+        activate(Y);
+        assert(g->page==NAMING);
+        checkPanel("nickname");
+        for (int i=0; i<6; ++i) activate(X);
+        chooseRow(TOUCH_LETTER,12,A);
+        chooseRow(TOUCH_LETTER,8,A);
+        assert(g->nickname==13*26+9);
+        activate(B);
+        assert(g->page==BOOK && g->p.drakeName==name);
+        activate(START);
+        checkPanel("pet-notes");
+        activate(B);
+    }
+    for (int i=0; i<ALL_PETS; ++i) {
+        dfHostScroll(0,1);
+        draw();
+        assert(g->row==FIRST_LODGER+i);
+    }
+    checkPanel("lodger");
+    chooseRow(TOUCH_ROW,PETS,0);
+    assert(g->row==PETS);
+    checkPanel("quilt");
     action(B);
     assert(g->page == PLAY);
     action(START);
@@ -275,21 +315,105 @@ static void navigation(void) {
     Save p;
     assert(load(2,&p) > 0 && valid(&p) && p.weapon == BOW);
 }
+static void mirrorMotion(void) {
+    int steady = g->opt.steady;
+    g->opt.steady = 0;
+    assert(!g->closeUp && dfHostLayout().preview);
+    // Direct manipulation moves the preview by the same angle on every
+    // layout. The game camera, clothes and position must remain unchanged.
+    Save before = g->p;
+    dfHostTurn(.64);
+    dfHostTurn(-.21);
+    draw();
+    assert(fabsf(g->spin-.43f)<.001f && dfHostFastMotion());
+    assert(fabsf(g->spin-appleDisplay.mirror.angle)<.001f);
+    dfHostTurn(-.43);
+    draw();
+    activate(X);
+    assert(g->closeUp && appleDisplay.mirror.zoom>0 && appleDisplay.mirror.zoom<.1f);
+    float last = appleDisplay.mirror.zoom;
+    for (int i=1; i<13; ++i) {
+        draw();
+        float zoom = appleDisplay.mirror.zoom;
+        assert(zoom>last && zoom-last<.12f);
+        last = zoom;
+    }
+    assert(last==1.f);
+    saveFrame("close-preview");
+    activate(X);
+    for (int i=0; i<12; ++i) draw();
+    assert(!appleDisplay.mirror.zoom);
+    activate(Y);
+    assert(fabsf(g->spin)>3 && fabsf(appleDisplay.mirror.angle)<.1f);
+    dfHostConfigureDisplay(120,3);
+    int moving = 0;
+    last = appleDisplay.mirror.angle;
+    for (int i=0; i<52; ++i) {
+        frameAt(1./120.);
+        float angle = appleDisplay.mirror.angle;
+        float delta = fabsf(remainderf(angle-last,2*PI));
+        if (delta>1.e-5f) ++moving;
+        assert(delta<.151f);
+        last = angle;
+    }
+    assert(moving>=30 && fabsf(last)>3 && !dfHostFastMotion());
+    dfHostConfigureDisplay(60,3);
+    g->opt.steady = 1;
+    activate(Y);
+    assert(fabsf(appleDisplay.mirror.angle)<.001f);
+    g->opt.steady = 0;
+    activate(Y);
+    for (int i=0; i<6; ++i) draw();
+    last = appleDisplay.mirror.angle;
+    assert(fabsf(last)>.9f && fabsf(last)<1.4f);
+    dfHostTurn(.11);
+    draw();
+    assert(fabsf(appleDisplay.mirror.angle-last-.11f)<.001f);
+    dfHostTurn(-last-.11);
+    draw();
+    dfHostTurn(-1.8);
+    draw();
+    assert(fabsf(appleDisplay.mirror.angle+1.8f)<.001f);
+    dfHostTurn(1.8);
+    draw();
+    g->opt.steady = steady;
+    assert(!memcmp(&before,&g->p,sizeof before));
+    printf("PASS preview drag, 13-tick lens, %d moving half-steps, idle cap and steady camera\n",moving);
+}
+
 static void village(void) {
-    tap(201,174);
+    checkPanel("traveler-slots");
+    chooseRow(TOUCH_ROW,0,A);
     assert(g->page == CREATE);
+    checkPanel("appearance");
+    mirrorMotion();
+    int style = g->p.style;
+    chooseRow(TOUCH_ROW,1,RIGHT);
+    assert(g->p.style!=style);
+    chooseRow(TOUCH_ROW,1,LEFT);
+    assert(g->p.style==style);
+    activate(SELECT);
+    checkPanel("details");
+    assert(g->trims && lookRow(g,3)==CLOAK_SIGN);
+    int sign = g->p.stitching.sign;
+    chooseRow(TOUCH_ROW,3,RIGHT);
+    assert(g->p.stitching.sign!=sign && fabsf(g->spin)>3);
+    chooseRow(TOUCH_ROW,3,LEFT);
+    assert(g->p.stitching.sign==sign);
+    activate(SELECT);
     saveFrame("create");
-    action(START);
+    activate(START);
     assert(g->pen.open);
+    checkPanel("name-entry");
     saveFrame("name");
-    tap(112,232);
-    tap(165,232);
+    chooseRow(TOUCH_LETTER,0,A);
+    chooseRow(TOUCH_LETTER,1,A);
     assert(!strcmp(g->pen.text, "Ab"));
     activate(X);
     assert(!strcmp(g->pen.text, "A"));
     activate(Y);
     assert(!g->pen.open);
-    action(A);
+    activate(A);
     assert(g->page == PLAY && g->slot == 0);
     saveFrame("village");
     int saved = g->opt.res;

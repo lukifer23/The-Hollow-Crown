@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static void metres(int m, char *out, int size) {
     if (m < 1000)
@@ -126,6 +129,12 @@ void travelsPanel(const Game *g) {
 }
 void penPanel(const Game *g) {
     touchReset();
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfNamePanel(g);
+        return;
+    }
+#endif
     const Pen *pen = &g->pen;
     int n = (int)strlen(pen->text);
     rect(0, 0, 640, 480, INK, 150);

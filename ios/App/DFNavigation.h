@@ -8,6 +8,7 @@ int dfNavPress(const Game *g, double x, double y);
 void dfNavQueue(int index, double x, double y);
 void dfNavScroll(int horizontal, int steps);
 void dfNavPoint(float x, float z);
+void dfNavTurn(float radians);
 void dfNavMap(void);
 void dfNavZoom(int steps);
 void dfNavApply(Game *g, Cmd *command);

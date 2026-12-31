@@ -31,10 +31,22 @@ notice before following it. Switch to Work to inspect jobs before accepting.
 The slip on the right shows the selected job, directions and progress.
 Give back asks once more. Tap Keep job to stay on the same slip. Selecting a
 different slip cancels that prompt too.
-Use the letter grid to name a traveler. To erase, select the final
+When creating a traveler or changing clothes, tap the left arrow for
+the previous choice or the value for the next one. Details includes
+the cloak sign. Drag directly on the traveler, use Turn for the opposite
+side and tap Zoom to check a face. The steady camera setting makes
+these changes immediate. Use the letter grid to name a traveler. To erase, select the final
 confirmation row and then hold it for two seconds. A short press resets the
 progress. An erased traveler can be restored from that slot until replaced
 or permanently forgotten.
+
+In Book, tap Journal, Pack, Skills, Outfits or Friends at the top.
+In Pack, tap a weapon to see the change in damage, then Equip or Swap.
+Drag the model to examine the weapon. Swipe vertically over the list
+to see more equipment. Tapping an outfit previews it before you choose
+Wear or Track quest. The last row opens Pretty things.
+In Friends, tap a companion or Quilt. Tap Nickname to edit a pet's
+name. Back discards edits. Keep saves a name up to six letters long.
 
 Open Map, then People to browse villagers by name, station and distance.
 A tap selects a row. Find sets the destination. In Places, tap Nearest,

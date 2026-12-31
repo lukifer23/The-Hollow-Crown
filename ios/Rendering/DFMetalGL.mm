@@ -419,7 +419,7 @@ static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth;
 static bool layeredShadows;
-static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe, studioPipe;
 static const DFEffectBatch *effectBatch;
 
 static void releaseShadowMaps() {
@@ -830,46 +830,39 @@ static bool loadBlockTexture(id<MTLTexture> &texture,const unsigned char *data,N
     [staging release];
     return true;
 }
-unsigned dfMetalChartSheet(int index) {
-    if ((unsigned)index>=DF_CHARTS || !valleyPaper) return 0;
+static GLuint paintedTexture(const unsigned char *data,NSString *label,int w,int h,int block,int levels) {
     GLuint name;
     glGenTextures(1,&name);
     if (!name) {
-        fail("No texture slot for the map");
+        fail("No texture slot for %s",label.UTF8String);
         return 0;
     }
-    DFChartTile tile = dfChartTiles[index];
     Tex &page = gTex[name];
-    page.w = dfChartPixels(tile.width);
-    page.h = dfChartPixels(tile.height);
-    page.fmt = GL_RGB;
+    page.w = w;
+    page.h = h;
+    page.fmt = GL_RGBA;
     page.minFilter = GL_LINEAR_MIPMAP_LINEAR;
-    NSString *label = index==0 ? @"Hearthvale" : index==1 ? @"Bellcut and Saltwake" : @"The pass";
-    if (!loadBlockTexture(page.tex,valleyPaper+dfChartBytes(index),label,page.w,page.h,6,0)) {
+    if (!loadBlockTexture(page.tex,data,label,w,h,block,levels)) {
         glDeleteTextures(1,&name);
         return 0;
     }
     return name;
 }
-
-// The sheet is premultiplied before building mips. Four levels keep the
-// thinnest iris strokes legible without sampling the next expression.
+unsigned dfMetalChartSheet(int index) {
+    if ((unsigned)index>=DF_CHARTS || !valleyPaper) return 0;
+    DFChartTile tile = dfChartTiles[index];
+    NSString *label = index==0 ? @"Hearthvale" : index==1 ? @"Bellcut and Saltwake" : @"The pass";
+    return paintedTexture(valleyPaper+dfChartBytes(index),label,dfChartPixels(tile.width),
+                          dfChartPixels(tile.height),6,0);
+}
+// Four levels keep the thinnest iris strokes legible without sampling
+// the next expression. Ink is premultiplied before constructing the mips.
 unsigned dfMetalPortraitSheet(void) {
-    GLuint name;
-    glGenTextures(1,&name);
-    if (!name) {
-        fail("No room for the expression sheet");
-        return 0;
-    }
-    Tex &face = gTex[name];
-    face.w = face.h = DF_PORTRAIT_EDGE;
-    face.fmt = GL_RGBA;
-    face.minFilter = GL_LINEAR_MIPMAP_LINEAR;
-    if (!loadBlockTexture(face.tex,pigments,@"Expressions and speech",face.w,face.h,4,4)) {
-        glDeleteTextures(1,&name);
-        return 0;
-    }
-    return name;
+    return paintedTexture(pigments,@"Expressions and speech",DF_PORTRAIT_EDGE,DF_PORTRAIT_EDGE,4,4);
+}
+unsigned dfMetalStudioSheet(void) {
+    return paintedTexture(windowView,@"The pass at dawn",DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
+                          DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4);
 }
 void glBindTexture(GLenum target, GLuint id) {
     (void)target;
@@ -1177,14 +1170,16 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
     const char *vn = pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" : pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
+    const char *fn = pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
+                     pass == ParticlePass ? "particleF" : pass == StudioPass ? "studioF" :
+                     pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
     if (!vf || (!ff && !depthOnly)) {
@@ -1559,7 +1554,8 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         return;
     Prog *p = &gProg[gUseProg];
     bool composite = compositePending && !gCurFbo && kind == K_QUAD && p->u.mode[1] > .5f;
-    id<MTLRenderPipelineState> ps = composite ? compositePipe : p->pipes[gBlend != 0];
+    bool studio = kind==K_QUAD && p->u.mode[3]>.5f;
+    id<MTLRenderPipelineState> ps = composite ? compositePipe : studio ? studioPipe : p->pipes[gBlend != 0];
     if (!ps)
         return;
     metrics.draws++;
@@ -1850,10 +1846,11 @@ int dfGLInit(void) {
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
+    studioPipe = makePipeline(K_QUAD,0,StudioPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
-    if (!shadowPipe || !compositePipe || !particlePipe || !meadowPipe ||
+    if (!shadowPipe || !compositePipe || !particlePipe || !studioPipe || !meadowPipe ||
         !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
@@ -1914,6 +1911,7 @@ void dfGLShutdown(void) {
     [shadowPipe release]; shadowPipe = nil;
     [compositePipe release]; compositePipe = nil;
     [particlePipe release]; particlePipe = nil;
+    [studioPipe release]; studioPipe = nil;
     [skyPipe release]; skyPipe = nil;
     [meadowPipe release]; meadowPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;

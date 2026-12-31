@@ -2,6 +2,9 @@
 #include "animal.h"
 #include "rig.h"
 #include "humanoid.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // The hill south-east of Brindlewick, ten minutes before the sun clears the
 // ridge. The highlighted traveler stands here dressed as they were saved.
@@ -132,13 +135,21 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
     const Shelf *s = &g->shelf;
     int y = CARD_Y + i * CARD_STEP, state = g->slotState[i];
     bool hot = g->row == i;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        y = CARD_Y + i*62 + 5;
+        touchBox(CARD_X,y-3,width,58,10,hot ? GOLD : 0x526076,hot ? 241 : 212);
+        touchBox(CARD_X+1,y-2,width-2,56,9,hot ? 0x254d58 : INK,245);
+    } else
+#endif
     card(CARD_X, y, width, CARD_H, hot);
     label(CARD_X + 12, y + 14, 0, hot ? GOLD : CREAM, "%d", i + 1);
     rect(CARD_X + 30, y + 10, 1, CARD_H - 20, hot ? GOLD : MUTED, 145);
     if (state > 0) {
         swatch(CARD_X + SLOT_MARGIN + 14, y + 9, s->traveler + i, false);
         heading(g, i, CARD_X + SLOT_TEXT, y + 2, width, state == SLOT_RECOVERED, hot ? GOLD : CREAM);
-        label(CARD_X + SLOT_TEXT, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
+        if (TOUCH_UI) drawText(CARD_X+SLOT_TEXT,y+25,0,hot ? TEAL : MUTED,line,width-SLOT_TEXT-8);
+        else label(CARD_X + SLOT_TEXT, y + 25, 0, hot ? TEAL : MUTED, "%s", line);
         return;
     }
     if (state < 0)
@@ -154,6 +165,94 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
           : s->lost[i] ? (TOUCH_UI ? "Available to restore" : "X   Bring a traveler back")
                        : "Nobody here yet");
 }
+#if defined(__APPLE__)
+// Keep the playable hill and the traveler's own cloak visible behind
+// the shelf. A tap on a different occupied slot changes focus first.
+static void touchShelf(const Game *g) {
+    const Shelf *s = &g->shelf;
+    const int x = CARD_X, width = 366;
+    int state = (unsigned)g->row<TRAVELERS ? g->slotState[g->row] : 0;
+    bool lost = (unsigned)g->row<TRAVELERS && s->lost[g->row];
+    for (int i=0; i<TRAVELERS; ++i) {
+        int y = CARD_Y+i*62;
+        bool hot = i==g->row;
+        char name[NAME_LETTERS+1] = {0}, line[112] = {0}, title[88];
+        if (g->slotState[i]>0) {
+            facts(g,i,line,sizeof line);
+            travelerName(s->traveler+i,name);
+        }
+        slotCard(g,i,line,width);
+        touchRegion(x,y,width,62,i,A,0);
+        snprintf(title,sizeof title,"Slot %d, %s",i+1,*name ? name :
+                 g->slotState[i]>0 ? "Continue" : s->lost[i] ? "Restore" : "New journey");
+        touchName(title);
+        if (hot && *line) {
+            snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s",title,
+                     places[g->slotArea[i]].name,line);
+            appleDisplay.readingFrame = (DFPrompt){x,y,width,62};
+        }
+    }
+    if (g->card) {
+        panel(26,354,588,96);
+        drawText(43,371,0,GOLD,cardReason(g->card),552);
+        label(43,406,0,CREAM,"Tap a traveler to check again");
+        return;
+    }
+    int y = 347;
+    if (state>0) {
+        touchButton(x,y,width-214,61,"Continue",A);
+        touchButton(x+width-207,y,108,61,"Travels",Y);
+        touchButton(x+width-92,y,92,61,"Erase",X);
+    } else if (lost) {
+        touchButton(x,y,width/2-4,61,"Begin",A);
+        touchButton(x+width/2+4,y,width/2-4,61,"Restore",X);
+    } else if (!state) {
+        touchBox(x,y,width,61,10,INK,205);
+        drawText(x+14,y+18,0,CREAM,"Tap a traveler to begin",width-30);
+    }
+    touchChoiceButton(x,414,149,61,"Settings",TOUCH_ROW,TRAVELERS,A);
+    if (g->notice || g->lowPower) {
+        char text[320];
+        if (g->notice) touchWording(g->msg,text,sizeof text);
+        else snprintf(text,sizeof text,"Battery %d%%   Plug in before you play",g->battery);
+        touchBox(183,414,431,61,10,INK,235);
+        dfPanelWrap(196,419,405,2,text,GOLD);
+    }
+}
+
+static void touchShelfQuestion(const Game *g) {
+    const Shelf *s = &g->shelf;
+    bool erase = s->mode==SHELF_ERASE;
+    int n = erase ? 2 : 3, x = CARD_X, width = 367;
+    char line[112];
+    facts(g,g->slot,line,sizeof line);
+    touchBox(x,157,width,316,14,INK,245);
+    label(x+15,165,1,GOLD,"%s",erase ? "Erase traveler?" : "Set aside");
+    label(x+width-74,170,0,CREAM,"Slot %d",g->slot+1);
+    swatch(x+17,209,s->traveler+g->slot,!erase);
+    heading(g,g->slot,x+62,201,width,false,CREAM);
+    drawText(x+62,225,0,TEAL,line,width-74);
+    if (erase) drawText(x+15,259,0,MUTED,"Restore brings them back later.",width-28);
+    for (int i=0; i<n; ++i) {
+        bool last = i==n-1, hot = g->row==i;
+        int y = (erase ? 290 : 254) + i*62, w = width-26;
+        const char *title = last ? (erase ? "Hold to erase" : "Hold to forget forever") :
+                            erase ? "Keep this traveler" : i ? "Not now" : "Bring them back";
+        Color tint = last ? 0xffc0a5 : hot ? GOLD : CREAM;
+        touchBox(x+13,y+2,w,57,9,last ? (hot ? 0x743c38 : 0x4c3033) :
+                 hot ? SELECTED : 0x24394f,255);
+        drawText(x+29,y+18,0,tint,last && hot && !s->armed ? "Release first" : title,w-32);
+        touchCell(x+13,y,w,62,last ? TOUCH_HOLD : TOUCH_ROW,i,A);
+        touchName(title);
+        if (last && s->hold) {
+            rect(x+23,y+48,w-20,5,0x4a2834,255);
+            rect(x+23,y+48,(w-20)*s->hold/ERASE_TICKS,5,RUST,255);
+        }
+    }
+    drawText(x+16,erase ? 429 : 442,0,MUTED,"Select, then hold for two seconds",width-32);
+}
+#endif
+
 static void question(const Game *g) {
     const Shelf *s = &g->shelf;
     bool erase = s->mode == SHELF_ERASE;
@@ -281,6 +380,13 @@ void coverPanel(const Game *g) {
     }
     logo();
     emblem();
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (s->mode) touchShelfQuestion(g);
+        else touchShelf(g);
+        return;
+    }
+#endif
     if (s->mode)
         question(g);
     else {
@@ -306,29 +412,7 @@ void coverPanel(const Game *g) {
         for (int i = 0; i < TRAVELERS; i++)
             slotCard(g, i, line[i], width);
         choice(CARD_X, 322, width, g->row == TRAVELERS, "Settings");
-#if defined(__APPLE__)
-        if (TOUCH_UI && !g->card && (unsigned)g->row < TRAVELERS) {
-            int y = 367, x = CARD_X;
-            if (g->slotState[g->row] > 0) {
-                touchButton(x,y,width-208,50,"Continue",A);
-                touchButton(x+width-202,y,103,50,"Travels",Y);
-                touchButton(x+width-93,y,93,50,"Erase",X);
-            } else if (s->lost[g->row]) {
-                touchButton(x,y,width/2-3,50,"Begin",A);
-                touchButton(x+width/2+3,y,width/2-3,50,"Restore",X);
-            }
-        }
-        for (int i = 0; i < TRAVELERS; i++) {
-            touchRegion(CARD_X, CARD_Y + i * CARD_STEP, width, CARD_STEP, i, A, 0);
-            char name[NAME_LETTERS+1] = {0}, title[80];
-            if (g->slotState[i] > 0) travelerName(&s->traveler[i], name);
-            snprintf(title, sizeof title, "Slot %d, %s", i+1, *name ? name :
-                     g->slotState[i] > 0 ? "Continue" : s->lost[i] ? "Restore" : "New journey");
-            touchName(title);
-        }
-        touchRegion(CARD_X, 319, width, 42, TRAVELERS, A, 0);
-        touchName("Settings");
-#else
+#if !defined(__APPLE__)
         choice(CARD_X, 356, width, g->row == TRAVELERS + 1, "Exit game");
 #endif
     }
@@ -352,23 +436,6 @@ void coverPanel(const Game *g) {
     }
     int state = g->row < TRAVELERS ? g->slotState[g->row] : 0;
     bool lost = g->row < TRAVELERS && s->lost[g->row];
-#if defined(__APPLE__)
-    if (TOUCH_UI && (s->mode == SHELF_ERASE || s->mode == SHELF_LOST)) {
-        touchButton(CARD_X,387,111,40,"Cancel",B);
-        if ((g->row == 1 && s->mode == SHELF_ERASE) || (g->row == 2 && s->mode == SHELF_LOST)) {
-            rect(CARD_X+115,387,213,40,INK,220);
-            label(CARD_X+124,394,0,CREAM,"Hold for two seconds");
-        }
-        return;
-    }
-    if (!s->mode && appleDisplay.touch) {
-        if (state == 0 && !lost && g->row < TRAVELERS) {
-            rect(26, 371, 340, 34, INK, 170);
-            label(40, 376, 0, CREAM, "Tap a traveler to begin");
-        }
-        return;
-    }
-#endif
     rect(0, 438, 640, 42, INK, 205);
     label(-320, 446, 0, CREAM, "%s",
           s->mode == SHELF_ERASE  ? "Up / Down   Choose          B   Keep and go back"

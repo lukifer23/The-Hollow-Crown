@@ -53,7 +53,7 @@
         XCTAssertFalse(CGRectIntersectsRect(frame,guide),@"%@ obscures the objective",button.label);
     }
 }
-- (void)verifyPanel {
+- (void)verifyPanelWithChoices:(NSUInteger)expected {
     CGRect screen = self.game.frame;
     NSUInteger count = 0;
     for (XCUIElement *item in self.game.buttons.allElementsBoundByIndex) {
@@ -65,7 +65,11 @@
                       NSStringFromCGRect(bounds),NSStringFromCGRect(screen));
         ++count;
     }
-    XCTAssertGreaterThan(count,2u);
+    if (expected) XCTAssertEqual(count,expected);
+    else XCTAssertGreaterThan(count,2u);
+}
+- (void)verifyPanel {
+    [self verifyPanelWithChoices:0];
 }
 - (void)testScoutJournalAndNotices {
     [self button:@"Slot 3, Scout"];
@@ -75,10 +79,45 @@
     [self checkPlayControls];
     [self capture:@"Hillside cottage"];
     [self tap:@"Book"];
+    [self verifyPanel];
+    [self capture:@"Book"];
+    [self tap:@"Read a hint"];
+    [self tap:@"Hide hint"];
     [self tap:@"Pack"];
+    [self verifyPanel];
     [self tap:@"Ash bow"];
     [self capture:@"Ash bow"];
     [self tap:@"Equip"];
+    [self tap:@"Skills"];
+    [self verifyPanel];
+    [self tap:@"Magic"];
+    [self capture:@"Skills"];
+    [self tap:@"Outfits"];
+    [self verifyPanel];
+    [self tap:@"Feather Guard"];
+    [self capture:@"Outfit preview"];
+    XCUICoordinate *rack = [self.game coordinateWithNormalizedOffset:CGVectorMake(.65,.53)];
+    [rack pressForDuration:.08 thenDragToCoordinate:
+          [self.game coordinateWithNormalizedOffset:CGVectorMake(.65,.18)]];
+    [self capture:@"Outfits after drag"];
+    [self tap:@"Friends"];
+    [self tap:@"Cinder"];
+    [self verifyPanel];
+    [self capture:@"Companions"];
+    [self tap:@"Nickname"];
+    [self verifyPanel];
+    [self tap:@"F"];
+    [self tap:@"E"];
+    [self tap:@"N"];
+    [self tap:@"Keep"];
+    [self button:@"Fen"];
+    [self tap:@"Notes"];
+    [self verifyPanel];
+    [self capture:@"Companion notes"];
+    [self tap:@"Back"];
+    [self tap:@"Quilt"];
+    [self verifyPanel];
+    [self capture:@"Quilt"];
     [self tap:@"Close"];
     [self tap:@"Pause"];
     [self verifyPanel];
@@ -241,7 +280,9 @@
     [self capture:@"Resumed travel"];
     [self tap:@"Pause"];
     [self tap:@"Save and return to title"];
+    [self verifyPanel];
     [self tap:@"Erase"];
+    [self verifyPanelWithChoices:2];
     [self tap:@"Hold to erase"];
     [[self button:@"Hold to erase"] pressForDuration:.35];
     [self button:@"Keep this traveler"];
@@ -249,6 +290,7 @@
     [[self button:@"Hold to erase"] pressForDuration:2.45];
     [self button:@"Slot 2, Restore"];
     [self tap:@"Restore"];
+    [self verifyPanelWithChoices:3];
     [self capture:@"Recovery"];
     [self tap:@"Bring them back"];
     [self button:@"Slot 2, Rio"];
@@ -279,8 +321,30 @@
     [self capture:@"End of village session"];
 }
 - (void)testFreshJourneyAndMap {
+    [self verifyPanel];
     [self tap:@"Slot 1, New journey"];
+    [self verifyPanel];
+    [self tap:@"Style"];
+    [self tap:@"Zoom"];
+    [self capture:@"Face and clothing"];
+    XCUICoordinate *face = [self.game coordinateWithNormalizedOffset:CGVectorMake(.32,.47)];
+    XCUICoordinate *edge = [self.game coordinateWithNormalizedOffset:CGVectorMake(.22,.47)];
+    [face pressForDuration:.05 thenDragToCoordinate:edge];
+    [self capture:@"Turn by touch"];
+    [edge pressForDuration:.05 thenDragToCoordinate:face];
+    [self tap:@"Turn"];
+    [self tap:@"Turn"];
+    [self tap:@"Full view"];
+    [self tap:@"Previous Style"];
+    [self tap:@"Details"];
+    [self verifyPanel];
+    [self tap:@"Cloak sign"];
+    [self capture:@"Cloak sign"];
+    [self tap:@"Previous Cloak sign"];
+    [self tap:@"Style"];
     [self tap:@"Name"];
+    [self verifyPanel];
+    [self capture:@"Traveler name"];
     [self tap:@"D"];
     [self tap:@"U"];
     [self tap:@"O"];

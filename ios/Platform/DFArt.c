@@ -31,7 +31,7 @@ typedef struct {
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
     B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
-    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(expressions, pigments),
+    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -105,6 +105,8 @@ int artLoad(const char *dir) {
             (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
+            (b->slot == &windowView && want != dfASTCBytes(DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
+                                                          DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4)) ||
             (b->slot == &pigments && want != dfASTCBytes(DF_PORTRAIT_EDGE,DF_PORTRAIT_EDGE,4,4)) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);

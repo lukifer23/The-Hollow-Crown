@@ -7,6 +7,9 @@
 #include "interface.h"
 #include "memories.h"
 #include "conversations.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 // On a spontaneous visit the unrelated story needle usually points
 // straight back out. Use the existing arrival interval to name the host.
 // A chosen direction, a local objective and the exit itself still win.
@@ -34,7 +37,6 @@ void row(Game *g, int i, int x, int y, int w, const char *name) {
 #if defined(__APPLE__)
     if (!g->pen.open) {
         if (g->page == CHOICE) touchRegion(x,y,w,40,i,A,0);
-        if (g->page == CREATE || g->page == DRESSING) touchRegion(x,y,w,34,i,0,495);
     }
 #endif
     bool hot = i == g->row;
@@ -69,23 +71,6 @@ static void title(Game *g) {
     char who[NAME_LETTERS + 1];
     travelerName(&g->p, who);
     bool home = g->page == DRESSING;
-    panel(265, 14, 354, 101);
-    label(-442, 21, 1, GOLD, "%s", home ? "Your wardrobe" : "A road in the light");
-    label(-442, 56, 0, CREAM, "%s",
-          home ? "A comb, a coat and a mirror." : "The first dawn in 300 years.");
-    label(-442, 81, 0, TEAL, "%s",
-          home ? "Come back any time." : "And a bell without a clapper.");
-    panel(265, 121, 354, 296);
-    label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : *who ? who : "Your traveler");
-#if defined(__APPLE__)
-    if (appleDisplay.touch)
-        label(-442, 168, 0, CREAM, "%s", g->trims ? "Finishing touches" : "Appearance");
-    else
-#endif
-    label(-442, 168, 0, CREAM, "Select   %s",
-          !g->trims             ? "Finishing touches"
-          : g->page == DRESSING ? "Hair and clothing"
-                                : "Face and clothing");
     static const char *const styles[HAIRCUTS] = {"Knot",   "Windcut", "Hood", "Waves",
                                                  "Braids", "Curls",   "Crest"};
     static const char *const faces[FEATURES] = {"Lagoon", "Amber", "Tide",
@@ -113,6 +98,24 @@ static void title(Game *g) {
                                  [TRIM_DYE] = threads[t.trim],
                                  [STREAK_DYE] = t.streak ? threads[t.streak] : 0};
     _Static_assert(COUNT(keys) == LOOK_CHOICES && COUNT(values) == LOOK_CHOICES, "mirror");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfMirror(g,who,keys,values,picks);
+        return;
+    }
+#endif
+    panel(265, 14, 354, 101);
+    label(-442, 21, 1, GOLD, "%s", home ? "Your wardrobe" : "A road in the light");
+    label(-442, 56, 0, CREAM, "%s",
+          home ? "A comb, a coat and a mirror." : "The first dawn in 300 years.");
+    label(-442, 81, 0, TEAL, "%s",
+          home ? "Come back any time." : "And a bell without a clapper.");
+    panel(265, 121, 354, 296);
+    label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : *who ? who : "Your traveler");
+    label(-442, 168, 0, CREAM, "Select   %s",
+          !g->trims             ? "Finishing touches"
+          : g->page == DRESSING ? "Hair and clothing"
+                                : "Face and clothing");
     if (g->page == DRESSING || g->trims) {
         const char *hint = active == CLOAK_SIGN      ? "Shown on the travel cloak"
                            : active == FRAME_CUT     ? "Same reach and stride"
@@ -133,12 +136,6 @@ static void title(Game *g) {
         } else
             label(-495, y + 3, 0, CREAM, "%s", values[part]);
     }
-#if defined(__APPLE__)
-    if (appleDisplay.touch) {
-        label(-442, 377, 0, GOLD, "Tap a row to change it");
-        return;
-    }
-#endif
     label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
           g->page == DRESSING ? "Keep" : "Begin");
     rect(39, 430, 562, 36, INK, 223);

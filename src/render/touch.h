@@ -22,6 +22,10 @@ typedef struct {
     char name[96];
 } TouchRegion;
 typedef struct {
+    int key, tick, dragTick;
+    float angle, zoom, target, zoomTo, offset, zoomFrom, turnStart, zoomStart;
+} DFMirrorState;
+typedef struct {
 #ifdef DF_REPLAY_AUDIT
     FILE *trace;
 #endif
@@ -30,6 +34,9 @@ typedef struct {
     int count, page;
     char vitals[144], objective[164], reading[1536], chart[96];
     DFPrompt readingFrame;
+    DFMirrorState mirror;
+    // Borrowed only during the draw of an interpolated gameplay step.
+    struct { const Game *source; int cells, rows; bool prepared; } paging;
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
     int panelLimit, panelWidth, minTap;

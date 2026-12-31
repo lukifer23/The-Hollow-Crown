@@ -12,3 +12,17 @@ void dfPlacesPanel(const Game *g);
 void dfMapButtons(const Game *g,bool regional,bool selected,bool route);
 void dfRegionCard(const Game *g,const char *name,const char *text,float range);
 void dfRegionGuide(const Game *g,bool routed,bool sky,const char *sheet,int dest,Point at);
+void dfMirror(const Game *g,const char *who,const char *const keys[],const char *const values[],
+              const Color picks[]);
+void dfNamePanel(const Game *g);
+void dfMirrorPose(const Game *g,float *angle,float *zoom);
+void dfBookTabs(const Game *g,const char *const names[],const int icons[]);
+void dfChapters(Game *g,int slot,int count);
+void dfEquipment(Game *g,const char *tip);
+void dfOutfits(const Game *g);
+void dfFriendPages(const Game *g);
+void dfFriendTitle(const char *name,const char *kind);
+void dfPetCommands(const Game *g,const char *beforeTreat);
+void dfLodgerCommands(const Game *g,int pet);
+void dfPetNotes(const Game *g,int current,int next);
+void dfFriendLead(const Game *g,const char *name);

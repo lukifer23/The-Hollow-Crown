@@ -41,6 +41,12 @@ void touchWording(const char *source, char *out, size_t capacity) {
     static const struct { const char *from, *to; } terms[] = {
         // Quest directions need the verb for the activity. A letter in a
         // conversation can open a station, a return trip, or a cooking page.
+        {"Press A on the portrait","Tap Come with me"},
+        {"with X on the portrait","in Friends"},
+        {"say hello with A","tap Say hello"},
+        {"Press A at Step up","Tap Step up"},
+        {"Press A at the lead","Tap the lead"},
+        {"Press Y to jump","Tap Jump"},
         {"Tap Left or Right to ready Sunsteel","Use Gear to equip Sunsteel"},
         {"Tap Left or Right.","Tap Gear, then Prev or Next."},
         {"Left and Right change the grip","Gear lets you switch weapons"},
@@ -341,7 +347,8 @@ static void siteActions(void) {
 }
 static void actionLine(int x, int y, Action *items, int n) {
     bool footer = y >= 372 && x < 0 && appleDisplay.page != PLAY;
-    if (((footer && x == -320) || (toolbar.site && y == toolbar.site)) &&
+    if (((footer && x == -320) || (toolbar.site && y == toolbar.site) ||
+         (appleDisplay.page==BOOK && y>300 && n==1 && items[0].button==Y)) &&
         toolbar.count+n <= COUNT(toolbar.items)) {
         if (toolbar.last < y) toolbar.last = y;
         for (int i=0; i<n; i++) {
@@ -405,7 +412,9 @@ void touchFinishActions(void) {
     int width = rowWidth(items,n,true);
     int y = toolbar.last-9;
     if (y > 432) y = 432;
-    if (width <= 755 || n < 3) {
+    if (appleDisplay.page==BOOK && width<=755) {
+        drawActions(-320,414,61,items,n,true);
+    } else if (width <= 755 || n < 3) {
         drawActions(-320,y,42,items,n,true);
     } else {
         int split = 1, left = -6, best = width;

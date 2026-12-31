@@ -489,3 +489,43 @@ against the actual story text. See the [compact captures](gallery/README.md#comp
   audit on 129,815 screens. It checked 1,382,496 strings, 810,104 targets
   and 423,848 action probes. All required touch branches passed. The
   tablet simulator also completed the new journey and chart test.
+
+## 2026-12-31 UTC · travelers and the book
+
+* With compressed charts and expressions, the iPad mini completed all
+  four Release journeys in 252.183 s. After the new mirror and title
+  controls, the compact iPhone completed all four in 262.626 s. The
+  short hold left Rio intact, the long hold set Rio aside and recovery
+  brought Rio back. The test expects two buttons for the erase question
+  and three for recovery. Both forms check every button's actual frame.
+* The 800 × 550 High sweep before the book changes passed all 176 routes,
+  129,815 screens and 426,985 action checks including 8079 holds.
+* The compact simulator completed the expanded Scout journey in 77.771 s.
+  This includes equipping the Ash bow, opening and hiding a hint, tapping
+  Magic, swiping through outfits, renaming Cinder to Fen, viewing notes
+  and Quilt, settings, board acceptance, canceling and returning a job.
+* The offscreen Metal test visited every book tab, a locked outfit,
+  Pretty things, both pets, lodgers, a nickname edit and cancel, and
+  the quilt. It checks safe areas, minimum tap sizes, unique hits and
+  disjoint buttons on six layouts. Preview checks cover dragging through
+  a turn, a large flick, 32 moving half-steps, the 13-tick zoom curve,
+  the normal idle refresh limit and an unchanged save.
+* The wide 928 × 480 High sweep with the book passed all 176 routes and
+  the strict checks across 129,815 screens. It covered 1,386,741 strings,
+  817,882 targets and 415,843 action probes. The advisory report still
+  includes shortcuts and passive scenes.
+
+## 2026-12-31 UTC · terrain at 60 and 120 Hz
+
+Before the fix, starting a clip on the road without any lead-in gave two
+different frames at the same ticks. The first two display samples loaded
+two different pages. The next correction kept the far bands at the same
+starting point for both display samples. Without that change the colors
+matched but the horizon submitted 41 more triangles at 60 Hz.
+
+The Metal validation run at 864 × 594 on High produced 1626 frames across
+the cold road (110 ticks), warmed road (180), rain (132) and parry (120).
+All 542 shared ticks agreed on raw BGRA, view, plants, terrain uploads,
+total triangles and shadow triangles. No adjacent RGB frame repeated in
+either cadence. No tick uploaded two terrain patches. This is an offline
+correctness test, independent of the time it takes the phone to draw them.

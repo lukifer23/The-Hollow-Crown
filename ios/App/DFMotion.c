@@ -11,10 +11,12 @@ static void clearOffsets(void) {
 
 void dfMotionReset(void) {
     available = false;
+    appleDisplay.paging.prepared = false;
     clearOffsets();
 }
 
 void dfMotionBeforeStep(const Game *current) {
+    appleDisplay.paging.prepared = false;
     previous = *current;
     available = true;
 }
@@ -35,6 +37,18 @@ Game *dfMotionSample(Game *current, float t) {
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    if (b->page==a->page && fittingRoom(a) && fittingRoom(b) &&
+        a->bookTab==b->bookTab && a->slot==b->slot && b->poseTime==a->poseTime+1) {
+        t = fmaxf(0,t);
+        picture = *b;
+        appleDisplay.poseBack = 1-t;
+        if (b->tick==a->tick+1) appleDisplay.tickBack = 1-t;
+        // A half-turn has its own presentation curve. Interpolate only
+        // ordinary drag increments, including across the wrap at pi.
+        if (appleDisplay.mirror.dragTick==b->poseTime || fabsf(remainderf(a->spin-b->spin,2*PI))<1.45f)
+            picture.spin = blendAngle(a->spin,b->spin,t);
+        return &picture;
+    }
     if (b->page == ANGLING && a->page == ANGLING && a->p.area == b->p.area &&
         a->slot == b->slot && a->rod.mode == b->rod.mode && a->rod.water == b->rod.water &&
         a->rod.kind == b->rod.kind && b->rod.time == a->rod.time+1 &&
@@ -159,4 +173,14 @@ Game *dfMotionSample(Game *current, float t) {
 #undef VALUE
 #undef ANGLE
     return &picture;
+}
+
+bool dfMotionDraw(Game *sample,const Game *current) {
+    // Prioritize requests with the actual traveler's position and heading.
+    // The earlier pose belongs only to the camera, models and effects.
+    if (available && current->page==PLAY && current->p.area==FIELD)
+        appleDisplay.paging.source = current;
+    bool ok = frame(sample);
+    appleDisplay.paging.source = NULL;
+    return ok;
 }

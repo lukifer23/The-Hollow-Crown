@@ -10,6 +10,7 @@ void showScene(const Game *g);
 #include "sight.h"
 #if defined(__APPLE__)
 #include "standing.h"
+#include "DFPanels.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
 // entire path. Use the space above one shoulder, then give that space
@@ -477,22 +478,34 @@ void scene(Game *g) {
         return;
     }
     if (fittingRoom(g)) {
+#if defined(__APPLE__)
+        float spin, zoom;
+        dfMirrorPose(g,&spin,&zoom);
+#else
+        float spin = g->spin;
+#endif
         if (packView(g)) {
             eye = (V){0, 1.649f, -3.544f};
             yaw = 0;
             pitch = .137f;
             day = 1;
-            traveler(g, (V){0}, PI - .42f + g->spin);
+            traveler(g, (V){0}, PI - .42f + spin);
             stats.actors = 1;
             return;
         }
+#if defined(__APPLE__)
+        V near = outfitView(g) ? (V){0,1.472f,-1.904f} : (V){0,1.641f,-1.73f};
+        V far = outfitView(g) ? (V){0,1.402f,-2.923f} : (V){0,1.411f,-2.785f};
+        eye = (V){0, far.y+(near.y-far.y)*zoom, far.z+(near.z-far.z)*zoom};
+#else
         eye = g->closeUp ? (V){0, 1.641f, -1.73f} : (V){0, 1.411f, -2.785f};
         if (outfitView(g))
             eye = g->closeUp ? (V){0, 1.472f, -1.904f} : (V){0, 1.402f, -2.923f};
+#endif
         yaw = 0;
         pitch = .145f;
         day = 1;
-        traveler(g, (V){0}, PI - .445f + g->spin);
+        traveler(g, (V){0}, PI - .445f + spin);
         stats.actors = 1;
         return;
     }

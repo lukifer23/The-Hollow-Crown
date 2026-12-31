@@ -2,6 +2,9 @@
 #include "level.h"
 #include "interface.h"
 #include "rig.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 void demonstration(const Game *g) {
     yaw = 0;
@@ -193,6 +196,26 @@ void armory(Game *g) {
     const Weapon *w = gear + g->row;
     int power = damage(g, w->id), difference = power - damage(g, p->weapon);
     bool ready = w->id == p->weapon, forged = improved(p, w->id);
+    bool pair = ownsArm(p, armOf(w->id)), other = holds(p, w->id);
+    char mana[68];
+    snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
+    if (rank(p, SORCERY) >= 2)
+        snprintf(mana, sizeof mana, "R1 spark %d mana. L1 + X links up to 3 foes for %d.",
+                 spellCost(p), spellCost(p) + WEAVE_EXTRA);
+    const char *tips[] = {
+        rank(p, BLADES) >= 2 ? "L1 + X spins for 32 stamina. Cut through sparks."
+        : mirrorShield(p)    ? "Mirror shield returns shots on a perfect guard."
+                             : "Hold X for three hits. L1 before a blow, then X to counter.",
+        rank(p, ARCHERY) >= 2 ? "Hold L1 + R2. A full draw can hit two in a line."
+                              : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
+        mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
+    _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfEquipment(g,other ? armTrails[armOf(w->id)].trick : tips[g->row]);
+        return;
+    }
+#endif
     panel(265, 21, 354, 88);
     label(-442, 31, 1, GOLD, "<     Pack     >");
     touchCell(270, 22, 135, 48, TOUCH_ACTION, 0, LEFT);
@@ -221,7 +244,6 @@ void armory(Game *g) {
     // The thin blade reaches 3.6 m. Don't promise a fourth metre.
     float reach = weaponReach(p, w->id);
     label(451, 277, 0, CREAM, reach == (int)reach ? "%.0f m reach" : "%.1f m reach", reach);
-    bool pair = ownsArm(p, armOf(w->id)), other = holds(p, w->id);
     if (pair) {
         rect(281, 304, 322, 28, INK, 170);
         icon(289, 307, 21, I_CROWN, GOLD);
@@ -230,19 +252,6 @@ void armory(Game *g) {
         label(285, 308, 0, TEAL, "%s", forged ? "Talla's upgrade" : "Equipped");
     else
         label(285, 308, 0, difference >= 0 ? TEAL : RUST, "%+d damage per hit", difference);
-    char mana[68];
-    snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
-    if (rank(p, SORCERY) >= 2)
-        snprintf(mana, sizeof mana, "R1 spark %d mana. L1 + X links up to 3 foes for %d.",
-                 spellCost(p), spellCost(p) + WEAVE_EXTRA);
-    const char *tips[] = {
-        rank(p, BLADES) >= 2 ? "L1 + X spins for 32 stamina. Cut through sparks."
-        : mirrorShield(p)    ? "Mirror shield returns shots on a perfect guard."
-                             : "Hold X for three hits. L1 before a blow, then X to counter.",
-        rank(p, ARCHERY) >= 2 ? "Hold L1 + R2. A full draw can hit two in a line."
-                              : "R2 fires. Hold L1 + R2 for a stronger shot. Release R2.",
-        mana, "Hold X for a 24 stamina slam. Release on blue for a clear note."};
-    _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
     if (w->id == SWORD && !other && (p->trials & FITTING_PAID)) {
         int fit = swordGrip(p);
         label(285, 345, 0, GOLD, "%s   /   Owlhold", gripName(fit));
@@ -254,13 +263,6 @@ void armory(Game *g) {
     } else
         paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);
-#if defined(__APPLE__)
-    if (TOUCH_UI) {
-        label(-320,435,0,CREAM,"A  %s   X  Moves   Y  Supplies   L2  Money%s   B  Close",
-              pair && ready ? "Swap" : "Equip", g->p.amber & AMBER_RETURN ? "   R2  Ledger" : "");
-        return;
-    }
-#endif
     label(-320, 435, 0, CREAM, "%s",
           g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close" : "A Equip  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close")
           : pair && ready           ? "A  Swap   X  Moves   Y  Supplies   L2  Money   B  Close"
@@ -268,6 +270,12 @@ void armory(Game *g) {
 }
 
 void fittingPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfOutfits(g);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     bool lid = g->row == noutfits; // The last row opens the box of pretty things
     const Outfit *current = outfits + (lid ? 0 : g->row);

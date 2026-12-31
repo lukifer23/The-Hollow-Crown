@@ -409,7 +409,7 @@ static bool sharePaint(float x, float z, bool available, bool cover) {
     return true;
 }
 
-bool prepareCountry(const Game *g) {
+static bool streamCountry(const Game *g) {
     // Recompute priorities. Even a complete reversal cannot leave obsolete
     // work queued. Never ask the graphics thread for two uploads per frame.
     ++serial;
@@ -463,6 +463,34 @@ bool prepareCountry(const Game *g) {
         return false;
     stats.waitingCells--;
     return buildPatch(victim, u, v);
+}
+
+bool prepareCountry(const Game *g) {
+#if defined(__APPLE__)
+    if (appleDisplay.paging.source && g->page==PLAY) {
+        // Render every intermediate pose with the same page set. Preserve
+        // missing skyline rows too, as they disable wall occlusion.
+        // The far bands use eight metres of hysteresis. Every sample of
+        // this tick must measure from the last tick, including the pages
+        // across a seam which the intermediate lens alone could see.
+        static unsigned char previous[PAGE_COUNT];
+        if (appleDisplay.paging.prepared) {
+            for (int i=0; i<PAGE_COUNT; ++i) hills[i].away = previous[i];
+            stats.waitingRows = appleDisplay.paging.rows;
+            stats.waitingCells = appleDisplay.paging.cells;
+            stats.inkSheet = ink.ready;
+            stats.inkPending = INK_SIZE-ink.offset;
+            return true;
+        }
+        for (int i=0; i<PAGE_COUNT; ++i) previous[i] = hills[i].away;
+        if (!streamCountry(appleDisplay.paging.source)) return false;
+        appleDisplay.paging.rows = stats.waitingRows;
+        appleDisplay.paging.cells = stats.waitingCells;
+        appleDisplay.paging.prepared = true;
+        return true;
+    }
+#endif
+    return streamCountry(g);
 }
 
 bool nearVillage(int i, int j) {

@@ -43,8 +43,13 @@ then Map, Places and Look closer. Back returns without changing the route.
 Waypoints supports pinch, drag, trace inspection and flag editing.
 Zoom in on Brindlewick to see the new map artwork. The east and south
 sheet joins have automated checks at the 128 m zoom. In Work,
-tap a slip to read it and use Keep job to cancel a return. The book and
-uncommon activities still need checks on small screens.
+tap a slip to read it and use Keep job to cancel a return. The book keeps all five
+tabs on the screen even while previewing gear. Try Pack, Ash bow, Equip,
+then Outfits, drag through the list, and tap Friends. Nickname edits
+in the simulator tests affect only the disposable copy of Scout.
+Start a new slot to see the arched fitting room. Drag to turn, tap Zoom,
+then use Details to see the back of the cloak. A short press on the
+erase prompt cannot substitute for the required two-second hold.
 
 ## Repeat before release
 

@@ -126,7 +126,8 @@ which gates can open.
 ## Motion and power
 
 The display link follows the window's screen. Travel and fishing request up to 120 Hz
-on a capable panel. Menus request at most 60. The system chooses delivery
+on a capable panel. Most menus request at most 60. During a turn or zoom
+the fitting room can use the faster cadence for 24 gameplay ticks. The system chooses delivery
 within the range. A small timestamp tolerance handles nanosecond differences
 at fixed-step boundaries. Each 1/60-second tick still consumes input, advances
 gameplay and handles audio and saves exactly once.
@@ -299,3 +300,24 @@ four-level chain with premultiplied ink. The asset build checks every KTX
 header and size, then writes just the blocks. Metal blits them into private
 textures once per renderer start. The game draws these with its existing
 pipelines and trilinear sampling. No map processing runs in a game tick.
+
+## Fitting room and terrain at high refresh rates
+
+The display copy used by the live mirror has its own angle and lens.
+A half-turn eases over 17 ticks and zoom over 13. A drag takes the visible
+angle as its start, even when the button turn is halfway through. The
+letter grid routes to the traveler's pen or the companion's nickname
+editor according to the active page. Both go through the game command
+path. The studio backdrop uses a separate ASTC window and a woven Metal
+border that extends behind the safe area. The window stays centered on
+the character lens.
+
+A draw can borrow the current, uninterpolated game for terrain selection.
+During high-refresh gameplay only the first display sample of a tick can
+advance the country cache. Further samples reuse the counts of pending
+rows and cells. A missing row still disables wall culling. The previous
+horizon detail bands take one byte per country page. Restoring them before
+each additional sample prevents a partial camera step from changing the
+next whole step's detail thresholds. Every sample uses its own view
+frustum. Fixed views used to warm a scene outside the motion path still
+load one unit of work per call.

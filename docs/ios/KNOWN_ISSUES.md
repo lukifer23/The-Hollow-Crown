@@ -14,15 +14,16 @@
   resizing and alternate orientations before promising windowed support.
 * Travel controls have a minimum 44-point diameter on tested layouts.
   The site button, pause and settings, quest and work lists, map navigation
-  and flag actions meet that target in the layout checks. Other compact
-  interfaces still need review, especially the book tabs, equipment and
-  uncommon activity screens. Verify VoiceOver navigation by ear.
+  and flag actions meet that target in the layout checks. The traveler
+  shelf, character editor, nickname grid and five book tabs also pass
+  on the tested pages. Check other trades, unusual activity screens
+  and VoiceOver navigation by ear.
 * Terrain relief and animated water need motion checks on the Duo. Screen
   reflections fall back to sky at occluded and offscreen edges. Review
   plant transitions at the edge of the view, animation cadence and moving shadows.
-* A cold jump from a distant marker in the road replay showed two
-  differences in terrain streaming at 60 versus 120 Hz. Normal motion
-  after the lead-in agrees at all shared ticks in the three tested clips.
+* The new cold-arrival test covers one approach to Brindlewick. Check
+  crossings at the remote sheets and movement during refresh-rate changes
+  on a phone before setting higher streaming budgets.
 * The simulator SDK omits drawable presentation callbacks. Its Metal device
   reports zero for current allocation on this Mac. The profiler marks
   both readings unavailable. Use an on-device trace for display intervals.

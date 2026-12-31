@@ -157,3 +157,28 @@ view covers 132 metres horizontally and 128 metres vertically.
 | [![Village](sim-duo-village.jpg)](sim-duo-village.jpg) | [![Closest zoom](sim-duo-brindlewick-close.jpg)](sim-duo-brindlewick-close.jpg) |
 | [![Regions](sim-duo-regions.jpg)](sim-duo-regions.jpg) | [![Route inspection](sim-duo-route-inspection.jpg)](sim-duo-route-inspection.jpg) |
 | [![Flag choice](sim-duo-flag-choice.jpg)](sim-duo-flag-choice.jpg) | [![Signed notice](sim-duo-notices-after-drag.jpg)](sim-duo-notices-after-drag.jpg) |
+
+## Travelers
+
+From the iPhone 13 mini simulator. The fitting room and the equipment
+panels render the real character. Both a held erasure and a restore were
+tested on a separate journey with Rio.
+
+| Pick a traveler | Inspect a detail |
+|---|---|
+| [![Face](sim-compact-face-and-clothing.jpg)](sim-compact-face-and-clothing.jpg) | [![Turn by touch](sim-compact-turn-by-touch.jpg)](sim-compact-turn-by-touch.jpg) |
+| [![Cloak sign](sim-compact-cloak-sign.jpg)](sim-compact-cloak-sign.jpg) | [![Naming](sim-compact-traveler-name.jpg)](sim-compact-traveler-name.jpg) |
+| [![Hold confirmation](sim-compact-hold-confirmation.jpg)](sim-compact-hold-confirmation.jpg) | [![Recovery](sim-compact-recovery.jpg)](sim-compact-recovery.jpg) |
+
+## Scout's book
+
+The compact phone's equipped journey uses a separate test save.
+Scout tries a bow, checks a skill and previews two outfits. The last
+two rows show the companion book and a name change in the test copy.
+
+| Book | Detail |
+|---|---|
+| [![Journal](sim-compact-book.jpg)](sim-compact-book.jpg) | [![Ash bow](sim-compact-ash-bow.jpg)](sim-compact-ash-bow.jpg) |
+| [![Skills](sim-compact-skills.jpg)](sim-compact-skills.jpg) | [![Outfits](sim-compact-outfit-preview.jpg)](sim-compact-outfit-preview.jpg) |
+| [![Scrolled wardrobe](sim-compact-outfits-after-drag.jpg)](sim-compact-outfits-after-drag.jpg) | [![Quilt](sim-compact-quilt.jpg)](sim-compact-quilt.jpg) |
+| [![Friends](sim-compact-companions.jpg)](sim-compact-companions.jpg) | [![Notes](sim-compact-companion-notes.jpg)](sim-compact-companion-notes.jpg) |

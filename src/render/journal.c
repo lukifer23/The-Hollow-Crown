@@ -55,30 +55,36 @@ static void quests(Game *g) {
     Save *p = &g->p;
     int slot = journalRow(p, g->row);
     int first = (slot / 2) * 2, count = journalCount(p);
-    for (int j = first; j < first + 2 && j < count; j++) {
-        int i = journalId(p, j);
-        int x = 48 + (j - first) * 278;
-        touchRegion(x, 94, 270, 44, i, 0, 0);
-        touchName(questTitle(i));
-        bool done = completed(p, i);
-        bool hot = g->row == i;
-        rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
-        icon(x + 10, 102, 28, done ? I_CHECK : questIcon(i), done ? TEAL : GOLD);
-        label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", questRegion(i));
-        if (p->tracked == i && !done)
-            icon(x + 231, 104, 22, I_PIN, TEAL);
-    }
-    label(52, 151, 1, GOLD, "%s", questTitle(g->row));
-    label(431, 158, 0, MUTED, "Up / Down  %d/%d", slot + 1, count);
     bool done = completed(p, g->row);
-    if (done) {
-        icon(52, 188, 28, I_CHECK, TEAL);
-        label(87, 193, 0, TEAL, "Quest complete");
-    } else
-        nextDeed(g, g->row, 53, 193, 300);
-    if (anyPages(pendingStories(p)))
-        label(367, 193, 0, GOLD, "L2  Notices");
-    label(506, 193, 0, MUTED, "R2  List");
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfChapters(g,slot,count);
+    else
+#endif
+    {
+        for (int j = first; j < first + 2 && j < count; j++) {
+            int i = journalId(p, j);
+            int x = 48 + (j - first) * 278;
+            touchRegion(x, 94, 270, 44, i, 0, 0);
+            touchName(questTitle(i));
+            bool done = completed(p, i);
+            bool hot = g->row == i;
+            rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
+            icon(x + 10, 102, 28, done ? I_CHECK : questIcon(i), done ? TEAL : GOLD);
+            label(x + 46, 104, 0, hot ? GOLD : CREAM, "%s", questRegion(i));
+            if (p->tracked == i && !done)
+                icon(x + 231, 104, 22, I_PIN, TEAL);
+        }
+        label(52, 151, 1, GOLD, "%s", questTitle(g->row));
+        label(431, 158, 0, MUTED, "Up / Down  %d/%d", slot + 1, count);
+        if (done) {
+            icon(52, 188, 28, I_CHECK, TEAL);
+            label(87, 193, 0, TEAL, "Quest complete");
+        } else
+            nextDeed(g, g->row, 53, 193, 300);
+        if (anyPages(pendingStories(p)))
+            label(367, 193, 0, GOLD, "L2  Notices");
+        label(506, 193, 0, MUTED, "R2  List");
+    }
     paragraph(questStory(g, g->row), 54, 231, 529, CREAM);
     const char *rumor=done && nextQuest(p,g->row)<0 ? loosePage(p) : NULL;
     if (g->hint==2 && rumor) {
@@ -550,6 +556,15 @@ static void quests(Game *g) {
         icon(54, 339, 25, I_BOOK, MUTED);
         label(89, 340, 0, MUTED, "Y    Read a hint");
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const char *extra = !done ? "Track quest" : rumor ? (g->hint==2 ? "Put away" : "Loose page") :
+                            nextQuest(p,g->row)>=0 ? "Next open quest" : "Explore";
+        if (g->hint) label(-320,417,0,CREAM,"Y  Hide hint");
+        label(-320,417,0,CREAM,"A  Map   X  %s   START  World   B  Close",extra);
+        return;
+    }
+#endif
     label(-320, 417, 0, CREAM, !done ? "A   My map      X   Track quest      B   Close"
                                    : rumor ? (g->hint==2 ? "A   Map        X   Put away        B   Close"
                                                         : "A   Map        X   Loose page        B   Close")
@@ -588,14 +603,27 @@ static void skills(Game *g) {
     // Three trades join the six skills once somebody's been to the club.
     bool club = p->club & IN_CLUB;
     int all = SKILL_COUNT + (club ? TRADES : 0), pitch = club ? 26 : 38, tall = club ? 25 : 34, top = club ? 90 : 93, in = club ? 0 : 5;
-    for (int i = 0; i < all; i++) {
-        int y = top + pitch * i, trade = i - SKILL_COUNT;
+    int first = 0, visible = all;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        top = 79;
+        visible = dfPanelRows(247,all);
+        first = touchList(g->row,all,visible,g->row-visible/2);
+        appleDisplay.list.pitch = pitch = 247/visible;
+        in = (pitch-24)/2;
+        tall = pitch-2;
+        dfPanelTrack(602,top,pitch*visible,first,all,visible);
+    }
+#endif
+    for (int i = first; i < first+visible; i++) {
+        int y = top + pitch * (i-first), trade = i - SKILL_COUNT;
         touchRegion(48, y, 544, pitch, i, 0, 0);
+        touchName(trade < 0 ? disciplines[i].name : tradeName(trade));
         int n = trade < 0 ? training(p, i) : marksIn(p, trade), level = trade < 0 ? rank(p, i) : tradeRank(p, trade);
         int next = nextRank(level);
         if (i == g->row)
             rect(48, y, 544, tall, SELECTED, 255);
-        icon(53, y + (club ? 1 : 3), club ? 23 : 28, trade < 0 ? i : trade == GROWING ? I_LEAF : trade == KNOCKING ? I_HAMMER : I_PAW, GOLD);
+        icon(53, y + (TOUCH_UI ? in-2 : club ? 1 : 3), !TOUCH_UI && club ? 23 : 28, trade < 0 ? i : trade == GROWING ? I_LEAF : trade == KNOCKING ? I_HAMMER : I_PAW, GOLD);
         label(91, y + in, 0, CREAM, "%s", trade < 0 ? disciplines[i].name : tradeName(trade));
         if (trade < 0 && bears(p, marks[i].id))
             icon(203, y + in + 1, 22, p->sunMark == marks[i].id ? I_SUN : I_MOON, TEAL);
@@ -1150,6 +1178,12 @@ void drawJournal(Game *g) {
         lookingAt(g, localMap);
         return;
     }
+    const char *names[] = {"Journal", "Pack", "Skills", "Outfits", "Friends"};
+    const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_SHIELD, I_PAW};
+    _Static_assert(COUNT(icons) == BOOK_TABS && COUNT(names) == BOOK_TABS, "All tabs labelled");
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfBookTabs(g,names,icons);
+#endif
     if (outfitView(g)) {
         fittingPanel(g);
         return;
@@ -1158,25 +1192,24 @@ void drawJournal(Game *g) {
         armory(g);
         return;
     }
-    panel(25, 19, 590, g->bookTab == FRIENDS ? 62 : 443);
-    const char *names[] = {"Journal", "Pack", "Skills", "Outfits", "Friends"};
-    const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_SHIELD, I_PAW};
-    _Static_assert(COUNT(icons) == BOOK_TABS && COUNT(names) == BOOK_TABS, "All tabs labelled");
-    label(46, 45, 0, GOLD, "<");
-    touchCell(27, 28, 37, 54, TOUCH_ACTION, 0, LEFT);
-    touchCell(576, 28, 37, 54, TOUCH_ACTION, 0, RIGHT);
-    for (int i = 0; i < BOOK_TABS; i++) {
-        int x = 68 + i * 102;
-        touchCell(x-4, 29, 102, 53, TOUCH_TAB, i, 0);
-        touchName(names[i]);
-        bool hot = i == g->bookTab;
-        Color tint = hot ? GOLD : MUTED;
-        icon(x, 43, 23, icons[i], tint);
-        label(x + 27, 43, 0, tint, "%s", names[i]);
-        if (hot)
-            rect(x, 77, 94, 3, GOLD, 255);
+    if (!TOUCH_UI) {
+        panel(25, 19, 590, g->bookTab == FRIENDS ? 62 : 443);
+        label(46, 45, 0, GOLD, "<");
+        touchCell(27, 28, 37, 54, TOUCH_ACTION, 0, LEFT);
+        touchCell(576, 28, 37, 54, TOUCH_ACTION, 0, RIGHT);
+        for (int i = 0; i < BOOK_TABS; i++) {
+            int x = 68 + i * 102;
+            touchCell(x-4, 29, 102, 53, TOUCH_TAB, i, 0);
+            touchName(names[i]);
+            bool hot = i == g->bookTab;
+            Color tint = hot ? GOLD : MUTED;
+            icon(x, 43, 23, icons[i], tint);
+            label(x + 27, 43, 0, tint, "%s", names[i]);
+            if (hot)
+                rect(x, 77, 94, 3, GOLD, 255);
+        }
+        label(580, 45, 0, GOLD, ">");
     }
-    label(580, 45, 0, GOLD, ">");
     if (g->bookTab == FRIENDS) {
         friendPanel(g);
         return;

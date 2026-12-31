@@ -381,8 +381,13 @@ bool renderer(const Game *start) {
 #else
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
 #endif
+#if defined(__APPLE__)
+    windowTex = dfMetalStudioSheet();
+    if (!windowTex) return false;
+#else
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+#endif
 #if defined(__APPLE__)
     for (int i=0; i<DF_CHARTS; ++i) {
         chartTextures[i] = dfMetalChartSheet(i);
@@ -513,7 +518,7 @@ static void flush(GLuint tex, int font) {
     // The opaque scene uses zero vertex alpha as the emissive material flag.
     // Never pass that private channel on to a compositing display plane.
 #if defined(__APPLE__)
-    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, touchWidth()*.5f, 0);
+    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, touchWidth()*.5f, tex == windowTex);
 #else
     Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
 #endif
@@ -1290,7 +1295,18 @@ static void backdrop(const Game *g, int a, bool fitting) {
     behind = true;
     DepthFunc(GL_LEQUAL);
     if (fitting) {
+#if defined(__APPLE__)
+        // The eye and the arch share the safe-area transformation. Paint
+        // the remaining brocade all the way out to the drawable edges.
+        const AppleDisplay *a = &appleDisplay;
+        float sx = 640.f / (a->hudWidth ? a->hudWidth : 640);
+        float sy = 480.f / (a->hudHeight ? a->hudHeight : 480);
+        sprite(0,0,640,480,(DF_STUDIO_LEFT-a->x*sx)/DF_STUDIO_WIDTH,-a->y*sy/DF_STUDIO_HEIGHT,
+               (a->width ? a->width : 640)*sx/DF_STUDIO_WIDTH,
+               (a->height ? a->height : 480)*sy/DF_STUDIO_HEIGHT,0xffffff,255);
+#else
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
+#endif
         flush(windowTex, 0);
     } else if (a == KITE_SEA && g->page != MOVES) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,

@@ -1,0 +1,259 @@
+#include "level.h"
+#include "DFPanels.h"
+#include "rig.h"
+#include "friends.h"
+#include "animal.h"
+
+// A fitting room keeps the left pane free for the live model. The
+// compact version still offers every tab, including while trying on gear.
+void dfBookTabs(const Game *g,const char *const names[],const int icons[]) {
+    bool mirror = outfitView(g) || packView(g);
+    int x = mirror ? 268 : 17, pitch = mirror ? 72 : 121;
+    if (mirror) touchBox(269,76,359,331,12,INK,248);
+    else if (g->bookTab!=FRIENDS) dfPanelPaper(640);
+    for (int i=0; i<BOOK_TABS; ++i, x+=pitch) {
+        bool hot = i==g->bookTab;
+        Color tint = hot ? GOLD : CREAM;
+        touchBox(x+2,11,pitch-4,58,9,hot ? SELECTED : 0x1f344c,253);
+        if (mirror) {
+            icon(x+pitch/2-11,14,22,icons[i],hot ? GOLD : TEAL);
+            drawText(-x-pitch/2,38,0,tint,names[i],pitch-10);
+        } else {
+            icon(x+9,27,25,icons[i],hot ? GOLD : TEAL);
+            drawText(x+39,28,0,tint,names[i],pitch-47);
+        }
+        if (hot) rect(x+14,66,pitch-28,3,GOLD,255);
+        touchCell(x,9,pitch,62,TOUCH_TAB,i,0);
+        touchName(names[i]);
+    }
+}
+
+// The page turn, current selection and available deeds remain part of
+// the story journal. Preserve its authored progress drawings below.
+void dfChapters(Game *g,int slot,int count) {
+    const Save *p = &g->p;
+    int first = slot/2*2;
+    appleDisplay.list.pitch = 62;
+    for (int j=first; j<first+2 && j<count; ++j) {
+        int i = journalId(p,j);
+        int x = 23+(j-first)*247;
+        bool done = completed(p,i), hot = g->row==i;
+        touchBox(x,80,241,56,9,hot ? SELECTED : 0x1c2d43,255);
+        icon(x+10,94,27,done ? I_CHECK : questIcon(i),done ? TEAL : GOLD);
+        drawText(x+45,96,0,hot ? GOLD : CREAM,questRegion(i),165);
+        if (p->tracked==i && !done) icon(x+211,96,22,I_PIN,TEAL);
+        touchRegion(x,77,241,62,i,0,0);
+        touchName(questTitle(i));
+    }
+    label(-563,96,0,TEAL,"%d / %d",slot+1,count);
+    bool pending = anyPages(pendingStories(p)), done = completed(p,g->row);
+    drawText(49,148,1,GOLD,questTitle(g->row),pending ? 346 : 447);
+    if (done) {
+        icon(52,188,28,I_CHECK,TEAL);
+        drawText(87,193,0,TEAL,"Quest complete",278);
+    } else nextDeed(g,g->row,53,193,335);
+    if (pending) touchButton(404,151,113,61,"Notices",SPRINT);
+    touchButton(523,151,86,61,"List",SHOT);
+    char body[640];
+    touchWording(questStory(g,g->row),body,sizeof body);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s",
+             questTitle(g->row),done ? "Quest complete" : questRegion(g->row),body);
+    appleDisplay.readingFrame = (DFPrompt){52,226,538,80};
+}
+
+static void wardrobeItem(int y,int pitch,int index,bool hot,int glyph,const char *name,
+                         const char *note,Color tint) {
+    int center = y+(pitch-24)/2;
+    touchBox(277,y+2,333,pitch-4,8,hot ? SELECTED : 0x20324a,255);
+    icon(285,center-1,25,glyph,tint);
+    drawText(318,center,0,hot ? GOLD : CREAM,name,*note ? 192 : 281);
+    drawText(-558,center,0,tint,note,84);
+    touchRegion(277,y,333,pitch,index,0,0);
+    touchName(name);
+}
+
+void dfEquipment(Game *g,const char *tip) {
+    const Save *p = &g->p;
+    const Weapon *w = gear+g->row;
+    int count = weaponCount(p), id = w->id;
+    int power = damage(g,id), diff = power-damage(g,p->weapon);
+    bool pair = ownsArm(p,armOf(id)), other = holds(p,id), ready = id==p->weapon;
+    int rows = dfPanelRows(184,4), pitch = 184/rows;
+    int first = touchList(g->row,count,rows,g->row-rows/2);
+    appleDisplay.list.pitch = pitch;
+    icon(286,81,23,I_CROWN,GOLD);
+    label(317,81,0,CREAM,"Lv %d    %d XP",travelerLevel(p),p->xp);
+    icon(498,81,23,I_COIN,GOLD);
+    label(530,81,0,CREAM,"%d",p->gold);
+    for (int i=first; i<count && i<first+rows; ++i) {
+        int tool = gear[i].id;
+        bool used = tool==p->weapon, upgraded = improved(p,tool);
+        const char *note = used ? upgraded ? "Ready +" : "Ready" : upgraded ? "+" : "";
+        wardrobeItem(109+pitch*(i-first),pitch,i,i==g->row,discipline(tool),gearName(p,tool),
+                     note,used ? TEAL : GOLD);
+    }
+    dfPanelTrack(616,109,pitch*rows,first,count,rows);
+    int y = 113+pitch*(count<rows ? count : rows);
+    float reach = weaponReach(p,id);
+    char damageText[96], reachText[64], detail[512];
+    snprintf(damageText,sizeof damageText,ready ? "%d damage" : "%d damage (%+d)",power,diff);
+    snprintf(reachText,sizeof reachText,reach==(int)reach ? "%.0f m reach" : "%.1f m reach",reach);
+    drawText(283,y,0,ready ? GOLD : diff<0 ? RUST : TEAL,damageText,183);
+    drawText(475,y,0,CREAM,reachText,139);
+    if (id==SWORD && !other && (p->trials & FITTING_PAID)) {
+        int fit = swordGrip(p);
+        snprintf(detail,sizeof detail,"%s at Owlhold. Recovery %d. Guard %d.",
+                 gripName(fit),yardDelay(fit),yardParry(fit));
+    } else if (id==BOW && !other && (p->hammer & (PAID_LIMBS|ARROW_GLASS))) {
+        int limb = bowLimb(p);
+        snprintf(detail,sizeof detail,"%s. %s. Guard + Shoot takes %d ticks and reaches %.0f steps.",
+                 limbName(limb),fireflyBow(p) ? "Firefly" : "No binding",NOCKED+pullTime(limb),
+                 w->reach+stringExtra(limb));
+    } else touchWording(tip,detail,sizeof detail);
+    if (pair) {
+        char partner[128];
+        snprintf(partner,sizeof partner,ready ? "Swap for %s" : "Paired with %s",pairName(p,id));
+        drawText(283,y+25,0,TEAL,partner,329);
+    }
+    dfPanelWrap(283,y+(pair ? 49 : 26),327,pair ? 2 : 3,detail,CREAM);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s. %s",
+             gearName(p,id),damageText,reachText,detail);
+    appleDisplay.readingFrame = (DFPrompt){281,y,331,405-y};
+    bool ledger = p->amber & AMBER_RETURN;
+    int pitchX = ledger ? 103 : 124;
+    touchButton(12,414,pitchX-5,61,pair && ready ? "Swap" : "Equip",A);
+    touchButton(12+pitchX,414,pitchX-5,61,"Moves",X);
+    touchButton(12+pitchX*2,414,pitchX-5,61,"Supplies",Y);
+    touchButton(12+pitchX*3,414,pitchX-5,61,"Money",SPRINT);
+    if (ledger) touchButton(12+pitchX*4,414,pitchX-5,61,"Ledger",SHOT);
+    touchButton(12+pitchX*(ledger ? 5 : 4),414,pitchX-5,61,"Close",B);
+}
+
+void dfOutfits(const Game *g) {
+    const Save *p = &g->p;
+    int count = noutfits+1, rows = dfPanelRows(198,5), pitch = 198/rows;
+    int first = touchList(g->row,count,rows,g->row-rows/2);
+    appleDisplay.list.pitch = pitch;
+    for (int i=first; i<first+rows && i<count; ++i) {
+        int y = 82+(i-first)*pitch;
+        if (i==noutfits) {
+            char tally[32];
+            snprintf(tally,sizeof tally,"%d/%d",fineryOwned(p),FINERY_COUNT);
+            wardrobeItem(y,pitch,i,g->row==i,I_CROWN,"Pretty things",tally,TEAL);
+        } else {
+            const Outfit *o = outfits+i;
+            bool worn = p->outfit==o->id, owned = canWear(p,o->id);
+            const char *state = worn ? "Worn" : owned ? "" : o->quest==BY_HAND ? "By hand" :
+                                o->quest<0 ? "Dawn" : "Quest";
+            wardrobeItem(y,pitch,i,g->row==i,owned ? I_SHIELD : I_PIN,o->name,state,
+                         worn ? TEAL : owned ? GOLD : MUTED);
+        }
+    }
+    dfPanelTrack(616,82,pitch*rows,first,count,rows);
+    const char *title = "Hats, ribbons and blankets";
+    const char *help = "Find Vico on the People map. Tap Pretty things in his market to try them on.";
+    const char *action = "Open";
+    if (g->row<noutfits) {
+        const Outfit *o = outfits+g->row;
+        bool earned = canWear(p,o->id);
+        title = earned && o->quest==BY_HAND ? "You made this one" :
+                earned && o->id!=WAYFARER ? "Earned in the field" : o->source;
+        help = o->benefit;
+        action = earned ? "Wear" : o->quest==BY_HAND ? "Show the way" : o->quest<0 ? "How?" : "Track quest";
+    }
+    drawText(284,286,0,TEAL,title,257);
+    label(-582,286,0,MUTED,"%d/%d",g->row+1,count);
+    char text[512];
+    touchWording(help,text,sizeof text);
+    dfPanelWrap(284,317,329,3,text,CREAM);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s",title,text);
+    appleDisplay.readingFrame = (DFPrompt){281,285,333,119};
+    touchButton(12,414,188,61,action,A);
+    touchButton(206,414,148,61,g->closeUp ? "Full view" : "Zoom",X);
+    touchButton(360,414,128,61,"Turn",Y);
+    touchButton(494,414,134,61,"Close",B);
+}
+
+void dfFriendPages(const Game *g) {
+    const Save *p = &g->p;
+    static const char *const names[] = {"Reed","Cinder","Quilt","Stellum","Claude","Sasha","Andarna"};
+    static const char *const hints[] = {"Rabbit","Bellwing","Quilt","Feather","Brush","Ball","Andarna"};
+    static const int glyphs[] = {I_PAW,I_BELL,I_HEART,I_LEAF,I_PAW,I_PAW,I_SUN};
+    _Static_assert(COUNT(names)==FRIEND_PAGES && COUNT(hints)==FRIEND_PAGES &&
+                   COUNT(glyphs)==FRIEND_PAGES,"friend bookmarks");
+    appleDisplay.list.pitch = 62;
+    for (int tab=0; tab<FRIEND_PAGES; ++tab) {
+        int k = tab==FRIEND_PAGES-1 ? PETS : tab>=PETS ? tab+1 : tab;
+        bool hot = k==g->row, known = k==PETS || friendKnown(p,k);
+        char nick[7] = {0};
+        if (k<PETS && known) nameText(petName(p,k),nick);
+        const char *label = *nick ? nick : known ? names[k] : hints[k];
+        int x = 19+86*tab;
+        touchBox(x+2,78,82,57,9,hot ? SELECTED : 0x223854,252);
+        icon(x+32,80,22,glyphs[k],hot ? GOLD : known ? TEAL : MUTED);
+        drawText(-x-43,104,0,hot ? GOLD : CREAM,label,76);
+        touchRegion(x,75,86,62,k,0,0);
+        touchName(label);
+    }
+}
+
+void dfFriendTitle(const char *name,const char *kind) {
+    touchBox(288,144,334,264,12,INK,247);
+    drawText(303,146,1,GOLD,name,162);
+    drawText(-539,152,0,TEAL,kind,139);
+}
+
+void dfFriendLead(const Game *g,const char *name) {
+    touchButton(20,414,252,61,name,A);
+    if (g->p.braid) touchButton(278,414,184,61,"Finders",SPRINT);
+    touchButton(468,414,152,61,"Close",B);
+}
+
+static void companionLinks(const Game *g) {
+    bool finders = g->p.braid;
+    touchButton(20,414,finders ? 198 : 294,61,"Notes",START);
+    if (finders) touchButton(224,414,194,61,"Finders",SPRINT);
+    touchButton(finders ? 424 : 320,414,finders ? 196 : 300,61,"Close",B);
+}
+
+void dfPetNotes(const Game *g,int current,int next) {
+    int w = g->p.braid ? 192 : 298;
+    if (next>=0)
+        touchButton(20,414,w,61,current<0 ? "Show a trick" : current==next ? "Again" : "Next trick",X);
+    if (g->p.braid) touchButton(218,414,198,61,"Finders",SPRINT);
+    touchButton(626-w,414,w-6,61,"Back",B);
+}
+
+void dfLodgerCommands(const Game *g,int pet) {
+    if (petFindable(&g->p,pet)) touchButton(20,345,292,61,"Show me the way",A);
+    touchButton(320,345,300,61,"Say hello",X);
+    companionLinks(g);
+}
+
+void dfPetCommands(const Game *g,const char *first) {
+    const Save *p = &g->p;
+    int k = g->row, treat = k==HARE ? STARBLOOM : TROUT;
+    bool guard = k==BELLWING && watchesTown(p), grown = k==BELLWING && (p->hop&STOOD_TALL);
+    char food[80];
+    if (guard) drawText(303,304,0,TEAL,"Guards the bell",290);
+    if (first) drawText(303,guard ? 322 : 304,0,MUTED,first,295);
+    else if (bond(p,k)>=5) snprintf(food,sizeof food,"Play");
+    else if (!stock(p,treat))
+        snprintf(food,sizeof food,"Find %s",k==HARE ? "blooms" : "trout");
+    else snprintf(food,sizeof food,"Give %s  %d",item(treat)->name,stock(p,treat));
+    int count = 1+!guard+!first+grown;
+    int pitch = 606/count, x = 20;
+    if (!guard) {
+        const char *action = !following(p,k) ? "Come with me" : p->flags&DEED ? "Rest at home" :
+                             k==HARE ? "Rest at the burrow" : "Rest by the bell";
+        touchButton(x,345,pitch-6,61,action,A);
+        x += pitch;
+    }
+    if (!first) {
+        touchButton(x,345,pitch-6,61,food,X);
+        x += pitch;
+    }
+    touchButton(x,345,pitch-6,61,"Nickname",Y);
+    if (grown) touchButton(x+pitch,345,pitch-6,61,cinderGrown(p) ? "Be little" : "Be big",SHOT);
+    companionLinks(g);
+}

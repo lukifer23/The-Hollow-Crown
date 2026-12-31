@@ -302,6 +302,30 @@ vertex QOut quadV(QIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     }
     return o;
 }
+// The window keeps its aspect and follows the same optical center as
+// the live model. Extend its woven wall into the unsheltered part of a
+// landscape display. Only the fitting-room pipeline pays for this pass.
+fragment float4 studioF(QOut in [[stage_in]],texture2d<float> tex [[texture(0)]],
+                        sampler smp [[sampler(0)]],constant U &u [[buffer(0)]]) {
+    float4 window = tex.sample(smp,in.uv);
+    float2 p = in.uv*float2(288,480)-float2(8,0);
+    float2 q = p-float2(132,205);
+    float2 lattice = float2((p.x+q.y*.75)/48,(p.x-q.y*.75)/48);
+    float2 seam = abs(fract(lattice+.5)-.5);
+    float edge = min(seam.x,seam.y)*38.4;
+    float weave = 1-smoothstep(.15,.55+max(.1f,fwidth(edge)),edge);
+    float2 bead = float2((seam.x-seam.y)*24,(seam.x+seam.y)*32);
+    float shine = 1-smoothstep(.8f,3.2f,length(bead));
+    float rim = exp2(-dot(q,q)/56000.f);
+    float3 wall = mix(float3(.040,.064,.129),float3(.105,.168,.263),saturate(1-p.y/510));
+    wall += weave*float3(.037,.042,.052)+shine*float3(.27,.195,.097);
+    wall += float3(.092,.048,.019)*rim;
+    float3 result = mix(wall,window.rgb,window.a);
+    float2 sun = (p-float2(132,188))*float2(.012,.010);
+    result += float3(.048,.023,.008)*exp2(-dot(sun,sun))*window.a;
+    return float4(result,1);
+}
+
 fragment float4 quadF(QOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                       sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
     if (in.box.z > 0) {

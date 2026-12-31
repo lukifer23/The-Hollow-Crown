@@ -118,14 +118,16 @@ The arguments are route, unique marker, ticks before, ticks starting
 at the marker and frames per game second. The game runs at 60 ticks
 per second. Each directory in `build/motion` contains a silent MP4,
 a measurement CSV, hashes of the original BGRA frames and a replay log.
-The host renders 30 preceding ticks where available to let streamed
-cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
+The comparison suite pairs a cold road arrival with three continuous
+clips. The host normally renders 30 preceding ticks where available to
+let streamed cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
 `REVIEW_LOSSLESS=1` to encode RGB losslessly for image analysis.
 The script checks decoded length and requires the whole journey to finish.
 
 `tools/ios/motion.py` accepts a 60 Hz directory and its 120 Hz partner.
-It compares the complete source frames and presentation state at every
-common tick. Use `--continuous` only for uninterrupted movement. It
+It compares complete source frames, the presentation state, plant and
+triangle counts, shadow triangles and total terrain uploads at every
+common tick. It also rejects a second country upload in one tick. Use `--continuous` only for uninterrupted movement. It
 rejects adjacent RGB repeats and camera steps over 0.32 m per tick
 scaled to the sample rate. Encoding and readback are offline. Measure
 real frame delivery separately.
