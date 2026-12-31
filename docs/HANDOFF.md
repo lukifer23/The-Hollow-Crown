@@ -2,13 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.108 · Keeping What Matters](archive/releases/1.108.md). Long-Road-1.108.tar.gz. 93 stories, 64 jobs. [A sharper morning](gallery/steady.md).
+**Released** [1.109 · Finding the Way Home](archive/releases/1.109.md). Long-Road-1.109.tar.gz. 93 stories, 64 jobs. [The first morning](gallery/wayhome.md).
 
-**Next** [1.109 · Finding the Way Home](ROADMAP.md#the-final-forging), VIII.e. Then 1.110 and the rest of the Master’s Touch.
+**Next** [1.110 · A Second Pair of Eyes](ROADMAP.md#the-final-forging), I.f. Start with the oldest of the 134 places that were only sampled.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
+
+* **From 1.109** VIII.e closed for first words, returning, who asked and quiet spells. [welcome.c](../src/game/welcome.c) holds the lines. A quiet spell is measured by experience, coins and place. The half-minute autosave isn’t progress. Unaided people remain under VIII.d and XI.d.
 
 * **From 1.108** X.b closed. Autosaves are written on a second thread. [Read the rules](architecture/storage.md#while-the-ink-dries) before adding a function that opens the save folder. A rule that compiles C straight into a program has to name its headers, and [stale.py](../tests/stale.py) checks.
 

@@ -10,7 +10,7 @@ Going visiting? Follow the needle through the door. Inside, look for the person 
 
 ### Lost your place?
 
-Press **Start → R2** for **What was I doing?** It tells you where you are and what you're following. If you took a side road, look for the name of the pin or friend you picked. You can put your feet up here as long as you like.
+Press **Start → R2** for **What was I doing?** It tells you where you are and what you're following. The yellow note is the one that started your story, signed by whoever asked. If a page is too full for it, press **Y**. If you took a side road, look for the name of the pin or friend you picked. You can put your feet up here as long as you like.
 
 * **Y** asks for help. Want just the next step? Press **Y** again. On that page, **A** asks for walking lights when there's a trip to follow. This works even in Explorer. At home with a finished story, you can ask for the way out. Look for **Back to Brindlewick** at the door. **Y** brings back your note.
 * **B** goes back to Pause. Try **Field notes** to look up a button. Use **Left / Right** to turn the page. [How you grow](skills.md#how-you-grow) explains your level and the skill you’re using.

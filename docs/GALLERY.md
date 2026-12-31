@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Finding the Way Home](gallery/wayhome.md) | The first words of the morning, and the note that says who asked. |
 | [The Engineer’s Review](gallery/steady.md) | The market cross at full width, and what Iris hung up in her wagon. |
 | [A Life Well Lived](gallery/pond.md) | A pond with a duck, a trout for lunch and a basket from Iris. |
 | [Treasures Worth Finding](gallery/number-nine.md) | A giant’s frying pan, a jar of star jam, four pairs of weapons and one more point of Defense. |
