@@ -106,6 +106,11 @@ static void highWindow(void) {
 void westRoom(void) {
     Decor decor={0xf0c791,0x427274,DESK_EDGE,0xa65e3c};
     roomShell(&decor,7,7);
+    doorway2(7,7,WEST_ROOM);
+    Face way=inside(SOUTH_WALL,7,7);
+    painting(&way,-3.1f,1.72f,.58f,.74f,1,HONEYPINE);
+    painting(&way,-4.75f,1.86f,.44f,.56f,2,BRASSY);
+    painting(&way,4.55f,1.78f,.62f,.78f,0,DESK_EDGE);
     highWindow();
     shelfClock(4.23f,5.35f);
     kitchen();

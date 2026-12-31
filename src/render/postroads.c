@@ -2,6 +2,7 @@
 #include "dungeon.h"
 #include "expression.h"
 #include "interface.h"
+#include "joinery.h"
 #include "rig.h"
 #include "thicket.h"
 
@@ -45,8 +46,19 @@ void officeRoom(void) {
         const float x = k & 1 ? w : -w, z = k & 2 ? d : -d;
         box3(x * .975f, 0, z * .975f, .17f, high, .17f, TIMBER);
     }
+    for (int i = 0; i < 16; i++) { // Boards overhead, and somebody has pasted old envelopes over the draughts
+        const float z = -d + (i + .5f) * d / 8;
+        box3(0, high, z, w, .06f, d / 16 - .012f, shade(TIMBERLIT, .62f + .1f * speck(i + 40)));
+    }
+    box3(0, high + .07f, 0, w, .04f, d, TIMBER);
+    for (int i = 0; i < 9; i++) {
+        const float x = -4.8f + 1.2f * i, z = -4.4f + 8.4f * speck(i + 70), turn = .8f * speck(i + 80) - .4f, c = .3f * cosf(turn), s = .3f * sinf(turn);
+        quad((V){x - c - .6f * s, high - .004f, z - s + .6f * c}, (V){x + c - .6f * s, high - .004f, z + s + .6f * c}, (V){x + c + .6f * s, high - .004f, z + s - .6f * c}, (V){x - c + .6f * s, high - .004f, z - s - .6f * c}, i % 3 ? PLASTERDIM : 0xc9b2d0);
+        ball((V){x, high - .01f, z}, .05f, waxes[i % POST_COLORS]);
+    }
     for (int i = -1; i <= 1; i++)
         box3(3.6f * i, high - .24f, 0, .13f, .24f, d, TIMBER);
+    doorway2(w, d, SORTING_ROOM);
     // The front door, and a mat
     box3(0, 0, -d + .07f, .75f, 1.95f, .07f, TIMBER);
     box3(0, 0, -d + .13f, .6f, 1.8f, .07f, POSTBLUE);

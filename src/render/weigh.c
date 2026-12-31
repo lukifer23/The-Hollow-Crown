@@ -99,6 +99,7 @@ static void liftFrame(void) {
 void weighRoom(void) {
     const Decor room = {0xe1bc92, PATINA, ROPE, 0x98664c};
     roomShell(&room, 9, 9);
+    doorway2(9, 9, WEIGH_HOUSE);
     // Clerestory and thick green glass looking up into the pans.
     const Glazing tiles = {0xd79256, OXIDE, WATERGLASS, PATINA, true};
     for (int s = 0; s < 4; s++) {
