@@ -1,3 +1,4 @@
+#include "warning.h"
 #include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "awning.h"
@@ -902,7 +903,8 @@ void travel(Game *g, Cmd c) {
     float rollCost = rollStamina(g);
     // A press during a quick cut waits for the edge to pass, however early it
     // came. The long techniques only remember a late one.
-    if (m->queueDodge && !(g->attack && forms[g->fight.action.form].duration <= 30))
+    bool early = m->queueDodge && iceHolds(g);
+    if (m->queueDodge && !early && !(g->attack && forms[g->fight.action.form].duration <= 30))
         --m->queueDodge;
     if ((c.hit & B) && !p->riding && !g->dodge) {
         m->queueDodge = 10;
@@ -932,7 +934,7 @@ void travel(Game *g, Cmd c) {
             g->fight.action.buffer = g->fight.action.queued = 0;
         }
     }
-    if (m->queueDodge && g->energy >= rollCost && !g->dodge && !g->attack && !p->riding && !g->y) {
+    if (m->queueDodge && !iceHolds(g) && g->energy >= rollCost && !g->dodge && !g->attack && !p->riding && !g->y) {
         m->queueDodge = 0;
         g->energy -= rollCost;
         g->fight.action.rollPaid = rollCost;

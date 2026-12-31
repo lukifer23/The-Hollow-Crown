@@ -16,6 +16,7 @@ typedef struct {
     int since, lead, swing, holds;
     bool stand;
     bool raised, tried, prepared, opening;
+    bool renew; // Casts again when the last one's used up. Off in the Low Crypt's table.
 } Practice;
 
 enum { EARLY, MEASURED, LATE, RUSH, ROLL, WRONG, LEARNED, FIXED, HABITS };

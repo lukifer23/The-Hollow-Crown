@@ -270,6 +270,7 @@ void voiceChecks(void);
 void oneLampChecks(void);
 void rivalChecks(void);
 void raceHer(void);
+void stylesTable(void);
 void oldFriendWalk(void);
 void housemateWalk(void);
 void housemateChecks(void);

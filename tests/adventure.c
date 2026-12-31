@@ -1602,6 +1602,8 @@ int main(int argc, char **argv) {
         if (!startRecording(late ? "moonlight.txt" : "partners.txt"))
             return 2;
         shopWindows(late);
+    } else if (argc == 3 && !strcmp(argv[2], "styles")) {
+        stylesTable();
     } else if (argc == 3 && !strcmp(argv[2], "fence")) {
         if (!startRecording("fence.txt"))
             return 2;

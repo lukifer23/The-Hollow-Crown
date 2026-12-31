@@ -25,6 +25,9 @@ bool rootsInTime(const Game *g, int n);
 // No cue before the blow, after the ice melts, or on a traveling shot.
 enum { NO_ICE_STEP, WAIT_FOR_ICE, ROLL_ON_ICE };
 int glassCue(const Game *g, int n);
+// A press this much too soon waits on the ice instead of missing the blow.
+#define ICE_LEAD 8
+bool iceHolds(const Game *g);
 
 // A opens the chest. L1 + A answers the fighter's prompt, even if
 // the foe is outside the six-step check for close combat. Keep the
