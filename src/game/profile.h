@@ -328,6 +328,7 @@ typedef struct {
     unsigned tackle, shoal[5];     // Whether you've met Fathom, and the longest of each new fish. See tackle.h.
     int boxTune;                   // On the musical box, counted from one
     unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.
+    unsigned rival; // The Captain's best cap, and what she thinks you'll do. See rival.h.
     unsigned ferryWalk; // Half a Ferry Ticket. Travel left to dry the ink on the last payment.
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.

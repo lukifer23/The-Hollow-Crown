@@ -30,9 +30,16 @@ static FieldLeaf growth(const Save *p, FieldInk *ink) {
         snprintf(ink->xp, sizeof ink->xp, "%d XP. At the limit.", p->xp);
     else if (level == 1 + MAX_XP / XP_PER_LEVEL)
         snprintf(ink->xp, sizeof ink->xp, "%d XP. %d to the limit.", p->xp, MAX_XP - p->xp);
-    else
-        snprintf(ink->xp, sizeof ink->xp, "%d XP. %d to next level.", p->xp,
-                 XP_PER_LEVEL - p->xp % XP_PER_LEVEL);
+    else {
+        // Only count down to a level that brings something with it.
+        int skill, next = nextGrowth(p, &skill);
+        if (next)
+            snprintf(ink->xp, sizeof ink->xp, "%d XP. %d to level %d.", p->xp,
+                     (next - 1) * XP_PER_LEVEL - p->xp, next);
+        else
+            snprintf(ink->xp, sizeof ink->xp, level >= markLevel(MARK_STEPS, 0) ? "%d XP. Every lesson learned."
+                                                                                   : "%d XP. Practice comes next.", p->xp);
+    }
     int ready = 0;
     bool all = true;
     for (int i = 0; i < SKILL_COUNT; ++i) {

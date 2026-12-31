@@ -236,6 +236,10 @@ void interact(Game *g, int i) {
     }
     if (p->riding)
         dismount(g);
+    if (i == BEST_CAP || i == ENSIGN_TICK) {
+        rivalVisit(g, i);
+        return;
+    }
     if (i == EAST_BARRICADE || i == STANDING_BLADE) {
         lampVisit(g, i);
         return;

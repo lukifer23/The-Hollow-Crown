@@ -177,6 +177,22 @@ void passWatch(void) {
     mark("graduated");
 }
 
+// The timed one, for somebody who's already got the four feathers.
+void raceHer(void) {
+    const int hp = g.p.hp;
+    go(-3.75f, -5.1f);
+    use(HOURGLASS);
+    assert(g.bout.running && !g.bout.remembers);
+    shoot(SHOT);
+    go(-1.15f, -.5f);
+    look(0, 1.5f, .176f);
+    sunfall(false);
+    blockWing(true);
+    shoot(R);
+    assert(!g.bout.running && g.p.bestBout && g.p.hp == hp);
+    waitTicks(52);
+}
+
 void sparWalk(void) {
     earnFeathers(true);
     wearReward(FEATHER_MAIL, "feather", "owl");

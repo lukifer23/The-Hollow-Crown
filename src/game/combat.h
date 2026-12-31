@@ -1,4 +1,5 @@
 #pragma once
+#include "rival.h"
 // Stable encounter keys are independent of rendering slots. The first
 // two legacy victories are kept in the original quest flags.
 enum { HOUND, WARDEN, COBBLE, LANTERN_MOTH, BRASS_OWL, CROWN_ROOK, STAR_HERON, SENTINEL, WISP, DROWNED_CAPTAIN,
@@ -108,10 +109,6 @@ static inline Foes foe(int n) {
     return 1ull << (n & (FOE_BITS - 1));
 }
 enum { CUT_MARK = 1, GUARD_MARK = 2, AIM_MARK = 4, SPARK_MARK = 8, GRADUATED = 15 };
-typedef struct {
-    int ticks, marks;
-    bool running, evaded;
-} Bout;
 enum { BOLT_ACT, KITES_ACT, ROOK_ACT, ACTS };
 enum { PARADE_BROWSE, PARADE_WON, PARADE_LOST, PARADE_RETIRED };
 enum { CLOCK_RUSH = 1, CLOCK_VOLLEY, CLOCK_WAVE };
@@ -177,6 +174,16 @@ typedef struct {
     int steady; // A big foe that has just been staggered keeps its feet for a while.
     Point recoil;
 } Enemy;
+typedef struct {
+    int ticks, marks;
+    bool running, evaded;
+    // The bout for old friends. See rival.c.
+    bool remembers, rail, second, puffed;
+    int feathers, breaths, watching, before, away, lull, flurry, perfect, hold, caught;
+    int used[HABITS_KNOWN];
+    int called, calledFor, guard;
+    Enemy pupil;
+} Bout;
 typedef struct {
     int owner, weapon, damage;
     float x, z, dx, dz, left, launch, rise;

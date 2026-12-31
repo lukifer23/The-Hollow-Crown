@@ -523,6 +523,7 @@ static void (*const checks[])(void) = {
     milestoneChecks,
     voiceChecks,
     oneLampChecks,
+    rivalChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {

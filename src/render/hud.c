@@ -432,7 +432,9 @@ static void hudPlay(Game *g) {
         if (g->target == READY_STAR && skyfulNow(g))
             action = "Whisper";
         if (g->target == HOURGLASS && g->bout.running)
-            action = "Stop rematch";
+            action = g->bout.remembers ? "Stop here" : "Stop rematch";
+        if (g->target == BEST_CAP || g->target == ENSIGN_TICK)
+            action = rivalAction(g, g->target);
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
             (g->target == WEST_BELL || g->target == EAST_BELL))
             action = "Listen to the bell";

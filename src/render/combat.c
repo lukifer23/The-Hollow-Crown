@@ -371,7 +371,10 @@ void foes(Game *g) {
         else if (winterFoe(i))
             winterBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, g->winterCold);
         else
-            opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
+            if (g->bout.remembers && def->kind == BRASS_OWL)
+                owl(e, (V){x, surface(a, x, z), z}, g->poseTime * DT, 1, g->bout.feathers);
+            else
+                opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)
@@ -745,10 +748,23 @@ void danger(const Game *g) {
         else if (g->patrol.wall)
             message = "Armour up";
     }
+    if (id == CAPTAIN && g->bout.remembers)
+        message = rivalBanner(g);
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
     rect(211, top, 218, 46, INK, 222);
     label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
-    if (id == CAPTAIN) {
+    if (id == CAPTAIN && g->bout.remembers) {
+        const Bout *b = &g->bout;
+        for (int j = 0; j < CAP_FEATHERS; ++j)
+            rect(222 + j * 33, top + 32, 29, 6, j < b->feathers ? GOLD : 0x435168, 255);
+        // Say what she's ready for, not just that she is.
+        int y = g->target >= 0 && g->notice ? 270 : 301;
+        rect(416, y, 206, 74, INK, 233);
+        label(-519, y + 6, 0, b->breaths == 1 ? GOLD : CREAM, "%s   %d", b->rail ? "Tick's breath" : "Breath", b->breaths);
+        label(-519, y + 40, 0, TEAL, b->watching ? "Not %s" : "Anything goes", habitWord(b->watching));
+        if (g->opt.guide && !g->notice && g->target < 0 && b->rail)
+            label(-320, 426, 0, CREAM, "L1 Guard     X Cut     R1 Spark     R2 Arrow");
+    } else if (id == CAPTAIN) {
         int marks = g->bout.running ? g->bout.marks : g->p.badges;
         for (int j = 0; j < 4; j++) {
             int bit = 1 << j;

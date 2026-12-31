@@ -126,7 +126,7 @@ bool validTrove(const Save *p) {
         return false;
     if (p->arms & ~(unsigned)ARMS_BITS || p->oddities & ~(unsigned)ODD_BITS || p->keeping & ~(unsigned)SET_BITS)
         return false;
-    if (!validLamp(p))
+    if (!validLamp(p) || !validRival(p))
         return false;
     for (int k = 0; k < ARMS; k++)
         if (wields(p, k) && !ownsArm(p, k))

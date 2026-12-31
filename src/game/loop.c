@@ -1260,6 +1260,8 @@ static void playTick(Game *g, Cmd c) {
         walkRill(g);
     if (p->area == HOURWELL && g->page == TALK)
         return;
+    if (g->bout.rail)
+        c = railCall(g, c);
     if (!combat(g, p->riding || rowing(g) ? (Cmd){0} : c))
         return;
     settleSteps(g);

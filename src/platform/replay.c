@@ -243,6 +243,10 @@ bool verifyRun(const Game *g, const char *name) {
     if (!strcmp(name, "onelamp"))
         return s.area == OWLHOLD && s.outfit == WARDEN_PLATE && longReady(&s) && lampTrail(&s) == OWL_CARVED && s.crypt == CRYPT_BITS &&
                completed(&s, Q_KEEPER) && s.xp >= 386 && s.xp == p->xp && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "oldfriend")) // Both ways of standing up to her, and home none the richer
+        return s.area == TRAINING && s.badges == GRADUATED && s.bestBout > 0 && stoodUp(&s) &&
+               (s.rival & (HELD_FLOOR | CALLED_FLOOR)) == (HELD_FLOOR | CALLED_FLOOR) && s.rival == p->rival &&
+               s.xp == p->xp && s.gold == p->gold && !g->bout.running && valid(p);
     if (!strcmp(name, "wayside")) // A walk, and nothing to show for it but a rest
         return s.area == FIELD && !s.xp && !s.gold && !s.flags && s.hp == 100 && valid(p) &&
                dist(s.x - sites[STOP_WIND_SEAT].x, s.z - sites[STOP_WIND_SEAT].z) < TALK_RANGE;

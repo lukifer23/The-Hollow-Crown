@@ -491,6 +491,14 @@ static void floodLayout(int area, float startZ, int chair) {
                 reached[mine] = true;
             g.p.winds = done, g.p.peak = calm;
         }
+        if (area == TRAINING) { // Once somebody's good enough for the best cap
+            const Save kept = g.p;
+            g.p.badges = GRADUATED, g.p.bestBout = 900, g.p.blades = 60;
+            int mine = occupied(&g, area, x, z, .32f) ? -1 : nearest(&g);
+            if (mine >= 0)
+                reached[mine] = true;
+            g.p = kept;
+        }
         if (area == HIGH_TIDE) { // While it's cross, and when it isn't
             const unsigned done = g.p.wave;
             g.p.wave = (SAW_PLUG * 2 - 1) | FED_PLUG;

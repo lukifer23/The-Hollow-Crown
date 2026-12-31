@@ -15,6 +15,8 @@ bool routed(int area) {
 bool siteStands(const Game *g, int i) {
     if (i == EAST_BARRICADE || i == STANDING_BLADE)
         return true;
+    if (i == BEST_CAP || i == ENSIGN_TICK)
+        return rivalReady(&g->p) && !g->parade.active;
     if (i >= FIRST_MILE)
         return !rowing(g);
     if (i == POND_LINE)

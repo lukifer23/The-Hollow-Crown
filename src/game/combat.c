@@ -164,6 +164,10 @@ void strike(Game *g, int n, int id, int amount) {
         e->flash = 10;
         impact(g, e->x, e->z, 1.18f, 0xffdc64, 1);
         g->sound = STEEL;
+        if (g->bout.remembers) {
+            rivalStruck(g, id);
+            return;
+        }
         if (id == SWORD && f->action.form == SUNFALL)
             onLesson(g, CUT_MARK);
         if (id == SWORD && f->action.form == RIPOSTE)
@@ -639,7 +643,9 @@ static void projectileStep(Game *g, Missile *b, float length) {
             impact(g, e->x, e->z, 1.52f, 0xffc64a, 2);
         }
         if (j == CAPTAIN && b->weapon == BOW) {
-            if (b->outsideRing)
+            if (g->bout.remembers)
+                ;
+            else if (b->outsideRing)
                 onLesson(g, AIM_MARK);
             else if (!(AIM_MARK & (g->bout.running ? g->bout.marks : p->badges)))
                 note(g, "Try an arrow outside the gold ring");

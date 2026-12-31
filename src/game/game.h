@@ -1474,8 +1474,9 @@ enum {
     STOP_HIGH_LOGS, STOP_FALL_REST, STOP_FALL_NETS, STOP_BOAT, STOP_CLAMP, STOP_RIDGE_WALL, STOP_PANS,
     STOP_WINCH_CART, STOP_WICK_REST, STOP_GULL_NETS, STOP_SALT_WASH, STOP_OX_CART, STOP_PASS_REST, STOP_NOTCH_SEAT,
     EAST_BARRICADE, STANDING_BLADE, // Whoever lit one lamp. See longwatch.h
+    BEST_CAP, ENSIGN_TICK, // The Captain's bout for old friends. See rival.h
     FIRST_MILE = STOP_RICK, LAST_MILE = STOP_NOTCH_SEAT,
-    LAST_SITE = STANDING_BLADE,
+    LAST_SITE = ENSIGN_TICK,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -2211,6 +2212,17 @@ bool longReady(const Save *p);
 bool holdsLongwatch(const Save *p);
 bool wardensPlate(const Save *p);
 bool validLamp(const Save *p);
+bool validRival(const Save *p);
+bool rivalReady(const Save *p);
+bool stoodUp(const Save *p);
+bool rivalBlocks(const Save *p, int area, float x, float z, float r);
+const char *habitWord(int kind);
+void rivalVisit(Game *g, int site);
+const char *rivalAction(const Game *g, int site);
+const char *rivalBanner(const Game *g);
+void rivalStruck(Game *g, int weapon);
+void rivalTick(Game *g);
+Cmd railCall(Game *g, Cmd c);
 int lampSite(const Save *p);
 bool lampOpen(const Save *p);
 const char *tornPage(Game *g);

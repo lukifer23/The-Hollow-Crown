@@ -111,6 +111,8 @@ void hare(V origin, float angle, float time, float size, float phase, float hop,
 void restingFriend(V cushion, float angle, float t, float size, int kind, int worn);
 void rook(const Enemy *e, V pos, float time);
 void coach(const Enemy *e, V pos, float time);
+void owl(const Enemy *e, V pos, float time, float scale, int cap); // No cap below zero
+void bestCap(V at, V up, V side, V front, float size, int feathers);
 typedef struct {
     float yaw, lie, sit, look, awake, joy, stride, pace;
 } WolfPose;
