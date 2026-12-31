@@ -1297,6 +1297,31 @@ bool cameraBlocked(int area, float x, float z, float height) {
         return true;
     return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }
+// Pillars, trunks and curtains that nobody can bump into still hide the traveler
+// when the lens goes behind them. tools/lens.py finds these half-metre squares.
+typedef struct {
+    short x, z;
+    unsigned char area, top; // Decimetres above the ground
+} LensPost;
+static const LensPost posts[] = {
+#include "lensposts.h"
+    {0, 0, 255, 0}};
+bool lensPost(int area, float x, float z, float height) {
+    static short first[AREAS + 1];
+    static bool ready;
+    if (!ready) {
+        for (int i = COUNT(posts) - 1, a = AREAS; a >= 0; a--) {
+            while (i > 0 && posts[i - 1].area >= a)
+                i--;
+            first[a] = i;
+        }
+        ready = true;
+    }
+    for (const LensPost *p = posts + first[area]; p->area == area && p->x * .5f < x + .36f; p++) // In order, west to east
+        if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top)
+            return true;
+    return false;
+}
 static bool sightline(int area, float x, float z, float u, float v, int except) {
     int n = (int)(dist(u - x, v - z) * 5) + 1;
     for (int i = 1; i < n; i++)

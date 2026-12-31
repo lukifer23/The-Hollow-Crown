@@ -261,7 +261,12 @@ static void sitter(const Game *g, int k) {
 void newsBubble(V at, float t) { // Somebody's got something to tell you
     float s = sinf(yaw), c = cosf(yaw);
     at.y += .05f * sinf(t * 2.4f);
-#define FACE(X, Y, D) (V){at.x + (X) * c - (D) * s, at.y + (Y), at.z - (X) * s - (D) * c}
+    // Never bigger in the picture than it is from four metres away. News can wait
+    // beside the lens without covering up whoever came to hear it.
+    float k = fminf(1, sqrtf((at.x - eye.x) * (at.x - eye.x) + (at.y - eye.y) * (at.y - eye.y) + (at.z - eye.z) * (at.z - eye.z)) / 4);
+    s *= k;
+    c *= k;
+#define FACE(X, Y, D) (V){at.x + (X) * c - (D) * s, at.y + (Y) * k, at.z - (X) * s - (D) * c}
     int first = nv;
     V rim[8]; // It always faces you, so it only needs a front
     for (int i = 0; i < 8; i++)
@@ -269,10 +274,10 @@ void newsBubble(V at, float t) { // Somebody's got something to tell you
     for (int i = 1; i < 7; i++)
         tri(rim[0], rim[i + 1], rim[i], 0xfff4d8);
     tri(FACE(-.12f, -.14f, 0), FACE(-.17f, -.34f, 0), FACE(.02f, -.17f, 0), 0xfff4d8);
-    for (int k = -1; k <= 1; k++) {
-        float up = .03f * fmaxf(0, sinf(t * 5 - k));
-        V a = FACE(.13f * k - .035f, up - .035f, .02f), b = FACE(.13f * k + .035f, up - .035f, .02f), d = FACE(.13f * k + .035f, up + .035f, .02f),
-          e = FACE(.13f * k - .035f, up + .035f, .02f);
+    for (int i = -1; i <= 1; i++) {
+        float up = .03f * fmaxf(0, sinf(t * 5 - i));
+        V a = FACE(.13f * i - .035f, up - .035f, .02f), b = FACE(.13f * i + .035f, up - .035f, .02f), d = FACE(.13f * i + .035f, up + .035f, .02f),
+          e = FACE(.13f * i - .035f, up + .035f, .02f);
         quad(e, d, b, a, 0xb0563c);
     }
     aglow(first);

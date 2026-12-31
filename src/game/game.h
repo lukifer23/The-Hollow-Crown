@@ -4194,6 +4194,7 @@ void growthFromXP(Game *g, int before);
 float ground(float x, float z);
 float surface(int area, float x, float z);
 bool cameraBlocked(int area, float x, float z, float height);
+bool lensPost(int area, float x, float z, float height);
 bool visibleSite(const Game *g, float x, float z, int site);
 float road(float z);
 bool solid(int area, float x, float z, float r);

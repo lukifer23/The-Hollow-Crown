@@ -692,6 +692,7 @@ void updateCamera(Game *g, bool snap) {
         if (market)
             limit = fminf(limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
         if (cameraBlocked(p->area, x, z, y - h) ||
+            (d > .9f && lensPost(p->area, x, z, y - h)) ||
             (p->area == FIELD && y - h < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, y - h))) ||
             (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
             (!outside(p->area) && p->area != TRAINING &&

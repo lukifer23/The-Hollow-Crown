@@ -206,6 +206,8 @@ build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
 build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c tests/catalogues.h src/render/textflow.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
+build/lens: $(native_game) tests/lens.c tests/everywhere.h tests/catalogues.h tests/dragonroads.h tests/pilot.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=hud -o $@
 build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h tests/dragonroads.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
 build/sights: $(native_game) tests/sights.c tests/tells.h tests/callview.h src/game/warning.h tests/longnames.h tests/catalogues.h tests/charge.h tests/pilot.h

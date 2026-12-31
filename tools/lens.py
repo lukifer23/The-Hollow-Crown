@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Find what hides the traveler from the camera.
+
+  tools/lens.py build/lens SEED SPOTS          Count hidden views everywhere.
+  tools/lens.py build/lens SEED SPOTS --learn  Add what was found to src/game/lensposts.h.
+
+A learned square only counts for the spots it was learned from until another
+seed agrees. Always finish on a seed that hasn't been learned."""
+import collections
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+TABLE = pathlib.Path(__file__).parent.parent / "src/game/lensposts.h"
+PARTS = 4
+
+
+def sweep(probe, seed, spots):
+    env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy",
+               SEED=str(seed), SPOTS=str(spots), PARTS=str(PARTS))
+    found, places = [], {}
+    with tempfile.TemporaryDirectory() as home:
+        jobs = [subprocess.Popen(
+            [os.path.abspath(probe), "--hidden", "--width", "640", "--bench", f"{home}/{i}", "--frames", "10"],
+            env=dict(env, PART=str(i)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            for i in range(PARTS)]
+        for job in jobs:
+            for line in job.communicate()[0].splitlines():
+                f = line.split(maxsplit=4) if line.startswith("AREA") else line.split()
+                if line.startswith("HID "):
+                    found.append((int(f[1]), *map(float, f[2:])))
+                elif line.startswith("AREA "):
+                    places[int(f[1])] = (int(f[2]), int(f[3]), f[4])
+            assert job.returncode == 0, f"The sweep stopped early, {job.returncode}"
+    return found, places
+
+
+def posts():
+    return {(int(a), int(x), int(z)): int(top)
+            for x, z, a, top in re.findall(r"\{(-?\d+), (-?\d+), (\d+), (\d+)\}", TABLE.read_text())}
+
+
+def learn(found):
+    table = posts()
+    for area, _, _, _, _, near, x, z, high in found:
+        if near < .75:
+            continue  # Right at their back. The lens is already as close as it goes.
+        at = area, round(x * 2), round(z * 2)
+        table[at] = max(table.get(at, 0), min(250, int(high * 10) + 4))
+    rows = [f"{{{x}, {z}, {a}, {top}}}," for (a, x, z), top in sorted(table.items())]
+    lines = ["    " + " ".join(rows[i:i + 6]) for i in range(0, len(rows), 6)]
+    TABLE.write_text("// Found by tools/lens.py. Half metres east and south, area, decimetres high.\n" +
+                     "\n".join(lines) + "\n")
+    print(len(table), "posts")
+
+
+if __name__ == "__main__":
+    found, places = sweep(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
+    seen = sum(v for v, _, _ in places.values())
+    print(f"{len(found)} hidden of {seen} views in {len(places)} places")
+    for area, n in collections.Counter(f[0] for f in found).most_common(8):
+        print(f"  {places[area][2]}: {n} of {places[area][0]}")
+    if "--learn" in sys.argv:
+        learn(found)
