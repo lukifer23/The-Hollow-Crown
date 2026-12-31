@@ -70,7 +70,10 @@ static Save under(int start) {
 static bool letIn(int area, Save *in) {
     for (int start = 0; start <= 10; start++) {
         const Save base = under(start);
-        for (size_t at = 0; at + sizeof(unsigned) <= sizeof(Save); at += sizeof(unsigned))
+        for (size_t at = 0; at + sizeof(unsigned) <= sizeof(Save); at += sizeof(unsigned)) {
+            // A pin on the map opens nothing, and its yes or no can only be one or the other.
+            if (at + sizeof(unsigned) > offsetof(Save, flagsOnMap) && at < offsetof(Save, flagsOnMap) + sizeof base.flagsOnMap)
+                continue;
             for (int n = 0; n < 32; n++)
                 for (int whole = 0; whole < 2; whole++) {
                     unsigned k;
@@ -82,6 +85,7 @@ static bool letIn(int area, Save *in) {
                     if (standing(area, in))
                         return true;
                 }
+        }
     }
     return false;
 }
