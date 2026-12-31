@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.119](archive/releases/1.119.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, level with 1.109 after ten passes of new rooms, clutter and stories. No play frame reached 60 ms.
+
 [1.109](archive/releases/1.109.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, in line with 1.107. The longest waits were saves in the foreground.
 
 [1.108](archive/releases/1.108.md#before-and-after) · The same cuts of the opening and Lamp with saves in the foreground and the background, on the original and second. [53,207 earlier saves](archive/releases/1.108.md#how-often-it-froze) show how often the card is slow. Journeys timed with `--save-times` still save in the foreground, so their saves compare with older rows and their hitches are worse than a player’s.
