@@ -1103,6 +1103,19 @@ static void lens(GLuint id, int a) {
         hazeOver(id, .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
         return;
     }
+    if (a == VAULT || a == HUSH || a == RILL || a == ARCHIVE) { // As long as the Ashen halls, below
+        if (a == RILL)
+            hazeOver(id, .08f, .21f, .28f, 58);
+        else if (a == ARCHIVE)
+            hazeOver(id, .22f, .13f, .24f, 56);
+        else
+            hazeOver(id, .15f, .15f, .3f, 58);
+        return;
+    }
+    if (a == UNDERGLASS) {
+        hazeOver(id, .06f, .24f, .3f, 78);
+        return;
+    }
     // The Ashen halls are 26 to 32 m long. The plain room air at the bottom is
     // solid at 32, so their far walls used to be black. These end past them.
     if (inPalace(a)) {
