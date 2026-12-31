@@ -1052,9 +1052,9 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_BUTTON) && s.picnic == p->picnic &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && completed(&s, Q_ADDRESS) && s.parcels == p->parcels &&
                s.parcels == (BOTH_LABELS | INN_FIRST | NEW_PLATE | BOTH_FITTED | TRADE_SENT | RETURN_BOUGHT) &&
-               // The present by the road is sky glass. Going round Len on his way
-               // makes it a second later. It was a Starbloom before that. One goes to Talla.
-               s.herbs == 3 && s.glass == 10 && s.honey == 1 && !s.fish && s.tea == 1 &&
+               // Thirteen Starblooms and sky glass, after one goes to Talla. Which
+               // of the two a present by the road is goes by the minute.
+               s.herbs + s.glass == 13 && s.honey == 1 && !s.fish && s.tea == 1 &&
                s.herbs == p->herbs && s.glass == p->glass && s.honey == p->honey && s.fish == p->fish &&
                s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
                s.convoy == (DRIVER_NOTE | DRIVER_CUP | FINISHED_ON_GUARD | 7 * RED_ROAD | 7 * RED_SMOOTH |

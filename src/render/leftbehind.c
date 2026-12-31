@@ -257,10 +257,10 @@ static void cot(const Face *f, float u, Color c) { // Not everybody who lived in
     for (int i = 0; i < 6; i++) // How tall, every birthday. It stops at six
         facing(f, u + .6f, .82f + .13f * i, .11f, .09f - .03f * (i % 2), .016f, CHALKY);
     facing(f, u + .5f, .78f, .11f, .013f, .75f, CHALKY);
-    block(f, u - .5f, 1.15f, .02f, .24f, .32f, .015f, 0xf6ecd2);
-    limb(upon(f, u - .5f, 1.33f, .05f), upon(f, u - .5f, 1.33f, .062f), .09f, .09f, 7, 0xffb84a);
+    block(f, u - .5f, 1.15f, .075f, .24f, .32f, .015f, 0xf6ecd2); // Clear of the paneling
+    limb(upon(f, u - .5f, 1.33f, .1f), upon(f, u - .5f, 1.33f, .117f), .09f, .09f, 7, 0xffb84a);
     for (int i = 0; i < 6; i++)
-        tri(upon(f, u - .5f + .1f * sinf(i * PI / 3 - .2f), 1.33f + .1f * cosf(i * PI / 3 - .2f), .058f), upon(f, u - .5f + .1f * sinf(i * PI / 3 + .2f), 1.33f + .1f * cosf(i * PI / 3 + .2f), .058f), upon(f, u - .5f + .16f * sinf(i * PI / 3), 1.33f + .16f * cosf(i * PI / 3), .058f), 0xe8783c);
+        tri(upon(f, u - .5f + .1f * sinf(i * PI / 3 - .2f), 1.33f + .1f * cosf(i * PI / 3 - .2f), .113f), upon(f, u - .5f + .1f * sinf(i * PI / 3 + .2f), 1.33f + .1f * cosf(i * PI / 3 + .2f), .113f), upon(f, u - .5f + .16f * sinf(i * PI / 3), 1.33f + .16f * cosf(i * PI / 3), .113f), 0xe8783c);
 }
 static void lockwork(const Face *f, float u, Color c) { // Two of three. Whoever it was went to look for the last
     block(f, u, .7f, .03f, .92f, .72f, .06f, 0x5a4a5c);

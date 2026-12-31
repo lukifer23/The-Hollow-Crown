@@ -185,6 +185,11 @@ static int route(Search *s, Footmap m, int x, int z, int u, int v, int limit, co
     return 0;
 }
 
+// Is it a straight walk from here to somewhere you could touch it?
+static bool withinReach(const Save *p, Point a, Point to) {
+    float d = gap(a, to), part = d > .78f ? (d - .78f) / d : 0;
+    return !part || gradeLine(p->area, a, (Point){a.x + (to.x - a.x) * part, a.z + (to.z - a.z) * part}, p->riding ? .51f : .34f, false);
+}
 static bool joinPath(const Game *g, Point point, Point other, bool start, int *u, int *v,
                      bool downhill, bool mindful) {
     const Save *p = &g->p;
@@ -202,6 +207,9 @@ static bool joinPath(const Game *g, Point point, Point other, bool start, int *u
                 if (score >= best)
                     continue;
                 if (start && !gradeLine(p->area, point, a, p->riding ? .49f : .32f, downhill))
+                    continue;
+                // Finish where there's a way to walk the rest, if there's anywhere like that
+                if (!start && !withinReach(p, a, point) && (score += 2) >= best)
                     continue;
                 if (mindful && (barred(g, a, berth(p)) || (start && !openLine(g, point, a, berth(p) - .04f))))
                     continue;
@@ -532,7 +540,7 @@ static bool linkLeg(const Game *g, GuidePath *t, Point from, int x, int z, int u
             // On a steep face, a cross-slope shortcut can climb faster
             // than either of the certified headings on its perimeter.
             Point a = spot(m, prev.x, prev.z);
-            while (edge > index + 1 && ((t->area == FIELD && !footLine(FIELD, a, target, .49f)) ||
+            while (edge > index + 1 && (!footLine(t->area, a, target, t->area == FIELD ? .49f : .41f) ||
                                         (g && !openLine(g, a, target, berth(&g->p))))) {
                 edge = index + (edge - index) / 2;
                 next = path.at[edge];
@@ -748,6 +756,10 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         if (!waypoint(g, next))
             return false;
         *remaining = gap(at, *next);
+        // In a tight corner that isn't on the map. Lead them out of it
+        Point out;
+        if (!outside(p->area) && p->area != STARLESS && p->area != LEDGER && nextStep(p->area, at, *next, .32f, &out))
+            *next = out;
         return true;
     }
     while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < (windy ? .62f : 1.4f) &&
@@ -765,8 +777,8 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         *remaining += gap(t->bends[i - 1], t->bends[i]);
     // The map leaves out a gap that's only just wide enough, like the one to the
     // cottage's back door. Once there's a straight way in, don't call them back
-    float body = p->riding ? .49f : .32f;
-    bool straightIn = gap(at, to) < 4.5f && gap(t->bends[t->count - 1], to) > .78f && gradeLine(p->area, at, to, body, false) &&
+    const float body = p->riding ? .49f : .32f;
+    bool straightIn = gap(at, to) < 4.5f && gap(t->bends[t->count - 1], to) > .78f && withinReach(p, at, to) &&
                       (!t->mindful || openUpTo(g, at, to, body - .02f));
     if (straightIn || (t->next + 1 == t->count && *remaining < .78f)) {
         *next = to;

@@ -414,6 +414,9 @@ static const Task *openGate(const Save *p, const Task *task) {
     // Over boats that haven't come down. What brings them down is the next thing to do there.
     if (p->area == MARCH && (p->march & ENTERED_MARCH) && task->site >= 0 && sites[task->site].area == MARCH && beyondBoats(p, sites[task->site].x, sites[task->site].z))
         return &marchChapter(p)->task;
+    // Nor over the water in the Underfair, until the two baskets have let the bridge down
+    if (p->area == UNDERFAIR && (p->amber & HEARD_IRIS) && !(p->amber & FAIR_SPAN) && task->site >= 0 && sites[task->site].area == UNDERFAIR && sites[task->site].z > -3.6f)
+        return &amberChapter(p)->task;
     return task;
 }
 

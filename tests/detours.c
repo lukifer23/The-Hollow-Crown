@@ -62,6 +62,68 @@ static void tryOut(const char *name, Game *g, const float *box, int pairs) {
     through += bad, unplanned += none;
     printf("%-28s %4d pairs, %d through something, %d with no way\n", name, pairs, bad, none);
 }
+// Follow the needle, and only the needle, to everything there is. Somebody who
+// starts in a corner behind the furniture that nobody could be in doesn't count.
+static void everything(Save p, int tries) {
+    static Game g;
+    int walks = 0, never = 0, things = 0;
+    for (int a = 0; a < AREAS; a++) {
+        // Three places where the way is a jump, a boat or a raft
+        if (a == STARLESS || a == KITE_SEA || a == TRAINING || a == LEDGER || a == GLASS_COAST)
+            continue;
+        const bool open = a == FIELD;
+        for (int i = 0; i <= LAST_SITE; i++) {
+            if (!couldBeIn(i, a))
+                continue;
+            p.area = a, p.riding = 0;
+            p.x = sites[i].x, p.z = sites[i].z;
+            resume(&g, p);
+            g.p = p;
+            g.page = PLAY;
+            g.pin = 0;
+            if (!siteStands(&g, i))
+                continue;
+            followSpot(&g, i);
+            Site s = liveSite(&g, i);
+            if (goal(&g)->site != i || s.area != a)
+                continue;
+            things++;
+            for (int k = 0; k < tries; k++) {
+                const float w = places[a].width, d = places[a].depth;
+                const float box[] = {open ? s.x - 40 : -w, open ? s.x + 40 : w, open ? s.z - 40 : -d, open ? s.z + 40 : d};
+                Point from, to;
+                float left;
+                if (!somewhere(&g, box, &from) || (open && !inCountry(from.x, from.z, 0)))
+                    continue;
+                g.p.x = from.x, g.p.z = from.z;
+                g.guide = (GuidePath){0};
+                int step = 0, most = open ? 30000 : (int)((w + d) * 80);
+                for (; step < most && g.p.area == a && nearest(&g) != i; step++) {
+                    if (!guideTurn(&g, &to, &left) || (!step && !g.guide.found))
+                        break;
+                    float far = dist(to.x - g.p.x, to.z - g.p.z);
+                    if (far < .001f)
+                        break;
+                    g.p.yaw = atan2f(to.x - g.p.x, to.z - g.p.z);
+                    moveTraveler(&g, (to.x - g.p.x) * .06f / far, (to.z - g.p.z) * .06f / far);
+                    g.tick++;
+                }
+                if (!step && nearest(&g) != i)
+                    continue;
+                walks++;
+                int first = nearest(&g); // Somebody can be standing nearer, and they're offered first
+                bool beside = first >= 0 && actorIndex(first) >= 0 && dist(g.p.x - s.x, g.p.z - s.z) < TALK_RANGE;
+                if (first != i && !beside && g.p.area == a) {
+                    never++;
+                    printf("  Never got to %s in %s, from %.2f %.2f. Stopped at %.2f %.2f, sent to %.2f %.2f\n", s.name, places[a].name, from.x, from.z, g.p.x, g.p.z, to.x, to.z);
+                }
+            }
+        }
+    }
+    printf("%d walks to %d things, %d never arrived\n", walks, things, never);
+    fflush(stdout);
+    assert(things > 900 && walks > things * tries / 2 && !never);
+}
 void detourChecks(void) {
     static Game g;
     const Save full = beenEverywhere();
@@ -106,6 +168,9 @@ void detourChecks(void) {
         resume(&g, p);
         tryOut(names[area], &g, box, 60);
     }
+    Save across = full;
+    across.amber |= FAIR_SPAN; // The rest of what they've done doesn't include the bridge
+    everything(across, getenv("DETOURS") ? 40 : 5);
     // The end of the ravine wall used to leave room to slide in behind the rock
     assert(solid(CINDER_CUT, -10.35f, 13.67f, .28f) && !solid(CINDER_CUT, -8, 12.6f, .32f));
     // Wherever Claude's asleep, somebody can walk up and stroke him. On top of
@@ -128,7 +193,7 @@ void detourChecks(void) {
         assert(open > 8 && seen == open);
     }
     // Past the end of the table to the cottage's back door, from anywhere, and never turned round
-    for (int k = 0; k < 24; k++) {
+    for (int k = 0; k < 400; k++) {
         Save in = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = HOME};
         in.hold = full.hold;
         const float inside[] = {-3, 4.5f, -3, 3.6f};

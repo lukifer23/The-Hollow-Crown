@@ -217,8 +217,8 @@ static void hatRoom(void) {
         facing(&north, u, 1.76f, .1f, .1f, tall, 0xd08058);
         facing(&north, u, 1.76f + tall, .1f, .125f, .05f, LINEN);
         facing(&north, u + .165f, 1.76f, .1f, .008f, tall, LINEN); // As tall as this
-        tri(upon(&north, u - .1f, 2.24f, .1f), upon(&north, u + .1f, 2.24f, .1f), upon(&north, u, 2.45f, .1f), gay[i * 2]);
-        ball(upon(&north, u, 2.47f, .11f), .035f, LINEN);
+        tri(upon(&north, u - .1f, 2.24f, .115f), upon(&north, u + .1f, 2.24f, .115f), upon(&north, u, 2.45f, .115f), gay[i * 2]);
+        ball(upon(&north, u, 2.47f, .125f), .035f, LINEN);
     }
     // Tea
     table(4.4f, -2.6f, .8f, .6f, .76f, HONEYPINE);

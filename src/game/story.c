@@ -54,9 +54,10 @@ int nearest(Game *g) {
         if(dist(s.x-p->x,s.z-p->z)<best && visibleSite(g,p->x,p->z,visit)) return visit;
     }
     // The same for whoever the arrow's sending you to, if you've come right up
-    // and you're looking at them. They might have stopped beside a rabbit.
+    // and you're looking at them. They might have stopped beside a rabbit. And
+    // for a thing, when somebody's standing next to it with something to say.
     int sent = showNeedle(g) ? goal(g)->site : -1;
-    if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p->area) && siteStands(g, sent)) {
+    if (sent >= 0 && sent < SITES && couldBeIn(sent, p->area) && siteStands(g, sent)) {
         Site s = liveSite(g, sent);
         float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
         if (s.area == p->area && d < 1.3f && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d && visibleSite(g, p->x, p->z, sent))

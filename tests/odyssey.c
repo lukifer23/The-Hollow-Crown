@@ -745,8 +745,13 @@ void pondAfterBreakfast(void) {
 void flowersAfterBreakfast(void) {
     Save back;
     assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
-    assert(wornDepth(&back, CRAFT) == 2 && back.herbs >= 3 && back.cordial < 99);
+    assert(wornDepth(&back, CRAFT) == 2 && back.cordial < 99);
     leaveBreakfast(&back);
+    int gathered = 0;
+    for (int bush = HERB2; g.p.herbs < 3 && bush <= HERB3; bush++) // Three to a cordial. Pick what's missing
+        if (!(g.p.picked & 1 << (bush - HERB1)))
+            trailTo(sites[bush].x, sites[bush].z + .9f), use(bush), gathered++;
+    assert(g.p.herbs == back.herbs + gathered && g.p.herbs >= 3);
     press(SELECT);
     press(RIGHT);
     press(Y);
@@ -767,7 +772,7 @@ void flowersAfterBreakfast(void) {
     press(SELECT);
     assert(g.page == PLAY);
     resumeTrip();
-    assert(g.p.herbs == back.herbs - 3 && g.p.honey == back.honey && g.p.cordial == back.cordial + 1);
+    assert(g.p.herbs == back.herbs + gathered - 3 && g.p.honey == back.honey && g.p.cordial == back.cordial + 1);
     assert(g.p.crafting == back.crafting + 5 && g.p.tracked == back.tracked &&
            g.p.sunMark == back.sunMark && g.p.moonMark == back.moonMark &&
            samePages(finishedStories(&g.p), finishedStories(&back)));
@@ -1487,7 +1492,8 @@ void odysseyWalk(void) {
     mark("allSeventyFive");
     press(B);
     press(B);
-    assert(g.p.glass == 10 && !g.p.tea);
+    // Which of the two a present by the road is goes by the minute
+    assert(g.p.glass + g.p.herbs == 13 && !g.p.tea);
     pearWalk(true);
     const int carriedGlass = g.p.glass;
     reached(Q_SUPPER);

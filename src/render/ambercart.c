@@ -86,7 +86,7 @@ static void canvas(float x, float y, float z, bool far, int level) {
 static void workshop(const Save *p, float x, float y, float z, bool far) {
     int k = p->partnership;
     box3(x, y + 1.4f, z - 1.138f, 1.964f, .107f, .251f, 0x9f5038);
-    box3(x, y + 1.455f, z - 1.398f, 1.986f, .052f, .031f, TAFFY);
+    box3(x, y + 1.455f, z - 1.398f, 1.986f, .061f, .031f, TAFFY); // A lip. Level with the top, they flickered
     if (k >= 2)
         canvas(x, y, z, far, k);
     if (k >= 3) {
