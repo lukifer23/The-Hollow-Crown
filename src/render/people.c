@@ -886,7 +886,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.leading = true;
     }
     int tray = g->p.area == DRAGON_HOUSE && !guestManners && !p.display ? roostTray(&g->p) : 0;
-    if (tray || (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display)) {
+    bool careful = !guestManners && !p.display && !p.seated && !p.airborne && (fullHands(g) || g->labor.hoist);
+    if (tray || careful || (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display)) {
         p.weapon = p.guard = 0;
         p.laden = true;
         p.lean = .052f - .084f * p.stride;
@@ -1178,7 +1179,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         beetleLamp(grip(&r, 1));
     if (tray)
         roostCarry(tray, grip(&r, 0), grip(&r, 1));
-    else if (p.laden) {
+    else if (careful && !g->labor.hoist)
+        carefulLoad(g, grip(&r, 0), grip(&r, 1));
+    else if (p.laden && !careful) {
         V left = grip(&r, 0), right = grip(&r, 1);
         V load = scaleV(addV(left, right), .5f);
         load.y -= .162f;

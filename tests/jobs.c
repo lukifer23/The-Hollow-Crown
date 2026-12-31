@@ -1028,7 +1028,7 @@ static void showWay(int slot, const char *view) {
 }
 // Follow the live needle until a stop is reached or the goods are complete.
 static void walkStop(int slot) {
-    int before = jobProgress(&g.p, slot);
+    int before = jobProgress(&g.p, slot), hp = g.p.hp;
     for (int i = 0; i < 9000 && jobProgress(&g.p, slot) == before; i++) {
         Point t;
         float d;
@@ -1040,9 +1040,11 @@ static void walkStop(int slot) {
         float dir = a - g.p.yaw - turn * (.016f + .006f * g.opt.speed);
         float pace = d > .4f ? 1 : 0;
         cmd((Cmd){.turn = turn, .x = pace * sinf(dir), .z = pace * cosf(dir)});
-        assert(g.page == PLAY && g.p.hp == 100);
+        if (g.page != PLAY || (slot != HUNT && g.p.hp < hp))
+            fprintf(stderr, "Page %d, health %d at %.1f %.1f in %d. %s\n", g.page, g.p.hp, g.p.x, g.p.z, g.p.area, g.msg);
+        assert(g.page == PLAY && (slot == HUNT || g.p.hp >= hp));
     }
-    assert(jobProgress(&g.p, slot) == before + 1);
+    assert(slot == HUNT ? jobReady(&g.p, HUNT) : jobProgress(&g.p, slot) == before + 1);
 }
 static void homeToBell(void) {
     approach(JOB_TARGET, 9, NULL);
@@ -1794,4 +1796,198 @@ void riverJobsWalk(void) {
     resumeTrip();
     assert(!g.p.flags && !g.p.weapon && completed(&g.p, Q_KEEPER) && valid(&g.p));
     puts("PASS three jobs from the river, a cup and an otter cub both home");
+}
+
+// Work that wants a decision or a steady pair of hands, on the buttons a
+// player has. The test reads its own notes to answer, as anybody would.
+static void untilOffered(int slot, int id) {
+    for (int day = 0; offeredJob(&g.p, slot) != id; day++) {
+        assert(day < 14 && !heldJob(&g.p, slot));
+        waitForMorning();
+    }
+}
+static void openWork(int slot) {
+    strollTo(NOTICEBOARD);
+    use(NOTICEBOARD);
+    assert(g.page == CONTENTS);
+    if (!g.index.work)
+        press(Y);
+    slip(slot);
+}
+static void choose(int answer, const char *view) {
+    assert(g.index.choosing);
+    while (g.index.answer != answer)
+        press(RIGHT);
+    if (view)
+        mark(view);
+    press(A);
+    assert(!g.index.choosing);
+}
+static void mendHere(const char *view) {
+    int stage = jobStage(&g.p, DELIVER);
+    approach(JOB_TARGET, 1.2f, NULL);
+    Point at = jobAt(LOOSE_RAILS)->stop[stage];
+    if (view) {
+        wind(at.x + .7f, at.z + 1.5f);
+        look(at.x - .4f, at.z, .1f);
+    }
+    for (int end = 0; end < 2; end++) {
+        for (int i = 0; i < 300 && g.labor.lift < mendMark(&g); i++) {
+            cmd((Cmd){.held = L});
+            if (view && g.labor.lift > .4f) {
+                markHeld(view, (Cmd){.held = L});
+                view = NULL;
+            }
+        }
+        pauseSteps(20);
+    }
+    assert(jobStage(&g.p, DELIVER) == stage + 1);
+}
+void goodHandsWalk(void) {
+    if (g.p.area != FIELD)
+        travelTo(DOOR); // Out of doors first
+    int xp = g.p.xp, right;
+    // Something to choose, and something to work out.
+    untilOffered(DELIVER, RIGHT_BASKET);
+    assert(offeredJob(&g.p, LOOKOUT) == WASHING_THIEF);
+    openWork(DELIVER);
+    right = commissionAt(RIGHT_BASKET)->right[jobVariant(&g.p, DELIVER)] + 1;
+    mark("whichBasket");
+    press(A);
+    choose(right, "thisBasket");
+    assert(heldJob(&g.p, DELIVER) == RIGHT_BASKET && jobAnswer(&g.p, DELIVER) == right);
+    slip(LOOKOUT);
+    press(A);
+    assert(heldJob(&g.p, LOOKOUT) == WASHING_THIEF);
+    press(B);
+    for (int k = 0; k < 3; k++) {
+        walkStop(LOOKOUT);
+        if (k == 1)
+            mark("sockInATree");
+    }
+    showWay(DELIVER, NULL);
+    walkStop(DELIVER);
+    sameJobs();
+    walkStop(DELIVER);
+    openWork(DELIVER);
+    paid(DELIVER, 16, "goodBasket");
+    press(A);
+    slip(LOOKOUT);
+    press(A);
+    right = commissionAt(WASHING_THIEF)->right[jobVariant(&g.p, LOOKOUT)] + 1;
+    int before = g.p.gold;
+    choose(right % REPLIES + 1, "whoWasIt"); // The wrong one, this time
+    assert(g.index.wrong && g.p.gold == before + 8);
+    mark("wrongThief");
+    press(A);
+    press(B);
+
+    // Something you can spill, and somebody you can hear.
+    untilOffered(DELIVER, FULL_JUG);
+    openWork(DELIVER);
+    press(A);
+    press(B);
+    walkStop(DELIVER);
+    look(g.p.x + 8, g.p.z - 1, .1f);
+    for (int i = 0; i < 90 && g.labor.spill < 40; i++)
+        cmd((Cmd){.z = 1, .held = SPRINT});
+    look(g.p.x - 6, g.p.z - 5, .1f); // From the front, where the jug is
+    mark("nearlySpilled");
+    assert(jobStage(&g.p, DELIVER) == 1);
+    walkStop(DELIVER);
+    openWork(DELIVER);
+    paid(DELIVER, 17, NULL);
+    press(A);
+    press(B);
+    untilOffered(LOOKOUT, BELL_LAMB);
+    openWork(LOOKOUT);
+    press(A);
+    press(B);
+    approach(JOB_TARGET, 4, NULL);
+    Point at = commissionAt(BELL_LAMB)->hide[jobVariant(&g.p, LOOKOUT)];
+    Point half = {(at.x + g.p.x) / 2, (at.z + g.p.z) / 2};
+    if (!wind(half.x, half.z)) // Something's growing in the middle
+        assert(wind(half.x + 2, half.z + 2));
+    look(at.x, at.z, .1f);
+    mark("aSmallBell");
+    assert(wind(at.x + 1.2f, at.z));
+    look(at.x, at.z, .1f);
+    pauseSteps(4);
+    assert(jobStage(&g.p, LOOKOUT) == 1);
+    wind(at.x + 5, at.z + 2);
+    pauseSteps(30);
+    float to = atan2f(g.labor.pal.x - g.p.x, g.labor.pal.z - g.p.z) - .5f;
+    look(g.p.x + 6 * sinf(to), g.p.z + 6 * cosf(to), .1f);
+    pauseSteps(20);
+    mark("thereSheIs");
+    walkStop(LOOKOUT);
+    mark("walkedHome");
+    openWork(LOOKOUT);
+    paid(LOOKOUT, 18, NULL);
+    press(A);
+    press(B);
+
+    untilOffered(DELIVER, LOOSE_RAILS);
+    openWork(DELIVER);
+    press(A);
+    press(B);
+    mendHere("levelRail");
+    mendHere(NULL);
+    mendHere(NULL);
+    openWork(DELIVER);
+    paid(DELIVER, 17, "leanedOnIt");
+    press(A);
+    press(B);
+    resumeTrip();
+    assert(g.p.xp >= xp && valid(&g.p) && !heldJob(&g.p, DELIVER) && !heldJob(&g.p, LOOKOUT));
+    puts("PASS a basket chosen, a sock blamed on the wrong animal, a full jug, a lost lamb and three level rails");
+}
+// Two dens and a lineman, for somebody who's earned it.
+void captainsRoundWalk(void) {
+    assert(wardenRank(&g.p) == 4);
+    int gold = g.p.gold, hops = 0;
+    while (g.p.area != OWLHOLD) {
+        assert(++hops < 12);
+        const Task *way = roadTo(g.p.area, OWLHOLD);
+        strollTo(way->site);
+        use(way->site);
+    }
+    strollTo(WARDEN_BOARD);
+    use(WARDEN_BOARD);
+    if (!g.index.work)
+        press(Y);
+    slip(HUNT);
+    mark("anotherSlip");
+    for (int i = 0; i < 40 && offeredJob(&g.p, HUNT) != CAPTAINS_ROUND; i++)
+        press(X);
+    mark("captainsSlip");
+    press(A);
+    assert(heldJob(&g.p, HUNT) == CAPTAINS_ROUND);
+    press(B);
+    strollTo(HOLD_OUT);
+    use(HOLD_OUT);
+    const Job *j = jobAt(CAPTAINS_ROUND);
+    for (int den = 0; den < 2; den++) {
+        approach(JOB_TARGET, 12, NULL);
+        int first = ASH_WOLVES + WOLVES * (den ? j->count : j->item);
+        startHunt(&g, first);
+        driveWolf(first, den ? "secondDen" : NULL, -1);
+        driveWolf(first + 1, NULL, -1);
+        finishHunt();
+        sameJobs();
+    }
+    approach(JOB_TARGET, 4.5f, "upAPost");
+    walkStop(HUNT);
+    strollTo(HOLD_DOOR);
+    use(HOLD_DOOR);
+    strollTo(WARDEN_BOARD);
+    use(WARDEN_BOARD);
+    if (!g.index.work)
+        press(Y);
+    paid(HUNT, 32, "sitDownCaptain");
+    press(A);
+    press(B);
+    resumeTrip();
+    assert(g.p.gold == gold + 32 && valid(&g.p) && !heldJob(&g.p, HUNT));
+    puts("PASS another slip asked for, two dens in one night and somebody helped down a post");
 }

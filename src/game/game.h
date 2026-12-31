@@ -3994,6 +3994,7 @@ const Task *jobTask(const Game *g, int slot);
 bool jobPoint(const Game *g, int slot, Point *to);
 void workStep(Game *g, Cmd c);
 bool otherSlip(Game *g, int slot);
+bool fullHands(const Game *g); // Something that mustn't be spilled
 float mendMark(const Game *g);
 float mendRoom(const Game *g);
 bool lostNear(const Game *g, Point *at, float *distance);

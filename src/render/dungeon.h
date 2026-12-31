@@ -87,6 +87,7 @@ extern const Guest nightDrivers[NIGHT_CARTS];
 extern const Guest hettieLook;
 extern float guestHeight;
 extern V shoulderNow, handsNow[2];
+void carefulLoad(const Game *g, V left, V right);
 struct Manners;
 extern const struct Manners *guestManners;
 extern bool guestOilskin; // The weigher wears yellow waxed cloth in place of leather

@@ -771,7 +771,7 @@ bool combat(Game *g, Cmd c) {
         f->lapse = LAPSE; // Nothing came. Tapping away at the shield isn't timing.
     if (f->broken)
         --f->broken;
-    g->shield = (c.held & L) && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
+    g->shield = (c.held & L) && !g->labor.hoist && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L) && !f->lapse)
         f->parry = parryWindow(g);
     if (!g->shield && f->parry) {

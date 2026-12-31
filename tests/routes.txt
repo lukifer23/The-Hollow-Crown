@@ -174,3 +174,5 @@ twosounds
 loosescrew
 shortstraw
 wayside
+goodhands
+captainsround

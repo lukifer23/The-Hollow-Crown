@@ -235,6 +235,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.picnic == (MICE_OVER | 4 * FIRST_SAIL) && s.picnic == p->picnic &&
                completed(&s, Q_BUTTON) && weatherAt(&s).rain > .25f && valid(p) &&
                dist(s.x - sites[BUTTON_TUB].x, s.z - sites[BUTTON_TUB].z) < TALK_RANGE;
+    if (!strcmp(name, "goodhands")) // Everything handed in, and one slip at half pay
+        return s.area == FIELD && (s.flags & PAID) && !heldJob(&s, DELIVER) && !heldJob(&s, LOOKOUT) &&
+               s.jobs[DELIVER] >> 19 >= 3 && s.jobs[LOOKOUT] >> 19 >= 2 && !s.followWork && valid(p);
+    if (!strcmp(name, "captainsround"))
+        return s.area == OWLHOLD && wardenRank(&s) == 4 && !heldJob(&s, HUNT) && s.jobs[HUNT] >> 19 && !s.followWork && valid(p);
     if (!strcmp(name, "wayside")) // A walk, and nothing to show for it but a rest
         return s.area == FIELD && !s.xp && !s.gold && !s.flags && s.hp == 100 && valid(p) &&
                dist(s.x - sites[STOP_WIND_SEAT].x, s.z - sites[STOP_WIND_SEAT].z) < TALK_RANGE;

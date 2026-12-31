@@ -445,7 +445,7 @@ static const Job jobs[JOB_END] = {
                    "I counted them twice, fell asleep twice, and there's still one short. She's off the farm road somewhere. You'll hear her bell before you see her.",
                    "There you are. Did you have a nice time? She did. She's got a flower behind her ear.", 0, 2,
                    {{54, -55}, {22, -51.5f}},
-                   {GO("Listen for a bell off the farm road"), GO("Walk her back along the farm road")},
+                   {GO("Listen for a bell"), GO("Walk her to the farm road")},
                    {"There she is   /   She'll follow you", "She's gone in on her own"}, .where = {FIELD}},
     [THIN_GLASS] = {DELIVER, 19, "Thin glass", "Brock",
                     "This is new glass for the lamp past the long bridge. It's so thin it hums. Don't run, jump or ride. I've two spares, and I'd like to keep them.",
@@ -486,7 +486,7 @@ static const Job jobs[JOB_END] = {
     [CAPTAINS_ROUND] = {HUNT, 32, "The captain's round", "Brock",
                         "Two dens in one night, east bank and then the copper trees. There's a lineman up a post who can't come down until they've gone. I'd go. My knee won't.",
                         "All home. I counted them in myself. Sit down, Captain. That's an order. I know I can't.", 4, 3,
-                        .stop = {{-30, 11}},
+                        .stop = {{-23.5f, 24.9f}},
                         .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding."), GO("Help the lineman down")},
                         .where = {BELLBOUGH}}};
 static const Commission commissions[] = {
@@ -494,7 +494,7 @@ static const Commission commissions[] = {
         .ask = {"The haymakers at the windmill want lunch. There's no shade, and nobody can sit down. Nothing that melts, and nothing that needs a spoon.",
                 "It's blowing hard up at the windmill, and they're all shivering. They've got spoons. What they haven't got is anything hot.",
                 "Somebody's seven today, up at the windmill. They don't like cheese, and they don't like onions. They've been very clear."},
-        .answer = {"Cheese and apples", "Cold custard", "Onion soup"}, .right = {0, 2, 1},
+        .answer = {"Cheese rolls", "Cold custard", "Onion soup"}, .right = {0, 2, 1},
         .wrong = "They were very polite about it. The geese weren't. The geese had seconds."},
     [FULL_JUG - RIGHT_BASKET] = {CAREFUL, 0},
     [LOOSE_RAILS - RIGHT_BASKET] = {MENDING, 0},
@@ -1309,6 +1309,10 @@ static void reachStop(Game *g, int slot) {
     g->save = 1;
 }
 
+bool fullHands(const Game *g) {
+    return g->page == PLAY && jobMethod(heldJob(&g->p, DELIVER)) == CAREFUL && jobStage(&g->p, DELIVER) == 1 &&
+           !g->p.riding && !g->y && !g->gait.gliding && !g->dodge && !g->attack && !g->shield && !g->fight.conflict && !drawing(g);
+}
 // Walk and it's fine. A few running steps are fine too, if you walk after.
 static void carryStep(Game *g) {
     Save *p = &g->p;
