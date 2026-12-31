@@ -67,3 +67,9 @@ These High captures use the same Mac runner, resolution and JPEG scale.
 | [Talla at the anvil](metal-casement.jpg) | Sill, glazing bars, plaster, paving and the canopy |
 | [Orrin at the bell](metal-valley.jpg) | Slate courses, ridge caps and chimney behind Orrin |
 | [West road in leaf](metal-crowns.jpg) | Branches, tree roots, fir sprays and ground detail |
+
+## Compact phone
+
+iPhone 13 mini simulator on iOS 27.3. [Travel](sim-compact-brindlewick.jpg)
+and [expanded Gear](sim-compact-camera-and-gear.jpg) show the distance
+to the bell clear of the wrapped controls.

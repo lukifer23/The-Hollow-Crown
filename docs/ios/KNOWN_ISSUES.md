@@ -9,6 +9,9 @@
   have touch equivalents or are ignored in a given state. Verify physical
   reach, timing and conditional instructions in activities by playing them.
   The simulator suite covers selected paths.
+* Travel controls have a minimum 44-point diameter on tested layouts.
+  Dense menu rows can still be smaller on compact screens. Review
+  row spacing, the gear drawer in combat and VoiceOver navigation.
 * Terrain relief and animated water need motion checks on the Duo. Screen
   reflections fall back to sky at occluded and offscreen edges. Review
   angular plants, animation cadence and shadow stability in motion.

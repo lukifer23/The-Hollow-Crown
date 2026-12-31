@@ -4468,6 +4468,9 @@ void penInput(Game *g, unsigned h);
 void travelsInput(Game *g, unsigned h);
 unsigned timesSaved(int slot);
 bool storage(const char *dir);
+#if defined(__APPLE__)
+void appleStorageClose(void);
+#endif
 bool options(Settings *s, bool put);
 bool valid(const Save *p);
 bool recoverPosition(Save *p);

@@ -43,6 +43,7 @@ static UIColor *mint(void) {
     // Preserve their identities while the rendered rows remain the same.
     NSArray<DFMenuElement *> *_elements;
     NSUInteger _namedRows;
+    DFMenuElement *_readouts[DFReadoutCount];
     BOOL _checkRows;
     DFTouchLayout _layout;
     BOOL _expanded, _usingPad, _waitForRest;
@@ -77,6 +78,23 @@ static UIColor *mint(void) {
     if (_elements && !_checkRows) return _elements;
     _checkRows = NO;
     DFMenuItem item;
+    for (int kind=0; kind<DFReadoutCount; ++kind) {
+        if (!dfHostReadout(kind,&item)) {
+            if (_readouts[kind]) _elements = nil;
+            _readouts[kind] = nil;
+            continue;
+        }
+        if (!_readouts[kind]) {
+            _elements = nil;
+            _readouts[kind] = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
+            _readouts[kind].accessibilityIdentifier = kind == DFVitals ? @"crown.Vitals" : @"crown.Objective";
+            _readouts[kind].accessibilityTraits = UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently;
+        }
+        DFMenuElement *readout = _readouts[kind];
+        if (!readout.accessibilityLabel || strcmp(readout.accessibilityLabel.UTF8String,item.name))
+            readout.accessibilityLabel = [NSString stringWithUTF8String:item.name];
+        readout.accessibilityFrameInContainerSpace = CGRectMake(item.x,item.y,item.w,item.h);
+    }
     if (_elements) {
         NSUInteger row = 0;
         for (int i=0; dfHostMenuItem(i, &item); ++i) {
@@ -116,6 +134,8 @@ static UIColor *mint(void) {
         [items addObject:element];
     }
     _namedRows = items.count;
+    for (int kind=0; kind<DFReadoutCount; ++kind)
+        if (_readouts[kind]) [items addObject:_readouts[kind]];
     for (UIButton *button in _buttons) {
         DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
         element.accessibilityLabel = button.accessibilityLabel;
@@ -214,7 +234,8 @@ static UIColor *mint(void) {
     }
     if (changed || now.trims != _layout.trims || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
-        now.closeUp != _layout.closeUp || now.scale != _layout.scale)
+        now.closeUp != _layout.closeUp || now.scale != _layout.scale ||
+        now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
     _layout = now;
 }
@@ -286,44 +307,38 @@ static UIColor *mint(void) {
             MAIN(_layout.screen == DFCreate ? @"Begin" : @"Keep","checkmark",r-2,low);
             break;
         case DFPlay: {
-            BOOL wide = w > 1.78*h;
-            CGFloat tools = wide ? high : MAX(top+gap, _layout.y + 109*_layout.scale + unit*.5);
-            CGFloat nav = wide ? high : _layout.y + 55*_layout.scale + unit*.55;
-            BUTTON(START,"Pause","pause.fill",r,nav);
-            BUTTON(SELECT,"Book","book.fill",r-gap,nav);
-            [self add:OpenMap label:@"Map" symbol:@"map.fill" x:r-2*gap y:nav size:unit];
-            BUTTON(WONDER,"Guide","location.north.fill",l,tools);
-            [self add:More label:_expanded ? @"Hide" : @"Gear" symbol:@"square.grid.2x2.fill" x:l+gap y:tools size:unit];
-            CGFloat base = low-gap*1.05;
-            MAIN(_layout.target ? @"Use" : @"Action","hand.tap.fill",r-3,base);
-            BUTTON(B,"Dodge","wind",r-gap,low);
-            BUTTON(Y,"Jump","arrow.up",r-gap,base-gap*1.05);
-            BUTTON(SPRINT,"Run","figure.run",l+gap,base-gap*1.05);
-            // Sketching and asking for stories are available before the
-            // first weapon. They both use the focus hold.
-            BUTTON(L,"Guard","shield.fill",l,base-gap*1.05);
-            if (_layout.home) {
-                BUTTON(R,"Room","house.fill",r-1.28*gap,base);
-            } else if (_layout.armed) {
-                BUTTON(X,"Attack","burst.fill",r-1.34*gap,base);
-                BUTTON(R,"Cast","sparkles",r-2.06*gap,base-gap*1.05);
-                BUTTON(SHOT,"Shoot","arrow.up.right",r-2.42*gap,base);
-            }
-            if (_expanded) {
-                CGFloat slide = tools+gap;
-                BUTTON(UP,"Face","scope",l,slide);
-                BUTTON(DOWN,"Item","cross.case.fill",l+gap,slide);
-                if (_layout.armed) {
-                    BUTTON(LEFT,"Prev","chevron.left",l+2*gap,slide);
-                    BUTTON(RIGHT,"Next","chevron.right",l+3*gap,slide);
-                }
-            }
-            _radius = gap*.83;
+            DFControlPlan plan = dfPlayLayout(_layout,left,top,w,h,_expanded);
+            const DFControlFrame *at = plan.controls;
+#define PLAY_BUTTON(slot,bit,txt,icon) do { \
+                DFControlFrame button = at[slot]; \
+                if (button.size) [self add:(bit) label:(txt) symbol:@icon \
+                                        x:button.x y:button.y size:button.size]; \
+            } while (0)
+            PLAY_BUTTON(DFPauseButton,DF_BIT_START,@"Pause","pause.fill");
+            PLAY_BUTTON(DFBook,DF_BIT_SELECT,@"Book","book.fill");
+            PLAY_BUTTON(DFMapButton,OpenMap,@"Map","map.fill");
+            PLAY_BUTTON(DFGuide,DF_BIT_WONDER,@"Guide","location.north.fill");
+            PLAY_BUTTON(DFGear,More,_expanded ? @"Hide" : @"Gear","square.grid.2x2.fill");
+            PLAY_BUTTON(DFUse,DF_BIT_A,_layout.target ? @"Use" : @"Action","hand.tap.fill");
+            PLAY_BUTTON(DFDodge,DF_BIT_B,@"Dodge","wind");
+            PLAY_BUTTON(DFJump,DF_BIT_Y,@"Jump","arrow.up");
+            PLAY_BUTTON(DFRun,DF_BIT_SPRINT,@"Run","figure.run");
+            PLAY_BUTTON(DFGuard,DF_BIT_L,@"Guard","shield.fill");
+            PLAY_BUTTON(DFRoom,DF_BIT_R,@"Room","house.fill");
+            PLAY_BUTTON(DFAttack,DF_BIT_X,@"Attack","burst.fill");
+            PLAY_BUTTON(DFCast,DF_BIT_R,@"Cast","sparkles");
+            PLAY_BUTTON(DFShoot,DF_BIT_SHOT,@"Shoot","arrow.up.right");
+            PLAY_BUTTON(DFFace,DF_BIT_UP,@"Face","scope");
+            PLAY_BUTTON(DFItem,DF_BIT_DOWN,@"Item","cross.case.fill");
+            PLAY_BUTTON(DFPrevious,DF_BIT_LEFT,@"Prev","chevron.left");
+            PLAY_BUTTON(DFNext,DF_BIT_RIGHT,@"Next","chevron.right");
+#undef PLAY_BUTTON
+            _radius = at[DFJoystick].size*.5;
             _ring.bounds = CGRectMake(0,0,2*_radius,2*_radius);
             _ring.layer.cornerRadius = _radius;
             _thumb.bounds = CGRectMake(0,0,_radius*.83,_radius*.83);
             _thumb.layer.cornerRadius = _radius*.415;
-            _ring.center = _thumb.center = CGPointMake(l+gap,low-gap*.6);
+            _ring.center = _thumb.center = CGPointMake(at[DFJoystick].x,at[DFJoystick].y);
             _ring.hidden = _thumb.hidden = NO;
             _ring.alpha = _thumb.alpha = .64;
             for (DFContact *c in _contacts.objectEnumerator)

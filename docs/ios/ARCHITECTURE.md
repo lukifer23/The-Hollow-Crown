@@ -36,6 +36,12 @@ the app. The XcodeGen specification is `ios/project.yml`.
    updates share a serial queue. Interruptions, background transitions and
    media service resets have separate recovery paths.
 
+The travel layout uses the actual safe width left after fitting the
+status and direction strips. Pause, Book and Map wrap into a column
+when they run out of room. The host also provides the current health,
+stamina, mana, equipment and goal as read-only accessibility elements.
+The values come from the same view of the game that painted the frame.
+
 ## Data boundary
 
 Resources are built on macOS and mapped read-only by `DFArt.c`. The loader
@@ -45,6 +51,11 @@ SHA-256 values for build comparisons. Saved games remain in Application
 Support with the existing three slots, two banks, verification, sync and
 migration paths. Test journey generation is a separate macOS tool. Only a
 simulator build recognizes the disposable UI-test directory switch.
+
+Stopping the host drains in-flight Metal and audio work, releases
+renderer resources, unmaps the bundle and unlocks the card. The scene
+can be restarted without restarting the process. Tables for streamed
+paint refer to the current art slots and never cache mapping addresses.
 
 ## Design constraints
 

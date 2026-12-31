@@ -254,3 +254,20 @@ earlier pending simulator checks.
 * A dedicated iPhone 13 mini simulator on iOS 27.3 passed all three
   UIKit journeys in the first building pass. Visual inspection found
   the Map button over the goal distance despite successful input.
+
+## 2026-12-31 UTC · control spacing and scene restart
+
+* The revised 13 mini run passed all three UIKit tests in 153.824
+  seconds. The tests now check every reported control frame against
+  the status and goal readouts in Brindlewick, in the cottage and with
+  Gear open. See the [compact captures](gallery/README.md#compact-phone).
+* Host checks exercised 62,586 button arrangements from 320 to 920
+  points of safe height, with and without margins, equipped weapons,
+  the home actions and the expanded Gear row. The checks cover
+  containment, button separation, 44-point minimum play controls
+  and both status readouts. They exclude the smaller panel rows.
+* An in-process host test caught the save directory still locked after
+  shutdown. After fixing cleanup it reacquired the directory after
+  shutdown and a failed load, then repeated renderer startup, Scout
+  reload and teardown twice. Metal API validation and all 334
+  gameplay, migration and failure checks passed.

@@ -22,18 +22,15 @@ static const struct {
 #undef TILE_DEF
 };
 #if defined(__APPLE__)
-// Apple bundles map the blobs at startup, so their addresses are not link-time
-// constants. Fill the same table once from the canonical art names.
+// Each host start can map the artwork at different addresses. Keep
+// references to the slots, never to the previous scene's mappings.
 static const unsigned char *mapData(int i) {
-    static const unsigned char *loaded[OUTDOORS];
-    static bool ready;
-    if (!ready) {
-#define TILE_DEF(area, image, width, flags) loaded[INDEX_##area] = tile_##image;
+    static const unsigned char *const *const slots[OUTDOORS] = {
+#define TILE_DEF(area, image, width, flags) [INDEX_##area] = &tile_##image,
         LANDSCAPES(TILE_DEF)
 #undef TILE_DEF
-        ready = true;
-    }
-    return loaded[i];
+    };
+    return *slots[i];
 }
 #else
 static const unsigned char *mapData(int i) { return maps[i].data; }

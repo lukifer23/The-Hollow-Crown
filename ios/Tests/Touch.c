@@ -9,6 +9,10 @@
 #include "items.h"
 #include <assert.h>
 #include <stdlib.h>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
+#include "art.h"
 
 void meshChecks(void);
 
@@ -386,9 +390,78 @@ static void verifyMaterials(void) {
     nv = 0;
 }
 
+static void layoutChecks(void) {
+    int plans = 0;
+    // Sweep the transitions between one-, two- and three-column margins,
+    // including the 13 mini, Duo, standard ratio and tablet proportions.
+    for (int h=320; h<=920; h+=5) {
+        for (int w=(h*4)/3; w<=h*23/10; w+=7) {
+            double left = w%2 ? 0 : 59, top = h%4 ? 0 : 8;
+            double scale = fmin(w/640.,h/480.);
+            DFTouchLayout hud = {.x=left+(w-640*scale)*.5, .y=top+(h-480*scale)*.5, .scale=scale};
+            for (int mode=0; mode<6; ++mode) {
+                hud.armed = mode>1;
+                hud.home = mode>=4;
+                DFControlPlan plan = dfPlayLayout(hud,left,top,w,h,mode&1);
+                const DFControlFrame *a = plan.controls;
+                assert(a[DFMapButton].size && a[DFRun].size && a[DFUse].size);
+                assert(!!a[DFRoom].size == !!hud.home);
+                assert(!!a[DFAttack].size == (hud.armed && !hud.home));
+                assert(!!a[DFNext].size == (hud.armed && (mode&1)));
+                for (int i=0; i<DFControlCount; ++i) if (a[i].size) {
+                    double x=a[i].x, y=a[i].y, r=a[i].size*.5;
+                    assert(r>=22 && x-r>=left && x+r<=left+w && y-r>=top && y+r<=top+h);
+                    // Leave the vitals, current weapon, quest and distance visible.
+                    assert(x-r>=hud.x+184*scale || x+r<=hud.x+13*scale ||
+                           y-r>=hud.y+105*scale || y+r<=hud.y+12*scale);
+                    assert(x-r>=hud.x+627*scale || x+r<=hud.x+199*scale ||
+                           y-r>=hud.y+48*scale || y+r<=hud.y+12*scale);
+                    for (int k=0; k<i; ++k) if (a[k].size) {
+                        if (hypot(x-a[k].x,y-a[k].y)<r+a[k].size*.5) {
+                            fprintf(stderr,"Controls %d and %d overlap at %d x %d\n",i,k,w,h);
+                            abort();
+                        }
+                    }
+                }
+                ++plans;
+            }
+        }
+    }
+    printf("PASS %d safe-area control layouts with clear status and quest strips\n",plans);
+}
+
+static void checkUnlocked(const char *dir) {
+    int fd = open(dir,O_RDONLY | O_DIRECTORY);
+    assert(fd >= 0 && !flock(fd,LOCK_EX | LOCK_NB));
+    assert(close(fd) == 0);
+}
+
+static void restart(const char *dir) {
+    assert(!dfHostReady() && !sheet && !artBankBytes());
+    checkUnlocked(dir);
+    assert(!dfHostStart(dir,dir)); // A card has no art manifest.
+    assert(strstr(dfHostError(),"manifest") && !dfHostReady() && !sheet);
+    checkUnlocked(dir);
+    for (int pass=0; pass<2; ++pass) {
+        assert(dfHostStart(dir,"ios/Generated/DawnforgeData") && dfHostSelectScout());
+        dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+        draw();
+        assert(g->page == TITLE && appleDisplay.count > 0);
+        tap(142,288);
+        assert(g->page == PLAY && g->slot == 2);
+        DFMenuItem vitals;
+        assert(dfHostReadout(DFVitals,&vitals) && strstr(vitals.name,"Health"));
+        if (pass == 0) saveFrame("reloaded");
+        dfHostStop();
+        dfHostStop();
+        checkUnlocked(dir);
+    }
+    puts("PASS card unlock, missing resource, renderer restart and Scout reload");
+}
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     gallery = argv[2];
+    layoutChecks();
     if (!dfHostStart(argv[1],"ios/Generated/DawnforgeData")) {
         fprintf(stderr, "Cannot initialize test host %s\n", dfHostError());
         return 3;
@@ -406,6 +479,7 @@ int main(int argc, char **argv) {
     cadence();
     dfGLDrain();
     dfHostStop();
+    restart(argv[1]);
     appleDisplay.wide = 1.f;
     meshChecks();
     verifyMaterials();

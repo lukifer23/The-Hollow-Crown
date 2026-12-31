@@ -15,6 +15,11 @@
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
+On narrow displays Map can sit below Pause. The objective strip and
+health bars stay clear of the travel controls. VoiceOver can read the
+status bars and the current goal, including distance and turn direction
+when the guide is visible.
+
 ## Panels
 
 Tap a visible traveler card, row, tab or action. Swiping vertically browses

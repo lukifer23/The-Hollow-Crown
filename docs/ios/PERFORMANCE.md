@@ -95,15 +95,15 @@ omits this facility. Its submitted rate uses the display-link intervals.
 ## Sustained simulator session
 
 On the Duo simulator the terrain and water revision `d5d72543` ran
-`DF_SESSION_SECONDS=480` on the fresh journey. The test left the
-traveler standing in Brindlewick during the timed interval, then
+`DF_SESSION_SECONDS=480` on the fresh journey. The test alternated
+camera headings, jumped every fourth cycle in Brindlewick and then
 continued through the chart, journal and save. At High, 2034 × 1398,
 the 530.50-second log contained 31,800 callbacks and 11,684,352 queued
 samples. During 487.83 seconds on the play page the app submitted 29,264
 frames (59.99/s), with four callback gaps above 1.5 times the target.
 CPU p95 was 2.06 ms and matched GPU p95 was 0.56 ms. Peak sampled RSS
 was 364.5 MiB, with medians of 364.4 early and 350.1 late. This was a
-static view on a simulator, with no drawable presentation timestamps.
+simulator session with no drawable presentation timestamps.
 
 ## Architecture and foliage
 

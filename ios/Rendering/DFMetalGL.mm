@@ -1623,6 +1623,29 @@ void dfGLShutdown(void) {
     library = nil;
     queue = nil;
     dev = nil;
+    // The next scene may use the same integer resource names. No state
+    // from the previous library or drawable belongs to its command queue.
+    for (unsigned i = 1; i < MAX_PROG; ++i)
+        if (gProg[i].used) glDeleteProgram(i);
+    memset(gAttr,0,sizeof gAttr);
+    memset(gFbo,0,sizeof gFbo);
+    memset(gFboContent,0,sizeof gFboContent);
+    memset(gBoundTex,0,sizeof gBoundTex);
+    memset(gBoundBuf,0,sizeof gBoundBuf);
+    gActiveUnit = GL_TEXTURE0;
+    gCurFbo = gCurDepth = gUseProg = current = 0;
+    gBlend = gDepthTest = gVpX = gVpY = 0;
+    gDepthWrite = 1;
+    gDepthFunc = GL_LESS;
+    gClearColor[0] = gClearColor[1] = gClearColor[2] = 0;
+    gClearColor[3] = 1;
+    gVpW = 640;
+    gVpH = 480;
+    gUnpackAlign = 4;
+    lightingWorld = compositePending = requestedDrawable = false;
+    metrics = {};
+    frameLight = {};
+    gError = GL_NO_ERROR;
     glReady = 0;
 }
 int dfGLPresent(int profileFrame) {

@@ -70,6 +70,15 @@ static int diskFailure(int error) {
     CardIssue state = cardCheck();
     return failed(state == CARD_OK ? fileProblem(error) : state);
 }
+#if defined(__APPLE__)
+// An iOS scene can be discarded without exiting the process.
+void appleStorageClose(void) {
+    if (dir >= 0)
+        close(dir);
+    dir = -1;
+    issue = CARD_OK;
+}
+#endif
 bool storage(const char *path) {
     if (dir >= 0)
         close(dir);

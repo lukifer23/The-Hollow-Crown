@@ -1970,6 +1970,15 @@ void shutdownGL(void) {
     DeleteTextures(1, &airtex);
     DeleteFramebuffers(1, &fbo);
     DeleteRenderbuffers(1, &depth);
+#if defined(__APPLE__)
+    // texture() creates a fresh resource only for an empty name.
+    cloudTex = atlasTex = passTex = letterTex = windowTex = facesTex = 0;
+    atlas = view = skytex = woodtex = airtex = depth = fbo = 0;
+    width = height = depthBits = nextPrintSlot = 0;
+    worldP = worldSnowP = soilP = meadowP = facesP = leavesP = quadP = 0;
+    soilSnowP = meadowSnowP = 0;
+    memset(&stats,0,sizeof stats);
+#endif
 }
 
 void recordFrame(void) {

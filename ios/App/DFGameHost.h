@@ -42,8 +42,22 @@ typedef struct {
     double atlasX, atlasZ, atlasScale;
 } DFTouchLayout;
 DFTouchLayout dfHostLayout(void);
+// Named centers are in safe UIKit points. The view and the host checks
+// share the exact geometry, including the optional equipment palette.
+enum DFControl {
+    DFGuide, DFGear, DFBook, DFPauseButton, DFMapButton, DFUse, DFDodge,
+    DFJump, DFRun, DFGuard, DFRoom, DFAttack, DFCast, DFShoot,
+    DFFace, DFItem, DFPrevious, DFNext, DFJoystick, DFControlCount
+};
+typedef struct { double x, y, size; } DFControlFrame;
+typedef struct { DFControlFrame controls[DFControlCount]; } DFControlPlan;
+DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
+                           double height, bool expanded);
+
 typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);
+enum { DFVitals, DFObjective, DFReadoutCount };
+int dfHostReadout(int kind, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostPress(double x, double y);

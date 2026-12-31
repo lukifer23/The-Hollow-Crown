@@ -98,6 +98,57 @@ DFTouchLayout dfHostLayout(void) {
     return layout;
 }
 
+DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
+                           double height, bool expanded) {
+    DFControlPlan result = {0};
+    double size = fmin(64, fmax(44, fmin(height/7.2, width/13.)));
+    double step = size+6, l = left+step*.55, r = left+width-step*.55;
+    double low = top+height-step*.56, high = top+step*.56;
+    double base = low-1.05*step;
+
+    // The safe strip at either side of the 4:3 HUD is measured in points.
+    // A compact phone fits two circles in a row there but rarely three.
+    double roomL = hud.x-left, roomR = left+width-(hud.x+640*hud.scale);
+    bool column = roomL >= step && roomL < 2*step;
+    double guideY = roomL >= step ? high : fmax(high,hud.y+105*hud.scale+size*.5+4);
+    double gearY = column ? guideY+step : guideY;
+    double palette = fmax(gearY+step,hud.y+105*hud.scale+size*.5+4);
+    double runY = fmax(palette+step, base-step*1.05);
+    double nav = roomR >= step ? high : fmax(high,hud.y+52*hud.scale+size*.5+2);
+    double bookX = roomR >= step && roomR < 2*step ? r : r-step;
+    double bookY = bookX == r ? nav+step : nav;
+    bool wrapMap = roomR >= step && roomR < 3*step;
+
+    DFControlFrame *at = result.controls;
+    at[DFGuide] = (DFControlFrame){l,guideY,size};
+    at[DFGear] = (DFControlFrame){column ? l : l+step,gearY,size};
+    at[DFPauseButton] = (DFControlFrame){r,nav,size};
+    at[DFBook] = (DFControlFrame){bookX,bookY,size};
+    at[DFMapButton] = (DFControlFrame){wrapMap ? r : r-2*step,wrapMap ? bookY+step : nav,size};
+    at[DFUse] = (DFControlFrame){r-3,base,size+8};
+    at[DFDodge] = (DFControlFrame){r-step,low,size};
+    at[DFJump] = (DFControlFrame){r-step,base-step*1.05,size};
+    at[DFRun] = (DFControlFrame){l+step,runY,size};
+    at[DFGuard] = (DFControlFrame){l,runY,size};
+    if (hud.home)
+        at[DFRoom] = (DFControlFrame){r-1.28*step,base,size};
+    else if (hud.armed) {
+        at[DFAttack] = (DFControlFrame){r-1.34*step,base,size};
+        at[DFCast] = (DFControlFrame){r-2.06*step,base-step*1.05,size};
+        at[DFShoot] = (DFControlFrame){r-2.42*step,base,size};
+    }
+    if (expanded) {
+        at[DFFace] = (DFControlFrame){l,palette,size};
+        at[DFItem] = (DFControlFrame){l+step,palette,size};
+        if (hud.armed) {
+            at[DFPrevious] = (DFControlFrame){l+2*step,palette,size};
+            at[DFNext] = (DFControlFrame){l+3*step,palette,size};
+        }
+    }
+    at[DFJoystick] = (DFControlFrame){l+step,low-step*.6,step*1.66};
+    return result;
+}
+
 int dfHostMenuItem(int index, DFMenuItem *item) {
     if (!ready || paused || !appleDisplay.touch || !item || index < 0 || index >= appleDisplay.count)
         return 0;
@@ -105,6 +156,17 @@ int dfHostMenuItem(int index, DFMenuItem *item) {
     *item = (DFMenuItem){layout.x+r->x*layout.scale,layout.y+r->y*layout.scale,
                          r->w*layout.scale,r->h*layout.scale,r->name};
     return 1;
+}
+
+int dfHostReadout(int kind, DFMenuItem *item) {
+    if (!ready || paused || !appleDisplay.touch || g.page != PLAY || !item) return 0;
+    double s = layout.scale;
+    if (kind == DFVitals)
+        *item = (DFMenuItem){layout.x+13*s,layout.y+12*s,171*s,93*s,appleDisplay.vitals};
+    else if (kind == DFObjective)
+        *item = (DFMenuItem){layout.x+199*s,layout.y+12*s,428*s,36*s,appleDisplay.objective};
+    else return 0;
+    return !!*item->name;
 }
 
 static bool localPoint(double *x, double *y) {
@@ -190,16 +252,24 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
     }
     if (!artLoad(resourcesDir)) {
         snprintf(errorText, sizeof errorText, "art: %s", artLoadError());
+        appleStorageClose();
         return 0;
     }
     if (!dfGLInit()) {
         snprintf(errorText, sizeof errorText, "metal: %s", dfGLLastError());
+        artUnload();
+        appleStorageClose();
         return 0;
     }
     world();
     init(&g);
     if (!renderer(&g)) {
-        snprintf(errorText, sizeof errorText, "renderer initialization failed");
+        snprintf(errorText, sizeof errorText, "renderer initialization failed. %.450s", dfGLLastError());
+        dfGLDrain();
+        shutdownGL();
+        dfGLShutdown();
+        artUnload();
+        appleStorageClose();
         return 0;
     }
     dfInputInit();
@@ -222,6 +292,13 @@ void dfHostStop(void) {
     shutdownGL();
     dfGLShutdown();
     artUnload();
+    appleStorageClose();
+    dfInputFocusLost();
+    dfNavCancel();
+    layout = (DFTouchLayout){0};
+    appleDisplay = (AppleDisplay){.wide = 1, .qualityCap = 3};
+    surfaceW = surfaceH = 0;
+    padX = padY = 0;
     ready = false;
 }
 

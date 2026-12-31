@@ -24,6 +24,7 @@ typedef struct {
     TouchRegion regions[192];
     struct { TouchRegion points[192]; int count, first; } nearby;
     int count, page;
+    char vitals[144], objective[164];
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
@@ -98,6 +99,7 @@ static inline void touchReset(void) {
     appleDisplay.list.count = 0;
     appleDisplay.count = 0;
     appleDisplay.atlas.scale = 0;
+    appleDisplay.vitals[0] = appleDisplay.objective[0] = 0;
 }
 void touchPause(const Game *g, const char *journey);
 void touchSettings(const Game *g);

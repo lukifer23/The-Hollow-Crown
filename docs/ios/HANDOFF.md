@@ -48,8 +48,10 @@ the simulator script.
 
 The village now has raised frames, overlapping slates, stone, timber,
 plaster and fuller trees. The Duo completed an eight-minute session and
-the compact simulator passed the three UIKit journeys. Address the
-small-screen overlap between Map and the direction strip. Next, verify
-resource cleanup, improve moving effects and retest frame pacing. When the Duo returns, protect the
+the compact simulator passed the three UIKit journeys. Map now
+moves below Pause to clear the direction strip when needed. The host
+tests restart the renderer and check card locks on success and failure.
+Next, check tablet layout, route tracing and touch-only side activities,
+then improve moving effects and retest frame pacing. When the Duo returns, protect the
 existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

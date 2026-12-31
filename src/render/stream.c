@@ -58,16 +58,10 @@ enum {
 _Static_assert(SHEETS == 4 && INK_WIDTH == SOUTH_SIDE * FIELD_CELL * 2, "review outer paint slots");
 #if defined(__APPLE__)
 static const unsigned char *paintData(int i) {
-    static const unsigned char *loaded[SHEETS];
-    static bool ready;
-    if (!ready) {
-        loaded[0] = tile_fields;
-        loaded[1] = tile_bellcut;
-        loaded[2] = tile_reach;
-        loaded[3] = tile_watch;
-        ready = true;
-    }
-    return loaded[i];
+    static const unsigned char *const *const slots[SHEETS] = {
+        &tile_fields, &tile_bellcut, &tile_reach, &tile_watch
+    };
+    return *slots[i];
 }
 #else
 static const unsigned char *const paint[SHEETS] = {tile_fields, tile_bellcut, tile_reach,

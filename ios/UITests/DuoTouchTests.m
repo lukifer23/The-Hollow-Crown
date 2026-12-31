@@ -35,11 +35,27 @@
     image.lifetime = XCTAttachmentLifetimeKeepAlways;
     [self addAttachment:image];
 }
+- (void)checkPlayControls {
+    XCUIElement *status = self.game.staticTexts[@"crown.Vitals"];
+    XCUIElement *goal = self.game.staticTexts[@"crown.Objective"];
+    XCTAssertTrue([status waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([goal waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([status.label containsString:@"Health"]);
+    XCTAssertTrue(goal.label.length > 0);
+    CGRect bars = status.frame, guide = goal.frame;
+    for (XCUIElement *button in self.game.buttons.allElementsBoundByIndex) {
+        if (![button.identifier hasPrefix:@"crown."]) continue;
+        CGRect frame = button.frame;
+        XCTAssertFalse(CGRectIntersectsRect(frame,bars),@"%@ obscures status",button.label);
+        XCTAssertFalse(CGRectIntersectsRect(frame,guide),@"%@ obscures the objective",button.label);
+    }
+}
 - (void)testScoutJournalAndNotices {
     [self button:@"Slot 3, Scout"];
     [self capture:@"Scout title"];
     [self tap:@"Continue"];
     [self button:@"Room"];
+    [self checkPlayControls];
     [self capture:@"Hillside cottage"];
     [self tap:@"Book"];
     [self tap:@"Pack"];
@@ -92,6 +108,7 @@
     [right pressForDuration:.06 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.79,.49)]];
     [self tap:@"Gear"];
     [self button:@"Face"];
+    [self checkPlayControls];
     [self capture:@"Camera and gear"];
     [self tap:@"Hide"];
     // The Duo has multiple displays. Launch a second full-screen app on
@@ -166,6 +183,7 @@
     [self capture:@"New traveler"];
     [self tap:@"Begin"];
     [self button:@"Map"];
+    [self checkPlayControls];
     [self capture:@"Brindlewick"];
     NSTimeInterval session = [NSProcessInfo.processInfo.environment[@"DF_SESSION_SECONDS"] doubleValue];
     if (session > 0) [self exerciseVillageFor:session];

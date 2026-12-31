@@ -190,6 +190,11 @@ static void hudPlay(Game *g) {
                             : id            ? gearName(&p, id)
                                             : "Traveler";
     const char *plus = !p.riding && !g->gait.gliding && improved(&p, id) ? " +" : "";
+#if defined(__APPLE__)
+    if (TOUCH_UI)
+        snprintf(appleDisplay.vitals,sizeof appleDisplay.vitals,
+                 "Health %d, stamina %.0f, mana %.0f. %s%s", (int)p.hp, g->energy, g->mana, equipment, plus);
+#endif
     if (p.area == HOME || p.area == INN) {
         int minute = localMinute(&p);
         rect(13, 76, 96, 29, INK, 207);
@@ -300,6 +305,11 @@ static void hudPlay(Game *g) {
         paradeHUD(g);
     else if (storyGuide(g) && (p.area == HOME || p.area == INN) && !g->pin && !g->arrived && g->p.guideChoice < GUIDE_PATHFINDER) {
         rect(199, 12, 428, 36, INK, 211);
+#if defined(__APPLE__)
+        if (TOUCH_UI)
+            snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%s",
+                     p.area == INN ? "Copper Kettle. Cook at the fire." : "Room decor. Use the loom for rugs.");
+#endif
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
                             : TOUCH_UI ? "Room decor   /   Use the loom for rugs"
@@ -308,6 +318,10 @@ static void hudPlay(Game *g) {
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, TEAL, "Visiting");
         label(305, 18, 0, CREAM, "%s", sites[host].name);
+#if defined(__APPLE__)
+        if (TOUCH_UI)
+            snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"Visiting %s",sites[host].name);
+#endif
     } else if ((showNeedle(g) || g->arrived) && !combatBanner(g) && !seekingDawn(&p) &&
                (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
@@ -329,6 +343,10 @@ static void hudPlay(Game *g) {
             direction = textWidth(visitLine, 0) <= 303 ? visitLine : "Exit for your quest";
         }
         label(210, 18, 0, CREAM, "%s", direction);
+#if defined(__APPLE__)
+        if (TOUCH_UI)
+            snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%s",direction);
+#endif
         Point pt;
         float d;
         int seconds = hidingSeconds(g, q);
@@ -344,6 +362,13 @@ static void hudPlay(Game *g) {
                 needle(angle);
                 static const char *const turns[] = {"", "Back", "Right", "Left"};
                 int turn = whichTurn(angle);
+#if defined(__APPLE__)
+                if (TOUCH_UI) {
+                    const char *bearing = turn == WALK_ON ? "Ahead" : turns[turn];
+                    snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%s. %s, %.0f meters.",
+                             direction,bearing,fmaxf(1,d));
+                }
+#endif
                 if (p.guideChoice >= GUIDE_PATHFINDER && g->guide.found && turn != WALK_ON)
                     label(-584, 18, 0, GOLD, "%s", turns[turn]);
                 else
