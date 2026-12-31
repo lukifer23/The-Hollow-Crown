@@ -358,3 +358,22 @@ earlier pending simulator checks.
   seconds. The field test took 49.210 seconds and checked alignment and
   size of both site actions against UIKit's reported button rectangles.
   See the [doorway captures](gallery/README.md#doorway-framing).
+
+## 2026-12-31 UTC · shadow filtering and hardware paths
+
+* Before the shadow change the iPhone 13 mini simulator passed four
+  journeys in 214.935 seconds. The new renderer passed the unsigned
+  iOS Release build and the Metal host tests on both submission paths.
+* The host selected High, Ultra, both lower profiles and High again
+  during the same active outdoor journey. The tests verify the cascade
+  count, map resolution, caster submission and a return to rendering
+  after the low power limit. Indoor views skip the shadow pass.
+* Layered and separate High captures agreed on 17,061,191 of 17,061,192
+  pixels across six views. One pixel near the forge canopy differed by
+  up to six channel levels. The strict equality test correctly rejected
+  this difference. The two lower presets matched their corresponding
+  pre-change views exactly. See [performance](PERFORMANCE.md#two-shadow-ranges)
+  for timing and allocation results.
+* With both shadow ranges active the iPad mini simulator passed all four
+  Release UI journeys in 224.041 seconds, including the three weapon types
+  outside the cottage, the notice board and a cold save recovery.

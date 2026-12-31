@@ -89,6 +89,16 @@ frames. Run `python3 tools/ios/benchmark.py build/village` or add
 Keep other GPU work idle when comparing timings. CPU submission, GPU
 timestamps and synchronous wall time refer to the Mac.
 
+For an image check, capture the same named views twice in separate
+directories. Set `DF_SEPARATE_SHADOWS=1` on the second host capture to
+exercise the single-layer fallback. Compare using the project's Python
+environment. The tool checks the page, area, tick and resolution before
+reporting differences. Use `--max-changed 0` for a strict equality test.
+
+```sh
+.venv-ios/bin/python tools/ios/pixels.py build/layered build/separate
+```
+
 To run a longer test on a dedicated simulator, set `SIM_UDID` as above
 and use `DF_SESSION_SECONDS=480 ./tools/ios/ui-test.sh`. A nonzero
 duration up to 540 seconds selects the fresh journey, repeatedly turns

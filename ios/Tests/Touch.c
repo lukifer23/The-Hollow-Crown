@@ -78,6 +78,7 @@ static void navigation(void) {
         draw();
         DFMetalMetrics m = dfMetalMetrics();
         printf("Cottage preset %d lights %u particles %u\n",quality,m.localLights,m.particles);
+        assert(!m.shadowLevels && !m.shadowDraws && !m.shadowSize);
         assert(m.localLights <= 2u*quality && m.localLights <= DFLightLimit);
         assert((quality > 0) == (m.localLights > 0));
         assert(m.particles > 0 && m.particles <= 4 && m.particles <= DFEffectCapacity);
@@ -164,6 +165,25 @@ static void village(void) {
     action(A);
     assert(g->page == PLAY && g->slot == 0);
     saveFrame("village");
+    int saved = g->opt.res;
+    g->opt.res = 3;
+    const int caps[] = {2,3,1,0,2};
+    for (int i=0; i<COUNT(caps); ++i) {
+        dfHostConfigureDisplay(60,caps[i]);
+        draw();
+        DFMetalMetrics m = dfMetalMetrics();
+        if (caps[i]<2) {
+            assert(!m.shadowLevels && !m.shadowSize && !m.shadowTriangles && !m.shadowDraws);
+        } else {
+            assert(m.shadowLevels==2 && m.shadowSize==(caps[i]==3 ? 1536 : 1024));
+            assert(m.shadowTriangles>m.triangles && m.shadowDraws && m.passes>=3);
+            printf("Village preset %d, %u cascades of %u, %u shadow triangles in %u draws and %u total passes\n",
+                   caps[i],m.shadowLevels,m.shadowSize,m.shadowTriangles,m.shadowDraws,m.passes);
+        }
+    }
+    g->opt.res = saved;
+    dfHostConfigureDisplay(60,3);
+    puts("PASS shadow allocation, quality transitions and return from low power");
     dfHostMap();
     draw();
     assert(g->page == MAP && !g->desk.mode);

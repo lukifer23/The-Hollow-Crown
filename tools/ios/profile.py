@@ -101,7 +101,7 @@ def summarize(path, warmup, require_play=0):
     print(f"Skipping {warmup} startup frames in the table. Cadence uses display-link intervals. "
           + ("GPU times matched by frame number." if matched else "GPU times trail by up to three submissions."))
     print("page/area  resolution  frames  queued/s    p95dt    p99dt  cpu p95  gpu p95"
-          "   tris  draws   KB/frame  resident  passes")
+          "   tris  draws   KB/frame  resident  passes" + ("  shadows  caster tris" if "shadow_levels" in frames[0] else ""))
     for (page, area, w, h), group in groups.items():
         def p(key, q=.95):
             return percentile([row[key] for row in group], q)
@@ -115,7 +115,8 @@ def summarize(path, warmup, require_play=0):
         print(f"{page:4}/{area:<3}  {w:4}x{h:<4}   {len(group):5}  {fps:8.2f}"
               f"  {p('dt_ms'):7.2f}  {p('dt_ms', .99):7.2f}  {p('cpu'):7.2f}  {gpu_time}"
               f" {avg('triangles'):6.0f} {avg('draws'):6.1f} {avg('upload_bytes')/1000:10.1f}"
-              f" {avg('resident_draws'):9.1f}  {avg('passes'):6.2f}")
+              f" {avg('resident_draws'):9.1f}  {avg('passes'):6.2f}"
+              + (f"  {avg('shadow_levels'):7.2f}  {avg('shadow_triangles'):11.0f}" if "shadow_levels" in group[0] else ""))
 
 
 if __name__ == "__main__":

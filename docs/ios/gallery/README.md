@@ -109,3 +109,12 @@ Release on the Duo simulator. Walk to the [cottage exit](sim-duo-cottage-exit.jp
 open [Gear outside](sim-duo-field-equipment.jpg) and see the
 [staff impact](sim-duo-after-casting.jpg). The prompt remains below the
 action, clear of the movement pad and the expanded controls.
+
+## Shadow detail
+
+Compare the same west road view with the [original single shadow map](metal-road-before.jpg)
+and the [two ranges](metal-road-cascades.jpg). Look to the right of the
+traveler on the gravel for the individual shadows of the arrows. Both
+frames use High and are shown at 1600 pixels wide. On a compact phone the
+[staff impact](sim-compact-after-casting.jpg) shows the touch controls
+around the same over-the-shoulder camera.

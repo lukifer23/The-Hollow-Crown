@@ -27,7 +27,7 @@ int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
-    unsigned localLights, particles;
+    unsigned localLights, particles, shadowLevels;
     double gpuMs, displaySeconds, displayDelayMs;
     int presented, gpuFrame, displayFrame;
 } DFMetalMetrics;

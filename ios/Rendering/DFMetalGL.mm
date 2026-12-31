@@ -352,9 +352,44 @@ struct Caster {
 static std::vector<Caster> casters;
 static DFLighting frameLight;
 static bool lightingWorld, compositePending;
-static id<MTLTexture> lightDepth, worldDepth;
+static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth;
+static bool layeredShadows;
 static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe;
 static const DFEffectBatch *effectBatch;
+
+static void releaseShadowMaps() {
+    for (auto &map : lightDepth) { [map release]; map = nil; }
+    [shadowLayers release];
+    shadowLayers = nil;
+}
+static bool prepareShadowMaps(unsigned size) {
+    if (shadowLayers && shadowLayers.width == size) return true;
+    releaseShadowMaps();
+    constexpr MTLPixelFormat format = MTLPixelFormatDepth16Unorm;
+    auto desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
+                     width:size height:size mipmapped:NO];
+    desc.storageMode = MTLStorageModePrivate;
+    desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    desc.textureType = MTLTextureType2DArray;
+    desc.arrayLength = DFShadowLevels;
+    shadowLayers = [dev newTextureWithDescriptor:desc];
+    shadowLayers.label = @"Character and landscape shadows";
+    // These are references to the layers, no copies. Each is also a
+    // render target on GPUs without layered depth rendering.
+    for (int i=0; i<DFShadowLevels; ++i) {
+        lightDepth[i] = [shadowLayers newTextureViewWithPixelFormat:format
+                            textureType:MTLTextureType2D levels:NSMakeRange(0,1)
+                            slices:NSMakeRange(i,1)];
+        lightDepth[i].label = i == 0 ? @"Character shadows" : @"Landscape shadows";
+        if (!lightDepth[i]) {
+            fail("Unable to allocate %u-square shadow cascade %d",size,i);
+            gError = GL_OUT_OF_MEMORY;
+            releaseShadowMaps();
+            return false;
+        }
+    }
+    return true;
+}
 
 static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
     return simd_make_float4(axis, offset);
@@ -395,30 +430,32 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     effectBatch = &dfFXPrepare(frameLight);
     metrics.localLights = (unsigned)frameLight.local.x;
 
-    // Center the high-detail shadow region slightly ahead of the eye.
-    // Round translations in light space so walking doesn't shimmer.
-    constexpr float radius = 19.f;
-    const simd_float3 center = eye + ahead * 8.f;
-    simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},sun));
-    simd_float3 v = simd_cross(sun,u);
-    auto axis = [&](simd_float3 a) {
-        a /= radius;
-        float offset = -roundf(simd_dot(a,center) * (.5f*resolution)) * (2.f/resolution);
-        return axisWithOffset(a,offset);
-    };
-    frameLight.lightX = axis(u);
-    frameLight.lightY = axis(v);
-    frameLight.lightZ = axisWithOffset(-sun / 96.f,.5f + simd_dot(center,sun)/96.f);
-    if (cast && (!lightDepth || lightDepth.width != resolution)) {
-        [lightDepth release];
-        lightDepth = makeTexture(resolution, resolution, MTLPixelFormatDepth32Float, NO,
-                                 MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
-        lightDepth.label = @"Near directional shadows";
-        if (!lightDepth) {
-            fail("Unable to allocate %u-square shadow depth", resolution);
-            gError = GL_OUT_OF_MEMORY;
-            frameLight.sun.w = 0;
-        }
+    if (!cast) {
+        if (env->quality < 2 && shadowLayers) releaseShadowMaps();
+        return;
+    }
+    if (!prepareShadowMaps(resolution)) {
+        frameLight.sun.w = 0;
+        return;
+    }
+    // Two 16-bit orthographic maps have the same storage as the former
+    // single 32-bit texture. A 96 m span resolves about 1.47 mm of depth.
+    const simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},sun));
+    const simd_float3 v = simd_cross(sun,u);
+    for (int i=0; i<DFShadowLevels; ++i) {
+        const float radius = i == 0 ? 6.6f : 22.f;
+        const simd_float3 center = eye + ahead * (i == 0 ? 4.25f : 10.5f);
+        const float metres = 2.f*radius/resolution;
+        auto axis = [&](simd_float3 a) {
+            float offset = -roundf(simd_dot(a,center)/metres) * metres;
+            return axisWithOffset(a/radius,offset/radius);
+        };
+        auto &view = frameLight.shadow[i];
+        view.x = axis(u);
+        view.y = axis(v);
+        view.z = axisWithOffset(-sun / 96.f,.5f + simd_dot(center,sun)/96.f);
+        view.scale = {float(resolution),1.f/resolution,radius,metres};
+        view.motion = {env->seconds,env->wind,0,0};
     }
 }
 
@@ -434,31 +471,36 @@ void dfMetalFinishWorld(void) {
         frameLight.sun.w = 0;
         return;
     }
-    MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
-    pass.depthAttachment.texture = lightDepth;
-    pass.depthAttachment.loadAction = MTLLoadActionClear;
-    pass.depthAttachment.storeAction = MTLStoreActionStore;
-    pass.depthAttachment.clearDepth = 1;
-    auto shadow = [command() renderCommandEncoderWithDescriptor:pass];
-    shadow.label = @"Near directional shadows";
-    [shadow setRenderPipelineState:shadowPipe];
-    [shadow setDepthStencilState:dsLessW];
-    [shadow setDepthBias:1.25f slopeScale:1.25f clamp:.0015f];
-    [shadow setVertexBytes:&frameLight length:sizeof frameLight atIndex:1];
-    metrics.passes++;
-    metrics.shadowSize = (unsigned)lightDepth.width;
-    for (const auto &draw : casters) {
-        [shadow setVertexBuffer:draw.vertices offset:draw.vertexOffset atIndex:0];
-        if (draw.indices)
-            [shadow drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:draw.indexCount
-                                indexType:MTLIndexTypeUInt16 indexBuffer:draw.indices
-                        indexBufferOffset:draw.indexOffset];
-        else
-            [shadow drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:draw.vertexCount];
-        metrics.shadowDraws++;
-        metrics.shadowTriangles += (unsigned)(draw.indices ? draw.indexCount : draw.vertexCount)/3;
+    metrics.shadowSize = (unsigned)shadowLayers.width;
+    metrics.shadowLevels = DFShadowLevels;
+    unsigned layers = layeredShadows ? DFShadowLevels : 1;
+    for (int i=0; i<DFShadowLevels; i+=layers) {
+        MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
+        pass.renderTargetArrayLength = layers;
+        pass.depthAttachment.texture = layeredShadows ? shadowLayers : lightDepth[i];
+        pass.depthAttachment.loadAction = MTLLoadActionClear;
+        pass.depthAttachment.storeAction = MTLStoreActionStore;
+        pass.depthAttachment.clearDepth = 1;
+        auto shadow = [command() renderCommandEncoderWithDescriptor:pass];
+        shadow.label = pass.depthAttachment.texture.label;
+        [shadow setRenderPipelineState:shadowPipe];
+        [shadow setDepthStencilState:dsLessW];
+        [shadow setDepthBias:1.f slopeScale:.68f clamp:.001f];
+        [shadow setVertexBytes:&frameLight.shadow[i] length:sizeof(DFShadowView)*layers atIndex:1];
+        metrics.passes++;
+        for (const auto &draw : casters) {
+            [shadow setVertexBuffer:draw.vertices offset:draw.vertexOffset atIndex:0];
+            if (draw.indices)
+                [shadow drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:draw.indexCount
+                                    indexType:MTLIndexTypeUInt16 indexBuffer:draw.indices
+                            indexBufferOffset:draw.indexOffset instanceCount:layers];
+            else
+                [shadow drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:draw.vertexCount instanceCount:layers];
+            metrics.shadowDraws++;
+            metrics.shadowTriangles += layers*(unsigned)(draw.indices ? draw.indexCount : draw.vertexCount)/3;
+        }
+        [shadow endEncoding];
     }
-    [shadow endEncoding];
     casters.clear();
 }
 
@@ -993,7 +1035,8 @@ static const char *fsNameOf(int kind) {
 enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass;
-    const char *vn = pass == ParticlePass ? "particleV" : depthOnly ? "shadowV" : vsNameOf(kind);
+    const char *vn = pass == ParticlePass ? "particleV" :
+                     depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
     const char *fn = pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
@@ -1004,10 +1047,11 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
         return nil;
     }
     MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
+    d.inputPrimitiveTopology = MTLPrimitiveTopologyClassTriangle;
     d.vertexFunction = vf;
     d.fragmentFunction = ff;
     if (!depthOnly) d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
-    d.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
+    d.depthAttachmentPixelFormat = depthOnly ? MTLPixelFormatDepth16Unorm : MTLPixelFormatDepth32Float;
     if (blend) {
         d.colorAttachments[0].blendingEnabled = YES;
         d.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
@@ -1380,7 +1424,8 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (composite) {
         [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
         [enc setFragmentTexture:worldDepth atIndex:1];
-        [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth : worldDepth atIndex:2];
+        for (int i=0; i<DFShadowLevels; ++i)
+            [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];
         compositePending = false;
     }
     if (kind == K_MEADOW || kind == K_MEADOW_SNOW) {
@@ -1603,6 +1648,10 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
+    layeredShadows = [dev supportsFamily:MTLGPUFamilyApple5];
+#ifdef DF_REPLAY_AUDIT
+    if (getenv("DF_SEPARATE_SHADOWS")) layeredShadows = false;
+#endif
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
@@ -1666,7 +1715,8 @@ void dfGLShutdown(void) {
     [compositePipe release]; compositePipe = nil;
     [particlePipe release]; particlePipe = nil;
     effectBatch = nullptr;
-    [lightDepth release]; lightDepth = worldDepth = nil;
+    releaseShadowMaps();
+    worldDepth = nil;
     casters.clear();
     if (library) [library release];
     if (queue) [queue release];

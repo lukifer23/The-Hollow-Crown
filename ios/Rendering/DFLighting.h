@@ -9,7 +9,12 @@ typedef float4 DFLightVector;
 typedef simd_float4 DFLightVector;
 #endif
 
-enum { DFLightLimit = 6, DFEffectCapacity = 384 };
+enum { DFLightLimit = 6, DFEffectCapacity = 384, DFShadowLevels = 2 };
+typedef struct {
+    DFLightVector x, y, z;  // orthographic light basis, snapped in the XY plane
+    DFLightVector scale;    // map width, reciprocal width, radius, metres per texel
+    DFLightVector motion;   // time and wind, shared with the visible pass
+} DFShadowView;
 enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact };
 typedef struct {
     DFLightVector center; // xyz centre in metres, w inverse squared range
@@ -28,9 +33,7 @@ typedef struct {
     DFLightVector up;           // per unit of clip y, w depth offset
     DFLightVector forward;      // includes the off-center lens, w wind
     DFLightVector sun;          // toward the key, w direct shadow strength
-    DFLightVector lightX;       // texel-stabilized orthographic light basis
-    DFLightVector lightY;
-    DFLightVector lightZ;
+    DFShadowView shadow[DFShadowLevels];
     DFLightVector ambience;     // daylight, cloud cover, wetness, outdoor
     DFLightVector detail;       // quality, inverse shadow size, AO scale, daylight warmth
     DFLightVector local;        // x number of active local lights

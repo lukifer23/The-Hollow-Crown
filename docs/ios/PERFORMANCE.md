@@ -159,3 +159,27 @@ Those views gained 965 and 1,142 triangles, respectively. The High p95
 times were 1.124 and 1.176 ms. The larger face texture added about
 11 MiB of Metal allocation. Look for an improvement in conversation and
 in the traveler's eyes, boots, clasp, blade and hair during play.
+
+## Two shadow ranges
+
+Same six views and ticks before and after, 120 warm samples per view.
+Release-like offscreen Metal on the Mac at 2034 × 1398, High, API validation
+off. GPU medians and the new p95 are in milliseconds.
+
+| View | Prior median | Two ranges | New p95 |
+|---|---:|---:|---:|
+| Parry | 1.146 | 1.219 | 1.255 |
+| Market river | 1.220 | 1.293 | 1.711 |
+| West road | 0.956 | 1.029 | 1.054 |
+| Bellkeeper | 0.954 | 1.022 | 1.048 |
+| Forge | 1.025 | 1.103 | 1.137 |
+| Village river | 1.218 | 1.296 | 1.654 |
+
+Before rounding, median cost rose by 0.067 to 0.079 ms. The [west road comparison](gallery/README.md#shadow-detail)
+shows the change at the archer's shoulder. Two 1024-square 16-bit maps
+occupy 4 MiB, the same raw storage as the old 1024-square 32-bit map.
+Ultra uses two 1536-square maps for 9 MiB. The number of rasterized
+shadow triangles increases. In the host village check, layered rendering
+submitted both maps in 70 draws, compared with 140 on the separate path.
+The counters include both instances in `shadow_triangles`. The new
+`shadow_levels` column records how many maps were actually rendered.

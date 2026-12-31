@@ -336,30 +336,63 @@ static inline float3 surfaceNormal(float2 uv, float d, float3 ray, depth2d<float
     float3 normal = cross(vx,vy);
     return -normal * rsqrt(max(dot(normal,normal),1.e-15f));
 }
-static inline float3 lightPosition(float3 p, constant DFLighting &s) {
+static inline float3 lightPosition(float3 p, constant DFShadowView &s) {
     float4 v = float4(p,1.0);
-    return float3(dot(s.lightX,v),dot(s.lightY,v),dot(s.lightZ,v));
+    return float3(dot(s.x,v),dot(s.y,v),dot(s.z,v));
 }
-vertex float4 shadowV(WIn in [[stage_in]], constant DFLighting &s [[buffer(1)]]) {
-    float3 p = dfBend(in.pos, in.color.a, s.eye.w, s.forward.w);
+vertex float4 shadowV(WIn in [[stage_in]], constant DFShadowView &s [[buffer(1)]]) {
+    float3 p = dfBend(in.pos, in.color.a, s.motion.x, s.motion.y);
     return float4(lightPosition(p,s),1.0);
 }
 
+struct ShadowOut {
+    float4 position [[position]];
+    uint layer [[render_target_array_index]];
+};
+vertex ShadowOut layeredShadowV(WIn in [[stage_in]], uint i [[instance_id]],
+                                constant DFShadowView *views [[buffer(1)]]) {
+    constant DFShadowView &s = views[i];
+    float3 p = dfBend(in.pos,in.color.a,s.motion.x,s.motion.y);
+    return {float4(lightPosition(p,s),1.),i};
+}
 constexpr sampler shadowCompare(coord::normalized, filter::linear, address::clamp_to_edge,
                                 compare_func::less_equal);
-static inline float occluded(float3 p, float ndl, depth2d<float> lightMap, constant DFLighting &s) {
-    float3 light = lightPosition(p,s);
-    float fade = 1.0 - smoothstep(0.73,0.99,max(abs(light.x),abs(light.y)));
-    if (fade <= 0.0 || light.z <= 0.0 || light.z >= 1.0) return 0;
+// Reconstruct a separable 1,2,1 tent from four bilinear comparisons.
+// As the receiver crosses a texel the weights transfer to its neighbour.
+// Tilt each comparison towards the local receiver plane on steep slopes.
+static inline float shadowTent(float3 light, float3 normal, float nl,
+                               depth2d<float> map, constant DFShadowView &s) {
     float2 uv = light.xy * float2(.5,-.5) + .5;
-    float compare = light.z - mix(.00049,.00017,ndl);
-    float2 a = float2(.79,.35) * s.detail.y;
-    float2 b = float2(-a.y, a.x);
-    float lit = lightMap.sample_compare(shadowCompare,uv+a,compare,level(0)) +
-                lightMap.sample_compare(shadowCompare,uv-a,compare,level(0)) +
-                lightMap.sample_compare(shadowCompare,uv+b,compare,level(0)) +
-                lightMap.sample_compare(shadowCompare,uv-b,compare,level(0));
-    return fade * (1.0 - lit * .25);
+    float2 f = fract(uv*s.scale.x-.5);
+    float2 lo = 3.-2.*f, hi = 1.+2.*f;
+    float2 start = -1.+(2.-f)/lo-f, end = 1.+f/hi-f;
+    float step = s.scale.w / 96.;
+    float2 slope = float2(dot(normal,s.x.xyz),-dot(normal,s.y.xyz))*s.scale.z;
+    slope *= step*nl/max(.12,nl*nl);
+    float ref = light.z - step*mix(.86,.23,abs(nl));
+    float2 a = float2(end.x,start.y), b = float2(start.x,end.y);
+    float k = s.scale.y;
+    float lit = lo.x*lo.y*map.sample_compare(shadowCompare,uv+k*start,ref+dot(slope,start),level(0))
+              + hi.x*lo.y*map.sample_compare(shadowCompare,uv+k*a,ref+dot(slope,a),level(0))
+              + lo.x*hi.y*map.sample_compare(shadowCompare,uv+k*b,ref+dot(slope,b),level(0))
+              + hi.x*hi.y*map.sample_compare(shadowCompare,uv+k*end,ref+dot(slope,end),level(0));
+    return saturate(1.-lit*(1./16.));
+}
+static inline float occluded(float3 p, float3 normal, depth2d<float> focus,
+                              depth2d<float> landscape, constant DFLighting &s) {
+    float nl = clamp(dot(normal,s.sun.xyz),-1.,1.);
+    float3 close = lightPosition(p,s.shadow[0]);
+    float blend = smoothstep(.72,.98,max(abs(close.x),abs(close.y)));
+    float detail = 0;
+    if (blend < 1. && close.z > 0. && close.z < 1.)
+        detail = shadowTent(close,normal,nl,focus,s.shadow[0]);
+    if (blend <= 0.) return detail;
+    float3 far = lightPosition(p,s.shadow[1]);
+    float limit = 1.-smoothstep(.74,.995,max(abs(far.x),abs(far.y)));
+    float broad = 0;
+    if (limit > 0. && far.z > 0. && far.z < 1.)
+        broad = limit*shadowTent(far,normal,nl,landscape,s.shadow[1]);
+    return mix(detail,broad,blend);
 }
 
 // Project a short horizon around the surface. Distant background behind a
@@ -648,6 +681,7 @@ static inline float3 finishGear(int tag, float3 color, float3 normal, float3 vie
 
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
+                          depth2d<float> landscape [[texture(3)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 uv = in.uv;
     half4 source = half4(scene.sample(smp,uv,level(0)));
@@ -664,7 +698,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float visibility = 1.0 - smoothstep(21.0,64.0,distance);
         float ndl = saturate(dot(n,s.sun.xyz));
         float3 p = view + s.eye.xyz;
-        float blocked = s.sun.w > 0 ? occluded(p,ndl,lightMap,s) : 0;
+        float blocked = s.sun.w > 0 ? occluded(p,n,lightMap,landscape,s) : 0;
         float direct = (1.0 - blocked) * ndl;
         float ambient = (s.detail.x >= 2 && distance < 24.0) ?
             contactShade(pixelCenter,view,n,distance,depth,s) * (1.0 - smoothstep(14.f,24.f,distance)) : 0;

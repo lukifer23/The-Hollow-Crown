@@ -73,9 +73,17 @@ Duo simulator surface. The UI uses a 2048² single-channel sheet rasterized
 from the original fonts and symbols with unchanged layout metrics. The sampler
 has mip levels to filter smaller glyphs.
 
-Outdoor lighting uses the camera, sun, clock and weather from the game. A local
-orthographic light view reuses submitted opaque geometry for filtered shadows.
-Weighted leaves and blades bend identically in the color and shadow passes.
+Outdoor lighting uses the camera, sun, clock and weather from the game.
+High and Ultra reuse opaque geometry in two orthographic light views.
+The inner 13.2-meter square covers the traveler, weapons and companions.
+The outer square covers 44 meters. Both follow the camera in whole
+light-space texels, with an overlap for the transition. A tent filter
+weights four bilinear comparisons per map and adjusts the comparison
+depth for sloping surfaces. The private 16-bit depth array has a 96-meter
+depth span. On Apple GPU family 5 and up one instance per layer draws
+both ranges in a single encoder. Other GPUs render the same two slices
+in separate passes. Weighted leaves and blades bend identically in the
+color and shadow passes.
 The composite reconstructs world positions from scene depth, applies lighting,
 contact shading, wet highlights and edge filtering, and writes to the drawable.
 First-person objects and the HUD draw afterward. Offscreen tests use the same
