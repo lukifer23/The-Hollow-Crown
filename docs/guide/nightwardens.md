@@ -242,4 +242,8 @@ It's the best pot on the road, and somebody bought another one for eggs. Now it'
 
 <!-- retained text ends -->
 
+### Harder work
+
+**Harder work goes up as you do.** Brock trusts a Lamp Warden with thin glass. Road Wardens pack boxes, wind slack lines and follow tracks, and they can press **X** on the board to ask for another slip. A Thorn Warden can be sent to a cub in a net. The captain’s round is two dens in one night, and it’s only for a Captain.
+
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](watch.md) · [Next](frontier.md)

@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.115 · A Different Kind of Adventure.** Twelve jobs that ask for more than legs. Pack the right basket, don’t spill the jug, and find out who had the washing. [Pictures](docs/gallery/handswork.md) · [Release notes](docs/archive/releases/1.115.md)
+
 **1.114 · Every Voice Has a Home.** Cobb has three clocks and three opinions. Everybody sounds a bit more like themselves. [Release notes](docs/archive/releases/1.114.md)
 
 **1.113 · The Life Between the Roads.** Somebody’s left a hat on a hayrick. There’s more to stop for now, and somewhere to sit when it rains. [Pictures](docs/gallery/roadside.md) · [Release notes](docs/archive/releases/1.113.md)

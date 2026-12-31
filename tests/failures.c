@@ -3292,7 +3292,7 @@ int main(int argc, char **argv) {
         else if (stage == 1) {
             work.p.x = jobAt(MILL_HINGES)->stop[0].x;
             work.p.z = jobAt(MILL_HINGES)->stop[0].z;
-            workStep(&work);
+            workStep(&work, (Cmd){0});
             assert(jobProgress(&work.p, DELIVER) == 1);
         } else if (stage == 2) {
             work.p.x = -.07f;

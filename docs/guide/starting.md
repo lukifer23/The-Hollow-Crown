@@ -181,6 +181,18 @@ You'll find five slips. Slips you haven't taken can change at sunrise. With more
 | Escort | Find a wandering goose and walk beside it to the farm. | 10 or 11 |
 | Last slip | Scare off two ash wolves, draw for Ivi, try the drum or the yard again, or take a Crypt patrol. Read the line below the request. | 10 to 14 |
 
+Once you’ve mended the bell, some slips ask for something else.
+
+| It might say | What to do |
+|---|---|
+| Which basket? | Read the slip again. Who’s it for, and what’s the weather like? **Left / Right** chooses. |
+| Don’t run | Walk. If the meter fills up, go back for another one. |
+| Loose rails | Hold **L1** to lift and let go at the mark. |
+| Who was it? | Look at all three places. Your notes are on the slip when you get back. |
+| One short | Stand still and listen. The bell gets louder. Then walk, so she can keep up. |
+
+If you choose wrong you still get half the pay. Next time, the slip will say something different.
+
 * **Take a job.** **Up / Down** picks a slip. **A** accepts it and points the compass. You can hold all five at once. **A** on a held job shows the way again.
 * **Take your time.** A job you've accepted stays yours through sunrises, saves and restarts. There's no deadline.
 * **Collect your pay.** Go to either job board, open Work and press **A** on a job with a check. Read the reply. **A** shows the next slip. Press it again only if you want that job. If the whole payment won’t fit, the job waits until you have room.

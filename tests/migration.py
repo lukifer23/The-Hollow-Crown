@@ -1319,6 +1319,11 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<II', 0xd0005, 62 | 4<<8), # unknown patrol mark
               current[:92] + pack('<II', 0xd0005, 63), # unearned clockwork rematch
               current[:92] + pack('<II', 0xd0005, 64), # Dot has yet to sign the hall
+              current[:92] + pack('<II', 0xd0001, 65), # a basket in the gathering slot
+              current[:92] + pack('<II', 0xd0002, 65), # nobody chose a basket
+              current[:92] + pack('<II', 0xd0002, 65 | 1<<8), # on the way with nothing packed
+              current[:92] + pack('<II', 0xd0005, 75 | 12<<8), # one den, and a second one emptied
+              current[:92] + pack('<II', 0xd0005, 76 | 16<<8), # down the post before the wolves left
               current[:92] + pack('<II', 0xd0001, 240<<19), # turn beyond the cycle
               current[:92] + pack('<II', 0xd0002, 4 | 3<<8), # one stop too many
               current[:92] + pack('<II', 0xd0004, 10 | 1001<<8), # past the end of the lane
@@ -1630,7 +1635,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,65), # first job after the west yard
+                      current[:92]+pack('<II',0xd0001,77), # first job after the captain's round
                       current[:92]+pack('<II',0x60027,255), # reserved after the moth-wing screen
                       current[:92]+pack('<II',0x6002b,255), # next piece after the orchard
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit

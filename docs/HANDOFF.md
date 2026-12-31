@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.114 · Every Voice Has a Home](archive/releases/1.114.md). Long-Road-1.114.tar.gz. 93 stories, 64 jobs.
+**Released** [1.115 · A Different Kind of Adventure](archive/releases/1.115.md). Long-Road-1.115.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.115 · A Different Kind of Adventure](ROADMAP.md#the-final-forging), II.d.
+**Next** [1.116 · The Things of Legend](ROADMAP.md#the-final-forging), V.l.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.115** II.d closed. A commission is a row in `commissions` in [jobs.c](../src/game/jobs.c), with a way of working, a rank and up to three versions chosen by finished turns. Nothing new is saved. Adding a job moves the first unknown number in `tests/migration.py`, now 77.
 * **From 1.114** VII.c closed. [stories.tsv](../tools/stories.tsv) has two more columns, whether the voice changed and what we heard. `build/adventure DIR voices` prints what everybody says after both votes, using the save in DIR if there is one. A name is already on the page, so a new person needn’t say it.
 * **From 1.113** IX.e closed. The 21 places are a table in [milestones.c](../src/game/milestones.c), and nothing about them is saved. `build/adventure DIR roadside` prints how empty each road is and how often leaving it pays. New sites in the open need a line in `reachByGuide`.
 * **From 1.112** V.k closed. [leftbehind.c](../src/render/leftbehind.c) holds what stands by the walls below ground, and [underways.tsv](../tools/underways.tsv) says who left it. The two are checked against each other. A room longer than 32 m needs its own `hazeOver`, or check-lens fails. `box3` takes the bottom and the full height.

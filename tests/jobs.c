@@ -1,3 +1,4 @@
+#include "everywhere.h"
 #include "pilot.h"
 #include "duels.h"
 #include "memories.h"
@@ -781,10 +782,23 @@ static void tryThem(int id, int turns) {
         v.index = (QuestList){.work = true, .slip = slot};
         int before = v.p.gold;
         assert(validJobs(&v.p));
-        if (!c->rank) {
-            assert(valid(&v.p) && writeSave(2, &v.p) && load(2, &disk) == 1);
-            assert(!memcmp(disk.jobs, v.p.jobs, sizeof disk.jobs));
+        // Switched off with the job finished and the pay still to come.
+        Save whole = v.p;
+        if (c->rank) {
+            whole = everywhere;
+            assert(wardenRank(&whole) >= c->rank);
+            whole.jobs[slot] = v.p.jobs[slot];
         }
+        assert(valid(&whole) && writeSave(2, &whole) && load(2, &disk) == 1);
+        assert(!memcmp(disk.jobs, whole.jobs, sizeof disk.jobs));
+        // Nowhere to put a single coin. The job waits.
+        v.p.gold = MAX_COINS;
+        uint32_t card = v.p.jobs[slot];
+        for (int press = 0; press < 2; press++)
+            jobInput(&v, A);
+        assert(v.p.jobs[slot] == card && v.p.gold == MAX_COINS && !v.index.reply);
+        v.p.gold = before;
+        v.index = (QuestList){.work = true, .slip = slot};
         jobInput(&v, A);
         if (c->method == WITNESSING) {
             assert(v.index.choosing && heldJob(&v.p, slot) == id && v.p.gold == before);
@@ -801,10 +815,26 @@ static void tryThem(int id, int turns) {
         assert(!v.index.reply && !v.index.choosing);
     }
 }
+// Half done, then changed your mind. It costs nothing and it starts again.
+static void changedYourMind(int id) {
+    Game v = holdingJob(id, 1);
+    int slot = jobAt(id)->kind, gold = v.p.gold;
+    if (slot != HUNT)
+        v.p.jobs[slot] |= 1 << 8;
+    assert(validJobs(&v.p));
+    v.index = (QuestList){.work = true, .slip = slot};
+    jobInput(&v, X);
+    assert(heldJob(&v.p, slot) == id);
+    jobInput(&v, X);
+    assert(!heldJob(&v.p, slot) && !jobProgress(&v.p, slot) && v.p.gold == gold && jobVariant(&v.p, slot) == 1);
+    assert(validJobs(&v.p));
+}
 static void newWork(void) {
-    for (int id = RIGHT_BASKET; id < JOB_END; id++)
+    for (int id = RIGHT_BASKET; id < JOB_END; id++) {
         for (int turns = 0; turns < VARIANTS; turns++)
             tryThem(id, turns);
+        changedYourMind(id);
+    }
     // What you take is chosen before the slip is signed.
     Game v = {.p = settled(), .page = PLAY};
     for (int day = 0; offeredJob(&v.p, DELIVER) != RIGHT_BASKET; day++) {
