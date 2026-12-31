@@ -432,7 +432,7 @@ void parlorWalk(void) {
     outAgain(4);
     toDoor(5, NULL);
     mark("bookbinder");
-    says(VELLUM, "WHO", NULL);
+    says(VELLUM, "Choose who", NULL);
     says(STORY_PART, NULL, NULL);
     says(STORY_PART + 1, NULL, NULL);
     press(A);
