@@ -8,6 +8,9 @@ typedef struct {
     float volume, music, effects, wind, water, rain, room;
     float fire, mill, birds, owls, drips, crossing, bridle, pipes, horn;
 } Soundscape;
+#ifdef DF_IOS_AUDIO
+#include "DFStereo.h"
+#endif
 typedef struct {
     const int16_t *samples;
     uint32_t phase, rate, left, release;
@@ -24,11 +27,17 @@ typedef struct {
     unsigned crossingSamples;
     bool hoof;
     int axle, millTooth;
+#ifdef DF_IOS_AUDIO
+    DFStereo stereo;
+#endif
 } Mixer;
 
 Soundscape listenTo(const Game *g);
 void mixInit(Mixer *m);
 void mixGame(Mixer *m, const Game *g);
 void mixFrames(Mixer *m, int16_t *out, unsigned frames);
+#ifdef DF_IOS_AUDIO
+void dfStereoFrames(Mixer *m, int16_t *output, unsigned frames);
+#endif
 unsigned songLength(int theme);
 unsigned bankBytes(void);

@@ -37,7 +37,7 @@ use the enhanced sky, grass, puddles and two shadow ranges. The terrain
 and characters animate at the display rate while gameplay ticks at 60 Hz.
 For rain, a parry and a walk, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
 
-The compact phone now runs all four UIKit journeys with adaptive pause,
+The compact phone now runs all five UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,
 then Map, Places and Look closer. Back returns without changing the route.
 Waypoints supports pinch, drag, trace inspection and flag editing.
@@ -60,6 +60,12 @@ checks that the paused image stays still while game input continues.
 Supplies now uses tap and scroll. Try a quick item and check Gear on
 returning to the world. At a market, selecting a different row clears
 the last receipt. Confirm the price with Buy one or Sell one.
+
+In the Copper Kettle, stand beside the fire and turn the camera. Crackling
+follows the fireplace. UI signals and music stay centered. The simulator
+test suite checks stereo samples and queue refills before muting output.
+Use the normal app to listen. On a phone also try headphones, interruption
+and the transition back to the speaker.
 
 ## Repeat before release
 

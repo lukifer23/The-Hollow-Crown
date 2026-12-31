@@ -298,3 +298,17 @@ and 0.488 ms and the 95th percentiles were 0.497 and 0.494 ms. Both
 hardware paths produced identical High PNG files. The two-light setup
 reuses the outdoor allocation. These times measure offscreen work on
 the Mac. They do not establish a frame budget for the physical Duo.
+
+## Audio work per buffer
+
+The previous three 384-frame buffers held up to 52.24 ms of mono audio.
+Three 256-frame stereo buffers now hold 34.83 ms of source audio. Actual
+latency also depends on the output route and system buffering. On the
+development Mac, 15,000 stereo calls took 0.08236 CPU seconds, averaging
+5.49 microseconds per call. Mixer state occupied 35,648 bytes.
+
+With `DF_PROFILE=1`, the CSV counts successfully queued frames, frames
+with nonzero samples and frames with channel separation. It records
+queue starts, errors, worst mix time and refill gaps longer than the
+entire source queue. A long interval merits investigation. Callback
+batching and the route's own buffering can affect these measurements.

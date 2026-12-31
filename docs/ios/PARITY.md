@@ -12,7 +12,7 @@ Compiling every source does not prove that touch can complete every route.
 | New game | Simulator creates Duo, opens both charts, drags and zooms the chart, sets a flag, cancels removal, removes it and saves | Reopen after cold launch on hardware |
 | Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Install only to a safe empty slot on the returning phone |
 | Touch | Name grid, book, equipment, settings, notices, jobs, flags, maps, people, place filters and equipped travel on simulator. Host touch branches for clocks, loom, lamps, wire, boats, home improvements, window, lock and fishing | Exercise rarer activities, gamepad handoff and edge cases |
-| Audio | Complete offline score test and advancing simulator AudioQueue sample count | Listen through the phone, route changes and interruptions |
+| Audio | Full score, positional effects, exact mono fold-down and simulator queue traces | Listen through the phone, route changes and interruptions |
 | Lifecycle | Simulator app switch, resume, cold reopen, short hold protection, erase and restore | Physical device lock and audio interruption runs |
 | Frame delivery | Release simulator counters and 30–120 Hz fixed-step tests | Sustained Release device run with heat and power measurements |
 

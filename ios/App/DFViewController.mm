@@ -18,6 +18,8 @@
     BOOL _started, _interrupted, _fast, _audioWanted;
     dispatch_queue_t _audioSessionQueue;
     NSUInteger _audioGeneration;
+    CFTimeInterval _nextAudioCheck;
+    uint64_t _lastQueuedAudio;
     int _targetHz;
 }
 
@@ -99,6 +101,12 @@
         dfHostSelectScout();
     if (getenv("DF_PROFILE")) {
         NSString *capture = [NSTemporaryDirectory() stringByAppendingPathComponent:@"Dawnforge-frames.csv"];
+#if TARGET_OS_SIMULATOR
+        if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"]) {
+            NSString *record = [NSString stringWithFormat:@"trace-%@.csv",NSUUID.UUID.UUIDString];
+            capture = [support stringByAppendingPathComponent:record];
+        }
+#endif
         if (!dfHostProfile(capture.fileSystemRepresentation))
             NSLog(@"Unable to open frame profile");
     }
@@ -164,6 +172,7 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             DFViewController *view = owner;
             if (!view || generation != view->_audioGeneration || !view->_started) return;
+            view->_lastQueuedAudio = UINT64_MAX;
             if (!ready) {
                 view->_audioWanted = NO;
                 NSLog(@"Audio session unavailable %@",error.localizedDescription);
@@ -173,6 +182,27 @@
             }
         });
     });
+}
+// A route can disappear after session activation succeeds. Some drivers
+// stop returning buffers without sending another route notification.
+// Recreate the queue on failure or a full second without a new packet.
+// A muted output is healthy whenever its packet count still advances.
+- (void)checkAudio:(CFTimeInterval)now {
+    if (now<_nextAudioCheck || _interrupted || !_started) return;
+    _nextAudioCheck = now+1;
+    if (!_audioWanted) {
+        [self activateAudio];
+        return;
+    }
+    if (!dfAudioIsRunning()) return;
+    uint64_t queued = dfAudioSamples();
+    if (dfAudioHasFailed() || _lastQueuedAudio==queued) {
+        ++_audioGeneration;
+        _audioWanted = NO;
+        dfAudioClose();
+        [self activateAudio];
+    }
+    _lastQueuedAudio = queued;
 }
 - (void)deactivateAudio {
     if (!_audioWanted) return;
@@ -262,6 +292,7 @@
         dfHostSetSurfaceSize(size.width,size.height,ds.width,ds.height,layer.contentsScale,
                              insets.left,insets.right,insets.top,insets.bottom);
     }
+    [self checkAudio:now];
     [_controls pollController];
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];

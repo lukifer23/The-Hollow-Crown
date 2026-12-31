@@ -11,5 +11,6 @@ trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
 build/adventure "$testdir/journey" homestead
 build/ios-host/traveler "$testdir/journey" "$testdir/check"
+build/ios-host/stereo "$testdir/check"
 build/ios-host/check "$testdir/check" build/ios-host/gallery
 build/ios-host/audio

@@ -54,10 +54,20 @@ Path(sys.argv[2]).write_bytes(plistlib.dumps(plan))
 PYTHON
 xcodebuild -xctestrun "$run" -destination "platform=iOS Simulator,id=$sim" \
     -parallel-testing-enabled NO test-without-building "$@"
+# A cold relaunch starts a new trace. Keep the preceding foreground and
+# background intervals alongside it for audio continuity checks.
+container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
+traces=$(mktemp -d "$IOS_ROOT/build/ios-frames.XXXXXX")
+cp "$container/Library/Application Support/Dawnforge/UI-Tests"/trace-*.csv "$traces/"
+echo "Frame traces in $traces"
+if [[ $# == 0 ]]; then
+    python3 tools/ios/audio_report.py "$traces" --require-resume
+else
+    python3 tools/ios/audio_report.py "$traces"
+fi
 if [[ $session != 0 ]]; then
-    container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
     target=$(mktemp "$IOS_ROOT/build/ios-session.XXXXXX")
-    cp "$container/tmp/Dawnforge-frames.csv" "$target.csv"
+    cp "$traces"/trace-*.csv "$target.csv"
     rm "$target"
     python3 tools/ios/profile.py "$target.csv" --require-play "$session"
 fi

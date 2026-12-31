@@ -20,7 +20,26 @@ static bool fightScore(int tune) {
            tune == M_BUNNYHOP || tune == M_SHHH;
 }
 
+#ifdef DF_IOS_AUDIO
+// Keep the position with the original gain calculation. Retain the
+// nearest active emitter of each kind, even when a room has several.
+static float heardAt(DFPositions *positions, int kind, const Save *p, float x, float z, float radius) {
+    float weight = nearSound(p, x, z, radius);
+    if (positions && weight > positions->at[kind].weight)
+        positions->at[kind] = (DFSource){x, z, weight};
+    return weight;
+}
+#define sourceAt(kind, ...) heardAt(positions, kind, __VA_ARGS__)
 Soundscape listenTo(const Game *g) {
+    return dfListenAt(g, NULL);
+}
+Soundscape dfListenAt(const Game *g, DFPositions *positions) {
+    if (positions)
+        *positions = (DFPositions){0};
+#else
+#define sourceAt(kind, ...) nearSound(__VA_ARGS__)
+Soundscape listenTo(const Game *g) {
+#endif
     const Save *p = &g->p;
     int a = p->area;
     Soundscape s = {.volume = .1f * g->opt.volume,
@@ -42,9 +61,9 @@ Soundscape listenTo(const Game *g) {
         s.wind = g->page == PLAY ? wind : .21f;
         SkyPoint hearth = perches[SKY_HEARTH].sky;
         if (p->firstFire)
-            s.fire = .47f * nearSound(p, hearth.x, hearth.z, 23);
+            s.fire = .47f * sourceAt(DFHearth, p, hearth.x, hearth.z, 23);
         SkyPoint garden = perches[PEAR_WATCH].sky;
-        s.birds = nearSound(p, garden.x, garden.z, 28);
+        s.birds = sourceAt(DFTrees, p, garden.x, garden.z, 28);
     } else if (outside(a)) {
         s.theme = night ? M_NIGHT : weather.rain > .35f && a != SPINE ? M_RAIN : a == BELLWATER ? M_FALLS : a == WINDMERE ? M_ORCHARD : a == SPINE ? M_PASS : valleyTune(p, &weather);
         s.wind = a == WINDMERE ? .8f : .53f;
@@ -56,11 +75,11 @@ Soundscape listenTo(const Game *g) {
             s.wind = .29f + .51f * cut - .21f * home;
             s.room = .256f + .237f * home;
             s.water = .62f * cut;
-            s.fire = .51f * nearSound(p, -4, 12, 6);
-            s.drips = .58f * nearSound(p, 24, 60, 13);
+            s.fire = .51f * sourceAt(DFHearth, p, -4, 12, 6);
+            s.drips = .58f * sourceAt(DFSpring, p, 24, 60, 13);
             s.birds = night ? 0 : .36f * (1 - home);
             s.owls = night ? .87f : .104f;
-            s.pipes = .36f * nearSound(p, 0, 68, 16) + .31f * nearSound(p, 32, 25, 11);
+            s.pipes = .36f * sourceAt(DFChimes, p, 0, 68, 16) + .31f * sourceAt(DFChimes, p, 32, 25, 11);
             if (p->knock & HEARD_SEDGE)
                 s.pipes += .291f * home;
             // Close to the fort the forest gives way to the wardens' tune.
@@ -77,7 +96,7 @@ Soundscape listenTo(const Game *g) {
             s.water = .5f + .14f * marchTide(g->tick);
             s.birds = night ? 0 : .27f;
             s.owls = night ? .3f : 0;
-            s.fire = .4f * nearSound(p, -10.6f, 21.6f, 8);
+            s.fire = .4f * sourceAt(DFHearth, p, -10.6f, 21.6f, 8);
             s.pipes = .22f * quay;
             s.room = .12f + .1f * quay;
             if (g->page == TIDE_ROPES || g->page == BLUE_SIGNAL || g->page == TRACK_BOOK)
@@ -88,8 +107,8 @@ Soundscape listenTo(const Game *g) {
             s.wind = riding && g->leaf.state == CARVING ? .87f + .227f * g->leaf.lift : .26f;
             s.birds = night || riding ? 0 : .31f;
             s.owls = night ? .91f : .22f;
-            s.fire = riding ? 0 : .47f * nearSound(p, -24, 15, 7);
-            s.drips = riding ? 0 : .624f * nearSound(p, 29, 39, 16);
+            s.fire = riding ? 0 : .47f * sourceAt(DFHearth, p, -24, 15, 7);
+            s.drips = riding ? 0 : .624f * sourceAt(DFSpring, p, 29, 39, 16);
             s.water = .3f * s.drips;
             s.room = .218f;
             if (g->page == ROOT_RUN && g->leaf.state != CARVING)
@@ -98,11 +117,11 @@ Soundscape listenTo(const Game *g) {
             const Waymark *fall = waymarks + FOUNTAIN_HEAD;
             const Waymark *farm = waymarks + GOLDEN_MILL;
             s.water = .7f * clamp((10.5f + greyDepth(p->x, p->z)) / 10, 0, 1);
-            s.water += .72f * nearSound(p, fall->x, fall->z, 41);
-            s.mill = .57f * nearSound(p, farm->x, farm->z, 26);
+            s.water += .72f * sourceAt(DFBrook, p, fall->x, fall->z, 41);
+            s.mill = .57f * sourceAt(DFMill, p, farm->x, farm->z, 26);
             if (p->works & MILL_FLOW) {
-                s.mill += .63f * nearSound(p,146,41,29);
-                s.water += .34f * nearSound(p,146,41,17);
+                s.mill += .63f * sourceAt(DFMill, p,146,41,29);
+                s.water += .34f * sourceAt(DFBrook, p,146,41,17);
             }
             if (g->page==PLAY && p->z < -48) {
                 s.bridle = nearSound(p,g->hart.at.x,g->hart.at.z,26);
@@ -115,7 +134,7 @@ Soundscape listenTo(const Game *g) {
                 // putting the console down cannot advance the tide.
                 const Waymark *gate = waymarks + SALT_GATE, *mouth = waymarks + HUSH_CAVE;
                 float tide = nearSound(p, gate->x, gate->z, 36);
-                s.pipes = nearSound(p, mouth->x, mouth->z, 42);
+                s.pipes = sourceAt(DFChimes, p, mouth->x, mouth->z, 42);
                 if (g->page == CABLE) {
                     s.pipes = 0;
                     s.music *= .36f;
@@ -130,10 +149,10 @@ Soundscape listenTo(const Game *g) {
                     // The two pans lap against the Stitch. Beyond it a
                     // quiet echo of the Bellcut pipes comes from the loft.
                     tide = fmaxf(nearSound(p, 0, -560, 59), nearSound(p, 1, -614, 66));
-                    s.pipes = .62f * nearSound(p, 43, -605, 32);
-                    s.mill += .49f * nearSound(p, 69, -603, 28);
+                    s.pipes = .62f * sourceAt(DFChimes, p, 43, -605, 32);
+                    s.mill += .49f * sourceAt(DFMill, p, 69, -603, 28);
                     s.birds *= .31f;
-                    s.drips = .4f * nearSound(p, -4, -578, 34);
+                    s.drips = .4f * sourceAt(DFSpring, p, -4, -578, 34);
                 }
                 if (tide > 0) {
                     float wave = .5f + .5f * sinf((p->clock % 480) * (2.f * PI / 480));
@@ -145,9 +164,9 @@ Soundscape listenTo(const Game *g) {
             }
             Courier courier;
             if (courierAt(p, &courier))
-                s.mill += .46f * nearSound(p, courier.position.x, courier.position.z, 14);
+                s.mill += .46f * sourceAt(DFMill, p, courier.position.x, courier.position.z, 14);
             s.wind += .32f * clamp(surface(FIELD, p->x, p->z) / 45, 0, 1);
-            s.fire = nearSound(p, 7, 1, 9);
+            s.fire = sourceAt(DFHearth, p, 7, 1, 9);
             if (g->cart.active || g->page == CART_BOOK) {
                 s.music *= g->cart.songTime ? .21f : .62f;
                 if (g->cart.active && g->page == PLAY) {
@@ -156,10 +175,10 @@ Soundscape listenTo(const Game *g) {
                 }
             }
         } else if (a == WINDMERE) {
-            s.water = .51f * nearSound(p, sites[WISH_POOL].x, sites[WISH_POOL].z, 15);
+            s.water = .51f * sourceAt(DFBrook, p, sites[WISH_POOL].x, sites[WISH_POOL].z, 15);
         } else if (a == BELLWATER) {
-            s.water = .69f * clamp((18 - fabsf(p->x)) / 12, 0, 1) + .64f * nearSound(p, 0, 60, 27);
-            s.mill = nearSound(p, 9, 24, 22);
+            s.water = .69f * clamp((18 - fabsf(p->x)) / 12, 0, 1) + .64f * sourceAt(DFBrook, p, 0, 60, 27);
+            s.mill = sourceAt(DFMill, p, 9, 24, 22);
             if (g->page == REVEAL) {
                 s.water = 1.24f;
                 s.mill = g->reveal < 82 ? 1 : 0;
@@ -177,7 +196,7 @@ Soundscape listenTo(const Game *g) {
         s.birds = .44f;
     } else if (a == SCHOOLROOM) {
         s.theme = p->lark & EIGHTH_LIGHT ? M_HEARTH : M_SCHOOL;
-        s.birds = .19f * nearSound(p, 0, 6, 11);
+        s.birds = .19f * sourceAt(DFTrees, p, 0, 6, 11);
         s.room = .28f;
         if (g->page == ROSE_WINDOW) s.music *= .36f;
     } else if (a == UNDERFAIR) {
@@ -185,15 +204,15 @@ Soundscape listenTo(const Game *g) {
         s.room = .48f;
         s.drips = .24f;
         s.water = .68f * clamp(1 - fabsf(p->z) / 17, 0, 1);
-        s.mill = g->caravan.lowering ? .88f : .21f * nearSound(p, 0, -4, 17);
+        s.mill = g->caravan.lowering ? .88f : .21f * sourceAt(DFMill, p, 0, -4, 17);
         if (!(p->amber & IN_YARD))
-            s.pipes = nearSound(p, g->caravan.at.x, g->caravan.at.z, 10) * .38f;
+            s.pipes = sourceAt(DFChimes, p, g->caravan.at.x, g->caravan.at.z, 10) * .38f;
     } else if (a == OWLHOLD) {
         s.theme = M_HOLD;
         s.room = .31f;
-        s.fire = .71f * nearSound(p, -8.4f, -1.5f, 13);
+        s.fire = .71f * sourceAt(DFHearth, p, -8.4f, -1.5f, 13);
         s.wind = .14f + .2f * nearSound(p, 0, 12, 9);
-        s.owls = .24f * nearSound(p, 0, 12, 12);
+        s.owls = .24f * sourceAt(DFPerch, p, 0, 12, 12);
         if (g->page == LAMP_TABLE)
             s.music *= .5f;
     } else if (a == CRYPT) {
@@ -203,20 +222,20 @@ Soundscape listenTo(const Game *g) {
         s.drips = .63f;
         s.water = .12f;
         s.wind = .16f;
-        s.fire = .5f * nearSound(p, 3.6f, -19.6f, 7);
+        s.fire = .5f * sourceAt(DFHearth, p, 3.6f, -19.6f, 7);
     } else if (a == BRIAR) {
         // Crickets and a kettle by the lamp. Further in, only leaves.
         s.theme = M_BRIAR;
         s.wind = .24f + .16f * clamp((p->z + 12) / 20, 0, 1);
-        s.fire = .5f * nearSound(p, -9.4f, -17.8f, 8);
+        s.fire = .5f * sourceAt(DFHearth, p, -9.4f, -17.8f, 8);
         s.owls = .3f * clamp((p->z + 16) / 24, 0, 1);
-        s.water = .14f * nearSound(p, 11.6f, -18, 9);
+        s.water = .14f * sourceAt(DFBrook, p, 11.6f, -18, 9);
     } else if (hollowOf(a) >= 0) {
         int k = hollowOf(a);
         bool done = settledIt(p, k);
         s.theme = done ? k == TANGLE_HARP ? M_PILLOW : M_HUSH : k == THE_SPOUT ? M_CAVES : k == TANGLE_HARP ? M_BRIAR : M_TIPTOE;
         s.wind = k == THE_DRAUGHT ? done ? .12f : .5f : .16f;
-        s.water = k == THE_SPOUT ? .2f + .3f * nearSound(p, 11.6f, -2.6f, 8) : 0;
+        s.water = k == THE_SPOUT ? .2f + .3f * sourceAt(DFBrook, p, 11.6f, -2.6f, 8) : 0;
         s.owls = k == TANGLE_HARP ? .2f : 0;
         s.birds = k == OLD_HARROW ? .3f : 0;
     } else if (a == SNOW_FAIR) {
@@ -230,7 +249,7 @@ Soundscape listenTo(const Game *g) {
     } else if (a == HALFWAY) {
         s.theme = M_HALFWAY;
         s.wind = .16f;
-        s.water = .2f * nearSound(p, 8.8f, 7.4f, 6);
+        s.water = .2f * sourceAt(DFBrook, p, 8.8f, 7.4f, 6);
     } else if (a == UM) { // One line of it, till the rest comes back
         s.theme = umBack(p) ? M_REMEMBERED : M_FORGOTTEN;
         s.birds = umBack(p);
@@ -250,7 +269,7 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_SITSTILL;
     } else if (a == WARM_ROCK) {
         s.theme = g->page == CLASS_PAGE ? M_SMALLCLASS : M_WARMROCK;
-        s.water = .22f * nearSound(p, -11.6f, .4f, 9);
+        s.water = .22f * sourceAt(DFBrook, p, -11.6f, .4f, 9);
         s.birds = .2f;
     } else if (g->page == COUNT_PAGE || (g->page == ROUND_PAGE && g->winds.peak.here)) {
         s.theme = g->page == COUNT_PAGE || p->peak & BOOM_CALM ? M_ELEPHANTS : M_CROSS;
@@ -364,34 +383,34 @@ Soundscape listenTo(const Game *g) {
         s.water = a == SHIP_DECK ? .46f : .17f;
         s.wind = a == GALLEY ? .024f : g->page == SHIP_PAGE && g->helm.mode == SEA_RUN ? .42f : .14f;
         if (a == GALLEY)
-            s.fire = .29f * nearSound(p, .12f, 6.65f, 7);
+            s.fire = .29f * sourceAt(DFHearth, p, .12f, 6.65f, 7);
     } else if (a == NURSERY) {
         s.theme = p->school & WILLOW_ROOTS ? M_WILLOWS : M_SEEDGLASS;
         s.birds = 0;
         s.wind = .044f;
-        s.water = .17f + .27f * nearSound(p, 0, 11, 17);
+        s.water = .17f + .27f * sourceAt(DFBrook, p, 0, 11, 17);
     } else if (a == DROWNED_STAGE) {
         s.theme = (p->curtain & LAMPS_UP) == LAMPS_UP ? M_BACKTOSHOW : M_BELOWGLASS;
-        s.water = .21f + .28f * nearSound(p, 0, 9, 11);
+        s.water = .21f + .28f * sourceAt(DFBrook, p, 0, 9, 11);
         s.wind = .081f;
         s.birds = 0;
     } else if (a == WEIGH_HOUSE) {
         s.theme = p->thirdCup & MAUD_SAFE ? M_FOURTHSEAT : M_WEIGHER;
-        s.water = .42f * nearSound(p, 0, 7.8f, 11);
+        s.water = .42f * sourceAt(DFBrook, p, 0, 7.8f, 11);
         s.wind = .06f;
         s.birds = 0;
     } else if (a == DRILL_YARD) {
         s.theme = M_MOONBOARD;
-        s.fire = .37f * nearSound(p, -7.76f, -.92f, 7);
+        s.fire = .37f * sourceAt(DFHearth, p, -7.76f, -.92f, 7);
         s.birds = 0;
     } else if (a == WEST_ROOM) {
         s.theme = M_WESTLIGHT;
-        s.fire = .44f * nearSound(p, 5.53f, -2.75f, 9);
+        s.fire = .44f * sourceAt(DFHearth, p, 5.53f, -2.75f, 9);
         s.wind = .023f;
         s.birds = 0;
     } else if (a == DRAGON_HOUSE) {
         s.theme = M_OFFDUTY;
-        s.fire = .52f * nearSound(p, 0, 7.82f, 10);
+        s.fire = .52f * sourceAt(DFHearth, p, 0, 7.82f, 10);
         s.wind = .035f;
         s.birds = 0;
     } else if (a == REED_LOFT) {
@@ -436,7 +455,7 @@ Soundscape listenTo(const Game *g) {
     } else if (a == TEAPOT_ROOM) {
         s.theme = M_KETTLE;
         s.room = .2f;
-        s.fire = .4f * nearSound(p, 5, -.6f, 6);
+        s.fire = .4f * sourceAt(DFHearth, p, 5, -.6f, 6);
     } else if (a == SHED_ROOM) {
         s.theme = M_SNOWFAIR;
         s.wind = 0;
@@ -451,11 +470,11 @@ Soundscape listenTo(const Game *g) {
         s.wind = .27f;
         s.birds = .15f;
         if (p->turn & DRY_WALK)
-            s.fire = .34f * nearSound(p, 6, -11.45f, 5);
+            s.fire = .34f * sourceAt(DFHearth, p, 6, -11.45f, 5);
     } else if (a == TOLL_CUT) {
         s.theme = cartsHome(p->lateCart) == NIGHT_CARTS ? M_GULLY : M_TIPTOE;
         s.wind = .54f;
-        s.fire = .38f * nearSound(p, 4.22f, -17.86f, 5);
+        s.fire = .38f * sourceAt(DFHearth, p, 4.22f, -17.86f, 5);
     } else if (a == TOOTH_GAP) {
         s.theme = p->drove & (DROVE_PIN | DROVE_SILENT) ? M_GULLY : M_TIPTOE;
         // Wind falls behind the woven leaf. At its far end the split
@@ -471,30 +490,30 @@ Soundscape listenTo(const Game *g) {
             else
                 s.pipes = .48f * pipe;
         }
-        s.fire = .36f * nearSound(p, 4.28f, -15.1f, 5);
+        s.fire = .36f * sourceAt(DFHearth, p, 4.28f, -15.1f, 5);
     } else if (a == GULLY) {
         // A tune for tiptoeing to. Once everybody's friends it's only a tune.
         s.theme = gullySettled(p) ? M_GULLY : M_TIPTOE;
         s.wind = .3f + .12f * clamp((p->z + 12) / 24, 0, 1);
-        s.fire = .5f * nearSound(p, -12.4f, 18.4f, 9);
+        s.fire = .5f * sourceAt(DFHearth, p, -12.4f, 18.4f, 9);
     } else if (a == THORNWILD) {
         s.theme = M_THORNWILD;
         s.wind = .2f + .14f * clamp((p->z + 19) / 30, 0, 1);
-        s.fire = .5f * nearSound(p, sites[CAMP_KETTLE].x - .8f, sites[CAMP_KETTLE].z - .6f, 8);
+        s.fire = .5f * sourceAt(DFHearth, p, sites[CAMP_KETTLE].x - .8f, sites[CAMP_KETTLE].z - .6f, 8);
         s.owls = .3f * clamp((p->z + 22) / 20, 0, 1);
-        s.water = .16f * nearSound(p, 20.4f, 1, 9);
+        s.water = .16f * sourceAt(DFBrook, p, 20.4f, 1, 9);
     } else if (a == ROADHOUSE) {
         // Quiet until there's a fire. Fig brings the tune.
         s.theme = p->inn & HIRED_FIG ? M_INN : mended(p, MEND_HEARTH) ? M_HOLD : M_HUSH;
-        s.fire = mended(p, MEND_HEARTH) ? .3f + .5f * nearSound(p, -9.7f, 0, 9) : 0;
+        s.fire = mended(p, MEND_HEARTH) ? .3f + .5f * sourceAt(DFHearth, p, -9.7f, 0, 9) : 0;
         s.room = .22f;
     } else if (a == EMBERFALL) {
         bool lit = p->ember & LIT_FORGE;
         s.theme = M_EMBER;
         s.room = .4f;
-        s.fire = lit ? .5f * nearSound(p, 0, 13, 13) : 0;
-        s.water = .24f * nearSound(p, SPRING_X, SPRING_Z, 9);
-        s.pipes = lit ? .2f * nearSound(p, 12.8f, 15, 9) : 0;
+        s.fire = lit ? .5f * sourceAt(DFHearth, p, 0, 13, 13) : 0;
+        s.water = .24f * sourceAt(DFBrook, p, SPRING_X, SPRING_Z, 9);
+        s.pipes = lit ? .2f * sourceAt(DFChimes, p, 12.8f, 15, 9) : 0;
         if (g->page == FORGE_HEAT)
             s.music *= .42f;
     } else if (a == LISTENING_MINE) {
@@ -510,7 +529,7 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_DEEP;
         s.room = .54f;
         s.drips = .16f;
-        s.water = .18f * nearSound(p, 0, LAKE_Z, 11);
+        s.water = .18f * sourceAt(DFBrook, p, 0, LAKE_Z, 11);
         s.wind = .1f * (.5f - .5f * sinf(g->poseTime * DT * .8f)) * nearSound(p, 0, 17, 16);
         if (g->page == PAN_STACK || g->page == LAKE_LIGHTS)
             s.music *= .42f;
@@ -534,7 +553,7 @@ Soundscape listenTo(const Game *g) {
         s.wind = .2f;
         s.water = (.14f + .5f * swell) * clamp(1.1f - (edge - p->z) / 26, .25f, 1);
         s.birds = .4f;
-        s.fire = .4f * nearSound(p, -4.6f, -11.4f, 6);
+        s.fire = .4f * sourceAt(DFHearth, p, -4.6f, -11.4f, 6);
     } else if (a == TIDE_CAVES) {
         s.theme = M_CAVES;
         s.room = .66f;
@@ -550,7 +569,7 @@ Soundscape listenTo(const Game *g) {
         s.theme = p->table & DAWN_CAME ? M_DAWN : M_CITY;
         s.wind = .08f;
         s.water = .3f * clamp((-12 - p->z) / 10, 0, 1);
-        s.fire = .4f * nearSound(p, 12, -8, 8);
+        s.fire = .4f * sourceAt(DFHearth, p, 12, -8, 8);
         s.room = .16f;
     } else if (a == LONG_HALL) {
         s.theme = M_VOICE;
@@ -571,11 +590,11 @@ Soundscape listenTo(const Game *g) {
         s.theme = M_ISLES;
         s.room = .3f;
         s.wind = .1f;
-        s.fire = .3f * nearSound(p, 4.6f, .2f, 6);
+        s.fire = .3f * sourceAt(DFHearth, p, 4.6f, .2f, 6);
     } else if (a == TREASURE_HALL) {
         s.theme = homeTune(p, M_TREASURE);
         s.room = .55f;
-        s.water = setShown(p, PAINTED_STONES) ? .5f * nearSound(p, 0, 0, 11) : 0;
+        s.water = setShown(p, PAINTED_STONES) ? .5f * sourceAt(DFBrook, p, 0, 0, 11) : 0;
         s.drips = setShown(p, PAINTED_STONES) ? 0 : .16f;
         s.wind = .02f;
     } else if (ownRoom(a)) {
@@ -583,11 +602,11 @@ Soundscape listenTo(const Game *g) {
         s.room = a == BACK_YARD ? 0 : a == SUNROOM ? .1f : .18f;
         s.wind = a == BACK_YARD ? .08f : a == SUNROOM ? .05f : .03f;
         s.birds = a == BACK_YARD ? .5f : 0;
-        s.fire = a == BIG_ROOM ? .5f * nearSound(p, -7.1f, -1.35f, 7) : a == SNUG && p->snug & FIRE_LIT ? .7f * nearSound(p, 0, 4.4f, 9) : 0;
+        s.fire = a == BIG_ROOM ? .5f * sourceAt(DFHearth, p, -7.1f, -1.35f, 7) : a == SNUG && p->snug & FIRE_LIT ? .7f * sourceAt(DFHearth, p, 0, 4.4f, 9) : 0;
     } else if (houseOf(a) >= 0 || callOf(a) >= 0) {
         s.theme = houseOf(a) >= 0 ? M_NEIGHBOR : M_VISITS;
         s.room = .16f;
-        s.fire = a == TALLA_KITCHEN ? .4f * nearSound(p, -5, 3.9f, 7) : 0;
+        s.fire = a == TALLA_KITCHEN ? .4f * sourceAt(DFHearth, p, -5, 3.9f, 7) : 0;
         if (a == DRUM_ROOM) {
             s.water = .28f;
             s.mill = .32f;
@@ -606,7 +625,7 @@ Soundscape listenTo(const Game *g) {
     } else if (a == OLD_WORKINGS) {
         s.theme = M_WORKINGS;
         s.room = .56f;
-        s.fire = .34f * nearSound(p, 11.4f, 20, 13) + .34f * nearSound(p, -11.4f, 20, 13);
+        s.fire = .34f * sourceAt(DFHearth, p, 11.4f, 20, 13) + .34f * sourceAt(DFHearth, p, -11.4f, 20, 13);
         s.pipes = .18f;
     } else if (a == INN_CELLAR) {
         s.theme = M_CRYPT;
@@ -625,39 +644,39 @@ Soundscape listenTo(const Game *g) {
         s.drips = .41f;
         s.water = .16f + .3f * breath;
         s.wind = .07f + .13f * breath * nearSound(p, -9.6f, 12.6f, 11);
-        s.pipes = .28f * nearSound(p, 9.6f, 12.6f, 9);
+        s.pipes = .28f * sourceAt(DFChimes, p, 9.6f, 12.6f, 9);
         if (g->page == WATER_DOORS || g->page == WINDOW_ROPES || g->page == WATER_LIGHT || g->page == OAR_BOUT)
             s.music *= .42f;
     } else if (a == NIGHT_ROOM) {
         s.theme = M_SKYWORKS;
         s.room = .26f;
         s.pipes = .43f;
-        s.mill = .36f * nearSound(p, 0, 6.5f, 15);
+        s.mill = .36f * sourceAt(DFMill, p, 0, 6.5f, 15);
     } else if (inSkyworks(a)) {
         s.theme = seekingDawn(p) ? M_ECLIPSE : M_SKYWORKS;
         s.room = a == POST_LOFT ? .18f : .62f;
         if (a == MERIDIAN) {
             s.wind = .62f;
-            s.mill = .6f * nearSound(p, 0, 1.3f, 19);
+            s.mill = .6f * sourceAt(DFMill, p, 0, 1.3f, 19);
         } else if (a == HOURWELL) {
             s.drips = .78f;
             s.pipes = .25f + g->heron.listen * .007f;
-            s.water = .65f * nearSound(p, 0, .5f, 16);
+            s.water = .65f * sourceAt(DFBrook, p, 0, .5f, 16);
         } else if (a == ORRERY) {
-            s.mill = .52f * nearSound(p, 0, -.5f, 22);
-            s.pipes = .37f * nearSound(p, 0, 12.6f, 16);
+            s.mill = .52f * sourceAt(DFMill, p, 0, -.5f, 22);
+            s.pipes = .37f * sourceAt(DFChimes, p, 0, 12.6f, 16);
         } else if (a == TIDE_GLASS) {
             s.drips = .62f;
-            s.water = .36f + .48f * nearSound(p, 0, 1, 11);
+            s.water = .36f + .48f * sourceAt(DFBrook, p, 0, 1, 11);
         } else if (a == EMBER_RISE) {
             if (!(p->skyworks & STORED_WIND)) {
                 float gap = fminf(fabsf(p->z + 1), fabsf(p->z - 5.5f));
                 s.wind = .34f + .92f * clamp(1 - gap / 4, 0, 1);
             }
             if (p->skyworks & FIRED_SMITH)
-                s.fire = nearSound(p, 6, -7.5f, 13);
+                s.fire = sourceAt(DFHearth, p, 6, -7.5f, 13);
             if (p->skyworks & FIRED_LAMP)
-                s.fire += nearSound(p, 6, 11.8f, 12);
+                s.fire += sourceAt(DFHearth, p, 6, 11.8f, 12);
         } else {
             s.wind = .51f * nearSound(p, 0, 12, 19);
         }
@@ -666,9 +685,9 @@ Soundscape listenTo(const Game *g) {
     } else if (inCitadel(a)) {
         s.theme = M_WATCH;
         s.room = .52f;
-        s.fire = a == WATCH_MESS ? .52f : a == SHIELD_FORGE ? .82f * nearSound(p, 0, -4, 12) : 0;
+        s.fire = a == WATCH_MESS ? .52f : a == SHIELD_FORGE ? .82f * sourceAt(DFHearth, p, 0, -4, 12) : 0;
         s.wind = a == GREAT_HALL ? .48f : .12f;
-        s.mill = a == GREAT_HALL && !(p->watch & ORDER_STAYED) ? .32f * nearSound(p, 7.8f, 0, 12)
+        s.mill = a == GREAT_HALL && !(p->watch & ORDER_STAYED) ? .32f * sourceAt(DFMill, p, 7.8f, 0, 12)
                  : a == SCRIPTORIUM                            ? .16f
                                                                : 0;
     } else if (places[a].underground) {
@@ -679,19 +698,19 @@ Soundscape listenTo(const Game *g) {
         if(inWorks(a)) {
             bool wet=p->works&RAIN_RUNNING;
             s.theme=a==PAPER_LOCK ? M_CLOCK : M_HUSH;
-            s.mill=a==PUMP_HALL ? nearSound(p,0,0,17)*(wet?.81f:.24f) : .11f;
+            s.mill=a==PUMP_HALL ? sourceAt(DFMill, p,0,0,17)*(wet?.81f:.24f) : .11f;
             s.water=a==RAIN_STAIR ? (wet?.98f:.31f) : a==PAPER_LOCK?.38f:wet?.45f:.1f;
             if (g->page==LOCK_PILOT) s.music*=.56f;
         }
         if (a == RILL)
             s.water = .54f;
         if (a == HUSH)
-            s.water = .37f * nearSound(p, 0, 0, 13);
+            s.water = .37f * sourceAt(DFBrook, p, 0, 0, 13);
         if (g->page == FERRY)
             s.crossing = 1;
     } else {
         s.theme = a == HOME ? homeTune(p, M_HEARTH) : M_HEARTH;
-        s.fire = .34f + .66f * nearSound(p, sites[HEARTH].x, sites[HEARTH].z, 6);
+        s.fire = .34f + .66f * sourceAt(DFHearth, p, sites[HEARTH].x, sites[HEARTH].z, 6);
         s.room = .19f;
     }
     if (openAir(a) && a != TRAINING) {
@@ -701,7 +720,7 @@ Soundscape listenTo(const Game *g) {
     }
     if (p->keeper & SOUND_HORN) {
         if (a == FIELD)
-            s.horn = nearSound(p, 408, -34, 83);
+            s.horn = sourceAt(DFSignal, p, 408, -34, 83);
         if (a == HOURWELL && g->heron.pulse)
             s.horn = .81f;
     }

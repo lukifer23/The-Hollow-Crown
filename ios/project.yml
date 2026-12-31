@@ -40,6 +40,7 @@ targets:
       - path: Platform/DFArt.c
       - path: Platform/DFInput.c
       - path: Platform/DFAudio.c
+      - path: Platform/DFStereo.c
       - path: Rendering/DFEffects.cpp
       - path: Rendering/DFMeadow.c
       - path: Rendering/DFPanels.c
@@ -67,6 +68,7 @@ targets:
           - "$(SRCROOT)/Platform"
         GCC_PREPROCESSOR_DEFINITIONS:
           - "_DEFAULT_SOURCE=1"
+          - "DF_IOS_AUDIO=1"
           - "$(inherited)"
         GCC_WARN_64_TO_32_BIT_CONVERSION: NO
         CLANG_WARN_DOCUMENTATION_COMMENTS: NO
@@ -117,6 +119,7 @@ targets:
         CLANG_ENABLE_OBJC_ARC: YES
         GCC_PREPROCESSOR_DEFINITIONS:
           - "_DEFAULT_SOURCE=1"
+          - "DF_IOS_AUDIO=1"
           - "$(inherited)"
         LD_RUNPATH_SEARCH_PATHS:
           - "$(inherited)"

@@ -618,3 +618,26 @@ correctness test, independent of the time it takes the phone to draw them.
   819,318 targets and 415,655 action probes, including 8,079 holds, with
   no tracked failures. Remaining advisories cover 1,482 input shortcuts,
   45 timed screens and ten fishing releases.
+
+## 2026-12-31 · Stereo and foreground recovery
+
+* The stereo comparison rendered 605,306 frames of real game audio.
+  The average of each left and right pair matched the original sample.
+  455,506 frames had distinct channels. The maximum difference was 5,000
+  sample units. This includes facing away from a hearth, gain changes,
+  irregular packet sizes and 1,161 released tails. All 141 tracks passed
+  the 13,776.91-second offline sweep. The 334 host journeys and checks
+  passed. With the iOS flag off, the optimized mixer and scene objects
+  matched the pre-change objects byte for byte on this Mac.
+* On the Duo simulator, all five Release journeys passed in 362.283
+  seconds. The six launches queued 7,515,904 frames. 4,399,760 had
+  different left and right samples. The active session resumed after
+  switching apps and delivered another 94,208 nonzero frames before the
+  cold relaunch. The slowest refill interval was 32.01 ms. No intervals
+  exceeded the full source queue and no enqueue errors were recorded.
+  The generic device Release build passed. Speaker playback, physical
+  latency and route recovery remain unverified.
+* The compact simulator passed the five journeys in 354.509 seconds.
+  It used the earlier build without the per-launch CSV path. Its
+  post-test export failed, so the queue measurements above come only
+  from the subsequent full Duo run.

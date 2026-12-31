@@ -494,6 +494,7 @@
 		C0D35BFC2D623DCE3600D4D5 /* tackle.c in Sources */ = {isa = PBXBuildFile; fileRef = 232510B269FAE1534002B4A9 /* tackle.c */; };
 		C0E6B20A34C2C7825AF1D21F /* thirdcup.c in Sources */ = {isa = PBXBuildFile; fileRef = 4FCC37309181109C3A9B7CA1 /* thirdcup.c */; };
 		C1267DE8E7E7AA4FB3E05747 /* deepbook.c in Sources */ = {isa = PBXBuildFile; fileRef = 5238D4EF4E6A5E3173B2BE49 /* deepbook.c */; };
+		C22DBAE8E1FA0D9C6EF449D1 /* DFStereo.c in Sources */ = {isa = PBXBuildFile; fileRef = 46CFFC4438A6CCB58A841286 /* DFStereo.c */; };
 		C2F312BE5431CE61DEAB9A28 /* hillplan.c in Sources */ = {isa = PBXBuildFile; fileRef = 13C06FE66CDB3D1C4E12B3D6 /* hillplan.c */; };
 		C2FB39F354F29172F71B8E56 /* airmail.c in Sources */ = {isa = PBXBuildFile; fileRef = 6728BB78BDBA3A5E8D49EC2D /* airmail.c */; };
 		C3EE86C1889E0929213E61ED /* table.c in Sources */ = {isa = PBXBuildFile; fileRef = F9BA2CDF8DD68908561B8E93 /* table.c */; };
@@ -831,6 +832,7 @@
 		446CDC526CE7ACD3E6F1942E /* DFArt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFArt.c; sourceTree = "<group>"; };
 		4637FE848968526402C7D126 /* deep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = deep.c; sourceTree = "<group>"; };
 		4652AFCCEA2AEFA89DE50096 /* grove.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = grove.c; sourceTree = "<group>"; };
+		46CFFC4438A6CCB58A841286 /* DFStereo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFStereo.c; sourceTree = "<group>"; };
 		477FD03BBE6D3B849CBF77F5 /* ironhound.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ironhound.c; sourceTree = "<group>"; };
 		47AACEC258C819CB31001E98 /* petsplan.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = petsplan.c; sourceTree = "<group>"; };
 		48F6D944F25114B97407FB20 /* land.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = land.c; sourceTree = "<group>"; };
@@ -1398,6 +1400,7 @@
 				446CDC526CE7ACD3E6F1942E /* DFArt.c */,
 				1FE778DE6DD146ACA3DFD1B1 /* DFAudio.c */,
 				DC4040E1A3BF6E2E730C1A8C /* DFInput.c */,
+				46CFFC4438A6CCB58A841286 /* DFStereo.c */,
 			);
 			path = Platform;
 			sourceTree = "<group>";
@@ -2283,6 +2286,7 @@
 				2D70686E1FCAA49B7A06683F /* DFMeadow.c in Sources */,
 				4932C315093DDF6C77975668 /* DFMetalGL.mm in Sources */,
 				8FC4A6FB98BE741885F550A6 /* DFPanels.c in Sources */,
+				C22DBAE8E1FA0D9C6EF449D1 /* DFStereo.c in Sources */,
 				1236E5613F7F2D90FD6AD7C1 /* DFWardrobe.c in Sources */,
 				F10915BC6F7BDBB6720FEE7F /* abbey.c in Sources */,
 				E144A8A16212A4AA670CE3D8 /* abbey.c in Sources */,
@@ -2951,6 +2955,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEFAULT_SOURCE=1",
+					"DF_IOS_AUDIO=1",
 					"$(inherited)",
 				);
 				GENERATE_INFOPLIST_FILE = NO;
@@ -3138,6 +3143,7 @@
 				GCC_C_LANGUAGE_STANDARD = c11;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEFAULT_SOURCE=1",
+					"DF_IOS_AUDIO=1",
 					"$(inherited)",
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
@@ -3173,6 +3179,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEFAULT_SOURCE=1",
+					"DF_IOS_AUDIO=1",
 					"$(inherited)",
 				);
 				GENERATE_INFOPLIST_FILE = NO;
@@ -3229,6 +3236,7 @@
 				GCC_C_LANGUAGE_STANDARD = c11;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEFAULT_SOURCE=1",
+					"DF_IOS_AUDIO=1",
 					"$(inherited)",
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;

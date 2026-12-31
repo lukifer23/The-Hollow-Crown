@@ -31,10 +31,12 @@ the app. The XcodeGen specification is `ios/project.yml`.
    Metal. Range updates use ordered blits. A three-slot stream owns reusable
    upload pages and waits for the owning submission before reuse. Textures
    and drawables are real Metal resources. Capture is an explicit readback.
-6. The game mixer writes signed mono 16-bit output at 22,050 Hz to AudioQueue.
-   Three buffers of 384 samples provide playback. The callback and game audio
-   updates share a serial queue. Interruptions, background transitions and
-   media service resets have separate recovery paths.
+6. AudioQueue takes interleaved stereo signed 16-bit PCM at the bank's
+   original 22,050 Hz. Three 256-frame buffers hold up to 34.83 ms of
+   source audio. The callback and game audio updates share a serial queue.
+   Interruptions, background transitions and media service resets have
+   separate recovery paths. An active app also checks once a second for a
+   failed queue or stopped callbacks, then reopens the output if needed.
 
 The travel layout uses the actual safe width left after fitting the
 status and direction strips. Pause, Book and Map wrap into a column
@@ -401,3 +403,19 @@ an inspection row, the repair cursor, a delivery line or the quantity.
 The game alone follows a site, accepts a quote, transfers inventory or
 pays a bill. A delivery confirmation replaces all row and quantity targets
 with two actions. The navigation context discards queued swipes on entry.
+
+## Directional audio
+
+The iOS target defines `DF_IOS_AUDIO`. The existing distance checks also
+return coordinates of the strongest nearby source of each kind. The listener
+follows player yaw and the camera orbit. Effect voices ease toward the
+source's horizontal position. Stealing a voice releases its remaining stereo
+tail. Ambient water follows its actual source. Two taps of ambient history
+add room width without consuming extra random numbers. The score and UI
+cues stay centered.
+
+The mixer computes the original sample first. The stereo side signal is
+limited to the smaller distance to either output limit, then subtracted
+from the left and added to the right. Averaging the pair gives the exact
+original sample, including when many sounds overlap. The iOS host build
+keeps its mixer and scene objects separate from the portable objects.

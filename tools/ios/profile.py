@@ -82,6 +82,19 @@ def play_summary(frames, require_play):
           f"Median RSS early {early/1024:.1f} MiB, late {late/1024:.1f} MiB.")
 
 
+def audio_summary(frames, require_play):
+    if "audio_stereo" not in frames[-1]:
+        return
+    end = frames[-1]
+    if require_play and end["audio_errors"]:
+        raise ValueError(f'AudioQueue reported {int(end["audio_errors"])} failures')
+    print(f"Audio {int(end['audio_starts'])} starts, {int(end['audio_errors'])} errors, "
+          f"{int(end['audio_active'])} nonzero pairs, {int(end['audio_stereo'])} stereo pairs.")
+    print(f"Longest audio render {end['audio_mix_us']/1000:.3f} ms, "
+          f"longest active refill interval {end['audio_gap_us']/1000:.3f} ms, "
+          f"{int(end['audio_long_gaps'])} intervals over queue duration.")
+
+
 def summarize(path, warmup, require_play=0):
     groups = defaultdict(list)
     with path.open(newline="") as fp:
@@ -102,6 +115,7 @@ def summarize(path, warmup, require_play=0):
           f"peak RSS {max(f['rss_kib'] for f in frames)/1024:.1f} MiB")
     if matched:
         display_summary(frames)
+    audio_summary(frames, require_play)
     play_summary(frames, require_play)
     print(f"Skipping {warmup} startup frames in the table. Cadence uses display-link intervals. "
           + ("GPU times matched by frame number." if matched else "GPU times trail by up to three submissions."))

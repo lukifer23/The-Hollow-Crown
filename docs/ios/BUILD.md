@@ -51,6 +51,13 @@ The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer
 and output queue keep running. Use [PERFORMANCE.md](PERFORMANCE.md) for capture.
 
+Each test launch writes a separate CSV in the disposable test directory.
+The UI script preserves these under `build/ios-frames.*`. Run
+`python3 tools/ios/audio_report.py <directory> --require-resume` to
+check the whole suite again. Omit the last flag for a single journey.
+The report checks the generated PCM before simulator output gain is muted.
+It cannot establish how the physical speakers sound.
+
 ## Replaying journeys through Metal
 
 Run these from the repository root after setup. The first command generates

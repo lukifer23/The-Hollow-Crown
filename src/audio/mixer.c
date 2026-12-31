@@ -55,6 +55,11 @@ static void release(Voice *v, unsigned n) {
         v->decrement = v->gain / n;
     }
 }
+#ifdef DF_IOS_AUDIO
+#define emitter(m, source) ((m)->stereo.emitter = (source))
+#else
+#define emitter(m, source) ((void)0)
+#endif
 static void cue(Mixer *m, int channel, int sample, int pitch, unsigned duration, float gain) {
     if (gain < .001f)
         return;
@@ -85,6 +90,10 @@ static void cue(Mixer *m, int channel, int sample, int pitch, unsigned duration,
     unsigned decay = n / 3 + 1;
     if (decay > MIX_HZ / 7)
         decay = MIX_HZ / 7;
+#ifdef DF_IOS_AUDIO
+    if (channel)
+        dfStereoStart(&m->stereo, (int)(v - m->voices), v->left ? v->last : 0);
+#endif
     *v = (Voice){.samples = PCM_BANK + c.start,
                  .rate = step,
                  .left = n,
@@ -199,6 +208,10 @@ static void effect(Mixer *m, const Game *g) {
         break;
     case FOOT: {
         int alt = (int)(m->steps++ % 2);
+#ifdef DF_IOS_AUDIO
+        if (g->page == PLAY)
+            m->stereo.pan = alt ? .084f : -.084f;
+#endif
         int key = 57 + alt + v;
         bool timber =
             (p->area == INN || p->area == HOME || p->area == SCHOOLROOM ||
@@ -241,6 +254,9 @@ static void effect(Mixer *m, const Game *g) {
             if (d < range) {
                 range = d;
                 kind = encounters[i].kind;
+#ifdef DF_IOS_AUDIO
+                m->stereo.pan = dfAzimuth(g, e->x, e->z);
+#endif
             }
         }
         float amp = .19f + .152f * clamp(1 - range / 13, 0, 1);
@@ -548,16 +564,23 @@ static void windmillSound(Mixer *m, const Game *g) {
         gain = .054f;
     int tooth = gain > .004f ? windTooth(g->poseTime) : 0;
     if (m->millTooth && tooth == m->millTooth + 1 && !g->sound) {
+        emitter(m, DFVanes);
         fx(m, S_WOOD, tooth & 1 ? 52 : 59, gain);
         if ((g->p.parlors & MOUSE_WOKEN) && !(tooth & 3))
             fx(m, S_SHAKER, 57, gain * .53f);
+        emitter(m, DFMain);
     }
     m->millTooth = tooth;
 }
 
 void mixGame(Mixer *m, const Game *g) {
     int prior = m->scene.theme;
+#ifdef DF_IOS_AUDIO
+    m->scene = dfListenAt(g, &m->stereo.positions);
+    dfLocate(&m->stereo, g);
+#else
     m->scene = listenTo(g);
+#endif
     int song = m->scene.theme;
     // Keep the current bar through a short excursion across a field boundary.
     // A sound effect can call mixGame twice in one frame. Count audio samples
@@ -589,6 +612,9 @@ void mixGame(Mixer *m, const Game *g) {
     }
     if (g->sound)
         effect(m, g);
+#ifdef DF_IOS_AUDIO
+    m->stereo.pan = 0;
+#endif
 }
 
 static float approach(float old, float next, float speed) {
@@ -622,8 +648,10 @@ static void surroundings(Mixer *m) {
     } else if (!m->gate) {
         static const int notes[] = {50, 57, 62};
         int key = notes[m->signalNote];
+        emitter(m, DFSignal);
         cue(m, 1, S_REED, key, 11620, s->horn * .181f);
         cue(m, 1, S_VIOL, key - 12, 13560, s->horn * .093f);
+        emitter(m, DFMain);
         m->signalNote = (m->signalNote + 1) % COUNT(notes);
         m->gate = m->signalNote ? MIX_HZ * 3 / 5 : MIX_HZ * 21;
     }
@@ -631,16 +659,20 @@ static void surroundings(Mixer *m) {
         if(s->bridle>.05f)
             fx(m,S_MALLET,m->tack%2?71:74,s->bridle*.096f);
         int key = 54 + (roll(m) >> 29);
+        emitter(m, DFTrees);
         fx(m, S_BIRD, key, s->birds * (.063f + .024f * bipolar(m)));
+        emitter(m, DFPerch);
         fx(m, S_HOOT, 55 + (roll(m) >> 30), s->owls * .093f);
         m->nature = MIX_HZ * 4 + roll(m) % (MIX_HZ * 8);
     }
     if (!m->timber) {
+        emitter(m, DFMill);
         fx(m, S_HOOF, 47 + ((roll(m) >> 30) & 1), .097f * s->mill);
         fx(m, S_SPLASH, 48 + (roll(m) >> 30), .091f * s->mill);
         m->timber = 13383;
     }
     if (!m->spark) {
+        emitter(m, DFHearth);
         int key = 38 + (roll(m) >> 27);
         fx(m, S_TWIG, key, s->fire * (.082f + .037f * bipolar(m)));
         m->spark = 961 + roll(m) % 9351;
@@ -649,6 +681,7 @@ static void surroundings(Mixer *m) {
         if (s->pipes > .02f) {
             // The same breath returns from the shorter pipes higher up.
             static const int call[] = {50, 57, 62, 0, 50, 57, 59, 0};
+            emitter(m, DFChimes);
             int key = call[m->breath++ % COUNT(call)];
             if (key) {
                 fx(m, S_REED, key, s->pipes * .135f);
@@ -656,9 +689,11 @@ static void surroundings(Mixer *m) {
             }
         } else
             m->breath = 0;
+        emitter(m, DFSpring);
         fx(m, S_MALLET, 77 + (roll(m) >> 30) * 3, s->drips * .039f);
         m->drip = MIX_HZ * 2 + roll(m) % (MIX_HZ * 3);
     }
+    emitter(m, DFMain);
 }
 
 enum { BLOCK = 64 };
@@ -670,6 +705,12 @@ static void voices(Mixer *m, unsigned count, float buses[2][BLOCK]) {
             continue;
         ++active;
         float *dest = buses[i >= MUSIC_VOICES];
+#ifdef DF_IOS_AUDIO
+        _Static_assert(BLOCK == (int)DFBlock, "one side sum per sample");
+        DFPan *voice = &m->stereo.voices[i];
+        bool stereo = i >= MUSIC_VOICES && m->stereo.destination;
+        float aim = voice->follow ? m->stereo.aim[voice->follow] : voice->pan;
+#endif
         unsigned n = v->left < count ? v->left : count;
         for (unsigned k = 0; k < n; k++) {
             const int16_t *sample = v->samples + (v->phase >> 16);
@@ -679,6 +720,12 @@ static void voices(Mixer *m, unsigned count, float buses[2][BLOCK]) {
                 v->gain -= v->decrement;
             v->last = value * (v->gain / 32768);
             dest[k] += v->last;
+#ifdef DF_IOS_AUDIO
+            if (stereo) {
+                voice->pan += .0021f * (aim - voice->pan);
+                m->stereo.side[k] += voice->pan * v->last;
+            }
+#endif
             --v->left;
             v->phase += v->rate;
         }
@@ -724,7 +771,12 @@ static void blend(Mixer *m, int16_t *out, unsigned count) {
         if (changing && j)
             fade(a, b);
         float song = room(m, 0, buses[0][j]) * a->music;
+#ifdef DF_IOS_AUDIO
+        float wash = ambience(m);
+        float sounds = room(m, 1, buses[1][j] + wash) * a->effects;
+#else
         float sounds = room(m, 1, buses[1][j] + ambience(m)) * a->effects;
+#endif
         m->echo = (m->echo + 1) & (ECHO - 1);
         float sample = (song + sounds) * a->volume * 1.31f;
         // A continuous knee bounds even a crowd of simultaneous strikes.
@@ -734,6 +786,12 @@ static void blend(Mixer *m, int16_t *out, unsigned count) {
             ++m->limited;
         }
         out[j] = (int16_t)(sample * 32767.f);
+#ifdef DF_IOS_AUDIO
+        if (m->stereo.destination) {
+            float water = (m->rush * .055f + m->air * .081f) * a->water;
+            dfStereoStep(&m->stereo, j, out[j], a->room, wash, water, a->effects * a->volume * 1.31f);
+        }
+#endif
     }
 }
 

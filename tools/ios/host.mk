@@ -1,11 +1,11 @@
 # Use the same generated headers, game, render code, Metal shaders and mixer
 # as the app. Build host targets separately from Xcode's signed products.
 include Makefile
-IOS_FLAGS := -DDF_REPLAY_AUDIT -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
+IOS_FLAGS := -DDF_REPLAY_AUDIT -DDF_IOS_AUDIO -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
 IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framework AudioToolbox
-IOS_CORE := $(call native,$(CORE))
+IOS_CORE := $(call native,$(filter-out src/audio/scene.c,$(CORE))) build/ios-host/src/audio/scene.o
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
-    ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/App/DFNavigation.c \
+    ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
     ios/App/DFGameHost.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFPanels.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFCloth.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
 build/ios-host/%.o: %.c tools/ios/host.mk
@@ -23,12 +23,14 @@ build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFL
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@
 build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o build/ios-host/tests/mesh.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
-build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
+build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
+	$(CC) $(OPT) $^ -o $@
+build/ios-host/stereo: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o ios/Tests/Stereo.o)
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
 .PHONY: ios-host
-ios-host: build/ios-host/check build/ios-host/audio build/ios-host/traveler headless
+ios-host: build/ios-host/check build/ios-host/audio build/ios-host/stereo build/ios-host/traveler headless
 
 build/ios-host/replay.o: tools/ios/df_render_host.m tools/ios/host.mk
 	@mkdir -p $(@D)
