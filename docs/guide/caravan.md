@@ -247,3 +247,14 @@ Have you finished **The sixth chair**? Ask Orrin about the pie with **R1**, then
 <!-- retained text ends -->
 
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](capital.md) · [Next](mountain.md)
+
+## Penny’s round
+
+Paid for all five lines? If you own two or more other businesses as well, open **Ledger** at the orange wagon and press **X**. Penny goes out walking every night anyway. For 400 coins, just once, she’ll take a basket.
+
+* **A** at the wagon now empties every jar, starting with the wagon’s own.
+* You won’t earn any more. Each jar still holds eight days.
+* If your purse fills up, the rest stays where it was.
+* You can still call in at a shop and empty its jar yourself. They like to see you.
+
+![Penny brought 233 coins. Not one bite mark](../shots/jarround/not-one-bite-mark.png)

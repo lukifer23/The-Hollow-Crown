@@ -1297,6 +1297,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<II', 0x90002, 0),
               current[:92] + pack('<II', 0x90002, 1<<10), # never met Hobb
               current[:92] + pack('<II', 0x90002, 1<<14), # no wool
+              current[:92] + pack('<II', 0x90002, 1<<15), # a round before every line is owned
               current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
               current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
               current[:92] + pack('<II', 0x60019, 255), # stored sky before printing
@@ -1751,7 +1752,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0xa0302,1), # different legend
                       current[:92]+pack('<II',0x90001,6),
                       current[:92]+pack('<II',0x90001,1<<27),
-                      current[:92]+pack('<II',0x90002,1<<15),
+                      current[:92]+pack('<II',0x90002,1<<16),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero

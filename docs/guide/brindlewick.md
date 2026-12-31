@@ -13,7 +13,7 @@ Press **Start**, then **Y**. Read as long as you like. The world waits.
 
 After the ending, open **Story so far** again with **Start → Y**. On any picture press **X**. Look under the bell. If you see **Y My road**, press **Y**. Turn with **A** or **Right**. **B** takes you back to the bell. **X** takes you back to your place in the book.
 
-**What if I haven't got a picture yet?** Try finding a cottage of your own or making friends with [Sasha](business.md#best-friends). Come back to the book another day. If you have a paper boat, try changing your [title](watch-walk.md#paper-boats) before you look again.
+**What if I haven't got a picture yet?** Try finding a cottage of your own or making friends with [Sasha](business.md#best-friends). Come back to the book another day. If you have a paper boat, try changing your [title](watch-walk.md#paper-boats) before you look again. There are eighteen pages altogether. Open an inn, fill a fish book, say hello to sixty people, or go the whole way without a fight.
 
 <!-- retained text begins -->
 ## My flags

@@ -1604,6 +1604,10 @@ int main(int argc, char **argv) {
         shopWindows(late);
     } else if (argc == 3 && !strcmp(argv[2], "styles")) {
         stylesTable();
+    } else if (argc == 3 && !strcmp(argv[2], "livings")) {
+        livingsTable();
+    } else if (argc == 3 && !strcmp(argv[2], "archery")) {
+        archeryTable();
     } else if (argc == 3 && !strcmp(argv[2], "fence")) {
         if (!startRecording("fence.txt"))
             return 2;
@@ -1620,6 +1624,10 @@ int main(int argc, char **argv) {
         if (!startRecording("pond.txt"))
             return 2;
         pondAfterBreakfast();
+    } else if (argc == 3 && !strcmp(argv[2], "jarRound")) {
+        if (!startRecording("jars.txt"))
+            return 2;
+        jarsAfterBreakfast();
     } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
         if (!startRecording("stove.txt"))
             return 2;

@@ -160,3 +160,92 @@ void stylesTable(void) {
                                r.windows, r.open, r.windows ? r.shortest : 0);
                     }
 }
+
+// Three bows and a glass arrow, on the same five grounds. An archer who looks
+// at the target, draws all the way and lets go. In close they step back.
+typedef struct {
+    int won, ticks, lost, shots, full;
+} Volley;
+static Volley loose(int where, int limb, bool glass, bool draw, int mode, int late, unsigned pets) {
+    memset(&g, 0, sizeof g);
+    Save p = veteran(UNMARKED, where);
+    p.weapon = BOW;
+    p.arms &= ~((unsigned)ARM_READY << HOPSCOTCH);
+    p.hammer = (p.hammer & ~(LIMB_MASK | ARROW_LIGHT)) | PAID_LIMBS | (unsigned)limb | (glass ? ARROW_GLASS | ARROW_LIGHT : 0);
+    p.pets = pets;
+    p.flags |= DEED;
+    assert(validHammer(&p) && validPets(&p) && bowLimb(&p) == limb && fireflyBow(&p) == glass);
+    resume(&g, p);
+    g.page = PLAY;
+    g.opt.mode = mode;
+    g.opt.guide = g.opt.assist = 1;
+    g.mana = g.energy = 100;
+    for (int i = 0; i < 8; ++i)
+        step(&g, (Cmd){0});
+    Volley v = {0};
+    for (int f = 0; arena[where].foes[f] >= 0; ++f) {
+        int n = arena[where].foes[f], held = 0, wait = 0;
+        for (int i = 0; g.enemy[n].hp > 0 && !g.enemy[n].fading; ++i) {
+            if (i == 4800)
+                return v;
+            Cmd c = toward(n);
+            float away = dist(g.enemy[n].x - g.p.x, g.enemy[n].z - g.p.z);
+            // Over the ground as well as past the trees. An arrow won't go through a hill.
+            Point from = {g.p.x, g.p.z}, to = {g.enemy[n].x, g.enemy[n].z};
+            bool sight = missileLine(g.p.area, from.x, from.z, to.x, to.z) &&
+                         (g.p.area != FIELD || sweptShot(FIELD, from, surface(FIELD, from.x, from.z) + 1.23f, to, surface(FIELD, to.x, to.z) + 1.23f));
+            if (sight && away < (draw ? weapon(BOW)->reach - 2 + stringExtra(limb) : 13))
+                c.x = 0, c.z = away < 5 ? -1 : 0;
+            int id = frameOpponent(&g), bar = id >= 0 && !g.enemy[id].fading ? warningStrip(&g, id) : -1;
+            unsigned b = 0;
+            wait = bar >= 0 ? wait + 1 : 0;
+            if (wait == late && !g.dodge && g.energy > 30)
+                b = B, c.x = 1, c.z = 0; // Out of the way, sideways
+            else if (sight && (drawing(&g) ? g.fight.action.tension < STRING_POWER : fabsf(c.turn) < .2f && !g.attack && !g.cool && !g.dodge))
+                b = draw ? L | SHOT : SHOT;
+            else if (drawing(&g))
+                b = L; // Let go
+            if (drawing(&g) && g.fight.action.tension == STRING_POWER && held & SHOT && !(b & SHOT))
+                ++v.full;
+            c.held = b, c.hit = b & ~held, held = b;
+            int hp = g.p.hp;
+            Point at = {g.p.x, g.p.z};
+            v.shots += !!(c.hit & SHOT);
+            step(&g, c);
+            ++v.ticks;
+            if (dist(g.p.x - at.x, g.p.z - at.z) > 3 || g.p.hp <= 0 || g.page != PLAY) {
+                v.lost += hp;
+                return v;
+            }
+            if (g.p.hp < hp)
+                v.lost += hp - g.p.hp;
+        }
+    }
+    v.won = 1;
+    return v;
+}
+void archeryTable(void) {
+    static const int late[] = {9, 13, 17};
+    const unsigned petsOut = (unsigned)MET_PET << STELLUM_PET | (unsigned)MET_PET << SASHA_PET |
+                             (unsigned)BEST_OF_FRIENDS << (BOND + 3 * STELLUM_PET) | (unsigned)BEST_OF_FRIENDS << (BOND + 3 * SASHA_PET) |
+                             WALKIES | ON_SHOULDER;
+    int same = 0;
+    puts("ground,limb,glass,draw,mode,delay,won,ticks,lost,shots,full");
+    for (int where = 0; where < GROUNDS; ++where)
+        for (int limb = 0; limb < LIMBS; ++limb)
+            for (int how = 0; how < 3; ++how) // Quick, drawn, and drawn with a glass arrow
+                for (int mode = 0; mode < 3; ++mode)
+                    for (int d = 0; d < COUNT(late); ++d) {
+                        bool glass = how == 2, draw = how > 0;
+                        Volley v = loose(where, limb, glass, draw, mode, late[d], 0);
+                        printf("%s,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", arena[where].name, limbName(limb), glass, draw, mode, late[d], v.won, v.ticks, v.lost, v.shots, v.full);
+                        if (glass || d)
+                            continue;
+                        // The same hands with the dog out and somebody on a shoulder
+                        Volley both = loose(where, limb, glass, draw, mode, late[d], petsOut);
+                        same += !memcmp(&v, &both, sizeof v);
+                        if (memcmp(&v, &both, sizeof v))
+                            fprintf(stderr, "%s %s mode %d alone %d %d %d, with friends %d %d %d\n", arena[where].name, limbName(limb), mode, v.won, v.ticks, v.lost, both.won, both.ticks, both.lost);
+                    }
+    fprintf(stderr, "%d of %d fights exactly the same with two friends along\n", same, GROUNDS * LIMBS * 2 * 3);
+}

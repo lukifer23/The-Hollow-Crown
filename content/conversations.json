@@ -2945,6 +2945,15 @@
           "ask": "Letter forty-two got there.",
           "reply": "In a hand? A real one? And they READ it? Say that again. No, say it quietly. I want to hear all of it.",
           "again": "I'm going to take the letter rack down. Hang coats on it. Keep one letter, in a frame. The one that got an answer."
+        },
+        {
+          "slot": 8,
+          "key": "NOD_CHAIR",
+          "when": "KEPT_CHAIR",
+          "after": [],
+          "ask": "Did you make this very small chair?",
+          "reply": "Not yet! I only thought of it this morning. Did it come out all right? Don't tell me about the legs. I'd like to be surprised.",
+          "again": "I'm on the second leg. It's going just how you'd think."
         }
       ]
     },
@@ -2997,6 +3006,15 @@
           "ask": "How's the small dim?",
           "reply": "It's got my old lamp. It doesn't put it out. It just looks at it. I read it a story and it went all flat, like a rug. I think that's happy.",
           "again": "It likes the one about the bear. Don't tell it how it ends."
+        },
+        {
+          "slot": 6,
+          "key": "TUCK_SPOON",
+          "when": "KEPT_SPOON",
+          "after": [],
+          "ask": "Is this your spoon?",
+          "reply": "That's mine, all right. There's the burn. But mine's in the pot, look. So now I've got two, and they've both got the burn.",
+          "again": "You keep that one. It's obviously been places."
         }
       ]
     },
@@ -3114,6 +3132,15 @@
           "ask": "Nobody was in the chair.",
           "reply": "No. I thought not. Poor old thing. Frightened of one bad winter, and he sat down to wait for it to be over. That's a very long sit.",
           "again": "I'd have made him some soup."
+        },
+        {
+          "slot": 7,
+          "key": "MARRAM_BUTTON",
+          "when": "KEPT_BUTTON",
+          "after": [],
+          "ask": "Have you lost a button?",
+          "reply": "No, they're all here. Let me see. That IS my wonky one. I've got it on. You've got it as well. I'm going to sit down for a minute.",
+          "again": "I've sewn mine on tighter. I don't know if that'll help."
         }
       ]
     },
@@ -3353,6 +3380,15 @@
           "ask": "Have you written this down already?",
           "reply": "I think I have. Twice. The second one has better spelling, and you stop to say hello to more people.",
           "again": "I've left the last page blank. I always do."
+        },
+        {
+          "slot": 7,
+          "key": "QUILL_LIST",
+          "when": "KEPT_BOAT",
+          "after": [],
+          "ask": "Do you know what this boat's made of?",
+          "reply": "It's a list of chairs, in my handwriting. I haven't counted them yet. Thank you. You've saved me a whole afternoon.",
+          "again": "I counted them anyway. It was right. I don't know why I was nervous."
         }
       ]
     }

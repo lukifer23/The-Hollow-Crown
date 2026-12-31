@@ -280,6 +280,99 @@ int homeNews(const Save *p, int index, StoryCard *card) {
     return count;
 }
 
+// What you did with your time, if you did it. Each of these asks the save
+// for one plain fact. None of them says what came first, because it can't.
+enum { LAMPPOST_PLATE = FIRST_RETURN, BARLEY_PLATE = FIRST_RETURN + 13, HAMMER_PLATE = LATER_RETURNS };
+static const char *lastTime(const Save *p) {
+    static const char *const kept[SOUVENIRS] = {"a wooden spoon", "a paper boat", "a glass button", "a very small chair"};
+    static char line[180];
+    bool was = p->again & LAST_SHARED, now = p->table & SHARED_DAWN;
+    snprintf(line, sizeof line, "I've heard that bell before. Last time we %s. This time we %s. I've still got %s to prove it.",
+             was ? "shared the light" : "gave the hours back",
+             was == now ? now ? "shared it again" : "gave them back again" : now ? "shared the light" : "gave the hours back",
+             kept[souvenirOf(p)]);
+    return line;
+}
+int lifePage(const Save *p, int index, StoryCard *card) {
+    static char line[180];
+    char name[48];
+    const struct {
+        bool earned;
+        int plate;
+        const char *title;
+    } page[] = {
+        {p->inn & INN_OPENED, INN_PLATE, "Boots on the step"},
+        {wardenRank(p) > 0, OTTER_PLATE, "On the list"},
+        {p->flags & HATCH, GOLDEN_CROOK, "Mind your head"},
+        {knowsFrost(p), FROST_PLATE, "Cold hands"},
+        {improved(p, SWORD) && improved(p, BOW) && improved(p, STAFF), HAMMER_PLATE, "Talla's bench"},
+        {(p->tackle & MET_FATHOM) && fishKnown(p) >= FLOAT_AT, PRESS_PRINT, "Same bank"},
+        {p->club & PRESIDENT, BARLEY_PLATE, "Muddy knees"},
+        {(p->arms & SAW_CELLAR) && treasuresFound(p) >= ODDITIES / 2, DRAWER_PLATE, "Under the rug"},
+        {folkCount(p) >= ENOUGH_FOLK, FOUND_PLATE, "Hello, hello"},
+        {stoodUp(p), HERON_PRINT, "Six feathers"},
+        {lampTrail(p) == OWL_CARVED, LAMPPOST_PLATE, "One lamp"},
+        {!ledgerGuessed(p) && !p->travels[LEDGER_FOES], LEGS_PLATE, "Open hands"},
+        {p->again, AGAIN_PLATE, "Twice round"},
+    };
+    _Static_assert(COUNT(page) == LIFE_PAGES, "Count the pages");
+    int n = 0, at = -1;
+    for (int i = 0; i < LIFE_PAGES; ++i)
+        if (page[i].earned && n++ == index)
+            at = i;
+    if (!card || at < 0)
+        return n;
+    *card = (StoryCard){.plate = page[at].plate, .quest = Q_MEETING, .title = page[at].title, .memory = line};
+    switch (at) {
+    case 0:
+        snprintf(line, sizeof line, "I've got an inn. It's called %s. %s", innTitle(p),
+                 mendedCount(p) == REPAIRS ? "I've mended everything in it. I keep checking." : "There's always something else to mend.");
+        break;
+    case 1:
+        snprintf(line, sizeof line, "At Owlhold I'm a %s. I've got a knitted owl to prove it. The wolves weren't impressed. They wanted their ears scratched.", rankName(p));
+        break;
+    case 2:
+        nameText(petName(p, BELLWING), name);
+        if (!*name)
+            snprintf(name, sizeof name, "Cinder");
+        snprintf(line, sizeof line, cinderGrown(p) ? "%s is bigger than I am now. Nobody's told %s. I'm not going to be the one."
+                                                   : "%s is still quite small. I've been told not to say so in front of %s.", name, name);
+        break;
+    case 3:
+        card->memory = "I put one hand in Joss's tub and learned Frost. I still count my fingers after I've used it. Ten. It's always been ten.";
+        break;
+    case 4:
+        card->memory = "My sword, my bow and my staff have all been on Talla's bench. The sword came back sharper. The bow came back with better manners.";
+        break;
+    case 5:
+        snprintf(line, sizeof line, "There are %d kinds of fish in my book. Fathom has forty years in his, and no fish. We're both having a lovely time.", fishKnown(p));
+        break;
+    case 6:
+        card->memory = "I'm President of the Muddy Knees Club. People bring me carrots and ask what's wrong with them. Usually it's nothing. They're just shy.";
+        break;
+    case 7:
+        snprintf(line, sizeof line, "There's a cellar under my rug, with %d odd things in it. I go down there to look at them. Sometimes I think they've moved.", treasuresFound(p));
+        break;
+    case 8:
+        snprintf(line, sizeof line, "I've said hello to %d people. It takes me all morning to get down the street.", folkCount(p));
+        break;
+    case 9:
+        card->memory = p->rival & HELD_FLOOR
+            ? "Captain Clack got out her best cap for me. I took six feathers off it, and never the same way twice running."
+            : "Tick took six feathers off the Captain's best cap. I stood at the rail and did the shouting. It was very good shouting.";
+        break;
+    case 10:
+        card->memory = "Somebody lit one lamp, and stayed behind. Nobody wrote down their name. There's an owl for them at Owlhold now. I say goodnight to it.";
+        break;
+    case 11:
+        card->memory = "I went all that way, and I never beat anybody in a fight. I'm not saying I wasn't cross. I'm saying I went round.";
+        break;
+    case 12:
+        card->memory = lastTime(p);
+        break;
+    }
+    return n;
+}
 // Things the traveler could tell someone on the doorstep. Nothing here
 // asserts which came first, or assumes today's companions came to the vote.
 // Pass no card for a count. The other path writes just the requested leaf.
@@ -304,8 +397,11 @@ int myRoad(const Save *p, int index, StoryCard *card) {
     for (int i = 0; i < COUNT(earned); i++)
         if (earned[i] && n++ == index)
             print = STEP_PRINT + i;
-    if (!card || print < 0)
-        return n;
+    if (print < 0)
+        return n + lifePage(p, index - n, card);
+    if (!card)
+        return n + lifePage(p, 0, NULL);
+    int all = n + lifePage(p, 0, NULL);
 
     static char line[180];
     *card = (StoryCard){.plate = print, .quest = Q_MEETING};
@@ -355,7 +451,7 @@ int myRoad(const Save *p, int index, StoryCard *card) {
         break;
     }
     }
-    return n;
+    return all;
 }
 
 static StoryCard homeward(const Save *p, int plate) {

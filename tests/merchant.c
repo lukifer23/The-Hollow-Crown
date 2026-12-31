@@ -605,6 +605,59 @@ static void revenue(void) {
         "PASS 180 trading days, 100002 skips, rollover, grace, upgrade, cap and full-purse change");
 }
 
+// Penny's round. Refused early, refused a coin short, paid for once, and
+// never a coin more or less than the walk would have brought in.
+static void jarRound(void) {
+    Save p = {.hp = 100, .z = -27, .gold = ROUND_PRICE - 1, .partnership = RUNS, .amber = amberHousehold()};
+    p.homes = 1u << SWEET_HOUSE;
+    p.calls = 1u << SECOND_BOWL;
+    static Game t;
+    for (int owned = 0; owned <= ROUND_JARS; owned++) {
+        if (owned)
+            buyShare(&p, owned == 1 ? SWEET_TRADE : BOWL_TRADE);
+        assert(valid(&p) && otherJars(&p, NULL) == owned && roundOffered(&p) == (owned == ROUND_JARS));
+        Save early = p;
+        early.partnership = RUNS - 1;
+        assert(!roundOffered(&early));
+        early.dispatch |= PENNY_ROUND;
+        assert(!valid(&early));
+        resume(&t, p);
+        openFreight(&t);
+        freightInput(&t, X);
+        assert(t.deskBook.review == (owned == ROUND_JARS ? HIRE_ROUND : BROWSING));
+    }
+    freightInput(&t, RIGHT);
+    freightInput(&t, A);
+    assert(t.p.gold == ROUND_PRICE - 1 && !(t.p.dispatch & PENNY_ROUND) && t.notice);
+    t.p.gold = ROUND_PRICE;
+    freightInput(&t, A);
+    assert(!t.p.gold && t.p.dispatch == PENNY_ROUND && t.save && valid(&t.p) && !roundOffered(&t.p));
+    freightInput(&t, X);
+    assert(!t.deskBook.review);
+    t.p.till = 9 * DAY_TICKS + 5;
+    *tradeTill(&t.p, SWEET_TRADE) = 4 * DAY_TICKS + 7;
+    *tradeTill(&t.p, BOWL_TRADE) = 3 * DAY_TICKS + 11;
+    Save full = t.p;
+    for (int room = 0; room <= 17; room++) { // From no room at all to one coin too many
+        resume(&t, full);
+        t.p.gold = MAX_COINS - room;
+        openFreight(&t);
+        t.save = 0;
+        freightInput(&t, A);
+        int got = room < 16 ? room : 16, left;
+        otherJars(&t.p, &left);
+        assert(t.p.gold == MAX_COINS - room + got && t.save == (room > 0) && valid(&t.p));
+        assert(left + business(&t.p, WAGON_TRADE).waiting == 16 - got);
+        assert(t.p.till % DAY_TICKS == 5 && *tradeTill(&t.p, SWEET_TRADE) % DAY_TICKS == 7 && *tradeTill(&t.p, BOWL_TRADE) % DAY_TICKS == 11);
+    }
+    // Away from the desk nothing's paid and nothing's collected.
+    resume(&t, full);
+    readFreight(&t);
+    freightInput(&t, A);
+    assert(t.p.till == full.till && t.p.gold == full.gold);
+    puts("PASS Penny refused early and a coin short, hired once, and eighteen purses filled to the last coin");
+}
+
 static void trunk(void) {
     Save p = {.hp = 100, .partnership = 5, .gold = 500, .z = -27};
     stops(&p);
@@ -645,6 +698,7 @@ void companyChecks(void) {
     checkTradeMargins();
     revenue();
     trunk();
+    jarRound();
     Save p = {.z = -27, .hp = 100};
     stops(&p);
     int combinations = 0;

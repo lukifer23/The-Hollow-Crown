@@ -813,6 +813,7 @@ static void afterClosing(void) {
 }
 
 void moneyChecks(void) {
+    noCoinMill();
     afterClosing();
     offers();
     collectLater();

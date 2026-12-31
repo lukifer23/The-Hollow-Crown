@@ -3037,6 +3037,38 @@ int main(int argc, char **argv) {
         assert(load(1, &disk) > 0 && disk.gold == 1 && !disk.till && !disk.partnership &&
                !disk.dispatch);
     }
+    // Penny's basket is paid for and then brought home full. A lost write
+    // costs neither the coins nor the beetle, and a retry pays once.
+    Save round = {.hp = 100, .z = -27, .gold = ROUND_PRICE, .partnership = RUNS, .amber = v.amber,
+                  .homes = 1u << SWEET_HOUSE, .calls = 1u << SECOND_BOWL};
+    buyShare(&round, SWEET_TRADE);
+    buyShare(&round, BOWL_TRADE);
+    round.sweetTill = 4 * DAY_TICKS;
+    round.bowlTill = 3 * DAY_TICKS;
+    assert(valid(&round) && writeSave(2, &round));
+    resume(&family, round);
+    openFreight(&family);
+    for (int phase = 0; phase < 2; phase++) {
+        Save before = family.p;
+        if (!phase) {
+            freightInput(&family, X);
+            freightInput(&family, RIGHT);
+        }
+        freightInput(&family, A);
+        assert(family.p.gold == (phase ? 7 : 0) && family.p.dispatch & PENNY_ROUND && valid(&family.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &family.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.gold == before.gold && disk.dispatch == before.dispatch &&
+                   disk.sweetTill == before.sweetTill && disk.bowlTill == before.bowlTill);
+        }
+        failure = DIRECTORY_SYNC;
+        assert(!writeSave(2, &family.p) && lastWriteIssue() == CARD_IO);
+        failure = OK;
+        assert(writeSave(2, &family.p) && load(2, &disk) > 0 && disk.gold == family.p.gold &&
+               disk.dispatch == PENNY_ROUND && disk.sweetTill == family.p.sweetTill && disk.bowlTill == family.p.bowlTill);
+    }
     puts("PASS interrupted stake, credit, collection, shipment and discounted purchase with "
          "directory retry");
     // Faults at each kind of persistence boundary, including the gift.

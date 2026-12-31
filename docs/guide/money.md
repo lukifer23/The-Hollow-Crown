@@ -14,4 +14,6 @@ Open **Select → Pack** and press **L2**. The wagon, the inn and six shops shar
 
 **Pay from Owlhold** waits with Brock if your purse is full. That goes for the hunts and for Dot’s settling board. Your rank and keepsake come straight away. In Money, press **R2** to find his book, make room and ask again.
 
+**Too many jars?** Own all five of Iris’s lines and at least two other businesses, and [Penny will fetch them for you](caravan.md#pennys-round).
+
 **Fish and club prizes** can wait too. From Pack, press **L2** for Money. If you see an amount beside Fathom or Burdock, make room in your purse first. Press **L1** to find Fathom or **R1** to find Burdock. Go and ask for your coins. If only one coin fits, they’ll look after the rest.
