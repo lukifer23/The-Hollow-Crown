@@ -39,6 +39,8 @@ typedef struct {
     int screen, context, row, target;
     int armed, home, titleSettings, zoom, analog, rotatable, preview, lesson, scrollable;
     double x, y, scale;
+    // Full bounds for controls that can use the space beside a corner camera.
+    double screenWidth, screenHeight;
     double atlasX, atlasZ, atlasScale, atlasRight, rowPitch;
 } DFTouchLayout;
 DFTouchLayout dfHostLayout(void);
@@ -66,6 +68,17 @@ typedef struct {
 } DFControlPlan;
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
                            double height, bool expanded);
+
+// The editor and live overlay use the same safe frame, control centers,
+// reserved HUD rectangles and touch boundaries. Edit the fully armed plan,
+// then hide unused controls without moving the remaining buttons.
+typedef struct { DFTouchLayout hud; double left, top, width, height; } DFControlSpace;
+DFControlPlan dfControlDefaults(DFControlSpace space);
+DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded);
+bool dfControlValid(DFControlSpace space, const DFControlPlan *plan);
+bool dfControlSquare(int slot);
+bool dfHostTakeLayoutRequest(void);
+int dfControlHit(const DFControlPlan *plan, double x, double y);
 
 typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);

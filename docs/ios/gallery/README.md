@@ -337,3 +337,12 @@ journey in first person with the camera turned back toward the cottage.
 | Duo simulator after release | Offscreen Metal, first person |
 |---|---|
 | [![Release](sim-duo-aimed-release.jpg)](sim-duo-aimed-release.jpg) | [![First person](metal-first-draw.jpg)](metal-first-draw.jpg) |
+
+## Duo cover control placement
+
+[Arrange controls](sim-duo-arrange-controls.jpg) and
+[the adjusted layout](sim-duo-adjusted-controls.jpg) were captured
+in the Release app on the Duo simulator. The second view shows the
+result of dragging the stick, swapping Jump and Dodge, reducing the
+center size and changing visibility. The test checks the placement
+in the cottage after relaunch, then restores the default.

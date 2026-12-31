@@ -1,10 +1,31 @@
 # Touch controls
 
+## Arrange controls
+
+Open **Pause → Touch controls → Arrange controls**. The full set of
+controls is available even before you visit Talla. Drag a control or the
+stick to an open spot. Drop a button on the center of another to swap
+them. A red edge marks a blocked location. Lifting there returns the
+control to its last good position. The health bars, quest, nearby action
+and other buttons stay clear.
+
+Tap a control to select it, then use **−** or **+** to resize it. Tap the
+percentage to cycle through 100%, 80% and 60% visibility. Buttons light
+up when pressed or when a move needs timing. Reduce Transparency keeps
+the controls at full visibility. In VoiceOver, use a control’s Actions
+menu to move it in four-point steps.
+
+**Undo** steps back through recent changes. **Reset** restores the default
+layout. **Done** applies your changes. **Cancel** discards them. Each display
+size and safe area keeps its own arrangement on this device. Finish edits
+before rotating or folding. Starting another journey leaves these preferences
+in place.
+
 ## Travel
 
 | Gesture or control | Result |
 |---|---|
-| Drag on the left | Walk with a floating thumbstick. The starting point is neutral. |
+| Movement stick | Press the rim to move right away. Drag elsewhere on the left to put the stick under your thumb. |
 | Drag on the right | Turn and tilt the camera. |
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
@@ -18,7 +39,9 @@
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
-On narrow displays Map can sit below Pause. The objective strip and
+Attack has the large central position when armed. Six actions surround
+it. Room uses that position in the cottage, and Action uses it before
+you have a weapon. The objective strip and
 health bars stay clear of the travel controls. VoiceOver can read the
 status bars and the current goal, including distance and turn direction
 when the guide is visible. Tap the named destination above the bottom edge

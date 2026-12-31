@@ -274,6 +274,92 @@
         XCTAssertFalse(CGRectIntersectsRect(frame,other.frame),@"%@ overlaps %@",name,other.label);
     }
 }
+- (void)openLayout {
+    [self tap:@"Pause"];
+    [self tap:@"Touch controls"];
+    [self tap:@"Arrange controls"];
+    [self button:@"Adjust Stick"];
+}
+- (void)assertPlace:(NSString *)name at:(CGRect)box {
+    CGRect now=[self button:name].frame;
+    XCTAssertEqualWithAccuracy(CGRectGetMidX(now),CGRectGetMidX(box),1.2,@"%@ horizontal",name);
+    XCTAssertEqualWithAccuracy(CGRectGetMidY(now),CGRectGetMidY(box),1.2,@"%@ vertical",name);
+    XCTAssertEqualWithAccuracy(now.size.width,box.size.width,1.2,@"%@ width",name);
+}
+- (void)dragControl:(NSString *)name to:(XCUICoordinate *)point {
+    XCUICoordinate *x=[[self button:name] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [x pressForDuration:.12 thenDragToCoordinate:point withVelocity:346 thenHoldForDuration:.12];
+}
+- (void)testThumbLayout {
+    [self tap:@"Continue"];
+    [self openLayout];
+    [self tap:@"Reset"];
+    [self capture:@"Arrange controls"];
+    CGRect jump=[self button:@"Adjust Jump"].frame, roll=[self button:@"Adjust Dodge"].frame;
+    CGRect center=[self button:@"Adjust Attack"].frame;
+    XCUICoordinate *toJump=[[self button:@"Adjust Jump"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [self dragControl:@"Adjust Dodge" to:toJump];
+    [self assertPlace:@"Adjust Jump" at:roll];
+    [self assertPlace:@"Adjust Dodge" at:jump];
+    [self tap:@"Undo"];
+    [self assertPlace:@"Adjust Jump" at:jump];
+    [self dragControl:@"Adjust Dodge" to:toJump];
+    // Invalid drops over the top bar must return to the last good position.
+    [self dragControl:@"Adjust Jump" to:[self.game coordinateWithNormalizedOffset:CGVectorMake(.5,.07)]];
+    [self assertPlace:@"Adjust Jump" at:roll];
+    [self dragControl:@"Adjust Stick" to:[self.game coordinateWithNormalizedOffset:CGVectorMake(.445,.56)]];
+    CGRect stick=[self button:@"Adjust Stick"].frame;
+    XCTAssertEqualWithAccuracy(CGRectGetMidX(stick),self.game.frame.size.width*.445,4);
+    [self tap:@"Adjust Attack"];
+    [self tap:@"Smaller"];
+    CGRect sized=[self button:@"Adjust Attack"].frame;
+    XCTAssertEqualWithAccuracy(sized.size.width,center.size.width-4,1);
+    [self tap:@"Visibility"];
+    XCTAssertEqualObjects([self button:@"Visibility"].value,@"80%");
+    [self capture:@"Adjusted controls"];
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    [self assertPlace:@"Room" at:sized];
+    [self assertPlace:@"Jump" at:roll];
+    [self assertPlace:@"Dodge" at:jump];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self assertPlace:@"Jump" at:roll];
+    [self openLayout];
+    [self assertPlace:@"Adjust Stick" at:stick];
+    XCTAssertEqualObjects([self button:@"Visibility"].value,@"80%");
+    [self tap:@"Reset"];
+    [self tap:@"Cancel"];
+    [self tap:@"Arrange controls"];
+    [self assertPlace:@"Adjust Jump" at:roll];
+    [self tap:@"Reset"];
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    [self assertPlace:@"Jump" at:jump];
+    [self assertPlace:@"Room" at:center];
+}
+- (void)testTravelOrientation {
+    [self tap:@"Continue"];
+    [self button:@"Room"];
+    [self checkPlayControls];
+    [self capture:@"Cottage left"];
+    XCUIDevice.sharedDevice.orientation=UIDeviceOrientationLandscapeRight;
+    [self button:@"Room"];
+    [self checkPlayControls];
+    [self capture:@"Cottage right"];
+    [self tap:@"Gear"];
+    [self button:@"Next"];
+    [self checkPlayControls];
+    [self capture:@"Gear right"];
+    [self tap:@"Hide"];
+    [self tap:@"Pause"];
+    [self tap:@"Resume"];
+    [self button:@"Room"];
+}
+
 - (void)testWeaponsOutsideCottage {
     [self button:@"Slot 3, Scout"];
     [self tap:@"Continue"];

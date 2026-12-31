@@ -46,7 +46,8 @@ tools/ios/run.sh
 `tools/ios/test.sh` runs the offline checks and either UI tests when
 `SIM_UDID` is set or a Release simulator build otherwise. The UI suite uses
 `Dawnforge/UI-Tests` inside the simulator and resets only that directory.
-The normal app reads `Dawnforge/HollowCrown` under Application Support.
+The adjustment test uses a separate simulator preference key and restores
+the default layout. The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `--df-scout` selects a matching existing slot. It never writes a save.
 `SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer
 and output queue keep running. Use [PERFORMANCE.md](PERFORMANCE.md) for capture.

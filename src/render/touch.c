@@ -668,7 +668,7 @@ void touchHelp(const Game *g) {
     label(86,29,1,GOLD,"%s",intro ? "Touch controls" : leaf.title);
     if (!intro) label(506,44,0,TEAL,"%d / %d",g->row+1,fieldLeaves(&g->p));
     for (int i=0; i<NOTE_ROWS && leaf.lines[i].name; i++) {
-        int y = 95+i*39;
+        int y = 82+i*38;
         if (!(i&1)) rect(34,y-5,572,36,0x2d405e,187);
         char name[96], use[192];
         touchWording(leaf.lines[i].name, name, sizeof name);
@@ -676,11 +676,14 @@ void touchHelp(const Game *g) {
         drawText(45,y,0,TEAL,name,185);
         drawText(247,y,0,CREAM,use,348);
     }
-    if (intro) touchButton(206,412,228,41,"Back",B);
-    else {
-        touchButton(38,412,174,41,"Previous",L);
-        touchButton(227,412,184,41,"Back",B);
-        touchButton(426,412,174,41,"Next",R);
+    int height=appleDisplay.minTap>55 ? appleDisplay.minTap : 55;
+    if (intro) {
+        touchChoiceButton(38,458-height,337,height,"Arrange controls",TOUCH_ADJUST,0,0);
+        touchButton(387,458-height,215,height,"Back",B);
+    } else {
+        touchButton(38,458-height,174,height,"Previous",L);
+        touchButton(227,458-height,184,height,"Back",B);
+        touchButton(426,458-height,174,height,"Next",R);
     }
 }
 #endif

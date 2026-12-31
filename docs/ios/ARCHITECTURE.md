@@ -38,9 +38,8 @@ the app. The XcodeGen specification is `ios/project.yml`.
    separate recovery paths. An active app also checks once a second for a
    failed queue or stopped callbacks, then reopens the output if needed.
 
-The travel layout uses the actual safe width left after fitting the
-status and direction strips. Pause, Book and Map wrap into a column
-when they run out of room. The host also provides the current health,
+The travel layout reserves the status and direction strips first. Pause,
+Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
@@ -556,3 +555,30 @@ Metal fragment shader. A wingtip close to the lens fades before the rest
 of the wing. First person reserves space for the bow and both hands.
 Near site markers keep their center but taper with projected depth and
 zoom. Their two bevels remain legible at the smaller size.
+
+## Thumb placement
+
+`DFControlLayout.c` computes a full plan in UIKit points. One large button
+occupies the resting thumb position, with six smaller actions at a common
+distance. The same plan provides menu placement, movement limits and the
+rectangle available for location prompts. Controls have a minimum 44-point
+diameter, with a three-point separation between their rounded shapes.
+Touches in the gap go to the closest shape within four points. A finger
+that starts inside the movement dial uses its visible center. Other drags
+begin at the contact position. Steering from Run or Guard moves the thumb
+on the resting dial, keeping the source control visible.
+
+On the measured 678 × 466 cover, the large asymmetric inset protects a
+camera in one corner. A bounded portion of the clear edge is available to
+the lower controls. Both landscape directions keep the camera corner
+clear. Other bounds or inset combinations use UIKit's safe rectangle.
+
+The adjustment page is a modal UIKit view over the paused game. Its
+controls and button faces come from the same definitions as live play.
+The full plan must pass validation after any move or size change, including
+the hidden equipment palette. Reading saved preferences also runs that
+check. `NSUserDefaults` keys include the screen dimensions and safe frame.
+The simulator test namespace stays separate. The editor owns all touches.
+While it covers the game, the display callback updates audio health and
+checks for a display change without acquiring a Metal drawable. Closing
+the editor resumes normal rendering without replaying elapsed input.

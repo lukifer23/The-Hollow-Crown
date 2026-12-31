@@ -19,12 +19,18 @@ real saves. Never copy a test directory over it.
   Rang at Dawn, The Forgotten Waterworks and Seven Sails for Nell.
   No game rules, unlock checks or save checks are bypassed.
 * Use Book for equipment, Map for the chart, and Pause for settings and quests.
+* Pause → Touch controls → Arrange controls changes the positions, sizes and
+  visibility of the live controls. Use Done to keep an arrangement for the
+  current display and safe area. Reset then Done restores the defaults.
   The complete control reference is in [CONTROLS.md](CONTROLS.md).
 
 ## Evidence and next work
 
-An earlier signed touch build ran on the physical Duo before disconnection.
-Subsequent testing uses a dedicated simulator and offscreen Metal on macOS.
+The physical Duo reconnected. The signed Release from the companion pass
+ran on the phone after the developer trust step. The app container was
+empty before seeding Scout. Both slot-three banks matched the host files
+on readback. The traveler in slot one now has two banks as well. Keep all
+of them when updating the app. Do not reinstall by deleting the app.
 Do not use simulator timings for the phone's GPU or thermal budget.
 See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 [open issues](KNOWN_ISSUES.md) and the [plan](ROADMAP.md) for the current gates.
@@ -97,11 +103,11 @@ and the transition back to the speaker.
    journeys and checks. [Replay all 176 routes](BUILD.md#replaying-journeys-through-metal)
    through the persistent Metal renderer and run the strict touch audit.
    Touch branches must finish their activities on real campaign states.
-2. Keep the five Release simulator journeys passing on Duo, compact and
+2. Keep the Release simulator journeys passing on Duo, compact and
    tablet layouts. They cover new and progressed saves, movement, gear,
    casting, settings, job and flag transactions, relaunch and recovery.
    Use `DF_SESSION_SECONDS` for sustained frame sampling.
-3. When the Duo returns, protect existing slots, verify audio and touch by
+3. On the Duo, protect existing slots, verify audio and touch by
    hand and measure presentation timing, memory and thermal response on the
    exact Release revision. Check both folded and open displays.
 

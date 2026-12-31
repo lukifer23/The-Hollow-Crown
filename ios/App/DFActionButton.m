@@ -121,8 +121,28 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     DFActionMeter _value;
 }
 
-- (instancetype)initWithControl:(int)control frame:(DFControlFrame)frame label:(NSString *)label
-                         symbol:(NSString *)symbol tool:(int)tool {
+- (instancetype)initWithControl:(int)control frame:(DFControlFrame)frame tool:(int)tool
+                         target:(BOOL)target expanded:(BOOL)expanded walk:(BOOL)walk {
+    // Keep live buttons and their movable counterparts identical, including
+    // their VoiceOver names and artwork for each equipped weapon.
+    static NSString *const names[]={
+        [DFGuide]=@"Guide", [DFGear]=@"Gear", [DFBook]=@"Book", [DFPauseButton]=@"Pause",
+        [DFMapButton]=@"Map", [DFUse]=@"Use", [DFDodge]=@"Dodge", [DFJump]=@"Jump",
+        [DFRun]=@"Run", [DFGuard]=@"Guard", [DFRoom]=@"Room", [DFAttack]=@"Attack",
+        [DFCast]=@"Cast", [DFShoot]=@"Shoot", [DFFace]=@"Face", [DFItem]=@"Item",
+        [DFPrevious]=@"Prev", [DFNext]=@"Next", [DFDraw]=@"Draw"
+    };
+    static NSString *const badges[]={
+        [DFGuide]=@"location.north.fill", [DFGear]=@"square.grid.2x2.fill", [DFBook]=@"book.fill",
+        [DFPauseButton]=@"pause.fill", [DFMapButton]=@"map.fill", [DFUse]=@"hand.tap.fill",
+        [DFDodge]=@"wind", [DFJump]=@"arrow.up", [DFRun]=@"figure.run", [DFGuard]=@"shield.fill",
+        [DFRoom]=@"house.fill", [DFAttack]=@"burst.fill", [DFCast]=@"sparkles", [DFShoot]=@"arrow.up.right",
+        [DFFace]=@"scope", [DFItem]=@"cross.case.fill", [DFPrevious]=@"chevron.left",
+        [DFNext]=@"chevron.right", [DFDraw]=@"scope"
+    };
+    NSParameterAssert(control>=0 && control<DFJoystick);
+    NSString *label=control==DFGear && expanded ? @"Hide" : control==DFRun && walk ? @"Walk" :
+                    control==DFUse && !target ? @"Action" : names[control];
     CGFloat size=frame.size;
     self=[super initWithFrame:CGRectMake(frame.x-size*.5,frame.y-size*.5,size,size)];
     if (self) {
@@ -131,10 +151,9 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         self.accessibilityLabel=label;
         self.accessibilityIdentifier=[@"crown." stringByAppendingString:label];
         _control=control;
-        _symbol=symbol;
-        _nav=control==DFGuide || control==DFGear || control==DFPauseButton ||
-             control==DFMapButton || control==DFBook || control==DFRoom ||
-             control==DFFace || control==DFItem || control==DFNext || control==DFPrevious;
+        _restingAlpha=1;
+        _symbol=badges[control];
+        _nav=dfControlSquare(control);
         _tool=control==DFAttack ? tool : control==DFCast ? DFStaffTool :
               control==DFDraw || control==DFShoot ? DFBowTool : DFNoTool;
         UIBezierPath *shape=[self shape:1];
@@ -217,9 +236,21 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     [title drawAtPoint:CGPointMake((size-text.width)/2,size*.681-text.height/2) withAttributes:style];
 }
 
+- (void)refreshOpacity {
+    BOOL bright=_down || UIAccessibilityIsReduceTransparencyEnabled() ||
+        (_value.signal!=DFUnlit && _value.signal!=DFBlocked);
+    self.alpha=bright ? 1 : _restingAlpha*(_value.signal==DFBlocked ? .82 : 1);
+}
+
+- (void)setRestingAlpha:(CGFloat)restingAlpha {
+    _restingAlpha=restingAlpha;
+    [self refreshOpacity];
+}
+
 - (void)press:(BOOL)pressed animated:(BOOL)animated {
     if (_down==pressed) return;
     _down=pressed;
+    [self refreshOpacity];
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     _glow.opacity=pressed ? 1 : 0;
@@ -242,7 +273,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         _meter.strokeColor=(meter.signal==DFTimingWindow ? paint(0xffd067,1) :
             meter.signal==DFBlocked ? paint(0xf4947b,.88) : meter.signal==DFRecover ?
             paint(0xb3c2df,.76) : meter.signal==DFCharged ? paint(0xfff1a6,1) : paint(0x6af4d2,1)).CGColor;
-        self.alpha=meter.signal==DFBlocked ? .78 : 1;
+        [self refreshOpacity];
     }
     _meter.strokeEnd=MAX(.01,MIN(1,meter.progress));
     [CATransaction commit];

@@ -1,5 +1,6 @@
 #import "DFTouchView.h"
 #import "DFActionButton.h"
+#import "DFControlEditor.h"
 #import <GameController/GameController.h>
 #include "DFGameHost.h"
 #include "DFTouchInput.h"
@@ -10,7 +11,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
-@property BOOL horizontal, steering, aiming;
+@property BOOL horizontal, steering, aiming, anchored;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
@@ -55,6 +56,9 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     BOOL _checkRows;
     DFTouchLayout _layout;
     DFPlayState _state;
+    DFControlPlan _plan;
+    CGFloat _visibility;
+    DFControlEditor *_editor;
     CGPoint _rest;
     BOOL _expanded, _usingPad, _waitForRest;
     unsigned _lastButtons;
@@ -79,7 +83,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 }
 
 - (NSArray *)accessibilityElements {
-    if (_usingPad) return @[];
+    if (_usingPad || _editor) return @[];
     if (_elements && !_checkRows) return _elements;
     _checkRows = NO;
     DFMenuItem item;
@@ -204,6 +208,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 }
 
 - (void)pollController {
+    if (_editor) return;
     GCController *device = GCController.current ?: GCController.controllers.firstObject;
     GCExtendedGamepad *p = device.extendedGamepad;
     if (device != _controller) {
@@ -238,9 +243,50 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     else dfHostSetController(0,0,0,0,0,0,0,0);
 }
 
+- (BOOL)isEditingControls { return _editor!=nil; }
+
+- (DFControlSpace)playSpace {
+    CGRect safe=UIEdgeInsetsInsetRect(self.bounds,self.safeAreaInsets);
+    DFTouchLayout hud=_layout;
+    // Menus can use the full width. Gameplay centers a 640-unit HUD.
+    hud.x=CGRectGetMidX(safe)-320*hud.scale;
+    return {hud,safe.origin.x,safe.origin.y,safe.size.width,safe.size.height};
+}
+
+- (void)arrange {
+    [self cancelInput];
+    DFControlSpace space=[self playSpace];
+    _editor=[[DFControlEditor alloc] initWithFrame:self.frame space:space tool:_state.tool];
+    __weak DFTouchView *weak=self;
+    _editor.finish=^{
+        DFTouchView *view=weak;
+        if (!view) return;
+        view->_editor=nil;
+        [view cancelInput];
+        [view setNeedsLayout];
+    };
+    [self.superview addSubview:_editor];
+    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification,_editor);
+}
+
 - (void)refreshControls {
     _checkRows = YES;
     DFTouchLayout now = dfHostLayout();
+    if (_editor) {
+        // A viewport change may select another stored profile. Never
+        // commit a partial drag to either display during the transition.
+        if (now.x==_layout.x && now.y==_layout.y && now.scale==_layout.scale &&
+            now.screenWidth==_layout.screenWidth && now.screenHeight==_layout.screenHeight &&
+            now.screen==_layout.screen) return;
+        [_editor removeFromSuperview];
+        _editor=nil;
+        [self cancelInput];
+    }
+    if (dfHostTakeLayoutRequest()) {
+        _layout=now;
+        [self arrange];
+        return;
+    }
     BOOL changed = now.context != _layout.context || now.screen != _layout.screen;
     if (changed) {
         [_contacts removeAllObjects];
@@ -260,11 +306,11 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
 
-- (void)add:(int)slot bit:(NSInteger)bit label:(NSString *)label symbol:(NSString *)symbol
-      frame:(DFControlFrame)frame {
-    DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame label:label
-                                                     symbol:symbol tool:_state.tool];
+- (void)add:(int)slot bit:(NSInteger)bit frame:(DFControlFrame)frame {
+    DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame tool:_state.tool
+        target:_layout.target expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
+    b.restingAlpha=_visibility;
     if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
     if (slot==DFShoot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
     if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag to move under guard.";
@@ -277,8 +323,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 
 - (void)parkStick {
     _ring.center=_thumb.center=_rest;
-    _ring.alpha=.72;
-    _thumb.alpha=.82;
+    _ring.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .49*_visibility;
+    _thumb.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .73*_visibility;
 }
 
 - (void)layoutSubviews {
@@ -287,38 +333,22 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     for (DFActionButton *b in _buttons) [b removeFromSuperview];
     [_buttons removeAllObjects];
     _ring.hidden = _thumb.hidden = YES;
+    _plan={};
     if (_usingPad || !_layout.scale) return;
-    CGRect safe = UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets);
-    CGFloat left = CGRectGetMinX(safe), top = CGRectGetMinY(safe);
-    CGFloat w = safe.size.width, h = safe.size.height;
     switch (_layout.screen) {
         case DFPlay: {
-            DFControlPlan plan = dfPlayLayout(_layout,left,top,w,h,_expanded);
-            const DFControlFrame *at = plan.controls;
-#define PLAY_BUTTON(slot,mask,txt,icon) do { \
-                DFControlFrame button = at[slot]; \
-                if (button.size) [self add:slot bit:(mask) label:(txt) symbol:@icon frame:button]; \
-            } while (0)
-            PLAY_BUTTON(DFPauseButton,DF_BIT_START,@"Pause","pause.fill");
-            PLAY_BUTTON(DFBook,DF_BIT_SELECT,@"Book","book.fill");
-            PLAY_BUTTON(DFMapButton,OpenMap,@"Map","map.fill");
-            PLAY_BUTTON(DFGuide,DF_BIT_WONDER,@"Guide","location.north.fill");
-            PLAY_BUTTON(DFGear,More,_expanded ? @"Hide" : @"Gear","square.grid.2x2.fill");
-            PLAY_BUTTON(DFUse,DF_BIT_A,_layout.target ? @"Use" : @"Action","hand.tap.fill");
-            PLAY_BUTTON(DFDodge,DF_BIT_B,@"Dodge","wind");
-            PLAY_BUTTON(DFJump,DF_BIT_Y,@"Jump","arrow.up");
-            PLAY_BUTTON(DFRun,DF_BIT_SPRINT,_state.walkButton ? @"Walk" : @"Run","figure.run");
-            PLAY_BUTTON(DFGuard,DF_BIT_L,@"Guard","shield.fill");
-            PLAY_BUTTON(DFRoom,DF_BIT_R,@"Room","house.fill");
-            PLAY_BUTTON(DFAttack,DF_BIT_X,@"Attack","burst.fill");
-            PLAY_BUTTON(DFDraw,DF_DRAW_CHORD,@"Draw","scope");
-            PLAY_BUTTON(DFCast,DF_BIT_R,@"Cast","sparkles");
-            PLAY_BUTTON(DFShoot,DF_BIT_SHOT,@"Shoot","arrow.up.right");
-            PLAY_BUTTON(DFFace,DF_BIT_UP,@"Face","scope");
-            PLAY_BUTTON(DFItem,DF_BIT_DOWN,@"Item","cross.case.fill");
-            PLAY_BUTTON(DFPrevious,DF_BIT_LEFT,@"Prev","chevron.left");
-            PLAY_BUTTON(DFNext,DF_BIT_RIGHT,@"Next","chevron.right");
-#undef PLAY_BUTTON
+            DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
+            _visibility=profile.visibility*.01;
+            _plan=dfControlVisible(profile.plan,_layout,_expanded);
+            const DFControlFrame *at = _plan.controls;
+            static const NSInteger actions[]={
+                DF_BIT_WONDER,More,DF_BIT_SELECT,DF_BIT_START,OpenMap,DF_BIT_A,DF_BIT_B,
+                DF_BIT_Y,DF_BIT_SPRINT,DF_BIT_L,DF_BIT_R,DF_BIT_X,DF_BIT_R,DF_BIT_SHOT,
+                DF_BIT_UP,DF_BIT_DOWN,DF_BIT_LEFT,DF_BIT_RIGHT,DF_DRAW_CHORD
+            };
+            static_assert(sizeof actions/sizeof actions[0]==DFJoystick,"Missing touch action");
+            for (int slot=0;slot<DFJoystick;++slot)
+                if (at[slot].size) [self add:slot bit:actions[slot] frame:at[slot]];
             _radius = at[DFJoystick].size*.5;
             _ring.bounds = CGRectMake(0,0,2*_radius,2*_radius);
             _ring.layer.cornerRadius = _radius;
@@ -343,8 +373,11 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     CGFloat m = MAX(1.,hypot(d.x,d.y));
     d.x /= m; d.y /= m;
     dfTouchSetMove((float)d.x,(float)-d.y);
-    _ring.center = c.origin;
-    _thumb.center = CGPointMake(c.origin.x+d.x*_radius*.76,c.origin.y+d.y*_radius*.76);
+    // Dragging a held Guard or Run steers the resting stick. Moving the
+    // dial over that button would cover its timing and stamina rings.
+    CGPoint base=c.anchored || c.action>0 ? _rest : c.origin;
+    _ring.center = base;
+    _thumb.center = CGPointMake(base.x+d.x*_radius*.76,base.y+d.y*_radius*.76);
     _ring.alpha = _thumb.alpha = 1;
 }
 
@@ -376,8 +409,9 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         c.origin = c.last = [touch locationInView:self];
         c.timestamp = touch.timestamp;
         if (_layout.scrollable) dfHostScroll(0,0);
-        for (DFActionButton *b in _buttons.reverseObjectEnumerator) {
-            if (hypot(c.origin.x-b.center.x,c.origin.y-b.center.y) <= b.bounds.size.width/2+3) {
+        int slot=dfControlHit(&_plan,c.origin.x,c.origin.y);
+        for (DFActionButton *b in _buttons) {
+            if (b.control==slot) {
                 c.action = b.tag;
                 if (_layout.screen != DFPlay && _layout.screen != DFReel) {
                     c.action = MenuButton;
@@ -408,7 +442,13 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 c.mapScale = _layout.atlasScale;
                 c.mapRight = _layout.atlasRight;
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
-                c.action = p.x < CGRectGetMidX(self.bounds) ? Move : Look;
+                c.action = slot==DFJoystick || p.x < CGRectGetMidX(self.bounds) ? Move : Look;
+                if (slot==DFJoystick && _layout.screen==DFPlay) {
+                    // Touching the rim moves immediately. A new contact
+                    // elsewhere on the left still creates a floating stick.
+                    c.anchored=YES;
+                    c.origin=_rest;
+                }
             } else if (!c.hit && _layout.lesson) c.action = Rotate;
             else if (!c.hit && _layout.rotatable && x < 260)
                 c.action = _layout.preview ? Rotate : Look;

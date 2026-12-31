@@ -1,7 +1,7 @@
 # Open issues
 
-* The first interactive Duo build predates the latest renderer, navigation and
-  audio changes. The simulator cannot prove the phone's frame delivery, battery
+* A signed Release with the updated renderer, navigation and audio launched
+  on the Duo. The simulator cannot prove the phone's frame delivery, battery
   cost, speaker output, folds, lock behavior or controller comfort. The Duo
   simulator on this Mac reports 60 Hz. High-refresh timing tests are offscreen.
 * The replay audit uses scripted gameplay commands, recognizes known

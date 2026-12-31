@@ -296,7 +296,7 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             if (r.button&(SPRINT|SHOT)) g->index.letGo = false;
         }
         break;
-    case TOUCH_CHOICE: case TOUCH_DISMISS: case TOUCH_FAR_LIST: return 0;
+    case TOUCH_CHOICE: case TOUCH_DISMISS: case TOUCH_FAR_LIST: case TOUCH_ADJUST: return 0;
     case TOUCH_HOLD:
         g->row = i;
         return 0; // first tap selects, a fresh press must cover the whole hold

@@ -813,3 +813,37 @@ audit on 176 routes, 129,855 screens and 418,982 action probes, with
 8,079 hold and release checks. The 1,487 alternate input observations,
 45 timed screens and ten reel releases are advisory. A follow-up replay
 of `hammer weave hunt` verified the separate field and workshop wording.
+
+## 2026-12-31 · Physical Duo return
+
+A signed Release with the companion clearance pass installed under the
+existing development bundle identifier. The new container was empty.
+Copied only the two earned Scout banks to slot three and compared the
+files byte for byte on readback. The phone initially denied launch.
+The game later ran from the home screen and wrote both banks in slot
+one. This manual launch did not have frame profiling enabled. Keep the
+slot-one traveler and Scout on every subsequent update.
+
+## 2026-12-31 · Thumb placement
+
+The host passed 68,508 layouts across the full six control states,
+plus 1,160 cover combinations for leading and trailing camera openings.
+Tests include button centers and edges, the station prompt, status and
+objective clearance, minimum target size, invalid positions and collisions.
+The ordinary Metal validation and all 141 audio tracks passed.
+
+On the Duo simulator, turning the display with the game open preserved
+access to Gear, Pause and Resume. The placement test dropped Dodge on
+Jump, used Undo, swapped again, tried an invalid drop, moved the stick,
+reduced the main target and selected 80% visibility. It verified these
+positions in play and after relaunch, canceled a reset, then applied one.
+
+An early run found a 9.5-point error from starting drag measurement at
+gesture recognition. The editor now keeps the original finger offset.
+A second run caught a 1,008.15 ms draw while the opaque editor covered
+the Metal layer. Queue refills continued during that wait. Suspending
+Metal submission while editing reduced the maximum controls-page draw
+to 1.61 ms on the Duo simulator. The 78.138 s repeat verified two launches
+and 33.47 seconds of mixer progress during the longest editor visit.
+The largest audio callback interval was 22.52 ms. Both traces stayed
+within the queue duration. The layout report rejects the earlier trace.

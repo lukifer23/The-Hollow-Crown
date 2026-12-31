@@ -293,6 +293,13 @@
                              insets.left,insets.right,insets.top,insets.bottom);
     }
     [self checkAudio:now];
+    if (_controls.editingControls) {
+        // UIKit owns the entire screen during layout changes. A covered
+        // Metal layer may hold all its drawables. Keep the audio watchdog,
+        // surface changes and clock alive without waiting for nextDrawable.
+        [_controls refreshControls];
+        return;
+    }
     [_controls pollController];
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];

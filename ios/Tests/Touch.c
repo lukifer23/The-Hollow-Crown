@@ -1390,13 +1390,49 @@ static void verifyMeadow(void) {
 }
 static void layoutChecks(void) {
     int plans = 0;
+    // Physical cover bounds in both landscape orientations. In addition
+    // to the camera keep the enlarged four-point hit slop in the clear.
+    for (int side=0;side<2;++side) for (int edge=77;edge<=96;++edge)
+        for (int home=0;home<=28;++home) {
+            double w=678-edge,h=466-home,l=side ? 0 : edge,s=fmin(w/640,h/480);
+            DFTouchLayout hud={.x=l+(w-640*s)*.5,.y=(h-480*s)*.5,.scale=s,
+                              .screenWidth=678,.screenHeight=466,.armed=1};
+            DFControlSpace space={hud,l,0,w,h};
+            DFControlPlan plan=dfControlDefaults(space);
+            assert(dfControlValid(space,&plan));
+            assert(plan.promptWidth>=245);
+            assert(plan.controls[DFJoystick].x<102);
+            assert(678-plan.controls[DFAttack].x<170);
+            for (int i=0;i<DFControlCount;i++) {
+                DFControlFrame b=plan.controls[i];
+                if (!b.size) continue;
+                double cx=side ? 630 : 48,cy=side ? 418 : 48;
+                double r=.5*b.size;
+                assert(hypot(fmax(0,fabs(b.x-cx)-r),fmax(0,fabs(b.y-cy)-r))>25);
+                assert(dfControlHit(&plan,b.x,b.y)==i);
+            }
+        }
     // Sweep the transitions between one-, two- and three-column margins,
     // including the 13 mini, Duo, standard ratio and tablet proportions.
     for (int h=320; h<=920; h+=5) {
-        for (int w=(h*4)/3; w<=h*23/10; w+=7) {
+        for (int w=(int)fmax(426,h*1.24); w<=h*23/10; w+=7) {
             double left = w%2 ? 0 : 59, top = h%4 ? 0 : 8;
             double scale = fmin(w/640.,h/480.);
             DFTouchLayout hud = {.x=left+(w-640*scale)*.5, .y=top+(h-480*scale)*.5, .scale=scale};
+            DFControlSpace space={hud,left,top,w,h};
+            DFControlPlan all=dfControlDefaults(space);
+            if (!dfControlValid(space,&all)) {
+                fprintf(stderr,"Control placement rejected at %d x %d\n",w,h);
+                abort();
+            }
+            DFControlPlan collision=all;
+            collision.controls[DFJump]=all.controls[DFDodge];
+            assert(!dfControlValid(space,&collision));
+            collision=all;
+            collision.controls[DFUse].x=NAN;
+            assert(!dfControlValid(space,&collision));
+            assert(all.controls[DFAttack].size >= all.controls[DFUse].size*1.3);
+            assert(dfControlHit(&all,left+w*.5,top+h*.54)==-1);
             for (int mode=0; mode<6; ++mode) {
                 hud.armed = mode>1;
                 hud.home = mode>=4;
@@ -1412,6 +1448,11 @@ static void layoutChecks(void) {
                 assert(plan.promptX+plan.promptWidth <= 640);
                 for (int i=0; i<DFControlCount; ++i) if (a[i].size) {
                     double x=a[i].x, y=a[i].y, r=a[i].size*.5;
+                    assert(dfControlHit(&plan,x,y)==i);
+                    for (int k=0;k<8;k++) {
+                        double angle=k*3.141592653589793/4;
+                        assert(dfControlHit(&plan,x+(r-1)*cos(angle),y+(r-1)*sin(angle))==i);
+                    }
                     assert(r>=22 && x-r>=left && x+r<=left+w && y-r>=top && y+r<=top+h);
                     assert(x+r+4 <= hud.x+plan.promptX*scale ||
                            x-r-4 >= hud.x+(plan.promptX+plan.promptWidth)*scale ||

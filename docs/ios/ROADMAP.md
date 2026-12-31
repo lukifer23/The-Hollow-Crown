@@ -6,7 +6,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Work | Progress | Exit evidence |
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
-| Touch and menus | Journeys, holds, direct puzzle input and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
+| Touch and menus | Movable controls, holds, direct puzzle input and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Directional effects, exact mono fold-down and queue monitoring | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Matched views and an eight-minute simulator run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
@@ -53,7 +53,7 @@ Keep all code, validation and release notes on `ios/duo`.
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. The weapon test reads back real speed, heading,
-   draw strength, missiles and defense. Keep all five journeys passing. The full Metal
+   draw strength, missiles and defense. Keep the travel, combat, menu, rotation and layout journeys passing. The full Metal
    sweep requires successful touch play in the lock, window, night roads,
    Sundrift, loom, wire, both boats, fishing and home improvement screens.
    Test more activities with UIKit. The compact phone and iPad check control

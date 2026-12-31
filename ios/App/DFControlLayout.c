@@ -1,0 +1,180 @@
+#include "DFGameHost.h"
+#include <math.h>
+
+static double bounded(double x, double a, double b) {
+    return fmin(b, fmax(a,x));
+}
+
+bool dfControlSquare(int slot) {
+    switch (slot) {
+    case DFGuide: case DFGear: case DFBook: case DFPauseButton: case DFMapButton:
+    case DFFace: case DFItem: case DFPrevious: case DFNext:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// On the Duo's 678 x 466 cover the camera sits at (48,48) or its
+// half-turn. A full-height inset wastes most of the open edge below
+// or above it. Only relax the thumb controls on this measured display.
+// Unknown screens, split views and changed insets keep UIKit's rectangle.
+static double cornerMargin(DFControlSpace s) {
+    if (fabs(s.hud.screenWidth-678)>.1 || fabs(s.hud.screenHeight-466)>.1) return 0;
+    double l=s.left, r=s.hud.screenWidth-s.left-s.width;
+    double inset=fmax(l,r);
+    if (inset<77 || inset>96 || fmin(l,r)>5 || s.height<420) return 0;
+    // Positive on the leading edge, negative on the trailing edge.
+    return l>r ? inset-20 : -(inset-32);
+}
+
+// UIKit points. One ring around the thumb's resting attack position keeps
+// all six other actions equally close, with room to drag aim toward center.
+DFControlPlan dfControlDefaults(DFControlSpace space) {
+    DFControlPlan plan = {0};
+    DFControlFrame *at = plan.controls;
+    DFTouchLayout hud = space.hud;
+    double scale=hud.scale;
+    if (!(scale>0)) return plan;
+    double left=space.left, right=left+space.width, top=space.top, bottom=top+space.height;
+    double d=bounded(fmin(space.height/8.55,space.width/11.5),44,62);
+    double nav=fmin(55,d), pitch=nav+7, pad=fmin(16,.205*nav);
+    double l=left+pad+.5*nav, r=right-pad-.5*nav;
+    double high=top+pad+.5*nav;
+    double status=hud.y+105*scale+.5*nav+4;
+    double guide=hud.x-left>=2*pitch ? high : fmax(high,status);
+    double book=right-(hud.x+640*scale)>=3*pitch ? high :
+                fmax(top+50+nav*.5,hud.y+52*scale+.5*nav+4);
+    double row=fmax(guide+pitch,status);
+    at[DFGuide]=(DFControlFrame){l,guide,nav};
+    at[DFGear]=(DFControlFrame){l+pitch,guide,nav};
+    at[DFPauseButton]=(DFControlFrame){r,book,nav};
+    at[DFBook]=(DFControlFrame){r-pitch,book,nav};
+    at[DFMapButton]=(DFControlFrame){r-2*pitch,book,nav};
+    at[DFFace]=(DFControlFrame){l,row,nav};
+    at[DFItem]=(DFControlFrame){l+pitch,row,nav};
+    at[DFPrevious]=(DFControlFrame){l+2*pitch,row,nav};
+    at[DFNext]=(DFControlFrame){l+3*pitch,row,nav};
+
+    double reach=bounded((space.height-320)*.12,0,31);
+    double side=bounded((space.width-450)*.024,0,15);
+    double margin=cornerMargin(space);
+    double xs=left+1.34*d+side-fmax(0,margin), ys=bottom-1.37*d-reach;
+    double shoulder=fmax(row+pitch,ys-1.62*d);
+    at[DFJoystick]=(DFControlFrame){xs,ys,1.80*d};
+    at[DFGuard]=(DFControlFrame){xs-.69*d,shoulder,d};
+    at[DFRun]=(DFControlFrame){xs+.69*d,shoulder,d};
+
+    double radius=1.37*d, dy=radius*sqrt(.75);
+    double tx=right-.75*d-radius-side+fmin(.90*d,fmax(0,-margin)), ty=bottom-.75*d-dy-reach;
+    if (margin<0) ty=fmin(ty,hud.screenHeight-104-.5*d);
+    at[DFAttack]=(DFControlFrame){tx,ty,1.4*d};
+    at[DFUse]=(DFControlFrame){tx+radius,ty,d};
+    at[DFJump]=(DFControlFrame){tx+.5*radius,ty+dy,d};
+    at[DFDodge]=(DFControlFrame){tx-.5*radius,ty+dy,d};
+    at[DFShoot]=(DFControlFrame){tx-radius,ty,d};
+    at[DFDraw]=(DFControlFrame){tx-.5*radius,ty-dy,d};
+    at[DFCast]=(DFControlFrame){tx+.5*radius,ty-dy,d};
+
+    // Reserve one stationary strip even when a weapon is put away. The HUD
+    // and accessibility hit frames must agree before the first drawn frame.
+    int h=(int)ceil(fmax(44/scale,42));
+    int y=(int)fmin(475-h,floor((ty+dy-hud.y)/scale-h*.5));
+    int x=10, end=630;
+    for (int i=0; i<DFControlCount; ++i) {
+        DFControlFrame b=at[i];
+        double margin=.5*b.size+6;
+        if (!b.size || b.y+margin<=hud.y+scale*y || b.y-margin>=hud.y+scale*(y+h)) continue;
+        if (b.x<left+space.width*.5)
+            x=(int)fmax(x,ceil((b.x+margin-hud.x)/scale));
+        else
+            end=(int)fmin(end,floor((b.x-margin-hud.x)/scale));
+    }
+    plan.promptX=x;
+    plan.promptY=y;
+    plan.promptWidth=end-x;
+    plan.promptHeight=h;
+    return plan;
+}
+
+DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded) {
+    DFControlFrame *at=plan.controls;
+    if (hud.home) at[DFRoom]=at[DFAttack];
+    if (hud.home || !hud.armed) {
+        at[DFDraw]=at[DFShoot]=at[DFCast]=(DFControlFrame){0};
+        if (!hud.home) at[DFUse]=at[DFAttack];
+        at[DFAttack]=(DFControlFrame){0};
+    }
+    if (!expanded) at[DFFace]=at[DFItem]=(DFControlFrame){0};
+    if (!expanded || !hud.armed) at[DFPrevious]=at[DFNext]=(DFControlFrame){0};
+    return plan;
+}
+
+DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
+                           double height, bool expanded) {
+    DFControlSpace space={hud,left,top,width,height};
+    return dfControlVisible(dfControlDefaults(space),hud,expanded);
+}
+
+static bool intersects(DFControlFrame b, DFTouchLayout h, double x, double y, double w, double v,
+                       double gap) {
+    double r=b.size*.5+gap;
+    return b.x+r>h.x+x*h.scale && b.x-r<h.x+(x+w)*h.scale &&
+           b.y+r>h.y+y*h.scale && b.y-r<h.y+(y+v)*h.scale;
+}
+
+// Use the same rounded silhouettes for spacing and picking. In particular,
+// a tap near a square menu button's corner must not start a camera pan.
+static double arc(int slot, double size) {
+    return size*(dfControlSquare(slot) ? .31 : .50);
+}
+
+bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
+    const DFControlFrame *at=plan->controls;
+    for (int i=0;i<DFControlCount;++i) {
+        DFControlFrame b=at[i];
+        double r=.5*b.size;
+        if (i==DFRoom) {
+            if (r!=0) return false;
+            continue;
+        }
+        double margin=cornerMargin(space);
+        double l=space.left, u=l+space.width;
+        if (margin>0 && b.y-r>=space.top+102) l-=margin;
+        if (margin<0 && b.y+r<=space.hud.screenHeight-102) u-=margin;
+        if (!isfinite(b.x) || !isfinite(b.y) || !isfinite(r) ||
+            r<(i==DFJoystick ? 35 : 22) || r>(i==DFJoystick ? 76 : 50) ||
+            b.x-r<l || b.x+r>u ||
+            b.y-r<space.top || b.y+r>space.top+space.height) return false;
+        // Keep the editor's controls available even on a short screen.
+        if (b.y-r<space.top+47 && b.x+r>space.hud.x+12*space.hud.scale &&
+            b.x-r<space.hud.x+628*space.hud.scale) return false;
+        if (intersects(b,space.hud,13,12,171,93,0) || intersects(b,space.hud,199,12,428,36,0) ||
+            intersects(b,space.hud,plan->promptX,plan->promptY,plan->promptWidth,plan->promptHeight,4))
+            return false;
+        for (int j=0;j<i;++j) {
+            DFControlFrame a=at[j];
+            if (!a.size) continue;
+            double corner=arc(i,b.size)+arc(j,a.size);
+            double strip=r+a.size*.5-corner;
+            double dx=fmax(0,fabs(b.x-a.x)-strip), dy=fmax(0,fabs(b.y-a.y)-strip);
+            if (dx*dx+dy*dy<(corner+3)*(corner+3)) return false;
+        }
+    }
+    return true;
+}
+
+int dfControlHit(const DFControlPlan *plan, double x, double y) {
+    int hit=-1;
+    double best=4;
+    for (int i=0;i<DFControlCount;++i) {
+        DFControlFrame b=plan->controls[i];
+        if (!b.size) continue;
+        double dx=fabs(x-b.x), dy=fabs(y-b.y), r=.5*b.size;
+        if (dx>r+4 || dy>r+4) continue;
+        double corner=arc(i,b.size);
+        double gap=hypot(fmax(0,dx-r+corner),fmax(0,dy-r+corner))-corner;
+        if (gap<best) { hit=i; best=gap; }
+    }
+    return hit;
+}
