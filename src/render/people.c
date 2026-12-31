@@ -8,6 +8,7 @@
 #include "joinery.h"
 #if defined(__APPLE__)
 #include "DFCloth.h"
+#include "DFPoseClock.h"
 #include "DFFigures.h"
 #endif
 
@@ -889,7 +890,11 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.guard = false;
         p.lean = .38f * p.stride;
         p.roll = .13f * sinf(p.phase) * p.stride;
+#if defined(__APPLE__)
+    } else if (g->dodge || appleDisplay.dodgeBack>0) {
+#else
     } else if (g->dodge) {
+#endif
         float direction = atan2f(g->dashX, g->dashZ) - angle;
         float age = EVADE_TICKS - g->dodge;
 #if defined(__APPLE__)
@@ -1135,7 +1140,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     else if (p.weapon || p.guard)
         wield(&p);
     if (g->fight.hurtTime && g->page == PLAY && !p.evading && !p.seated) {
+#if defined(__APPLE__)
+        const Game *before=dfPriorPlay(g);
+        float hit=g->fight.hurtTime;
+        if (before && before->fight.hurtTime==g->fight.hurtTime+1)
+            hit+=appleDisplay.poseBack;
+        float recoil=sinf(PI*sqrtf(1-hit/18));
+#else
         float recoil = sinf(PI * sqrtf(1 - g->fight.hurtTime / 18.f));
+#endif
         p.lean -= .294f * recoil;
         p.roll += .134f * recoil;
         p.lift -= .074f * recoil;
@@ -1172,6 +1185,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         withManners(&p, &idle);
     }
 #if defined(__APPLE__)
+    if (!guestManners && g->page==PLAY && g->attack && !p.seated) {
+        // The eyes and chest lead an assisted pivot, while the waist is
+        // still turning. This term reaches zero before weapon contact.
+        float lead=clamp(remainderf(g->face-angle,2*PI),-.88f,.88f);
+        p.look+=lead*.47f;
+        p.turn+=lead*.18f;
+        p.roll-=lead*.047f;
+        p.lift-=.023f*fabsf(lead);
+    }
     if (g->page == PLAY && !p.seated && !p.surfing && !p.laden &&
         (outside(g->p.area) || openAir(g->p.area))) {
         // Sample the same two travelling gusts as the field shader, then
@@ -1192,6 +1214,11 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     shoulderNow = transform(r.pose + RIBS, (V){.27f, 1.36f, -.03f});
     for (int k = 0; k < 2; k++)
         handsNow[k] = grip(&r, k);
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    if (!guestManners && g->page==PLAY)
+        appleDisplay.pose=(DFPoseTrace){handsNow[0],handsNow[1],transform(r.pose+NECK,(V){0,1.57f,0}),
+            p.brace,p.fold,p.tension,p.recover,p.age,angle,1,p.weapon};
+#endif
     if (channeling(&p)) {
         Joint *palm = r.pose + SIGNING;
         rotateJoint(palm, r.pose + WAIST, (V){0}, .311f + .67f * (1 - p.arms.charge), .639f,

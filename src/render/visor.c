@@ -184,17 +184,25 @@ static void forearm(Rig *r, V at, int s) {
 static Pose visorPose(const Game *g) {
     Pose p = {.role = -1,
               .firstPerson = true,
-              .elapsed = g->poseTime * DT,
+              .elapsed = renderPose(g) * DT,
               .phase = g->walk,
               .stride = g->stride,
-              .breath = sinf(g->poseTime * .039f),
+              .breath = sinf(renderPose(g) * .039f),
               .vertical = clamp(g->vy, -8, 10.3f),
               .land = sinf(PI * g->gait.landing / 12)};
+#if defined(__APPLE__)
+    p.land=sinf(PI*(g->gait.landing+appleDisplay.landBack)/12);
+#endif
     carryWeapon(&p, g);
     if (!p.guard && !p.weapon)
         return p;
+#if defined(__APPLE__)
+    if (g->dodge || appleDisplay.dodgeBack>0)
+        evadePose(&p,EVADE_TICKS-g->dodge-appleDisplay.dodgeBack,atan2f(g->dashX,g->dashZ)-g->p.yaw);
+#else
     if (g->dodge)
         evadePose(&p, EVADE_TICKS - g->dodge, atan2f(g->dashX, g->dashZ) - g->p.yaw);
+#endif
     wield(&p);
     p.arms = closeGrip(&p, p.arms);
     return p;
@@ -221,7 +229,7 @@ static void wingGrip(const Game *g, Rig *sleeves) {
     float k = u * u * (3 - 2 * u);
     for (int i = 0; i < 2; i++) {
         float sign = i ? 1 : -1;
-        float wave = .029f * sinf(g->poseTime * .122f + i * .73f);
+        float wave = .029f * sinf(renderPose(g) * .122f + i * .73f);
         float rise = -m->bank * .125f * sign;
         V at = {sign * (.421f + .169f * (1 - k)), -.343f - .33f * (1 - k) + rise + wave, .884f};
         Joint stick;

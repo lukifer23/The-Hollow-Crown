@@ -347,6 +347,7 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
     dfInputInit();
     queuedControl=strikeControl=0;
     dfMotionReset();
+    dfMotionClearAction();
     dfTracksReset();
     fastFrames = previewFrames = 0;
     dfNavCancel();
@@ -492,6 +493,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         queuedControl=g.fight.action.queued ? intent : 0;
         if (g.page==PLAY && g.attack && g.attack==forms[g.fight.action.form].duration)
             strikeControl=intent;
+        dfMotionAdvance(&g);
         dfTracksStep(&g);
         dfNavAfterStep(&g);
         if (!fittingRoom(&g) || g.pen.open) {

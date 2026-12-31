@@ -142,8 +142,9 @@ The arguments are route, unique marker, ticks before, ticks starting
 at the marker and frames per game second. The game runs at 60 ticks
 per second. Each directory in `build/motion` contains a silent MP4,
 a measurement CSV, hashes of the original BGRA frames and a replay log.
-The comparison suite pairs a cold road arrival with seven continuous
-clips covering a walk, rain, a parry, the approach to the hearth,
+The comparison suite pairs a cold road arrival with ten continuous
+clips covering a walk, rain, a parry, a dodge under a lunging hound,
+a turning bow shot, a charged release, the approach to the hearth,
 a run through wet Brindlewick, the walk to Yara's skates and a turn
 between Izzy and the snowman. The wet and icy walks require both
 ground marks and foot particles. The last comparison uses `--crossing`
@@ -158,7 +159,11 @@ It compares complete source frames, the presentation state, plant and
 triangle counts, shadow triangles and total terrain uploads at every
 common tick. It also rejects a second country upload in one tick. Use `--continuous` only for uninterrupted movement. It
 rejects adjacent RGB repeats and camera steps over 0.32 m per tick
-scaled to the sample rate. Encoding and readback are offline. Measure
+scaled to the sample rate. The four `--combat` clips measure both wrists
+and the neck on each 120 Hz frame and compare all common samples.
+They also check that the character turns to the attack heading in time,
+that the counter connects and that the bow releases on the right tick.
+Encoding and readback are offline. Measure
 real frame delivery separately.
 
 ## Sustained simulator run

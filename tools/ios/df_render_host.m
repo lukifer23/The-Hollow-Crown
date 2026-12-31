@@ -961,7 +961,9 @@ static bool beginMotion(FILE *index) {
     for (int k=0; k<2; ++k)
         motion.picture[k] = malloc((size_t)width*height*4);
     if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
-    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs,crossing_triangles,crossing_faces\n");
+    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs,crossing_triangles,crossing_faces,"
+            "character,tool,form,attack,strike,guard,fold,tension,recover,dodge,"
+            "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through\n");
     return true;
 }
 
@@ -970,6 +972,7 @@ static bool captureMotion(Game *g, int tick) {
     size_t size = (size_t)width*height;
     for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
         float phase = (float)k/motion.subframes;
+        appleDisplay.pose=(DFPoseTrace){0};
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
         if (!dfGLBeginFrame(width,height,NULL) || !dfMotionDraw(&view,g)) return false;
@@ -990,12 +993,28 @@ static bool captureMotion(Game *g, int tick) {
                 sum += d;
             }
         }
-        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u,%u,%u,%u,%u\n",
+        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u,%u,%u,%u,%u,",
                 motion.written,tick,phase,view.page,view.p.area,(double)renderPose(&view),view.p.x,view.p.z,
                 eye.x,eye.y,eye.z,yaw,pitch,m.triangles,m.plants,m.precipitation,m.gpuMs,pixelsChanged,sum/(3.*size),
                 stats.movingTris,stats.townTris,stats.closeTris,stats.horizonTris,stats.actors,m.particles,
                 stats.stillBytes,stats.cellLoads,m.shadowTriangles,m.impressions,m.scuffs,
                 m.crossingTriangles,m.crossingFaces);
+        DFPoseTrace p=appleDisplay.pose;
+        int arrows=0,charged=0;
+        for (int i=0;i<PROJECTILES;++i) {
+            const Missile *shot=&g->fight.shots[i];
+            if (shot->left>0 && shot->owner<0 && shot->weapon==BOW) {
+                ++arrows;
+                if (shot->charged) ++charged;
+            }
+        }
+        fprintf(motion.measure,"%d,%d,%d,%d,%.4f,%.5f,%.5f,%.5f,%.5f,%d,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.5f,%.5f,%llu,%d,%d,%d\n",
+                p.drawn,p.weapon,view.fight.action.form,view.attack,p.age,p.brace,p.fold,
+                p.tension,p.recovery,view.dodge,p.left.x,p.left.y,p.left.z,
+                p.right.x,p.right.y,p.right.z,p.neck.x,p.neck.y,p.neck.z,p.facing,
+                g->face,forms[g->fight.action.form].contact,view.stride,view.y,
+                g->fight.action.struck,arrows,charged,forms[g->fight.action.form].through);
         motion.written++;
     }
     return true;
@@ -1019,6 +1038,7 @@ static bool endMotion(void) {
 
 static int replay(const char *route, FILE *commands, FILE *index) {
     if (!beginMotion(index)) return 2;
+    dfMotionClearAction();
     dfTracksReset();
     Marker mark;
     int pending = nextMarker(index,&mark);
@@ -1055,6 +1075,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
         if (clip) dfMotionBeforeStep(g);
         step(g,c);
+        dfMotionAdvance(g);
         dfTracksStep(g);
         if (g->save) finishSave(g);
         tick++;

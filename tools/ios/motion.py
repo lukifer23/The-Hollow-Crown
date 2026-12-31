@@ -6,7 +6,50 @@ import math
 from pathlib import Path
 
 
-def read(path, samples, continuous):
+JOINTS = ("left", "right", "head")
+POSITIONS = tuple(f"{name}_{axis}" for name in JOINTS for axis in "xyz")
+PERFORMANCE = ("character","tool","form","attack","strike","guard","fold","tension",
+               "recover","dodge","facing","aim","contact","stride","air","struck",
+               "arrows","charged","through") + POSITIONS
+
+
+def combat_performance(frames, move):
+    """Measure the final, skinned wrists and neck, including every 120 Hz half-step."""
+    if any(key not in frames[0] for key in PERFORMANCE):
+        raise ValueError("Missing combat trace. Regenerate both recordings.")
+    if len(frames)<4 or any(row["character"]!="1" for row in frames):
+        raise ValueError(f"Expected the traveller on every frame of {move}.")
+    joints = [tuple(tuple(float(row[name+"_"+axis]) for axis in "xyz") for name in JOINTS)
+              for row in frames]
+    if not all(math.isfinite(c) for pose in joints for xyz in pose for c in xyz):
+        raise ValueError(f"Invalid joint coordinates during {move}.")
+    step = max(math.dist(a,b) for prev,now in zip(joints,joints[1:]) for a,b in zip(prev,now))
+    deviation = max(math.dist(b,[(u+v)*.5 for u,v in zip(a,c)])
+                    for i in range(2,len(joints)-1,2) for a,b,c in zip(*joints[i-1:i+2]))
+    print(f"{move} at 120 Hz, peak joint step {1000*step:.1f} mm, "
+          f"midpoint deviation {1000*deviation:.1f} mm")
+    if step>.19 or deviation>.065:
+        raise ValueError(f"A wrist or the neck jumps during {move}.")
+    ticks = frames[1::2]
+    contacts = [r for r in ticks if int(r["attack"]) and float(r["strike"])==int(r["contact"])]
+    if not contacts or any(abs(math.remainder(float(r["facing"])-float(r["aim"]),math.tau))>.0001
+                           for r in contacts):
+        raise ValueError(f"Character and target direction must agree on contact during {move}.")
+    if move=="parry":
+        if (max(float(r["guard"]) for r in ticks)<.99 or not int(contacts[0]["struck"]) or
+                int(contacts[0]["contact"])!=5):
+            raise ValueError("Expected a full guard followed by a connecting counter.")
+    else:
+        launches = [now for prev,now in zip(ticks,ticks[1:]) if int(now["arrows"])>int(prev["arrows"])]
+        if len(launches)!=(1 if move=="eaststring" else 2) or launches!=contacts:
+            raise ValueError(f"Arrows must leave the string on each release during {move}.")
+        if any(bool(int(r["charged"]))!=(move=="eaststring") for r in launches):
+            raise ValueError(f"Unexpected bow charge during {move}.")
+        if move=="lunge" and max(int(r["dodge"]) for r in ticks)<15:
+            raise ValueError("Expected a dodge ahead of the bow draw.")
+
+
+def read(path, samples, continuous, combat=None):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -38,16 +81,22 @@ def read(path, samples, continuous):
           f"maximum camera step {furthest:.4f} m")
     if continuous and (duplicates or furthest*samples>.32):
         raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
+    if combat and samples==2:
+        combat_performance(frames,combat)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False):
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None):
     size,a = read(slow,1,continuous)
-    other,b = read(fast,2,continuous)
+    other,b = read(fast,2,continuous,combat)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    if combat or "character" in a[0] or "character" in b[0]:
+        if any(key not in a[0] or key not in b[0] for key in PERFORMANCE):
+            raise ValueError("Incomplete joint trace. Regenerate both recordings.")
+        checks += PERFORMANCE
     for key in ("impressions","scuffs"):
         if key in a[0] or key in b[0] or footsteps:
             if key not in a[0] or key not in b[0]:
@@ -84,10 +133,12 @@ if __name__ == "__main__":
                         help="Require active foot particles and projected ground marks at both rates.")
     parser.add_argument("--crossing",action="store_true",
                         help="Require both faces and geometry to cross the camera sightline.")
+    parser.add_argument("--combat",choices=("parry","lunge","arrow","eaststring"),
+                        help="Check joint motion and contact against the replayed combat move.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

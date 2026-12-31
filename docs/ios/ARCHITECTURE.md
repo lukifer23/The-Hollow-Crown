@@ -582,3 +582,23 @@ The simulator test namespace stays separate. The editor owns all touches.
 While it covers the game, the display callback updates audio health and
 checks for a display change without acquiring a Metal drawable. Closing
 the editor resumes normal rendering without replaying elapsed input.
+
+## Combat motion
+
+`dfMotionAdvance` samples the traveler's actual position, facing, brace
+and action once per simulated tick. It runs at every display rate.
+The extra state fits in one small record. Each snapshot belongs to one
+area, slot and camera rig. Warps, menus and mounts cut the history.
+For a large assisted turn the hips and feet catch up during anticipation,
+reaching the simulation's heading before the contact tick. A riposte
+transfers weight from the guard stance, then extends to tick seven.
+The counter still hits on tick five. The simulation retains aim, damage,
+projectiles, invulnerability, hit testing and the original save data.
+
+The extra subframe uses the preceding tick to sample guard height,
+weapon fold and release, string tension and the beginning and end
+of a roll. A change of tool folds through the closed grip. The skinning
+filter discards stale joint velocity when the underlying action changes.
+During a dodge, the third-person camera follows actual displacement,
+bounded to 36 cm of lag with clearance checks. First person and Steady
+skip that extra motion.

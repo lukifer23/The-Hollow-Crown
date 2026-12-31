@@ -120,6 +120,27 @@ static Foot placement(const Pose *p, int sign) {
         heel += w * (tilt - heel);
         facing += w * (pivot - facing);
     } else if (p->plant && !p->airborne) {
+#if defined(__APPLE__)
+        // On a counter, unload the forward shield foot as the sword foot
+        // takes over. Keep the two contributions complementary so neither
+        // knee switches stance in one frame.
+        float defend=p->guard ? p->plant : fminf(p->guardTransfer,p->plant);
+        float attack=p->plant-defend;
+        float lead=sign<0 ? defend : 0;
+        float stride=lead*.214f;
+        if (sign==(p->weapon==BOW ? -1 : 1)) {
+            lead+=attack;
+            stride+=attack*(p->weapon==BOW ? .241f : .366f);
+        }
+        float weight=lead*(1-strength);
+        x+=sign*.102f*weight;
+        z+=stride*(1-strength);
+        height+=.121f*sinf(PI*lead)*(1-strength);
+        facing+=sign*.173f*weight;
+        float push=(p->plant-lead)*(1-strength)*clamp(p->arms.lean*1.8f,0,1);
+        heel+=.418f*push;
+        z+=.043f*push;
+#else
         int lead = p->weapon == BOW || p->guard ? -1 : 1;
         float weight = p->plant * (1 - strength);
         if (sign == lead) {
@@ -135,6 +156,7 @@ static Foot placement(const Pose *p, int sign) {
             heel += .418f * push;
             z += .043f * push;
         }
+#endif
     }
     if (!p->airborne && p->spring > 0) {
         height += p->spring * (sign < 0 ? .263f : .197f);

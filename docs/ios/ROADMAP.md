@@ -23,8 +23,9 @@ Keep all code, validation and release notes on `ios/duo`.
    ground cover. Nearby people and several animal rigs now use curved
    faces in one Metal batch. Draw now aims on drag and fires on lift.
    Run and Guard accept steering drags. The cottage orbit checks Reed,
-   Cinder and first-person clearance. Keep checking other enemies,
-   attack timing, companion movement and camera clearance.
+   Cinder and first-person clearance. Four motion replays check guard,
+   dodge, aim and release against the real attack clock. Keep checking
+   enemy windups, companion movement and camera clearance.
    The sky, rain, puddles and snow now follow the game clock.
    The cottage and the Copper Kettle use their real window geometry,
    clock and weather for indoor lighting. Keep the road, parry, rainy

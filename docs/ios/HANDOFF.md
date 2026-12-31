@@ -41,7 +41,10 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 villages, lighting, weather, touch activities and menus. High and Ultra
 use the enhanced sky, grass, puddles and two shadow ranges. The terrain
 and characters animate at the display rate while gameplay ticks at 60 Hz.
-For rain, a parry, a walk and the hearth, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
+To check combat, counter from a high guard, roll away from a charging
+hound and draw while turning. The camera eases behind the roll in
+third person. Try Steady for direct follow. For matched samples of
+these moves, rain, a walk and the hearth, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
 
 The compact phone now runs all five UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,

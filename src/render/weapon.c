@@ -547,7 +547,11 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             limb(knot, end, .012f, .028f, 4, wound[p->grips - 1][k > 0]);
             limb(end, (V){end.x + .02f * k + sway, end.y - .13f, end.z}, .028f, .008f, 4, wound[p->grips - 1][k > 0]);
         }
+#if defined(__APPLE__)
+    if (p->guard || (p->guardTransfer>0 && !p->firstPerson)) {
+#else
     if (p->guard) {
+#endif
         if (p->fisher && p->weapon == BOW)
             plate(&r, sharp);
         Joint *shield = r.pose + BUCKLER;

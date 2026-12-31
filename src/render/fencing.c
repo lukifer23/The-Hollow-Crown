@@ -1,4 +1,7 @@
 #include "humanoid.h"
+#if defined(__APPLE__)
+#include "DFPoseClock.h"
+#endif
 
 // Keys are at simulation ticks. The palm positions, shoulder turn, forward
 // lean and lowering of the hips lead the orientation of the weapon.
@@ -54,10 +57,18 @@ static const Key kestrel[] = {
     {34,{{.302,1.103,.489},{-.411,.819,.045},-.29,.065,.061,.019,-.786,-1.032,0}},
     {40,IDLE}
 };
+// The counter covers most of an arm span. Extend the thrust into its
+// follow-through on iOS. Contact at tick five is still two thirds of
+// the way from the loaded wrist to full extension.
+#if defined(__APPLE__)
+enum { REPLY_DRAW=1, REPLY_EXTEND=7 };
+#else
+enum { REPLY_DRAW=3, REPLY_EXTEND=6 };
+#endif
 static const Key reply[] = {
     {0,{{.565,.913,.167},{-.116,1.118,.479},.245,.034,.046, .858,.024,-.98,0}},
-    {3,{{.622,1.094,-.06},{-.034,1.111,.516},.554,-.07,.109,.252,-.09,-.568,0}},
-    {6,{{.086,1.164,.776},{-.574,1.064,-.266},-.924,.286,.169,-.032,.045,-.14,1}},
+    {REPLY_DRAW,{{.622,1.094,-.06},{-.034,1.111,.516},.554,-.07,.109,.252,-.09,-.568,0}},
+    {REPLY_EXTEND,{{.086,1.164,.776},{-.574,1.064,-.266},-.924,.286,.169,-.032,.045,-.14,1}},
     {10,{{.012,1.16,.794},{-.4,1.12,-.551},-.993,.325,.19,.035,.056,-.32,.46}},
     {15,{{.228,.931,.486},{-.49,.816,-.2},-.37,.13,.093,.222,.087,-.743,0}},
     {23,IDLE}
@@ -286,11 +297,25 @@ void carryWeapon(Pose *p, const Game *g) {
                      ? a->tension / (float)STRING_POWER * clamp((TAUT + 4 - p->age) / 3.f, 0, 1)
                      : 0;
 #if defined(__APPLE__)
+    const Game *prior=dfPriorPlay(g);
+    float back=prior ? appleDisplay.poseBack : 0;
+    if (prior && prior->attack && g->attack && p->form==SUNSTRING &&
+        prior->fight.action.form==SUNSTRING) {
+        float tension=a->tension+(prior->fight.action.tension-a->tension)*back;
+        p->tension=tension/STRING_POWER*clamp((TAUT+4-p->age)/3.f,0,1);
+    }
     if (g->page==MOVES && g->attack && p->form==SUNSTRING)
         p->tension = clamp((p->age-NOCKED)/(float)STRING_POWER,0,1)*clamp((TAUT+4-p->age)/3.f,0,1);
 #endif
     p->weapon = g->attack ? g->attackId : g->p.weapon;
+#if defined(__APPLE__)
+    float brace=g->fight.brace;
+    if (prior && !g->attack && !g->dodge) brace+=(prior->fight.brace-brace)*back;
+    p->brace=ease(brace/BRACE_TICKS);
+    p->guardTransfer=dfGuardTransfer(g,&p->closeGuard);
+#else
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
+#endif
     p->guard = p->brace > 0;
     p->trail = ease(g->gait.trail);
     p->fisher = g->p.signals == KINGFISHER;
@@ -311,6 +336,23 @@ void carryWeapon(Pose *p, const Game *g) {
     p->previous = ease((CHAIN_TICKS + 7.f - a->fromWindow) / 11);
     p->attacking = g->attack || p->ready > 0;
     const Handling *h = &g->fight.hand;
+#if defined(__APPLE__)
+    float length=h->length, recovery=h->recovery;
+    if (prior && prior->fight.hand.id && h->id) {
+        const Handling *was=&prior->fight.hand;
+        if (was->id==h->id) {
+            length+=(was->length-length)*back;
+            if (was->recovery==h->recovery+1) recovery+=back;
+            else if (prior->attack && h->recovery && h->form==prior->fight.action.form)
+                recovery+=(FOLLOW_THROUGH-recovery)*back;
+        } else {
+            // Unfold through a single closed clasp, even when the hand
+            // changes tools in the middle of a display interval.
+            length=length*(1-back)-was->length*back;
+            if (length<0) { h=was; length=-length; recovery=was->recovery; }
+        }
+    }
+#endif
     p->other = holds(&g->p, h->id ? h->id : p->weapon);
     if (h->id) {
         if (h->id != p->weapon) {
@@ -318,8 +360,13 @@ void carryWeapon(Pose *p, const Game *g) {
             p->ready = p->link = 0;
         }
         p->weapon = h->id;
+#if defined(__APPLE__)
+        p->fold=1-ease(length/UNFOLDED);
+        p->recover=ease(recovery/FOLLOW_THROUGH);
+#else
         p->fold = 1 - ease((float)h->length / UNFOLDED);
         p->recover = ease((float)h->recovery / FOLLOW_THROUGH);
+#endif
         p->carryForm = h->form;
         p->carryAge = h->age;
     }
@@ -465,6 +512,31 @@ static GuardPose attackPose(Pose *p) {
     return a;
 }
 
+static GuardPose raisedGuard(const Pose *p) {
+    GuardPose high = reply[0].pose;
+    // Keep the disk out to the side at range. In close quarters
+    // turn the chest, cover the center and lower the back knee.
+    float close = p->closeGuard;
+    high.left.x = -.571f + .644f * close;
+    high.left.z = .406f + .31f * close;
+    high.left.y += .111f + .066f * close;
+    high.turn += .609f * close;
+    high.lean += .106f * close;
+    high.sink += .112f * close;
+    high.right.y += .071f * close;
+    high.right.z -= .185f * close;
+    high.bend -= .313f * close;
+    high.left.y += .018f * p->breath;
+    if (p->weapon == MAUL) {
+        high.yaw = 1.216f;
+        high.bend = -.884f;
+        high.roll = -.271f;
+    }
+    if (p->weapon == STAFF)
+        high.bend = .152f;
+    return high;
+}
+
 void wield(Pose *p) {
     GuardPose a = p->weapon == MAUL    ? (GuardPose)BELL_IDLE
                   : p->weapon == BOW   ? (GuardPose)ASH
@@ -479,27 +551,7 @@ void wield(Pose *p) {
         p->lean *= .37f;
         p->turnSpeed *= .56f;
     } else if (p->guard) {
-        GuardPose high = reply[0].pose;
-        // Keep the disk out to the side at range. In close quarters
-        // turn the chest, cover the center and lower the back knee.
-        float close = p->closeGuard;
-        high.left.x = -.571f + .644f * close;
-        high.left.z = .406f + .31f * close;
-        high.left.y += .111f + .066f * close;
-        high.turn += .609f * close;
-        high.lean += .106f * close;
-        high.sink += .112f * close;
-        high.right.y += .071f * close;
-        high.right.z -= .185f * close;
-        high.bend -= .313f * close;
-        high.left.y += .018f * p->breath;
-        if (p->weapon == MAUL) {
-            high.yaw = 1.216f;
-            high.bend = -.884f;
-            high.roll = -.271f;
-        }
-        if (p->weapon == STAFF)
-            high.bend = .152f;
+        GuardPose high = raisedGuard(p);
         a = blend(a, high, p->brace);
         p->plant = p->brace;
     } else {
@@ -593,6 +645,15 @@ void wield(Pose *p) {
         p->roll += .138f * v;
         p->look -= .131f * v;
     }
+#if defined(__APPLE__)
+    if (p->guardTransfer>0) {
+        // An immediate counter retains the high shield and loaded back
+        // knee through anticipation. Damage still uses the original keys.
+        a=blend(a,raisedGuard(p),p->guardTransfer);
+        p->plant+=(1-p->plant)*p->guardTransfer;
+        p->brace=p->guardTransfer;
+    }
+#endif
     if (p->recover) {
         // Let the blade finish travelling as the shield rises, with
         // no delay to guard or dodge protection.

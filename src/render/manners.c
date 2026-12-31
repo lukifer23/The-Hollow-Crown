@@ -336,9 +336,14 @@ void softenPose(Pose *p) {
             m->rest[i] = m->speed[i] = 0;
         else if (ticks) {
             float step = v - m->raw[i], usual = m->speed[i] * ticks;
-            if (fabsf(step - usual) > .024f * ticks) // Whatever that was, it wasn't moving there
+            if (fabsf(step - usual) > .024f * ticks) { // Whatever that was, it wasn't moving there
                 m->rest[i] -= step - usual;
-            else
+#if defined(__APPLE__)
+                // Retire the old velocity once. Otherwise stopping a fast
+                // stride keeps injecting the same offset on every idle tick.
+                m->speed[i] = 0;
+#endif
+            } else
                 m->speed[i] = step / ticks;
             m->rest[i] *= powf(.9f, ticks);
         }
@@ -365,9 +370,12 @@ void softenHands(Joint *j, const Pose *p) {
             m->over[k] = m->pace[k] = (V){0};
         else if (ticks) {
             V step = addV(at, scaleV(m->hand[k], -1)), odd = addV(step, scaleV(m->pace[k], -ticks));
-            if (hypotf(hypotf(odd.x, odd.y), odd.z) > .045f * ticks)
+            if (hypotf(hypotf(odd.x, odd.y), odd.z) > .045f * ticks) {
                 m->over[k] = addV(m->over[k], scaleV(odd, -1));
-            else
+#if defined(__APPLE__)
+                m->pace[k] = (V){0};
+#endif
+            } else
                 m->pace[k] = scaleV(step, 1.f / ticks);
             m->over[k] = scaleV(m->over[k], powf(.9f, ticks));
         }

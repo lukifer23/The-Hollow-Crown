@@ -847,3 +847,37 @@ to 1.61 ms on the Duo simulator. The 78.138 s repeat verified two launches
 and 33.47 seconds of mixer progress during the longest editor visit.
 The largest audio callback interval was 22.52 ms. Both traces stayed
 within the queue duration. The layout report rejects the earlier trace.
+
+The same placement, rotation and weapon tests passed on the compact
+iPhone and iPad mini simulators. Each device recorded four audio traces
+with no refill interval longer than the queue. The longest editor visits
+were 32.32 and 34.24 seconds. The two charged releases came after 1.95
+and 1.98 seconds with 11.2° of horizontal aim adjustment on each.
+
+## 2026-12-31 · Guard, turn and release
+
+Eleven pairs in `tools/ios/check-motion.sh` passed under Metal validation
+at 864 × 594 on High. All 1,639 common ticks agreed in camera, state,
+submitted geometry and raw color. Across 4,917 frames the continuous
+clips had no adjacent RGB repeats. The dodge's peak camera step was
+298.5 mm at 60 Hz and 149.3 mm at 120 Hz.
+
+At 120 Hz the trace measures both final hand grips and the neck in
+world space. The last column measures the largest distance of the
+extra sample from the midpoint between its two adjacent full ticks.
+
+| Action | Peak step before | Peak step after | Midpoint error after |
+|---|---:|---:|---:|
+| High guard to counter | 393 mm | 156.3 mm | 29.7 mm |
+| Hound dodge to bow | 278 mm | 149.3 mm | 47.3 mm |
+| Turn to Glasswing | 851 mm | 144.6 mm | 30.5 mm |
+| Charged bell shot | 144 mm | 124.4 mm | 33.3 mm |
+
+The counter hit at age five. All four ordinary arrows and the charged
+arrow launched on the recorded contact ticks. Character and game
+headings agreed at contact. The motion check rejects a missing character,
+a joint step above 190 mm or a midpoint deviation above 65 mm on those
+moves. These are offline comparisons. A preliminary replay encountered
+a Mac Metal allocation failure on a page transition with three simulators
+booted. After shutting down the two idle test devices both the affected
+pair and the full suite passed. Phone memory and pacing need device traces.

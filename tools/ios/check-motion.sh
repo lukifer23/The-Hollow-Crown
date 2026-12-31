@@ -19,6 +19,7 @@ pair() {
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
+        hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
@@ -27,6 +28,9 @@ REVIEW_WARMUP=0 pair trail goldroad 100 10
 pair trail goldroad 100 80
 pair weatherbook inTheRain 47 85
 pair hunt parry 61 59
+pair hunt lunge 80 95
+pair hunt arrow 87 76
+pair trail eaststring 52 66
 pair village kettle 0 48
 pair livingday noon 0 184
 pair snow ice 92 50

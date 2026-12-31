@@ -30,9 +30,17 @@ typedef struct {
     int key, tick, dragTick;
     float angle, zoom, target, zoomTo, offset, zoomFrom, turnStart, zoomStart;
 } DFMirrorState;
+#ifdef DF_REPLAY_AUDIT
+typedef struct {
+    V left, right, neck;
+    float brace, fold, tension, recovery, age, facing;
+    int drawn, weapon;
+} DFPoseTrace;
+#endif
 typedef struct {
 #ifdef DF_REPLAY_AUDIT
     FILE *trace;
+    DFPoseTrace pose;
 #endif
     TouchRegion regions[192];
     struct { TouchRegion points[192]; int count, first, current; bool directory; } nearby;

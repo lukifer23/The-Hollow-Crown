@@ -12,6 +12,7 @@ void showScene(const Game *g);
 #include "standing.h"
 #include "DFPanels.h"
 #include "DFSight.h"
+#include "DFPoseClock.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
 // entire path. Use the space above one shoulder, then give that space
@@ -103,7 +104,22 @@ static void nearShoulder(const Game *g) {
     arm = overLowFixtures(g,arm,&lift);
     arm = easeBoom(g,arm,lift);
     if (lift>0) pitch = atanf(tanf(pitch)+lift/fmaxf(arm,1.7f));
-    if (arm >= 3.6f) return;
+    if (arm >= 3.6f) {
+        Point drift=dfDodgeDrift(g);
+        float weight=clamp((arm-3.6f)*1.5f,0,1)*(1-g->view.aim);
+        if ((drift.x || drift.z) && weight>0) {
+            V base={p->x,eye.y-arm*tanf(pitch),p->z};
+            V to={eye.x+weight*drift.x,eye.y,eye.z+weight*drift.z};
+            if (!shoulderClear(g,scaleV(addV(eye,to),.5f))) return;
+            // A roll cannot pull the viewer through a post or wall.
+            V offset=addV(to,scaleV(base,-1));
+            int steps=(int)ceilf(arm/.21f);
+            for (int i=1;i<=steps;++i)
+                if (!shoulderClear(g,addV(base,scaleV(offset,(float)i/steps)))) return;
+            eye=to;
+        }
+        return;
+    }
     float close = clamp((3.6f-arm)/2.16f,0,1);
     close *= close*(3-2*close);
     // Avoid zoom changes in Steady camera. Let the game's authored combat
@@ -488,7 +504,11 @@ void scene(Game *g) {
         return;
     if (cressTalk(g) || greenCamera(g) || cupCamera(g) || pocketsCamera(g) || workCamera(g) || drillCamera(g) || westCamera(g) || caseScene(g))
         return;
+#if defined(__APPLE__)
+    float facing = dfActorFacing(g);
+#else
     float facing = g->face;
+#endif
     if (g->page == PLAYBILL) {
         modelAct(g);
         return;

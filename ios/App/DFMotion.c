@@ -1,5 +1,6 @@
 #include "DFMotion.h"
 #include "render.h"
+#include "DFPoseClock.h"
 
 static Game previous, picture;
 static bool available;
@@ -30,6 +31,113 @@ static inline float blendAngle(float a, float b, float t) {
 static inline bool cut(float x, float z, float u, float v) {
     float dx = x-u, dz = z-v;
     return dx*dx + dz*dz > 1.f;
+}
+
+const Game *dfPriorPlay(const Game *g) {
+    return appleDisplay.poseBack>0 && available && g->page==PLAY && previous.page==PLAY &&
+           previous.p.area==g->p.area && previous.poseTime+1==g->poseTime ? &previous : NULL;
+}
+
+typedef struct {
+    int tick, area, slot, attack, form;
+    float x, z, heading, facing, before, origin, arc;
+    float brace, close, guardFrom, closeFrom;
+    Point drift, driftBefore;
+    bool known, pivot, visor;
+} ActionPose;
+static ActionPose action;
+
+void dfMotionClearAction(void) { action=(ActionPose){0}; }
+
+static float settle(float t) {
+    t=clamp(t,0,1);
+    return t*t*(3-2*t);
+}
+
+void dfMotionAdvance(const Game *g) {
+    if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
+        dfMotionClearAction();
+        return;
+    }
+    ActionPose old=action;
+    if (old.area!=g->p.area || old.slot!=g->slot || old.visor!=!!g->opt.firstPerson || cut(old.x,old.z,g->p.x,g->p.z))
+        old.known=false;
+    if (old.known && old.tick==g->poseTime && old.attack==g->attack) return;
+    bool linked=old.known && old.tick+1==g->poseTime;
+    int form=g->fight.action.form;
+    action=(ActionPose){
+        .tick=g->poseTime,.area=g->p.area,.slot=g->slot,.known=true,.visor=!!g->opt.firstPerson,
+        .x=g->p.x,.z=g->p.z,.heading=g->face,.facing=g->face,
+        .before=linked ? old.facing : g->face,.attack=g->attack,.form=form,
+        .brace=settle(g->fight.brace/(float)BRACE_TICKS)
+    };
+    if (linked && !action.visor && !g->opt.steady) {
+        // Follow a fraction of the roll's real travel with a damped
+        // delay. This uses displacement after collision, never dash intent.
+        action.driftBefore=old.drift;
+        float push=g->dodge ? .42f : 0;
+        Point follow={.78f*(old.drift.x+push*(old.x-action.x)),
+                      .78f*(old.drift.z+push*(old.z-action.z))};
+        float size=hypotf(follow.x,follow.z);
+        if (size>.001f) {
+            float weight=size>.36f ? .36f/size : 1;
+            action.drift=(Point){follow.x*weight,follow.z*weight};
+        }
+    }
+    if (action.brace && hostile(g,g->fight.focus)) {
+        const Enemy *e=g->enemy+g->fight.focus;
+        float d=dist(e->x-g->p.x,e->z-g->p.z);
+        action.close=settle((6.25f-d)*.32f);
+    }
+    if (!linked || !g->attack) return;
+    const Technique *move=forms+form;
+    int age=move->duration-g->attack;
+    bool starting=!old.attack || old.form!=form || (age==0 && old.attack!=g->attack);
+    if (starting) {
+        action.guardFrom=old.brace;
+        action.closeFrom=old.close;
+    } else {
+        action.guardFrom=old.guardFrom;
+        action.closeFrom=old.closeFrom;
+    }
+
+    // Target assistance can rotate the facing by 48 degrees on the
+    // first tick. Unwrap the same turns through anticipation, then plant
+    // in the exact game direction before the first active frame.
+    float delta=remainderf(g->face-old.heading,2*PI);
+    int length=move->contact<9 ? move->contact : 9;
+    if (action.visor || age+1>=length || move->contact<2) return;
+    action.pivot=starting ? fabsf(delta)>.28f : old.pivot;
+    if (!action.pivot) return;
+    action.origin=starting ? old.facing : old.origin;
+    action.arc=(starting ? remainderf(g->face-old.facing,2*PI) : old.arc+delta);
+    action.facing=action.origin+action.arc*settle((age+1)/(float)length);
+}
+
+static bool inPose(const Game *g) {
+    return action.known && g->page==PLAY && action.tick==g->poseTime &&
+           action.area==g->p.area && action.slot==g->slot;
+}
+
+float dfActorFacing(const Game *g) {
+    if (!inPose(g)) return g->face;
+    return blendAngle(action.facing,action.before,appleDisplay.poseBack);
+}
+
+Point dfDodgeDrift(const Game *g) {
+    if (!inPose(g) || g->opt.steady || g->opt.firstPerson) return (Point){0};
+    return (Point){blend(action.drift.x,action.driftBefore.x,appleDisplay.poseBack),
+                   blend(action.drift.z,action.driftBefore.z,appleDisplay.poseBack)};
+}
+
+float dfGuardTransfer(const Game *g,float *nearby) {
+    if (!g->attack || !inPose(g) || !action.guardFrom) return 0;
+    const Technique *move=forms+action.form;
+    int age=move->duration-g->attack;
+    float elapsed=age+1-(age ? appleDisplay.strikeBack : appleDisplay.poseBack);
+    float weight=action.guardFrom*(1-settle(elapsed/fminf(5,move->contact)));
+    if (weight>0) *nearby=action.closeFrom;
+    return weight;
 }
 
 Game *dfMotionSample(Game *current, float t) {
@@ -99,7 +207,10 @@ Game *dfMotionSample(Game *current, float t) {
     // sample on this curve. Only rewind consecutive animation samples.
     if (b->attack && a->attack == b->attack+1 && a->attackId == b->attackId &&
         a->fight.action.form == b->fight.action.form) appleDisplay.strikeBack = 1-t;
-    if (b->dodge && a->dodge == b->dodge+1) appleDisplay.dodgeBack = 1-t;
+    // The first roll tick already travelled one step. The last drops
+    // the counter to zero. Both endpoints have a real half-step.
+    if (a->dodge==b->dodge+1 || (!a->dodge && b->dodge==EVADE_TICKS-1))
+        appleDisplay.dodgeBack=1-t;
     if (a->gait.landing == b->gait.landing+1) appleDisplay.landBack = 1-t;
     picture = *b;
     // Blend positions in metres and wrapped angles along the shorter arc.

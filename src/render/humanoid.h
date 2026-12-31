@@ -59,7 +59,7 @@ typedef struct {
     float gather, previous, soar, spring, wing, trail;
 #if defined(__APPLE__)
     int form;
-    float age, crosswind;
+    float age, crosswind, guardTransfer;
     bool fineKit;
 #else
     int form, age;
