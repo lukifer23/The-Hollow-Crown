@@ -4,7 +4,7 @@
 // been away and somebody who's stuck. It's never in the way of a prompt, it
 // never makes a sound and it leaves as soon as it's been taken up.
 enum {
-    TICKS = 55,
+    TICKS = 60,
     BACK_FOR = 9 * TICKS,      // Coming back to an old traveler
     QUIET_FOR = 180 * TICKS,        // Nothing found, bought, learned or reached
     OFFER_FOR = 10 * TICKS,

@@ -995,7 +995,7 @@ void waybellChecks(void) {
 // The words at the bottom stay for as long as somebody needs them, and go when
 // they've been taken up. They never speak over a prompt, and an Explorer is left alone.
 static void stand(Game *g, int seconds) {
-    for (int i = 0; i < seconds * 55; i++) {
+    for (int i = 0; i < seconds * 60; i++) {
         step(g, (Cmd){0});
     }
 }
