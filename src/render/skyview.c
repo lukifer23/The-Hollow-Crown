@@ -167,10 +167,14 @@ static void streaks(const Game *g, float t) {
 void skyScene(const Game *g) {
     const Save *p = &g->p;
     const Flight *f = &g->flight;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     day = clamp(.76f + .398f * sinf(p->clock * 2 * PI / 51840 + .54f), .64f, 1);
     float k = f->overlook;
-    float launch = g->opt.steady ? 0 : f->takeoff / 56.f;
+    RenderAge takeoff=f->takeoff;
+#if defined(__APPLE__)
+    takeoff+=appleDisplay.air.takeoff;
+#endif
+    float launch = g->opt.steady ? 0 : takeoff / 56.f;
     launch *= launch * (3 - 2 * launch);
     float swing = g->opt.steady ? 0 : 1.087f;
     yaw = p->yaw + f->orbit - swing * k + launch * .819f;

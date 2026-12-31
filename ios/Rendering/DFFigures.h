@@ -7,6 +7,7 @@
 enum { DFUnbatched=255 };
 void dfFigureClear(int quality);
 void dfFigureBegin(const Rig *rig,V origin,unsigned kind);
+void dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
 void dfFigureShape(unsigned shape);
 void dfFigureEnd(void);
 bool dfFigureModel(const Rig *rig,const Model *model);

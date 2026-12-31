@@ -872,6 +872,54 @@ static bool nightRelay(Game *play) {
     return true;
 }
 
+static float travel3(V a,V b) {
+    return hypotf(hypotf(a.x-b.x,a.y-b.y),a.z-b.z);
+}
+static bool checkFlap(Game *play) {
+    // Tap the live control, then watch both spars and the boom for the
+    // entire power stroke, through release and back into the glide.
+    if (play->winds.flap || play->winds.peak.here || !renderTurn(play)) {
+        fprintf(stderr,"No fresh flap available at %d\n",play->poseTime);
+        return false;
+    }
+    V tips[2]={appleDisplay.flight.wing[0],appleDisplay.flight.wing[1]}, last=eye;
+    float travel=0, slew=0, jump=0;
+    for (int i=0;i<FLAP_TICKS+4;++i) {
+        dfMotionBeforeStep(play);
+        if (!i) {
+            if (!puzzleTap(play,TOUCH_ACTION,0,A) || play->winds.flap!=FLAP_TICKS ||
+                play->sound!=DOWNSTROKE) {
+                fprintf(stderr,"Flap %d, sound %d expected %d, destination %d, near %d\n",
+                    play->winds.flap,play->sound,DOWNSTROKE,play->winds.goal,play->winds.near);
+                return false;
+            }
+        } else step(play,(Cmd){0});
+        for (int k=1;k<=2;++k) {
+            Game *sample=dfMotionSample(play,.5f*k);
+            float phase=i ? fmaxf(0,FLAP_TICKS+1-i-.5f*k) : FLAP_TICKS;
+            appleDisplay.flight.type=0;
+            if (!dfMotionFlight(sample) || sample->winds.flap+appleDisplay.air.flap!=phase ||
+                !renderTurn(sample) || appleDisplay.flight.type!=1) {
+                fprintf(stderr,"Flap frame %d.%d, page %d, expected %.2f saw %.2f, mount %d\n",
+                    i,k,sample->page,phase,sample->winds.flap+appleDisplay.air.flap,appleDisplay.flight.type);
+                return false;
+            }
+            jump=fmaxf(jump,travel3(eye,last));
+            last=eye;
+            for (int j=0;j<2;++j) {
+                V tip=appleDisplay.flight.wing[j];
+                float step=travel3(tip,tips[j]);
+                travel+=step;
+                slew=fmaxf(slew,step);
+                tips[j]=tip;
+            }
+        }
+    }
+    dfMotionReset();
+    printf("Power stroke, tips travelled %.4f m, steps %.4f m tip, %.4f m camera\n",
+           travel,slew,jump);
+    return travel>3 && slew<.49f && jump<.32f && !play->winds.flap;
+}
 static bool checkedSteering;
 static bool steerRace(Game *play) {
     dfNavCancel();
@@ -893,7 +941,8 @@ static bool steerRace(Game *play) {
     if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,LEFT) || play->winds.goal!=route) return false;
     dfTouchCancel();
     dfNavCancel();
-    puts("PASS full steering during a race, then deliberate next and previous destination taps");
+    if (!checkFlap(play)) return false;
+    puts("PASS full steering during a race, then deliberate next and previous destination taps and a power stroke");
     return true;
 }
 
@@ -1307,7 +1356,9 @@ static bool beginMotion(FILE *index) {
     if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
     fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs,crossing_triangles,crossing_faces,"
             "character,tool,form,attack,strike,guard,fold,tension,recover,dodge,"
-            "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through\n");
+            "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through,"
+            "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
+            "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age\n");
     return true;
 }
 
@@ -1317,6 +1368,8 @@ static bool captureMotion(Game *g, int tick) {
     for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
         float phase = (float)k/motion.subframes;
         appleDisplay.pose=(DFPoseTrace){0};
+        appleDisplay.flight.type=0;
+        appleDisplay.flight.seat=(V){NAN,NAN,NAN};
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
         if (!dfGLBeginFrame(width,height,NULL) || !dfMotionDraw(&view,g)) return false;
@@ -1353,12 +1406,24 @@ static bool captureMotion(Game *g, int tick) {
             }
         }
         fprintf(motion.measure,"%d,%d,%d,%d,%.4f,%.5f,%.5f,%.5f,%.5f,%d,"
-                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.5f,%.5f,%llu,%d,%d,%d\n",
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.5f,%.5f,%llu,%d,%d,%d,",
                 p.drawn,p.weapon,view.fight.action.form,view.attack,p.age,p.brace,p.fold,
                 p.tension,p.recovery,view.dodge,p.left.x,p.left.y,p.left.z,
                 p.right.x,p.right.y,p.right.z,p.neck.x,p.neck.y,p.neck.z,p.facing,
                 g->face,forms[g->fight.action.form].contact,view.stride,view.y,
                 g->fight.action.struck,arrows,charged,forms[g->fight.action.form].through);
+        int mount=appleDisplay.flight.type;
+        V seat=mount ? appleDisplay.flight.seat : (V){0};
+        V port=mount ? appleDisplay.flight.wing[0] : (V){0};
+        V star=mount ? appleDisplay.flight.wing[1] : (V){0};
+        WindTrip *w=&view.winds;
+        V root=mount==2 ? (V){view.p.x,view.flight.altitude,view.p.z} : (V){w->x,w->y,w->z};
+        fprintf(motion.measure,"%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f\n",mount,
+                seat.x,seat.y,seat.z,port.x,port.y,port.z,star.x,star.y,star.z,
+                root.x,root.y,root.z,mount==2 ? view.flight.bank : w->bank,
+                mount==2 ? view.flight.angle : w->dive,w->flap+appleDisplay.air.flap,
+                w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night);
         motion.written++;
     }
     return true;

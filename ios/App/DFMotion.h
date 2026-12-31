@@ -9,6 +9,7 @@ void dfMotionBeforeStep(const Game *current);
 // where the renderer has no need for a second full game snapshot.
 void dfMotionClearAction(void);
 void dfMotionAdvance(const Game *current);
+bool dfMotionFlight(const Game *current);
 Game *dfMotionSample(Game *current, float fraction);
 // Share terrain upload work across all samples of one fixed gameplay tick.
 bool dfMotionDraw(Game *picture, const Game *current);

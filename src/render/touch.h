@@ -49,6 +49,7 @@ typedef struct {
 #ifdef DF_REPLAY_AUDIT
     FILE *trace;
     DFPoseTrace pose;
+    struct { V seat, wing[2]; int type; } flight;
 #endif
     TouchRegion regions[192];
     struct { TouchRegion points[192]; int count, first, current; bool directory; } nearby;
@@ -66,6 +67,7 @@ typedef struct {
     DFPrompt prompt;
     DFPlayOverlay overlay;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
+    struct { float night, fire, loop, flap, takeoff, burst; } air;
     int qualityCap, quality;
     bool touch;
     struct { int first, rows, count, pitch; bool valid; } list;

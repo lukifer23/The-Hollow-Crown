@@ -1215,6 +1215,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     for (int k = 0; k < 2; k++)
         handsNow[k] = grip(&r, k);
 #if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    if (saddle && (g->page==ROUND_PAGE || g->p.area==KITE_SEA))
+        appleDisplay.flight.seat=r.pose[WAIST].pos;
     if (!guestManners && g->page==PLAY)
         appleDisplay.pose=(DFPoseTrace){handsNow[0],handsNow[1],transform(r.pose+NECK,(V){0,1.57f,0}),
             p.brace,p.fold,p.tension,p.recover,p.age,angle,1,p.weapon};
@@ -1244,7 +1246,11 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     const Model *base =
         outfit ? (detailed ? &liveryBase : &residentsNear) : (detailed ? &townNear : &townField);
 #if defined(__APPLE__)
-    dfFigureBegin(&r,feet,DFPerson);
+    // Mounted rigs use the seat transform. Their caller passes a zero
+    // ground position, which would otherwise discard close-up rider detail.
+    if (saddle) dfFigureBeginScaled(&r,r.pose[WAIST].pos,DFPerson,
+        g->p.area==KITE_SEA ? 2.4f : g->page==ROUND_PAGE ? 1.74f : 1);
+    else dfFigureBegin(&r,feet,DFPerson);
 #endif
     body(&r, base, guestFar, g->p.style != 2 || guestFar > 1, p.display, g->p.features, &p);
     if (!guestFar)

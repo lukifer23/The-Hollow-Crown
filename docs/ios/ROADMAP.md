@@ -50,7 +50,9 @@ Keep all code, validation and release notes on `ios/duo`.
    companion tricks and eight instrument lessons have larger targets
    and end-to-end input checks. Dragon flights now separate steering from
    destination changes. The night mail test flies all six relays with
-   guard duty and checks every reply. Continue with personal ledgers,
+   guard duty and checks every reply. Six aerial motion pairs check
+   flight, wing and rider samples. Check sustained physical delivery on
+   the cover during a race or a storm. Continue with personal ledgers,
    workstations and smaller activities.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.

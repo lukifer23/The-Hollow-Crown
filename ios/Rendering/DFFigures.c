@@ -131,10 +131,14 @@ void dfFigureReset(void) {
     dfFigureClear(0);
 }
 void dfFigureBegin(const Rig *r,V at,unsigned kind) {
+    dfFigureBeginScaled(r,at,kind,1);
+}
+
+void dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
     assert(!active);
     if (quality<2 || rigs>=RigLimit) return;
     V d=minus(at,eye);
-    float reach=(quality>=3 ? 12.f : 8.5f)*fmaxf(1,lensScale);
+    float reach=(quality>=3 ? 12.f : 8.5f)*fmaxf(1,lensScale)*scale;
     float distance2=inner(d,d);
     if (distance2>=reach*reach) return;
     active=r;

@@ -35,7 +35,12 @@ across the keyboard and choose a learned tune from the list.
 For flight, steer hard on the movement side during a race. The destination
 must remain selected. Tap a destination arrow to change it. In the Sorting
 Office, test lamp selection and replies in either orientation. The
-simulator uses a separate campaign save for this trip.
+simulator uses a separate campaign save for this trip. Hold Boost and
+steer, then tap Flap and Loop. The camera follows the dragon's speed
+while the head and tail keep moving through each wing stroke. Steady
+keeps a fixed follow distance in the Weather Round. On a fast display,
+look for smooth turns during a bank, through hail and over the night
+ferry. The motion suite also checks the rider and both wingtips.
 
 ## Evidence and next work
 

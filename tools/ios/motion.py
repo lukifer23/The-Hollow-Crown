@@ -13,6 +13,46 @@ PERFORMANCE = ("character","tool","form","attack","strike","guard","fold","tensi
                "arrows","charged","through") + POSITIONS
 
 
+FLIGHT_POINTS = ("seat","port","starboard","root")
+FLIGHT = ("mount","roll","tilt","flap","loop","mail","stage_age") + tuple(
+    name + "_" + axis for name in FLIGHT_POINTS for axis in "xyz")
+
+
+def flight_performance(frames, samples):
+    """Check the final rider transform and both outer spars against the same flight."""
+    if not set(FLIGHT).issubset(frames[0]):
+        raise ValueError("Missing flight trace. Record the flight again.")
+    mounts = {f["mount"] for f in frames}
+    if mounts not in ({"1"},{"2"}):
+        raise ValueError("A continuous clip must feature one flying mount.")
+    if any(not math.isfinite(float(f[k])) for f in frames for k in FLIGHT):
+        raise ValueError("Invalid flight coordinates or missing rider.")
+    paths = {n: [[float(f[n+"_"+k]) for k in "xyz"] for f in frames] for n in FLIGHT_POINTS}
+    if min(map(math.dist,paths["port"],paths["starboard"]))<2.5:
+        raise ValueError("The wings collapsed during flight.")
+    # View and joints move in arcs. The mount's world position must be a
+    # straight half step between the authored 60 Hz positions. Skip the
+    # first half frame because its preceding position is outside the clip.
+    if samples==2:
+        root = paths["root"]
+        error = max(math.dist(root[i],[(a+b)*.5 for a,b in zip(root[i-1],root[i+1])])
+                    for i in range(2,len(frames),2))
+        if error>.00005:
+            raise ValueError(f"Missed flight position by {error*1000:.2f} mm.")
+        for field in ("flap","loop","stage_age","roll","tilt"):
+            values=[float(f[field]) for f in frames]
+            for i in range(2,len(frames),2):
+                if field in ("flap","loop","stage_age") and abs(values[i-1]-values[i+1])>1:
+                    continue   # A button press or a new attack has a fresh timer.
+                if abs(values[i]-(values[i-1]+values[i+1])*.5)>.00001:
+                    raise ValueError(f"Discontinuous {field} at {frames[i]['tick']}.")
+    steps = {n:max(map(math.dist,points,points[1:])) for n,points in paths.items()}
+    print(f"Rider {steps['seat']:.4f} m, port {steps['port']:.4f} m, "
+          f"starboard {steps['starboard']:.4f} m maximum steps at {samples*60} Hz")
+    if steps["seat"]*samples>.55 or max(steps.values())*samples>.77:
+        raise ValueError("A rider or wingtip jumped during flight.")
+
+
 def combat_performance(frames, move):
     """Measure the final, skinned wrists and neck, including every 120 Hz half-step."""
     if any(key not in frames[0] for key in PERFORMANCE):
@@ -49,7 +89,7 @@ def combat_performance(frames, move):
             raise ValueError("Expected a dodge ahead of the bow draw.")
 
 
-def read(path, samples, continuous, combat=None):
+def read(path, samples, continuous, combat=None, flight=False):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -79,20 +119,25 @@ def read(path, samples, continuous, combat=None):
             furthest = max(furthest,step)
     print(f"{len(frames)} frames, {duplicates} adjacent RGB repeats at {60*samples} Hz, "
           f"maximum camera step {furthest:.4f} m")
-    if continuous and (duplicates or furthest*samples>.32):
+    if flight:
+        flight_performance(frames,samples)
+    limit = .64 if flight else .32
+    if (continuous or flight) and (duplicates or furthest*samples>limit):
         raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
     if combat and samples==2:
         combat_performance(frames,combat)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None):
-    size,a = read(slow,1,continuous)
-    other,b = read(fast,2,continuous,combat)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False):
+    size,a = read(slow,1,continuous,flight=flight)
+    other,b = read(fast,2,continuous,combat,flight)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    if flight:
+        checks += FLIGHT
     if combat or "character" in a[0] or "character" in b[0]:
         if any(key not in a[0] or key not in b[0] for key in PERFORMANCE):
             raise ValueError("Incomplete joint trace. Regenerate both recordings.")
@@ -135,10 +180,12 @@ if __name__ == "__main__":
                         help="Require both faces and geometry to cross the camera sightline.")
     parser.add_argument("--combat",choices=("parry","lunge","arrow","eaststring"),
                         help="Check joint motion and contact against the replayed combat move.")
+    parser.add_argument("--flight",action="store_true",
+                        help="Check flight joints, midpoints, repeats and 0.64 m/tick camera limit.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

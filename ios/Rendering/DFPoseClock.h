@@ -7,3 +7,4 @@ const Game *dfPriorPlay(const Game *sample);
 float dfActorFacing(const Game *sample);
 float dfGuardTransfer(const Game *sample,float *nearby);
 Point dfDodgeDrift(const Game *sample);
+float dfRoundOrbit(const Game *sample);

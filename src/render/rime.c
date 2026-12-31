@@ -1,4 +1,7 @@
 #include "frost.h"
+#if defined(__APPLE__)
+#include "DFFigures.h"
+#endif
 
 _Static_assert((int)COURIER_BONES <= MAX_JOINTS, "courier skeleton");
 enum {
@@ -64,9 +67,13 @@ static float ease01(float x) {
 
 // Block a little more of the iris each frame. The point on the brow
 // stays fixed in the skull's frame, even while the chin is moving.
-static float rimeGaze(Joint *j, int frame, float up, float alert) {
+static float rimeGaze(Joint *j, RenderAge frame, float up, float alert) {
     float open = ease01((up - .137f) * 2.21f);
+#if defined(__APPLE__)
+    float blink = fabsf(fmodf(frame,389.f) - 377.f);
+#else
     float blink = fabsf(frame % 389 - 377.f);
+#endif
     if (up > .96f)
         open *= ease01((blink - 2) / 9);
     const Joint *head = j + RIME_HEAD;
@@ -90,7 +97,7 @@ static void rimeEyes(Rig *r, float open) {
 }
 
 static void restingDragon(const Game *g, Joint origin, int area, float up, bool speak) {
-    float time = g->poseTime * DT;
+    float time = renderPose(g) * DT;
     float lift = sinf(2.361f * time), prick = sinf(time * 3.127f);
     Rig body;
     Joint *j = body.pose;
@@ -114,7 +121,7 @@ static void restingDragon(const Game *g, Joint origin, int area, float up, bool 
     float words = .187f * stretch + ((speak && g->speaking < 240)
                                          ? .121f * fabsf(sinf(time * 17.62f)) * up * up
                                          : .015f * lift * up);
-    float open = rimeGaze(j, g->poseTime, up, -.149f * stretch + .046f * prick * up);
+    float open = rimeGaze(j, renderPose(g), up, -.149f * stretch + .046f * prick * up);
     rotateJoint(j + CHIN, j + RIME_HEAD, (V){0, 1.35, 2.22}, words, 0, 0);
     for (int k = 0; k < 2; k++) {
         int s = k ? 1 : -1;
@@ -128,9 +135,15 @@ static void restingDragon(const Game *g, Joint origin, int area, float up, bool 
     if (range > 28)
         drawModel(&body, &shoreline);
     else {
+#if defined(__APPLE__)
+        dfFigureBeginScaled(&body,origin.pos,DFWing,2.85f);
+#endif
         drawModel(&body, &rimeBody);
         drawModel(&body, &rimeSails);
         drawModel(&body, &rimeHead);
+#if defined(__APPLE__)
+        dfFigureEnd();
+#endif
         rimeEyes(&body, open);
     }
     contact(area, origin.pos.x, origin.pos.z, 2.91f, 2.57f, 188);
@@ -166,7 +179,7 @@ void quayRime(const Game *g) {
 // On her own cloud, at the south end. She's nearly eaten the lunch.
 void isleRime(const Game *g) {
     Joint perch;
-    rootJoint(&perch, (V){8.9f, -.42f + .1f * sinf(g->poseTime * DT * .9f), -18.6f}, -PI / 2, 1);
+    rootJoint(&perch, (V){8.9f, -.42f + .1f * sinf(renderPose(g) * DT * .9f), -18.6f}, -PI / 2, 1);
     restingDragon(g, perch, STARLESS, 1, g->page == TALK && g->dialog == ISLE_FLIGHT);
 }
 
@@ -174,13 +187,18 @@ void isleRime(const Game *g) {
 // feathers. Upstroke draws them aft. At speed the whole arm sweeps back.
 float courierPose(Joint *j, const Game *g) {
     const Flight *f = &g->flight;
-    float t = g->poseTime * DT, u = f->beat;
+    float t = renderPose(g) * DT, u = f->beat;
     float rise = clamp(f->climb * .113f, 0, 1);
     float fast = ease01((f->speed + .5f) / 20.f);
     float glide = fast * (1 - .84f * rise);
     float dive = ease01(f->angle * 3.25f);
-    float stretch = ease01(f->takeoff / 53.f);
-    float thrust = ease01(f->burst / 16.f) * ease01((105 - f->burst) / 16.f);
+    RenderAge takeoff=f->takeoff, burst=f->burst;
+#if defined(__APPLE__)
+    takeoff+=appleDisplay.air.takeoff;
+    burst+=appleDisplay.air.burst;
+#endif
+    float stretch = ease01(takeoff / 53.f);
+    float thrust = ease01(burst / 16.f) * ease01((105 - burst) / 16.f);
     float stroke = (1 - .74f * glide) * (.541f + .168f * rise) * (1 - .4f * thrust);
     V feet = {g->p.x, f->altitude + (.057f + .194f * stroke) * sinf(u - 1.f), g->p.z};
     Joint root;
@@ -247,16 +265,27 @@ float courierPose(Joint *j, const Game *g) {
         rotateJoint(j + FAN_L + k, j + TAIL_FIN, (V){0, .509f, -4.67f},
                     .167f * brake + s * .272f * f->bank, -s * open, s * .102f * wind);
     }
-    return rimeGaze(j, g->poseTime, 1, f->bank * .16f);
+    return rimeGaze(j, renderPose(g), 1, f->bank * .16f);
 }
 
 void windDragon(const Game *g) {
     Rig r;
     frostCoat(&r, true, g->p.feathers == ALL_PLUMES);
     float open = courierPose(r.pose, g);
+#if defined(__APPLE__)
+#ifdef DF_REPLAY_AUDIT
+    appleDisplay.flight.type=2;
+    for (int i=0;i<2;++i)
+        appleDisplay.flight.wing[i]=transform(r.pose+PINION_L+i,(V){i ? 5.834f : -5.834f,1.346f,.471f});
+#endif
+    dfFigureBeginScaled(&r,r.pose[DRAGON_CHEST].pos,DFWing,2.85f);
+#endif
     drawModel(&r, &courierBody);
     drawModel(&r, &courierSails);
     drawModel(&r, &rimeHead);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     rimeEyes(&r, open);
     skyRider(g, r.pose + DRAGON_CHEST);
 }

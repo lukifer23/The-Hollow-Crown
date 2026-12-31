@@ -4,6 +4,9 @@
 #include "joinery.h"
 #include "rig.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFPoseClock.h"
+#endif
 
 // Wings and Weather. The Weather Round is a long way over Hop Hill, on top of
 // all the cloud. The Airing Cupboard is in the fifth heap along.
@@ -353,16 +356,28 @@ static void upInTheSaddle(const Game *g, float t) { // You, and whoever you came
     const WindTrip *w = &g->winds;
     const int who = w->night.stage ? w->pick : lastFlyer(&g->p);
     const V m = {w->x, UP_HERE + w->y, w->z};
-    const float loop = w->loop ? 2 * PI * (1 - (float)w->loop / LOOP_TICKS) : 0;
+    RenderAge left=w->loop;
+#if defined(__APPLE__)
+    left+=appleDisplay.air.loop;
+#endif
+    const float loop = left ? 2 * PI * (1 - (float)left / LOOP_TICKS) : 0;
     if (who != ON_CINDER)
         drakeCoat(postCoat(who));
     bellwingGrown(true);
     drakePitch(w->dive - loop);
+#if defined(__APPLE__)
+    float landing=w->night.stage==NIGHT_PERCH ? clamp((w->night.age-appleDisplay.air.night-23)/18,0,1) : 0;
+    float flap=(w->flap+appleDisplay.air.flap)/FLAP_TICKS;
+    V perch=m;
+    perch.y+=.12f*sinf(t*1.6f)*(1-landing);
+    dfDrakeCruise(perch,w->yaw,t,1.3f,flap,w->bank,w->climb,w->dive,landing,-1);
+#else
     if (w->night.stage == NIGHT_PERCH) {
         float age = w->night.age;
         drakeTouchdown(m,w->yaw,age/60.f,1.3f,w->bank,clamp((age-23)/18,0,1));
     } else
         drakeAloft((V){m.x, m.y + .12f * sinf(t * 1.6f), m.z}, w->yaw, t, 1.3f, w->flap ? (float)w->flap / FLAP_TICKS : clamp(w->climb / 14, 0, 1) * fmodf(1 - t * 1.4f + 40 * floorf(t), 1), w->bank, 0, -1);
+#endif
     drakePitch(0);
     skyRider(g, drakeSaddle());
     bellwingGrown(cinderGrown(&g->p));
@@ -376,7 +391,7 @@ static void upInTheSaddle(const Game *g, float t) { // You, and whoever you came
 
 void weatherRound(const Game *g) {
     const WindTrip *w = &g->winds;
-    const float t = g->poseTime * DT;
+    const float t = renderPose(g) * DT;
     if (w->night.stage) {
         mailScene(g, t);
         if (w->night.stage == NIGHT_FLY || w->night.stage == NIGHT_FIGHT ||
@@ -564,7 +579,7 @@ void airingScene(const Game *g) {
         box3(-3.6f, 0, -4.78f, .75f, 2.4f, .1f, SKYDARK);
         chuteLight(-3.6f, -4.61f);
     }
-    const float t = g->poseTime * DT;
+    const float t = renderPose(g) * DT;
     const Save *p = &g->p;
     const WindTrip *w = &g->winds;
     for (int i = 0; i < WIND_LABELS; i++)
@@ -621,12 +636,25 @@ bool windCamera(const Game *g) {
         return true;
     const WindTrip *w = &g->winds;
     if (g->page == ROUND_PAGE) {
-        const float a = w->yaw + w->orbit, back = 8.2f + .22f * w->swoop, s = sinf(a), c = cosf(a);
+#if defined(__APPLE__)
+        const float orbit = dfRoundOrbit(g);
+#else
+        const float orbit = w->orbit;
+#endif
+        const float a = w->yaw + orbit, s = sinf(a), c = cosf(a);
+#if defined(__APPLE__)
+        // A flap adds four units of boost instantly. Follow the real
+        // speed instead, so the camera moves with the acceleration.
+        float speed=clamp((w->speed-6)/22.f,0,1);
+        const float back=g->opt.steady ? 9.2f : 8.2f+2.64f*speed*speed*(3-2*speed);
+#else
+        const float back=8.2f+.22f*w->swoop;
+#endif
         // Keep the flight line clear above a wing. Ease back to the
         // centre while looking around or swinging round to a passenger.
         const float over = w->peak.here ? 1.3f : .62f;
-        float across = w->peak.here ? 3.1f * clamp(1 - w->orbit / .6f, 0, 1.4f)
-                                          : 2.19f * clamp(1 - fabsf(w->orbit) / .8f, 0, 1);
+        float across = w->peak.here ? 3.1f * clamp(1 - orbit / .6f, 0, 1.4f)
+                                          : 2.19f * clamp(1 - fabsf(orbit) / .8f, 0, 1);
 #if defined(__APPLE__)
         // The rider belongs between the pilot's two thumbs. Leave the
         // flight line clear on the same side as the altitude controls.

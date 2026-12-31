@@ -412,7 +412,8 @@ DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
 }
 
 bool dfHostFastMotion(void) {
-    return ready && (g.page==PLAY || g.page==ANGLING || (g.page==MOVES && !g.lesson.paused) ||
+    return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) ||
+                     (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
 }
 

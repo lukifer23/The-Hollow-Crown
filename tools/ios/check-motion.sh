@@ -20,6 +20,7 @@ pair() {
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
         hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
+        wings-* | kite-* | nightpost-* | crosswinds-* | peak-*) flags+=(--flight) ;;
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
@@ -35,3 +36,9 @@ pair village kettle 0 48
 pair livingday noon 0 184
 pair snow ice 92 50
 pair weatherbook snowman 259 8
+pair crosswinds threadTheNeedle 45 42
+pair kite banking 35 42
+pair nightpost overTheFerry 47 55
+pair nightpost snaplock 50 50
+pair peak hail 43 34
+pair wings rightOverTheTop 47 44

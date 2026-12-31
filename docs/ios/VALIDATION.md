@@ -1039,3 +1039,21 @@ automatic 80-tick reveal. The game ignores commands during this interval.
   settings. The Release Duo simulator passed night mail, Switch sides
   and field weapons in sequence in 191.569 s. Both archery checks and
   all five audio traces passed, including the two cold launches.
+
+## 2026-12-31 UTC · flight motion
+
+The initial 120 Hz recordings repeated every second frame in the
+Weather Round, night flight, brass hawk and storm. The new 17-pair
+[Metal motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz)
+rendered 6,519 samples, with zero repeats and 2,173 exact common
+ticks. Six aerial pairs contribute 534 of those ticks. In a loop the
+boom moved up to 0.6239 m at 60 Hz and 0.3121 m at 120 Hz just as
+the passenger view released. After easing that automatic return,
+the peak fell to 0.3605 m and 0.1806 m. Rechecked the loop, race
+and hail with the new camera. All 255 common ticks matched.
+
+The live race check taps Flap after steering and switching destinations.
+Through the stroke and return to a glide, the largest tip and camera
+steps at 120 Hz were 0.3342 m and 0.1765 m. Each mount now reports
+the rider's waist and the actual outer spar joints. These are offline
+frame comparisons. The physical display cadence remains unmeasured.

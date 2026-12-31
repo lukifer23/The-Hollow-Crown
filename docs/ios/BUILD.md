@@ -173,8 +173,10 @@ The comparison suite pairs a cold road arrival with ten continuous
 clips covering a walk, rain, a parry, a dodge under a lunging hound,
 a turning bow shot, a charged release, the approach to the hearth,
 a run through wet Brindlewick, the walk to Yara's skates and a turn
-between Izzy and the snowman. The wet and icy walks require both
-ground marks and foot particles. The last comparison uses `--crossing`
+between Izzy and the snowman. Six more pairs cover the Weather Round,
+Rime over the islands, night mail, the brass hawk, hail and a loop.
+The wet and icy walks require both ground marks and foot particles.
+The snowman comparison uses `--crossing`
 to require ordered coverage on both meshes and portrait ink.
 The host normally renders 30 preceding ticks where available to
 let streamed cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
@@ -190,8 +192,11 @@ scaled to the sample rate. The four `--combat` clips measure both wrists
 and the neck on each 120 Hz frame and compare all common samples.
 They also check that the character turns to the attack heading in time,
 that the counter connects and that the bow releases on the right tick.
-Encoding and readback are offline. Measure
-real frame delivery separately.
+The `--flight` checks follow the mounted rider's waist, both wingtips
+and the flight path. They allow 0.64 m per tick for faster aerial
+cameras and check that intermediate world positions lie within
+0.05 mm of their expected midpoints. Encoding and readback are
+offline. Measure real frame delivery separately.
 
 ## Sustained simulator run
 

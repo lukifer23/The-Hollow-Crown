@@ -1,4 +1,5 @@
 #include "DFMotion.h"
+#include "DFInput.h"
 #include "render.h"
 #include "DFPoseClock.h"
 
@@ -7,6 +8,8 @@ static bool available;
 
 static void clearOffsets(void) {
     appleDisplay.poseBack = appleDisplay.tickBack = appleDisplay.strikeBack = 0;
+    appleDisplay.air.night=appleDisplay.air.fire=appleDisplay.air.loop=appleDisplay.air.flap=0;
+    appleDisplay.air.takeoff=appleDisplay.air.burst=0;
     appleDisplay.dodgeBack = appleDisplay.landBack = appleDisplay.lessonBack = 0;
 }
 
@@ -46,6 +49,38 @@ typedef struct {
     bool known, pivot, visor;
 } ActionPose;
 static ActionPose action;
+static float settle(float t);
+static struct {
+    int age, slot, area, ease;
+    bool following;
+    float from, now;
+} orbit;
+
+static void advanceOrbit(const Game *g) {
+    const WindTrip *w=&g->winds;
+    if (g->page!=ROUND_PAGE || w->night.stage) {
+        orbit.following=false;
+        return;
+    }
+    // The auto pilot looks sideways at a passenger on approach. Release
+    // that view gently on takeoff without filtering normal manual looks.
+    bool linked=orbit.following && orbit.age+1==g->poseTime &&
+                orbit.area==g->p.area && orbit.slot==g->slot;
+    orbit.following=true;
+    orbit.age=g->poseTime;
+    orbit.area=g->p.area;
+    orbit.slot=g->slot;
+    orbit.ease=w->hold ? 32 : linked && orbit.ease ? orbit.ease-1 : 0;
+    orbit.from=linked ? orbit.now : w->orbit;
+    float follow=orbit.ease ? .205f+.795f*settle((10-orbit.ease)*.1f) : 1;
+    orbit.now=blend(orbit.from,w->orbit,follow);
+}
+
+float dfRoundOrbit(const Game *g) {
+    if (!orbit.following || g->poseTime!=orbit.age ||
+        g->slot!=orbit.slot || g->p.area!=orbit.area) return g->winds.orbit;
+    return blend(orbit.now,orbit.from,appleDisplay.poseBack);
+}
 
 void dfMotionClearAction(void) { action=(ActionPose){0}; }
 
@@ -55,6 +90,7 @@ static float settle(float t) {
 }
 
 void dfMotionAdvance(const Game *g) {
+    advanceOrbit(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         dfMotionClearAction();
         return;
@@ -140,11 +176,58 @@ float dfGuardTransfer(const Game *g,float *nearby) {
     return weight;
 }
 
+bool dfMotionFlight(const Game *g) {
+    return dfSteeringFlight(g) || (g->page==ROUND_PAGE && g->winds.night.stage==NIGHT_PERCH &&
+                                   !g->winds.night.relay && !g->winds.night.help);
+}
+
+static void airborneShot(Flying *v,const Flying *u,float t) {
+    // New launches and reused slots have no previous position.
+    if (v->left<=0 || v->left!=u->left-1 || cut(u->x,u->z,v->x,v->z) || fabsf(u->y-v->y)>1) return;
+    v->x=blend(u->x,v->x,t);
+    v->y=blend(u->y,v->y,t);
+    v->z=blend(u->z,v->z,t);
+}
+
+static Game *roundFlight(const Game *a,Game *b,float t) {
+    const WindTrip *u=&a->winds, *v=&b->winds;
+    if (!dfMotionFlight(a) || !dfMotionFlight(b) || u->night.stage!=v->night.stage ||
+        u->night.stop!=v->night.stop || u->peak.here!=v->peak.here || u->pick!=v->pick ||
+        a->p.area!=b->p.area || a->slot!=b->slot || a->poseTime+1!=b->poseTime ||
+        cut(u->x,u->z,v->x,v->z) || fabsf(u->y-v->y)>1 || u->taken>v->taken)
+        return b;
+    picture=*b;
+    appleDisplay.poseBack=1-t;
+    if (a->tick+1==b->tick) appleDisplay.tickBack=1-t;
+    if (u->night.age+1==v->night.age) appleDisplay.air.night=1-t;
+    if (u->night.fire==v->night.fire+1) appleDisplay.air.fire=1-t;
+    if (u->loop==v->loop+1) appleDisplay.air.loop=1-t;
+    if (u->flap==v->flap+1) appleDisplay.air.flap=1-t;
+    WindTrip *w=&picture.winds;
+#define WIND(field) w->field=blend(u->field,v->field,t)
+    WIND(x); WIND(y); WIND(z);
+    w->yaw=blendAngle(u->yaw,v->yaw,t);
+    WIND(speed); WIND(climb); WIND(turn); WIND(bank); WIND(dive); WIND(swoop);
+    WIND(orbit); WIND(closest); WIND(drift);
+    if (u->racing==v->racing && u->course==v->course && u->flown<=v->flown) WIND(flown);
+    if (w->peak.here) {
+        WIND(peak.light);
+        for (int i=0;i<HAILSTONES;++i)
+            if (u->peak.source[i]==v->peak.source[i])
+                airborneShot(w->peak.hail+i,u->peak.hail+i,t);
+        for (int i=0;i<PUFFS_OUT;++i)
+            airborneShot(w->peak.puff+i,u->peak.puff+i,t);
+    }
+#undef WIND
+    return &picture;
+}
+
 Game *dfMotionSample(Game *current, float t) {
     clearOffsets();
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    if (b->page==ROUND_PAGE) return roundFlight(a,current,fmaxf(0,t));
     if (a->page==MOVES && b->page==MOVES && a->lesson.form==b->lesson.form &&
         b->poseTime==a->poseTime+1) {
         t = fmaxf(0,t);
@@ -219,6 +302,14 @@ Game *dfMotionSample(Game *current, float t) {
 #define ANGLE(field) picture.field = blendAngle(a->field, b->field, t)
     VALUE(p.x); VALUE(p.z); ANGLE(p.yaw); ANGLE(face);
     VALUE(y); VALUE(vy); VALUE(pitch); ANGLE(walk); VALUE(stride);
+    if (b->p.area==KITE_SEA) {
+        VALUE(flight.altitude); VALUE(flight.climb); VALUE(flight.speed); VALUE(flight.turn);
+        VALUE(flight.bank); VALUE(flight.angle); VALUE(flight.overlook);
+        ANGLE(flight.orbit); ANGLE(flight.beat);
+        if (a->flight.takeoff==b->flight.takeoff+1) appleDisplay.air.takeoff=1-t;
+        if (a->flight.burst==b->flight.burst+1)
+            appleDisplay.air.burst=1-t;
+    }
     if (!clipped) {
         VALUE(view.x); VALUE(view.y); VALUE(view.z); VALUE(view.arm);
     } else {

@@ -102,6 +102,10 @@ Joint sailback(SkyPose p, float t, bool far);
 void restingDrake(V pillow, float angle, float t, float size, float call, float sleep);
 void drake(V origin, float angle, float time, float size, float flight, float call, int worn);
 void drakePitch(float angle); // Nose down, or right over the top
+#if defined(__APPLE__)
+void dfDrakeCruise(V origin,float angle,float t,float size,float flap,float bank,float climb,
+                   float dive,float landing,int worn);
+#endif
 const Joint *drakeSaddle(void); // Of whoever was drawn last
 void drakeCoat(const Color *coat); // Somebody else's. NULL puts Cinder's back
 void bellwingGrown(bool on); // Cinder, the way she'd like to be

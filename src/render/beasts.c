@@ -73,8 +73,48 @@ static void grownBits(const Joint *p, float t) {
         linkBeam(b, c, .06f * k * .8f, .012f * k * .8f, 7, horn);
     }
 }
+#if defined(__APPLE__)
+// Keep the head, tail, blinks and breathing on world time. A flap is one
+// power stroke with a slower recovery. The spar follows the shoulder
+// under load and the tip trails the spar, including when a bank reverses.
+typedef struct { float stroke, twist, fold, brake; } DFWingSweep;
+static void poseDrake(const DFWingSweep *sweep,V origin,float angle,float t,float size,
+                      float flight,float call,bool nest,float sleep,float bank,
+                      Point grade,bool traveling,int worn);
 static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
                       bool nest, float sleep, float bank, Point grade, bool traveling, int worn) {
+    poseDrake(NULL,origin,angle,t,size,flight,call,nest,sleep,bank,grade,traveling,worn);
+}
+
+void dfDrakeCruise(V origin,float angle,float t,float size,float flap,float bank,float climb,
+                   float dive,float landing,int worn) {
+    float phase=clamp(1-flap,0,1);
+    float load=sinf(phase*PI);
+    load*=load;
+    float ascent=clamp(climb/11.f,0,1);
+    float effort=.115f+.52f*ascent;
+    float rhythm=t*6.16f;
+    float gust=.09f*sinf(t*1.42f);
+    float push=2*PI*(phase+.064f*sinf(2*PI*(phase-.28f)))+1.42f;
+    float coast=1-load, contact=landing*landing*(3-2*landing);
+    float stop=4*contact*(1-contact);
+    DFWingSweep sweep={
+        coast*(effort*sinf(rhythm)+gust) + load*sinf(push),
+        coast*(effort*cosf(rhythm)+.38f*gust) + load*cosf(push),
+        coast*(effort*sinf(rhythm-1.18f)+.088f*sinf(t*2.6f)) + load*sinf(push-1.06f),
+        stop-.29f*clamp(dive*2,0,1)
+    };
+    origin.y-=.204f*size*contact;
+    poseDrake(&sweep,origin,angle,t,size,1-contact,0,false,0,bank,(Point){0},true,worn);
+}
+
+static void poseDrake(const DFWingSweep *sweep,V origin,float angle,float t,float size,
+                      float flight,float call,bool nest,float sleep,float bank,
+                      Point grade,bool traveling,int worn) {
+#else
+static void drawDrake(V origin, float angle, float t, float size, float flight, float call,
+                      bool nest, float sleep, float bank, Point grade, bool traveling, int worn) {
+#endif
     Color colors[] = {[HIDE] = 0x22a8ad,  [RIDGE] = 0x20687f,   [BELLY] = 0xffd68d,
                       [CREST] = 0xffe1a1, [SAFFRON] = 0xffac36, [MEMBRANE] = 0xf57531,
                       [AMBER] = 0xffad30, [ONYX] = 0x15122b,    [GLINT] = 0xffffff};
@@ -85,6 +125,10 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     paintRig(&r, colors, COUNT(colors));
     Joint *p = r.pose;
     float stroke = sinf(t * 6.16f), breathe = sinf(t * 2.21f);
+    float twist = cosf(t * 6.16f), trailing = sinf(t * 6.16f - 1.18f);
+#if defined(__APPLE__)
+    if (sweep) stroke=sweep->stroke, twist=sweep->twist, trailing=sweep->fold;
+#endif
     float perch = traveling ? (1 - flight) : 0;
     float brace = 4 * flight * perch;
     if (grownUp && !nest)
@@ -131,17 +175,23 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
                          .235f * perch * clamp(6 * (sinf(t * 2.63f + i) - .832f), 0, 1)));
         float swing = nest ? .277f + .021f * breathe
                            : flight * .495f * stroke + (1 - flight) * (.063f * breathe - .23f);
+#if defined(__APPLE__)
+        if (sweep) swing+=flight*(.088f*sweep->brake-.136f*j*bank);
+#endif
         // The shoulders sink first. Then the tips slip back along the
         // flanks and the snout comes to rest between the front paws.
         swing += perch * (.435f - .048f * breathe) + .315f * brace - .076f * curl;
         rotateJoint(
-            p + SAIL0 + i, p + BODY, (V){.211f * j, .896, .149}, .143f * flight * cosf(t * 6.16f),
+            p + SAIL0 + i, p + BODY, (V){.211f * j, .896, .149}, .143f * flight * twist,
             j * (nest ? .564f + .28f * curl : (1 - flight) * .361f + .243f * perch) - .223f * bank * flight,
             j * swing - .25f * bank * flight);
         if (grownUp)
             swell(p + SAIL0 + i, (V){.211f * j, .896f, .149f}, 1.26f, 1.26f, 1.26f);
         float fold = nest ? 1.9f + .057f * nap
-                          : .356f * (1 - flight) - flight * .412f * sinf(t * 6.16f - 1.18f);
+                          : .356f * (1 - flight) - flight * .412f * trailing;
+#if defined(__APPLE__)
+        if (sweep) fold+=flight*(.184f*j*bank-.196f*sweep->brake);
+#endif
         fold += 1.451f * perch * perch - .187f * brace + .15f * curl * curl;
         bellwingFold(p + TIP0 + i, p + SAIL0 + i, i ? 1 : -1, fold);
         for (int k = 0; k < 2; k++) {
@@ -169,7 +219,14 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
         for (int i = 0; i < 3; i++)
             swell(p + TENDRIL0 + i, tail[i], 1.1f, 1.1f, 1.1f);
 #if defined(__APPLE__)
-    dfFigureBegin(&r,origin,DFWing);
+#ifdef DF_REPLAY_AUDIT
+    if (sweep && size>1.2f) {
+        appleDisplay.flight.type=1;
+        for (int i=0;i<2;++i)
+            appleDisplay.flight.wing[i]=transform(p+TIP0+i,(V){i ? 1.927f : -1.927f,1.366f,-.327f});
+    }
+#endif
+    dfFigureBeginScaled(&r,origin,DFWing,grownUp ? fmaxf(1,size*1.47f) : 1);
 #endif
     drawModel(&r, &bellwing);
 #if defined(__APPLE__)
@@ -181,8 +238,12 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
 }
 // Wings out, and hardly moving them. A flap's from one down to nothing.
 void drakeAloft(V origin, float angle, float t, float size, float flap, float bank, float dive, int worn) {
+#if defined(__APPLE__)
+    dfDrakeCruise(origin,angle,t,size,flap,bank,-dive*5,dive,0,worn);
+#else
     const float beat = flap > 0 ? (PI / 2 + 4 * PI * (1 - flap)) / 6.16f : .1f * sinf(t * 1.1f);
     drawDrake(origin, angle, beat, size, 1, 0, false, 0, bank, (Point){0, -dive}, true, worn);
+#endif
 }
 
 void drakeTouchdown(V origin, float angle, float t, float size, float bank, float settled) {

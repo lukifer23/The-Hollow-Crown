@@ -258,7 +258,11 @@ static void shield(V at, float r, Color col) {
 static void hawk(const WindTrip *w, float t) {
     const NightRun *n = &w->night;
     const int attack = nightAttack(n), warning = nightWarning(n);
-    const int age = n->age - warning;
+    RenderAge age = n->age - warning, fire = n->fire;
+#if defined(__APPLE__)
+    age -= appleDisplay.air.night;
+    fire += appleDisplay.air.fire;
+#endif
     const float side = attack == HOOK_LEFT || attack == LOW_SWEEP ? -1 : 1;
     // Bank round, commit to a single line, then hang from the spring
     // while it rewinds. The line is fixed well before the last 36 ticks.
@@ -275,7 +279,7 @@ static void hawk(const WindTrip *w, float t) {
         m.y -= 4.8f*sinf(PI*windup);
     float scale = 1.37f + .09f*cosf(t*3);
     if (n->hit)
-        m.y += .024f*(BOLT_TICKS-n->fire);
+        m.y += .024f*(BOLT_TICKS-fire);
     const Stand bird = {m,0,1,scale,1};
     V chest = in(&bird,0,0,.3f);
     limb(in(&bird,0,.2f,1.3f),chest,.36f,.78f,7,PATINA);
@@ -320,12 +324,12 @@ static void hawk(const WindTrip *w, float t) {
     if (n->fire) {
         V start = {w->x,MAIL_HEIGHT+w->y+1.65f,w->z+1.73f};
         V end = n->hit ? m : addV(start,(V){0,2,9});
-        float f = clamp((BOLT_TICKS - n->fire)/12.f,0,1);
+        float f = clamp((BOLT_TICKS - fire)/12.f,0,1);
         if (f < 1)
             glow(addV(scaleV(start,1-f),scaleV(end,f)),.38f,0xffef90);
         else if (n->hit)
             for (int j = 0; j < 6; ++j) {
-                float r = 3.1f-.086f*n->fire;
+                float r = 3.1f-.086f*fire;
                 glow(addV(m,(V){r*sinf(j*PI/3),r*cosf(j*PI/3),0}),.09f,LIGHT);
             }
     }
