@@ -310,6 +310,40 @@ static void cadence(void) {
     dfMotionBeforeStep(&first);
     assert(dfMotionSample(&second,.5f) == &second);
 
+    // Launch real projectiles in the village. The first tick sweeps the
+    // weapon's reach. The second is the first full tick of visible travel.
+    for (int kind = 0; kind < 2; ++kind) {
+        int id = kind ? STAFF : BOW;
+        first = *g;
+        float yaw = 0;
+        for (int k = 0; k < 12; ++k) {
+            yaw = k*PI/6;
+            if (missileLine(first.p.area, first.p.x, first.p.z,
+                            first.p.x+4*sinf(yaw), first.p.z+4*cosf(yaw))) break;
+        }
+        fire(&first,-1,id,first.p.x,first.p.z,yaw,weapon(id)->reach,8);
+        assert(first.fight.shots[0].launch > 0);
+        dfMotionBeforeStep(&first);
+        step(&first,(Cmd){0});
+        const Missile *a = &first.fight.shots[0];
+        assert(a->left > 0 && !a->launch);
+        assert(dfMotionSample(&first,.5f)->fight.shots[0].left == a->left);
+        second = first;
+        dfMotionBeforeStep(&first);
+        step(&second,(Cmd){0});
+        reference = second;
+        const Missile *b = &second.fight.shots[0];
+        assert(b->left > 0 && b->left < a->left);
+        for (int j = 0; j < 4; ++j) {
+            float phase = j*.25f;
+            const Missile *m = &dfMotionSample(&second,phase)->fight.shots[0];
+            assert(fabsf(m->x - a->x - (b->x-a->x)*phase)<.0001f);
+            assert(fabsf(m->z - a->z - (b->z-a->z)*phase)<.0001f);
+            assert(fabsf(m->left - a->left - (b->left-a->left)*phase)<.0001f);
+        }
+        assert(!memcmp(&second,&reference,sizeof second));
+    }
+    puts("PASS arrow and staff release, fractional travel and unmodified simulation");
     first = *g;
     first.page = ANGLING;
     first.rod.mode = REEL;

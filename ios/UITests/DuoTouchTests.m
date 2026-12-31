@@ -95,6 +95,55 @@
     [self button:@"Follow + map"];
     [self capture:@"Notices after drag"];
 }
+- (void)testWeaponsOutsideCottage {
+    [self button:@"Slot 3, Scout"];
+    [self tap:@"Continue"];
+    [self button:@"Room"];
+    XCUICoordinate *start = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.45)];
+    XCUICoordinate *back = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.78)];
+    [start pressForDuration:.08 thenDragToCoordinate:back withVelocity:XCUIGestureVelocitySlow
+           thenHoldForDuration:1.8];
+    [self capture:@"Cottage exit"];
+    [self tap:@"Back to Brindlewick"];
+    [self button:@"Attack"];
+    [self button:@"Shoot"];
+    [self button:@"Cast"];
+    [self checkPlayControls];
+    [self tap:@"Gear"];
+    [self button:@"Next"];
+    [self checkPlayControls];
+    [self capture:@"Field equipment"];
+    // Start with whatever Scout had equipped at the last autosave. The
+    // field controls should reach each of the three earned weapons.
+    XCUIElement *vitals = self.game.staticTexts[@"crown.Vitals"];
+    NSArray<NSString *> *weapons = @[@"Sunsteel",@"Ash bow",@"Spark staff"];
+    NSMutableSet *seen = [NSMutableSet set];
+    for (int i = 0; i < 3; ++i) {
+        [self tap:@"Next"];
+        NSPredicate *updated = [NSPredicate predicateWithBlock:^BOOL(id obj, NSDictionary *bindings) {
+            NSString *label = [obj label];
+            for (NSString *name in weapons)
+                if ([label containsString:name] && ![seen containsObject:name]) return YES;
+            return NO;
+        }];
+        [self expectationForPredicate:updated evaluatedWithObject:vitals handler:nil];
+        [self waitForExpectationsWithTimeout:4 handler:nil];
+        for (NSString *name in weapons)
+            if ([vitals.label containsString:name]) [seen addObject:name];
+    }
+    XCTAssertEqual(seen.count,3u);
+    [self tap:@"Prev"];
+    [self tap:@"Hide"];
+    [[self button:@"Guard"] pressForDuration:.61];
+    [self tap:@"Attack"];
+    [[self button:@"Shoot"] pressForDuration:.84];
+    [self capture:@"After shooting"];
+    [[self button:@"Cast"] pressForDuration:.67];
+    [self capture:@"After casting"];
+    [self tap:@"Dodge"];
+    [self button:@"Pause"];
+    [self checkPlayControls];
+}
 - (void)testTravelSaveAndRecover {
     [self tap:@"Slot 2, New journey"];
     [self tap:@"Name"];

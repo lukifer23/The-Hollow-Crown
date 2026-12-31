@@ -10,6 +10,7 @@ enum DFMetalSurface {
     K_WORLD, K_WORLD_SNOW, K_LEAVES, K_SOIL, K_MEADOW, K_SOIL_SNOW, K_MEADOW_SNOW, K_FACES, K_QUAD
 };
 unsigned dfMetalProgram(enum DFMetalSurface surface);
+unsigned dfMetalPortraitSheet(void);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;

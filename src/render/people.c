@@ -265,6 +265,16 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
             colors[LEATHER] = s->lining;
     }
     paintRig(r, colors, s ? DYES : GILT);
+#if defined(__APPLE__)
+    static const uint8_t finish[MAX_PAINTS] = {
+        [WOOL] = DFCloth, [DEEP] = DFCloth, [COLLAR] = DFCloth, [TROUSERS] = DFCloth,
+        [LINING] = DFCloth, [PIPING] = DFCloth, [FABRIC] = DFCloth, [SCARLET] = DFCloth,
+        [LEATHER] = DFHide, [POUCH] = DFHide, [BRASS] = DFBrass, [GILT] = DFBrass,
+        [HAIR] = DFHair, [HAIRLIGHT] = DFHair, [MAIL_PLATE] = DFSteel, [METAL] = DFSteel,
+        [GEM] = DFJewel, [SUNSTONE] = DFJewel, [MOONSTONE] = DFJewel, [POLISH] = DFSteel
+    };
+    r->finish = finish;
+#endif
 }
 
 static bool channeling(const Pose *p) {
@@ -275,6 +285,9 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
     static const Model *const noses[] = {&bridge0, &bridge1, &bridge2, &bridge3,
                                          &bridge4, &bridge5, &bridge6, &bridge7};
     _Static_assert(COUNT(noses) == FEATURES + 2, "profiles for each face plus Orrin and Una");
+#if defined(__APPLE__)
+    fine = fine || (!far && applePortraitMesh(r->pose + NECK));
+#endif
     if (!far)
         drawModel(r, noses[shape]);
     drawModel(r, far ? &townDistant : clothes);
@@ -292,7 +305,12 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
     if (clothes == &townNear)
         drawModel(r, &wayfarer);
     if (clothes == &townNear || clothes == &liveryBase) {
-        drawModel(r, p->weapon == BOW || p->weapon == MAUL ? &claspLeft : &restLeft);
+#if defined(__APPLE__)
+        if (channeling(p) || helloHand(p) == 0)
+            drawModel(r, &openPalm);
+        else
+#endif
+            drawModel(r, p->weapon == BOW || p->weapon == MAUL ? &claspLeft : &restLeft);
         drawModel(r, p->weapon && p->weapon != BOW ? &claspRight : &restRight);
     }
     drawModel(r, far ? &farFace : fine ? &portrait : &roadFace);
@@ -1163,15 +1181,22 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                 contact(g->p.area, sole.x, sole.z, .192f, .204f, amount * 164);
         }
     }
+    // Switch meshes after posing so an active traveler always keeps the
+    // correct stride, foot contacts, grip targets and combat timing.
+    bool detailed = p.display;
+#if defined(__APPLE__)
+    detailed |= !guestFar && appleDisplay.quality >= 2 && applePortraitMesh(r.pose + NECK);
+    p.fineKit = detailed;
+#endif
     const Model *base =
-        outfit ? (p.display ? &liveryBase : &residentsNear) : (p.display ? &townNear : &townField);
+        outfit ? (detailed ? &liveryBase : &residentsNear) : (detailed ? &townNear : &townField);
     body(&r, base, guestFar, g->p.style != 2 || guestFar > 1, p.display, g->p.features, &p);
     if (!guestFar)
         expression(g, r.pose + NECK, playerLook.skin, keeper ? VESKA : engineer ? MALKA : -1, g->p.features);
     if (g->p.weapon)
-        drawModel(&r, p.display ? &wristFine : &wristField);
+        drawModel(&r, detailed ? &wristFine : &wristField);
     if (guestFar < 2)
-        drawModel(&r, outfit ? (p.display ? outfit->detail : outfit->road) : &sunMantle);
+        drawModel(&r, outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle);
     if (!outfit && !guestFar) {
         static const Model *const signs[] = {&dawnSign, &firSign,   &swiftSign,
                                              &reedSign, &hatchSign, &kettleSign};
@@ -1188,7 +1213,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
     if (guestFar < 2)
-        drawModel(&r, p.display ? cuts[g->p.style] : fieldCuts[g->p.style]);
+        drawModel(&r, detailed ? cuts[g->p.style] : fieldCuts[g->p.style]);
     if (!g->trims)
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
     if ((g->p.sleeve & FOUR_LETTERS) && !guestFar && guestManners && guestManners->who == 91) {

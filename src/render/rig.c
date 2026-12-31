@@ -56,6 +56,9 @@ void pigment(Rig *r, int index, Color tint) {
 }
 void paintRig(Rig *r, const Color *palette, int n) {
     assert(n <= MAX_PAINTS);
+#if defined(__APPLE__)
+    r->finish = NULL;
+#endif
 #ifndef TEKKO
     _Static_assert(MAX_PAINTS <= 32, "one paint bit per dye");
     r->paints = 0;
@@ -132,6 +135,10 @@ void drawModel(const Rig *r, const Model *m) {
         }
         // The color goes where the fourth number was. Red comes first in memory
         uint32_t c = __builtin_bswap32(r->palette[t->paint][t->light & 15]) >> 8 | 0xff000000u;
+#if defined(__APPLE__)
+        if (r->finish && r->finish[t->paint])
+            c = (c & 0xffffffu) | ((uint32_t)r->finish[t->paint] << 24);
+#endif
         Bits one = (Bits)a, two = (Bits)b, three = (Bits)d;
         one[3] = two[3] = three[3] = c;
         memcpy(to, &one, 16);

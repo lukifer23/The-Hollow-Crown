@@ -366,7 +366,12 @@ bool renderer(const Game *start) {
 #else
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
 #endif
+#if defined(__APPLE__)
+    facesTex = dfMetalPortraitSheet();
+    if (!facesTex) return false;
+#else
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
+#endif
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&atlasTex, 704, PAPER_HEIGHT * 2, GL_RGB, valleyPaper);
@@ -1437,6 +1442,7 @@ bool frame(Game *g) {
     int a = g->p.area, w = resolution[g->opt.res], h = w * 3 / 4;
 #if defined(__APPLE__)
     int qualityIndex = g->opt.res < appleDisplay.qualityCap ? g->opt.res : appleDisplay.qualityCap;
+    appleDisplay.quality = qualityIndex;
     if (appleDisplay.width) {
         // Keep the original settings indices for portable saves.
         static const float quality[] = {.60f, .80f, 1.f, 1.125f};

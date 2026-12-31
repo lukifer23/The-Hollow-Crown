@@ -303,3 +303,23 @@ earlier pending simulator checks.
   in 170.934 seconds, including route inspection, day-one movement,
   Scout's loadout, notices, app switching and restore. Captures of the
   working forge, window light and a parry are in the [gallery](gallery/README.md).
+
+## 2026-12-31 UTC · characters, projectiles and field gear
+
+* The original 512 × 512 portrait output matched its previous SHA-256.
+  The new Apple sheet is 9,437,184 bytes before Metal builds its mip chain.
+  Matched views of the same close conversation showed distinct iris strokes
+  and freckles. See the [images](gallery/README.md#character-detail).
+* Ultra at 800 × 550 passed all 176 routes with Metal validation enabled.
+  The 7,062,930 ticks, 16,410 markers, 129,453 sampled screens and 422,355
+  probes matched the previous run. Peak reported allocation was 109.5 MiB.
+  A separate host test fires an arrow and staff shot using the combat code,
+  advances the game and checks launch and four phases of the next tick,
+  including byte comparison of the live simulation. The host and unsigned
+  Release device build passed.
+* The fourth Duo test ran on its own in 47.913 seconds. Scout walked back
+  to the cottage door, tapped Back to Brindlewick, cycled through all three
+  earned weapons and used Guard, Attack, Shoot, Cast and Dodge. The test
+  read the equipment names through the live vitals. The captures exposed
+  the wide site prompt crowding Shoot and the movement pad, and hints
+  still mentioning directional buttons. Both need a touch layout pass.

@@ -55,7 +55,10 @@ The iPad mini also passes the three journeys. Trace route now supports
 a draggable distance indicator and projection onto the path. Interior
 materials, lit windows, moving fire, smoke and combat sparks now run on
 Metal. Use the last two profile columns to see light and particle counts.
-Next, improve close-up characters and motion, review side activities
-and retest frame pacing. When the Duo returns, protect the
+High and Ultra now draw the detailed gear on the road. The expression
+sheet, face contours and flying projectiles use the same game state.
+The fourth simulator test leaves home and cycles all three weapons.
+The site banner can crowd the action controls. Improve its placement,
+review directional wording and side activities and retest frame pacing. When the Duo returns, protect the
 existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

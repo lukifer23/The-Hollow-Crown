@@ -101,6 +101,35 @@ Game *dfMotionSample(Game *current, float t) {
         VALUE(party.pet[i].speed); ANGLE(party.pet[i].phase);
         VALUE(party.pet[i].bank); VALUE(party.pet[i].settled);
     }
+    for (int i=0; i<PROJECTILES; ++i) {
+        const Missile *u = &a->fight.shots[i], *v = &b->fight.shots[i];
+        // A launch, reflection, hop or returning crescent starts its own
+        // segment. Never connect a reused slot to the previous projectile.
+        if (v->left <= 0 || u->left <= v->left || u->launch > 0 || v->launch > 0 ||
+            u->owner != v->owner || u->weapon != v->weapon ||
+            u->reflected != v->reflected || u->hops != v->hops || u->home != v->home ||
+            u->origin.x != v->origin.x || u->origin.z != v->origin.z ||
+            u->freeFlight != v->freeFlight || cut(u->x,u->z,v->x,v->z))
+            continue;
+        VALUE(fight.shots[i].x); VALUE(fight.shots[i].z); VALUE(fight.shots[i].left);
+        VALUE(fight.shots[i].rise);
+        Missile *m = &picture.fight.shots[i];
+        if (m->freeFlight) {
+            // The simulation stores height above a changing ground plane.
+            // Preserve a straight flight across steep edges and bridges.
+            int area = b->p.area;
+            m->rise += blend(surface(area,u->x,u->z),surface(area,v->x,v->z),t) -
+                       surface(area,m->x,m->z);
+        }
+        if (m->home == 2 && u->dx*v->dx + u->dz*v->dz > 0) {
+            VALUE(fight.shots[i].dx); VALUE(fight.shots[i].dz);
+            float length = hypotf(m->dx,m->dz);
+            if (length > .001f) {
+                m->dx /= length;
+                m->dz /= length;
+            }
+        }
+    }
     for (int i=0; i<ENCOUNTERS; i++) {
         const Enemy *u = &a->enemy[i], *v = &b->enemy[i];
         if (u->hp <= 0 || v->hp <= 0 || cut(u->x,u->z,v->x,v->z)) continue;

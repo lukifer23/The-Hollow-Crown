@@ -233,6 +233,9 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     // samples match the roadFace caps in the mesh generator.
     static const int field[] = {0, 1, 3, 4, 6};
     bool fine = player ? fittingRoom(g) : talking;
+#if defined(__APPLE__)
+    fine = fine || applePortraitMesh(head);
+#endif
     int columns = fine ? 7 : COUNT(field);
     for (int side = -1; side <= 1; side += 2) {
         int eye = glance ? (side == glance ? 6 : 5) : mood;

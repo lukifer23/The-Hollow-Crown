@@ -55,7 +55,7 @@ class Panel:
 # Eight looks by eight expressions. Reserve the bottom 96 rows for mouths.
 # A skin wash, the eye itself and the lash are separate layers. Blending a
 # shadow into the iris before flattening keeps the iris opaque on every skin.
-def eye(style, mood):
+def eye(style, mood, *, supersampled=False):
     gaze = -1 if mood == 5 else 1 if mood == 6 else 0
     smile, blink, firm, sad = mood == 7, mood == 4, mood == 2, mood == 1
     rim, iris, sky, brow, arch, lid = STYLES[style]
@@ -99,7 +99,7 @@ def eye(style, mood):
         paint((98, 29, 42, 86),curve((14,47), ((31,37),(54,44),(63,51)),
                                         ((50,45),(31,42),(14,47))))
         paint(INK,curve((12,52),((28,59),(51,59),(70,48)),((56,63),(28,66),(12,52))))
-        return ink.finish()
+        return ink.im if supersampled else ink.finish()
 
     # Both curves meet at the tear duct. The upper lid covers part of the
     # glint at a blink. The lower lid rises into a smile from the outside.
@@ -149,10 +149,10 @@ def eye(style, mood):
             oval((122, 47, 32, 168), x,y,rad,rad)
     if style==4:
         oval((78,27,39,180),57,70,2,1.9)
-    return ink.finish()
+    return ink.im if supersampled else ink.finish()
 
 
-def mouth(form):
+def mouth(form, *, supersampled=False):
     panel = Panel(128, 40)
     paint, oval = panel.paint, panel.round
     oval((132, 53, 43, 33), 64, 30, 11, 2.2)
@@ -207,7 +207,7 @@ def mouth(form):
         paint(dark,curve((43,16),((54,21),(72,21),(84,9)),
                           ((80,22),(53,27),(43,16))))
         paint((130,52,46,124),[(83,8),(86,15),(80,10)])
-    return panel.finish()
+    return panel.im if supersampled else panel.finish()
 
 
 def sheet():

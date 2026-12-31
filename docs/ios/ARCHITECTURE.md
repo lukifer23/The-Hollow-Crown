@@ -174,3 +174,22 @@ the depth along the light ray for nearby blockers. The visibility estimate
 only sees the frontmost surface inside the view. The main sun shadow map
 remains independent. Frame profiles and review captures report both the
 active light count and the number of submitted sprites.
+
+## Character rendering
+
+The face sheet draws 64 eye expressions and 12 mouths from the same source
+curves at 1536 × 1536. Sampling the large drawings directly keeps freckles
+and eyelids sharp in conversation. The Apple resource uses premultiplied
+ink with a four-level private Metal texture. The original generator still
+produces the same 512 × 512 sheet by default. Curved face panels and
+caps select matching contours by camera distance and active quality.
+
+High and Ultra use the detailed travel outfit, hairstyle, wrist, hands
+and weapon meshes near the camera. Pose, grip and foot placement are
+solved before choosing the meshes. The rigid joint palettes mark cloth,
+hair, leather, steel, brass and stones on the opaque triangle stream.
+The lighting pass uses the marked surface, reflected view direction,
+sun occlusion, rain and daylight. Equipment needs no extra render pass.
+The display sample also interpolates arrows, staff shots and returning
+crescents. Launches, bounces and reflections begin new flight segments.
+Heights on straight shots account for the changing terrain below.

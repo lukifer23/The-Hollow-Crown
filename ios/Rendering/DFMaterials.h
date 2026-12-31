@@ -4,6 +4,8 @@
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.
 enum {
+    DFCloth = 227, DFHide = 228, DFHair = 229,
+    DFSteel = 230, DFBrass = 231, DFJewel = 232,
     DFFloor = 233, DFRug = 234, DFStonePath = 235,
     DFLeaves = 236, DFLeavesSnow = 237,
     DFFir = 238, DFFirSnow = 239,

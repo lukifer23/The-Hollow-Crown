@@ -25,6 +25,9 @@ enum { MAX_JOINTS = 32, MAX_PAINTS = 32 };
 typedef struct {
     Joint pose[MAX_JOINTS];
     Color palette[MAX_PAINTS][16];
+#if defined(__APPLE__)
+    const uint8_t *finish; // per pigment, or NULL for ordinary opaque paint
+#endif
 #ifndef TEKKO
     // A face can be in bounds but outside the dyes supplied for its costume.
     uint32_t paints;

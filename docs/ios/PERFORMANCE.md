@@ -141,3 +141,21 @@ two lights. The parry with 28 sprites and two lights rose by 0.165 ms.
 The p95 values were 1.056 and 1.236 ms. The road has no active sources
 at the sampled spot. Its median moved by 0.002 ms. The capture runner
 reports Mac timings, without a phone display, battery or thermal load.
+
+## Traveler and character finish
+
+Median GPU milliseconds for 90 warmed samples on the Mac with the new
+expression atlas, close character meshes and equipment lighting.
+
+| Preset | Forge road | West road | Parry | Minnow bend |
+|---|---:|---:|---:|---:|
+| 0 | 0.202 | 0.151 | 0.165 | 0.276 |
+| 1 | 0.556 | 0.491 | 0.612 | 0.647 |
+| 2 | 1.028 | 0.956 | 1.141 | 1.219 |
+| 3 | 1.367 | 1.268 | 1.537 | 1.594 |
+
+High submitted 52,028 triangles at the forge and 36,310 at the parry.
+Those views gained 965 and 1,142 triangles, respectively. The High p95
+times were 1.124 and 1.176 ms. The larger face texture added about
+11 MiB of Metal allocation. Look for an improvement in conversation and
+in the traveler's eyes, boots, clasp, blade and hair during play.

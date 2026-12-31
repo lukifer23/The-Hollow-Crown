@@ -50,7 +50,7 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
     float tag = color.a*255.0;
-    float lit = tag >= DFFloor-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
+    float lit = tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
@@ -267,7 +267,8 @@ vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {
 fragment float4 facesF(FOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                        sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
     float4 t = tex.sample(smp, in.printed);
-    float3 c = mix(in.skin, t.rgb, t.a) * in.light;
+    // Premultiplied portrait ink or an opaque RGB wall print.
+    float3 c = (in.skin*(1-t.a)+t.rgb) * in.light;
     return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
 }
 
@@ -592,6 +593,40 @@ static inline float3 bounce(float3 color, float3 p, float3 normal, float2 uv,
     return color + (.077+color*.96)*energy;
 }
 
+// View-dependent highlights move across the actual posed facets. Preserve
+// the dye under the highlight and keep the shape legible out of sunlight.
+static inline float3 finishGear(int tag, float3 color, float3 normal, float3 view,
+                                float blocked, constant DFLighting &s) {
+    float3 eye = -normalize(view);
+    float rim = 1-saturate(dot(eye,normal));
+    float3 mirrored = reflect(-eye,normal);
+    float sun = saturate(dot(mirrored,s.sun.xyz));
+    float brightness = mix(.64,.34+.66*s.ambience.x,s.ambience.w);
+    float key = brightness*(1-.8*blocked)*(1-.61*s.ambience.y);
+    float sky = smoothstep(-.24,.67,mirrored.y);
+    float wet = s.ambience.w*s.ambience.z;
+    float3 day = float3(.98,.96,.91);
+    float3 fill = mix(float3(.77,.65,.71),float3(.66,.83,1),sky);
+    if (tag >= DFSteel) {
+        // A bright upper hemisphere and a narrow reflection along the
+        // horizon help a turning blade read against both grass and sky.
+        float horizon = 1-smoothstep(.02,.22,abs(mirrored.y-.23));
+        float highlight = powr(sun,tag == DFJewel ? 38.f : 19.f);
+        float3 metal = tag == DFBrass ? float3(1,.73,.33) : float3(.81,.92,1);
+        if (tag == DFJewel) metal = mix(metal,color,.57);
+        float energy = .052+.134*sky+.166*horizon+.15*rim*rim;
+        return color*(.88+.13*sky) + metal*(energy*brightness*fill + .69*key*highlight);
+    }
+    if (tag == DFHair) {
+        float sheen = .112*powr(sun,4.1) + (.046+.05*wet)*powr(sun,13.f);
+        return color*(1+.14*rim*rim) + (key*sheen+.059*rim*rim*brightness)*mix(fill,color,.31);
+    }
+    if (tag == DFHide)
+        return color*(1+.097*sky*rim) + day*key*(.105+.12*wet)*powr(sun,8.f);
+    return color + (.049*fill+.18*color)*brightness*rim*rim +
+           (.013+.069*wet)*key*day*powr(sun,3.f);
+}
+
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
@@ -627,6 +662,10 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
         if (abs(material-float(DFWaterSurface)) < .45 && view.y < 0.0) {
             graded = waterLight(graded,pixelCenter,p,view,distance,blocked,scene,depth,s);
+        }
+        else if (material >= DFCloth-.45 && material <= DFJewel+.45 && distance < 20.f) {
+            float3 finish = finishGear(int(material+.5),graded,n,view,blocked,s);
+            graded = mix(finish,graded,smoothstep(11.f,20.f,distance));
         }
         // A wet, sky-facing surface reflects the key at a grazing angle.
         else if (s.ambience.z > .01 && outdoor > .5) {

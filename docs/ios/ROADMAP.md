@@ -18,8 +18,9 @@ Keep all code, validation and release notes on `ios/duo`.
 1. The visual pass covers native text, terrain, lighting, shadows, higher
    refresh rates, weather-driven clothing, gravel, meadow relief, animated
    water, fishing, architecture, foliage, bark, animated smoke and fire,
-   local lighting and combat particles. Continue with character detail
-   and movement. Measure the cost against
+   local lighting, combat particles, flying projectiles, character meshes,
+   weapon finishes and detailed facial expressions. Continue with motion,
+   vegetation and shadow stability. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. Use the Metal campaigns to check optional activities

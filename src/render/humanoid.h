@@ -60,6 +60,7 @@ typedef struct {
 #if defined(__APPLE__)
     int form;
     float age, crosswind;
+    bool fineKit;
 #else
     int form, age;
 #endif

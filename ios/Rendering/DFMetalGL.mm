@@ -237,9 +237,9 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
 }
 // Static, GPU-private and mipmapped. The staging buffer is retained by
 // Metal until the upload finishes and never crosses the game tick.
-static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSString *name) {
-    constexpr NSUInteger edge = DF_GROUND_EDGE;
-    constexpr NSUInteger row = edge*4;
+static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSString *name,
+                         NSUInteger edge = DF_GROUND_EDGE, NSUInteger levels = 0) {
+    const NSUInteger row = edge*4;
     if (!data) {
         fail("Missing material %s", name.UTF8String);
         return false;
@@ -247,6 +247,7 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
     MTLTextureDescriptor *td =
         [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
                                                          width:edge height:edge mipmapped:YES];
+    if (levels) td.mipmapLevelCount = levels;
     td.storageMode = MTLStorageModePrivate;
     td.usage = MTLTextureUsageShaderRead;
     texture = [dev newTextureWithDescriptor:td];
@@ -663,6 +664,25 @@ void glGenTextures(GLsizei n, GLuint *ids) {
         gTex[id].wrapT = GL_CLAMP_TO_EDGE;
         ids[k] = id;
     }
+}
+// The sheet is premultiplied before building mips. Four levels keep the
+// thinnest iris strokes legible without sampling the next expression.
+unsigned dfMetalPortraitSheet(void) {
+    GLuint name;
+    glGenTextures(1,&name);
+    if (!name) {
+        fail("No room for the expression sheet");
+        return 0;
+    }
+    Tex &face = gTex[name];
+    face.w = face.h = DF_PORTRAIT_EDGE;
+    face.fmt = GL_RGBA;
+    face.minFilter = GL_LINEAR_MIPMAP_LINEAR;
+    if (!loadMaterial(face.tex,pigments,@"Expressions and speech",DF_PORTRAIT_EDGE,4)) {
+        glDeleteTextures(1,&name);
+        return 0;
+    }
+    return name;
 }
 void glBindTexture(GLenum target, GLuint id) {
     (void)target;

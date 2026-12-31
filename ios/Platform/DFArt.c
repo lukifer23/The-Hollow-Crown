@@ -29,7 +29,7 @@ typedef struct {
 
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
-    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits, pigments),
+    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits3x, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -100,6 +100,7 @@ int artLoad(const char *dir) {
         if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
             ((b->slot == &groundSurface || b->slot == &craftSurface) &&
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
+            (b->slot == &pigments && want != DF_PORTRAIT_EDGE * DF_PORTRAIT_EDGE * 4) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);
             close(fd);

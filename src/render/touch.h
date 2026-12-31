@@ -28,7 +28,7 @@ typedef struct {
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
-    int qualityCap;
+    int qualityCap, quality;
     bool touch;
     struct { int first, rows, count; bool valid; } list;
     struct { float left, top, scale; } atlas;

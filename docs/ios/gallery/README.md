@@ -88,3 +88,10 @@ Matched High views from the Metal replay host at 2034 × 1398, reduced to
 with [the working forge](metal-fire.jpg). The [night street](metal-lamps.jpg)
 shows the window light and chimney smoke. A [perfect guard](metal-impact.jpg)
 lights the nearby grass, blade and shield.
+
+## Character detail
+
+[The apprentice](metal-pip.jpg) and [the smith](metal-talla.jpg) show
+the curved face panels in conversation. Compare the [equipped traveler](metal-night-kit.jpg)
+with the [earlier night view](metal-lamps.jpg) for the changes to the
+hair, tunic, cuffs, boots and sword. These are High Mac Metal captures.

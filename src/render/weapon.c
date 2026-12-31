@@ -41,6 +41,20 @@ static void plate(Rig *r, bool forged) {
                          0x57edf7};
     _Static_assert(COUNT(dye) == PIGMENTS, "all armament colors");
     paintRig(r, dye, PIGMENTS);
+#if defined(__APPLE__)
+    static const uint8_t finish[MAX_PAINTS] = {
+        [GILT] = DFBrass, [AMBER] = DFBrass, [HIDE] = DFHide, [WRAP] = DFHide,
+        [ENAMEL] = DFSteel, [SHINE] = DFBrass, [FACE] = DFSteel, [BLUED] = DFSteel,
+        [GLINT] = DFSteel, [GEMSTONE] = DFJewel, [WATER] = DFJewel
+    };
+    r->finish = finish;
+#endif
+}
+static bool closeGear(const Pose *p) {
+#if defined(__APPLE__)
+    if (p->fineKit) return true;
+#endif
+    return p->firstPerson || p->display;
 }
 static void shorten(Joint *j, float length) {
     j->x = scaleV(j->x, length);
@@ -196,7 +210,11 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     } else
         drawModel(r, forged ? &rowanBow : &ashBow);
     if (!p->guard && !p->other)
+#if defined(__APPLE__)
+        drawModel(r, closeGear(p) ? &inlay : &roadInlay);
+#else
         drawModel(r, p->firstPerson ? &inlay : &roadInlay);
+#endif
     if (p->firstPerson)
         return;
     Joint *q = r->pose + CASE;
@@ -237,7 +255,7 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     if (!p->guard && !p->fold && !p->other) {
         if (forged)
             drawModel(r, &tidalRing);
-        if (p->firstPerson || p->display)
+        if (closeGear(p))
             drawModel(r, &riverKnot);
     }
     for (int i = 0; i < 3; i++) {
@@ -465,7 +483,7 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             pigment(&r, GEMSTONE, 0xe07aa8);
             pigment(&r, FLETCH, 0xe07aa8);
             drawModel(&r, &bodkin);
-        } else if (p->display || p->firstPerson)
+        } else if (closeGear(p))
             drawModel(&r, sharp ? &noonEdge : &morningEdge);
         else
             drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
