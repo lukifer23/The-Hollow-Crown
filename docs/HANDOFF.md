@@ -2,13 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.109 · Finding the Way Home](archive/releases/1.109.md). Long-Road-1.109.tar.gz. 93 stories, 64 jobs. [The first morning](gallery/wayhome.md).
+**Released** [1.110 · A Second Pair of Eyes](archive/releases/1.110.md). Long-Road-1.110.tar.gz. 93 stories, 64 jobs. [Before and after](gallery/another-look.md).
 
-**Next** [1.110 · A Second Pair of Eyes](ROADMAP.md#the-final-forging), I.f. Start with the oldest of the 134 places that were only sampled.
+**Next** [1.111 · A Place Someone Lives](ROADMAP.md#the-final-forging), IV.e. Start with the 34 places [marked deferred](../tools/rooms.tsv).
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
+
+* **From 1.110** I.f closed. [Every place has a disposition](../tools/rooms.tsv). Indoors the camera steps aside when a wall is behind it. After moving scenery run `make build/lens` and `python3 tools/lens.py build/lens SEED 60`, and read both counts. [Why both](archive/releases/1.110.md#how-often-you-lose-sight-of-yourself).
 
 * **From 1.109** VIII.e closed for first words, returning, who asked and quiet spells. [welcome.c](../src/game/welcome.c) holds the lines. A quiet spell is measured by experience, coins and place. The half-minute autosave isn’t progress. Unaided people remain under VIII.d and XI.d.
 
@@ -21,7 +23,7 @@
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.107.md#before-and-after) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles](PERFORMANCE.md) and the writer’s thread. Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Last verified launches. Original [1.107](archive/releases/1.107.md#installed-on-the-original) · Second [1.107](archive/releases/1.107.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
+* **Devices** Last verified launches. Original [1.109](archive/releases/1.109.md#installed-on-the-original) · Second [1.109](archive/releases/1.109.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

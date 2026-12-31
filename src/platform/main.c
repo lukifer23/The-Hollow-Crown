@@ -398,8 +398,8 @@ int main(int argc, char **argv) {
                 break;
             }
             double listened = now();
-            collectSave(&g);
-            saveMs += now() - listened;
+            if (collectSave(&g)) // Looking at an empty desk isn't saving
+                saveMs += now() - listened;
             int before = g.page, from = g.p.area;
             double entered = out ? now() : 0;
             if (!j)
