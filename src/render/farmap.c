@@ -1,6 +1,9 @@
 #include "interface.h"
 #include <stdio.h>
 #include <stdlib.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // The whole world, painted on one sheet of paper. Not to scale. Fox says
 // nobody ever got lost by a map being too friendly.
@@ -71,6 +74,12 @@ static void paper(void) {
         wave(seas[i][0], seas[i][1]);
 }
 void farMapPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfWorldPanel(g,badges);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     int here = farStopOf(p->area), to = pinnedStop(g);
     rect(0, 0, 640, 480, INK, 190);

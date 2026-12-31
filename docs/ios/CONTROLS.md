@@ -88,6 +88,20 @@ with arrows or a sideways swipe. A tap on the destination sheet shortcut
 moves straight to the goal's sheet. These views leave your pin alone until
 you explicitly select a navigation action.
 
+Tap World for the whole chart, or choose World map in Pause. Each
+visible stop has a tappable badge. Places lists the same destinations
+alphabetically. Swipe through the list, or use the arrows to browse the
+chart in road order. The number visited counts stops already reached.
+At a waybell, Ring! travels to the selected bell. Walk there sets a
+route to a new place. Selecting a name alone leaves your pin intact.
+
+Choose Closer to open a visited area. Tap a landmark, scroll through
+Stops or swipe up and down to inspect the local cards. Swipe sideways
+to change areas. Pin this spot or Choose area returns to play. World
+backs out. The local chart inside the journal also has Stops in towns
+and buildings. On the Kite Sea chart, tap a perch or its name before
+choosing Pin and face.
+
 Drag on the Waypoints chart to position the cursor. Pinch for zoom or tap the
 zoom controls. A drag keeps the scale and origin from contact time so chart
 recentering cannot compound the finger motion. Tap a flag to choose its

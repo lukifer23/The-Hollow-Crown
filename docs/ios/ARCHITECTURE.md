@@ -297,7 +297,7 @@ conversation screens.
 
 `DFGameHost` fits a 640 × 480 reference page inside the UIKit safe area.
 It converts 44 points to reference units before the game builds the page.
-Pause, settings, quest lists, boards, People, Places and the route planner
+Pause, settings, quest lists, boards, People, Places, World and the route planner
 can extend horizontally to 920 units. Menus use that same centered rectangle
 for the Metal viewport, vertex projection, accessibility frames, hit tests,
 scroll pitch and chart gesture origin. Travel and the authored map projections
@@ -484,3 +484,21 @@ step record has its own seed so the effects cannot change gameplay
 randomness. The other presets use the original snow geometry. The
 host and replay recorder both advance contacts after each simulation
 tick and clear them when the traveler changes, travels or leaves play.
+
+## World and local charts
+
+`world_paper.py` draws the regional geography in the coordinates of the
+original world chart. The 2560 × 1200 RGB sheet ships as 1,823,728 bytes
+of ASTC 6 × 6 including the complete mip chain. `DFArt` verifies the
+size before `dfMetalWorldSheet` uploads it. `DFWorldMap.c` draws the
+roads, stops, player, pins, bells and active story from the current save.
+The artist's layer contains no fixed settlement labels or secret routes.
+Wide layouts place the card beside the map. Narrow layouts stack them.
+
+The world index copies the visible hit regions and orders them by name.
+For local sheets, `dfLocalPoints` enumerates known landmarks followed by
+`spotList` in the game's row order. The index includes stops outside the
+current crop. Its Overview row has the game's row zero. Choosing a row
+only moves focus. While the sheet is open it owns all taps, scrolling
+and accessibility targets. `lookingAt` temporarily selects the area for
+both drawing and site lookup, then restores the traveler's actual area.

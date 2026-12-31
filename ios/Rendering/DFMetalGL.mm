@@ -899,6 +899,9 @@ static GLuint paintedTexture(const unsigned char *data,NSString *label,int w,int
     }
     return name;
 }
+unsigned dfMetalWorldSheet(void) {
+    return paintedTexture(worldPaper,@"Chart of the world",DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0);
+}
 unsigned dfMetalChartSheet(int index) {
     if ((unsigned)index>=DF_CHARTS || !valleyPaper) return 0;
     DFChartTile tile = dfChartTiles[index];

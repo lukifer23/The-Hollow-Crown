@@ -40,6 +40,10 @@ For rain, a parry, a walk and the hearth, run the [motion comparison](BUILD.md#c
 The compact phone now runs all five UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,
 then Map, Places and Look closer. Back returns without changing the route.
+World opens the illustrated chart. Tap Places and Windmere, then return
+to Hearthvale and tap Closer. Browse Stops by name. World takes you
+back without placing a pin. A fresh traveler sees three destinations
+and has visited one. A later traveler can use the same list at waybells.
 Waypoints supports pinch, drag, trace inspection and flag editing.
 Zoom in on Brindlewick to see the new map artwork. The east and south
 sheet joins have automated checks at the 128 m zoom. In Work,

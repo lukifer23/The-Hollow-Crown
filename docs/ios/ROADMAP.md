@@ -37,8 +37,10 @@ Keep all code, validation and release notes on `ios/duo`.
    with paired lights and fitted fabric in the mirror. Business accounts, repair estimates,
    the pantry, school cupboard and wagon basket have direct controls.
    Conversation cards, questions and stories use the full safe width.
-   The two design choices require a separate confirmation. Continue
-   with the world map, personal ledgers, workstations and smaller activities.
+   The two design choices require a separate confirmation. World and
+   Closer support direct selection, scrollable directories and explicit
+   navigation actions. Continue with personal ledgers, workstations and
+   smaller activities.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

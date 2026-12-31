@@ -442,3 +442,93 @@ void dfRegionGuide(const Game *g,bool routed,bool sky,const char *sheet,int dest
     chartReading(391,65,218,sheet ? 50 : 207,detail);
     dfMapButtons(g,true,false,routed);
 }
+
+typedef int (*Coordinate)(float);
+
+// The same landmark and live-site order used by mapRows, with one
+// enumeration per draw even in a busy village. Stops off the edge of
+// this sheet are still available by name in the local index.
+static void localEntry(int row,const char *name,Site site,Coordinate x,Coordinate y) {
+    if (!x) {
+        if (appleDisplay.nearby.count>=COUNT(appleDisplay.nearby.points)) return;
+        TouchRegion *r = &appleDisplay.nearby.points[appleDisplay.nearby.count++];
+        *r = (TouchRegion){.target=TOUCH_MARK,.value=row};
+        snprintf(r->name,sizeof r->name,"%s",name);
+        return;
+    }
+    int u=x(site.x), v=y(site.z);
+    if (u<31 || v<66 || u>=366 || v>=405) return;
+    touchMapCell(u,v,TOUCH_MARK,row);
+    touchName(name);
+}
+
+void dfLocalPoints(const Game *g,Coordinate x,Coordinate y) {
+    const Save *p=&g->p;
+    int row=1;
+    if (outside(p->area) || p->area==HOME || p->area==INN) {
+        for (int i=0; i<nlandmarks; ++i) {
+            if (!visibleMark(p,i)) continue;
+            const Landmark *l=landmarks+i;
+            localEntry(row++,l->name,liveSite(g,l->site),x,y);
+        }
+    }
+    short ids[SPOTS_MAX];
+    int count=spotList(g,ids);
+    for (int i=0; i<count; ++i) {
+        Site s=liveSite(g,ids[i]);
+        localEntry(row++,s.name,s,x,y);
+    }
+}
+
+void dfLocalIndex(Game *g) {
+    appleDisplay.nearby.count=0;
+    appleDisplay.nearby.directory=true;
+    appleDisplay.nearby.current=g->row;
+    int half=touchNearbyRows()/2;
+    appleDisplay.nearby.first=g->row>half ? g->row-half : 0;
+    localEntry(0,"Overview",(Site){0},NULL,NULL);
+    dfLocalPoints(g,NULL,NULL);
+}
+
+void dfLocalActions(const Game *g,bool selected) {
+    bool plan=ownMap(g->p.area);
+    if (g->far.look) {
+        touchButton(21,413,62,61,"<",L);
+        touchName("Previous area");
+        touchButton(90,413,118,61,"World",B);
+        touchChoiceButton(215,413,125,61,"Stops",TOUCH_SITE_LIST,0,0);
+        touchButton(347,413,203,61,selected ? "Pin this spot" : "Choose area",A);
+        touchButton(557,413,62,61,">",R);
+        touchName("Next area");
+        return;
+    }
+    const char *action=selected ? "Take me there" : g->pin ? "Clear pin" :
+                       plan ? "Play" : completed(&g->p,g->p.tracked) ? "Explore" : "Follow quest";
+    touchButton(22,413,125,61,"Journal",B);
+    if (g->p.area==TRAINING) {
+        touchButton(154,413,156,61,"World",START);
+        touchButton(317,413,301,61,g->pin ? "Clear pin" : "Continue",A);
+    } else {
+        touchButton(154,413,111,61,"World",START);
+        touchChoiceButton(272,413,128,61,"Stops",TOUCH_SITE_LIST,0,0);
+        touchButton(407,413,211,61,action,A);
+    }
+}
+
+void dfSpotNote(const Game *g,int site,int left,int top,const char *title,const char *kind,bool danger) {
+    int w=605-left;
+    int y=dfPanelWrap(left,top,w,3,title,danger ? RUST : GOLD)+10;
+    if (*kind) y=dfPanelWrap(left,y,w,3,kind,wayTo(site)>=0 || danger ? TEAL : CREAM)+10;
+    char distance[64]={0}, note[384];
+    if (!g->far.look) {
+        Site s=liveSite(g,site);
+        snprintf(distance,sizeof distance,"%.0f m from here",dist(s.x-g->p.x,s.z-g->p.z));
+        drawText(left,y,0,CREAM,distance,w);
+    }
+    int total=mapRows(g)-1;
+    label(left,337,0,MUTED,"%d of %d",g->row,total);
+    drawText(left,368,0,TEAL,"Tap Stops to browse",w);
+    snprintf(note,sizeof note,"%s. %s %s. %d of %d",title,kind,distance,g->row,total);
+    chartReading(left,top,w,398-top,note);
+    dfLocalActions(g,true);
+}

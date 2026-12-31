@@ -51,6 +51,7 @@ targets:
       - path: Rendering/DFMarket.c
       - path: Rendering/DFAccounts.c
       - path: Rendering/DFConversation.c
+      - path: Rendering/DFWorldMap.c
       - path: Rendering/DFCloth.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFMetalGL.mm

@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static int finished(const Save *p) {
     int count = 0;
@@ -189,6 +192,10 @@ void flightControls(void) {
 
 void skyMap(const Game *g) {
     const Save *p = &g->p;
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfPanelPaper(640);
+    else
+#endif
     panel(17, 17, 606, 446);
     label(38, 34, 1, GOLD, "The Kite Sea");
     label(364, 41, 0, TEAL, "Letters    %d / 3", finished(p));
@@ -210,6 +217,19 @@ void skyMap(const Game *g) {
         Color c = perches[i].paint;
         icon(x - 20, z - 20, 40, I_BEZEL, sel ? GOLD : INK);
         icon(x - 13, z - 13, 26, postIcon(i), c);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            int y=72+i*61;
+            touchMapCell(x,z,TOUCH_MARK,i);
+            touchName(perches[i].name);
+            touchBox(380,y+2,237,57,10,sel ? SELECTED : 0x1e334b,255);
+            icon(389,y+17,27,done(p,i) ? I_CHECK : postIcon(i),c);
+            drawText(424,y+18,0,sel ? GOLD : CREAM,perches[i].name,184);
+            touchCell(380,y,237,61,TOUCH_ROW,i,0);
+            touchName(perches[i].name);
+            continue;
+        }
+#endif
         if (sel)
             rect(366, 88 + 42 * i, 242, 39, SELECTED, 255);
         icon(373, 94 + i * 42, 27, done(p, i) ? I_CHECK : postIcon(i), c);
@@ -220,6 +240,16 @@ void skyMap(const Game *g) {
         rect(x - 1 + sinf(p->yaw) * i, z - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
     rect(x - 5, z - 5, 11, 11, INK, 255);
     rect(x - 3, z - 3, 7, 7, CREAM, 255);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        icon(385,381,24,I_UPDRAFT,TEAL);
+        label(416,381,0,TEAL,"%d / 12 feathers",blueFeathers(p));
+        label(218,375,0,CREAM,"White   You");
+        touchButton(23,413,206,61,"Back",B);
+        touchButton(236,413,381,61,"Pin and face",A);
+        return;
+    }
+#endif
     label(375, 313, 0, CREAM, "White   You");
     icon(375, 346, 23, I_UPDRAFT, TEAL);
     label(408, 346, 0, TEAL, "%d / 12 feathers", blueFeathers(p));

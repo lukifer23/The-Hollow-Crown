@@ -15,7 +15,7 @@
 
 const unsigned char *groundSurface, *craftSurface, *yarnSurface, *ridgeSurface, *cloudSurface;
 const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
-    *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain, *recordings;
+    *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *worldPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
     *tile_bellbough, *tile_blackroot, *tile_fields, *tile_bellcut, *tile_reach, *tile_watch;
 
@@ -36,7 +36,7 @@ static Blob blobs[] = {
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
     B(blackroot, tile_blackroot), B(fields, tile_fields), B(bellcut, tile_bellcut),
-    B(reach, tile_reach), B(watch, tile_watch), B(charts, valleyPaper), B(grain, grain),
+    B(reach, tile_reach), B(watch, tile_watch), B(charts, valleyPaper), B(farink, worldPaper), B(grain, grain),
     B(bank, recordings),
 #undef B
 };
@@ -103,6 +103,7 @@ int artLoad(const char *dir) {
             ((b->slot == &groundSurface || b->slot == &craftSurface) &&
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
             (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
+            (b->slot == &worldPaper && want != dfASTCBytes(DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
             (b->slot == &yarnSurface && want != DF_YARN_EDGE * DF_YARN_EDGE * 2) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||

@@ -1,6 +1,9 @@
 #include "interface.h"
 #include "dungeon.h"
 #include <stdio.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static void glyph(int x, int y, int n, Color c) {
     switch (n) {
@@ -287,6 +290,10 @@ void underMap(Game *g) {
     Place area = places[p->area];
     scale = p->area == MERIDIAN ? 8.32f : p->area == UNDERFAIR ? 9.14f : p->area == CHOIR ? 9.1f : p->area == CRYPT ? 7.1f : p->area == BRIAR ? 7.1f : p->area == THORNWILD ? 5.2f : p->area == GULLY ? 5.9f : p->area == OSIER_TOWN ? 5.8f : p->area == SNOW_FAIR || p->area == HOP_HILL ? 6.5f : p->area == SHED_ROOM ? 21 : hollowOf(p->area) >= 0 ? 7.8f : p->area == STARLESS ? 5.7f : p->area == HALFWAY ? 9.4f : p->area == DRIP_END || p->area == DAWDLE ? 9 : p->area == LONG_HALLWAY ? 6.9f : p->area == TOPSY ? 9 : p->area == TOPSIDE ? 7 : p->area == UM ? 9 : p->area == DARK_BIT ? 7 : p->area == BACK_CUPBOARD ? 7 : p->area == HIGH_TIDE ? 6.9f : p->area == TEAPOT_ROOM ? 21 : p->area == THORN_COURT ? 9.1f : p->area == ROADHOUSE ? 11.6f : p->area == EMBERFALL ? 7.7f : p->area == LISTENING_MINE ? 8.8f : p->area == OLD_WORKINGS || p->area == UNLIT_ROOMS ? 7.2f : p->area == UNDERDEEP ? 7.2f : p->area == GLASS_COAST ? 6.6f : p->area == TIDE_CAVES || p->area == OBSERVATORY ? 9.4f : p->area == LOOKING_ROOMS || p->area == ARMORY ? 7.9f : p->area == ROUND_ROOM ? 13.2f : p->area == SUN_STORE ? 11 : p->area == BAD_WINTER ? 7.1f : houseOf(p->area) >= 0 || callOf(p->area) >= 0 ? 21 : p->area == TREASURE_HALL ? 10.6f : p->area == BIG_ROOM ? 17 : p->area == BACK_YARD ? 12.6f : ownRoom(p->area) ? 25 : p->area == KINGS_REST ? 6.6f : p->area == LONG_HALL ? 8.8f : p->area == PILLOW ? 9.4f : 10.6f;
     scale = fminf(scale, fminf(162 / area.width, 166 / area.depth)); // Whoever forgets a line above, it never covers its own name
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfPanelPaper(640);
+    else
+#endif
     panel(24, 17, 592, 446);
     label(-320, inSkyworks(p->area) ? 22 : 31, 1, GOLD, "%s", p->area == ROADHOUSE ? innTitle(p) : area.name);
     int w = mx(area.width) - 193, d = 232 - my(area.depth);
@@ -2270,12 +2277,35 @@ void underMap(Game *g) {
     }
     int left = p->area == LEDGER || inSkyworks(p->area) ? 369 : 342;
     left = fmaxf(left, mx(area.width) + 12);
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfLocalPoints(g,mx,my);
+#endif
     if (spot >= 0) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            Site s=liveSite(g,spot);
+            spotCard(g,spot,mx(s.x),my(s.z),left,77);
+            return;
+        }
+#endif
         spotCard(g, spot, mx(sites[spot].x), my(sites[spot].z), left, 77);
         return;
     }
-    paragraph(g->far.look ? "Up and Down to look round." : goal(g)->goal, left, 77, 588 - left, TEAL);
-    paragraph(line, left, 143, 588 - left, CREAM);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        char hint[512], body[512];
+        touchWording(g->far.look ? "Tap a landmark or open Stops." : goal(g)->goal,hint,sizeof hint);
+        touchWording(line,body,sizeof body);
+        int y=dfPanelWrap(left,77,606-left,3,hint,TEAL)+9;
+        dfPanelWrap(left,y,606-left,(283-y)/25,body,CREAM);
+        snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s %s",area.name,hint,body);
+        appleDisplay.readingFrame=(DFPrompt){left,77,606-left,205};
+    } else
+#endif
+    {
+        paragraph(g->far.look ? "Up and Down to look round." : goal(g)->goal, left, 77, 588 - left, TEAL);
+        paragraph(line, left, 143, 588 - left, CREAM);
+    }
     label(left, 290, 0, MUTED, "%s", g->far.look ? "" : "White   You");
     label(left, 322, 0, TEAL, "%s",
           way.where ? way.where
@@ -2381,6 +2411,12 @@ void underMap(Game *g) {
         icon(left, 384, 20, I_MOON, TEAL);
         label(left + 28, 381, 0, TEAL, "Your shadow");
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfLocalActions(g,false);
+        return;
+    }
+#endif
     if (g->far.look)
         label(-320, 418, 0, CREAM, "L1 / R1   Places       A   Choose area       B   World");
     else

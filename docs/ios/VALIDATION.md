@@ -723,3 +723,34 @@ correctness test, independent of the time it takes the phone to draw them.
   rendering work was running, above the 34.83 ms queue. The longest
   mix took 1.931 ms. This is a scheduling warning. The trace cannot
   establish whether an audible gap occurred.
+  The isolated iPad mini repeat passed in 135.385 seconds. The longest
+  refill interval was 23.18 ms and the mix peaked at 1.148 ms over
+  2,873,344 stereo frames. No refill exceeded the queue on this run.
+
+## World chart and local stops
+
+* The map, world list, Closer, local Stops and selected landmark passed
+  the six point-size and safe-area checks on the Scout save. The Duo
+  simulator traversed World, Places and Windmere in the extended fresh
+  journey in 147.908 seconds. Its longest refill interval was 21.73 ms.
+  The compact run added Closer, Stops and Overview. It passed in 148.281
+  seconds with a maximum refill interval of 22.12 ms.
+  The iPad mini completed that path in 150.246 seconds. The longest
+  interval there was 21.76 ms.
+* The day-out route opened a waybell with 32 visible stops and 23
+  visited places. The test scrolled the alphabetical list and inspected
+  a destination before ringing. At Duo size it traveled from the White
+  Spine to Halfway Rock. The compact sheet displayed fewer rows and the
+  last eligible visible entry took the same character to Emberfall.
+* A separate copy of that journey put the bell down, entered through
+  Pause and inspected 344 entries on all 23 available local charts.
+  Every sheet listed the same number of rows as the game. The test
+  inspected a named stop and swiped to the next sheet, returned to the
+  original map and verified the player's location and pin throughout.
+* Compact High with 50-point side insets and a 21-point bottom inset
+  passed the strict replay audit for 176 routes, 129,855 screens, 130
+  pages, 1,353,520 strings and 808,488 targets. There were 413,323
+  action probes, including 8,079 held inputs. All 2,589 world chart
+  frames checked stop visibility, safe bounds, card separation, center
+  hits and a minimum target of 44 points. This run also reached the
+  second late-game save with 407 local entries on 23 sheets.

@@ -13,6 +13,7 @@ unsigned dfMetalProgram(enum DFMetalSurface surface);
 unsigned dfMetalPortraitSheet(void);
 unsigned dfMetalStudioSheet(void);
 unsigned dfMetalChartSheet(int index);
+unsigned dfMetalWorldSheet(void);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;

@@ -504,9 +504,148 @@ static bool chooseStamp(Game *play,bool tea) {
     puts(tea ? "PASS cup choice, preview and paint" : "PASS table choice, preview and stamp");
     return true;
 }
+static bool worldLayout(const Game *g) {
+    DFMenuItem card;
+    if (!dfHostReadout(DFReading,&card) || !inSafeArea(card) || !appleDisplay.count) return false;
+    bool reached[FAR_STOPS] = {0};
+    int states[FAR_STOPS];
+    farStates(&g->p,states);
+    for (int k=0; k<appleDisplay.count; ++k) {
+        TouchRegion r = appleDisplay.regions[k];
+        DFMenuItem b;
+        if (!dfHostMenuItem(k,&b) || !inSafeArea(b) || !separate(card,b) ||
+            b.w<43.99 || b.h<43.99 || dfHostHit(b.x+b.w*.5,b.y+b.h*.5)!=k+1) return false;
+        if (r.target==TOUCH_FAR) {
+            if ((unsigned)r.value>=FAR_STOPS || reached[r.value]) return false;
+            reached[r.value] = true;
+        }
+        for (int j=0; j<k; ++j) {
+            if (r.target==TOUCH_FAR && appleDisplay.regions[j].target==TOUCH_FAR) continue;
+            DFMenuItem other;
+            if (!dfHostMenuItem(j,&other) || !separate(b,other)) return false;
+        }
+    }
+    for (int i=0; i<FAR_STOPS; ++i)
+        if (reached[i]!=(states[i]!=PLACE_HIDDEN)) return false;
+    return true;
+}
+
+static bool rangBell, readWorld;
+static bool travelByName(Game *play) {
+    int home = play->p.area, at = play->far.at, pin = play->pin;
+    int n = 0;
+    for (int i=0; i<appleDisplay.count; ++i) n+=appleDisplay.regions[i].target==TOUCH_FAR;
+    if (!salePhotos("waybells") || !puzzleTap(play,TOUCH_FAR_LIST,at,0) ||
+        !renderTurn(play) || appleDisplay.nearby.count!=n || !dfHostLayout().scrollable) return false;
+    DFMenuItem card;
+    if (dfHostReadout(DFReading,&card)) return false;
+    int start = appleDisplay.nearby.first, rows = touchNearbyRows();
+    dfHostScroll(0,start==n-rows ? -1 : 1);
+    Cmd scroll = {0};
+    dfNavApply(play,&scroll);
+    if (scroll.hit || appleDisplay.nearby.first==start || !renderTurn(play) ||
+        !salePhotos("waybellIndex")) return false;
+    int target = -1, row = -1;
+    for (int j=0; j<n; ++j) {
+        TouchRegion r = appleDisplay.nearby.points[j];
+        if (j && strcmp(appleDisplay.nearby.points[j-1].name,r.name)>0) return false;
+        if (j<appleDisplay.nearby.first || j>=appleDisplay.nearby.first+rows) continue;
+        if (r.value!=at && r.value!=farStopOf(home) && bellReady(&play->p,r.value)) {
+            target = r.value;
+            row = j;
+        }
+    }
+    if (target<0 || !puzzleTap(play,TOUCH_CHOICE,row,0) || appleDisplay.nearby.count ||
+        play->p.area!=home || play->pin!=pin || play->far.at!=target || play->page!=FAR_MAP ||
+        !renderTurn(play) || !worldLayout(play) || !salePhotos("chosenBell")) return false;
+    if (!puzzleTap(play,TOUCH_ACTION,0,A) || play->page!=PLAY ||
+        play->p.area!=farStops[target].area || play->far.ring || !play->far.peal) return false;
+    printf("PASS %d world stops, scroll and inspect, ring from %s to %s\n",
+           n,places[home].name,places[play->p.area].name);
+    return true;
+}
+// Put down the bell and open the chart through Pause. Visit every
+// sheet this character has earned, choose a real site and step to
+// the next sheet by gesture. No destination should change on the way.
+static bool readLocalMaps(Game *play) {
+    int home=play->p.area, pin=play->pin, count=farFound(&play->p);
+    if (!puzzleTap(play,TOUCH_ACTION,0,B) || play->page!=PLAY || !renderTurn(play)) return false;
+    // Pause is a UIKit play control and uses the input queue directly.
+    dfTouchTap(START);
+    Cmd pause=dfInputBuild(play,1);
+    if (pause.hit!=START) return false;
+    step(play,pause);
+    if (play->page!=PAUSE || !renderTurn(play) ||
+        !puzzleTap(play,TOUCH_ACTION,0,L) || play->page!=FAR_MAP || play->far.ring) return false;
+    for (int i=0; i<FAR_STOPS && !bellReady(&play->p,play->far.at); ++i)
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,R)) return false;
+    int first=play->far.at, stops=0;
+    bool seen[FAR_STOPS]={false};
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X) || play->page!=MAP) return false;
+    for (int stepIndex=0; stepIndex<count; ++stepIndex) {
+        int stop=play->far.at, area=farStops[stop].area;
+        if (play->far.look!=area+1 || seen[stop] || play->row ||
+            play->p.area!=home || play->pin!=pin || !renderTurn(play)) return false;
+        seen[stop]=true;
+        for (int j=0; j<appleDisplay.count; ++j) {
+            DFMenuItem b;
+            if (!dfHostMenuItem(j,&b) || !inSafeArea(b) || b.w<43.99 || b.h<43.99) return false;
+            int hit=dfHostHit(b.x+b.w*.5,b.y+b.h*.5);
+            if (!hit || appleDisplay.regions[j].target!=appleDisplay.regions[hit-1].target) return false;
+        }
+        if (stop==MAP_EMBER && !salePhotos("forgePlan")) return false;
+        if (stop==MAP_MARCH && !salePhotos("marshChart")) return false;
+        if (!puzzleTap(play,TOUCH_SITE_LIST,0,0) || !renderTurn(play)) return false;
+        play->p.area=area;
+        int expected=mapRows(play);
+        play->p.area=home;
+        if (appleDisplay.nearby.count!=expected || appleDisplay.nearby.first!=0) return false;
+        for (int j=0; j<expected; ++j) {
+            const TouchRegion *r=appleDisplay.nearby.points+j;
+            if (r->target!=TOUCH_MARK || r->value!=j || !*r->name) return false;
+        }
+        stops+=expected-1;
+        int row=(expected<touchNearbyRows() ? expected : touchNearbyRows())-1;
+        if (!puzzleTap(play,TOUCH_CHOICE,row,0) || play->row!=row || play->page!=MAP ||
+            play->p.area!=home || play->pin!=pin || !renderTurn(play)) return false;
+        if (stop==MAP_EMBER && !salePhotos("forgeStop")) return false;
+        dfHostScroll(1,1);
+        Cmd next={0};
+        dfNavApply(play,&next);
+        if (next.hit!=R) return false;
+        step(play,next);
+    }
+    if (play->far.at!=first || !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,B) ||
+        play->page!=FAR_MAP || play->p.area!=home || play->pin!=pin || play->far.look) return false;
+    printf("PASS %d chart sheets, %d local entries, named stops and horizontal swipes, unchanged pin and area\n",count,stops);
+    return true;
+}
 static bool checkedRepairs, checkedTransfer;
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==FAR_MAP) {
+        if (!worldLayout(g)) return false;
+        if (g->far.ring && !rangBell && farFound(&g->p)>=23 && appleDisplay.count>=37) {
+            play=*g;
+            if (!travelByName(&play)) return false;
+            play=*g;
+            if (!renderTurn(&play) || !readLocalMaps(&play)) {
+                fprintf(stderr,"Local chart failure on page %d, stop %d, row %d, look %d, entries %d\n",
+                        play.page,play.far.at,play.row,play.far.look,appleDisplay.nearby.count);
+                return false;
+            }
+            rangBell=true;
+        } else if (!readWorld && !g->far.ring && g->far.at==MAP_VALE) {
+            play=*g;
+            if (!puzzleTap(&play,TOUCH_ACTION,0,X) || play.page!=MAP || play.far.look!=FIELD+1 ||
+                !renderTurn(&play) || !salePhotos("insideVale") ||
+                !puzzleTap(&play,TOUCH_ACTION,0,B) || play.page!=FAR_MAP || play.far.look ||
+                !renderTurn(&play) || !worldLayout(&play)) return false;
+            readWorld=true;
+            puts("PASS world map, closer, return to the same chart");
+        }
+        return true;
+    }
     if (g->page==TALK) {
         if (!checkConversation(g)) {
             fprintf(stderr,"Invalid dialogue layout in mode %d for %s\n",g->stories.mode,talkHeading(g));
@@ -992,7 +1131,7 @@ static int journey(char **args) {
 static bool completedTouchChecks(void) {
     if (!checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
         !checkedWater || !checkedWire || !checkedPlans || !checkedPaint ||
-        !checkedTransfer || !checkedRepairs || !asked || !stitched || !stamped || !painted) return false;
+        !rangBell || !readWorld || !checkedTransfer || !checkedRepairs || !asked || !stitched || !stamped || !painted) return false;
     for (int i=0; i<ROADS; ++i) if (!checkedPost[i]) return false;
     for (int i=0; i<FRAMES_TO_SEW; ++i) if (!checkedSleeve[i]) return false;
     for (int i=0; i<2; ++i) if (!checkedDial[i] || !checkedSupper[i] || !checkedButton[i]) return false;

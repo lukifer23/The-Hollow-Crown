@@ -781,7 +781,7 @@ static int wardY(float z) {
 static void valleyMap(Game *g) {
     const Save *p = &g->p;
 #if defined(__APPLE__)
-    if (TOUCH_UI && p->area==FIELD && !g->far.look) dfPanelPaper(640);
+    if (TOUCH_UI) dfPanelPaper(640);
     else
 #endif
     panel(17, 16, 606, 448);
@@ -1008,21 +1008,10 @@ static void valleyMap(Game *g) {
         icon(mx(dx) - 8, my(dz + 25) - 8, 16, I_PEOPLE, GOLD);
     }
     label(47, 82, 0, CREAM, "N");
-    if (TOUCH_UI && !look) {
-        int n = mapRows(g);
-        for (int row = 1; row < n; ++row) {
-            int landmark = mapLandmark(p, row);
-            int site = landmark < 0 ? mapSpot(g, row) : landmarks[landmark].site;
-            if (site < 0) continue;
-            Site here = liveSite(g, site);
-            int x = ox ? roadX(here.x) : ward ? wardX(here.x) : pass ? ledgeX(here.x) : mx(here.x);
-            int y = ox ? roadY(here.z) : ward ? wardY(here.z) : pass ? ledgeY(here.z) : my(here.z);
-            if (x >= 37 && x < 365 && y >= 76 && y < 404) {
-                touchMapCell(x,y,TOUCH_MARK,row);
-                touchName(landmark >= 0 ? landmarks[landmark].name : here.name);
-            }
-        }
-    }
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfLocalPoints(g,ox ? roadX : ward ? wardX : pass ? ledgeX : mx,
+                                  ox ? roadY : ward ? wardY : pass ? ledgeY : my);
+#endif
     if (!look && outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)
                               : ward ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
@@ -1066,14 +1055,27 @@ static void valleyMap(Game *g) {
             detail = l->site == CART_LOW ? "At the red cart press X for a free ride to the fort."
                                          : "A to drive. X for a free ride to Gannet Farm.";
 #if defined(__APPLE__)
-        if (TOUCH_UI && p->area==FIELD && !look) {
+        if (TOUCH_UI) {
             char line[512];
             touchWording(detail,line,sizeof line);
-            dfPanelWrap(383,132,222,5,line,CREAM);
+            dfPanelWrap(383,132,222,p->area==FIELD && !look ? 5 : 8,line,CREAM);
+            snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s",l->name,line);
+            appleDisplay.readingFrame=(DFPrompt){383,96,222,p->area==FIELD && !look ? 167 : 238};
         } else
 #endif
         paragraph(detail, 383, 149, 215, CREAM);
     } else if (look) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            const char *name = places[p->area].name, *body = farStops[farStopOf(p->area)].words;
+            int y = dfPanelWrap(383,96,222,2,name,GOLD);
+            dfPanelWrap(383,y+9,222,7,body,CREAM);
+            snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s",name,body);
+            appleDisplay.readingFrame=(DFPrompt){383,96,222,245};
+            dfLocalActions(g,false);
+            return;
+        }
+#endif
         paragraph(places[p->area].name, 383, 96, 215, GOLD);
         paragraph(farStops[farStopOf(p->area)].words, 383, 136, 215, CREAM);
     } else if (!g->pin && completed(p, p->tracked) && nextStory(p, 0) >= 0) {
@@ -1104,6 +1106,13 @@ static void valleyMap(Game *g) {
         label(383, 288, 0, TEAL, "Y   People");
         label(383, 316, 0, GOLD, "R2   Waypoints");
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!look) label(383,347,0,MUTED,"%s",outside(p->area) ? "White   You" : "Indoors");
+        dfLocalActions(g,selected>=0);
+        return;
+    }
+#endif
     if (p->area != FIELD && !look)
         label(383, 316, 0, MUTED, "%s", !outside(p->area) ? "Indoors" : "White   You");
     label(383, 342, 0, TEAL, "Up / Down   Browse");
@@ -1123,6 +1132,10 @@ static void disc(int x, int y, int r, Color c) {
     }
 }
 static void watchMap(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfPanelPaper(640);
+    else
+#endif
     panel(17, 16, 606, 448);
     label(41, 33, 1, GOLD, "The High Watch");
     label(411, 40, 0, TEAL, "Brindlewick");
@@ -1152,6 +1165,12 @@ static void watchMap(const Game *g) {
     paragraph("Fire your bow outside the gold ring.", 384, 288, 215, MUTED);
     if (g->p.bestBout)
         label(384, 373, 0, TEAL, "Best    %.2f s", g->p.bestBout * DT);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfLocalActions(g,false);
+        return;
+    }
+#endif
     label(-320, 420, 0, CREAM, "%s", g->pin ? mapAction(g) : "A   Continue        B   Journal");
 }
 

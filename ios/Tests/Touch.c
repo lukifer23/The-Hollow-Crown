@@ -92,7 +92,7 @@ static void checkPanel(const char *name) {
             // point has to hit its own layer, never an adjacent command.
             enum TouchTarget type = appleDisplay.regions[i].target;
             int hit = dfHostHit(item.x+item.w*.5,item.y+item.h*.5);
-            if (type==TOUCH_MARK || type==TOUCH_REGION) {
+            if (type==TOUCH_MARK || type==TOUCH_REGION || type==TOUCH_FAR) {
                 assert(hit>0 && appleDisplay.regions[hit-1].target==type);
                 continue;
             }
@@ -565,6 +565,46 @@ static void navigation(void) {
     action(START);
     checkPanel("pause");
     saveFrame("pause");
+    chooseRow(TOUCH_ACTION,0,L);
+    assert(g->page==FAR_MAP);
+    checkPanel("world");
+    assert(g->far.at==MAP_VALE);
+    activate(X);
+    assert(g->page==MAP && g->far.look==FIELD+1);
+    checkPanel("closer");
+    chooseRow(TOUCH_SITE_LIST,0,0);
+    assert(appleDisplay.nearby.count>=3);
+    checkPanel("closer-stops");
+    chooseRow(TOUCH_CHOICE,1,0);
+    assert(g->row==1 && g->page==MAP && g->far.look==FIELD+1);
+    checkPanel("closer-spot");
+    dfHostScroll(0,-1);
+    draw();
+    assert(!g->row);
+    activate(B);
+    assert(g->page==FAR_MAP && !g->far.look);
+    int focus = g->far.at, destinations = 0;
+    for (int i=0; i<appleDisplay.count; ++i)
+        destinations += appleDisplay.regions[i].target==TOUCH_FAR;
+    assert(destinations>=3);
+    chooseRow(TOUCH_FAR_LIST,focus,0);
+    assert(appleDisplay.nearby.count==destinations);
+    checkPanel("world-index");
+    chooseRow(TOUCH_DISMISS,0,0);
+    assert(!appleDisplay.nearby.count && g->far.at==focus);
+    chooseRow(TOUCH_FAR_LIST,focus,0);
+    int n = appleDisplay.nearby.first;
+    if (appleDisplay.nearby.points[n].value==focus) ++n;
+    int place = appleDisplay.nearby.points[n].value;
+    chooseRow(TOUCH_CHOICE,n,0);
+    assert(g->page==FAR_MAP && g->far.at==place && !appleDisplay.nearby.count);
+    activate(R);
+    assert(g->far.at!=place);
+    activate(L);
+    assert(g->far.at==place);
+    activate(B);
+    assert(g->page==PAUSE);
+    draw();
     chooseRow(TOUCH_ROW,4,A);
     assert(g->page == OPTIONS);
     checkPanel("options");

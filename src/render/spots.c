@@ -2,6 +2,9 @@
 #include "interface.h"
 #include <stdio.h>
 #include <string.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // One named place on a local map, wherever that map was opened from.
 void spotCard(const Game *g, int site, int x, int y, int left, int top) {
@@ -19,8 +22,14 @@ void spotCard(const Game *g, int site, int x, int y, int left, int top) {
     char *tail = strstr(name, "   /   "); // The second half is on the line below
     if (tail && (danger || wayTo(site) >= 0))
         *tail = 0;
-    int next = paragraph(name, left, top, width, danger ? RUST : GOLD);
     const char *kind = ticket ? "Rue's show" : spotKind(site);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfSpotNote(g,site,left,top,name,kind,danger);
+        return;
+    }
+#endif
+    int next = paragraph(name, left, top, width, danger ? RUST : GOLD);
     if (*kind)
         next = paragraph(kind, left, next + 8, width, wayTo(site) >= 0 || danger ? TEAL : CREAM);
     if (!g->far.look) {

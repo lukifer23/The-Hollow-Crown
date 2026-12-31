@@ -1,4 +1,5 @@
 #include "DFNavigation.h"
+#include "DFPanels.h"
 #include "conversations.h"
 #include "room.h"
 #include <limits.h>
@@ -109,8 +110,32 @@ static bool chooseNearby(TouchRegion point, double x, double y) {
     }
     if (n < 2) return false;
     appleDisplay.nearby.count = n;
+    appleDisplay.nearby.directory = false;
     appleDisplay.nearby.first = 0;
     return true;
+}
+// Build from this frame's visible stops. Opening the index can neither
+// disclose a hidden destination nor execute the selected travel action.
+static void worldIndex(int current) {
+    TouchRegion *rows = appleDisplay.nearby.points;
+    int n = 0;
+    for (int i=0; i<appleDisplay.count; ++i) {
+        TouchRegion r = appleDisplay.regions[i];
+        if (r.target!=TOUCH_FAR) continue;
+        int j = n++;
+        while (j && strcmp(rows[j-1].name,r.name)>0) {
+            rows[j] = rows[j-1];
+            --j;
+        }
+        rows[j] = r;
+    }
+    int at = 0;
+    while (at<n && rows[at].value!=current) ++at;
+    appleDisplay.nearby.count = n;
+    appleDisplay.nearby.directory = true;
+    appleDisplay.nearby.current = current;
+    int half = touchNearbyRows()/2;
+    appleDisplay.nearby.first = at>half ? at-half : 0;
 }
 void dfNavQueue(int index, double x, double y) {
     if (index < 0 || index >= appleDisplay.count) return;
@@ -123,6 +148,10 @@ void dfNavQueue(int index, double x, double y) {
         r.value = (int)round(clamp(t,0,1)*65536.);
     }
     pending.steps = 0;
+    if (r.target == TOUCH_FAR_LIST) {
+        worldIndex(r.value);
+        return;
+    }
     if (r.target == TOUCH_DISMISS) {
         appleDisplay.nearby.count = 0;
         return;
@@ -162,6 +191,8 @@ static unsigned scrollCommand(Game *g) {
     }
     if (g->pen.open || g->page == PLAY || (g->page == COTTAGE_BOOK && g->drawing.sure)) return 0;
     if (g->page == HELP || g->page == FAR_MAP) return dir < 0 ? L : R;
+    if (g->page==MAP && g->far.look)
+        return pending.horizontal ? (dir<0 ? L : R) : (dir<0 ? UP : DOWN);
     if (g->page == MAP && g->desk.mode == TRACE_PATH) return dir < 0 ? LEFT : RIGHT;
     if (pending.horizontal) {
         if (g->page == PORTRAIT_PAGE || g->page == READING || g->page == KEEPSAKES ||
@@ -264,7 +295,7 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             if (r.button&(SPRINT|SHOT)) g->index.letGo = false;
         }
         break;
-    case TOUCH_CHOICE: case TOUCH_DISMISS: return 0;
+    case TOUCH_CHOICE: case TOUCH_DISMISS: case TOUCH_FAR_LIST: return 0;
     case TOUCH_HOLD:
         g->row = i;
         return 0; // first tap selects, a fresh press must cover the whole hold
@@ -329,6 +360,9 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_IDEA_TAB:
         if (i != g->next.tab) return i == (g->next.tab+1)%NEXT_TABS ? R : L;
         break;
+    case TOUCH_SITE_LIST:
+        if (g->page==MAP) lookingAt(g,dfLocalIndex);
+        return 0;
     case TOUCH_MARK: g->row = i; break;
     case TOUCH_REGION: g->row = i; g->chartPan = 0; break;
     case TOUCH_SHEET:
@@ -374,10 +408,15 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             g->lesson.paused = true;
             return 0;
         }
-        if (g->page == MAP && g->desk.mode == TRACE_PATH)
+        if (g->page == MAP && !g->far.look && g->desk.mode == TRACE_PATH)
             g->desk.stop = (i/65536.f)*g->desk.lastStop;
         break;
-    case TOUCH_FAR: g->far.at = i; break;
+    case TOUCH_FAR:
+        if (g->page==FAR_MAP && (unsigned)i<FAR_STOPS) {
+            g->far.at = i;
+            g->notice = 0;
+        }
+        return 0;
     case TOUCH_GUIDE: g->guideRow = i; break;
     case TOUCH_STORY: g->stories.topic = i; break;
     case TOUCH_MEMORY: g->stories.question = i; break;

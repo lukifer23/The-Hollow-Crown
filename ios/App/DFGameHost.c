@@ -71,7 +71,7 @@ DFTouchLayout dfHostLayout(void) {
     layout.armed = !!g.p.weapon;
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
-    layout.zoom = g.page == MAP && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
+    layout.zoom = g.page == MAP && !g.far.look && !appleDisplay.nearby.count && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
     bool riding = g.page == PLAY && (g.cart.active || g.line.active || g.p.area == KITE_SEA);
     bool crossing = g.page == CASE_PAGE && !g.file.pause &&
                     (g.file.mode == FILE_DUEL || g.file.mode == FILE_CHASE);

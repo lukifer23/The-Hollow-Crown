@@ -33,7 +33,7 @@ static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 #if defined(__APPLE__)
-static GLuint chartTextures[DF_CHARTS];
+static GLuint chartTextures[DF_CHARTS], worldTexture;
 #else
 static GLuint atlasTex, passTex;
 #endif
@@ -392,6 +392,8 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 #endif
 #if defined(__APPLE__)
+    worldTexture = dfMetalWorldSheet();
+    if (!worldTexture) return false;
     for (int i=0; i<DF_CHARTS; ++i) {
         chartTextures[i] = dfMetalChartSheet(i);
         if (!chartTextures[i]) return false;
@@ -643,6 +645,14 @@ static void showLetters(void) {
         sprite(47 + i * 290, 128, LETTER_W, LETTER_H, .5f * i, 0, .5f, 1, 0xffffff, 255);
     flush(letterTex, 0);
 }
+#if defined(__APPLE__)
+void dfWorldPicture(int x,int y,int w,int h) {
+    flush(atlas,1);
+    sprite(x,y,w,h,0,0,1,1,0xffffff,255);
+    flush(worldTexture,0);
+}
+#endif
+
 // Clip the map, never the cursor. At either end of a long journey
 // permit a little room beyond the paper so the crosshair remains exact.
 void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
@@ -1810,7 +1820,7 @@ bool frame(Game *g) {
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
-                                    g->page==MONEY || g->page==PANTRY || g->page==TALK || waypoint || directory)) {
+                                    g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP || waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }
@@ -2113,6 +2123,8 @@ void shutdownGL(void) {
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
 #if defined(__APPLE__)
+    DeleteTextures(1, &worldTexture);
+    worldTexture = 0;
     DeleteTextures(DF_CHARTS,chartTextures);
     memset(chartTextures,0,sizeof chartTextures);
 #else

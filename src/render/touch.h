@@ -9,7 +9,8 @@ enum TouchTarget {
     TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH,
     TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
     TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
-    TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK, TOUCH_REPAIR, TOUCH_DELIVERY, TOUCH_QUANTITY
+    TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK, TOUCH_REPAIR, TOUCH_DELIVERY, TOUCH_QUANTITY,
+    TOUCH_FAR_LIST, TOUCH_SITE_LIST
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
@@ -34,7 +35,7 @@ typedef struct {
     FILE *trace;
 #endif
     TouchRegion regions[192];
-    struct { TouchRegion points[192]; int count, first; } nearby;
+    struct { TouchRegion points[192]; int count, first, current; bool directory; } nearby;
     int count, page;
     char vitals[144], objective[164], reading[1536], chart[96];
     DFPrompt readingFrame;

@@ -287,3 +287,16 @@ loft, rendered on the Mac with the same point scale and safe area.
 | [![Orrin](sim-duo-orrin-at-the-bell.jpg)](sim-duo-orrin-at-the-bell.jpg) | [![Questions](sim-duo-orrin-questions.jpg)](sim-duo-orrin-questions.jpg) |
 | [![A reply](sim-duo-orrin-answers.jpg)](sim-duo-orrin-answers.jpg) | [![First morning stitched](sim-duo-first-morning.jpg)](sim-duo-first-morning.jpg) |
 | [![Mark for the handle](metal-table-choices.jpg)](metal-table-choices.jpg) | [![Paint the cups](metal-cups.jpg)](metal-cups.jpg) |
+
+## World chart
+
+The upper row shows the opening journey in the Duo simulator. The lower
+row uses the real day-out route in the offscreen Metal runner at Duo
+dimensions. Those stops include late-game destinations. The last two
+images show Closer and Stops on the compact simulator.
+
+| Chart | Places |
+|---|---|
+| [![The world](sim-duo-the-world.jpg)](sim-duo-the-world.jpg) | [![Opening list](sim-duo-world-places.jpg)](sim-duo-world-places.jpg) |
+| [![Waybells](metal-waybells.jpg)](metal-waybells.jpg) | [![Waybell list](metal-waybell-index.jpg)](metal-waybell-index.jpg) |
+| [![Closer](sim-mini-closer.jpg)](sim-mini-closer.jpg) | [![Local stops](sim-mini-local-stops.jpg)](sim-mini-local-stops.jpg) |

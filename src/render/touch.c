@@ -134,6 +134,8 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"All the beats match. Press X.","All the beats match. Tap Test."},
         {"X tests the turn.","Tap Test to check."},
         {"press Y for Supplies. Press Y again to cook.","tap Supplies, then Cook."},
+        {"Try L1 or R1 for another bell.","Tap Places to find another bell."},
+        {"Press X to look closer.","Tap Closer to explore."},
         {"Press X for Ideas","Tap Ideas"}, {"press X for Ideas","tap Ideas"},
         {"crooked Y.","crooked Y."}, // Una is talking about handwriting.
         {"Start pauses. Check your kit with Y.","Tap Pause during a bout. Tap Kit to check your gear."},
@@ -372,6 +374,10 @@ static void nearbyPlaces(void) {
     // Only the modal remains hittable. Choosing a name focuses its normal
     // map card, so following and setting a pin still need confirmation.
     appleDisplay.count = 0;
+    appleDisplay.reading[0] = appleDisplay.chart[0] = 0;
+    appleDisplay.tapReading = false;
+    bool index = appleDisplay.nearby.directory;
+    int center = touchWidth()/2, offset = center-320;
     int count = appleDisplay.nearby.count, first = appleDisplay.nearby.first;
     int capacity = touchNearbyRows(), rows = count < capacity ? count : capacity;
     if (first+rows>count) appleDisplay.nearby.first = first = count-rows;
@@ -379,25 +385,27 @@ static void nearbyPlaces(void) {
     appleDisplay.list.pitch = pitch;
     int top = (480-112-rows*pitch)/2;
     rect(0,0,touchWidth(),480,INK,158);
-    panel(66,top,508,112+rows*pitch);
-    label(89,top+23,1,GOLD,"Nearby places");
-    touchButton(451,top+7,103,pitch,"Close",0);
-    appleDisplay.regions[appleDisplay.count-1].target = TOUCH_DISMISS;
+    panel(offset+66,top,508,112+rows*pitch);
+    bool world = appleDisplay.nearby.points[0].target==TOUCH_FAR;
+    label(offset+89,top+23,1,GOLD,"%s",index ? (world ? "World places" : "In this area") : "Nearby places");
+    touchChoiceButton(offset+451,top+7,103,pitch,"Close",TOUCH_DISMISS,0,0);
     for (int i=0; i<rows; i++) {
         int y = top+76+i*pitch;
         const TouchRegion *p = &appleDisplay.nearby.points[first+i];
-        touchBox(85,y+2,456,pitch-4,9,i ? 0x1d2f48 : SELECTED,250);
-        icon(101,y+(pitch-24)/2,23,p->value ? I_PIN : I_PEOPLE,i ? TEAL : GOLD);
-        drawText(137,y+(pitch-24)/2,0,CREAM,p->name,388);
-        touchCell(85,y,456,pitch,TOUCH_CHOICE,first+i,0);
+        bool hot = index ? p->value==appleDisplay.nearby.current : i==0;
+        touchBox(offset+85,y+2,456,pitch-4,9,hot ? SELECTED : 0x1d2f48,250);
+        int mark = p->target==TOUCH_FAR ? I_FAR : p->value ? I_PIN : I_PEOPLE;
+        icon(offset+101,y+(pitch-24)/2,23,mark,hot ? GOLD : TEAL);
+        drawText(offset+137,y+(pitch-24)/2,0,CREAM,p->name,388);
+        touchCell(offset+85,y,456,pitch,TOUCH_CHOICE,first+i,0);
         touchName(p->name);
     }
     if (count > rows) {
         int track = rows*pitch, thumb = track*rows/count;
-        rect(550,top+76,4,track,INK,255);
-        rect(550,top+76+first*(track-thumb)/(count-rows),4,thumb,TEAL,255);
-        label(-320,top+79+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
-    } else label(-320,top+79+rows*pitch,0,MUTED,"Tap a place to see its map card.");
+        rect(offset+550,top+76,4,track,INK,255);
+        rect(offset+550,top+76+first*(track-thumb)/(count-rows),4,thumb,TEAL,255);
+        label(-center,top+79+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
+    } else label(-center,top+79+rows*pitch,0,MUTED,"Tap a place to see its map card.");
 }
 void touchFinishActions(void) {
     if (!TOUCH_UI) return;
