@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.119 · Everything Together](archive/releases/1.119.md). Long-Road-1.119.tar.gz. 93 stories, 76 jobs.
+**Released** [1.120 · The Finished World on the Handheld](archive/releases/1.120.md). Long-Road-1.120.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.120 · The Finished World on the Handheld](ROADMAP.md#the-final-forging), XI.c.
+**Next** [1.121 · The Long Road Home](ROADMAP.md#the-final-forging), XI.a.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.120** XI.c closed for what a script can see. Anybody who walks needs `strollOn` for their legs and their real speed. `keepingUp` does it at a steady pace, `afoot` for anybody who speeds up. [steady.py](../tests/steady.py) fails if they skate or the view jumps. `restful` lists the tunes that rest.
 * **From 1.119** XI.e closed, and [every open row has an owner](archive/releases/1.119.md#every-open-row). `build/adventure DIR livings` prints ten livelihoods and `archery` prints 405 fights with three bows. Penny’s round is `PENNY_ROUND` in `dispatch`. An arrow over open country slopes to whoever `aheadOf` finds, only with aim assistance on.
 * **From 1.118** III.f closed. The new pages are a table in `lifePage` in [recap.c](../src/game/recap.c), after the first five. A page needs a fact in the save, an existing print and under 145 characters. Nothing new is saved.
 * **From 1.117** V.m closed. The Captain’s second bout is [rival.c](../src/game/rival.c) and one save field, `rival`. `build/adventure DIR styles` prints 810 veteran fights on five grounds. `iceHolds` keeps an early Glasswalker roll waiting, and nobody else’s.

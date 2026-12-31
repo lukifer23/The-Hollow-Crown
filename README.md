@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.120 · The Finished World on the Handheld.** A steadier view and quieter valleys. [Pictures](docs/gallery/longwalk.md) · [Release notes](docs/archive/releases/1.120.md)
+
 **1.119 · Everything Together.** Own the lot? Penny will bring your coins to you. [Pictures](docs/gallery/jarround.md) · [Release notes](docs/archive/releases/1.119.md)
 
 **1.118 · A Life Remembered.** After the ending, the book tells you what you did with your time. [Pictures](docs/gallery/mylife.md) · [Release notes](docs/archive/releases/1.118.md)

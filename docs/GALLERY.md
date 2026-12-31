@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [A long walk](gallery/longwalk.md) | The view sees a wall coming, and a tune takes a rest. |
 | [Everything Together](gallery/jarround.md) | Penny has a job. |
 | [A Life Remembered](gallery/mylife.md) | The book has been paying attention. |
 | [For Old Friends](gallery/oldfriend.md) | The Captain’s best cap, and a very small owl. |
