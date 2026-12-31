@@ -8,6 +8,7 @@
 #include "glapple.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
+#include "DFMaterials.h"
 #include "DFEffects.h"
 #include "DFMeadow.h"
 #include "DFCharts.h"
@@ -421,7 +422,7 @@ static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth;
 static bool layeredShadows;
-static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe, studioPipe, fabricPipe;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe, shelterPipe, particlePipe, studioPipe, fabricPipe;
 static const DFEffectBatch *effectBatch;
 
 static void releaseShadowMaps() {
@@ -490,9 +491,19 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
                                : simd_float3{-.58f, .82f, -.61f};
     bool studio = env->studio && env->quality>=2;
     if (studio) key = {-.68f,.71f,-1.f};
+    // The cottage and the inn share a facade. Slide the sunlit panes
+    // across the room with the clock and dim them under the real front
+    // at the door. The time and weather in the room itself stay intact.
+    bool room = env->shelter;
+    float beam = day*std::max(0.f,1.f-.87f*cloud-.48f*env->fog-.36f*env->rain);
+    if (room) key = {.91f*cosf(phase),.30f+.427f*sunHeight,1.f};
     simd_float3 sun = simd_normalize(key);
     bool cast = (exterior || studio) && env->quality>=2;
     float strength = studio ? .22f : cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
+    if (room) {
+        cast = env->quality>=2 && beam>.015f;
+        strength = cast ? beam : 0.f;
+    }
     frameLight.sun = axisWithOffset(sun, strength);
     frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
     const simd_float3 solar = {cosf(phase),.16f+1.32f*sinf(phase),-.45f};
@@ -500,9 +511,9 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     frameLight.weather = {env->mist,env->fog,env->snow,env->lying};
     const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
+    frameLight.local = {0,float(studio),float(room),day};
     effectBatch = &dfFXPrepare(frameLight);
     metrics.localLights = (unsigned)frameLight.local.x;
-    frameLight.local.y = studio;
 
     if (!cast) {
         if (env->quality < 2 && shadowLayers) releaseShadowMaps();
@@ -519,6 +530,20 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     // zooming. The same casters, texture and pipeline serve both lights.
     const float range = studio ? 8.f : 96.f;
     for (int i=0; i<DFShadowLevels; ++i) {
+        if (room) {
+            // Each layer is an oblique orthographic projection onto one
+            // opening. Clip the exterior wall and the opaque glass backing
+            // at the near plane. Keep both maps fixed to their frames.
+            constexpr float radius = 1.26f, span = 10.5f;
+            auto &view = frameLight.shadow[i];
+            float center = i ? DFWindowX : -DFWindowX;
+            view.x = simd_float4{1,0,-key.x,key.x*DFWindowZ-center}/radius;
+            view.y = simd_float4{0,1,-key.y,key.y*DFWindowZ-DFWindowY}/radius;
+            view.z = simd_float4{0,0,-1,DFWindowZ}/span;
+            view.scale = {float(resolution),1.f/resolution,radius,2.f*radius/resolution};
+            view.motion = {env->seconds,env->wind,span,sun.z};
+            continue;
+        }
         simd_float3 dir = studio && i ? simd_normalize(simd_float3{.75f,.58f,.82f}) : sun;
         const simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},dir));
         const simd_float3 v = simd_cross(dir,u);
@@ -610,7 +635,9 @@ void dfMetalDrawEffects(void) {
     [enc setVertexBuffer:vertices offset:offset atIndex:0];
     [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
     [enc setFragmentTexture:worldDepth atIndex:1];
+    [enc setFragmentTexture:frameLight.sun.w>0 ? lightDepth[0] : worldDepth atIndex:2];
     [enc setFragmentTexture:craft atIndex:3];
+    [enc setFragmentTexture:frameLight.sun.w>0 ? lightDepth[1] : worldDepth atIndex:4];
     [enc setFragmentSamplerState:materialSampler atIndex:3];
     [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4 instanceCount:count];
     ++metrics.draws;
@@ -1172,7 +1199,7 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
     const char *vn = pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
@@ -1181,7 +1208,7 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
     const char *fn = pass == FabricPass ? "garmentF" : pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
                      pass == ParticlePass ? "particleF" : pass == StudioPass ? "studioF" :
-                     pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
+                     pass == ShelterPass ? "shelterF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
     if (!vf || (!ff && !depthOnly)) {
@@ -1557,7 +1584,8 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     Prog *p = &gProg[gUseProg];
     bool composite = compositePending && !gCurFbo && kind == K_QUAD && p->u.mode[1] > .5f;
     bool studio = kind==K_QUAD && p->u.mode[3]>.5f;
-    id<MTLRenderPipelineState> ps = fabric ? fabricPipe : composite ? compositePipe : studio ? studioPipe : p->pipes[gBlend != 0];
+    id<MTLRenderPipelineState> ps = fabric ? fabricPipe : composite ? (frameLight.local.z ? shelterPipe : compositePipe) :
+                                       studio ? studioPipe : p->pipes[gBlend != 0];
     if (!ps)
         return;
     metrics.draws++;
@@ -1617,6 +1645,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
         [enc setFragmentTexture:worldDepth atIndex:1];
         [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:4];
+        if (frameLight.local.z) [enc setFragmentTexture:ridges ? ridges : ground atIndex:5];
         [enc setFragmentSamplerState:materialSampler atIndex:4];
         for (int i=0; i<DFShadowLevels; ++i)
             [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];
@@ -1864,13 +1893,14 @@ int dfGLInit(void) {
 #endif
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
+    shelterPipe = makePipeline(K_QUAD, 0, ShelterPass);
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
     studioPipe = makePipeline(K_QUAD,0,StudioPass);
     fabricPipe = makePipeline(K_WORLD,0,FabricPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
-    if (!shadowPipe || !compositePipe || !particlePipe || !studioPipe || !fabricPipe || !meadowPipe ||
+    if (!shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !studioPipe || !fabricPipe || !meadowPipe ||
         !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
@@ -1931,6 +1961,7 @@ void dfGLShutdown(void) {
     dsLessW = dsLessNoW = dsLequalW = dsLequalNoW = dsNone = nil;
     [shadowPipe release]; shadowPipe = nil;
     [compositePipe release]; compositePipe = nil;
+    [shelterPipe release]; shelterPipe = nil;
     [particlePipe release]; particlePipe = nil;
     [studioPipe release]; studioPipe = nil;
     [fabricPipe release]; fabricPipe = nil;

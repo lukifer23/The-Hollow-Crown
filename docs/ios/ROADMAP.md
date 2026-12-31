@@ -21,7 +21,9 @@ Keep all code, validation and release notes on `ios/duo`.
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
    ground cover. The sky, rain, puddles and snow now follow the game clock.
-   Keep the road, parry and rainy camera turn in the motion comparison.
+   The cottage and the Copper Kettle use their real window geometry,
+   clock and weather for indoor lighting. Keep the road, parry, rainy
+   camera turn and approach to the hearth in the motion comparison.
    Pause, settings, notice boards and charts now adapt to the safe width.
    The higher-density chart and fitting room use compressed Metal textures.
    Character creation and the five book tabs have 44-point touch checks.

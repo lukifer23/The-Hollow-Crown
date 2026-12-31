@@ -1,4 +1,5 @@
 #include "DFEffects.h"
+#include "DFMaterials.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -140,6 +141,38 @@ uint32_t weatherSeed(int x, int z, int layer) {
     a = (a ^ (a>>13))*1274126177u;
     return a ^ (a>>16);
 }
+// Motes drift in room coordinates, never in the observer's screen or
+// the moving pool of sunlight. Fade them against each actual aperture.
+// The particle fragment checks the window depth for indoor occluders.
+void motes(const DFLighting &frame) {
+    if (frame.local.z<.5f || frame.sun.w<.01f) return;
+    const float t = frame.eye.w;
+    const auto slope = frame.sun.xy/frame.sun.z;
+    const int count = camera.quality > 2 ? 960 : 552;
+    for (int i=0; i<count; ++i) {
+        uint32_t h = weatherSeed(i,7,17);
+        float speed = (h>>24)/255.f;
+        float z = 4.35f-7.75f*((h>>12)&4095)/4095.f;
+        float dx = (h&4095)/4095.f*9.46f-4.73f;
+        float phase = speed*43.68f;
+        float down = t*(.0101f+.012f*speed)+float(i)*.618034f;
+        float y = 3.77f*(1.f-(down-floorf(down)));
+        float height = y+(DFWindowZ-z)*slope.y-DFWindowY;
+        if (height>1.13f || height< -1.13f) continue;
+        float drift = dx+(DFWindowZ-z)*slope.x;
+        if (fabsf(fabsf(drift)-DFWindowX)>.9f) continue;
+        float a = phase+t*(.411f+.435f*speed);
+        float x = dx+.143f*sinf(a), hit = x+(DFWindowZ-z)*slope.x;
+        float px = fabsf(fabsf(hit)-DFWindowX)-DFPaneOffset;
+        float py = height-DFPanePitch*roundf(height/DFPanePitch);
+        float rim = std::min(DFPaneHalfX-fabsf(px),DFPaneHalfY-fabsf(py));
+        float fade = unit(rim*11.f)*unit(y*4.f)*unit((3.68f-y)*4.f);
+        if (fade<=0) continue;
+        float shine = .44f+.29f*sinf(phase*.82f+t*2.11f);
+        sprite(P{x,y,z},.009f+.012f*speed,P{1.f,.914f,.664f},fade*frame.sun.w*shine,
+               DFDust,hit>0 ? 1.f : 0.f);
+    }
+}
 // A column's three impact coordinates are fixed by its integer address.
 // Cache heights across camera motion. The 40 m window covers the largest
 // storm diameter. Positions are checked in full even across area changes.
@@ -228,7 +261,7 @@ void precipitation(const DFLighting &frame) {
 // source order when lights have equal influence.
 void gather(DFLighting &frame) {
     int slots = camera.quality*2, used = 0;
-    frame.local = {};
+    frame.local.x = 0;
     if (!slots) return;
     for (unsigned i=0; i<lights.count; ++i) {
         const Light &light = lights.data[i];
@@ -295,9 +328,10 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
         case DFFire: flame(e,frame); break;
         case DFHalo: sprite(e.center,e.size,e.tint,e.t,DFHalo); break;
         case DFImpact: impact(e); break;
-        case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
+        case DFDust: case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
         }
     }
+    motes(frame);
     unsigned start = batch.count;
     capacity = start+DFWeatherCapacity;
     precipitation(frame);

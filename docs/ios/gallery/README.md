@@ -240,3 +240,18 @@ The first Metal frame comes from `dinah`, the rest from `odyssey`.
 | Basket | Bill |
 |---|---|
 | [![Choose goods](metal-basket.jpg)](metal-basket.jpg) | [![Confirm payment](metal-invoice.jpg)](metal-invoice.jpg) |
+
+## Through the mill windows
+
+The cottage and the Copper Kettle share a window design. The morning
+sun falls across two different woven rugs. The second row follows the
+same Scout save through the afternoon and night at a fixed camera.
+These frames use High at 2034 × 1398 before scaling for the gallery.
+
+| Brindlewick at 06:22 | Hillside at 08:50 |
+|---|---|
+| [![The Copper Kettle](metal-kettle.jpg)](metal-kettle.jpg) | [![Window light on the floor](metal-morning.jpg)](metal-morning.jpg) |
+
+| Scout at 16:00 | Scout at 23:00 |
+|---|---|
+| [![Afternoon](metal-glass.jpg)](metal-glass.jpg) | [![Night](metal-late.jpg)](metal-late.jpg) |

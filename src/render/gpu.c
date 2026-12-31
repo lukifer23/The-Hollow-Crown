@@ -1631,16 +1631,26 @@ bool frame(Game *g) {
     // Use the same lens parameters for projection and depth reconstruction.
     bool skyLens = a == KITE_SEA && lensShift == 0 && !stage;
     bool valleyLens = a == FIELD && lensShift == 0 && !stage;
+    bool shelterLight = (a==HOME || a==INN) && !stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES;
+    Weather beyond = weather;
+    if (shelterLight) {
+        const int door = a==HOME ? COTTAGE : DOOR;
+        Save street = g->p;
+        street.area = FIELD;
+        street.x = sites[door].x;
+        street.z = sites[door].z;
+        beyond = weatherAt(&street);
+    }
     DFEnvironment environment = {
         eye.x, eye.y, eye.z, yaw, pitch, lensScale * framing.scale,
         lensShift * framing.scale + framing.x, WORLD_WIDE, framing.y,
         skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
         skyLens ? 2.8f : valleyLens ? .5605f : .56f,
-        renderPose(g) * DT, day,
+        renderPose(g) * DT, shelterLight ? beyond.sun : day,
         g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
-        weather.cloud, weather.rain, weather.wind, qualityIndex,
+        beyond.cloud, beyond.rain, weather.wind, qualityIndex,
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
-        weather.mist, weather.fog, weather.snow, weather.lying, fittingRoom(g)
+        beyond.mist, beyond.fog, beyond.snow, beyond.lying, fittingRoom(g), shelterLight
     };
     dfMetalBeginWorld(&environment);
 #endif

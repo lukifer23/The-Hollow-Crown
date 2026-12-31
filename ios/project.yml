@@ -50,6 +50,7 @@ targets:
       - path: Rendering/DFMarket.c
       - path: Rendering/DFAccounts.c
       - path: Rendering/DFCloth.c
+      - path: Rendering/DFHearth.c
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"
     settings:

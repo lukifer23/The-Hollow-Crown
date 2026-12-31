@@ -137,8 +137,8 @@ The arguments are route, unique marker, ticks before, ticks starting
 at the marker and frames per game second. The game runs at 60 ticks
 per second. Each directory in `build/motion` contains a silent MP4,
 a measurement CSV, hashes of the original BGRA frames and a replay log.
-The comparison suite pairs a cold road arrival with three continuous
-clips. The host normally renders 30 preceding ticks where available to
+The comparison suite pairs a cold road arrival with four continuous
+clips covering a walk, rain, a parry and the approach to the hearth. The host normally renders 30 preceding ticks where available to
 let streamed cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
 `REVIEW_LOSSLESS=1` to encode RGB losslessly for image analysis.
 The script checks decoded length and requires the whole journey to finish.

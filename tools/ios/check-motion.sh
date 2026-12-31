@@ -22,3 +22,4 @@ REVIEW_WARMUP=0 pair trail goldroad 100 10
 pair trail goldroad 100 80
 pair weatherbook inTheRain 47 85
 pair hunt parry 61 59
+pair village kettle 0 48

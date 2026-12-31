@@ -641,3 +641,23 @@ correctness test, independent of the time it takes the phone to draw them.
   It used the earlier build without the per-launch CSV path. Its
   post-test export failed, so the queue measurements above come only
   from the subsequent full Duo run.
+
+## 2026-12-31 · Indoor light and fittings
+
+* The offscreen game rendered Scout's room at 09:00, noon, 16:00, 19:00
+  and 23:00 on copies advanced with the game clock. The test verifies
+  the visual change in the rendered pixels and checks that the original
+  save stays byte-identical. It checks both shadow maps in daylight,
+  zero at night and zero below High, with no indoor precipitation.
+* The layered and separate shadow paths matched across 14 High views.
+  All 39,809,448 pixels were identical, with Metal validation enabled.
+  The new hearth movement clip extends the 60/120 Hz comparison to
+  1,770 frames. All 590 shared ticks matched camera, state and BGRA
+  data. No adjacent images repeated. These are rendered images on a
+  Mac. Delivery at 120 Hz on the Duo is a separate check.
+* The compact Release simulator repeated all five journeys in 354.775
+  seconds with the separate trace paths. All six traces passed. Of
+  7,300,352 frames, 68,096 new nonzero frames were queued after resume
+  before the app was cold-launched. There were no recorded queue errors
+  or gaps longer than the queue. The generic device Release build passed
+  after the final furniture and fire changes.

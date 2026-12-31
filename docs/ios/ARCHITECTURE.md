@@ -419,3 +419,25 @@ limited to the smaller distance to either output limit, then subtracted
 from the left and added to the right. Averaging the pair gives the exact
 original sample, including when many sounds overlap. The iOS host build
 keeps its mixer and scene objects separate from the portable objects.
+
+## Light in the mill rooms
+
+The two windows in each room use the same measurements for the pane
+geometry and optical mask. A copy of the save samples the weather outside
+the correct door. The original indoor state, scheduler and weather logic
+stay in place. On High and Ultra, each window borrows one of the outdoor
+shadow layers. An oblique projection clips at the inside of the glass.
+The back wall cannot block the sunlight. The shelf, furniture, occupants
+and frames can. The two layers are skipped after dark or in a heavy storm.
+
+A separate Metal fragment function handles these two rooms. It clips each
+eye ray against the two apertures and traces three samples inside each
+visible beam on High, five on Ultra. Dust uses the same window depth and
+the existing particle batch. Hazy glass samples the outdoor ridge and
+cloud textures. The horizon follows the eye and trim stays on the glass.
+The window projection and beam sampling add no work to the field shader.
+
+`DFHearth.c` builds pots, stools, copper work and
+linen with the room builders. Stationary meshes live with the original
+rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
+uses the player's actual dyes and retains Mabel's woven rewards.

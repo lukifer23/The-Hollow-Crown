@@ -7,6 +7,7 @@ enum { DFShapeUnit = 1024 };
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.
 enum {
+    DFTapestry = 223, DFGlaze = 224, DFLeadedGlass = 225,
     DFWetRoad = 226,
     DFCloth = 227, DFHide = 228, DFHair = 229,
     DFSteel = 230, DFBrass = 231, DFJewel = 232,
@@ -22,3 +23,13 @@ enum {
     DFGrassTip = 253,
     DFSnowCap = 254
 };
+
+// Shared joinery dimensions in metres. The glass backing lies behind
+// the projection plane, so only objects inside the room can cast.
+#define DFWindowX 3.57f
+#define DFWindowY 2.5895f
+#define DFWindowZ 4.696f
+#define DFPaneOffset .376f
+#define DFPanePitch .759f
+#define DFPaneHalfX .326f
+#define DFPaneHalfY .3405f

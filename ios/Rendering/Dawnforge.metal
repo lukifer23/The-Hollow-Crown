@@ -99,6 +99,7 @@ static inline float3 dfSettled(float4 color, constant U &u) {
 // the drawing with them as they move. Keep the distant painted silhouette.
 static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     int tag = int(a*255.0+.5);
+    if (tag == DFTapestry && u.mode.w > 0) return float4(p.x+p.z,-p.y,0,1);
     if (tag < DFFloor || tag > DFRoofZSnow || u.mode.w <= 0) return 0;
     float2 q = float2(p.x+p.z,-p.y);
     float reach = u.mode.w >= 3 ? 39 : u.mode.w >= 2 ? 29 : 17;
@@ -142,7 +143,7 @@ static inline float4 craftColor(float4 tint, Pattern pattern, texture2d<half> cr
         ink = (value.a-.012h)*half3(1.37h,1.19h,.72h) + value.g*.17h;
     } else {
         half4 value = craft.sample(tile,coord.xy,gradient2d(dx.xy,dy.xy)) - half(128.0/255.0);
-        if (tag == DFRug) {
+        if (tag == DFRug || tag==DFTapestry) {
             float2 threads = coord.xy*float2(29,36);
             float2 pitch = (abs(dx.xy)+abs(dy.xy))*float2(29,36);
             float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,pitch));
@@ -564,6 +565,7 @@ static inline float shadowTent(float3 light, float3 normal, float nl,
     float2 start = -1.+(2.-f)/lo-f, end = 1.+f/hi-f;
     float step = s.scale.w / s.motion.z;
     float2 slope = float2(dot(normal,s.x.xyz),-dot(normal,s.y.xyz))*s.scale.z;
+    if (s.motion.w > 0.) slope = normal.xy*float2(1,-1)*s.motion.w;
     slope *= step*nl/max(.12,nl*nl);
     float ref = light.z - step*mix(.86,.23,abs(nl));
     float2 a = float2(end.x,start.y), b = float2(start.x,end.y);
@@ -763,6 +765,7 @@ vertex ParticleOut particleV(const device DFParticle *sprites [[buffer(0)]],
 }
 fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[buffer(1)]],
                          depth2d<float> depth [[texture(1)]],
+                         depth2d<float> west [[texture(2)]], depth2d<float> east [[texture(4)]],
                          texture2d<half> grain [[texture(3)]], sampler tile [[sampler(3)]]) {
     float scene = cameraDepth(depth.sample(depthPoint,in.screen,level(0)),s);
     float z = in.shape.x, radius = in.shape.y;
@@ -793,6 +796,13 @@ fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[b
         float ring = length(float2(p.x,(p.y+.38)*3));
         float ripple = 1.-smoothstep(.04,.21,abs(ring-.21-.66*phase));
         mask = max(ripple,spray);
+    } else if (kind == DFDust) {
+        float3 at = s.eye.xyz+viewRay(in.screen,s)*z;
+        float3 q = lightPosition(at,s.shadow[int(phase)]);
+        float2 uv = q.xy*float2(.5,-.5)+.5;
+        float lit = phase < .5 ? west.sample_compare(shadowCompare,uv,q.z,level(0))
+                                : east.sample_compare(shadowCompare,uv,q.z,level(0));
+        mask = lit*saturate(1.-r2)*saturate(1.-r2);
     } else if (kind == DFSmoke) {
         // Eddies are sampled in the puff's own moving coordinates.
         float2 uv = p*.138 + float2(.31*phase,-.27*phase);
@@ -925,6 +935,153 @@ static inline float3 wetPath(float3 base, float3 p, float3 n, float3 view, float
     reflection *= (1.-.29*blocked);
     float3 puddle = mix(base*.85,reflection,.34+.53*fresnel);
     return mix(base,puddle,amount);
+}
+
+// Both shelters use the same old mill windows. Sample the valley through
+// slightly uneven glass. Perspective belongs to the eye and the leaded
+// border belongs to the pane, so they move independently as the player turns.
+static inline float3 throughGlass(float3 p, float3 view, constant DFLighting &s,
+                                 texture2d<half> ridges, texture2d<half> clouds, sampler tile) {
+    float day = s.local.w, storm = s.ambience.y, warm = s.detail.w;
+    bool door = p.z < 0;
+    float2 square = door ? float2(abs(p.x)-.18, abs(p.y-2.134)-.1775)
+                         : float2(abs(abs(p.x)-DFWindowX)-DFPaneOffset,
+                                  p.y-DFWindowY-DFPanePitch*clamp(round((p.y-DFWindowY)/DFPanePitch),-1.,1.));
+    float2 ratio = abs(square)/(door ? float2(.158,.1565) : float2(DFPaneHalfX,DFPaneHalfY));
+    float edge = smoothstep(.86,1.,max(ratio.x,ratio.y));
+    float3 ray = normalize(view);
+    float up = ray.y;
+    float horizon = 1.-smoothstep(.015,.57,up);
+    float3 tint = mix(float3(.46,.727,.928),float3(1.,.936,.731),horizon);
+    tint = mix(tint,float3(1.,.621,.35),warm*.56);
+    float3 sky = mix(float3(.075,.135,.331)+.12*horizon,tint,day);
+    sky = mix(sky,float3(.207,.235,.356)+day*float3(.465,.536,.525),storm*.8);
+    if (s.detail.x >= 2.) {
+        float2 wobble = float2(clouds.sample(tile,p.xy*.69,level(1.5)).rg)-.5;
+        up += wobble.y*.026;
+        float2 az = float2(.5+atan2(ray.x,ray.z)*.159154943+.003*wobble.x,
+                            clamp(.61-1.28*up,.015,.985));
+        float2 ridge = float2(ridges.sample(tile,az,level(1.35)).rg);
+        float height = saturate(ridge.x/max(.001,ridge.y));
+        float3 hills = mix(float3(.21,.325,.396),float3(.703,.762,.914),height);
+        hills = mix(hills,float3(1,.967,.903),smoothstep(.77-.23*s.weather.w,.9,height));
+        hills *= .28+.72*day;
+        float2 cloudUV = ray.xz/max(.115,up+.044)*float2(.158,.188)-s.eye.w*float2(.0036,.00145);
+        float cloud = float(clouds.sample(tile,cloudUV,level(1.5)).r);
+        sky += float3(.21,.15,.09)*smoothstep(.52,.69,cloud)*day;
+        sky = mix(sky,hills,ridge.y*.66);
+        sky += float3(1.,.81,.49)*powr(saturate(dot(ray,s.sun.xyz)),12.)*day*(1.-storm)*.6;
+        sky += .062*wobble.x;
+    }
+    float reflection = smoothstep(.83,.96,abs(ratio.x-.26*ratio.y));
+    float3 glass = sky+day*float3(.069,.068,.043)+float3(.032,.035,.04);
+    return glass*(1.-.23*edge)+float3(1.,.807,.491)*(.127*reflection+.044*(1.-day));
+}
+
+static inline float leadedOpening(float2 offset, float soft) {
+    float2 q = float2(abs(offset.x)-DFPaneOffset,
+                      offset.y-DFPanePitch*clamp(round(offset.y/DFPanePitch),-1.,1.));
+    float2 d = abs(q)-float2(DFPaneHalfX,DFPaneHalfY);
+    return 1.-smoothstep(-soft,soft,max(d.x,d.y));
+}
+
+static inline float paneLight(float3 p, float3 n, float facing, depth2d<float> west,
+                               depth2d<float> east, constant DFLighting &s) {
+    if (facing <= 0. || p.z > DFWindowZ) return 0;
+    float3 light = lightPosition(p,s.shadow[0]);
+    bool left = light.x*s.shadow[0].scale.z < DFWindowX;
+    if (!left) light = lightPosition(p,s.shadow[1]);
+    float2 metric = light.xy*s.shadow[0].scale.z;
+    if (abs(metric.x) > .81 || abs(metric.y) > 1.2) return 0;
+    float openness = leadedOpening(metric,.012+.091*light.z);
+    if (openness <= 0.) return 0;
+    float shade = left ? shadowTent(light,n,facing,west,s.shadow[0])
+                       : shadowTent(light,n,facing,east,s.shadow[1]);
+    return openness*(1.-shade)*facing;
+}
+
+// Clip the eye-to-surface segment against the actual window shaft first.
+// Only its short in-beam interval needs visibility samples. Furniture,
+// the player and the sill all use the same shadow depth as the receiver.
+static inline float airborne(float3 p, float3 eye, depth2d<float> lightMap,
+                             constant DFShadowView &window, int taps) {
+    float3 origin = lightPosition(eye,window);
+    float3 ray = lightPosition(p,window)-origin;
+    float3 inv = 1./(select(float3(.000001),ray,abs(ray)>.000001));
+    float2 extent = float2(.735,1.119)/window.scale.z;
+    float3 a = (float3(-extent,0.)-origin)*inv, b = (float3(extent,.93)-origin)*inv;
+    float3 far = max(a,b), near = min(a,b);
+    float lo = max(0.,max(max(near.x,near.y),near.z));
+    float hi = min(1.,min(min(far.x,far.y),far.z));
+    if (lo >= hi) return 0;
+    float step = (hi-lo)/float(taps);
+    float3 q = origin + ray*(lo+.5*step);
+    float sum = 0;
+    for (int k=0; k<taps; ++k, q+=ray*step) {
+        float2 uv = q.xy*float2(.5,-.5)+.5;
+        float lit = lightMap.sample_compare(shadowCompare,uv,q.z,level(0));
+        float density = leadedOpening(q.xy*window.scale.z,.155);
+        sum += lit*density*saturate(1.-1.59*q.z);
+    }
+    return step*sum;
+}
+static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view,
+                                 depth2d<float> west, depth2d<float> east,
+                                 constant DFLighting &s) {
+    float direct = s.sun.w;
+    float3 room = color * mix(float3(.635,.675,.859),float3(.857,.879,.955),s.local.w);
+    if (direct <= 0.) return room;
+    float nl = saturate(dot(s.sun.xyz,n));
+    float light = paneLight(p,n,nl,west,east,s);
+    float3 sun = mix(float3(1.,.851,.582),float3(1.,.612,.311),s.detail.w);
+    float3 along = normalize(view);
+    float sheen = powr(saturate(dot(reflect(along,n),s.sun.xyz)),14.);
+    float3 lit = (color*.44+(.41+.23*sheen)) * light;
+    int taps = s.detail.x>2.5 ? 5 : 3;
+    float air = airborne(p,s.eye.xyz,west,s.shadow[0],taps) + airborne(p,s.eye.xyz,east,s.shadow[1],taps);
+    float shaft = air*length(view)*(.051+.108*powr(saturate(dot(along,s.sun.xyz)),3.));
+    return room + (lit+shaft)*direct*sun*(1.-.47*saturate(room));
+}
+
+// Keep the shelter's oblique shadows and volumetric beam out of the
+// field shader. This variant needs neither open-air reflections nor fog.
+fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
+                        depth2d<float> depth [[texture(1)]], depth2d<float> west [[texture(2)]],
+                        depth2d<float> east [[texture(3)]], texture2d<half> clouds [[texture(4)]],
+                        texture2d<half> ridges [[texture(5)]], sampler tile [[sampler(4)]],
+                        sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
+    float2 size = float2(depth.get_width(),depth.get_height());
+    float2 uv = (floor(in.uv*size)+.5)/size;
+    float z = depth.sample(depthPoint,uv,level(0));
+    half4 source = half4(scene.sample(smp,in.uv,level(0)));
+    half3 color = edgeFilter(in.uv,source.rgb,scene,smp);
+    if (z >= .999995 || source.a <= .03h) return half4(color,1);
+    float distance = cameraDepth(z,s);
+    float3 ray = viewRay(uv,s), view = ray*distance, p = view+s.eye.xyz;
+    int tag = int(scene.sample(depthPoint,uv,level(0)).a*255.+.5);
+    if (tag==DFLeadedGlass) return half4(half3(throughGlass(p,view,s,ridges,clouds,tile)),1);
+    float3 n = surfaceNormal(uv,distance,ray,depth,s);
+    float occ = s.detail.x>=2 ? contactShade(uv,view,n,distance,depth,s) : 0;
+    float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y);
+    if (tag>=DFCloth && tag<=DFJewel)
+        graded = finishGear(tag,graded,n,view,0,s);
+    if (tag==DFGlaze) {
+        // Two broad porcelain highlights follow the actual lamps and
+        // the windows as the observer walks around a curved vessel.
+        float3 reflected = reflect(normalize(view),n);
+        float sky = powr(saturate(dot(reflected,s.sun.xyz)),31.)*s.local.w;
+        float warm = 0;
+        for (int i=0; i<int(s.local.x); i++) {
+            float3 delta = s.lights[i].center.xyz-p;
+            float gloss = powr(saturate(dot(normalize(delta),reflected)),26.);
+            warm += gloss*.67/(1.+dot(delta,delta)*.137);
+        }
+        graded += float3(.55,.65,.715)*sky+float3(.92,.684,.377)*warm;
+    }
+    graded = shelterLight(graded,p,n,view,west,east,s);
+    if (s.local.x>0)
+        graded = bounce(graded,p,n,uv,distance,depth,s);
+    return half4(mix(color,half3(graded),source.a),1);
 }
 
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],

@@ -2,6 +2,9 @@
 #include "room.h"
 #include "memories.h"
 #include "conversations.h"
+#if defined(__APPLE__)
+#include "DFHearth.h"
+#endif
 
 // The Kettle and the cottage were built from the same dismantled mill.
 // Shared joinery, but the Kettle has a pantry and an open stone chimney.
@@ -27,6 +30,20 @@ static void lantern(int j, float z) {
 #endif
     taper(x, 3.14, z, .33, .087, .235, 6, IRON);
     taper(x, 2.47, z, .143, .279, .147, 6, IRON);
+#if defined(__APPLE__)
+    int cage = nv;
+    for (int i=0; i<6; ++i) {
+        float a = i*1.04719755f;
+        float c = cosf(a), s = sinf(a);
+        limb((V){x+.248f*c,2.595f,z+.248f*s},(V){x+.196f*c,3.144f,z+.196f*s},
+             .014f,.011f,5,0x9a542f);
+    }
+    taper(x,2.601f,z,.27f,.268f,.031f,12,BRASS);
+    taper(x,3.115f,z,.219f,.224f,.031f,12,BRASS);
+    taper(x,2.385f,z,.041f,.085f,.1f,8,BRASS);
+    taper(x,3.342f,z,.119f,.099f,.061f,8,BRASS);
+    appleMaterial(cage,DFBrass);
+#endif
 }
 
 static void carpentry(bool home) {
@@ -119,26 +136,71 @@ static void carpentry(bool home) {
     appleMaterial(door,DFPost);
 #endif
     box3(0, 1.74, -4.65, .451, .81, .061, IRON);
+#if defined(__APPLE__)
+    int doorGlass = nv;
+#endif
     for (int i = -1; i <= 1; i += 2)
         for (int k = 0; k < 2; k++)
             box3(i * .18, 1.80 + k * .355f, -4.565, .158, .313, .058, 0xffd979);
+#if defined(__APPLE__)
+    appleMaterial(doorGlass, DFLeadedGlass);
+    int fittings = nv;
+    for (int j=-1;j<=1;j+=2) {
+        for (int k=0;k<2;k++) {
+            for (int q=0;q<3;q++) {
+                V pin = {j*(.865f-.295f*q),.405f+2.36f*k,-4.62f};
+                limb(pin,(V){pin.x,pin.y,-4.587f},.036,.027,8,0xc8864a);
+            }
+        }
+    }
+    box3(.7,1.109f,-4.674f,.107f,.355f,.024f,0xa36131);
+    limb((V){.7f,1.295f,-4.658f},(V){.7f,1.295f,-4.497f},.048,.064,10,BRASS);
+    limb((V){.7f,1.295f,-4.499f},(V){.7f,1.295f,-4.403f},.088,.045,10,BRASS);
+    appleMaterial(fittings,DFBrass);
+#endif
     for (int k = 0; k < 2; k++)
         box3(0, .34 + k * 2.36, -4.684, .94, .13, .06, IRON);
+#if !defined(__APPLE__)
     box3(.7, 1.21, -4.616, .084, .16, .064, BRASS);
+#endif
 
     Color frame = home ? 0x35666a : 0x852837;
     for (int j = -1; j <= 1; j += 2) {
+#if defined(__APPLE__)
+        float x = j * DFWindowX;
+#else
         float x = j * 3.57f;
+#endif
         box3(x, 1.35, 4.871, .862, 2.55, .112, POST);
         for (int k = -1; k <= 1; k += 2) {
+#if defined(__APPLE__)
+            int panes = nv;
+            for (int n=-1; n<=1; ++n)
+                box3(x+k*DFPaneOffset,DFWindowY+n*DFPanePitch-DFPaneHalfY,DFWindowZ+.042f,
+                     DFPaneHalfX,2*DFPaneHalfY,.032f,0xfff6c3);
+            appleMaterial(panes,DFLeadedGlass);
+            int edge = nv;
+            box3(x+k*.733f,1.468f,4.708f,.025f,2.247f,.046f,BRASS);
+            appleMaterial(edge,DFBrass);
+#else
             for (int n = 0; n < 3; n++)
                 box3(x + k * .376f, 1.49 + n * .759f, 4.738, .326, .681, .032,
                      n == 0   ? 0xffc46b
                      : n == 1 ? 0xffe397
                               : 0xfff6c3);
+#endif
             box3(x + k * .891f, 1.43, 4.63, .137, 2.59, .121, frame);
             box3(x + k * .891f, 1.92, 4.627, .147, .115, .134, BRASS);
         }
+#if defined(__APPLE__)
+        int lattice = nv;
+        box3(x,1.48f,4.716f,.04f,2.223f,.033f,POST);
+        for (int n=-1;n<=1;n+=2)
+            box3(x,DFWindowY+n*DFPanePitch*.5f-.03f,4.715f,.702f,.06f,.046f,POST);
+        box3(x,1.408f,4.743f,1.1f,.055f,.33f,0xefac5a);
+        box3(x,3.828f,4.698f,1.036f,.062f,.141f,0x9a522a);
+        appleMaterial(lattice,DFBeam);
+#endif
         box3(x, 1.29, 4.748, 1.061, .139, .286, PINE);
         box3(x, 3.92, 4.734, 1.09, .128, .217, POST);
         for (int k = -2; k <= 2; k++)
@@ -148,10 +210,14 @@ static void carpentry(bool home) {
 }
 
 static void jug(float x, float y, float z, float r, Color c) {
+#if defined(__APPLE__)
+    dfEarthenware(x,y,z,r,c);
+#else
     taper(x, y, z, r * .63, r, r * .94, 7, c);
     taper(x, y + r * .94, z, r, r * .46, r * .73, 7, c);
     taper(x, y + r * 1.67, z, r * .46, r * .47, .59 * r, 7, c);
     taper(x, y + r * 2.26, z, r * .6, r * .62, .24 * r, 7, BRASS);
+#endif
 }
 static void hearth(void) {
     // Recessed flue, iron rack, rope and suspended copper pot.
@@ -186,10 +252,14 @@ static void hearth(void) {
     }
     box3(0, 1.808, 2.741, .043, .5, .048, IRON);
     box3(0, 2.23, 3.193, .079, .122, .519, IRON);
+#if defined(__APPLE__)
+    dfCopperPot();
+#else
     taper(0, .655, 2.741, .28, .51, .24, 10, 0x883324);
     taper(0, .895, 2.741, .51, .44, .341, 10, 0xcb6032);
     taper(0, 1.202, 2.741, .493, .497, .075, 10, BRASS);
     taper(0, 1.277, 2.741, .402, .402, .012, 10, 0x88281d);
+#endif
     // Copper sunrise above the mantel
     limb((V){0, 3.586, 3.881}, (V){0, 3.586, 3.278}, .72, .72, 12, POST);
     limb((V){0, 3.586, 3.277}, (V){0, 3.586, 3.205}, .55, .48, 12, BRASS);
@@ -201,13 +271,23 @@ static void hearth(void) {
 }
 
 static void table(float x, float z) {
+#if defined(__APPLE__)
+    int top = nv;
+#endif
     box3(x, .887, z, .713, .126, 1.291, PINE);
+#if defined(__APPLE__)
+    dfSurfaceFinish(top,false);
+#endif
     for (int j = -1; j <= 1; j += 2) {
         for (int k = -1; k <= 1; k += 2) {
             box3(x + j * .588f, 0, z + k * 1.169f, .062, .902, .074, BEAM);
             float u = x + j * 1.119f, v = z + k * .617f;
+#if defined(__APPLE__)
+            dfStool(u,v);
+#else
             taper(u, 0, v, .159, .127, .533, 5, POST);
             taper(u, .51, v, .349, .34, .11, 8, PINE);
+#endif
         }
     }
     box3(x, 1.016, z, .71, .014, .283, 0x984045);
@@ -240,14 +320,25 @@ static void cottage(void) {
     box3(-3, .16, 2, 1, .418, 1.65, BEAM);
     box3(-3, .52, 2, .974, .272, 1.588, 0xf4d4a5);
     box3(-3, .37, 3.567, .935, .953, .084, BEAM);
+#if defined(__APPLE__)
+    dfBolster();
+    int doors = nv;
+#else
     box3(-3, .771, 3.142, .703, .193, .302, 0xffdfb3);
+#endif
     // The cupboard has a lower door and a row of blue tea jars.
     box3(3, 0, 2.152, .774, 2.2, .307, POST);
     for (int j = -1; j <= 1; j += 2) {
         box3(3 + .331 * j, .129, 1.827, .313, 1.013, .133, 0xbe6238);
         box3(3 + .331 * j, .214, 1.669, .221, .807, .04, 0x9c4725);
+#if !defined(__APPLE__)
         box3(3 + .107 * j, .812, 1.618, .044, .071, .044, BRASS);
+#endif
     }
+#if defined(__APPLE__)
+    appleMaterial(doors,DFPost);
+    for (int j=-1;j<=1;j+=2) dfPull(3+.132f*j,.845f,1.698f);
+#endif
     for (int i = 0; i < 3; ++i) {
         box3(3, 1.176 + i * .492, 2, .819, .092, .503, PINE);
         if (i < 2)
@@ -371,8 +462,15 @@ void shelter(int area) {
         carpet(false, 0x892c40, 0xe7a44f);
         for (int j = -1; j <= 1; j += 2) {
             float x = j * 3.615f;
+#if defined(__APPLE__)
+            int joinery = nv;
+#endif
             box3(x, 0, 4.392, 1.118, .953, .476, BEAM);
             box3(x, .948, 4.392, 1.142, .142, .515, PINE);
+#if defined(__APPLE__)
+            dfSurfaceFinish(joinery,false);
+            dfPress(x);
+#endif
             for (int k = -2; k <= 2; k++)
                 jug(x + .425 * k, 1.09, 4.281, .184 + (k % 2) * .044, k % 2 ? 0xb64e2c : 0x2b666d);
         }
@@ -420,7 +518,11 @@ void furnishings(const Game *g) {
 #if defined(__APPLE__)
         dfFXFlame(0,.72f,2.85f,1.15f,0xff7e31,renderPose(g)*DT);
 #endif
-        flames(renderPose(g) * DT);
+#if defined(__APPLE__)
+        if (appleDisplay.quality>=2) dfKindling(renderPose(g)*DT);
+        else
+#endif
+            flames(renderPose(g) * DT);
         return;
     }
     nookFurniture(g);
@@ -442,6 +544,9 @@ void furnishings(const Game *g) {
         {0x225a63, 0xffce85}, {0xb43845, 0xffb445}, {0x513e79, 0x9bf9ee}, {0x697932, 0xffbe9e}};
     Color cloth = dyes[n.fabric][0], edge = dyes[n.fabric][1];
     carpet(true, cloth, edge);
+#if defined(__APPLE__)
+    int linen = nv;
+#endif
     box3(-3, .572, 1.626, .974, .285, 1.154, cloth);
     for (int k = -1; k <= 1; k += 2)
         box3(-3, .592, 1.626 + k * .853, .984, .279, .086, edge);
@@ -451,6 +556,11 @@ void furnishings(const Game *g) {
     if (threadsTied(&g->p)) // Mabel's blanket, folded over the end. Eight ends of wool.
         for (int i = 0; i < THREADS; i++)
             box3(-3, .862f, .54f + .1f * i, 1.01f, .05f + .008f * (i % 2), .05f, threadWool[i]);
+#if defined(__APPLE__)
+    if (appleDisplay.quality>=2) dfCoverlet(cloth,edge);
+    dfSurfaceFinish(linen,true);
+    int hanging = nv;
+#endif
     box3(0, .641, 4.679, .72, 1.885, .042, cloth);
     for (int k = -1; k <= 1; k += 2) {
         box3(.612 * k, .642, 4.627, .036, 1.881, .02, edge);
@@ -474,6 +584,9 @@ void furnishings(const Game *g) {
         limb((V){0, 1.615, 4.601}, (V){0, 1.615, 4.584}, .15, .15, 8,
              n.emblem == 3 ? 0xffffff : 0xde7143);
     }
+#if defined(__APPLE__)
+    appleMaterial(hanging,DFTapestry);
+#endif
     for (int j = -1; j <= 1; j += 2) {
         for (int k = 0; k < 3; k++) {
             float x = j * (1.667f + k * .913f);

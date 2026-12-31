@@ -495,6 +495,48 @@ static void checkPantry(void) {
     puts("PASS inn quotes, inventory, refused and successful pantry transfers");
 }
 
+// Advance only a copy of the actual earned journey. Keep the camera,
+// furnishings and animation identical, and use the real day/season rules.
+static void sunlight(void) {
+    static Game room;
+    const int hours[] = {9,12,16,19,23};
+    const char *names[] = {"morning","noon","afternoon","dusk","night"};
+    const int w = 2034, h = 1398;
+    dfHostSetSurfaceSize(678,466,w,h,3,93,0,0,20);
+    dfHostConfigureDisplay(60,2);
+    Save save = g->p;
+    unsigned char *pixels = malloc((size_t)w*h*4);
+    assert(pixels);
+    unsigned long total[5] = {0};
+    for (int i=0; i<COUNT(hours); ++i) {
+        room = *g;
+        int tick = (hours[i]-6)*60*MINUTE_TICKS;
+        passTime(&room.p,(tick+DAY_TICKS-room.p.clock)%DAY_TICKS);
+        assert(localMinute(&room.p)==hours[i]*60);
+        assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&room,g));
+        dfGLDrain();
+        DFMetalMetrics m = dfMetalMetrics();
+        assert(!m.skyDraws && !m.precipitation);
+        if (hours[i]==23)
+            assert(!m.shadowLevels && !m.shadowDraws && !m.shadowSize && m.particles<=4);
+        if (hours[i]==12)
+            assert(m.shadowLevels==2 && m.shadowDraws && m.shadowSize==1024 && m.particles>4);
+        assert(dfMetalReadBGRA(pixels,w,h));
+        for (int y=h/5; y<4*h/5; ++y) for (int x=0; x<w; ++x)
+            total[i] += pixels[4*(y*w+x)+1];
+        char file[32];
+        snprintf(file,sizeof file,"cottage-%s",names[i]);
+        saveFrame(file);
+        printf("Indoor %s, %u layers, %u particles, green sum %lu\n",names[i],m.shadowLevels,m.particles,total[i]);
+    }
+    assert(total[1] > total[4] + total[4]/10);
+    free(pixels);
+    assert(!memcmp(&save,&g->p,sizeof save));
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    dfHostConfigureDisplay(60,3);
+    puts("PASS indoor light over five hours, thermal limits, night cut and unchanged save");
+}
+
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -508,12 +550,16 @@ static void navigation(void) {
         draw();
         DFMetalMetrics m = dfMetalMetrics();
         printf("Cottage preset %d lights %u particles %u\n",quality,m.localLights,m.particles);
-        assert(!m.shadowLevels && !m.shadowDraws && !m.shadowSize);
+        assert(m.shadowLevels==(quality>=2 ? 2 : 0));
+        assert(m.shadowSize==(quality==3 ? 1536 : quality==2 ? 1024 : 0));
+        assert((m.shadowDraws>0)==(quality>=2));
         assert(!m.precipitation && !m.skyDraws);
         assert(m.localLights <= 2u*quality && m.localLights <= DFLightLimit);
         assert((quality > 0) == (m.localLights > 0));
-        assert(m.particles > 0 && m.particles <= 4 && m.particles <= DFEffectCapacity);
+        assert(m.particles > 0 && m.particles <= DFEffectCapacity);
+        assert(quality>=2 ? m.particles>4 : m.particles<=4);
     }
+    sunlight();
     g->opt.res = previous;
     draw();
     action(START);

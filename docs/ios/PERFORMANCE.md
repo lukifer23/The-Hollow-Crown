@@ -312,3 +312,23 @@ with nonzero samples and frames with channel separation. It records
 queue starts, errors, worst mix time and refill gaps longer than the
 entire source queue. A long interval merits investigation. Callback
 batching and the route's own buffering can affect these measurements.
+
+## Window light and richer rooms
+
+Fourteen matched views of the cottage and Copper Kettle, 90 warmed
+pictures at each setting on the development Mac. Each value in the
+last two columns is the largest of the 14 per-view measurements.
+
+| Preset and world | Kettle triangles | Kettle median GPU ms | Max median GPU ms | Max p95 GPU ms |
+|---|---:|---:|---:|---:|
+| High 2034 × 1398 before | 9,044 | 0.990 | 1.038 | 2.088 |
+| High with mill windows | 18,922 | 1.214 | 1.257 | 1.750 |
+| Ultra 2288 × 1573 before | 10,472 | 1.417 | 1.477 | 2.096 |
+| Ultra with mill windows | 20,402 | 1.705 | 1.779 | 2.325 |
+
+The Kettle retained eight scene draw calls. The extra window shadows
+use the two existing sun maps. The resident geometry for nine pinned
+rooms grew from 2,407 to 2,890 KiB. The new shader has a separate Metal
+pipeline so open country and water never evaluate the window code.
+The p95 measurements include normal Mac scheduling variance. Repeat
+this comparison on the phone to establish the cost on its GPU.

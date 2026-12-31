@@ -35,7 +35,7 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 villages, lighting, weather, touch activities and menus. High and Ultra
 use the enhanced sky, grass, puddles and two shadow ranges. The terrain
 and characters animate at the display rate while gameplay ticks at 60 Hz.
-For rain, a parry and a walk, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
+For rain, a parry, a walk and the hearth, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
 
 The compact phone now runs all five UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,
@@ -60,6 +60,11 @@ checks that the paused image stays still while game input continues.
 Supplies now uses tap and scroll. Try a quick item and check Gear on
 returning to the world. At a market, selecting a different row clears
 the last receipt. Confirm the price with Buy one or Sell one.
+
+Look at the windows in Hillside cottage and the Copper Kettle. On
+High and Ultra, furnishings cast shadows across shafts of sunlight.
+Try a morning visit and an evening visit. The [indoor captures](gallery/README.md#through-the-mill-windows)
+compare both rooms and the view through Scout's windows after dark.
 
 In the Copper Kettle, stand beside the fire and turn the camera. Crackling
 follows the fireplace. UI signals and music stay centered. The simulator
