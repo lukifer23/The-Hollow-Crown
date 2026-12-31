@@ -7,7 +7,7 @@ Read first: `docs/HANDOFF.md` (current state), `docs/ROADMAP.md` (order), `docs/
 ## Build and check
 
 * `./build.sh desktop`, `./build.sh tekko`. Builds share a lock. Don't run two at once.
-* One rule check: `build/adventure DIR checkN` (0 to 157). One journey: `build/adventure DIR name`. Save faults: `build/failures DIR`.
+* One rule check: `build/adventure DIR checkN` (0 to 158). One journey: `build/adventure DIR name`. Save faults: `build/failures DIR`.
 * `python3 tests/action.py` and `python3 tests/docs.py` after changing the schedule or any page.
 * Release: `CHECK_SEED=<a new number> ./build.sh check-release`, then the package. About 23 minutes. Don't edit the tree while it runs.
 * Recordings follow the test binary. Any change to code or tests means recording again.

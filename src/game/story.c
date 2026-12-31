@@ -236,6 +236,10 @@ void interact(Game *g, int i) {
     }
     if (p->riding)
         dismount(g);
+    if (i >= FIRST_MILE) {
+        milestoneVisit(g, i);
+        return;
+    }
     if (i == POND_LINE) { // The same river, by way of a pipe
         cast(g);
         return;

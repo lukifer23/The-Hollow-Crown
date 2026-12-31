@@ -520,6 +520,7 @@ static void (*const checks[])(void) = {
     lampChecks,
     postRoadChecks,
     ruinChecks,
+    milestoneChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -716,6 +717,8 @@ int main(int argc, char **argv) {
         listTrips();
     } else if (!strncmp(argv[2], "check", 5))
         runCheck(atoi(argv[2] + 5));
+    else if (!strcmp(argv[2], "roadside"))
+        roadsideSurvey();
     else if (!strcmp(argv[2], "bounties"))
         bountiesWalk();
     else if (!strcmp(argv[2], "feel"))

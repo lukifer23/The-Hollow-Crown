@@ -1468,7 +1468,11 @@ enum {
     TURN_GOOSE, TURN_BELL, TURN_CHALLENGE, TURN_BARROW,
     GOOSE_TABLE, KETTLE_BOX, ROADHOUSE_BOX,
     POND_LINE, // In the garden, once Talla's dug it
-    LAST_SITE = POND_LINE,
+    STOP_RICK, STOP_OAT_REST, STOP_LOGS, STOP_WASH, STOP_SKEPS, STOP_FORD_WALL, STOP_WIND_SEAT, // By the road. See milestones.h
+    STOP_HIGH_LOGS, STOP_FALL_REST, STOP_FALL_NETS, STOP_BOAT, STOP_CLAMP, STOP_RIDGE_WALL, STOP_PANS,
+    STOP_WINCH_CART, STOP_WICK_REST, STOP_GULL_NETS, STOP_SALT_WASH, STOP_OX_CART, STOP_PASS_REST, STOP_NOTCH_SEAT,
+    FIRST_MILE = STOP_RICK, LAST_MILE = STOP_NOTCH_SEAT,
+    LAST_SITE = LAST_MILE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -3052,6 +3056,7 @@ float roadEnd(const Save *p);
 bool officeSolid(float x, float z, float r, float height);
 bool roadSolid(float x, float z, float r, float height);
 bool roadBlocks(const Save *p, int area, float x, float z, float r);
+#include "milestones.h"
 bool postSiteOpen(const Save *p, int site);
 int nextLetter(const Save *p);
 const Chapter *postChapter(const Save *p);

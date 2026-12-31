@@ -263,6 +263,8 @@ void cottageRooms(void);
 void inviteJuniper(void);
 void hillsideChecks(void);
 void ruinChecks(void);
+float roadsideSurvey(void);
+void milestoneChecks(void);
 void housemateWalk(void);
 void housemateChecks(void);
 void tradesWalk(void);

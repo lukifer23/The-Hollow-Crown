@@ -84,7 +84,7 @@ bool otherOccupants(const Game *g, int area, float x, float z, float radius) {
         return true;
     if (g && area == FIELD && (cottageBlocks(&g->p, x, z, radius) || byCounter(&g->p, x, z, radius, 0)))
         return true;
-    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius) || outingBlocks(&g->p, area, x, z, radius) || roadBlocks(&g->p, area, x, z, radius) || warmBlocks(g, area, x, z, radius) || kindBlocks(g, area, x, z, radius)))
+    if (g && (companyBlocks(&g->p, area, x, z, radius) || clubBlocks(&g->p, area, x, z, radius) || snowmanBlocks(&g->p, area, x, z, radius) || outingBlocks(&g->p, area, x, z, radius) || roadBlocks(&g->p, area, x, z, radius) || milestoneBlocks(&g->p, area, x, z, radius) || warmBlocks(g, area, x, z, radius) || kindBlocks(g, area, x, z, radius)))
         return true;
     return g && companyAt(&g->p, area, x, z, radius);
 }

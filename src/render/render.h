@@ -60,6 +60,7 @@ bool proofWork(void);
 bool proofMap(void);
 bool proofTracks(void);
 void roadLife(const Game *g);
+void milestoneScene(const Game *g); // By the long empty stretches
 void neighborScene(const Game *g);
 void neighborLens(const Game *g);
 void ivisFrames(const Game *g);
