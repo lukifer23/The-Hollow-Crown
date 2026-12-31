@@ -282,6 +282,17 @@ history once. When a display cadence skips the tick boundary, the next
 sample measures the elapsed fraction from the last available pose. These
 buffers are transient and clear when the renderer shuts down.
 
+## Conversations
+
+`DFConversation.c` fits the conversation card to the message, optional
+receipt, real responses and safe width. It obtains questions, story
+ownership, speaker names and available services from the game. Question
+and memory rows select and ask in a single tap. At the two craft choices
+a tap selects only the design. The game handles confirmation separately.
+Safe text advances use the same rectangle as the reading element, and both
+ends of a tap must be inside it. The controller still uses the original
+conversation screens.
+
 ## Touch panels and chart coordinates
 
 `DFGameHost` fits a 640 × 480 reference page inside the UIKit safe area.

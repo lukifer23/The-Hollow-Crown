@@ -977,6 +977,12 @@ void hud(Game *g) {
         label(472,425,0,GOLD,"A   Close");
         break;
     case TALK:
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfConversation(g);
+            break;
+        }
+#endif
         if (g->stories.mode >= QUESTIONS) {
             questionsPanel(g);
             break;

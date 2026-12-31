@@ -220,6 +220,11 @@ static bool localPoint(double *x, double *y) {
 int dfHostHit(double x, double y) {
     return localPoint(&x, &y) ? dfNavHit(x,y)+1 : 0;
 }
+int dfHostReadingTap(double x,double y) {
+    if (!localPoint(&x,&y) || g.page!=TALK || !appleDisplay.tapReading) return 0;
+    DFPrompt f=appleDisplay.readingFrame;
+    return x>=f.x && x<f.x+f.w && y>=f.y && y<f.y+f.h;
+}
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
 }

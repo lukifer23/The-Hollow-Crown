@@ -32,3 +32,5 @@ void dfFinery(const Game *g,const char *const who[],const int marks[]);
 void dfFooterButton(int width,int index,int count,const char *text,int command);
 void dfMoney(const Game *g);
 void dfPantry(const Game *g);
+void dfConversation(const Game *g);
+int dfPatchGlyph(int index);

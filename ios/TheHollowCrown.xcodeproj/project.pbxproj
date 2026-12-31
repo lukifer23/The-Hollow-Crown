@@ -394,6 +394,7 @@
 		96D9F4747125722A2D63A2C8 /* isleplan.c in Sources */ = {isa = PBXBuildFile; fileRef = B7798F1A1A46AD27D85B6BD0 /* isleplan.c */; };
 		9705AEECF1FBBFE833FFEA87 /* emberplan.c in Sources */ = {isa = PBXBuildFile; fileRef = D1CC8C8D51C5D4BA4C2A909E /* emberplan.c */; };
 		9716ABE12C968A3654F4137C /* convoy.c in Sources */ = {isa = PBXBuildFile; fileRef = 8A2DCF131F5186CC4B7AEA16 /* convoy.c */; };
+		983BD117A693412F3559ECE6 /* DFConversation.c in Sources */ = {isa = PBXBuildFile; fileRef = A75F39F41D2DECBC894E03C9 /* DFConversation.c */; };
 		984F23B7B1DE8F6811A2D079 /* breakfast.c in Sources */ = {isa = PBXBuildFile; fileRef = 7F9D8743EEABDCF8159F753C /* breakfast.c */; };
 		98CA0F497E11D5C2338327DC /* DFInput.c in Sources */ = {isa = PBXBuildFile; fileRef = DC4040E1A3BF6E2E730C1A8C /* DFInput.c */; };
 		9905A54F551FD93066108B4F /* wilds.c in Sources */ = {isa = PBXBuildFile; fileRef = 6D7DBF3346CAC53841260364 /* wilds.c */; };
@@ -1086,6 +1087,7 @@
 		A691792E8179E6FD10F8A646 /* housemate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = housemate.c; sourceTree = "<group>"; };
 		A6BF0ED75C625EEE472C281A /* choir.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = choir.c; sourceTree = "<group>"; };
 		A75124580381C89439830D36 /* islands.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = islands.c; sourceTree = "<group>"; };
+		A75F39F41D2DECBC894E03C9 /* DFConversation.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFConversation.c; sourceTree = "<group>"; };
 		A76ED2E03AFFE52152ED9F95 /* glass.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = glass.c; sourceTree = "<group>"; };
 		A78A1F2FE8AF14C5A59AC420 /* yardbook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = yardbook.c; sourceTree = "<group>"; };
 		A7C2442FCD96378F5D677C6A /* wire.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = wire.c; sourceTree = "<group>"; };
@@ -1760,6 +1762,7 @@
 				1CB9B04BF6BDA29E476FA861 /* DFAccounts.c */,
 				AD0B4A17801152CA25344E76 /* DFBook.c */,
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
+				A75F39F41D2DECBC894E03C9 /* DFConversation.c */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
 				B1CF2DBBAD3348BDEC467CEF /* DFHearth.c */,
 				49E87B075353762C2667D77A /* DFMapPanels.c */,
@@ -2285,6 +2288,7 @@
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
 				B397F217F6D3EFDE2274D468 /* DFBook.c in Sources */,
 				E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */,
+				983BD117A693412F3559ECE6 /* DFConversation.c in Sources */,
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,
 				6652BE4795908578A6A2FFD9 /* DFHearth.c in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,

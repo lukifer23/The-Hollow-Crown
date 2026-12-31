@@ -135,6 +135,11 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"X tests the turn.","Tap Test to check."},
         {"press Y for Supplies. Press Y again to cook.","tap Supplies, then Cook."},
         {"Press X for Ideas","Tap Ideas"}, {"press X for Ideas","tap Ideas"},
+        {"crooked Y.","crooked Y."}, // Una is talking about handwriting.
+        {"Start pauses. Check your kit with Y.","Tap Pause during a bout. Tap Kit to check your gear."},
+        {"Start pauses or lets you leave.","Tap Pause to rest or leave."},
+        {"Try A to still the flood, Y for a wider opening, R for roots",
+         "Try Frost to still the flood, Glow for a wider opening, Grow for roots"},
         {"L1 Guard","Guard"}, {"L Guard now!","Guard now!"},
         {"Press Y to compare","Tap Details to compare"}, {"Press Y for the list","Tap Details for the list"},
         {"Press R1.", "Tap Questions."}, {"press R1.", "tap Questions."},

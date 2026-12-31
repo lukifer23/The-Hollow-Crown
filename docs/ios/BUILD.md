@@ -74,7 +74,11 @@ in its own directory. Omit `REVIEW_MARKS` for all pictures in the named
 journeys. The default quality follows the save. Set `REVIEW_QUALITY` to
 0, 1, 2 or 3 for a forced preset. Add `REVIEW_INSETS=279,0,0,60` to test
 an asymmetric safe area. Values are left, top, right and bottom in
-pixels at the specified drawable size.
+pixels at the specified drawable size. Set `REVIEW_SCALE` to the number of
+drawable pixels per point when checking touch sizes. It defaults to one.
+For example, `REVIEW_SCALE=3` with that inset and a 2034 × 1398 image
+reproduces the open Duo point layout. The `quilt`, `social` and `buttonline`
+pilots exercise story cards, questions and both design choices.
 
 ```sh
 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_DIR=build/village \

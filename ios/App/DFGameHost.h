@@ -64,6 +64,7 @@ enum { DFVitals, DFObjective, DFReading, DFChart, DFReadoutCount };
 int dfHostReadout(int kind, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
+int dfHostReadingTap(double x, double y);
 int dfHostPress(double x, double y);
 int dfHostScrub(int hit, double x);
 int dfHostSliderPercent(int hit);

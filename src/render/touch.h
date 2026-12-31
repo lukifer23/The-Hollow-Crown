@@ -38,6 +38,7 @@ typedef struct {
     int count, page;
     char vitals[144], objective[164], reading[1536], chart[96];
     DFPrompt readingFrame;
+    bool tapReading;
     DFMirrorState mirror;
     // Borrowed only during the draw of an interpolated gameplay step.
     struct { const Game *source; int cells, rows; bool prepared; } paging;
@@ -129,6 +130,7 @@ static inline void touchReset(void) {
     appleDisplay.panelWidth = 0;
     appleDisplay.count = 0;
     appleDisplay.atlas.scale = 0;
+    appleDisplay.tapReading = false;
     appleDisplay.atlas.right = 380;
     appleDisplay.vitals[0] = appleDisplay.objective[0] = appleDisplay.reading[0] = appleDisplay.chart[0] = 0;
 }

@@ -3,6 +3,8 @@
 #include "platform.h"
 #include "render.h"
 #include "room.h"
+#include "memories.h"
+#include "conversations.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
@@ -28,6 +30,7 @@ static const char *directory, *selection;
 static FILE *report;
 static bool shots, audit, checkedPlaces;
 static size_t peakMetal;
+static double leftEdge,topEdge,rightEdge,bottomEdge;
 static int repetitions, repeatCheck, fixedPictures;
 enum { SettleFrames = 40, BenchWarmup = 10 };
 static unsigned char *baseline;
@@ -438,9 +441,95 @@ static bool selectJob(Game *play) {
     printf("PASS repair quotes, guided to %s with %d coins intact\n",repairs[job].name,purse);
     return true;
 }
+static bool separate(DFMenuItem a,DFMenuItem b) {
+    return a.x+a.w<=b.x+.001 || b.x+b.w<=a.x+.001 || a.y+a.h<=b.y+.001 || b.y+b.h<=a.y+.001;
+}
+static bool inSafeArea(DFMenuItem r) {
+    return r.name && *r.name && r.x+.001>=leftEdge && r.x+r.w<=rightEdge+.001 &&
+           r.y+.001>=topEdge && r.y+r.h<=bottomEdge+.001;
+}
+static bool checkConversation(const Game *g) {
+    DFMenuItem text;
+    if (!dfHostReadout(DFReading,&text) || !inSafeArea(text) || !appleDisplay.count) return false;
+    if (dfHostReadingTap(text.x+text.w*.5,text.y+text.h*.5)!=appleDisplay.tapReading) return false;
+    if ((g->stories.mode==TABLE_INVITE || teaChoice(g) || tableChoice(g) ||
+         (!g->stories.mode && (g->dialog==TRADER || g->dialog==INNKEEPER ||
+                               (g->dialog==WICK && g->p.secondFire)))) &&
+         appleDisplay.tapReading) return false;
+    for (int k=0;k<appleDisplay.count;k++) {
+        DFMenuItem item;
+        if (!dfHostMenuItem(k,&item) || !inSafeArea(item) || !separate(text,item) ||
+            item.w<43.99 || item.h<43.99 ||
+            dfHostHit(item.x+.5*item.w,item.y+.5*item.h)!=k+1) return false;
+        for (int j=0;j<k;j++) {
+            DFMenuItem other;
+            if (!dfHostMenuItem(j,&other) || !separate(item,other)) return false;
+        }
+    }
+    return true;
+}
+
+// Input from a sampled pilot scene runs on its own copy of Game. A
+// successful choice must change the real conversation and save fields.
+static bool asked, stitched, stamped, painted;
+static bool askSpeaker(Game *play) {
+    int slot=appleDisplay.list.first+appleDisplay.list.rows-1;
+    if (!puzzleTap(play,TOUCH_STORY,slot,A) || play->stories.mode!=ANSWERING ||
+        !play->msg[0] || !renderTurn(play)) return false;
+    if (!puzzleTap(play,TOUCH_ACTION,0,A) || play->stories.mode!=QUESTIONS ||
+        !renderTurn(play) || !questionAt(play,slot).heard) return false;
+    if (!puzzleTap(play,TOUCH_ACTION,0,B) || play->page!=PLAY) return false;
+    puts("PASS question row, answer, heard mark and leave");
+    return true;
+}
+static bool stitchStory(Game *play) {
+    int i=play->stories.reader;
+    int first=patchSide(&play->p,i);
+    if (!puzzleTap(play,TOUCH_MEMORY,first,A) || play->stories.mode!=QUOTE ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || play->stories.mode!=ASK ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_MEMORY,1-first,A) || play->stories.mode!=QUOTE ||
+        !heardStory(&play->p,i,0) || !heardStory(&play->p,i,1) ||
+        patchSide(&play->p,i)!=first || !renderTurn(play)) return false;
+    if (!puzzleTap(play,TOUCH_ACTION,0,X) || patchSide(&play->p,i)==first || !play->save ||
+        !renderTurn(play) || !strstr(appleDisplay.reading,"Stitched")) return false;
+    puts("PASS both story cards, return and stitch the other side");
+    return true;
+}
+static bool chooseStamp(Game *play,bool tea) {
+    int pick=3-play->stories.stamp;
+    if (!puzzleTap(play,TOUCH_STAMP,pick,0) || play->stories.stamp!=pick ||
+        (tea ? play->p.teaSet : play->p.breakfast) || !renderTurn(play) || appleDisplay.tapReading ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || !play->save ||
+        (tea ? play->p.teaSet : play->p.breakfast)!=pick) return false;
+    puts(tea ? "PASS cup choice, preview and paint" : "PASS table choice, preview and stamp");
+    return true;
+}
 static bool checkedRepairs, checkedTransfer;
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==TALK) {
+        if (!checkConversation(g)) {
+            fprintf(stderr,"Invalid dialogue layout in mode %d for %s\n",g->stories.mode,talkHeading(g));
+            return false;
+        }
+        if (!asked && g->stories.mode==QUESTIONS && appleDisplay.list.count>=3) {
+            play=*g;
+            if (!askSpeaker(&play)) return false;
+            asked=true;
+        } else if (!stitched && g->stories.mode==ASK) {
+            play=*g;
+            if (!stitchStory(&play)) return false;
+            stitched=true;
+        } else if (!stamped && tableChoice(g) && !g->p.breakfast) {
+            play=*g;
+            if (!chooseStamp(&play,false)) return false;
+            stamped=true;
+        } else if (!painted && teaChoice(g) && !g->p.teaSet) {
+            play=*g;
+            if (!chooseStamp(&play,true)) return false;
+            painted=true;
+        }
+    }
     if (!checkedRepairs && g->page==MONEY && g->row==INN_TRADE && g->money.details &&
         (g->p.inn&OWN_INN) && !(g->p.inn&INN_OPENED) && g->money.repair>=0) {
         play = *g;
@@ -867,7 +956,20 @@ static int journey(char **args) {
             fprintf(stderr,"Expected left,top,right,bottom in drawable pixels.\n");
             return 2;
         }
-        dfHostSetSurfaceSize(width,height,width,height,1,left,right,top,bottom);
+        const char *density=getenv("REVIEW_SCALE");
+        char *end=NULL;
+        double scale=density ? strtod(density,&end) : 1;
+        if (!(scale>0 && scale<=4) || (end && *end) ||
+            (density && (width/scale<480 || height/scale<270))) {
+            fprintf(stderr,"Expected drawable pixels per point on a landscape surface.\n");
+            return 2;
+        }
+        leftEdge=left/scale;
+        topEdge=top/scale;
+        rightEdge=(width-right)/scale;
+        bottomEdge=(height-bottom)/scale;
+        dfHostSetSurfaceSize(width/scale,height/scale,width,height,scale,
+                             leftEdge,right/scale,topEdge,bottom/scale);
     } else {
         if (!storage(args[3])) {
             fprintf(stderr,"Cannot open new pilot card %s\n",args[3]);
@@ -890,7 +992,7 @@ static int journey(char **args) {
 static bool completedTouchChecks(void) {
     if (!checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
         !checkedWater || !checkedWire || !checkedPlans || !checkedPaint ||
-        !checkedTransfer || !checkedRepairs) return false;
+        !checkedTransfer || !checkedRepairs || !asked || !stitched || !stamped || !painted) return false;
     for (int i=0; i<ROADS; ++i) if (!checkedPost[i]) return false;
     for (int i=0; i<FRAMES_TO_SEW; ++i) if (!checkedSleeve[i]) return false;
     for (int i=0; i<2; ++i) if (!checkedDial[i] || !checkedSupper[i] || !checkedButton[i]) return false;

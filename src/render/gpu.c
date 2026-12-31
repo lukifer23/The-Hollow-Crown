@@ -1810,7 +1810,7 @@ bool frame(Game *g) {
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
-                                    g->page==MONEY || g->page==PANTRY || waypoint || directory)) {
+                                    g->page==MONEY || g->page==PANTRY || g->page==TALK || waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }

@@ -693,3 +693,33 @@ correctness test, independent of the time it takes the phone to draw them.
 * After narrowing the fade on the far side of the camera, the same
   267 ticks matched again at 1080 × 742 and 2034 × 1398. No recurring
   adjacent frames or out-of-range camera steps occurred.
+
+## 2026-12-31 · Conversation cards
+
+* Ultra at 892 × 614 completed all 176 pilots after the indoor,
+  footfall and camera changes. The strict audit passed. High at
+  812 × 375 points with 50-point horizontal and 21-point bottom insets
+  then passed those pilots with the new dialogue. There were 129,855
+  screens, 800,898 targets and 413,321 action probes, including 8,079
+  holds. The 19,500 dialogue screens had 37,476 targets. Each had a
+  safe reading frame and controls at least 44 points across.
+* The literal question about five crooked letters in Una's register
+  used to change the letter Y into Jump. The test now distinguishes
+  that exact printed question and button pair from a controller prompt.
+  It still reports other bare key names. The 1,482 input advisories,
+  45 timed screens and ten fishing releases remain for manual review.
+* The four pilots `adventure`, `quilt`, `social` and `buttonline` ran
+  with six screen and point-scale combinations, including both leading
+  and trailing insets. Each run checked 326 dialogue frames and 885
+  targets, asked a question and verified the heard mark, switched the
+  stitched side of a story, previewed and confirmed the brass mark
+  and painted the cups. Branch saves never reach the pilot card.
+* The extended fresh journey passed on the Duo in 133.632 seconds
+  and the compact phone in 128.907 seconds. The iPad mini passed in
+  138.368 seconds. The test resumes the saved
+  character, follows the lane by touch, talks to Orrin, asks a question,
+  hears both memories, stitches the other side and leaves.
+  One refill interval on the iPad mini reached 51.06 ms while other
+  rendering work was running, above the 34.83 ms queue. The longest
+  mix took 1.931 ms. This is a scheduling warning. The trace cannot
+  establish whether an audible gap occurred.

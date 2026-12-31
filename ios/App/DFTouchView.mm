@@ -579,8 +579,7 @@ static UIColor *mint(void) {
         else if (c.action == MapCursor) [self moveCursor:c];
         else if (c.action == MenuTap) {
             if (c.hit && dfHostHit(p.x,p.y)==c.hit) dfHostTap(p.x,p.y);
-            else if (!c.hit && _layout.screen == DFTalk && p.y > _layout.y+292*_layout.scale &&
-                     p.y < _layout.y+431*_layout.scale)
+            else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))
                 dfTouchTap(DF_BIT_A);
         }
         [_contacts removeObjectForKey:touch];

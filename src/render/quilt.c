@@ -9,6 +9,10 @@ static const int emblems[] = {I_SPARK, I_COIN,    I_TEA,    I_BELL,   I_HAMMER, 
                               I_WARD,  I_TEA};
 _Static_assert(COUNT(emblems) == PATCHES, "an embroidery for each speaker");
 
+#if defined(__APPLE__)
+int dfPatchGlyph(int index) { return emblems[index]; }
+#endif
+
 static void ninePatch(int x, int y, int w, Color color) {
     for (int i = 0; i < 4; i++) {
         int u = x + (i & 1 ? w - 9 : 3), v = y + (i & 2 ? w - 9 : 3);

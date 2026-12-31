@@ -65,6 +65,12 @@ Run through Brindlewick in rain. The rings and drops follow the feet.
 On the White Spine, walk toward the rope maker and watch the trail change
 as it crosses the road. See the [footsteps](gallery/README.md#footsteps).
 
+Walk up the starting lane to Orrin. Tap Questions, choose a line, then
+tap Stories and try both memories. Stitch this changes which side is
+shown in the quilt. The [conversation captures](gallery/README.md#talking-with-orrin)
+show this route. The fresh traveler simulator test walks it after the
+first save, except during the long camera and jump session.
+
 On a snowy day, walk between Izzy and the snowman and turn back toward
 the weather station. The eye should stay above the low obstacles, with
 a clear view of the traveler. Faces, umbrellas and coats should recede

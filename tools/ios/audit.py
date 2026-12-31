@@ -105,6 +105,10 @@ def inspect(frame):
         # Single letters on the keyboard and Burdock's signed notes
         # are literal text. Scan the rest of the line as usual.
         line = re.sub(r"(?:^|\s)- B(?=$|\.[\'\s])", "", value) if page in {"CONTENTS","TALK"} else value
+        # Una's question compares handwriting on five entries in the register.
+        # Only the literal question row may contain this letter on its own.
+        if page=="TALK" and value=="All five wrote the same crooked Y." and any(h[-1]==value for h in hits):
+            line = ""
         if pattern.search(line) and not (len(value) == 1 and page in {"CREATE", "NAMING", "DRESSING"}):
             yield "legend", value
         if x < -1 or y < -1 or x+w > width+1 or y+h > 484:

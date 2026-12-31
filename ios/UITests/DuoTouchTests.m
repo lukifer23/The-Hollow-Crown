@@ -398,6 +398,43 @@
     [self button:@"Pause"];
     [self capture:@"End of village session"];
 }
+- (void)askByTheBell {
+    [self tap:@"Continue"];
+    [self button:@"Map"];
+    // The starting lane runs straight north from the village entrance.
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.58)];
+    XCUICoordinate *road=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.39)];
+    [start pressForDuration:.06 thenDragToCoordinate:road withVelocity:650 thenHoldForDuration:5.42];
+    [self capture:@"Approach to the bell"];
+    [self tap:@"Orrin  /  Bellkeeper"];
+    [self verifyPanel];
+    XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([reading.label containsString:@"Orrin"]);
+    XCTAssertTrue([reading.label containsString:@"clapper"]);
+    [self capture:@"Orrin at the bell"];
+    [self tap:@"Questions"];
+    [self verifyPanel];
+    [self capture:@"Orrin questions"];
+    NSPredicate *question=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.' AND label ENDSWITH '?'"];
+    XCUIElement *first=[self.game.buttons matchingPredicate:question].firstMatch;
+    XCTAssertTrue([first waitForExistenceWithTimeout:4]);
+    [first tap];
+    [self button:@"Questions"];
+    [self capture:@"Orrin answers"];
+    [self tap:@"Stories"];
+    [self verifyPanel];
+    [self tap:@"What do you miss about the dark?"];
+    [self button:@"Ask again"];
+    [self capture:@"A memory of dark"];
+    [self tap:@"Ask again"];
+    [self tap:@"What did you see at sunrise?"];
+    [self tap:@"Stitch this"];
+    XCTAssertTrue([reading.label containsString:@"Stitched"]);
+    [self capture:@"First morning"];
+    [self tap:@"Leave"];
+    [self button:@"Map"];
+}
 - (void)testFreshJourneyAndMap {
     [self verifyPanel];
     [self tap:@"Slot 1, New journey"];
@@ -527,5 +564,6 @@
     [self tap:@"Save and return to title"];
     [self button:@"Slot 1, Duo"];
     [self capture:@"Saved traveler"];
+    if (!session) [self askByTheBell];
 }
 @end

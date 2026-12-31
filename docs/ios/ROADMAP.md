@@ -36,7 +36,9 @@ Keep all code, validation and release notes on `ios/duo`.
    and action controls. The 25 accessories use the same touch model,
    with paired lights and fitted fabric in the mirror. Business accounts, repair estimates,
    the pantry, school cupboard and wagon basket have direct controls.
-   Continue with personal ledgers, workstations and smaller activities.
+   Conversation cards, questions and stories use the full safe width.
+   The two design choices require a separate confirmation. Continue
+   with the world map, personal ledgers, workstations and smaller activities.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

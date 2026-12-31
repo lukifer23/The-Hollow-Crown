@@ -275,3 +275,15 @@ of sight. The shadow stays on the snow as the traveler turns back.
 | Turning past Izzy | Looking back |
 |---|---|
 | [![Near the lens](metal-passing.jpg)](metal-passing.jpg) | [![Clear of the camera](metal-station.jpg)](metal-station.jpg) |
+
+## Talking with Orrin
+
+The first four frames follow a new character on the Duo simulator.
+The last two show the live choices at the breakfast table and in the
+loft, rendered on the Mac with the same point scale and safe area.
+
+| Starting a conversation | Choosing a question |
+|---|---|
+| [![Orrin](sim-duo-orrin-at-the-bell.jpg)](sim-duo-orrin-at-the-bell.jpg) | [![Questions](sim-duo-orrin-questions.jpg)](sim-duo-orrin-questions.jpg) |
+| [![A reply](sim-duo-orrin-answers.jpg)](sim-duo-orrin-answers.jpg) | [![First morning stitched](sim-duo-first-morning.jpg)](sim-duo-first-morning.jpg) |
+| [![Mark for the handle](metal-table-choices.jpg)](metal-table-choices.jpg) | [![Paint the cups](metal-cups.jpg)](metal-cups.jpg) |

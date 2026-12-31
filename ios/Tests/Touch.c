@@ -1008,6 +1008,11 @@ static void village(void) {
     char copy[512];
     touchWording(letter,copy,sizeof copy);
     assert(!strcmp(copy,letter) && strstr(copy,"- B"));
+    const char *handwriting="All five wrote the same crooked Y.";
+    touchWording(handwriting,copy,sizeof copy);
+    assert(!strcmp(copy,handwriting));
+    touchWording("Start pauses. Check your kit with Y.",copy,sizeof copy);
+    assert(strstr(copy,"Pause") && strstr(copy,"Kit") && !strstr(copy,"Jump"));
     checkPanel("notices");
     saveFrame("notices");
     chooseRow(TOUCH_NOTICE,3,0);

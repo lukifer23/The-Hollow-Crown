@@ -15,7 +15,8 @@
 * Travel controls have a minimum 44-point diameter on tested layouts.
   The site button, pause and settings, quest and work lists, map navigation
   and flag actions meet that target in the layout checks. The traveler
-  shelf, character editor, nickname grid and five book tabs also pass
+  shelf, character editor, nickname grid, conversation cards, questions,
+  story choices and five book tabs also pass
   on the tested pages. Check other trades, unusual activity screens
   and VoiceOver navigation by ear.
 * Terrain relief and animated water need motion checks on the Duo. Screen

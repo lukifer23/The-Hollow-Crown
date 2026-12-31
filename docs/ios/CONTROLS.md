@@ -21,6 +21,18 @@ status bars and the current goal, including distance and turn direction
 when the guide is visible. Tap the named destination above the bottom edge
 to use a door. When Stories appears beside a name, tap it to ask for a story.
 
+## Talking to people
+
+Tap Questions and choose a line to ask it. Swipe to see more. A check
+marks a question you've already asked. Stories lets you hear both sides
+of a memory. Tap Stitch this to change the side sewn into the quilt.
+
+Tapping the passage itself can continue a conversation. Trading, joining a
+meal, making a purchase or changing a design requires its labeled button.
+At the loft or the breakfast table, tap a design to preview it, then use
+Paint or Stamp. Leave cancels the choice. VoiceOver can read the speaker,
+the passage and any reward together.
+
 ## Panels
 
 Tap a visible traveler card, row, tab or action. Swiping vertically browses
