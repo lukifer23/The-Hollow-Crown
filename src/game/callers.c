@@ -475,9 +475,6 @@ void basketBell(Game *g) {
     if (work && !work->night && dist(p->x - door->x, p->z - door->z) < 6)
         g->sound = notes[1];
 }
-int tuneNote(int at) {
-    return (unsigned)at < SUPPER_NOTES ? tune[at] : -1;
-}
 static const char *twill(Game *g) {
     g->sound = CHIME;
     g->call.step = 0;

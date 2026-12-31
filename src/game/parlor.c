@@ -476,9 +476,6 @@ static const char *const jokes[JOKES] = {
     "Knock, knock! Who's there? 'Atch.' Atch who? 'Bless you!'",
     "Knock, knock! Who's there? 'Goose.' Goose who? 'Goose who it is! Go on. Goose.'",
     "Knock, knock! Who's there? 'Nobody.' Nobody who? There isn't an answer. You open it. There's nobody there."};
-const char *knockJoke(int k) {
-    return jokes[k];
-}
 static const char *innerDoor(Game *g) {
     Call *c = &g->call;
     int k = c->step++ % JOKES;

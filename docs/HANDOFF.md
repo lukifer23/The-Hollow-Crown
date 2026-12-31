@@ -2,13 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.107 · The Engineer’s Review](archive/releases/1.107.md). Long-Road-1.107.tar.gz. 93 stories, 64 jobs. [A sharper morning](gallery/steady.md).
+**Released** [1.108 · Keeping What Matters](archive/releases/1.108.md). Long-Road-1.108.tar.gz. 93 stories, 64 jobs. [A sharper morning](gallery/steady.md).
 
-**Next** [1.108 · Keeping What Matters](ROADMAP.md#the-final-forging), X.b. Then 1.109 as already planned.
+**Next** [1.109 · Finding the Way Home](ROADMAP.md#the-final-forging), VIII.e. Then 1.110 and the rest of the Master’s Touch.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
+
+* **From 1.108** X.b closed. Autosaves are written on a second thread. [Read the rules](architecture/storage.md#while-the-ink-dries) before adding a function that opens the save folder. A rule that compiles C straight into a program has to name its headers, and [stale.py](../tests/stale.py) checks.
 
 * **From 1.107** X.e closed for drawing, pacing, memory and sound cost. The game now starts at 640 wide. [What to watch when changing a shader](architecture/presentation.md#the-short-way-to-the-screen). The wagon’s remaining late frames go to XI.c.
 
@@ -16,7 +18,7 @@
 
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.107.md#before-and-after) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
-* **Risk** [Windmere’s submitted triangles and synchronous saves](PERFORMANCE.md). Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
+* **Risk** [Windmere’s submitted triangles](PERFORMANCE.md) and the writer’s thread. Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
 * **Devices** Last verified launches. Original [1.107](archive/releases/1.107.md#installed-on-the-original) · Second [1.107](archive/releases/1.107.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)

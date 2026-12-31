@@ -3071,7 +3071,6 @@ bool cinderGrown(const Save *p);
 float cinderSize(const Save *p);
 bool validHop(const Save *p);
 void hopMorning(Save *p);
-int hillLearned(const Save *p);
 bool hillSiteOpen(const Save *p, int site);
 int nextHop(const Save *p);
 const Task *hillTask(const Save *p);
@@ -3412,7 +3411,6 @@ int tradeRate(const Save *p, int trade);
 int tradeLimit(int trade);
 int *tradeTill(Save *p, int trade);
 void buyShare(Save *p, int trade);
-int tuneNote(int at);
 const char *callsVisit(Game *g, int site);
 bool sawCall(const Save *p, int call);
 int callDoor(int call); // The sites that go with any of the sixteen
@@ -3470,7 +3468,6 @@ int ownBook(const Save *p);
 int bucketSwap(int round);
 int bucketSwaps(int round);
 float bucketPlace(const Call *c, int slot, float *toward);
-const char *knockJoke(int k);
 void parlorTick(Game *g);
 const char *parlorVisit(Game *g, int site);
 bool validTogether(const Save *p); // Walks, tricks and a circus. See together.h
@@ -4086,7 +4083,6 @@ int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);
 void bustle(Game *g, bool place);
-void openSpying(Game *g);
 bool spyInput(Game *g, unsigned hit); // False when it's time to shut the page
 Site liveSite(const Game *g, int site);
 bool couldBeIn(int site, int area); // Quick. liveSite has the last word

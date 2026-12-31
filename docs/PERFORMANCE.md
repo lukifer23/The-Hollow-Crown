@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.108](archive/releases/1.108.md#before-and-after) · The same cuts of the opening and Lamp with saves in the foreground and the background, on the original and second. [53,207 earlier saves](archive/releases/1.108.md#how-often-it-froze) show how often the card is slow. Journeys timed with `--save-times` still save in the foreground, so their saves compare with older rows and their hitches are worse than a player’s.
+
 [1.107](archive/releases/1.107.md#before-and-after) · Matched runs of Lamp, Midwinter and Homestead against 1.106 on the original and second. From here the game and its packaged journeys run at 640 wide. Compare older rows at 480 with care.
 
 [1.106](archive/releases/1.106.md#handhelds) · Lamp on the original and the second from the same archive, with two short visits home. Lamp’s 817 play frames ran at 47.6 Hz on both, with 125 above 30 ms.

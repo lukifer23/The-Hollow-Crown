@@ -44,9 +44,6 @@ bool validHop(const Save *p) {
 void hopMorning(Save *p) {
     p->hop &= ~(unsigned)BROUGHT_ONE;
 }
-int hillLearned(const Save *p) {
-    return canGlide(p) + canFetch(p) + canLight(p);
-}
 bool hillSiteOpen(const Save *p, int site) {
     if (site == HILL_STILE)
         return hillOpen(p);

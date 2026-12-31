@@ -742,11 +742,7 @@ const char *tableVisit(Game *g, int site) {
     }
 }
 
-// What happened next. One page at a time, and the last page has your name on it.
-int finaleCount(const Save *p) {
-    (void)p;
-    return FINALE_PAGES;
-}
+// What happened next, one page at a time. The last page has your name on it.
 // Collect the text and any further news in one pass over earned outcomes.
 StoryCard finaleCard(const Save *p, int i, int *extra) {
     if (extra)

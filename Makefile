@@ -155,7 +155,7 @@ build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/rende
 build/naturalist.h: tools/naturalist.py tools/sculpt.py build/backs
 	python3 tools/naturalist.py
 	@build/backs $@
-build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o build/native/src/render/jobs.o build/san/src/render/jobs.o build/cross/src/render/jobs.o: build/naturalist.h
+build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o: build/naturalist.h
 build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py build/backs
 	python3 tools/bestiary.py
 	@build/backs $@

@@ -189,10 +189,6 @@ int nextSpied(const Save *p) {
     }
     return found;
 }
-void openSpying(Game *g) {
-    g->folioView = LEAF_SPY;
-    g->sound = RUSTLE;
-}
 bool spyInput(Game *g, unsigned hit) {
     int k = g->spying;
     if (hit & (B | X))

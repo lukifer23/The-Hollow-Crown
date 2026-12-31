@@ -1,6 +1,5 @@
 #include "interface.h"
 #include "animal.h"
-#include "naturalist.h"
 
 static const int slotIcon[JOB_SLOTS] = {I_LEAF, I_PACK, I_COMPASS, I_PAW, I_SHIELD};
 

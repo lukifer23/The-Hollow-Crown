@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.108 · Keeping What Matters.** Keep walking. The game saves behind you now, and says so when it’s done. [How often it used to stop](docs/archive/releases/1.108.md#how-often-it-froze)
+
 **1.107 · The Engineer’s Review.** Same village, sharper and smoother. Stand at the market cross and count the window bars across the square. [Before and after](docs/gallery/steady.md) · [What we measured](docs/archive/releases/1.107.md)
 
 **1.106 · A Life Well Lived.** Talla will dig you a pond. The duck was already in it. [Fish at home](docs/gallery/pond.md) · [Send to Iris](docs/guide/caravan.md#iriss-basket) · [Release checks](docs/archive/releases/1.106.md)
