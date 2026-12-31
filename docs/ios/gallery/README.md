@@ -118,3 +118,11 @@ traveler on the gravel for the individual shadows of the arrows. Both
 frames use High and are shown at 1600 pixels wide. On a compact phone the
 [staff impact](sim-compact-after-casting.jpg) shows the touch controls
 around the same over-the-shoulder camera.
+
+## Ground cover
+
+Compare the [west road](metal-road-cascades.jpg) with [the new verges](metal-meadow.jpg).
+The [cottage lawn](metal-cottage-meadow.jpg) shows the open petals in
+the foreground and the [forest fight](metal-understory.jpg) shows the
+ferns in deep shade. The new frames are High captures reduced from
+2034 × 1398 to 1356 pixels wide.

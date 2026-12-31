@@ -19,9 +19,10 @@ Keep all code, validation and release notes on `ios/duo`.
    refresh rates, weather-driven clothing, gravel, meadow relief, animated
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
-   weapon finishes, detailed faces and a clearer view near walls. Continue with motion,
-   vegetation, weather and shadow stability in motion. High and Ultra
-   now share two shadow ranges with tighter detail around the traveler. Measure the cost against
+   weapon finishes, detailed faces, a clearer view near walls and moving
+   ground cover. Continue with weather, character motion and shadow
+   stability. High and Ultra use two shadow ranges with tighter detail
+   around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. Keep the four simulator journeys passing. The full Metal

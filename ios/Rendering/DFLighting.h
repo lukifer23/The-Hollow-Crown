@@ -27,6 +27,14 @@ typedef struct {
     DFLightVector axis;  // oriented local axes
 } DFParticle;
 
+// An instanced plant occupies 48 bytes. Rotate, scale and bend around a
+// world-space anchor. Both visible and shadow shaders read this stream.
+typedef struct {
+    DFLightVector root;  // xyz anchor, w height multiplier
+    DFLightVector pose;  // scaled cosine/sine, horizontal pressure
+    DFLightVector tint;  // leaf variation and wind response
+} DFGroundPlant;
+
 typedef struct {
     DFLightVector eye;          // xyz camera, w animation seconds
     DFLightVector right;        // per unit of clip x, w depth numerator

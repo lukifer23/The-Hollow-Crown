@@ -219,3 +219,20 @@ The site strip and UIKit travel controls share a layout calculation in
 action and an optional Stories control. It uses the expanded weapon set
 for its bounds so opening Gear does not move the target. The Metal quad
 shader smooths the rounded edges at drawable resolution.
+
+## Ground cover
+
+High and Ultra select plants within 15 and 20 metres, respectively. The
+positions come from world coordinates, surveyed planting squares, road
+segments and the actual terrain triangles. The 64-slot cache keys each
+8 m square by area and grid coordinates. A private sequence keeps gameplay
+and the original survey seeds independent. A smooth scale transition hides
+the outer ring. The field of view includes a margin for shadows.
+
+`DFMeadow.c` builds one indexed mesh each for grass, ferns and daisies.
+Each visible plant costs 48 upload bytes for position, orientation, size,
+tint, wind response and pressure from the traveler's feet. The light and
+camera use the same buffers and deformation. In the layered pass the
+instance ID encodes both the plant and its target layer. The two smaller
+presets skip this work. All presets retain the seeded survey flowers,
+which now have folded petals and moving stems.

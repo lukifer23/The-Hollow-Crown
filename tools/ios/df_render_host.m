@@ -501,10 +501,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         }
     }
     DFMetalMetrics m = dfMetalMetrics();
-    fprintf(report,"M\t%d\t%d\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%d\t%d\t%d\n",
+    fprintf(report,"M\t%d\t%d\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%d\t%d\t%d\n",
             appleDisplay.sceneWidth,appleDisplay.sceneHeight,
             m.triangles,m.draws,m.uploadBytes,m.residentDraws,m.passes,
-            m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,tested,holds,appleDisplay.count);
+            m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,
+            m.plants,m.plantDraws,tested,holds,appleDisplay.count);
     if (save) {
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;

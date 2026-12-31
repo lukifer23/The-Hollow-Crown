@@ -9,6 +9,7 @@
 #include "DFMetalGL.h"
 #include "DFLighting.h"
 #include "DFEffects.h"
+#include "DFMeadow.h"
 extern "C" {
 #include "art.h"
 }
@@ -350,6 +351,43 @@ struct Caster {
     size_t vertexOffset, vertexCount, indexOffset, indexCount;
 };
 static std::vector<Caster> casters;
+static_assert(sizeof(DFPlantPoint)==16 && sizeof(DFGroundPlant)==48);
+struct MeadowForm {
+    id<MTLBuffer> vertices, indices;
+    unsigned count;
+};
+struct MeadowRange {
+    id<MTLBuffer> plants;
+    size_t offset;
+    unsigned form, count;
+};
+static MeadowForm meadow[DFMeadowForms];
+static std::vector<MeadowRange> plantRanges;
+static id<MTLRenderPipelineState> meadowPipe, meadowShadowPipe;
+static bool loadMeadow() {
+    for (unsigned k=0;k<DFMeadowForms;++k) {
+        DFPlantMesh mesh;
+        dfMeadowMesh(k,&mesh);
+        auto &form = meadow[k];
+        form.vertices = [dev newBufferWithBytes:mesh.point length:mesh.points*sizeof *mesh.point
+                                        options:MTLResourceStorageModeShared];
+        form.indices = [dev newBufferWithBytes:mesh.index length:mesh.indices*sizeof *mesh.index
+                                       options:MTLResourceStorageModeShared];
+        form.count = mesh.indices;
+        if (!form.vertices || !form.indices) {
+            fail("Could not allocate meadow mesh %u",k);
+            return false;
+        }
+    }
+    return true;
+}
+static void drawPlants(id<MTLRenderCommandEncoder> encoder, const MeadowRange &range, unsigned layers) {
+    const auto &form = meadow[range.form];
+    [encoder setVertexBuffer:form.vertices offset:0 atIndex:0];
+    [encoder setVertexBuffer:range.plants offset:range.offset atIndex:2];
+    [encoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:form.count indexType:MTLIndexTypeUInt16
+                      indexBuffer:form.indices indexBufferOffset:0 instanceCount:range.count*layers];
+}
 static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth;
@@ -396,6 +434,7 @@ static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
 }
 void dfMetalBeginWorld(const DFEnvironment *env) {
     casters.clear();
+    plantRanges.clear();
     lightingWorld = true;
     compositePending = false;
     worldDepth = gRbo[gFbo[gCurFbo].depthRbo].tex;
@@ -467,7 +506,7 @@ void dfMetalFinishWorld(void) {
     lightingWorld = false;
     endEncoder();
     compositePending = frameLight.detail.x > 0;
-    if (casters.empty() || frameLight.sun.w <= 0) {
+    if ((casters.empty() && plantRanges.empty()) || frameLight.sun.w <= 0) {
         frameLight.sun.w = 0;
         return;
     }
@@ -498,6 +537,14 @@ void dfMetalFinishWorld(void) {
                 [shadow drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:draw.vertexCount instanceCount:layers];
             metrics.shadowDraws++;
             metrics.shadowTriangles += layers*(unsigned)(draw.indices ? draw.indexCount : draw.vertexCount)/3;
+        }
+        if (!plantRanges.empty()) {
+            [shadow setRenderPipelineState:meadowShadowPipe];
+            for (const auto &range : plantRanges) {
+                drawPlants(shadow,range,layers);
+                metrics.shadowDraws++;
+                metrics.shadowTriangles += layers*range.count*meadow[range.form].count/3;
+            }
         }
         [shadow endEncoding];
     }
@@ -1032,12 +1079,14 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
-    const bool depthOnly = pass == ShadowPass;
-    const char *vn = pass == ParticlePass ? "particleV" :
+    const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
+    const char *vn = pass == MeadowPass ? "sprigV" :
+                     pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
+                     pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
+    const char *fn = pass == MeadowPass ? "sprigF" : pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
     if (!vf || (!ff && !depthOnly)) {
@@ -1358,6 +1407,32 @@ static void packVertex(uint8_t *dst, int kind, uint32_t vertex) {
     }
 }
 
+unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned count) {
+    if (!lightingWorld || frameLight.detail.x < 2 || form >= DFMeadowForms || !count) return 0;
+    if (!enc) startEncoder(NO,NO,YES);
+    if (!enc) return 0;
+    size_t bytes = count*sizeof *plants, offset = 0;
+    id<MTLBuffer> instances = reserveBytes(bytes,&offset);
+    if (!instances) return 0;
+    memcpy((char *)instances.contents+offset,plants,bytes);
+    U u = gProg[gUseProg].u;
+    u.fb[2] = 1;
+    u.fb[3] = frameLight.eye.w;
+    u.gain[3] = frameLight.forward.w;
+    [enc setRenderPipelineState:meadowPipe];
+    [enc setDepthStencilState:dsLessW];
+    [enc setVertexBytes:&u length:sizeof u atIndex:1];
+    MeadowRange range = {instances,offset,form,count};
+    drawPlants(enc,range,1);
+    if (frameLight.sun.w > 0) plantRanges.push_back(range);
+    metrics.plants += count;
+    metrics.plantDraws++;
+    metrics.draws++;
+    const unsigned triangles = meadow[form].count*count/3;
+    metrics.triangles += triangles;
+    return triangles;
+}
+
 static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCount,
                          id<MTLBuffer> ib, size_t io, size_t icount) {
     if (!enc)
@@ -1655,7 +1730,9 @@ int dfGLInit(void) {
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
-    if (!shadowPipe || !compositePipe || !particlePipe) {
+    meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
+    meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
+    if (!shadowPipe || !compositePipe || !particlePipe || !meadowPipe || !meadowShadowPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
     }
@@ -1714,6 +1791,14 @@ void dfGLShutdown(void) {
     [shadowPipe release]; shadowPipe = nil;
     [compositePipe release]; compositePipe = nil;
     [particlePipe release]; particlePipe = nil;
+    [meadowPipe release]; meadowPipe = nil;
+    [meadowShadowPipe release]; meadowShadowPipe = nil;
+    plantRanges.clear();
+    for (auto &form : meadow) {
+        [form.vertices release];
+        [form.indices release];
+        form = {};
+    }
     effectBatch = nullptr;
     releaseShadowMaps();
     worldDepth = nil;

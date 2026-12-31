@@ -366,6 +366,7 @@ void appleVillageEffects(int index, float time, float daylight);
 void appleWater(int first);
 void appleWaterLevel(int first, float y);
 void meadowBlade(V foot, V head, float dx, float dz, Color color);
+void meadowFlower(V base, float height, float lift, Color color);
 #endif
 void quad(V a, V b, V c, V d, Color col);
 void wingCamera(const Game *g);

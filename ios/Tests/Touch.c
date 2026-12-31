@@ -3,6 +3,7 @@
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
+#include "DFMeadow.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
@@ -174,9 +175,12 @@ static void village(void) {
         DFMetalMetrics m = dfMetalMetrics();
         if (caps[i]<2) {
             assert(!m.shadowLevels && !m.shadowSize && !m.shadowTriangles && !m.shadowDraws);
+            assert(!m.plants && !m.plantDraws);
         } else {
             assert(m.shadowLevels==2 && m.shadowSize==(caps[i]==3 ? 1536 : 1024));
             assert(m.shadowTriangles>m.triangles && m.shadowDraws && m.passes>=3);
+            assert(m.plants && m.plantDraws>0 && m.plantDraws<=3);
+            printf("%u plants in %u draws. ",m.plants,m.plantDraws);
             printf("Village preset %d, %u cascades of %u, %u shadow triangles in %u draws and %u total passes\n",
                    caps[i],m.shadowLevels,m.shadowSize,m.shadowTriangles,m.shadowDraws,m.passes);
         }
@@ -500,6 +504,61 @@ static void verifyMaterials(void) {
     nv = 0;
 }
 
+static void verifyMeadow(void) {
+    for (int k=0; k<DFMeadowForms; ++k) {
+        DFPlantMesh m;
+        dfMeadowMesh(k,&m);
+        assert(m.points && m.indices && m.indices%3 == 0);
+        for (unsigned i=0; i<m.indices; i+=3) {
+            simd_float3 p[3];
+            for (int j=0; j<3; ++j) {
+                assert(m.index[i+j] < m.points);
+                DFPlantPoint q = m.point[m.index[i+j]];
+                p[j] = (simd_float3){q.x,q.y,q.z};
+                if (q.y<0) assert(!q.bend);
+            }
+            assert(simd_length(simd_cross(p[1]-p[0],p[2]-p[0])) > .000001f);
+        }
+    }
+    const DFPlantPatch first = *dfMeadowPatch(FIELD,2,0);
+    assert(first.count > 0);
+    int pages = 0, all[DFMeadowForms] = {0};
+    const int areas[] = {WINDMERE, SPINE, BLACKROOT, BELLWATER, BELLBOUGH, FIELD};
+    for (int a=0; a<COUNT(areas); ++a) {
+        int area = areas[a];
+        for (int z = area==FIELD ? FIRST_ROW : -2; z < (area==FIELD ? COUNTRY_SIDE : 2); ++z)
+            for (int x = area==FIELD ? -COUNTRY_SIDE : -2; x < (area==FIELD ? EAST_END : 2); ++x) {
+                if (area == FIELD) {
+                    if (pageIndex(x,z)<0) continue;
+                    ++pages;
+                }
+                for (int j=0; j<FIELD_CELL/DFPlantSide; ++j)
+                    for (int i=0; i<FIELD_CELL/DFPlantSide; ++i) {
+                        int col = x*FIELD_CELL/DFPlantSide+i;
+                        int row = (z*FIELD_CELL+HEART_Z)/DFPlantSide+j;
+                        const DFPlantPatch *p = dfMeadowPatch(area,col,row);
+                        assert(p->count <= DFPlantSide*DFPlantSide);
+                        for (int k=0; k<p->count; ++k) {
+                            DFLightVector r = p->plants[k].root;
+                            assert(p->form[k] < DFMeadowForms && r.w>0);
+                            ++all[p->form[k]];
+                            assert(fieldFloor(r.x/DFPlantSide)==col && fieldFloor(r.z/DFPlantSide)==row);
+                            assert(r.y == countryGround(area,r.x,r.z) && !onTrail(area,r.x,r.z,0));
+                            if (area==FIELD) {
+                                assert(greyDepth(r.x,r.z)<0 && !onLane(r.x,r.z,0));
+                                assert(dist((r.x-POND_X)/POND_WIDE,(r.z-POND_Z)/POND_DEEP)>=1);
+                            } else assert(!landscapeBlocks(area,r.x,r.z,.15f,0));
+                        }
+                    }
+            }
+    }
+    const DFPlantPatch *again = dfMeadowPatch(FIELD,2,0);
+    assert(again->count == first.count && !memcmp(again->form,first.form,first.count));
+    assert(!memcmp(again->plants,first.plants,first.count*sizeof *first.plants));
+    assert(pages==PAGE_COUNT && all[DFGrass] && all[DFFern] && all[DFDaisy]);
+    printf("PASS anchored meadow across %d pages and five upland areas, %d grasses, %d ferns, %d daisies and stable eviction\n",
+           pages,all[DFGrass],all[DFFern],all[DFDaisy]);
+}
 static void layoutChecks(void) {
     int plans = 0;
     // Sweep the transitions between one-, two- and three-column margins,
@@ -635,6 +694,7 @@ int main(int argc, char **argv) {
     appleDisplay.wide = 1.f;
     meshChecks();
     verifyMaterials();
+    verifyMeadow();
     puts("PASS touch navigation, inventory, map, notice board, settings, audio settings and save round trip");
     return 0;
 }

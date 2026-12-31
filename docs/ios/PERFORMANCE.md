@@ -183,3 +183,28 @@ shadow triangles increases. In the host village check, layered rendering
 submitted both maps in 70 draws, compared with 140 on the separate path.
 The counters include both instances in `shadow_triangles`. The new
 `shadow_levels` column records how many maps were actually rendered.
+
+## Ground cover
+
+The same routes, ticks, quality settings and 120 samples as the shadow
+comparison, measured on the Mac with API validation off. High times are in
+milliseconds. Counts include the offscreen margin for wind and shadows.
+
+| View | Plants High / Ultra | Prior median | New median | New p95 |
+|---|---:|---:|---:|---:|
+| Parry | 139 / 236 | 1.219 | 1.225 | 1.254 |
+| Market river | 68 / 149 | 1.293 | 1.299 | 1.327 |
+| West road | 100 / 188 | 1.029 | 1.030 | 1.061 |
+| Bellkeeper | 40 / 55 | 1.022 | 1.020 | 1.048 |
+| Forge | 66 / 161 | 1.103 | 1.105 | 1.133 |
+| Village river | 68 / 149 | 1.296 | 1.301 | 1.330 |
+
+The differences in unrounded medians are small enough to include run
+variation. Ultra median GPU time ranged from 1.345 to 1.689 ms. Both
+smaller profiles had zero plant instances in all six views. The profiler
+records `plants` and `plant_draws` separately from the full triangle totals.
+
+Changing the order of the folded flower triangles lets the existing terrain
+packer reuse the preceding edge. Windmere fell from 3553 to 3379 KiB
+within its 3584 KiB vertex budget. The village used 550,005 of 600,000
+static corners in the host test. The per-page peak remained 7945 triangles.

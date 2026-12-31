@@ -18,7 +18,7 @@
   drawer in combat and VoiceOver navigation.
 * Terrain relief and animated water need motion checks on the Duo. Screen
   reflections fall back to sky at occluded and offscreen edges. Review
-  angular plants, animation cadence and shadow stability in motion.
+  plant transitions at the edge of the view, animation cadence and moving shadows.
 * The simulator SDK omits drawable presentation callbacks. Its Metal device
   reports zero for current allocation on this Mac. The profiler marks
   both readings unavailable. Use an on-device trace for display intervals.

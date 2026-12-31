@@ -377,3 +377,28 @@ earlier pending simulator checks.
 * With both shadow ranges active the iPad mini simulator passed all four
   Release UI journeys in 224.041 seconds, including the three weapon types
   outside the cottage, the notice board and a cold save recovery.
+
+* Ultra replay with Metal validation passed 176 routes and 16,410
+  markers at 800 × 550 with 7,062,930 simulation ticks and a peak
+  112,240 KiB Metal allocation. The strict audit covered 129,815
+  sampled screens and 424,218 dispatch probes.
+
+## 2026-12-31 UTC · moving ground cover
+
+* Metal host checks covered planted positions across all 448 field
+  pages and the five non-flooded upland areas. All 299,811 grasses,
+  41,322 ferns and 23,741 daisies matched terrain height and avoided
+  the routes and water tested. The host verified indexed triangles,
+  stationary roots and identical placement after cache eviction.
+* The village switched from High to Ultra, through both reduced tiers
+  and back to High. It drew 64, 107, 0, 0 and 64 plants in those frames.
+  The host measured six views per tier with 120 samples each, described
+  in [performance](PERFORMANCE.md#ground-cover).
+* With instanced shadow casters at Ultra the layered and separate paths
+  agreed on 17,061,190 of 17,061,192 pixels in six drawable-sized images.
+  The two remaining pixels differed by a single channel level.
+* The Duo simulator passed the four Release touch tests in 218.756 seconds.
+  The unsigned device build also passed. The High replay passed all 176
+  routes and the strict audit. Of 129,815 samples, 47,362 drew extra plants,
+  with at most 171 per sample and three plant draws. The peak reported
+  allocation was 105,808 KiB on the Mac at 800 × 550.

@@ -28,7 +28,7 @@ int dfHostProfile(const char *path) {
     if (!profile) return 0;
     fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
           "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,"
-          "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples,local_lights,particles,shadow_levels\n", profile);
+          "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples,local_lights,particles,shadow_levels,plants,plant_draws\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -473,14 +473,14 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
     if (profile) {
         DFMetalMetrics m = dfMetalMetrics();
-        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u\n",
+        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
                 m.shadowDraws, m.shadowTriangles, m.shadowSize, appleDisplay.qualityCap,
                 appleDisplay.poseBack, stats.rss, m.allocatedKiB, m.gpuFrame, m.displayFrame,
                 m.displaySeconds, m.displayDelayMs,
-                (unsigned long long)dfAudioSamples(), m.localLights, m.particles, m.shadowLevels);
+                (unsigned long long)dfAudioSamples(), m.localLights, m.particles, m.shadowLevels, m.plants, m.plantDraws);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

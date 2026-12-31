@@ -355,6 +355,48 @@ vertex ShadowOut layeredShadowV(WIn in [[stage_in]], uint i [[instance_id]],
     float3 p = dfBend(in.pos,in.color.a,s.motion.x,s.motion.y);
     return {float4(lightPosition(p,s),1.),i};
 }
+// Points in the shared mesh are local to the stem. Rotate before
+// wind and contact displacement so the root is stationary. The exact
+// same function projects each member of the batch into the light.
+static inline float3 sprig(WIn in, const device DFGroundPlant &plant, float t, float wind) {
+    float4 pose = plant.pose;
+    float2 lateral = in.pos.x*pose.xy + in.pos.z*float2(-pose.y,pose.x);
+    float2 root = plant.root.xz;
+    float sway = sin(dot(root,float2(.67,.41)) - t*1.97);
+    float gust = sin(dot(root,float2(1.19,-.54)) - t*3.31);
+    float2 wave = float2(.089,.035) * plant.tint.w * (.4+wind) * (.27+sway+.33*gust);
+    float2 xz = root + lateral + (wave + pose.zw)*in.color.a;
+    return float3(xz.x,plant.root.y+in.pos.y*plant.root.w,xz.y);
+}
+vertex WOut sprigV(WIn in [[stage_in]], uint i [[instance_id]],
+                   constant U &u [[buffer(1)]], const device DFGroundPlant *plants [[buffer(2)]]) {
+    WOut o; float v;
+    float3 p = sprig(in,plants[i],u.fb.w,u.gain.w);
+    o.position = dfPlace(p,u,v);
+    float3 shade = in.color.rgb;
+    float3 color = shade.g > shade.r ? shade*plants[i].tint.rgb : shade;
+    float3 lit = dfSettled(float4(color,1.),u);
+    float frost = u.frost.w*smoothstep(.38,.86,in.color.a);
+    lit = mix(lit,u.frost.rgb*(.73+.31*lit.g),frost);
+    o.tint = float4(mix(lit,u.fog.rgb,v),float(DFGrassTip)/255.);
+    o.coord = 0;
+    return o;
+}
+fragment float4 sprigF(WOut in [[stage_in]]) { return in.tint; }
+vertex float4 sprigDepthV(WIn in [[stage_in]], uint i [[instance_id]],
+                          constant DFShadowView &s [[buffer(1)]],
+                          const device DFGroundPlant *plants [[buffer(2)]]) {
+    float3 p = sprig(in,plants[i],s.motion.x,s.motion.y);
+    return float4(lightPosition(p,s),1.);
+}
+vertex ShadowOut sprigLayersV(WIn in [[stage_in]], uint i [[instance_id]],
+                              constant DFShadowView *views [[buffer(1)]],
+                              const device DFGroundPlant *plants [[buffer(2)]]) {
+    uint layer = i % DFShadowLevels;
+    constant DFShadowView &s = views[layer];
+    float3 p = sprig(in,plants[i/DFShadowLevels],s.motion.x,s.motion.y);
+    return {float4(lightPosition(p,s),1.),layer};
+}
 constexpr sampler shadowCompare(coord::normalized, filter::linear, address::clamp_to_edge,
                                 compare_func::less_equal);
 // Reconstruct a separable 1,2,1 tent from four bilinear comparisons.

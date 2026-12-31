@@ -3,6 +3,7 @@
 #include "gl.h"
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
+#include "DFMeadow.h"
 static AppleProjection framing = {1,0,0};
 #endif
 #include "art.h"
@@ -1615,6 +1616,12 @@ bool frame(Game *g) {
             cottageGeometry(&g->p, settledP, &frustum);
             drawCountry(white ? meadowSnowP : meadowP, settledP, &frustum);
         }
+#if defined(__APPLE__)
+        if (qualityIndex >= 2 && !lensShift && outside(a) && a != MARCH) {
+            cameraUniforms(worldSnowP,a);
+            dfMeadow(g,a,&frustum,qualityIndex,weather.lying);
+        }
+#endif
         finishCutaway(leavesP, white ? worldSnowP : worldP, a);
     }
     stats.townTris =

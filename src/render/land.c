@@ -43,6 +43,40 @@ void meadowBlade(V foot, V head, float dx, float dz, Color color) {
     nv += 9;
 }
 
+// Keep the original heads, colour and seed order. The five folded petals
+// and the pollen share corners to stay within the landscape index budget.
+void meadowFlower(V base, float height, float lift, Color color) {
+    if (nv + 17*3 > COUNT(verts)) abort();
+    float angle = 1.87f*base.x+.79f*base.z, x = base.x, y = base.y + height, z = base.z;
+    V heart = {x,y,z};
+    Vertex core = bladePoint(heart,color == 0xffbf41 ? 0xc4672d : 0xfcc342,3);
+    Vertex rim[5];
+    for (int k=0; k<5; ++k) {
+        float a = angle + k*(2*PI/5);
+        rim[k] = bladePoint((V){x+.039f*cosf(a),y-.021f,z+.039f*sinf(a)},shade(color,.83f),3);
+    }
+    Vertex *t = verts + nv;
+    for (int k=0; k<2; ++k) {
+        float dx = k ? .016f : 0, dz = k ? 0 : .016f;
+        *t++ = bladePoint((V){x-dx,base.y,z-dz},0x446f3d,0);
+        *t++ = bladePoint((V){x+dx,base.y,z+dz},0x709342,0);
+        *t++ = core;
+    }
+    for (int k=0; k<5; ++k) {
+        float a = angle + (k+.5f)*(2*PI/5), u = cosf(a), v = sinf(a);
+        float tip = y + lift*(.55f+.29f*u+.15f*(k%2));
+        float r = lift > .14f ? .076f : .129f;
+        Vertex left = bladePoint((V){x+r*u-.041f*v,tip,z+r*v+.041f*u},shade(color,1.13f),3);
+        Vertex right = bladePoint((V){x+r*u+.041f*v,tip-.017f,z+r*v-.041f*u},color,3);
+        *t++ = core; *t++ = rim[k]; *t++ = rim[(k+1)%5];
+        // Reverse the last edge of each preceding triangle so the
+        // district packer needs just one new corner on either side.
+        *t++ = rim[(k+1)%5]; *t++ = rim[k]; *t++ = left;
+        *t++ = left; *t++ = rim[k]; *t++ = right;
+    }
+    nv = (int)(t-verts);
+}
+
 // Form a scalloped bough with an underside and a folded outer edge.
 // Adjacent layers rotate independently around the trunk.
 static void pineSpray(float x, float y, float z, float r, float h, float seed, Color col) {
@@ -459,7 +493,11 @@ void terrain(int area, int X, int Z, bool middle) {
                         if(middle)
                             tri((V){u-.12f,y+.24f,v},(V){u+.15f,y+.24f,v+.06f},(V){u,y+.43f,v},flower);
                         else
+#if defined(__APPLE__)
+                            meadowFlower((V){u,y,v},.31f,.083f,flower);
+#else
                             taper(u, y + .24, v, .12, .04, .14, 4, flower);
+#endif
                     }
                     if (wet)
                         nv = cut;

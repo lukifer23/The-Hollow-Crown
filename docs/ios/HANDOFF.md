@@ -54,7 +54,7 @@ tests restart the renderer and check card locks on success and failure.
 The iPad mini also passes the three journeys. Trace route now supports
 a draggable distance indicator and projection onto the path. Interior
 materials, lit windows, moving fire, smoke and combat sparks now run on
-Metal. Use the named profile columns to see light, particle and shadow counts.
+Metal. Use the named profile columns to see lights, particles, shadows and ground cover.
 High and Ultra now draw the detailed gear on the road. The expression
 sheet, face contours and flying projectiles use the same game state.
 The fourth simulator test leaves home and cycles all three weapons.
@@ -65,6 +65,9 @@ for examples. The full replay must finish the touch checks on live game
 states. High and Ultra now draw both a close and a landscape shadow map.
 The compact phone passed all four UIKit journeys before the shadow change.
 The iPad mini passed all four with the dual shadow maps active.
-Continue with graphics, motion and frame pacing. When the Duo returns,
+See [ground cover](gallery/README.md#ground-cover) for the outdoor changes.
+High and Ultra use instanced grass, ferns and daisies with moving shadows.
+All four touch tests passed on the Duo simulator with these changes.
+Continue with weather, motion and frame pacing. When the Duo returns,
 protect the existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

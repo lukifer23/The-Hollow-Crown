@@ -238,8 +238,18 @@ void fieldFlowers(Flowers *row, int a, int X, int Z) {
                                                         : 0x458d6c;
         for (int j = -1; j <= 1; j++) {
             float u = x + .118f * j;
+#if defined(__APPLE__)
+            // A tapered, two-tone ribbon for the distant rows.
+            tri((V){u-.081f,y,z+.036f*j}, (V){u+.063f,y,z-.062f},
+                (V){u+.19f*j,y+h,z+.133f},shade(leaf,.75f+.12f*j));
+            verts[nv-1].a = DFGrassTip;
+            verts[nv-2].a = verts[nv-3].a = DFGrassRoot;
+            Color tip = shade(leaf,1.22f+.16f*j);
+            verts[nv-1].r = tip>>16; verts[nv-1].g = tip>>8; verts[nv-1].b = tip;
+#else
             tri((V){u - .12f, y, z}, (V){u + .09f, y, z - .042f},
                 (V){u + .203f * j, y + h, z + .13f}, shade(leaf, .93f + .247f * j));
+#endif
         }
         if (lavender || drawRand(&seed) < .21f) {
             Color c = (a == BLACKROOT || a == BELLBOUGH) ? (i % 3 ? 0x85fff4 : 0xff8bda)
@@ -254,7 +264,13 @@ void fieldFlowers(Flowers *row, int a, int X, int Z) {
     meadow.grass = nv - first;
     for (int i = 0; i < row->count; i++) {
         const Blossom *b = row->heads + i;
+#if defined(__APPLE__)
+        float y = countryGround(a,b->x,b->z) - .055f;
+        bool lavender = b->height > .3f;
+        meadowFlower((V){b->x,y,b->z},b->y-y+(lavender ? .22f : .108f),lavender ? .28f : .103f,b->color);
+#else
         taper(b->x, b->y, b->z, .103f, .076f, b->height, 4, b->color);
+#endif
     }
 }
 void distantFlowers(const Flowers *row) {

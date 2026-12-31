@@ -142,6 +142,7 @@
 		2C1406A0A6D1632B79F6543A /* slate.c in Sources */ = {isa = PBXBuildFile; fileRef = D0AE2AD358012E87E10FF5B9 /* slate.c */; };
 		2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 1FE778DE6DD146ACA3DFD1B1 /* DFAudio.c */; };
 		2C9184C45BF68ECD6F5036AA /* yardbook.c in Sources */ = {isa = PBXBuildFile; fileRef = A78A1F2FE8AF14C5A59AC420 /* yardbook.c */; };
+		2D70686E1FCAA49B7A06683F /* DFMeadow.c in Sources */ = {isa = PBXBuildFile; fileRef = 902F1C7996A175D432EAF75C /* DFMeadow.c */; };
 		2E01721F7D25B041C0A68D3B /* bellrope.c in Sources */ = {isa = PBXBuildFile; fileRef = 33F7E92AF09B656BE8C36EAF /* bellrope.c */; };
 		2E5AD0CACD5132E88CF26112 /* DFArt.c in Sources */ = {isa = PBXBuildFile; fileRef = 446CDC526CE7ACD3E6F1942E /* DFArt.c */; };
 		2EA433B6449F463436979B8C /* lark.c in Sources */ = {isa = PBXBuildFile; fileRef = 030ADCA780CEAE64C8421745 /* lark.c */; };
@@ -1003,6 +1004,7 @@
 		8F26AFD5F473C4368BF52BA5 /* country.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = country.c; sourceTree = "<group>"; };
 		8F9B8C86C8ABA901A636F9B5 /* kinds.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kinds.c; sourceTree = "<group>"; };
 		900B6228063F262CFC7A38A5 /* hold.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hold.c; sourceTree = "<group>"; };
+		902F1C7996A175D432EAF75C /* DFMeadow.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFMeadow.c; sourceTree = "<group>"; };
 		90F05C65273CB557FA303CD6 /* um.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = um.c; sourceTree = "<group>"; };
 		90FB169D084239BD28083275 /* dawdle.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dawdle.c; sourceTree = "<group>"; };
 		910DF3E7631E30BB93168509 /* bedtime.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bedtime.c; sourceTree = "<group>"; };
@@ -1735,6 +1737,7 @@
 			children = (
 				5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
+				902F1C7996A175D432EAF75C /* DFMeadow.c */,
 				F1D9B7765CC519DF2BC22C5C /* DFMetalGL.mm */,
 			);
 			path = Rendering;
@@ -2251,6 +2254,7 @@
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,
+				2D70686E1FCAA49B7A06683F /* DFMeadow.c in Sources */,
 				4932C315093DDF6C77975668 /* DFMetalGL.mm in Sources */,
 				F10915BC6F7BDBB6720FEE7F /* abbey.c in Sources */,
 				E144A8A16212A4AA670CE3D8 /* abbey.c in Sources */,

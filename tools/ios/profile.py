@@ -44,6 +44,9 @@ def display_summary(frames):
     if "local_lights" in frames[0]:
         print(f"Peak local lights {max(f['local_lights'] for f in frames):.0f}, "
               f"peak effect sprites {max(f['particles'] for f in frames):.0f}.")
+    if "plants" in frames[0]:
+        print(f"Peak ground plants {max(f['plants'] for f in frames):.0f}, "
+              f"peak plant draws {max(f['plant_draws'] for f in frames):.0f}.")
     if len(shown)<2:
         print("Presentation cadence unavailable on this target.")
         return
