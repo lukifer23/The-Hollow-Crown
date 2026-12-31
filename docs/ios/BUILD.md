@@ -287,6 +287,11 @@ DF_METAL_LINK=1 tools/ios/ui-test.sh \
 Pass the printed directory's `trace-*.csv` files to `tools/ios/profile.py`.
 A launch without the profiling environment uses the standard display link.
 
+Check that the signed app bundle contains LICENSE, NOTICE, THIRD_PARTY.md
+and FONT-LICENSE from this branch. Xcode copies them directly as resources.
+The two Liberation faces in the generated game atlas use the license
+in `ios/ThirdParty/fonts`.
+
 ## Repository hygiene
 
 Never commit saves, generated resources, device IDs, provisioning profiles,

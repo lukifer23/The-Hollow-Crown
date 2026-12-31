@@ -104,6 +104,14 @@ targets:
       - path: App
       - path: Rendering/Dawnforge.metal
       - path: Resources
+      - path: ../LICENSE
+        buildPhase: resources
+      - path: ../NOTICE
+        buildPhase: resources
+      - path: ../THIRD_PARTY.md
+        buildPhase: resources
+      - path: ThirdParty/fonts/FONT-LICENSE
+        buildPhase: resources
       - path: Generated/DawnforgeData
         type: folder
         buildPhase: resources

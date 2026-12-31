@@ -264,6 +264,7 @@
 		598623337ACDF334ABE53ED2 /* slatecut.c in Sources */ = {isa = PBXBuildFile; fileRef = EB6ED1DE500532503AB29470 /* slatecut.c */; };
 		59B6DC14702800A57F2AFFE2 /* highwalk.c in Sources */ = {isa = PBXBuildFile; fileRef = CD31FD8DBF7F587A201BDB0C /* highwalk.c */; };
 		59D5C7AD2EC9D0DF1DA60422 /* jobs.c in Sources */ = {isa = PBXBuildFile; fileRef = 4A405605017899D111B7103B /* jobs.c */; };
+		59E710C1950C7B8FC3858F99 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 547AD63B087188DF1FD93D50 /* LICENSE */; };
 		59EBC24D40D900CFA9E362D4 /* neighbors.c in Sources */ = {isa = PBXBuildFile; fileRef = BAAF4EC392BCF8216FAACC95 /* neighbors.c */; };
 		5A26113A7220014B536FD0F4 /* trove.c in Sources */ = {isa = PBXBuildFile; fileRef = E9828F5E82CC362E2FF9EB18 /* trove.c */; };
 		5A27611EEB44334ABAE1D754 /* cityplan.c in Sources */ = {isa = PBXBuildFile; fileRef = 1CD48143EFE108F0C8C8F695 /* cityplan.c */; };
@@ -355,6 +356,7 @@
 		7FAB2DC583DBC73428BDCE00 /* atlas.c in Sources */ = {isa = PBXBuildFile; fileRef = 319FCCFFDC5ED7143DAB5804 /* atlas.c */; };
 		7FC9FE0C489EAA0F1BD9DF51 /* pets.c in Sources */ = {isa = PBXBuildFile; fileRef = 5749290220A2782F76190B28 /* pets.c */; };
 		806631B844B536E0839962E6 /* briar.c in Sources */ = {isa = PBXBuildFile; fileRef = C9845B72E675B1716467475D /* briar.c */; };
+		80AFE327C647DE72DC73FEE6 /* FONT-LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = F3A40632883A2D34AE9247F4 /* FONT-LICENSE */; };
 		81326E631C85E166377C040D /* land.c in Sources */ = {isa = PBXBuildFile; fileRef = 48F6D944F25114B97407FB20 /* land.c */; };
 		81A6862B7AD07A53E928A35B /* coach.c in Sources */ = {isa = PBXBuildFile; fileRef = D25B1FF80F1C0B2E150C5206 /* coach.c */; };
 		81B4AB65FDAA1B6DA0D8FB8B /* sunheron.c in Sources */ = {isa = PBXBuildFile; fileRef = D12165C5F39CF6753C3D993B /* sunheron.c */; };
@@ -427,6 +429,7 @@
 		A01CDD48B266D9FE709AE82F /* journal.c in Sources */ = {isa = PBXBuildFile; fileRef = 53B6CDECF7675A750CC98C29 /* journal.c */; };
 		A01E92788D9B36E5F1130CCF /* pilings.c in Sources */ = {isa = PBXBuildFile; fileRef = 93AE089B1DE9B1FB238923D3 /* pilings.c */; };
 		A058EAE7EC8BB1EC6C573169 /* waybell.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FD6F9005BDA5C02ADBCEE09 /* waybell.c */; };
+		A06791A2A3B877FD7BBE5BA5 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = 86851127D1A6AF8A06AEE785 /* NOTICE */; };
 		A081AD64FF8198B125943D07 /* watch.c in Sources */ = {isa = PBXBuildFile; fileRef = 4E02D40B8D1C05ECCDB770B1 /* watch.c */; };
 		A0ACF74D67E9115749489D78 /* bluewater.c in Sources */ = {isa = PBXBuildFile; fileRef = 36638213CCC23361E70C0C3D /* bluewater.c */; };
 		A1BE41A846612E24B65F06A6 /* butter.c in Sources */ = {isa = PBXBuildFile; fileRef = B6D18F0C86EBEBEB9A65A540 /* butter.c */; };
@@ -602,6 +605,7 @@
 		E1C078BAF21AF68211351655 /* post.c in Sources */ = {isa = PBXBuildFile; fileRef = 664DFF187DF6BA2677B5FCA9 /* post.c */; };
 		E20ACEA6750FE66F5FB26286 /* practice.c in Sources */ = {isa = PBXBuildFile; fileRef = 6B43469B1ECD6D47E7D6B0EF /* practice.c */; };
 		E23BBA2015C6EF24D6A1DB6C /* weapon.c in Sources */ = {isa = PBXBuildFile; fileRef = 0BC0E94375D7B9721F11F077 /* weapon.c */; };
+		E2A0E6D2E05D47725EEA09C4 /* THIRD_PARTY.md in Resources */ = {isa = PBXBuildFile; fileRef = 86132762A35C9D639559C954 /* THIRD_PARTY.md */; };
 		E2AD8746B6A31EE7A48B7FA1 /* isles.c in Sources */ = {isa = PBXBuildFile; fileRef = CDEB1508539AE5CDF1A3DBC5 /* isles.c */; };
 		E3116687C6B0E58E3EC49927 /* petsplan.c in Sources */ = {isa = PBXBuildFile; fileRef = 47AACEC258C819CB31001E98 /* petsplan.c */; };
 		E33B330DFDE90594FE15E9E6 /* flight.c in Sources */ = {isa = PBXBuildFile; fileRef = 54A437FAF3D07E5F9AF731BD /* flight.c */; };
@@ -906,6 +910,7 @@
 		5396E2EE70FD2FE49C732AF6 /* skyview.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = skyview.c; sourceTree = "<group>"; };
 		53B6CDECF7675A750CC98C29 /* journal.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = journal.c; sourceTree = "<group>"; };
 		53C85B54D53DFC722CD4B417 /* freight.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = freight.c; sourceTree = "<group>"; };
+		547AD63B087188DF1FD93D50 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		548378BFD864AE707FD1B1C4 /* shepherd.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = shepherd.c; sourceTree = "<group>"; };
 		54A437FAF3D07E5F9AF731BD /* flight.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = flight.c; sourceTree = "<group>"; };
 		54B120774C7D01215BA04144 /* lastboat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lastboat.c; sourceTree = "<group>"; };
@@ -1025,6 +1030,8 @@
 		85B029E6C00E902C67C5EE18 /* pets.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = pets.c; sourceTree = "<group>"; };
 		85B38582B209728C516952FF /* rivercase.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rivercase.c; sourceTree = "<group>"; };
 		85F778536A238CD584B8215E /* supper.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = supper.c; sourceTree = "<group>"; };
+		86132762A35C9D639559C954 /* THIRD_PARTY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY.md; sourceTree = "<group>"; };
+		86851127D1A6AF8A06AEE785 /* NOTICE */ = {isa = PBXFileReference; path = NOTICE; sourceTree = "<group>"; };
 		879567A97A69418EF62C3CFA /* osier.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = osier.c; sourceTree = "<group>"; };
 		880B45B27169E1D7EAA15BA5 /* DFGameHost.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFGameHost.h; sourceTree = "<group>"; };
 		88BDB1C1DA1E8E3030D1FCDA /* friends.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = friends.c; sourceTree = "<group>"; };
@@ -1343,6 +1350,7 @@
 		F21EFB8E3A5C3FCC6777BDB7 /* together.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = together.c; sourceTree = "<group>"; };
 		F23244846DA783A3B800273A /* rival.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rival.c; sourceTree = "<group>"; };
 		F3642CBF93BD82B9D160F7CC /* DFMarket.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFMarket.c; sourceTree = "<group>"; };
+		F3A40632883A2D34AE9247F4 /* FONT-LICENSE */ = {isa = PBXFileReference; path = "FONT-LICENSE"; sourceTree = "<group>"; };
 		F3BD881A9DE614E34DFD3203 /* staging.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = staging.c; sourceTree = "<group>"; };
 		F3C5FE07A8D2AE7518C648A2 /* ashpanel.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ashpanel.c; sourceTree = "<group>"; };
 		F40E1B8C412221002B8395BA /* chimes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = chimes.c; sourceTree = "<group>"; };
@@ -1408,6 +1416,9 @@
 			isa = PBXGroup;
 			children = (
 				8AC02E7B09498228762C4821 /* src */,
+				547AD63B087188DF1FD93D50 /* LICENSE */,
+				86851127D1A6AF8A06AEE785 /* NOTICE */,
+				86132762A35C9D639559C954 /* THIRD_PARTY.md */,
 			);
 			name = "The-Hollow-Crown";
 			path = ..;
@@ -1438,6 +1449,7 @@
 				ACB7B97265582DF01AB14CFA /* Rendering */,
 				184884998C72D0821FD660C2 /* Resources */,
 				1604E25F65707C3D783391F9 /* The-Hollow-Crown */,
+				8FE9E188D6C357682CCAB906 /* ThirdParty */,
 				3D83051F9D0E87153A0EB9EC /* UITests */,
 				B29A9EE4603E5EA615778887 /* Frameworks */,
 				BD95EF0932E37BBCB8ADEF2C /* Products */,
@@ -1782,6 +1794,14 @@
 			path = render;
 			sourceTree = "<group>";
 		};
+		80A2D5139F122F5D9898184C /* fonts */ = {
+			isa = PBXGroup;
+			children = (
+				F3A40632883A2D34AE9247F4 /* FONT-LICENSE */,
+			);
+			path = fonts;
+			sourceTree = "<group>";
+		};
 		8411FBB010AA4F0EFCC07C85 /* audio */ = {
 			isa = PBXGroup;
 			children = (
@@ -1800,6 +1820,14 @@
 				6ED52635D2FE68D92BE31B97 /* render */,
 			);
 			path = src;
+			sourceTree = "<group>";
+		};
+		8FE9E188D6C357682CCAB906 /* ThirdParty */ = {
+			isa = PBXGroup;
+			children = (
+				80A2D5139F122F5D9898184C /* fonts */,
+			);
+			path = ThirdParty;
 			sourceTree = "<group>";
 		};
 		ACB7B97265582DF01AB14CFA /* Rendering */ = {
@@ -2318,6 +2346,10 @@
 			files = (
 				BD5895BB81AA9B423CDA9C06 /* Assets.xcassets in Resources */,
 				EBEF6AE4FB6A6233C0CC32A6 /* DawnforgeData in Resources */,
+				80AFE327C647DE72DC73FEE6 /* FONT-LICENSE in Resources */,
+				59E710C1950C7B8FC3858F99 /* LICENSE in Resources */,
+				A06791A2A3B877FD7BBE5BA5 /* NOTICE in Resources */,
+				E2A0E6D2E05D47725EEA09C4 /* THIRD_PARTY.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

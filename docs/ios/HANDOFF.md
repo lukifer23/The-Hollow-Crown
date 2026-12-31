@@ -2,8 +2,8 @@
 
 Updated 2026-12-31 UTC on `ios/duo`. The port uses game **2.0 Definitive
 Edition** at `844b890a`, with the new optional rival record in save format 29.
-See [upstream](UPSTREAM.md) for the integration record. Keep iOS work and
-pushes on this branch.
+The [integration record](UPSTREAM.md) also covers the source notices
+and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 
 ## Play today
 

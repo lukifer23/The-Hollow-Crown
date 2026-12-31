@@ -46,6 +46,14 @@ shared changes. Review later work against this release commit.
   newer fields. See [bank verification](BUILD.md#check-a-local-traveler-backup)
   and [validation](VALIDATION.md#definitive-edition).
 
+## Follow-up at 08e996b9
+
+Two more upstream commits added the project license and notice,
+refreshed the guides and recorded the third console verification.
+They have no changes to game sources. The Apple resource phase now
+includes the repository's LICENSE, NOTICE and THIRD_PARTY.md and
+the matching FONT-LICENSE. See [the project notice](../../NOTICE).
+
 ## Rules carried into this branch
 
 * Saved site/tune/person/story/quest/equipment identifiers and enum values stay

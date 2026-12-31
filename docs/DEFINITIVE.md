@@ -24,7 +24,6 @@ What had to be true before we called this [2.0](archive/releases/2.0.md), and wh
 * **By the caravan** in Hearthvale about one frame in four arrives late. It looks a little uneven.
 * **Save now** and leaving for the title wait for the card. In three two-hour runs, 8 saves of 9,509 took longer than a tenth of a second. Ordinary saves happen behind you.
 * **A real power cut** during a save hasn’t been tried. We’ve stopped the program in the middle of one many times, and the other copy was always good.
-* **The third Tekko** isn’t connected, and still has 1.101.
 * **Other handhelds** haven’t been tried.
 * **What it’s like** to look at, listen to and play is for people to say. [Twelve questions](PLAYTESTING.md#twelve-things-we-cant-find-out-by-ourselves).
 
