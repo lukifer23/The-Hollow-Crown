@@ -280,7 +280,7 @@ void fittingPanel(const Game *g) {
             icon(514, y + 5, 22, I_CHECK, TEAL);
             label(541, y + 5, 0, TEAL, "Worn");
         } else if (!owned)
-            label(o->quest == BY_HAND ? 526 : 537, y + 5, 0, MUTED, "%s", o->quest == BY_HAND ? "By hand" : o->quest < 0 ? "Dawn" : "Quest");
+            label(o->quest == BY_HAND || o->quest == FROM_BROCK ? 526 : 537, y + 5, 0, MUTED, "%s", o->quest == FROM_BROCK ? "Owlhold" : o->quest == BY_HAND ? "By hand" : o->quest < 0 ? "Dawn" : "Quest");
     }
     if (first + 7 > noutfits) {
         int y = 102 + (noutfits - first) * 27;

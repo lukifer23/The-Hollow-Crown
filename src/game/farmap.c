@@ -550,7 +550,7 @@ static const SideNotice sides[SIDE_NOTICES] = {
                      "Send a load at the press west of Talla's forge."},
     [SIDE_LESSONS] = {"Flying lessons, free", "Do you know anybody small, with wings? Three lessons. Up, Fetch, and Mind the Curtains. Bring a cushion.   - Auntie Billow",
                       "Over the stile, on the west side of your back yard"},
-    [SIDE_LAMP] = {"Whoever lit one lamp", "I keep going back to that page in the log. One lamp, for a cart of children. There's no name, and I don't know what came of them.   - Brock",
+    [SIDE_LAMP] = {"Whoever lit one lamp", "I keep going back to that log. One lamp, for a cart of children. No name. What came of them?   - Brock",
                    "Read the old log at Owlhold again."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;

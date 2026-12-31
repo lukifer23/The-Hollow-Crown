@@ -1096,7 +1096,7 @@ void asideChecks(void) {
         assert(sideNotice(k) && sideOpen(&g.p, k) != sideDone(&g.p, k) && (sideDone(&g.p, k) || !done));
         open += sideOpen(&g.p, k), done += sideDone(&g.p, k);
     }
-    assert(open == 4 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 7); // No labels yet. The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
+    assert(open == 4 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 8); // The torn page is still in the log. No labels yet. The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
     int area = sideArea(&g.p, g.index.ids[0] - QUEST_COUNT);
     press(X);
     assert(g.page == PLAY && areaPin(&g) == area);

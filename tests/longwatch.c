@@ -239,6 +239,7 @@ void oneLampWalk(void) {
     strollTo(STANDING_BLADE);
     hear(STANDING_BLADE, "You light it first", "lampFirst");
     assert(ownsLongwatch(&g.p) && holdsLongwatch(&g.p));
+    assert(!strcmp(liveSite(&g, STANDING_BLADE).name, "Two marks in the floor"));
     pauseSteps(30);
     mark("withoutASound");
     giveItBack(CRYPT_FOES + 1);
@@ -257,8 +258,8 @@ void oneLampWalk(void) {
     wearReward(WARDEN_PLATE, "wardensPlate", "plateBehind");
     resumeTrip();
     assert(g.p.outfit == WARDEN_PLATE && longReady(&g.p) && valid(&g.p));
-    go(4.3f, 2.1f);
-    look(sites[WATCH_LOG].x + 2.9f, sites[WATCH_LOG].z + .2f, .05f);
+    go(7.4f, 7);
+    look(9.6f, 4, .03f);
     pauseSteps(30);
     mark("twoHandles");
     puts("PASS one torn page, one barricade, a sword, an answer and an owl");

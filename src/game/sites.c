@@ -2238,6 +2238,8 @@ Site liveSite(const Game *g, int id) {
     if (g && id >= SUN_POT && id < SUN_POT + POTS &&
         (g->p.cottage & (unsigned)TENDED << (id - SUN_POT)))
         s.name = "Check pot  /  Watered today";
+    if (g && id == STANDING_BLADE && (g->p.arms / LAMP_STEP & 7) >= BLADE_LIFTED)
+        s.name = "Two marks in the floor";
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
     if (g && id >= GOOSE_TABLE && id <= ROADHOUSE_BOX) {

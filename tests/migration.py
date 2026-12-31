@@ -1792,7 +1792,11 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x200086,0xffffffff),
                       current[:92]+pack('<II',0x200087,1),
                       current[:92]+pack('<II',0x200088,1<<13),
-                      current[:92]+pack('<II',0x200089,1<<23),
+                      current[:92]+pack('<II',0x200089,1<<24), # first future bit after the third sword
+                      current[:92]+pack('<II',0x200011,1<<18), # an arm nobody's found yet
+                      current[:92]+pack('<II',0x200011,6<<14), # a sixth step to the lamp
+                      current[:92]+pack('<II',0x200011,1<<14), # a torn page out of a log nobody's read
+                      current[:92]+pack('<II',0x200011,1<<17), # Longwatch, still in the floor
                       current[:92]+pack('<II',0x20008a,1),
                       current[:92]+pack('<II',0x20008b,1<<16),
                       current[:92]+pack('<II',0x20008d,1<<27),

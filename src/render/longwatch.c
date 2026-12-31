@@ -70,35 +70,50 @@ void standingBlade(const Game *g) {
     limb((V){hook.x, hook.y - .27f, hook.z}, (V){hook.x, hook.y - .3f, hook.z}, .075f, .07f, 6, 0x8d6a3c);
 }
 
-// The same lamp, at home. There's an owl cut in the post behind it, and it's
-// a good owl. The lamp is never put out.
+// The same lamp, at home, between the shelf they still count and the doors the
+// carts used. Dot's owl is holding it. It's a good owl. The lamp is never put out.
 void keptLamp(const Game *g) {
     if (lampTrail(&g->p) < OWL_CARVED)
         return;
-    const Site *log = sites + WATCH_LOG;
-    const float x = log->x + 1.15f, z = log->z + .2f, y = surface(OWLHOLD, x, z), t = g->poseTime * DT;
+    const float x = 9.6f, z = 4.72f, t = g->poseTime * DT;
     if (!inView(x, z, 2))
         return;
-    contact(OWLHOLD, x, z, .28f, .28f, 120);
-    taper(x, y, z, .2f, .17f, .1f, 8, 0x5f4636);
-    limb((V){x, y + .1f, z}, (V){x, y + 1.75f, z}, .1f, .085f, 7, 0x8a6a4c);
-    const V face = {x - .07f, y + 1.22f, z - .08f}; // Two round eyes, a beak and a lot of effort
+    enum { OAK = 0x9a6b43, PALE_OAK = 0xc99a62, CUT = 0xe3bd86, DARK = 0x3a2a24, OLD_BRASS = 0xd9a05c };
+    contact(OWLHOLD, x - .1f, z, .42f, .36f, 130);
+    taper(x, 0, z, .27f, .22f, .14f, 8, 0x5f4636);
+    taper(x, .14f, z, .13f, .11f, .84f, 7, OAK);
+    taper(x, .98f, z, .24f, .24f, .06f, 8, PALE_OAK); // Its perch, then a body, a head and two ears
+    taper(x, 1.04f, z, .15f, .23f, .2f, 9, OAK);
+    taper(x, 1.24f, z, .23f, .2f, .26f, 9, OAK);
+    taper(x, 1.5f, z, .2f, .24f, .12f, 9, PALE_OAK);
+    taper(x, 1.62f, z, .24f, .13f, .16f, 9, PALE_OAK);
     for (int side = -1; side <= 1; side += 2) {
-        const V eye = {face.x + .035f * side, face.y + .04f, face.z - .035f * side};
-        lump(eye, .035f, 0xf6e6c0);
-        lump((V){eye.x - .02f, eye.y, eye.z - .02f}, .018f, 0x3a2a24);
-        limb((V){eye.x, eye.y + .03f, eye.z}, (V){eye.x + .02f * side, eye.y + .08f, eye.z - .02f * side}, .015f, .003f, 4, 0xe0c090);
+        limb((V){x - .02f, 1.7f, z + .13f * side}, (V){x - .05f, 1.88f, z + .19f * side}, .07f, .008f, 5, OAK);
+        limb((V){x + .02f, 1.44f, z + .2f * side}, (V){x + .05f, 1.08f, z + .17f * side}, .09f, .03f, 6, 0x7f5636); // Wings
+        limb((V){x - .19f, 1.61f, z + .095f * side}, (V){x - .245f, 1.61f, z + .1f * side}, .095f, .085f, 9, CUT);
+        limb((V){x - .245f, 1.61f, z + .1f * side}, (V){x - .262f, 1.61f, z + .1f * side}, .042f, .036f, 7, DARK);
+        for (int i = 0; i < 2; i++) // Feet, holding on
+            limb((V){x - .15f, 1.06f, z + (.07f + .05f * i) * side}, (V){x - .25f, 1.045f, z + (.07f + .06f * i) * side}, .02f, .012f, 4, CUT);
     }
-    limb((V){face.x, face.y + .02f, face.z}, (V){face.x - .03f, face.y - .03f, face.z - .03f}, .014f, .002f, 4, 0xe6a040);
-    limb((V){x, y + 1.7f, z}, (V){x - .3f, y + 1.78f, z - .3f}, .03f, .022f, 5, 0x3a4260);
-    const V hang = {x - .3f, y + 1.62f, z - .3f};
-    limb((V){hang.x, hang.y + .16f, hang.z}, hang, .008f, .008f, 4, 0x6b7592);
-    limb(hang, (V){hang.x, hang.y - .04f, hang.z}, .02f, .09f, 6, 0xd9a05c);
-    limb((V){hang.x, hang.y - .24f, hang.z}, (V){hang.x, hang.y - .27f, hang.z}, .09f, .085f, 6, 0xd9a05c);
-    for (int side = -1; side <= 1; side += 2) // Two handles
-        limb((V){hang.x + .1f * side, hang.y - .06f, hang.z}, (V){hang.x + .1f * side, hang.y - .22f, hang.z}, .012f, .012f, 4, 0xd9a05c);
+    limb((V){x - .21f, 1.58f, z}, (V){x - .29f, 1.5f, z}, .035f, .006f, 5, 0xe6a040);
+    for (int row = 0; row < 3; row++) // Every feather is one cut with a small knife
+        for (int i = -2 + row % 2; i <= 2; i += 2) {
+            const float a = .33f * i, r = .222f - .012f * row, y = 1.4f - .1f * row;
+            limb((V){x - r * cosf(a), y, z + r * sinf(a)}, (V){x - (r + .012f) * cosf(a), y - .075f, z + (r + .012f) * sinf(a)}, .032f, .006f, 4, CUT);
+        }
+    // Two handles, for four hands
+    const V hang = {x - .34f, .92f, z};
+    limb((V){x - .22f, 1.02f, z}, (V){hang.x, 1.01f, z}, .022f, .018f, 5, DARK);
+    limb((V){hang.x, 1.01f, z}, hang, .009f, .009f, 4, DARK);
+    limb(hang, (V){hang.x, hang.y - .06f, z}, .03f, .12f, 7, OLD_BRASS);
+    limb((V){hang.x, hang.y - .3f, z}, (V){hang.x, hang.y - .34f, z}, .115f, .12f, 7, OLD_BRASS);
+    for (int side = -1; side <= 1; side += 2) {
+        limb((V){hang.x, hang.y - .07f, z + .11f * side}, (V){hang.x, hang.y - .13f, z + .18f * side}, .014f, .014f, 4, OLD_BRASS);
+        limb((V){hang.x, hang.y - .13f, z + .18f * side}, (V){hang.x, hang.y - .24f, z + .18f * side}, .014f, .014f, 4, OLD_BRASS);
+        limb((V){hang.x, hang.y - .24f, z + .18f * side}, (V){hang.x, hang.y - .31f, z + .11f * side}, .014f, .014f, 4, OLD_BRASS);
+    }
     const int first = nv;
-    limb((V){hang.x, hang.y - .04f, hang.z}, (V){hang.x, hang.y - .24f, hang.z}, .06f + .006f * sinf(t * 7), .062f, 6, 0xffd98a);
+    limb((V){hang.x, hang.y - .06f, z}, (V){hang.x, hang.y - .3f, z}, .078f + .004f * sinf(t * 7), .082f, 7, 0xffd98a);
     aglow(first);
-    glowPool(OWLHOLD, hang.x, hang.z, 2, 150, 0xffd98a);
+    glowPool(OWLHOLD, hang.x - .2f, z, 2.2f, 150, 0xffd98a);
 }
