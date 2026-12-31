@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [2.0](DEFINITIVE.md), the finished game · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [2.0](archive/releases/2.0.md), the finished game, and [maintenance](#commitments-beyond-the-schedule) · **How it got here** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · [What had to be true](DEFINITIVE.md)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.125.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 2.0.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -141,7 +141,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.123 | [Release Candidate One](archive/releases/1.123.md) · [Booklet](manual/hollow-crown.pdf). Feature freeze and first standalone candidate. |
 | 1.124 | [Release Candidate Two](archive/releases/1.124.md). Final candidate, fresh qualification, upgrade and recovery rehearsal. Add further candidates as needed. |
 | 1.125 | [Release Candidate Three](archive/releases/1.125.md). A fifth of a second’s wait when you asked the way from right beside something. Everything checked again. |
-| 2.0 | **The Hollow Crown — Definitive Edition.** Preferred designation when the verified product is ready. |
+| 2.0 | [The Hollow Crown, Definitive Edition](archive/releases/2.0.md) · [What had to be true](DEFINITIVE.md). The finished game, the same file as 1.125. |
 
 ## Commitments beyond the schedule
 

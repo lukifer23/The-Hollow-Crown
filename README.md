@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**2.0 · The Hollow Crown, Definitive Edition.** The finished game. It’s the same file as 1.125, after two hours on a Tekko without a stop. [What had to be true](docs/DEFINITIVE.md) · [Release notes](docs/archive/releases/2.0.md)
+
 **1.125 · Release Candidate Three.** The picture doesn’t stop any more when you ask the way from right beside something. [Release notes](docs/archive/releases/1.125.md)
 
 **1.124 · Release Candidate Two.** Which fights you can’t skip, and what happens if you go back to the version before. [Release notes](docs/archive/releases/1.124.md)
