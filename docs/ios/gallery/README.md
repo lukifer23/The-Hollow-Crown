@@ -559,3 +559,30 @@ a failed test. The sled shows the fare before the move is confirmed.
 
 Mac Metal at 1624 × 750. Tap a relic in the tray, swipe the object to
 turn it or tap the bottom actions to read the story and practical note.
+
+## Cooking, glass and the river compass
+
+Release on the Duo cover simulator. Each pair comes from a single
+journey. The last pair spans a termination and a fresh launch.
+
+| First pot | Recipe with an item in the pantry |
+|---|---|
+| [![The copper pot](sim-duo-visit-honey-and-starblooms.jpg)](sim-duo-visit-honey-and-starblooms.jpg) | [![Cookbook](sim-duo-visit-second-pot.jpg)](sim-duo-visit-second-pot.jpg) |
+
+| Glass drum hint | Connected circuit |
+|---|---|
+| [![Five pipe tiles](sim-duo-visit-glass-drum-hint.jpg)](sim-duo-visit-glass-drum-hint.jpg) | [![Ready to listen](sim-duo-visit-glass-connected.jpg)](sim-duo-visit-glass-connected.jpg) |
+
+| Review before choosing | The school after reload |
+|---|---|
+| [![School or farm](sim-duo-visit-school-water-warning.jpg)](sim-duo-visit-school-water-warning.jpg) | [![Checking the water](sim-duo-visit-school-landing-after-reload.jpg)](sim-duo-visit-school-landing-after-reload.jpg) |
+
+## Leaving Hillside
+
+Same camera position in game as [the earlier cover pair](#combat-reach).
+A higher eye keeps the boots in frame under the cedar awning. The view
+settles as Scout reaches the orchard.
+
+| Blade | Staff |
+|---|---|
+| [![Blade at the cottage](sim-duo-porch-blade-controls.jpg)](sim-duo-porch-blade-controls.jpg) | [![Staff at the cottage](sim-duo-porch-staff-controls.jpg)](sim-duo-porch-staff-controls.jpg) |

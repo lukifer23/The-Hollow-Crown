@@ -59,6 +59,10 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Press A at Step up","Tap Step up"},
         {"Press A at the lead","Tap the lead"},
         {"Press Y to jump","Tap Jump"},
+        {"L2 takes one from the pantry.","Tap Use pantry to add one."},
+        {"Try L2 for","Tap Pack + pantry for"},
+        {"Use A for crops from the barrow.","Tap Add for crops from the barrow."},
+        {"Learn this at the inn. Open the pot with Y.","Learn this at the inn. Tap the pot to cook."},
         {"Tap Left or Right to ready Sunsteel","Use Gear to equip Sunsteel"},
         {"Tap Left or Right.","Tap Gear, then Prev or Next."},
         {"Left and Right change the grip","Gear lets you switch weapons"},
@@ -535,6 +539,11 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
     if (!*line || !line[1]) return false;
     if (appleDisplay.page == PLAY && begins(line, "X   Attack       L1")) return true;
     if (begins(line, "< >   Filter")) return true;
+    // The quest title describes the action in the Casebook footer.
+    if (appleDisplay.page==BOOK && !strcmp(line,"Y   Open the casebook")) {
+        drawText(x,y,size,color,"Open the casebook",0);
+        return true;
+    }
     char *s = line;
     while (*s == ' ') ++s;
     const Key *key = prefix(s);

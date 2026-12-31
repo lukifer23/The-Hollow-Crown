@@ -94,7 +94,7 @@ static void call(const Game *g) {
             icon(x+41,326,21,I_CHECK,TEAL);
     }
     if (b->moves==2 && b->helper)
-        label(-320,368,0,TEAL,"Y   Let %s answer the last one",name);
+        label(-320,TOUCH_UI ? 429 : 368,0,TEAL,"Y   Let %s answer the last one",name);
     else
         label(-320,368,0,CREAM,"%s",b->miss?"Try that one again. He's listening.":"Read the taps from left to right.");
     edge("Arrows   Tap       X   Hear it again       B   Leave");
@@ -143,11 +143,11 @@ void braidPanel(const Game *g) {
         return;
     case RACK_WORN:
         line="Bobbin knots the tail thread to the loop. It tugs towards the tin men. 'Let it show you. When you've found him, it'll find other things too.'";
-        aside="Friends    L2   Finders";
+        aside=TOUCH_UI ? "Book / Friends / Finders" : "Friends    L2   Finders";
         break;
     case RACK_RETURN:
         line="'That's MY shoe! I lost it on the way home when I was six. He's been looking for the rest of me.' Bobbin sits down on the floor. Pockets leans against her knee.";
-        aside="Keep the loop. Friends    L2   Finders";
+        aside=TOUCH_UI ? "Keep the loop. See Finders in Friends." : "Keep the loop. Friends    L2   Finders";
         break;
     default:
         line=hidAgain(p->braid)?"He's hiding out at the fair. Think you've seen him? Look for something red with a key in it.":

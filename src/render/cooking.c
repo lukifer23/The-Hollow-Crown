@@ -89,8 +89,58 @@ static void needsOf(const Save *p, const Dish *d, int x, int y) {
             y += 30;
         }
 }
+#if defined(__APPLE__)
+// Leave the pot and recipe card visible while the player scrolls. A tap
+// chooses a row. Only the labelled actions can spend an ingredient.
+static void potRows(const Game *g,bool book) {
+    const Save *p=&g->p;
+    const bool home=!book && homePot(p);
+    int n=book ? DISHES : LARDER;
+    int first=touchList(g->row,n,4,g->row-1);
+    const int pitch=68, width=book ? 250 : 296;
+    appleDisplay.list.pitch=pitch;
+    for (int i=first;i<first+4;++i) {
+        int y=79+(i-first)*pitch,k=i+1;
+        bool selected=i==g->row;
+        char name[96];
+        touchBox(40,y,width,64,8,selected ? SELECTED : 0x1b2e46,248);
+        if (book) {
+            bool known=knowsDish(p,k);
+            const char *title=known ? dishes[k].name : "Unknown";
+            icon(50,y+18,28,known ? I_STOVE : I_LEAF,known ? GOLD : MUTED);
+            bool wanted=!panBook(g) && wantedNow(p,k);
+            drawText(88,y+20,0,selected ? GOLD : known ? CREAM : MUTED,title,wanted ? 158 : 194);
+            if (wanted) icon(254,y+19,26,I_COIN,GOLD);
+            snprintf(name,sizeof name,"Recipe %d, %s%s%s",k,title,wanted ? ", requested" : "",
+                     selected ? ", selected" : "");
+        } else {
+            int pack=leftToStir(g,k,false),stored=home ? leftToStir(g,k,true) : 0;
+            icon(50,y+18,28,pictureOf(k),pack || stored ? toneOf(k) : MUTED);
+            drawText(88,y+20,0,selected ? GOLD : pack || stored ? CREAM : MUTED,
+                     larderName(k),home ? 138 : 180);
+            label(home ? -248 : -303,y+20,0,pack ? TEAL : MUTED,"%d",pack);
+            bool shelf=home && i<LARDER-BARROW_CROPS;
+            if (shelf) label(-309,y+20,0,stored ? GOLD : MUTED,"%d",stored);
+            snprintf(name,sizeof name,"%s%s, %d packed",larderName(k),selected ? ", selected" : "",pack);
+            if (shelf) {
+                size_t used=strlen(name);
+                snprintf(name+used,sizeof name-used,", %d in pantry",stored);
+            }
+        }
+        touchRegion(40,y,width,64,i,0,0);
+        touchName(name);
+    }
+    rect(44+width,79,4,268,0x23364d,255);
+    rect(44+width,79+268*first/n,4,268*4/n,TEAL,220);
+}
+#endif
+
 static void cookbook(const Game *g) {
     const Save *p = &g->p;
+#if defined(__APPLE__)
+    if (TOUCH_UI) potRows(g,true);
+    else
+#endif
     for (int i = 0; i < DISHES; i++) {
         int d = i + 1, y = 84 + 27 * i;
         bool known = knowsDish(p, d);
@@ -125,6 +175,10 @@ static void ingredients(const Game *g) {
     const Save *p = &g->p;
     const CookingPot *c = &g->stew;
     bool home = homePot(p);
+#if defined(__APPLE__)
+    if (TOUCH_UI && !c->came) potRows(g,false);
+    else
+#endif
     for (int i = 0; i < LARDER; i++) {
         int k = i + 1, y = 84 + 27 * i, left = leftToStir(g, k, false);
         int stored = home ? leftToStir(g, k, true) : 0;
@@ -195,8 +249,15 @@ void stewPanel(const Game *g) {
     if (home) {
         label(-248, 36, 0, TEAL, "Pack");
         label(-309, 36, 0, GOLD, "Home");
-        label(353, 36, 0, TEAL, "A  Add");
-        label(440, 36, 0, GOLD, "L2  Use pantry");
+        if (TOUCH_UI) {
+            if (!c->came) {
+                touchButton(352,9,90,61,"Add",A);
+                touchButton(449,9,148,61,"Use pantry",SPRINT);
+            }
+        } else {
+            label(353, 36, 0, TEAL, "A  Add");
+            label(440, 36, 0, GOLD, "L2  Use pantry");
+        }
     } else
         label(420, 36, 0, TEAL, "%d of %d dishes", dishesKnown(p), DISHES);
     rect(48, 72, 545, 2, GOLD, 132);

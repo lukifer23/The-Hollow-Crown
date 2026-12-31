@@ -57,10 +57,17 @@ check prepares `testCradleHall` from the two-part opening journey.
 The pilot stops before pressing the last stone. The UI test must
 solve it, fight and save through the actual interface. The same process
 prepares a visit to Tuck before the mirror lesson in `millrace`.
+Three more visits replay `homestead` for the compass, `potluck` for the
+copper pot and `knock` for the glass drum. Each stops just before the
+interaction, writes two banks and reopens the visitor from the title.
+The tests enter the activity through the normal action prompt.
 Run that test with a simulator selected in the environment.
 
 ```sh
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRiverCompass
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testCopperPot
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testGlassDrum
 ```
 
 The normal app reads `Dawnforge/HollowCrown` under Application Support.
@@ -95,7 +102,7 @@ route. The measurements go into ignored paths under `build/`.
 
 ```sh
 MTL_DEBUG_LAYER=1 REVIEW_WIDTH=800 REVIEW_HEIGHT=550 ./tools/ios/replay.sh --all
-python3 tools/ios/audit.py build/ios-reviews --examples build/review.tsv --strict
+python3 tools/ios/audit.py build/ios-reviews --examples build/review.tsv --strict --reach
 ```
 
 For a frame comparison, select named checkpoints and keep each experiment
@@ -116,7 +123,12 @@ The replay records the minimum game-space span of a 44-point tap.
 The size report can check a single panel or every page, including holds,
 list rows and drag regions. Older captures lack this measurement. The
 strict replay check separately enforces route coverage, bounds, control
-legends and action placement.
+legends and action placement. For a panel with no controls, the host
+plays out the remaining timer on a copy and records the actual delay in
+`WAIT`. Water Light must advance in at most 80 ticks, and a night-mail
+landing in at most 50. Recreate old captures for this check. A raw
+`input` diagnostic compares a console key to the actions exposed by a
+touch interface. It can include gestures or menu shortcuts.
 
 ```sh
 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_DIR=build/village \

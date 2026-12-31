@@ -93,13 +93,21 @@ static void wiringPanel(const Game *g) {
             y = t + 39 + (cell / w->columns) * WIDTH_STEP;
         int mask = exitsAt(p, i, cell);
         Color c = (copper & (1u << cell)) ? BRASS : (reed & (1u << cell)) ? TEAL : 0x7d5260;
-        if (mask)
+        if (mask) {
             wheel(x, y, mask, c, b->cell == cell, cell == tip);
-        else
+            if (TOUCH_UI) {
+                char name[84];
+                snprintf(name,sizeof name,"Turn pipe in row %d, column %d",cell/w->columns+1,
+                         cell%w->columns+1);
+                touchCell(x-37,y-37,74,74,TOUCH_VALVE,cell,A);
+                touchName(name);
+                touchStatus(cell==tip ? "Turn this pipe" : "",cell==b->cell);
+            }
+        } else
             icon(x - 20, y - 20, 40, I_LEAF, 0x355167);
     }
     if (ready)
-        label(-320, 359, 0, TEAL, "All connected!   X   Listen");
+        label(-320, 359, 0, TEAL, "%s", TOUCH_UI ? "All connected!" : "All connected!   X   Listen");
     else if (tip >= 0) {
         int turns = valveTurns(p, i, tip);
         label(-320, 359, 0, GOLD, "Star   /   Turn %d %s to the right", turns,
@@ -109,8 +117,11 @@ static void wiringPanel(const Game *g) {
               sent ? "The call got through. Check the squares."
                    : "The note stopped. Follow the bright pipe.");
     } else
-        label(-320, 359, 0, MUTED, "Follow the light from the arrow.");
-    label(-320, 400, 0, CREAM, "D-pad   Move      A   Turn      X   Test");
+        label(-320, 359, 0, MUTED, TOUCH_UI ? "Tap pipes to turn them. Follow the light." : "Follow the light from the arrow.");
+    if (TOUCH_UI)
+        label(-320,400,0,CREAM,"X   %s",ready ? "Listen" : "Test");
+    else
+        label(-320, 400, 0, CREAM, "D-pad   Move      A   Turn      X   Test");
     label(-320, 430, 0, TEAL, "Y   %s      B   Leave and keep turns",
           b->help ? "Hide hint" : "Hint");
 }
@@ -153,8 +164,14 @@ static void receipt(const Game *g) {
         label(-320, 133, 0, GOLD, "May we take one hour from this house?");
         label(-320, 177, 0, CREAM, "Answer NO. Sign it with any three knocks.");
         punches(252, b, false);
-        label(-320, 318, 0, TEAL, "Left   Low knock        Right   High knock");
-        label(-320, 370, 0, b->length == 3 ? GOLD : MUTED, "A   Send refusal");
+        if (TOUCH_UI) {
+            touchButton(112,315,204,66,"Low knock",LEFT);
+            touchButton(324,315,204,66,"High knock",RIGHT);
+            label(-320,424,0,TEAL,"A   Send refusal");
+        } else {
+            label(-320, 318, 0, TEAL, "Left   Low knock        Right   High knock");
+            label(-320, 370, 0, b->length == 3 ? GOLD : MUTED, "A   Send refusal");
+        }
         label(-320, 424, 0, CREAM, "X   Clear        B   Leave");
     }
 }

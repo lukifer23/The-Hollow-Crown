@@ -162,6 +162,12 @@ static void supperBoard(const Game *g) {
         int x = 29 + 195 * i;
         bool on = i == e->choice;
         rect(x, 139, 189, 123, on ? SELECTED : INK, 250);
+        if (TOUCH_UI) {
+            int turn=(3+i-e->choice)%3;
+            touchCell(x,139,189,123,TOUCH_ACTION,0,turn==1 ? RIGHT : turn ? LEFT : 0);
+            touchName(labels[i]);
+            touchStatus(hints[i],on);
+        }
         if (on)
             rect(x, 139, 189, 4, GOLD, 255);
         label(-x - 94, 155, 0, on ? GOLD : CREAM, "%s", labels[i]);
@@ -176,13 +182,17 @@ static void supperBoard(const Game *g) {
                        n == 1 ? "Next stop, the wash house." : "Last stop, the yard gate.";
     if (k & DRIVER_CUP && e->choice != 2) {
         if (e->relief.together) {
-            label(38, 285, 0, GOLD, "%s    /    %s    /    X   Go alone",
+            label(38,285,0,GOLD,TOUCH_UI ? "%s    /    %s" : "%s    /    %s    /    X   Go alone",
                   reliefWarden(&g->p) == DOT ? "Night watch" : "Day watch", reliefName(&g->p));
+            if (TOUCH_UI) label(-320,425,0,CREAM,"X   Go alone");
             paragraph(e->choice ? "At the change, guard the other side. Your partner can refill one spill. A star still takes a dry run." :
                       "Meet your partner to pass the handles. Get one splash back. No hurry. Keep every drop to earn a star.",
                       38, 324, 561, CREAM);
         } else {
-            label(38, 285, 0, GOLD, "X   Take a shift with %s", reliefName(&g->p));
+            if (TOUCH_UI) {
+                label(38,285,0,GOLD,"%s",task);
+                label(-320,425,0,CREAM,"X   Take a shift with %s",reliefName(&g->p));
+            } else label(38,285,0,GOLD,"X   Take a shift with %s",reliefName(&g->p));
             paragraph(e->choice ? "Guard against a padded oar. Take a shift to try a change of watch halfway." :
                       "Take a quiet walk. Or take a shift and meet a friend halfway to the roof.", 38, 324, 561, CREAM);
         }
@@ -213,13 +223,13 @@ static void supperBrief(const Game *g) {
         paragraph("Let go. Wait out the feint. Move to meet the sweep. Press X when the oar lifts to answer it.", 39, 205, 555, CREAM);
         label(39, 309, 0, GOLD, "Land %d replies. Three spills end the run.", watchLimit(e->leg));
         label(39, 353, 0, TEAL, "%s", e->relief.together ? "At the cart, guard the empty side with L1." :
-              "Start   Pause or leave    /    Free retries");
+              TOUCH_UI ? "Pause to leave. Retries are free." : "Start   Pause or leave    /    Free retries");
     } else {
         paragraph("Start at the bottom. Pick a wheel track in the next row. Go straight or move one lane across.", 39, 105, 555, CREAM);
         paragraph("Level road is safe. Thorns stop you. Bumps cost one splash. Three spills send you back to this stop.", 39, 205, 555, CREAM);
         label(39, 309, 0, GOLD, "Finish under the little roof at the top.");
         label(39, 353, 0, TEAL, "%s", e->relief.together ? "At the change, pass the cart to your friend." :
-              "B   Undo       Start   Pause or leave");
+              TOUCH_UI ? "Undo a move or pause to leave." : "B   Undo       Start   Pause or leave");
     }
     watchPad(intro ? "A   See the stops       B   Later" : "A   Set off        B   Change your mind");
 }
@@ -227,10 +237,13 @@ static void warmAgain(const Game *g) {
     const Escort *e = &g->escort;
     int n = watchStop(g->p.convoy);
     if (e->mode == CART_REST) {
-        panel(48, 131, 544, 212);
+        panel(48,131,544,TOUCH_UI ? 244 : 212);
         label(-320, 158, 1, GOLD, "Take a breather");
         paragraph("Leaving resets this attempt. You keep all your stamps and paper boats.", 77, 219, 486, CREAM);
-        label(-320, 297, 0, TEAL, "A   Carry on       B   Back to the cart");
+        if (TOUCH_UI) {
+            touchButton(82,292,230,64,"Carry on",A);
+            touchButton(328,292,230,64,"Back to the cart",B);
+        } else label(-320,297,0,TEAL,"A   Carry on       B   Back to the cart");
         return;
     }
     watchTop(!e->won ? "Back to the pump" : e->clean ? "Every last drop" : "Soup delivered", stopName(e->leg));
@@ -309,7 +322,8 @@ static void oarBanner(const Game *g) {
     else {
         bool ready = boatWindow(g, skill);
         label(-320, 382, 0, ready ? GOLD : MUTED, "%s   /   %s", cartLessons[skill].name,
-              ready ? "Y   Now" : e->spent & (1u << skill) ? "Used" : "Watch for Y");
+              ready ? (TOUCH_UI ? "Tap Use now" : "Y   Now") : e->spent & (1u << skill) ? "Used" :
+              TOUCH_UI ? "Wait for your moment" : "Watch for Y");
     }
     if (TOUCH_UI)
         watchPad(skill < 0 ? "Hold L1   Guard     X   Answer     Start   Pause" :

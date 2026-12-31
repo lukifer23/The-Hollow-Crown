@@ -254,10 +254,10 @@ static void boutPage(const Game *g) {
     else
         label(-320, 388, 0, CREAM, "Watch the oar. Meet it on the same side.");
     if (TOUCH_UI) {
-        touchButton(75,416,112,44,"Left",LEFT);
-        touchButton(193,416,112,44,"Above",UP);
-        touchButton(311,416,112,44,"Right",RIGHT);
-        touchButton(429,416,136,44,"Put it back",B);
+        touchButton(75,415,112,61,"Left",LEFT);
+        touchButton(193,415,112,61,"Above",UP);
+        touchButton(311,415,112,61,"Right",RIGHT);
+        touchButton(429,415,136,61,"Put it back",B);
     } else label(-320, 429, 0, MUTED, "Left / Up / Right   Meet it      B   Put it back");
 }
 void choirPanel(const Game *g) {

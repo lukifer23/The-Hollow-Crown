@@ -1840,6 +1840,12 @@ static void guardSlide(void) {
     puts("PASS both grips, moving Guard to Starweave, one release, no new parry and three cancellations");
 }
 
+static float travelerLine(float height) {
+    float along=(g->p.x-eye.x)*sinf(yaw)+(g->p.z-eye.z)*cosf(yaw);
+    float above=surface(g->p.area,g->p.x,g->p.z)+height-eye.y;
+    float z=along*cosf(pitch)-above*sinf(pitch);
+    return .5f-.90665f*lensScale*(along*sinf(pitch)+above*cosf(pitch))/z;
+}
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1858,11 +1864,10 @@ static void cottageDoor(void) {
     assert(eye.y-g->view.y > .4f && lensScale < .90f);
     assert(!cameraBlocked(FIELD,eye.x,eye.z,eye.y-surface(FIELD,eye.x,eye.z)));
     // The traveler's head should clear the direction and message area.
-    float along = (g->p.x-eye.x)*sinf(yaw)+(g->p.z-eye.z)*cosf(yaw);
-    float above = surface(FIELD,g->p.x,g->p.z)+2.07f-eye.y;
-    float z = along*cosf(pitch)-above*sinf(pitch);
-    float headY = .5f-.90665f*lensScale*(along*sinf(pitch)+above*cosf(pitch))/z;
-    assert(headY>.30f && headY<.62f);
+    float headY=travelerLine(2.07f);
+    printf("Porch head %.3f feet %.3f height %.3f\n",headY,travelerLine(0),travelerLine(0)-headY);
+    assert(headY>.34f && headY<.52f);
+    assert(travelerLine(0)<=.96f && travelerLine(0)-headY<=.60f);
     saveFrame("porch");
     DFControlSpace space={dfHostLayout(),93,0,585,446};
     DFControlPlan opposite=dfControlPreset(space,true);
@@ -1870,6 +1875,7 @@ static void cottageDoor(void) {
     draw();
     float right=(g->p.x-eye.x)*cosf(yaw)-(g->p.z-eye.z)*sinf(yaw);
     assert(right>.28f && fabsf(eye.y-g->view.y)>.4f);
+    assert(fabsf(travelerLine(2.07f)-headY)<.01f && travelerLine(0)<=.96f);
     assert(!cameraBlocked(FIELD,eye.x,eye.z,eye.y-surface(FIELD,eye.x,eye.z)));
     saveFrame("porch-right");
     restoreView();
@@ -1878,10 +1884,18 @@ static void cottageDoor(void) {
     draw();
     assert((eye.x-g->p.x)*cosf(yaw)-(eye.z-g->p.z)*sinf(yaw)>.28f);
     dfTouchSetMove(0,1);
+    float move=0,tilt=0,zoom=0;
     for (int i=0; i<55; ++i) {
+        V before=eye;
+        float angle=pitch,scale=lensScale;
         draw();
+        move=fmaxf(move,hypotf(hypotf(eye.x-before.x,eye.z-before.z),eye.y-before.y));
+        tilt=fmaxf(tilt,fabsf(pitch-angle));
+        zoom=fmaxf(zoom,fabsf(lensScale-scale));
         if (i==13) saveFrame("garden");
     }
+    printf("Porch peak step %.4fm tilt %.4f rad zoom %.4f\n",move,tilt,zoom);
+    assert(move<.10f && tilt<.018f && zoom<.020f);
     dfTouchSetMove(0,0);
     draw();
     printf("Cottage path %.2f %.2f arm %.3f, eye %.2f %.2f %.2f, rig %.2f %.2f %.2f\n",

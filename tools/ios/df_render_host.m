@@ -1794,8 +1794,199 @@ static bool directValves(Game *p,bool load) {
     if (p->p.furnace!=before || !panelTap(p,TOUCH_ACTION,0,X)) return false;
     return w->mode==(load ? DIVIDE_DONE : (before&THREE_COLD) ? STOVE_DONE : STOVE_COLD);
 }
+static bool connectedByHand[STATIONS],signedReceipt,workedLine[3],testedPot;
+
+static bool joinByTouch(Game *p) {
+    int station=p->board.station;
+    if (!panelTap(p,TOUCH_ACTION,0,X) || !p->board.wait) return false;
+    int turns=0;
+    for (int cell;(cell=nextBend(&p->p,station))>=0; ) {
+        int n=valveTurns(&p->p,station,cell);
+        if (!n || (turns+=n)>48) return false;
+        for (int j=n;j>0;--j)
+            if (!panelTap(p,TOUCH_VALVE,cell,A) || p->board.cell!=cell ||
+                valveTurns(&p->p,station,cell)!=j-1) return false;
+    }
+    if (!turns || !panelTap(p,TOUCH_ACTION,0,X)) return false;
+    fprintf(stderr,"PASS exchange %d through %d direct pipe turns and Listen\n",station,turns);
+    return station==ON_CROWN ? p->page==SWITCHBOARD && p->board.mode==CHOOSE_CALL : p->page==TALK;
+}
+
+static bool directCable(Game *p,int task) {
+    Cable *line=&p->line;
+    if (task==0) {
+        for (int i=REEDS-1;i>=0;--i)
+            if (!panelTap(p,TOUCH_REED,i,A) || line->reed!=i || !line->soundTime) return false;
+        if ((p->p.line&GLASS_WORDS)!=GLASS_WORDS) return false;
+    } else if (task==1) {
+        if (!panelTap(p,TOUCH_ACTION,0,A) || !line->tested ||
+            !panelTap(p,TOUCH_ACTION,0,Y) || !line->hint ||
+            !panelTap(p,TOUCH_WINCH,1,RIGHT) || line->hint ||
+            !panelTap(p,TOUCH_WINCH,0,RIGHT) || !panelTap(p,TOUCH_WINCH,0,RIGHT) ||
+            wirePull(line)!=7 || !panelTap(p,TOUCH_ACTION,0,A) || !(p->p.line&WIRE_BRAKE)) return false;
+    } else {
+        if (!panelTap(p,TOUCH_ACTION,0,A) || !line->tested) return false;
+        for (int i=0;i<3;++i)
+            for (int n=0;n<=i;++n)
+                if (!panelTap(p,TOUCH_PANE,i,UP) || line->pane!=i || line->glass[i]!=n)
+                    return false;
+        if (!panelTap(p,TOUCH_ACTION,0,A) || !(p->p.line&WIRE_LIGHT)) return false;
+    }
+    fprintf(stderr,"PASS cable puzzle %d through painted targets\n",task);
+    return true;
+}
+
+static bool makeJam(Game *p) {
+    dfNavCancel();
+    int herbs=p->p.herbs,honey=p->p.honey,gold=p->p.gold;
+    if (!scrollSteps(p,LARDER-1) || p->row!=LARDER-1 || !scrollSteps(p,1-LARDER) || p->row)
+        return false;
+    if (!panelTap(p,TOUCH_ROW,1,0) || p->row!=1 || p->stew.count ||
+        !panelTap(p,TOUCH_ACTION,0,A) || p->stew.count!=1 ||
+        !panelTap(p,TOUCH_ROW,0,0) || p->row ||
+        !panelTap(p,TOUCH_ACTION,0,A) || !panelTap(p,TOUCH_ACTION,0,A) ||
+        !panelTap(p,TOUCH_ACTION,0,Y) || p->stew.which!=STAR_JAM ||
+        p->p.honey!=honey || p->p.herbs!=herbs) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,X) || p->p.gold!=gold+dishes[STAR_JAM].coins ||
+        p->p.honey!=honey-1 || p->p.herbs!=herbs-2) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,R) || !p->stew.page ||
+        !scrollSteps(p,DISHES-1) || p->row!=DISHES-1 || !scrollSteps(p,1-DISHES) ||
+        !panelTap(p,TOUCH_ROW,STAR_JAM-1,0) || !panelTap(p,TOUCH_ACTION,0,A) ||
+        p->stew.count || !p->notice || !panelTap(p,TOUCH_ACTION,0,SPRINT) ||
+        p->stew.count!=3 || !p->stew.pantry || p->p.honey!=honey-1 || p->p.herbs!=herbs-2)
+        return false;
+    fprintf(stderr,"PASS scrolled the larder and cookbook, served jam and filled a second pot from the pantry\n");
+    return true;
+}
+
+static bool checkedRiverFork,checkedTower;
+
+static bool branchRiver(Game *p,int destination) {
+    int before=p->p.works;
+    if (p->pilot.confirm || !panelTap(p,TOUCH_ACTION,0,A) || !p->pilot.confirm ||
+        p->p.works!=before) return false;
+    int other=1-p->row;
+    if (!panelTap(p,TOUCH_ROW,other,other ? DOWN : UP) || p->row!=other ||
+        p->pilot.confirm || p->p.works!=before) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,A) || !p->pilot.confirm ||
+        !panelTap(p,TOUCH_ACTION,0,B) || p->pilot.confirm || p->p.works!=before) return false;
+    int key=p->row==destination ? 0 : destination ? DOWN : UP;
+    return panelTap(p,TOUCH_ROW,destination,key) && p->row==destination &&
+        panelTap(p,TOUCH_ACTION,0,A) && p->pilot.confirm && p->p.works==before &&
+        panelTap(p,TOUCH_ACTION,0,A) && p->page==PLAY &&
+        (p->p.works&MILL_FLOW)==(destination ? OSIER_FLOW : GANNET_FLOW);
+}
+
+static bool turnGlass(Game *p) {
+    if (!renderTurn(p) || !activityControls("tower")) return false;
+    int key=bearingError(&p->survey)<0 ? LEFT : RIGHT;
+    for (int i=0;i<appleDisplay.count;++i) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=TOUCH_PRESS || r->button!=key) continue;
+        DFMenuItem b;
+        if (!dfHostMenuItem(i,&b) || dfHostPress(b.x+.5*b.w,b.y+.5*b.h)!=key) return false;
+        dfTouchSetHeld(key);
+        for (int t=0;t<128 && !linedUp(&p->survey);++t)
+            step(p,dfInputBuild(p,1));
+        dfTouchSetHeld(0);
+        float yaw=p->survey.yaw;
+        step(p,dfInputBuild(p,1));
+        return p->survey.yaw==yaw && linedUp(&p->survey);
+    }
+    return false;
+}
+
+static bool followLamps(Game *p) {
+    int clock=p->p.clock;
+    for (int i=BEARINGS-1;i>=0;--i) {
+        if (!panelTap(p,TOUCH_BEARING,i,0) || p->survey.lamp!=i) return false;
+        if (i==BEARINGS-1 && !linedUp(&p->survey)) {
+            int mask=p->p.towpath;
+            if (!panelTap(p,TOUCH_ACTION,0,A) || p->survey.result!=-1) return false;
+            for (int t=0;t<60 && p->survey.hold;++t) step(p,(Cmd){0});
+            if (p->p.towpath!=mask || p->survey.hold) return false;
+        }
+        if (!turnGlass(p) || !panelTap(p,TOUCH_ACTION,0,A) || p->survey.result!=1 ||
+            !(p->p.towpath&bearings[i].bit)) return false;
+        for (int t=0;t<60 && p->survey.hold;++t) step(p,(Cmd){0});
+        if (p->survey.hold || p->p.clock!=clock) return false;
+    }
+    return roadOpen(&p->p) && p->page==WAYSIDE;
+}
+
+// An input-free interlude has to finish on a bounded game timer. Play
+// through the actual remaining ticks without editing the pilot's save.
+static int automaticTicks(const Game *g) {
+    static Game p;
+    int remaining;
+    if (g->page==WATER_LIGHT && g->light.wait>0) {
+        remaining=g->light.wait;
+        if (remaining>80) return 0;
+    } else if (g->page==ROUND_PAGE && g->winds.night.stage==NIGHT_PERCH) {
+        remaining=50-g->winds.night.age;
+        if (remaining<1 || remaining>50) return 0;
+    } else return 0;
+    p=*g;
+    for (int i=1;i<=remaining;++i) {
+        step(&p,(Cmd){0});
+        bool next=g->page==WATER_LIGHT ?
+            ((p.page==WATER_LIGHT && !p.light.wait && p.light.round==g->light.round+1) ||
+             (p.page==TALK && (p.p.choir&READ_WATERLIGHT))) :
+            p.winds.night.stage==NIGHT_FIGHT || p.winds.night.stage==NIGHT_LETTER;
+        if (next) return i==remaining ? i : 0;
+    }
+    return 0;
+}
+
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (!checkedRiverFork && g->page==WATER_CHOICE && !g->pilot.confirm) {
+        for (int i=0;i<2;++i) {
+            play=*g;
+            if (!branchRiver(&play,i)) return false;
+        }
+        fprintf(stderr,"PASS review, change destination, go back and confirm both river paths\n");
+        return checkedRiverFork=true;
+    }
+    if (!checkedTower && g->page==SURVEY_GLASS && !g->survey.hold) {
+        for (int i=0;i<BEARINGS;++i) if (g->p.towpath&bearings[i].bit) return true;
+        play=*g;
+        if (!followLamps(&play)) return false;
+        fprintf(stderr,"PASS three lamps through tower tabs, held turns and release\n");
+        return checkedTower=true;
+    }
+    if (g->page==SWITCHBOARD && g->board.mode==TURN_VALVES) {
+        int i=g->board.station;
+        if (!connectedByHand[i] && nextBend(&g->p,i)>=0) {
+            play=*g;
+            return connectedByHand[i]=joinByTouch(&play);
+        }
+    }
+    if (g->page==SWITCHBOARD && g->board.mode==KNOCK_THREE && !g->board.length && !signedReceipt) {
+        play=*g;
+        return signedReceipt=panelTap(&play,TOUCH_ACTION,0,RIGHT) && play.board.length==1 &&
+            panelTap(&play,TOUCH_ACTION,0,X) && !play.board.length &&
+            panelTap(&play,TOUCH_ACTION,0,LEFT) && panelTap(&play,TOUCH_ACTION,0,RIGHT) &&
+            panelTap(&play,TOUCH_ACTION,0,LEFT) && panelTap(&play,TOUCH_ACTION,0,A) &&
+            play.board.mode==PUNCHED && play.board.tune==2 && (play.p.knock&FALSE_RECEIPT);
+    }
+    if (g->page==CABLE && !g->line.active && !g->line.letter) {
+        int task=g->inspected==HUSH_CAVE ? 0 :
+            g->inspected==HIGH_WINCH && !(g->p.line&WIRE_BRAKE) && wirePull(&g->line)==3 ? 1 :
+            g->inspected==LAMP_HOUSE && !(g->p.line&WIRE_LIGHT) &&
+            (g->p.line&GLASS_WORDS)==GLASS_WORDS && g->line.glass[0]==2 &&
+            g->line.glass[1]==2 && g->line.glass[2]==2 ? 2 : -1;
+        if (task>=0 && !workedLine[task]) {
+            play=*g;
+            return workedLine[task]=directCable(&play,task);
+        }
+    }
+    if (g->page==STEWPOT && !testedPot && !g->row && !g->stew.page && !g->stew.came &&
+        !g->stew.count && homePot(&g->p) && g->p.herbs==3 && g->p.honey>=2 &&
+        g->p.storedHerbs && wantedNow(&g->p,STAR_JAM)) {
+        play=*g;
+        return testedPot=makeJam(&play);
+    }
     if (g->page==POTTERY && !g->clay.step) {
         if (g->clay.mode==THROW_POT && !thrownPot) {
             play=*g;
@@ -2314,6 +2505,15 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     }
     // This is the same point conversion used by the UIKit overlay.
     fprintf(report,"U\t%d\n",appleDisplay.minTap);
+    if (!appleDisplay.count && view.page!=PLAY && view.page!=CREATE &&
+        view.page!=DRESSING && view.page!=TALK) {
+        int delay=automaticTicks(&view);
+        if (!delay) {
+            fprintf(stderr,"No targets or timed exit on page %d at %s tick %d\n",view.page,name,tick);
+            return false;
+        }
+        fprintf(report,"WAIT\t%d\n",delay);
+    }
     int tested = 0, holds = 0;
     for (int k=0; k<appleDisplay.count; k++) {
         TouchRegion *r = &appleDisplay.regions[k];
@@ -2743,6 +2943,13 @@ static bool completedTouchChecks(void) {
     if (!checkedFurnace || !checkedCarts || !checkedGrips || !carriedLamp) return false;
     for (int i=0;i<YARD_ROUNDS;++i) if (!checkedBridge[i]) return false;
     if (!allBirthdays || !liftMaud || !clockHands || !rescued[0] || !rescued[1]) return false;
+    for (int i=0;i<STATIONS;++i) if (!connectedByHand[i]) return false;
+    if (!checkedRiverFork || !checkedTower) return false;
+    if (!signedReceipt || !workedLine[0] || !workedLine[1] || !workedLine[2] || !testedPot) {
+        fprintf(stderr,"Missing receipt, cable or pot test %d %d %d %d %d\n",
+                signedReceipt,workedLine[0],workedLine[1],workedLine[2],testedPot);
+        return false;
+    }
     if (!inspectedKeeps || !inspectedMarks || !thrownPot || !sharedPots || !valves[0] || !valves[1]) {
         fprintf(stderr,"Missing tray, mark, pottery or furnace checks %d %d %d %d %d %d\n",
                 inspectedKeeps,inspectedMarks,thrownPot,sharedPots,valves[0],valves[1]);

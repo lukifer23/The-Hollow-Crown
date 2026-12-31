@@ -192,9 +192,9 @@ static void live(const Game *g) {
                          : s->state == FIN_DASH   ? "Brace or dodge!"
                          : s->state == FIN_SWEEP  ? "Fan strike inside the ring"
                          : s->state == FIN_DRAG   ? "Current! Shelter behind a post"
-                         : s->state == FIN_BREATH ? "Breath   /   X   Cut now"
+                         : s->state == FIN_BREATH ? (TOUCH_UI ? "Breath   /   Cut now" : "Breath   /   X   Cut now")
                          : s->state == FIN_WIN    ? "Free!"
-                         : s->exposed             ? "Stunned   /   X   Cut now"
+                         : s->exposed             ? (TOUCH_UI ? "Stunned   /   Cut now" : "Stunned   /   X   Cut now")
                                                   : "Clear. Get into position.";
     panel(11, 8, 618, 58);
     for (int i = 0; i < 3; i++) {

@@ -204,6 +204,32 @@ Back to map restores the original zoom and cursor.
 
 ## Activities
 
+### River compass and survey tower
+
+Tap a destination in the river compass to read its benefit. Tap Review
+and then Confirm to commit. Go back or tap the other destination to
+cancel a pending confirmation. This choice is permanent once confirmed.
+
+At the tower, tap an unlit lamp at the top. A tap on Turn left or Turn
+right nudges the lens. Hold to sweep across the landscape. Show hint
+gives the direction. When the center action says Light the lamp, tap it.
+The next unlit lamp becomes active after the flash.
+
+### Kitchen and exchanges
+
+Scroll either the ingredient list or the cookbook and tap a row. Add
+uses the pack. Use pantry takes from the home shelf. Take out removes
+the last spoonful. Stir to see the result before eating, packing or
+sending it. Known recipes can fill the pot from the pack alone or draw
+on the pantry as well.
+
+Tap a pipe on the glass, reed or high exchange to turn it. Test the
+connections and tap Listen when the circuit is complete. Tap Low knock
+or High knock to compose the answer, Clear to start over and Send refusal
+to submit. On the cable route tap a pipe mouth to play it. Tap a pane to
+turn it, then Send. On the west brake adjust the single and double weights
+separately before tapping Test.
+
 ### Clocks, crafts and winter roads
 
 * At a shutter, tap a row or column and check the crossing. Tap Set to

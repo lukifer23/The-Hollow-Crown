@@ -96,7 +96,10 @@ static void cartPage(const Game *g) {
     label(39, 255, 1, GOLD, "%s", upper ? "Ox road" : lower ? "By the barley" : "The birches");
     stave(g, 418, 264);
     paragraph(text, 40, 302, 556, CREAM);
-    if (fare)
+    if (fare && TOUCH_UI) {
+        label(40,385,0,TEAL,"Free ride to %s    /    45 minutes",upper ? "Gannet" : "Last Watch");
+        label(-320,425,0,TEAL,"X   Ride free");
+    } else if (fare)
         label(40, 389, 0, TEAL, "X   Free ride to %s    /    45 minutes",
               upper ? "Gannet" : "Last Watch");
     else if (drive && p->carriage >= CART_DELIVERED && !tune)

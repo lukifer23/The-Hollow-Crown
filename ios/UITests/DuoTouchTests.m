@@ -19,7 +19,10 @@
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
-                 self.invocation.selector==@selector(testTucksMirrors);
+                 self.invocation.selector==@selector(testTucksMirrors) ||
+                 self.invocation.selector==@selector(testRiverCompass) ||
+                 self.invocation.selector==@selector(testGlassDrum) ||
+                 self.invocation.selector==@selector(testCopperPot);
     self.game.launchArguments = visitor
         ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
@@ -105,6 +108,88 @@
 }
 - (void)verifyPanel {
     [self verifyPanelWithChoices:0];
+}
+- (void)testRiverCompass {
+    [self tap:@"Continue"];
+    [self tap:@"The river compass"];
+    XCTAssertTrue([self button:@"Gannet Farm"].selected);
+    [self verifyPanelWithChoices:4];
+    [self tap:@"Osier School"];
+    [self tap:@"Review"];
+    [self button:@"Confirm"];
+    [self capture:@"School water warning"];
+    [self tap:@"Gannet Farm"];
+    XCTAssertTrue([self button:@"Gannet Farm"].selected);
+    [self button:@"Review"];
+    [self tap:@"Review"];
+    [self tap:@"Go back"];
+    [self tap:@"Osier School"];
+    [self tap:@"Review"];
+    [self tap:@"Confirm"];
+    [self button:@"Pause"];
+    [self capture:@"Opened the school landing"];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self tap:@"The river compass"];
+    [self button:@"OK"];
+    XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading.label containsString:@"old school landing"]);
+    XCTAssertFalse(self.game.buttons[@"crown.Review"].exists);
+    [self capture:@"School landing after reload"];
+    [self tap:@"OK"];
+    [self button:@"Pause"];
+}
+- (void)testGlassDrum {
+    [self tap:@"Continue"];
+    [self tap:@"Turn the glass drum"];
+    [self tap:@"Test"];
+    [self tap:@"Hint"];
+    [self verifyPanelWithChoices:8];
+    [self capture:@"Glass drum hint"];
+    XCUIElement *elbow=[self button:@"Turn pipe in row 1, column 2"];
+    XCUIElement *corner=[self button:@"Turn pipe in row 2, column 2"];
+    XCTAssertEqualObjects(elbow.value,@"Turn this pipe");
+    [elbow tap];
+    [elbow tap];
+    for (int i=0;i<3;++i) [corner tap];
+    [self button:@"Listen"];
+    [self capture:@"Glass connected"];
+    [self tap:@"Listen"];
+    [self button:@"OK"];
+    XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading.label containsString:@"Three falling notes"]);
+    [self capture:@"The drum's call"];
+    [self tap:@"OK"];
+    [self button:@"Pause"];
+}
+- (void)testCopperPot {
+    [self tap:@"Continue"];
+    [self tap:@"Cook something"];
+    [self button:@"Add"];
+    [self verifyPanel];
+    [self tap:@"Honeycomb, 2 packed, 0 in pantry"];
+    [self tap:@"Add"];
+    [self tap:@"Starbloom, 3 packed, 1 in pantry"];
+    [self tap:@"Use pantry"];
+    [self tap:@"Take out"];
+    [self tap:@"Add"];
+    [self tap:@"Add"];
+    [self capture:@"Honey and starblooms"];
+    [self tap:@"Stir"];
+    [self tap:@"Send it to Marn   +16"];
+    [self tap:@"Cookbook"];
+    [self tap:@"Recipe 1, Star jam, selected"];
+    [self capture:@"Second pot"];
+    [self tap:@"Pack"];
+    [self button:@"Pack + pantry"];
+    [self tap:@"Pack + pantry"];
+    [self button:@"Stir"];
+    [self capture:@"Pantry topped up the pot"];
+    [self tap:@"Stir"];
+    [self tap:@"Eat it, until sunrise"];
+    [self button:@"Cookbook"];
+    [self capture:@"After the second meal"];
 }
 - (void)testGuardSkills {
     [self tap:@"Continue"];

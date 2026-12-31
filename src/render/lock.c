@@ -225,6 +225,32 @@ void pilotPanel(const Game *g) {
 
 void chooseRiver(Game *g) {
     bool field = g->row == 0;
+    if (TOUCH_UI) {
+        panel(27,24,586,442);
+        icon(53,45,34,I_COMPASS,TEAL);
+        label(100,45,1,GOLD,"The river compass");
+        label(54,98,0,CREAM,"Seven bookmarks turn one key. Send water to");
+        for (int i=0;i<2;++i) {
+            bool chosen=i==g->row;
+            int y=139+i*76;
+            const char *name=i ? "Osier School" : "Gannet Farm";
+            touchBox(53,y,534,69,9,chosen ? TEAL : 0x43617a,250);
+            touchBox(54,y+1,532,66,8,chosen ? SELECTED : 0x1b2f44,255);
+            icon(73,y+18,32,i ? I_BOOK : I_LEAF,chosen ? GOLD : MUTED);
+            label(124,y+23,0,chosen ? GOLD : CREAM,"%s",name);
+            if (chosen) label(471,y+23,0,CREAM,"Selected");
+            touchRegion(53,y,534,69,i,chosen ? 0 : i ? DOWN : UP,0);
+            touchName(name);
+            touchStatus("",chosen);
+        }
+        paragraph(field ? "Feed the fields. Gather two fresh starblooms every dawn beside the red windmill."
+                        : "Clear the school landing. Fish for river trout at the old school in Osier.",
+                  55,302,532,TEAL);
+        if (g->pilot.confirm) label(-320,379,0,GOLD,"This choice is permanent.");
+        label(-320,430,0,CREAM,"%s",g->pilot.confirm ? "A   Confirm      B   Go back" :
+                                                       "A   Review       B   Leave");
+        return;
+    }
     panel(35, 82, 570, 335);
     icon(56, 99, 33, I_COMPASS, TEAL);
     label(103, 97, 1, GOLD, "The river compass");

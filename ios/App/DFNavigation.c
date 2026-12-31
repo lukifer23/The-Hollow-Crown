@@ -223,6 +223,10 @@ static unsigned scrollCommand(Game *g) {
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
     case FISH_BOOK: n=FISH_KINDS; break;
+    case STEWPOT:
+        if (g->stew.came) return 0;
+        n=g->stew.page ? DISHES : LARDER;
+        break;
     case FINERY_BOX: n = FINERY_COUNT; break;
     case INN_BOOK:
         if (g->lodge.review) return 0;
@@ -373,7 +377,10 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             return i ? DOWN : UP;
         return 0;
     case TOUCH_ROW:
-        if ((g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY ||
+        // Changing the destination also cancels a pending confirmation.
+        if (g->page==WATER_CHOICE) return (unsigned)i<2 && g->row!=i ? (i ? DOWN : UP) : 0;
+        if (g->page==STEWPOT && (g->stew.came || (unsigned)i>=(g->stew.page ? DISHES : LARDER))) return 0;
+        if ((g->page==STEWPOT || g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY ||
              g->page==WAYBILL || g->page==INN_BOOK || g->page==FISH_BOOK) &&
             g->row!=i) g->notice = 0;
         if (g->page==FINERY_BOX && g->row!=i) {
@@ -600,6 +607,36 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         g->mill.message=0;
         return 0;
     }
+    case TOUCH_BEARING:
+        if (g->page==SURVEY_GLASS && !g->survey.hold && (unsigned)i<BEARINGS &&
+            !(g->p.towpath&bearings[i].bit) && g->survey.lamp!=i) {
+            g->survey.lamp=i;
+            g->sound=UI;
+        }
+        return 0;
+    case TOUCH_VALVE: {
+        const Switchboard *b=&g->board;
+        if (g->page!=SWITCHBOARD || b->mode!=TURN_VALVES || (unsigned)b->station>=STATIONS)
+            return 0;
+        const Wiring *w=boughLines+b->station;
+        if ((unsigned)i>=(unsigned)(w->columns*w->rows) || !w->path[i]) return 0;
+        g->board.cell=i;
+        return A;
+    }
+    case TOUCH_REED:
+        if (g->page!=CABLE || g->inspected!=HUSH_CAVE || (unsigned)i>=REEDS) return 0;
+        g->line.reed=i;
+        return A;
+    case TOUCH_PANE:
+        if (g->page!=CABLE || g->inspected!=LAMP_HOUSE || (g->p.line&WIRE_LIGHT) ||
+            (unsigned)i>=3) return 0;
+        g->line.pane=i;
+        return UP;
+    case TOUCH_WINCH:
+        if (g->page!=CABLE || g->inspected!=HIGH_WINCH || (g->p.line&WIRE_BRAKE) ||
+            (unsigned)i>=2) return 0;
+        g->line.block=i;
+        return r.button;
     case TOUCH_PIPE:
         if (g->page!=SLUICE || (unsigned)i>=PIPE_COUNT ||
             !canalCode(g->sluice.bank,g->sluice.bank?g->p.eastPipe:g->p.westPipe,i)) return 0;

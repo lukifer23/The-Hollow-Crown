@@ -88,6 +88,21 @@ keeps a fixed follow distance in the Weather Round. On a fast display,
 look for smooth turns during a bank, through hail and over the night
 ferry. The motion suite also checks the rider and both wingtips.
 
+## Touch regression checks
+
+The compact and cover sweeps reached zero targets below 44 points. Use
+`--strict --reach` together on new recordings. The host works through both
+permanent river choices in isolation, solves all three exchanges, lights
+the tower lamps and delivers a meal. Three separate simulator visits
+open the river compass, the first glass drum and the copper pot using
+[earned test saves](BUILD.md#simulator).
+
+Walk out of Hillside with both grips. Look above the shoulders for the
+cedar awning and below the cloak for the boots. Keep walking past the
+trees. The view should settle back to its ordinary distance. Repeat with
+Steady camera and check the bow reticle during a draw. The first-person
+and Steady views keep their previous lens and tilt.
+
 ## Evidence and next work
 
 The December 31 signed Release on the Duo includes the two-thumb

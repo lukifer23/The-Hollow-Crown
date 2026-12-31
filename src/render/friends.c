@@ -121,7 +121,11 @@ static void notesPanel(const Game *g) {
     if (k >= 0) {
         const Trick *t = petTricks + k;
         label(-452, 185, 0, TEAL, "%s", t->name);
-        label(-452, 220, 0, GOLD, "%s   %s   %s", cue(t->signal[0]), cue(t->signal[1]), cue(t->signal[2]));
+        // Keep learned trick directions together as a single readable sequence.
+        char sequence[96];
+        snprintf(sequence,sizeof sequence,"%s   %s   %s",cue(t->signal[0]),cue(t->signal[1]),cue(t->signal[2]));
+        if (TOUCH_UI) drawText(-452,220,0,GOLD,sequence,294);
+        else label(-452,220,0,GOLD,"%s",sequence);
         paragraph(t->done, 306, 260, 294, CREAM);
     } else {
         label(-452, 185, 0, TEAL, "%s", n.title);

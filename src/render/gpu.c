@@ -1603,7 +1603,7 @@ bool frame(Game *g) {
                        g->page==WING_PAGE || g->page==LABEL_PAGE;
         framing = touchProjection(fitting || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
-                                  (TOUCH_UI && (nursery || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
+                                  (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (g->page==PLAY && a==KITE_SEA))));
         if (TOUCH_UI && nursery) {
             // Leave the tag's complete fall and the hatchlings' wing tips
@@ -1615,6 +1615,10 @@ bool frame(Game *g) {
         }
         // Keep the south edge of the lake and the skating marker above
         // the controls even when the cover's camera inset moves the HUD.
+        // Give the seven pipe mouths a full finger width, keeping the
+        // same optical center as their HUD targets even with uneven insets.
+        if (TOUCH_UI && g->page==CABLE && g->inspected==HUSH_CAVE && !g->line.active)
+            framing.scale*=1.24f;
         if (TOUCH_UI && g->page==SKATING) framing.y+=.018f*framing.scale;
         if (TOUCH_UI && g->page==MOVES) {
             // Center the platform between the header and the playback strip.

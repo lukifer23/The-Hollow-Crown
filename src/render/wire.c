@@ -34,7 +34,21 @@ static void reedNotes(const Game *g) {
               : symbol == 1 ? "Middle"
                             : "Tallest");
     }
-    footer("Left / Right      A  Blow      Y  Hint      B  Leave");
+    if (TOUCH_UI) {
+        // At the closer lens the seven lips lie 64 units apart. Index
+        // zero is on the right because we face south into the hollow.
+        for (int i=0;i<REEDS;++i) {
+            char name[80];
+            int symbol=reedGlass[i];
+            bool heard=symbol>=0 && (line & (GLASS_RAIN<<symbol));
+            snprintf(name,sizeof name,"Play pipe %d%s%s",REEDS-i,symbol>=0 ? ", painted" : "",
+                     heard ? ", heard" : "");
+            touchCell(320+(3-i)*64-31,57,62,177,TOUCH_REED,i,A);
+            touchName(name);
+            touchStatus(heard ? "Heard" : "",l->reed==i);
+        }
+        footer("A  Blow     Y  Hint      B  Leave");
+    } else footer("Left / Right      A  Blow      Y  Hint      B  Leave");
 }
 
 static void loadTest(const Game *g) {
@@ -66,9 +80,22 @@ static void loadTest(const Game *g) {
         label(300, 378, 0, l->block ? TEAL : MUTED, "%c Double    %d x 2", l->block ? '>' : ' ',
               l->peg[1]);
     }
-    footer("Up / Down   Pick     Left / Right   Slide     A   Test");
-    rect(149, 17, 342, 39, INK, 211);
-    label(-320, 26, 0, CREAM, "Y   Hint                 B   Leave");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchChoiceButton(22,414,115,62,"Single -",TOUCH_WINCH,0,LEFT);
+        touchChoiceButton(143,414,115,62,"Single +",TOUCH_WINCH,0,RIGHT);
+        touchButton(264,414,112,62,"Test",A);
+        touchChoiceButton(382,414,115,62,"Double -",TOUCH_WINCH,1,LEFT);
+        touchChoiceButton(503,414,115,62,"Double +",TOUCH_WINCH,1,RIGHT);
+        touchButton(18,10,128,62,l->hint ? "Hide hint" : "Hint",Y);
+        touchButton(498,10,124,62,"Leave",B);
+    } else
+#endif
+    {
+        footer("Up / Down   Pick     Left / Right   Slide     A   Test");
+        rect(149, 17, 342, 39, INK, 211);
+        label(-320, 26, 0, CREAM, "Y   Hint                 B   Leave");
+    }
 }
 static void panes(const Game *g) {
     const Cable *l = &g->line;
@@ -91,13 +118,28 @@ static void panes(const Game *g) {
             label(-156 - i * 164, 341, 0, i == l->pane ? GOLD : CREAM, "%s%s",
                   i == l->pane ? "> " : "", glassNames[l->glass[i]]);
         label(-320, 377, 0, CREAM, "%s",
-              l->tested              ? "No reply. Y shows your notes."
+              l->tested              ? (TOUCH_UI ? "No reply. Check your notes." : "No reply. Y shows your notes.")
               : words == GLASS_WORDS ? "Shortest painted pipe first. Tallest last."
                                      : "The address is hidden in the singers' hollow.");
     }
-    footer("Left / Right   Pick     Up / Down   Turn     A   Send");
-    rect(149, 17, 342, 39, INK, 211);
-    label(-320, 26, 0, CREAM, "Y   Notes                 B   Leave");
+    if (TOUCH_UI) {
+        for (int i=0;i<3;++i) {
+            char name[80];
+            snprintf(name,sizeof name,"Turn pane %d, %s",i+1,glassNames[l->glass[i]]);
+            touchCell(320+(i-1)*150-67,86,134,186,TOUCH_PANE,i,UP);
+            touchName(name);
+            touchStatus("",l->pane==i);
+        }
+        touchButton(18,10,144,62,l->hint ? "Hide notes" : "Notes",Y);
+        touchButton(498,10,124,62,"Leave",B);
+        touchBox(179,13,282,48,9,INK,228);
+        label(-320,25,0,CREAM,"Tap a pane to turn it");
+        footer("A   Send");
+    } else {
+        footer("Left / Right   Pick     Up / Down   Turn     A   Send");
+        rect(149, 17, 342, 39, INK, 211);
+        label(-320, 26, 0, CREAM, "Y   Notes                 B   Leave");
+    }
 }
 void lineHud(const Game *g) {
     const Cable *l = &g->line;

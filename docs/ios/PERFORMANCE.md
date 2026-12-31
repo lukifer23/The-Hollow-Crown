@@ -482,3 +482,15 @@ The mesh takes priority within 720,896 bytes. Hushwater used 672,704
 bytes for geometry and 43,264 for the adapted field. Run the
 [room sweep](VALIDATION.md#interior-coverage) with `DF_REPORT_ROOMS=1`
 for per-room bytes and construction time.
+
+## Cottage doorway framing
+
+In the cover host test, the game camera stops 1.648 m from Scout at the
+cottage doorway. The rendering pass lifts the eye where there is clearance
+and keeps it below the cedar trim. At that position the projected span
+from the ground to 2.07 m changed from 66.1% to 54.9% of screen height.
+The feet moved from 107.1% to 91.2% measured from the top. The 55-tick
+walk back into the orchard had a maximum camera step of 0.0733 m, a
+maximum tilt change of 0.0121 radians and a maximum lens scale change of
+0.0158 per tick. The render eye matched the game camera again at 4.45 m.
+See [both weapons at the door](gallery/README.md#leaving-hillside).

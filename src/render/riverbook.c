@@ -275,7 +275,7 @@ static void onTheFloor(const Game *g) {
           : d->glow                                                ? "Pad lit"
           : g->p.tallrain & SHOES_ON                               ? "Grip on"
                                                                    : "Dry boards");
-    if (TOUCH_UI) touchButton(536,14,82,44,"Pause",START);
+    if (TOUCH_UI) touchButton(536,6,82,62,"Pause",START);
     else label(548, 23, 0, MUTED, "Start");
     int left = d->length - d->beat;
     int span = echoWindow(g);

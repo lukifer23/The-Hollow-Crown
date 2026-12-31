@@ -82,8 +82,11 @@ Keep all code, validation and release notes on `ios/duo`.
    The hatchlings, nests, flyer selection and loft drawers also have
    direct choices and a safe-area camera. The two cisterns, skating,
    post, teapot, fish book, field guide and Another Dawn have direct
-   actions and touch regression tests. Check all activities against
-   both the caption overlap audit and the compact 44-point report.
+   actions and touch regression tests. The copper pot, river compass,
+   survey tower, exchanges and cable puzzles have direct taps and input
+   replays. Keep the full 44-point check on the compact and both cover
+   layouts. Test the change in camera height under village doorways and
+   the return to normal distance with either stick placement.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.
    High and Ultra use two shadow ranges with tighter detail

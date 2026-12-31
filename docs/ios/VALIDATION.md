@@ -1383,3 +1383,45 @@ sample. The band displays its inscription at the original angle and stops
 on the first tick after release. The host check also passed its save,
 layout, rendering and 141-track mixer passes. These are host and simulator
 results. The physical phone last received the build from `09c7376e`.
+
+### Minimum tap size and timed interactions
+
+Metal validation on the Mac passed all 176 routes, 129,964 screens and
+130 page types on each layout. The 44-point report and the strict tests
+passed with zero undersized targets, including the 17 previously flagged
+page types. Counts include repeated appearances.
+
+| View | Quality | Drawable | Points per pixel | Targets | Action probes | Holds |
+|---|---|---|---:|---:|---:|---:|
+| Compact | High | 812 × 375 | 1 | 985,947 | 417,553 | 8,482 |
+| Cover | Ultra | 1017 × 699 | 2/3 | 994,073 | 417,553 | 8,482 |
+| Cover, right stick and opposite inset | High | 1017 × 699 | 2/3 | 994,073 | 417,553 | 8,482 |
+
+The third sweep also ran the new timed-transition check. All 31 waits
+at Water Light and 13 night-mail landings reached the next interaction
+in the expected number of ticks. The audit still reports 1,451 raw
+key differences for review. A different menu path, direct target or
+swipe can replace the pilot's console command. Ten fishing result
+transitions require releasing the reel before tapping. The coverage
+numbers apply to those recorded screens. Other states still need playtesting.
+
+The host selected both river branches, including changing the destination
+during review. It turned all three exchanges through 5, 8 and 10 taps,
+sent the refusal, played seven pipes, set both brake weights, rotated
+three panes and followed the three tower bearings in reverse order.
+The recipe check scrolls both lists to the bottom and back, sells Star
+jam and checks the exact resources before and after.
+
+The Release Duo cover and iPhone 13 mini simulators both passed Copper
+Pot, Glass Drum and River Compass. The host check and the signed device
+Release build also passed. Installation of these changes is pending.
+A second launch showed the school story from the saved branch. Separate
+weapon and opposite-grip journeys passed with the new porch camera.
+See [captures](gallery/README.md#cooking-glass-and-the-river-compass).
+
+### Full motion comparison with keepsakes
+
+The Metal validation run of `tools/ios/check-motion.sh` passed all
+31 pairs at 60 and 120 Hz. The 3,581 shared ticks matched game state,
+camera coordinates and uncompressed BGRA. Run this again following
+changes to the close-range camera or window projections.

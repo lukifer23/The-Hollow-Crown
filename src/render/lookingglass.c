@@ -43,7 +43,7 @@ static void partners(const Save *p, int row) {
     if (n > 1)
         label(482, 358, 0, GOLD, "Up / Down  %d/%d", row + 1, n);
     else
-        label(459, 358, 0, MUTED, "Select   Friends");
+        label(459, 358, 0, MUTED, "%s", TOUCH_UI ? "Book / Friends" : "Select   Friends");
 }
 
 static void myCoat(const Game *g, const Save *p) {
@@ -111,7 +111,7 @@ static void tools(const Game *g, const Save *p) {
     } else if (id == BOW) {
         int limb = bowLimb(p);
         label(269, 270, 0, GOLD, "%s limbs   /   %s", limbName(limb), fireflyBow(p) ? "Firefly" : "No binding");
-        label(269, 299, 0, CREAM, "L1 + R2   Draw for %.2f s", (NOCKED + pullTime(limb)) * DT);
+        label(269, 299, 0, CREAM, TOUCH_UI ? "Full draw   %.2f s" : "L1 + R2   Draw for %.2f s", (NOCKED + pullTime(limb)) * DT);
         label(269, 328, 0, CREAM, "Full reach   %.0f m", weapon(id)->reach + stringExtra(limb));
     } else {
         paragraph(id == STAFF ? "Tap R1 to cast a spark. It uses mana, which comes back as you travel."

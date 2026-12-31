@@ -380,14 +380,16 @@ static void quests(Game *g) {
                              {"Penny", done}});
         label(55, 366, 0, done ? TEAL : MUTED, "%s",
               done ? "Beetle lantern   /   Cottage loom"
-                   : "R1   Questions in a talk    /    Y   Hint");
+                   : TOUCH_UI ? "Tap Questions during a talk." : "R1   Questions in a talk    /    Y   Hint");
+        if (TOUCH_UI && !done) label(-320,426,0,MUTED,"Y   Hint");
     } else if (g->row == Q_AMBER) {
         milestones((Entry[]){{"Fair", p->amber & SAW_FAIR},
                              {"Bridge", p->amber & FAIR_SPAN},
                              {"Penny", p->amber & LED_ACROSS},
                              {"Home", p->amber & AMBER_RETURN}});
         if (p->amber & AMBER_RETURN)
-            label(55, 366, 0, TEAL, "A at the wagon     /     Pack   R2   Ledger");
+            label(55,366,0,TEAL,"%s",TOUCH_UI ? "Tap the wagon. See Ledger in Pack." :
+                                              "A at the wagon     /     Pack   R2   Ledger");
         else if ((p->amber & (SAW_FAIR | FAIR_SPAN)) == SAW_FAIR)
             label(55, 366, 0, MUTED, "West  %d / 7      East  %d / 10     Y   Hint",
                   panTotal(panGoods(p->amber, 0)), panTotal(panGoods(p->amber, 1)));
@@ -660,7 +662,9 @@ static void skills(Game *g) {
     else if (g->row == SORCERY && knowsLull(p) && g->tick / 240 % 2)
         practice = "Dot's song   /   L1 and A, when a foe is tired.";
     else if (g->row == SORCERY && (p->deep & KNOWS_GLOW))
-        practice = knowsFrost(p) ? "L1 + A   Frost slows a foe      L1 + Y   Glow dazzles it"
+        practice = TOUCH_UI ? (knowsFrost(p) ? "Frost slows a foe. Glow dazzles it." :
+                                               "Glow dazzles nearby foes.") :
+                   knowsFrost(p) ? "L1 + A   Frost slows a foe      L1 + Y   Glow dazzles it"
                                  : "L1 + Y   Glow dazzles nearby foes.";
     else if (g->row == SORCERY && knowsFrost(p))
         practice = "Frost   /   L1 and A slows a foe. Then hit it hard.";

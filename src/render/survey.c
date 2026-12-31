@@ -49,19 +49,27 @@ void surveyPanel(const Game *g) {
         icon(x - 13, 123, 27, lit ? I_CHECK : I_LAMP, lit ? TEAL : GOLD);
         rect(x - 1, 155, 3, 14, GOLD, 255);
     }
-    rect(0, 0, 640, 82, INK, 249);
-    rect(0, 80, 640, 2, GOLD, 232);
+    int header=TOUCH_UI ? 101 : 82;
+    rect(0,0,640,header,INK,249);
+    rect(0,header-2,640,2,GOLD,232);
     for (int i = 0; i < BEARINGS; i++) {
         bool lit = g->p.towpath & bearings[i].bit;
         int x = 53 + i * 188;
-        if (i == s->lamp)
-            rect(x - 13, 6, 172, 35, SELECTED, 255);
-        icon(x, 10, 25, lit ? I_CHECK : I_LAMP, lit ? TEAL : i == s->lamp ? GOLD : MUTED);
-        label(x + 37, 10, 0, lit ? TEAL : i == s->lamp ? GOLD : MUTED, "%s", bearings[i].name);
+        if (TOUCH_UI) {
+            touchBox(x-13,5,172,62,8,i==s->lamp ? SELECTED : lit ? INK : 0x1d334b,255);
+            if (!lit && !s->hold) {
+                touchCell(x-13,5,172,62,TOUCH_BEARING,i,0);
+                touchName(bearings[i].name);
+                touchStatus("Lamp",i==s->lamp);
+            }
+        } else if (i==s->lamp) rect(x-13,6,172,35,SELECTED,255);
+        int y=TOUCH_UI ? 23 : 10;
+        icon(x,y,25,lit ? I_CHECK : I_LAMP,lit ? TEAL : i==s->lamp ? GOLD : MUTED);
+        label(x+37,y,0,lit ? TEAL : i==s->lamp ? GOLD : MUTED,"%s",bearings[i].name);
     }
     const char *riddle = b->place==SPLIT_MILL && (g->p.works&MILL_FLOW)
         ? "Where the old wheel remembers the river" : b->riddle;
-    label(-320, 48, 0, CREAM, "%s", s->help ? b->hint : riddle);
+    label(-320,TOUCH_UI ? 71 : 48,0,CREAM,"%s",s->help ? b->hint : riddle);
     const char *instructions = s->result < 0 ? "Try another view"
                                : s->result > 0
                                    ? roadOpen(&g->p) ? "The whole road shines!" : "A lamp wakes!"
@@ -69,10 +77,26 @@ void surveyPanel(const Game *g) {
                                : !s->help            ? "A    Try this view"
                                : bearingError(s) < 0 ? "Turn left"
                                                      : "Turn right";
-    panel(155, 345, 330, 41);
-    label(-320, 353, 0, glint, "%s", instructions);
-    rect(0, 397, 640, 83, INK, 245);
-    rect(0, 397, 640, 2, GOLD, 214);
+    if (TOUCH_UI) {
+        // Both fine taps and a sustained turn go through surveyInput.
+        touchHoldButton(28,335,120,64,"Turn left",LEFT);
+        touchHoldButton(492,335,120,64,"Turn right",RIGHT);
+        if (!s->result)
+            touchButton(164,335,312,64,aimed ? "Light the lamp" : "Try this view",A);
+        else {
+            panel(155,345,330,41);
+            label(-320,353,0,glint,"%s",instructions);
+        }
+        if (s->help && !aimed && !s->result) {
+            touchBox(215,285,210,41,8,INK,242);
+            label(-320,294,0,glint,"%s",instructions);
+        }
+    } else {
+        panel(155, 345, 330, 41);
+        label(-320, 353, 0, glint, "%s", instructions);
+    }
+    rect(0,TOUCH_UI ? 406 : 397,640,TOUCH_UI ? 74 : 83,INK,245);
+    rect(0,TOUCH_UI ? 406 : 397,640,2,GOLD,214);
     label(-320, 409, 0, GOLD, "Left / Right   Turn glass             X   Change lamp");
     label(-320, 441, 0, CREAM, "Y   %s hint                B   Step back",
           s->help ? "Hide" : "Show");

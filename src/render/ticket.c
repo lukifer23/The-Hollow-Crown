@@ -88,11 +88,13 @@ static void playing(const Game *g) {
         panel(12, 350, 616, 65);
         label(-320, 357, 0, GOLD, "%s",
               *note           ? note
+              : TOUCH_UI ? "Swipe to slide the net under the sock"
               : t->deliberate ? "Left / Right   Move the net.  A   One gust"
                               : "Left / Right   Slide the net under the sock");
         label(-320, 383, 0, TEAL, "%s",
               dog ? (t->paw ? "Y   Thank Sasha and try alone" : "Y   Ask Sasha to help")
                   : "One flag moves it one peg.");
+        if (TOUCH_UI && t->deliberate) label(-320,431,0,CREAM,"A   One gust");
         strip(t->deliberate ? "X  Let the wind blow    Start  Pause    B  Back"
                             : "X  Step by step    Start  Pause    B  Back");
     } else if (t->mode == TIN_BALANCE) {
@@ -191,10 +193,13 @@ void ticketPanel(const Game *g) {
                                 : "A  Have a go          B  Back");
         break;
     case TIN_BREAK:
-        panel(86, 178, 468, 118);
+        panel(86,178,468,TOUCH_UI ? 158 : 118);
         label(-320, 196, 1, GOLD, "A breather");
-        label(-320, 250, 0, CREAM, "%s",
-              home ? "A  Carry on      B  Pantry" : "A  Carry on      B  Back to the fair");
+        if (TOUCH_UI) {
+            touchButton(118,248,198,64,"Carry on",A);
+            touchButton(324,248,198,64,home ? "Pantry" : "Back to the fair",B);
+        } else label(-320,250,0,CREAM,"%s",
+                     home ? "A  Carry on      B  Pantry" : "A  Carry on      B  Back to the fair");
         break;
     case TIN_CATCH:
     case TIN_BALANCE:

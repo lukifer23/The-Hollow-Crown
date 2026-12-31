@@ -143,11 +143,9 @@ static void lesson(const Game *g) {
                                      "R   Growing guards the bag for one rush."};
         for (int j = 0; j < 3; j++) {
             bool known = handLearned(g->p.school, j);
-            label(34, 218 + j * 34, 0, known ? TEAL : MUTED, "%s",
-                  known    ? hands[j]
-                  : j == 0 ? "A   Frost lesson needed"
-                  : j == 1 ? "Y   Glow lesson needed"
-                           : "R   Growing lesson needed");
+            const char *lesson=known ? hands[j] :
+                j==0 ? "A   Frost lesson needed" : j==1 ? "Y   Glow lesson needed" : "R   Growing lesson needed";
+            label(34,218+j*34,0,known ? TEAL : MUTED,"%s",TOUCH_UI ? lesson+4 : lesson);
         }
         label(34, 333, 0, CREAM, "Hands need a rest between spells.");
         label(34, 368, 0, CREAM, "%s",

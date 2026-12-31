@@ -132,6 +132,23 @@ static void crossShoulder(const Game *g,float arm) {
     }
     eye=addV(from,scaleV(delta,lo));
 }
+// The cedar hood in village.c extends farther from the doorstep than
+// the wall collision box. Reserve room under its lowest board and ease
+// the lift back in as the camera clears the entrance, on either side.
+static float doorwayLift(const Game *g,V start,float dx,float dz,float rise) {
+    if (g->p.area!=FIELD || rise<=0 || start.y+rise<2 || fabsf(start.x)>34 || fabsf(start.z)>28)
+        return rise;
+    for (int i=0;i<nhouses;++i) {
+        const House *h=houses+i;
+        float x=fabsf(start.x+dx-h->x),z=h->z-h->d-start.z-dz;
+        if (x>2.65f || z<-.5f || z>2.3f) continue;
+        float gap=hypotf(fmaxf(0,x-1.13f),fmaxf(0,z-.704f));
+        float t=clamp((gap-.20f)/1.12f,0,1);
+        float limit=clamp(ground(h->x,h->z)+2.422f-start.y,0,rise);
+        rise=limit+(rise-limit)*t*t*(3-2*t);
+    }
+    return rise;
+}
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
@@ -169,12 +186,20 @@ static void nearShoulder(const Game *g) {
     // Avoid zoom changes in Steady camera. Let the game's authored combat
     // or bow lens take over during a draw or a close encounter.
     float weight = close*(1-g->view.aim)*(1-g->view.widen);
-    if (!g->opt.steady) lensScale *= 1-.202f*weight;
+    // When a nearby wall cuts the boom short, a level camera can crop
+    // the traveler's legs. Lift the eye and tilt toward the ground by
+    // the actual clear distance. Ease out for manual looks and draws.
+    float room = weight*clamp((pitch+.19f)/.35f,0,1)*clamp((.65f-pitch)/.34f,0,1);
+    if (!g->opt.steady) lensScale *= 1-.202f*weight-.044f*room;
     if (weight <= .001f) return;
     float shoulder = (switchSide ? -.45f : .45f)*weight*clamp(arm/1.4f,0,1);
-    float rise = .59f*weight*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
+    float rise = (.59f*weight+.40f*room)*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
     if (g->opt.steady) rise = 0;
     float dx = shoulder*cosf(yaw), dz = -shoulder*sinf(yaw);
+    float requested=rise;
+    rise=doorwayLift(g,eye,dx,dz,rise);
+    float low=requested-rise;
+    lensScale*=1-.133f*low;
     // Check the sweep across the wall and the line back to the player.
     // Keep the last clear position if a post or overhang is in the way.
     V origin = eye;
@@ -195,7 +220,7 @@ static void nearShoulder(const Game *g) {
             return;
         }
     }
-    pitch += (eye.y-origin.y)*.167f;
+    pitch += (eye.y-origin.y)*(.167f+.139f*room)+.067f*low;
 }
 #endif
 static float viewSin, viewCos;

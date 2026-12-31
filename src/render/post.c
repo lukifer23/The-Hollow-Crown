@@ -158,7 +158,7 @@ void mailPanel(const Game *g) {
     else if (f->reveal)
         label(-320, 367, 0, 0x185b53, "For   /   %s", where->name);
     else
-        label(-320, 367, 0, 0x7d4834, "Y   Read the faded address");
+        label(-320, TOUCH_UI ? 431 : 367, 0, 0x7d4834, "Y   Read the faded address");
     rect(49, 422, 540, 43, INK, 236);
     label(-320, 431, 0, CREAM, "Left / Right   Letter     A   %s     B   Close",
           handing ? "Offer" : "Pin address");

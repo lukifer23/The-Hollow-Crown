@@ -34,6 +34,8 @@ def frames(path):
                 row = dict(tick=int(tick), page=pages[int(page)], area=int(area),
                            focus=int(focus), context=int(context), label=label,
                            texts=[], hits=[], covered=[], controls=[], samples=[], route=path.parent.name)
+            elif values[0] == "WAIT":
+                row["delay"] = int(values[1])
             elif values[0] == "U":
                 row["minTap"] = int(values[1])
                 assert row["minTap"] > 0
@@ -77,7 +79,9 @@ def inspect(frame):
     width = frame.get("width",640)
     texts, hits = frame["texts"], frame["hits"]
     if not hits and page not in overlays:
-        yield "no-target", " ".join(t[-1] for t in texts[:2])
+        limit = {"WATER_LIGHT": 80, "ROUND_PAGE": 50}.get(page, 0)
+        if not 0 < frame.get("delay", 0) <= limit:
+            yield "no-target", " ".join(t[-1] for t in texts[:2])
     if "command" in frame and (page not in overlays or page == "PLAY"):
         hit, held, moving, looking, analog, *extra = frame["command"]
         sustained, rotate = extra or (0, 0)
@@ -174,6 +178,7 @@ def run(args):
                 continue
             visited[page] += 1
             metrics["measured"] += "minTap" in row
+            metrics["timed"] += "delay" in row
             if len(row['metrics']) in (13,15,17,18):
                 metrics['probes'] += row['metrics'][-3]
                 metrics['holds'] += row['metrics'][-2]
@@ -187,6 +192,8 @@ def run(args):
     print(f"{len(paths)} routes, {sum(visited.values())} screens, {len(visited)} pages, "
           f"{metrics['strings']} strings, {metrics['targets']} targets")
     print(f"{metrics['probes']} action probes, including {metrics['holds']} hold and release tests")
+    if metrics["timed"]:
+        print(f"{metrics['timed']} timed transitions reached the next interaction without input")
     for kind, counts in sorted(issues.items()):
         print(f"{kind} {sum(counts.values())}: " + ", ".join(f"{k} {v}" for k,v in counts.most_common()))
     if args.examples:
@@ -201,7 +208,7 @@ def run(args):
         missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
         if missing:
             print(f"Missing routes {sorted(missing)}", file=sys.stderr)
-        if missing or any(issues[k] for k in ("legend", "actions-overlap", "caption-covered", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
+        if missing or any(issues[k] for k in ("legend", "no-target", "actions-overlap", "caption-covered", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
             return 1
     return 0
 

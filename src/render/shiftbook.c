@@ -165,7 +165,8 @@ static void signFire(const Game *g) {
         label(33, 322, 0, CREAM, "%s",
               g->p.weapon == BOW ? "Hold X to the chime. Let go to fire."
                                  : "Move close when the pin comes out.");
-        label(33, 365, 0, CREAM, "B   Dodge     Start   Pause");
+        label(33,365,0,CREAM,"%s",TOUCH_UI ? "Tap Dodge to step clear. Pause for a break." :
+                                             "B   Dodge     Start   Pause");
     }
     keysFire(pause ? "A   Resume     Y   More     B   Retreat"
                    : "A   Begin     Y   More     B   Leave");
