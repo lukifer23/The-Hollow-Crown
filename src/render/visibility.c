@@ -105,7 +105,7 @@ static bool screenedByWalls(const Frustum *f, const Bounds *b) {
 Frustum openLens(float yawRadians, float pitchRadians, float scale, V origin) {
     float s = sinf(yawRadians), c = cosf(yawRadians);
     float down = sinf(pitchRadians), level = cosf(pitchRadians);
-    float u = 1.36f * scale, v = 1.8133f * scale;
+    float u = 1.36f * scale / WORLD_WIDE, v = 1.8133f * scale;
     V near = {s * level, -down, c * level};
     Frustum f = {
         .side = {{{near.x, near.y, near.z}, -.27f},

@@ -147,6 +147,7 @@ void signBoard(const Game *g) {
         Point d = s->hands[k].axis;
         const Destination *stop = destinations + id + 1;
         int y = 98 + k * 52;
+        touchRegion(37, y, 566, 50, k, 0, 0);
         bool hot = k == g->row;
         rect(53, y, 534, 45, hot ? SELECTED : 0x202e45, 255);
         if (hot)
@@ -179,7 +180,12 @@ void placeList(const Game *g) {
     static const char *const tabs[] = {"Nearest", "Road signs", "Look closer", "Read"};
     panel(15, 11, 610, 456);
     label(35, 19, 1, GOLD, "Places");
-    label(-302, 27, 0, TEAL, "L   %s   R", tabs[list->filter]);
+    if (TOUCH_UI) {
+        touchButton(175, 18, 48, 39, "<", L);
+        label(-302, 27, 0, TEAL, "%s", tabs[list->filter]);
+        touchButton(381, 18, 48, 39, ">", R);
+    } else
+        label(-302, 27, 0, TEAL, "L   %s   R", tabs[list->filter]);
     if (n)
         label(454, 27, 0, MUTED, "Page  %d / %d", page + 1, (n + PLACE_ROWS - 1) / PLACE_ROWS);
     rect(35, 61, 570, 1, GOLD, 155);
@@ -196,15 +202,18 @@ void placeList(const Game *g) {
     label(329, 70, 0, MUTED, "Status");
     label(463, 70, 0, MUTED, "Direct");
     Point here = {p->x, p->z};
+    int first = touchList(list->row, n, PLACE_ROWS, page * PLACE_ROWS);
     for (int k = 0; k < PLACE_ROWS; k++) {
-        int row = page * PLACE_ROWS + k;
+        int row = first + k;
         if (row >= n)
             break;
         int id = list->id[row], y = 103 + 37 * k;
+        touchCell(33, y, 574, 37, TOUCH_STOP, row, 0);
         bool hot = row == list->row, read = seenPlace(p, id), visit = visitedPlace(p, id);
         const char *name = id == SIGN_BELL ? "Brindlewick bell"
                            : onSign(p, id) ? destinations[id + 1].name
                                            : waymarks[id].name;
+        touchName(name);
         rect(33, y, 574, 34, hot ? SELECTED : 0x1e2a41, 255);
         if (hot)
             rect(33, y, 4, 34, GOLD, 255);

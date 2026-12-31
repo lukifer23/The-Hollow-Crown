@@ -55,6 +55,8 @@ static void quests(Game *g) {
     for (int j = first; j < first + 2 && j < count; j++) {
         int i = journalId(p, j);
         int x = 48 + (j - first) * 278;
+        touchRegion(x, 94, 270, 44, i, 0, 0);
+        touchName(questTitle(i));
         bool done = completed(p, i);
         bool hot = g->row == i;
         rect(x, 96, 268, 40, hot ? SELECTED : 0x1c2940, 255);
@@ -572,7 +574,7 @@ static void pack(Game *g) {
     icon(399, 342, 25, I_FISH, 0x8bddfc);
     label(431, 343, 0, CREAM, "Trout   %d", p->fish);
     int quick = quickItem(p);
-    label(53, 376, 0, MUTED, "Down   %s   x%d", item(quick)->name, stock(p, quick));
+    label(53, 376, 0, MUTED, TOUCH_UI ? "Quick   %s   x%d" : "Down   %s   x%d", item(quick)->name, stock(p, quick));
     label(-320, 417, 0, CREAM, "%s",
           p->amber & AMBER_RETURN ? "Y  Supplies    L2  Money    R2  Ledger    B  Close"
                                   : "Y  Supplies     L2  Money     B  Close");
@@ -585,6 +587,7 @@ static void skills(Game *g) {
     int all = SKILL_COUNT + (club ? TRADES : 0), pitch = club ? 26 : 38, tall = club ? 25 : 34, top = club ? 90 : 93, in = club ? 0 : 5;
     for (int i = 0; i < all; i++) {
         int y = top + pitch * i, trade = i - SKILL_COUNT;
+        touchRegion(48, y, 544, pitch, i, 0, 0);
         int n = trade < 0 ? training(p, i) : marksIn(p, trade), level = trade < 0 ? rank(p, i) : tradeRank(p, trade);
         int next = nextRank(level);
         if (i == g->row)
@@ -705,7 +708,9 @@ static void townBook(const Game *g) {
     for (int i = first; i < count && i < first + 12; i++) {
         int id=residentAt(p,i), k=actorIndex(id);
         int y = 76 + 28 * (i - first);
+        touchRegion(37, y, 566, 28, i, 0, 0);
         Site s=liveSite(g,id);
+        touchName(s.name);
         bool hot=i==g->row;
         rect(37,y,566,27,hot?SELECTED: i%2?0x202d44:0x1c2940,255);
         icon(42, y + 2, 23,
@@ -962,6 +967,19 @@ static void valleyMap(Game *g) {
         icon(mx(dx) - 8, my(dz + 25) - 8, 16, I_PEOPLE, GOLD);
     }
     label(47, 82, 0, CREAM, "N");
+    if (TOUCH_UI && !look) {
+        int n = mapRows(g);
+        for (int row = 1; row < n; ++row) {
+            int landmark = mapLandmark(p, row);
+            int site = landmark < 0 ? mapSpot(g, row) : landmarks[landmark].site;
+            if (site < 0) continue;
+            Site here = liveSite(g, site);
+            int x = ox ? roadX(here.x) : ward ? wardX(here.x) : pass ? ledgeX(here.x) : mx(here.x);
+            int y = ox ? roadY(here.z) : ward ? wardY(here.z) : pass ? ledgeY(here.z) : my(here.z);
+            if (x >= 37 && x < 365 && y >= 76 && y < 404)
+                touchCell(x-19, y-19, 38, 38, TOUCH_MARK, row, 0);
+        }
+    }
     if (!look && outside(p->area) &&
         (p->area != FIELD || (ox     ? (p->x > -11 && p->x < 459 && p->z > -299 && p->z < 171)
                               : ward ? (fabsf(p->x - 440) < 45 && fabsf(p->z + 34) < 45)
@@ -979,6 +997,7 @@ static void valleyMap(Game *g) {
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
         rect(x - 5, y - 5, 11, 11, INK, 255);
         rect(x - 3, y - 3, 7, 7, 0xffffff, 255);
+        if (!look) touchCell(x-13, y-13, 26, 26, TOUCH_MARK, 0, 0);
     }
     if (spot >= 0) {
         Site s = liveSite(g, spot);
@@ -1115,8 +1134,12 @@ void drawJournal(Game *g) {
     const int icons[] = {I_BOOK, I_PACK, I_SPARK, I_SHIELD, I_PAW};
     _Static_assert(COUNT(icons) == BOOK_TABS && COUNT(names) == BOOK_TABS, "All tabs labelled");
     label(46, 45, 0, GOLD, "<");
+    touchCell(27, 28, 37, 54, TOUCH_ACTION, 0, LEFT);
+    touchCell(576, 28, 37, 54, TOUCH_ACTION, 0, RIGHT);
     for (int i = 0; i < BOOK_TABS; i++) {
         int x = 68 + i * 102;
+        touchCell(x-4, 29, 102, 53, TOUCH_TAB, i, 0);
+        touchName(names[i]);
         bool hot = i == g->bookTab;
         Color tint = hot ? GOLD : MUTED;
         icon(x, 43, 23, icons[i], tint);

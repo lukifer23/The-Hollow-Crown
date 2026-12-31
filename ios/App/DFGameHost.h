@@ -14,22 +14,44 @@ void dfHostStop(void);
 // Advance simulation/render and present into a CAMetalLayer (may be NULL for
 // offline frame runs). dt is seconds since the previous presentation.
 void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHeight);
-// A whole in-memory command queue entry. The oldest queued command is used on
-// the next simulation tick; an empty queue produces a neutral Cmd.
-typedef struct {
-    float x, z, turn, tilt;
-    unsigned held, hit;
-} DFCmd;
-void dfHostPushCmd(DFCmd c);
-void dfHostClearInput(void);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
 // pending input; resume resets timing so no backlog is simulated.
+int dfHostStartAudio(void);
 void dfHostPause(void);
 void dfHostResume(void);
+// Current logical presentation area (640x480) and drawable geometry for
+// overlays/layout. Updated by the view controller.
+void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW,
+                          double drawableH, double scale, double safeLeft,
+                          double safeRight, double safeTop, double safeBottom);
 // Diagnostics / tests.
 const void *dfHostGame(void);
 int dfHostReady(void);
 const char *dfHostError(void);
+int dfHostPage(void);
+enum DFScreen { DFMenu, DFTitle, DFCreate, DFDress, DFPlay, DFTalk, DFPause, DFOptions, DFReel };
+typedef struct {
+    int screen, context, row, saved, target, trims, closeUp;
+    int armed, home, titleSettings, zoom, analog, scrollable;
+    double x, y, scale;
+    double atlasX, atlasZ, atlasScale;
+} DFTouchLayout;
+DFTouchLayout dfHostLayout(void);
+typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
+int dfHostMenuItem(int index, DFMenuItem *item);
+int dfHostTap(double x, double y);
+int dfHostHit(double x, double y);
+int dfHostPress(double x, double y);
+void dfHostScroll(int horizontal, int steps);
+void dfHostZoom(int steps);
+void dfHostPoint(float x, float z);
+void dfHostMap(void);
+void dfHostCancel(void);
+int dfHostSelectScout(void);
+// Optional performance capture. Consists only of counters, no player data.
+int dfHostProfile(const char *path, int displayHz);
+void dfHostSetController(int active, unsigned buttons, float lx, float ly, float rx, float ry,
+                         float lt, float rt);
 #ifdef __cplusplus
 }
 #endif

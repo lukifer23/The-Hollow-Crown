@@ -1307,6 +1307,27 @@ void backToChapter(Game *g) {
     g->mapChapter = 0;
 }
 
+void journalTab(Game *g, int tab) {
+    if ((unsigned)tab >= BOOK_TABS || g->page != BOOK || tab == g->bookTab) return;
+    g->bookTab = tab;
+    g->respond = 0;
+    g->hint = 0;
+    if (g->bookTab == OUTFITS) {
+        g->row = g->outfitTimer ? g->newOutfit : outfitRow(g->p.outfit);
+        g->outfitTimer = 0;
+        g->spin = 0;
+        g->closeUp = false;
+        g->notice = 0;
+        return;
+    }
+    g->row = g->bookTab == QUESTS
+                 ? g->p.tracked
+                 : (g->bookTab == FRIENDS && !adopted(&g->p, HARE) && adopted(&g->p, BELLWING)
+                        ? BELLWING
+                        : 0);
+    g->notice = 0;
+}
+
 void journalInput(Game *g, Cmd c) {
     unsigned h = c.hit;
     if (g->page == MAP && g->far.look) {
@@ -1477,23 +1498,7 @@ void journalInput(Game *g, Cmd c) {
     }
     int tab = !!(h & (RIGHT | R)) - !!(h & (LEFT | L));
     if (tab) {
-        g->bookTab = (g->bookTab + BOOK_TABS + tab) % BOOK_TABS;
-        g->respond = 0;
-        g->hint = 0;
-        if (g->bookTab == OUTFITS) {
-            g->row = g->outfitTimer ? g->newOutfit : outfitRow(g->p.outfit);
-            g->outfitTimer = 0;
-            g->spin = 0;
-            g->closeUp = false;
-            g->notice = 0;
-            return;
-        }
-        g->row = g->bookTab == QUESTS
-                     ? g->p.tracked
-                     : (g->bookTab == FRIENDS && !adopted(&g->p, HARE) && adopted(&g->p, BELLWING)
-                            ? BELLWING
-                            : 0);
-        g->notice = 0;
+        journalTab(g, (g->bookTab + BOOK_TABS + tab) % BOOK_TABS);
         return;
     }
     if (g->bookTab == OUTFITS) {

@@ -4009,6 +4009,8 @@ void previewTrail(const Game *g, GuidePath *trail, Point to);
 void atlasOpen(Game *g);
 bool showJourney(Game *g);
 void atlasInput(Game *g, Cmd c);
+void atlasPoint(Game *g, float x, float z);
+void atlasFlag(Game *g, int slot);
 bool canTrace(const Game *g);
 Point tracePoint(const Game *g, int stop);
 void reachFlag(Game *g);
@@ -4128,6 +4130,7 @@ void openKeepsakes(Game *g);
 void keepsakeInput(Game *g, Cmd c);
 void liftPetal(Game *g);
 void journalInput(Game *g, Cmd c);
+void journalTab(Game *g, int tab);
 void backToChapter(Game *g);
 void followChapter(Game *g, bool map);
 void walkHart(Game *g, bool entering);
@@ -4172,6 +4175,7 @@ int copyLead(Game *g, int story);
 void showLeads(Game *g);
 void openContents(Game *g);
 void browseContents(Game *g, Cmd c);
+void contentsFilter(Game *g, int filter);
 int questMetres(const Game *g, int id);
 const char *mapGoal(const Game *g);
 const char *mapAction(const Game *g);
@@ -4340,8 +4344,8 @@ void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
 #if defined(__APPLE__)
-// Darwin's linker has no GNU --wrap. A host test may define this weak hook.
-void crownPicked(Game *g, int site) __attribute__((weak));
+// Darwin has no GNU --wrap. The host recorder registers its observer at startup.
+extern void (*crownPicked)(Game *g, int site);
 #endif
 // The glass hoofprints, from the watchtower to the meadow where Rowan stopped
 enum { STRIDES = 48 };

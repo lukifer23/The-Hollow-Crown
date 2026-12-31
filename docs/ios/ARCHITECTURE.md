@@ -1,89 +1,55 @@
-# iOS architecture
+# Native iOS architecture
 
-## Evidence from the upstream engine
+## Ownership
 
-* Simulation (`src/game`), save serializer (`src/platform/save.c`), replay and
-  audio scene/mixer (`src/audio/scene.c`, `mixer.c`) are plain C11 and do not
-  depend on SDL or GL.
-* SDL2 is confined to `main.c` (loop/window), `input.c` (keyboard/controller),
-  `audio.c` (audio queue), `gl.h`/`sceneclock.h` (timer) and `gpu.c` (loading
-  GL entry points). The SDL desktop/Tekko builds remain unchanged.
-* GL calls are confined to six render files: `gpu.c`, `scenery.c`, `stream.c`,
-  `chambers.c`, `stills.c`, `cutaway.c`. The remaining render files emit
-  vertices and UI commands.
-* `Cmd` (`x`, `z`, `turn`, `tilt`, `held`, `hit` bitmask) is the canonical
-  gameplay input. Controller mapping, trigger hysteresis, tap latching,
-  navigation repeat, blocked-until-release and wait-for-center behavior are
-  implemented in `src/platform/input.c`.
-* Saves: format 29, 8,192-byte banks, three traveler profiles plus settings,
-  two banks per slot. Records are variable-length tagged little-endian 32-bit
-  words with magic/generation/CRC, written via pending file, `fsync`, atomic
-  rename and directory `fsync`, with `flock` storage lock.
-* Embedded art uses GNU assembler `.incbin` in `src/render/assets.S`; other
-  generated pieces are normal C headers/includes.
+`Dawnforge` builds the game, render and audio C sources, the original save
+implementation, and the Apple platform layer into a static library. The app owns
+the Metal library, UIKit views, scene lifecycle and app sandbox. No SDL, OpenGL
+driver, emulator, second campaign implementation or network service runs in
+the app. The XcodeGen specification is `ios/project.yml`.
 
-## Decisions
+## Frame path
 
-### Native Apple platform, no SDL on iOS
+1. `DFViewController` configures a landscape `CAMetalLayer`. Layout uses
+   drawable pixels for the scene and UIKit points for input and safe areas.
+   Display-link target timestamps feed the time accumulator.
+2. `DFTouchView` tracks fingers by identity. `DFInput` combines stick state
+   and edge-triggered presses into the existing `Cmd` structure. `DFNavigation`
+   binds a tap to the row, tab or action emitted with the panel. It changes
+   focus and delegates gameplay actions to the ordinary game handlers.
+3. `DFGameHost` advances fixed 60 Hz steps. A stall is capped at six steps.
+   Focus changes drop stale motion and require release of held input. Save
+   requests use the canonical completion path. The application pauses the
+   display link and audio and clears the accumulator on resume.
+4. The scene uses the full landscape aspect with matching field of view and
+   culling. A separate transform fits the original interface inside the safe
+   area. Renderer panels provide their own controls. UIKit supplies concurrent
+   movement, camera and action touches over the Metal layer.
+5. `DFMetalGL.mm` accepts the scene builder's fixed drawing vocabulary. It
+   binds explicit Metal pipelines from `Dawnforge.metal`, with opaque and
+   blended variants. Vertex and index buffers for cached geometry stay on
+   Metal. Range updates use ordered blits. A three-slot stream owns reusable
+   upload pages and waits for the owning submission before reuse. Textures
+   and drawables are real Metal resources. Capture is an explicit readback.
+6. The game mixer writes signed mono 16-bit output at 22,050 Hz to AudioQueue.
+   Three buffers of 384 samples provide playback. The callback and game audio
+   updates share a serial queue. Interruptions, background transitions and
+   media service resets have separate recovery paths.
 
-The iOS app compiles the canonical engine without `main.c`, `input.c`,
-`audio.c` and provides native implementations of their contracts. This avoids
-SDL's iOS lifecycle/controller/audio impedance and gives UIKit, GameController
-and AVAudioSession direct control. No gameplay source is copied.
+## Data boundary
 
-### Rendering
+Resources are built on macOS and mapped read-only by `DFArt.c`. The loader
+requires each named resource exactly once, checks its size against the
+manifest, and rejects missing or empty files. The manifest also records
+SHA-256 values for build comparisons. Saved games remain in Application
+Support with the existing three slots, two banks, verification, sync and
+migration paths. Test journey generation is a separate macOS tool. Only a
+simulator build recognizes the disposable UI-test directory switch.
 
-Introduce the smallest backend seam needed to run the existing immediate-mode
-and retained geometry with the original shaders, without rewriting scenes.
-First light may use native OpenGL ES on iOS after SDK availability is verified;
-the durable target is a Metal backend. The GL calls are few and fixed, so a
-backend can keep `gpu.c` and scene producers intact. Visual equivalence is the
-acceptance criterion before quality changes.
+## Design constraints
 
-### Resources
-
-Generated `.bin` art blobs are bundled as read-only resources and mapped at
-startup through a generated manifest (name, size, SHA-256). GNU `.incbin`
-assembly is not used on Apple targets. Generators remain canonical under
-`tools/`; an iOS driver locks and invokes them with a project-local virtualenv
-and pinned Liberation fonts.
-
-### Input and touch-native UI
-
-Touch and GameController both feed `Cmd`; no keyboard-event emulation and no
-second gameplay implementation. The touch layer owns each pointer separately,
-supports chords and holds, and clears consumed/stale touches on context/lifecycle
-changes.
-
-Menus expose semantic hit regions recorded by the render helper for the current
-frame. A page adapter turns a tap into the page's existing selection/action;
-existing handlers, limits, currency and confirmation rules remain authoritative.
-
-### Storage and lifecycle
-
-Application Support is resolved through Foundation and passed to the existing
-`storage(path)`/save code. Durability semantics, bank rotation and corruption
-handling stay in `save.c`; Darwin-specific flush and protection behavior sits
-in the platform wrapper and is measured. The app pauses simulation and audio on
-inactivation, clears transient timing/input, preserves state and never depends
-on termination callbacks.
-
-## Target layout
-
-```text
-ios/
-  project.yml            XcodeGen definition, checked in with generated project
-  Config/                xcconfig; bundle id/team overridable, nothing personal committed
-  App/                   app delegate, host view controller, lifecycle
-  Platform/              storage, audio, controller, touch model, clock
-  Rendering/             render host, backends, asset loader, layout transform
-  UI/                    touch overlay, hit regions, page adapters
-  Resources/             icons/assets (original-derived; temporary placeholders marked)
-  Tests/                 host/unit/coverage tests and fixtures
-  UITests/               launched-app flows
-  ThirdParty/            fetched, ignored dependencies and licenses
-tools/ios/               bootstrap, build, test, run, capture, resources
-docs/ios/                this documentation set
-```
-
-Shared changes to `src/` stay small and platform-conditioned where practical.
+Keep console builds on their existing code path. Share game data, interaction
+rules and save handling. Isolate renderer, timing, touch and audio platform
+choices on the Apple side. Persistent IDs and save contents are independent
+of the renderer's display settings. Validate changes against [parity](PARITY.md)
+and record measured regressions alongside improvements.

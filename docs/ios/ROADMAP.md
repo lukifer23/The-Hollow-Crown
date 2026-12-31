@@ -1,88 +1,29 @@
-# iOS roadmap
+# iOS delivery plan
 
-Order is deliberate; exit evidence is required before claiming a milestone.
-Upstream gameplay version and iOS port version are independent.
+The game reference is 1.106. The iOS work includes visual enhancements now.
+Keep all code, validation and release notes on `ios/duo`.
 
-## 0.1 — Foundations
+| Work | Progress | Exit evidence |
+|---|---|---|
+| Native engine | Running | App launches the real game with its data and existing saves |
+| Touch and menus | Core paths pass | Every interactive screen reachable, cancelable and legible without controller legends |
+| Game audio | Mixing and queuing | Device listening, route recovery and interruption checks |
+| Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
+| Performance | Initial counters recorded | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
+| Save integrity | Original banks retained | Migration and failure suite, progress readback, relaunch and physical device backup |
+| Release | Open | Full game, device, battery, accessibility and distribution review |
 
-Worktree/branch, baseline record, macOS engine build and headless tests,
-asset pipeline, native Xcode project/schemes, Apple platform layer, simulator
-build, ARM64 device compile, real application startup.
+## Next iterations
 
-Exit: legitimate native build launches and runs real game initialization.
+1. Use the remaining simulator time to improve typography, scene detail, lighting,
+   animation and effects. Compare against the first playable build and measure
+   the cost. Keep the original low-poly silhouettes, palette and readable HUD.
+2. Test both fresh and progressed journeys. Extend input coverage beyond the
+   main screens, cover destructive confirmations with disposable saves and
+   investigate the outstanding host combat test.
+3. Repeat the checks at multiple aspect ratios. Protect the player's existing
+   saves on reconnection. Verify the exact Release build on the Duo before
+   making device-specific quality or frame-rate claims.
 
-## 0.2 — First Light
-
-Real renderer with real geometry, shaders and bundled original assets; title,
-traveler presentation, Windmere; original font pipeline; audio initialization;
-correct aspect-preserving viewport; first visual evidence.
-
-Exit: game world and interface render well enough to inspect and navigate
-through real engine behavior.
-
-## 0.3 — Touch of Avarra
-
-Movement, camera, interaction, sprint, combat, ranged/aim, magic/chords,
-multitouch ownership, input reset, context-sensitive controls, physical
-controller support and switching.
-
-Exit: start a journey, move, explore, talk, interact and complete
-representative combat without external controls.
-
-## 0.4 — The Traveler's Hand
-
-Touch-native direct selection for every menu path, scrolling, map/shop/
-crafting/dialogue/special mechanics, complete action-by-context coverage
-matrix, mobile guidance.
-
-Exit: every existing action and required menu path reachable by touch alone.
-
-## 0.5 — Safe Keeping
-
-Application Support saves, format 29 compatibility, both banks, data
-protection, durability, failure recovery, lifecycle/background/resume, audio
-interruptions, input cancellation, cross-platform fixtures, import/export.
-
-Exit: progress survives normal play, interruption, relaunch and tested
-failure scenarios without silent loss.
-
-## 0.6 — A Kingdom Unfolded
-
-Folded/unfolded landscape, full-width world with preserved vertical FOV,
-adaptive HUD/menus, safe areas, dynamic resizing, transition preservation,
-controller/touch switching, representative geometry tests.
-
-Exit: deliberately usable in both configurations and safe through supported
-transitions. Physical Duo acceptance remains pending until tested on hardware.
-
-## 0.7 — The Whole Road
-
-Full gameplay inventory against actual repository content, automated journey
-coverage on the canonical engine, endings, Another Dawn, cross-platform state
-comparison, remaining accessibility gaps.
-
-Exit: evidence of substantial full-game parity; unverified paths listed.
-
-## 0.8 — The Engineer's Review
-
-Release-build profiling: frame pacing, dense scenes, saves, memory, thermal,
-battery, sustained stability; Metal backend default where needed; optimization
-without art/content regression.
-
-## 0.9 — The Final Crossing
-
-Full regression, clean-checkout build, device install, touch-only and
-controller playthroughs, background/save endurance, visual review,
-documentation and upstream sync review.
-
-## 1.0 — The Hollow Crown
-
-Complete native parity edition, installable and playable, no known critical
-blockers or unreachable required touch actions, accurate evidence. Owner
-acceptance is separate and not declared by engineering.
-
-## Deferred enhanced edition
-
-Not part of parity: advanced Metal effects, denser world, deeper NPC
-simulation, enhanced combat/character presentation, optional local AI. Record
-ideas only; keep the parity build deterministic and offline.
+Track current findings in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Update
+[HANDOFF.md](HANDOFF.md) and [VALIDATION.md](VALIDATION.md) at each milestone.

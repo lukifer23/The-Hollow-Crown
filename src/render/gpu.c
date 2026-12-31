@@ -1,6 +1,9 @@
 #include "interface.h"
 #include "expression.h"
 #include "gl.h"
+#if defined(__APPLE__)
+#include "DFMetalGL.h"
+#endif
 #include "art.h"
 #include "sceneclock.h"
 #include "horizon.h"
@@ -24,7 +27,19 @@ static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
-static int width;
+static int width, height;
+#if defined(__APPLE__)
+AppleDisplay appleDisplay = {.wide = 1};
+#endif
+static void hudViewport(void) {
+#if defined(__APPLE__)
+    if (appleDisplay.width) {
+        Viewport(appleDisplay.x, appleDisplay.y, appleDisplay.hudWidth, appleDisplay.hudHeight);
+        return;
+    }
+#endif
+    Viewport(0, 0, 640, 480);
+}
 void batch(int start, int count) {
     if (count <= 0)
         return;
@@ -33,6 +48,7 @@ void batch(int start, int count) {
     stats.tris += count / 3;
 }
 
+#if !defined(__APPLE__)
 static GLuint shader(GLenum kind, const char *src) {
     GLuint s = CreateShader(kind);
     ShaderSource(s, 1, &src, NULL);
@@ -66,6 +82,7 @@ static GLuint program(const char *vs, const char *fs) {
     DeleteShader(b);
     return p;
 }
+#endif
 static void texture(GLuint *id, int w, int h, int fmt, const void *data) {
     if (!*id)
         GenTextures(1, id);
@@ -96,11 +113,14 @@ bool groupOffscreenFrames(void) {
 }
 #endif
 static void forgetDepth(void) {
+#if defined(__APPLE__)
+    dfMetalDiscardDepth();
+#endif
     if (forget)
         forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
 }
-static void resize(int w) {
-    int h = w * 3 / 4;
+static void resize(int w, int h) {
+    height = h;
     texture(&view, w, h, GL_RGBA, NULL);
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, view, 0);
@@ -132,8 +152,12 @@ static void resize(int w) {
     if (deferred) // including a change of resolution
         forget = NULL;
 #endif
+#if defined(__APPLE__)
+    if (!depthBits) fprintf(stderr, "Depth %d bits (float)\n", depthBits = 32);
+#else
     if (depthBits != (fine ? 24 : 16))
         fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
+#endif
     width = w;
 }
 void startLap(const char *what) {
@@ -212,6 +236,19 @@ bool renderer(const Game *start) {
     }
 #endif
     API(LINK)
+#if defined(__APPLE__)
+    worldP = dfMetalProgram(K_WORLD);
+    worldSnowP = dfMetalProgram(K_WORLD_SNOW);
+    leavesP = dfMetalProgram(K_LEAVES);
+    soilP = dfMetalProgram(K_SOIL);
+    meadowP = dfMetalProgram(K_MEADOW);
+    soilSnowP = dfMetalProgram(K_SOIL_SNOW);
+    meadowSnowP = dfMetalProgram(K_MEADOW_SNOW);
+    facesP = dfMetalProgram(K_FACES);
+    quadP = dfMetalProgram(K_QUAD);
+    if (!worldP || !worldSnowP || !leavesP || !soilP || !meadowP || !soilSnowP || !meadowSnowP ||
+        !facesP || !quadP) return false;
+#else
     int max, range[2], prec;
     GetIntegerv(GL_MAX_TEXTURE_SIZE, &max);
     GetShaderPrecisionFormat(GL_FRAGMENT_SHADER, GL_MEDIUM_FLOAT, range, &prec);
@@ -320,6 +357,7 @@ bool renderer(const Game *start) {
         "sampler2D tex;uniform vec4 mode;"
         "void main(){vec4 "
         "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
+#endif
     startLap("shaders");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
@@ -338,7 +376,7 @@ bool renderer(const Game *start) {
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
-    resize(resolution[start->opt.res]);
+    resize(resolution[start->opt.res], resolution[start->opt.res] * 3 / 4);
     startLap("paint");
     if (!firstScenery(start))
         return false;
@@ -346,7 +384,9 @@ bool renderer(const Game *start) {
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     // UI, weather and contact overlays must preserve the opaque surface below.
+#if !defined(__APPLE__)
     BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+#endif
     if (!primeField(start))
         return false;
     startLap("warm-up");
@@ -620,6 +660,13 @@ int textWidth(const char *s, int size) {
     return lineWidth(s, size);
 }
 int paragraph(const char *s, int x, int y, int width, Color c) {
+#if defined(__APPLE__)
+    char touchText[1024];
+    if (TOUCH_UI) {
+        touchWording(s, touchText, sizeof touchText);
+        s = touchText;
+    }
+#endif
     while (*s) {
         int n = lineSpan(s, width);
         label(x, y, 0, c, "%.*s", n, s);
@@ -642,16 +689,26 @@ void label(int x, int y, int size, Color c, const char *fmt, ...) {
     va_start(args, fmt);
     vsnprintf(s, sizeof s, fmt, args);
     va_end(args);
+#if defined(__APPLE__)
+    if (TOUCH_UI && touchLabel(x, y, size, c, s)) return;
+#endif
+    drawText(x, y, size, c, s, 0);
+}
+
+void drawText(int x, int y, int size, Color c, const char *s, int maxWidth) {
     int n = size ? 16 : 21, k = size ? 32 : 24;
+    int width = maxWidth > 0 ? textWidth(s, size) : 0;
+    float scale = width > maxWidth ? (float)maxWidth / width : 1;
     if (x < 0)
         x = -x - textWidth(s, size) / 2;
-    for (char *t = s; *t; t++) {
+    float pos = x;
+    for (const char *t = s; *t; t++) {
         int i = *t - 32;
         if ((unsigned)i >= 96)
             continue;
-        sprite(x, y, k, k, (i % n * k) / 512.f, (i / n * k + 120 * size) / 512.f, k / 512.f,
+        sprite((int)(pos + .5f), y, k * scale, k, (i % n * k) / 512.f, (i / n * k + 120 * size) / 512.f, k / 512.f,
                k / 512.f, c, 255);
-        x += widths[96 * size + i];
+        pos += widths[96 * size + i] * scale;
     }
 }
 void logo(void) {
@@ -667,7 +724,7 @@ static void aim(GLuint id, V from, float s, float c, float sp, float cp, float s
     float shiftX = 0, shiftY = 0, shiftW = 0;
     const float at[3] = {from.x, from.y, from.z};
     for (int k = 0; k < 3; k++) {
-        float x = 1.36f * scale * side[k] + shift * depth[k], y = 1.8133f * scale * up[k];
+        float x = (1.36f * scale * side[k] + shift * depth[k]) / WORLD_WIDE, y = 1.8133f * scale * up[k];
         Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
         shiftX -= x * at[k];
         shiftY -= y * at[k];
@@ -1172,7 +1229,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
     } else if ((a == STARLESS || a == HALFWAY || a == DARK_BIT) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
-        float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
+        float halfSky = .105f * WORLD_WIDE / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
         sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
                a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
         flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
@@ -1271,6 +1328,10 @@ static void drawHud(Game *g, Game *player) {
 bool timeScenes;
 SceneCosts costs;
 bool frame(Game *g) {
+#if defined(__APPLE__)
+    touchReset();
+    appleDisplay.page = g->page;
+#endif
     if (timeScenes)
         costs = (SceneCosts){0};
     if (stats.census)
@@ -1354,7 +1415,19 @@ bool frame(Game *g) {
         preview.enemy[0].hp = 0;
         g = &preview;
     }
-    int a = g->p.area, w = resolution[g->opt.res];
+    int a = g->p.area, w = resolution[g->opt.res], h = w * 3 / 4;
+#if defined(__APPLE__)
+    if (appleDisplay.width) {
+        // Keep the original settings indices for portable saves.
+        static const float quality[] = {.5f, .67f, .85f, 1.f};
+        float scale = quality[g->opt.res];
+        w = (int)roundf(appleDisplay.width * scale);
+        h = (int)roundf(appleDisplay.height * scale);
+        appleDisplay.sceneWidth = w;
+        appleDisplay.sceneHeight = h;
+        appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
+    }
+#endif
     stats.renderArea = a;
     stats.roomHit = stats.roomDrop = stats.roomBuilt = stats.roomBytes = 0;
     stats.roomCpuMs = stats.roomUploadMs = 0;
@@ -1369,7 +1442,10 @@ bool frame(Game *g) {
     if (g->page == FIELD_GUIDE && !g->wild.binding && g->folioView != LEAF_MODEL) {
         stats.renderArea = player->p.area;
         BindFramebuffer(GL_FRAMEBUFFER, 0);
-        Viewport(0, 0, 640, 480);
+        hudViewport();
+#if defined(__APPLE__)
+        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+#endif
         Disable(GL_DEPTH_TEST);
         Enable(GL_BLEND);
         hud(player);
@@ -1386,8 +1462,8 @@ bool frame(Game *g) {
         return false;
     if (a == FIELD && !fitting && !stage && !prepareCountry(g))
         return false;
-    if (w != width)
-        resize(w);
+    if (w != width || h != height)
+        resize(w, h);
     nv = printCount = woodcutCount = 0;
     clearStills();
     Uint64 start = SDL_GetPerformanceCounter();
@@ -1418,7 +1494,7 @@ bool frame(Game *g) {
     weatherEffects(g, weather);
     Uint64 built = SDL_GetPerformanceCounter();
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
-    Viewport(0, 0, w, w * 3 / 4);
+    Viewport(0, 0, w, h);
     Disable(GL_BLEND);
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
@@ -1514,11 +1590,16 @@ bool frame(Game *g) {
     Uint64 actorsDone = SDL_GetPerformanceCounter();
     forgetDepth();
     BindFramebuffer(GL_FRAMEBUFFER, 0);
+#if defined(__APPLE__)
+    Viewport(0, 0, appleDisplay.width ?: 640, appleDisplay.height ?: 480);
+#else
     Viewport(0, 0, 640, 480);
+#endif
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     Disable(GL_DEPTH_TEST);
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
+    hudViewport();
     Enable(GL_BLEND);
     drawHud(g, player);
     flush(atlas, 1);

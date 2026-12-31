@@ -16,7 +16,13 @@ typedef struct {
 } Piece;
 #include "bank.h"
 #include "score.h"
+#ifdef __APPLE__
+#include "art.h"
+#define PCM_BANK ((const int16_t *)recordings)
+#else
 extern const int16_t recordings[];
+#define PCM_BANK recordings
+#endif
 
 unsigned songLength(int theme) {
     return pieces[theme].length;
@@ -79,7 +85,7 @@ static void cue(Mixer *m, int channel, int sample, int pitch, unsigned duration,
     unsigned decay = n / 3 + 1;
     if (decay > MIX_HZ / 7)
         decay = MIX_HZ / 7;
-    *v = (Voice){.samples = recordings + c.start,
+    *v = (Voice){.samples = PCM_BANK + c.start,
                  .rate = step,
                  .left = n,
                  .release = decay,

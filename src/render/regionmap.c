@@ -74,7 +74,12 @@ void regionMap(Game *g) {
     label(515, 27, 0, GOLD, "%d read", readCount(p));
     label(41, 72, 0, CREAM, "N");
     static const char *const sheets[] = {"Valley", "Bellcut", "Saltwake", "Pass"};
-    label(200, 29, 0, CREAM, "L   %s   R", sheets[east ? PASS_SHEET : sheet]);
+    if (TOUCH_UI) {
+        touchButton(199, 19, 42, 38, "<", L);
+        label(-293, 26, 0, CREAM, "%s", sheets[east ? PASS_SHEET : sheet]);
+        touchButton(346, 19, 42, 38, ">", R);
+    } else
+        label(200, 29, 0, CREAM, "L   %s   R", sheets[east ? PASS_SHEET : sheet]);
     if (roadOpen(p)) {
         for (int i = 0; i < nlanes; i++) {
             if (!relitLane(i))
@@ -106,13 +111,23 @@ void regionMap(Game *g) {
         skyRoadLine(paperX, paperY);
     if (selected < 0)
         mapTrail(g, paperX, paperY, false);
+    // Match markedPlace's order, including discoveries outside the viewport.
+    int row = 0;
+    bool inscriptions = TOUCH_UI && readCount(p) != 0;
     for (int i = 0; i < NMARKS; ++i) {
         if (!visitedPlace(p, i))
             continue;
+        bool recorded = seenPlace(p, i);
+        bool selectable = TOUCH_UI && (!inscriptions || recorded);
+        if (selectable) ++row;
         int x = paperX(waymarks[i].x), y = paperY(waymarks[i].z);
         if (!onPaper(x, y))
             continue;
-        discoveryDot(x, y, seenPlace(p, i));
+        discoveryDot(x, y, recorded);
+        if (selectable) {
+            touchCell(x-17, y-17, 34, 34, TOUCH_REGION, row, 0);
+            touchName(waymarks[i].name);
+        }
     }
     if (p->garland >= VOWS_ALIGHT) {
         int x = paperX(g->hart.at.x), y = paperY(g->hart.at.z);
@@ -166,6 +181,7 @@ void regionMap(Game *g) {
             }
         }
         rect(x - 2, y - 2, 5, 5, INK, 255);
+        touchCell(x-13, y-13, 26, 26, TOUCH_REGION, 0, 0);
     }
     if (selected >= 0) {
         const Waymark *m = waymarks + selected;

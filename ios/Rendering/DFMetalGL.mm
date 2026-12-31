@@ -8,12 +8,11 @@
 #include "glapple.h"
 #include "DFMetalGL.h"
 #include <stdarg.h>
+#include <vector>
 #include <stdio.h>
 #include <string.h>
 
-enum {
-    K_WORLD, K_WORLD_SNOW, K_LEAVES, K_SOIL, K_MEADOW, K_SOIL_SNOW, K_MEADOW_SNOW, K_FACES, K_QUAD
-};
+
 
 typedef struct {
     float fog[4], lightScale[4], gain[4], mx[4], my[4], mz[4], mt[4];
@@ -23,7 +22,7 @@ typedef struct {
     float pad[3];
 } U;
 
-// Must match struct U in the MSL below.
+// Keep in sync with U in Dawnforge.metal.
 static_assert(sizeof(U) == 17 * 16 + 16, "uniform layout");
 
 enum {
@@ -36,174 +35,6 @@ static const char *const uniformNames[UN_COUNT] = {
     "opening", "cam", "rot", "survey", "mode", "back", "tex", "detail"
 };
 
-static const char *kMSL = R"MSL(
-#include <metal_stdlib>
-using namespace metal;
-struct U {
-    float4 fog, lightScale, gain, mx, my, mz, mt;
-    float4 early, late, frost, sward, opening, cam, rot, survey, mode;
-    float4 fb;
-    float back;
-    float pad0, pad1, pad2;
-};
-struct WIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
-struct WSIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; float2 pattern [[attribute(2)]]; };
-struct QIn { float4 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
-struct WOut { float4 position [[position]]; float4 tint; };
-struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
-struct SnowEarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
-struct LOut { float4 position [[position]]; float4 tint; float2 cover; };
-struct FOut { float4 position [[position]]; float2 printed; float3 light; float3 skin; float4 haze; };
-struct QOut { float4 position [[position]]; float2 uv; float4 tint; };
-
-static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
-    float4 p = u.mx * pos.x + u.my * pos.y + u.mz * pos.z + u.mt;
-    p.y = -p.y;
-    p.z = (p.z + p.w) * 0.5;
-    float t = clamp(p.w * u.fog.w - 0.333333, 0.0, 1.0);
-    v = t * t * (3.0 - 2.0 * t);
-    return p;
-}
-static inline float3 dfLit(float4 color, constant U &u) {
-    float3 c = color.rgb;
-    return c + c * u.gain.rgb * step(0.996, color.a);
-}
-static inline float3 dfSettled(float4 color, constant U &u) {
-    float3 lit = dfLit(color, u);
-    float3 c = lit;
-    float leaf = clamp((color.g - max(color.r, color.b) - 0.075) * u.early.a, 0.0, 1.0);
-    float lf = clamp((color.r - color.b) * u.late.a, 0.0, 1.0);
-    c = mix(c, mix(u.late.rgb, u.early.rgb, lf) * c.g, leaf);
-    return mix(c, u.frost.rgb * (0.74 + 0.44 * lit.g),
-               u.frost.a * step(color.a, 0.998) * step(0.994, color.a));
-}
-
-vertex WOut worldV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    WOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    o.tint = float4(mix(dfLit(in.color, u), u.fog.rgb, v), in.color.a);
-    return o;
-}
-fragment float4 tintF(WOut in [[stage_in]], constant U &u [[buffer(0)]]) { return in.tint; }
-
-vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    WOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    float3 c = dfSettled(in.color, u);
-    o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
-    return o;
-}
-
-vertex LOut leavesV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    LOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    float3 c = dfSettled(in.color, u);
-    o.tint = float4(mix(c, u.fog.rgb, v), 1.0);
-    float2 p = in.pos.xz - u.cam.xz;
-    float d = dot(p, u.rot.xy);
-    o.cover = float2((d - u.opening.x - 0.78 * clamp(in.pos.y - u.opening.z, 0.0, 2.6)) * u.opening.y,
-                     dot(p, float2(u.rot.y, -u.rot.x)) - u.opening.w * d);
-    return o;
-}
-static inline float pairP(float2 p) {
-    float2 b = fmod(floor(p), 2.0);
-    return abs(b.x - b.y) * 2.0 + b.y;
-}
-fragment float4 leavesF(LOut in [[stage_in]], constant U &u [[buffer(0)]]) {
-    float2 f = float2(in.position.x, u.fb.y - in.position.y);
-    float visible = in.cover.x + clamp((abs(in.cover.y) - 0.703) * 1.68, 0.0, 1.9);
-    if (visible * 16.0 < pairP(f) * 4.0 + pairP(f * 0.5) + 0.5) discard_fragment();
-    return in.tint;
-}
-
-vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    EarthOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    o.uv = (in.pos.xz + float2(64.0, 40.0)) / 128.0;
-    o.haze = float4(u.fog.rgb, v);
-    o.tint = float4(dfLit(in.color, u), in.color.a);
-    return o;
-}
-fragment float4 soilF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                      sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
-}
-fragment float4 meadowF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                        texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
-                        sampler smp1 [[sampler(1)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
-    float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
-    return float4(mix(c * (0.39 + grit * 0.83), in.haze.rgb, in.haze.a), 1.0);
-}
-
-vertex SnowEarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    SnowEarthOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    o.uv = (in.pos.xz + float2(64.0, 40.0)) / 128.0;
-    float a = 1.0 - (1.0 - u.frost.a) * (1.0 - v);
-    o.haze = float4(mix(u.frost.rgb, u.fog.rgb, v / max(a, 0.001)), a);
-    o.tint = float4(dfLit(in.color, u) * u.sward.rgb, in.color.a);
-    return o;
-}
-fragment float4 soilSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                          sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
-}
-fragment float4 meadowSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                            texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
-                            sampler smp1 [[sampler(1)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
-    float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
-    return float4(mix(c * (0.39 + grit * 0.83), in.haze.rgb, in.haze.a), 1.0);
-}
-
-vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    FOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    o.printed = in.pattern;
-    o.skin = in.color.rgb;
-    o.light = u.lightScale.rgb * in.color.a * 1.25;
-    o.haze = float4(u.fog.rgb, v);
-    return o;
-}
-fragment float4 facesF(FOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                       sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
-    float4 t = tex.sample(smp, in.printed);
-    float3 c = mix(in.skin, t.rgb, t.a) * in.light;
-    return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
-}
-
-vertex QOut quadV(QIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    QOut o;
-    o.position = float4(in.pos.x / 320.0 - 1.0, 1.0 - in.pos.y / 240.0,
-                        (u.back + 1.0) * 0.5, 1.0);
-    o.uv = in.pos.zw;
-    o.tint = in.color;
-    return o;
-}
-fragment float4 quadF(QOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                      sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
-    float4 t = tex.sample(smp, in.uv);
-    float3 rgb = mix(t.rgb, float3(1.0), u.mode.x);
-    return in.tint * float4(rgb, max(t.a, u.mode.y));
-}
-
-struct PresentOut { float4 position [[position]]; float2 uv; };
-vertex PresentOut presentV(uint vid [[vertex_id]]) {
-    const float2 pos[4] = { float2(-1, 1), float2(1, 1), float2(-1, -1), float2(1, -1) };
-    const float2 uv[4] = { float2(0, 0), float2(1, 0), float2(0, 1), float2(1, 1) };
-    PresentOut o;
-    o.position = float4(pos[vid], 0.0, 1.0);
-    o.uv = uv[vid];
-    return o;
-}
-fragment float4 presentF(PresentOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                         sampler smp [[sampler(0)]]) {
-    return float4(tex.sample(smp, in.uv).rgb, 1.0);
-}
-)MSL";
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
@@ -212,6 +43,7 @@ static id<MTLRenderPipelineState> presentPipe;
 static id<MTLTexture> defaultColor, defaultDepth;
 static char lastError[512];
 static int glReady;
+static bool debugDraws;
 static const char *rendererName = "Dawnforge Metal";
 
 static void fail(const char *fmt, ...) {
@@ -229,7 +61,6 @@ void *dfGLDevice(void) { return (void *)dev; }
 // Objects
 #define MAX_TEX 2048
 #define MAX_BUF 1024
-#define MAX_SHADER 512
 #define MAX_PROG 256
 #define MAX_FBO 64
 #define MAX_RBO 64
@@ -240,6 +71,7 @@ typedef struct {
     int w, h;
     GLenum fmt;
     int minFilter, magFilter, wrapS, wrapT;
+    bool sampled;
     int samplerKey;
     id<MTLSamplerState> sampler;
 } Tex;
@@ -257,23 +89,15 @@ typedef struct {
 
 typedef struct {
     int used;
-    GLenum target;
+    id<MTLBuffer> metal;
     uint8_t *data;
     size_t size;
 } Buf;
 
 typedef struct {
     int used;
-    GLenum kind;
-    char *src;
-} Shader;
-
-typedef struct {
-    int used;
     int kind;
-    char *vs, *fs;
-    int attached[8], attachedCount;
-    id<MTLRenderPipelineState> pipes[2][2][2][2];
+    id<MTLRenderPipelineState> pipes[2];
     U u;
 } Prog;
 
@@ -281,14 +105,12 @@ static Tex gTex[MAX_TEX];
 static Rbo gRbo[MAX_RBO];
 static Fbo gFbo[MAX_FBO];
 static Buf gBuf[MAX_BUF];
-static Shader gShader[MAX_SHADER];
 static Prog gProg[MAX_PROG];
 
 // state
 static GLuint gBoundTex[2], gActiveUnit = GL_TEXTURE0;
 static GLuint gBoundBuf[2]; // ARRAY, ELEMENT
 static GLuint gUseProg, gCurFbo;
-static GLuint gColorTex[2]; // unused placeholder
 static int gBlend, gDepthTest, gDepthWrite = 1;
 static GLenum gDepthFunc = GL_LESS;
 static GLfloat gClearColor[4] = {0, 0, 0, 1};
@@ -308,7 +130,7 @@ static Attr gAttr[3];
 
 static id<MTLCommandBuffer> cmd;
 static id<MTLRenderCommandEncoder> enc;
-static id<MTLSamplerState> clampSmp, repeatSmp;
+static id<MTLSamplerState> clampSmp;
 static id<MTLDepthStencilState> dsLessW, dsLessNoW, dsLequalW, dsLequalNoW, dsNone;
 
 static id<MTLDepthStencilState> makeDepth(id<MTLDevice> d, MTLCompareFunction cmp, BOOL write) {
@@ -355,8 +177,77 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
     if (mips)
         d.mipmapLevelCount = levels;
     d.usage = usage;
-    d.storageMode = MTLStorageModeShared;
+    d.storageMode = fmt == MTLPixelFormatDepth32Float ? MTLStorageModePrivate : MTLStorageModeShared;
     return [dev newTextureWithDescriptor:d];
+}
+// Reuse upload pages only after Metal has finished their last submission.
+// Large draws spill into additional pages, without invalidating earlier offsets.
+struct Stream {
+    std::vector<id<MTLBuffer>> pages;
+    size_t page, offset;
+    id<MTLCommandBuffer> fence;
+};
+static Stream streams[3];
+static unsigned current;
+static DFMetalMetrics metrics;
+DFMetalMetrics dfMetalMetrics(void) { return metrics; }
+static bool waitFor(Stream &s) {
+    if (!s.fence) return true;
+    if (s.fence.status < MTLCommandBufferStatusCompleted) [s.fence waitUntilCompleted];
+    bool ok = s.fence.status != MTLCommandBufferStatusError;
+    if (ok && s.fence.GPUEndTime > s.fence.GPUStartTime)
+        metrics.gpuMs = (s.fence.GPUEndTime - s.fence.GPUStartTime) * 1000.;
+    if (!ok) fail("GPU submission: %s", s.fence.error.localizedDescription.UTF8String);
+    [s.fence release];
+    s.fence = nil;
+    return ok;
+}
+static id<MTLBuffer> reserveBytes(size_t bytes, size_t *offset) {
+    Stream &s = streams[current];
+    while (s.page < s.pages.size() && s.offset + bytes > s.pages[s.page].length) {
+        s.page++;
+        s.offset = 0;
+    }
+    if (s.page == s.pages.size()) {
+        size_t capacity = std::max(bytes, size_t(2 * 1024 * 1024));
+        id<MTLBuffer> buf = [dev newBufferWithLength:capacity options:MTLResourceStorageModeShared];
+        if (!buf) {
+            fail("Could not allocate %zu Metal upload bytes", capacity);
+            return nil;
+        }
+        s.pages.push_back(buf);
+    }
+    metrics.uploadBytes += (unsigned)bytes;
+    *offset = s.offset;
+    s.offset += (bytes + 255) & ~size_t(255);
+    return s.pages[s.page];
+}
+void dfGLDrain(void) {
+    commitWait();
+    for (auto &s : streams) waitFor(s);
+}
+int dfGLBeginFrame(int w, int h) {
+    if (!glReady || w <= 0 || h <= 0) return 0;
+    // Warm-up and explicit offline frames have no presentation fence.
+    if (cmd) commitWait();
+    Stream &s = streams[current];
+    metrics = {};
+    if (!waitFor(s)) return 0;
+    s.offset = s.page = 0;
+    if (defaultColor.width == (NSUInteger)w && defaultColor.height == (NSUInteger)h) return 1;
+    auto color = makeTexture(w, h, MTLPixelFormatRGBA8Unorm, NO,
+                             MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget, 1);
+    auto depth = makeTexture(w, h, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
+    if (!color || !depth) {
+        [color release]; [depth release];
+        fail("Unable to allocate %dx%d surface", w, h);
+        return 0;
+    }
+    [defaultColor release]; [defaultDepth release];
+    defaultColor = color;
+    defaultDepth = depth;
+    gFboContent[0] = 0;
+    return 1;
 }
 static int levelsFor(int w, int h) {
     int n = 1, m = w > h ? w : h;
@@ -368,7 +259,8 @@ static int levelsFor(int w, int h) {
 }
 
 static id<MTLSamplerState> samplerFor(Tex *t) {
-    int key = (t->minFilter == GL_LINEAR ? 1 : 0) | (t->magFilter == GL_LINEAR ? 2 : 0) |
+    int key = (t->minFilter == GL_LINEAR || t->minFilter == GL_LINEAR_MIPMAP_NEAREST ||
+               t->minFilter == GL_LINEAR_MIPMAP_LINEAR ? 1 : 0) | (t->magFilter == GL_LINEAR ? 2 : 0) |
               (t->wrapS == GL_REPEAT ? 4 : 0) | (t->wrapT == GL_REPEAT ? 8 : 0) |
               (t->minFilter == GL_LINEAR_MIPMAP_NEAREST ||
                        t->minFilter == GL_LINEAR_MIPMAP_LINEAR
@@ -379,7 +271,8 @@ static id<MTLSamplerState> samplerFor(Tex *t) {
     MTLSamplerDescriptor *d = [MTLSamplerDescriptor new];
     d.minFilter = (key & 1) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
     d.magFilter = (key & 2) ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
-    d.mipFilter = (key & 16) ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterNotMipmapped;
+    d.mipFilter = (key & 16) ? MTLSamplerMipFilterLinear : MTLSamplerMipFilterNotMipmapped;
+    d.maxAnisotropy = (key & 16) ? 4 : 1;
     d.lodMaxClamp = (key & 16) ? 1000.0f : 0.0f;
     d.sAddressMode = (key & 4) ? MTLSamplerAddressModeRepeat : MTLSamplerAddressModeClampToEdge;
     d.tAddressMode = (key & 8) ? MTLSamplerAddressModeRepeat : MTLSamplerAddressModeClampToEdge;
@@ -436,6 +329,23 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
                         const void *data) {
     if (!data || !t->tex)
         return;
+    if (t->sampled) {
+        // replaceRegion is a CPU write. Order updates to previously sampled
+        // atlas pages on the same GPU queue as the draws using those pages.
+        endEncoder();
+        size_t start, bytes = (size_t)w * h * 4;
+        id<MTLBuffer> staging = reserveBytes(bytes, &start);
+        if (!staging) return;
+        convertToRGBA((uint8_t *)staging.contents + start, (const uint8_t *)data,
+                      w, h, fmt, type, gUnpackAlign);
+        id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+        [blit copyFromBuffer:staging sourceOffset:start sourceBytesPerRow:w*4
+          sourceBytesPerImage:bytes sourceSize:MTLSizeMake(w,h,1)
+                    toTexture:t->tex destinationSlice:0 destinationLevel:level
+            destinationOrigin:MTLOriginMake(x,y,0)];
+        [blit endEncoding];
+        return;
+    }
     uint8_t *tmp = (uint8_t *)malloc((size_t)w * h * 4);
     if (!tmp)
         return;
@@ -447,7 +357,6 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
     free(tmp);
 }
 
-static void bindTextureDefault(void) {}
 
 void glGenTextures(GLsizei n, GLuint *ids) {
     for (GLsizei k = 0; k < n; k++) {
@@ -511,6 +420,7 @@ void glPixelStorei(GLenum pname, GLint value) {
 static void allocateTexture(Tex *t, int w, int h) {
     if (t->tex)
         [t->tex release];
+    t->sampled = false;
     t->w = w;
     t->h = h;
     t->tex = makeTexture(w, h, MTLPixelFormatRGBA8Unorm, YES,
@@ -585,35 +495,57 @@ void glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum usage
     GLuint id = gBoundBuf[slot];
     if (!id || id >= MAX_BUF || !gBuf[id].used)
         return;
-    if (enc)
-        endEncoder();
-    free(gBuf[id].data);
-    gBuf[id].data = NULL;
-    gBuf[id].size = 0;
-    if (size > 0) {
-        gBuf[id].data = (uint8_t *)calloc(1, (size_t)size);
-        if (!gBuf[id].data)
-            return;
-        if (data)
-            memcpy(gBuf[id].data, data, (size_t)size);
-        gBuf[id].size = (size_t)size;
+    Buf &buffer = gBuf[id];
+    // Replacing a tile assigns it new storage. Metal owns any old storage
+    // for as long as prior command buffers still refer to that tile.
+    [buffer.metal release];
+    buffer.metal = nil;
+    buffer.data = NULL;
+    buffer.size = 0;
+    if (size <= 0) return;
+    if (data) {
+        buffer.metal = [dev newBufferWithBytes:data length:size options:MTLResourceStorageModeShared];
+        metrics.uploadBytes += (unsigned)size;
+    } else {
+        buffer.metal = [dev newBufferWithLength:size options:MTLResourceStorageModeShared];
     }
+    if (!buffer.metal) {
+        fail("Unable to allocate %zu bytes of geometry", (size_t)size);
+        gError = GL_OUT_OF_MEMORY;
+        return;
+    }
+    buffer.data = (uint8_t *)buffer.metal.contents;
+    buffer.size = (size_t)size;
 }
 void glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void *data) {
     int slot = target == GL_ELEMENT_ARRAY_BUFFER ? 1 : 0;
     GLuint id = gBoundBuf[slot];
-    if (!id || id >= MAX_BUF || !gBuf[id].used || !data)
+    if (!id || id >= MAX_BUF || !gBuf[id].metal || !data || size <= 0)
         return;
-    if (offset < 0 || (size_t)offset + (size_t)size > gBuf[id].size)
+    if (offset < 0 || (size_t)offset + (size_t)size > gBuf[id].size) {
+        fail("Geometry update exceeds the destination buffer");
         return;
-    memcpy(gBuf[id].data + offset, data, (size_t)size);
+    }
+    // The still-life and distant terrain caches refill ranges in place.
+    // Stage those writes on the same queue as the draws consuming them.
+    endEncoder();
+    size_t start;
+    auto upload = reserveBytes((size_t)size, &start);
+    if (!upload) return;
+    memcpy((uint8_t *)upload.contents + start, data, (size_t)size);
+    auto copy = [command() blitCommandEncoder];
+    [copy copyFromBuffer:upload sourceOffset:start toBuffer:gBuf[id].metal
+       destinationOffset:(NSUInteger)offset size:(NSUInteger)size];
+    [copy endEncoding];
 }
 void glDeleteBuffers(GLsizei n, const GLuint *ids) {
     for (GLsizei k = 0; k < n; k++) {
         GLuint id = ids[k];
         if (!id || id >= MAX_BUF)
             continue;
-        free(gBuf[id].data);
+        if (gBoundBuf[0] == id) gBoundBuf[0] = 0;
+        if (gBoundBuf[1] == id) gBoundBuf[1] = 0;
+        [gBuf[id].metal release];
         memset(&gBuf[id], 0, sizeof gBuf[id]);
     }
 }
@@ -719,112 +651,6 @@ void glDeleteRenderbuffers(GLsizei n, const GLuint *ids) {
     }
 }
 
-GLuint glCreateShader(GLenum kind) {
-    GLuint id = 1;
-    while (id < MAX_SHADER && gShader[id].used)
-        id++;
-    if (id >= MAX_SHADER)
-        return 0;
-    memset(&gShader[id], 0, sizeof gShader[id]);
-    gShader[id].used = 1;
-    gShader[id].kind = kind;
-    return id;
-}
-void glShaderSource(GLuint shader, GLsizei count, const GLchar *const *src, const GLint *len) {
-    if (!shader || shader >= MAX_SHADER || !gShader[shader].used)
-        return;
-    size_t total = 0;
-    for (GLsizei i = 0; i < count; i++)
-        total += len && len[i] >= 0 ? (size_t)len[i] : strlen(src[i]);
-    char *s = (char *)malloc(total + 1);
-    if (!s)
-        return;
-    size_t at = 0;
-    for (GLsizei i = 0; i < count; i++) {
-        size_t n = len && len[i] >= 0 ? (size_t)len[i] : strlen(src[i]);
-        memcpy(s + at, src[i], n);
-        at += n;
-    }
-    s[at] = 0;
-    free(gShader[shader].src);
-    gShader[shader].src = s;
-}
-void glCompileShader(GLuint shader) { (void)shader; }
-void glGetShaderiv(GLuint shader, GLenum pname, GLint *out) {
-    (void)shader;
-    if (out)
-        *out = pname == GL_COMPILE_STATUS ? GL_TRUE : 0;
-}
-void glGetShaderInfoLog(GLuint shader, GLsizei size, GLsizei *written, GLchar *out) {
-    (void)shader;
-    if (written)
-        *written = 0;
-    if (out && size > 0)
-        out[0] = 0;
-}
-void glDeleteShader(GLuint shader) {
-    if (!shader || shader >= MAX_SHADER)
-        return;
-    free(gShader[shader].src);
-    memset(&gShader[shader], 0, sizeof gShader[shader]);
-}
-GLuint glCreateProgram(void) {
-    GLuint id = 1;
-    while (id < MAX_PROG && gProg[id].used)
-        id++;
-    if (id >= MAX_PROG)
-        return 0;
-    memset(&gProg[id], 0, sizeof gProg[id]);
-    gProg[id].used = 1;
-    gProg[id].kind = -1;
-    return id;
-}
-void glAttachShader(GLuint program, GLuint shader) {
-    if (!program || program >= MAX_PROG || !gProg[program].used)
-        return;
-    Prog *p = &gProg[program];
-    if (p->attachedCount < 8)
-        p->attached[p->attachedCount++] = (int)shader;
-}
-void glBindAttribLocation(GLuint program, GLuint index, const GLchar *name) {
-    (void)program;
-    (void)index;
-    (void)name;
-}
-static int kindOf(const char *vs, const char *fs) {
-    if (strstr(vs, "uniform float back"))
-        return K_QUAD;
-    if (strstr(vs, "attribute vec2 pattern"))
-        return K_FACES;
-    if (strstr(vs, "uniform vec4 opening"))
-        return K_LEAVES;
-    if (strstr(vs, "uniform vec4 frost,sward"))
-        return strstr(fs, "detail") ? K_MEADOW_SNOW : K_SOIL_SNOW;
-    if (strstr(vs, "uniform vec4 frost"))
-        return K_WORLD_SNOW;
-    if (strstr(fs, "sampler2D"))
-        return strstr(fs, "detail") ? K_MEADOW : K_SOIL;
-    return K_WORLD;
-}
-static int detectKind(char *vs, char *fs) {
-    if (!vs || !fs)
-        return -1;
-    // Both worldP and a few others were built with macros that leave the
-    // literal source we received; the markers above are stable in 1.106.
-    if (strstr(vs, "uniform float back"))
-        return K_QUAD;
-    if (strstr(vs, "callback") || strstr(vs, "pattern;"))
-        return K_FACES;
-    if (strstr(vs, "opening"))
-        return K_LEAVES;
-    if (strstr(vs, "frost,sward"))
-        return strstr(fs, "detail") ? K_MEADOW_SNOW : K_SOIL_SNOW;
-    if (strstr(vs, "frost;") && !strstr(vs, "frost,sward"))
-        return K_WORLD_SNOW;
-    if (strstr(fs, "sampler2D"))
-        return strstr(fs, "detail") ? K_MEADOW : K_SOIL;
-    return K_WORLD;
-}
 static const char *vsNameOf(int kind) {
     switch (kind) {
     case K_WORLD: return "worldV";
@@ -850,8 +676,7 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-static id<MTLRenderPipelineState> makePipeline(int kind, int blend, int depthTest, int depthWrite,
-                                               int lequal) {
+static id<MTLRenderPipelineState> makePipeline(int kind, int blend) {
     const char *vn = vsNameOf(kind), *fn = fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
@@ -911,45 +736,24 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, int depthTes
     [ff release];
     return ps;
 }
-static id<MTLRenderPipelineState> pipelineFor(Prog *p, int kind) {
-    int b = gBlend != 0, d = gDepthTest != 0, w = gDepthWrite != 0;
-    int l = gDepthTest && gDepthFunc == GL_LEQUAL;
-    id<MTLRenderPipelineState> ps = p->pipes[b][d][w][l];
-    if (!ps) {
-        ps = makePipeline(kind, b, d, w, l);
-        p->pipes[b][d][w][l] = ps;
+GLuint dfMetalProgram(enum DFMetalSurface surface) {
+    if (surface < K_WORLD || surface > K_QUAD) return 0;
+    GLuint id = (GLuint)surface + 1;
+    Prog *p = &gProg[id];
+    if (p->used) return id;
+    p->kind = surface;
+    // The normal opaque and source-over variants are real pipeline states.
+    // Depth test and write masks belong to MTLDepthStencilState instead.
+    for (int blend = 0; blend <= 1; blend++) {
+        p->pipes[blend] = makePipeline(surface, blend);
+        if (!p->pipes[blend]) {
+            [p->pipes[0] release];
+            memset(p, 0, sizeof *p);
+            return 0;
+        }
     }
-    return ps;
-}
-void glLinkProgram(GLuint program) {
-    if (!program || program >= MAX_PROG || !gProg[program].used)
-        return;
-    Prog *p = &gProg[program];
-    char *vs = NULL, *fs = NULL;
-    for (int i = 0; i < p->attachedCount; i++) {
-        int sid = p->attached[i];
-        if (sid <= 0 || sid >= MAX_SHADER || !gShader[sid].used || !gShader[sid].src)
-            continue;
-        if (gShader[sid].kind == GL_VERTEX_SHADER)
-            vs = gShader[sid].src;
-        else if (gShader[sid].kind == GL_FRAGMENT_SHADER)
-            fs = gShader[sid].src;
-    }
-    p->kind = detectKind(vs, fs);
-    if (getenv("DFGL_DEBUG"))
-        fprintf(stderr, "DFGL program %u kind %d\n", program, p->kind);
-    if (getenv("DFGL_DEBUG_DUMP") && program == (GLuint)atoi(getenv("DFGL_DEBUG_DUMP"))) {
-        fprintf(stderr, "VS: %s\nFS: %s\n", vs ? vs : "(null)", fs ? fs : "(null)");
-    }
-    p->attachedCount = 0;
-}
-void glGetProgramiv(GLuint program, GLenum pname, GLint *out) {
-    if (!out)
-        return;
-    out[0] = 0;
-    if (pname == GL_LINK_STATUS && program && program < MAX_PROG && gProg[program].used &&
-        gProg[program].kind >= 0)
-        out[0] = GL_TRUE;
+    p->used = 1;
+    return id;
 }
 void glUseProgram(GLuint program) {
     if (program < MAX_PROG)
@@ -959,16 +763,7 @@ void glDeleteProgram(GLuint program) {
     if (!program || program >= MAX_PROG)
         return;
     Prog *p = &gProg[program];
-    for (int b = 0; b < 2; b++)
-        for (int d = 0; d < 2; d++)
-            for (int w = 0; w < 2; w++)
-                for (int l = 0; l < 2; l++)
-                    if (p->pipes[b][d][w][l]) {
-                        [p->pipes[b][d][w][l] release];
-                        p->pipes[b][d][w][l] = nil;
-                    }
-    free(p->vs);
-    free(p->fs);
+    for (id<MTLRenderPipelineState> pipeline : p->pipes) [pipeline release];
     memset(p, 0, sizeof *p);
 }
 GLint glGetUniformLocation(GLuint program, const GLchar *name) {
@@ -1015,10 +810,6 @@ void glUniform1f(GLint loc, GLfloat v) {
     if (loc == UN_BACK && gUseProg && gUseProg < MAX_PROG)
         gProg[gUseProg].u.back = v;
 }
-void glUniform1i(GLint loc, GLint v) {
-    (void)loc;
-    (void)v;
-}
 const GLubyte *glGetString(GLenum name) {
     switch (name) {
     case GL_VENDOR: return (const GLubyte *)"Dawnforge";
@@ -1038,16 +829,6 @@ void glGetIntegerv(GLenum name, GLint *out) {
     else
         *out = 0;
 }
-void glGetShaderPrecisionFormat(GLenum kind, GLenum precision, GLint *range, GLint *bits) {
-    (void)kind;
-    (void)precision;
-    if (range) {
-        range[0] = 127;
-        range[1] = 127;
-    }
-    if (bits)
-        *bits = 23;
-}
 GLenum glGetError(void) {
     GLenum e = gError;
     gError = GL_NO_ERROR;
@@ -1062,6 +843,7 @@ void glViewport(GLint x, GLint y, GLsizei w, GLsizei h) {
     gVpY = y;
     gVpW = w;
     gVpH = h;
+    if (enc) [enc setViewport:(MTLViewport){(double)x, (double)y, (double)w, (double)h, 0, 1}];
 }
 void glClearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) {
     gClearColor[0] = r;
@@ -1080,9 +862,6 @@ void glDisable(GLenum cap) {
         gBlend = 0;
     else if (cap == GL_DEPTH_TEST)
         gDepthTest = 0;
-}
-void glBlendFuncSeparate(GLenum srcRGB, GLenum dstRGB, GLenum srcA, GLenum dstA) {
-    (void)srcRGB; (void)dstRGB; (void)srcA; (void)dstA;
 }
 void glEnableVertexAttribArray(GLuint index) {
     if (index < 3)
@@ -1137,6 +916,7 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
         rp.depthAttachment.storeAction = MTLStoreActionStore;
         rp.depthAttachment.clearDepth = 1.0;
     }
+    metrics.passes++;
     enc = [[command() renderCommandEncoderWithDescriptor:rp] retain];
     [enc setViewport:(MTLViewport){(double)gVpX, (double)gVpY, (double)gVpW, (double)gVpH, 0.0, 1.0}];
     [enc setCullMode:MTLCullModeNone];
@@ -1149,7 +929,7 @@ void glClear(GLbitfield bits) {
         endEncoder();
     BOOL cc = (bits & GL_COLOR_BUFFER_BIT) != 0;
     BOOL cd = (bits & GL_DEPTH_BUFFER_BIT) != 0;
-    if (getenv("DFGL_DEBUG"))
+    if (debugDraws)
         fprintf(stderr, "DFGL clear bits %x fbo %u vp %d,%d %dx%d\n", bits, gCurFbo, gVpX, gVpY, gVpW, gVpH);
     startEncoder(cc, cd, YES);
 }
@@ -1196,22 +976,23 @@ static void packVertex(uint8_t *dst, int kind, uint32_t vertex) {
     }
 }
 
-static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vbytes, id<MTLBuffer> ib,
-                         size_t icount, int indexType, GLenum mode) {
-    (void)vbytes;
-    (void)mode;
+static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCount,
+                         id<MTLBuffer> ib, size_t io, size_t icount) {
     if (!enc)
         startEncoder(NO, NO, YES);
     if (!enc)
         return;
     Prog *p = &gProg[gUseProg];
-    id<MTLRenderPipelineState> ps = pipelineFor(p, kind);
+    id<MTLRenderPipelineState> ps = p->pipes[gBlend != 0];
     if (!ps)
         return;
+    metrics.draws++;
+    metrics.triangles += (unsigned)(icount ? icount : vertexCount) / 3;
     U u = p->u;
+    u.fb[2] = gCurFbo != 0;
     if (gCurFbo == 0) {
-        u.fb[0] = 640;
-        u.fb[1] = 480;
+        u.fb[0] = gVpW;
+        u.fb[1] = gVpH;
     } else {
         int ct = gFbo[gCurFbo].colorTex;
         u.fb[0] = ct > 0 && ct < MAX_TEX ? gTex[ct].w : 0;
@@ -1226,17 +1007,19 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vbytes, id<MTLBuffer
             ds = gDepthWrite ? dsLessW : dsLessNoW;
     }
     [enc setDepthStencilState:ds];
-    [enc setVertexBuffer:vb offset:0 atIndex:0];
+    [enc setVertexBuffer:vb offset:vo atIndex:0];
     [enc setVertexBytes:&u length:sizeof u atIndex:1];
-    [enc setFragmentBytes:&u length:sizeof u atIndex:0];
+    if (kind != K_WORLD && kind != K_WORLD_SNOW) [enc setFragmentBytes:&u length:sizeof u atIndex:0];
     GLuint t0 = gBoundTex[0];
-    if (t0 > 0 && t0 < MAX_TEX && gTex[t0].used && gTex[t0].tex) {
+    if (kind >= K_SOIL && t0 > 0 && t0 < MAX_TEX && gTex[t0].used && gTex[t0].tex) {
+        gTex[t0].sampled = true;
         [enc setFragmentTexture:gTex[t0].tex atIndex:0];
         [enc setFragmentSamplerState:samplerFor(&gTex[t0]) atIndex:0];
     }
     if (kind == K_MEADOW || kind == K_MEADOW_SNOW) {
         GLuint t1 = gBoundTex[1];
         if (t1 > 0 && t1 < MAX_TEX && gTex[t1].used && gTex[t1].tex) {
+            gTex[t1].sampled = true;
             [enc setFragmentTexture:gTex[t1].tex atIndex:1];
             [enc setFragmentSamplerState:samplerFor(&gTex[t1]) atIndex:1];
         }
@@ -1244,41 +1027,74 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vbytes, id<MTLBuffer
     if (ib)
         [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
                         indexCount:icount
-                         indexType:indexType == 1 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
+                         indexType:MTLIndexTypeUInt16
                        indexBuffer:ib
-                 indexBufferOffset:0];
+                 indexBufferOffset:io];
     else
-        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:vbytes];
+        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:vertexCount];
 }
 
+static bool packedAttributes(int kind) {
+    int stride = packedStride(kind);
+    const uint8_t *base = attrBase(0);
+    return base && gAttr[0].stride == stride && gAttr[1].stride == stride &&
+           attrBase(1) == base + (kind == K_QUAD ? 16 : 12) &&
+           (kind != K_FACES || (gAttr[2].enabled && gAttr[2].stride == 20 && attrBase(2) == base + 16));
+}
 static long dbgDraws, dbgVerts;
 static void drawRange(int kind, uint32_t firstVertex, uint32_t vertexCount, const uint8_t *elements,
                       size_t indexCount, int indexBytes) {
     dbgDraws++;
     dbgVerts += vertexCount;
-    if (getenv("DFGL_DEBUG") && (dbgDraws <= 12 || gCurFbo == 0 || dbgDraws % 100 == 0))
+    if (debugDraws && (dbgDraws <= 12 || gCurFbo == 0 || dbgDraws % 100 == 0))
         fprintf(stderr, "DFGL draw %ld kind %d first %u verts %u indices %zu fbo %u prog %u\n",
                 dbgDraws, kind, firstVertex, vertexCount, indexCount, gCurFbo, gUseProg);
     size_t vstride = (size_t)packedStride(kind);
     size_t vbytes = (size_t)vertexCount * vstride;
-    id<MTLBuffer> vb = [dev newBufferWithLength:vbytes options:MTLResourceStorageModeShared];
-    uint8_t *vd = (uint8_t *)vb.contents;
-    for (uint32_t i = 0; i < vertexCount; i++)
-        packVertex(vd + (size_t)i * vstride, kind, firstVertex + i);
-    id<MTLBuffer> ib = nil;
+    size_t vo, io = 0;
+    const uint8_t *base = attrBase(0);
+    if (!base) { fail("missing vertex data"); return; }
+    bool packed = packedAttributes(kind);
+    id<MTLBuffer> vb, ib = nil;
+    if (packed && gBoundBuf[0]) {
+        const Buf &buffer = gBuf[gBoundBuf[0]];
+        vo = (uintptr_t)gAttr[0].ptr + (size_t)firstVertex * vstride;
+        if (vo > buffer.size || vbytes > buffer.size - vo) {
+            fail("Draw exceeds the resident vertex buffer");
+            return;
+        }
+        vb = buffer.metal;
+        metrics.residentDraws++;
+    } else {
+        vb = reserveBytes(vbytes, &vo);
+        if (!vb) return;
+        uint8_t *vd = (uint8_t *)vb.contents + vo;
+        if (packed)
+            memcpy(vd, base + firstVertex * vstride, vbytes);
+        else
+            for (uint32_t i = 0; i < vertexCount; i++)
+                packVertex(vd + (size_t)i * vstride, kind, firstVertex + i);
+    }
+    if (elements && gBoundBuf[1] && !firstVertex && indexBytes == 2) {
+        const Buf &buffer = gBuf[gBoundBuf[1]];
+        io = (size_t)(elements - buffer.data);
+        if (!(io & 3)) {
+            ib = buffer.metal;
+            elements = NULL;
+        }
+    }
     if (elements) {
-        size_t ibytes = indexCount * 2;
-        ib = [dev newBufferWithLength:ibytes options:MTLResourceStorageModeShared];
-        uint16_t *out = (uint16_t *)ib.contents;
-        for (size_t i = 0; i < indexCount; i++) {
+        ib = reserveBytes(indexCount * 2, &io);
+        if (!ib) return;
+        uint16_t *out = (uint16_t *)((uint8_t *)ib.contents + io);
+        if (!firstVertex && indexBytes == 2)
+            memcpy(out, elements, indexCount * 2);
+        else for (size_t i = 0; i < indexCount; i++) {
             uint32_t idx = indexBytes == 1 ? elements[i] : ((const uint16_t *)elements)[i];
             out[i] = (uint16_t)(idx - firstVertex);
         }
     }
-    drawPrepared(kind, vb, vertexCount, ib, indexCount, 1, GL_TRIANGLES);
-    [vb release];
-    if (ib)
-        [ib release];
+    drawPrepared(kind, vb, vo, vertexCount, ib, io, indexCount);
 }
 void glDrawArrays(GLenum mode, GLint first, GLsizei count) {
     if (!gUseProg || gUseProg >= MAX_PROG || !gProg[gUseProg].used || count <= 0)
@@ -1296,16 +1112,26 @@ void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices
     if (kind < 0)
         return;
     const uint8_t *el = NULL;
+    int bytes = type == GL_UNSIGNED_BYTE ? 1 : 2;
     if (gBoundBuf[1]) {
         GLuint id = gBoundBuf[1];
-        if (id < MAX_BUF && gBuf[id].used && gBuf[id].data)
-            el = gBuf[id].data + (uintptr_t)indices;
+        if (id >= MAX_BUF || !gBuf[id].data || (uintptr_t)indices > gBuf[id].size ||
+            (size_t)count * bytes > gBuf[id].size - (uintptr_t)indices) {
+            fail("Draw exceeds the resident index buffer");
+            return;
+        }
+        el = gBuf[id].data + (uintptr_t)indices;
     } else {
         el = (const uint8_t *)indices;
     }
     if (!el)
         return;
-    int bytes = type == GL_UNSIGNED_BYTE ? 1 : 2;
+    // A resident vertex buffer can be indexed directly. Never scan or
+    // rebase the full mesh just to find a smaller staging range.
+    if (gBoundBuf[0] && packedAttributes(kind)) {
+        drawRange(kind, 0, 0, el, (size_t)count, bytes);
+        return;
+    }
     uint32_t mn = 0xffffffffu, mx = 0;
     for (GLsizei i = 0; i < count; i++) {
         uint32_t v = bytes == 1 ? el[i] : ((const uint16_t *)el)[i];
@@ -1326,8 +1152,8 @@ void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum 
     int tw = 0, th = 0, flip = 0;
     if (gCurFbo == 0) {
         src = defaultColor;
-        tw = 640;
-        th = 480;
+        tw = (int)src.width;
+        th = (int)src.height;
         flip = 1;
     } else if (gFbo[gCurFbo].colorTex > 0) {
         int ct = gFbo[gCurFbo].colorTex;
@@ -1346,7 +1172,7 @@ void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum 
           bytesPerRow:(NSUInteger)tw * 4
            fromRegion:MTLRegionMake2D(0, 0, tw, th)
           mipmapLevel:0];
-    if (getenv("DFGL_DEBUG")) {
+    if (debugDraws) {
         unsigned long sum = 0;
         for (int q = 0; q < tw * th * 4; q += 4)
             sum += raw[q] + raw[q + 1] + raw[q + 2];
@@ -1355,23 +1181,21 @@ void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum 
     }
     uint8_t *out = (uint8_t *)data;
     for (int r = 0; r < h; r++) {
-        int rawRow;
-        if (flip)
-            rawRow = th - 1 - (y + r);
-        else
-            rawRow = y + r;
-        if (rawRow < 0 || rawRow >= th) {
-            memset(out + (size_t)r * w * 4, 0, (size_t)w * 4);
-            continue;
+        int rawRow = flip ? gVpY + (int)((479.5 - y - r) * gVpH / 480.) : y + r;
+        for (int col = 0; col < w; ++col) {
+            int rawCol = flip ? gVpX + (int)((x + col + .5) * gVpW / 640.) : x + col;
+            uint8_t *dst = out + ((size_t)r * w + col) * 4;
+            if ((unsigned)rawRow < (unsigned)th && (unsigned)rawCol < (unsigned)tw)
+                memcpy(dst, raw + ((size_t)rawRow * tw + rawCol) * 4, 4);
+            else memset(dst, 0, 4);
         }
-        memcpy(out + (size_t)r * w * 4, raw + ((size_t)rawRow * tw + x) * 4, (size_t)w * 4);
     }
     free(raw);
 }
-void glFinish(void) { commitWait(); }
+void glFinish(void) { commitWait(); streams[current].offset = streams[current].page = 0; }
 void glFlush(void) { commitWait(); }
-void glDiscardFramebufferEXT(GLenum target, GLsizei n, const GLenum *attachments) {
-    (void)target; (void)n; (void)attachments;
+void dfMetalDiscardDepth(void) {
+    if (enc) [enc setDepthStoreAction:MTLStoreActionDontCare];
 }
 
 // Initialization and presentation -------------------------------------------
@@ -1379,21 +1203,20 @@ int dfGLInit(void) {
     if (glReady)
         return 1;
     lastError[0] = 0;
+    debugDraws = getenv("DFGL_DEBUG") != NULL;
     dev = MTLCreateSystemDefaultDevice();
     if (!dev) {
         fail("no Metal device available");
         return 0;
     }
     queue = [dev newCommandQueue];
-    NSError *err = nil;
-    library = [dev newLibraryWithSource:[NSString stringWithUTF8String:kMSL]
-                                 options:nil
-                                   error:&err];
-    if (!library) {
-        fail("Metal shader library failed: %s", err ? [[err description] UTF8String] : "unknown");
+    library = [dev newDefaultLibrary];
+    if (!queue || !library) {
+        fail("Metal initialization requires a command queue and Dawnforge default.metallib");
+        dfGLShutdown();
         return 0;
     }
-    defaultColor = makeTexture(640, 480, MTLPixelFormatRGBA8Unorm, NO, MTLTextureUsageRenderTarget, 1);
+    defaultColor = makeTexture(640, 480, MTLPixelFormatRGBA8Unorm, NO, MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
     defaultDepth = makeTexture(640, 480, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
     if (!defaultColor || !defaultDepth) {
         fail("could not allocate the default render target");
@@ -1414,7 +1237,14 @@ int dfGLInit(void) {
     return 1;
 }
 void dfGLShutdown(void) {
-    commitWait();
+    dfGLDrain();
+    for (auto &s : streams) {
+        for (auto buf : s.pages) [buf release];
+        s.pages.clear();
+        s.offset = s.page = 0;
+    }
+    [clampSmp release];
+    clampSmp = nil;
     // The renderer deletes its own programs and resources first.
     for (int i = 0; i < MAX_TEX; i++)
         if (gTex[i].used) {
@@ -1424,7 +1254,7 @@ void dfGLShutdown(void) {
         }
     for (int i = 0; i < MAX_BUF; i++)
         if (gBuf[i].used) {
-            free(gBuf[i].data);
+            [gBuf[i].metal release];
             memset(&gBuf[i], 0, sizeof gBuf[i]);
         }
     for (int i = 0; i < MAX_RBO; i++)
@@ -1454,12 +1284,13 @@ void dfGLShutdown(void) {
 extern "C" int dfGLPresent(void *layer, int dw, int dh) {
     if (!glReady || !layer || dw <= 0 || dh <= 0)
         return 0;
-    commitWait();
+    endEncoder();
     CAMetalLayer *ml = (CAMetalLayer *)layer;
-    ml.drawableSize = CGSizeMake(dw, dh);
     id<CAMetalDrawable> drawable = [ml nextDrawable];
-    if (!drawable)
-        return 0;
+    if (!drawable) {
+        commitWait(); // The scene may be going inactive.
+        return 1;
+    }
     if (!presentPipe) {
         id<MTLFunction> vf = [library newFunctionWithName:@"presentV"];
         id<MTLFunction> ff = [library newFunctionWithName:@"presentF"];
@@ -1477,7 +1308,7 @@ extern "C" int dfGLPresent(void *layer, int dw, int dh) {
             return 0;
         }
     }
-    id<MTLCommandBuffer> c = [queue commandBuffer];
+    id<MTLCommandBuffer> c = command();
     MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
     rp.colorAttachments[0].texture = drawable.texture;
     rp.colorAttachments[0].loadAction = MTLLoadActionClear;
@@ -1485,11 +1316,7 @@ extern "C" int dfGLPresent(void *layer, int dw, int dh) {
     rp.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1);
     id<MTLRenderCommandEncoder> e = [c renderCommandEncoderWithDescriptor:rp];
     [e setRenderPipelineState:presentPipe];
-    double scale = fmin((double)dw / 640.0, (double)dh / 480.0);
-    if (!ml.contentsScale) scale = fmin((double)dw / 640.0, (double)dh / 480.0);
-    int w = (int)(640 * scale + 0.5), h = (int)(480 * scale + 0.5);
-    int vx = (dw - w) / 2, vy = (dh - h) / 2;
-    [e setViewport:(MTLViewport){(double)vx, (double)vy, (double)w, (double)h, 0.0, 1.0}];
+    [e setViewport:(MTLViewport){0, 0, (double)drawable.texture.width, (double)drawable.texture.height, 0, 1}];
     [e setFragmentTexture:defaultColor atIndex:0];
     if (!clampSmp) {
         MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
@@ -1503,8 +1330,11 @@ extern "C" int dfGLPresent(void *layer, int dw, int dh) {
     [e setFragmentSamplerState:clampSmp atIndex:0];
     [e drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
     [e endEncoding];
+    metrics.presented = 1;
     [c presentDrawable:drawable];
     [c commit];
-    [c waitUntilCompleted];
+    streams[current].fence = c; // transfer command()'s retained reference
+    cmd = nil;
+    current = (current + 1) % 3;
     return 1;
 }

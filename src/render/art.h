@@ -13,5 +13,6 @@ extern const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_wint
 // Returns 1 on success; on failure artLoadError() names the missing/short file.
 int artLoad(const char *dir);
 void artUnload(void);
+size_t artBankBytes(void);
 const char *artLoadError(void);
 #endif

@@ -61,6 +61,10 @@ static Blob *find(const char *file) {
     return NULL;
 }
 
+size_t artBankBytes(void) {
+    return find("bank")->size;
+}
+
 int artLoad(const char *dir) {
     if (!dir || !*dir) {
         snprintf(failure, sizeof failure, "no resource directory");
@@ -79,8 +83,8 @@ int artLoad(const char *dir) {
     int count = 0, bad = 0;
     while (fscanf(in, "%63s %llu %64s", name, &want, hash) == 3) {
         Blob *b = find(name);
-        if (!b) {
-            snprintf(failure, sizeof failure, "unknown resource in manifest: %s", name);
+        if (!b || b->loaded) {
+            snprintf(failure, sizeof failure, "unknown or duplicate resource in manifest: %s", name);
             bad = 1;
             break;
         }

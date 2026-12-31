@@ -118,3 +118,33 @@ Result: **signed build installed, launched and stayed running.** Device log:
 `docs/ios/gallery/device-iphone-duo-title.jpg` is the actual phone display
 showing the original title screen (initial 4:3 letterbox). No input, audio,
 save or performance validation on device yet.
+
+## 2026-12-31 UTC · interactive port
+
+The original physical title screenshot above predates the interactive work.
+A later signed touch build ran on the phone before disconnection. The results
+below use the Mac and a dedicated iPhone Duo simulator. They supersede the
+earlier pending simulator checks.
+
+* `tools/ios/check.sh` passed. The original homestead route produced Scout
+  with three weapons and three completed stories. Save readback, tap
+  navigation, map movement and zoom, gear, settings, scroll boundaries,
+  input reset, controller handoff and Metal readback ran against real data.
+  The audio sweep mixed 13,776.91 seconds of the original score.
+* `tools/ios/ui-test.sh` passed both Release UI tests on the iOS 27.3 simulator.
+  The new traveler flow names Duo, enters Brindlewick, opens the map, moves a
+  waypoint, changes zoom and saves to a new slot. The second flow continues
+  Scout, equips the Ash bow, scrolls settings, opens the quest list and switches
+  between notices and work. AudioQueue counters advanced with output gain
+  muted on the simulator. Listening on hardware is still required.
+* The initial UI run found missing accessibility elements and a stationary
+  settings viewport. The passing run includes fixes for both. It used
+  full-screen XCTest attachments to avoid a landscape crop.
+* Seven images from the offscreen checks compared byte for byte before and
+  after changing persistent vertex storage. See [the frame report](PERFORMANCE.md)
+  for counters.
+* The native journey sweep with `-ffp-contract=off` still has one failing
+  combat route, `snaffles`. The same failure occurs in a clean copy at
+  `04842ece`. See [open issues](KNOWN_ISSUES.md).
+* The unsigned Release build for the generic iOS device SDK passed.
+  `python3 tests/action.py` and `python3 tests/docs.py` passed.

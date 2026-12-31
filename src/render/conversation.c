@@ -46,6 +46,8 @@ void questionsPanel(const Game *g) {
         for (int i = first; i < n && i < first + 4; ++i) {
             Question q = questionAt(g, i);
             int y = 293 + (i - first) * 37;
+            touchCell(31, y, 578, 37, TOUCH_STORY, i, A);
+            touchName(q.question);
             bool chosen = g->stories.topic == i;
             rect(31, y, 578, 34, chosen ? SELECTED : 0x1d2b43, 255);
             if (chosen)
@@ -55,7 +57,7 @@ void questionsPanel(const Game *g) {
             else
                 icon(46, y + 6, 21, I_SPARK, GOLD);
             label(81, y + 4, 0, chosen ? GOLD : CREAM, "%s", q.question);
-            if (chosen)
+            if (chosen && !TOUCH_UI)
                 label(565, y + 4, 0, GOLD, "A");
         }
         label(40, 446, 0, MUTED, "Up / Down    Choose");

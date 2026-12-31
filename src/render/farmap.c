@@ -93,6 +93,7 @@ void farMapPanel(const Game *g) {
         if (state == PLACE_HIDDEN)
             continue;
         bool hot = g->far.at == i;
+        touchCell(s->x-21, s->y-21, 42, 42, TOUCH_FAR, i, 0);
         int r = s->danger ? 11 : 14;
         if (hot) {
             rect(s->x - r - 5, s->y - r - 5, 2 * r + 10, 2 * r + 10, INK, 255);

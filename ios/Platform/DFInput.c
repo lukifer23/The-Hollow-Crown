@@ -1,0 +1,225 @@
+#include "DFInput.h"
+#include <math.h>
+#include <string.h>
+
+static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
+static unsigned srcHeld[DF_SOURCES];
+static unsigned blocked;       // held bits that must be released before reuse
+static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
+static float lookX, lookY;     // camera motion consumed once per frame
+static int controllerActive;
+static int autoRepeat = 1;
+static int navDirection, repeatIn;
+static int waitForCenter = 1;
+static int statesReady;
+
+void dfInputInit(void) {
+    memset(srcMoveX, 0, sizeof srcMoveX);
+    memset(srcMoveZ, 0, sizeof srcMoveZ);
+    memset(srcHeld, 0, sizeof srcHeld);
+    blocked = 0;
+    memset(edges, 0, sizeof edges);
+    lookX = lookY = 0;
+    controllerActive = 0;
+    autoRepeat = 1;
+    navDirection = repeatIn = 0;
+    waitForCenter = 1;
+    statesReady = 1;
+}
+static void ensure(void) {
+    if (!statesReady)
+        dfInputInit();
+}
+
+static unsigned anyHeld(void) {
+    unsigned h = 0;
+    for (int i = 0; i < DF_SOURCES; i++)
+        h |= srcHeld[i];
+    return h;
+}
+
+void dfInputSetMove(int source, float x, float z) {
+    ensure();
+    if (source < 0 || source >= DF_SOURCES)
+        return;
+    if (x < -1.f) x = -1.f;
+    if (x > 1.f) x = 1.f;
+    if (z < -1.f) z = -1.f;
+    if (z > 1.f) z = 1.f;
+    if (fabsf(x) < .02f) x = 0;
+    if (fabsf(z) < .02f) z = 0;
+    srcMoveX[source] = x;
+    srcMoveZ[source] = z;
+}
+
+void dfInputSetHeld(unsigned buttons, int source) {
+    ensure();
+    if (source < 0 || source >= DF_SOURCES)
+        return;
+    unsigned oldAny = anyHeld();
+    srcHeld[source] = buttons;
+    unsigned newAny = anyHeld();
+    unsigned pressed = newAny & ~oldAny;
+    unsigned released = oldAny & ~newAny;
+    // Release frees blocked bits; press edges latch only when not blocked.
+    blocked &= ~released;
+    edges[source] |= pressed & ~blocked;
+}
+
+void dfInputTap(unsigned bit) {
+    ensure();
+    // A tap for an action already held or awaiting release is not a new press.
+    if (bit & (anyHeld() | blocked))
+        return;
+    edges[DF_SOURCE_TOUCH] |= bit;
+}
+
+void dfInputAddLook(float turn, float tilt) {
+    ensure();
+    lookX += turn;
+    lookY += tilt;
+    if (lookX > 1.5f) lookX = 1.5f;
+    if (lookX < -1.5f) lookX = -1.5f;
+    if (lookY > 1.5f) lookY = 1.5f;
+    if (lookY < -1.5f) lookY = -1.5f;
+}
+
+void dfInputSetControllerActive(int active) {
+    ensure();
+    controllerActive = active ? 1 : 0;
+    if (!controllerActive) {
+        // Disconnecting the pad clears its persistent state.
+        dfInputCancelSource(DF_SOURCE_CONTROLLER);
+    }
+}
+
+void dfInputSetAutoRepeat(int enabled) { autoRepeat = enabled ? 1 : 0; }
+
+void dfInputContextChanged(void) {
+    ensure();
+    blocked |= anyHeld();
+    memset(edges, 0, sizeof edges);
+    lookX = lookY = 0;
+    navDirection = repeatIn = 0;
+    waitForCenter = 1;
+}
+
+void dfInputFocusLost(void) {
+    ensure();
+    blocked = 0;
+    for (int i = 0; i < DF_SOURCES; i++) {
+        srcHeld[i] = 0;
+        srcMoveX[i] = srcMoveZ[i] = 0;
+    }
+    memset(edges, 0, sizeof edges);
+    lookX = lookY = 0;
+    navDirection = repeatIn = 0;
+    waitForCenter = 1;
+}
+
+void dfInputCancelSource(int source) {
+    ensure();
+    if (source < 0 || source >= DF_SOURCES)
+        return;
+    unsigned oldAny = anyHeld();
+    edges[source] = 0;
+    lookX = lookY = 0;
+    srcHeld[source] = 0;
+    srcMoveX[source] = srcMoveZ[source] = 0;
+    unsigned newAny = anyHeld();
+    blocked &= ~(oldAny & ~newAny);
+    if (source == DF_SOURCE_CONTROLLER)
+        controllerActive = 0;
+}
+
+unsigned dfInputCurrentHeld(void) { ensure(); return anyHeld(); }
+unsigned dfInputCurrentBlocked(void) { ensure(); return blocked; }
+int dfInputControllerActive(void) { return controllerActive; }
+
+static unsigned navigate(Game *g, Point l) {
+    (void)g;
+    // Hold-to-start then repeat, matching src/platform/input.c.
+    if (dist(l.x, l.z) < .3f) {
+        waitForCenter = 0;
+        navDirection = 0;
+        return 0;
+    }
+    if (waitForCenter || !autoRepeat)
+        return 0;
+    unsigned d = fabsf(l.x) > fabsf(l.z) ? (l.x > 0 ? RIGHT : LEFT) : (l.z > 0 ? UP : DOWN);
+    if (!navDirection && fmaxf(fabsf(l.x), fabsf(l.z)) > .52f) {
+        navDirection = (int)d;
+        repeatIn = 24;
+        return d;
+    }
+    if (navDirection == (int)d && --repeatIn <= 0) {
+        repeatIn = 9;
+        return d;
+    }
+    return 0;
+}
+
+Cmd dfInputBuild(Game *g, int consumeMotion) {
+    ensure();
+    float mx = 0, mz = 0;
+    if (controllerActive) {
+        mx = srcMoveX[DF_SOURCE_CONTROLLER];
+        mz = srcMoveZ[DF_SOURCE_CONTROLLER];
+    } else {
+        mx = srcMoveX[DF_SOURCE_TOUCH];
+        mz = srcMoveZ[DF_SOURCE_TOUCH];
+    }
+    float dead = deadPercent(g ? g->opt.deadzone : 0) * .01f;
+    Point l = shapeStick(mx, mz, dead);
+    unsigned raw = anyHeld();
+    // blocked bits stay unavailable until their physical holders are released.
+    blocked &= raw;
+    unsigned hit = (edges[0] | edges[1]) & ~blocked;
+    // A touch which began and ended between display callbacks still occupies
+    // one simulation tick (including any modifier that went down with it).
+    unsigned held = (raw | hit) & ~blocked;
+    memset(edges, 0, sizeof edges);
+
+    Cmd c = {l.x, l.z, 0, 0, held, hit};
+    if (consumeMotion) {
+        c.turn = lookX;
+        c.tilt = lookY;
+        lookX = lookY = 0;
+    }
+    if (g) {
+        if (g->page == MAP && g->desk.mode == MOVE_CURSOR) {
+            waitForCenter = 1;
+            navDirection = 0;
+        } else if (g->page != PLAY && g->page != ANGLING && g->page != PAD_CHECK) {
+            c.hit |= navigate(g, l);
+        } else {
+            // Leaving menus: the next menu entry starts fresh, not mid-repeat.
+            navDirection = 0;
+            waitForCenter = 1;
+        }
+    }
+    return c;
+}
+
+// ---- ObjC-safe bridge ------------------------------------------------------
+#include "DFTouchInput.h"
+_Static_assert(DF_BIT_A == A && DF_BIT_B == B && DF_BIT_X == X && DF_BIT_Y == Y &&
+               DF_BIT_L == L && DF_BIT_R == R && DF_BIT_SPRINT == SPRINT && DF_BIT_SHOT == SHOT &&
+               DF_BIT_UP == UP && DF_BIT_DOWN == DOWN && DF_BIT_LEFT == LEFT && DF_BIT_RIGHT == RIGHT &&
+               DF_BIT_START == START && DF_BIT_SELECT == SELECT && DF_BIT_WONDER == WONDER, "Cmd mapping");
+void dfTouchSetMove(float x, float z) { dfInputSetMove(DF_SOURCE_TOUCH, x, z); }
+void dfTouchSetHeld(unsigned buttons) { dfInputSetHeld(buttons, DF_SOURCE_TOUCH); }
+void dfTouchTap(unsigned bit) { dfInputTap(bit); }
+void dfTouchAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }
+void dfTouchCancel(void) {
+    dfInputCancelSource(DF_SOURCE_TOUCH);
+    dfInputSetMove(DF_SOURCE_TOUCH, 0, 0);
+}
+void dfControllerSetActive(int active) { dfInputSetControllerActive(active); }
+void dfControllerSetMove(float x, float z) { dfInputSetMove(DF_SOURCE_CONTROLLER, x, z); }
+void dfControllerSetHeld(unsigned buttons) { dfInputSetHeld(buttons, DF_SOURCE_CONTROLLER); }
+void dfControllerAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }
+void dfControllerCancel(void) {
+    dfInputCancelSource(DF_SOURCE_CONTROLLER);
+    dfInputSetMove(DF_SOURCE_CONTROLLER, 0, 0);
+}

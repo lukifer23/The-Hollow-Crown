@@ -1,0 +1,28 @@
+# Use the same generated headers, game, render code, Metal shaders and mixer
+# as the app. Build host targets separately from Xcode's signed products.
+include Makefile
+IOS_FLAGS := -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
+IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framework AudioToolbox
+IOS_CORE := $(call native,$(CORE))
+IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
+    ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/App/DFNavigation.c \
+    ios/App/DFGameHost.c src/audio/mixer.c) build/ios-host/DFMetalGL.o
+-include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
+build/ios-host/%.o: %.c tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
+build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
+build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal
+	@mkdir -p $(@D)
+	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
+	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@
+build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o | build/ios-host/default.metallib
+	$(CXX) $(OPT) $^ $(IOS_LIBS) -o $@
+build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
+	$(CC) $(OPT) $^ -o $@
+build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
+	$(CC) $(OPT) $^ -o $@
+.PHONY: ios-host
+ios-host: build/ios-host/check build/ios-host/audio build/ios-host/traveler headless

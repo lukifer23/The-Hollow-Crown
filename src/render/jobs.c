@@ -13,13 +13,16 @@ void workPanel(const Game *g) {
     icon(41, 29, 36, I_BELL, GOLD);
     label(86, 26, 1, GOLD, "%s", east ? "Wardens' board" : "Bell board");
     label(east ? 335 : 288, 32, 0, TEAL, "Work");
-    label(424, 32, 0, GOLD, "Y   Notices");
+    if (TOUCH_UI) touchButton(397, 24, 94, 42, "Notices", Y);
+    else label(424, 32, 0, GOLD, "Y   Notices");
     rect(41, 70, 556, 1, GOLD, 150);
     for (int i = 0; i < JOB_SLOTS; i++) {
         bool receipt = i == q->slip && q->reply;
         int id = receipt ? q->reply : shownJob(p, i);
         const Job *j = jobAt(id);
         int y = 76 + i * 31;
+        touchCell(41, y, 554, 31, TOUCH_JOB, i, 0);
+        touchName(j->title);
         bool hot = i == q->slip, held = heldJob(p, i), ready = receipt || jobReady(p, i);
         rect(41, y, 554, 29, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
@@ -57,7 +60,8 @@ void workPanel(const Game *g) {
     char purse[32];
     snprintf(purse, sizeof purse, "Purse   %d", p->gold);
     label(582 - textWidth(purse, 0), 364, 0, MUTED, "%s", purse);
-    label(-320, 397, 0, MUTED, "Up / Down   Pick          R2   Quest list");
+    if (TOUCH_UI) touchButton(495, 24, 100, 42, "Quests", SHOT);
+    else label(-320, 397, 0, MUTED, "Up / Down   Pick          R2   Quest list");
     label(-320, 425, 0, CREAM,
           q->reply ? "A   Read next slip          B   Back"
           : q->letGo ? "X   Yes, give it back          B   Back"

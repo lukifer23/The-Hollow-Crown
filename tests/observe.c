@@ -27,7 +27,7 @@ bool __wrap_askForStory(Game *t, int site) {
     return __real_askForStory(t, site);
 }
 #else
-void crownPicked(Game *t, int site) {
-    picked(t, site);
+__attribute__((constructor)) static void registerRecorder(void) {
+    crownPicked = picked;
 }
 #endif

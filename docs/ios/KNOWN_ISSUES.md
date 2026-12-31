@@ -1,37 +1,19 @@
-# Active iOS issues
+# Open issues
 
-## Blockers
+* The macOS headless `snaffles` journey fails at the Briar combat assertion
+  in `tests/briar.c`. It reproduces on the previous iOS branch revision.
+  Keep the original assertions until the cause is diagnosed.
+* The first interactive Duo build predates the latest renderer, navigation and
+  audio changes. The simulator cannot prove the phone's frame delivery, battery
+  cost, speaker output, folds, lock behavior or controller comfort.
+* Several secondary activities share the original prompt text. A representative
+  journey passing does not establish complete touch coverage. Audit conditional
+  actions and holding, scrolling and cancellation on each activity.
+* Typography, prominent triangular grass near the title camera, shadows, lighting
+  and animation still need a higher-resolution pass and visual comparisons.
+* The normal app save directory can contain irreplaceable user data. Keep test
+  generation in an isolated directory. Do not overwrite a busy slot or uninstall
+  a player's app to reset tests.
 
-* **Physical iPhone Duo not visible on USB** (High, device). macOS USB
-  registry and `devicectl` see no physical iPhone. Needs working data cable,
-  unlocked device and Trust confirmation; Developer Mode may be needed.
-* **No signing identity configured** (High, device install). 0 valid code
-  signing identities; unsigned device compilation succeeds but install needs
-  an authorized team and a unique development bundle identifier.
-* **Simulator runtime boot failure** (High, simulator). iOS 27.3 runtime
-  installed and `iPhone Duo` simulator exists, but `bootstatus` reports
-  `Data Migration Failed` and `simctl install` rejects the valid bundle as
-  `Missing bundle ID`. Not app launch evidence in either direction yet.
-* **No gameplay input on iOS yet** (expected at 0.1). The app renders the
-  live title; touch/controller input is the next implementation step.
-
-## Platform findings
-
-* **Case-colliding upstream paths** (Low, git hygiene). `docs/shots/bellKeeper.png`
-  and `docs/shots/bellkeeper.png` are both tracked. On default APFS case
-  insensitivity a fresh checkout shows a spurious modification. Stage explicit
-  paths; this port does not rename upstream files.
-* **Linux-only test/build helpers** (resolved for headless macOS): GNU `mv -T`
-  in `tools/survey.sh`, GNU linker `--wrap`, static `wait` helpers, and old
-  system make grouped-target syntax. Remaining upstream scripts such as
-  `tools/journeys.sh`, `tools/trace.sh`, `tools/package.sh` still use GNU
-  `sha256sum`/`mv -T`; address only as needed for iOS validation.
-* **Metal backend is first light, not yet parity-proven** (Medium). It keeps
-  the GLES-subset contract and already draws real title/world frames, but needs
-  systematic visual comparisons, resource-lifetime and performance work. The
-  engine no longer uses OpenGL ES on Apple targets.
-
-## Not yet investigated
-
-Save durability on APFS/data protection, audio interruptions, touch/menu
-coverage, Duo display geometry and physical-device performance.
+See [validation](VALIDATION.md) for the exact evidence and [plan](ROADMAP.md)
+for priorities.

@@ -1086,7 +1086,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
         } else {
             // Whole crowns, the inside of the Common Tree and both banks of
             // the bridge can stay in view well behind a 16 m cell's centre.
-            bool near = a == BELLBOUGH || (d >= -14 && d <= 88 && (f || fabsf(x * c - z * s) <= d * .82f / lensScale + 22));
+            bool near = a == BELLBOUGH || (d >= -14 && d <= 88 && (f || fabsf(x * c - z * s) <= d * .82f * WORLD_WIDE / lensScale + 22));
             visible[i] = near && (!f || inFrustum(f, &b.bounds));
             groundVisible[i] = near && (!f || inFrustum(f, &cells[GROUND + i].bounds));
         }

@@ -55,12 +55,14 @@ static void description(const Game *g, int id) {
 static void bag(const Game *g) {
     const Save *p = &g->p;
     label(52, 34, 1, GOLD, "Supplies");
-    label(319, 40, 0, TEAL, "Down   %s", item(quickItem(p))->name);
+    label(319, 40, 0, TEAL, TOUCH_UI ? "Quick   %s" : "Down   %s", item(quickItem(p))->name);
     int first = listTop(g->row), rows = bagRows(p);
     slider(577, 86, 272, first, rows, LIST_ROWS);
     for (int i = first; i < rows && i < first + LIST_ROWS; i++) {
         int id = goods[i].id;
         int y = 83 + (i - first) * 31;
+        touchRegion(45, y, 550, 31, i, 0, 0);
+        touchName(goods[i].name);
         if (i == g->row)
             rect(45, y, 550, 30, SELECTED, 255);
         icon(54, y + 2, 26, goodsIcon(id), goodsTint(id));
@@ -169,11 +171,15 @@ static void station(const Game *g) {
         label(50, 81, 0, GOLD, "<");
         for (int j = 0; j < 2; j++) {
             int x = 76 + j * 122;
+            touchCell(x, 70, 120, 44, TOUCH_ACTION, 0, g->shop == j ? 0 : j == SELL ? RIGHT : LEFT);
+            touchName(stalls[j].verb);
             if (g->shop == j)
                 rect(x, 78, 115, 30, SELECTED, 255);
             label(-x - 57, 81, 0, j == g->shop ? GOLD : CREAM, "%s", stalls[j].verb);
         }
         label(327, 81, 0, GOLD, ">");
+        touchCell(37, 70, 38, 44, TOUCH_ACTION, 0, LEFT);
+        touchCell(319, 70, 37, 44, TOUCH_ACTION, 0, RIGHT);
         label(357, 81, 0, MUTED, "You have");
         label(480, 81, 0, MUTED, "%s", g->shop == BUY ? "Costs" : "Pays");
     } else {
@@ -195,6 +201,7 @@ static void station(const Game *g) {
         const Deal *d = s->deals + i;
         bool compact = merchant || rows > 3;
         int y = 116 + (i - first) * (compact ? 33 : 44);
+        touchRegion(45, y, 550, compact ? 33 : 44, i, 0, 0);
         if (row == i)
             rect(45, y, 550, compact ? 31 : 39, SELECTED, 255);
         int v = y + (compact ? 3 : 7);
@@ -341,6 +348,7 @@ void pantryPanel(Game *g) {
     slider(577, 128, 326, first, rows, LIST_ROWS);
     for (int i = first; i < rows && i < first + LIST_ROWS; i++) {
         int y = 124 + 33 * (i - first);
+        touchRegion(45, y, 550, 33, i, 0, 0);
         int id = goods[i].id;
         if (i == g->row)
             rect(47, y, 548, 31, SELECTED, 255);
@@ -368,6 +376,7 @@ void loomPanel(Game *g) {
     panel(30, 283, 580, 180);
     for (int i = 0; i < 3; i++) {
         int y = 296 + i * 37;
+        touchRegion(270, y, 315, 37, i, 0, 425);
         row(g, i, 49, y, 540, what[i]);
         label(-425, y + 4, 0, g->row == i ? GOLD : CREAM, "<   %s   >", which[i]);
     }

@@ -475,6 +475,15 @@ static void turnNotices(Game *g, unsigned h) {
     }
 }
 
+void contentsFilter(Game *g, int filter) {
+    QuestList *list = &g->index;
+    if (list->leads || (unsigned)filter >= LIST_FILTERS || !list->totals[filter]) return;
+    int id = list->ids[list->cursor];
+    list->filter = filter;
+    filterList(g, filter == LIST_HERE ? -1 : id);
+    g->sound = RUSTLE;
+}
+
 void browseContents(Game *g, Cmd c) {
     QuestList *list = &g->index;
     unsigned h = c.hit;
@@ -503,11 +512,11 @@ void browseContents(Game *g, Cmd c) {
     int id = list->ids[list->cursor];
     if (h & (LEFT | RIGHT | L | R)) {
         int dir = h & (LEFT | L) ? -1 : 1;
+        int next = list->filter;
         do {
-            list->filter = (list->filter + LIST_FILTERS + dir) % LIST_FILTERS;
-        } while (!list->totals[list->filter]);
-        filterList(g, list->filter == LIST_HERE ? -1 : id);
-        g->sound = RUSTLE;
+            next = (next + LIST_FILTERS + dir) % LIST_FILTERS;
+        } while (!list->totals[next]);
+        contentsFilter(g, next);
     } else if (h & (UP | DOWN)) {
         list->cursor = (list->cursor + list->count + (h & UP ? -1 : 1)) % list->count;
     } else if (id >= QUEST_COUNT) {

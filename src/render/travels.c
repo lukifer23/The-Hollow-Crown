@@ -125,6 +125,7 @@ void travelsPanel(const Game *g) {
     label(-x - W / 2, 435, 0, CREAM, "%s", foot);
 }
 void penPanel(const Game *g) {
+    touchReset();
     const Pen *pen = &g->pen;
     int n = (int)strlen(pen->text);
     rect(0, 0, 640, 480, INK, 150);
@@ -139,6 +140,8 @@ void penPanel(const Game *g) {
     label(-320, 169, 0, MUTED, "Up to twelve letters. You can change it later.");
     for (int i = 0; i < 27; i++) {
         int x = 91 + (i % 9) * 51, y = 213 + (i / 9) * 48;
+        touchCell(x-2, y-2, 51, 48, TOUCH_LETTER, i, A);
+        touchName(i == 26 ? "Done" : ((char[2]){'A'+i,0}));
         bool hot = i == pen->letter;
         rect(x, y, 47, 43, hot ? SELECTED : 0x22314a, 255);
         if (hot)
@@ -148,5 +151,5 @@ void penPanel(const Game *g) {
         else
             label(-x - 23, y + 8, 0, hot ? GOLD : CREAM, "%c", 'A' + i);
     }
-    label(-320, 380, 0, CREAM, "A   Add     X   Erase     Y   Keep     B   Back");
+    label(-320, 380, 0, CREAM, TOUCH_UI ? "X   Delete     Y   Keep     B   Back" : "A   Add     X   Erase     Y   Keep     B   Back");
 }

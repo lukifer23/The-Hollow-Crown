@@ -177,6 +177,7 @@ static void question(const Game *g) {
     for (int i = 0; i < n; i++) {
         int y = (erase ? 262 : 258) + i * (erase ? 42 : 40);
         bool last = i == n - 1;
+        touchCell(CARD_X + 14, y, w, 36, last ? TOUCH_HOLD : TOUCH_ROW, i, A);
         bool release = last && g->row == i && !s->armed;
         choice(CARD_X + 14, y, w, g->row == i,
                release ? "Let go of A first" : words[!erase][i]);
@@ -224,6 +225,8 @@ static void dawnPage(const Game *g) {
         else
             y = paragraph("You can change how you look first.", 34, y + 14, 360, MUTED);
         choice(34, 316, 360, !g->row, "Not yet");
+        touchRegion(34, 316, 360, 38, 0, A, 0);
+        touchCell(34, 358, 360, 38, TOUCH_HOLD, 1, A);
         choice(34, 358, 360, g->row,
                g->row && !s->armed ? "Let go of A first" : "Hold A to set off");
         if (s->hold) {
@@ -249,6 +252,9 @@ static void dawnPage(const Game *g) {
         label(62, y + 23 + 24 * i, 0, CREAM, "%s", fresh[i]);
     }
     choice(34, 296, 360, !g->row, "");
+    touchRegion(34, 296, 360, 34, 0, 0, 214);
+    touchRegion(34, 356, 360, 34, 1, A, 0);
+    touchRegion(34, 390, 360, 34, 2, A, 0);
     label(-214, 299, 0, g->row ? CREAM : GOLD, "<   %s   >", souvenirName(s->souvenir));
     label(-214, 328, 0, MUTED, "%s", souvenirWords(s->souvenir));
     choice(34, 356, 360, g->row == 1, "Begin another dawn");
@@ -257,10 +263,12 @@ static void dawnPage(const Game *g) {
 }
 void coverPanel(const Game *g) {
     const Shelf *s = &g->shelf;
-    for (int i = 0; i < 17; i++)
-        rect(0, i * 9, 640, 9, INK, 150 - i * 8);
-    for (int i = 0; i < 10; i++)
-        rect(i * 38, 153, 38, 327, INK, 90 - i * 9);
+    if (!TOUCH_UI) {
+        for (int i = 0; i < 17; i++)
+            rect(0, i * 9, 640, 9, INK, 150 - i * 8);
+        for (int i = 0; i < 10; i++)
+            rect(i * 38, 153, 38, 327, INK, 90 - i * 9);
+    }
     if (s->mode == SHELF_TRAVELS) {
         travelsPanel(g);
         return;
@@ -296,12 +304,29 @@ void coverPanel(const Game *g) {
         for (int i = 0; i < TRAVELERS; i++)
             slotCard(g, i, line[i], width);
         choice(CARD_X, 322, width, g->row == TRAVELERS, "Settings");
+#if defined(__APPLE__)
+        for (int i = 0; i < TRAVELERS; i++) {
+            touchRegion(CARD_X, CARD_Y + i * CARD_STEP, width, CARD_STEP, i, A, 0);
+            char name[NAME_LETTERS+1] = {0}, title[80];
+            if (g->slotState[i] > 0) travelerName(&s->traveler[i], name);
+            snprintf(title, sizeof title, "Slot %d, %s", i+1, *name ? name :
+                     g->slotState[i] > 0 ? "Continue" : s->lost[i] ? "Restore" : "New journey");
+            touchName(title);
+        }
+        touchRegion(CARD_X, 319, width, 42, TRAVELERS, A, 0);
+        touchName("Settings");
+#else
         choice(CARD_X, 356, width, g->row == TRAVELERS + 1, "Exit game");
+#endif
     }
     if (g->card) {
         panel(26, FOOT_Y, 588, 70);
         label(-320, FOOT_Y + 8, 0, GOLD, "%s", cardReason(g->card));
+#if defined(__APPLE__)
+        label(-320, FOOT_Y + 37, 0, CREAM, "Tap a traveler to check again");
+#else
         label(-320, FOOT_Y + 37, 0, CREAM, "A  Check again     Choose Exit game to leave");
+#endif
         return;
     }
     if (g->notice || g->lowPower) {
@@ -313,6 +338,15 @@ void coverPanel(const Game *g) {
     }
     int state = g->row < TRAVELERS ? g->slotState[g->row] : 0;
     bool lost = g->row < TRAVELERS && s->lost[g->row];
+#if defined(__APPLE__)
+    if (!s->mode && appleDisplay.touch) {
+        if (state <= 0 && !lost) {
+            rect(26, 371, 340, 34, INK, 170);
+            label(40, 376, 0, CREAM, "Tap a traveler to begin");
+        }
+        return;
+    }
+#endif
     rect(0, 438, 640, 42, INK, 205);
     label(-320, 446, 0, CREAM, "%s",
           s->mode == SHELF_ERASE  ? "Up / Down   Choose          B   Keep and go back"

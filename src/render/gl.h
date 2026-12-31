@@ -10,7 +10,10 @@
 #endif
 #include <stddef.h>
 #include <stdlib.h>
-#define API(F)                                                                                     \
+#if defined(__APPLE__)
+#define GL_SHADER_API(F)
+#else
+#define GL_SHADER_API(F)                                                                                     \
     F(CreateShader)                                                                                \
     F(ShaderSource)                                                                                \
     F(CompileShader)                                                                               \
@@ -22,19 +25,23 @@
     F(LinkProgram)                                                                                 \
     F(GetProgramiv)                                                                                \
     F(DeleteShader)                                                                                \
+    F(Uniform1i)                                                                                   \
+    F(GetShaderPrecisionFormat)                                                                    \
+    F(BlendFuncSeparate)
+#endif
+#define API(F) \
+    GL_SHADER_API(F) \
     F(UseProgram)                                                                                  \
     F(GetUniformLocation)                                                                          \
     F(Uniform1f)                                                                                   \
     F(Uniform4f)                                                                                   \
     F(GetString)                                                                                   \
     F(GetIntegerv)                                                                                 \
-    F(GetShaderPrecisionFormat)                                                                    \
     F(GetError)                                                                                    \
     F(GenBuffers)                                                                                  \
     F(BindBuffer)                                                                                  \
     F(BufferSubData)                                                                               \
     F(BufferData)                                                                                  \
-    F(Uniform1i)                                                                                   \
     F(ActiveTexture)                                                                               \
     F(PixelStorei)                                                                                 \
     F(GenTextures)                                                                                 \
@@ -62,7 +69,6 @@
     F(VertexAttribPointer)                                                                         \
     F(DrawArrays)                                                                                  \
     F(DrawElements)                                                                                \
-    F(BlendFuncSeparate)                                                                           \
     F(ReadPixels)                                                                                  \
     F(DeleteProgram)                                                                               \
     F(DeleteBuffers)                                                                               \
@@ -109,5 +115,5 @@ static inline double elapsedMs(Uint64 start) {
     return 1000.0 * (SDL_GetPerformanceCounter() - start) / SDL_GetPerformanceFrequency();
 }
 #if defined(__APPLE__)
-// Apple builds bind these through ios/Rendering/DFMetalGL.m at renderer().
+// Apple builds bind these through ios/Rendering/DFMetalGL.mm at renderer().
 #endif

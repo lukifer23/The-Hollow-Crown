@@ -1,42 +1,34 @@
-# Controls
+# Touch controls
 
-Status: design established; implementation pending. This file will hold the
-action-by-context matrix from actual source, not an assumed mapping.
+## Travel
 
-## Canonical action bits (`src/game/game.h`)
+| Gesture or control | Result |
+|---|---|
+| Drag on the left | Walk with a floating thumbstick. The starting point is neutral. |
+| Drag on the right | Turn and tilt the camera. |
+| Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
+| Jump, Dodge, Run | Jump, evade or use the selected running mode. |
+| Guard, Attack, Cast, Shoot | Combat controls when armed. Keep holding where the action requires it. |
+| Room | Open home furnishings inside the cottage. |
+| Gear | Reveal facing, quick item and weapon controls. |
+| Guide | Open the next-step guide. |
+| Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
-`A, B, X, Y, L, R, START, SELECT, UP, DOWN, LEFT, RIGHT, SPRINT, SHOT, WONDER`,
-plus analog `x`, `z`, `turn`, `tilt`. Existing semantics distinguish held,
-newly pressed, tap latched across ticks, navigation repeat, blocked-until-release
-and controller wait-for-center.
+## Panels
 
-## Physical controllers
+Tap a visible traveler card, row, tab or action. Swiping vertically browses
+lists. A drag cancels the pending tap. Flicks carry a scrollable list a short
+distance and a fresh touch stops it. Swipe horizontally to change tabs or
+settings, or tap the visible value controls. On the notice board, select a
+notice before following it. Switch to Work to inspect jobs before accepting.
+Use the letter grid to name a traveler. Hold the final confirmation to erase.
 
-GameController framework (extended gamepad), producing the same held/hit Cmd as
-the upstream mapping: A/B/X/Y, L/R shoulder, Start/Select, D-pad, stick clicks
-(WONDER), analog sticks, trigger thresholds with hysteresis (`0.44` press /
-`0.26` release). Hot-plug at launch and during play; touch controls hide while
-a controller is active and return on touch.
+Drag on the Waypoints chart to position the cursor. Pinch for zoom or tap the
+zoom controls. A drag keeps the scale and origin from contact time so chart
+recentering cannot compound the finger motion. Use Map and Journal to go back.
 
-## Touch design
-
-* Left-hand floating movement joystick (optional fixed), full analog strength,
-  shape/dead-zone matching upstream `shapeStick`.
-* Right-hand camera drag; sensitivity and invert-Y preferences.
-* Contextual action cluster, not a permanent full gamepad: exploration shows
-  movement/camera plus interaction, back, attack/jump, sprint and look; combat
-  adds guard/dodge/cast-shoot with hold and release; modifiers remain available
-  (for example hold L then tap A/Y/X).
-* Menus use direct tap on semantic hit regions, vertical drag/scroll and
-  explicit close/back. Consumed touches remain locked until lifted so one tap
-  cannot confirm on two pages.
-* Preferences: handedness, joystick mode/position, scale, opacity, camera
-  sensitivity/inversion, haptics, HUD/text scale, reset defaults.
-
-## Coverage rule
-
-The port is incomplete while any required action in any gameplay state is
-unreachable without a physical controller. Build the matrix by scanning
-`held`/`hit` consumers per page dispatch (`src/game/loop.c`) and verify each
-entry with a deterministic test. `docs/ios/CONTROLS.md` is not allowed to mark
-an action covered without that evidence.
+Touch mode uses action words. A connected controller takes over after deliberate
+input and returns to the original controller prompts. Touch once to return to
+touch mode. The game clears held input when a screen changes or the app resigns
+active. Accessibility elements expose the rendered controls and their frames.
+See [PARITY.md](PARITY.md) for the routes actually exercised.

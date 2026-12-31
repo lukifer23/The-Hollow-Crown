@@ -241,10 +241,21 @@ static void moveCursor(Game *g, Cmd c) {
         x *= speed * a;
         z *= speed * a;
     }
+    atlasPoint(g, d->cursor.x + x, d->cursor.z + z);
+}
+
+void atlasPoint(Game *g, float x, float z) {
+    if (g->desk.mode != MOVE_CURSOR || !isfinite(x) || !isfinite(z)) return;
     float half = COUNTRY_SIDE * FIELD_CELL;
-    d->cursor.x = clamp(d->cursor.x + x, -half, EAST_END * FIELD_CELL);
-    d->cursor.z = clamp(d->cursor.z + z, SOUTH_ORIGIN, HEART_Z + COUNTRY_SIDE * FIELD_CELL);
+    g->desk.cursor.x = clamp(x, -half, EAST_END * FIELD_CELL);
+    g->desk.cursor.z = clamp(z, SOUTH_ORIGIN, HEART_Z + COUNTRY_SIDE * FIELD_CELL);
     locateCursor(g);
+}
+
+void atlasFlag(Game *g, int slot) {
+    if ((unsigned)slot >= MAP_FLAGS || g->desk.moving >= 0) return;
+    if (g->desk.mode == LIST_FLAGS) browse(g, slot);
+    else if (g->desk.mode == SET_FLAG) g->desk.slot = slot;
 }
 
 void atlasInput(Game *g, Cmd c) {

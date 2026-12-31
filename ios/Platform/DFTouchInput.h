@@ -1,0 +1,29 @@
+#pragma once
+// ObjC-safe bridge to the input model. Deliberately avoids including game.h
+// (whose Point typedef collides with Apple's MacTypes.h in ObjC++ files).
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+enum {
+    DF_BIT_A = 1 << 0, DF_BIT_B = 1 << 1, DF_BIT_X = 1 << 2, DF_BIT_Y = 1 << 3,
+    DF_BIT_L = 1 << 4, DF_BIT_R = 1 << 5, DF_BIT_SPRINT = 1 << 6, DF_BIT_SHOT = 1 << 7,
+    DF_BIT_UP = 1 << 8, DF_BIT_DOWN = 1 << 9, DF_BIT_LEFT = 1 << 10, DF_BIT_RIGHT = 1 << 11,
+    DF_BIT_START = 1 << 12, DF_BIT_SELECT = 1 << 13, DF_BIT_WONDER = 1 << 14
+};
+
+void dfTouchSetMove(float x, float z);
+void dfTouchSetHeld(unsigned buttons);
+void dfTouchTap(unsigned bit);
+void dfTouchAddLook(float turn, float tilt);
+void dfTouchCancel(void);
+void dfControllerSetActive(int active);
+void dfControllerSetMove(float x, float z);
+void dfControllerSetHeld(unsigned buttons);
+void dfControllerAddLook(float turn, float tilt);
+void dfControllerCancel(void);
+int dfHostPage(void);
+
+#ifdef __cplusplus
+}
+#endif

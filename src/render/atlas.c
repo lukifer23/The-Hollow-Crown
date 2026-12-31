@@ -303,6 +303,7 @@ static void choices(const Game *g) {
     const MapDesk *d = &g->desk;
     for (int i = 0; i < MAP_FLAGS; ++i) {
         int y = 177 + i * 39;
+        if (d->moving < 0) touchCell(390, y-5, 217, 39, TOUCH_FLAG, i, 0);
         bool chosen = d->slot == i;
         if (chosen)
             rect(390, y - 4, 217, 33, SELECTED, 252);
@@ -542,6 +543,13 @@ void atlasView(Game *g) {
     else if (!tracing)
         label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
     atlasWindow(28, 61, 352, left, high, span);
+#if defined(__APPLE__)
+    if (TOUCH_UI && d->mode == MOVE_CURSOR) {
+        appleDisplay.atlas.left = left;
+        appleDisplay.atlas.top = high;
+        appleDisplay.atlas.scale = v.scale;
+    }
+#endif
     int nx = east(v, q.x) < 78 && north(v, q.z) < 122 ? 344 : 34;
     rect(nx, 68, 24, 26, INK, 224);
     label(nx + 5, 68, 0, CREAM, "N");

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Host validation that does not need an iOS runtime. Additional XCTest and
-# end-to-end suites are added in their milestones.
+# Offline content + Metal validation. Supply a simulator to also drive UIKit.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
-"$MAKE_BIN" -j4 headless
-./tools/ios/build.sh simulator
+./tools/ios/check.sh
+if [[ -n "${SIM_UDID:-}" ]]; then
+    ./tools/ios/ui-test.sh "$@"
+else
+    CONFIGURATION=Release ./tools/ios/build.sh simulator
+fi

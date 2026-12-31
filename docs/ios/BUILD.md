@@ -1,58 +1,68 @@
-# iOS build and setup
+# Build and run on Apple platforms
 
-## Machine requirements (observed)
+Use the `ios/duo` checkout. The checked-in Xcode project is generated from
+`ios/project.yml`. The minimum deployment target is iOS 17. Development here
+uses Apple Silicon, Xcode 27.3 and the iOS 27.3 simulator runtime.
 
-* macOS on Apple Silicon (development machine: arm64, macOS 27.4).
-* **Full Xcode** with iOS SDK and a simulator runtime. Command Line Tools alone
-  cannot build iOS targets or run `simctl`/`devicectl`.
-* Homebrew `make` (GNU make 4.4; macOS `/usr/bin/make` is GNU 3.81 and cannot
-  parse grouped `&:` rules), `xcodegen`, `cmake`, `ninja`.
-* Python 3.13 for generator virtualenv; Pillow pinned in
-  `tools/ios/requirements.txt`.
-* Liberation Sans Bold / Liberation Serif Bold 2.1.5, fetched to
-  `ios/ThirdParty/fonts/` by `tools/ios/fetch-fonts.sh`. They are build tools,
-  licensed SIL OFL 1.1 (`packaging/FONT-LICENSE`).
+## Setup
 
-## Xcode (owner action required)
-
-Xcode 27.3 is the current release for this macOS. Installation needs the
-owner's Apple Account credentials; `xcodes install 27.3 --no-superuser` prompts
-for Apple ID. After installation:
-
-1. Launch Xcode once, allow additional components, install an iOS Simulator
-   runtime.
-2. Select it for command-line tools (may require owner password):
-   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
-3. Accept the license if prompted.
-
-## Host engine (works without Xcode)
+Use full Xcode with the iOS platform, a simulator runtime and the Metal
+compiler. Install GNU make 4, XcodeGen and Python 3.13. The bootstrap script
+sets up Pillow and fetches the two Liberation Bold fonts used by the original
+generators. Their license lives in `packaging/FONT-LICENSE`. If the Metal
+component is missing, run `xcodebuild -downloadComponent MetalToolchain`.
 
 ```sh
-PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH" ./build.sh headless
-d=$(mktemp -d); build/adventure "$d" groups; rm -rf "$d"
+git branch --show-current
+tools/ios/bootstrap.sh
+tools/ios/check.sh
 ```
 
-The upstream build defaults still target Tekko/Linux. `build.sh` selects
-`gmake` only when invoked through the iOS tools; it is not renamed globally.
+The asset build runs generators with the macOS SDK. It serializes concurrent
+Xcode launches using a file lock and stages the manifest and resource bytes
+in the ignored `ios/Generated/DawnforgeData` folder. Regenerate after changes
+to target membership, build flags or frameworks with
+`xcodegen generate --spec ios/project.yml --project ios`.
 
-## iOS build (once Xcode is available)
+## Simulator
 
-Planned entry points (added with the project in the next milestone commit):
+Choose an available simulator by identifier. Use a dedicated device for UI
+tests since Xcode terminates any running copy of this bundle on that simulator.
+These commands require no signing account.
 
 ```sh
-tools/ios/bootstrap.sh              # venv, fonts, generated headers/resources, XcodeGen
-tools/ios/build.sh simulator        # Debug simulator build
-tools/ios/build.sh device           # unsigned device compile; install needs signing
-tools/ios/test.sh                   # host + simulator tests
-tools/ios/run.sh                    # boot simulator and launch
-tools/ios/capture.sh                # screenshots into build/ios-captures (ignored)
+xcrun simctl list devices available
+export SIM_UDID="the chosen simulator identifier"
+export DESTINATION="platform=iOS Simulator,id=$SIM_UDID"
+export CONFIGURATION=Release
+tools/ios/build.sh simulator
+tools/ios/ui-test.sh
+tools/ios/run.sh
 ```
 
-## Git rules
+`tools/ios/test.sh` runs the offline checks and either UI tests when
+`SIM_UDID` is set or a Release simulator build otherwise. The UI suite uses
+`Dawnforge/UI-Tests` inside the simulator and resets only that directory.
+The normal app reads `Dawnforge/HollowCrown` under Application Support.
+`--df-scout` selects a matching existing slot. It never writes a save.
+`SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer
+and output queue keep running. Use [PERFORMANCE.md](PERFORMANCE.md) for capture.
 
-* Never commit generated resources, `build/`, `.venv-ios/`, fetched SDK/font
-  files, DerivedData, `xcuserdata`, signing credentials, device IDs or saves.
-* The repository tracks two paths differing only by letter case
-  (`docs/shots/bellKeeper.png` and `bellkeeper.png`). On default case-insensitive
-  macOS filesystems one worktree file appears modified for the other. Stage
-  explicit paths; never run `git add -A` on this repo with that dirt present.
+## Device build
+
+```sh
+CONFIGURATION=Release tools/ios/build.sh device
+```
+
+This compiles for the generic iOS device SDK with signing off. An actual install
+requires a developer team and an authorized device. Use the existing bundle ID
+to keep a traveler's progress accessible. The separate `device-signed` target
+accepts `DEVELOPMENT_TEAM`, `IOS_BUNDLE_ID` and `DEVICE_UDID` from the shell.
+
+## Repository hygiene
+
+Never commit saves, generated resources, device IDs, provisioning profiles,
+DerivedData, signing credentials, fetched fonts or local settings. Two tracked
+paths differ only by case (`docs/shots/bellKeeper.png` and `bellkeeper.png`).
+On a case-insensitive disk stage explicit paths and leave that existing change
+alone. Publish with `git push origin HEAD:refs/heads/ios/duo`.

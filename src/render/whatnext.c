@@ -36,6 +36,8 @@ void whatNextPanel(const Game *g) {
     panel(17, 12, 606, 456);
     for (int i = 0; i < NEXT_TABS; i++) {
         bool on = i == u->tab;
+        touchCell(33 + i * 193, 21, 192, 42, TOUCH_IDEA_TAB, i, 0);
+        touchName(tabs[i]);
         rect(33 + i * 193, 22, 188, 38, on ? SELECTED : 0x1a273e, 255);
         if (on)
             rect(33 + i * 193, 57, 188, 3, GOLD, 255);
@@ -49,8 +51,12 @@ void whatNextPanel(const Game *g) {
         return;
     }
     int first = u->at / IDEAS_SHOWN * IDEAS_SHOWN;
+    if (TOUCH_UI && u->count > IDEAS_SHOWN)
+        first = touchList(u->at, u->count, IDEAS_SHOWN, u->at - 2);
     for (int i = first; i < u->count && i < first + IDEAS_SHOWN; i++) {
         int y = 70 + (i - first) * 44;
+        touchCell(33, y, 574, 44, TOUCH_IDEA, i, 0);
+        touchName(ideaTitle(g,u->list[i]));
         bool hot = i == u->at;
         rect(33, y, 574, 41, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
@@ -77,7 +83,9 @@ void whatNextPanel(const Game *g) {
         label(595 - textWidth(at, 0), 303, 0, 0x6a5a5c, "%s", at);
     }
     paragraph(ideaWords(g, it), 52, 326, 540, 0x362738);
-    label(-320, 436, 0, CREAM, "%s", u->tab == NEXT_IDEAS ? "A   Take me       X   More ideas       L1 / R1   Turn the page"
+    label(-320, 436, 0, CREAM, "%s", TOUCH_UI ? (u->tab == NEXT_IDEAS ? "A   Take me       X   More ideas       B   Back"
+                                                                      : "A   Take me       B   Back")
+                                                          : u->tab == NEXT_IDEAS ? "A   Take me       X   More ideas       L1 / R1   Turn the page"
                                                           : "A   Take me       L1 / R1   Turn the page       B   Back");
     if (g->notice) {
         rect(33, 296, 574, 126, 0xf8e0b0, 255);

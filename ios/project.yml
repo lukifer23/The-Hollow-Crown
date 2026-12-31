@@ -38,12 +38,15 @@ targets:
           - "*.c"
       - path: ../src/platform/save.c
       - path: Platform/DFArt.c
+      - path: Platform/DFInput.c
+      - path: Platform/DFAudio.c
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"
     settings:
       base:
         PRODUCT_NAME: Dawnforge
         GCC_C_LANGUAGE_STANDARD: c11
+        OTHER_CFLAGS: "$(inherited) -ffp-contract=off"
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         HEADER_SEARCH_PATHS:
           - "$(SRCROOT)/../src/game"
@@ -59,11 +62,19 @@ targets:
         GCC_WARN_64_TO_32_BIT_CONVERSION: NO
         CLANG_WARN_DOCUMENTATION_COMMENTS: NO
         CLANG_WARN_UNREACHABLE_CODE: NO
+    preBuildScripts:
+      - name: Generate Dawnforge assets
+        script: |
+          set -e
+          cd "$SRCROOT/.."
+          ./tools/ios/gen-assets.sh
+        basedOnDependencyAnalysis: false
   TheHollowCrown:
     type: application
     platform: iOS
     sources:
       - path: App
+      - path: Rendering/Dawnforge.metal
       - path: Resources
       - path: Generated/DawnforgeData
         type: folder
@@ -71,6 +82,9 @@ targets:
     dependencies:
       - target: Dawnforge
       - sdk: UIKit.framework
+      - sdk: AudioToolbox.framework
+      - sdk: AVFAudio.framework
+      - sdk: GameController.framework
       - sdk: Foundation.framework
       - sdk: Metal.framework
       - sdk: QuartzCore.framework
@@ -99,13 +113,19 @@ targets:
           - "$(inherited)"
           - "@executable_path/Frameworks"
         CODE_SIGN_ENTITLEMENTS: ""
-    preBuildScripts:
-      - name: Generate Dawnforge assets
-        script: |
-          set -e
-          cd "$SRCROOT/.."
-          ./tools/ios/gen-assets.sh
-        basedOnDependencyAnalysis: false
+  DuoTouchTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: TheHollowCrown
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+        TEST_TARGET_NAME: TheHollowCrown
+        PRODUCT_BUNDLE_IDENTIFIER: com.lukifer23.thehollowcrown.DuoTouchTests
 schemes:
   TheHollowCrown:
     build:
@@ -114,5 +134,10 @@ schemes:
         Dawnforge: all
     run:
       config: Debug
+    test:
+      config: Release
+      targets:
+        - name: DuoTouchTests
+          parallelizable: false
     archive:
       config: Release

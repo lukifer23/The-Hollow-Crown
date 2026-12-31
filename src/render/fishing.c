@@ -180,7 +180,7 @@ void fishingHud(Game *g) {
 
     if (r->mode == REEL) {
         panel(19, 328, 602, 139);
-        label(-320, 338, 0, CREAM, "Hold A   /   Keep the fish in the gold band");
+        label(-320, 338, 0, CREAM, TOUCH_UI ? "Hold Reel while the fish is in the gold band" : "Hold A   /   Keep the fish in the gold band");
         rect(48, 379, 544, 21, 0x38576e, 255);
         int w = reelWidth(g) * 188;
         int x = 320 + 188 * r->cursor;
@@ -225,7 +225,7 @@ void fishingHud(Game *g) {
         bool strike = r->mode == BITE;
         panel(55, 353, 530, 97);
         label(-320, 362, 1, strike ? GOLD : CREAM, "%s",
-              strike ? "A  /  E    Hook the fish!" : river || far ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
+              strike ? (TOUCH_UI ? "Tap Reel to hook the fish!" : "A  /  E    Hook the fish!") : river || far ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
         label(-320,408,0,MUTED,"%s",river && !strike && weatherAt(&g->p).rain>.4f ?
               "Trout bite sooner in rain      B   Put rod away" : "B   Put rod away");
         if (strike) {

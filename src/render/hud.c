@@ -26,6 +26,12 @@ void panel(int x, int y, int w, int h) {
     rect(x, y + h - 2, w, 2, 0x967957, 255);
 }
 void row(Game *g, int i, int x, int y, int w, const char *name) {
+#if defined(__APPLE__)
+    if (!g->pen.open) {
+        if (g->page == CHOICE) touchRegion(x,y,w,40,i,A,0);
+        if (g->page == CREATE || g->page == DRESSING) touchRegion(x,y,w,34,i,0,495);
+    }
+#endif
     bool hot = i == g->row;
     if (hot) {
         rect(x, y, w, 29, 0x336468, 255);
@@ -66,6 +72,11 @@ static void title(Game *g) {
           home ? "Come back any time." : "And a bell without a clapper.");
     panel(265, 121, 354, 296);
     label(-442, 133, 1, GOLD, "%s", g->trims ? "Finishing touches" : *who ? who : "Your traveler");
+#if defined(__APPLE__)
+    if (appleDisplay.touch)
+        label(-442, 168, 0, CREAM, "%s", g->trims ? "Finishing touches" : "Appearance");
+    else
+#endif
     label(-442, 168, 0, CREAM, "Select   %s",
           !g->trims             ? "Finishing touches"
           : g->page == DRESSING ? "Hair and clothing"
@@ -117,6 +128,12 @@ static void title(Game *g) {
         } else
             label(-495, y + 3, 0, CREAM, "%s", values[part]);
     }
+#if defined(__APPLE__)
+    if (appleDisplay.touch) {
+        label(-442, 377, 0, GOLD, "Tap a row to change it");
+        return;
+    }
+#endif
     label(-442, 377, 0, GOLD, "X  %s     Y  Turn     A  %s", g->closeUp ? "Full view" : "Zoom",
           g->page == DRESSING ? "Keep" : "Begin");
     rect(39, 430, 562, 36, INK, 223);
@@ -285,7 +302,8 @@ static void hudPlay(Game *g) {
         rect(199, 12, 428, 36, INK, 211);
         label(-413, 18, 0, CREAM, "%s",
               p.area == INN ? "Copper Kettle   /   Cook at the fire"
-                            : "R1   Decorate       Loom   Rugs and colors");
+                            : TOUCH_UI ? "Room decor   /   Use the loom for rugs"
+                                       : "R1   Decorate       Loom   Rugs and colors");
     } else if (host >= 0) {
         rect(199, 12, 428, 36, INK, 211);
         label(210, 18, 0, TEAL, "Visiting");
@@ -505,10 +523,19 @@ static void hudPlay(Game *g) {
         label(-320, 434, 0, CREAM, "%s", help);
     } else if (p.area == FIELD && !p.flags && !p.tracked && !p.tales &&
                p.travels[LEDGER_WALKED] < 48 && g->tick < 840) {
+#if defined(__APPLE__)
+        if (appleDisplay.touch) {
+            rect(190, 430, 260, 35, INK, 211);
+            label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8 ?
+                  "Drag left side to walk" : "Drag right side to look");
+        } else
+#endif
+        {
         rect(92, 430, 456, 35, INK, 211);
         label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8
                                             ? "Left stick   Walk       Right stick   Look"
                                             : "Start   Pause       Select   Journal + map");
+        }
     }
     if (g->fight.hitTicks > 32 && !g->opt.steady) {
         rect(0, 0, 640, 6, 0xe85a46, 200);
@@ -1001,6 +1028,9 @@ void hud(Game *g) {
         playedTime(&p, time, sizeof time);
         snprintf(journey, sizeof journey, "%s%sLv %d     %s", who, *who ? "     " : "",
                  travelerLevel(&p), time);
+#if defined(__APPLE__)
+        if (TOUCH_UI) { touchPause(g,journey); break; }
+#endif
         int width = textWidth(journey, 0) + 28;
         if (width < 404)
             width = 404;
@@ -1019,6 +1049,9 @@ void hud(Game *g) {
         break;
     }
     case OPTIONS: {
+#if defined(__APPLE__)
+        if (TOUCH_UI) { touchSettings(g); break; }
+#endif
         Settings s = g->opt;
         panel(88, 6, 464, 468);
         label(-320, 10, 1, GOLD, "Settings");
@@ -1028,6 +1061,9 @@ void hud(Game *g) {
             "Stick dead zone", "Steady camera", "Camera view", "Running",
             "Camera turns itself"};
         const char *modes[] = {"Story", "Adventure", "Legend"};
+#if defined(__APPLE__)
+        keys[8] = "World detail";
+#endif
         int vals[] = {0,
                       s.guide,
                       s.assist,
@@ -1048,6 +1084,9 @@ void hud(Game *g) {
             row(g, i, 104, 46 + 26 * i, 432, keys[i]);
             char b[22];
             snprintf(b, sizeof b, "%d%s", vals[i], i == 10 ? "%" : "");
+#if defined(__APPLE__)
+            if (i == 8) snprintf(b, sizeof b, "%d%%", (int[]){50,67,85,100}[s.res]);
+#endif
             label(364, 49 + 26 * i, 0, TEAL, "%s",
                   !i        ? modes[s.mode]
                   : i == 1 && s.guide && s.trail ? "On, with lights"
@@ -1064,6 +1103,9 @@ void hud(Game *g) {
         break;
     }
     case PAD_CHECK: {
+#if defined(__APPLE__)
+        if (TOUCH_UI) { touchHelp(g); break; }
+#endif
         panel(44, 30, 552, 420);
         label(-320, 41, 1, GOLD, "Controller check");
         label(-320, 81, 0, g->pad.connected ? TEAL : GOLD, "%s",
@@ -1101,6 +1143,9 @@ void hud(Game *g) {
             flightControls();
             break;
         }
+#if defined(__APPLE__)
+        if (TOUCH_UI) { touchHelp(g); break; }
+#endif
         FieldInk ink;
         FieldLeaf leaf = fieldLeaf(&p, g->row, &ink);
         panel(17, 16, 606, 448);
@@ -1183,7 +1228,12 @@ void hud(Game *g) {
         label(12, 134, 0, CREAM, "Sim %.2f    Draw %.2f", stats.sim, stats.render);
         label(12, 157, 0, CREAM, "Swap %.2f    %d actors", stats.present, stats.actors);
         label(12, 180, 0, CREAM, "%d tris   %d calls", stats.tris, stats.calls);
-        label(12, 203, 0, CREAM, "%d cells   %d px   %d KiB", stats.cells, resolution[g->opt.res],
+        label(12, 203, 0, CREAM, "%d cells   %d px   %d KiB", stats.cells,
+#if defined(__APPLE__)
+              appleDisplay.sceneWidth,
+#else
+              resolution[g->opt.res],
+#endif
               stats.geometryKiB);
         if (stats.gatePending || stats.gateCells)
             label(12, 226, 0, TEAL, "Arch %d left  %d KiB  %.2f ms", stats.gatePending, stats.streamKiB, stats.streamMs);

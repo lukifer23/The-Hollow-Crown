@@ -45,6 +45,7 @@ extern Stats stats;
 enum { PILOT_MID = 199 };
 extern V eye;
 extern float yaw, pitch, day, lensScale;
+#include "touch.h"
 extern const Color threads[THREAD_DYES];
 extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];
 extern int resolution[4];

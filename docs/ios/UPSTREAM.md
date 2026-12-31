@@ -19,8 +19,8 @@
   (**game 1.107 — The Engineer's Review**). `origin/work/1.108` also exists
   (`c4759cab`).
 * 1.107 is **not yet integrated** into `ios/duo`; the working port baseline
-  remains 1.106 plus the iOS changes. Integration will follow once the first
-  interactive phone build is stable, per [HANDOFF.md](HANDOFF.md).
+  remains 1.106 plus the iOS changes. The iOS work keeps the selected baseline.
+  Any future integration requires a separate parity review.
 
 ## Rules carried into this branch
 

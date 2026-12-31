@@ -1,6 +1,6 @@
 #pragma once
 // Apple render header: no SDL and no OpenGL ES framework. The engine's fixed
-// GLES2 subset is implemented by ios/Rendering/DFMetalGL.m on Metal. Types and
+// GLES2 subset is implemented by ios/Rendering/DFMetalGL.mm on Metal. Types and
 // constants keep the same numeric values as GLES2 so saved/render code does
 // not need a different vocabulary.
 #include <stddef.h>
@@ -29,6 +29,7 @@ typedef ptrdiff_t GLsizeiptr;
 #define GL_FALSE 0
 #define GL_TRUE 1
 #define GL_NO_ERROR 0
+#define GL_OUT_OF_MEMORY 0x0505
 #define GL_TRIANGLES 0x0004
 #define GL_DEPTH_BUFFER_BIT 0x0100
 #define GL_STENCIL_BUFFER_BIT 0x0400
@@ -94,30 +95,19 @@ typedef ptrdiff_t GLsizeiptr;
 #ifdef __cplusplus
 extern "C" {
 #endif
-GLuint glCreateShader(GLenum kind);
-void glShaderSource(GLuint shader, GLsizei count, const GLchar *const *src, const GLint *len);
-void glCompileShader(GLuint shader);
-void glGetShaderiv(GLuint shader, GLenum pname, GLint *out);
-void glGetShaderInfoLog(GLuint shader, GLsizei size, GLsizei *written, GLchar *out);
-GLuint glCreateProgram(void);
-void glAttachShader(GLuint program, GLuint shader);
-void glBindAttribLocation(GLuint program, GLuint index, const GLchar *name);
-void glLinkProgram(GLuint program);
-void glGetProgramiv(GLuint program, GLenum pname, GLint *out);
-void glDeleteShader(GLuint shader);
 void glUseProgram(GLuint program);
 GLint glGetUniformLocation(GLuint program, const GLchar *name);
 void glUniform1f(GLint loc, GLfloat v);
 void glUniform4f(GLint loc, GLfloat a, GLfloat b, GLfloat c, GLfloat d);
 const GLubyte *glGetString(GLenum name);
 void glGetIntegerv(GLenum name, GLint *out);
-void glGetShaderPrecisionFormat(GLenum kind, GLenum precision, GLint *range, GLint *bits);
+
 GLenum glGetError(void);
 void glGenBuffers(GLsizei n, GLuint *ids);
 void glBindBuffer(GLenum target, GLuint id);
 void glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void *data);
 void glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum usage);
-void glUniform1i(GLint loc, GLint v);
+
 void glActiveTexture(GLenum texture);
 void glPixelStorei(GLenum pname, GLint value);
 void glGenTextures(GLsizei n, GLuint *ids);
@@ -148,14 +138,14 @@ void glVertexAttribPointer(GLuint index, GLint size, GLenum type, GLboolean norm
                            GLsizei stride, const void *pointer);
 void glDrawArrays(GLenum mode, GLint first, GLsizei count);
 void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices);
-void glBlendFuncSeparate(GLenum srcRGB, GLenum dstRGB, GLenum srcA, GLenum dstA);
+
 void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, void *data);
 void glDeleteProgram(GLuint id);
 void glDeleteBuffers(GLsizei n, const GLuint *ids);
 void glDeleteTextures(GLsizei n, const GLuint *ids);
 void glDeleteFramebuffers(GLsizei n, const GLuint *ids);
 void glDeleteRenderbuffers(GLsizei n, const GLuint *ids);
-void glDiscardFramebufferEXT(GLenum target, GLsizei n, const GLenum *attachments);
+
 void glFinish(void);
 void glFlush(void);
 #ifdef __cplusplus

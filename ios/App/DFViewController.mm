@@ -1,15 +1,21 @@
 #import "DFViewController.h"
 #import "DFMetalView.h"
+#import "DFTouchView.h"
+#import <AVFAudio/AVFAudio.h>
+#include "DFAudio.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include <string.h>
 
 @implementation DFViewController {
     DFMetalView *_metalView;
+    DFTouchView *_controls;
+    CGRect _safe;
+    CGSize _drawable;
     CADisplayLink *_link;
     CFTimeInterval _last;
     UILabel *_errorLabel;
-    BOOL _started;
+    BOOL _started, _interrupted;
 }
 
 - (void)viewDidLoad {
@@ -20,6 +26,8 @@
     _metalView = [[DFMetalView alloc] initWithFrame:self.view.bounds];
     _metalView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.view addSubview:_metalView];
+    _controls = [[DFTouchView alloc] initWithFrame:self.view.bounds];
+    [self.view addSubview:_controls];
     _errorLabel = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds, 24, 24)];
     _errorLabel.numberOfLines = 0;
     _errorLabel.textColor = [UIColor colorWithRed:1 green:0.85 blue:0.6 alpha:1];
@@ -39,6 +47,10 @@
     NSArray<NSString *> *dirs = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES);
     NSString *base = dirs.firstObject;
     NSString *dir = [base stringByAppendingPathComponent:@"Dawnforge/HollowCrown"];
+#if TARGET_OS_SIMULATOR
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"])
+        dir = [base stringByAppendingPathComponent:@"Dawnforge/UI-Tests"];
+#endif
     NSFileManager *fm = [NSFileManager defaultManager];
     NSError *err = nil;
     if (![fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:&err]) {
@@ -80,8 +92,21 @@
     _metalView.metalLayer.contentsScale = [UIScreen mainScreen].scale;
     _metalView.metalLayer.drawableSize = CGSizeMake(_metalView.bounds.size.width * _metalView.metalLayer.contentsScale,
                                                     _metalView.bounds.size.height * _metalView.metalLayer.contentsScale);
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-scout"])
+        dfHostSelectScout();
+    if (getenv("DF_PROFILE")) {
+        NSString *capture = [NSTemporaryDirectory() stringByAppendingPathComponent:@"Dawnforge-frames.csv"];
+        if (!dfHostProfile(capture.fileSystemRepresentation,
+                           (int)self.view.window.windowScene.screen.maximumFramesPerSecond))
+            NSLog(@"Unable to open frame profile");
+    }
     _started = YES;
-    _last = CACurrentMediaTime();
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(audioInterrupted:)
+                                                 name:AVAudioSessionInterruptionNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(audioReset:)
+                                                 name:AVAudioSessionMediaServicesWereResetNotification object:nil];
+    [self activateAudio];
+    _last = 0;
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayTick:)];
     _link.preferredFramesPerSecond = 60;
     if (@available(iOS 15.0, *))
@@ -97,6 +122,27 @@
                                                  name:UIApplicationWillEnterForegroundNotification object:nil];
 }
 
+- (void)activateAudio {
+    if (!_started || _interrupted || UIApplication.sharedApplication.applicationState != UIApplicationStateActive)
+        return;
+    AVAudioSession *session = AVAudioSession.sharedInstance;
+    NSError *error = nil;
+    if (![session setCategory:AVAudioSessionCategoryAmbient error:&error] || ![session setActive:YES error:&error]) {
+        NSLog(@"Audio session unavailable %@", error.localizedDescription);
+        return;
+    }
+    if (!dfAudioResume() && !dfHostStartAudio()) NSLog(@"Could not start Dawnforge audio");
+}
+- (void)audioInterrupted:(NSNotification *)note {
+    _interrupted = [note.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan;
+    if (_interrupted) dfAudioPause();
+    else [self activateAudio];
+}
+- (void)audioReset:(NSNotification *)note {
+    dfAudioClose();
+    _interrupted = NO;
+    [self activateAudio];
+}
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     fprintf(stderr, "[HollowCrown] viewDidAppear\n");
@@ -105,11 +151,12 @@
 }
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    [_metalView layoutSubviews];
+    [_metalView setNeedsLayout];
+    [_metalView layoutIfNeeded];
 }
 - (void)displayTick:(CADisplayLink *)link {
-    CFTimeInterval now = CACurrentMediaTime();
-    double dt = now - _last;
+    CFTimeInterval now = link.targetTimestamp;
+    double dt = _last > 0 ? now-_last : now-link.timestamp;
     _last = now;
     if (!_started) {
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not start:\n%s", dfHostError()];
@@ -123,7 +170,19 @@
         _errorLabel.hidden = NO;
         return;
     }
+    UIEdgeInsets insets = self.view.safeAreaInsets;
+    CGRect safe = UIEdgeInsetsInsetRect(self.view.bounds, insets);
+    if (!CGSizeEqualToSize(_drawable, ds) || !CGRectEqualToRect(_safe, safe)) {
+        [_controls cancelInput];
+        _safe = safe;
+        _drawable = ds;
+        CGSize size = self.view.bounds.size;
+        dfHostSetSurfaceSize(size.width,size.height,ds.width,ds.height,layer.contentsScale,
+                             insets.left,insets.right,insets.top,insets.bottom);
+    }
+    [_controls pollController];
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
+    [_controls refreshControls];
     const char *err = dfHostError();
     if (err && *err) {
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not continue:\n%s", err];
@@ -134,25 +193,26 @@
 }
 - (void)willResign:(NSNotification *)n {
     (void)n;
-    if (_started) dfHostPause();
     _link.paused = YES;
+    [_controls cancelInput];
+    if (_started) dfHostPause();
 }
 - (void)didBecome:(NSNotification *)n {
     (void)n;
     if (_started) dfHostResume();
-    _last = CACurrentMediaTime();
+    [self activateAudio];
+    _last = 0;
     _link.paused = NO;
 }
 - (void)enterBackground:(NSNotification *)n {
     (void)n;
-    if (_started) dfHostPause();
     _link.paused = YES;
+    [_controls cancelInput];
+    if (_started) dfHostPause();
 }
 - (void)enterForeground:(NSNotification *)n {
     (void)n;
-    _last = CACurrentMediaTime();
-    if (_started) dfHostResume();
-    _link.paused = NO;
+    _last = 0; // wait for didBecomeActive
 }
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];

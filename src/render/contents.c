@@ -132,8 +132,14 @@ static void noticesPanel(const Game *g) {
         return;
     }
     int first = (q->cursor / 4) * 4;
+    if (TOUCH_UI && q->count > 4) {
+        first = touchList(q->cursor, q->count, 4, q->cursor - 1);
+        rect(599, 80, 4, 142, 0x34435b, 255);
+        rect(599, 80 + 142 * first / q->count, 4, 142 * 4 / q->count, GOLD, 255);
+    }
     for (int i = first; i < q->count && i < first + 4; ++i) {
         int id = q->ids[i], y = 80 + (i - first) * 36;
+        touchCell(41, y, 554, 36, TOUCH_NOTICE, i, 0);
         bool hot = i == q->cursor;
         rect(41, y, 554, 34, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
@@ -149,6 +155,7 @@ static void noticesPanel(const Game *g) {
              : hot ? GOLD
                    : MUTED);
         const char *title = side ? side->title : questTitle(id);
+        touchName(title);
         const char *place = side ? places[area].name : questRegion(id);
         const char *status = side                     ? "Side"
                              : leadFirst(p, id) != id ? "First"
@@ -209,6 +216,10 @@ void contentsPanel(const Game *g) {
     for (int i = 0; i < LIST_FILTERS; ++i) {
         int x = 43 + i * 112;
         bool selected = q->filter == i;
+        if (q->totals[i]) {
+            touchCell(x, 70, 110, 40, TOUCH_FILTER, i, 0);
+            touchName(names[i]);
+        }
         rect(x, 73, 106, 34, selected ? SELECTED : 0x202e45, 255);
         if (selected)
             rect(x, 105, 106, 2, TEAL, 255);
@@ -218,6 +229,8 @@ void contentsPanel(const Game *g) {
                              : 0x8290a2,
               "%s  %d", names[i], q->totals[i]);
     }
+    touchCell(13, 67, 30, 46, TOUCH_ACTION, 0, LEFT);
+    touchCell(600, 67, 30, 46, TOUCH_ACTION, 0, RIGHT);
     label(24, 78, 0, GOLD, "<");
     label(599, 78, 0, GOLD, ">");
 
@@ -225,10 +238,13 @@ void contentsPanel(const Game *g) {
     int first = q->cursor > 2 ? q->cursor - 2 : 0;
     if (first + rows > q->count)
         first = q->count > rows ? q->count - rows : 0;
+    first = touchList(q->cursor, q->count, rows, first);
     int pick = q->ids[q->cursor];
     for (int row = 0; row < rows && first + row < q->count; ++row) {
         int k = first + row, id = q->ids[k], y = 119 + row * 37;
+        touchCell(40, y, 552, 37, TOUCH_NOTICE, k, 0);
         const SideNotice *side = sideNotice(id - QUEST_COUNT);
+        touchName(side ? side->title : questTitle(id));
         bool done = side ? sideDone(&g->p, id - QUEST_COUNT) : hasPage(q->complete, id), hot = k == q->cursor;
         if (hot || row % 2 == 0)
             rect(40, y, 546, 36, hot ? 0x334e60 : 0x1a273e, 255);
@@ -297,6 +313,8 @@ void personalGuide(const Game *g) {
     for (int i = 0; i < GUIDE_CHOICES; i++) {
         bool hot = i == g->guideRow, current = (unsigned)i == g->p.guideChoice;
         int y = 106 + 37 * i;
+        touchCell(54, y, 532, 37, TOUCH_GUIDE, i, 0);
+        touchName(guideName(i));
         if (hot) {
             rect(54, y, 532, 34, 0x2e6065, 255);
             rect(54, y, 4, 34, GOLD, 255);

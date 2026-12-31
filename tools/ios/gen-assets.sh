@@ -6,24 +6,21 @@ source "$(dirname "$0")/env.sh"
 cd "$IOS_ROOT"
 
 mkdir -p ios/Generated build
-# macOS has no flock(1). Use an atomic directory lock with a stale-owner escape.
-lock=build/.ios-assets.lock
-for i in 1 2 3; do
-    if mkdir "$lock" 2>/dev/null; then
-        echo $$ > "$lock/pid"
-        trap 'rm -rf "$lock"' EXIT
-        break
-    fi
-    if [[ -f "$lock/pid" ]] && ! kill -0 "$(cat "$lock/pid")" 2>/dev/null; then
-        rm -rf "$lock"
-        continue
-    fi
-    echo "Waiting for the current asset generation ($lock)..."
-    sleep 2
-done
-if [[ ! -d "$lock" ]]; then
-    echo "Could not acquire $lock" >&2
-    exit 2
+# Xcode invokes this phase with the iPhone SDK selected. The survey,
+# footpaths and art generators execute here on the Mac.
+source tools/ios/xcode-env.sh
+unset IPHONEOS_DEPLOYMENT_TARGET MACOSX_DEPLOYMENT_TARGET CFLAGS CPPFLAGS LDFLAGS
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export CC="$(xcrun --sdk macosx --find clang)"
+# Retain an exclusive kernel lock across exec, including abnormal exits.
+if [[ ${1:-} != --locked ]]; then
+    exec python3 - "$0" <<'PYTHON'
+import fcntl, os, sys
+lock = open("build/.ios-assets.flock", "a")
+fcntl.flock(lock, fcntl.LOCK_EX)
+os.set_inheritable(lock.fileno(), True)
+os.execv("/bin/bash", ["bash", sys.argv[1], "--locked"])
+PYTHON
 fi
 
 if [[ ! -x "$IOS_PY" ]]; then
@@ -36,7 +33,7 @@ fi
 bash tools/ios/fetch-fonts.sh
 
 export PATH="$IOS_VENV/bin:$PATH"
-"$MAKE_BIN" -j4 ios-generated
+"$MAKE_BIN" -j4 ios-generated CFLAGS=-ffp-contract=off
 
 # Stage only the .bin blobs referenced by src/render/assets.S.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
@@ -55,6 +52,10 @@ for name in $blobs; do
     hash=$(shasum -a 256 "$staging/$name.bin" | awk '{print $1}')
     printf '%s %s %s\n' "$name" "$size" "$hash" >> "$manifest"
 done
-rm -rf ios/Generated/DawnforgeData
-mv "$staging" ios/Generated/DawnforgeData
+if diff -qr "$staging" ios/Generated/DawnforgeData >/dev/null 2>&1; then
+    rm -rf "$staging"
+else
+    rm -rf ios/Generated/DawnforgeData
+    mv "$staging" ios/Generated/DawnforgeData
+fi
 echo "Staged $(wc -l < ios/Generated/DawnforgeData/manifest.txt | tr -d ' ') resource blobs in ios/Generated/DawnforgeData"

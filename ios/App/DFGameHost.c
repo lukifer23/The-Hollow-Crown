@@ -4,31 +4,154 @@
 #include "art.h"
 #include "sceneclock.h"
 #include "DFMetalGL.h"
+#include "DFInput.h"
+#include "DFNavigation.h"
+#include "glapple.h"
+#include <mach/mach.h>
+#include "DFAudio.h"
+#include "mixer.h"
 #include <stdio.h>
 #include <string.h>
-#include <mach/mach_time.h>
+#include "DFTouchInput.h"
 #include <stdbool.h>
 
 static Game g;
+static FILE *profile;
+static int samples, screenHz;
+static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
+int dfHostProfile(const char *path, int displayHz) {
+    if (profile) fclose(profile);
+    profile = path ? fopen(path, "w") : NULL;
+    screenHz = displayHz;
+    samples = 0;
+    if (!profile) return 0;
+    fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
+          "triangles,draws,upload_bytes,resident_draws,passes,rss_kib,audio_samples\n", profile);
+    return 1;
+}
+static int residentKiB(void) {
+    mach_task_basic_info_data_t info;
+    mach_msg_type_number_t n = MACH_TASK_BASIC_INFO_COUNT;
+    if (task_info(mach_task_self(), MACH_TASK_BASIC_INFO, (task_info_t)&info, &n) != KERN_SUCCESS)
+        return 0;
+    return (int)(info.resident_size / 1024);
+}
+static Mixer mixer;
 static bool ready;
+static void fillAudio(int16_t *pcm, unsigned count) { mixFrames(&mixer, pcm, count); }
+static void updateAudio(void *game) { mixGame(&mixer, game); }
+int dfHostStartAudio(void) {
+    if (!ready || artBankBytes() != bankBytes()) return 0;
+    dfAudioClose();
+    mixInit(&mixer);
+    mixGame(&mixer, &g);
+    return dfAudioOpen(MIX_HZ, fillAudio);
+}
 static bool paused;
-static double prev;
 static double acc;
 static char errorText[512];
-static DFCmd queue[32];
-static int qHead, qTail;
+static DFTouchLayout layout;
+static float padX, padY;
+static int surfaceW, surfaceH;
+static int context(void) { return dfNavContext(&g); }
 
-static double hostNow(void) {
-    static mach_timebase_info_data_t tb;
-    if (!tb.denom)
-        mach_timebase_info(&tb);
-    return (double)mach_absolute_time() * (double)tb.numer / (double)tb.denom * 1e-9;
+DFTouchLayout dfHostLayout(void) {
+    layout.context = context();
+    layout.row = g.row;
+    layout.saved = (unsigned)g.row < TRAVELERS ?
+        (g.slotState[g.row] > 0 ? 1 : g.shelf.lost[g.row] ? -1 : 0) : 0;
+    layout.target = g.target >= 0;
+    layout.trims = g.trims;
+    layout.closeUp = g.closeUp;
+    layout.armed = !!g.p.weapon;
+    layout.home = g.p.area == HOME;
+    layout.titleSettings = g.shelf.settings;
+    layout.zoom = g.page == MAP && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
+    layout.analog = g.page == SKATING || g.page == ROOT_RUN ||
+                    g.page == LOCK_PILOT || g.page == SURVEY_GLASS || g.page == STAR_SCOPE;
+    layout.scrollable = appleDisplay.list.count > appleDisplay.list.rows;
+    layout.atlasX = appleDisplay.atlas.left;
+    layout.atlasZ = appleDisplay.atlas.top;
+    layout.atlasScale = appleDisplay.atlas.scale;
+    layout.screen = DFMenu;
+    if (!g.pen.open) switch (g.page) {
+        case TITLE: if (g.shelf.mode == SHELF_SLOTS) layout.screen = DFTitle; break;
+        case CREATE: layout.screen = DFCreate; break;
+        case DRESSING: layout.screen = DFDress; break;
+        case PLAY: layout.screen = DFPlay; break;
+        case ANGLING: layout.screen = DFReel; break;
+        case TALK: if (!g.stories.mode) layout.screen = DFTalk; break;
+        case PAUSE: layout.screen = DFPause; break;
+        case OPTIONS: layout.screen = DFOptions; break;
+    }
+    return layout;
 }
 
-// The host test runner's observation hook is not used by the app.
-void crownPicked(Game *g, int site) { (void)g; (void)site; }
+int dfHostMenuItem(int index, DFMenuItem *item) {
+    if (!ready || paused || !appleDisplay.touch || !item || index < 0 || index >= appleDisplay.count)
+        return 0;
+    const TouchRegion *r = &appleDisplay.regions[index];
+    *item = (DFMenuItem){layout.x+r->x*layout.scale,layout.y+r->y*layout.scale,
+                         r->w*layout.scale,r->h*layout.scale,r->name};
+    return 1;
+}
+
+static bool localPoint(double *x, double *y) {
+    if (!ready || paused || !appleDisplay.touch || !layout.scale) return false;
+    *x = (*x - layout.x) / layout.scale;
+    *y = (*y - layout.y) / layout.scale;
+    return *x >= 0 && *y >= 0 && *x < 640 && *y < 480;
+}
+int dfHostHit(double x, double y) {
+    return localPoint(&x, &y) ? dfNavHit(x,y)+1 : 0;
+}
+int dfHostPress(double x, double y) {
+    return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
+}
+int dfHostTap(double x, double y) {
+    if (!localPoint(&x, &y)) return 0;
+    int hit = dfNavHit(x, y);
+    if (hit < 0) return 0;
+    dfNavQueue(hit, x);
+    return 1;
+}
+void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }
+void dfHostPoint(float x, float z) { if (!paused) dfNavPoint(x,z); }
+void dfHostZoom(int steps) { if (!paused) dfNavZoom(steps); }
+void dfHostMap(void) { if (!paused) dfNavMap(); }
+void dfHostCancel(void) { dfNavCancel(); }
+
+int dfHostSelectScout(void) {
+    if (!ready || g.page != TITLE || g.shelf.mode || g.slotState[2] <= 0) return 0;
+    const Save *p = &g.shelf.traveler[2];
+    char name[NAME_LETTERS+1];
+    travelerName(p, name);
+    if (strcmp(name, "Scout") || weaponCount(p) < 3 || pageCount(finishedStories(p)) < 2)
+        return 0;
+    g.row = 2;
+    return 1;
+}
+
+void dfHostSetController(int active, unsigned buttons, float lx, float ly, float rx, float ry,
+                         float lt, float rt) {
+    if (paused) return;
+    if (active != dfInputControllerActive()) {
+        dfInputFocusLost();
+        dfControllerSetActive(active);
+        dfNavCancel();
+    }
+    appleDisplay.touch = !active;
+    g.pad = (PadState){.connected = active, .buttons = buttons, .axes = {lx,-ly,rx,-ry,lt,rt}};
+    padX = rx;
+    padY = -ry;
+    if (active) {
+        dfControllerSetMove(lx, ly);
+        dfControllerSetHeld(buttons);
+    }
+}
 
 const char *dfHostError(void) { return errorText; }
+int dfHostPage(void) { return ready ? (int)g.page : 0; }
 int dfHostReady(void) { return ready ? 1 : 0; }
 const void *dfHostGame(void) { return &g; }
 
@@ -58,10 +181,11 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
         snprintf(errorText, sizeof errorText, "renderer initialization failed");
         return 0;
     }
-    qHead = qTail = 0;
+    dfInputInit();
+    dfNavCancel();
+    appleDisplay.touch = true;
     paused = false;
     acc = 0;
-    prev = hostNow();
     ready = true;
     return 1;
 }
@@ -69,66 +193,118 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
 void dfHostStop(void) {
     if (!ready)
         return;
+    dfGLDrain();
+    dfHostProfile(NULL,0);
+    dfAudioClose();
     shutdownGL();
     dfGLShutdown();
+    artUnload();
     ready = false;
 }
 
-void dfHostPushCmd(DFCmd c) {
-    int next = (qTail + 1) % (int)(sizeof queue / sizeof queue[0]);
-    if (next == qHead)
-        return; // bounded; drop the newest rather than overwrite held state
-    queue[qTail] = c;
-    qTail = next;
-}
-void dfHostClearInput(void) {
-    qHead = qTail = 0;
+void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double drawableH,
+                          double scale, double safeLeft, double safeRight, double safeTop,
+                          double safeBottom) {
+    (void)scale;
+    if (pointW <= 0 || pointH <= 0 || drawableW < 1 || drawableH < 1) return;
+    // Cap the number of shaded pixels on large displays, never the aspect.
+    double k = fmin(1., sqrt(3200000. / (drawableW * drawableH)));
+    surfaceW = (int)round(drawableW * k);
+    surfaceH = (int)round(drawableH * k);
+    double w = pointW - safeLeft - safeRight, h = pointH - safeTop - safeBottom;
+    if (w <= 0 || h <= 0) return;
+    layout.scale = fmin(w / 640., h / 480.);
+    layout.x = safeLeft + (w - 640 * layout.scale) * .5;
+    layout.y = safeTop + (h - 480 * layout.scale) * .5;
+    appleDisplay.width = surfaceW;
+    appleDisplay.height = surfaceH;
+    appleDisplay.x = (int)round(layout.x * surfaceW / pointW);
+    appleDisplay.y = (int)round(layout.y * surfaceH / pointH);
+    appleDisplay.hudWidth = (int)round(640 * layout.scale * surfaceW / pointW);
+    appleDisplay.hudHeight = (int)round(480 * layout.scale * surfaceH / pointH);
 }
 void dfHostPause(void) {
+    if (paused) return;
     paused = true;
-    dfHostClearInput();
+    if (profile) fflush(profile);
+    dfNavCancel();
+    padX = padY = 0;
+    dfAudioPause();
+    dfGLDrain();
+    dfInputFocusLost();
     acc = 0;
 }
 void dfHostResume(void) {
     paused = false;
-    dfHostClearInput();
+    dfInputContextChanged();
     acc = 0;
-    prev = hostNow();
 }
 
 void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHeight) {
     if (!ready || paused)
         return;
-    (void)prev;
+    double start = nowMs();
     if (!(dt > 0))
         dt = 1.0 / 60.0;
+    double frameMs = dt*1000.;
+    stats.frame = stats.frame ? stats.frame + (frameMs-stats.frame)*.075 : frameMs;
     if (dt > 0.1)
         dt = 0.1; // never fast-forward after a stall or resume
+    visitFrame(&g, dt * 1000., true);
     int n = ticks(&acc, dt);
     for (int j = 0; j < n; j++) {
-        Cmd c = {0};
-        if (qHead != qTail) {
-            DFCmd q = queue[qHead];
-            qHead = (qHead + 1) % (int)(sizeof queue / sizeof queue[0]);
-            c = (Cmd){q.x, q.z, q.turn, q.tilt, q.held, q.hit};
+        Cmd c = dfInputBuild(&g, j == 0);
+        if (dfInputControllerActive()) {
+            Point look = shapeStick(padX, padY, deadPercent(g.opt.deadzone) * .01f);
+            c.turn = look.x;
+            c.tilt = look.z;
         }
-        int before = g.page, from = g.p.area;
+        int before = context();
+        if (appleDisplay.touch) dfNavApply(&g, &c);
+        visitInput(&g, c);
         step(&g, c);
-        if (before != g.page) {
-            // A page change consumes the rest of this tick's queued edge so a
-            // single tap cannot activate the next screen.
-            dfHostClearInput();
+        dfNavAfterStep(&g);
+        if (!j || g.sound) dfAudioSync(&g, updateAudio);
+        if (g.save) finishSave(&g);
+        if (g.page == TITLE && !g.shelf.mode && g.row > TRAVELERS)
+            g.row = (c.hit & UP) ? TRAVELERS : 0;
+        if (before != context()) {
+            // A transition blocks already-held actions until lifted and drops
+            // stale camera motion; a new tap may latch for the next tick.
+            dfInputContextChanged();
+            dfNavCancel();
         }
-        if (g.save)
-            finishSave(&g);
-        (void)from;
+
     }
+    double renderStart = nowMs();
+    stats.sim = renderStart-start;
+    if (!dfGLBeginFrame(surfaceW ?: 640, surfaceH ?: 480)) {
+        snprintf(errorText, sizeof errorText, "surface: %s", dfGLLastError());
+        return;
+    }
+    errorText[0] = 0;
     if (!frame(&g)) {
         snprintf(errorText, sizeof errorText, "frame failed in %s", places[g.p.area].name);
         return;
     }
+    double presentStart = nowMs();
+    stats.render = presentStart - renderStart;
     if (metalLayer && drawableWidth > 0 && drawableHeight > 0) {
         if (!dfGLPresent(metalLayer, drawableWidth, drawableHeight))
             snprintf(errorText, sizeof errorText, "present: %s", dfGLLastError());
     }
+    stats.present = nowMs() - presentStart;
+    if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
+    if (profile) {
+        DFMetalMetrics m = dfMetalMetrics();
+        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%d,%llu\n",
+                samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
+                stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
+                m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes, stats.rss,
+                (unsigned long long)dfAudioSamples());
+        if (samples%60 == 59) fflush(profile);
+        // Bound the cache even if a profiling launch is left running overnight.
+        if (samples == 36000-1) dfHostProfile(NULL,0);
+    }
+    ++samples;
 }

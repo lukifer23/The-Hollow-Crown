@@ -17,7 +17,7 @@ bool inView(float x, float z, float radius) {
     float u = x - eye.x, v = z - eye.z;
     float d = u * viewSin + v * viewCos;
     return d > -radius &&
-           fabsf(u * viewCos - v * viewSin) < .85f * d / lensScale + radius * 1.65f + 1.45f;
+           fabsf(u * viewCos - v * viewSin) < .85f * d * WORLD_WIDE / lensScale + radius * 1.65f + 1.45f;
 }
 // Passing a resident can put the camera directly behind their hat.
 // Test a short, tapered sight line to the traveler's shoulders. Keep

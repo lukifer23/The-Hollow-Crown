@@ -195,6 +195,8 @@ void armory(Game *g) {
     bool ready = w->id == p->weapon, forged = improved(p, w->id);
     panel(265, 21, 354, 88);
     label(-442, 31, 1, GOLD, "<     Pack     >");
+    touchCell(270, 22, 135, 48, TOUCH_ACTION, 0, LEFT);
+    touchCell(480, 22, 135, 48, TOUCH_ACTION, 0, RIGHT);
     icon(291, 71, 22, I_CROWN, GOLD);
     label(319, 70, 0, CREAM, "Lv %d    %d XP", travelerLevel(p), p->xp);
     icon(515, 71, 22, I_COIN, GOLD);
@@ -203,6 +205,8 @@ void armory(Game *g) {
     int count = weaponCount(p);
     for (int i = 0; i < count; i++) {
         int y = (count > 3 ? 122 : 130) + i * (count > 3 ? 35 : 42), id = gear[i].id;
+        touchRegion(277, y, 330, count > 3 ? 35 : 42, i, 0, 0);
+        touchName(gearName(p,id));
         if (g->row == i)
             rect(277, y, 330, count > 3 ? 34 : 38, SELECTED, 255);
         icon(286, y + 5, 27, discipline(id), GOLD);
@@ -264,6 +268,8 @@ void fittingPanel(const Game *g) {
     int rows = noutfits + 1;
     panel(265, 21, 354, 63);
     label(-411, 33, 1, GOLD, "<     Outfits     >");
+    touchCell(267, 22, 92, 60, TOUCH_ACTION, 0, LEFT);
+    touchCell(474, 22, 140, 60, TOUCH_ACTION, 0, RIGHT);
     panel(265, 94, 354, 323);
     int first = (int)clamp(g->row - 4, 0, rows > 7 ? rows - 7 : 0);
     if (noutfits > 7 && !lid)
@@ -272,6 +278,8 @@ void fittingPanel(const Game *g) {
         const Outfit *o = &outfits[i];
         bool worn = p->outfit == o->id, owned = canWear(p, o->id);
         int y = 102 + (i - first) * 27;
+        touchRegion(277, y, 330, 27, i, 0, 0);
+        touchName(o->name);
         if (g->row == i)
             rect(277, y, 330, 27, SELECTED, 255);
         icon(285, y + 5, 24, owned ? I_SHIELD : I_PIN, worn ? TEAL : owned ? GOLD : MUTED);
@@ -284,6 +292,7 @@ void fittingPanel(const Game *g) {
     }
     if (first + 7 > noutfits) {
         int y = 102 + (noutfits - first) * 27;
+        touchRegion(277, y, 330, 27, noutfits, 0, 0);
         if (lid)
             rect(277, y, 330, 27, SELECTED, 255);
         icon(285, y + 5, 24, I_CROWN, GOLD);
