@@ -68,6 +68,11 @@ The iPad mini passed all four with the dual shadow maps active.
 See [ground cover](gallery/README.md#ground-cover) for the outdoor changes.
 High and Ultra use instanced grass, ferns and daisies with moving shadows.
 All four touch tests passed on the Duo simulator with these changes.
-Continue with weather, motion and frame pacing. When the Duo returns,
+The [weather views](gallery/README.md#weather) now include drifting clouds,
+rain on gravel and snow. Run [the motion suite](BUILD.md#comparing-motion-at-60-and-120-hz)
+after changes to animation or streaming. It checks a parry, a walk and a
+turn past a windsock at 60 and 120 Hz. The host verifies the original
+journeys after recording. Continue with compact menus and sustained
+frame pacing. When the Duo returns,
 protect the existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

@@ -21,11 +21,50 @@ static bool shoulderClear(const Game *g, V at) {
            !otherOccupants(g,p->area,at.x,at.z,.23f) &&
            !(p->area == FIELD && h<6.1f && roostBlock(p,at.x,at.z,.27f));
 }
+// Anticipate the edge of a post, rock or building as it enters the
+// camera's orbit. A wider probe at the far end gives a similar ease-in
+// angle for near and distant obstacles. The result depends only on this
+// pose, never on the number of display samples since the last tick.
+static float easeBoom(const Game *g, float arm) {
+    const Save *p = &g->p;
+    if (arm<=1.72f || g->opt.steady || g->view.aim>=.999f) return arm;
+    float dx = (eye.x-p->x)/arm, dz = (eye.z-p->z)/arm;
+    float slope = tanf(pitch), focus = eye.y-arm*slope, limit = arm;
+    // Taper near the normal walking distance. Leave space behind the
+    // lens out of the test once the traveler has cleared a doorway.
+    float reach = fmaxf(arm,4.45f);
+    for (float d=1.9f; d<limit+.18f; d+=.22f) {
+        float x = p->x+dx*d, z = p->z+dz*d;
+        float h = focus+slope*d-surface(p->area,x,z);
+        float width = fminf(.53f*d,reach-d+.65f);
+        float lo = 0, hi = width;
+        if (!appleCameraNear(p->area,x,z,h,hi)) continue;
+        for (int i=0; i<10; ++i) {
+            float mid = (lo+hi)*.5f;
+            if (appleCameraNear(p->area,x,z,h,mid)) hi = mid;
+            else lo = mid;
+        }
+        float t = hi/width;
+        float clearance = d-.18f;
+        limit = fminf(limit,clearance+t*t*(3-2*t)*(reach-clearance));
+    }
+    if (limit<arm) {
+        float d = limit+(arm-limit)*g->view.aim;
+        V at = {p->x+dx*d, focus+slope*d, p->z+dz*d};
+        if (shoulderClear(g,at)) {
+            eye = at;
+            return d;
+        }
+    }
+    return arm;
+}
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
     if (g->page != PLAY || !outside(p->area) || p->riding || g->opt.firstPerson ||
-        g->cart.active || g->line.active || arm >= 3.6f || arm < .1f) return;
+        g->cart.active || g->line.active || arm < .1f) return;
+    arm = easeBoom(g,arm);
+    if (arm >= 3.6f) return;
     float close = clamp((3.6f-arm)/2.16f,0,1);
     close *= close*(3-2*close);
     // Avoid zoom changes in Steady camera. Let the game's authored combat

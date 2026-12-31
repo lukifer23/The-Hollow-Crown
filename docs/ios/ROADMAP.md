@@ -20,8 +20,10 @@ Keep all code, validation and release notes on `ios/duo`.
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
-   ground cover. Continue with weather, character motion and shadow
-   stability. High and Ultra use two shadow ranges with tighter detail
+   ground cover. The sky, rain, puddles and snow now follow the game clock.
+   Keep the road, parry and rainy camera turn in the motion comparison.
+   Continue with character movement, compact menus and sustained playback.
+   High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and

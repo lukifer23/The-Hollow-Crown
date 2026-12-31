@@ -16,9 +16,12 @@ typedef struct {
     float clipScale, clipOffset;
     float seconds, day, minute, cloud, rain, wind;
     int quality, exterior;
+    float mist, fog, snow, lying;
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
+int dfMetalPrepareSky(int quality);
+int dfMetalDrawSky(void);
 // Allocates the Metal device, command queue, shader library and the 640x480
 // default surface. Returns 1 on success; on failure dfGLLastError() explains.
 int dfGLInit(void);
@@ -27,7 +30,8 @@ int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
-    unsigned localLights, particles, shadowLevels, plants, plantDraws;
+    unsigned localLights, particles, shadowLevels, plants, plantDraws, precipitation;
+    unsigned skyDraws, skyTextures;
     double gpuMs, displaySeconds, displayDelayMs;
     int presented, gpuFrame, displayFrame;
 } DFMetalMetrics;

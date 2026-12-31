@@ -4,6 +4,7 @@
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
 #include "DFMeadow.h"
+#include "manners.h"
 static AppleProjection framing = {1,0,0};
 #endif
 #include "art.h"
@@ -1267,10 +1268,20 @@ static void backdrop(const Game *g, int a, bool fitting) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
         float halfSky = .105f * WORLD_WIDE / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
-        sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
-               a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
-        flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
-        if (a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
+        bool layeredSky = false;
+#if defined(__APPLE__)
+        // The authored skies, optical puzzles, rising stars and their
+        // journey-specific overlays keep their own presentation.
+        if (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER || a == SPINE || a == MARCH) &&
+            g->page != MOVES && g->page != KEEPSAKES && g->page != ROUND_PAGE)
+            layeredSky = dfMetalDrawSky();
+#endif
+        if (!layeredSky) {
+            sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
+                   a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
+            flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
+        }
+        if (!layeredSky && a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
             float px = 480 * lensScale / .806f;
             float drift = g->p.clock / (float)DAY_TICKS;
             Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);
@@ -1457,6 +1468,7 @@ bool frame(Game *g) {
 #if defined(__APPLE__)
     int qualityIndex = g->opt.res < appleDisplay.qualityCap ? g->opt.res : appleDisplay.qualityCap;
     appleDisplay.quality = qualityIndex;
+    if (!dfMetalPrepareSky(qualityIndex)) return false;
     if (appleDisplay.width) {
         // Keep the original settings indices for portable saves.
         static const float quality[] = {.60f, .80f, 1.f, 1.125f};
@@ -1513,6 +1525,7 @@ bool frame(Game *g) {
     clearStills();
 #if defined(__APPLE__)
     dfFXClear();
+    appleMannersSample(g);
 #endif
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
@@ -1560,7 +1573,8 @@ bool frame(Game *g) {
         renderPose(g) * DT, day,
         g->page == TITLE ? 395.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
         weather.cloud, weather.rain, weather.wind, qualityIndex,
-        !fitting && !stage && (outside(a) || openAir(a)) && g->page != KEEPSAKES
+        !fitting && !stage && (outside(a) || openAir(a)) && g->page != KEEPSAKES,
+        weather.mist, weather.fog, weather.snow, weather.lying
     };
     dfMetalBeginWorld(&environment);
 #endif
@@ -1967,6 +1981,9 @@ void capture(const char *name) {
 #endif
 }
 void shutdownGL(void) {
+#if defined(__APPLE__)
+    appleResetManners();
+#endif
     DeleteProgram(leavesP);
     DeleteProgram(worldP);
     DeleteProgram(facesP);

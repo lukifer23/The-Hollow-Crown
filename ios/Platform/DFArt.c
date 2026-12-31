@@ -12,7 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-const unsigned char *groundSurface, *craftSurface;
+const unsigned char *groundSurface, *craftSurface, *ridgeSurface, *cloudSurface;
 const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
     *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
@@ -29,6 +29,7 @@ typedef struct {
 
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
+    B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
     B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits3x, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
@@ -100,6 +101,8 @@ int artLoad(const char *dir) {
         if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
             ((b->slot == &groundSurface || b->slot == &craftSurface) &&
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
+            (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
+            (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
             (b->slot == &pigments && want != DF_PORTRAIT_EDGE * DF_PORTRAIT_EDGE * 4) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);

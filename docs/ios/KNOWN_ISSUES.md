@@ -19,6 +19,9 @@
 * Terrain relief and animated water need motion checks on the Duo. Screen
   reflections fall back to sky at occluded and offscreen edges. Review
   plant transitions at the edge of the view, animation cadence and moving shadows.
+* A cold jump from a distant marker in the road replay showed two
+  differences in terrain streaming at 60 versus 120 Hz. Normal motion
+  after the lead-in agrees at all shared ticks in the three tested clips.
 * The simulator SDK omits drawable presentation callbacks. Its Metal device
   reports zero for current allocation on this Mac. The profiler marks
   both readings unavailable. Use an on-device trace for display intervals.

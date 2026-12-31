@@ -363,6 +363,7 @@ static inline void appleMaterial(int first, unsigned char tag) {
         verts[i].a = tag;
 }
 void appleVillageEffects(int index, float time, float daylight);
+float appleRainFloor(int area, float x, float z);
 void appleWater(int first);
 void appleWaterLevel(int first, float y);
 void meadowBlade(V foot, V head, float dx, float dz, Color color);

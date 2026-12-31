@@ -402,3 +402,39 @@ earlier pending simulator checks.
   routes and the strict audit. Of 129,815 samples, 47,362 drew extra plants,
   with at most 171 per sample and three plant draws. The peak reported
   allocation was 105,808 KiB on the Mac at 800 × 550.
+
+## 2026-12-31 UTC · weather and camera motion
+
+* Metal validation passed on the host with the weather textures changing
+  quality tiers. Scout walked out of the cottage at 1.648 m camera distance
+  and regained the full 4.450 m view in the garden. The original clearance
+  test caught excessive pull-in after leaving the porch. The final version
+  tapers the probe near the end of the camera arm.
+* The Ultra replay with weather ran 176 routes and 16,410 markers, with
+  118,432 KiB reported at peak on the Mac at 800 × 550. Of 129,815 samples,
+  1,032 submitted new rain or snow instances. The maximum was 665 of 768.
+* The [motion suite](BUILD.md#comparing-motion-at-60-and-120-hz) passed
+  on High at 864 × 594 with Metal validation. Every common tick matched
+  in pose, position, eye and original BGRA pixels. There were no adjacent
+  repeated frames at either rate.
+
+| Journey | Shared ticks | 120 Hz frames | Largest camera step at 60 / 120 Hz |
+|---|---:|---:|---:|
+| West road | 180 | 360 | 0.2589 / 0.1295 m |
+| Rain and windsock | 132 | 264 | 0.2398 / 0.1204 m |
+| Forest parry | 120 | 240 | 0.1260 / 0.0630 m |
+
+The former camera step at the windsock was 1.5038 m with a repeated
+frame at 120 Hz. Sampling hand and body smoothing twice per tick also
+changed the traveler's pose on the road. The comparison now uses a
+30-tick lead-in. A direct cold jump from the previous marker can still
+load terrain a frame earlier at 120 Hz. The cold road run after the pose
+fix matched 178 of 180 shared frames. Keep cold streaming tests separate
+from steady animation comparisons.
+
+The subsequent High sweep with the weather height cache passed 176
+journeys, 7,062,930 ticks and 16,410 markers. The strict audit accepted
+1,417,590 strings and 809,666 targets across 130 pages, with 424,218
+action probes including 8,079 holds. Peak reported allocation on the
+800 × 550 host was 112,064 KiB. This sweep preceded the final doorway
+taper, which was verified separately by the cottage and motion tests.

@@ -99,6 +99,36 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 .venv-ios/bin/python tools/ios/pixels.py build/layered build/separate
 ```
 
+## Comparing motion at 60 and 120 Hz
+
+Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.
+The first command captures gameplay at two display cadences from the
+same recorded input. The second makes a single clip around a marker.
+
+```sh
+MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh
+REVIEW_WIDTH=1280 REVIEW_HEIGHT=880 REVIEW_QUALITY=2 \
+  ./tools/ios/motion.sh trail goldroad 100 80 120
+```
+
+The arguments are route, unique marker, ticks before, ticks starting
+at the marker and frames per game second. The game runs at 60 ticks
+per second. Each directory in `build/motion` contains a silent MP4,
+a measurement CSV, hashes of the original BGRA frames and a replay log.
+The host renders 30 preceding ticks where available to let streamed
+cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
+`REVIEW_LOSSLESS=1` to encode RGB losslessly for image analysis.
+The script checks decoded length and requires the whole journey to finish.
+
+`tools/ios/motion.py` accepts a 60 Hz directory and its 120 Hz partner.
+It compares the complete source frames and presentation state at every
+common tick. Use `--continuous` only for uninterrupted movement. It
+rejects adjacent RGB repeats and camera steps over 0.32 m per tick
+scaled to the sample rate. Encoding and readback are offline. Measure
+real frame delivery separately.
+
+## Sustained simulator run
+
 To run a longer test on a dedicated simulator, set `SIM_UDID` as above
 and use `DF_SESSION_SECONDS=480 ./tools/ios/ui-test.sh`. A nonzero
 duration up to 540 seconds selects the fresh journey, repeatedly turns

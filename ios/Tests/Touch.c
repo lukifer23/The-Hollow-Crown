@@ -80,6 +80,7 @@ static void navigation(void) {
         DFMetalMetrics m = dfMetalMetrics();
         printf("Cottage preset %d lights %u particles %u\n",quality,m.localLights,m.particles);
         assert(!m.shadowLevels && !m.shadowDraws && !m.shadowSize);
+        assert(!m.precipitation && !m.skyDraws);
         assert(m.localLights <= 2u*quality && m.localLights <= DFLightLimit);
         assert((quality > 0) == (m.localLights > 0));
         assert(m.particles > 0 && m.particles <= 4 && m.particles <= DFEffectCapacity);
@@ -176,10 +177,12 @@ static void village(void) {
         if (caps[i]<2) {
             assert(!m.shadowLevels && !m.shadowSize && !m.shadowTriangles && !m.shadowDraws);
             assert(!m.plants && !m.plantDraws);
+            assert(!m.skyTextures && !m.skyDraws);
         } else {
             assert(m.shadowLevels==2 && m.shadowSize==(caps[i]==3 ? 1536 : 1024));
             assert(m.shadowTriangles>m.triangles && m.shadowDraws && m.passes>=3);
             assert(m.plants && m.plantDraws>0 && m.plantDraws<=3);
+            assert(m.skyTextures==2 && m.skyDraws==1);
             printf("%u plants in %u draws. ",m.plants,m.plantDraws);
             printf("Village preset %d, %u cascades of %u, %u shadow triangles in %u draws and %u total passes\n",
                    caps[i],m.shadowLevels,m.shadowSize,m.shadowTriangles,m.shadowDraws,m.passes);
@@ -642,6 +645,8 @@ static void cottageDoor(void) {
     }
     dfTouchSetMove(0,0);
     draw();
+    printf("Cottage path %.2f %.2f arm %.3f, eye %.2f %.2f %.2f, rig %.2f %.2f %.2f\n",
+           g->p.x,g->p.z,g->view.arm,eye.x,eye.y,eye.z,g->view.x,g->view.y,g->view.z);
     assert(g->view.arm >= 3.6f && fabsf(eye.y-g->view.y) < .001f);
     saveFrame("outside");
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");

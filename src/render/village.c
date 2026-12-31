@@ -523,6 +523,25 @@ static float roofPeak(int index) {
     return index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
 }
 #if defined(__APPLE__)
+// Drop endpoints use the same ridges as the visible village houses.
+static bool northGable(int index) {
+    return index == 1 || index == 2 || index == 4 || index == 7;
+}
+float appleRainFloor(int area, float x, float z) {
+    if (area != FIELD) return surface(area,x,z);
+    if (fabsf(x)<32 && fabsf(z)<25) {
+        for (int i=0; i<nhouses; ++i) {
+            House h = houses[i];
+            float dx = fabsf(x-h.x), dz = fabsf(z-h.z);
+            if (dx <= h.w+.21f && dz <= h.d+.21f) {
+                float across = northGable(i) ? dx/h.w : dz/h.d;
+                return ground(h.x,h.z) + h.h + .11f + (1-across)*roofPeak(i);
+            }
+        }
+    }
+    float y = surface(area,x,z);
+    return greyDepth(x,z)>0 ? fmaxf(y,waterline(x)) : y;
+}
 // Collect window light only from the camera side of an actual facade.
 // Fading as the wall turns edge-on keeps its glow off the other rooms.
 static void roomLights(Wall w, bool front, float dark) {
@@ -565,7 +584,11 @@ void house(int index) {
     if (ours)
         b.roof = cottagePaint[1];
     float x = b.x, z = b.z, y = ground(x, z), w = b.w, d = b.d, h = b.h;
+#if defined(__APPLE__)
+    bool north = northGable(index);
+#else
     bool north = index == 1 || index == 2 || index == 4 || index == 7;
+#endif
     float peak = roofPeak(index);
 #if defined(__APPLE__)
     int wall = nv;

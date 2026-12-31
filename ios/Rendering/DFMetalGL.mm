@@ -47,7 +47,7 @@ static const char *const uniformNames[UN_COUNT] = {
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
-static id<MTLTexture> ground, craft;
+static id<MTLTexture> ground, craft, ridges, cloudbanks;
 static id<MTLSamplerState> materialSampler;
 static id<MTLLibrary> library;
 static CAMetalLayer *displayLayer;
@@ -239,21 +239,23 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
 // Static, GPU-private and mipmapped. The staging buffer is retained by
 // Metal until the upload finishes and never crosses the game tick.
 static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSString *name,
-                         NSUInteger edge = DF_GROUND_EDGE, NSUInteger levels = 0) {
-    const NSUInteger row = edge*4;
+                         NSUInteger width = DF_GROUND_EDGE, NSUInteger levels = 0,
+                         NSUInteger height = 0, MTLPixelFormat format = MTLPixelFormatRGBA8Unorm) {
+    if (!height) height = width;
+    const NSUInteger row = width*(format == MTLPixelFormatRG8Unorm ? 2 : 4);
     if (!data) {
         fail("Missing material %s", name.UTF8String);
         return false;
     }
     MTLTextureDescriptor *td =
-        [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
-                                                         width:edge height:edge mipmapped:YES];
+        [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
+                                                         width:width height:height mipmapped:YES];
     if (levels) td.mipmapLevelCount = levels;
     td.storageMode = MTLStorageModePrivate;
     td.usage = MTLTextureUsageShaderRead;
     texture = [dev newTextureWithDescriptor:td];
     texture.label = name;
-    id<MTLBuffer> upload = [dev newBufferWithBytes:data length:edge*row
+    id<MTLBuffer> upload = [dev newBufferWithBytes:data length:height*row
                                           options:MTLResourceStorageModeShared];
     if (!texture || !upload) {
         [upload release];
@@ -266,8 +268,8 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
         fail("No blit encoder for %s", name.UTF8String);
         return false;
     }
-    [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*edge
-              sourceSize:MTLSizeMake(edge,edge,1) toTexture:texture destinationSlice:0
+    [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*height
+              sourceSize:MTLSizeMake(width,height,1) toTexture:texture destinationSlice:0
         destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
     [blit generateMipmapsForTexture:texture];
     [blit endEncoding];
@@ -288,6 +290,30 @@ static bool loadMaterials(void) {
     }
     return loadMaterial(ground,groundSurface,@"Trail gravel, meadow strokes and relief") &&
            loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves");
+}
+static void releaseAtmosphere() {
+    [ridges release]; ridges = nil;
+    [cloudbanks release]; cloudbanks = nil;
+}
+// Run before any scene draw or clear, so the upload can use a blit
+// encoder without breaking a tile pass. Thermally capped frames can
+// drop both mip chains while existing command buffers finish.
+int dfMetalPrepareSky(int quality) {
+    if (quality < 2) {
+        if (ridges || cloudbanks) releaseAtmosphere();
+        return 1;
+    }
+    if (!ridges || !cloudbanks) {
+        if (!loadMaterial(ridges,ridgeSurface,@"Mountain and forest silhouette",
+                          DF_RIDGE_WIDTH,0,DF_RIDGE_HEIGHT,MTLPixelFormatRG8Unorm) ||
+            !loadMaterial(cloudbanks,cloudSurface,@"High and low clouds",
+                          DF_CLOUD_EDGE,0,DF_CLOUD_EDGE,MTLPixelFormatRG8Unorm)) {
+            releaseAtmosphere();
+            return 0;
+        }
+    }
+    metrics.skyTextures = 2;
+    return 1;
 }
 // Reuse upload pages only after Metal has finished their last submission.
 // Large draws spill into additional pages, without invalidating earlier offsets.
@@ -363,7 +389,7 @@ struct MeadowRange {
 };
 static MeadowForm meadow[DFMeadowForms];
 static std::vector<MeadowRange> plantRanges;
-static id<MTLRenderPipelineState> meadowPipe, meadowShadowPipe;
+static id<MTLRenderPipelineState> meadowPipe, meadowShadowPipe, skyPipe;
 static bool loadMeadow() {
     for (unsigned k=0;k<DFMeadowForms;++k) {
         DFPlantMesh mesh;
@@ -464,6 +490,9 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     float strength = cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
     frameLight.sun = axisWithOffset(sun, strength);
     frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
+    const simd_float3 solar = {cosf(phase),.16f+1.32f*sinf(phase),-.45f};
+    frameLight.sky = axisWithOffset(simd_normalize(solar),0);
+    frameLight.weather = {env->mist,env->fog,env->snow,env->lying};
     const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
     effectBatch = &dfFXPrepare(frameLight);
@@ -575,6 +604,7 @@ void dfMetalDrawEffects(void) {
     ++metrics.draws;
     metrics.triangles += 2*count;
     metrics.particles += count;
+    metrics.precipitation += effectBatch->precipitation;
 }
 void dfGLDrain(void) {
     commitWait();
@@ -1079,14 +1109,14 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
-    const char *vn = pass == MeadowPass ? "sprigV" :
+    const char *vn = pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == MeadowPass ? "sprigF" : pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
+    const char *fn = pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" : pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
     if (!vf || (!ff && !depthOnly)) {
@@ -1139,7 +1169,7 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
             vd.layouts[0].stride = 16;
         }
     }
-    if (pass != ParticlePass) d.vertexDescriptor = vd;
+    if (pass != ParticlePass && pass != SkyPass) d.vertexDescriptor = vd;
     NSError *err = nil;
     id<MTLRenderPipelineState> ps = [dev newRenderPipelineStateWithDescriptor:d error:&err];
     if (!ps)
@@ -1407,6 +1437,26 @@ static void packVertex(uint8_t *dst, int kind, uint32_t vertex) {
     }
 }
 
+// Fill only the remaining clear depth. The interface and story overlays
+// are drawn separately and never inherit the weather or sky projection.
+int dfMetalDrawSky(void) {
+    if (!lightingWorld || frameLight.detail.x < 2 || frameLight.ambience.w < .5f) return 0;
+    if (!enc) startEncoder(NO,NO,YES);
+    if (!enc) return 0;
+    metrics.skyDraws++;
+    frameLight.sky.w = 1;
+    [enc setRenderPipelineState:skyPipe];
+    [enc setDepthStencilState:dsLequalNoW];
+    [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
+    [enc setFragmentTexture:ridges atIndex:0];
+    [enc setFragmentTexture:cloudbanks atIndex:1];
+    [enc setFragmentSamplerState:materialSampler atIndex:0];
+    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    metrics.draws++;
+    metrics.triangles++;
+    return 1;
+}
+
 unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned count) {
     if (!lightingWorld || frameLight.detail.x < 2 || form >= DFMeadowForms || !count) return 0;
     if (!enc) startEncoder(NO,NO,YES);
@@ -1499,6 +1549,8 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (composite) {
         [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
         [enc setFragmentTexture:worldDepth atIndex:1];
+        [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:4];
+        [enc setFragmentSamplerState:materialSampler atIndex:4];
         for (int i=0; i<DFShadowLevels; ++i)
             [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];
         compositePending = false;
@@ -1732,7 +1784,9 @@ int dfGLInit(void) {
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
-    if (!shadowPipe || !compositePipe || !particlePipe || !meadowPipe || !meadowShadowPipe || !loadMeadow()) {
+    skyPipe = makePipeline(K_WORLD, 0, SkyPass);
+    if (!shadowPipe || !compositePipe || !particlePipe || !meadowPipe ||
+        !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
     }
@@ -1779,6 +1833,7 @@ void dfGLShutdown(void) {
         }
     [ground release]; ground = nil;
     [craft release]; craft = nil;
+    releaseAtmosphere();
     [materialSampler release]; materialSampler = nil;
     if (defaultColor) [defaultColor release];
     if (defaultDepth) [defaultDepth release];
@@ -1791,6 +1846,7 @@ void dfGLShutdown(void) {
     [shadowPipe release]; shadowPipe = nil;
     [compositePipe release]; compositePipe = nil;
     [particlePipe release]; particlePipe = nil;
+    [skyPipe release]; skyPipe = nil;
     [meadowPipe release]; meadowPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;
     plantRanges.clear();

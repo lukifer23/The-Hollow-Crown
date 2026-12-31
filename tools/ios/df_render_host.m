@@ -4,7 +4,9 @@
 #include "render.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
+#include "DFLighting.h"
 #include "DFNavigation.h"
+#include "DFMotion.h"
 #include "DFInput.h"
 #include "DFTouchInput.h"
 #include <limits.h>
@@ -501,11 +503,26 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         }
     }
     DFMetalMetrics m = dfMetalMetrics();
-    fprintf(report,"M\t%d\t%d\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%d\t%d\t%d\n",
+    bool rich = appleDisplay.quality >= 2;
+    if (m.precipitation > DFWeatherCapacity || m.precipitation > m.particles ||
+        (!rich && (m.plants || m.skyTextures || m.skyDraws || m.precipitation)) ||
+        (m.precipitation && g->page != PLAY && g->page != ANGLING)) {
+        fprintf(stderr,"Unexpected weather batch at %s tick %d, cap %d, %u precipitation, %u sprites\n",
+                name,tick,appleDisplay.quality,m.precipitation,m.particles);
+        return false;
+    }
+    if ((!strcmp(name,"inTheRain") || !strcmp(name,"snowman")) && g->page == PLAY && g->p.area == FIELD) {
+        Weather actual = weatherAt(&g->p);
+        if (actual.snow+actual.rain>.4f && rich && (!m.precipitation || !m.skyDraws)) {
+            fprintf(stderr,"Missing storm at %s tick %d\n",name,tick);
+            return false;
+        }
+    }
+    fprintf(report,"M\t%d\t%d\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%d\t%d\t%d\n",
             appleDisplay.sceneWidth,appleDisplay.sceneHeight,
             m.triangles,m.draws,m.uploadBytes,m.residentDraws,m.passes,
             m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,
-            m.plants,m.plantDraws,tested,holds,appleDisplay.count);
+            m.plants,m.plantDraws,m.precipitation,tested,holds,appleDisplay.count);
     if (save) {
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
@@ -541,7 +558,108 @@ static int nextMarker(FILE *index, Marker *mark) {
     return 1;
 }
 
+// Optional capture around one actual marker. The shell supplies pipes
+// for BGRA frames and measurements. Encoder backpressure cannot change
+// the simulation, and only the untouched pilot game reaches verifyRun.
+static struct {
+    FILE *stream, *measure;
+    int first, warm, stop, subframes, written;
+    unsigned char *picture[2];
+} motion;
+static bool beginMotion(FILE *index) {
+    dfMotionReset();
+    const char *spec = getenv("REVIEW_MOTION");
+    if (!spec) return true;
+    char label[128], extra;
+    int before, after, hz;
+    if (sscanf(spec,"%127[a-zA-Z0-9_],%d,%d,%d%c",label,&before,&after,&hz,&extra)!=4 ||
+        before<0 || after<=0 || before>36000 || after>36000 || (hz!=60 && hz!=120))
+        return false;
+    Marker m;
+    int rc, found = 0, anchor = 0;
+    while ((rc=nextMarker(index,&m))>0)
+        if (!strcmp(m.name,label)) {
+            if (m.index > (INT_MAX-72004)/2) return false;
+            anchor = (m.index+1)*2;
+            ++found;
+        }
+    rewind(index);
+    if (rc<0 || found!=1 || anchor<=before) {
+        fprintf(stderr,"Need a unique marker and enough recorded ticks before %s\n",label);
+        return false;
+    }
+    // Give streaming cells and gait history time to settle at the requested cadence.
+    // Zero preserves a cold jump from the previous marker for diagnostics.
+    const char *warm = getenv("REVIEW_WARMUP");
+    motion.warm = 30;
+    if (warm && (sscanf(warm,"%d%c",&motion.warm,&extra)!=1 || motion.warm<0 || motion.warm>3600))
+        return false;
+    motion.first = anchor-before;
+    if (motion.warm>=motion.first) motion.warm=motion.first-1;
+    motion.stop = anchor+after;
+    motion.subframes = hz/60;
+    motion.stream = fdopen(3,"wb");
+    motion.measure = fdopen(4,"w");
+    for (int k=0; k<2; ++k)
+        motion.picture[k] = malloc((size_t)width*height*4);
+    if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
+    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles\n");
+    return true;
+}
+
+static bool captureMotion(Game *g, int tick) {
+    static Game view;
+    size_t size = (size_t)width*height;
+    for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
+        float phase = (float)k/motion.subframes;
+        view = *dfMotionSample(g,phase);
+        if (quality>=0) view.opt.res = quality;
+        if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
+        if (tick<motion.first) {
+            dfGLDrain();
+            if (*dfGLLastError()) return false;
+            continue;
+        }
+        unsigned char *data = motion.picture[motion.written%2];
+        unsigned char *last = motion.picture[1-motion.written%2];
+        if (!dfMetalReadBGRA(data,width,height) || fwrite(data,4,size,motion.stream)!=size) return false;
+        DFMetalMetrics m = dfMetalMetrics();
+        size_t pixelsChanged = 0, sum = 0;
+        if (motion.written) {
+            for (size_t j=0; j<4*size; j+=4) {
+                int d = abs(data[j]-last[j]) + abs(data[j+1]-last[j+1]) + abs(data[j+2]-last[j+2]);
+                pixelsChanged += d>0;
+                sum += d;
+            }
+        }
+        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u\n",
+                motion.written,tick,phase,view.page,view.p.area,(double)renderPose(&view),view.p.x,view.p.z,
+                eye.x,eye.y,eye.z,yaw,pitch,m.triangles,m.plants,m.precipitation,m.gpuMs,pixelsChanged,sum/(3.*size),
+                stats.movingTris,stats.townTris,stats.closeTris,stats.horizonTris,stats.actors,m.particles,
+                stats.stillBytes,stats.cellLoads,m.shadowTriangles);
+        motion.written++;
+    }
+    return true;
+}
+static bool endMotion(void) {
+    if (!motion.stream) return true;
+    int rc = fclose(motion.stream);
+    rc |= fclose(motion.measure);
+    free(motion.picture[0]);
+    free(motion.picture[1]);
+    dfMotionReset();
+    int wanted = (motion.stop-motion.first)*motion.subframes;
+    if (rc || wanted!=motion.written) {
+        fprintf(stderr,"Wrote %d of %d requested frames\n",motion.written,wanted);
+        return false;
+    }
+    printf("PASS %d motion frames at %d Hz from ticks %d to %d\n",
+           wanted,motion.subframes*60,motion.first,motion.stop-1);
+    return true;
+}
+
 static int replay(const char *route, FILE *commands, FILE *index) {
+    if (!beginMotion(index)) return 2;
     Marker mark;
     int pending = nextMarker(index,&mark);
     int tick = 0, milestones = 0, lastDraw = -1;
@@ -574,9 +692,12 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         moving = move;
         looking = look;
         held = c.held;
+        bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
+        if (clip) dfMotionBeforeStep(g);
         step(g,c);
         if (g->save) finishSave(g);
         tick++;
+        if (clip && !captureMotion(g,tick)) return 3;
         bool changed = previous != dfNavContext(g);
         if (changed) appleDisplay.list.valid = false;
         while (pending == 1 && 2*(mark.index+1) == tick) {
@@ -596,6 +717,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
             lastDraw = tick;
         }
     }
+    if (!endMotion()) return 4;
     const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" : route;
     if (!tick || tick%2 || pending || ferror(commands) || ferror(index) || !verifyRun(g,check)) {
         fprintf(stderr,"Incomplete or invalid replay %s at tick %d, pending %d, page %d, area %d\n",
@@ -666,7 +788,7 @@ static bool completedTouchChecks(void) {
 
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc < 11 || (argc-5)%6) return 2;
+        if (argc < 11 || (argc-5)%6 || (getenv("REVIEW_MOTION") && argc!=11)) return 2;
         width = atoi(argv[1]); height = atoi(argv[2]);
         quality = atoi(argv[3]);
         shots = strchr(argv[4],'s') != NULL;

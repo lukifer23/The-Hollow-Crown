@@ -14,6 +14,10 @@ typedef struct Manners {
 } Manners;
 // goal is where they'd like to face. A turn of their own is used just as it is.
 Manners mannersOf(const Game *g, int key, V at, float goal, bool turns, bool near);
+#if defined(__APPLE__)
+void appleMannersSample(const Game *g);
+void appleResetManners(void);
+#endif
 // For everybody with four legs, or wings. Key is anything that's only theirs.
 float turnTo(const Game *g, int key, float goal);
 float easeTo(const Game *g, int key, float goal, float rate);

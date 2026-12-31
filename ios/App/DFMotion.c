@@ -47,6 +47,12 @@ Game *dfMotionSample(Game *current, float t) {
         picture.rod.trout = blend(a->rod.trout,b->rod.trout,t);
         return &picture;
     }
+    // An obstacle can pull the walking camera inward by metres in one
+    // tick. Interpolate along the shortened orbit without crossing the solid.
+    bool clipped = b->view.arm+.8f < a->view.arm && outside(b->p.area) &&
+                   !b->cart.active && !b->line.active && !b->p.riding &&
+                   !b->opt.firstPerson && fabsf(remainderf(a->p.yaw-b->p.yaw,2*PI)) < .16f &&
+                   fabsf(a->view.pitch-b->view.pitch) < .12f;
     // Never sweep through a wall on fast travel, resuming play, mounting,
     // a story transition or a switch between camera rigs.
     if (b->page != PLAY || a->page != PLAY || a->p.area != b->p.area ||
@@ -54,7 +60,7 @@ Game *dfMotionSample(Game *current, float t) {
         a->cart.active != b->cart.active || a->line.active != b->line.active ||
         a->opt.firstPerson != b->opt.firstPerson || a->opt.steady != b->opt.steady ||
         cut(a->p.x,a->p.z,b->p.x,b->p.z) || fabsf(a->y-b->y) > 1 ||
-        cut(a->view.x,a->view.z,b->view.x,b->view.z) || fabsf(a->view.y-b->view.y) > 1 ||
+        (!clipped && (cut(a->view.x,a->view.z,b->view.x,b->view.z) || fabsf(a->view.y-b->view.y) > 1)) ||
         b->poseTime != a->poseTime + 1) {
         dfMotionReset();
         return current;
@@ -75,7 +81,21 @@ Game *dfMotionSample(Game *current, float t) {
 #define ANGLE(field) picture.field = blendAngle(a->field, b->field, t)
     VALUE(p.x); VALUE(p.z); ANGLE(p.yaw); ANGLE(face);
     VALUE(y); VALUE(vy); VALUE(pitch); ANGLE(walk); VALUE(stride);
-    VALUE(view.x); VALUE(view.y); VALUE(view.z); VALUE(view.arm);
+    if (!clipped) {
+        VALUE(view.x); VALUE(view.y); VALUE(view.z); VALUE(view.arm);
+    } else {
+        float scale = b->view.arm/a->view.arm;
+        float x = blend(a->p.x+(a->view.x-a->p.x)*scale,b->view.x,t);
+        float z = blend(a->p.z+(a->view.z-a->p.z)*scale,b->view.z,t);
+        float y = blend(a->view.y-(a->view.arm-b->view.arm)*tanf(a->view.pitch),b->view.y,t);
+        float height = y-surface(b->p.area,x,z);
+        if (height >= .45f && !cameraBlocked(b->p.area,x,z,height) &&
+            !(b->p.area == FIELD && height<6.1f && roostBlock(&b->p,x,z,.27f))) {
+            picture.view.x = x;
+            picture.view.y = y;
+            picture.view.z = z;
+        }
+    }
     VALUE(view.lift); VALUE(view.pitch); ANGLE(view.orbit);
     VALUE(view.rise); VALUE(view.bias); VALUE(view.aim); VALUE(view.crowd); VALUE(view.widen);
     VALUE(gait.speed); VALUE(gait.turn); ANGLE(gait.heading); VALUE(gait.push);

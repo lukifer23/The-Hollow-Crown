@@ -1,6 +1,7 @@
 #include "DFEffects.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 using P = simd_float3;
 static_assert(sizeof(DFParticle) == 64 && sizeof(DFLocalLight) == 32);
@@ -32,6 +33,12 @@ struct Frame {
 Frame<Source,192> sources;
 Frame<Light,192> lights;
 DFEffectBatch batch;
+unsigned capacity;
+struct Shower {
+    int area;
+    bool fishing;
+    DFRainFloor height;
+} shower;
 struct Camera {
     P eye, ahead, x, y, forward;
     float scaleX, scaleY;
@@ -47,7 +54,7 @@ float unit(float x) { return std::clamp(x,0.f,1.f); }
 // Soft silhouettes are composited at drawable resolution against scene depth.
 void sprite(P at, float r, P tint, float alpha, DFKind kind,
             float phase=0, float stretch=1, float angle=0) {
-    if (batch.count == DFEffectCapacity || alpha < .003f || r <= 0) return;
+    if (batch.count >= capacity || alpha < .003f || r <= 0) return;
     P view = at-camera.eye;
     float depth = simd_dot(view,camera.ahead);
     if (depth <= .23f || depth >= 46) return;
@@ -124,6 +131,98 @@ void impact(const Source &src) {
     }
 }
 
+// The shower is a field of world-space columns. Each has a fixed
+// impact point on terrain, water, a crossing or a roof. A camera pan
+// never restarts a falling particle. A distinct period per column keeps
+// the pattern from moving as a sheet.
+uint32_t weatherSeed(int x, int z, int layer) {
+    uint32_t a = uint32_t(x)*374761393u + uint32_t(z)*668265263u + uint32_t(layer+1)*0x94036ba9u;
+    a = (a ^ (a>>13))*1274126177u;
+    return a ^ (a>>16);
+}
+// A column's three impact coordinates are fixed by its integer address.
+// Cache heights across camera motion. The 40 m window covers the largest
+// storm diameter. Positions are checked in full even across area changes.
+float impactHeight(int i, int j, int layer, float x, float z) {
+    struct Column { int i,j,area; unsigned mask; float value[3]; };
+    static Column floorCache[40][40];
+    Column &slot = floorCache[(j%40+40)%40][(i%40+40)%40];
+    if (slot.i!=i || slot.j!=j || slot.area!=shower.area)
+        slot = {i,j,shower.area,0,{}};
+    if (!(slot.mask & (1u<<layer))) {
+        slot.value[layer] = shower.height(shower.area,x,z);
+        slot.mask |= 1u<<layer;
+    }
+    return slot.value[layer];
+}
+
+void precipitation(const DFLighting &frame) {
+    if (!shower.height || camera.quality < 2 || frame.ambience.w < .5f) return;
+    const bool flakes = frame.weather.z > 0;
+    const float density = unit(frame.weather.z+frame.ambience.z);
+    const float time = frame.eye.w, gale = unit(frame.forward.w);
+    const float reach = camera.quality==3 ? 19.f : 15.f;
+    const int range = int(reach)+3, layers = flakes ? 2 : 3;
+    const int cx = int(floorf(camera.eye.x)), cz = int(floorf(camera.eye.z));
+    P right = simd_normalize(camera.x), up = simd_normalize(camera.y);
+    const float daylight = .58f + .42f*frame.ambience.x;
+    const float gain = (shower.fishing ? .57f : 1.f)*daylight;
+    for (int j=cz-range; j<=cz+range; ++j) for (int i=cx-range; i<=cx+range; ++i) {
+        float dx = i+.5f-camera.eye.x, dz = j+.5f-camera.eye.z;
+        if (dx*dx+dz*dz > (reach+3)*(reach+3)) continue;
+        for (int k=0; k<layers; ++k) {
+            uint32_t seed = weatherSeed(i,j,k);
+            float select = unit((density - (seed & 255)/264.f)*7.f+.09f);
+            if (select <= .001f) continue;
+            float x = i+((seed>>8)&255)*.00390625f, z = j+((seed>>16)&255)*.00390625f;
+            float dist2 = (x-camera.eye.x)*(x-camera.eye.x)+(z-camera.eye.z)*(z-camera.eye.z);
+            if (dist2 > reach*reach) continue;
+            float distance = sqrtf(dist2);
+            float fade = unit((reach-distance)*.25f)*unit((distance-.85f)*.81f)*select;
+            if (fade <= .005f) continue;
+            // Cull using a generous horizontal footprint before asking for
+            // ground height. A slanted drop may enter the frame from either side.
+            float side = (x-camera.eye.x)*right.x+(z-camera.eye.z)*right.z;
+            if (fabsf(side)>distance*.94f+2.f) continue;
+            float variation = ((seed>>24)&255)/255.f;
+            float phase = ((seed>>9)^seed)*(1.f/4294967296.f);
+            float age = time*((flakes ? .162f : 1.072f)*(.79f+.37f*variation)) + phase;
+            age -= floorf(age);
+            float floor = impactHeight(i,j,k,x,z);
+            if (flakes) {
+                float flutter = (time*1.73f+phase*18.f);
+                float y = (1.f-age)*8.6f;
+                P at = {x+.43f*sinf(flutter)+y*.24f*gale, floor+y, z+.27f*cosf(flutter*.63f)};
+                float depth = simd_dot(at-camera.eye,camera.ahead);
+                if (depth <= .28f) continue;
+                float size = .016f+.018f*variation+.00148f*depth;
+                float opacity = (.56f+.38f*variation)*fade*unit(y*4.f)*unit(age*6.f);
+                sprite(at,size,P{.935f,.974f,1},opacity,DFSnow,variation,1,flutter*.52f);
+            } else if (age < .896f) {
+                float y = (1.f-age/.896f)*10.64f;
+                P fall = {(.091f+.144f*gale),1,.042f*gale};
+                P at = P{x,floor,z}+fall*y;
+                float depth = simd_dot(at-camera.eye,camera.ahead);
+                if (depth <= .36f) continue;
+                float radius = .00153f+.00115f*depth;
+                float length = (.102f+.057f*variation)*unit(y*5.f);
+                float alpha = (.35f+.26f*variation)*gain*fade*unit(age*9.f);
+                // Project the tail as well as the centre so the streak
+                // turns with camera yaw and pitch during a full pan.
+                P axis = fall - (at-camera.eye)*(simd_dot(fall,camera.ahead)/depth);
+                float ax = simd_dot(axis,right), ay = simd_dot(axis,up);
+                float stretch = length*sqrtf(ax*ax+ay*ay)/radius;
+                sprite(at,radius,P{.801f,.92f,1},alpha,DFRain,variation,std::max(stretch,1.f),atan2f(-ax,ay));
+            } else if (distance < 10.f && !shower.fishing) {
+                float u = unit((age-.896f)/.104f);
+                float alpha = .74f*gain*fade*(1-u)*unit(10.f-distance);
+                P at = {x,floor+.037f,z};
+                sprite(at,.068f+.024f*variation,P{.833f,.944f,1},alpha,DFSplash,u);
+            }
+        }
+    }
+}
+
 // The small per-pixel list favors bright, nearby lights that reach the
 // view. Fade far sources before they compete for a slot. Retain stable
 // source order when lights have equal influence.
@@ -155,7 +254,11 @@ void gather(DFLighting &frame) {
 } // namespace
 
 void dfFXClear(void) {
-    sources.count = lights.count = batch.count = 0;
+    sources.count = lights.count = batch.count = batch.precipitation = 0;
+    shower = {};
+}
+void dfFXWeather(int area, int fishing, DFRainFloor floorHeight) {
+    shower = {area,fishing != 0,floorHeight};
 }
 void dfFXLight(float x,float y,float z,float radius,unsigned color,float energy) {
     if (radius > 0 && energy > 0)
@@ -184,6 +287,7 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
               std::clamp(int(frame.detail.x),0,int(DFLightLimit/2))};
     gather(frame);
     batch.count = 0;
+    capacity = DFEffectCapacity;
     for (unsigned i=0; i<sources.count; ++i) {
         const Source &e = sources.data[i];
         switch (e.kind) {
@@ -191,9 +295,13 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
         case DFFire: flame(e,frame); break;
         case DFHalo: sprite(e.center,e.size,e.tint,e.t,DFHalo); break;
         case DFImpact: impact(e); break;
-        case DFEmber: break;
+        case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
         }
     }
+    unsigned start = batch.count;
+    capacity = start+DFWeatherCapacity;
+    precipitation(frame);
+    batch.precipitation = batch.count-start;
     std::sort(batch.sprites,batch.sprites+batch.count,
               [](const DFParticle &a, const DFParticle &b) { return a.shape.x > b.shape.x; });
     return batch;

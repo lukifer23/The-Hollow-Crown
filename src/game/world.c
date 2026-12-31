@@ -1255,6 +1255,14 @@ bool flightClear(int area,float x,float z,float elevation){
     if(area==SPINE && landscapeBlocks(area,x,z,.32f,0))return false;
     return !blocked(area,x,z,.32f,elevation,-2);
 }
+#if defined(__APPLE__)
+// Probe the same solids as the outdoor boom with widening clearance.
+// This is a render query only. Movement, aiming and the saved rig use
+// the ordinary hard collision boundary.
+bool appleCameraNear(int area, float x, float z, float height, float margin) {
+    return blocked(area,x,z,.25f+margin,height-.43f*margin,CAMERA_RAY);
+}
+#endif
 bool cameraBlocked(int area, float x, float z, float height) {
     if (area == FIELD && fabsf(z - FRUIT_Z) < 2.1f && awningGap(x, z, height) < 0)
         return true;

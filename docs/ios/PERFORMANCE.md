@@ -208,3 +208,32 @@ Changing the order of the folded flower triangles lets the existing terrain
 packer reuse the preceding edge. Windmere fell from 3553 to 3379 KiB
 within its 3584 KiB vertex budget. The village used 550,005 of 600,000
 static corners in the host test. The per-page peak remained 7945 triangles.
+
+## Weather and camera
+
+The weather comparison uses 14 named scenes from `weatherbook`,
+`livingday` and `snow`, 120 samples per scene on each of the four
+presets. The Mac rendered a 2034 × 1398 drawable with validation off.
+The table gives GPU time in milliseconds on High. The reference uses
+the same camera script before the new sky and precipitation.
+
+| View | Weather instances | Prior median | New median | New p95 |
+|---|---:|---:|---:|---:|
+| Patrol | 0 | 0.935 | 1.024 | 1.045 |
+| Rain at noon | 257 | 0.964 | 1.084 | 1.107 |
+| River in rain | 285 | 1.009 | 1.094 | 1.130 |
+| Fishing | 83 | 1.359 | 1.410 | 1.637 |
+| Evening street | 0 | 0.909 | 0.997 | 1.018 |
+| Snowman | 102 | 0.882 | 0.970 | 0.992 |
+
+The largest scene median was 1.410 ms on High and 1.807 ms on Ultra.
+The two lower tiers submitted no extra weather instances. The High
+and Ultra skies use about 6 MiB of mipmapped textures. The
+`precipitation` counter is part of the total `particles` count.
+
+A separate High comparison isolated the impact height cache. It left
+all 39,809,448 pixels across the 14 views unchanged. Median CPU submission
+fell from 0.216 to 0.185 ms at noon, 0.195 to 0.152 ms by the river and
+0.132 to 0.096 ms during fishing. These are warm static camera samples.
+The [motion check](BUILD.md#comparing-motion-at-60-and-120-hz) tests
+moving scenes independently of submission time.

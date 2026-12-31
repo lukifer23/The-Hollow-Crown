@@ -14,6 +14,9 @@ typedef struct {
     float face, spin, foot, step, still;
     bool known, near;
     int posed, handed; // When the last ones below were from
+#if defined(__APPLE__)
+    float bodyBack, handsBack;
+#endif
     float raw[6], rest[6], speed[6];
     V hand[2], over[2], pace[2];
 } Memory;
@@ -109,6 +112,41 @@ typedef struct {
     float value;
 } Settling;
 static Settling settling[160];
+#if defined(__APPLE__)
+// A display may ask for more than one pose within a simulation tick.
+// Each sample must start from the same history. Keep the latest result
+// when the clock advances without an endpoint sample, e.g. at 80/90 Hz.
+static struct {
+    Memory people[COUNT(memories)];
+    Settling turns[COUNT(settling)];
+    int area, slot, pose, page;
+    bool pending;
+} history;
+
+void appleResetManners(void) {
+    memset(memories,0,sizeof memories);
+    memset(settling,0,sizeof settling);
+    history.pending = false;
+}
+
+void appleMannersSample(const Game *g) {
+    bool same = history.pending && history.area == g->p.area && history.slot == g->slot &&
+                history.pose == g->poseTime && history.page == g->page;
+    if (same) {
+        memcpy(memories,history.people,sizeof memories);
+        memcpy(settling,history.turns,sizeof settling);
+    }
+    history.pending = appleDisplay.poseBack>0;
+    if (history.pending && !same) {
+        memcpy(history.people,memories,sizeof memories);
+        memcpy(history.turns,settling,sizeof settling);
+        history.area = g->p.area;
+        history.slot = g->slot;
+        history.pose = g->poseTime;
+        history.page = g->page;
+    }
+}
+#endif
 static Settling *settler(const Game *g, int key, float goal, int *ticks) {
     Settling *old = settling;
     for (int i = 0; i < COUNT(settling); i++) {
@@ -286,7 +324,12 @@ void softenPose(Pose *p) {
         return;
     Memory *m = memories + p->carry - 1;
     float *now[] = {&p->turn, &p->look, &p->nod, &p->tilt, &p->lean, &p->roll};
+#if defined(__APPLE__)
+    float ticks = timedPose(m,p) ? -1 : (m->seen-m->posed)+m->bodyBack-appleDisplay.poseBack;
+    m->bodyBack = appleDisplay.poseBack;
+#else
     int ticks = timedPose(m, p) ? -1 : m->seen - m->posed;
+#endif
     for (int i = 0; i < COUNT(now); i++) {
         float v = *now[i];
         if (ticks < 0 || ticks > FORGET)
@@ -308,7 +351,12 @@ void softenHands(Joint *j, const Pose *p) {
     if (!p->carry)
         return;
     Memory *m = memories + p->carry - 1;
+#if defined(__APPLE__)
+    float ticks = timedPose(m,p) ? -1 : (m->seen-m->handed)+m->handsBack-appleDisplay.poseBack;
+    m->handsBack = appleDisplay.poseBack;
+#else
     int ticks = timedPose(m, p) ? -1 : m->seen - m->handed;
+#endif
     for (int k = 0; k < 2; k++) {
         float s = k ? 1 : -1;
         V now = transform(j + ELBOW_L + k, (V){s * .285f, .677f, .094f});

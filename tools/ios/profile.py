@@ -47,6 +47,8 @@ def display_summary(frames):
     if "plants" in frames[0]:
         print(f"Peak ground plants {max(f['plants'] for f in frames):.0f}, "
               f"peak plant draws {max(f['plant_draws'] for f in frames):.0f}.")
+    if "precipitation" in frames[0]:
+        print(f"Peak falling and splashing particles {max(f['precipitation'] for f in frames):.0f}.")
     if len(shown)<2:
         print("Presentation cadence unavailable on this target.")
         return

@@ -261,6 +261,15 @@ void weatherEffects(const Game *g, Weather w) {
     int reserve = 121 * 12 + 121 * 6 + 48 * (nhouses + 4) + 36;
     reserve += STEPS_KEPT * 12;
     reserve += w.bow > .02f ? BANDS * STEPS * 6 : 0;
+#if defined(__APPLE__)
+    // High and Ultra spend a bounded instance budget on precipitation.
+    // Keep capacity for the river rings in the translucent world batch.
+    if (appleDisplay.quality >= 2 && (g->page == PLAY || g->page == ANGLING) &&
+        outside(g->p.area) && w.rain+w.snow >= .025f) {
+        dfFXWeather(g->p.area,g->page == ANGLING,appleRainFloor);
+        if (w.rain > .03f) reserve += 63*8*6;
+    } else
+#endif
     reserve += w.snow > 0 ? 441 * 12 : 441 * 3 + 63 * 8 * 6;
     if ((g->page != PLAY && g->page != ANGLING) || (!outside(g->p.area) && !openAir(g->p.area)) || g->p.area == TRAINING ||
         nv + reserve > COUNT(verts))
@@ -279,6 +288,9 @@ void weatherEffects(const Game *g, Weather w) {
     if (w.rain > .03f)
         puddles(g, w.rain);
     footprints(g);
+#if defined(__APPLE__)
+    if (appleDisplay.quality >= 2 && outside(g->p.area)) return;
+#endif
     if (w.rain > 0 || w.snow > 0)
         drops(g, w, right);
 }

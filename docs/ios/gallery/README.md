@@ -126,3 +126,10 @@ The [cottage lawn](metal-cottage-meadow.jpg) shows the open petals in
 the foreground and the [forest fight](metal-understory.jpg) shows the
 ferns in deep shade. The new frames are High captures reduced from
 2034 × 1398 to 1356 pixels wide.
+
+## Weather
+
+The [rain in town](metal-puddles.jpg) shows the wet road and cloud cover.
+Compare [evening](metal-evening.jpg) with the lights on and
+[the snowman](metal-ice.jpg) during snowfall. All three are High captures
+from the same Metal replay tool, scaled from 2034 × 1398 to 1356 pixels wide.

@@ -216,7 +216,15 @@ static inline float4 groundColor(float3 paint, float4 haze, float2 uv, float inv
     float wet = saturate(u.mode.z);
     value *= 1.0-.18*wet;
     float3 variation = value * mix(float3(1.05,.97,.82),float3(.98,1.06,.68),turf);
-    return float4(saturate(base*(1.0+variation*blend*covered)),1.0);
+    float code = 1.;
+    if (u.mode.w >= 2 && wet > .01 && snow < .08) {
+        // Gravel darkens as its pores fill. Only the low-lying parts of
+        // exposed ground can then carry a glossy reflection.
+        float road = (1.-turf)*covered*smoothstep(.023,.083,paint.r-paint.b);
+        base *= 1.-wet*(.058+.182*road)*blend;
+        if (road>.63 && depth<23.) code = float(DFWetRoad)/255.;
+    }
+    return float4(saturate(base*(1.0+variation*blend*covered)),code);
 }
 
 fragment float4 soilF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
@@ -316,6 +324,88 @@ static inline float3 viewRay(float2 uv, constant DFLighting &s) {
     float2 ndc = uv * 2.0 - 1.0;
     return s.forward.xyz + s.right.xyz * ndc.x + s.up.xyz * ndc.y;
 }
+struct SkyOut {
+    float4 position [[position]];
+    float2 coord;
+};
+vertex SkyOut skyV(uint id [[vertex_id]]) {
+    float2 v = float2((id << 1) & 2, id & 2);
+    return {float4(v*2.-1.,1.,1.),float2(v.x,1.-v.y)};
+}
+
+// The panorama wraps around the world. Only its silhouette and folded
+// relief are baked. Day, cloud fronts, mist and snowfall drive the colour.
+// Pass analytic gradients across the azimuth seam to avoid a blurred line.
+fragment half4 skyF(SkyOut in [[stage_in]], constant DFLighting &s [[buffer(1)]],
+                    texture2d<half> ridges [[texture(0)]],
+                    texture2d<half> clouds [[texture(1)]], sampler tile [[sampler(0)]]) {
+    float3 ray = normalize(viewRay(in.coord,s));
+    float3 sun = s.sky.xyz;
+    float day = s.ambience.x, storm = s.ambience.y, clear = 1.-storm;
+    float twilight = 4.*day*(1.-day);
+    float mist = saturate(s.weather.x*.6 + .41*s.weather.y+.34*storm);
+    float up = ray.y;
+    float forward = saturate(dot(ray,sun));
+    float low = 1.-smoothstep(.02,.58,up);
+    float warm = twilight*(.48+.52*forward)*clear;
+    float3 zenith = mix(float3(.037,.057,.158),float3(.176,.407,.715),day);
+    float3 horizon = mix(float3(.216,.196,.363),float3(.79,.895,.879),day);
+    horizon = mix(horizon,float3(1.,.599,.409),warm);
+    zenith = mix(zenith,float3(.369,.318,.546),warm*.63);
+    float3 blue = mix(zenith,horizon,low);
+    float3 stormTint = mix(float3(.128,.162,.276),float3(.49,.61,.712),day);
+    blue = mix(blue,stormTint*(.8+.24*low),storm*.85);
+    float3 sunlight = mix(float3(1.,.974,.796),float3(1.,.658,.376),twilight);
+    float glow = (.37*powr(forward,12.) + .76*powr(forward,81.))*day*clear;
+    blue = mix(blue,sunlight,saturate(glow));
+    float disc = smoothstep(.99918,.99938,forward) * day * clear;
+    blue = mix(blue,float3(1.,.995,.884),disc);
+    float opposite = saturate(dot(ray,-sun));
+    float moon = smoothstep(.99934,.99946,opposite) + .32*powr(opposite,95.);
+    blue = mix(blue,float3(.874,.905,1.),saturate(moon)*(1.-day)*clear);
+
+    // Two advecting sheets. The upper wisps move slowly, the lower
+    // banks have broad shaded faces, bright rims and a darker underside.
+    float3 sheet = ray / max(.115,up+.044);
+    float2 slide = s.eye.w*float2(.0036,.00145);
+    float2 tc = sheet.xz*float2(.158,.188)+s.eye.xz*.00039-slide;
+    float2 base = float2(clouds.sample(tile,tc).rg);
+    float2 fold = float2(clouds.sample(tile,tc*2.63+slide*.58).rg);
+    float high = float(clouds.sample(tile,sheet.xz*float2(.26,.083)-slide*.55).g);
+    float density = base.x + (fold.x-.5)*.28 + (base.y-.5)*.29;
+    float threshold = .565-.25*storm;
+    float edge = smoothstep(threshold-.013,threshold+.036,density);
+    float body = smoothstep(threshold+.016,threshold+.185,density);
+    float altitude = smoothstep(.061,.258,up);
+    float3 white = mix(float3(.226,.263,.421),float3(1.,.993,.946),day);
+    white = mix(white,sunlight,twilight*.58);
+    blue = mix(blue,white,.34*altitude*smoothstep(.5,.72,high)*clear);
+    float silver = powr(forward,5.)*(1.-body)*clear;
+    float3 shadow = mix(float3(.11,.14,.253),float3(.673,.78,.871), day);
+    shadow = mix(shadow,stormTint*.69,storm*.85);
+    float3 tint = mix(white,shadow,saturate(body*.57+storm*.35+.19*fold.y));
+    tint += sunlight*(silver*.37*day);
+    float cover = edge*altitude*mix(.92,.98,storm);
+    blue = mix(blue,tint,cover);
+
+    float2 uv = float2(.5+atan2(ray.x,ray.z)*.159154943,.61-1.28*up);
+    uv.y = clamp(uv.y,.012,.988);
+    float2 az = float2(ray.z,-ray.x)*(.159154943/max(.015,dot(ray.xz,ray.xz)));
+    float2 dx = float2(dot(az,dfdx(ray.xz)),dfdx(uv.y));
+    float2 dy = float2(dot(az,dfdy(ray.xz)),dfdy(uv.y));
+    float2 ridge = float2(ridges.sample(tile,uv,gradient2d(dx,dy)).rg);
+    float value = saturate(ridge.x/max(.001,ridge.y));
+    float3 hills = mix(float3(.16,.32,.423),float3(.596,.654,.778),smoothstep(.12,.68,value));
+    float snow = smoothstep(.745-.21*s.weather.w,.916-.15*s.weather.w,value);
+    hills = mix(hills,float3(.965,.933,.921),snow);
+    hills *= mix(float3(.242,.25,.395),float3(1),day);
+    hills = mix(hills,float3(.605,.399,.489),warm*.36);
+    hills = mix(hills,stormTint,.35*storm);
+    float3 sky = mix(blue,hills,ridge.y);
+    sky = mix(sky,mix(horizon,stormTint,storm),mist*(.48*low+.23*ridge.y));
+    return half4(half3(sky),1);
+}
+
 static inline float cameraDepth(float z, constant DFLighting &s) {
     return s.right.w / max(s.up.w - z, 0.0001);
 }
@@ -573,6 +663,8 @@ static inline float3 waterLight(float3 base, float2 uv, float3 p, float3 view, f
     float3 mist = mix(float3(.20,.27,.37),float3(.91,.949,.93),day);
     float3 sky = mix(mist,zenith,elevation*(.35+.65*clear));
     sky += s.detail.w * float3(.15,.01,-.14) * (1.0-elevation);
+    if (s.sky.w>0)
+        sky = mix(sky,mix(float3(.157,.21,.308),float3(.59,.705,.797),day),.78*(1.-clear));
     sky = mix(base*.67,sky,s.ambience.w);
     float3 reflection = reflectedShore(uv,distance,reflected,sky,scene,depth,s);
     float broad = .028*(swell.x+swell.y)+.018*(wave.x+wave.y)+.021*slope.y;
@@ -616,7 +708,26 @@ fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[b
     float r2 = dot(p,p);
     float mask;
     half3 tint = in.tint.rgb;
-    if (kind == DFSmoke) {
+    if (kind == DFRain) {
+        float taper = smoothstep(-1.,-.68,p.y)*(1.-smoothstep(-.63,1.,p.y));
+        mask = taper*(1.-smoothstep(.12,.96,abs(p.x)));
+    } else if (kind == DFSnow) {
+        // Minimum distance to three crossing spines, without angular
+        // discontinuities as the crystal rotates through the wind.
+        float2 a = abs(p);
+        float d = min(a.x,abs(.5*a.x-.8660254*a.y));
+        float core = 1.-smoothstep(.08,.69,r2);
+        float branches = (1.-smoothstep(.044,.17,d))*(1.-smoothstep(.55,.98,r2));
+        float crystal = mix(.84*core,branches+.43*core,.29+.68*phase);
+        mask = saturate(crystal+.17*(1.-smoothstep(.15,1.,r2)));
+        mask = mix(mask,.63*core,1.-smoothstep(.9,2.3,z));
+    } else if (kind == DFSplash) {
+        float2 q = float2(abs(p.x)-.77*phase,p.y+.39-3.98*phase*(1.-phase));
+        float spray = 1.-smoothstep(.07,.278,length(q*float2(1,.73)));
+        float ring = length(float2(p.x,(p.y+.38)*3));
+        float ripple = 1.-smoothstep(.04,.21,abs(ring-.21-.66*phase));
+        mask = max(ripple,spray);
+    } else if (kind == DFSmoke) {
         // Eddies are sampled in the puff's own moving coordinates.
         float2 uv = p*.138 + float2(.31*phase,-.27*phase);
         float coarse = float(grain.sample(tile,uv,level(3.0)).g)-.5;
@@ -721,9 +832,39 @@ static inline float3 finishGear(int tag, float3 color, float3 normal, float3 vie
            (.013+.069*wet)*key*day*powr(sun,3.f);
 }
 
+// The same camera-space ray query used by the rivers is short-circuited
+// on dry gravel. Reflections fade on sloping roads and at puddle edges.
+static inline float3 wetPath(float3 base, float3 p, float3 n, float3 view, float2 uv,
+                             float distance, float blocked, texture2d<float> scene,
+                             depth2d<float> depth, texture2d<half> fields, sampler tile,
+                             constant DFLighting &s) {
+    float level = smoothstep(.936,.996,n.y);
+    if (level<.01) return base;
+    float2 q = p.xz*float2(.097,.174);
+    float2 hollows = float2(fields.sample(tile,q,metal::level(1.5f)).rg);
+    float2 erosion = float2(fields.sample(tile,q*3.57,metal::level(2.f)).rg);
+    float rain = s.ambience.z;
+    float wetness = hollows.x + (hollows.y-.5)*.51 + (erosion.x-.5)*.4;
+    float cover = smoothstep(.73-.18*rain,.816-.18*rain,wetness);
+    float amount = level*rain*cover*(1.-smoothstep(11.,22.,distance));
+    if (amount < .012) return base;
+    float3 incident = normalize(view);
+    float2 ripple = sin(p.xz*float2(25.6,19.78)+s.eye.w*float2(9.17,5.82)+erosion*7.);
+    float2 gradient = n.xz*.17 + .016*ripple + .038*(erosion-.5);
+    float3 normal = normalize(float3(gradient.x,1,gradient.y));
+    float3 ray = reflect(incident,normal);
+    float fresnel = powr(saturate(1.+dot(normal,incident)),2.2);
+    float3 sky = mix(float3(.178,.24,.345),float3(.627,.723,.806),s.ambience.x);
+    float3 reflection = reflectedShore(uv,distance,ray,sky,scene,depth,s);
+    reflection *= (1.-.29*blocked);
+    float3 puddle = mix(base*.85,reflection,.34+.53*fresnel);
+    return mix(base,puddle,amount);
+}
+
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
                           depth2d<float> landscape [[texture(3)]],
+                          texture2d<half> fields [[texture(4)]], sampler tile [[sampler(4)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 uv = in.uv;
     half4 source = half4(scene.sample(smp,uv,level(0)));
@@ -741,7 +882,16 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float ndl = saturate(dot(n,s.sun.xyz));
         float3 p = view + s.eye.xyz;
         float blocked = s.sun.w > 0 ? occluded(p,n,lightMap,landscape,s) : 0;
-        float direct = (1.0 - blocked) * ndl;
+        float cloudShade = 0;
+        if (s.sky.w>0 && s.ambience.x>.07 && s.ambience.y<.94) {
+            float2 slide = s.eye.w*float2(.0036,.00145);
+            float2 tc = s.sky.xz/max(.115,s.sky.y+.044)*float2(.158,.188) + p.xz*.00039-slide;
+            float2 front = float2(fields.sample(tile,tc,level(1)).rg);
+            float density = front.x+(front.y-.5)*.29;
+            float threshold = .53-.25*s.ambience.y;
+            cloudShade = smoothstep(threshold,threshold+.15,density)*s.ambience.x*(1.-s.ambience.y);
+        }
+        float direct = (1.0 - blocked) * ndl*(1.-.42*cloudShade);
         float ambient = (s.detail.x >= 2 && distance < 24.0) ?
             contactShade(pixelCenter,view,n,distance,depth,s) * (1.0 - smoothstep(14.f,24.f,distance)) : 0;
         float outdoor = s.ambience.w, day = s.ambience.x, clear = 1.0 - s.ambience.y;
@@ -750,13 +900,17 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float sky = .5 + .5*n.y;
         float3 light = 1.0 + strength * (direct*keyColor - .37);
         light += (.035 * (sky-.48)) * float3(.70,.87,1.2);
-        light -= blocked * s.sun.w * float3(.82,.63,.35);
+        light -= blocked * s.sun.w * float3(.82,.63,.35)*(1.-.36*cloudShade);
+        light -= cloudShade*float3(.053,.032,.014);
         float3 graded = float3(color)*light*(1.0-ambient);
         // Use the same nearest sample as the depth. A filtered material
         // would tag silhouettes even when neither surface contains water.
         float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
         if (abs(material-float(DFWaterSurface)) < .45 && view.y < 0.0) {
             graded = waterLight(graded,pixelCenter,p,view,distance,blocked,scene,depth,s);
+        }
+        else if (abs(material-float(DFWetRoad))<.45 && view.y<0.0) {
+            graded = wetPath(graded,p,n,view,pixelCenter,distance,blocked,scene,depth,fields,tile,s);
         }
         else if (material >= DFCloth-.45 && material <= DFJewel+.45 && distance < 20.f) {
             float3 finish = finishGear(int(material+.5),graded,n,view,blocked,s);
@@ -770,6 +924,13 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         }
         if (s.local.x > 0)
             graded = bounce(graded,p,n,pixelCenter,distance,depth,s);
+        if (s.sky.w>0 && distance>5.) {
+            float fog = saturate(s.weather.x*.52+s.weather.y*.92+s.ambience.z*.41+s.weather.z*.36);
+            float low = 1.-smoothstep(.0,12.,p.y-s.eye.y);
+            float veil = fog*low*smoothstep(5.,47.,distance);
+            float3 air = mix(float3(.217,.242,.38),float3(.739,.796,.841),s.ambience.x);
+            graded = mix(graded,air,.43*veil);
+        }
         color = mix(color,half3(graded),half(visibility)*source.a);
     }
     return half4(color,1.0h);
