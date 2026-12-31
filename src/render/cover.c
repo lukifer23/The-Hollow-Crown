@@ -312,6 +312,10 @@ static void dawnPage(const Game *g) {
         snprintf(line, sizeof line, "All three slots have somebody in them. %s would need an empty one.", who);
         int y = paragraph(line, 34, 74, 360, CREAM);
         y = paragraph("Nobody has to move. If you ever have a slot you don't want, you can erase it from the first page, and come back here.", 34, y + 14, 360, MUTED);
+        if (TOUCH_UI) {
+            touchButton(30,390,368,62,"All right",B);
+            return;
+        }
         choice(34, y + 24, 360, true, "All right");
         label(-214, 435, 0, CREAM, "A   Back          B   Back");
         return;
@@ -325,6 +329,22 @@ static void dawnPage(const Game *g) {
             y = paragraph("Somebody you erased is set aside there. They'll be let go for good.", 34, y + 14, 360, RUST);
         else
             y = paragraph("You can change how you look first.", 34, y + 14, 360, MUTED);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchChoiceButton(30,298,368,64,"Not yet",TOUCH_ROW,0,A);
+            const char *title=!g->row ? "Select to set off" : s->armed ? "Hold to set off" : "Release first";
+            touchBox(30,369,368,64,9,g->row?SELECTED:0x20364b,255);
+            label(-214,387,0,g->row?GOLD:CREAM,"%s",title);
+            touchCell(30,369,368,64,TOUCH_HOLD,1,A);
+            touchName(title);
+            if (s->hold) {
+                rect(41,420,346,5,0x536075,255);
+                rect(41,420,346*s->hold/ERASE_TICKS,5,GOLD,255);
+            }
+            label(-214,437,0,MUTED,"Select, then hold for two seconds");
+            return;
+        }
+#endif
         choice(34, 316, 360, !g->row, "Not yet");
         touchRegion(34, 316, 360, 38, 0, A, 0);
         touchCell(34, 358, 360, 38, TOUCH_HOLD, 1, A);
@@ -352,6 +372,19 @@ static void dawnPage(const Game *g) {
         icon(36, y + 25 + 24 * i, 18, I_SUN, GOLD);
         label(62, y + 23 + 24 * i, 0, CREAM, "%s", fresh[i]);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchChoiceButton(29,294,62,60,"<",TOUCH_ROW,0,LEFT);
+        touchName("Previous gift");
+        touchChoiceButton(337,294,62,60,">",TOUCH_ROW,0,RIGHT);
+        touchName("Next gift");
+        touchChoiceButton(97,294,234,60,souvenirName(s->souvenir),TOUCH_ROW,0,A);
+        drawText(-214,364,0,MUTED,souvenirWords(s->souvenir),376);
+        touchChoiceButton(29,398,236,60,"Begin another dawn",TOUCH_ROW,1,A);
+        touchChoiceButton(272,398,127,60,"Not now",TOUCH_ROW,2,A);
+        return;
+    }
+#endif
     choice(34, 296, 360, !g->row, "");
     touchRegion(34, 296, 360, 34, 0, 0, 214);
     touchRegion(34, 356, 360, 34, 1, A, 0);

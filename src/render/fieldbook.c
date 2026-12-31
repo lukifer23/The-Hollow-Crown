@@ -72,18 +72,22 @@ static void leafIndex(const Save *p, int k, const int *list, int n) {
     int at = 0;
     while (at < n - 1 && list[at] != k)
         at++;
-    int top = clamp(at - INDEX_ROWS / 2, 0, n > INDEX_ROWS ? n - INDEX_ROWS : 0);
-    top = touchList(at,n,INDEX_ROWS,top);
-    if (n > INDEX_ROWS) // Where you are in a long one
-        rect(613, 104 + 268 * top / n, 3, 268 * INDEX_ROWS / n, SEA, 255);
-    for (int j = 0; j < n - top && j < INDEX_ROWS; j++) {
-        int y = 104 + 34 * j, i = list[top + j], level = research(p, i);
+    int rows=TOUCH_UI ? 4:INDEX_ROWS, pitch=TOUCH_UI ? 68:34;
+    int top = clamp(at - rows / 2, 0, n > rows ? n - rows : 0);
+    top = touchList(at,n,rows,top);
+#if defined(__APPLE__)
+    if (TOUCH_UI) appleDisplay.list.pitch=pitch;
+#endif
+    if (n > rows) // Where you are in a long one
+        rect(613, 104 + 268 * top / n, 3, 268 * rows / n, SEA, 255);
+    for (int j = 0; j < n - top && j < rows; j++) {
+        int y = (TOUCH_UI ? 123:104) + pitch * j, i = list[top + j], level = research(p, i);
         char buffer[8];
         bool active = i == k;
-        touchRegion(320,y-4,292,33,i,A,0);
+        touchRegion(320,y-(pitch-24)/2,292,pitch,i,A,0);
         touchName(plateName(p,i,buffer));
         if (active)
-            rect(320, y - 3, 292, 31, SEA, 255);
+            rect(320, TOUCH_UI ? y-20:y-3, 292, TOUCH_UI ? pitch-4:31, SEA, 255);
         if (i >= LEAF_FOLK && !level) { // Whereabouts, until there's a name to go with it
             char place[40];
             snprintf(place, sizeof place, "%.*s", (int)strcspn(folio[i].home, ","), folio[i].home);
@@ -114,6 +118,46 @@ bool folkFits(int k) {
 }
 // Every section, and how much of it you've got. Creatures on the left.
 static void allSections(const Save *p, int k) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        bool people=folio[k].group>=BELL_FOLK;
+        int list[PLATE_COUNT];
+        for (int i=0;i<2;++i) {
+            int s=i?BELL_FOLK:0, end=i?DIVISIONS:BELL_FOLK;
+            while (s<end && !leafNumbers(p,s,list)) ++s;
+            int x=i?318:29, w=i?296:252;
+            const char *tab=i?"People":"Creatures";
+            touchBox(x,17,w,60,9,people==i ? SEA:0xe7cca0,255);
+            label(-x-w/2,30,1,people==i ? CREAM:PRESS,"%s",tab);
+            if (s<end) {
+                touchRegion(x,17,w,60,list[0],0,0);
+                touchName(tab);
+            }
+        }
+        int from=people ? BELL_FOLK:0, to=people ? DIVISIONS:BELL_FOLK;
+        for (int s=from;s<to;++s) {
+            int n=leafNumbers(p,s,list), have=0, all=0;
+            for (int i=0;i<PLATE_COUNT;++i) all+=folio[i].group==s;
+            for (int i=0;i<n;++i) have+=research(p,list[i])>=PICTURE;
+            bool right=(s-from)%2, active=folio[k].group==s;
+            int x=right?318:29, y=84+61*((s-from)/2), w=right?296:252;
+            touchBox(x,y,w,58,7,active?SEA:0xf0d8ac,255);
+            if (!n) { label(-x-w/2,y+17,0,RULE,"?"); continue; }
+            drawText(x+11,y+17,0,active?CREAM:INK,divisions[s],w-76);
+            if (have==all) icon(x+w-40,y+16,24,I_CHECK,active?GOLD:SEA);
+            else label(-x-w+36,y+17,0,active?GOLD:SEA,"%d/%d",have,all);
+            touchRegion(x,y,w,60,list[0],A,0);
+            touchName(divisions[s]);
+        }
+        if (people) {
+            label(-TITLE_X,274,1,RIBBON,"You've met %d of %d",folkCount(p),FOLK_PAGES);
+            paragraph(folkCount(p)<FOLK_PAGES ? "Say hello to somebody, and they get a page of their own." :
+                      "Everybody's in it. Every single one. Una's had to buy more thread.",TEXT_X,312,TEXT_WIDTH,INK);
+        }
+        label(-320,446,0,CREAM,"A   Open       X   I spy, %d of %d       B   Back",spiedCount(p),OUTINGS);
+        return;
+    }
+#endif
     label(-MIDDLE, 25, 1, INK, "Creatures");
     label(-TITLE_X, 25, 1, INK, "People");
     for (int s = 0; s < DIVISIONS; s++) {
@@ -152,13 +196,21 @@ static void spyPage(const Game *g) {
     const Save *p = &g->p;
     int k = g->spying;
     label(-MIDDLE, 25, 1, INK, "I spy");
-    for (int i = 0; i < OUTINGS; i++) {
-        int y = 73 + 25 * i;
+    int rows=TOUCH_UI ? 5:OUTINGS, pitch=TOUCH_UI ? 63:25;
+    int first=TOUCH_UI ? touchList(k,OUTINGS,rows,k-2) : 0;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        appleDisplay.list.pitch=pitch;
+        rect(282,63+313*first/OUTINGS,3,313*rows/OUTINGS,SEA,255);
+    }
+#endif
+    for (int i = first; i < first+rows; i++) {
+        int y = (TOUCH_UI ? 82:73) + pitch*(i-first);
         bool seen = p->spied >> i & 1, active = i == k;
-        touchCell(30,y-2,250,25,TOUCH_SPY,i,0);
+        touchCell(30,y-(pitch-24)/2,250,pitch,TOUCH_SPY,i,0);
         touchName(seen ? spied[i].name : canSpy(p,outings[i].area) ? places[outings[i].area].name : "Somewhere new");
         if (active)
-            rect(30, y - 2, 250, 25, SEA, 255);
+            rect(30, TOUCH_UI ? y-17:y-2, 250, TOUCH_UI ? pitch-4:25, SEA, 255);
         label(38, y, 0, active ? CREAM : seen ? INK : 0x96704e, "%s", seen ? spied[i].name : canSpy(p, outings[i].area) ? places[outings[i].area].name : "Somewhere new");
         if (seen)
             icon(254, y - 1, 22, I_CHECK, active ? GOLD : SEA);
@@ -198,13 +250,11 @@ void fieldBookPanel(const Game *g) {
     plateSide(p, k, stage);
 #if defined(__APPLE__)
     if (TOUCH_UI) {
-        char title[96];
-        snprintf(title,sizeof title,"%s   %d / %d",divisions[q->group],pos+1,n);
-        int width = textWidth(title,0);
-        drawText(width > 202 ? 365 : TITLE_X-width/2,25,0,PRESS,title,202);
-        touchButton(320,17,41,40,"<",L);
+        drawText(-TITLE_X,14,0,PRESS,divisions[q->group],164);
+        label(-TITLE_X,39,0,SEA,"%d / %d",pos+1,n);
+        touchButton(320,11,60,60,"<",L);
         touchName("Previous section");
-        touchButton(572,17,41,40,">",R);
+        touchButton(552,11,60,60,">",R);
         touchName("Next section");
     } else
 #endif
@@ -253,11 +303,18 @@ void fieldBookPanel(const Game *g) {
                               : "Stand still, face it and hold L1 to sketch.",
                   TEXT_X, 332, TEXT_WIDTH, PRESS);
     } else if (wild && k >= IVI_PAGES) {
+        if (TOUCH_UI) {
+            bool call=p->area==FIELD;
+            touchButton(320,334,call?112:292,60,call?"Call":"Imitate the call",X);
+            if (call) touchButton(437,334,175,60,"Find Ivi",Y);
+        } else {
         rect(318, 331, 290, 33, SEA, 255);
         label(-463, 335, 0, GOLD, "%s",
               p->area == FIELD ? "X   Call      Y   Find Ivi" : "X   Imitate the call");
+        }
     } else if (!detail && stage == FIELD_NOTE) {
-        label(TEXT_X, 343, 0, SEA, folk ? "R2   Something you know" : "R2   Read the field note");
+        if (TOUCH_UI) touchButton(320,334,292,60,folk?"Something you know":"Read the field note",SHOT);
+        else label(TEXT_X, 343, 0, SEA, folk ? "R2   Something you know" : "R2   Read the field note");
     }
     label(-320, 415, 0, TEAL, "Left / Right   Page      %s      B   Back",
           p->latestNote ? "Down   Index      Up   Latest" : "Up / Down   Index");

@@ -201,6 +201,26 @@ void leafPanel(const Game *g) {
         label(-320, 27, 1, GOLD, "A Light at Every Door");
         label(-320, 68, 0, CREAM, "Choose a bough     /     Catch %d sparks to light a house",
               lightsNeeded(g->opt.mode));
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            for (int i=0;i<ROOT_HOUSES;++i) {
+                int x=16+i*154;
+                bool on=i==r->door, lit=g->p.windows&(1<<i);
+                touchBox(x,343,146,60,9,on?GOLD:0x486780,245);
+                touchBox(x+2,345,142,56,7,on?SELECTED:INK,244);
+                icon(x+18,357,32,g->p.lanterns&(1<<i) ? I_SPARK : I_LAMP,lit?GOLD:MUTED);
+                label(x+65,361,0,on?GOLD:CREAM,"%d",i+1);
+                if (lit) icon(x+101,360,24,I_CHECK,TEAL);
+                touchCell(x,343,146,60,TOUCH_BOUGH,i,0);
+                touchName(sites[BAKER+i].name);
+            }
+            touchBox(16,410,286,60,9,INK,236);
+            drawText(-159,428,0,GOLD,name,268);
+            touchButton(309,410,147,60,"Ride",A);
+            touchButton(463,410,161,60,"Step down",B);
+            return;
+        }
+#endif
         panel(41, 351, 558, 109);
         for (int i = 0; i < ROOT_HOUSES; i++) {
             int x = 199 + 64 * i;
@@ -239,10 +259,13 @@ void leafPanel(const Game *g) {
     } else if (r->state == FOLDED) {
         panel(99, 164, 442, 135);
         label(-320, 188, 1, GOLD, "Leaf ride paused");
-        label(-320, 247, 0, CREAM, "A   Resume       B   Return to the tree");
+        if (TOUCH_UI) {
+            touchButton(112,227,148,60,"Resume",A);
+            touchButton(267,227,261,60,"Return to the tree",B);
+        } else label(-320, 247, 0, CREAM, "A   Resume       B   Return to the tree");
     } else {
-        touchButton(270,20,100,48,"Pause",START);
-        touchButton(514,350,109,58,"Jump",Y);
+        touchButton(270,15,100,63,"Pause",START);
+        touchButton(TOUCH_MOVE_RIGHT ? 17:514,340,109,68,"Jump",Y);
         panel(16, 15, 237, 63);
         label(33, 22, 0, CREAM, "%s", name);
         rect(33, 54, 202, 9, 0x364c5a, 255);

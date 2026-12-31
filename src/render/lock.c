@@ -171,8 +171,8 @@ void pilotPanel(const Game *g) {
     label(425, 78, 0, CREAM, "To school post");
     icon(394, 109, 24, g->p.works & PURL_FREE ? I_CHECK : I_PAW, TEAL);
     label(425, 109, 0, TEAL, "%s", g->p.works & PURL_FREE ? "Otter freed" : "Otter at Den");
-    rect(395, 149, 213, 2, SELECTED, 255);
-    label(395, 161, 0, GOLD, "%s   /   Level %d", basins[which].name, 1 + lockLevel(state, which));
+    rect(395, TOUCH_UI ? 138:149, 213, 2, SELECTED, 255);
+    label(395, TOUCH_UI ? 145:161, 0, GOLD, "%s   /   Level %d", basins[which].name, 1 + lockLevel(state, which));
     const char *msg = "Sail between equal numbers. A turns a gold lift.";
     if (TOUCH_UI)
         msg = "Tap a neighbor at the same level. Tap your gold ring to lift.";
@@ -194,21 +194,21 @@ void pilotPanel(const Game *g) {
             msg = "Solid wall. Look for gates between the pools.";
             break;
         }
-    paragraph(msg, 395, 201, 214, CREAM);
+    paragraph(msg, TOUCH_UI?389:395, TOUCH_UI?172:201, TOUCH_UI?226:214, CREAM);
 #if defined(__APPLE__)
     if (TOUCH_UI) {
         if (done) {
-            touchButton(389,348,225,46,"Replay",X);
-            touchButton(389,401,225,49,"Leave",A);
+            touchButton(389,330,225,60,"Replay",X);
+            touchButton(389,395,225,60,"Leave",A);
         } else {
             if (v->help) {
-                rect(389,296,225,47,SELECTED,237);
-                drawText(399,307,0,GOLD,helpFor(lockHint(state)),149);
-                touchButton(556,296,58,47,"Hide",Y);
-            } else touchButton(389,296,225,47,"Show next move",Y);
-            touchButton(389,350,108,47,"Lift",A);
-            touchButton(504,350,110,47,"Reset",X);
-            touchButton(389,404,225,47,"Leave",B);
+                rect(389,265,225,60,SELECTED,237);
+                drawText(398,283,0,GOLD,helpFor(lockHint(state)),143);
+                touchButton(548,265,66,60,"Hide",Y);
+            } else touchButton(389,265,225,60,"Show next move",Y);
+            touchButton(389,330,108,60,"Lift",A);
+            touchButton(504,330,110,60,"Reset",X);
+            touchButton(389,395,225,60,"Leave",B);
         }
         return;
     }

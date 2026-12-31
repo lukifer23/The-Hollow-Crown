@@ -524,6 +524,28 @@ bool seaCamera(const Game *g) {
 }
 void potChoicePanel(const Game *g) {
     int area[POT_PLACES], n = potPlaces(&g->p, area);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        int height=84+64*n, top=(480-height)/2;
+        rect(0,0,640,480,INK,95);
+        panel(78,top,484,height);
+        label(100,top+22,1,GOLD,"Where to?");
+        touchButton(424,top+9,122,60,"Cancel",B);
+        for (int i=0;i<n;++i) {
+            int y=top+74+64*i;
+            bool on=i==g->row%n;
+            int shape=area[i]==STARLESS ? I_HOME : area[i]==DRIP_END ? I_BLOOM :
+                      area[i]==DAWDLE ? I_BELL : area[i]==TOPSY ? I_SPARK : area[i]==UM ? I_BOOK : I_PAW;
+            touchBox(94,y,452,60,10,on?SELECTED:0x253852,250);
+            icon(110,y+14,32,shape,on?GOLD:TEAL);
+            drawText(158,y+18,0,on?GOLD:CREAM,potPlaceName(area[i]),344);
+            icon(503,y+18,24,I_COMPASS,on?GOLD:MUTED);
+            touchRegion(94,y,452,60,i,A,0);
+            touchName(potPlaceName(area[i]));
+        }
+        return;
+    }
+#endif
     int top = 226 - 22 * n;
     panel(170, top, 300, 78 + 44 * n);
     label(-320, top + 14, 1, GOLD, "Where to?");

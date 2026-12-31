@@ -16,11 +16,12 @@ static void warning(const Game *g) {
     static const char *const side[] = {"Left", "Middle", "Right"};
     bool drop = r->stage == DROP_GLOVE;
     int to = w->target;
-    panel(12, 386, 616, 84);
+    int cueY=TOUCH_UI ? 380 : 396;
+    panel(12, cueY-10, 616, TOUCH_UI ? 110 : 84);
     if (r->stage == RESET_GLOVE)
-        label(-320, 396, 0, RUST, "%s valve shut. Try for the next one.", side[w->last]);
+        label(-320, cueY, 0, RUST, "%s valve shut. Try for the next one.", side[w->last]);
     else if (!gloveKnown(g))
-        label(-320, 396, 0, CREAM, "%s",
+        label(-320, cueY, 0, CREAM, "%s",
               w->mirror ? "Two hands   /   Watch for the ring" : "The hand draws back");
     else {
         bool thin = g->p.area == UPPER_GEAR && practiceOpen(&g->p);
@@ -33,7 +34,7 @@ static void warning(const Game *g) {
                              : drop && overGrate(g, to) ? (r->guard ? (TOUCH_UI ? "Hold Guard" : "Hold L") : (TOUCH_UI ? "Guard now!" : "L   Guard now!"))
                              : overGrate(g, to)         ? "Watch the hand"
                                                         : "Move into the ring";
-        label(-320, 396, 0, drop ? GOLD : CREAM, "%s valve   /   %s", side[to], action);
+        label(-320, cueY, 0, drop ? GOLD : CREAM, "%s valve   /   %s", side[to], action);
     }
     if (TOUCH_UI) {
         label(-320,438,0,TEAL,"Hold L1   Guard     B   Roll     Hold X   %s     A   Frost     Y   Glow     R   Grow     Start   Pause",

@@ -373,8 +373,12 @@ static void feet(int kind, float x, float y, float s, Color c) {
     }
 }
 static void footer(const Game *g, const char *keys) {
-    if (g->notice)
-        label(-320, 401, 0, GOLD, "%s", g->msg);
+    if (g->notice) {
+        if (TOUCH_UI) {
+            touchBox(40,10,560,40,8,INK,243);
+            drawText(-320,18,0,GOLD,g->msg,536);
+        } else label(-320,401,0,GOLD,"%s",g->msg);
+    }
     rect(16, 428, 608, 38, INK, 241);
     label(-320, 435, 0, CREAM, "%s", keys);
 }
@@ -517,7 +521,7 @@ static void bookPage(const Game *g) {
             label(x + 34, y + 3, 0, have ? CREAM : MUTED, "%s", have ? curios[k].name : "Still in a rock");
         }
         paragraph(n == CURIOS ? "All twelve. Burdock's put them in order of how much they like them. The frog's first."
-                              : "Two in each rock, and the second takes rank 2. Rocks are by the club, over the river, in Windmere, Bellwater, Blackroot and up on the Spine.", 48, 346, 544, TEAL);
+                              : "Two in each rock, and the second takes rank 2. Rocks are by the club, over the river, in Windmere, Bellwater, Blackroot and up on the Spine.", 48, TOUCH_UI?338:346, 544, TEAL);
     } else
         for (int k = 0; k < SPOORS; k++) {
             int y = 84 + 64 * k;

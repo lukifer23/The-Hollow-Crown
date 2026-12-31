@@ -57,8 +57,11 @@ static void timePage(const Game *g, const Save *p, int x) {
         icon(x + 149, 301, 32, I_SUN, GOLD);
         label(mid, 357, 0, MUTED, "Each traveler keeps a clock.");
     }
-    rect(x + 16, 425, 298, 1, GOLD, 110);
-    label(mid, 435, 0, CREAM, "X   Trips       B   Back");
+    rect(x + 16, TOUCH_UI ? 412 : 425, 298, 1, GOLD, 110);
+    if (TOUCH_UI) {
+        touchButton(x+8,411,154,60,"Trips",X);
+        touchButton(x+168,411,154,60,"Back",B);
+    } else label(mid, 435, 0, CREAM, "X   Trips       B   Back");
 }
 void travelsPanel(const Game *g) {
     bool shelf = g->page == TITLE;
@@ -73,7 +76,8 @@ void travelsPanel(const Game *g) {
                                         : "X  Time       B  Back";
     enum { LINES = 12, W = 330 };
     const bool both = p->again && journeyDone(p);
-    const int step = both ? 27 : 28;
+    const int step = TOUCH_UI ? (both ? 25 : 27) : (both ? 27 : 28);
+    const int last=TOUCH_UI ? 386 : (both ? 402 : 398);
     const int *t = p->travels;
     bool guess = ledgerGuessed(p);
     char value[LINES][32], name[NAME_LETTERS + 1];
@@ -116,16 +120,21 @@ void travelsPanel(const Game *g) {
     if (p->again) {
         char line[64];
         lightLine(p, line, sizeof line);
-        label(-x - W / 2, both ? 383 : 398, 0, TEAL, "%s", line);
+        label(-x - W / 2, both ? (TOUCH_UI ? 361 : 383) : last, 0, TEAL, "%s", line);
     }
     if (journeyDone(p)) {
         char line[80];
         newsLines(p, line, sizeof line);
-        label(-x - W / 2, both ? 402 : 398, 0, TEAL, "%s", line);
+        label(-x - W / 2, last, 0, TEAL, "%s", line);
     } else if (!p->again && guess)
-        label(-x - W / 2, 398, 0, MUTED, "~ best guess before day %d", t[LEDGER_SINCE] - 1);
-    rect(x + 16, 425, W - 32, 1, GOLD, 110);
-    label(-x - W / 2, 435, 0, CREAM, "%s", foot);
+        label(-x - W / 2, last, 0, MUTED, "~ best guess before day %d", t[LEDGER_SINCE] - 1);
+    rect(x + 16, TOUCH_UI ? 412 : 425, W - 32, 1, GOLD, 110);
+    if (TOUCH_UI && shelf) {
+        bool done=journeyDone(p);
+        touchButton(x+5,411,done?75:156,60,"Time",X);
+        if (done) touchButton(x+86,411,158,60,"Another dawn",A);
+        touchButton(x+(done?250:168),411,done?75:157,60,"Back",B);
+    } else label(-x - W / 2, 435, 0, CREAM, "%s", foot);
 }
 void penPanel(const Game *g) {
     touchReset();

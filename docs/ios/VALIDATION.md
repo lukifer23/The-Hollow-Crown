@@ -1240,3 +1240,40 @@ All four pages passed the 44-point audit. The cover-size `warmrock`
 route also passed at all four quality levels.
 [Captures](gallery/README.md#warm-rock-and-hop-hill) and
 [render costs](PERFORMANCE.md#warm-rock-nest-close-up).
+
+## River, books and Mirror Lake
+
+The December 31 compact replay at 812 × 375 points passed all 176 routes,
+129,964 screens and 130 page types with Metal validation. It inspected
+1,366,917 strings and 979,995 targets. It tested 417,091 actions, including
+8,395 holds and releases. The new strict check found no partial caption
+overlaps with the footer buttons. The separate reach report still found
+3,585 appearances under 44 points, down from 16,603 on the earlier
+layout. Repeated views count each time. Run the strict and reach reports
+separately. Keep testing timed activities and alternate actions by hand.
+
+* The river checks exit a partial board with progress intact. They open
+  the west and east cisterns in 10 and 9 turns with hints, check the
+  flow at the outlet and verify the experience and save flags.
+* The postal test tries an incorrect hole, then completes all six letters.
+  The teapot test checks cancellation, steering and arrival for six stops.
+  The leaf test selects all four branches, rides, jumps and pauses.
+* The book probes turn both ways, read an entry and scroll to the last
+  outing. The fish test selects all 20 entries. The cottage test changes
+  spots and pieces on both shelves and nooks. The title test cycles the
+  four gifts, selects the hold row and backs out before starting over.
+* The lake test checks the pier, exit and a complete solution. The
+  simulator version loads a normal traveler with eight stories and three
+  weapons from `playtime`. A recording stops at Yara's skates. The
+  simulator starts there with two verified banks in its own directory.
+
+```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testMirrorLake
+```
+
+Set `SIM_UDID` to the dedicated simulator. The Release cover test mixed
+eight strokes and two button taps, collected all three suns and confirmed
+the wind dragon objective after saving and reloading in 36.980 s. Guard
+skills, changing sides and the layout editor also passed. Total time
+was 225.567 s for four tests. See the
+[cover captures](gallery/README.md#skating-travel-and-the-river).

@@ -76,14 +76,14 @@ static void dial(const Game *g) {
         Color c = hold ? GOLD : CREAM;
 #if defined(__APPLE__)
         if (TOUCH_UI && !lit) {
-            int top = 107 + 49*i;
-            touchChoiceButton(319,top,63,45,"Left",TOUCH_DIAL,i,LEFT);
+            int top = 103 + 64*i;
+            touchChoiceButton(319,top,63,60,"Left",TOUCH_DIAL,i,LEFT);
             touchName(i ? "Short hand left" : "Long hand left");
-            touchChoiceButton(536,top,65,45,"Right",TOUCH_DIAL,i,RIGHT);
+            touchChoiceButton(536,top,65,60,"Right",TOUCH_DIAL,i,RIGHT);
             touchName(i ? "Short hand right" : "Long hand right");
-            touchBox(386,top,146,45,7,hold ? SELECTED : LEDGER_INK,248);
-            label(-459,top+10,0,c,"%s    %d",i ? "Short" : "Long",h ? h : 12);
-            touchCell(386,top,146,45,TOUCH_DIAL,i,0);
+            touchBox(386,top,146,60,7,hold ? SELECTED : LEDGER_INK,248);
+            label(-459,top+18,0,c,"%s    %d",i ? "Short" : "Long",h ? h : 12);
+            touchCell(386,top,146,60,TOUCH_DIAL,i,0);
             touchName(i ? "Select short hand" : "Select long hand");
         } else
 #endif
@@ -106,17 +106,19 @@ static void dial(const Game *g) {
         bottom("A or B   Step away");
         return;
     }
-    if (s->step) {
+    if (TOUCH_UI && s->step) {
+        label(326,232,0,TEAL,"Glow   %ds   /   Next turn",(s->step+59)/60);
+        touchButton(323,266,277,60,"End preview",R);
+    } else if (s->step) {
         label(333, 215, 0, TEAL, "Glow   %ds", (s->step + 59) / 60);
         paragraph(TOUCH_UI ? "Dots show one turn right." : "Dots show one turn right. R to end.", 333, 248, 258, CREAM);
-        touchButton(333,288,156,40,"End preview",R);
     } else {
         paragraph(knot & FAST_KNOT   ? "Mooring knot holds the other hand still."
                   : knot & SLIP_KNOT ? "Slip knot pulls the follower backwards."
                   : s->station       ? "Short pulls long twice. Long pulls short once."
                                      : "Short pulls both. Long turns alone.",
-                  333, 208, 258, TEAL);
-        if (glow)
+                  TOUCH_UI?323:333, TOUCH_UI?239:208, TOUCH_UI?278:258, TEAL);
+        if (glow && !TOUCH_UI)
             label(333, 292, 0, GOLD, "R   Glow preview");
     }
     panel(15, 342, 610, 70);
@@ -133,7 +135,7 @@ static void dial(const Game *g) {
     } else
         label(-320, 349, 0, GOLD, TOUCH_UI ? "Turn each hand to the star." : "Up/down   Pick hand      Left/right   Turn");
     label(-320, 378, 0, CREAM, "A   Test shadow     X   Reset");
-    bottom("Y   Hint       B   Step away");
+    bottom(TOUCH_UI && glow && !s->step ? "R   Glow preview     Y   Hint     B   Step away" : "Y   Hint       B   Step away");
 }
 
 static void glass(int x, const Sandbook *s, int i) {
@@ -180,23 +182,29 @@ static void water(const Game *g) {
             drop = (Point){x + (i ? 61 : -61), 169 + f * 99};
         rosette(6, drop, 7, 6, s->cooled ? CREAM : TEAL);
     }
-    label(325, 85, 0, TEAL, "L   Pick hint");
+    if (!TOUCH_UI) label(325, 85, 0, TEAL, "L   Pick hint");
     for (int i = 0; i < 3; i++) {
-        int y = 125 + 40 * i;
+        int y = TOUCH_UI ? 91+62*i:125+40*i;
         bool open = k & latch[i], ready = locks & latch[i];
-        touchCell(321,y-8,285,40,TOUCH_LATCH,i,0);
+        touchCell(321,y-18,285,60,TOUCH_LATCH,i,0);
         touchName(name[i]);
         if (s->station == i)
-            rect(321, y - 5, 285, 35, SELECTED, 255);
+            rect(321, TOUCH_UI ? y-18:y-5, 285, TOUCH_UI ? 60:35, SELECTED, 255);
         label(330, y, 0, ready ? GOLD : CREAM, "%s", name[i]);
         label(452, y, 0, ready ? GOLD : CREAM, "%s", what[i]);
         if (open)
             icon(566, y - 1, 21, I_CHECK, TEAL);
     }
-    if (handLearned(g->p.school, ICE_HAND))
+    if (TOUCH_UI && handLearned(g->p.school, ICE_HAND))
+        touchButton(321,261,136,60,s->cooled ? "Thaw":"Frost",R);
+    else if (handLearned(g->p.school, ICE_HAND))
         label(325, 246, 0, s->cooled ? TEAL : GOLD,
               s->cooled ? (TOUCH_UI ? "R   Thaw" : "Ice on     R thaw") : "R   Frost one cup");
-    if (k & SHORT_POUR)
+    if (TOUCH_UI) {
+        label(466,265,0,TEAL,"%s",k&SHORT_POUR?"Star won":s->turns<99?"Star at 6":"Empty both");
+        if (s->turns<99) label(466,292,0,MUTED,"Moves  %d",s->turns);
+        else label(466,292,0,MUTED,"to reset");
+    } else if (k & SHORT_POUR)
         label(325, 286, 0, TEAL, "Six moves   Won!");
     else if (s->turns < 99)
         label(325, 286, 0, MUTED, "Moves  %d    Star at 6", s->turns);
@@ -211,9 +219,9 @@ static void water(const Game *g) {
     else if (s->clue) {
         int hint = glassHint(s->glass, latch[s->station]);
         if (hint < 0)
-            label(-320, 341, 0, TEAL, "X   Catch the %s now.", name[s->station]);
+            label(-320, 341, 0, TEAL, TOUCH_UI ? "Catch the %s now." : "X   Catch the %s now.", name[s->station]);
         else if (s->cooled && hint % GLASS_MOVES == POUR_ACROSS)
-            label(-320, 341, 0, TEAL, "R   Thaw first for a full pour.");
+            label(-320, 341, 0, TEAL, TOUCH_UI ? "Thaw first for a full pour." : "R   Thaw first for a full pour.");
         else {
             const char *move[] = {"Fill", "Empty", "Pour from"};
             label(-320, 341, 0, TEAL, "%s the %s glass.", move[hint % GLASS_MOVES],
@@ -255,12 +263,12 @@ static void gardenChoice(const Sandbook *s) {
         return;
     }
     tablet("A minute for both shifts");
-    panel(24, 187, 592, 223);
+    panel(24, TOUCH_UI ? 165:187, 592, TOUCH_UI?245:223);
     for (int i = 0; i < 2; i++) {
-        int y = 205 + 47 * i;
+        int y = TOUCH_UI ? 193+63*i:205+47*i;
         if (s->pick == i)
-            rect(46, y - 4, 548, 37, SELECTED, 255);
-        touchCell(46,y-10,548,47,TOUCH_GARDEN,i,0);
+            rect(46, TOUCH_UI ? y-18:y-4, 548, TOUCH_UI ? 60:37, SELECTED, 255);
+        touchCell(46,y-18,548,60,TOUCH_GARDEN,i,0);
         touchName(i ? "Under the lamps" : "In the market");
         icon(69, y, 24, i ? I_LAMP : I_SUN, s->pick == i ? GOLD : MUTED);
         label(112, y, 0, s->pick == i ? GOLD : CREAM, "%s",

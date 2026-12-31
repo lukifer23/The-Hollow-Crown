@@ -552,6 +552,26 @@ void hillPanel(const Game *g) {
         nameText(petName(&g->p, BELLWING), name);
         panel(16, 12, 440, 54);
         label(32, 22, 1, GOLD, "How big is %s?", *name ? name : "Cinder");
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchBox(16,356,608,48,9,INK,236);
+            drawText(-320,368,0,CREAM,h->little ? "Just the size for a nest by the fire." :
+                     "Taller than the door! And there's still room by the fire.",584);
+            for (int i=0;i<2;++i) {
+                bool on=(i==h->little);
+                int x=i?16:126;
+                touchBox(x,410,104,60,9,on?GOLD:0x486780,250);
+                touchBox(x+2,412,100,56,8,on?SELECTED:INK,245);
+                label(-x-52,428,0,on?GOLD:CREAM,"%s",i?"Little":"Big");
+                touchCell(x,410,104,60,TOUCH_GROWTH,i,on?0:RIGHT);
+                touchName(i ? (on?"Little, selected":"Little") : (on?"Big, selected":"Big"));
+            }
+            touchButton(236,410,218,60,g->p.hop & STOOD_TALL && now!=h->little ?
+                        "Stay like that":"That's the one",A);
+            touchButton(460,410,164,60,"Not today",B);
+            return;
+        }
+#endif
         panel(16, 380, 608, 88);
         label(-320, 392, 1, h->little ? TEAL : GOLD, h->little ? "<   Little   >" : "<   Big   >");
         label(-320, 422, 0, CREAM, "%s", h->little ? "Just the size for a nest by the fire." : "Taller than the door! And there's still room by the fire.");
@@ -564,6 +584,20 @@ void hillPanel(const Game *g) {
     panel(456, 12, 168, 54);
     for (int k = 0; k < HOP_FLAPS; k++)
         icon(470 + 37 * k, 25, 28, I_SPARK, k < h->flaps ? TEAL : 0x3f3a5c);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const char *hint=h->air<240 ? "Catch the dandelion clocks. Warm air lifts you up, and it's free." :
+                        "The ones you've caught stay caught, however you land.";
+        touchBox(16,358,608,46,9,INK,237);
+        drawText(-320,369,0,g->notice?GOLD:CREAM,g->notice?g->msg:hint,584);
+        int x=TOUCH_MOVE_RIGHT ? 16 : 338, stick=TOUCH_MOVE_RIGHT?308:16;
+        touchBox(stick,410,316,60,9,INK,235);
+        label(-stick-158,428,0,CREAM,"%s",TOUCH_MOVE_RIGHT ? "Drag on the right to steer" : "Drag on the left to steer");
+        touchButton(x,410,152,60,"Flap",A);
+        touchButton(x+158,410,128,60,"Land",B);
+        return;
+    }
+#endif
     panel(16, 414, 608, 54);
     if (g->notice)
         label(-320, 420, 0, GOLD, "%s", g->msg);

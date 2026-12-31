@@ -83,7 +83,7 @@ DFTouchLayout dfHostLayout(void) {
                     (g.file.mode == FILE_DUEL || g.file.mode == FILE_CHASE);
     bool fishing = g.page == ANGLING && g.rod.mode != LANDED && g.rod.mode != SLIPPED;
     layout.analog = onActionFloor(&g) || crossing || riding ||
-                    (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || g.page == SKATING || fishing ||
+                    (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || fishing ||
                     (g.page == ROOT_RUN && (g.leaf.state == CARVING || g.leaf.state == MAP_OF_MARCH)) ||
                     g.page == SKY_LIFT || g.page == HILL_GLIDE || g.page == POT_FLIGHT ||
                     dfSteeringFlight(&g) ||
@@ -109,6 +109,7 @@ DFTouchLayout dfHostLayout(void) {
         case PAUSE: layout.screen = DFPause; break;
         case OPTIONS: layout.screen = DFOptions; break;
         case BAND_PAGE: layout.screen = DFBand; break;
+        case SKATING: layout.screen = DFSkate; break;
     }
     DFTouchLayout result = layout;
     result.x = paperLeft();

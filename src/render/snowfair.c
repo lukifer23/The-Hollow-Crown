@@ -905,7 +905,7 @@ void benchPanel(const Game *g) {
         rect(320 + 58, 366, 2, 20, TEAL, 255);
         rect(320 + (int)(194 * f->needle) - 4, 360, 8, 32, f->rest ? MUTED : fabsf(f->needle) < .3f ? TEAL : GOLD, 255);
         for (int i = 0; i < STROKES; i++)
-            label(-(170 + 100 * i), 400, 0, i + 1 < f->stroke ? TEAL : i + 1 == f->stroke ? GOLD : MUTED, "%s", beat[i]);
+            label(-(170 + 100 * i), TOUCH_UI ? 390 : 400, 0, i + 1 < f->stroke ? TEAL : i + 1 == f->stroke ? GOLD : MUTED, "%s", beat[i]);
         label(-320, 436, 0, CREAM, "A   When it's over the green       B   Put it back");
         return;
     }
@@ -921,6 +921,6 @@ void benchPanel(const Game *g) {
         }
     }
     if (g->notice)
-        label(-320, 404, 0, GOLD, "%s", g->msg);
+        label(-320, TOUCH_UI ? 391 : 404, 0, GOLD, "%s", g->msg);
     label(-320, 436, 0, CREAM, handMade(p, job) ? "Arrows   Look round       B   Leave" : "Arrows   Look round       A   Make it       B   Leave");
 }

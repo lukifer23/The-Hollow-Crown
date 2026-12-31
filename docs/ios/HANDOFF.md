@@ -47,6 +47,15 @@ controls, and new Warm Rock and Hop Hill panels. Use `wings` to check
 all five eggs, the three school sequences, the flyer picker and the
 four drawers. Watch the full fall after an incorrect label.
 
+The lake check loads a separate earned save with eight stories and
+three weapons. Run `testMirrorLake` with the same simulator script as
+Cradle Hall. The glide from the pier, the bottom row, and the route
+to Rime after a reload are the important views. The command replays
+also check both cisterns, every pigeonhole, the loft, both growth
+choices, the field guide, the fish book and the gift confirmation.
+For a mirrored control check, look at the wing, the teapot and the
+leaf ride as well as normal travel.
+
 For flight, steer hard on the movement side during a race. The destination
 must remain selected. Tap a destination arrow to change it. In the Sorting
 Office, test lamp selection and replies in either orientation. The

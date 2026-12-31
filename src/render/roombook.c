@@ -71,14 +71,23 @@ void roomPanel(const Game *g) {
     rect(0, 62, 640, 2, GOLD, 255);
     icon(22, 19, 28, bay ? I_HOME : I_LAMP, GOLD);
     label(59, 16, 1, CREAM, "%s", bay ? "Nooks" : "Shelves");
-    label(-320, 11, 0, GOLD, "<   %s   >", placeName(e->spot));
+    if (TOUCH_UI) drawText(-320,11,0,GOLD,placeName(e->spot),148);
+    else label(-320, 11, 0, GOLD, "<   %s   >", placeName(e->spot));
     int n = bay ? BAY_LAST - BAY_FIRST + 1 : EAST_GLASS - SILL_FIRST + 1;
     for (int k = 0; k < n; k++) {
         int slot = (bay ? BAY_FIRST : SILL_FIRST) + k, piece = onDisplay(p, slot);
         int x = 320 - n * 9 + k * 18;
         rect(x + 2, 42, 14, 7, slot == e->spot ? GOLD : piece ? TEAL : 0x52607b, 255);
     }
-    if (!e->confirm)
+    if (TOUCH_UI && !e->confirm) {
+        touchButton(488,2,134,60,bay?"Shelves":"Nooks",R);
+        touchButton(182,2,60,60,"<",LEFT);
+        touchName("Previous spot");
+        touchButton(398,2,60,60,">",RIGHT);
+        touchName("Next spot");
+        touchButton(488,149,134,60,"Prev piece",UP);
+        touchButton(488,215,134,60,"Next piece",DOWN);
+    } else if (!e->confirm)
         label(464, 20, 0, TEAL, "R1   %s", bay ? "Shelves" : "Nooks");
     roomPlan(g);
     panel(19, 305, 602, 162);
@@ -121,7 +130,7 @@ void roomPanel(const Game *g) {
             info = bay ? "An empty nook. Try a chair or a pet bed."
                        : "An empty shelf. Try a gift or a lamp.";
         else if (id == NIGHT_GLASS)
-            info = same ? "A   Look up and choose your favorite sky."
+            info = same ? (TOUCH_UI ? "Look up and choose your favorite sky." : "A   Look up and choose your favorite sky.")
                         : "A lantern from the old night press.";
         else if (id == BARLEY_BOX) {
             if (g->cart.songTime) {
@@ -220,13 +229,14 @@ void bedsidePanel(const Game *g) {
     label(491, 309, 0, MUTED, "Page   %d / %d", n, t.pages);
     paragraph(t.text, 40, 342, 560, CREAM);
     if (news)
-        label(40, 428, 0, GOLD, "Ask Orrin about the pie");
+        label(TOUCH_UI?-320:40,428,0,GOLD,TOUCH_UI?"Ask Orrin about the pie     Left   Back     B   Stand":"Ask Orrin about the pie");
     else if (gift && n == t.pages - 1)
         label(40, 428, 0, GOLD, "A   Read Orrin's note");
     else if (n < t.pages)
         label(40, 428, 0, TEAL, "A   Turn page");
     else
         label(40, 428, 0, GOLD, "The end");
+    if (TOUCH_UI && news) return;
     if (n > 1)
         label(321, 428, 0, TEAL, "Left   Back");
     label(478, 428, 0, TEAL, "B   Stand");

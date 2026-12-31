@@ -171,6 +171,29 @@ static void lampPanel(const Game *g) {
     if (p->nightlight)
         icon(386, 42, 27, I_CHECK, TEAL);
     label(-506, 43, 0, TEAL, "%s", p->nightlight ? "Quest complete" : "Hang one lamp");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        for (int n=IVI_PAGES;n<KINDS;++n) {
+            int y=93+(n-IVI_PAGES)*62;
+            bool have=sketched(p,n), sel=n==k;
+            const char *state=lit==n ? "Hanging" : have ? "Ready" : "Draw first";
+            touchBox(283,y,333,60,9,sel?GOLD:0x486780,255);
+            touchBox(285,y+2,329,56,7,sel?SELECTED:INK,245);
+            icon(295,y+17,26,lit==n ? I_LAMP:have?I_CHECK:I_PAW,have?GOLD:MUTED);
+            drawText(328,y+18,0,sel?GOLD:CREAM,kinds[n].name,169);
+            drawText(501,y+18,0,have?TEAL:MUTED,state,109);
+            touchRegion(283,y,333,60,n,0,0);
+            touchName(kinds[n].name);
+        }
+        panel(24,346,592,60);
+        paragraph(ready?pattern(p,k):kinds[k].habitat,38,350,562,CREAM);
+        touchBox(24,413,262,60,9,INK,236);
+        drawText(-155,431,0,TEAL,ready?(lit==k?"In Tor's window":"Ready to hang"):"Hold Guard near it",246);
+        touchButton(293,413,196,60,ready?(lit==k?"Keep lamp":"Hang lamp"):"Find animal",A);
+        touchButton(496,413,120,60,"Back",B);
+        return;
+    }
+#endif
     panel(283, 96, 333, 363);
     for (int n = IVI_PAGES; n < KINDS; n++) {
         int y = 111 + (n - IVI_PAGES) * 37;
@@ -236,24 +259,36 @@ void guidePanel(Game *g) {
         paragraph(g->p.riding ? "B to dismount first. Face it and hold L1 to draw."
                               : "Face it. Stand still and hold L1 to draw.",
                   306, 292, 287, GOLD);
-    if (found && i >= IVI_PAGES)
+    if (!TOUCH_UI && found && i >= IVI_PAGES)
         label(306, 338, 0, GOLD, "%s",
               g->p.area == FIELD ? "X   Call       Y   Find Ivi" : "X   Imitate the call");
-    rect(306, 368, 289, 2, GOLD, 119);
-    label(306, 377, 0, TEAL, "L2   Back to the book");
+    if (!TOUCH_UI) {
+        rect(306, 368, 289, 2, GOLD, 119);
+        label(306, 377, 0, TEAL, "L2   Back to the book");
+    }
     const char *action = i < IVI_PAGES && !g->p.softStep ? "Track quest"
                          : fieldPin(g) == i              ? "End trail"
                          : outside(g->p.area)            ? "Find animal"
                                                          : "Return";
-    label(306, 412, 0, CREAM, "A   %s     B   Back", action);
+    if (TOUCH_UI) {
+        if (found && i>=IVI_PAGES) {
+            bool call=g->p.area==FIELD;
+            touchButton(297,341,call?127:302,60,call?"Call":"Imitate the call",X);
+            if (call) touchButton(430,341,169,60,"Find Ivi",Y);
+        }
+        touchButton(24,412,235,60,"Back to the book",SPRINT);
+        touchButton(266,412,200,60,action,A);
+        touchButton(473,412,143,60,"Back",B);
+    } else label(306, 412, 0, CREAM, "A   %s     B   Back", action);
+    int top=TOUCH_UI?363:416;
     for (int n = 0; n < KINDS; n++) {
         int gap = 230 / (KINDS - 1);
         int x = 37 + n * gap;
-        rect(x, 416, gap - 2, 37, INK, 222);
+        rect(x, top, gap - 2, 37, INK, 222);
         if (n == i)
-            rect(x, 416, gap - 2, 3, GOLD, 255);
+            rect(x, top, gap - 2, 3, GOLD, 255);
         bool ink = sketched(&g->p, n);
-        icon(x + (gap - 26) / 2, 422, 25, ink ? I_CHECK : I_PAW, ink ? TEAL : MUTED);
+        icon(x + (gap - 26) / 2, top+6, 25, ink ? I_CHECK : I_PAW, ink ? TEAL : MUTED);
     }
 }
 void sketchView(const Game *g) {

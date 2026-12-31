@@ -160,11 +160,11 @@ static void served(const Game *g) {
         else
             snprintf(text, sizeof text, "%s! %s %s", d->name, d->eaten, d->does);
         if (g->notice) {
-            label(-320, 369, 0, GOLD, "%s", g->msg);
+            label(-320, TOUCH_UI ? 361 : 369, 0, GOLD, "%s", g->msg);
             if (old && old != c->which)
-                label(-320, 400, 0, CREAM, "%s replaces %s.", d->name, dishes[old].name);
+                label(-320, TOUCH_UI ? 387 : 400, 0, CREAM, "%s replaces %s.", d->name, dishes[old].name);
             else
-                label(-320, 400, 0, CREAM, "%s    /    %s", d->name, d->does);
+                label(-320, TOUCH_UI ? 387 : 400, 0, CREAM, "%s    /    %s", d->name, d->does);
         } else
             paragraph(text, 52, 361, 536, CREAM);
         char foot[90];
@@ -211,18 +211,18 @@ void stewPanel(const Game *g) {
     }
     int who, wanted = orderToday(p, &who), had = mealToday(p);
     if (g->notice)
-        label(-320, 368, 0, GOLD, "%s", g->msg);
+        label(-320, TOUCH_UI ? 361 : 368, 0, GOLD, "%s", g->msg);
     else if (panBook(g))
-        label(-320, 368, 0, GOLD, "%s", knowsDish(p, g->row + 1) ? "One pan. One meal for you." :
+        label(-320, TOUCH_UI ? 361 : 368, 0, GOLD, "%s", knowsDish(p, g->row + 1) ? "One pan. One meal for you." :
               "Learn this at the inn. Open the pot with Y.");
     else if (p->pot & ORDER_SENT)
-        label(-320, 368, 0, TEAL, "Nobody else is hungry until tomorrow");
+        label(-320, TOUCH_UI ? 361 : 368, 0, TEAL, "Nobody else is hungry until tomorrow");
     else
-        label(-320, 368, 0, GOLD, "%s would like %s   /   %d coins", hungry[who], dishes[wanted].name, dishes[wanted].coins);
+        label(-320, TOUCH_UI ? 361 : 368, 0, GOLD, "%s would like %s   /   %d coins", hungry[who], dishes[wanted].name, dishes[wanted].coins);
     if (had)
-        label(-320, 398, 0, TEAL, "Today: %s", dishes[had].does);
+        label(-320, TOUCH_UI ? 387 : 398, 0, TEAL, "Today: %s", dishes[had].does);
     else
-        label(-320, 398, 0, MUTED, "%s", c->page ? cookTitle(p) : "A dish does you good until sunrise");
+        label(-320, TOUCH_UI ? 387 : 398, 0, MUTED, "%s", c->page ? cookTitle(p) : "A dish does you good until sunrise");
     if (!c->page)
         label(-320, 432, 0, CREAM, home ? "X  Take out     Y  Stir     R1  Cookbook     B  Back"
                                        : "A  Put in    X  Take out    Y  Stir    R1  Cookbook    B  Back");

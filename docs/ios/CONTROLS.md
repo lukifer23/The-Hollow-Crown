@@ -230,11 +230,25 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
   its destination to swap them, two cards to turn a pair, or the column
   where an apple should fall. In the color book, select the furnishing,
   then tap a paint chip to try it.
+* At the cisterns, tap a pipe to rotate it. Hint moves the gold frame as
+  each section lines up. Keep + exit saves a partially solved board.
 * On Paper Lock, tap an adjacent basin to sail. Tap the boat's own gold
   ring to turn its lift, or use Lift. A wrong move explains the gate or
   water level. Show next move gives a hint and Hide closes it.
 * At the Eighth Window, use the two arrows beside a ring to turn it.
   Check the light tests your arrangement. Light the bird finishes it.
+* On Mirror Lake, swipe from anywhere on the ice or tap a direction.
+  A stroke lasts until a stop. Hint marks the path. Pier brings you
+  back to the start while keeping the suns. Leave also works mid-glide.
+* In the sorting office, tap a pigeonhole, match both stamp and wax,
+  then tap Post it. A mismatched letter comes back.
+* Tap a destination on the teapot's list to take off. Drag on the
+  movement side to steer. At Hop Hill use Flap or Land on the free side.
+  Tap Little or Big at the measuring post to see Cinder at that size.
+  Not today leaves Cinder as before.
+* In the loft, tap any of the four lamps to see the destination, then
+  Ride. Jump follows your action hand. Pause can resume a run or return
+  you to the tree.
 * Tap a quilt question or scroll through a speaker's topics. Tap the tea
   pattern or breakfast stamp to select it, then confirm the keepsake.
 * During a flight, drag on the left to steer and on the right to look.
@@ -266,6 +280,10 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
 * Tap either neighboring berth or the arrows to row the supper boat.
   Wait here skips a stroke. On the button boat tap a guest card, balance
   the boat with Spool left or Spool right, then tap Sail.
+* In the cottage, switch between Shelves and Nooks. The top arrows
+  change the spot. Prev piece and Next piece change the item. Swipe
+  sideways or vertically for the same choices. Review the move before
+  you save it.
 * In Room to grow, scroll to a project and tap it to see the cost and
   preview. Pay opens the confirmation. Wall and roof color arrows are
   available after buying paint.
@@ -336,3 +354,17 @@ commits the selected sentence in the riders' log.
 
 On the Grumbling Peak, count the beats between the flash and the thunder.
 Tap a number to select it. Say it submits the answer.
+
+## Reading and returning
+
+In the field guide, open the index and scroll or tap an entry. The
+arrows at the top switch sections. All sections shows Creatures and
+People. I spy opens the outings. In the fish book scroll through the
+list, tap a fish and select Show me for directions. The first and
+second groups of ten are also available directly.
+
+For a finished traveler, open Travels on the title screen, then Another
+dawn. Use the arrows to preview gifts. Begin another dawn shows the
+new slot and what comes along. The first tap selects the choice. Release
+and hold it again for two seconds to continue. Not yet returns to the
+gift preview. Not now returns to Travels.

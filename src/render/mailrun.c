@@ -218,10 +218,11 @@ static void logBook(const Game *g) {
         "I walked him to his door. When I came back the others had taken theirs down too. We went on foot, two at a time, till everybody was home.",
         "No answer from the air. We will look again in the morning."
     };
-    panel(16,301,608,167);
+    bool reading=TOUCH_UI && n->stage==NIGHT_LOG;
+    panel(16,reading ? 284:301,608,reading ? 184:167);
     if (n->stage == NIGHT_LOG) {
-        label(32,312,0,GOLD,"The first evening    /    %d of 4",n->page+1);
-        paragraph(entry[n->page],32,344,572,CREAM);
+        label(32,reading ? 295:312,0,GOLD,"The first evening    /    %d of 4",n->page+1);
+        paragraph(entry[n->page],32,reading ? 327:344,572,CREAM);
         if (TOUCH_UI && n->page) touchButton(55,411,155,62,"Previous",LEFT);
         if (TOUCH_UI) {
             touchButton(217,411,191,62,"Next",A);

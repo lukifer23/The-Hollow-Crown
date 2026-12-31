@@ -17,7 +17,8 @@
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
-                 self.invocation.selector==@selector(testCradleHall);
+                 self.invocation.selector==@selector(testCradleHall) ||
+                 self.invocation.selector==@selector(testMirrorLake);
     self.game.launchArguments = visitor
         ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
@@ -126,6 +127,42 @@
     [self capture:@"Guard Starweave"];
     [self button:@"Guard"];
     [self capture:@"Magic recovery"];
+}
+- (void)testMirrorLake {
+    [self tap:@"Continue"];
+    [self tap:@"Yara's skates"];
+    [self button:@"Hint"];
+    [self verifyPanelWithChoices:7];
+    [self capture:@"At the pier"];
+    [self tap:@"Hint"];
+    [self button:@"Hide"];
+    [self capture:@"First glide"];
+    // The puzzle has real stops. Mix taps with strokes from both sides
+    // and wait for the next direction to become available after each glide.
+    NSArray *path=@[@"Up",@"Down",@"Left",@"Up",@"Right",@"Down",@"Right",@"Up",@"Left",@"Up"];
+    for (NSUInteger i=0;i<path.count;++i) {
+        NSString *direction=path[i];
+        [self button:direction];
+        if (i==3 || i==6) {
+            [self tap:direction];
+        } else {
+            CGFloat dx=[direction isEqual:@"Right"]?1:[direction isEqual:@"Left"]?-1:0;
+            CGFloat dy=[direction isEqual:@"Down"]?1:[direction isEqual:@"Up"]?-1:0;
+            CGFloat x=i%2?.68:.32;
+            XCUICoordinate *from=[self.game coordinateWithNormalizedOffset:CGVectorMake(x,.48)];
+            XCUICoordinate *to=[self.game coordinateWithNormalizedOffset:CGVectorMake(x+.15*dx,.48+.2*dy)];
+            [from pressForDuration:.07 thenDragToCoordinate:to withVelocity:460 thenHoldForDuration:.12];
+        }
+    }
+    [self button:@"Pause"];
+    [self capture:@"Three suns"];
+    [self tap:@"Pause"];
+    [self tap:@"Save and return to title"];
+    [self tap:@"Continue"];
+    [self button:@"Yara's skates"];
+    XCUIElement *goal=self.game.staticTexts[@"crown.Objective"];
+    XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"wind dragon"],@"After reload %@",goal.label);
+    [self capture:@"Collected suns after reload"];
 }
 - (void)testCradleHall {
     [self tap:@"Continue"];

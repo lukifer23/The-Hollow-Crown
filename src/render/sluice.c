@@ -63,6 +63,16 @@ void sluicePanel(Game *g) {
         int mask = canalCode(side, state, j);
         bool live = flow.connected & (1 << j);
         elbow(x, y, mask, live, j == hot, g->poseTime);
+#if defined(__APPLE__)
+        if (TOUCH_UI && mask) {
+            char name[96];
+            snprintf(name,sizeof name,"Turn pipe, row %d, column %d, %s%s%s%s%s",j/4+1,j%4+1,
+                     live ? "flowing" : "dry",mask&FACING_N?", up":"",mask&FACING_E?", right":"",
+                     mask&FACING_S?", down":"",mask&FACING_W?", left":"");
+            touchCell(x-34,y-34,68,68,TOUCH_PIPE,j,A);
+            touchName(name);
+        }
+#endif
         if (outletMask(side) & (1 << j)) {
             bool lit = live && (mask & FACING_E);
             Color c = lit ? TEAL : 0xeaa950;
@@ -74,6 +84,23 @@ void sluicePanel(Game *g) {
     }
     int n = neededTurns(side, state, hot);
     bool clue = g->sluice.clue;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchButton(440,138,155,60,clue ? "Hide hint":"Hint",Y);
+        touchButton(440,205,155,60,"Keep + exit",B);
+        if (clue) {
+            label(-518,288,0,GOLD,"Gold pipe");
+            label(-518,316,0,CREAM,"%s",n==1?"Tap once":n==2?"Tap twice":"Tap 3 times");
+        } else {
+            label(-518,288,0,GOLD,"Gold frame");
+            label(-518,316,0,CREAM,"Last turn");
+        }
+        rect(45,370,550,2,0x495a70,255);
+        label(-320,388,0,TEAL,"Tap a pipe to turn it.");
+        label(-320,419,0,CREAM,"Water runs through the blue pipes.");
+        return;
+    }
+#endif
     int x = 443;
     label(x, 141, 0, TEAL, "A    Turn");
     label(x, 177, 0, CREAM, "Y    %s", clue ? "Hide hint" : "Hint");
@@ -93,9 +120,10 @@ void sluicePanel(Game *g) {
 void revealPanel(Game *g) {
     rect(0, 0, 640, 32, INK, 255);
     rect(0, 409, 640, 71, INK, 239);
-    label(-320, 419, 0, CREAM, "%s",
+    label(TOUCH_UI?36:-320, TOUCH_UI?432:419, 0, CREAM, "%s",
           g->reveal < 81    ? "The paddle wheel slows to a stop."
           : g->reveal < 164 ? "The river climbs."
                             : "Under the water, a door.");
-    label(-320, 448, 0, GOLD, "A    Skip");
+    if (TOUCH_UI) touchButton(472,415,144,60,"Skip",A);
+    else label(-320,448,0,GOLD,"A    Skip");
 }

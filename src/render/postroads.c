@@ -305,6 +305,17 @@ void sortPanel(const Game *g) {
         const int x = 24 + 100 * n, own = holeOrder[n];
         const bool here = n == s->hole;
         panel(x, 86, 92, 132);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            static const char *const motifs[OLD_LETTERS]={"spark","leaf","tea","bell","lamp","paw"};
+            static const char *const colors[POST_COLORS]={"red","blue","gold"};
+            char name[96];
+            snprintf(name,sizeof name,"%s wax, %s%s%s",colors[oldLetters[own].wax],motifs[own],
+                     s->sorted>>own&1 ? ", delivered":"",here?", selected":"");
+            touchCell(x,86,92,132,TOUCH_HOLE,n,0);
+            touchName(name);
+        }
+#endif
         if (here)
             rect(x + 4, 90, 84, 124, 0x3f5f90, 255);
         rect(x + 14, 100, 64, 12, waxes[oldLetters[own].wax], 255);
@@ -319,6 +330,15 @@ void sortPanel(const Game *g) {
     icon(366 + dx, 254, 56, stamps[i], 0x5a4030);
     for (int k = 0; k < 3; k++)
         rect(214 + dx, 262 + 14 * k, 120 - 26 * k, 4, 0xb9a888, 255);
+    if (TOUCH_UI) {
+        touchBox(16,368,608,42,9,INK,239);
+        label(-320,377,0,GOLD,"%s",oldLetters[i].to);
+        touchBox(16,416,332,60,9,INK,239);
+        drawText(-182,434,0,CREAM,s->back ? "Try a different pigeonhole." : "Match the wax and stamp.",314);
+        touchButton(354,416,144,60,"Post it",A);
+        touchButton(504,416,120,60,"Later",B);
+        return;
+    }
     panel(16, 380, 608, 88);
     label(-320, 392, 0, GOLD, "%s", oldLetters[i].to);
     label(-320, 418, 0, CREAM, "%s", s->back ? "Pop! Out it comes again. That one isn't it." : "Which pigeonhole? Match the color AND the picture.");

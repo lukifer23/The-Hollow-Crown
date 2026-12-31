@@ -488,3 +488,16 @@ close-up leaves room for a label to fall in front of the handle.
 |---|---|
 | ![Five nest items](metal-egg.jpg) | ![Mind the Curtains](metal-lesson.jpg) |
 | ![Cinder on Hop Hill](metal-pick-flyer.jpg) | ![The wrong tag falls](metal-drawer-fall.jpg) |
+
+## Skating, travel and the river
+
+The cover simulator shows the whole ice board between the header and
+buttons. The next picture follows the last sun. The combat pair shows
+the ordinary and mirrored layouts, including the optional icons-only
+setting. The last two pictures use a compact Metal replay.
+
+| Mirror Lake | Return to the pier |
+|---|---|
+| ![A hint points up the lake](sim-cover-first-glide.jpg) | ![Three suns collected](sim-cover-three-suns.jpg) |
+| ![Guard and Starweave](sim-cover-guard-starweave.jpg) | ![Stick on the right, icons enlarged](sim-cover-right-stick-travel.jpg) |
+| ![West cistern before the first turn](metal-cistern.jpg) | ![All six pigeonholes](metal-sorting.jpg) |

@@ -52,7 +52,7 @@ static void weighingIn(const Game *g) {
         panel(339, 14, 287, 64);
         label(-482, 32, 0, CREAM, "Last passenger");
     }
-    panel(14, 361, 612, 107);
+    panel(14, TOUCH_UI ? 354 : 361, 612, TOUCH_UI ? 120 : 107);
     if (b->mode == CAST_OFF) {
         label(-320, 379, 0, CREAM, "%s",
               b->age < TIE_OFF     ? "All aboard!"
@@ -66,25 +66,25 @@ static void weighingIn(const Game *g) {
         if (!last) {
             touchCell(339,14,287,64,TOUCH_ACTION,0,DOWN);
             touchName("Next guest");
-            touchButton(339,85,140,44,"Prev guest",UP);
-            touchButton(486,85,140,44,"Next guest",DOWN);
+            touchButton(339,85,140,60,"Prev guest",UP);
+            touchButton(486,85,140,60,"Next guest",DOWN);
         }
-        touchButton(14,307,143,47,"Spool left",LEFT);
-        touchButton(483,307,143,47,"Spool right",RIGHT);
+        touchButton(14,287,143,60,"Spool left",LEFT);
+        touchButton(483,287,143,60,"Spool right",RIGHT);
     }
 #endif
     const char *cue = lean == 0 ? "Level!" : lean > 0 ? "Right side low" : "Left side low";
     bool cup = b->wet && (b->pilot == TEACAKE || b->guest == TEACAKE);
-    label(-320, 370, 0, GOLD, "%s%s", cue, cup ? "    /    Rain adds one pack to the cup" : "");
+    label(-320, TOUCH_UI ? 360 : 370, 0, GOLD, "%s%s", cue, cup ? "    /    Rain adds one pack to the cup" : "");
     if (lean && (b->hint || b->lean || g->p.guideChoice == GUIDE_HAND)) {
         int steps = lean > 0 ? lean : -lean;
-        label(-320, 401, 0, CREAM, TOUCH_UI ? "Tap %s   /   %d %s" : "Press %s   /   %d %s",
+        label(-320, TOUCH_UI ? 386 : 401, 0, CREAM, TOUCH_UI ? "Tap %s   /   %d %s" : "Press %s   /   %d %s",
               TOUCH_UI ? (lean > 0 ? "Spool left" : "Spool right") : (lean > 0 ? "Left" : "Right"), steps,
               steps == 1 ? "notch" : "notches");
     } else if (b->hint)
-        label(-320, 401, 0, CREAM, "One pack weighs one notch.");
+        label(-320, TOUCH_UI ? 386 : 401, 0, CREAM, "One pack weighs one notch.");
     else
-        label(-320, 401, 0, CREAM, "%s",
+        label(-320, TOUCH_UI ? 386 : 401, 0, CREAM, "%s",
               last ? "Left / Right   Slide the spool"
                    : "Up / Down   Guest      Left / Right   Spool");
     label(-320, 434, 0, GOLD, "A   Sail     Y   Help     B   Leave");

@@ -258,6 +258,43 @@ void fishBook(const Game *g) {
     int k = g->row, best = fishBest(p, k);
     const Fish *f = fishes + k;
     char line[96];
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        int first=touchList(k,FISH_KINDS,4,k-1);
+        appleDisplay.list.pitch=60;
+        panel(16,12,264,291);
+        icon(28,21,26,I_FISH,TEAL);
+        label(62,21,1,GOLD,"Fish");
+        label(163,27,0,TEAL,"%d of %d",fishKnown(p),FISH_KINDS);
+        for (int i=0;i<4;++i) {
+            int n=first+i,y=59+60*i,cm=fishBest(p,n);
+            const char *name=cm ? fishes[n].name : "Unknown";
+            touchBox(22,y+1,246,58,7,n==k ? SELECTED:0x1c2c42,242);
+            icon(30,y+17,26,I_FISH,cm ? TEAL:MUTED);
+            drawText(64,y+18,0,n==k?GOLD:cm?CREAM:MUTED,name,cm?155:190);
+            if (cm) label(224,y+18,0,TEAL,"%d",cm);
+            touchRegion(22,y,246,60,n,0,0);
+            char tag[80];
+            snprintf(tag,sizeof tag,"%d. %s%s",n+1,name,n==k?", selected":"");
+            touchName(tag);
+        }
+        rect(271,60,4,238,SELECTED,255);
+        rect(271,60+first*238/FISH_KINDS,4,4*238/FISH_KINDS,GOLD,255);
+        panel(16,308,608,96);
+        label(32,313,1,best?GOLD:MUTED,"%s",best?f->name:"Not yet");
+        if (best) label(336,318,0,TEAL,"%d cm",best);
+        if (p->year&YEAR_TURNS)
+            label(425,318,0,plump(p,k)?GOLD:MUTED,"Biggest in %s",seasonNames[fishSeason(k)]);
+        drawText(32,350,0,CREAM,best?f->landed:f->hint,576);
+        const char *advice=g->notice ? g->msg : !best ? fishWhen(p,k,line,sizeof line) :
+                           k<OLD_FISH ? "Good with honey, or in soup" : "In your tank, and very happy";
+        drawText(32,375,0,g->notice?GOLD:best?MUTED:TEAL,advice,576);
+        touchButton(16,411,176,60,k<FISH_KINDS/2 ? "Next ten":"First ten",R);
+        touchButton(199,411,232,60,"Show me",A);
+        touchButton(438,411,186,60,"Back",B);
+        return;
+    }
+#endif
     panel(16, 12, 262, 322);
     icon(28, 21, 26, I_FISH, TEAL);
     label(62, 24, 1, GOLD, "Fish");

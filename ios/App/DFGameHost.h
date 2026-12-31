@@ -36,7 +36,7 @@ const void *dfHostGame(void);
 int dfHostReady(void);
 const char *dfHostError(void);
 int dfHostPage(void);
-enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand };
+enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand, DFSkate };
 typedef struct {
     int screen, context, row, target;
     int armed, home, titleSettings, zoom, analog, rotatable, preview, lesson, scrollable;

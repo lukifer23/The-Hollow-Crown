@@ -325,16 +325,25 @@ void personalGuide(const Game *g) {
     panel(23, 12, 594, 456);
     label(-320, 27, 1, GOLD, "My guide");
     label(-320, 71, 0, CREAM, "For this traveler only. Same rewards.");
-    for (int i = 0; i < GUIDE_CHOICES; i++) {
+    int rows=TOUCH_UI ? 3:GUIDE_CHOICES, pitch=TOUCH_UI ? 65:37;
+    int first=TOUCH_UI ? touchList(g->guideRow,GUIDE_CHOICES,rows,g->guideRow-1) : 0;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        appleDisplay.list.pitch=pitch;
+        rect(590,106+first*195/GUIDE_CHOICES,4,rows*195/GUIDE_CHOICES,TEAL,255);
+    }
+#endif
+    for (int i = first; i < first+rows; i++) {
         bool hot = i == g->guideRow, current = (unsigned)i == g->p.guideChoice;
-        int y = 106 + 37 * i;
-        touchCell(54, y, 532, 37, TOUCH_GUIDE, i, 0);
+        int y = 106 + pitch * (i-first);
+        touchCell(54, y, 532, pitch, TOUCH_GUIDE, i, 0);
         touchName(guideName(i));
         if (hot) {
-            rect(54, y, 532, 34, 0x2e6065, 255);
-            rect(54, y, 4, 34, GOLD, 255);
-            label(69, y + 5, 0, GOLD, ">");
+            rect(54, y, 532, pitch-3, 0x2e6065, 255);
+            rect(54, y, 4, pitch-3, GOLD, 255);
+            label(69, y+5+(pitch-37)/2, 0, GOLD, ">");
         }
+        y+=(pitch-37)/2;
         label(95, y + 5, 0, hot ? GOLD : CREAM, "%s", guideName(i));
         if (!i)
             label(310, y + 5, 0, TEAL, "%s", !g->opt.guide ? "Off" : g->opt.trail ? "On with lights" : "On");

@@ -331,17 +331,18 @@ static void chamber(const Game *g) {
     if (w->duration > 0)
         rect(218, 51, 385 * (w->duration - w->age) / w->duration, 7,
              live ? paint[w->hand] : RUST, 255);
-    panel(9, 401, 622, 72);
-    mark(34, 420, open ? I_HAMMER : emblem[w->hand], paint[w->hand]);
-    label(56, 408, 0, w->message ? GOLD : CREAM, "%s",
+    int base=TOUCH_UI ? 374 : 401;
+    panel(9, base, 622, 473-base);
+    mark(34, base+19, open ? I_HAMMER : emblem[w->hand], paint[w->hand]);
+    label(56, base+7, 0, w->message ? GOLD : CREAM, "%s",
           w->message ? whorlMessage(w) : note);
     int hand = cuffHand(g->p.school);
-    rect(483, 414, 109, 9, 0x412e3d, 255);
+    rect(483, base+13, 109, 9, 0x412e3d, 255);
     if (w->energy)
-        rect(483, 414, w->energy * 109 / 100, 9, w->energy > 24 ? TEAL : RUST, 255);
+        rect(483, base+13, w->energy * 109 / 100, 9, w->energy > 24 ? TEAL : RUST, 255);
     if (hand >= 0) {
-        mark(610, 421, emblem[hand], w->rune ? MUTED : paint[hand]);
-        rect(483, 428, (CUFF_DELAY - w->rune) * 109 / CUFF_DELAY, 4, paint[hand], 255);
+        mark(610, base+20, emblem[hand], w->rune ? MUTED : paint[hand]);
+        rect(483, base+27, (CUFF_DELAY - w->rune) * 109 / CUFF_DELAY, 4, paint[hand], 255);
     }
     label(-320,439,0,CREAM,"%s",TOUCH_UI ? "B   Dodge    Hold L1   Guard    A   Frost    Y   Glow    R   Grow    X   Strike    Start   Rest" :
                                             "B   Dodge     L1   Guard     X   Strike     Start   Rest");

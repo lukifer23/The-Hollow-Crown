@@ -139,6 +139,15 @@ def inspect(frame):
         if min(w,h) < minimum:
             yield "under-44pt", f"{w}x{h} needs {minimum} for {s}"
         if kind in (0,17):
+            # Touch footers can hide the last line even if the button
+            # centers and every glyph individually pass the safe-area test.
+            if y >= 393 and h >= 46:
+                for u, v, a, b, caption in texts:
+                    if v+b <= y+3 or v >= y+h-3 or u+a <= x+3 or u >= x+w-3:
+                        continue
+                    if caption == s or (x-2 <= u and u+a <= x+w+2 and y-2 <= v and v+b <= y+h+2):
+                        continue
+                    yield "caption-covered", f"{caption!r} at {u},{v} under {s!r} at {x},{y}"
             for u, v, a, b, other, _, _, title in hits[i+1:]:
                 if other in (0,17) and min(x+w,u+a)-max(x,u) > 3 and min(y+h,v+b)-max(y,v) > 3:
                     yield "actions-overlap", f"{s!r} {title!r} at {x},{y} and {u},{v}"
@@ -188,7 +197,7 @@ def run(args):
         missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
         if missing:
             print(f"Missing routes {sorted(missing)}", file=sys.stderr)
-        if missing or any(issues[k] for k in ("legend", "actions-overlap", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
+        if missing or any(issues[k] for k in ("legend", "actions-overlap", "caption-covered", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
             return 1
     return 0
 

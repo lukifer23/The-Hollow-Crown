@@ -704,6 +704,15 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         break;
     case MenuTap: {
         if (distance < 10) break;
+        if (_layout.screen==DFSkate) {
+            // One stroke starts one glide. Leave buttons to normal lift-to-tap.
+            if (distance>=18) {
+                if (!c.hit) dfTouchTap(fabs(dx)>fabs(dy) ? (dx>0?DF_BIT_RIGHT:DF_BIT_LEFT) :
+                                                             (dy>0?DF_BIT_DOWN:DF_BIT_UP));
+                c.action=Ignored;
+            }
+            break;
+        }
         if (_layout.screen == DFPlay || _layout.screen == DFReel) {
             c.action = Ignored;
             break;

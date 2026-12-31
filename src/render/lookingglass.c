@@ -309,8 +309,8 @@ void showPortrait(const Game *g) {
                 hitBreakdown(p);
             else
                 tryStyle(p, q->study - 2);
-            label(29, 414, 0, TEAL, "%s", q->spare ? "Spare roll" : p == &g->p ? "In hand" : "Trying on");
-            label(265, 414, 0, GOLD, "Hit and styles    %d / %d", q->study, FIELD_STYLES + 1);
+            label(29, TOUCH_UI ? 388 : 414, 0, TEAL, "%s", q->spare ? "Spare roll" : p == &g->p ? "In hand" : "Trying on");
+            label(265, TOUCH_UI ? 388 : 414, 0, GOLD, "Hit and styles    %d / %d", q->study, FIELD_STYLES + 1);
             label(-320, 441, 0, MUTED, "Up / Down   Read      Right stick   Turn      B   Back");
             return;
         }
@@ -342,7 +342,7 @@ void showPortrait(const Game *g) {
         break;
     }
     if (TOUCH_UI && !q->confirm) {
-        label(-320,414,0,GOLD,"%s",action);
+        label(-320,388,0,GOLD,"%s",action);
         if (g->p.spare) label(-320,414,0,TEAL,q->spare ? "Y   Close spare" : "Y   See spare");
         label(-320,441,0,MUTED,q->tab == PORTRAIT_GEAR ?
               "L2   Hit and styles    X   Spare roll    B   Back" : "X   Spare roll    B   Back");

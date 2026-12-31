@@ -128,19 +128,20 @@ static bool puzzleTap(Game *play, enum TouchTarget kind, int value, int key) {
         if (!dfHostMenuItem(i,&item) || !dfHostTap(item.x+.5*item.w,item.y+.5*item.h)) return false;
         Cmd tap = dfInputBuild(play,1);
         dfNavApply(play,&tap);
-        if (tap.hit != (unsigned)key) return false;
+        if (tap.hit != (kind==TOUCH_HOLD?0:(unsigned)key)) return false;
         step(play,tap);
         return true;
     }
     return false;
 }
+static bool activityControls(const char *name);
 static bool deliverLetter(Game *play) {
     int moves = 0;
     while (play->p.skiff % POOLS != POST_POOL) {
         for (int i=0;i<14;++i) step(play,(Cmd){0});
         int start = play->p.skiff, key = lockHint(start), motion;
         int next = tryLock(start,key,&motion);
-        if (++moves > PILOT_STATES || next == start || !renderTurn(play) ||
+        if (++moves > PILOT_STATES || next == start || !renderTurn(play) || !activityControls("lock") ||
             !puzzleTap(play,TOUCH_ACTION,next%POOLS,key) || play->p.skiff != next) return false;
     }
     if (!(play->p.works & POST_DELIVERED) || !renderTurn(play) ||
@@ -151,7 +152,7 @@ static bool deliverLetter(Game *play) {
 static bool lightWindow(Game *play) {
     int moves = 0;
     while (!(play->p.lark & EIGHTH_LIGHT)) {
-        if (!renderTurn(play) || ++moves > SHUTTERS*PANES+1) return false;
+        if (!renderTurn(play) || !activityControls("window") || ++moves > SHUTTERS*PANES+1) return false;
         int ring = litRings(&play->p);
         if (ring == SHUTTERS) {
             if (!puzzleTap(play,TOUCH_ACTION,0,A)) return false;
@@ -312,7 +313,7 @@ static bool turnDial(Game *play) {
     Sandbook *s = &play->sand;
     int hand, d, taps = 0;
     while ((d = shadeHint(s->hand,s->station,play->p.tallrain,&hand))) {
-        if (++taps > 2*SHADE_HOURS || !renderTurn(play) ||
+        if (++taps > 2*SHADE_HOURS || !renderTurn(play) || !activityControls("clock") ||
             !puzzleTap(play,TOUCH_DIAL,hand,d<0 ? LEFT : RIGHT) || s->pick != hand) return false;
     }
     if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) ||
@@ -326,7 +327,7 @@ static bool pourGlasses(Game *play) {
     const unsigned locks[] = {LATCH_FOUR,LATCH_TWO,LATCH_ONE};
     const int keys[] = {UP,DOWN,A};
     for (int i=0; i<3; ++i) {
-        if (!renderTurn(play) || !puzzleTap(play,TOUCH_LATCH,i,0) || !s->clue || s->station != i)
+        if (!renderTurn(play) || !activityControls("water") || !puzzleTap(play,TOUCH_LATCH,i,0) || !s->clue || s->station != i)
             return false;
         int move;
         while ((move = glassHint(s->glass,locks[i])) >= 0) {
@@ -1264,6 +1265,192 @@ static bool celebrate(Game *play) {
     puts("PASS all three birthdays, pencil marks, wind, both boat weights and gifts");
     return true;
 }
+static bool fishRead, redecorated, leafRides, giftPreview, guideRead;
+static bool scrollSteps(Game *p,int rows) {
+    if (!renderTurn(p) || !activityControls("scroll") || !dfHostLayout().scrollable) return false;
+    while (rows) {
+        int count=rows<0?-1:1;
+        dfNavScroll(0,count);
+        Cmd c={0};
+        dfNavApply(p,&c);
+        step(p,c);
+        rows-=count;
+    }
+    return true;
+}
+static bool fishList(Game *p) {
+    dfNavCancel();
+    if (!scrollSteps(p,-p->row) || p->row) return false;
+    for (int i=0;i<FISH_KINDS;++i) {
+        if (i && !scrollSteps(p,1)) return false;
+        int j=i+1<FISH_KINDS?i+1:i-1;
+        if (!panelTap(p,TOUCH_ROW,j,0) || p->row!=j ||
+            !panelTap(p,TOUCH_ROW,i,0) || p->row!=i) return false;
+    }
+    if (!panelTap(p,TOUCH_ACTION,0,R) || p->row!=FISH_KINDS/2-1 ||
+        !panelTap(p,TOUCH_ACTION,0,B) || p->page!=PLAY) return false;
+    puts("PASS fish book, swiped and selected every entry and changed pages");
+    return true;
+}
+static bool previewRoom(Game *p) {
+    dfNavCancel();
+    if (!panelTap(p,TOUCH_ACTION,0,R) || !panelTap(p,TOUCH_ACTION,0,R)) return false;
+    for (int pass=0;pass<2;++pass) {
+        int first=p->room.spot;
+        if (!panelTap(p,TOUCH_ACTION,0,RIGHT) || p->room.spot==first ||
+            !panelTap(p,TOUCH_ACTION,0,LEFT) || p->room.spot!=first) return false;
+        int piece=p->room.choice;
+        if (!panelTap(p,TOUCH_ACTION,0,DOWN) || p->room.choice==piece ||
+            !panelTap(p,TOUCH_ACTION,0,UP) || p->room.choice!=piece ||
+            !panelTap(p,TOUCH_ACTION,0,R) || (p->room.spot>=BAY_FIRST)==(first>=BAY_FIRST)) return false;
+    }
+    puts("PASS previewed two spots and changed furniture both ways on shelves and in nooks");
+    return true;
+}
+static bool tryLeaves(Game *p) {
+    dfNavCancel();
+    for (int i=0;i<ROOT_HOUSES;++i)
+        if (!panelTap(p,TOUCH_BOUGH,i,0) || p->leaf.door!=i || p->leaf.state!=LOFT) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,A) || p->leaf.state!=CARVING ||
+        !panelTap(p,TOUCH_ACTION,0,Y) || p->leaf.vertical<=0 ||
+        !panelTap(p,TOUCH_ACTION,0,START) || p->leaf.state!=FOLDED ||
+        !panelTap(p,TOUCH_ACTION,0,A) || p->leaf.state!=CARVING ||
+        !panelTap(p,TOUCH_ACTION,0,START) || !panelTap(p,TOUCH_ACTION,0,B) || p->page!=PLAY)
+        return false;
+    puts("PASS four branches, ride, jump, pause, resume and return to the tree");
+    return true;
+}
+static bool dawnPreview(Game *p) {
+    dfNavCancel();
+    int first=p->shelf.souvenir, slot=p->slot;
+    for (int i=1;i<=SOUVENIRS;++i)
+        if (!panelTap(p,TOUCH_ROW,0,RIGHT) || p->shelf.souvenir!=(first+i)%SOUVENIRS) return false;
+    if (!panelTap(p,TOUCH_ROW,0,LEFT) || !panelTap(p,TOUCH_ROW,0,A) || p->shelf.souvenir!=first ||
+        !panelTap(p,TOUCH_ROW,1,A) || p->shelf.mode!=SHELF_SURE ||
+        !panelTap(p,TOUCH_HOLD,1,A) || p->shelf.mode!=SHELF_SURE || p->shelf.hold ||
+        !panelTap(p,TOUCH_ROW,0,A) || p->shelf.mode!=SHELF_DAWN ||
+        !panelTap(p,TOUCH_ROW,2,A) || p->shelf.mode!=SHELF_TRAVELS || p->slot!=slot) return false;
+    puts("PASS Another dawn, all four gifts, selection alone cannot start, canceled both confirmations");
+    return true;
+}
+static bool readGuide(Game *p) {
+    dfNavCancel();
+    int group=folio[p->row].group;
+    if (!panelTap(p,TOUCH_ACTION,0,R) || folio[p->row].group==group ||
+        !panelTap(p,TOUCH_ACTION,0,L) || folio[p->row].group!=group ||
+        !panelTap(p,TOUCH_ROW,p->row,A) || p->folioView!=LEAF_PAGE ||
+        !panelTap(p,TOUCH_ACTION,0,DOWN) || p->folioView!=LEAF_INDEX ||
+        !panelTap(p,TOUCH_ACTION,0,Y) || p->folioView!=LEAF_SECTIONS ||
+        !panelTap(p,TOUCH_ACTION,0,X) || p->folioView!=LEAF_SPY ||
+        !scrollSteps(p,OUTINGS-1) || p->spying!=OUTINGS-1 ||
+        !panelTap(p,TOUCH_SPY,OUTINGS-2,0) || p->spying!=OUTINGS-2 ||
+        !panelTap(p,TOUCH_ACTION,0,B) || p->folioView!=LEAF_SECTIONS) return false;
+    puts("PASS field guide, both page turns, read, return to index, sections, I spy, last outing and back");
+    return true;
+}
+static bool flowed[2], sortedPost, sizedCinder, skated;
+static bool runCistern(const Game *start,Game *p) {
+    int side=start->sluice.bank, flag=side ? EAST_FLOW : WEST_FLOW;
+    int *code=side ? &p->p.eastPipe : &p->p.westPipe;
+    *p=*start;
+    dfNavCancel();
+    int tile=advice(side,*code), first=turnPipe(*code,tile);
+    if (!panelTap(p,TOUCH_PIPE,tile,A) || *code!=first || p->sluice.cursor!=tile ||
+        !panelTap(p,TOUCH_ACTION,0,B) || *code!=first || p->page!=PLAY || !p->save ||
+        !valid(&p->p)) return false;
+    *p=*start;
+    dfNavCancel();
+    if (!panelTap(p,TOUCH_ACTION,0,Y) || !p->sluice.clue) return false;
+    int turns=0;
+    while (p->page==SLUICE) {
+        tile=p->sluice.cursor;
+        int next=turnPipe(*code,tile);
+        if (++turns>3*PIPE_COUNT || !panelTap(p,TOUCH_PIPE,tile,A) || *code!=next) return false;
+    }
+    if (p->page!=PLAY || !(p->p.mill&flag) || !p->save || !valid(&p->p) ||
+        !sendWater(side,*code).opens || p->p.xp!=start->p.xp+15) return false;
+    printf("PASS %s cistern, keep, hint, %d turns, flowing and rewarded\n",side?"east":"west",turns);
+    return true;
+}
+static bool runLetters(Game *p) {
+    dfNavCancel();
+    int wrong=holeOrder[1] ? 1 : 2;
+    if (!panelTap(p,TOUCH_HOLE,wrong,0) || p->post.hole!=wrong ||
+        !panelTap(p,TOUCH_ACTION,0,A) || !p->post.back || p->post.sorted) return false;
+    for (int i=0;i<OLD_LETTERS;++i) {
+        int slot=0;
+        while (slot<OLD_LETTERS && holeOrder[slot]!=i) ++slot;
+        if (!panelTap(p,TOUCH_HOLE,slot,0) || p->post.hole!=slot || p->post.back ||
+            p->post.letter!=i || !panelTap(p,TOUCH_ACTION,0,A) ||
+            p->post.letter!=i+1 || !(p->post.sorted&(1u<<i))) return false;
+    }
+    if (p->page!=PLAY || !(p->p.post&SORTED_POST) || !valid(&p->p)) return false;
+    printf("PASS returned misfiled letter, tapped and posted all six in order\n");
+    return true;
+}
+static bool runGrowth(const Game *start,Game *p) {
+    for (int i=0;i<=2;++i) {
+        *p=*start;
+        dfNavCancel();
+        int small=i<2 ? i : !p->hill.little;
+        if (!panelTap(p,TOUCH_GROWTH,small,p->hill.little==small?0:RIGHT) ||
+            p->hill.little!=small || !panelTap(p,TOUCH_GROWTH,small,0) ||
+            p->hill.little!=small || cinderGrown(&p->p)!=cinderGrown(&start->p) ||
+            !panelTap(p,TOUCH_ACTION,0,i==2?B:A)) return false;
+        if (i==2) {
+            if (p->page!=PLAY || p->p.hop!=start->p.hop) return false;
+        } else if (p->page!=TALK || cinderGrown(&p->p)==small || !valid(&p->p)) return false;
+    }
+    printf("PASS Cinder, previewed and confirmed both sizes and canceled a change\n");
+    return true;
+}
+static bool runLake(const Game *start,Game *p) {
+    *p=*start;
+    dfNavCancel();
+    int moves=0;
+    while (p->page==SKATING) {
+        if (++moves>ICE_CELLS || !panelTap(p,TOUCH_ACTION,0,Y)) return false;
+        int key=p->skater.help, mask=p->p.suns;
+        if (!key || key!=iceAdvice(p->skater.from,mask)) return false;
+        int to=key==X ? ICE_START : iceMove(p->skater.from,key,&mask);
+        if (!panelTap(p,TOUCH_ACTION,0,key) || p->skater.dest!=to) return false;
+        for (int t=0;t<64 && p->skater.duration;++t) step(p,(Cmd){0});
+        if (p->skater.duration || p->p.suns!=mask || p->skater.from!=to || !valid(&p->p)) return false;
+        if (moves==1) {
+            if (!panelTap(p,TOUCH_ACTION,0,X) || p->skater.from!=ICE_START ||
+                !panelTap(p,TOUCH_ACTION,0,B) || p->page!=PLAY) return false;
+            *p=*start;
+            dfNavCancel();
+        }
+    }
+    if (p->page!=PLAY || p->p.suns!=SUNS_ALL || p->p.xp!=start->p.xp+32 || !p->save) return false;
+    printf("PASS Mirror Lake, pier, exit, %d glides and all three suns\n",moves-1);
+    return true;
+}
+
+static bool potLanded[AREAS];
+static int potTrips;
+static bool checkTeapot(const Game *g,Game *play) {
+    int area[POT_PLACES],count=potPlaces(&g->p,area);
+    dfNavCancel();
+    for (int i=0;i<count;++i) {
+        if (potLanded[area[i]]) continue;
+        *play=*g;
+        if (!panelTap(play,TOUCH_ACTION,0,B) || play->page!=PLAY || play->p.area!=g->p.area)
+            return false;
+        *play=*g;
+        if (!panelTap(play,TOUCH_ROW,i,A) || !potFlying(play) || play->teapot.to!=area[i]) return false;
+        dfTouchSetMove(.62f,.55f);
+        for (int n=0;n<8;++n) step(play,dfInputBuild(play,1));
+        dfTouchSetMove(0,0);
+        if (play->teapot.x<=0 || play->teapot.y<=0 || !panelTap(play,TOUCH_ACTION,0,B) ||
+            play->page!=PLAY || play->p.area!=area[i] || !valid(&play->p)) return false;
+        potLanded[area[i]]=true;
+        ++potTrips;
+        printf("PASS teapot cancel, steer and land at %s\n",potPlaceName(area[i]));
+    }
+    return true;
+}
 static bool seenNest[WARM_NESTS],taught[WARM_CLASSES],tagged[WIND_LABELS],pickedFlyer;
 static bool comfortEgg(Game *g) {
     dfNavCancel();
@@ -1434,6 +1621,36 @@ static bool loadWeights(Game *g) {
 }
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==FISH_BOOK && !fishRead) {
+        play=*g;
+        return fishRead=fishList(&play);
+    }
+    if (g->page==FIELD_GUIDE && !g->wild.binding && g->folioView==LEAF_INDEX && !guideRead) {
+        play=*g;
+        return guideRead=readGuide(&play);
+    }
+    if (g->page==ARRANGE && !g->room.confirm && !redecorated) {
+        play=*g;
+        return redecorated=previewRoom(&play);
+    }
+    if (g->page==ROOT_RUN && g->leaf.state==LOFT && !leafRides) {
+        play=*g;
+        return leafRides=tryLeaves(&play);
+    }
+    if (g->page==TITLE && g->shelf.mode==SHELF_DAWN && !giftPreview) {
+        play=*g;
+        return giftPreview=dawnPreview(&play);
+    }
+    if (g->page==SLUICE && !flowed[g->sluice.bank])
+        return flowed[g->sluice.bank]=runCistern(g,&play);
+    if (g->page==SORT_PAGE && !g->post.letter && !sortedPost) {
+        play=*g;
+        return sortedPost=runLetters(&play);
+    }
+    if (g->page==HILL_TALL && !sizedCinder) return sizedCinder=runGrowth(g,&play);
+    if (g->page==SKATING && !g->skater.duration && !g->p.suns && !skated)
+        return skated=runLake(g,&play);
+    if (g->page==POT_CHOICE) return checkTeapot(g,&play);
     if (g->page==CLASS_PAGE && !g->warm.wait && !g->warm.move && !taught[g->warm.class_]) {
         play=*g;
         return taught[g->warm.class_]=teachMoves(&play);
@@ -2222,7 +2439,9 @@ static int journey(char **args) {
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
     for (int i=0;i<CASE_KINDS;++i) if (!compared[i] || !choseTheory[i]) return false;
-    if (!pickedFlyer) return false;
+    if (!fishRead || !guideRead || !redecorated || !leafRides || !giftPreview) return false;
+    if (!flowed[0] || !flowed[1] || !skated || !sortedPost || !sizedCinder) return false;
+    if (!pickedFlyer || potTrips!=POT_PLACES) return false;
     for (int i=0;i<WARM_NESTS;++i) if (!seenNest[i]) return false;
     for (int i=0;i<WARM_CLASSES;++i) if (!taught[i]) return false;
     for (int i=0;i<WIND_LABELS;++i) if (!tagged[i]) return false;

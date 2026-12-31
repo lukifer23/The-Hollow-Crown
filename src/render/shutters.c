@@ -151,21 +151,20 @@ void rosePanel(const Game *g) {
                   207, CREAM);
         paragraph("A click from the parcel cupboard.", 407, 328, 207, GOLD);
     } else {
-        label(-508, 79, 0, CREAM, "Join the gold line");
+        label(-508, TOUCH_UI?73:79, 0, CREAM, "Join the gold line");
         for (int i = 0; i < SHUTTERS; i++) {
             int y = 120 + 42 * i;
 #if defined(__APPLE__)
             if (TOUCH_UI) {
-                rect(403,y-5,211,40,s->ring == i ? SELECTED : 0x1d2b43,255);
-                icon(410,y,27,i < lit ? I_CHECK : I_SUN,i < lit ? GOLD : shutters[i].glass);
-                drawText(442,y+2,0,s->ring == i ? GOLD : CREAM,shutters[i].name,79);
-                touchCell(403,y-5,121,40,TOUCH_RING,i,0);
+                int top=101+64*i;
+                touchBox(397,top,98,60,8,s->ring==i ? SELECTED:0x1d2b43,255);
+                icon(435,top+4,22,i<lit ? I_CHECK:I_SUN,i<lit ? GOLD:shutters[i].glass);
+                drawText(-446,top+29,0,s->ring==i ? GOLD:CREAM,shutters[i].name,91);
+                touchCell(397,top,98,60,TOUCH_RING,i,0);
                 touchName(shutters[i].name);
-                for (int side=0;side<2;side++) {
-                    int x = 526+side*45;
-                    rect(x,y-5,43,40,0x293f56,255);
-                    label(x+15,y+2,0,CREAM,"%s",side ? ">" : "<");
-                    touchCell(x,y-5,43,40,TOUCH_RING,i,side ? RIGHT : LEFT);
+                for (int side=0;side<2;++side) {
+                    int x=499+side*63;
+                    touchChoiceButton(x,top,60,60,side?">":"<",TOUCH_RING,i,side?RIGHT:LEFT);
                     char name[64];
                     snprintf(name,sizeof name,"Turn %s %s",shutters[i].name,side ? "right":"left");
                     touchName(name);
@@ -179,6 +178,18 @@ void rosePanel(const Game *g) {
             label(447, y + 2, 0, s->ring == i ? GOLD : CREAM, "%s", shutters[i].name);
             if (s->ring == i)
                 label(556, y + 2, 0, CREAM, "<   >");
+        }
+        if (TOUCH_UI) {
+            if (lit==SHUTTERS) label(-508,330,0,GOLD,"All three connected");
+            else if (s->help) {
+                label(-508,310,0,TEAL,"Try the %s",shutters[lit].name);
+                label(-508,349,0,GOLD,"Turn %s",nextTurn(p,lit)>0?"right   >":"<   left");
+            } else paragraph(s->wrong ? "The light stops here. Turn this ring." :
+                             "Start in the middle. Turn a ring to catch the light.",402,302,214,s->wrong?GOLD:CREAM);
+            touchButton(15,411,266,60,lit==SHUTTERS?"Light the bird":"Check the light",A);
+            if (lit!=SHUTTERS) touchButton(287,411,169,60,s->help?"Hide hint":"Hint",Y);
+            touchButton(462,411,165,60,"Back",B);
+            return;
         }
         rect(404, 253, 208, 1, 0x985e46, 255);
         if (lit == SHUTTERS) {
@@ -196,10 +207,7 @@ void rosePanel(const Game *g) {
         }
     }
     panel(13, 414, 614, 52);
-    if (TOUCH_UI && !done) {
-        touchButton(39,418,265,44,lit == SHUTTERS ? "Light the bird" : "Check the light",A);
-        touchButton(336,418,265,44,"Back",B);
-    } else if (done)
+    if (done)
         label(-320, 428, 0, CREAM, "A   Step away from the window");
     else
         label(-320, 428, 0, CREAM,

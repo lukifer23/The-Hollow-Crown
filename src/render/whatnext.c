@@ -34,14 +34,15 @@ void whatNextPanel(const Game *g) {
     static const char *const tabs[NEXT_TABS] = {"What next?", "Where can I...?", "Where's...?"};
     rect(0, 0, 640, 480, INK, 150);
     panel(17, 12, 606, 456);
+    int tab=TOUCH_UI ? 60:42;
     for (int i = 0; i < NEXT_TABS; i++) {
         bool on = i == u->tab;
-        touchCell(33 + i * 193, 21, 192, 42, TOUCH_IDEA_TAB, i, 0);
+        touchCell(33 + i * 193, 21, 192, tab, TOUCH_IDEA_TAB, i, 0);
         touchName(tabs[i]);
-        rect(33 + i * 193, 22, 188, 38, on ? SELECTED : 0x1a273e, 255);
+        rect(33 + i * 193, 22, 188, tab-4, on ? SELECTED : 0x1a273e, 255);
         if (on)
-            rect(33 + i * 193, 57, 188, 3, GOLD, 255);
-        label(-33 - i * 193 - 94, 30, 0, on ? GOLD : MUTED, "%s", tabs[i]);
+            rect(33 + i * 193, 15+tab, 188, 3, GOLD, 255);
+        label(-33 - i * 193 - 94, 9+tab/2, 0, on ? GOLD : MUTED, "%s", tabs[i]);
     }
     if (!u->count) {
         icon(293, 142, 54, I_PEOPLE, TEAL);
@@ -50,17 +51,24 @@ void whatNextPanel(const Game *g) {
         label(-320, 436, 0, CREAM, "L1 / R1   Turn the page       B   Back");
         return;
     }
-    int first = u->at / IDEAS_SHOWN * IDEAS_SHOWN;
-    if (TOUCH_UI && u->count > IDEAS_SHOWN)
-        first = touchList(u->at, u->count, IDEAS_SHOWN, u->at - 2);
-    for (int i = first; i < u->count && i < first + IDEAS_SHOWN; i++) {
-        int y = 70 + (i - first) * 44;
-        touchCell(33, y, 574, 44, TOUCH_IDEA, i, 0);
+    int rows=TOUCH_UI ? 3:IDEAS_SHOWN, pitch=TOUCH_UI ? 67:44;
+    int first = u->at / rows * rows;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        first=touchList(u->at,u->count,rows,u->at-1);
+        appleDisplay.list.pitch=pitch;
+        if (u->count>rows) rect(610,86+first*200/u->count,4,rows*200/u->count,GOLD,220);
+    }
+#endif
+    for (int i = first; i < u->count && i < first + rows; i++) {
+        int y = (TOUCH_UI ? 86:70) + (i - first) * pitch;
+        touchCell(33, y, 574, pitch, TOUCH_IDEA, i, 0);
         touchName(ideaTitle(g,u->list[i]));
         bool hot = i == u->at;
-        rect(33, y, 574, 41, hot ? SELECTED : 0x1a273e, 255);
+        rect(33, y, 574, pitch-3, hot ? SELECTED : 0x1a273e, 255);
         if (hot)
-            rect(33, y, 5, 41, GOLD, 255);
+            rect(33, y, 5, pitch-3, GOLD, 255);
+        y+=(pitch-44)/2;
         icon(47, y + 6, 29, badge(u->list[i]), hot ? GOLD : TEAL);
         label(88, y + 9, 0, hot ? GOLD : CREAM, "%s", ideaTitle(g, u->list[i]));
         const char *where = places[ideaArea(g, u->list[i])].name;
@@ -77,7 +85,7 @@ void whatNextPanel(const Game *g) {
     rect(33, 296, 5, 126, 0x5aa6a0, 255);
     const char *deed = ideaGoal(g, it);
     label(52, 302, 0, 0x9a3f2c, "%s", *deed ? deed : kindOf(&g->p, it));
-    if (u->count > IDEAS_SHOWN) {
+    if (u->count > rows) {
         char at[32];
         snprintf(at, sizeof at, "%d / %d", u->at + 1, u->count);
         label(595 - textWidth(at, 0), 303, 0, 0x6a5a5c, "%s", at);

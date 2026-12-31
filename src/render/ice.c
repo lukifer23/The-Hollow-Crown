@@ -95,15 +95,40 @@ void icePanel(const Game *g) {
     int bits = g->p.suns | s->lit;
     panel(18, 12, 604, 47);
     label(38, 21, 1, GOLD, "Mirror Lake");
-    label(303, 25, 0, CREAM, "Little suns");
+    if (!TOUCH_UI) label(303, 25, 0, CREAM, "Little suns");
     for (int j = 0; j < 3; j++)
         icon(472 + j * 43, 19, 31, I_SUN, bits & (1 << j) ? GOLD : 0x697896);
-    panel(18, 398, 604, 72);
     const char *next = s->help == UP      ? "Glide up"
                        : s->help == DOWN  ? "Glide down"
                        : s->help == LEFT  ? "Glide left"
                        : s->help == RIGHT ? "Glide right"
                                           : "X returns to the pier";
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const char *tip=s->duration ? "Gliding" : s->help==X ? "Return to the pier" : s->help ? next : "Swipe to collect suns";
+        drawText(-345,24,0,s->help ? GOLD : CREAM,tip,248);
+        static const int moves[]={LEFT,UP,DOWN,RIGHT};
+        static const char *names[]={"Left","Up","Down","Right"};
+        for (int i=0;i<4;++i) {
+            int x=14+i*82;
+            if (s->help==moves[i]) touchBox(x-2,407,80,64,10,GOLD,252);
+            if (s->duration) {
+                touchBox(x,409,76,60,9,INK,202);
+                label(-x-38,427,0,s->turn==moves[i]?GOLD:MUTED,"%s",names[i]);
+            } else touchButton(x,409,76,60,names[i],moves[i]);
+        }
+        if (!s->duration) {
+            touchButton(356,409,86,60,s->help?"Hide":"Hint",Y);
+            touchButton(448,409,86,60,"Pier",X);
+        } else {
+            touchBox(356,409,178,60,9,INK,202);
+            label(-445,427,0,CREAM,"Stones stop you");
+        }
+        touchButton(540,409,86,60,"Leave",B);
+        return;
+    }
+#endif
+    panel(18, 398, 604, 72);
     label(-320, 406, 0, s->help ? GOLD : CREAM, "%s",
           s->help ? next : "Glide over all three suns. Dark stones stop you.");
     label(-320, 436, 0, TEAL, "Arrows   Glide     Y   Hint     X   Pier     B   Leave");

@@ -186,7 +186,7 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Press Start", "Tap Pause"}, {"press Start", "tap Pause"},
         {"Click a stick", "Tap Guide"}, {"click a stick", "tap Guide"},
         {"Left stick", "Move"}, {"Right stick", "Look"},
-        {"Left / Right", "Swipe sideways"}, {"Up / Down", "Scroll"},
+        {"Left / right", "Swipe sideways"}, {"Left / Right", "Swipe sideways"}, {"Up / Down", "Scroll"},
         {"L1 + A", "Stories"}, {"L1 + X", "Guard + Attack"}, {"L1 + Y", "Guard + Jump"},
         {"L1 + R1", "Guard + Cast"}, {"L1 + R2", "Draw"},
         {"Start + Select", "Pause"}, {"Select then Left twice", "Book, then Outfits"},
@@ -281,6 +281,8 @@ void touchLocation(int x, int y, enum TouchTarget target) {
 typedef struct { int button, width; bool hold; char name[192]; } Action;
 static struct {
     int count, site;
+    char caption[192];
+    Color tint;
     Action items[32];
 } toolbar;
 
@@ -327,6 +329,7 @@ static void drawActions(int x, int top, int h, Action *items, int n, bool footer
 void touchBeginActions(void) {
     toolbar.count = 0;
     toolbar.site = 0;
+    toolbar.caption[0] = 0;
 }
 void touchStartPrompt(int baseline) { toolbar.site = baseline; }
 
@@ -371,7 +374,10 @@ static void siteActions(void) {
 }
 static void actionLine(int x, int y, Action *items, int n) {
     bool footer = y >= 372 && x < 0 && appleDisplay.page != PLAY;
-    if (((footer && x == -320) || (toolbar.site && y == toolbar.site) ||
+    // Signs and travel cards can print each choice at a different x.
+    // Defer that whole line so every button receives a full footer row.
+    bool bottom=x>=0 && y>=418 && touchWidth()==640 && appleDisplay.page!=PLAY;
+    if (((footer && x == -320) || bottom || (toolbar.site && y == toolbar.site) ||
          (appleDisplay.page==BOOK && y>300 && n==1 && items[0].button==Y)) &&
         toolbar.count+n <= COUNT(toolbar.items)) {
         for (int i=0; i<n; i++) {
@@ -434,10 +440,23 @@ static void actionBar(Action *items,int count) {
     for (;rows>0;--rows) {
         int n=(count+rows-1)/rows;
         int width=rowWidth(items,n,true)-gap*(n-1);
-        int span=(int)fmin(608-(n-1)*gap,width);
         int y=476-height-(rows-1)*(height+4);
+        int caption=0;
+        if (rows==1 && toolbar.caption[0]) {
+            // A status and its actions share a baseline. Only reserve
+            // spare width after allocating a full target for every action.
+            int available=608-n*(height+gap);
+            if (available>0) caption=(int)fmin(textWidth(toolbar.caption,0)+24,available);
+        }
+        int lead=caption ? caption+gap : 0;
+        int span=(int)fmin(608-lead-(n-1)*gap,width);
         int excess=width-height*n;
-        int x=320-(span+gap*(n-1))/2;
+        int x=320-(lead+span+gap*(n-1))/2;
+        if (caption>0) {
+            touchBox(x,y,caption,height,9,INK,239);
+            drawText(-x-caption/2,y+(height-24)/2,0,toolbar.tint,toolbar.caption,caption-16);
+            x+=lead;
+        }
         for (int i=0;i<n;++i) {
             int available=span-height*(n-i);
             int add=items[i].width-height;
@@ -531,6 +550,14 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
             stripSpaces(s);
             char clean[256];
             touchWording(s, clean, sizeof clean);
+            if (x==-320 && y>=410 && appleDisplay.page!=PLAY && !toolbar.site && !toolbar.caption[0]) {
+                const char *caption=begins(clean,"<  >") || begins(clean,"< >") ? "Swipe sideways" : clean;
+                if (!strcmp(caption,"Move") || !strcmp(caption,"Move   Choose")) caption="Swipe to move";
+                snprintf(toolbar.caption,sizeof toolbar.caption,"%s",caption);
+                toolbar.tint=color;
+                s=p;
+                break;
+            }
             int prefixWidth = textWidth(clean,0);
             int left = x < 0 ? -x - (prefixWidth+textWidth(p,0))/2 : x;
             if (left < 24) left = 24;
@@ -584,6 +611,11 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
 
     char clean[512];
     touchWording(line, clean, sizeof clean);
+    if (appleDisplay.page==WAYSIDE && y==425 && !size && !toolbar.caption[0]) {
+        snprintf(toolbar.caption,sizeof toolbar.caption,"%s",clean);
+        toolbar.tint=color;
+        return true;
+    }
     if (toolbar.site && y == toolbar.site) {
         DFPrompt p = appleDisplay.prompt;
         int width = (int)fmin(p.w,textWidth(clean,0)+32);

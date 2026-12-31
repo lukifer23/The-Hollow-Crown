@@ -222,6 +222,7 @@ static unsigned scrollCommand(Game *g) {
         break;
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
+    case FISH_BOOK: n=FISH_KINDS; break;
     case FINERY_BOX: n = FINERY_COUNT; break;
     case INN_BOOK:
         if (g->lodge.review) return 0;
@@ -263,6 +264,8 @@ static unsigned scrollCommand(Game *g) {
         row = g->index.work ? g->index.slip : g->index.cursor;
         break;
     case FIELD_GUIDE:
+        if (g->wild.binding) { n=KINDS-IVI_PAGES; row=g->row-IVI_PAGES; break; }
+        if (g->folioView==LEAF_SPY) { n=OUTINGS; row=g->spying; }
         if (g->folioView == LEAF_INDEX) {
             int list[PLATE_COUNT];
             n = leafNumbers(&g->p,folio[g->row].group,list);
@@ -369,7 +372,7 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         return 0;
     case TOUCH_ROW:
         if ((g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY ||
-             g->page==WAYBILL || g->page==INN_BOOK) &&
+             g->page==WAYBILL || g->page==INN_BOOK || g->page==FISH_BOOK) &&
             g->row!=i) g->notice = 0;
         if (g->page==FINERY_BOX && g->row!=i) {
             g->box.sure = false;
@@ -492,6 +495,26 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         if (g->page != LAMP_TABLE || g->road.mode != CHOOSE_BLINK || (unsigned)i > 1) return 0;
         g->road.goodnight = !i;
         break;
+    case TOUCH_BOUGH:
+        if (g->page!=ROOT_RUN || g->leaf.state!=LOFT || (unsigned)i>=ROOT_HOUSES) return 0;
+        if (g->leaf.door!=i) g->sound=UI;
+        g->leaf.door=i;
+        return 0;
+    case TOUCH_PIPE:
+        if (g->page!=SLUICE || (unsigned)i>=PIPE_COUNT ||
+            !canalCode(g->sluice.bank,g->sluice.bank?g->p.eastPipe:g->p.westPipe,i)) return 0;
+        if (i!=g->sluice.cursor) g->sluice.clue=false;
+        g->sluice.cursor=i;
+        return A;
+    case TOUCH_HOLE:
+        if (g->page!=SORT_PAGE || (unsigned)i>=OLD_LETTERS) return 0;
+        if (g->post.hole!=i) g->sound=UI;
+        g->post.hole=i;
+        g->post.back=0;
+        return 0;
+    case TOUCH_GROWTH:
+        if (g->page!=HILL_TALL || (unsigned)i>1) return 0;
+        return (int)g->hill.little==i ? 0 : RIGHT;
     case TOUCH_NEST:
         if (g->page!=NEST_PAGE || (unsigned)i>=WARM_NESTS) return 0;
         if (g->warm.choice!=i) g->sound=UI;
