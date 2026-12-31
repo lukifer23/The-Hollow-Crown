@@ -13,7 +13,7 @@ import tempfile
 
 from fresh import fresh
 
-ROUTES = ["lamp", "adventure", "hunt", "midwinter", "neighbors", "saltwake", "yard", "thirdcup"]
+ROUTES = ["lamp", "adventure", "hunt", "midwinter", "neighbors", "saltwake", "yard", "thirdcup", "march"]
 PEOPLE = {"townField", "townDistant", "residentsNear"}
 fresh("build/steady")
 symbols = subprocess.run(["nm", "--defined-only", "build/steady"], capture_output=True, text=True, check=True).stdout

@@ -109,8 +109,10 @@ void roundTick(Game *g) {
     n->moving = pace > 0;
     n->heading = heading;
     n->facing += clamp(remainderf(heading - n->facing, 2 * PI), -.09f, .09f);
-    n->speed = w->speed;
-    n->walk += .1f * (clamp(w->speed / 1.75f, 0, 1) - n->walk);
-    n->stride = remainderf(n->stride + 4.4f * w->speed * DT / actorHeight(DOT), 2 * PI);
+    // Her own legs, which are short. See walkResident
+    n->speed = pace ? w->speed / actorHeight(DOT) : 0;
+    n->stride += clamp(strolling(n->speed) - n->stride, -.076f, .081f);
+    if (n->moving)
+        n->walk = fmodf(n->walk + n->speed * DT * 2 * PI / fmaxf(.04f, walkCycle(n->speed, n->stride, 0, 1).distance), 2 * PI);
     n->attention += clamp((pace > 0 ? 0 : clamp(4 - side, 0, 1)) - n->attention, -.03f, .03f);
 }

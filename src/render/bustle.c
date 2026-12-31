@@ -46,6 +46,8 @@ void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace
     afoot(g, who, at, yaw, strollOn(0, gone / size, pace / size), pace / size, seed);
 }
 static void walker(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
+    if (pace) // Beside a cart on a hillside isn't as high up as the cart is
+        at.y = surface(g->p.area, at.x, at.z);
     keepingUp(g, who, at, yaw, gone, pace, seed);
 }
 static V beside(V at, float yaw, float right, float up, float ahead) {
