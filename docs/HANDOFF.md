@@ -10,7 +10,7 @@
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
-* **From 2.0** XII.c. A fix is a new version with its own full check. Play the long journey on a handheld if it touches walking, drawing or saving. `play PKG odyssey` takes two hours, so tell the owner first.
+* **From 2.0** XII.c. The project is under [Apache 2.0](../LICENSE). The package came first and doesn’t hold it, so add `LICENSE` and `NOTICE` to `inputs` in [package.sh](../tools/package.sh) and [checkplan.py](../tests/checkplan.py) with the next fix. A fix is a new version with its own full check. Play the long journey on a handheld if it touches walking, drawing or saving. `play PKG odyssey` takes two hours, so tell the owner first.
 * **From 1.125** XII.d. In [directions.c](../src/game/directions.c) `felt` counts the metres of slope a plan tries. Ask the cheap question first, `barred` before `gradeLine`. Only a long run on a handheld showed this one.
 * **From 1.124** XII.b. [peace.py](../tests/peace.py) lists every fight the main story needs. [handover.py](../tests/handover.py) passes travelers between two versions and wants `build/handover` from each. Only `main` goes to GitHub.
 * **From 1.123** XII.a. [manual.py](../tools/manual.py) makes the booklet from the map table, so run it after changing `farStops`. Anything that includes a generated header needs a line in the Makefile, and [firstbuild.py](../tests/firstbuild.py) says which one’s missing.
@@ -35,7 +35,7 @@
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.107.md#before-and-after) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)
 * **Risk** [Windmere’s submitted triangles](PERFORMANCE.md) and the writer’s thread. Check [capacity](architecture/capacity.md) and the actual serializer before assigning a tag. Format 29 with 8,192-byte banks. Three player slots and a settings pair. Preserve both banks.
-* **Devices** Last verified launches. Original [2.0, installed as 1.125](archive/releases/1.125.md#installed-on-the-original) · Second [2.0, installed as 1.125](archive/releases/1.125.md#installed-on-the-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
+* **Devices** Last verified launches. Original and second [2.0](archive/releases/2.0.md#installed-on-the-original-and-second) · Third [1.101](archive/releases/1.101.md#installed-on-the-third). [Isolated tests and matched rollback pairs](TEKKO.md). Recheck identity, play status and both banks first.
 
 [Compass through all five passes](roadmap/whole-road.md#the-travelers-compass) · [Who owns a direction](architecture/navigation.md) · [Five visual comparisons](gallery/quiet.md) · [After the Ashen review](roadmap/living-roads.md) · [Code map](ARCHITECTURE.md) · [Defects](KNOWN_ISSUES.md) · [Story](NARRATIVE.md) · [Players](PLAYTESTING.md) · [Earlier handoffs](archive/handoffs/README.md)
 

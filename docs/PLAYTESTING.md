@@ -14,7 +14,7 @@ These are optional at-home trials. Pick one when somebody wants to play. They ma
 
 ## Twelve things we can’t find out by ourselves
 
-This is every open question from 1.109 to 1.121 in one place. Each takes about five minutes, and one is plenty for an evening. Don’t explain anything first. Whatever happens is a useful answer, including “I got bored”.
+These are the questions that were still open when the game was finished. Each takes about five minutes, and one is plenty for an evening. Don’t explain anything first. Whatever happens is a useful answer, including “I got bored”.
 
 | | Do this | What we’d like to know |
 |---:|---|---|

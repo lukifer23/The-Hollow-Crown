@@ -6,7 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
-| **2.0 · The Hollow Crown, Definitive Edition** | The finished game. The same file as 1.125, after every check and [two hours on a Tekko](archive/releases/2.0.md#tried-on-the-handhelds) without a stop. [Notes](archive/releases/2.0.md) |
+| **2.0 · The Hollow Crown, Definitive Edition** | The finished game. The same file as 1.125, after every check and [two hours on a Tekko](archive/releases/2.0.md#tried-on-the-handhelds) without a stop. The project is [free to share](../LICENSE). [Notes](archive/releases/2.0.md) |
 | **1.125 · Release Candidate Three** | Asking the way from right beside a fence or a pond could stop the picture for a fifth of a second on a Tekko. It doesn’t now. [Notes](archive/releases/1.125.md) |
 | **1.124 · Release Candidate Two** | The first story has two fights nobody can skip, and now we say so. Going back a version was rehearsed on two Tekkos. [Notes](archive/releases/1.124.md) |
 | **1.123 · Release Candidate One** | [A booklet to print](manual/hollow-crown.pdf). A fresh copy of the project didn’t build, and now it does. [Notes](archive/releases/1.123.md) |

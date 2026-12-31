@@ -59,4 +59,6 @@ Use WASD and the mouse. Left click or X attacks, right click or C shoots, R cast
 [Return to the world guide](../../README.md)
 <!-- retained text ends -->
 
+**About the crown.** Two of its five windows light in the finished game, one for each fire. The other three stay dark, so you haven’t missed anything.
+
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](doors.md)

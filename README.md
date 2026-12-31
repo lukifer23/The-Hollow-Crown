@@ -211,6 +211,7 @@ Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Li
 | Pick up development | [Handoff](docs/HANDOFF.md) · [Code map](docs/ARCHITECTURE.md) · [Known issues](docs/KNOWN_ISSUES.md) |
 | Build or test a release | [Commands](docs/BUILD.md) · [Validation](docs/VALIDATION.md) · [Player test cards](docs/PLAYTESTING.md) |
 | Write a story or add art | [Content](docs/CONTENT.md) · [Story continuity](docs/NARRATIVE.md) · [Credits](THIRD_PARTY.md) |
+| Use or share any of it | [License](#license) |
 
 ### Where things are
 
@@ -222,3 +223,9 @@ Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Li
 | [tools](tools) | Programs that build the art, the sound and the packages |
 | [packaging](packaging) | What goes on the handheld |
 | [benchmarks](benchmarks) | Performance recordings and device checks |
+
+## License
+
+The Hollow Crown is under the [Apache License 2.0](LICENSE). You can play it, copy it, change it and share it. Keep the license and the [notice](NOTICE) with it, and say what you changed. That covers the code, the story, the pictures and the music.
+
+The lettering is Liberation Sans and Serif, which has [its own license](packaging/FONT-LICENSE). [Where everything came from](THIRD_PARTY.md)

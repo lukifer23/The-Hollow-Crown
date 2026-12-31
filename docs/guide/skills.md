@@ -241,6 +241,8 @@ Saltwake is a walk south from Brindlewick on the salt road, and it's open from y
 
 <!-- retained text ends -->
 
+**Played an older version?** Outfits you earned then are still yours.
+
 ### Visiting the counter
 
 If a shopkeeper has news, look for **Y Shop** while they’re talking. It opens the counter. Check a price with **A**. You’ll get another chance to say no before buying a share. Already own all the improvements? Ask about **Your shop too**. At the jar, **Collect** means there are coins you can take. If your purse fills up, the rest stay in the jar.
