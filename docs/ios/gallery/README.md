@@ -477,3 +477,14 @@ planks and the moving carts. These views show the earned state from
 |---|---|
 | ![One more step after Brace](metal-bridge-brace.jpg) | ![Reed grip above Sunsteel](metal-blade-grip.jpg) |
 | ![Selecting a stone](metal-ember-carts.jpg) | ![Working the bellows](metal-ember-forge.jpg) |
+
+## Warm Rock and Hop Hill
+
+The `wings` Metal run at 2034 × 1398. The upper choice in class follows
+the sequence. The move buttons below keep their order. The drawer
+close-up leaves room for a label to fall in front of the handle.
+
+| Woven basket and rocking egg | Hatchlings copying the teacher |
+|---|---|
+| ![Five nest items](metal-egg.jpg) | ![Mind the Curtains](metal-lesson.jpg) |
+| ![Cinder on Hop Hill](metal-pick-flyer.jpg) | ![The wrong tag falls](metal-drawer-fall.jpg) |

@@ -68,7 +68,9 @@ Keep all code, validation and release notes on `ios/duo`.
    All six casebooks now support direct pinning, scrolling and theory
    choices. All three trial bridges, the lamp crossing and each
    Emberfall board now have direct selection and touch replays.
-   Continue with smaller activities, lists and the compact footer.
+   The hatchlings, nests, flyer selection and loft drawers also have
+   direct choices and a safe-area camera. Continue with smaller
+   activities, lists and the compact footer.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.
    High and Ultra use two shadow ranges with tighter detail

@@ -302,6 +302,16 @@ parade when you've earned it.
 
 ## Flying and night deliveries
 
+At Warm Rock, tap a nest item and read its name before giving it.
+In class, follow the gold step in the upper row. Tap a move in the
+lower row and give the hatchlings a moment to copy it.
+
+On Hop Hill, tap a name to preview that dragon. The lock explains
+why a dragon is unavailable when you select it. Tap Fly with the
+chosen dragon to take off. In the loft choose a label, then tap
+Hang it up. If it falls off, select another label.
+[See all four screens](gallery/README.md#warm-rock-and-hop-hill).
+
 Steer on the same side you chose for walking. The stick appears under
 your finger as you steer. Hold Boost or Swift and drag to turn with one
 thumb. The other thumb can still hold Rise or Dive. On the weather

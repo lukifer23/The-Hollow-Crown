@@ -492,6 +492,22 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         if (g->page != LAMP_TABLE || g->road.mode != CHOOSE_BLINK || (unsigned)i > 1) return 0;
         g->road.goodnight = !i;
         break;
+    case TOUCH_NEST:
+        if (g->page!=NEST_PAGE || (unsigned)i>=WARM_NESTS) return 0;
+        if (g->warm.choice!=i) g->sound=UI;
+        g->warm.choice=i;
+        return 0;
+    case TOUCH_FLYER:
+        if (g->page!=WING_PAGE || (unsigned)i>=WIND_FLYERS) return 0;
+        if (g->winds.pick!=i) g->sound=UI;
+        g->winds.pick=i;
+        return 0;
+    case TOUCH_TAG:
+        if (g->page!=LABEL_PAGE || g->winds.hung || !labelInHand(&g->p,i)) return 0;
+        if (g->winds.card!=i) g->sound=UI;
+        g->winds.card=i;
+        g->winds.fell=0;
+        return 0;
     case TOUCH_TRIAL:
         if (g->page!=YARD_PAGE || g->yard.mode!=YARD_BOARD || (unsigned)i>=YARD_ROUNDS ||
             i>yardRound(g->p.trials)) return 0;

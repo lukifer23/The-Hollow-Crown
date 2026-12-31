@@ -853,6 +853,50 @@ void wingPanel(const Game *g) {
     const Flyer *f = flyers + who;
     const bool can = flyerAsks(&g->p, who);
     static const char *const what[3] = {"Fast", "Turny", "Floaty"};
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        for (int i=0;i<WIND_FLYERS;++i) {
+            bool ready=flyerAsks(&g->p,i),on=i==who;
+            int x=14+88*i;
+            touchBox(x,10,84,60,9,on?GOLD:0x486780,250);
+            touchBox(x+2,12,80,56,8,on?SELECTED:INK,247);
+            if (!ready) icon(x+32,16,20,I_LOCK,MUTED);
+            if (i==KIND_NAN) {
+                label(-x-42,16,0,on?GOLD:CREAM,"Nan");
+                label(-x-42,38,0,on?GOLD:CREAM,"Scorch");
+            } else drawText(-x-42,ready?28:37,0,on?GOLD:ready?CREAM:MUTED,flyers[i].name,76);
+            char name[96];
+            snprintf(name,sizeof name,"%s%s%s",flyers[i].name,ready?"":", unavailable",on?", selected":"");
+            touchCell(x,10,84,60,TOUCH_FLYER,i,0);
+            touchName(name);
+        }
+        if (g->p.winds & LABEL_GOT) {
+            char geese[20],shuttle[20];
+            raceTime(geese,sizeof geese,g->p.gooseTime);
+            raceTime(shuttle,sizeof shuttle,g->p.shuttleTime);
+            touchBox(14,77,204,86,9,INK,220);
+            label(26,83,0,GOLD,"Personal bests");
+            label(26,109,0,CREAM,"Geese   %s",geese);
+            label(26,134,0,CREAM,"Shuttle   %s",shuttle);
+        }
+        panel(16,280,608,124);
+        paragraph(can ? f->how : who==KIND_BLUEBELL ?
+                  "She can't come. She's got five of them on. She's waving." :
+                  "She'd like to be a bit bigger first. Auntie Billow can help.",32,288,576,CREAM);
+        for (int k=0;k<3;++k) {
+            label(32+200*k,340,0,MUTED,"%s",what[k]);
+            for (int j=0;j<5;++j)
+                icon(32+200*k+j*30,366,26,I_SPARK,can && j<f->bars[k] ? GOLD : 0x3f4560);
+        }
+        if (can) {
+            char name[64];
+            snprintf(name,sizeof name,"Fly with %s",f->name);
+            touchButton(16,410,416,60,name,A);
+        }
+        touchButton(440,410,184,60,"Later",B);
+        return;
+    }
+#endif
     panel(16, 12, 300, 46);
     label(32, 20, 1, GOLD, "%s", f->name);
     if (g->p.winds & LABEL_GOT) {
@@ -880,6 +924,35 @@ void labelPanel(const Game *g) {
     const WindTrip *w = &g->winds;
     panel(16, 12, 330, 46);
     label(32, 20, 1, GOLD, "What's in here?");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        panel(16,270,608,68);
+        paragraph(heard[w->drawer],32,280,576,CREAM);
+        int x=16;
+        for (int i=0;i<WIND_LABELS;++i) {
+            if (!labelInHand(&g->p,i) && !(w->hung && i==w->card)) continue;
+            bool on=w->card==i;
+            touchBox(x,344,146,60,9,on?0xfff0d8:0x2b3050,255);
+            touchBox(x+10,354,6,40,3,labelInk[i],254);
+            label(-x-78,362,0,on?0x2a2438:CREAM,"%s",labelName[i]);
+            if (!w->hung) {
+                char name[64];
+                snprintf(name,sizeof name,"%s%s",labelName[i],on?", selected":"");
+                touchCell(x,344,146,60,TOUCH_TAG,i,0);
+                touchName(name);
+            }
+            x+=154;
+        }
+        if (w->hung || w->fell) {
+            touchBox(16,410,w->hung?608:478,60,9,INK,240);
+            drawText(w->hung?-320:-255,428,0,w->hung?TEAL:GOLD,
+                     w->hung ? "That's the one. It's gone 'aaah'." :
+                     "The label falls off. It's very polite about it.",456);
+        } else touchButton(16,410,478,60,"Hang it up",A);
+        if (!w->hung) touchButton(500,410,124,60,"Later",B);
+        return;
+    }
+#endif
     panel(16, 312, 608, 110);
     label(32, 326, 0, CREAM, "%s", heard[w->drawer]);
     int x = 32;

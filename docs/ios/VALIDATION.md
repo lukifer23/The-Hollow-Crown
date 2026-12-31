@@ -1225,3 +1225,18 @@ The reach audit passed for CART_SCALES, FORGE_HEAT and YARD_PAGE.
 Its input notes include equivalent actions such as exiting the log
 with Put it back and pausing with Rest.
 [View the boards](gallery/README.md#gold-corners-and-emberfall).
+
+### Hatchlings and flight selection
+
+The December 31 Metal replays passed for `warmrock` and `wings` on
+the compact layout and `wings` at cover size. The offscreen runner
+checked a wrong choice followed by comfort at all five nests. Every
+lesson rejected an incorrect move and played the complete sequence
+with 46 ticks for the pupils to copy each step. The replay selected
+all seven flyers, checked takeoff availability against the campaign
+and departed with Cinder. Each of the four drawers took the right
+label. Incorrect tags fell and left the quest state unchanged.
+All four pages passed the 44-point audit. The cover-size `warmrock`
+route also passed at all four quality levels.
+[Captures](gallery/README.md#warm-rock-and-hop-hill) and
+[render costs](PERFORMANCE.md#warm-rock-nest-close-up).

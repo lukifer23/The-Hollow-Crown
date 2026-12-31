@@ -1577,10 +1577,20 @@ bool frame(Game *g) {
         appleDisplay.sceneWidth = w;
         appleDisplay.sceneHeight = h;
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
+        bool nursery = g->page==CLASS_PAGE || g->page==NEST_PAGE ||
+                       g->page==WING_PAGE || g->page==LABEL_PAGE;
         framing = touchProjection(fitting || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
-                                  (TOUCH_UI && (g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
+                                  (TOUCH_UI && (nursery || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (g->page==PLAY && a==KITE_SEA))));
+        if (TOUCH_UI && nursery) {
+            // Leave the tag's complete fall and the hatchlings' wing tips
+            // in the space between the title and the finger controls.
+            float rise=g->page==NEST_PAGE ? -.035f : g->page==LABEL_PAGE ? .282f :
+                       g->page==CLASS_PAGE ? .201f : .235f;
+            framing.y+=rise*framing.scale;
+            framing.scale*=g->page==NEST_PAGE ? .864f : g->page==LABEL_PAGE ? .74f : .791f;
+        }
         if (TOUCH_UI && g->page==MOVES) {
             // Center the platform between the header and the playback strip.
             framing.y += framing.scale*.166f;

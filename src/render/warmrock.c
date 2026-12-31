@@ -1,4 +1,7 @@
 #include "animal.h"
+#if defined(__APPLE__)
+#include "DFNest.h"
+#endif
 #include "warmview.h"
 #include "callroom.h"
 #include "dungeon.h"
@@ -161,12 +164,16 @@ static void pool(int k) {
     }
 }
 static void nest(int k) {
+#if defined(__APPLE__)
+    dfNestBasket(k);
+#else
     const WarmSpot *n = warmNests + k;
     for (int i = 0; i < 13; i++) {
         const float a = i * 2 * PI / 13, b = a + .75f, y = .16f + .17f * (i % 3);
         limb((V){n->x + .86f * sinf(a), y, n->z + .86f * cosf(a)}, (V){n->x + .86f * sinf(b), y + .06f, n->z + .86f * cosf(b)}, .13f, .1f, 5, i % 2 ? STRAWY : STRAWDIM);
     }
     disc(n->x, .3f, n->z, .8f, .8f, 12, 0xf3d68f);
+#endif
 }
 // A big fat one each. They've all been sat on for years
 static void cushion(float x, float z, int k) {
@@ -259,14 +266,19 @@ static void egg(const Game *g, int k, float t) {
     const WarmTrip *w = &g->warm;
     const WarmSpot *n = warmNests + k;
     const bool cozy = g->p.warm & (unsigned)NEST_COZY << k, here = g->page == NEST_PAGE && w->egg == k;
-    const float roll = here && w->rolled ? .5f * sinf(w->rolled * .32f) : cozy ? .03f * sinf(t * .9f + k) : .1f * sinf(t * 1.9f + 2 * k) * (k == 4 ? 1.8f : 1);
-    const V low = {n->x - .16f * sinf(roll), .42f, n->z}, high = {n->x + .3f * sinf(roll), .42f + .52f * cosf(roll), n->z};
-    ball(low, .33f, shells[k]);
-    limb(low, high, .325f, .15f, 11, shells[k]);
-    ball(high, .15f, shells[k]);
-    for (int i = 0; i < 6; i++) { // Freckles
-        const float a = i * 2.1f + k, y = .35f + .09f * i, r = .3f - .022f * i;
-        ball((V){n->x + r * sinf(a), y, n->z + r * cosf(a)}, .055f, shade(shells[k], .78f));
+#if defined(__APPLE__)
+    if (!dfNestDetail(g,k,t,shells[k]))
+#endif
+    {
+        const float roll = here && w->rolled ? .5f * sinf(w->rolled * .32f) : cozy ? .03f * sinf(t * .9f + k) : .1f * sinf(t * 1.9f + 2 * k) * (k == 4 ? 1.8f : 1);
+        const V low = {n->x - .16f * sinf(roll), .42f, n->z}, high = {n->x + .3f * sinf(roll), .42f + .52f * cosf(roll), n->z};
+        ball(low, .33f, shells[k]);
+        limb(low, high, .325f, .15f, 11, shells[k]);
+        ball(high, .15f, shells[k]);
+        for (int i = 0; i < 6; i++) { // Freckles
+            const float a = i * 2.1f + k, y = .35f + .09f * i, r = .3f - .022f * i;
+            ball((V){n->x + r * sinf(a), y, n->z + r * cosf(a)}, .055f, shade(shells[k], .78f));
+        }
     }
     if (!cozy)
         return;
@@ -309,7 +321,7 @@ static void lookOut(const Game *g, float t) { // Nine of ours, a long way off
 }
 void warmScene(const Game *g) {
     const Save *p = &g->p;
-    const float t = g->poseTime * DT;
+    const float t = renderPose(g) * DT;
     const bool away = warmAway(p) || g->warm.look;
     bellwingGrown(true);
     for (int i = 0; i < POST_DRAGONS; i++) {
@@ -374,7 +386,7 @@ void warmScene(const Game *g) {
 void warmFerry(const Game *g) {
     if (!(g->p.warm & GOT_REPLY))
         return;
-    const float t = g->poseTime * DT;
+    const float t = renderPose(g) * DT;
     bellwingGrown(true);
     drakeCoat(dragonCoats[0]);
     drake((V){.4f, 0, 34.9f}, PI + .1f * sinf(t * .5f), t * .8f, 1.3f, 0, 0, -1);
@@ -392,6 +404,28 @@ void classPanel(const Game *g) {
     int n = 0;
     while (n < LONGEST_CLASS && classMoves[w->class_][n] >= 0)
         n++;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        static const int move[]={UP,LEFT,RIGHT,DOWN};
+        touchButton(472,10,152,60,"Later",B);
+        for (int i=0;i<n;++i) {
+            int x=320-60*n+120*i;
+            bool done=i<w->move, next=i==w->move && !w->wait;
+            touchBox(x+2,306,116,46,9,next?GOLD:INK,239);
+            drawText(-x-60,317,0,done?TEAL:next?INK:MUTED,moveNames[classMoves[w->class_][i]],106);
+        }
+        touchBox(16,358,608,42,8,INK,234);
+        label(-320,367,0,CREAM,"%s",w->wait ? "And now everybody else!" : "Tap the next move to show them how.");
+        for (int i=0;i<WARM_MOVES;++i) {
+            int x=16+i*154;
+            if (w->wait) {
+                touchBox(x,406,146,60,9,i==w->copy?SELECTED:INK,220);
+                label(-x-73,424,0,i==w->copy?GOLD:MUTED,"%s",moveNames[i]);
+            } else touchButton(x,406,146,60,moveNames[i],move[i]);
+        }
+        return;
+    }
+#endif
     for (int i = 0; i < n; i++) {
         const int x = 320 - 60 * n + 120 * i, m = classMoves[w->class_][i];
         const bool now = i == w->move && !w->wait, done = i < w->move;
@@ -410,6 +444,29 @@ void nestPanel(const Game *g) {
     const int dx = w->rolled ? (int)(6 * sinf(w->rolled * .9f)) : 0;
     panel(16, 12, 440, 54);
     label(32, 22, 1, GOLD, "What would it like?");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        panel(16,273,608,68);
+        paragraph(w->rolled ? "It rolls over. Not that one. It isn't cross, it's an egg." :
+                  warmEggs[w->egg].listens,32,282,576,CREAM);
+        for (int i=0;i<WARM_NESTS;++i) {
+            int x=16+123*i;
+            bool on=i==w->choice;
+            touchBox(x,346,116,60,9,on?GOLD:0x486780,250);
+            touchBox(x+2,348,112,56,8,on?SELECTED:INK,247);
+            icon(x+39+(on?dx:0),357,38,looks[i],on?GOLD:CREAM);
+            char name[80];
+            snprintf(name,sizeof name,"%s%s",warmEggs[i].likes,on?", selected":"");
+            touchCell(x,346,116,60,TOUCH_NEST,i,0);
+            touchName(name);
+        }
+        touchBox(16,412,306,60,9,INK,240);
+        drawText(-169,430,0,GOLD,warmEggs[w->choice].likes,286);
+        touchButton(330,412,144,60,"Give",A);
+        touchButton(480,412,144,60,"Later",B);
+        return;
+    }
+#endif
     panel(16, 304, 608, 62);
     paragraph(w->rolled ? "It rolls over. Not that one. It isn't cross, it's an egg." : warmEggs[w->egg].listens, 32, 314, 576, CREAM);
     for (int i = 0; i < WARM_NESTS; i++) {

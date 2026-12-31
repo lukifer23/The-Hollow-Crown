@@ -42,6 +42,11 @@ choir the lamp, tide and angle have their own paired buttons. At home,
 tap the pet's trick and all three signs. At the bandstand try a swipe
 across the keyboard and choose a learned tune from the list.
 
+The branch also has the Guard slide and Aa setting, larger workshop
+controls, and new Warm Rock and Hop Hill panels. Use `wings` to check
+all five eggs, the three school sequences, the flyer picker and the
+four drawers. Watch the full fall after an incorrect label.
+
 For flight, steer hard on the movement side during a race. The destination
 must remain selected. Tap a destination arrow to change it. In the Sorting
 Office, test lamp selection and replies in either orientation. The

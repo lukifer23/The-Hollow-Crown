@@ -432,3 +432,23 @@ two in nine and one in four. The central field's median change in
 mean luminance was −5.9 levels out of 255. The tail includes other
 host activity. Use these figures to compare rendering cost. Sustained
 frame delivery on the phone still needs a trace from a dungeon session.
+
+### Warm Rock nest close-up
+
+Mac Metal replay of `warmrock/whatWouldItLike` on December 31, cover
+layout, ten warmup draws. Resolution refers to the world target. The
+buttons stay at 2034 × 1398. The table reports per-picture GPU time.
+
+| Quality | World pixels | Samples | Triangles | GPU median | GPU p95 |
+|---|---|---:|---:|---:|---:|
+| Low | 1220 × 839 | 90 | 20,545 | 0.156 ms | 0.164 ms |
+| Balanced | 1627 × 1118 | 90 | 20,785 | 0.790 ms | 1.016 ms |
+| High | 2034 × 1398 | 144 | 32,365 | 0.963 ms | 1.036 ms |
+| Ultra | 2288 × 1573 | 144 | 36,433 | 1.290 ms | 1.406 ms |
+
+The five woven baskets share the room buffer. In the High comparison,
+the room grew from 453,736 to 613,750 bytes within the 720,896-byte
+limit. With the earlier nest and per-frame lining the same view took
+0.962 ms median and 1.012 ms p95. Submission for the new mesh took
+0.193 ms median. Keep `DF_REPORT_ROOMS=1` on a replay to see build,
+upload and byte counts when the cache loads a room.

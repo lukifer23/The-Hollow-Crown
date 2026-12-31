@@ -1264,6 +1264,69 @@ static bool celebrate(Game *play) {
     puts("PASS all three birthdays, pencil marks, wind, both boat weights and gifts");
     return true;
 }
+static bool seenNest[WARM_NESTS],taught[WARM_CLASSES],tagged[WIND_LABELS],pickedFlyer;
+static bool comfortEgg(Game *g) {
+    dfNavCancel();
+    int egg=g->warm.egg,wrong=(egg+1)%WARM_NESTS;
+    if (!panelTap(g,TOUCH_NEST,wrong,0) || g->warm.choice!=wrong ||
+        !panelTap(g,TOUCH_ACTION,0,A) || !g->warm.rolled || g->page!=NEST_PAGE ||
+        !panelTap(g,TOUCH_NEST,egg,0) || g->warm.choice!=egg ||
+        !panelTap(g,TOUCH_ACTION,0,A) || g->page!=TALK || g->dialog!=NEST_EGG+egg ||
+        !(g->p.warm&(unsigned)NEST_COZY<<egg) || !valid(&g->p)) return false;
+    printf("PASS nest %d, selected item, wrong answer, comfort and reward\n",egg+1);
+    return true;
+}
+static bool teachMoves(Game *g) {
+    dfNavCancel();
+    static const int moves[]={UP,LEFT,RIGHT,DOWN};
+    WarmTrip *w=&g->warm;
+    int n=w->class_;
+    if (!panelTap(g,TOUCH_ACTION,0,moves[(classMoves[n][0]+1)%WARM_MOVES]) ||
+        w->wait || w->move) return false;
+    for (int i=0;i<LONGEST_CLASS && classMoves[n][i]>=0;++i) {
+        int move=classMoves[n][i];
+        if (!panelTap(g,TOUCH_ACTION,0,moves[move]) || w->copy!=move || w->move!=i+1 || w->wait!=46 ||
+            !renderTurn(g) || !activityControls("class copying") || appleDisplay.count!=1) return false;
+        for (int j=0;j<46;++j) step(g,(Cmd){0});
+    }
+    if (g->page!=PLAY || warmTaught(&g->p)!=n+1 || !valid(&g->p)) return false;
+    printf("PASS lesson %d, incorrect move and full sequence with copy delays\n",n+1);
+    return true;
+}
+static bool tagDrawer(Game *g) {
+    dfNavCancel();
+    WindTrip *w=&g->winds;
+    int drawer=w->drawer,answer=labelFor(drawer);
+    unsigned winds=g->p.winds;
+    for (int i=0;i<WIND_LABELS;++i) if (labelInHand(&g->p,i) && i!=answer) {
+        if (!panelTap(g,TOUCH_TAG,i,0) || w->card!=i || !panelTap(g,TOUCH_ACTION,0,A) ||
+            !w->fell || w->hung || g->p.winds!=winds) return false;
+        break;
+    }
+    if (!panelTap(g,TOUCH_TAG,answer,0) || w->card!=answer || w->fell ||
+        !panelTap(g,TOUCH_ACTION,0,A) || !w->hung ||
+        !(g->p.winds&((unsigned)LABEL_HUNG<<drawer)) || labelInHand(&g->p,answer)) return false;
+    for (int i=0;i<60;++i) step(g,(Cmd){0});
+    if ((g->page!=TALK && g->page!=PLAY) || !valid(&g->p)) return false;
+    printf("PASS drawer %d, choose and hang tag, wait for result\n",drawer+1);
+    return true;
+}
+static bool chooseFlyer(Game *g) {
+    dfNavCancel();
+    unsigned before=g->p.winds;
+    for (int i=0;i<WIND_FLYERS;++i) {
+        if (!panelTap(g,TOUCH_FLYER,i,0) || g->winds.pick!=i || g->p.winds!=before ||
+            !renderTurn(g) || !activityControls("wing list")) return false;
+        int enabled=0;
+        for (int j=0;j<appleDisplay.count;++j) enabled+=appleDisplay.regions[j].button==A;
+        if (enabled!=flyerAsks(&g->p,i)) return false;
+    }
+    int who=flyerAsks(&g->p,ON_CINDER) ? ON_CINDER : KIND_PARCEL;
+    if (!panelTap(g,TOUCH_FLYER,who,0) || !panelTap(g,TOUCH_ACTION,0,A) ||
+        g->page!=ROUND_PAGE || lastFlyer(&g->p)!=who || !valid(&g->p)) return false;
+    printf("PASS all seven flyer cards, availability and takeoff with %s\n",flyers[who].name);
+    return true;
+}
 static bool checkedGrips,checkedBridge[YARD_ROUNDS],carriedLamp;
 static bool previewGrips(Game *g) {
     dfNavCancel();
@@ -1371,6 +1434,22 @@ static bool loadWeights(Game *g) {
 }
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==CLASS_PAGE && !g->warm.wait && !g->warm.move && !taught[g->warm.class_]) {
+        play=*g;
+        return taught[g->warm.class_]=teachMoves(&play);
+    }
+    if (g->page==NEST_PAGE && !seenNest[g->warm.egg]) {
+        play=*g;
+        return seenNest[g->warm.egg]=comfortEgg(&play);
+    }
+    if (g->page==LABEL_PAGE && !g->winds.hung && !tagged[g->winds.drawer]) {
+        play=*g;
+        return tagged[g->winds.drawer]=tagDrawer(&play);
+    }
+    if (g->page==WING_PAGE && !pickedFlyer) {
+        play=*g;
+        return pickedFlyer=chooseFlyer(&play);
+    }
     if (g->page==YARD_PAGE) {
         if (g->yard.mode==YARD_BENCH && !checkedGrips) {
             play=*g;
@@ -1686,6 +1765,12 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         appleDisplay.trace = i == passes ? report : NULL;
         double begin = i>BenchWarmup ? elapsedMilliseconds() : 0;
         if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
+        if (stats.roomBuilt && stats.roomBytes>0) {
+            if (stats.roomBytes>ROOM_LIMIT) return false;
+            if (getenv("DF_REPORT_ROOMS"))
+                fprintf(stderr,"Room cache %d, %d of %d bytes, %.2f ms build, %.2f ms upload\n",
+                        view.p.area,stats.roomBytes,ROOM_LIMIT,stats.roomCpuMs,stats.roomUploadMs);
+        }
         double encoded = i>BenchWarmup ? elapsedMilliseconds() : 0;
         dfGLDrain();
         if (i > BenchWarmup) {
@@ -2137,6 +2222,10 @@ static int journey(char **args) {
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
     for (int i=0;i<CASE_KINDS;++i) if (!compared[i] || !choseTheory[i]) return false;
+    if (!pickedFlyer) return false;
+    for (int i=0;i<WARM_NESTS;++i) if (!seenNest[i]) return false;
+    for (int i=0;i<WARM_CLASSES;++i) if (!taught[i]) return false;
+    for (int i=0;i<WIND_LABELS;++i) if (!tagged[i]) return false;
     if (!checkedFurnace || !checkedCarts || !checkedGrips || !carriedLamp) return false;
     for (int i=0;i<YARD_ROUNDS;++i) if (!checkedBridge[i]) return false;
     if (!allBirthdays || !liftMaud || !clockHands) return false;
