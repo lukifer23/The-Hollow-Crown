@@ -5314,6 +5314,11 @@ school_boat = capture(("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore
                       route="build/plimsoll.txt", index="build/plimsoll-points.txt", width=low_width, verify=True)
 by_the_road = capture("halfARick roofAndBench noMortar seatForTwo".split(),
                       route="build/wayside.txt", index="build/wayside-points.txt", width=low_width, verify=True)
+steady_hands = capture(("whichBasket thisBasket sockInATree goodBasket whoWasIt wrongThief nearlySpilled "
+                        "aSmallBell thereSheIs walkedHome levelRail leanedOnIt").split(),
+                       route="build/goodhands.txt", index="build/goodhands-points.txt", width=low_width, verify=True)
+two_dens = capture("anotherSlip captainsSlip secondDen upAPost sitDownCaptain".split(),
+                   route="build/captainsround.txt", index="build/captainsround-points.txt", width=low_width, verify=True)
 in_rain = capture(("bankWide", "bankClose", "riverDrop", "wetFlag", "fullCup", "rainBoat"),
                   route="build/cloudcup.txt", index="build/cloudcup-points.txt", width=low_width, verify=True)
 under_roof = capture(("coldSupper byTheThumb scarletArch goldThread cutMap threeNotches byTheWall woodenRack "

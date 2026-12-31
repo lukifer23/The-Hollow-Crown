@@ -772,7 +772,8 @@ static int offerAfter(const Save *p, int slot, int turns) {
         return later;
     if (!eastward(p))
         return villageOffer(p, slot, turns);
-    int day = p->sunrises + turns, asks = slot < ESCORT && day % 4 == 0 ? commissionOffer(p, slot, day / 4) : NO_JOB;
+    // The first slips here are how you meet the people who live here.
+    int day = p->sunrises + turns, asks = slot < ESCORT && day && day % 4 == 0 ? commissionOffer(p, slot, day / 4) : NO_JOB;
     if (asks)
         return asks;
     // One more for anyone who has already been to the lamp post on their own.

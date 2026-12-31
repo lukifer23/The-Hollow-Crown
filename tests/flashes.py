@@ -59,6 +59,7 @@ pins = {
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
     "wayside": [("halfARick", 0, "Hearthvale"), ("roofAndBench", 0, "Hearthvale")],
+    "goodhands": [("nearlySpilled", 0, "Hearthvale"), ("levelRail", 0, "Hearthvale")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],
     # The camera used to cut the wash in half at the hot stone.
     "treasures": [("hotPan", -2, "Emberfall")],
