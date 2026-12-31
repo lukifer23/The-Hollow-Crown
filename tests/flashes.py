@@ -61,6 +61,7 @@ pins = {
     "wayside": [("halfARick", 0, "Hearthvale"), ("roofAndBench", 0, "Hearthvale")],
     "goodhands": [("nearlySpilled", 0, "Hearthvale"), ("levelRail", 0, "Hearthvale")],
     "onelamp": [("standingThere", 0, "The Low Crypt"), ("twoHandles", 0, "Owlhold")],
+    "oldfriend": [("tickOnHerStool", 0, "The High Watch"), ("giltFeather", 0, "The High Watch")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],
     # The camera used to cut the wash in half at the hot stone.
     "treasures": [("hotPan", -2, "Emberfall")],

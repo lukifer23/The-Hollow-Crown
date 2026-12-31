@@ -5321,6 +5321,8 @@ two_dens = capture("anotherSlip captainsSlip secondDen upAPost sitDownCaptain".s
                    route="build/captainsround.txt", index="build/captainsround-points.txt", width=low_width, verify=True)
 one_lamp = capture("fromThisSide standingThere lampFirst wardensPlate plateBehind twoHandles".split(),
                    route="build/onelamp.txt", index="build/onelamp-points.txt", width=low_width, verify=True)
+best_cap = capture("bestCap firstFeather oneBadTurn holdOn sheBows tickOnHerStool saucepanLid tickHoldsOn giltFeather".split(),
+                   route="build/oldfriend.txt", index="build/oldfriend-points.txt", width=low_width, verify=True)
 in_rain = capture(("bankWide", "bankClose", "riverDrop", "wetFlag", "fullCup", "rainBoat"),
                   route="build/cloudcup.txt", index="build/cloudcup-points.txt", width=low_width, verify=True)
 under_roof = capture(("coldSupper byTheThumb scarletArch goldThread cutMap threeNotches byTheWall woodenRack "

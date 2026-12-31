@@ -142,6 +142,7 @@ static void compare(const Save *p, const Save back) {
     CHECK(wild);
     CHECK(court);
     CHECK(huntPay);
+    CHECK(rival);
     CHECK(inn);
     CHECK(innTill);
     CHECK(innLarder);
@@ -474,7 +475,10 @@ static void dense(Save p) {
     p.finery = FINERY_BITS;
     for (int i = 0; i < HOLLY_CROWN; i++)
         wearFinery(&p, i, true);
-    p.arms = (ARMS_BITS & ~(LAMP_RECORD | LONG_READY)) | OWL_CARVED * LAMP_STEP;
+    // As far along the old lamp road as this traveler could really have gone.
+    int lamp = !(p.hold & TURNED_PAGE) ? 0 : !p.choir ? EAST_FACING - 1 :
+               !(p.crypt & ENTERED_CRYPT) ? BLADE_LIFTED - 1 : OWL_CARVED;
+    p.arms = (ARMS_BITS & ~(LAMP_RECORD | LONG_READY)) | (unsigned)lamp * LAMP_STEP;
     p.oddities = ODD_BITS;
     p.upgrades = 3;
     p.storedHerbs = p.storedFish = p.storedHoney = p.storedGlass = 99;

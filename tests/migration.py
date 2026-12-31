@@ -272,6 +272,13 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(hunt_pay, n) for n in (0, 1, 30, 100, 200, 360, 511)]
     broken.append((hunt_pay, 30, hunt_pay, 30))
     future += [(hunt_pay, n) for n in (512, 513, 0xffffffff)] + [(hunt_pay + 1, 1)]
+    # Nobody this old has beaten the Captain's clock, so she can't have
+    # got out her best cap. Seven bits are hers. The eighth isn't yet.
+    second_bout = hunt_pay + 2
+    assert second_bout == 0x2000c8
+    broken += [(second_bout, n) for n in (0, 1, 2, 3, 5, 15, 16, 111, 127)]
+    broken.append((second_bout, 1, second_bout, 1))
+    future += [(second_bout, n) for n in (128, 129, 0xffffffff)] + [(second_bout + 1, 1)]
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")

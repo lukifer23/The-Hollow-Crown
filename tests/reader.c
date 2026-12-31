@@ -1,7 +1,6 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#include "progress.h"
 #include "handbook.h"
 #include "earnings.h"
 #include "fieldcraft.h"
@@ -13,6 +12,7 @@
 #include "room.h"
 #include "conversations.h"
 #include "textflow.h"
+#include "progress.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>

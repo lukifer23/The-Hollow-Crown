@@ -313,8 +313,8 @@ void oldFriendWalk(void) {
     rest(24);
     assert(!g.bout.running && (g.p.rival & CALLED_FLOOR));
     mark("sheBowsToTick");
-    go(-5.4f, -2.7f);
-    look(sites[BEST_CAP].x, sites[BEST_CAP].z, .05f);
+    go(-4.8f, -2.4f);
+    look(sites[BEST_CAP].x, sites[BEST_CAP].z - 1.5f, .05f);
     rest(20);
     mark("giltFeather");
     resumeTrip();

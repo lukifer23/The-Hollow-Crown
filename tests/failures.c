@@ -78,6 +78,57 @@ static double testClock(void) {
     errno = EDOM;
     return ++t;
 }
+// Reading the card, meeting Tick, and standing up to her both ways. Four
+// writes, seven faults each. What was there before is there after.
+static void rivalWrites(void) {
+    static const int sites[] = {BEST_CAP, ENSIGN_TICK, BEST_CAP, ENSIGN_TICK};
+    Save p = {.hp = 100, .area = TRAINING, .z = -.9f, .flags = ARMED, .weapon = SWORD, .badges = GRADUATED,
+              .bestBout = 900, .blades = 40, .gold = 12};
+    assert(valid(&p) && rivalReady(&p));
+    int runs = 0;
+    for (int part = 0; part < COUNT(sites); ++part) {
+        Save after = p;
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            failure = OK;
+            assert(writeSave(2, &p));
+            static Game t;
+            init(&t);
+            t.slot = 2;
+            resume(&t, p);
+            t.page = PLAY;
+            rivalVisit(&t, sites[part]);
+            if (part > 1) {
+                assert(t.bout.running && !t.save);
+                t.bout.lull = 0, t.bout.feathers = 1, t.bout.puffed = true;
+                t.bout.watching = t.bout.before = 0;
+                if (part == 2)
+                    rivalStruck(&t, SWORD);
+                else {
+                    railCall(&t, (Cmd){.hit = X});
+                    while (t.bout.running)
+                        rivalTick(&t);
+                }
+            }
+            after = safeProfile(&t);
+            assert(t.save && valid(&after) && after.rival != p.rival && after.gold == p.gold && after.xp == p.xp);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card != CARD_OK);
+            failure = OK;
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY);
+            assert(disk.rival == p.rival || (i == DIRECTORY_SYNC && disk.rival == after.rival));
+            t.save = 3;
+            finishSave(&t);
+            assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY && disk.rival == after.rival &&
+                   disk.gold == p.gold && disk.xp == p.xp && disk.bestBout == p.bestBout);
+            ++runs;
+        }
+        p = after;
+    }
+    assert(stoodUp(&p) && (p.rival & 15) == 15);
+    printf("PASS her best cap, Tick and both bouts across %d interrupted writes\n", runs);
+}
 static void timedWrites(void) {
     Save p = {.hp=100, .z=-27};
     assert(valid(&p) && !mkdir("clock",0700) && storage("clock"));
@@ -3555,6 +3606,7 @@ int main(int argc, char **argv) {
     breadWrites(expected, false);
     breadWrites(expected, true);
     shipWrites(expected);
+    rivalWrites();
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");
