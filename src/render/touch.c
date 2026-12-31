@@ -57,7 +57,10 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Hold L1 and tap Up","Hold Guard and tap Face in Gear"},
         {"Hold L1 and press A for Stories","Tap Stories"},
         {"Hold L1, press A, then R1 for Questions","Tap Stories, then Questions"},
-        {"Hold L1 and R2","Hold Guard and Shoot"},
+        {"Hold L1 and R2","Hold Draw"},
+        {"Hold L1 + R2","Hold Draw"},
+        {"Let go of R2","Lift your finger"},
+        {"Release R2 when the bar fills.","Lift when the bar fills."},
         {"tap Left or Right","use Gear"},
         {"Map   Select, A","Open Map"},
         {"Check the name beside A, then press A once.","Tap the name above the controls."},
@@ -170,7 +173,7 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Left stick", "Move"}, {"Right stick", "Look"},
         {"Left / Right", "Swipe sideways"}, {"Up / Down", "Scroll"},
         {"L1 + A", "Stories"}, {"L1 + X", "Guard + Attack"}, {"L1 + Y", "Guard + Jump"},
-        {"L1 + R1", "Guard + Cast"}, {"L1 + R2", "Guard + Shoot"},
+        {"L1 + R1", "Guard + Cast"}, {"L1 + R2", "Draw"},
         {"Start + Select", "Pause"}, {"Select then Left twice", "Book, then Outfits"},
         {"X can bring them back later.", "Restore brings them back later."},
         {"X can still bring them back.", "Restore brings them back."},
@@ -618,7 +621,7 @@ static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
             {"Weapons", "Ask at the Brindlewick forge."}, {"Gear", "Change weapons or use an item."},
             {"Attack", "Strike with your weapon."}, {"Guard", "Hold to block a hit."},
             {"Dodge", "Roll away from danger."}, {"Cast", "Cast a spark."},
-            {"Shoot", "Shoot an arrow."}, {"Guard and Shoot", "Release Shoot at full draw."}}};
+            {"Shoot", "Shoot an arrow."}, {"Hold Draw", "Drag to aim. Lift to fire."}}};
     case NOTE_HOME:
         return (FieldLeaf){"Out and about", {
             {"World map", "Open it from Pause."}, {"Road signs", "Tap a destination to read it."},

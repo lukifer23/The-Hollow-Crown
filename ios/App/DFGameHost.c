@@ -18,6 +18,7 @@
 #include <stdbool.h>
 
 static Game g;
+static unsigned queuedControl, strikeControl;
 static FILE *profile;
 static int samples, screenHz = 60, fastFrames, previewFrames;
 static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
@@ -32,7 +33,8 @@ int dfHostProfile(const char *path) {
           "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,"
           "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples,local_lights,particles,shadow_levels,plants,plant_draws,precipitation,"
           "audio_active,audio_stereo,audio_starts,audio_errors,audio_long_gaps,audio_gap_us,audio_mix_us,"
-          "rigs,actor_triangles,mesh_kib,rig_bytes\n", profile);
+          "rigs,actor_triangles,mesh_kib,rig_bytes,speed,heading,aim_pitch,guard,parry,dodge,"
+          "draw_percent,charged_arrows,quick_arrows,staff_shots\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -107,6 +109,56 @@ DFTouchLayout dfHostLayout(void) {
     return result;
 }
 
+// Visual feedback follows the same clock as the move. In particular, an
+// interrupted hold cannot leave a timer running on the button.
+DFPlayState dfHostPlayState(void) {
+    DFPlayState s={0};
+    if (g.page!=PLAY) return s;
+    s.tool = g.p.weapon==MAUL ? DFMaulTool : g.p.weapon==STAFF ? DFStaffTool :
+             g.p.weapon==BOW ? DFBowTool : g.p.weapon==SWORD ? DFBladeTool : DFNoTool;
+    s.walkButton=g.opt.running==RUN_ALWAYS;
+    s.toggleRun=g.opt.running==RUN_PRESSED;
+    s.steady=g.opt.steady;
+    const Fight *f=&g.fight;
+    const Sequence *a=&f->action;
+    DFActionMeter *m=s.meter;
+    if (g.tired) m[DFRun]=(DFActionMeter){DFBlocked,1};
+    else if (g.jog.on && s.toggleRun) m[DFRun]=(DFActionMeter){DFCharged,1};
+    else if (g.gait.speed>5.6f && !g.dodge && !g.p.riding && !g.attack && !s.walkButton)
+        m[DFRun]=(DFActionMeter){DFCharge,clamp(g.energy*.01f,0,1)};
+    if (g.dodge) m[DFDodge]=(DFActionMeter){DFTimingWindow,g.dodge/(float)EVADE_TICKS};
+    if (f->broken || g.energy<guardCost(&g.p)) m[DFGuard]=(DFActionMeter){DFBlocked,1};
+    else if (f->parry)
+        m[DFGuard]=(DFActionMeter){DFTimingWindow,clamp(f->parry/(float)parryWindow(&g),0,1)};
+    else if (g.shield && f->brace) m[DFGuard]=(DFActionMeter){DFCharge,f->brace/(float)BRACE_TICKS};
+    if (!s.tool || g.p.area==HOME) return s;
+    if (g.attack) {
+        const Technique *move=forms+a->form;
+        int age=move->duration-g.attack;
+        int key=g.attackId==STAFF ? DFCast : g.attackId==BOW ? DFShoot : DFAttack;
+        DFActionMeter active=age<move->contact ?
+            (DFActionMeter){DFCharge,age/(float)move->contact} :
+            age<=move->through ? (DFActionMeter){DFTimingWindow,1} :
+            (DFActionMeter){DFRecover,g.attack/(float)(move->duration-move->through)};
+        if (a->form==SUNSTRING) {
+            key=DFDraw;
+            if (drawing(&g))
+                active=(DFActionMeter){a->tension==STRING_POWER ? DFCharged : DFCharge,
+                                       (fminf(age,NOCKED)+a->tension)/(float)TAUT};
+        } else if (a->form==GREAT_TOLL && !a->released && age<NOTE_CLOSE) {
+            active=age+1<NOTE_OPEN ? (DFActionMeter){DFCharge,(age+1)/(float)NOTE_OPEN} :
+                    (DFActionMeter){DFTimingWindow,(NOTE_CLOSE-age)/(float)(NOTE_CLOSE-NOTE_OPEN+1)};
+        }
+        if (key!=DFDraw && g.attackId==g.p.weapon && !(strikeControl&(SHOT|R))) key=DFAttack;
+        m[key]=active;
+    }
+    if (a->counter && !g.attack && !g.dodge) m[DFAttack]=(DFActionMeter){DFTimingWindow,1};
+    else if (a->poised && a->window && !g.attack)
+        m[DFAttack]=(DFActionMeter){DFTimingWindow,clamp(a->window/(float)CHAIN_TICKS,0,1)};
+    if (!m[DFCast].signal && g.mana<spellCost(&g.p)) m[DFCast]=(DFActionMeter){DFBlocked,1};
+    return s;
+}
+
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
                            double height, bool expanded) {
     DFControlPlan result = {0};
@@ -136,14 +188,15 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
     at[DFMapButton] = (DFControlFrame){wrapMap ? r : r-2*step,wrapMap ? bookY+step : nav,size};
     at[DFUse] = (DFControlFrame){r-3,base,size+8};
     at[DFDodge] = (DFControlFrame){r-step,low,size};
-    at[DFJump] = (DFControlFrame){r-step,base-step*1.05,size};
+    at[DFJump] = (DFControlFrame){r-3,base-step*1.05,size};
     at[DFRun] = (DFControlFrame){l+step,runY,size};
     at[DFGuard] = (DFControlFrame){l,runY,size};
     if (hud.home)
         at[DFRoom] = (DFControlFrame){r-1.28*step,base,size};
     else if (hud.armed) {
         at[DFAttack] = (DFControlFrame){r-1.34*step,base,size};
-        at[DFCast] = (DFControlFrame){r-2.06*step,base-step*1.05,size};
+        at[DFCast] = (DFControlFrame){r-1.34*step,base-step*1.05,size};
+        at[DFDraw] = (DFControlFrame){r-2.42*step,base-step*1.05,size};
         at[DFShoot] = (DFControlFrame){r-2.42*step,base,size};
     }
     if (expanded) {
@@ -358,6 +411,7 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
         return 0;
     }
     dfInputInit();
+    queuedControl=strikeControl=0;
     dfMotionReset();
     dfTracksReset();
     fastFrames = previewFrames = 0;
@@ -493,7 +547,14 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         bool close = g.closeUp;
         if (appleDisplay.touch) dfNavApply(&g, &c);
         visitInput(&g, c);
+        // A tap may be over by the time a queued swing starts. Keep the
+        // timing ring on the initiating control through the follow-through.
+        unsigned intent=c.hit&(X|R|SHOT);
+        if (!intent) intent=g.fight.action.queued ? queuedControl : c.held&(X|R|SHOT);
         step(&g, c);
+        queuedControl=g.fight.action.queued ? intent : 0;
+        if (g.page==PLAY && g.attack && g.attack==forms[g.fight.action.form].duration)
+            strikeControl=intent;
         dfTracksStep(&g);
         dfNavAfterStep(&g);
         if (!fittingRoom(&g) || g.pen.open) {
@@ -540,8 +601,18 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     if (profile) {
         DFAudioMetrics audio = dfAudioMetrics();
         DFMetalMetrics m = dfMetalMetrics();
+        int charged=0,quick=0,spells=0;
+        if (g.page==PLAY) for (int i=0;i<PROJECTILES;++i) {
+            const Missile *b=g.fight.shots+i;
+            if (b->left<=0 || b->owner>=0) continue;
+            if (b->weapon==STAFF) ++spells;
+            if (b->weapon==BOW) {
+                if (b->charged) ++charged;
+                else ++quick;
+            }
+        }
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -551,7 +622,9 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 (unsigned long long)dfAudioSamples(), m.localLights, m.particles, m.shadowLevels, m.plants, m.plantDraws, m.precipitation,
                 (unsigned long long)audio.audible,(unsigned long long)audio.stereo,
                 audio.starts,audio.failures,audio.longGaps,audio.maxGapUS,audio.maxMixUS,
-                m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes);
+                m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes,
+                g.gait.speed,g.p.yaw,g.view.pitch,g.shield,g.fight.parry,g.dodge,
+                drawing(&g) ? 100*g.fight.action.tension/STRING_POWER : -1,charged,quick,spells);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

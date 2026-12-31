@@ -41,3 +41,4 @@ void dfPantry(const Game *g);
 void dfConversation(const Game *g);
 void dfAlbum(const Game *g);
 int dfPatchGlyph(int index);
+void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus);

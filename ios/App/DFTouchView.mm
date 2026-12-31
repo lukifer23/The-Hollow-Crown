@@ -1,15 +1,16 @@
 #import "DFTouchView.h"
+#import "DFActionButton.h"
 #import <GameController/GameController.h>
 #include "DFGameHost.h"
 #include "DFTouchInput.h"
 
-// Track each finger by identity. Button presses never turn into camera moves,
-// and a drag through a button never activates it.
+// Each finger keeps its initial target. A weapon drag can also aim without
+// releasing that weapon or activating anything along its path.
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
-@property BOOL horizontal;
+@property BOOL horizontal, steering, aiming;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
@@ -20,8 +21,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @interface DFMenuElement : UIAccessibilityElement
 @property (nonatomic, copy) BOOL (^activate)(void);
 @property (nonatomic) int menuIndex;
+@property(nonatomic, weak) DFActionButton *control;
 @end
 @implementation DFMenuElement
+- (NSString *)accessibilityValue { return self.control ? self.control.meterText : super.accessibilityValue; }
 - (BOOL)accessibilityActivate { return self.activate ? self.activate() : NO; }
 @end
 
@@ -40,19 +43,9 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 }
 @end
 
-static UIColor *ink(CGFloat alpha) {
-    return [UIColor colorWithRed:.045 green:.078 blue:.14 alpha:alpha];
-}
-static UIColor *gold(void) {
-    return [UIColor colorWithRed:1 green:.85 blue:.55 alpha:1];
-}
-static UIColor *mint(void) {
-    return [UIColor colorWithRed:.59 green:.96 blue:.87 alpha:1];
-}
-
 @implementation DFTouchView {
     NSMapTable<UITouch *, DFContact *> *_contacts;
-    NSMutableArray<UIButton *> *_buttons;
+    NSMutableArray<DFActionButton *> *_buttons;
     UIView *_ring, *_thumb;
     // UIAccessibility holds weak references to the elements it discovers.
     // Preserve their identities while the rendered rows remain the same.
@@ -61,6 +54,8 @@ static UIColor *mint(void) {
     DFMenuElement *_readouts[DFReadoutCount];
     BOOL _checkRows;
     DFTouchLayout _layout;
+    DFPlayState _state;
+    CGPoint _rest;
     BOOL _expanded, _usingPad, _waitForRest;
     unsigned _lastButtons;
     __weak GCController *_controller;
@@ -74,15 +69,10 @@ static UIColor *mint(void) {
         self.isAccessibilityElement = NO;
         _contacts = [NSMapTable strongToStrongObjectsMapTable];
         _buttons = [NSMutableArray array];
-        _ring = [UIView new];
-        _thumb = [UIView new];
-        for (UIView *v in @[_ring, _thumb]) {
-            v.userInteractionEnabled = NO;
-            v.layer.borderWidth = 1.5;
-            v.layer.borderColor = gold().CGColor;
-            v.backgroundColor = v == _ring ? ink(.38) : [mint() colorWithAlphaComponent:.6];
-            [self addSubview:v];
-        }
+        _ring = [[DFStickDial alloc] initWithThumb:NO];
+        _thumb = [[DFStickDial alloc] initWithThumb:YES];
+        [self addSubview:_ring];
+        [self addSubview:_thumb];
         _layout.context = -1;
     }
     return self;
@@ -158,12 +148,15 @@ static UIColor *mint(void) {
     _namedRows = items.count;
     for (int kind=0; kind<DFReadoutCount; ++kind)
         if (_readouts[kind]) [items addObject:_readouts[kind]];
-    for (UIButton *button in _buttons) {
+    for (DFActionButton *button in _buttons) {
         DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
+        element.control=button;
         element.accessibilityLabel = button.accessibilityLabel;
+        element.accessibilityHint = button.accessibilityHint;
         element.accessibilityIdentifier = button.accessibilityIdentifier;
         element.accessibilityTraits = UIAccessibilityTraitButton;
-        element.accessibilityFrameInContainerSpace = button.frame;
+        element.accessibilityFrameInContainerSpace = CGRectMake(button.center.x-button.bounds.size.width*.5,
+            button.center.y-button.bounds.size.height*.5,button.bounds.size.width,button.bounds.size.height);
         element.activate = ^BOOL{
             DFTouchView *view = weakSelf;
             if (!view || view->_layout.context != context || ![view->_buttons containsObject:button])
@@ -254,57 +247,44 @@ static UIColor *mint(void) {
         dfTouchCancel();
         _expanded = NO;
     }
-    if (changed || now.target != _layout.target ||
+    DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
+    if (changed || state.tool!=_state.tool || state.walkButton!=_state.walkButton ||
+        state.toggleRun!=_state.toggleRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
         now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
+    _state=state;
     _layout = now;
+    if (!_usingPad && now.screen==DFPlay)
+        for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
 
-- (void)add:(NSInteger)bit label:(NSString *)label symbol:(NSString *)symbol
-         x:(CGFloat)x y:(CGFloat)y size:(CGFloat)size {
-    BOOL primary = bit == DF_BIT_A;
-    UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
-    b.userInteractionEnabled = NO;
-    b.tag = bit;
-    b.accessibilityLabel = label;
-    b.accessibilityIdentifier = [@"crown." stringByAppendingString:label];
-    b.frame = CGRectMake(x-size/2, y-size/2, size, size);
-    b.backgroundColor = primary ? [UIColor colorWithRed:.06 green:.31 blue:.32 alpha:.93] : ink(.70);
-    b.layer.cornerRadius = size/2;
-    b.layer.borderColor = [gold() colorWithAlphaComponent:primary ? .95 : .51].CGColor;
-    b.layer.borderWidth = primary ? 1.7 : 1;
-    b.layer.shadowColor = UIColor.blackColor.CGColor;
-    b.layer.shadowOpacity = .24;
-    b.layer.shadowOffset = CGSizeMake(0,2);
-    b.layer.shadowRadius = 3;
-    b.layer.shadowPath = [UIBezierPath bezierPathWithOvalInRect:b.bounds].CGPath;
-    UIImage *image = symbol ? [UIImage systemImageNamed:symbol] : nil;
-    if (image) {
-        UIImageView *v = [[UIImageView alloc] initWithImage:image];
-        v.contentMode = UIViewContentModeScaleAspectFit;
-        v.tintColor = primary ? gold() : mint();
-        v.frame = CGRectMake(7, size*.15, size-14, size*.39);
-        [b addSubview:v];
-    }
-    UILabel *text = [UILabel new];
-    text.text = label;
-    text.textColor = primary ? gold() : UIColor.whiteColor;
-    text.textAlignment = NSTextAlignmentCenter;
-    text.font = [UIFont systemFontOfSize:image ? (primary ? 12 : 10) : 14 weight:UIFontWeightSemibold];
-    text.adjustsFontSizeToFitWidth = YES;
-    text.minimumScaleFactor = .68;
-    text.frame = image ? CGRectMake(4,size*.55,size-8,size*.30) : b.bounds;
-    [b addSubview:text];
+- (void)add:(int)slot bit:(NSInteger)bit label:(NSString *)label symbol:(NSString *)symbol
+      frame:(DFControlFrame)frame {
+    DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame label:label
+                                                     symbol:symbol tool:_state.tool];
+    b.tag=bit;
+    if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
+    if (slot==DFShoot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
+    if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag to move under guard.";
+    if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk." :
+        _state.toggleRun ? @"Tap to toggle running. Drag to steer." : @"Hold and drag to run.";
+    [b show:_state.meter[slot]];
     [self addSubview:b];
     [_buttons addObject:b];
+}
+
+- (void)parkStick {
+    _ring.center=_thumb.center=_rest;
+    _ring.alpha=.72;
+    _thumb.alpha=.82;
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
     _elements = nil;
-    for (UIButton *b in _buttons) [b removeFromSuperview];
+    for (DFActionButton *b in _buttons) [b removeFromSuperview];
     [_buttons removeAllObjects];
     _ring.hidden = _thumb.hidden = YES;
     if (_usingPad || !_layout.scale) return;
@@ -315,10 +295,9 @@ static UIColor *mint(void) {
         case DFPlay: {
             DFControlPlan plan = dfPlayLayout(_layout,left,top,w,h,_expanded);
             const DFControlFrame *at = plan.controls;
-#define PLAY_BUTTON(slot,bit,txt,icon) do { \
+#define PLAY_BUTTON(slot,mask,txt,icon) do { \
                 DFControlFrame button = at[slot]; \
-                if (button.size) [self add:(bit) label:(txt) symbol:@icon \
-                                        x:button.x y:button.y size:button.size]; \
+                if (button.size) [self add:slot bit:(mask) label:(txt) symbol:@icon frame:button]; \
             } while (0)
             PLAY_BUTTON(DFPauseButton,DF_BIT_START,@"Pause","pause.fill");
             PLAY_BUTTON(DFBook,DF_BIT_SELECT,@"Book","book.fill");
@@ -328,10 +307,11 @@ static UIColor *mint(void) {
             PLAY_BUTTON(DFUse,DF_BIT_A,_layout.target ? @"Use" : @"Action","hand.tap.fill");
             PLAY_BUTTON(DFDodge,DF_BIT_B,@"Dodge","wind");
             PLAY_BUTTON(DFJump,DF_BIT_Y,@"Jump","arrow.up");
-            PLAY_BUTTON(DFRun,DF_BIT_SPRINT,@"Run","figure.run");
+            PLAY_BUTTON(DFRun,DF_BIT_SPRINT,_state.walkButton ? @"Walk" : @"Run","figure.run");
             PLAY_BUTTON(DFGuard,DF_BIT_L,@"Guard","shield.fill");
             PLAY_BUTTON(DFRoom,DF_BIT_R,@"Room","house.fill");
             PLAY_BUTTON(DFAttack,DF_BIT_X,@"Attack","burst.fill");
+            PLAY_BUTTON(DFDraw,DF_DRAW_CHORD,@"Draw","scope");
             PLAY_BUTTON(DFCast,DF_BIT_R,@"Cast","sparkles");
             PLAY_BUTTON(DFShoot,DF_BIT_SHOT,@"Shoot","arrow.up.right");
             PLAY_BUTTON(DFFace,DF_BIT_UP,@"Face","scope");
@@ -344,11 +324,11 @@ static UIColor *mint(void) {
             _ring.layer.cornerRadius = _radius;
             _thumb.bounds = CGRectMake(0,0,_radius*.83,_radius*.83);
             _thumb.layer.cornerRadius = _radius*.415;
-            _ring.center = _thumb.center = CGPointMake(at[DFJoystick].x,at[DFJoystick].y);
+            _rest=CGPointMake(at[DFJoystick].x,at[DFJoystick].y);
             _ring.hidden = _thumb.hidden = NO;
-            _ring.alpha = _thumb.alpha = .64;
+            [self parkStick];
             for (DFContact *c in _contacts.objectEnumerator)
-                if (c.action == Move) [self updateStick:c];
+                if (c.steering) [self updateStick:c];
             break;
         }
         default:
@@ -374,16 +354,12 @@ static UIColor *mint(void) {
         if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
     dfTouchSetHeld(held);
-    for (UIButton *b in _buttons) {
-        BOOL down = b.tag > 0 && (held & b.tag);
-        if (b.selected == down) continue;
-        b.selected = down;
-        b.backgroundColor = down ? [UIColor colorWithRed:.11 green:.47 blue:.46 alpha:.94] :
-            b.tag == DF_BIT_A ? [UIColor colorWithRed:.06 green:.31 blue:.32 alpha:.93] : ink(.70);
-        [UIView animateWithDuration:UIAccessibilityIsReduceMotionEnabled() ? 0 : .09
-                              delay:0 options:UIViewAnimationOptionBeginFromCurrentState animations:^{
-            b.transform = down ? CGAffineTransformMakeScale(.90,.90) : CGAffineTransformIdentity;
-        } completion:nil];
+    BOOL animated=!_state.steady && !UIAccessibilityIsReduceMotionEnabled();
+    for (DFActionButton *b in _buttons) {
+        BOOL down=NO;
+        for (DFContact *c in _contacts.objectEnumerator)
+            if (c.action==b.tag) { down=YES; break; }
+        [b press:down animated:animated];
     }
 }
 
@@ -400,7 +376,7 @@ static UIColor *mint(void) {
         c.origin = c.last = [touch locationInView:self];
         c.timestamp = touch.timestamp;
         if (_layout.scrollable) dfHostScroll(0,0);
-        for (UIButton *b in _buttons.reverseObjectEnumerator) {
+        for (DFActionButton *b in _buttons.reverseObjectEnumerator) {
             if (hypot(c.origin.x-b.center.x,c.origin.y-b.center.y) <= b.bounds.size.width/2+3) {
                 c.action = b.tag;
                 if (_layout.screen != DFPlay && _layout.screen != DFReel) {
@@ -444,11 +420,13 @@ static UIColor *mint(void) {
                 } else if (old.action == Press && c.action == Press && old.button != c.button) {
                     // Two distinct notes or a held guard and a second action.
                     continue;
-                } else if (old.action == c.action || (_layout.screen != DFPlay && !_layout.analog))
+                } else if (old.action == c.action || (c.action==Move && old.steering) ||
+                           (_layout.screen != DFPlay && !_layout.analog))
                     c.action = Ignored;
             }
             if (c.action == ReelDrag) dfTouchSetReel(1,c.reelStart);
             if (c.action == Move) {
+                c.steering=YES;
                 if (_layout.analog) _radius = 48;
                 [self updateStick:c];
                 if (_layout.analog) _ring.hidden = _thumb.hidden = YES;
@@ -475,6 +453,28 @@ static UIColor *mint(void) {
     c.last = p;
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
+    if (c.action>0 && _layout.screen==DFPlay) {
+        if (c.action==DF_BIT_L || c.action==DF_BIT_SPRINT) {
+            if (!c.steering && distance>=8) {
+                for (DFContact *other in _contacts.objectEnumerator)
+                    if (other!=c && other.steering) return;
+                c.steering=YES;
+            }
+            if (c.steering) [self updateStick:c];
+        } else if (c.action==DF_BIT_X || c.action==DF_BIT_SHOT ||
+                   c.action==(DF_DRAW_CHORD) || (c.action==DF_BIT_R && !_layout.home)) {
+            if (!c.aiming) {
+                // A small thumb tremor while pressing must not turn the
+                // camera. Keep the part of the first drag outside the slop.
+                if (distance<=7) return;
+                c.aiming=YES;
+                prev=CGPointMake(c.origin.x+7*dx/distance,c.origin.y+7*dy/distance);
+            }
+            CGFloat gain=c.action==(DF_DRAW_CHORD) ? .53 : .82;
+            dfTouchAddLook((p.x-prev.x)*.135*gain,(p.y-prev.y)*.10*gain);
+        }
+        return;
+    }
     switch (c.action) {
     case Move:
         [self updateStick:c];
@@ -564,9 +564,9 @@ static UIColor *mint(void) {
         [self moveContact:c withTouch:touch];
         if (c.action == ReelDrag) {
             dfTouchSetReel(0,0);
-        } else if (c.action == Move) {
+        } else if (c.steering) {
             dfTouchSetMove(0,0);
-            [self setNeedsLayout];
+            [self parkStick];
         } else if (c.action == Scroll && !c.horizontal && _layout.scrollable) {
             // Decelerate a flick over a few more ticks. The next contact,
             // page change or screen edge stops momentum immediately.

@@ -528,3 +528,20 @@ current crop. Its Overview row has the game's row zero. Choosing a row
 only moves focus. While the sheet is open it owns all taps, scrolling
 and accessibility targets. `lookingAt` temporarily selects the area for
 both drawing and site lookup, then restores the traveler's actual area.
+
+## Weapon controls and timing
+
+UIKit captures each finger on contact. The movement stick and drags
+that start on Guard or Run share a single steering owner. A drag
+starting on a weapon remains bound to it and contributes bounded look
+motion after seven points. Draw holds the existing Guard and Shoot
+combination. Quick shots keep their separate control. Releasing the
+finger gives control of the shot and recovery to the original game.
+
+`DFActionButton` paints the symbol and title at the display scale.
+Only the timing ring changes with the move. `dfHostPlayState` reads
+actual windup, contact, recovery, counter, bow and parry state.
+`DFBattleHUD.c` reserves the weapon strip below the three bars for
+combat cues. The status readout includes the current cue. The simulator
+traces include speed, heading, pitch, guard and parry ticks, evasion,
+bow tension and counts of the traveler's arrows and spells.

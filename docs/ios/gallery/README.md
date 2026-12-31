@@ -319,3 +319,13 @@ keeps the animated cloak and separate leather case.
 | [![Talla](metal-smith-hair.jpg)](metal-smith-hair.jpg) | [![Ivi](metal-copper-comb.jpg)](metal-copper-comb.jpg) |
 | Hound about to lunge | Traveler on the road |
 | [![Hound](metal-hound-lunge.jpg)](metal-hound-lunge.jpg) | [![Traveler](metal-cape-and-case.jpg)](metal-cape-and-case.jpg) |
+
+## Holding a shot
+
+These simulator captures show the aim after a drag from Draw. The gold
+ring indicates full draw, and the release cue occupies the weapon strip.
+The shot is still nocked in all three views. Each JPEG is 1356 pixels wide.
+
+| iPhone 13 mini | Duo | iPad mini |
+|---|---|---|
+| [![Compact](sim-compact-bow-hold.jpg)](sim-compact-bow-hold.jpg) | [![Duo](sim-duo-bow-hold.jpg)](sim-duo-bow-hold.jpg) | [![Tablet](sim-tablet-bow-hold.jpg)](sim-tablet-bow-hold.jpg) |

@@ -73,6 +73,7 @@
 		16EA2F85DD1E73FC2EB37285 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7DD5AF36167DC42D70C679AD /* QuartzCore.framework */; };
 		179270009E3F77E6908F4846 /* signpost.c in Sources */ = {isa = PBXBuildFile; fileRef = 63903C8B50F6FAB5883B27EA /* signpost.c */; };
 		179E719F9B3A49ED47926CCD /* mixer.c in Sources */ = {isa = PBXBuildFile; fileRef = 3D2A30AAB59EC9AFD7D78358 /* mixer.c */; };
+		180120627E1E377B47A74782 /* DFBattleHUD.c in Sources */ = {isa = PBXBuildFile; fileRef = 44B2811BFC6EAB6B8D54FDC8 /* DFBattleHUD.c */; };
 		180942913EF32BED9B5F2185 /* lock.c in Sources */ = {isa = PBXBuildFile; fileRef = AE823397E84F9B2F84631459 /* lock.c */; };
 		18326182B9BB1E49272992DB /* thornwild.c in Sources */ = {isa = PBXBuildFile; fileRef = DCB4131ED0C414D9E2953C78 /* thornwild.c */; };
 		18748A1E3033C533D45E5118 /* woodwinds.c in Sources */ = {isa = PBXBuildFile; fileRef = 248B7707013B454866459188 /* woodwinds.c */; };
@@ -230,6 +231,7 @@
 		4DF3E2A9C31259DABEC37CD7 /* bustle.c in Sources */ = {isa = PBXBuildFile; fileRef = AE60E9E38CAC5A7F26538E65 /* bustle.c */; };
 		4EAAF24E66575D2F67381BB4 /* martens.c in Sources */ = {isa = PBXBuildFile; fileRef = ECF55F8FDA2587A618493E4E /* martens.c */; };
 		4F23869F4FF808D2D13BD484 /* nectar.c in Sources */ = {isa = PBXBuildFile; fileRef = 3C9F749AE53721CCA09C7B6F /* nectar.c */; };
+		51268DBE49694FA66AC1A6E2 /* DFActionButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 3DB8BB9F2CA91985650711F6 /* DFActionButton.m */; };
 		515657917765AB7D1513C391 /* stance.c in Sources */ = {isa = PBXBuildFile; fileRef = 8B6894E3FEE702339D265390 /* stance.c */; };
 		51B582718B04DBF88C5CEEC2 /* callers.c in Sources */ = {isa = PBXBuildFile; fileRef = A0BDE4E6E5F694CE06FCF2BE /* callers.c */; };
 		51CE480E68E92FAECFF8436F /* emberbook.c in Sources */ = {isa = PBXBuildFile; fileRef = 9868303AF04A5C344CA015D0 /* emberbook.c */; };
@@ -813,6 +815,7 @@
 		3C9F749AE53721CCA09C7B6F /* nectar.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = nectar.c; sourceTree = "<group>"; };
 		3CFE34E2F10E7EBB67DB2810 /* slipping.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = slipping.c; sourceTree = "<group>"; };
 		3D2A30AAB59EC9AFD7D78358 /* mixer.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = mixer.c; sourceTree = "<group>"; };
+		3DB8BB9F2CA91985650711F6 /* DFActionButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DFActionButton.m; sourceTree = "<group>"; };
 		3E64F432135418D1668356B9 /* glasshouse.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = glasshouse.c; sourceTree = "<group>"; };
 		3EF0CB14F58D2754128E86AD /* cartwalk.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = cartwalk.c; sourceTree = "<group>"; };
 		3EF9B95AD3E94C0F64CBCD39 /* foxpost.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = foxpost.c; sourceTree = "<group>"; };
@@ -832,9 +835,11 @@
 		42D7922ECDBB669996F11EDE /* furnace.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = furnace.c; sourceTree = "<group>"; };
 		42FF1D302D679F20E2CBE8BD /* relay.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = relay.c; sourceTree = "<group>"; };
 		4319DCFD3632BCDC48C7CF39 /* hillside.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hillside.c; sourceTree = "<group>"; };
+		4424EB765FFFBE86ECEC4063 /* DFActionButton.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFActionButton.h; sourceTree = "<group>"; };
 		4433D0A23DFE139A7A019629 /* palace.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = palace.c; sourceTree = "<group>"; };
 		4456FBF2E0824575F12CBDFA /* rail.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rail.c; sourceTree = "<group>"; };
 		446CDC526CE7ACD3E6F1942E /* DFArt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFArt.c; sourceTree = "<group>"; };
+		44B2811BFC6EAB6B8D54FDC8 /* DFBattleHUD.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFBattleHUD.c; sourceTree = "<group>"; };
 		4637FE848968526402C7D126 /* deep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = deep.c; sourceTree = "<group>"; };
 		4652AFCCEA2AEFA89DE50096 /* grove.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = grove.c; sourceTree = "<group>"; };
 		46CFFC4438A6CCB58A841286 /* DFStereo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFStereo.c; sourceTree = "<group>"; };
@@ -1764,6 +1769,7 @@
 			children = (
 				5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */,
 				1CB9B04BF6BDA29E476FA861 /* DFAccounts.c */,
+				44B2811BFC6EAB6B8D54FDC8 /* DFBattleHUD.c */,
 				AD0B4A17801152CA25344E76 /* DFBook.c */,
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
 				A75F39F41D2DECBC894E03C9 /* DFConversation.c */,
@@ -2117,6 +2123,8 @@
 		F5BD02C4D541E53C7BE324DB /* App */ = {
 			isa = PBXGroup;
 			children = (
+				4424EB765FFFBE86ECEC4063 /* DFActionButton.h */,
+				3DB8BB9F2CA91985650711F6 /* DFActionButton.m */,
 				8AA6B146C3E62BD629B42B14 /* DFAppDelegate.h */,
 				06397AC6571CEE56A560B22F /* DFAppDelegate.mm */,
 				C57DDCA260879E2515B53260 /* DFGameHost.c */,
@@ -2292,6 +2300,7 @@
 				C9ED6A068F7F14730525675B /* DFAccounts.c in Sources */,
 				2E5AD0CACD5132E88CF26112 /* DFArt.c in Sources */,
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
+				180120627E1E377B47A74782 /* DFBattleHUD.c in Sources */,
 				B397F217F6D3EFDE2274D468 /* DFBook.c in Sources */,
 				E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */,
 				983BD117A693412F3559ECE6 /* DFConversation.c in Sources */,
@@ -2936,6 +2945,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				51268DBE49694FA66AC1A6E2 /* DFActionButton.m in Sources */,
 				63D1FABB7A215182617E50D5 /* DFAppDelegate.mm in Sources */,
 				FF419C82AE4FFB460847EFAF /* DFGameHost.c in Sources */,
 				0C876F940FC5C9468A4C368B /* DFMetalView.mm in Sources */,

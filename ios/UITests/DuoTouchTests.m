@@ -287,6 +287,7 @@
     [self tap:@"Back to Brindlewick"];
     [self button:@"Attack"];
     [self button:@"Shoot"];
+    [self button:@"Draw"];
     [self button:@"Cast"];
     [self checkPlayControls];
     [self tap:@"Gear"];
@@ -321,6 +322,19 @@
     [self capture:@"After shooting"];
     [[self button:@"Cast"] pressForDuration:.67];
     [self capture:@"After casting"];
+    // Move directly off the Run button. The first finger stays in the
+    // button's command even when the drag crosses an unrelated control.
+    XCUICoordinate *run=[[self button:@"Run"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [run pressForDuration:.09 thenDragToCoordinate:[run coordinateWithOffset:CGVectorMake(0,-96)]
+          withVelocity:510 thenHoldForDuration:.70];
+    XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [guard pressForDuration:.11 thenDragToCoordinate:[guard coordinateWithOffset:CGVectorMake(88,-24)]
+           withVelocity:490 thenHoldForDuration:.70];
+    [self capture:@"After guarding"];
+    XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(-133,-28)]
+         withVelocity:233 thenHoldForDuration:1.55];
+    [self capture:@"Aimed release"];
     [self tap:@"Dodge"];
     [self button:@"Pause"];
     [self checkPlayControls];

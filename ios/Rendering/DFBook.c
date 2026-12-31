@@ -106,7 +106,7 @@ void dfEquipment(Game *g,const char *tip) {
                  gripName(fit),yardDelay(fit),yardParry(fit));
     } else if (id==BOW && !other && (p->hammer & (PAID_LIMBS|ARROW_GLASS))) {
         int limb = bowLimb(p);
-        snprintf(detail,sizeof detail,"%s. %s. Guard + Shoot takes %d ticks and reaches %.0f steps.",
+        snprintf(detail,sizeof detail,"%s. %s. A full Draw takes %d ticks and reaches %.0f steps.",
                  limbName(limb),fireflyBow(p) ? "Firefly" : "No binding",NOCKED+pullTime(limb),
                  w->reach+stringExtra(limb));
     } else touchWording(tip,detail,sizeof detail);
@@ -270,7 +270,7 @@ static const char *moveTip(int form) {
         [MEND] = "Wear Hearthfire. Hold Guard and tap Cast to heal.",
         [SWING_BELL] = "Forge a maul with Talla. Tap Attack to swing.",
         [GREAT_TOLL] = "Hold Attack. Release in blue for a stronger wave.",
-        [SUNSTRING] = "Hold Guard and Shoot. Release Shoot or tap Dodge.",
+        [SUNSTRING] = "Hold Draw. Drag to aim. Lift to fire or tap Dodge.",
         [SUNWHEEL] = "Blades 2. Hold Guard and tap Attack with Sunsteel.",
         [STARWEAVE] = "Magic 2. Hold Guard and tap Attack with the staff.",
         [KESTREL] = "Sunsteel. Jump and tap Attack at the top.",

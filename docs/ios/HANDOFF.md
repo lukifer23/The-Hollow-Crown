@@ -112,6 +112,15 @@ then Repairs and The stable. Try the same screen on the `dinah` journey,
 which also shows owned repairs. `odyssey` covers both payment sources
 at Iris's basket. The return to Scout never depends on this later save.
 
+## Touch combat
+
+Leave Hillside cottage with Scout. Outside, drag up from Run, then sideways
+from Guard. Hold Draw and drag across the view. Wait for the gold ring and
+lift to fire. Check Shoot and Cast separately, then switch weapons in Gear
+and check the Attack symbol. Both the hold and the drag begin on the
+button. The simulator suite checks the resulting movement and arrow flight
+in the game frame log. Try simultaneous steering and aim on the Duo.
+
 ## Character detail
 
 Compare Talla at the forge, the hound winding up for a lunge and the traveler

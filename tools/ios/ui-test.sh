@@ -60,6 +60,9 @@ container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
 traces=$(mktemp -d "$IOS_ROOT/build/ios-frames.XXXXXX")
 cp "$container/Library/Application Support/Dawnforge/UI-Tests"/trace-*.csv "$traces/"
 echo "Frame traces in $traces"
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage"* ]]; then
+    python3 tools/ios/combat_report.py "$traces"
+fi
 if [[ $# == 0 ]]; then
     python3 tools/ios/audio_report.py "$traces" --require-resume
 else

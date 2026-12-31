@@ -778,3 +778,20 @@ That journey passed in 103.299 seconds.
 * [Performance](PERFORMANCE.md) compares 25 High and Ultra views before
   and after the change. [Gallery](gallery/README.md) includes Talla, Ivi,
   the hound warning and a traveler carrying the Ash bow.
+
+## Combat gestures on the touch screen
+
+* `tools/ios/check.sh` passed under Metal validation. The 62,586 safe
+  layouts include Draw outside the cottage and Room inside. The Scout
+  test held a draw for 72 ticks, adjusted both axes, checked a single
+  charged arrow in the facing direction and repeated a guard, dodge and
+  quick shot. The progress strip stays inside the vitals rectangle.
+* `tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage`
+  passed on iPhone 13 mini (63.059 s), Duo (61.605 s) and iPad mini
+  (61.069 s). Each trace reached 7.30 m/s, moved under guard for 0.85 s
+  and held full draw for 1.97 s. The camera turned 11.2 degrees with a
+  7.3 to 7.4 degree pitch change. `tools/ios/combat_report.py` checked
+  arrow and staff flight, parry timing and the later dodge.
+* The [held-bow images](gallery/README.md) came from the corresponding
+  simulators during the drag. The test presses one finger at a time.
+  Simultaneous two-thumb handling remains a physical check.

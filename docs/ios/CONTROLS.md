@@ -7,9 +7,12 @@
 | Drag on the left | Walk with a floating thumbstick. The starting point is neutral. |
 | Drag on the right | Turn and tilt the camera. |
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
-| Jump, Dodge, Run | Jump, evade or use the selected running mode. |
-| Guard | Hold to defend, sketch or ask for a story with Action. Available before finding a weapon. |
-| Attack, Cast, Shoot | Use equipped weapons and magic. Keep holding where the action requires it. |
+| Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
+| Run | Hold and drag to sprint with one thumb. In tap mode it toggles running. In automatic mode it becomes Walk. |
+| Guard | Hold to defend, sketch or ask for a story with Action. Drag while guarding to move. |
+| Attack | Use the equipped weapon. The icon changes with the weapon. Keep holding to repeat a sequence. |
+| Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
+| Draw | Hold for a charged bow shot. Drag to aim, then lift to fire. The bar below your stamina and mana fills as the string tightens. |
 | Room | Open home furnishings inside the cottage. |
 | Gear | Tap Prev or Next for a weapon, Face to turn and Item for your quick item. Hold Face to call Rowan in open country. |
 | Guide | Open the next-step guide. |
@@ -20,6 +23,13 @@ health bars stay clear of the travel controls. VoiceOver can read the
 status bars and the current goal, including distance and turn direction
 when the guide is visible. Tap the named destination above the bottom edge
 to use a door. When Stories appears beside a name, tap it to ask for a story.
+
+The rings around your controls follow the move. A mint ring fills on
+the way into an attack. Gold marks an active hit or parry window, and
+the pale ring shrinks during recovery. For a charged arrow, wait until
+the strip reads **Lift to fire** or **Lift to pierce**. To move at the
+same time, keep the other thumb on the stick. You can still hold Guard
+and Shoot together.
 
 ## Talking to people
 

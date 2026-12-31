@@ -47,9 +47,18 @@ DFTouchLayout dfHostLayout(void);
 enum DFControl {
     DFGuide, DFGear, DFBook, DFPauseButton, DFMapButton, DFUse, DFDodge,
     DFJump, DFRun, DFGuard, DFRoom, DFAttack, DFCast, DFShoot,
-    DFFace, DFItem, DFPrevious, DFNext, DFJoystick, DFControlCount
+    DFFace, DFItem, DFPrevious, DFNext, DFDraw, DFJoystick, DFControlCount
 };
 typedef struct { double x, y, size; } DFControlFrame;
+enum DFHandTool { DFNoTool, DFBladeTool, DFBowTool, DFStaffTool, DFMaulTool };
+enum DFSignal { DFUnlit, DFCharge, DFCharged, DFTimingWindow, DFRecover, DFBlocked };
+typedef struct { int signal; float progress; } DFActionMeter;
+typedef struct {
+    DFActionMeter meter[DFControlCount];
+    int tool;
+    bool walkButton, toggleRun, steady;
+} DFPlayState;
+DFPlayState dfHostPlayState(void);
 typedef struct {
     DFControlFrame controls[DFControlCount];
     // Lower context actions use game coordinates inside the HUD.

@@ -12,6 +12,8 @@ enum {
     DF_BIT_START = 1 << 12, DF_BIT_SELECT = 1 << 13, DF_BIT_WONDER = 1 << 14
 };
 
+// A single finger can hold the original Guard and Shoot chord.
+enum { DF_DRAW_CHORD = DF_BIT_L | DF_BIT_SHOT };
 void dfTouchSetMove(float x, float z);
 void dfTouchSetHeld(unsigned buttons);
 void dfTouchSetReel(int active, float cursor);

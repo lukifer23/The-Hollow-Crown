@@ -197,6 +197,11 @@ static void hudPlay(Game *g) {
         snprintf(appleDisplay.vitals,sizeof appleDisplay.vitals,
                  "Health %d, stamina %.0f, mana %.0f. %s%s", (int)p.hp, g->energy, g->mana, equipment, plus);
 #endif
+#if defined(__APPLE__)
+    // Keep touch timings inside the space reserved for the weapon name.
+    if (TOUCH_UI && p.area!=HOME && p.area!=INN) dfBattleStrip(g,id,equipment,plus);
+    else {
+#endif
     if (p.area == HOME || p.area == INN) {
         int minute = localMinute(&p);
         touchBox(13,76,96,29,7,INK,207);
@@ -305,6 +310,9 @@ static void hudPlay(Game *g) {
             label(20, y + 3, 0, mirror || c->shelter ? TEAL : CREAM, "%s   %d s", effect, (wait + 59) / 60);
         }
     }
+#if defined(__APPLE__)
+    }
+#endif
     int host = callingOn(g);
     if (g->parade.active)
         paradeHUD(g);

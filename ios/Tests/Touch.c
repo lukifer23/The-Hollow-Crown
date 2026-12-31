@@ -1404,6 +1404,7 @@ static void layoutChecks(void) {
                 assert(a[DFMapButton].size && a[DFRun].size && a[DFUse].size);
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
+                assert(!!a[DFDraw].size == !!a[DFAttack].size);
                 assert(!!a[DFNext].size == (hud.armed && (mode&1)));
                 assert(plan.promptWidth >= 245 && plan.promptX >= 0 && plan.promptY >= 0);
                 assert(plan.promptHeight*scale >= 44-.0001 && plan.promptY+plan.promptHeight <= 480);
@@ -1440,6 +1441,68 @@ static void checkUnlocked(const char *dir) {
     assert(close(fd) == 0);
 }
 
+static void bowAndShield(void) {
+    assert(g->p.weapon && !g->attack && !g->cool && !g->dodge);
+    DFPlayState s=dfHostPlayState();
+    assert(s.tool && !s.meter[DFDraw].signal);
+    float yawAtStart=g->p.yaw;
+    dfTouchSetHeld(DF_DRAW_CHORD);
+    int charged=0;
+    float last=0;
+    for (int tick=0;tick<72;++tick) {
+        // A deliberate drag to the right followed by a small correction.
+        if (tick>=8 && tick<21) dfTouchAddLook(.32f,-.025f);
+        if (tick==37) dfTouchAddLook(-.22f,.03f);
+        draw();
+        assert(drawing(g));
+        s=dfHostPlayState();
+        DFActionMeter m=s.meter[DFDraw];
+        assert(m.signal==DFCharge || m.signal==DFCharged);
+        assert(m.progress>=last && m.progress<=1);
+        last=m.progress;
+        if (m.signal==DFCharged) {
+            assert(m.progress==1 && g->fight.action.tension==STRING_POWER);
+            if (++charged==5) saveFrame("held-draw");
+        }
+    }
+    assert(charged>=5 && fabsf(sinf(g->p.yaw-yawAtStart))>.04f);
+    dfTouchSetHeld(0);
+    draw();
+    assert(!drawing(g) && dfHostPlayState().meter[DFDraw].signal==DFTimingWindow);
+    int shots=0;
+    for (int i=0;i<PROJECTILES;++i) {
+        const Missile *b=g->fight.shots+i;
+        if (b->left<=0 || b->owner>=0) continue;
+        ++shots;
+        assert(b->weapon==BOW && b->charged && b->freeFlight);
+        assert(b->dx*sinf(g->face)+b->dz*cosf(g->face)>.99f);
+    }
+    assert(shots==1);
+    for (int i=0;i<50;++i) draw();
+    assert(!g->attack && !g->cool && !dfHostPlayState().meter[DFDraw].signal);
+    dfTouchSetHeld(L);
+    dfTouchSetMove(.74f,0);
+    draw();
+    assert(g->shield && dfHostPlayState().meter[DFGuard].signal==DFTimingWindow);
+    for (int i=0;i<24;++i) draw();
+    assert(g->shield && dfHostPlayState().meter[DFGuard].progress==1);
+    dfTouchSetMove(0,0);
+    dfTouchSetHeld(0);
+    draw();
+    assert(!g->shield && !dfHostPlayState().meter[DFGuard].signal);
+    dfTouchTap(B);
+    draw();
+    assert(g->dodge && dfHostPlayState().meter[DFDodge].signal==DFTimingWindow);
+    for (int i=0;i<EVADE_TICKS;++i) draw();
+    assert(!dfHostPlayState().meter[DFDodge].signal);
+    dfTouchTap(SHOT);
+    for (int tick=0;tick<11;++tick) {
+        draw();
+        assert(g->attackId==BOW && dfHostPlayState().meter[DFShoot].signal);
+    }
+    puts("PASS aimed full draw, one charged arrow on release, parry, moving guard and recovery");
+}
+
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1474,6 +1537,7 @@ static void cottageDoor(void) {
            g->p.x,g->p.z,g->view.arm,eye.x,eye.y,eye.z,g->view.x,g->view.y,g->view.z);
     assert(g->view.arm >= 3.6f && fabsf(eye.y-g->view.y) < .001f);
     saveFrame("outside");
+    bowAndShield();
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
 }
 static void restart(const char *dir) {

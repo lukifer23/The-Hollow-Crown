@@ -45,6 +45,7 @@ targets:
       - path: Rendering/DFMeadow.c
       - path: Rendering/DFTracks.c
       - path: Rendering/DFPanels.c
+      - path: Rendering/DFBattleHUD.c
       - path: Rendering/DFMapPanels.c
       - path: Rendering/DFWardrobe.c
       - path: Rendering/DFBook.c

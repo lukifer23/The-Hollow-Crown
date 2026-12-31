@@ -21,8 +21,9 @@ Keep all code, validation and release notes on `ios/duo`.
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
    ground cover. Nearby people and several animal rigs now use curved
-   faces in one Metal batch. Keep checking other enemies, attack timing,
-   companion movement and how a thumb can aim during a hold.
+   faces in one Metal batch. Draw now aims on drag and fires on lift.
+   Run and Guard accept steering drags. Keep checking other enemies,
+   attack timing, companion movement and camera clearance.
    The sky, rain, puddles and snow now follow the game clock.
    The cottage and the Copper Kettle use their real window geometry,
    clock and weather for indoor lighting. Keep the road, parry, rainy
@@ -50,7 +51,8 @@ Keep all code, validation and release notes on `ios/duo`.
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
-   job transactions. Keep the five simulator journeys passing. The full Metal
+   job transactions. The weapon test reads back real speed, heading,
+   draw strength, missiles and defense. Keep all five journeys passing. The full Metal
    sweep requires successful touch play in the lock, window, night roads,
    Sundrift, loom, wire, both boats, fishing and home improvement screens.
    Test more activities with UIKit. The compact phone and iPad check control
