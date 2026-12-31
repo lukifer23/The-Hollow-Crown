@@ -226,7 +226,7 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     DFTouchLayout h=_space.hud;
     CGFloat k=h.scale;
     CGRect reserved[]={
-        CGRectMake(h.x+13*k,h.y+12*k,171*k,93*k),CGRectMake(h.x+199*k,h.y+12*k,428*k,36*k),
+        CGRectMake(h.x+13*k,h.y+12*k,171*k,93*k),CGRectMake(h.x+199*k,h.y+12*k,428*k,93*k),
         CGRectMake(h.x+p.promptX*k,h.y+p.promptY*k,p.promptWidth*k,p.promptHeight*k)
     };
     for (int i=0;i<3;++i) {
@@ -243,10 +243,12 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     if (CGRectGetMaxY(reserved[0])>_space.top+65) {
         NSDictionary *style=@{NSForegroundColorAttributeName:ink(0xb8eadd,.9),
             NSFontAttributeName:[UIFont systemFontOfSize:13 weight:UIFontWeightSemibold]};
-        NSString *label=@"Status";
-        CGSize size=[label sizeWithAttributes:style];
-        [label drawAtPoint:CGPointMake(CGRectGetMidX(reserved[0])-size.width*.5,
-                 (_space.top+51+CGRectGetMaxY(reserved[0])-size.height)*.5) withAttributes:style];
+        for (int i=0;i<2;++i) {
+            NSString *label=i ? @"Objective and combat" : @"Status";
+            CGSize size=[label sizeWithAttributes:style];
+            [label drawAtPoint:CGPointMake(CGRectGetMidX(reserved[i])-size.width*.5,
+                     (_space.top+51+CGRectGetMaxY(reserved[i])-size.height)*.5) withAttributes:style];
+        }
     }
 }
 

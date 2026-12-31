@@ -346,3 +346,12 @@ in the Release app on the Duo simulator. The second view shows the
 result of dragging the stick, swapping Jump and Dodge, reducing the
 center size and changing visibility. The test checks the placement
 in the cottage after relaunch, then restores the default.
+
+The cover supports both [camera left](sim-duo-cottage-left.jpg) and
+[camera right](sim-duo-cottage-right.jpg). The rank and save messages
+at the bell sit below the objective, clear of the two people and the
+conversation choices. The second view shows the full equipment tray.
+
+| Approaching Orrin | Equipment and combat |
+|---|---|
+| [![Exploration rank](sim-duo-approach-to-the-bell.jpg)](sim-duo-approach-to-the-bell.jpg) | [![Gear open](sim-duo-field-equipment.jpg)](sim-duo-field-equipment.jpg) |

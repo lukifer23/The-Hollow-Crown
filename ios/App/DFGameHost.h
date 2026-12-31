@@ -78,11 +78,12 @@ DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expan
 bool dfControlValid(DFControlSpace space, const DFControlPlan *plan);
 bool dfControlSquare(int slot);
 bool dfHostTakeLayoutRequest(void);
+void dfHostSetControlFrames(const DFControlPlan *visible);
 int dfControlHit(const DFControlPlan *plan, double x, double y);
 
 typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);
-enum { DFVitals, DFObjective, DFReading, DFChart, DFReadoutCount };
+enum { DFVitals, DFObjective, DFReading, DFChart, DFAlert, DFReadoutCount=DFAlert+8 };
 int dfHostReadout(int kind, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);

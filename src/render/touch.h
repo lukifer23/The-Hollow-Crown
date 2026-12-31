@@ -19,6 +19,13 @@ static inline int touchLessonEnd(const Game *g) {
     return (forms[form].duration + 33)*3 - 1;
 }
 typedef struct { int x, y, w, h; } DFPrompt;
+typedef struct {
+    // UIKit supplies control bounds in the same 640 x 480 space used
+    // to paint the HUD. Dynamic messages share space with those controls.
+    DFPrompt occupied[34];
+    int controls, count, displayed, header;
+    struct { DFPrompt frame; char text[356]; } messages[8];
+} DFPlayOverlay;
 void touchBox(int x, int y, int w, int h, int radius, Color color, int alpha);
 typedef struct {
     int x, y, w, h;
@@ -55,6 +62,7 @@ typedef struct {
     int sceneWidth, sceneHeight;
     int panelLimit, panelWidth, minTap;
     DFPrompt prompt;
+    DFPlayOverlay overlay;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     int qualityCap, quality;
     bool touch;

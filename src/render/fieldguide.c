@@ -1,6 +1,9 @@
 #include "interface.h"
 #include "animal.h"
 #include "manners.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 Point footing(int area, float x, float z, float yaw, float size) {
     float s = sinf(yaw), c = cosf(yaw);
@@ -319,6 +322,13 @@ void sketchView(const Game *g) {
 void sketchMeter(const Game *g) {
     if (g->stag.glass) {
         bool ink = g->p.listener & WHITE_SKETCH;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            const char *stage=!ink ? "Drawing" : stagBend(&g->p)==LAST_STOP ? "Listening" : "Lift Guard to follow";
+            dfStudyMeter("White stag",stage,ink ? STAG_WATCH : g->stag.still,STAG_WATCH,TEAL,false);
+            return;
+        }
+#endif
         rect(110, 408, 420, 54, INK, 214);
         label(-320, 414, 0, CREAM, "%s",
               !ink                           ? "White stag   /   Drawing"
@@ -330,6 +340,14 @@ void sketchMeter(const Game *g) {
     }
     if (g->wild.road || neighborInView(g)) {
         int hold = g->wild.still, k = neighborInView(g) ? LEAF_BADGER + haunts[g->neighbors.looking - 1].kind : LEAF_TOAST + g->wild.road - 1;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            bool asleep=neighborInView(g) && !upAndAbout(&g->p,haunts[g->neighbors.looking-1].kind);
+            dfStudyMeter(folio[k].name,hold>=FLOWER_STUDY ? "Field note" : asleep ? "Fast asleep" : "Watch",
+                         hold,FLOWER_STUDY,TEAL,false);
+            return;
+        }
+#endif
         rect(132, 408, 376, 54, INK, 214);
         label(-320, 414, 0, CREAM, "%s    /    %s", folio[k].name,
               hold >= FLOWER_STUDY ? "Field note" : neighborInView(g) && !upAndAbout(&g->p, haunts[g->neighbors.looking - 1].kind) ? "Fast asleep" : "Watch");
@@ -341,6 +359,13 @@ void sketchMeter(const Game *g) {
         const Bloom *b = nectarBeds + g->wild.glass - 1;
         int k = insectAt(b, localMinute(&g->p));
         int hold = g->wild.still;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfStudyMeter(folio[LEAF_FAN+k].name,hold>=FLOWER_STUDY ? "Field note" : "Watch",
+                         hold,FLOWER_STUDY,GOLD,k==HUSH_MOTH);
+            return;
+        }
+#endif
         rect(132, 408, 376, 54, INK, 214);
         label(-320, 414, 0, CREAM, "%s    /    %s", folio[LEAF_FAN + k].name,
               hold >= FLOWER_STUDY ? "Field note" : "Watch");
@@ -362,6 +387,13 @@ void sketchMeter(const Game *g) {
         bool close = d < 2.45f;
         if (close || (d < 12 && dx * sinf(g->p.yaw) + dz * cosf(g->p.yaw) > .817f * d &&
                       clear(BLACKROOT, g->p.x, g->p.z, g->stag.at.x, g->stag.at.z))) {
+#if defined(__APPLE__)
+            if (TOUCH_UI) {
+                dfPlayMessage(-1,CREAM,close ? "Take two steps back" : g->p.riding ? "Dismount to sketch" :
+                              g->stag.alert ? "Wait for his ears to drop" : "Stand still and hold Guard",NULL,333);
+                return;
+            }
+#endif
             rect(127, 282, 386, 36, INK, 211);
             label(-320, 288, 0, CREAM, "%s",
                   close           ? "Take two steps back"
@@ -393,11 +425,19 @@ void sketchMeter(const Game *g) {
                 rect(x - (k > 0 ? 27 : 0), y, 30, 3, CREAM, 215);
                 rect(x, y - (j > 0 ? 27 : 0), 3, 30, CREAM, 215);
             }
-        rect(157, 404, 326, 49, INK, 219);
+        if (!TOUCH_UI) rect(157, 404, 326, 49, INK, 219);
         int species = homeOf(&g->wild, n)->kind;
         bool copy = heldJob(&g->p, HUNT) == SOFT_PRINTS && (species == MEADOW_HARE || species == FOLD_LAMB);
-        label(-320, 410, 0, CREAM, "%s", g->wild.progress < SKETCH_TIME ? k->name
-              : !copy ? "Added to the field guide" : jobReady(&g->p, HUNT) ? "Both pictures ready" : "One picture for Ivi");
+        const char *progress=g->wild.progress<SKETCH_TIME ? k->name : !copy ? "Added to the field guide" :
+                             jobReady(&g->p,HUNT) ? "Both pictures ready" : "One picture for Ivi";
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfStudyMeter(progress,NULL,g->wild.progress,SKETCH_TIME,GOLD,false);
+            if (g->saved) dfPlayMessage(-1,TEAL,"Saved",NULL,112);
+            return;
+        }
+#endif
+        label(-320,410,0,CREAM,"%s",progress);
         rect(177, 439, 286, 6, 0x394954, 245);
         rect(177, 439, 286 * g->wild.progress / SKETCH_TIME, 6, GOLD, 255);
         if (g->saved)
@@ -406,6 +446,13 @@ void sketchMeter(const Game *g) {
     }
     if (g->notice)
         return;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchStartPrompt(411);
+        label(-320,411,0,CREAM,"Hold L1   Hold to sketch %s",k->name);
+        return;
+    }
+#endif
     rect(157, 282, 326, 49, INK, 211);
     label(-320, 288, 0, CREAM, "Hold L1     %s", k->name);
     rect(177, 317, 286, 6, 0x394954, 245);

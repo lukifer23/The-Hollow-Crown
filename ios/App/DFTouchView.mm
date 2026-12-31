@@ -96,7 +96,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         if (!_readouts[kind]) {
             _elements = nil;
             _readouts[kind] = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
-            _readouts[kind].accessibilityIdentifier = kind == DFVitals ? @"crown.Vitals" :
+            _readouts[kind].accessibilityIdentifier = kind>=DFAlert ?
+                [NSString stringWithFormat:@"crown.Alert.%d",kind-DFAlert] : kind == DFVitals ? @"crown.Vitals" :
                 kind == DFReading ? @"crown.Reading" : kind == DFChart ? @"crown.Chart" : @"crown.Objective";
             _readouts[kind].accessibilityTraits = UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently;
         }
@@ -340,6 +341,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
             _visibility=profile.visibility*.01;
             _plan=dfControlVisible(profile.plan,_layout,_expanded);
+            dfHostSetControlFrames(&_plan);
             const DFControlFrame *at = _plan.controls;
             static const NSInteger actions[]={
                 DF_BIT_WONDER,More,DF_BIT_SELECT,DF_BIT_START,OpenMap,DF_BIT_A,DF_BIT_B,

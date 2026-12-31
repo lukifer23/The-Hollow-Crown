@@ -6,6 +6,9 @@
 #include <string.h>
 #include "rig.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
     return (V){x, surface(area, x, z) + h, z};
@@ -484,7 +487,8 @@ static void linkSight(const Game *g) {
     int count = previewWeave(g, ids);
     if (count < 2)
         return;
-    rect(146, 418, 348, 39, INK, 229);
+    if (TOUCH_UI) touchStartPrompt(426);
+    else rect(146, 418, 348, 39, INK, 229);
     label(-320, 426, 0, GOLD, "L1 + X   Starweave    /    %d in reach", count);
     float s = sinf(yaw), c = cosf(yaw);
     for (int i = 0; i < count; ++i) {
@@ -502,6 +506,9 @@ static void linkSight(const Game *g) {
         y -= (int)clamp(1.02f * k, 19, 65);
         if (x < 24 || x > 616 || y < 115 || y > 384)
             continue;
+#if defined(__APPLE__)
+        if (TOUCH_UI && !dfLinkNumber(&x,&y)) continue;
+#endif
         rect(x - 11, y - 12, 22, 23, INK, 216);
         label(-x, y - 12, 0, i ? TEAL : GOLD, "%d", i + 1);
     }
@@ -786,9 +793,18 @@ void danger(const Game *g) {
                  255);
         }
         if (g->bout.running) {
-            int y = g->target >= 0 && g->notice ? 308 : 339;
-            rect(428, y, 194, 36, INK, 233);
-            label(-525, y + 6, 0, GOLD, "Time   %.2f s", g->bout.ticks * DT);
+#if defined(__APPLE__)
+            if (TOUCH_UI) {
+                char clock[48];
+                snprintf(clock,sizeof clock,"Time   %.2f s",g->bout.ticks*DT);
+                dfPlayMessage(-1,GOLD,clock,NULL,350);
+            } else
+#endif
+            {
+                int y = g->target >= 0 && g->notice ? 308 : 339;
+                rect(428, y, 194, 36, INK, 233);
+                label(-525, y + 6, 0, GOLD, "Time   %.2f s", g->bout.ticks * DT);
+            }
         }
         if (g->opt.guide && !g->notice && g->target < 0 && g->p.tracked == Q_FEN && !drawing(g)) {
             int mark = nextExercise(g);
@@ -800,6 +816,16 @@ void danger(const Game *g) {
                 : mark == AIM_MARK   ? "Step outside the gold ring and fire R2"
                 : mark == SPARK_MARK ? "Aim at the Captain and cast with R1"
                                      : "Hourglass west   /   Tin Parade east";
+#if defined(__APPLE__)
+            if (TOUCH_UI) {
+                touchStartPrompt(433);
+                tip=mark==CUT_MARK && g->p.weapon!=SWORD ? "Gear, then Next for Sunsteel" :
+                    mark==CUT_MARK ? "Hold Attack close for three cuts" :
+                    mark==GUARD_MARK ? g->bout.running ? "Tap Guard, then Attack" : "Hold Guard or tap Dodge" :
+                    mark==AIM_MARK ? "Step outside gold and tap Shoot" :
+                    mark==SPARK_MARK ? "Aim at Clack and tap Cast" : "Hourglass west   /   Parade east";
+            } else
+#endif
             rect(85, 426, 470, 38, INK, 218);
             label(-320, 433, 0, CREAM, "%s", tip);
         }
@@ -840,6 +866,9 @@ void danger(const Game *g) {
                 does = "Lure into stone";
         }
         if (does) {
+#if defined(__APPLE__)
+            if (TOUCH_UI) dfReserveMessage(211,top+52,218,28);
+#endif
             rect(211, top + 52, 218, 28, INK, 210);
             label(-320, top + 55, 0, ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
         }

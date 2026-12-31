@@ -22,7 +22,9 @@ real saves. Never copy a test directory over it.
 * Pause → Touch controls → Arrange controls changes the positions, sizes and
   visibility of the live controls. Use Done to keep an arrangement for the
   current display and safe area. Reset then Done restores the defaults.
-  The complete control reference is in [CONTROLS.md](CONTROLS.md).
+  The space below the objective also carries combat warnings and new
+  skill messages. Open Gear in both orientations and check the view while
+  holding a weapon. The complete control reference is in [CONTROLS.md](CONTROLS.md).
 
 ## Evidence and next work
 
@@ -46,7 +48,7 @@ hound and draw while turning. The camera eases behind the roll in
 third person. Try Steady for direct follow. For matched samples of
 these moves, rain, a walk and the hearth, run the [motion comparison](BUILD.md#comparing-motion-at-60-and-120-hz).
 
-The compact phone now runs all five UIKit journeys with adaptive pause,
+The compact phone runs the original five UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,
 then Map, Places and Look closer. Back returns without changing the route.
 World opens the illustrated chart. Tap Places and Windmere, then return

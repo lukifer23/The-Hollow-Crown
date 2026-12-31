@@ -33,7 +33,7 @@ def frames(path):
                 _, tick, page, area, focus, context, label = values
                 row = dict(tick=int(tick), page=pages[int(page)], area=int(area),
                            focus=int(focus), context=int(context), label=label,
-                           texts=[], hits=[], covered=[], samples=[], route=path.parent.name)
+                           texts=[], hits=[], covered=[], controls=[], samples=[], route=path.parent.name)
             elif values[0] == "W":
                 row["width"] = int(values[1])
                 assert 640 <= row["width"] <= 920
@@ -46,6 +46,8 @@ def frames(path):
                 row["marks"], row["scuffs"] = map(int,values[1:])
             elif values[0] == "P":
                 row["samples"].append(tuple(map(float,values[2:])))
+            elif values[0] == "B":
+                row["controls"].append(tuple(map(int,values[1:])))
             elif values[0] == "O":
                 row["covered"].append(tuple(map(int, values[1:])))
             elif values[0] == "I":
@@ -115,6 +117,11 @@ def inspect(frame):
             yield "legend", value
         if x < -1 or y < -1 or x+w > width+1 or y+h > 484:
             yield "text-bounds", f"{x},{y} {w}x{h} {value}"
+    for x, y, w, h, *rest in texts+hits:
+        for bx, by, bw, bh in frame.get("controls",()):
+            if x<bx+bw and bx<x+w and y<by+bh and by<y+h:
+                yield "play-overlay", f"{rest[-1]!r} at {x},{y} under control at {bx},{by}"
+                break
     for origin, winner in frame["covered"]:
         x, y, w, h, kind, _, _, s = hits[origin]
         dest = hits[winner] if winner >= 0 else None
@@ -165,7 +172,7 @@ def run(args):
         missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
         if missing:
             print(f"Missing routes {sorted(missing)}", file=sys.stderr)
-        if missing or any(issues[k] for k in ("legend", "actions-overlap", "target-bounds", "covered", "hold", "text-bounds")):
+        if missing or any(issues[k] for k in ("legend", "actions-overlap", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
             return 1
     return 0
 

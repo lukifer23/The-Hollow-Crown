@@ -119,6 +119,13 @@ static void fairPanel(const Game *g) {
         }
     }
     if (load) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchStartPrompt(411);
+            label(-320,411,0,CREAM,"B   Put back %s",sites[FREIGHT_1+load-1].name);
+            return;
+        }
+#endif
         rect(297, 90, 330, 34, INK, 226);
         label(308, 94, 0, GOLD, "%s", sites[FREIGHT_1 + load - 1].name);
         label(463, 94, 0, CREAM, "B  Put back");

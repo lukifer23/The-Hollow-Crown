@@ -827,6 +827,16 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         if (variants) return false;
     }
     appleDisplay.trace = NULL;
+    if (view.page==PLAY && dfHostLayout().screen==DFPlay) {
+        // Include optional Gear controls. Their outer rectangles are a
+        // stricter test than the rounded hit silhouettes. Don't apply them
+        // to the dedicated cart, brake-line or flying interfaces.
+        const DFPlayOverlay *overlay=&appleDisplay.overlay;
+        for (int i=0;i<overlay->controls;++i) {
+            DFPrompt p=overlay->occupied[i];
+            fprintf(report,"B\t%d\t%d\t%d\t%d\n",p.x,p.y,p.w,p.h);
+        }
+    }
     int tested = 0, holds = 0;
     for (int k=0; k<appleDisplay.count; k++) {
         TouchRegion *r = &appleDisplay.regions[k];

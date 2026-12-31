@@ -43,8 +43,9 @@ DFControlPlan dfControlDefaults(DFControlSpace space) {
     double high=top+pad+.5*nav;
     double status=hud.y+105*scale+.5*nav+4;
     double guide=hud.x-left>=2*pitch ? high : fmax(high,status);
-    double book=right-(hud.x+640*scale)>=3*pitch ? high :
-                fmax(top+50+nav*.5,hud.y+52*scale+.5*nav+4);
+    // Keep the second line of the objective clear for dungeon locks,
+    // race splits and enemy windup indicators, including when Gear is open.
+    double book=right-(hud.x+640*scale)>=3*pitch ? high : fmax(high,status);
     double row=fmax(guide+pitch,status);
     at[DFGuide]=(DFControlFrame){l,guide,nav};
     at[DFGear]=(DFControlFrame){l+pitch,guide,nav};
@@ -149,7 +150,7 @@ bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
         // Keep the editor's controls available even on a short screen.
         if (b.y-r<space.top+47 && b.x+r>space.hud.x+12*space.hud.scale &&
             b.x-r<space.hud.x+628*space.hud.scale) return false;
-        if (intersects(b,space.hud,13,12,171,93,0) || intersects(b,space.hud,199,12,428,36,0) ||
+        if (intersects(b,space.hud,13,12,171,93,0) || intersects(b,space.hud,199,12,428,93,0) ||
             intersects(b,space.hud,plan->promptX,plan->promptY,plan->promptWidth,plan->promptHeight,4))
             return false;
         for (int j=0;j<i;++j) {

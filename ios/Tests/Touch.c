@@ -1458,11 +1458,11 @@ static void layoutChecks(void) {
                            x-r-4 >= hud.x+(plan.promptX+plan.promptWidth)*scale ||
                            y+r+4 <= hud.y+plan.promptY*scale ||
                            y-r-4 >= hud.y+(plan.promptY+plan.promptHeight)*scale);
-                    // Leave the vitals, current weapon, quest and distance visible.
+                    // Leave the vitals, weapon, quest, distance and puzzle or combat row visible.
                     assert(x-r>=hud.x+184*scale || x+r<=hud.x+13*scale ||
                            y-r>=hud.y+105*scale || y+r<=hud.y+12*scale);
                     assert(x-r>=hud.x+627*scale || x+r<=hud.x+199*scale ||
-                           y-r>=hud.y+48*scale || y+r<=hud.y+12*scale);
+                           y-r>=hud.y+105*scale || y+r<=hud.y+12*scale);
                     for (int k=0; k<i; ++k) if (a[k].size) {
                         if (hypot(x-a[k].x,y-a[k].y)<r+a[k].size*.5) {
                             fprintf(stderr,"Controls %d and %d overlap at %d x %d\n",i,k,w,h);

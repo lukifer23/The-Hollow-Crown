@@ -41,10 +41,12 @@ in place.
 
 Attack has the large central position when armed. Six actions surround
 it. Room uses that position in the cottage, and Action uses it before
-you have a weapon. The objective strip and
-health bars stay clear of the travel controls. VoiceOver can read the
-status bars and the current goal, including distance and turn direction
-when the guide is visible. Tap the named destination above the bottom edge
+you have a weapon. The space below the objective holds short messages,
+combat warnings and puzzle clues. When that space is busy, notices move
+around the current buttons. Open Gear or rearrange your controls and the
+notices follow the available space. VoiceOver can read messages, status
+and the current goal, including distance and turn direction when the
+guide is visible. Tap the named destination above the bottom edge
 to use a door. When Stories appears beside a name, tap it to ask for a story.
 
 The rings around your controls follow the move. A mint ring fills on

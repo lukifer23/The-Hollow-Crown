@@ -182,6 +182,12 @@ int dfHostReadout(int kind, DFMenuItem *item) {
         return 1;
     }
     if (g.page != PLAY) return 0;
+    if (kind>=DFAlert && kind<DFAlert+appleDisplay.overlay.displayed) {
+        int i=kind-DFAlert;
+        DFPrompt f=appleDisplay.overlay.messages[i].frame;
+        *item=(DFMenuItem){layout.x+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.overlay.messages[i].text};
+        return 1;
+    }
     if (kind == DFVitals)
         *item = (DFMenuItem){layout.x+13*s,layout.y+12*s,171*s,93*s,appleDisplay.vitals};
     else if (kind == DFObjective)
@@ -400,6 +406,25 @@ void dfHostConfigureDisplay(int hz, int qualityCap) {
     appleDisplay.qualityCap = qualityCap;
 }
 
+void dfHostSetControlFrames(const DFControlPlan *visible) {
+    DFPlayOverlay *o=&appleDisplay.overlay;
+    _Static_assert(DFControlCount+10<=COUNT(o->occupied),"Control and message capacity");
+    _Static_assert(DFReadoutCount-DFAlert==COUNT(o->messages),"Message readouts");
+    o->controls=0;
+    if (layout.scale<=0) return;
+    for (int i=0;i<DFControlCount;++i) {
+        DFControlFrame b=visible->controls[i];
+        if (!b.size) continue;
+        double r=.5*b.size;
+        int x=(int)floor((b.x-r-layout.x)/layout.scale);
+        int y=(int)floor((b.y-r-layout.y)/layout.scale);
+        int right=(int)ceil((b.x+r-layout.x)/layout.scale);
+        int bottom=(int)ceil((b.y+r-layout.y)/layout.scale);
+        if (x<640 && right>0 && bottom>0 && y<480)
+            o->occupied[o->controls++]=(DFPrompt){x,y,right-x,bottom-y};
+    }
+}
+
 void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double drawableH,
                           double scale, double safeLeft, double safeRight, double safeTop,
                           double safeBottom) {
@@ -430,6 +455,7 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     full.armed = 1;
     DFControlPlan plan = dfPlayLayout(full,safeLeft,safeTop,w,h,true);
     appleDisplay.prompt = (DFPrompt){plan.promptX,plan.promptY,plan.promptWidth,plan.promptHeight};
+    dfHostSetControlFrames(&plan);
 }
 void dfHostPause(void) {
     if (paused) return;

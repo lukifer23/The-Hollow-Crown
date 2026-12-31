@@ -410,6 +410,32 @@ static void hudPlay(Game *g) {
     }
     bool duel = g->fight.conflict || p.area == TRAINING;
     bool crowded = duel && g->target >= 0 && g->notice;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (g->outfitTimer)
+            dfPlayMessage(I_SHIELD,TEAL,"New outfit   /   Book",outfits[g->newOutfit].name,333);
+        else if (g->storyTimer && !g->skillTimer && p.area!=VAULT)
+            dfPlayMessage(I_CHECK,TEAL,"Quest complete",questTitle(g->lastStory),333);
+        else if (g->skillTimer) {
+            int skill=g->skillUp,level=rank(&p,skill);
+            int style=level==FIELD_RANK ? fieldStyleFor(skill) : -1;
+            char header[96],detail[128]="";
+            snprintf(header,sizeof header,"%s   Rank %d",disciplines[skill].name,level);
+            if (g->growthNotice)
+                snprintf(detail,sizeof detail,"%s grew!  Skills",marks[skill].name);
+            else if (level==2 && skill==SORCERY)
+                snprintf(detail,sizeof detail,"Starweave   Staff   Guard + Attack");
+            else if (style>=0)
+                snprintf(detail,sizeof detail,"%s   /   Skills",fieldStyles[style].name);
+            else if (level==2 && skill==BLADES)
+                snprintf(detail,sizeof detail,"Sunwheel   Sword   Guard + Attack");
+            else if (level==1)
+                snprintf(detail,sizeof detail,"%s   /   Skills",marks[skill].name);
+            dfPlayMessage(skill,GOLD,header,detail,333);
+        } else if (g->foundTimer)
+            dfPlayMessage(I_PIN,TEAL,landmarks[g->found].name,NULL,351);
+    } else
+#endif
     if (g->outfitTimer && !crowded) {
         rect(14, 320, 283, 57, INK, 229);
         icon(23, 335, 28, I_SHIELD, GOLD);
@@ -585,8 +611,14 @@ static void hudPlay(Game *g) {
         rect(0, 474, 640, 6, 0xe85a46, 200);
     }
     if (g->saved) {
-        int left = TOUCH_UI ? 279 : 542;
-        int top = TOUCH_UI ? 67 : 377;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfPlayMessage(-1,TEAL,"Saved",NULL,152);
+            return;
+        }
+#endif
+        int left = 542;
+        int top = 377;
         rect(left, top, 82, 30, INK, 212);
         label(left + 9, top + 3, 0, TEAL, "Saved");
     }
@@ -618,6 +650,9 @@ void hud(Game *g) {
         lineHud(g);
         break;
     case PLAY:
+#if defined(__APPLE__)
+        if (TOUCH_UI) dfBeginMessages(g);
+#endif
         if (g->cart.active)
             cartHUD(g);
         else if (g->line.active)
@@ -1243,12 +1278,27 @@ void hud(Game *g) {
               "Plug in and save now");
     }
     if (g->card && g->page == PLAY && !g->notice) {
-        rect(196, 108, 248, 35, INK, 218);
-        label(-320, 113, 0, GOLD, "Unsaved     /     Start");
+#if defined(__APPLE__)
+        if (TOUCH_UI) dfPlayMessage(-1,GOLD,"Unsaved   /   Pause",NULL,111);
+        else
+#endif
+        {
+            rect(196, 108, 248, 35, INK, 218);
+            label(-320, 113, 0, GOLD, "Unsaved     /     Start");
+        }
     } else if (g->lowPower && g->page == PLAY && !g->notice && !g->wild.progress) {
-        rect(432, 102, 195, 33, INK, 227);
-        label(-529, 106, 0, GOLD, "%s   %d%%", g->battery <= 5 ? "Plug in now" : "Low battery",
-              g->battery);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            char status[64];
+            snprintf(status,sizeof status,"%s   %d%%",g->battery<=5 ? "Plug in now" : "Low battery",g->battery);
+            dfPlayMessage(-1,GOLD,status,NULL,111);
+        } else
+#endif
+        {
+            rect(432, 102, 195, 33, INK, 227);
+            label(-529, 106, 0, GOLD, "%s   %d%%", g->battery <= 5 ? "Plug in now" : "Low battery",
+                  g->battery);
+        }
     }
     if (g->notice && !(g->page == PAUSE && g->card) &&
         ((g->page == PLAY && !g->wild.progress && !g->wild.glass && !g->wild.road && !neighborInView(g) && !g->stag.glass) ||
@@ -1271,17 +1321,9 @@ void hud(Game *g) {
             y = 270;
 #if defined(__APPLE__)
         if (TOUCH_UI && g->page == PLAY) {
-            // Keep notices clear of Guide/Gear and out of the combat cluster.
-            int left = y == 110 ? 119 : 62;
-            if (y >= 300) y = 168;
             char text[256];
             touchWording(g->msg,text,sizeof text);
-            int width = textWidth(text,0);
-            int space = 603 - left;
-            if (width > space - 24) width = space - 24;
-            int x = left + (space-width)/2;
-            rect(x-12, y, width+24, 38, INK, 236);
-            drawText(x, y+7, 0, GOLD, text, width);
+            dfPlayMessage(-1,GOLD,text,NULL,111);
         } else
 #endif
         {

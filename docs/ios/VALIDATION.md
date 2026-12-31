@@ -881,3 +881,35 @@ moves. These are offline comparisons. A preliminary replay encountered
 a Mac Metal allocation failure on a page transition with three simulators
 booted. After shutting down the two idle test devices both the affected
 pair and the full suite passed. Phone memory and pacing need device traces.
+
+## 2026-12-31 · Cover screen and travel messages
+
+Two Metal sweeps each completed 176 routes and 129,855 screens across
+130 pages. Each used the cover's 678 × 466 point geometry at 1.5 pixels
+per point, with a 140-pixel camera inset and 30-pixel bottom inset.
+High used the leading camera and Ultra used the trailing camera.
+Both strict audits passed. Of 972,670 targets per run, the host exercised
+419,036 actions including 8,133 hold and release checks.
+
+The new check compares the text and hit rectangles on 27,447 travel
+frames with the outer rectangles of the full armed layout and the Gear
+tray. Dedicated brake, cart and flight interfaces have separate controls.
+An earlier sweep had 13 intersections involving the merchant's Put back,
+the white stag and a saved sketch. Moving the first to the context row
+and sizing the study meter to that row cleared all 13. VoiceOver receives
+separate labels and frames for the transient messages. The manual review
+list still includes 1,487 input differences, 45 timed screens and 10 reel
+releases per run. These are scripted command comparisons. Test physical
+reach and simultaneous gestures separately.
+
+The Release app on the Duo simulator completed all seven UIKit journeys
+in 525.752 s. The new snapshot checks compare the Brindlewick introduction
+and the Exploration rank alert with the actual UIKit buttons and readouts
+in the same frame. They passed. The editor trace showed 31.86 s of
+continuous audio and a longest controls-page draw of 1.40 ms.
+
+Nine audio traces showed nonzero PCM, unequal left and right samples
+and no queue errors. One trace first reported a 42.44 ms refill interval
+on the frame where audio resumed, beyond the 34.83 ms queue span.
+That is a scheduling risk. The trace cannot establish an audible dropout.
+The prior seven-test pass (526.234 s) had no intervals over the queue.

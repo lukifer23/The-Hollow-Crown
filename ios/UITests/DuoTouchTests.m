@@ -38,6 +38,35 @@
     image.lifetime = XCTAttachmentLifetimeKeepAlways;
     [self addAttachment:image];
 }
+// Read a single frame. A banner can expire while XCTest is asking
+// for each individual element's frame via separate accessibility calls.
+- (void)checkMessages:(NSString *)expected {
+    NSError *error=nil;
+    id<XCUIElementSnapshot> root=[self.game snapshotWithError:&error];
+    XCTAssertNil(error);
+    if (!root) return;
+    NSMutableArray *stack=[NSMutableArray arrayWithObject:root];
+    NSMutableArray<id<XCUIElementSnapshot>> *alerts=[NSMutableArray array],*buttons=[NSMutableArray array];
+    BOOL found=NO;
+    while (stack.count) {
+        id<XCUIElementSnapshot> node=stack.lastObject;
+        [stack removeLastObject];
+        [stack addObjectsFromArray:node.children];
+        if ([node.identifier hasPrefix:@"crown.Alert."]) {
+            [alerts addObject:node];
+            if ([node.label containsString:expected]) found=YES;
+        } else if ([node.identifier hasPrefix:@"crown."] &&
+                   (node.elementType==XCUIElementTypeButton || node.elementType==XCUIElementTypeStaticText))
+            [buttons addObject:node];
+    }
+    XCTAssertTrue(found,@"Expected a live message containing %@",expected);
+    for (id<XCUIElementSnapshot> alert in alerts) {
+        XCTAssertTrue(CGRectContainsRect(root.frame,alert.frame));
+        for (id<XCUIElementSnapshot> item in buttons)
+            XCTAssertFalse(CGRectIntersectsRect(alert.frame,item.frame),@"%@ covered by %@",alert.label,item.label);
+        [buttons addObject:alert];
+    }
+}
 - (void)checkPlayControls {
     XCUIElement *status = self.game.staticTexts[@"crown.Vitals"];
     XCUIElement *goal = self.game.staticTexts[@"crown.Objective"];
@@ -516,6 +545,7 @@
     XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.58)];
     XCUICoordinate *road=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.39)];
     [start pressForDuration:.06 thenDragToCoordinate:road withVelocity:650 thenHoldForDuration:5.42];
+    [self checkMessages:@"Exploration"];
     [self capture:@"Approach to the bell"];
     [self tap:@"Orrin  /  Bellkeeper"];
     [self verifyPanel];
@@ -578,6 +608,7 @@
     [self capture:@"New traveler"];
     [self tap:@"Begin"];
     [self button:@"Map"];
+    [self checkMessages:@"Brindlewick"];
     [self checkPlayControls];
     [self capture:@"Brindlewick"];
     NSTimeInterval session = [NSProcessInfo.processInfo.environment[@"DF_SESSION_SECONDS"] doubleValue];

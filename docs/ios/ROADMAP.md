@@ -57,7 +57,9 @@ Keep all code, validation and release notes on `ios/duo`.
    draw strength, missiles and defense. Keep the travel, combat, menu, rotation and layout journeys passing. The full Metal
    sweep requires successful touch play in the lock, window, night roads,
    Sundrift, loom, wire, both boats, fishing and home improvement screens.
-   Test more activities with UIKit. The compact phone and iPad check control
+   The replay checks travel text and actions against the full set of buttons,
+   including the optional Gear tray. Test more activities with UIKit.
+   The compact phone and iPad check control
    placement against the status and objective. The tablet also checks
    the route inspector. Keep the migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing
