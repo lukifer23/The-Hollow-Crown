@@ -749,13 +749,20 @@ void updateCamera(Game *g, bool snap) {
     view->was = oblique;
     view->now = (view->now + 1) % LOOK_AHEAD;
     view->near[view->now] = INFINITY;
-    for (int i = 0; i < LOOK_AHEAD && snap; i++)
+    // Whoever stops isn't going there any more. Often they've stopped to talk.
+    bool going = !snap && (g->gait.speed > .3f || fabsf(turning) > .002f);
+    for (int i = 0; i < LOOK_AHEAD && !going; i++)
         view->near[i] = INFINITY;
-    if (!snap && (g->gait.speed > .3f || fabsf(turning) > .002f))
+    if (going)
         for (int ahead = LOOK_AHEAD - 1; ahead > 0; ahead -= 10) {
             float far = g->gait.speed * DT * ahead, bend = oblique + turning * ahead, close;
             float s2 = sinf(bend), c2 = cosf(bend);
             float x = p->x + sinf(g->gait.heading) * far, z = p->z + cosf(g->gait.heading) * far;
+            // They'll be stopped by whatever it is, so there's no use asking what's behind it
+            for (int k = 0; k < 3 && far > .3f && (solid(p->area, x, z, .3f) || occupied(g, p->area, x, z, .3f)); k++) {
+                far = k < 2 ? far / 2 : 0;
+                x = p->x + sinf(g->gait.heading) * far, z = p->z + cosf(g->gait.heading) * far;
+            }
             float climb = surface(p->area, x, z) - surface(p->area, p->x, p->z); // Up the hill with them
             view->near[(view->now + ahead) % LOOK_AHEAD] =
                 boom(p, x, z, -s2 + shoulder * c2, -c2 - shoulder * s2, wanted, focus + climb, slope, 14, &close);
