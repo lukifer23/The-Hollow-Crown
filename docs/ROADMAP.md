@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.110 · A Second Pair of Eyes](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.111 · A Place Someone Lives](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.109.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 1.110.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -125,7 +125,7 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.107 | [The Engineer’s Review](archive/releases/1.107.md) · [A sharper morning](gallery/steady.md). Full width on the handheld, with everyone still in the picture and fewer late frames. |
 | 1.108 | [Keeping What Matters](archive/releases/1.108.md) · [While the ink dries](architecture/storage.md#while-the-ink-dries). The game carries on while the card saves. |
 | 1.109 | [Finding the Way Home](archive/releases/1.109.md) · [Pictures](gallery/wayhome.md). Words that wait to be read, and a page that says who asked. |
-| 1.110 | A Second Pair of Eyes. Look individually at the 134 places that were only sampled. |
+| 1.110 | [A Second Pair of Eyes](archive/releases/1.110.md) · [Before and after](gallery/another-look.md). Every place looked at by itself, and a view that shows you the room. |
 | 1.111 | A Place Someone Lives. Homes, shops and workrooms with an owner you can recognize. |
 | 1.112 | Stones That Remember. Dungeons, crypts and ruins, there and back. |
 | 1.113 | The Life Between the Roads. Wildlife, weather, travelers and places to stop. |
