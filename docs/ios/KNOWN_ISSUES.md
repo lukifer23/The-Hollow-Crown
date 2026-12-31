@@ -2,11 +2,18 @@
 
 ## Blockers
 
-* **Xcode not installed** (High, environment). Only Command Line Tools are
-  active. `xcodes install 27.3` stops at Apple ID authentication. Blocks iOS
-  compilation, simulator runtime, device deployment and all platform tests.
-  Owner action: authenticate/install Xcode, launch once, install a simulator
-  runtime, select its developer directory.
+* **Physical iPhone Duo not visible on USB** (High, device). macOS USB
+  registry and `devicectl` see no physical iPhone. Needs working data cable,
+  unlocked device and Trust confirmation; Developer Mode may be needed.
+* **No signing identity configured** (High, device install). 0 valid code
+  signing identities; unsigned device compilation succeeds but install needs
+  an authorized team and a unique development bundle identifier.
+* **Simulator runtime boot failure** (High, simulator). iOS 27.3 runtime
+  installed and `iPhone Duo` simulator exists, but `bootstatus` reports
+  `Data Migration Failed` and `simctl install` rejects the valid bundle as
+  `Missing bundle ID`. Not app launch evidence in either direction yet.
+* **No gameplay input on iOS yet** (expected at 0.1). The app renders the
+  live title; touch/controller input is the next implementation step.
 
 ## Platform findings
 
@@ -19,9 +26,10 @@
   system make grouped-target syntax. Remaining upstream scripts such as
   `tools/journeys.sh`, `tools/trace.sh`, `tools/package.sh` still use GNU
   `sha256sum`/`mv -T`; address only as needed for iOS validation.
-* **GLES is deprecated on Apple platforms** (Medium, architecture). Initial
-  rendering compatibility must be verified against the installed SDK; the
-  Metal backend is the durable path.
+* **Metal backend is first light, not yet parity-proven** (Medium). It keeps
+  the GLES-subset contract and already draws real title/world frames, but needs
+  systematic visual comparisons, resource-lifetime and performance work. The
+  engine no longer uses OpenGL ES on Apple targets.
 
 ## Not yet investigated
 

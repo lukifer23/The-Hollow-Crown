@@ -1,14 +1,17 @@
 #include "interface.h"
 #include "expression.h"
 #include "gl.h"
+#include "art.h"
 #include "sceneclock.h"
 #include "horizon.h"
 #include <stdlib.h>
 #include "textflow.h"
 #define DECL(n) __typeof__(&gl##n) n;
 API(DECL)
+#if !defined(__APPLE__)
 extern unsigned char valleyPaper[], cloudCover[], sky[], cirrus[], gloam[], cards[], chapters[], sheet[],
     pigments[], windowView[];
+#endif
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
@@ -118,8 +121,13 @@ static void resize(int w) {
         }
         coarse = true;
     }
+#if defined(__APPLE__)
+    (void)offers;
+    forget = NULL; // The Metal backend does not retain attachment contents.
+#else
     if (offers && strstr(offers, "GL_EXT_discard_framebuffer"))
         forget = SDL_GL_GetProcAddress("glDiscardFramebufferEXT");
+#endif
 #ifndef TEKKO
     if (deferred) // including a change of resolution
         forget = NULL;
@@ -194,11 +202,15 @@ static bool primeField(const Game *start) {
 }
 
 bool renderer(const Game *start) {
+#if defined(__APPLE__)
+#define LINK(n) n = &gl##n;
+#else
 #define LINK(n)                                                                                    \
     if (!(n = (__typeof__(n))SDL_GL_GetProcAddress("gl" #n))) {                                    \
         fprintf(stderr, "Missing gl%s\n", #n);                                                     \
         return false;                                                                              \
     }
+#endif
     API(LINK)
     int max, range[2], prec;
     GetIntegerv(GL_MAX_TEXTURE_SIZE, &max);
@@ -444,7 +456,9 @@ static void flush(GLuint tex, int font) {
 // Immutable ink is linked into the executable. Keep one decoded native
 // leaf. Two alternating GLES2 textures let the previous turn finish on
 // the GPU and make flipping straight back to a page a cache hit.
+#if !defined(__APPLE__)
 extern const unsigned char fieldInk[], fieldInkEnd[];
+#endif
 static GLuint leafTex[2];
 static int leafKey[2] = {-1, -1}, leafSlot;
 
@@ -1720,6 +1734,48 @@ bool proofBook(Game *g) {
 }
 
 void capture(const char *name) {
+#if defined(__APPLE__)
+    // Same top-down BMP the desktop build writes, without SDL.
+    unsigned char *p = malloc(640 * 480 * 4), tmp[2560];
+    if (!p)
+        return;
+    ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, p);
+    for (int i = 0; i < 240; i++) {
+        unsigned char *a = p + i * 2560, *b = p + (479 - i) * 2560;
+        memcpy(tmp, a, 2560);
+        memcpy(a, b, 2560);
+        memcpy(b, tmp, 2560);
+    }
+    FILE *out = fopen(name, "wb");
+    if (out) {
+        unsigned char h[54] = {'B', 'M'};
+        unsigned size = 54 + 640 * 480 * 3;
+        memcpy(h + 2, &size, 4);
+        unsigned off = 54, dib = 40;
+        memcpy(h + 10, &off, 4);
+        memcpy(h + 14, &dib, 4);
+        int w = 640, ht = 480;
+        memcpy(h + 18, &w, 4);
+        memcpy(h + 22, &ht, 4);
+        unsigned short planes = 1, bpp = 24;
+        memcpy(h + 26, &planes, 2);
+        memcpy(h + 28, &bpp, 2);
+        fwrite(h, 1, 54, out);
+        unsigned char row[640 * 3];
+        // BMP rows are stored bottom-up. p is top-down after the flip above.
+        for (int y = 479; y >= 0; y--) {
+            const unsigned char *src = p + y * 2560;
+            for (int x = 0; x < 640; x++) {
+                row[x * 3] = src[x * 4 + 2];
+                row[x * 3 + 1] = src[x * 4 + 1];
+                row[x * 3 + 2] = src[x * 4];
+            }
+            fwrite(row, 1, sizeof row, out);
+        }
+        fclose(out);
+    }
+    free(p);
+#else
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
     if (!s)
         return;
@@ -1734,6 +1790,7 @@ void capture(const char *name) {
     if (SDL_SaveBMP(s, name))
         fprintf(stderr, "%s\n", SDL_GetError());
     SDL_FreeSurface(s);
+#endif
 }
 void shutdownGL(void) {
     DeleteProgram(leavesP);

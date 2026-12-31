@@ -1,17 +1,43 @@
 #include "gl.h"
+#include "art.h"
 #include <stdlib.h>
 
+#if defined(__APPLE__)
+#define TILE_DECL(area, image, width, flags)
+#else
 #define TILE_DECL(area, image, width, flags) extern const unsigned char tile_##image[];
+#endif
 LANDSCAPES(TILE_DECL)
 #undef TILE_DECL
 static const struct {
     const unsigned char *data;
     int width;
 } maps[OUTDOORS] = {
+#if defined(__APPLE__)
+#define TILE_DEF(area, image, width, flags) [INDEX_##area] = {NULL, width},
+#else
 #define TILE_DEF(area, image, width, flags) [INDEX_##area] = {tile_##image, width},
+#endif
     LANDSCAPES(TILE_DEF)
 #undef TILE_DEF
 };
+#if defined(__APPLE__)
+// Apple bundles map the blobs at startup, so their addresses are not link-time
+// constants. Fill the same table once from the canonical art names.
+static const unsigned char *mapData(int i) {
+    static const unsigned char *loaded[OUTDOORS];
+    static bool ready;
+    if (!ready) {
+#define TILE_DEF(area, image, width, flags) loaded[INDEX_##area] = tile_##image;
+        LANDSCAPES(TILE_DEF)
+#undef TILE_DEF
+        ready = true;
+    }
+    return loaded[i];
+}
+#else
+static const unsigned char *mapData(int i) { return maps[i].data; }
+#endif
 
 enum { STEPS = 7 };
 typedef struct {
@@ -617,7 +643,7 @@ static bool advance(int area) {
     // arch may borrow a cold slot, never the one under the player's feet.
     if (writing->painted != target) {
         writing->painted = -1;
-        int sent = paintRows(surfaces[writing - mapsInUse], maps[target].data, DISTRICT_WIDTH,
+        int sent = paintRows(surfaces[writing - mapsInUse], mapData(target), DISTRICT_WIDTH,
                              progress.paintedBytes, BURST * sizeof(Vertex));
         if (sent <= 0)
             return false;
@@ -927,7 +953,7 @@ bool firstScenery(const Game *start) {
     for (int i = 0; i < COUNT(surfaces); i++) {
         int key = initialPaint(start, i);
         mapsInUse[i].painted = key;
-        int bytes = groundTexture(surfaces[i], maps[key].data, maps[key].width, false);
+        int bytes = groundTexture(surfaces[i], mapData(key), maps[key].width, false);
         if (!bytes)
             return false;
         textures += bytes;

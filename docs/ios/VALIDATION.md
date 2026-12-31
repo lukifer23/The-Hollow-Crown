@@ -48,3 +48,50 @@ macOS build, `check0` and `check1` both passed (exit 0), each printing
 * Save failure/migration/sanitizer suites.
 * Any iOS build, simulator launch, device build, rendering screenshot, audio,
   touch, lifecycle or performance measurement.
+
+## 2026-12-31 — Xcode installed, Metal renderer, Xcode project
+
+Environment added: Xcode 27.3 (27C47), iOS 27.3 SDK, Simulator runtime 27.3.
+License accepted and developer directory selected. Apple M3 Pro.
+
+### Real rendering on macOS (Metal GL-subset backend)
+
+Host runner `build/df_render_host` links the canonical game/render objects and
+`ios/Rendering/DFMetalGL.mm`, then draws through Metal with generated assets.
+
+Commands:
+
+```sh
+./tools/ios/gen-assets.sh
+# host compile/link commands are recorded in build/ios-render-host.log
+build/df_render_host title build/ios-captures "$PWD/ios/Generated/Resources" 8
+build/df_render_host world build/ios-captures "$PWD/ios/Generated/Resources" 10
+```
+
+Result: **passed**. Real title screen and Hearthvale village rendered with
+original art, fonts, HUD, traveler, buildings and terrain. Images and PNG
+conversions are under ignored `build/ios-captures/`. These are macOS host
+frames, not simulator/device performance or parity acceptance.
+Findings fixed while proving it: Metal vertex uniform buffer collided with the
+vertex stream (moved uniforms to buffer 1), missing depth-stencil state caused
+far terrain to overwrite scene, and Apple bundles needed runtime map pointer
+initialization plus manifest-name-to-symbol aliases.
+
+### Xcode builds
+
+```sh
+xcodegen generate --spec ios/project.yml --project ios
+./tools/ios/build.sh simulator   # BUILD SUCCEEDED
+./tools/ios/build.sh device      # BUILD SUCCEEDED (unsigned generic iOS compile)
+```
+
+Outputs: `build/DerivedData/Build/Products/Debug-iphonesimulator/TheHollowCrown.app`
+and `Debug-iphoneos/TheHollowCrown.app`. No signing identity is installed;
+the device artifact is a compile check, not an installable signed build.
+
+### Not passed yet
+
+* Simulator launch: runtime boot reported `Data Migration Failed`; install
+  rejected the (valid) bundle as `Missing bundle ID`. No app launch yet.
+* Physical device: no USB device seen by macOS/Xcode; no install, launch,
+  input, audio, save or performance test.

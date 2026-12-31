@@ -353,4 +353,20 @@ clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
 	rm -f build/branch-proof build/arm-branch-proof build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+# Everything the Apple targets need from the generators, in one target. The
+# resource driver runs this before Xcode compiles or bundles anything.
+IOS_GENERATED := build/arsenal.h build/atelier.bin build/bank.bin build/bank.h \
+	build/bedtime.inc build/bellbough.bin build/bellcut.bin build/bestiary.h \
+	build/blackroot.bin build/captain.h build/chapters.bin build/chart.bin build/cirrus.bin \
+	build/classroll.inc build/cloud.bin build/coaster.inc build/conversations.inc \
+	build/falls.bin build/fieldink.bin build/fields.bin build/folio.inc build/footpaths.inc \
+	build/geography.inc build/gloam.bin build/gloves.h build/grain.bin build/habitats.inc \
+	build/march.bin build/naturalist.h build/osier.inc build/paperlock.inc build/people.h \
+	build/portraits.bin build/postcards.bin build/procession.inc build/reach.bin build/rook.h \
+	build/routines.inc build/score.h build/signs.inc build/sky.bin build/tippet.h build/type.bin \
+	build/valley.bin build/vane.h build/watch.bin build/wick.h build/width.h build/windmere.bin \
+	build/windwyrm.h build/winter.bin build/workshop.h
+.PHONY: ios-generated
+ios-generated: $(IOS_GENERATED)
+
 .PHONY: check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour

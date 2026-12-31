@@ -1,0 +1,17 @@
+#pragma once
+// The generated art blobs. The Linux/Tekko build keeps them in assets.S;
+// Apple builds map the same bytes from bundle resources through DFArt.c.
+#include <stddef.h>
+#if defined(__APPLE__)
+extern const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments,
+    *cirrus, *cards, *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain,
+    *recordings;
+extern const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter,
+    *tile_march, *tile_bellbough, *tile_blackroot, *tile_fields, *tile_bellcut,
+    *tile_reach, *tile_watch;
+// dir is the bundle folder holding manifest.txt and <name>.bin files.
+// Returns 1 on success; on failure artLoadError() names the missing/short file.
+int artLoad(const char *dir);
+void artUnload(void);
+const char *artLoadError(void);
+#endif

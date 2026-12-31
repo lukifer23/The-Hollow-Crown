@@ -1,4 +1,5 @@
 #include "gl.h"
+#include "art.h"
 #include "fieldmesh.h"
 #include "horizon.h"
 
@@ -6,7 +7,9 @@
 // material coordinates. The outer band survives every cache miss. Its vertex
 // buffers stay resident, with edge indices following the moving inner band.
 enum { SLOTS = 36, ROW_SLOTS = 24, REACH = 86, SIDE = 2 * COUNTRY_SIDE };
+#if !defined(__APPLE__)
 extern const unsigned char tile_fields[], tile_bellcut[], tile_reach[], tile_watch[], grain[];
+#endif
 typedef struct {
     GLuint buffer;
     int i, j, count;
@@ -53,8 +56,24 @@ enum {
     INK_TAIL = (INK_FAR * INK_FAR * 4 - 1) / 3 * 2
 };
 _Static_assert(SHEETS == 4 && INK_WIDTH == SOUTH_SIDE * FIELD_CELL * 2, "review outer paint slots");
+#if defined(__APPLE__)
+static const unsigned char *paintData(int i) {
+    static const unsigned char *loaded[SHEETS];
+    static bool ready;
+    if (!ready) {
+        loaded[0] = tile_fields;
+        loaded[1] = tile_bellcut;
+        loaded[2] = tile_reach;
+        loaded[3] = tile_watch;
+        ready = true;
+    }
+    return loaded[i];
+}
+#else
 static const unsigned char *const paint[SHEETS] = {tile_fields, tile_bellcut, tile_reach,
                                                    tile_watch};
+static const unsigned char *paintData(int i) { return paint[i]; }
+#endif
 static struct {
     GLuint texture;
     int ready, target, offset;
@@ -273,7 +292,7 @@ bool initCountry(void) {
         GenTextures(1, &vista[sheet].paint);
         bool outer = sheet >= COAST_SHEET;
         int made =
-            groundTexture(vista[sheet].paint, paint[sheet] + (outer ? INK_SIZE - INK_TAIL : 0),
+            groundTexture(vista[sheet].paint, paintData(sheet) + (outer ? INK_SIZE - INK_TAIL : 0),
                           outer ? INK_FAR : side * FIELD_CELL * 2, false);
         if (!made || !prepareSheet(sheet, rows))
             return false;
@@ -285,7 +304,7 @@ bool initCountry(void) {
     ink.target = ink.ready = PASS_SHEET;
     ink.offset = INK_SIZE;
     GenTextures(1, &ink.texture);
-    if (groundTexture(ink.texture, paint[ink.ready], INK_WIDTH, false) != INK_SIZE)
+    if (groundTexture(ink.texture, paintData(ink.ready), INK_WIDTH, false) != INK_SIZE)
         return false;
     bytes += INK_SIZE;
     GenTextures(1, &brush);
@@ -382,7 +401,7 @@ static bool sharePaint(float x, float z, bool available, bool cover) {
         Uint64 begin = SDL_GetPerformanceCounter();
         // The shared slot is never sampled while partially replaced.
         ink.ready = -1;
-        int sent = paintRows(ink.texture, paint[ink.target], INK_WIDTH, ink.offset, INK_LIMIT);
+        int sent = paintRows(ink.texture, paintData(ink.target), INK_WIDTH, ink.offset, INK_LIMIT);
         if (sent <= 0)
             return false;
         stats.inkBytes = sent;

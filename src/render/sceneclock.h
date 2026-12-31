@@ -1,6 +1,10 @@
 #pragma once
 #include "render.h"
+#if defined(__APPLE__)
+#include "glapple.h"
+#else
 #include <SDL_timer.h>
+#endif
 
 // Opt-in timings for a synthetic recording. The subgroups are part of
 // assembly. Submission times include any driver wait, not GPU execution.

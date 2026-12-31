@@ -1,9 +1,13 @@
 #pragma once
 #include "render.h"
 #include "visibility.h"
+#if defined(__APPLE__)
+#include "glapple.h"
+#else
 #include <SDL.h>
 #define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
 #include <SDL_opengles2.h>
+#endif
 #include <stddef.h>
 #include <stdlib.h>
 #define API(F)                                                                                     \
@@ -104,3 +108,6 @@ bool nearVillage(int i, int j);
 static inline double elapsedMs(Uint64 start) {
     return 1000.0 * (SDL_GetPerformanceCounter() - start) / SDL_GetPerformanceFrequency();
 }
+#if defined(__APPLE__)
+// Apple builds bind these through ios/Rendering/DFMetalGL.m at renderer().
+#endif
