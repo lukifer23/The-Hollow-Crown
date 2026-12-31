@@ -30,16 +30,22 @@ int main(int argc,char **argv) {
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
-    bool lamp=!strcmp(argv[1],"lamp");
+    bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
-             !strcmp(argv[1],"glass") ? COPY_BELL : -1;
-    if ((!post && !vault && !lake && !mirrors && !forge && !tick && !lamp && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+             !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
+             !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
+    if ((!post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
     while (readCommand(commands,&c)) {
+        if (opponents && game.page==PLAY && foesNear(&game,SIGHT_FOE)>=2 &&
+            game.target<0 && game.p.hp>65 && !game.y && !game.attack && !game.dodge) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
         // Use a quiet moment after the lamp story. The recap prompt
         // waits for an unoccupied spot in the play HUD.
         if (lamp && game.page==PLAY && game.p.outfit==WARDEN_PLATE &&

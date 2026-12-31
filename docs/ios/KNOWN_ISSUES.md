@@ -9,8 +9,12 @@
   on the Duo. The simulator cannot prove the phone's frame delivery, battery
   cost, speaker output, folds, lock behavior or controller comfort. The Duo
   simulator on this Mac reports 60 Hz. See [physical results](PERFORMANCE.md)
-  for the first 120 Hz cover sample. Longer sessions and the open display
+  for the timed 2.0 campaign on the 120 Hz cover. Longer sessions and the open display
   require separate measurements.
+* Direct taps need a visible surface and an available interaction.
+  Some special scenes only expose the action prompt. Use Action or
+  the prompt if the camera does not show a clear target. Review each
+  screen and verify the moving VoiceOver elements on a phone.
 * The replay audit uses scripted gameplay commands, recognizes known
   controller labels and probes control dispatch. Some original shortcuts
   have touch equivalents or are ignored in a given state. Verify physical

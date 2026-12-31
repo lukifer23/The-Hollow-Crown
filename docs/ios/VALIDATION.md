@@ -1847,3 +1847,44 @@ play. The [simulator test](gallery/README.md#all-nine-weapons)
 took 53.225 s. Each original and alternate was equipped in the test,
 including Longwatch directly to Bodkin. Bodkin stayed ready and both
 other swords were available after a cold launch.
+
+## Direct scene touch and the 2.0 hardware baseline
+
+* The pre-scene-tap Release suite on the Duo simulator passed all 21
+  tests in 1,159.565 seconds. It covered a cold three-sword reload,
+  the recap and Tick's rail. Each test now prepares its own route
+  and check directory, including both tests that use the lamp.
+  After the tests, an edit to the running shell script shifted its
+  read position. Running the remaining reports on the same 27 traces
+  passed their checks, including all seven resumed audio sessions.
+* Signed Release `99c46215` completed the 5,340-tick timed journey
+  on the Duo. [Actual display intervals and frame costs](PERFORMANCE.md#definitive-edition-on-the-physical-cover)
+  use callback IDs matched to their original submissions. A second
+  check of the four player banks matched after restoring the regular
+  signed app. The measurement used muted output.
+* `MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene` prepares five
+  independent real saves. It opens each from the title and tests
+  six safe areas. Orrin starts the correct conversation. In Cradle
+  Hall the traveler's body hides the base, leaving the Sun stone
+  available. A Low Crypt player selects the farther of two sentinels
+  with the same name and then switches back. Lifting over the wrong
+  one fails. Hearthvale opens the list of leads and Owlhold opens
+  work. Every visit tests cancellation before a successful tap.
+* The Duo simulator ran the village, posted leads and vault fight
+  in Release. A long press and a drag over Orrin left play active.
+  Tapping him opened Questions and Stories. The notice test selected
+  a lead, swiped, followed the new choice and returned to play from
+  the route map. Tapping the raised symbol woke the keeper and the
+  player won with Cast and Shoot, then reloaded on the other side.
+* In a separate High run at 812 × 375 with 44-point side insets
+  and 21 points below, all 181 Metal journeys passed. The host ran
+  7,286,798 ticks, 16,846 markers, 132,956 screens on 130 pages,
+  1,012,878 targets and 427,156 action probes. `--strict --reach`
+  passed with 8,500 hold-and-release probes, 1,511 input differences
+  and ten reel releases to review. The latter two counts describe
+  differences from a scripted button sequence. Screen targets met
+  the 44-point minimum in this layout.
+* With the locator and haptics enabled, each of these three simulator
+  journeys emitted exactly one scene tap request. Touching Orrin for
+  longer than the tap window and dragging across him added none.
+  Verify intensity and timing on the physical controls.

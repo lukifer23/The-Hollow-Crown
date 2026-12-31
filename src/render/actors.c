@@ -12,6 +12,7 @@ void showScene(const Game *g);
 #include "standing.h"
 #include "DFPanels.h"
 #include "DFSight.h"
+#include "DFWorldTap.h"
 #include "DFPoseClock.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
@@ -889,6 +890,10 @@ void scene(Game *g) {
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
         if (!mounted)
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
+#if defined(DF_IOS_PORT)
+        if (!mounted)
+            dfWorldBody((V){p.x,gy+g->y,p.z},2.03f,.404f);
+#endif
         if (!mounted && g->page == PLAY && (p.school & SCHOOL_LESSONS))
             handLights(g);
         if (!mounted)
@@ -1079,6 +1084,10 @@ void scene(Game *g) {
                 neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
 #if defined(__APPLE__)
             dfSightEnd(sight);
+#if defined(DF_IOS_PORT)
+            if (draw && sight.level>=8)
+                dfWorldSite(i,feet,2.08f*actorHeight(i),.456f*actorHeight(i));
+#endif
 #endif
             stats.actors++;
             if (!portrait && showNeedle(g) && goal(g)->site == i)
@@ -1087,10 +1096,16 @@ void scene(Game *g) {
             if (!(p.flags & FOUND)) {
                 box3(x, y, z, .72, .77, .44, 0x893c20);
                 box3(x, y + .48, z, .76, .15, .48, 0xffba48);
+#if defined(DF_IOS_PORT)
+                dfWorldSite(i,(V){x,y,z},.77f,.68f);
+#endif
             }
         } else if (i >= HERB1 && i <= HERB4) {
             if (!(p.picked & (1 << (i - HERB1)))) {
                 taper(x, y, z, .24, 0, .84, 5, 0x20645a);
+#if defined(DF_IOS_PORT)
+                dfWorldSite(i,(V){x,y,z},.84f,.27f);
+#endif
                 diamond(x, y + .39, z, b.color);
             }
         } else if (i >= SUN && i <= STAR) {
@@ -1106,6 +1121,9 @@ void scene(Game *g) {
                 diamond(x, y + 1.48f, z - .55f, b.color);
         } else if (sourceAt(i)) {
             const Forage *f = sourceAt(i);
+#if defined(DF_IOS_PORT)
+            dfWorldSite(i,(V){x,y,z},f->item==COMB ? 1.46f : .77f,.49f);
+#endif
             if (f->item == COMB) {
                 taper(x, y, z, .22, .26, .51, 6, 0x734734);
                 for (int j = 0; j < 4; j++) {

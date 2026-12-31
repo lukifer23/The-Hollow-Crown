@@ -13,6 +13,10 @@ run the C game with Metal, UIKit and the original mixer. The simulator can use
 a disposable test directory. The ordinary app directory holds the player's
 real saves. Never copy a test directory over it.
 
+* Walk close enough for the action prompt, then tap [Orrin or the
+  papers on the bell tower](gallery/README.md#pointing-at-people-and-notice-boards)
+  directly. Start a drag over a person to look or steer. In the Low Crypt,
+  point at a different active foe and watch the gold arrow switch.
 * Returning players can tap What was I doing? on the field to see their
   recent journey. A first-time player sees directions for the current grip.
   What next? opens suggestions when they are available.
@@ -134,7 +138,15 @@ still ready. The extra-short landscape stress case still needs work.
 
 ## Evidence and next work
 
-The December 31 signed Release launched at 21:56 UTC includes the
+On December 31 at 23:45 UTC the signed player build at `99c46215` was
+restored after a [timed campaign on the physical cover](PERFORMANCE.md#definitive-edition-on-the-physical-cover).
+The 2.0 run completed all 5,340 ticks, with 117.90 displayed frames/s
+in the field and 118.47 in Cradle Hall. It used an isolated temporary
+folder. The two slot-one and two slot-three banks matched on readback.
+Repeat the journey after changing the keeper and scene input. Check
+the full-screen and cover grips on the real hardware.
+
+An earlier December 31 signed Release launched at 21:56 UTC includes the
 two-thumb sprint and camera grip, adaptive combat arc, Guard skills,
 Draw to Dodge, animated hair and eyelids, enclosed-room lighting,
 polished floors, raised landings, window dust, updated tree branches,
@@ -145,8 +157,6 @@ while extending the stick and holding Draw. Switch them off in Pause
 All four banks matched a fresh backup on readback after the update.
 The optional frame trace now measures the layer request, streaming
 buffer waits and first UIKit touch delivery to the next game step.
-The new trace starts on the title screen. Capture a street or a vault
-before drawing conclusions about combat from the two waits.
 An earlier profiled launch with the sprint grip confirmed 2034 × 1398 on the cover, 120 Hz in play and
 7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
 and sample lengths. The app container was

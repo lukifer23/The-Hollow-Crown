@@ -14,7 +14,8 @@ Compiling every source does not prove that touch can complete every route.
 | Touch | Name grid, book, equipment, settings, notices, jobs, flags, maps, people, place filters and equipped travel on simulator. Host touch branches for clocks, loom, lamps, wire, boats, home improvements, window, lock and fishing | Exercise rarer activities, gamepad handoff and edge cases |
 | Audio | Full score, positional effects, exact mono fold-down and simulator queue traces | Listen through the phone, route changes and interruptions |
 | Lifecycle | Simulator app switch, resume, cold reopen, short hold protection, erase and restore | Physical device lock and audio interruption runs |
-| Frame delivery | Release simulator counters and 30–120 Hz fixed-step tests | Sustained Release device run with heat and power measurements |
+| Direct world interaction | Five host visits on six layouts, UIKit conversations, posted leads, map and vault fight | Verify all special interactions with both grips and VoiceOver on the phone |
+| Frame delivery | 30–120 Hz fixed-step tests and [actual 2.0 presentation timings](PERFORMANCE.md#definitive-edition-on-the-physical-cover) | Sustained Release device run with heat and power measurements |
 
 The earlier physical prototype and current simulator revision have different
 coverage. See [validation](VALIDATION.md) and [performance](PERFORMANCE.md).

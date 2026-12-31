@@ -140,14 +140,14 @@ void devices(Game *g) {
     case VAULT:
         for (int i = 0; i < 3; i++) {
             int n = (int[]){MOON, STAR, SUN}[i];
-            Site s = sites[n];
             bool lit = p->puzzle > i;
             Color c = lit ? MOONLIT : moon(i);
 #if defined(__APPLE__)
             float age=appleDisplay.vaultOpened && !g->opt.steady ?
                 (g->poseTime+1-appleDisplay.vaultOpened)-appleDisplay.poseBack : 60.f;
-            dfVaultSigil(s.x,s.z,i,p->puzzle,!!(p->flags&BOSS),c,t,age);
+            dfVaultSigil(n,i,p->puzzle,!!(p->flags&BOSS),c,t,age);
 #else
+            Site s = sites[n];
             if (lit && !(p->flags & BOSS)) {
                 dais(s.x, .037, s.z, 1.33f, .074, 14, MOONLIT);
                 limb((V){s.x, 1.191, s.z}, (V){0, 4.25, 13.164}, .025, .025, 4, c);

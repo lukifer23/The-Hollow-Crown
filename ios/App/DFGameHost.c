@@ -6,6 +6,7 @@
 #include "DFMetalGL.h"
 #include "DFInput.h"
 #include "DFNavigation.h"
+#include "DFWorldTap.h"
 #include "DFMotion.h"
 #include "DFTracks.h"
 #include "glapple.h"
@@ -319,6 +320,74 @@ bool dfHostLift(DFTapTarget start,double x,double y) {
         end.value!=start.value || end.button!=start.button || strcmp(end.name,start.name))
         return false;
     return dfHostTap(x,y);
+}
+
+static const char *sceneName(int subject) {
+    if (subject<0) {
+        int foe=-subject-1;
+        return dfCanFocus(&g,foe) && foesNear(&g,SIGHT_FOE)>=2 ? encounters[foe].name : NULL;
+    }
+    if (subject>0 && subject==g.target+1)
+        for (int i=0;i<appleDisplay.count;++i) {
+            const TouchRegion *r=appleDisplay.regions+i;
+            if (r->target==TOUCH_ACTION && r->button==A && *r->name) return r->name;
+        }
+    return NULL;
+}
+
+int dfHostSceneCount(void) {
+    return ready && !paused && appleDisplay.touch && appleDisplay.page==PLAY &&
+           g.page==PLAY && !g.pen.open ? dfWorldCount() : 0;
+}
+
+DFSceneTarget dfHostSceneHit(double x,double y) {
+    DFSceneTarget empty={0};
+    if (!dfHostSceneCount() || dfHostHit(x,y)) return empty;
+    int subject=dfWorldHit(&g,layout.screenWidth,layout.screenHeight,x,y);
+    if (!subject) return empty;
+    DFMenuItem readout;
+    for (int i=0;i<DFReadoutCount;++i)
+        if (dfHostReadout(i,&readout) && x>=readout.x && x<readout.x+readout.w &&
+            y>=readout.y && y<readout.y+readout.h) return empty;
+    // Combat strips and message panels can cover a face in tight quarters.
+    const DFPlayOverlay *o=&appleDisplay.overlay;
+    double u=(x-layout.x)/layout.scale,v=(y-layout.y)/layout.scale;
+    for (int i=o->controls;i<o->count;++i) {
+        DFPrompt r=o->occupied[i];
+        if (u>=r.x && u<r.x+r.w && v>=r.y && v<r.y+r.h) return empty;
+    }
+    const char *name=sceneName(subject);
+    if (!name) return empty;
+    DFSceneTarget result={.subject=subject,.context=context()};
+    snprintf(result.action,sizeof result.action,"%s",name);
+    return result;
+}
+
+bool dfHostSceneLift(DFSceneTarget start,double x,double y) {
+    if (!start.subject) return false;
+    DFSceneTarget end=dfHostSceneHit(x,y);
+    return start.context==end.context && start.subject==end.subject &&
+           !strcmp(start.action,end.action) && dfNavScene(end.subject,end.context);
+}
+
+// Supply VoiceOver with a point on the visible body. A villager's chest
+// may be behind a shoulder or a control while their face is clear.
+bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,DFMenuItem *item) {
+    if ((unsigned)index>=(unsigned)dfHostSceneCount()) return false;
+    static const float points[][2]={{.63f,0},{.81f,0},{.4f,0},{.53f,.55f},{.53f,-.55f},{.23f,0}};
+    for (int i=0;i<COUNT(points);++i) {
+        Point p;
+        int id=dfWorldCenter(index,layout.screenWidth,layout.screenHeight,points[i][0],points[i][1],&p);
+        if (!i && (!id || !sceneName(id))) return false;
+        if (!id || p.x<22 || p.x>layout.screenWidth-22 || p.z<22 || p.z>layout.screenHeight-22 ||
+            (plan && dfControlHit(plan,p.x,p.z)>=0)) continue;
+        DFSceneTarget tap=dfHostSceneHit(p.x,p.z);
+        if (tap.subject!=id) continue;
+        *target=tap;
+        *item=(DFMenuItem){p.x-22,p.z-22,44,44,target->action,"",id<0 && g.fight.chosen==-id};
+        return true;
+    }
+    return false;
 }
 
 int dfHostReadingTap(double x,double y) {

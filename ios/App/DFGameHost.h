@@ -25,7 +25,7 @@ void dfHostNoteTouch(bool active);
 // Requests made to UIKit since the previous frame, for profile runs.
 enum DFTouchCue {
     DFStickCue=1, DFSkillCue=2, DFGearCue=4, DFLowerCue=8,
-    DFDrawCue=16, DFTollCue=32, DFEnableCue=64, DFCallCue=128
+    DFDrawCue=16, DFTollCue=32, DFEnableCue=64, DFCallCue=128, DFSceneCue=256
 };
 void dfHostNoteCue(enum DFTouchCue cue);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
@@ -142,6 +142,12 @@ DFTapTarget dfHostTapTarget(int hit);
 bool dfHostLift(DFTapTarget target, double x, double y);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
+// The scene follows the rendered camera, independent of the HUD safe area.
+typedef struct { int subject, context; char action[96]; } DFSceneTarget;
+DFSceneTarget dfHostSceneHit(double x,double y);
+bool dfHostSceneLift(DFSceneTarget start,double x,double y);
+int dfHostSceneCount(void);
+bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,DFMenuItem *item);
 int dfHostReadingTap(double x, double y);
 int dfHostPress(double x, double y);
 int dfHostKey(int prior, double x, double y);

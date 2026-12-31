@@ -41,6 +41,8 @@ while read -r method; do
         testCallForTick)    visit=tick; routes=(oldfriend) ;;
         testComingBack)     visit=lamp; routes=(onelamp) ;;
         testAllWeapons)     visit=loadout; routes=() ;;
+        testTouchVillage)   visit=keeper; routes=(start) ;;
+        testBellBoardByTouch) visit=board; routes=(bounties) ;;
         testCradleHall)     visit=vault; routes=(start finish) ;;
         testMirrorLake)     visit=lake; routes=(playtime) ;;
         testTucksMirrors)   visit=mirrors; routes=(millrace) ;;
@@ -53,7 +55,7 @@ while read -r method; do
           "$*" != *"-only-testing:DuoTouchTests/DuoTouchTests/$method"* ]]; then
         continue
     fi
-    journey="$testdir/journey-$visit"
+    journey="$testdir/journey-$method"
     if [[ $visit == loadout ]]; then
         build/ios-host/loadout "$journey"
         visit=lamp
@@ -63,7 +65,7 @@ while read -r method; do
             build/adventure "$journey" "$route" route
         done
     fi
-    build/ios-host/visit "$visit" "$journey/route" "$testdir/check-$visit" "$testdir/cases/$method"
+    build/ios-host/visit "$visit" "$journey/route" "$testdir/check-$method" "$testdir/cases/$method"
 done < <(sed -nE 's/^- \(void\)(test[a-zA-Z0-9]+) *\{.*/\1/p' ios/UITests/DuoTouchTests.m)
 test -d "$testdir/cases/testWeaponsOutsideCottage"
 # Move only test-owned data after the new journey has been verified.

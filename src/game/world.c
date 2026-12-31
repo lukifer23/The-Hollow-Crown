@@ -1270,6 +1270,42 @@ bool flightClear(int area,float x,float z,float elevation){
     if(area==SPINE && landscapeBlocks(area,x,z,.32f,0))return false;
     return !blocked(area,x,z,.32f,elevation,-2);
 }
+#if defined(DF_IOS_PORT)
+int dfSiteBounds(int area,int site,DFObjectBounds *out,int capacity) {
+    if ((unsigned)site>=SITES) return 0;
+    // Walking uses a per-room index. The tap query knows the exact site.
+    static short first[SITES],next[COUNT(fixtures)];
+    static bool indexed;
+    if (!indexed) {
+        for (int i=COUNT(fixtures);i--;) {
+            int id=fixtures[i].site;
+            if ((unsigned)id>=SITES) continue;
+            next[i]=first[id];
+            first[id]=i+1;
+        }
+        indexed=true;
+    }
+    int n=0;
+    for (int i=first[site];i && n<capacity;i=next[i-1]) {
+        const Fixture *f=&fixtures[i-1];
+        if (f->area==area) out[n++]=(DFObjectBounds){f->x,f->z,f->w,f->d,f->h};
+    }
+    return n;
+}
+
+bool dfSiteRay(int area,int site,Point from,float startY,Point to,float endY) {
+    // Test the sight line at its true height. The object's own solid is
+    // what a finger is trying to reach. Other solids still stop the ray.
+    float dx=to.x-from.x,dz=to.z-from.z;
+    int n=1+(int)(dist(dx,dz)*8);
+    for (int i=1;i<n;i++) {
+        float t=(float)i/n,x=from.x+t*dx,z=from.z+t*dz;
+        float high=startY+(endY-startY)*t-surface(area,x,z);
+        if (high<.04f || blocked(area,x,z,.035f,high,site)) return false;
+    }
+    return true;
+}
+#endif
 #if defined(__APPLE__)
 // A standing resident or a low sign can pass very close to the line
 // from the shoulder. Measure the headroom over nearby round fixtures

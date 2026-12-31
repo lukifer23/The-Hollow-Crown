@@ -9,6 +9,7 @@ void dfNavQueue(int index, double x, double y);
 void dfNavScroll(int horizontal, int steps);
 void dfNavPoint(float x, float z);
 void dfNavTurn(float radians);
+bool dfNavScene(int subject,int context);
 void dfNavMap(void);
 void dfNavZoom(int steps);
 void dfNavApply(Game *g, Cmd *command);

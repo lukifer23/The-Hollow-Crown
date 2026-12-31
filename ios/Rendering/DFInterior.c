@@ -2,6 +2,7 @@
 #include "dungeon.h"
 #include "DFInterior.h"
 #include "DFHearth.h"
+#include "DFWorldTap.h"
 #include <assert.h>
 
 // Geometry is authored in metres. Record the fixed lights and finish the
@@ -427,7 +428,7 @@ void dfVaultPlinth(float x,float z) {
 // Once the three stones agree, seat the medallions in their sockets.
 // The player can see the keeper past a solved stone. The same rigid
 // rotation moves every face, the bezel and the cast shadow together.
-void dfVaultSigil(float x,float z,int index,int puzzle,int cleared,unsigned color,
+void dfVaultSigil(int site,int index,int puzzle,int cleared,unsigned color,
                   float time,float ticks) {
     bool high=appleDisplay.quality>=2, lit=index<puzzle;
     float a=puzzle<3 ? 0 : clamp((ticks-3*(2-index))/32.f,0,1);
@@ -435,6 +436,9 @@ void dfVaultSigil(float x,float z,int index,int puzzle,int cleared,unsigned colo
     float c=cosf(angle),s=sinf(angle);
     float radius=.674f-.097f*close;
     float h=1.178f+c*(.728f+.066f*sinf(time*2.4f+index));
+    float x=sites[site].x,z=sites[site].z;
+    // The disk rises well above the plinth until it folds flat.
+    dfWorldSite(site,(V){x,0,z},h+c*radius,.68f);
     V center={x,h,z};
     int first=nv;
     rune(index,center,radius*.773f,true,color);

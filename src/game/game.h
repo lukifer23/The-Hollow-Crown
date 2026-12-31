@@ -3869,6 +3869,14 @@ void cryptTick(Game *g);
 int guardCost(const Save *p);
 int foesNear(const Game *g, float range);
 bool switchFoe(Game *g);
+#if defined(DF_IOS_PORT)
+// An interaction refers to the current site. A focus request carries the
+// absolute encounter number plus one. Neither changes save or Cmd layout.
+enum { DF_SITE_TAP = 1u << 23, DF_FOE_UNIT = 1u << 24 };
+_Static_assert(ENCOUNTERS <= 255, "Encounter number fits the high byte of a tap");
+bool dfCanFocus(const Game *g, int n);
+bool dfFocusFoe(Game *g, int n);
+#endif
 bool frostAvailable(const Game *g);
 bool askFrost(Game *g, Cmd c);
 void frostSpell(Game *g);

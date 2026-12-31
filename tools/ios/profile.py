@@ -62,7 +62,7 @@ def display_summary(frames):
               f"Submission to display p95 {percentile(latency,.95):.2f} ms.")
 
 
-def displayed_play(frames):
+def play_intervals(frames, include=None):
     # A title frame can target 60 Hz while walking targets 120 Hz. Never
     # charge a room for a menu or the load of another scene. Keep missed
     # presentations inside the interval between two actual drawables.
@@ -70,16 +70,20 @@ def displayed_play(frames):
         # Preserve the gap in the overall rate. An audio queue restart
         # marks a new active interval even when the page did not change.
         return (tuple(int(r[k]) for k in ("page", "area", "hz", "width", "height")),
-                int(r.get("audio_starts", 0)))
+                int(r.get("audio_starts", 0)), include is None or include(r))
 
     by_area = defaultdict(list)
-    for (key, _), visit in groupby(frames, key=group):
-        if key[0] != 2:
+    for (key, _, selected), visit in groupby(frames, key=group):
+        if key[0] != 2 or not selected:
             continue
         times = sorted(r["shown_at"] for r in visit if r.get("shown_at", 0) > 0)
         if len(times) > 1:
             by_area[key].extend((b-a)*1000 for a, b in zip(times, times[1:]))
-    for (_, area, hz, w, h), intervals in by_area.items():
+    return by_area
+
+
+def displayed_play(frames):
+    for (_, area, hz, w, h), intervals in play_intervals(frames).items():
         length = sum(intervals)/1000
         if length <= 0:
             continue

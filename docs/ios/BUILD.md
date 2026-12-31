@@ -46,7 +46,8 @@ tools/ios/run.sh
 `tools/ios/test.sh` runs the offline checks and either UI tests when
 `SIM_UDID` is set or a Release simulator build otherwise. The UI suite uses
 `Dawnforge/UI-Tests` inside the simulator and resets only that directory.
-Each method gets independent banks and a separate control preference key.
+Each method gets independent banks, a replay directory, a validation
+directory and a separate control preference key.
 Most start with Scout. A cold relaunch sees its own autosaves.
 The adjustment test restores the default layout. For the night post test, the host replays the campaign
 up to the Sorting Office table. It writes two banks to a new folder,
@@ -109,6 +110,20 @@ end states. The visitor replays that recording to a quiet point in
 Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
+
+### Direct scene taps
+
+```sh
+MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene
+tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testTouchVillage \
+  -only-testing:DuoTouchTests/DuoTouchTests/testBellBoardByTouch \
+  -only-testing:DuoTouchTests/DuoTouchTests/testCradleHall
+```
+
+The host also tests selecting a farther sentinel by identity, changing
+back to the near one and opening the Wardens' board. It uses the
+ordinary title screen with journey saves generated for each check.
 
 ## Replaying journeys through Metal
 

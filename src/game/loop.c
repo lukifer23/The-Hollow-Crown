@@ -1216,6 +1216,16 @@ static void playTick(Game *g, Cmd c) {
         castShade(g, &c);
     if (!rowing(g))
         rideInput(g, &c);
+#if defined(DF_IOS_PORT)
+    // A thumb selects one particular opponent, even if their order
+    // around the traveler has changed since the last displayed frame.
+    unsigned foe = c.hit / DF_FOE_UNIT;
+    if (foe) {
+        dfFocusFoe(g, (int)foe - 1);
+        c.hit %= DF_FOE_UNIT;
+    }
+    int touchedSite = g->target;
+#endif
 #if defined(__APPLE__)
     // Absolute touch selection runs at the same point as a pad change.
     // A paused page or an activity that took the input already returned.
@@ -1296,6 +1306,16 @@ static void playTick(Game *g, Cmd c) {
     bool descending = g->attack && g->fight.action.form == KESTREL &&
                       forms[KESTREL].duration - g->attack < DIVE_RECOVER;
     g->target = g->gait.gliding || g->gait.over || g->y>2.1f || descending ? -1 : nearest(g);
+#if defined(DF_IOS_PORT)
+    // Never redirect a tap to a newly nearer person, item or exit.
+    if (c.hit & DF_SITE_TAP) {
+        c.hit &= ~DF_SITE_TAP;
+        if (touchedSite < 0 || g->target != touchedSite) {
+            c.hit &= ~A;
+            c.held &= ~A;
+        }
+    }
+#endif
     if (g->arrived > 0 && g->arrived != g->target + 1)
         g->arrived = 0;
     // A villager can be standing in front of an animal. The explicit

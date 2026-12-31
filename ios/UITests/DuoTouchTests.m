@@ -18,6 +18,8 @@
     self.game = [[XCUIApplication alloc] init];
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
+                 self.invocation.selector==@selector(testTouchVillage) ||
+                 self.invocation.selector==@selector(testBellBoardByTouch) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testCallForTick) ||
                  self.invocation.selector==@selector(testComingBack) ||
@@ -457,12 +459,64 @@
     [self button:@"Draw"];
     XCTAssertFalse(self.game.buttons[@"crown.Call Guard"].exists);
 }
+- (void)testBellBoardByTouch {
+    [self tap:@"Continue"];
+    XCUIElement *board=[self button:@"Scene.168"];
+    XCTAssertTrue([board.label containsString:@"Bell board"]);
+    [self capture:@"Papers on the bell tower"];
+    [[board coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    [self button:@"Follow + map"];
+    [self verifyPanel];
+    XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading.label containsString:@"The Road That Vanished"]);
+    [self tap:@"The Forgotten Waterworks"];
+    XCTAssertTrue([reading.label containsString:@"The Forgotten Waterworks"]);
+    NSString *lead=reading.label;
+    XCUICoordinate *top=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.23)];
+    XCUICoordinate *list=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.63)];
+    [list pressForDuration:.08 thenDragToCoordinate:top];
+    [self button:@"Follow + map"];
+    XCTAssertNotEqualObjects(lead,reading.label);
+    [self capture:@"Bell board by touch"];
+    [self tap:@"Follow + map"];
+    [self button:@"Return to play"];
+    XCUIElement *route=self.game.staticTexts[@"crown.Chart"];
+    XCTAssertTrue([route waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([route.label containsString:@"route"],@"%@",route.label);
+    [self capture:@"Following a notice"];
+    [self tap:@"Return to play"];
+    [self button:@"Map"];
+}
+- (void)testTouchVillage {
+    [self tap:@"Continue"];
+    XCUIElement *orrin=[self button:@"Scene.1"];
+    XCTAssertTrue([orrin.label containsString:@"Orrin"]);
+    [self capture:@"Orrin in Hearthvale"];
+    XCUICoordinate *body=[orrin coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [body pressForDuration:.62];
+    [self button:@"Map"];
+    XCUICoordinate *end=[body coordinateWithOffset:CGVectorMake(0,24)];
+    [body pressForDuration:.07 thenDragToCoordinate:end withVelocity:220 thenHoldForDuration:.04];
+    [self button:@"Map"];
+    // A real screen coordinate goes through the same finger recognizer as
+    // any other gesture. Don't activate the separate interaction prompt.
+    orrin=[self button:@"Scene.1"];
+    [[orrin coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    [self button:@"Questions"];
+    [self button:@"Stories"];
+    [self capture:@"Orrin by touch"];
+    XCTAssertFalse(self.game.buttons[@"crown.Scene.1"].exists);
+    [self tap:@"OK"];
+    [self button:@"Map"];
+}
 - (void)testCradleHall {
     [self tap:@"Continue"];
     [self button:@"Sun stone"];
     [self checkPlayControls];
     [self capture:@"Cradle Hall"];
-    [self tap:@"Sun stone"];
+    XCUIElement *sun=[self button:@"Scene.22"];
+    XCTAssertTrue([sun.label containsString:@"Sun stone"]);
+    [[sun coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
     [self checkMessages:@"The keeper wakes"];
     [self capture:@"Waking the keeper"];
     [[self weaponButton:@"Cast"] pressForDuration:3.1];

@@ -53,7 +53,7 @@ void dfChoirGlass(float x,float y,float z,float nx,float radius,float height,con
 void dfInteriorEnd(void);
 void dfInteriorSconce(float x,float y,float z,int side,unsigned glow);
 void dfVaultPlinth(float x,float z);
-void dfVaultSigil(float x,float z,int index,int puzzle,int cleared,unsigned color,
+void dfVaultSigil(int site,int index,int puzzle,int cleared,unsigned color,
                   float time,float ticks);
 void dfInteriorPier(float x,float z,float radius);
 void dfInteriorJoint(float x,float z,float w,float d,unsigned stone);

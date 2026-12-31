@@ -324,6 +324,7 @@
 		6F9F4EBBA4049566203F2937 /* DFFlight.c in Sources */ = {isa = PBXBuildFile; fileRef = 6D50A3DF8AE2E0AD133CF6A2 /* DFFlight.c */; };
 		70036214AEABC3F52A1FC084 /* winter.c in Sources */ = {isa = PBXBuildFile; fileRef = CC7C601EB5BEC8C703D1A720 /* winter.c */; };
 		70A4F03C212D35DB9199848B /* finery.c in Sources */ = {isa = PBXBuildFile; fileRef = F4110DD2B40ECDDA5E5C35F3 /* finery.c */; };
+		70D126BAA823D01BB6360588 /* DFWorldTap.c in Sources */ = {isa = PBXBuildFile; fileRef = 777800E3D0EC62FD46CD5207 /* DFWorldTap.c */; };
 		71B81EC57B7F8068117D4F00 /* tread.c in Sources */ = {isa = PBXBuildFile; fileRef = 368A5D3FAC90AD55D5BB1686 /* tread.c */; };
 		7273D486CC431CA15E66710D /* schoolyard.c in Sources */ = {isa = PBXBuildFile; fileRef = 00EF50D77DF5724D712AB772 /* schoolyard.c */; };
 		738BC7A1DCB1EE48D16640C3 /* greywater.c in Sources */ = {isa = PBXBuildFile; fileRef = 8C40AADF78857E0BA0FE7849 /* greywater.c */; };
@@ -1003,6 +1004,7 @@
 		769E023BA3C4E4D678CB0095 /* techniques.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = techniques.c; sourceTree = "<group>"; };
 		76CBC97CDBAD854400BCE9CB /* rootward.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rootward.c; sourceTree = "<group>"; };
 		76CFF067B93A27FB3FAC2E96 /* reed.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = reed.c; sourceTree = "<group>"; };
+		777800E3D0EC62FD46CD5207 /* DFWorldTap.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFWorldTap.c; sourceTree = "<group>"; };
 		7783FDDBE9DE3D4DA0D5EA70 /* story.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = story.c; sourceTree = "<group>"; };
 		7837367DBE28F365B8036999 /* dishboat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dishboat.c; sourceTree = "<group>"; };
 		78F2EC1B21798BE2F0D01838 /* DFWorldMap.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFWorldMap.c; sourceTree = "<group>"; };
@@ -1858,6 +1860,7 @@
 				4BBA4C8393FCC84500E60E9C /* DFTracks.c */,
 				0BA17BC9FE9B05AD9B72AE88 /* DFWardrobe.c */,
 				78F2EC1B21798BE2F0D01838 /* DFWorldMap.c */,
+				777800E3D0EC62FD46CD5207 /* DFWorldTap.c */,
 			);
 			path = Rendering;
 			sourceTree = "<group>";
@@ -2410,6 +2413,7 @@
 				E0937B906D10D207B0BE6AC9 /* DFTracks.c in Sources */,
 				1236E5613F7F2D90FD6AD7C1 /* DFWardrobe.c in Sources */,
 				2D788D6FFC3E846C09E63FCB /* DFWorldMap.c in Sources */,
+				70D126BAA823D01BB6360588 /* DFWorldTap.c in Sources */,
 				F10915BC6F7BDBB6720FEE7F /* abbey.c in Sources */,
 				E144A8A16212A4AA670CE3D8 /* abbey.c in Sources */,
 				467D9D6CC0B820B28FB98819 /* actors.c in Sources */,

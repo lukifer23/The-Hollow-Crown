@@ -55,7 +55,8 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 |---|---|
 | Movement stick | Press the rim to move right away. Drag elsewhere on the left to put the stick under your thumb. |
 | Drag on the right | Turn and tilt the camera. |
-| Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
+| Tap a nearby person or object | Use the visible person, board, furnishing or stone when its action is available. Action and the prompt also work. |
+| Tap a foe in a group | Focus attacks on that foe. Look for a gold arrow and their health bar. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
 | Run | Hold with the stick to sprint. Slide Run and hold to turn the view. With the stick free, drag Run to steer. In tap mode it toggles running. In automatic mode it becomes Walk. |
 | Guard | Hold to defend. Drag right away to move. Hold still first to choose a skill. Hold with Action to sketch or ask for a story. |
@@ -66,6 +67,29 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Gear | Tap a weapon to equip it. Face turns you around. Item uses your quick item. Hold Face to call Rowan in open country. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
+
+### Pointing in the world
+
+Walk up until the action appears. Tap **Orrin himself** to talk or
+tap the papers on the bell tower to open Notices. Tap a notice or
+swipe the list. **Follow + map** opens the route for your selection.
+In Cradle Hall, tap the raised symbol above a plinth to turn the stone.
+
+While fighting a group, tap the enemy you want to face. The gold
+arrow moves to that foe. Tap another to switch, or use Switch.
+A wall or another person's body can hide a target. Turn the view or
+use the action prompt if the object is covered. The ordinary reach
+and line of sight rules still apply.
+
+A ring appears around your fingertip when you touch a target.
+With haptics enabled, a quick tap gives a light tick.
+Start a drag on a character to look or move as usual. Holding or
+dragging won't open a conversation. An independent movement finger
+can stay on the stick while you point. In VoiceOver, look for
+**In scene** and **Focus on**.
+[See the village and board sequence](gallery/README.md#pointing-at-people-and-notice-boards).
+
+### Changing weapons
 
 On the Duo cover, **Gear sits above Attack**. With the default left
 stick, slide left from Gear for Sword, right for Bow or up for Staff.

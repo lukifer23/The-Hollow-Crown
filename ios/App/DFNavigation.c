@@ -10,7 +10,7 @@ static struct {
     TouchRegion region;
     Point point;
     float turn;
-    int steps, zoom;
+    int steps, zoom, subject, context;
 } pending;
 
 int dfNavContext(const Game *g) {
@@ -174,6 +174,12 @@ void dfNavPoint(float x, float z) {
     if (!isfinite(x) || !isfinite(z)) return;
     pending.pointing = true;
     pending.point = (Point){x,z};
+}
+bool dfNavScene(int subject,int context) {
+    if (!subject || pending.tapped || pending.openMap || pending.subject) return false;
+    pending.subject=subject;
+    pending.context=context;
+    return true;
 }
 void dfNavMap(void) { pending.openMap = true; }
 void dfNavZoom(int steps) { pending.zoom = (int)clamp(pending.zoom + steps, -3, 3); }
@@ -737,6 +743,18 @@ void dfNavTurn(float radians) {
 void dfNavApply(Game *g, Cmd *cmd) {
     if (cmd->hit) {
         dfNavCancel();
+        return;
+    }
+    int subject=pending.subject;
+    pending.subject=0;
+    if (subject && !pending.openMap && !pending.tapped && g->page==PLAY &&
+        pending.context==dfNavContext(g)) {
+        if (subject>0 && subject==g->target+1) {
+            cmd->hit|=DF_SITE_TAP|A;
+            cmd->held|=A;
+        } else if (subject<0 && subject>=-ENCOUNTERS)
+            cmd->hit|=(unsigned)(-subject)*DF_FOE_UNIT;
+        g->visit.idle=0;
         return;
     }
     if (pending.turn) {

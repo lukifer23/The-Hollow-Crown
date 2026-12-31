@@ -1,0 +1,224 @@
+#include "DFWorldTap.h"
+#include "standing.h"
+
+// Keep only body bounds while assembling the visible scene. Project these
+// on contact, never by reading back depth or allocating per-frame buffers.
+typedef struct {
+    int subject;
+    V feet;
+    float height, radius, halfDepth;
+    bool solid;
+} Body;
+static struct {
+    bool enabled;
+    int count,site;
+    DFWorldLens lens;
+    Body bodies[1+RESIDENTS+ENCOUNTERS+SITES];
+} picks;
+
+static void object(int area,int site,DFObjectBounds f,float bottom) {
+    if (picks.count>=COUNT(picks.bodies)) return;
+    V base={f.x,surface(area,f.x,f.z)+bottom,f.z};
+    picks.bodies[picks.count++]=(Body){site+1,base,f.h-bottom,f.w,f.d,true};
+}
+
+static void furniture(const Game *g) {
+    int a=g->p.area,i=g->target;
+    if (i<0 || actorIndex(i)>=0 || (i>=SUN && i<=STAR)) return;
+    // Models embedded in the room or street can stand a meter beyond
+    // the spot used to offer an action. Follow the art on those walls.
+    switch (i) {
+    case NOTICEBOARD: object(a,i,(DFObjectBounds){-1.69f,1,.106f,1.1f,2.22f},.76f); return;
+    case WARDEN_BOARD: object(a,i,(DFObjectBounds){-9.72f,3.55f,.12f,1.34f,2.72f},.90f); return;
+    case COTTAGE: object(a,i,(DFObjectBounds){10,-15.13f,1,.11f,3.04f},0); return;
+    case DOOR: object(a,i,(DFObjectBounds){-12,1.87f,1,.11f,3.04f},0); return;
+    case LEAVE: case RETURN: object(a,i,(DFObjectBounds){0,-4.7f,1.09f,.17f,3.28f},0); return;
+    case CLOSET: object(a,i,(DFObjectBounds){4.76f,.91f,.24f,.82f,2.48f},0); return;
+    case STORY_CHAIR: case BOOK_STAND_SITE: {
+        Site s=liveSite(g,i);
+        if (s.area==a) object(a,i,(DFObjectBounds){s.x,s.z,.49f,.55f,i==STORY_CHAIR ? 1.29f : 2.04f},0);
+        return;
+    }
+    }
+    DFObjectBounds f[8];
+    int n=dfSiteBounds(a,i,f,COUNT(f));
+    for (int k=0;k<n;++k) {
+        // Exclude building envelopes. Their interaction belongs to the
+        // doorway or its individual marker, never to an entire wall.
+        if (f[k].h>5.8f || f[k].w>3.4f || f[k].d>3.4f) continue;
+        object(a,i,f[k],i==LOOM ? .47f : 0);
+    }
+}
+
+void dfWorldBegin(const Game *g) {
+    picks.enabled=appleDisplay.touch && g->page==PLAY && !g->pen.open &&
+                  !g->cart.active && !g->line.active && !g->wild.progress &&
+                  g->p.area!=KITE_SEA && !g->p.riding && !(g->bout.running && g->bout.rail);
+    picks.site=g->target;
+    picks.count=0;
+    picks.lens.focal=0;
+    if (picks.enabled) furniture(g);
+}
+
+DFWorldLens *dfWorldCamera(void) {
+    return picks.count && !picks.lens.focal ? &picks.lens : NULL;
+}
+
+static void append(int subject,V feet,float height,float radius) {
+    if (!picks.enabled || picks.count>=COUNT(picks.bodies)) return;
+    picks.bodies[picks.count++]=(Body){subject,feet,height,radius,0,false};
+}
+
+void dfWorldBody(V feet,float height,float radius) {
+    append(0,feet,height,radius);
+}
+
+void dfWorldSite(int site,V feet,float height,float radius) {
+    // A closer neighbor can cover the person who offered the action.
+    append(site==picks.site ? site+1 : 0,feet,height,radius);
+}
+
+void dfWorldEnemy(int id,V feet,float height,float radius) {
+    append(-(id+1),feet,height,radius);
+}
+
+typedef struct { float x,y,z,r; } Circle;
+
+static float dot(const float *row,V p) {
+    return row[0]*p.x+row[1]*p.y+row[2]*p.z;
+}
+
+static bool project(const Body *b,float width,float height,float t,Circle *out) {
+    const DFWorldLens *l=&picks.lens;
+    V p={b->feet.x-l->eye.x,b->feet.y-l->eye.y+t*b->height,b->feet.z-l->eye.z};
+    float z=dot(l->w,p);
+    if (z<=l->near || l->focal<=0) return false;
+    *out=(Circle){.5f*width*(1+dot(l->x,p)/z),.5f*height*(1-dot(l->y,p)/z),z,
+                  b->radius*.5f*height*l->focal/z};
+    return true;
+}
+
+int dfWorldCount(void) { return picks.count; }
+
+int dfWorldCenter(int index,float width,float height,float along,float across,Point *pixel) {
+    if ((unsigned)index>=(unsigned)picks.count) return 0;
+    const Body *b=&picks.bodies[index];
+    Circle c;
+    if (!b->subject || !project(b,width,height,along,&c)) return 0;
+    float r=c.r;
+    if (b->solid && b->halfDepth>0) {
+        // Width of a vertical panel in this particular view, including
+        // a noticeboard whose long edge runs along the world Z axis.
+        const DFWorldLens *l=&picks.lens;
+        r=.5f*width*(fabsf(l->x[0])*b->radius+fabsf(l->x[2])*b->halfDepth)/c.z;
+    }
+    *pixel=(Point){c.x+across*r,c.y};
+    return b->subject;
+}
+
+// Follow the actual camera ray to the near surface. Test walls, low
+// ceilings and banks at their real heights, including when tilted up.
+static bool visible(const Game *g,const Body *b,float t) {
+    V eye=picks.lens.eye;
+    float dx=b->feet.x-eye.x,dz=b->feet.z-eye.z;
+    float reach=dist(dx,dz);
+    if (reach<=.001f) return false;
+    float end=fmaxf(0,1-b->radius/reach);
+    Point toward={eye.x+dx*end,eye.z+dz*end};
+    float y=eye.y+(b->feet.y+b->height*t-eye.y)*end;
+    return sweptShot(g->p.area,(Point){eye.x,eye.z},eye.y,toward,y);
+}
+
+// Invert the two screen-plane equations. Parameter t on this ray is
+// forward camera depth, the same unit used by the projected bodies.
+static V sightRay(float u,float v) {
+    const DFWorldLens *l=&picks.lens;
+    float x[3],y[3];
+    for (int k=0;k<3;++k) {
+        x[k]=l->x[k]-u*l->w[k];
+        y[k]=l->y[k]-v*l->w[k];
+    }
+    V r={x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]};
+    float depth=dot(l->w,r);
+    return (V){r.x/depth,r.y/depth,r.z/depth};
+}
+
+static bool slab(float p,float delta,float low,float high,float *front,float *back) {
+    if (fabsf(delta)<.000001f) return p>=low && p<=high;
+    float a=(low-p)/delta,b=(high-p)/delta;
+    *front=fmaxf(*front,fminf(a,b));
+    *back=fminf(*back,fmaxf(a,b));
+    return *front<=*back;
+}
+
+static float objectDepth(const Body *b,V ray) {
+    V eye=picks.lens.eye;
+    float x=eye.x-b->feet.x,z=eye.z-b->feet.z;
+    float front=picks.lens.near,back=INFINITY;
+    if (!slab(eye.y-b->feet.y,ray.y,0,b->height,&front,&back)) return INFINITY;
+    if (b->halfDepth>0) {
+        if (!slab(x,ray.x,-b->radius,b->radius,&front,&back) ||
+            !slab(z,ray.z,-b->halfDepth,b->halfDepth,&front,&back)) return INFINITY;
+    } else {
+        float a=ray.x*ray.x+ray.z*ray.z;
+        float d=x*ray.x+z*ray.z;
+        float disc=d*d-a*(x*x+z*z-b->radius*b->radius);
+        if (a<.000001f || disc<0) return INFINITY;
+        float root=sqrtf(disc);
+        front=fmaxf(front,(-d-root)/a);
+        if (front>fminf(back,(-d+root)/a)) return INFINITY;
+    }
+    return front;
+}
+
+int dfWorldHit(const Game *g,float width,float height,float x,float y) {
+    if (!picks.enabled || g->page!=PLAY || !picks.lens.focal ||
+        !(x>=0 && x<width && y>=0 && y<height)) return 0;
+    // Exact silhouettes take priority over the extra space that keeps
+    // small objects finger-sized. Resolve overlap front to back.
+    float best=INFINITY,covered=INFINITY,along=0;
+    const Body *pick=NULL;
+    V ray=sightRay(2*x/width-1,1-2*y/height);
+    for (int i=0;i<picks.count;++i) {
+        const Body *b=&picks.bodies[i];
+        if (b->solid) {
+            float front=objectDepth(b,ray);
+            if (front<best) {
+                best=front;
+                pick=b;
+            }
+            continue;
+        }
+        Circle lo,hi;
+        float inset=fminf(.45f,b->radius/b->height);
+        if (!project(b,width,height,inset,&lo) || !project(b,width,height,1-inset,&hi)) continue;
+        float dx=hi.x-lo.x,dy=hi.y-lo.y;
+        float t=clamp(((x-lo.x)*dx+(y-lo.y)*dy)/fmaxf(.001f,dx*dx+dy*dy),0,1);
+        float d=dist(x-lo.x-t*dx,y-lo.y-t*dy), r=lo.r+t*(hi.r-lo.r);
+        if (d>fmaxf(22,r)) continue;
+        float depth=lo.z+t*(hi.z-lo.z)-b->radius;
+        if (d<=r && depth<covered) covered=depth;
+        if (!b->subject) continue;
+        // Subject matter is within 15 m of the player. An expanded
+        // target can only win when there is no actual surface here.
+        float rank=d<=r ? depth : 64+d-r;
+        if (rank>=best) continue;
+        best=rank;
+        along=inset+t*(1-2*inset);
+        pick=b;
+    }
+    if (!pick || covered<best) return 0;
+    if (pick->solid) {
+        V eye=picks.lens.eye;
+        if (pick->subject==NOTICEBOARD+1) {
+            // Papers face east a few centimeters inside the tower's
+            // rectangular walking boundary. Stop at its outside face.
+            if (eye.x<=-1.55f || ray.x>=0) return 0;
+            best=fminf(best,fmaxf(0,(-1.505f-eye.x)/ray.x));
+        }
+        Point to={eye.x+ray.x*best,eye.z+ray.z*best};
+        if (!dfSiteRay(g->p.area,pick->subject-1,(Point){eye.x,eye.z},eye.y,to,eye.y+ray.y*best))
+            return 0;
+    } else if (!visible(g,pick,along)) return 0;
+    return pick->subject;
+}

@@ -52,6 +52,25 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Touch in the scene
+
+`DFWorldTap` collects bounds for rendered characters and active sites.
+The Metal camera supplies the exact projection columns used by the world,
+including the shift toward one shoulder. The first-person hand camera
+cannot replace them. On a contact, the host projects body segments and
+tests ray intersections with the current fixture. It uses the real
+per-room solids, terrain height and the site exception for the object
+itself. There is no depth readback. HUD controls and messages win.
+
+UIKit holds the subject and its action text until lift. A drag beyond
+seven points hands the contact to movement or looking. Holding beyond
+0.45 seconds cancels activation. Interactions require a matching visible
+prompt and the same eligible site at the next tick. Foe selection carries
+the encounter number into the game. The simulation rechecks sight, range
+and the presence of other awake foes. The high command bits are private
+to `DF_IOS_PORT` and the save and command layouts are unchanged.
+VoiceOver updates the position of an existing subject as it moves.
+
 ## Data boundary
 
 Resources are built on macOS and mapped read-only by `DFArt.c`. The loader

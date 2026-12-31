@@ -8,6 +8,7 @@
 #include "DFCloth.h"
 #include "DFFigures.h"
 #include "DFSight.h"
+#include "DFWorldTap.h"
 #include "DFCharts.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
@@ -582,7 +583,7 @@ void logo(void) {
                i ? 0x142337 : 0xffe9af, 255);
 }
 // The whole camera in four columns: turn, tilt, lens and near plane.
-static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near) {
+static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near, DFWorldLens *lens) {
     // Each row says how much of x, y and z goes into one clip coordinate.
     const float depth[3] = {s * cp, -sp, c * cp}, side[3] = {c, 0, -s}, up[3] = {s * sp, cp, c * sp};
     static const char *const names[] = {"mx", "my", "mz"};
@@ -590,9 +591,15 @@ static void aim(GLuint id, V from, float s, float c, float sp, float cp, float s
     const float at[3] = {from.x, from.y, from.z};
     scale *= framing.scale;
     shift = shift * framing.scale + framing.x;
+    if (lens) *lens=(DFWorldLens){.eye=from,.focal=1.8133f*scale,.near=near/(1+far)};
     for (int k = 0; k < 3; k++) {
         float x = (1.36f * scale * side[k] + shift * depth[k]) / WORLD_WIDE, y = 1.8133f * scale * up[k];
         y += framing.y * depth[k];
+        if (lens) {
+            lens->x[k]=x;
+            lens->y[k]=y;
+            lens->w[k]=depth[k];
+        }
         Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
         shiftX -= x * at[k];
         shiftY -= y * at[k];
@@ -626,7 +633,7 @@ void cameraUniforms(GLuint id, int a) {
                  : 1.007f,
         skyView  ? 2.8f
         : valley ? .5605f
-                 : .56f);
+                 : .56f, id==worldP ? dfWorldCamera() : NULL);
     float f = .32f + .68f * day;
     bool room = !outside(a) && !openAir(a);
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
@@ -1230,6 +1237,7 @@ bool timeScenes;
 SceneCosts costs;
 bool frame(Game *g) {
     touchReset();
+    dfWorldBegin(g);
     if (g->page!=BAND_PAGE) appleDisplay.tuneAt=appleDisplay.studying=0;
     appleDisplay.page = g->page;
     if (timeScenes)
@@ -1588,7 +1596,7 @@ bool frame(Game *g) {
         BindBuffer(GL_ARRAY_BUFFER, 0);
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-        aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
+        aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f, NULL);
         batch(0, firstPersonVertices);
         stats.movingTris += firstPersonVertices / 3;
         Disable(GL_DEPTH_TEST);

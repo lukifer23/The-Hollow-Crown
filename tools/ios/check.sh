@@ -4,15 +4,39 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
-if [[ $# != 0 && ( $# != 1 || "$1" != --field ) ]]; then
-    echo "Usage: $0 [--field]" >&2
+if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene ) ) ]]; then
+    echo "Usage: $0 [--field | --scene]" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh
-"$MAKE_BIN" -j"${JOBS:-5}" -f tools/ios/host.mk CFLAGS=-ffp-contract=off ios-host
+"$MAKE_BIN" -j"${JOBS:-5}" -f tools/ios/host.mk CFLAGS=-ffp-contract=off ios-host build/ios-host/visit
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
+if [[ ${1:-} != --field ]]; then
+    mkdir "$testdir/bell" "$testdir/crypt"
+    build/adventure "$testdir/bell" start route
+    for scene in keeper vault opponents board wardens; do
+        from="$testdir/bell"
+        if [[ $scene == vault ]]; then
+            build/adventure "$from" finish route
+        elif [[ $scene == opponents ]]; then
+            from="$testdir/crypt"
+            build/adventure "$from" onelamp route
+        else
+            if [[ $scene == board || $scene == wardens ]]; then
+                from="$testdir/board-$scene"
+                mkdir "$from"
+                route=wardens
+                if [[ $scene == board ]]; then route=bounties; fi
+                build/adventure "$from" "$route" route
+            fi
+        fi
+        build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
+        build/ios-host/check "$testdir/$scene" build/ios-host/gallery --scene "$scene"
+    done
+    if [[ ${1:-} == --scene ]]; then exit; fi
+fi
 build/adventure "$testdir/journey" homestead
 build/ios-host/traveler "$testdir/journey" "$testdir/check"
 if [[ ${1:-} == --field ]]; then

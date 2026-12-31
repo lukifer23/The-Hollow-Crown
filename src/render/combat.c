@@ -8,6 +8,7 @@
 #include "thicket.h"
 #if defined(__APPLE__)
 #include "DFPanels.h"
+#include "DFWorldTap.h"
 #endif
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
@@ -401,6 +402,11 @@ void foes(Game *g) {
                 owl(e, (V){x, surface(a, x, z), z}, renderPose(g) * DT, 1, g->bout.feathers);
             else
                 opponent(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, grade);
+#if defined(DF_IOS_PORT)
+        if (!e->fading && e->hp>0)
+            dfWorldEnemy(i,(V){x,surface(a,x,z),z},1.65f*targetHeight(def->kind),
+                         fmaxf(.32f,species[def->kind].radius));
+#endif
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)

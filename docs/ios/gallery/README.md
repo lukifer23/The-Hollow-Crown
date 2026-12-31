@@ -737,3 +737,20 @@ equipment can be inspected by turning the model with a finger.
 | Three swords | Bodkin | Number Nine |
 |---|---|---|
 | [![Two direct choices](sim-duo-all-three-swords.jpg)](sim-duo-all-three-swords.jpg) | [![Dame Pipkin's blade](sim-duo-bodkin.jpg)](sim-duo-bodkin.jpg) | [![Number Nine maul](sim-duo-number-nine.jpg)](sim-duo-number-nine.jpg) |
+
+## Pointing at people and notice boards
+
+Duo simulator, Release. A press and a camera drag over Orrin left him
+in the square. Tapping his visible body then started the conversation.
+
+| Beside the bell | After tapping Orrin |
+|---|---|
+| ![Orrin in the square](sim-duo-orrin-in-hearthvale.jpg) | ![Talking to Orrin](sim-duo-orrin-by-touch.jpg) |
+
+On another walk, a tap on the posted papers opened the board. After
+selecting The Forgotten Waterworks and swiping the list, the test used
+**Follow + map** on the new selection.
+
+| Papers on the tower | After scrolling | Route to the lead |
+|---|---|---|
+| ![Bell board in the square](sim-duo-papers-on-the-bell-tower.jpg) | ![Choosing The Twelfth Ring](sim-duo-bell-board-by-touch.jpg) | ![Directions to the honey trail](sim-duo-following-a-notice.jpg) |

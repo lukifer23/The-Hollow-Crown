@@ -1,5 +1,41 @@
 # Measuring the iOS renderer
 
+## Definitive Edition on the physical cover
+
+At 23:43 UTC on December 31, the Duo completed the 5,340-tick
+campaign sample in signed Release `99c46215` before the scene taps
+and keeper model changes. The phone used High at 2034 × 1398, a
+120 Hz request in play and two 1024² shadow maps. Match drawable
+timestamps by submitted frame number and exclude intervals crossing
+page, room or refresh changes. The keeper sample is part of the vault.
+
+| Active play | Shown intervals | Duration | Displayed frames/s | p95 interval | p99 interval | GPU p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Field | 3,838 | 32.55 s | 117.90 | 8.33 ms | 12.50 ms | 6.53 ms |
+| The Hush Below | 1,249 | 10.58 s | 118.10 | 8.33 ms | 12.50 ms | 6.71 ms |
+| Singing Rill | 1,094 | 9.20 s | 118.96 | 8.33 ms | 12.50 ms | 6.63 ms |
+| Lantern Archive | 1,050 | 8.95 s | 117.31 | 8.33 ms | 20.83 ms | 6.68 ms |
+| Cradle Hall | 1,749 | 14.764 s | 118.47 | 8.33 ms | 12.50 ms | 6.69 ms |
+| Brass keeper | 820 | 6.851 s | 119.70 | 8.33 ms | 8.33 ms | 6.65 ms |
+| Hillside cottage | 481 | 4.12 s | 116.83 | 8.33 ms | 20.83 ms | 6.49 ms |
+
+Including the title, menus and transitions, Metal reported 10,002
+positive timestamps in 10,011 callbacks over 88.99 seconds. One
+timestamp was zero. Eight had yet to arrive at shutdown. The overall
+rate was 112.50 frames/s and submission to display p95 was 25.11 ms.
+Measure input latency separately. A recorded command bypasses UIKit.
+
+In the hall, p95 draw time was 8.066 ms with a p95 drawable wait of
+7.467 ms. Subtracting waits on each frame before computing the
+percentile left 0.933 ms p95 for CPU work. During the fight the
+draw p95 was 0.984 ms and drawable wait p95 was 0.367 ms. Peak fight
+geometry was 34,533 triangles. Peak resident memory was 172.8 MiB and
+Metal peaked at 161.3 MiB. The game returned to the field at 100 health.
+The muted audio queue started once, produced 1,924,020 distinct
+left/right pairs and recorded zero errors. Longest active refill interval
+was 24.564 ms. This is a short cover run. Test sustained heat, speaker
+output and the open display separately.
+
 ## Physical Duo cover on December 31
 
 Signed Release with the two-thumb action layout. The 2034 × 1398

@@ -4,7 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from profile import match_timings, percentile
+from profile import match_timings, percentile, play_intervals
 
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 
@@ -44,6 +44,18 @@ def report(directory):
             if times:
                 print(f"  p95 {key} {percentile(times, .95):.3f}", end="")
         print()
+        # Split the fight from the approach, and keep gaps between
+        # separate visits or refresh-rate changes out of both samples.
+        def include(f):
+            return f["area"] == VAULT and (label == "Vault" or f["opponent"] == KEEPER)
+
+        for (_, _, hz, width, height), values in play_intervals(frames, include).items():
+            seconds = sum(values) / 1000
+            if seconds <= 0:
+                continue
+            print(f"  {label} {width}x{height} at {hz} Hz, {len(values)} intervals in {seconds:.3f} s,"
+                  f" {len(values)/seconds:.2f} displayed/s, p95 {percentile(values,.95):.3f} ms,"
+                  f" p99 {percentile(values,.99):.3f} ms")
 
 
 if __name__ == "__main__":

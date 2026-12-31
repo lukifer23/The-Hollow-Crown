@@ -7,7 +7,7 @@
 
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property BOOL choosing;
@@ -17,6 +17,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property NSTimeInterval pressedAt;
 @property int hit, button;
 @property DFTapTarget tapTarget;
+@property DFSceneTarget scene;
+@property NSInteger dragAction;
 @property BOOL horizontal, steering, aiming, anchored, sprinting;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
@@ -28,6 +30,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @interface DFMenuElement : UIAccessibilityElement
 @property (nonatomic, copy) BOOL (^activate)(void);
 @property (nonatomic) int menuIndex;
+@property (nonatomic) DFSceneTarget scene;
 @property(nonatomic, weak) DFActionButton *control;
 @end
 @implementation DFMenuElement
@@ -68,10 +71,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     NSMapTable<UITouch *, DFContact *> *_contacts;
     NSMutableArray<DFActionButton *> *_buttons;
     DFStickDial *_ring, *_thumb;
+    CAShapeLayer *_locator;
     // UIAccessibility holds weak references to the elements it discovers.
     // Preserve their identities while the rendered rows remain the same.
     NSArray<DFMenuElement *> *_elements;
     NSUInteger _namedRows;
+    NSArray<DFMenuElement *> *_sceneElements;
     DFMenuElement *_readouts[DFReadoutCount];
     BOOL _checkRows;
     DFTouchLayout _layout;
@@ -107,10 +112,61 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     return self;
 }
 
+// Keep VoiceOver focus on a moving subject. The activation point follows
+// the character and disappears if a wall, the traveler or a control covers it.
+- (void)updateSceneElements {
+    NSMutableArray *next=nil;
+    int count=_expanded ? 0 : dfHostSceneCount();
+    __weak DFTouchView *weakSelf=self;
+    for (int i=0;i<count;++i) {
+        DFMenuItem item;
+        DFSceneTarget tap;
+        if (!dfHostSceneItem(i,&_plan,&tap,&item)) continue;
+        BOOL present=NO;
+        for (DFMenuElement *seen in next)
+            if (seen.scene.subject==tap.subject) { present=YES; break; }
+        if (present) continue;
+        DFMenuElement *element=nil;
+        for (DFMenuElement *old in _sceneElements) {
+            DFSceneTarget prior=old.scene;
+            if (prior.subject==tap.subject && prior.context==tap.context &&
+                !strcmp(prior.action,tap.action)) { element=old; break; }
+        }
+        if (!element) {
+            element=[[DFMenuElement alloc] initWithAccessibilityContainer:self];
+            element.scene=tap;
+            NSString *name=[NSString stringWithUTF8String:tap.action];
+            element.accessibilityIdentifier=[NSString stringWithFormat:@"crown.Scene.%d",tap.subject];
+            element.accessibilityLabel=tap.subject<0 ? [@"Focus on " stringByAppendingString:name] :
+                                                      [@"In scene, " stringByAppendingString:name];
+            __weak DFMenuElement *weakElement=element;
+            element.activate=^BOOL {
+                DFTouchView *view=weakSelf;
+                DFMenuElement *target=weakElement;
+                if (!view || !target || view->_expanded) return NO;
+                CGRect box=target.accessibilityFrameInContainerSpace;
+                double x=CGRectGetMidX(box),y=CGRectGetMidY(box);
+                if (dfControlHit(&view->_plan,x,y)>=0 || !dfHostSceneLift(target.scene,x,y)) return NO;
+                [view selectionCue:DFSceneCue];
+                return YES;
+            };
+        }
+        element.accessibilityFrameInContainerSpace=CGRectMake(item.x,item.y,item.w,item.h);
+        updateMenuState(element,item);
+        if (!next) next=[NSMutableArray array];
+        [next addObject:element];
+    }
+    if (next.count!=_sceneElements.count || (next && ![next isEqualToArray:_sceneElements])) {
+        _sceneElements=[next copy];
+        _elements=nil;
+    }
+}
+
 - (NSArray *)accessibilityElements {
     if (_usingPad || _editor) return @[];
     if (_elements && !_checkRows) return _elements;
     _checkRows = NO;
+    [self updateSceneElements];
     DFMenuItem item;
     for (int kind=0; kind<DFReadoutCount; ++kind) {
         if (!dfHostReadout(kind,&item)) {
@@ -232,6 +288,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
                                                               _radius*2,_radius*2);
         [items addObject:stick];
     }
+    if (_sceneElements.count) [items addObjectsFromArray:_sceneElements];
     _elements = [items copy];
     return _elements;
 }
@@ -255,6 +312,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 - (void)cancelInput {
     dfHostNoteTouch(false);
     [_contacts removeAllObjects];
+    [_locator removeAllAnimations];
     dfHostCancel();
     dfTouchCancel();
     dfControllerCancel();
@@ -396,6 +454,7 @@ static NSString *feedbackKey(void) {
     if (changed) {
         _guardFinger=nil;
         [_contacts removeAllObjects];
+        [_locator removeAllAnimations];
         dfTouchCancel();
         _expanded = NO;
     }
@@ -629,6 +688,54 @@ static NSString *feedbackKey(void) {
     }
 }
 
+// A small, broken ring leaves the subject visible around a fingertip.
+// Its fade ends with the tap window. A pan or movement cancels it at once.
+- (void)locateSubject:(DFContact *)finger {
+    if (!_locator) {
+        _locator=[CAShapeLayer layer];
+        UIBezierPath *path=[UIBezierPath bezierPath];
+        for (int i=0;i<4;++i) {
+            CGFloat a=i*M_PI_2;
+            UIBezierPath *mark=[UIBezierPath bezierPathWithArcCenter:CGPointMake(30,30)
+                radius:26 startAngle:a-.36 endAngle:a+.36 clockwise:YES];
+            [path appendPath:mark];
+        }
+        _locator.bounds=CGRectMake(0,0,60,60);
+        _locator.path=path.CGPath;
+        _locator.fillColor=nil;
+        _locator.lineCap=kCALineCapRound;
+        _locator.lineWidth=2;
+        _locator.opacity=0;
+        _locator.shadowColor=UIColor.blackColor.CGColor;
+        _locator.shadowOpacity=.88;
+        _locator.shadowRadius=1;
+        _locator.shadowOffset=CGSizeMake(0,1);
+        [self.layer addSublayer:_locator];
+    }
+    [_selection prepare];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    _locator.position=finger.origin;
+    _locator.contentsScale=self.window.screen.scale;
+    _locator.strokeColor=(finger.scene.subject<0 ?
+        [UIColor colorWithRed:1 green:.84 blue:.49 alpha:1] :
+        [UIColor colorWithRed:.63 green:1 blue:.9 alpha:1]).CGColor;
+    [_locator removeAllAnimations];
+    CAKeyframeAnimation *alpha=[CAKeyframeAnimation animationWithKeyPath:@"opacity"];
+    alpha.values=@[@1,@1,@0];
+    alpha.keyTimes=@[@0,@.66,@1];
+    alpha.duration=.45;
+    [_locator addAnimation:alpha forKey:@"tap"];
+    if (!UIAccessibilityIsReduceMotionEnabled()) {
+        CABasicAnimation *scale=[CABasicAnimation animationWithKeyPath:@"transform.scale"];
+        scale.fromValue=@1.19;
+        scale.toValue=@1;
+        scale.duration=.12;
+        [_locator addAnimation:scale forKey:@"focus"];
+    }
+    [CATransaction commit];
+}
+
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     dfHostNoteTouch(true);
     if (_usingPad) {
@@ -713,6 +820,14 @@ static NSString *feedbackKey(void) {
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
                 BOOL onRight=p.x>=CGRectGetMidX(self.bounds);
                 c.action = slot==DFJoystick || onRight==_plan.movementRight ? Move : Look;
+                if (slot<0 && _layout.screen==DFPlay && !_expanded) {
+                    c.scene=dfHostSceneHit(p.x,p.y);
+                    if (c.scene.subject) {
+                        c.pressedAt=touch.timestamp;
+                        c.dragAction=c.action;
+                        c.action=SceneTap;
+                    }
+                }
                 if (slot==DFJoystick && _layout.screen==DFPlay) {
                     // Touching the rim moves immediately. A new contact
                     // elsewhere on the left still creates a floating stick.
@@ -757,6 +872,7 @@ static NSString *feedbackKey(void) {
                 [self updateStick:c];
             }
         }
+        if (c.action==SceneTap) [self locateSubject:c];
         if (c.action==DF_DRAW_CHORD || (c.action==DF_BIT_X && _state.tool==DFMaulTool))
             [_readyCue prepare];
         if (c.action==GearChoice || c.action==DF_BIT_L || (c.action==Move && _state.stickRun))
@@ -782,6 +898,27 @@ static NSString *feedbackKey(void) {
     c.last = p;
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
+    if (c.action==SceneTap) {
+        // Keep both thumbs independent. A second finger can point even
+        // on the movement side, but cannot steal a held stick or pan.
+        if (distance<=7) return;
+        [_locator removeAllAnimations];
+        c.action=c.dragAction;
+        for (DFContact *other in _contacts.objectEnumerator) {
+            if (other==c) continue;
+            if (other.action==c.action || (c.action==Move && other.steering)) {
+                c.action=Ignored;
+                return;
+            }
+        }
+        if (c.action==Move) {
+            c.steering=YES;
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other.action==DF_BIT_SPRINT && !other.runDrag.camera)
+                    other.runDrag=dfControlRunDrag(other.runDrag,other.last.x,other.last.y,true);
+        }
+        prev=CGPointMake(c.origin.x+7*dx/distance,c.origin.y+7*dy/distance);
+    }
     if (c.action==GearChoice) {
         // A fast flick can end before UIKit's next layout pass. The
         // newly exposed slots must participate in that final hit test.
@@ -967,7 +1104,12 @@ static NSString *feedbackKey(void) {
         if (!c) continue;
         CGPoint p = [touch locationInView:self];
         [self moveContact:c withTouch:touch];
-        if (c.action==GearChoice) {
+        if (c.action==SceneTap) {
+            if (!_expanded && touch.timestamp-c.pressedAt<=.45 && dfControlHit(&_plan,p.x,p.y)<0 &&
+                dfHostSceneLift(c.scene,p.x,p.y))
+                [self selectionCue:DFSceneCue];
+            else [_locator removeAllAnimations];
+        } else if (c.action==GearChoice) {
             // Releasing in empty space leaves the equipment open. It
             // never passes a tap through to an attack or the camera.
             for (DFActionButton *b in _buttons)

@@ -7,6 +7,7 @@
 #include "DFLighting.h"
 #include "DFMeadow.h"
 #include "DFCloth.h"
+#include "DFWorldTap.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
@@ -2309,7 +2310,119 @@ static void restart(const char *dir) {
     }
     puts("PASS card unlock, missing resource, renderer restart and Scout reload");
 }
+typedef struct { double x,y; DFSceneTarget tap; } ScenePoint;
+
+static ScenePoint subjectPoint(const DFControlPlan *plan,int id) {
+    for (int i=0;i<dfHostSceneCount();++i) {
+        DFMenuItem item;
+        DFSceneTarget target;
+        if (!dfHostSceneItem(i,plan,&target,&item) || target.subject!=id) continue;
+        double x=item.x+item.w*.5,y=item.y+item.h*.5;
+        assert(item.w>=44 && item.h>=44 && !dfHostHit(x,y));
+        assert(dfControlHit(plan,x,y)<0 && dfHostSceneHit(x,y).subject==id);
+        return (ScenePoint){x,y,target};
+    }
+    fprintf(stderr,"No visible tap point for subject %d, page %d at %d x %d\n",
+            id,g->page,appleDisplay.width,appleDisplay.height);
+    abort();
+}
+
+static void sceneChecks(const char *visit) {
+    bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
+    bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
+    assert(duel || vault || bell || owl || !strcmp(visit,"keeper"));
+    assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    draw();
+    DFMenuItem entry;
+    for (int i=0;dfHostMenuItem(i,&entry);++i)
+        if (!strcmp(entry.name,"Continue")) {
+            assert(dfHostTap(entry.x+.5*entry.w,entry.y+.5*entry.h));
+            break;
+        }
+    for (int i=0;i<15;++i) draw();
+    assert(g->page==PLAY);
+    if (duel) {
+        // Patrol positions reset on load. Walk forward beyond the first
+        // sentry until the second is aware and reachable from the player.
+        assert(g->p.area==CRYPT && foesNear(g,SIGHT_FOE)==1);
+        dfTouchSetMove(.32f,1);
+        for (int i=0;i<125 && (!dfCanFocus(g,CRYPT_FOES+1) || foesNear(g,SIGHT_FOE)<2);++i) draw();
+        dfTouchSetMove(0,0);
+        assert(dfCanFocus(g,CRYPT_FOES) && dfCanFocus(g,CRYPT_FOES+1));
+    }
+    const int layouts[][7]={
+        {812,375,44,44,0,21,3}, {678,466,93,0,0,20,3}, {678,466,0,93,0,20,3},
+        {1133,744,0,0,24,20,2}, {667,375,0,0,0,0,2}, {1017,699,140,0,0,30,2}
+    };
+    int id=duel ? -(CRYPT_FOES+2) : (vault ? SUN : bell ? NOTICEBOARD : owl ? WARDEN_BOARD : KEEPER)+1;
+    ScenePoint tapped={0};
+    DFControlPlan plan;
+    for (int k=0;k<COUNT(layouts);++k) {
+        const int *p=layouts[k];
+        dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+        draw();
+        DFTouchLayout hud=dfHostLayout();
+        plan=dfPlayLayout(hud,p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5],false);
+        dfHostSetControlFrames(&plan);
+        draw();
+        if ((bell || owl) && k==COUNT(layouts)-1) saveFrame(owl ? "wardens-wall" : "bell-wall");
+        tapped=subjectPoint(&plan,id);
+        assert(!dfHostSceneLift(tapped.tap,-1,tapped.y));
+        if (duel) {
+            ScenePoint near=subjectPoint(&plan,-(CRYPT_FOES+1));
+            // Same name, different encounter. A finger cannot slide
+            // from the farther sentry to the nearer one and select it.
+            assert(!strcmp(near.tap.action,tapped.tap.action));
+            assert(!dfHostSceneLift(tapped.tap,near.x,near.y));
+        } else if (vault) {
+            bool hidden=false;
+            for (int i=0;i<dfHostSceneCount();++i) {
+                Point base;
+                if (dfWorldCenter(i,p[0],p[1],.34f,0,&base)==id) {
+                    hidden=true;
+                    assert(!dfWorldHit(g,p[0],p[1],base.x,base.z));
+                }
+            }
+            assert(hidden);
+        }
+    }
+    assert(dfHostSceneLift(tapped.tap,tapped.x,tapped.y));
+    dfHostCancel();
+    draw();
+    assert(g->page==PLAY && !g->fight.chosen && (!vault || g->p.puzzle==2));
+    tapped=subjectPoint(&plan,id);
+    assert(dfHostSceneLift(tapped.tap,tapped.x,tapped.y));
+    draw();
+    if (duel) {
+        assert(g->fight.chosen==CRYPT_FOES+2 && g->fight.focus==CRYPT_FOES+1);
+        saveFrame("far-sentinel");
+        ScenePoint near=subjectPoint(&plan,-(CRYPT_FOES+1));
+        assert(dfHostSceneLift(near.tap,near.x,near.y));
+        draw();
+        assert(g->fight.chosen==CRYPT_FOES+1 && g->fight.focus==CRYPT_FOES);
+    } else if (vault) {
+        assert(g->page==PLAY && g->p.puzzle==3 && hostile(g,BRASS_KEEPER));
+    } else if (bell || owl) {
+        assert(g->page==CONTENTS && (bell ? g->index.leads : g->index.work));
+    } else {
+        assert(g->page==TALK && g->dialog==KEEPER && !dfHostSceneCount());
+        assert(!dfHostSceneLift(tapped.tap,tapped.x,tapped.y));
+    }
+    saveFrame(visit);
+    printf("PASS direct scene touch, %s, six safe areas, stale lift and cancellation\n",visit);
+}
+
 static int runChecks(int argc, char **argv) {
+    if (argc==5 && !strcmp(argv[3],"--scene")) {
+        gallery=argv[2];
+        assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
+        g=(Game *)dfHostGame();
+        sceneChecks(argv[4]);
+        dfGLDrain();
+        dfHostStop();
+        return 0;
+    }
     bool field=argc==4 && !strcmp(argv[3],"--field");
     if (argc != 3 && !field) return 2;
     gallery = argv[2];

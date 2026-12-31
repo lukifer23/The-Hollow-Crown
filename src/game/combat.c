@@ -735,6 +735,21 @@ int foesNear(const Game *g, float range) {
     }
     return n;
 }
+#if defined(DF_IOS_PORT)
+bool dfCanFocus(const Game *g, int n) {
+    return (unsigned)n < ENCOUNTERS && !g->parade.active && (g->p.area != FIELD || g->y < 5) &&
+           facing(g, n, SIGHT_FOE);
+}
+
+bool dfFocusFoe(Game *g, int n) {
+    if (!dfCanFocus(g, n) || foesNear(g, SIGHT_FOE) < 2)
+        return false;
+    g->fight.focus = n;
+    g->fight.chosen = n + 1;
+    g->sound = UI;
+    return true;
+}
+#endif
 // Step to the next foe clockwise from the present one.
 bool switchFoe(Game *g) {
     Fight *f = &g->fight;

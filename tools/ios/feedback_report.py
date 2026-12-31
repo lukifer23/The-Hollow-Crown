@@ -6,12 +6,13 @@ from collections import Counter
 from pathlib import Path
 
 # Match DFTouchCue in DFGameHost.h.
-RUN, SKILL, GEAR, LOWER, BOW, TOLL, ENABLE = 1, 2, 4, 8, 16, 32, 64
+RUN, SKILL, GEAR, LOWER, BOW, TOLL, ENABLE, SCENE = 1, 2, 4, 8, 16, 32, 64, 256
+SCENE_TAPS = ("testTouchVillage", "testBellBoardByTouch", "testCradleHall")
 
 
 def check(directory):
     for method in ("testWeaponsOutsideCottage", "testSwitchedSides", "testGuardSkills",
-                   "testBellMaul", "testThumbLayout"):
+                   "testBellMaul", "testThumbLayout", *SCENE_TAPS):
         traces = sorted(directory.glob(f"trace-{method}-*.csv"))
         if not traces:
             continue
@@ -23,7 +24,7 @@ def check(directory):
                     if not all(row.values()):  # a cold relaunch can cut off the last row
                         continue
                     mask = int(row["touch_cues"])
-                    for cue in (RUN, SKILL, GEAR, LOWER, BOW, TOLL, ENABLE):
+                    for cue in (RUN, SKILL, GEAR, LOWER, BOW, TOLL, ENABLE, SCENE):
                         if mask & cue:
                             hits[cue] += 1
                     # UIKit refreshes after the draw. The next logged frame
@@ -38,6 +39,9 @@ def check(directory):
         if method in ("testWeaponsOutsideCottage", "testSwitchedSides"):
             # One fully held draw slides into Dodge. The next fires.
             passed = hits[BOW] == 2 and hits[LOWER] == 1 and hits[RUN] == 1
+        elif method in SCENE_TAPS:
+            # In the village, neither holding nor dragging on Orrin counts.
+            passed = hits[SCENE] == 1
         elif method == "testGuardSkills":
             passed = hits[SKILL] >= 1
         elif method == "testBellMaul":

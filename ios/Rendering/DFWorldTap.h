@@ -1,0 +1,19 @@
+#pragma once
+#include "render.h"
+
+// The same clip-space columns sent to Metal. The hands in first person
+// have their own lens and must never replace the world camera.
+typedef struct {
+    V eye;
+    float x[3], y[3], w[3], focal, near;
+} DFWorldLens;
+void dfWorldBegin(const Game *g);
+DFWorldLens *dfWorldCamera(void);
+void dfWorldBody(V feet,float height,float radius);
+void dfWorldSite(int site,V feet,float height,float radius);
+void dfWorldEnemy(int id,V feet,float height,float radius);
+
+// Zero is empty or obscured. Sites use site+1, foes use -(encounter+1).
+int dfWorldHit(const Game *g,float width,float height,float x,float y);
+int dfWorldCount(void);
+int dfWorldCenter(int index,float width,float height,float along,float across,Point *pixel);

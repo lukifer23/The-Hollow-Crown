@@ -64,6 +64,7 @@ targets:
       - path: Rendering/DFWorldMap.c
       - path: Rendering/DFFigures.c
       - path: Rendering/DFCloth.c
+      - path: Rendering/DFWorldTap.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFNest.c
       - path: Rendering/DFMetalGL.mm
