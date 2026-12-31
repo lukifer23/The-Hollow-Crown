@@ -1,5 +1,6 @@
 """Use the native walker's own samples, or generate once for make ledger."""
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -318,6 +319,23 @@ def check_underways(report):
     rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
     parts[1] = "0"
     rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
+    # Nobody gets to skip who built it, what they left or what's still dangerous.
+    for column in (2, 3, 4):
+        blank = lines[0].split("\t")
+        blank[column] = " "
+        rejects("Incomplete structure review", ledger.underways, places, ["\t".join(blank)] + lines[1:])
+    words = dict(OLD_WAITING="bench", DAMP="damp", CAMP="camp", DESK="desk", TOOLS="tools", OLD_LARDER="larder", SPEARS="spears",
+                 OLD_ARMS="armor", NAMES="names", ROLLS="rolls", LOCKWORK="jammed lock", BARRICADE="barricade", NARROW_BED="bed", RANGE="range")
+    pieces = [(int(a), kind) for a, kind in
+              re.findall(r"^    \{(\d+), \w+, (\w+),", Path("src/render/leftbehind.inc").read_text(), re.M)]
+    furnished = {room for room, _ in pieces}
+    for name, group in report["underways"].items(): # What it says is there is there, and the other way about
+        there = {words[kind] for room, kind in pieces if room in group["rooms"]}
+        said = {word for word in words.values() if word in group["left_behind"].lower()}
+        if name not in ("Thorn Court", "Hushwater", "Citadel", "Bellwater accounts"): # They talk about what was there already
+            assert there == said, (name, there ^ said)
+    ruins = {room for group in report["underways"].values() for room in group["rooms"]}
+    print("Left behind in", len(furnished & ruins), "of", len(ruins), "rooms beneath the kingdom, and", sorted(furnished - ruins))
     for group in report["underways"].values():
         assert all(places[i]["review"]["status"] in ledger.LOOKED for i in group["rooms"])
         assert set(group["checks"]) <= set(report["journeys"]), group

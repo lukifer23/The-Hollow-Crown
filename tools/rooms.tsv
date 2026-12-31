@@ -1,11 +1,11 @@
 id	name	pass	status	finding
 0	Hearthvale	IX.d	revised	Brindlewick’s tree parts as you near the cottage. In Saltwake the two blind doors now dry fish and a net. A third share buys Brim’s gulls their own bench.
-1	Cradle Hall	V.h	reviewed	Sun, moon and star stones mark the approach to the Keeper and nest. Keep the direct climb to daylight.
+1	Cradle Hall	V.h	revised	Sun, moon and star stones mark the approach to the Keeper and nest. Keep the direct climb to daylight. What its people left is still by the walls.
 2	Copper Kettle	IV.c	reviewed	The hearth faces the door. Keep the move to Marn's breakfast table for the conversation.
 3	Hillside cottage	IV.c	reviewed	Visible beds, loom and cloth samples distinguish sleep from decorating. Recheck filled rooms with VI.f.
-4	The Hush Below	V.h	reviewed	The well divides the cool and warm wings and brings both back to the door. Good first branching space.
-5	Singing Rill	V.h	reviewed	The wheel makes the wall marks worth stopping for. Water gives this spoke a rhythm of its own.
-6	Lantern Archive	V.h	reviewed	Follow five animal mirrors to the amber lens. The keeper's last page gives a reason to pause before turning back.
+4	The Hush Below	V.h	revised	The well divides the cool and warm wings and brings both back to the door. Good first branching space. What its people left is still by the walls.
+5	Singing Rill	V.h	revised	The wheel makes the wall marks worth stopping for. Water gives this spoke a rhythm of its own. What its people left is still by the walls.
+6	Lantern Archive	V.h	revised	Follow five animal mirrors to the amber lens. The keeper's last page gives a reason to pause before turning back. What its people left is still by the walls.
 7	Windmere	IX.d	reviewed	Windmere’s flowers pick out the fork even at night. The mill comes into view beyond the stalls. Keep both approaches open.
 8	Bellwater Falls	IX.d	reviewed	The wheel, narrow bridge and falling water lead the eye past the plain shop. Stand on the bridge to see how the two banks fit.
 9	The Counting House	V.h	reviewed	Three outward sails from Nim keep the glass and iron weights apart until the weighing. The square anchors the way back.
@@ -13,10 +13,10 @@ id	name	pass	status	finding
 11	The High Watch	IV.c	reviewed	The practice ring and target describe the lesson from the gate. Outdoors despite a tower entrance.
 12	The Kite Sea	IX.d	sampled	At the Twin Mills the high rings and colored delivery perches work as a skyline even from the far side of the water.
 13	Blackroot	IX.d	reviewed	The trunks crowd the bend in the bridge. The shop lights still lead around it. Check the dark shutters before Wick returns.
-14	Pump Gallery	V.h	reviewed	The founder's pump between the two seals reads well from the wheel. The north arch gives the work a destination.
+14	Pump Gallery	V.h	revised	The founder's pump between the two seals reads well from the wheel. The north arch gives the work a destination. What its people left is still by the walls.
 15	Rain Stair	V.h	revised	Net and intake occupy different banks. Preserve the way in behind Greywater Veil and the descent to the pump. On arrival the view now looks past the traveler’s shoulder.
-16	Paper Lock	V.h	reviewed	The school post gives context to a little boat. The paw print rewards a look away from the puzzle.
-17	The Branch House	V.h	reviewed	Shelves, register and compass bring the school trail together. The stair to the dry bridge saves a long retrace.
+16	Paper Lock	V.h	revised	The school post gives context to a little boat. The paw print rewards a look away from the puzzle. What its people left is still by the walls.
+17	The Branch House	V.h	revised	Shelves, register and compass bring the school trail together. The stair to the dry bridge saves a long retrace. What its people left is still by the walls.
 18	Willowwood School	IV.c	revised	Keep the round stained window on the long axis between the desks. Enter from the Willowwood address. On arrival the view now looks past the traveler’s shoulder.
 19	Hall of the Last Watch	V.h	revised	Guest rule and royal order share a dais. The hem rewards stepping off the obvious path between hall and stairs. On arrival the view now looks past the traveler’s shoulder.
 20	The Writing House	V.h	revised	Quill, press and seal let the player challenge the order for themselves. Keep the passage to the beds. On arrival the view now looks past the traveler’s shoulder.
@@ -24,11 +24,11 @@ id	name	pass	status	finding
 22	The Twelve Beds	V.h	revised	A bowl, bed and very small boots put a scale to the watch. The loft ladder makes these quarters worth remembering. A learned post no longer pulls the view in until the traveler fades.
 23	The Hanging Sky	V.h	revised	The sky wheel, bird and chart frame a decision between wings. Keep the route back to the hall while investigating. On arrival the view now looks past the traveler’s shoulder.
 24	The Cistern of Stars	V.h	revised	Two shutters, wave and diamond make light a usable landmark. Check the basin before taking the chute. On arrival the view now looks past the traveler’s shoulder.
-25	The Lamplighter's Run	V.h	reviewed	The great wick is the destination. Preserve the windlass as a second approach when carrying coal proves awkward.
-26	Dead Letter Loft	V.h	reviewed	The satchel and shelf gap make this more than a link between wings. The mail ladder rewards looking up.
+25	The Lamplighter's Run	V.h	revised	The great wick is the destination. Preserve the windlass as a second approach when carrying coal proves awkward. What its people left is still by the walls.
+26	Dead Letter Loft	V.h	revised	The satchel and shelf gap make this more than a link between wings. The mail ladder rewards looking up. What its people left is still by the walls.
 27	The Noon Cage	V.h	revised	Three directions have three different signs. The notes precede the descent and the Guardian has space to move. On arrival the view now looks past the traveler’s shoulder.
 28	The Well of Hours	V.h	revised	Paired bells and levers carry the choice down into the well. A shutter and fare pouch reward lingering before the lift. On arrival the view now looks past the traveler’s shoulder.
-29	The Underfair	V.h	reviewed	Six kinds of freight, two baskets and a float make the brass rule concrete. The barge exit is easy to distinguish.
+29	The Underfair	V.h	revised	Six kinds of freight, two baskets and a float make the brass rule concrete. The barge exit is easy to distinguish. What its people left is still by the walls.
 30	The Night Printer	V.h	revised	Ribbon book and night press fit a quiet last discovery beyond the well. Keep the return short. On arrival the view now looks past the traveler’s shoulder.
 31	Bellbough	IX.d	revised	The stems meet above the square. Madder’s last improvement now lowers a basket beside the wheel on the bakery door.
 32	Owlhold	V.h	revised	Stove, lamp table and east doors give the wardens three centers of work. The board and book repay a later call. On arrival the view now looks past the traveler’s shoulder.
@@ -42,20 +42,20 @@ id	name	pass	status	finding
 40	The cellar	IV.c	revised	Separate the five barrel heights for the lens. Show the hinge and Hettie's tag on opening the last cask.
 41	Emberfall	V.h	reviewed	Many exits, but the big bellows and spring keep the lift distinct from the old workings and the white arch.
 42	The Listening Mine	V.h	revised	Carts and supports make the crossing feel worked. Pause at the wall between the seam and the old machine. The rib in front of the way out has moved aside.
-43	The Old Workings	V.h	reviewed	Lunch box and tally board put the Colossus in a workplace. The lamp makes a safe place to try again.
+43	The Old Workings	V.h	revised	Lunch box and tally board put the Colossus in a workplace. The lamp makes a safe place to try again. What its people left is still by the walls.
 44	Hushwater	V.h	reviewed	Wool shelters and writing on stone soften the change of pace. A bed and quiet work bring the traveler back.
 45	The Pillow	V.h	reviewed	Eider and the sleeper fill the foreground. Leave room for the gap and rope revealed later.
 46	The Unlit Rooms	V.h	reviewed	Crystals interrupt the dark across the brass line. Keep the Last Bell use for Glow and a way through without it.
 47	The Glass Coast	IX.d	revised	Shell pools by the nest and kiln give a bearing as the gulls cross. Keep the contrast between firing clay and open water. The view on arrival no longer starts inside the cave mouth.
 48	The Tide Caves	V.h	reviewed	Tide jets give warning in drops. Preserve the pause before the red sign and the dry route back to the beach.
-49	The Broken Observatory	V.h	reviewed	Six chairs change the meaning of the reflected light. The picture by the round window warrants a second look.
+49	The Broken Observatory	V.h	revised	Six chairs change the meaning of the reflected light. The picture by the round window warrants a second look. What its people left is still by the walls.
 50	The Looking Rooms	V.h	revised	A reflection behind the frame and a jam jar lamp make a very different chamber from the caves above. The rib by the way out has moved, and the view stays off the gilded caps.
 51	King's Rest	IX.d	reviewed	The clock stands clear of the plaza at night. The bright stripe in the paving and the narrow doors give a way home from the shops.
 52	The Long Hall	V.h	revised	Quill can greet across the desk now. Let the player see his worry, the letters and the two ways on without a camera collision.
-53	The Sun Loft	V.h	reviewed	Three rings teach the order of work at different scales. The view from the window is the payoff.
-54	The Armory	V.h	reviewed	Shield racks, dusters and helmet bring a touch of care to the captain's room. Leave the way to the square clear.
+53	The Sun Loft	V.h	revised	Three rings teach the order of work at different scales. The view from the window is the payoff. What its people left is still by the walls.
+54	The Armory	V.h	revised	Shield racks, dusters and helmet bring a touch of care to the captain's room. Leave the way to the square clear. What its people left is still by the walls.
 55	The Round Room	V.h	reviewed	Six positions let the player test the wall clue and face the empty chair. Preserve the pause before going down.
-56	The Sunlight Store	V.h	reviewed	Two named wheels face one tank. Keep both outcomes and the short route back to the meeting.
+56	The Sunlight Store	V.h	revised	Two named wheels face one tank. Keep both outcomes and the short route back to the meeting. What its people left is still by the walls.
 57	The Bad Winter	V.h	reviewed	Stove heat, a sledge and a snowdrop tell the story at three scales. The lamp gives an easy route to safety.
 58	The Sugar Mouse	IV.c	revised	The bands of pink glass carry from the humbug kitten to Dilly's counter. Keep the two prompts apart. By the door, aprons, sugar sacks.
 59	Talla's Kitchen	IV.c	revised	Pots and breakfast levers make this Talla's workplace even without a host at the stove. By the door, a ladder, keys and a crate of tools.
@@ -132,30 +132,30 @@ id	name	pass	status	finding
 130	The galley	IV.c	reviewed	Brim's galley can be recognized by the lift and work surfaces. Keep the way up clear.
 131	Tallrain	IX.d	reviewed	A flag and a footpath pick out the landward end of a nearly bare wharf. Preserve the long approach.
 132	Sundrift	IX.d	reviewed	The two clocks and awnings belong to a town with a particular interest in when to be somewhere. Read the square from both entries.
-133	Under Glass	V.h	reviewed	One, two and four cups can be tested against the clocks. A lamp garden is worth the descent from the sand.
+133	Under Glass	V.h	revised	One, two and four cups can be tested against the clocks. A lamp garden is worth the descent from the sand. What its people left is still by the walls.
 134	Trestle	IX.d	reviewed	The paint on Trestle’s deck and the tide bell make a crossing recognizable after the sun goes down.
 135	Farstep	IX.d	reviewed	Red tents along the tracks stand out after dark. Leave open ground in front of them for the approach.
 136	Marn's pear yard	IV.c	reviewed	Marn's green door opens to a communal yard. Preserve the sightline down the laid table.
 137	Ashbank	IX.d	reviewed	Watchtower, smoke and the bakery put people on either side of the road into Ashbank. Keep the working chimneys distinct from the cold ones.
 138	The Cinder Cut	IX.d	reviewed	The rails and small flames give two bearings at the split in the Cinder Cut. Keep the track legible in both directions.
 139	The Grey Mile	IX.d	reviewed	A shelter flap, a flag and the wire show how much wind there is on the Grey Mile. Resist filling the gaps between them.
-140	Bellows Under the Wood	V.h	reviewed	Neris stands between the lifts. The stairs remain a welcome alternative and the little lift closes a loop.
-141	The upper walk	V.h	reviewed	West and east weights echo the lifts below. The spiral offers a third route through the mechanism.
-142	The tuning room	V.h	reviewed	One brass postbox amid the machinery makes an effective destination. Take the small lift back.
+140	Bellows Under the Wood	V.h	revised	Neris stands between the lifts. The stairs remain a welcome alternative and the little lift closes a loop. What its people left is still by the walls.
+141	The upper walk	V.h	revised	West and east weights echo the lifts below. The spiral offers a third route through the mechanism. What its people left is still by the walls.
+142	The tuning room	V.h	revised	One brass postbox amid the machinery makes an effective destination. Take the small lift back. What its people left is still by the walls.
 143	Kiln Yard	IX.d	reviewed	Dark masonry against yellow at the kiln mouth signals a much larger room beyond. Keep the paths back to the gate and shift clear.
-144	The Glass Abbey	V.h	reviewed	Light on the floor and the lead rose draw the eye up to the prism. Keep the short stair legible on return.
+144	The Glass Abbey	V.h	revised	Light on the floor and the lead rose draw the eye up to the prism. Keep the short stair legible on return. What its people left is still by the walls.
 145	The prism walk	V.h	revised	Let the camera clear the prism as the path turns toward the well. The window anchors the way back.
-146	The sounding well	V.h	reviewed	A weighing bell makes sense of the divided water. The short stair finishes the loop at the window.
-147	The First Furnace	V.h	reviewed	The rail and load station offer distinct ways to work beside Malka. Keep room at the shift board to turn for the chimney.
-148	The sunken store	V.h	waiting	Rusk, crane and salvage book explain each other. This branch has an immediate way back to the repair. The walls are dark on a desktop. V.k judges them on a handheld.
+146	The sounding well	V.h	revised	A weighing bell makes sense of the divided water. The short stair finishes the loop at the window. What its people left is still by the walls.
+147	The First Furnace	V.h	revised	The rail and load station offer distinct ways to work beside Malka. Keep room at the shift board to turn for the chimney. What its people left is still by the walls.
+148	The sunken store	V.h	revised	Rusk, crane and salvage book explain each other. This branch has an immediate way back to the repair. The walls were dark because the haze ended before they did. It now reaches past them. A person still has to look on a handheld, in XI.c.
 149	Under the crocuses	V.h	revised	Let the player see the cold root and both sides of the run without pressing the camera into the stone.
 150	The relay room	V.h	revised	A letter on a wire draws attention before the relay bench. Leave room to consider the copy and decline the lift. The view stays clear of the little roofs on the bench.
 151	The high walk	V.h	revised	Veska, the rope loft and shutoff put the cost of the order in view. Preserve the descent before an answer. The view stays in front of the slab behind the door.
-152	The Inverted Court	V.h	waiting	The overhead table is a strong reveal. Fire pipes and the chain give different reasons to walk the edge. The walls are dark on a desktop. V.k judges them on a handheld.
+152	The Inverted Court	V.h	revised	The overhead table is a strong reveal. Fire pipes and the chain give different reasons to walk the edge. The walls were dark because the haze ended before they did. It now reaches past them. A person still has to look on a handheld, in XI.c.
 153	The plumb vault	V.h	revised	Give the first engineer's scales a common stand. The chain remains a clear way out.
 154	The lower regulator	V.h	revised	Mark the alternatives in wood and metal, leave the rail readable and cut away the helm when it hides the traveler.
 155	The upper regulator	V.h	revised	Distinguish the upper gear from the lower. Let mastery and a clean run change the display without crowding the landing.
-156	The House of Winter	V.h	waiting	Allow a last retreat down the stair before signing. The lift brings the player back to the familiar court. The walls are dark on a desktop. V.k judges them on a handheld.
+156	The House of Winter	V.h	revised	Allow a last retreat down the stair before signing. The lift brings the player back to the familiar court. The walls were dark because the haze ended before they did. It now reaches past them. A person still has to look on a handheld, in XI.c.
 157	The Tooth Gate	IX.d	reviewed	Follow the striped pole to the gate. Its movement matters to the sheep as well as the traveler.
 158	The Slate Cut	IX.d	reviewed	The lift makes sense of the deep cut. Read the three notches from the cart and look back along the rails.
 159	Hares' Turn	IX.d	reviewed	A yellow line, a goose and a bell punctuate the bend. The goose has a professional interest in where it leads.

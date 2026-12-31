@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.111 · A Place Someone Lives](archive/releases/1.111.md). Long-Road-1.111.tar.gz. 93 stories, 64 jobs. [Whose door is it?](gallery/lived-in.md#whose-door-is-it)
+**Released** [1.112 · Stones That Remember](archive/releases/1.112.md). Long-Road-1.112.tar.gz. 93 stories, 64 jobs. [Before and after](gallery/stones.md).
 
-**Next** [1.112 · Stones That Remember](ROADMAP.md#the-final-forging), V.k. Start with the three dark places [marked waiting](../tools/rooms.tsv), on a handheld.
+**Next** [1.113 · Life Between the Roads](ROADMAP.md#the-final-forging), IX.e. Animals, weather and work on the roads between places.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.112** V.k closed. [leftbehind.c](../src/render/leftbehind.c) holds what stands by the walls below ground, and [underways.tsv](../tools/underways.tsv) says who left it. The two are checked against each other. A room longer than 32 m needs its own `hazeOver`, or check-lens fails. `box3` takes the bottom and the full height.
 * **From 1.111** IV.e closed. [porch.c](../src/render/porch.c) holds what’s by each door. A new room with `doorway2` needs a row there, or its wall stays bare. Stock that changes with the hour is drawn in a room’s scene, not its shell.
 
 * **From 1.110** I.f closed. [Every place has a disposition](../tools/rooms.tsv). Indoors the camera steps aside when a wall is behind it. After moving scenery run `make build/lens` and `python3 tools/lens.py build/lens SEED 60`, and read both counts. [Why both](archive/releases/1.110.md#how-often-you-lose-sight-of-yourself).

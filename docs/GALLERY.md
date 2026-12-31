@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Stones That Remember](gallery/stones.md) | A wall where there wasn’t one, and an engineer’s bed. |
 | [A Place Someone Lives](gallery/lived-in.md) | Five front doors, a newt in a nightcap and two girls with the same nose. |
 | [A Second Pair of Eyes](gallery/another-look.md) | Seven rooms before and after, seen past your own shoulder. |
 | [Finding the Way Home](gallery/wayhome.md) | The first words of the morning, and the note that says who asked. |

@@ -81,6 +81,16 @@ static void shaft(const Face *f, float u, float y, float d, float half, float hi
     plate(f, u, y, d, half, high, c);
     quad(upon(f, u - half, y, d), upon(f, u + half, y, d), upon(f, u + half, y, 0), upon(f, u - half, y, 0), shade(c, .55f));
 }
+// The arches toTheBell draws, so that no pillar stands in one
+static bool inDoorway(int area, V at) {
+    static const short out[] = {FLUE_OUT, CRADLE_OUT, COURT_RISE, RING_DESCENT, BACK_CHAIN, LOWER_OUT, LOWER_OUT + 3, UPPER_OUT, UPPER_OUT + 3};
+    for (int i = 0; i < COUNT(out); i++) {
+        const Site *s = sites + out[i];
+        if (s->area == area && fabsf(s->x - at.x) < 1.95f && fabsf(s->z - at.z) < 2.4f)
+            return true;
+    }
+    return false;
+}
 static void palaceWalls(int area, float width, float depth, float top) {
     bool vault = area == PLUMB_CELLAR, gear = area == UPPER_GEAR || area == LOWER_GEAR;
     for (int k = 0; k < 4; k++) {
@@ -106,7 +116,7 @@ static void palaceWalls(int area, float width, float depth, float top) {
                           : 0x6f88a7);
             facing(&f, u, 2.48f, .125f, .052f, h, HALL_IRON);
             facing(&f, u, 3.85f, .14f, .823f, .084f, HALL_IRON);
-            if (i) {
+            if (i && !inDoorway(area, upon(&f, u - step * .5f, 0, 0))) {
                 plate(&f, u - step * .5f, 0, .444f, .213f, top, HALL_IRON);
                 shaft(&f, u - step * .5f, 1.952f, .523f, .291f, .206f, GILT_WIRE);
             }

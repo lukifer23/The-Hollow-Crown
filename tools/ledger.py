@@ -674,14 +674,15 @@ def underways(areas, lines):
     remaining = {i for i, room in enumerate(areas) if room["review"]["owner"] == "V.h"}
     places = {}
     for line in lines:
-        name, ids, history, choice, return_trip, checks = line.split("\t")
+        name, ids, builders, left_behind, danger, history, choice, return_trip, checks = line.split("\t")
         require(name and name not in places and all(s.strip() for s in
-                (ids, history, choice, return_trip, checks)), "Incomplete structure review", name)
+                (ids, builders, left_behind, danger, history, choice, return_trip, checks)), "Incomplete structure review", name)
         rooms = [int(v) for v in ids.split()]
         for room in rooms:
             require(room in remaining, "Unknown or repeated chamber", room, name)
             remaining.remove(room)
-        places[name] = dict(rooms=rooms, history=history, choice=choice,
+        places[name] = dict(rooms=rooms, builders=builders, left_behind=left_behind,
+                            danger=danger, history=history, choice=choice,
                             return_trip=return_trip, checks=checks.split())
     require(not remaining, "Missing chamber review", sorted(remaining))
     return places
