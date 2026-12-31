@@ -8,7 +8,7 @@ CHECK_SEED ?= 2
 # even start until the two replay workers finish.
 release_checks := emulate check-pictures check-flashes package check-faces check-package \
                   check-arm-capacity check-battered check-nosy check-arm-audio check-sanitized \
-                  check-mash check-fullwidth check-scribe check-core check-geometry check-map
+                  check-mash check-fullwidth check-scribe check-core check-geometry check-map check-lens
 .PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The mandatory
 # run below always uses 480, where small things are hardest to see. Since 1.107
@@ -63,7 +63,7 @@ endif
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
-.PHONY: check-words check-folio check-faces check-board check-geometry check-fullwidth check-scribe
+.PHONY: check-words check-folio check-faces check-board check-geometry check-fullwidth check-scribe check-lens
 # Story text needs only source files. Report a bad line before building
 # the recordings and leave every independent check runnable under -k.
 check-words:
@@ -86,6 +86,10 @@ check-fullwidth: desktop trace
 	python3 tests/fullwidth.py
 check-scribe: desktop trace build/scribe build/scribe-threads
 	python3 tests/scribe.py
+# Stand in every place on a seed the table never learned from. Pillars must
+# not hide the traveler, and the cure must not be a lens too close to see them.
+check-lens: build/lens
+	python3 tools/lens.py build/lens $(CHECK_SEED) 30 --check
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
 check-reading: trace
@@ -106,7 +110,7 @@ emulate check-pictures check-flashes check-sanitized check-nosy check-battered c
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their
 # own. QEMU has a long tail of independent jobs, each with its own slot.
-check-core check-mash check-battered check-fullwidth check-scribe: private export JOBS := 1
+check-core check-mash check-battered check-fullwidth check-scribe check-lens: private export JOBS := 1
 # Trace has finished. The two multi-worker replays can't start yet.
 check-native: private export JOBS := 3
 # At most six gameplay workers across four make slots, even on a
@@ -124,7 +128,7 @@ $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
 else
-check-core: check-reading check-words check-folio check-faces check-board check-geometry check-fullwidth check-scribe
+check-core: check-reading check-words check-folio check-faces check-board check-geometry check-fullwidth check-scribe check-lens
 # Standalone emulate must keep the same coverage.
 emulate: check-arm-audio check-arm-capacity
 endif

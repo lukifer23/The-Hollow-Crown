@@ -2,6 +2,7 @@
 """Find what hides the traveler from the camera.
 
   tools/lens.py build/lens SEED SPOTS          Count hidden views everywhere.
+  tools/lens.py build/lens SEED SPOTS --check  Fail if there are too many.
   tools/lens.py build/lens SEED SPOTS --learn  Add what was found to src/game/lensposts.h.
 
 A learned square only counts for the spots it was learned from until another
@@ -15,7 +16,9 @@ import sys
 import tempfile
 
 TABLE = pathlib.Path(__file__).parent.parent / "src/game/lensposts.h"
-PARTS = 4
+PARTS = int(os.environ.get("JOBS", 4))
+# In a thousand. At 1.110 an unseen seed had 1.6 hidden and 102 too close.
+HIDDEN, CLOSE = 3, 107
 
 
 def sweep(probe, seed, spots):
@@ -62,8 +65,14 @@ if __name__ == "__main__":
     found, places = sweep(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
     seen = sum(p[0] for p in places.values())
     # A post that pulls the lens in too far hides them as surely as a pillar. Watch both.
-    print(f"{len(found)} hidden and {sum(p[2] for p in places.values())} too close of {seen} views in {len(places)} places")
+    close = sum(p[2] for p in places.values())
+    print(f"{len(found)} hidden and {close} too close of {seen} views in {len(places)} places")
     for area, n in collections.Counter(f[0] for f in found).most_common(8):
         print(f"  {places[area][3]}: {n} of {places[area][0]}")
+    if "--check" in sys.argv:
+        assert len(places) == 160 and seen > 400 * int(sys.argv[3]), "The sweep missed some places"
+        assert len(found) * 1000 <= HIDDEN * seen, "Something hides the traveler too often"
+        assert close * 1000 <= CLOSE * seen, "The lens gets too close too often"
+        print("PASS the traveler stays in view")
     if "--learn" in sys.argv:
         learn(found)
