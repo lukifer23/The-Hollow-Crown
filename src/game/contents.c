@@ -166,6 +166,9 @@ void tripNote(const Game *g, bool clue, TripNote *note) {
             : "You've caught one sun on Mirror Lake. Two more for the dragon.";
     } else {
         note->body = clue ? hintFor(g, id) : questStory(g, id);
+        const char *paper = leadText(id);
+        if (paper && (clue || strcmp(paper, note->body)))
+            note->began = paper;
     }
 }
 

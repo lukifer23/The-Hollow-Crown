@@ -1433,6 +1433,7 @@ void step(Game *g, Cmd c) {
     playTick(g, c);
     waitItsTurn(g);
     pealTick(g);
+    welcomeTick(g, was.page);
     if (was.page == PLAY && was.area == BELLBOUGH)
         basketBell(g);
     keepLedger(g, &was);

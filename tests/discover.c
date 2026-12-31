@@ -992,7 +992,92 @@ void waybellChecks(void) {
     printf("PASS %d journeys by bell, and every one lands somewhere quiet\n", trips);
 }
 // Finished or not, every side adventure is in the quest list, with a way there.
+// The words at the bottom stay for as long as somebody needs them, and go when
+// they've been taken up. They never speak over a prompt, and an Explorer is left alone.
+static void stand(Game *g, int seconds) {
+    for (int i = 0; i < seconds * 55; i++) {
+        step(g, (Cmd){0});
+    }
+}
+static bool says(const Game *g, const char *part) {
+    const char *words = welcomeWords(g);
+    return words && strstr(words, part);
+}
+static void firstWords(void) {
+    static Game g;
+    init(&g);
+    resume(&g, (Save){.z = -27, .hp = 100, .tea = 2});
+    g.opt.guide = 1;
+    stand(&g, 60); // A slow reader
+    assert(says(&g, "Left stick"));
+    g.p.travels[LEDGER_WALKED] = 9;
+    stand(&g, 300);
+    assert(says(&g, "Start   Ideas"));
+    step(&g, (Cmd){.hit = START});
+    assert(g.page == PAUSE);
+    step(&g, (Cmd){.hit = B});
+    assert(g.page == PLAY && !welcomeWords(&g));
+
+    // Back after a while. It waits for "Welcome back" to go, then has its turn
+    Save old = {.z = -27, .hp = 100, .flags = ARMED};
+    resume(&g, old);
+    comeBack(&g);
+    note(&g, "Welcome back");
+    assert(!welcomeWords(&g));
+    while (g.notice)
+        stand(&g, 1);
+    assert(says(&g, "What was I doing"));
+    Game away = g;
+    step(&away, (Cmd){.hit = START});
+    step(&away, (Cmd){.hit = SHOT});
+    assert(away.page == MY_TRIP && !away.welcome.back);
+    stand(&g, 12);
+    assert(!welcomeWords(&g));
+
+    // Three quiet minutes, one offer, then ten more
+    // before another. If a neighbor walks up in the meantime their prompt goes first.
+    resume(&g, old);
+    int first = 0, last = 0, shown = 0;
+    for (int t = 1; t < 770; t++) {
+        stand(&g, 1);
+        if (says(&g, "Not sure")) {
+            first = first ? first : t;
+            last = t;
+            shown++;
+        }
+    }
+    assert(first >= 178 && first <= 182 && shown >= 9 && last - first <= 11);
+    g.p.xp++; // Something happened
+    step(&g, (Cmd){0});
+    stand(&g, 170);
+    assert(!welcomeWords(&g));
+    g.p.guideChoice = GUIDE_EXPLORER;
+    stand(&g, 900);
+    assert(!welcomeWords(&g));
+    puts("PASS first words wait to be read, and the offer comes once in a quiet spell");
+}
+// The note a story began with is signed, so the page can say who asked
+static void whoAsked(void) {
+    static Game g;
+    init(&g);
+    int signedNotes = 0;
+    for (int q = 0; q < QUEST_COUNT; q++) {
+        const char *paper = leadText(q);
+        assert(!paper || strstr(paper, "   - "));
+        signedNotes += !!paper;
+    }
+    assert(signedNotes == QUEST_COUNT - 15);
+    Save p = {.z = -31.5f, .hp = 100, .tracked = Q_SHEEP};
+    resume(&g, p);
+    TripNote n;
+    tripNote(&g, true, &n);
+    assert(n.began == leadText(Q_SHEEP) && strstr(n.began, "- Len"));
+    tripNote(&g, false, &n);
+    assert(!n.began || strcmp(n.began, n.body)); // Never the same words twice
+}
 void asideChecks(void) {
+    firstWords();
+    whoAsked();
     Save p = everywhere;
     p.company = 0;
     p.court = 0;

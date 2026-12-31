@@ -503,12 +503,9 @@ static void hudPlay(Game *g) {
                                ? "Hold L1, tap Up to face the brass bird"
                                : "Hold L1 + R2   /   Let go of R2 at full draw";
         label(-320, 434, 0, CREAM, "%s", help);
-    } else if (p.area == FIELD && !p.flags && !p.tracked && !p.tales &&
-               p.travels[LEDGER_WALKED] < 48 && g->tick < 840) {
-        rect(92, 430, 456, 35, INK, 211);
-        label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8
-                                            ? "Left stick   Walk       Right stick   Look"
-                                            : "Start   Pause       Select   Journal + map");
+    } else if (welcomeWords(g)) {
+        rect(76, 430, 488, 35, INK, 211);
+        label(-320, 436, 0, CREAM, "%s", welcomeWords(g));
     }
     if (g->fight.hitTicks > 32 && !g->opt.steady) {
         rect(0, 0, 640, 6, 0xe85a46, 200);
@@ -1004,18 +1001,18 @@ void hud(Game *g) {
         int width = textWidth(journey, 0) + 28;
         if (width < 404)
             width = 404;
-        panel(320 - width / 2, 78, width, 360);
-        label(-320, 384, 0, GOLD, "L2  Portrait    R2  What was I doing?");
-        label(-320, 409, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
+        panel(320 - width / 2, 78, width, 362);
+        label(-320, 387, 0, GOLD, "L2  Portrait    R2  What was I doing?");
+        label(-320, 411, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
         label(-320, 88, 1, GOLD, "%s", places[p.area].name);
         label(-320, 122, 0, TEAL, "%s", journey);
         const char *items[] = {"Resume",   "What shall I do next?", "Field notes",             "Save now",
                                "Settings", "Controller check",      "Save and return to title"};
         for (int j = 0; j < 7; j++)
-            row(g, j, 145, 150 + j * 34, 350, items[j]);
-        label(350, 289, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
+            row(g, j, 145, 149 + j * 33, 350, items[j]);
+        label(350, 284, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
         if (g->saved)
-            label(384, 255, 0, TEAL, "Saved");
+            label(384, 251, 0, TEAL, "Saved");
         break;
     }
     case OPTIONS: {

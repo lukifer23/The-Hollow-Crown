@@ -1934,6 +1934,11 @@ typedef struct {
     BoardNews posted; // What was on the board last time anybody looked
     bool freshNotice;
     struct {
+        int back, lull, offer; // Ticks
+        int xp, gold, area;    // As they were when something last happened
+        bool menus;            // They've opened Pause or the journal
+    } welcome;                 // Only for this sitting
+    struct {
         int at, from, row;
         int look; // One more than the area whose own map is open from here
         bool ring; // Standing at a waybell, with the rope in one hand
@@ -4175,6 +4180,7 @@ const char *mapAction(const Game *g);
 // travel, a pin change, a schedule change or a reload. Nothing is serialized.
 typedef struct {
     const char *source, *title, *step, *body;
+    const char *began; // The signed note that started it, once the story has moved on
     char party[112], detail[240];
     bool free;
 } TripNote;
@@ -4279,6 +4285,10 @@ const char *ideaTitle(const Game *g, Idea it);
 const char *ideaWords(const Game *g, Idea it);
 const char *ideaGoal(const Game *g, Idea it);
 void openNext(Game *g);
+void comeBack(Game *g);
+void welcomeTick(Game *g, int page);
+bool brandNew(const Save *p);
+const char *welcomeWords(const Game *g);
 void nextInput(Game *g, unsigned h);
 void lightTheWay(Game *g);
 int wayLights(const Game *g, Point *at, int most);

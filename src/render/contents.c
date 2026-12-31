@@ -1,6 +1,7 @@
 #include "conversations.h"
 #include "recap.h"
 #include "interface.h"
+#include "textflow.h"
 
 // Reading the book is independent of the destination. Only X moves the needle.
 static const char *outcome(const Save *p, int id) {
@@ -315,6 +316,12 @@ void personalGuide(const Game *g) {
     label(-320, 425, 0, CREAM, "Up / Down   Choose     A   Use     B   Cancel");
 }
 
+static int linesOf(const char *s, int width) {
+    int n = 0;
+    for (; *s; n++)
+        s = nextLine(s, lineSpan(s, width));
+    return n;
+}
 void tripPanel(Game *g) {
     TripNote n;
     if (g->page == TRIP_STEP)
@@ -333,7 +340,13 @@ void tripPanel(Game *g) {
     label(81, 106, 0, TEAL, "Party    /    %s", *n.party ? n.party : "On my own");
     rect(40, 145, 560, 2, 0x415365, 255);
     label(43, 164, 0, GOLD, "%s    /    %s", n.source, n.title);
-    paragraph(n.body, 43, 202, 552, CREAM);
+    int y = paragraph(n.body, 43, 202, 552, CREAM);
+    // Who asked, in their own words. Leave it out before it crowds the task,
+    // as Y turns to a shorter page.
+    if (n.began && y + 12 + 25 * linesOf(n.began, 530) <= 339) {
+        rect(43, y + 13, 3, 25 * linesOf(n.began, 530) - 4, GOLD, 170);
+        paragraph(n.began, 59, y + 12, 530, GOLD);
+    }
     rect(39, 345, 562, 61, 0x25374d, 255);
     rect(39, 345, 4, 61, TEAL, 255);
     bool go = g->page == TRIP_STEP && guideRequestedStep(g);
