@@ -678,3 +678,30 @@ start enabled. A selection tick suppresses other selection ticks for
 75 ms. The stronger draw and maul cues follow the simulation's rising
 edge while that control is down. Simulator traces verify requests.
 The phone and its system settings determine the physical response.
+
+## Windows and wall geometry in the late game
+
+The Abbey, works and palace add shaped sills, raised trim and leaded
+glass in the existing room mesh. The plumb vault and the court also
+extend their walls and piers to the lower floor. The new inner sheet
+sits 3 mm behind the window shadow plane to keep the pane from blocking
+itself. The metal strips follow the glass with a filter matched to the
+projected width of a pixel. The original puzzle geometry remains live.
+In these twelve rooms only, the opaque haze distance follows the
+longer room dimension. A 32 m cutoff hid the far banners before.
+
+The room catalog now retains up to 48 light sources per interior and
+considers up to 32 openings. The palace has 28 windows and 16 new
+pendants across four walls. The Metal light budget stays at four on
+High, six on Ultra. The cache for the Inverted Court grew from 290,648
+to 515,344 bytes. The plumb vault grew from 92,974 to 189,222 bytes.
+The Low Crypt remains the largest at 720,662 bytes.
+
+The twelve High entry views together drew 252,707 triangles, up from
+224,680. The first 432 warmed High draws with the new windows took
+2.405 ms median GPU time, p95 4.001 ms. The earlier matched set took
+2.024 ms median, p95 3.101 ms. All 122 High arrivals together took
+2.188 ms median and 3.721 ms p95 over 4,392 draws. Ultra took 2.904 ms
+median and 5.048 ms p95 over the same count. Peak Metal allocations
+were 131.9 and 143.5 MiB. The Mac also ran other validation during
+these samples. Use an on-device trace to assess the frame budget.

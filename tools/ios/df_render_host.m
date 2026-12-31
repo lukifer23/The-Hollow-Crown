@@ -2432,7 +2432,18 @@ static bool checkPuzzles(const Game *g) {
 // Check the actual apertures picked from the room mesh. Generic warm
 // fixtures or a nearby corridor's arch cannot stand in for these openings.
 static bool checkApertures(int area,const DFInterior *h) {
+    bool pointed=false;
     switch (area) {
+        case GLASS_ABBEY: case CHOIR_LOFT: case SOUNDING_WELL:
+        case FIRST_FURNACE: case SUNK_STORE: case CROCUS_RUN: case RELAY_ROOM:
+        case WINTER_COURT: case WINTER_TABLE: case PLUMB_CELLAR:
+        case UPPER_GEAR: case LOWER_GEAR:
+            if (!h || h->windows!=(area==PLUMB_CELLAR ? 3 : 4)) return false;
+            if ((area==WINTER_COURT || area==WINTER_TABLE) && h->lamps<44) return false;
+            if ((area==LOWER_GEAR || area==UPPER_GEAR) && h->lamps<28) return false;
+            if (area==PLUMB_CELLAR && h->lamps<20) return false;
+            pointed=true;
+            break;
         case SORTING_ROOM: case AIRING: return h && h->lamps>0;
         case BINDING_ROOM: return h && h->lamps>=2;
         case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
@@ -2452,7 +2463,7 @@ static bool checkApertures(int area,const DFInterior *h) {
         } else if (w->color[1] || w->color[2]) return false;
         if (area==GALLEY) {
             if (w->arch>=0 || fabsf(2*w->radius-w->height)>.001f) return false;
-        } else if (w->arch!=(area==REED_LOFT ? 1.f : 0.f)) return false;
+        } else if (w->arch!=(pointed ? 1.3f : area==REED_LOFT ? 1.f : 0.f)) return false;
     }
     return true;
 }
@@ -2463,6 +2474,12 @@ static bool windowReview(const Game *g) {
     switch (g->p.area) {
         case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
         case WEST_ROOM: case BACK_CUPBOARD: break;
+        case GLASS_ABBEY: case CHOIR_LOFT: case SOUNDING_WELL:
+        case FIRST_FURNACE: case SUNK_STORE: case CROCUS_RUN: case RELAY_ROOM:
+        case WINTER_COURT: case WINTER_TABLE: case PLUMB_CELLAR:
+        case UPPER_GEAR: case LOWER_GEAR:
+            if (!getenv("REVIEW_CASEMENTS")) return true;
+            break;
         default: return true;
     }
     static Game room;

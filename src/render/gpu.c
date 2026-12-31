@@ -1198,6 +1198,12 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .155f, .108f, .273f, 46);
         return;
     }
+#if defined(__APPLE__)
+    if (room) {
+        hazeOver(id, .12f, .11f, .2f, dfHallHorizon(a));
+        return;
+    }
+#endif
     hazeOver(id, room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }

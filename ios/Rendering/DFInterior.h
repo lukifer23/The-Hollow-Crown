@@ -43,6 +43,9 @@ typedef struct {
 DFRoomShade dfBakeRoomShade(int area, int budget);
 DFRoomShade dfActiveRoomShade(int area);
 enum { DFCircular=-2, DFRectangular=-1, DFRoundHead=0, DFPointed=1 };
+float dfHallHorizon(int area);
+void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,int bays,unsigned stone);
+void dfCasement(int area,float x,float y,float z,int nx,int nz,float radius,float height,unsigned color);
 void dfInteriorBegin(int area);
 void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float power,float halo);
 void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color);

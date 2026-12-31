@@ -102,6 +102,8 @@ static inline float3 dfSettled(float4 color, constant U &u) {
 // the drawing with them as they move. Keep the distant painted silhouette.
 static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     int tag = int(a*255.0+.5);
+    if (tag == DFStainedGlass && u.mode.w>0)
+        return float4((p.x+p.z)*1.53,p.y*1.14,0,1.-smoothstep(13.,40.,depth));
     if (tag == DFTapestry && u.mode.w > 0) return float4(p.x+p.z,-p.y,0,1);
     if (tag >= DFParquet && tag <= DFCarving && u.mode.w>0) {
         float reach = u.mode.w>=3 ? 42 : u.mode.w>=2 ? 28 : 16;
@@ -156,7 +158,20 @@ static inline float4 craftColor(float4 tint, Pattern pattern, texture2d<half> cr
         ink = (value.a-.012h)*half3(1.37h,1.19h,.72h) + value.g*.17h;
     } else {
         half4 value = craft.sample(tile,coord.xy,gradient2d(dx.xy,dy.xy)) - half(128.0/255.0);
-        if (tag == DFRug || tag==DFTapestry) {
+        if (tag==DFStainedGlass) {
+            // Rippled pieces of glass held by narrow strips of lead.
+            // Integrate across the pixel footprint as a pane turns away.
+            float2 lines=coord.x+float2(1,-1)*coord.y;
+            float2 gap=abs(fract(lines+.5)-.5);
+            float2 fw=max(float2(.002),.5*(abs(dx.x+float2(1,-1)*dx.y)+abs(dy.x+float2(1,-1)*dy.y)));
+            float2 border=(1.-smoothstep(.026-fw,.026+fw,gap))*(1.-smoothstep(.16,.49,fw));
+            float seam=max(border.x,border.y);
+            float2 chip=floor(lines);
+            float tone=fract(dot(chip,float2(.371,.164)))-.5;
+            float2 sheen=1.-smoothstep(.022+fw,.061+fw,gap);
+            ink=half3(1.28h*value.g+value.r*.38h)+half(tone)*half3(.15h,.05h,-.08h);
+            ink+=half(.126*max(sheen.x,sheen.y)-.76*seam);
+        } else if (tag == DFRug || tag==DFTapestry) {
             float2 threads = coord.xy*float2(29,36);
             float2 pitch = (abs(dx.xy)+abs(dy.xy))*float2(29,36);
             float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,pitch));
@@ -1862,6 +1877,15 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float3 p = view + s.eye.xyz;
         // A filtered material ID could turn a silhouette into a different surface.
         float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
+        if (abs(material-float(DFStainedGlass))<.45 && s.chamber.y>0.) {
+            // The sky through the glass follows the room clock. The
+            // leaded edges stay attached to the window as the eye moves.
+            float rim=1.-abs(dot(n,normalize(view)));
+            float sky=s.local.w*(1.-.31*s.ambience.y);
+            float3 transmission=mix(float3(.55,.64,.83),float3(1.11,1.14,1.16),sky);
+            float3 glass=float3(color)*transmission+float3(.084,.117,.183)*rim*rim;
+            return half4(mix(half3(glass),half3(s.air.rgb),half(.59*s.chamber.y*smoothstep(4.,28.,distance))),1);
+        }
         float3 geometric=n, paint=float3(color);
         if (s.chamber.y>0. && s.detail.x>=2 && distance<26. &&
             material>DFSlateFloor-.45 && material<DFMetalwork+.45)

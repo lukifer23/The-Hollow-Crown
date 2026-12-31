@@ -7,7 +7,8 @@
 // Geometry is authored in metres. Record the fixed lights and finish the
 // opaque faces once at carve time. A room the player is about to visit can
 // be prepared while the previous one is still being drawn.
-enum { LampLimit=32, WindowLimit=16 };
+// The court has four walls of seven bays and sixteen pendants.
+enum { LampLimit=48, WindowLimit=32 };
 typedef struct {
     float x,y,z,radius,energy;
     unsigned color;
@@ -135,6 +136,8 @@ static void fixture(float x,float y,float z,float range,unsigned color,float pow
 void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color) {
     if (!work || y<.3f || x*nx+z*nz>=-.5f || height<=0) return;
     fixture(x+nx*.22f,y+.49f*height,z+nz*.22f,clamp(4.2f+height,5.5f,8.f),color,.87f,0,true);
+    if (arch==DFPointed && ((nx==0 && fabsf(nz)==1.f) || (nz==0 && fabsf(nx)==1.f)))
+        dfCasement(roomId,x,y,z,(int)nx,(int)nz,radius,height,color);
     float rise=arch==DFCircular ? -1.f : arch==DFRectangular ? 0.f : arch==DFPointed ? 1.3f : 1.f;
     if (openingCount<WindowLimit)
         openings[openingCount++]=(Opening){nx,nz,{x,z,y,radius,height,rise,{color,0,0}}};

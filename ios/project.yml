@@ -49,6 +49,7 @@ targets:
       - path: Rendering/DFActivities.c
       - path: Rendering/DFCasebook.c
       - path: Rendering/DFInterior.c
+      - path: Rendering/DFCasements.c
       - path: Rendering/DFOcclusion.c
       - path: Rendering/DFFlight.c
       - path: Rendering/DFMapPanels.c

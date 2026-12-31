@@ -1692,3 +1692,35 @@ launched on the physical cover with Scout selected. All four save
 files matched the backup from just before the in-place update. Test
 the strength and timing by hand. A request in the trace cannot prove
 that the system delivered it.
+
+## The Abbey, works and palace
+
+On December 31 the High and Ultra Metal replays each drew the first
+playable frame inside all 122 rooms. Each repeated that frame six times
+after warming the scene, for 732 exact matches at each quality. All
+176 routes completed. Low and Balanced have separate lighting limits.
+
+The additional window review exercises the Glass Abbey, prism walk,
+sounding well, First Furnace, sunken store, Under the crocuses, relay
+room, Inverted Court, plumb vault, both regulators and House of Winter.
+Each checks the number of projected openings, the shape of the arches
+and changing light on the lower four fifths of the picture. The plumb
+vault has three projected openings and the other eleven have four each.
+The original six window checks run alongside them. Across the eighteen
+rooms the test captures 09:00, noon, 16:00 and 23:00 by advancing a
+copy of the arrival save. It requires moving daylight and a readable
+night scene, with light shaft particles only during the day.
+
+```sh
+REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_SCALE=3 REVIEW_QUALITY=2 \
+REVIEW_INSETS=279,0,0,60 REVIEW_DIR=build/abbey REVIEW_BENCH=36 \
+REVIEW_STABILITY=1 REVIEW_SUNLIGHT=1 REVIEW_CASEMENTS=1 \
+MTL_DEBUG_LAYER=1 DF_REPORT_ROOMS=1 ./tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py build/abbey --quality 2 --all \
+  --fields --lamps --sunlight --dust --casements
+```
+
+Repeat in a new directory with `REVIEW_QUALITY=3` and `--quality 3`
+for Ultra. The [paired views](gallery/README.md#palace-walls-and-stained-glass)
+show the first approach. Also look down through the council ring
+and check the moving valves and the inscriptions after solving the nave.

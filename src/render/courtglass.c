@@ -84,6 +84,9 @@ static void palaceWalls(int area, float width, float depth, float top) {
         int bays = vault ? 3 : gear ? 5 : 7;
         float step = 2 * span / bays;
         Color stone = vault ? 0x48384f : gear ? 0x5b3a50 : 0x384366;
+#if defined(__APPLE__)
+        dfWinterWall(area,f.x,f.z,f.nx,f.nz,span,top,bays,stone);
+#endif
         slab(&f, 0, top * .5f, -.25f, span + .2f, top * .5f + .1f, .26f, stone);
         plate(&f, 0, 1.04f, .045f, span, 1.02f, HALL_DARK);
         plate(&f, 0, 2.01f, .086f, span, .053f, INLAY);

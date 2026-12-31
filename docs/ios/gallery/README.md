@@ -673,3 +673,24 @@ after turning it off. The [paired grips](#switching-sides) and
 [doorway views](#leaving-hillside) now show the direct weapon tray
 and new tree detail. See [the gesture tests](../VALIDATION.md#haptics-cover-and-preserved-saves)
 for timing.
+
+## Palace walls and stained glass
+
+December 31 Metal host captures on High at 2034 × 1398. The traveler,
+camera and game clock match within each pair. In the court, follow the
+line of the wall just above the floor and the distant lights beside
+the flues. In the vault, look below the bottom edges of the windows.
+
+| Earlier Inverted Court | Inverted Court with the lower walls and pendants |
+|---|---|
+| [![Old court](metal-court-old.jpg)](metal-court-old.jpg) | [![Window bays across the court](metal-court-light.jpg)](metal-court-light.jpg) |
+| **Earlier plumb vault** | **Plumb vault with leaded glass and framed stonework** |
+| [![Old vault](metal-plumb-old.jpg)](metal-plumb-old.jpg) | [![Rings and pendants](metal-plumb-light.jpg)](metal-plumb-light.jpg) |
+| **The House of Winter** | **The lower regulator** |
+| [![View above the glass](metal-council-light.jpg)](metal-council-light.jpg) | [![Bell crews and scales](metal-regulator-light.jpg)](metal-regulator-light.jpg) |
+| **Sounding well at noon** | **Sounding well at 23:00** |
+| [![Sunlight on the floor](metal-well-noon.jpg)](metal-well-noon.jpg) | [![Night glass](metal-well-night.jpg)](metal-well-night.jpg) |
+
+The new [lighting test](../VALIDATION.md#the-abbey-works-and-palace)
+also exercises the furnace, the flooded store, the relay room and the
+walks above and below the Abbey.

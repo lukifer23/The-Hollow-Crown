@@ -94,13 +94,20 @@ def compare_pixels(directory, reference, rows, mode):
         raise ValueError("\n".join(problems))
 
 
-def sunlight(directory, rows, check_dust=False):
-    # The six rooms share no screenshot fixture. Compare the actual
+CASEMENTS = (144, 145, 146, 147, 148, 149, 150, 152, 153, 154, 155, 156)
+
+
+def sunlight(directory, rows, check_dust=False, areas=(34, 115, 122, 124, 128, 130)):
+    # These rooms share no screenshot fixture. Compare the actual
     # renderer at different times in the same pose. The upper part of
     # the West Window includes the changing painted sky, so only count
     # sunlight reaching the writing desk and floor below that skyline.
-    for area in (34, 115, 122, 124, 128, 130):
+    for area in areas:
         room = rows[area]
+        if area in CASEMENTS:
+            expected = 3 if area == 153 else 4
+            if room.get("windows") != expected:
+                raise ValueError(f"Expected {expected} projected windows in room {area}")
         if check_dust:
             counts = room.get("windowDust", {})
             if set(counts) != {9,12,16,23} or counts[23] or min(counts[h] for h in (9,12,16)) <= 0:
@@ -199,6 +206,7 @@ if __name__ == "__main__":
     p.add_argument("--lamps",action="store_true",help="Require all eight lamp blocker layers for every interior.")
     p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
     p.add_argument("--dust",action="store_true",help="Require daylight particles and a dark night in the six window checks.")
+    p.add_argument("--casements",action="store_true",help="Check twelve additional rooms with REVIEW_CASEMENTS and REVIEW_SUNLIGHT enabled on High or Ultra.")
     args=p.parse_args()
     if args.pixels and not args.reference:
         p.error("--pixels needs a --reference directory")
@@ -206,6 +214,8 @@ if __name__ == "__main__":
     check(data,args.quality,args.all,args.fields,args.lamps or args.pixels=="lamps")
     if args.sunlight or args.dust or args.pixels=="dust":
         sunlight(args.dir, data, args.dust or args.pixels=="dust")
+    if args.casements:
+        sunlight(args.dir, data, True, CASEMENTS)
     if args.reference:
         before=measure(args.reference)
         if data.keys()!=before.keys() or any((v["route"],v["tick"],v["metrics"][:2])!=
