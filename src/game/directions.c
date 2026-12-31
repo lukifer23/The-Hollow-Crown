@@ -190,11 +190,14 @@ static bool withinReach(const Save *p, Point a, Point to) {
     float d = gap(a, to), part = d > .78f ? (d - .78f) / d : 0;
     return !part || gradeLine(p->area, a, (Point){a.x + (to.x - a.x) * part, a.z + (to.z - a.z) * part}, p->riding ? .51f : .34f, false);
 }
-static bool joinPath(const Game *g, Point point, Point other, bool start, int *u, int *v,
+static bool joinPath(const Game *g, GuidePath *t, Point point, Point other, bool start, int *u, int *v,
                      bool downhill, bool mindful) {
     const Save *p = &g->p;
     Footmap m = maps[p->area];
     int x = roundf(point.x * m.scale) - m.x, z = roundf(point.z * m.scale) - m.z;
+    // Right up against something there's no first step that's clear of it, so don't try them all
+    if (mindful && start && barred(g, point, berth(p) - .04f))
+        return false;
     float best = 1e5f;
     int limit = (downhill ? 20 : start ? 4 : p->area == FIELD ? 7 : 3) * m.scale;
     for (int r = 0; r <= limit; r++) {
@@ -206,12 +209,13 @@ static bool joinPath(const Game *g, Point point, Point other, bool start, int *u
                 float score = gap(a, point) + .22f * (gap(a, other) - gap(point, other));
                 if (score >= best)
                     continue;
+                if (mindful && (barred(g, a, berth(p)) || (start && !openLine(g, point, a, berth(p) - .04f))))
+                    continue;
+                t->felt += gap(a, point);
                 if (start && !gradeLine(p->area, point, a, p->riding ? .49f : .32f, downhill))
                     continue;
                 // Finish where there's a way to walk the rest, if there's anywhere like that
                 if (!start && !withinReach(p, a, point) && (score += 2) >= best)
-                    continue;
-                if (mindful && (barred(g, a, berth(p)) || (start && !openLine(g, point, a, berth(p) - .04f))))
                     continue;
                 best = score;
                 *u = x + i;
@@ -225,10 +229,10 @@ static bool joinPath(const Game *g, Point point, Point other, bool start, int *u
 
 // A glider can come to rest on a steep spur outside the reversible
 // graph. Allow a final descent to reach the reversible graph.
-static bool anchor(const Game *g, Point p, Point other, bool start, int *u, int *v, bool mindful) {
-    if (joinPath(g, p, other, start, u, v, false, mindful))
+static bool anchor(const Game *g, GuidePath *t, Point p, Point other, bool start, int *u, int *v, bool mindful) {
+    if (joinPath(g, t, p, other, start, u, v, false, mindful))
         return true;
-    return start && g->p.area == FIELD && joinPath(g, p, other, start, u, v, true, mindful);
+    return start && g->p.area == FIELD && joinPath(g, t, p, other, start, u, v, true, mindful);
 }
 
 // Keep the centres of traversable edges until a full, wider line of
@@ -278,12 +282,13 @@ static bool planPast(const Game *g, GuidePath *t, Point from, Point to, bool min
         return true;
     }
     int x = 0, z = 0, u = 0, v = 0;
-    if (!anchor(g, from, to, true, &x, &z, mindful) || !anchor(g, to, from, false, &u, &v, mindful))
+    if (!anchor(g, t, from, to, true, &x, &z, mindful) || !anchor(g, t, to, from, false, &u, &v, mindful))
         return false;
     return linkLeg(mindful ? g : NULL, t, from, x, z, u, v);
 }
 // Round whatever's there. When there's no way round, as if it weren't.
 static bool plan(const Game *g, GuidePath *t, Point from, Point to) {
+    t->felt = 0;
     return planPast(g, t, from, to, true) || planPast(g, t, from, to, false);
 }
 

@@ -2,7 +2,7 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.124 · Release Candidate Two](archive/releases/1.124.md). Long-Road-1.124.tar.gz. 93 stories, 76 jobs.
+**Released** [1.125 · Release Candidate Three](archive/releases/1.125.md). Long-Road-1.125.tar.gz. 93 stories, 76 jobs.
 
 **Next** [2.0](ROADMAP.md#the-final-forging), XII.c. Every row in [what has to be true](DEFINITIVE.md) needs its evidence. Nothing new goes in.
 
@@ -10,6 +10,7 @@
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.125** XII.d. In [directions.c](../src/game/directions.c) `felt` counts the metres of slope a plan tries. Ask the cheap question first, `barred` before `gradeLine`. Only a long run on a handheld showed this one.
 * **From 1.124** XII.b. [peace.py](../tests/peace.py) lists every fight the main story needs. [handover.py](../tests/handover.py) passes travelers between two versions and wants `build/handover` from each. Only `main` goes to GitHub.
 * **From 1.123** XII.a. [manual.py](../tools/manual.py) makes the booklet from the map table, so run it after changing `farStops`. Anything that includes a generated header needs a line in the Makefile, and [firstbuild.py](../tests/firstbuild.py) says which one’s missing.
 * **From 1.122** XI.d closed for what a script can see. The rest is [twelve questions](PLAYTESTING.md#twelve-things-we-cant-find-out-by-ourselves) for people, and nobody has answered one. `boom` in [motion.c](../src/game/motion.c) carries the view over anything under 1.95 m right behind you. `FIRSTS=1` makes `build/lives` print when each new thing first happened.
