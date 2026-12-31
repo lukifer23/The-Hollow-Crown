@@ -987,3 +987,24 @@ automatic 80-tick reveal. The game ignores commands during this interval.
   travel message or an overlapping action. The phone subsequently ran
   the installed build with the cover active. That build predates the
   warning fix. The manual launch had no frame trace.
+
+## Suspension and Metal memory
+
+* Running a long Metal replay and a second offscreen renderer together
+  on this Mac triggered GPU resource exhaustion. Repeated each workload
+  separately and bounded the command-line touch runner's Objective-C
+  temporaries to one frame. The [memory comparison](PERFORMANCE.md)
+  used three isolated runs of the cottage test. All ten saved images
+  matched byte for byte, including the title and both shoulder views.
+* With Metal validation enabled, the full host check passed. At the
+  cottage it dropped from 134,976 to 88,336 KiB of Metal allocations
+  and returned to 134,976 KiB. The test paused, discarded frame resources
+  twice, resumed and rendered at Balanced and Low before restoring High.
+  The original and restored 2034 × 1398 frames matched over 11,374,128
+  bytes. Save data, camera and game tick stayed unchanged.
+* The Release Duo simulator completed six trips to Settings and back in
+  43.470 s. All seven audio starts produced samples. The longest refill
+  interval during playback was 21.56 ms against 34.83 ms queued. Four
+  returns while pausing or paused exceeded that, peaking at 42.82 ms.
+  This exercise covers background release and resume. Neither a physical
+  iOS memory warning nor GPU allocation failure was forced.

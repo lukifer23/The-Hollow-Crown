@@ -480,6 +480,12 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     DFControlPlan plan = dfPlayLayout(full,safeLeft,safeTop,w,h,true);
     dfHostSetControlFrames(&plan);
 }
+void dfHostReleaseFrames(void) {
+    if (ready) dfDiscardTargets();
+}
+int dfHostGraphicsPressure(void) {
+    return ready && dfMetalMemoryPressure();
+}
 void dfHostPause(void) {
     if (paused) return;
     paused = true;

@@ -26,7 +26,11 @@ static Game *g;
 static const char *gallery;
 
 static void frameAt(double dt) {
-    dfHostFrame(dt, NULL, 0, 0);
+    // The app and replay runner have a pool per frame. Keep Metal's
+    // temporary descriptors from accumulating across an entire journey.
+    @autoreleasepool {
+        dfHostFrame(dt, NULL, 0, 0);
+    }
     if (*dfHostError()) fprintf(stderr, "Host error %s\n", dfHostError());
     assert(!*dfHostError());
 }
@@ -218,7 +222,9 @@ static void checkWardrobe(void) {
         int low = 0;
         for (int preset=1; preset<=3; ++preset) {
             dfHostConfigureDisplay(60,preset);
-            assert(dfGLBeginFrame(2034,1398,NULL) && dfMotionDraw(g,g));
+            @autoreleasepool {
+                assert(dfGLBeginFrame(2034,1398,NULL) && dfMotionDraw(g,g));
+            }
             dfGLDrain();
             assert(!*dfGLLastError() && appleDisplay.quality==preset);
             DFMetalMetrics frame = dfMetalMetrics();
@@ -523,7 +529,9 @@ static void sunlight(void) {
         int tick = (hours[i]-6)*60*MINUTE_TICKS;
         passTime(&room.p,(tick+DAY_TICKS-room.p.clock)%DAY_TICKS);
         assert(localMinute(&room.p)==hours[i]*60);
-        assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&room,g));
+        @autoreleasepool {
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&room,g));
+        }
         dfGLDrain();
         DFMetalMetrics m = dfMetalMetrics();
         assert(!m.skyDraws && !m.precipitation);
@@ -1640,6 +1648,50 @@ static void friendsAtLens(void) {
     fflush(stdout);
 }
 
+static void sameView(unsigned char *pixels,int w,int h) {
+    static Game sample;
+    sample=*g;
+    @autoreleasepool {
+        assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&sample,g));
+        assert(dfMetalReadBGRA(pixels,w,h));
+    }
+    assert(!dfHostGraphicsPressure());
+}
+
+static void restoreView(void) {
+    int w=appleDisplay.width,h=appleDisplay.height;
+    size_t bytes=(size_t)w*h*4;
+    unsigned char *before=malloc(bytes), *after=malloc(bytes);
+    assert(before && after);
+    Save save=g->p;
+    Camera camera=g->view;
+    int tick=g->tick;
+    int cap=appleDisplay.qualityCap;
+    sameView(before,w,h);
+    DFMetalMetrics warm=dfMetalMetrics();
+    dfHostPause();
+    dfHostReleaseFrames();
+    dfHostReleaseFrames();
+    unsigned trimmed=dfMetalMetrics().allocatedKiB;
+    assert(trimmed+bytes/1024<warm.allocatedKiB);
+    dfHostResume();
+    sameView(after,w,h);
+    assert(memcmp(before,after,bytes)==0);
+    for (int tier=1;tier>=0;--tier) {
+        dfHostConfigureDisplay(60,tier);
+        dfHostReleaseFrames();
+        sameView(after,w,h);
+        assert(appleDisplay.quality==tier && appleDisplay.sceneWidth<w && !dfMetalMetrics().shadowLevels);
+    }
+    dfHostConfigureDisplay(60,cap);
+    sameView(after,w,h);
+    assert(!memcmp(before,after,bytes));
+    assert(!memcmp(&g->p,&save,sizeof save) && !memcmp(&g->view,&camera,sizeof camera) && tick==g->tick);
+    printf("PASS frame memory, %s final depth, %u KiB to %u KiB to %u KiB, %zu identical bytes after pause and both lower tiers\n",
+           dfMetalTileDepth() ? "tile" : "private",warm.allocatedKiB,trimmed,dfMetalMetrics().allocatedKiB,bytes);
+    free(before);
+    free(after);
+}
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1671,6 +1723,7 @@ static void cottageDoor(void) {
     assert(right>.28f && fabsf(eye.y-g->view.y)>.4f);
     assert(!cameraBlocked(FIELD,eye.x,eye.z,eye.y-surface(FIELD,eye.x,eye.z)));
     saveFrame("porch-right");
+    restoreView();
     DFControlPlan regular=dfControlDefaults(space);
     dfHostSetControlFrames(&regular);
     draw();
@@ -1713,7 +1766,7 @@ static void restart(const char *dir) {
     }
     puts("PASS card unlock, missing resource, renderer restart and Scout reload");
 }
-int main(int argc, char **argv) {
+static int runChecks(int argc, char **argv) {
     bool field=argc==4 && !strcmp(argv[3],"--field");
     if (argc != 3 && !field) return 2;
     gallery = argv[2];
@@ -1749,4 +1802,8 @@ int main(int argc, char **argv) {
     verifyMeadow();
     puts("PASS touch navigation, inventory, map, notice board, settings, audio settings and save round trip");
     return 0;
+}
+
+int main(int argc, char **argv) {
+    @autoreleasepool { return runChecks(argc,argv); }
 }

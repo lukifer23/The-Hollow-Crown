@@ -60,6 +60,7 @@ static id<MTLTexture> defaultColor, defaultDepth;
 static char lastError[512];
 static int glReady;
 static bool debugDraws;
+static bool tileDepth, memoryPressure;
 static const char *rendererName = "Dawnforge Metal";
 
 static void fail(const char *fmt, ...) {
@@ -70,6 +71,16 @@ static void fail(const char *fmt, ...) {
     fprintf(stderr, "DFMetalGL: %s\n", lastError);
 }
 const char *dfGLLastError(void) { return lastError; }
+int dfMetalMemoryPressure(void) { return memoryPressure; }
+int dfMetalTileDepth(void) { return tileDepth; }
+static void commandFailure(id<MTLCommandBuffer> buffer) {
+    NSError *e=buffer.error;
+    if (e.code==MTLCommandBufferErrorOutOfMemory || e.code==MTLCommandBufferErrorMemoryless)
+        memoryPressure=true;
+    if (e.code==MTLCommandBufferErrorMemoryless) tileDepth=false;
+    fail("command buffer error: %s (%lu KiB allocated)",e.localizedDescription.UTF8String,
+         (unsigned long)(dev.currentAllocatedSize/1024));
+}
 const char *dfGLRendererName(void) { return rendererName; }
 void *dfGLDevice(void) { return (void *)dev; }
 
@@ -217,7 +228,7 @@ static void commitWait(void) {
         if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
 #endif
         if (c.status == MTLCommandBufferStatusError)
-            fail("command buffer error: %s", [[c.error localizedDescription] UTF8String]);
+            commandFailure(c);
         [c release];
     }
 }
@@ -236,6 +247,15 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
     if (mips)
         d.mipmapLevelCount = levels;
     d.usage = usage;
+    // The final pass clears depth, draws first-person hands and then the
+    // HUD. No subsequent pass samples that depth. Lighting still samples
+    // the separate private world depth and both shadow layers.
+    if (tileDepth && fmt==MTLPixelFormatDepth32Float && usage==MTLTextureUsageRenderTarget) {
+        d.storageMode=MTLStorageModeMemoryless;
+        id<MTLTexture> texture=[dev newTextureWithDescriptor:d];
+        if (texture) return texture;
+        tileDepth=false;
+    }
     d.storageMode = fmt == MTLPixelFormatDepth32Float ? MTLStorageModePrivate : MTLStorageModeShared;
     return [dev newTextureWithDescriptor:d];
 }
@@ -261,6 +281,7 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
     id<MTLBuffer> upload = [dev newBufferWithBytes:data length:height*row
                                           options:MTLResourceStorageModeShared];
     if (!texture || !upload) {
+        memoryPressure=true;
         [upload release];
         fail("Unable to allocate %s", name.UTF8String);
         return false;
@@ -349,7 +370,7 @@ static bool waitFor(Stream &s) {
     metrics.gpuFrame = s.profileFrame;
     if (ok && s.fence.GPUEndTime > s.fence.GPUStartTime)
         metrics.gpuMs = (s.fence.GPUEndTime - s.fence.GPUStartTime) * 1000.;
-    if (!ok) fail("GPU submission: %s", s.fence.error.localizedDescription.UTF8String);
+    if (!ok) commandFailure(s.fence);
     [s.fence release];
     s.fence = nil;
     return ok;
@@ -364,6 +385,7 @@ static id<MTLBuffer> reserveBytes(size_t bytes, size_t *offset) {
         size_t capacity = std::max(bytes, size_t(2 * 1024 * 1024));
         id<MTLBuffer> buf = [dev newBufferWithLength:capacity options:MTLResourceStorageModeShared];
         if (!buf) {
+            memoryPressure=true;
             fail("Could not allocate %zu Metal upload bytes", capacity);
             return nil;
         }
@@ -490,6 +512,7 @@ static bool prepareShadowMaps(unsigned size) {
         lightDepth[i].label = i == 0 ? @"Character shadows" : @"Landscape shadows";
         if (!lightDepth[i]) {
             fail("Unable to allocate %u-square shadow cascade %d",size,i);
+            memoryPressure=true;
             gError = GL_OUT_OF_MEMORY;
             releaseShadowMaps();
             return false;
@@ -740,6 +763,7 @@ int dfGLBeginFrame(int w, int h, void *layer) {
     auto depth = makeTexture(w, h, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
     if ((!displayLayer && !color) || !depth) {
         [color release]; [depth release];
+        memoryPressure=true;
         fail("Unable to allocate %dx%d surface", w, h);
         return 0;
     }
@@ -1023,6 +1047,7 @@ static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool 
                          (coverage || fmt == GL_LUMINANCE) ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm,
                          levels > 1, usage, levels);
     if (!t->tex) {
+        memoryPressure=true;
         fail("Could not allocate a %dx%d Metal texture",w,h);
         gError = GL_OUT_OF_MEMORY;
     }
@@ -1102,6 +1127,7 @@ void glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum usage
         buffer.metal = [dev newBufferWithLength:size options:MTLResourceStorageModeShared];
     }
     if (!buffer.metal) {
+        memoryPressure=true;
         fail("Unable to allocate %zu bytes of geometry", (size_t)size);
         gError = GL_OUT_OF_MEMORY;
         return;
@@ -1203,7 +1229,10 @@ void glRenderbufferStorage(GLenum target, GLenum fmt, GLsizei w, GLsizei h) {
         [gRbo[id].tex release];
     gRbo[id].tex = makeTexture(w, h, MTLPixelFormatDepth32Float, NO,
                                    MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
-    if (!gRbo[id].tex) gError = GL_OUT_OF_MEMORY;
+    if (!gRbo[id].tex) {
+        memoryPressure=true;
+        gError=GL_OUT_OF_MEMORY;
+    }
     gRbo[id].kind = 1;
 }
 void glFramebufferRenderbuffer(GLenum target, GLenum attachment, GLenum rbTarget, GLuint rb) {
@@ -1542,9 +1571,10 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
                                                           gClearColor[2], gClearColor[3]);
     if (depth) {
         rp.depthAttachment.texture = depth;
-        rp.depthAttachment.loadAction =
-            clearDepth ? MTLLoadActionClear : (gFboContent[gCurFbo] ? MTLLoadActionLoad : MTLLoadActionDontCare);
-        rp.depthAttachment.storeAction = MTLStoreActionStore;
+        bool temporary=depth.storageMode==MTLStorageModeMemoryless;
+        rp.depthAttachment.loadAction = clearDepth || temporary ? MTLLoadActionClear :
+            (gFboContent[gCurFbo] ? MTLLoadActionLoad : MTLLoadActionDontCare);
+        rp.depthAttachment.storeAction = temporary ? MTLStoreActionDontCare : MTLStoreActionStore;
         rp.depthAttachment.clearDepth = 1.0;
     }
     metrics.passes++;
@@ -2004,6 +2034,11 @@ int dfGLInit(void) {
     lastError[0] = 0;
     debugDraws = getenv("DFGL_DEBUG") != NULL;
     dev = MTLCreateSystemDefaultDevice();
+    memoryPressure=false;
+    tileDepth=false;
+#if !TARGET_OS_SIMULATOR
+    tileDepth=[dev supportsFamily:MTLGPUFamilyApple1] && !getenv("DF_PRIVATE_PRESENT_DEPTH");
+#endif
     if (!dev) {
         fail("no Metal device available");
         return 0;
@@ -2062,13 +2097,48 @@ int dfGLInit(void) {
     glReady = 1;
     return 1;
 }
-void dfGLShutdown(void) {
-    dfGLDrain();
+static void releaseStreams() {
     for (auto &s : streams) {
         for (auto buf : s.pages) [buf release];
         s.pages.clear();
         s.offset = s.page = 0;
     }
+}
+void dfMetalTrim(unsigned scene,unsigned depth) {
+    if (!glReady) return;
+    // Run between display callbacks on the rendering thread. Every
+    // upload page must be past its last use before releasing the rings.
+    dfGLDrain();
+    casters.clear();
+    plantRanges.clear();
+    figures={};
+    lightingWorld=compositePending=false;
+    worldSurface=worldDepth=nil;
+    releaseStreams();
+    releaseShadowMaps();
+    releaseAtmosphere();
+    [frameDrawable release];
+    frameDrawable=nil;
+    requestedDrawable=false;
+    displayLayer=nil;
+    [defaultDepth release];
+    [defaultColor release];
+    defaultDepth=defaultColor=nil;
+    if (scene && scene<MAX_TEX) {
+        [gTex[scene].tex release];
+        gTex[scene].tex=nil;
+    }
+    if (depth && depth<MAX_RBO) {
+        [gRbo[depth].tex release];
+        gRbo[depth].tex=nil;
+    }
+    memset(gFboContent,0,sizeof gFboContent);
+    if (gError==GL_OUT_OF_MEMORY) gError=GL_NO_ERROR;
+    memoryPressure=false;
+}
+void dfGLShutdown(void) {
+    dfGLDrain();
+    releaseStreams();
     [frameDrawable release];
     frameDrawable = nil;
     displayLayer = nil;

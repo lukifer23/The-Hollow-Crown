@@ -18,7 +18,8 @@
     BOOL _started, _interrupted, _fast, _audioWanted;
     dispatch_queue_t _audioSessionQueue;
     NSUInteger _audioGeneration;
-    CFTimeInterval _nextAudioCheck;
+    CFTimeInterval _nextAudioCheck, _restoreGraphicsAt;
+    int _memoryLimit;
     uint64_t _lastQueuedAudio;
     int _targetHz;
 }
@@ -148,11 +149,28 @@
     int maximum = (int)screen.maximumFramesPerSecond;
     if (!_fast && maximum > 60) maximum = 60;
     DFDisplayPlan plan = dfHostDisplayPlan(maximum, (int)process.thermalState, process.lowPowerModeEnabled);
+    if (_restoreGraphicsAt>0) {
+        plan.hz=MIN(60,plan.hz);
+        plan.qualityCap=MIN(_memoryLimit,plan.qualityCap);
+    }
     dfHostConfigureDisplay(plan.hz, plan.qualityCap);
     if (_targetHz != plan.hz) {
         _targetHz = plan.hz;
         _link.preferredFrameRateRange = CAFrameRateRangeMake(MIN(60,plan.hz),plan.hz,plan.hz);
     }
+}
+// Discard size-dependent surfaces between frames. A second warning
+// during recovery drops one more tier. User settings remain unchanged.
+- (void)reduceGraphicsMemory {
+    if (!_started) return;
+    _memoryLimit=_restoreGraphicsAt ? 0 : 1;
+    _restoreGraphicsAt=CACurrentMediaTime()+60;
+    dfHostReleaseFrames();
+    [self updateDisplayPlan];
+}
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    [self reduceGraphicsMemory];
 }
 // AVAudioSession can block during a Bluetooth or speaker route change.
 // Serialize its state changes away from UIKit. Only the main thread may
@@ -294,6 +312,10 @@
         dfHostSetSurfaceSize(size.width,size.height,ds.width,ds.height,layer.contentsScale,
                              insets.left,insets.right,insets.top,insets.bottom);
     }
+    if (_restoreGraphicsAt>0 && now>=_restoreGraphicsAt) {
+        _restoreGraphicsAt=0;
+        [self updateDisplayPlan];
+    }
     [self checkAudio:now];
     if (_controls.editingControls) {
         // UIKit owns the entire screen during layout changes. A covered
@@ -304,6 +326,7 @@
     }
     [_controls pollController];
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
+    if (dfHostGraphicsPressure()) [self reduceGraphicsMemory];
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];
     [_controls refreshControls];
     const char *err = dfHostError();
@@ -332,7 +355,10 @@
     (void)n;
     _link.paused = YES;
     [_controls cancelInput];
-    if (_started) dfHostPause();
+    if (_started) {
+        dfHostPause();
+        dfHostReleaseFrames();
+    }
     [self deactivateAudio];
 }
 - (void)enterForeground:(NSNotification *)n {

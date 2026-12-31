@@ -11,6 +11,9 @@ IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
 build/ios-host/%.o: %.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
+build/ios-host/ios/Tests/TouchChecks.o: ios/Tests/TouchChecks.m tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
 build/ios-host/DFEffects.o: ios/Rendering/DFEffects.cpp ios/Rendering/DFLighting.h ios/Rendering/DFEffects.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
@@ -21,7 +24,7 @@ build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFL
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@
-build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o build/ios-host/tests/mesh.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
+build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/TouchChecks.o build/ios-host/tests/mesh.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
 build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
 	$(CC) $(OPT) $^ -o $@

@@ -42,6 +42,8 @@ not collect a device trace. The app container was
 empty before seeding Scout. Both slot-three banks matched the host files
 on readback. The traveler in slot one now has two banks as well. Keep all
 of them when updating the app. Do not reinstall by deleting the app.
+Backgrounding now releases transient Metal resources. Check the picture
+after returning to an active fight and after switching display sizes.
 The six-cycle audio test now separates refills during pause from playback.
 Listen on the Duo for gaps when returning to the game or changing routes.
 Do not use simulator timings for the phone's GPU or thermal budget.

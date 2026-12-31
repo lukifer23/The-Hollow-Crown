@@ -48,6 +48,11 @@ typedef struct {
 } DFMetalMetrics;
 DFMetalMetrics dfMetalMetrics(void);
 void dfGLDrain(void);
+// Trim only recreatable frame resources. World geometry and textures
+// stay resident and keep their stable identifiers.
+void dfMetalTrim(unsigned scene,unsigned depth);
+int dfMetalMemoryPressure(void);
+int dfMetalTileDepth(void);
 #ifdef DF_REPLAY_AUDIT
 // Only the offscreen host owns a readable surface at drawable resolution.
 int dfMetalReadBGRA(void *out, int width, int height);

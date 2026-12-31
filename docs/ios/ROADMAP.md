@@ -50,7 +50,8 @@ Keep all code, validation and release notes on `ios/duo`.
    companion tricks and eight instrument lessons have larger targets
    and end-to-end input checks. Continue with personal ledgers,
    workstations and smaller activities.
-   Repeat sustained playback after the graphics changes.
+   Repeat sustained playback after the graphics changes. Verify the new
+   frame release and temporary limits under memory pressure on the Duo.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).

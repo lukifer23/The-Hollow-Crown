@@ -361,3 +361,22 @@ on High and 2.110 to 2.151 ms on Ultra. Peak Metal storage grew by
 reports `rigs`, `actor_triangles`, `mesh_kib` and `rig_bytes` for
 this batch. Use these counters to investigate first encounters or
 crowded views on the phone. They exclude separately drawn equipment.
+
+## Cover depth and suspended frames
+
+On the Mac, a 2034 × 1398 final depth texture accounted for 11,392 KiB.
+The cottage exit test measured 142,208 KiB of Metal allocations with
+private depth and 130,816 KiB with depth on the tile. Releasing transient
+frame resources left 84,176 KiB in both cases. This comparison includes
+the host's offscreen color texture. The phone uses a drawable.
+
+| Offscreen field run with Metal validation | Peak footprint | Peak resident |
+|---|---:|---:|
+| Original test and private depth | 632.2 MiB | 408.7 MiB |
+| Per-frame autorelease, recovery checks and private depth | 393.9 MiB | 170.5 MiB |
+| Same test with tile depth | 366.9 MiB | 170.5 MiB |
+
+These are single-run Mac process readings from `/usr/bin/time -l`. The
+large difference in resident memory comes from draining Objective-C
+temporaries in the command-line test. UIKit already cycles autorelease
+pools. Use the Metal allocation difference to compare the two depth modes.

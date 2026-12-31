@@ -132,6 +132,9 @@ void osierSteps(const Game *g, float t);
 void roadLens(const Game *g);
 void capture(const char *name);
 void shutdownGL(void);
+#if defined(__APPLE__)
+void dfDiscardTargets(void);
+#endif
 void scene(Game *g);
 Color gemTint(int mark);
 void firstArms(const Game *g);

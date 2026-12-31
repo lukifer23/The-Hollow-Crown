@@ -18,6 +18,8 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
 // pending input; resume resets timing so no backlog is simulated.
 int dfHostStartAudio(void);
 void dfHostPause(void);
+void dfHostReleaseFrames(void);
+int dfHostGraphicsPressure(void);
 void dfHostResume(void);
 // Current logical presentation area (640x480) and drawable geometry for
 // overlays/layout. Updated by the view controller.

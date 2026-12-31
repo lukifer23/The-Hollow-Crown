@@ -133,6 +133,12 @@ static void forgetDepth(void) {
     if (forget)
         forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
 }
+#if defined(__APPLE__)
+void dfDiscardTargets(void) {
+    dfMetalTrim(view,depth);
+    width=height=0;
+}
+#endif
 static void resize(int w, int h) {
     height = h;
     texture(&view, w, h, GL_RGBA, NULL);
@@ -150,8 +156,14 @@ static void resize(int w, int h) {
         if (CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE && !GetError())
             break;
         if (!fine) {
+#if defined(__APPLE__)
+            // A failed allocation can be retried with a smaller surface.
+            width=height=0;
+            return;
+#else
             fprintf(stderr, "Unsupported RGBA + depth16 at %d\n", w);
             exit(2);
+#endif
         }
         coarse = true;
     }
@@ -417,6 +429,9 @@ bool renderer(const Game *start) {
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(resolution[start->opt.res], resolution[start->opt.res] * 3 / 4);
+#if defined(__APPLE__)
+    if (!width) return false;
+#endif
     startLap("paint");
     if (!firstScenery(start))
         return false;
@@ -1609,6 +1624,9 @@ bool frame(Game *g) {
         return false;
     if (w != width || h != height)
         resize(w, h);
+#if defined(__APPLE__)
+    if (!width) return false;
+#endif
     nv = printCount = woodcutCount = 0;
     clearStills();
 #if defined(__APPLE__)

@@ -654,3 +654,21 @@ two full sweeps and delivers one onset per game tick in arrival order.
 Cancelling touches, leaving the page and losing focus discard pending
 input. Tune selection is presentation state. The game still decides
 when a lesson finishes, an instrument is earned or the crowd dances.
+
+## Frame memory
+
+The final Metal pass clears depth before drawing hands, effects and the HUD.
+On Apple GPUs it can keep that depth on the tile and discard it at the end
+of the encoder. World depth stays available for lighting and reflections.
+Both shadow maps must also survive their own render passes. The simulator,
+other GPU families and the `DF_PRIVATE_PRESENT_DEPTH=1` comparison use a
+private texture for final depth. A failed tile allocation or a memoryless
+command error also selects private depth.
+
+On background entry, finish submitted work and let go of the frame surfaces,
+transient upload pages, shadow maps and sky textures. Retain the resident
+country meshes and art. Rebuild from the current game state on return.
+A memory warning or a GPU memory failure also limits the next minute to
+60 Hz and Balanced quality, then Low if it happens again within that minute.
+A lower player or thermal setting still wins. The temporary limits never
+change the stored options.
