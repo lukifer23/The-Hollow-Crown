@@ -1638,3 +1638,33 @@ rolls started in 16.7 ms and spent no arrow. The Brass keeper test
 recorded 1,224 playable frames with two 1024² maps and local lights.
 The audio report found continued playback in seven resumed sessions
 across 23 simulator traces.
+
+## Shadows from local lights in all interiors
+
+The December 31 replay reached 122 distinct interiors across 176
+routes. On High and Ultra every arrival used both the floor field and
+the eight-band lamp volume. All six repeats at the same simulation tick
+matched on Ultra in each room, 732 comparisons in total. Balanced used
+the floor field alone. Low bound neither field. Both smaller presets
+passed 732 warmed draws each.
+
+To reproduce the High pass, render a baseline at 117f570f into
+`build/prelamps` with the same camera, scale and arrivals. Run the
+following from the iOS worktree with the lamp changes.
+
+```sh
+REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_QUALITY=2 REVIEW_SCALE=3 \
+REVIEW_INSETS=279,0,0,60 REVIEW_DIR=build/lamps REVIEW_BENCH=36 \
+REVIEW_SUNLIGHT=1 MTL_DEBUG_LAYER=1 DF_REPORT_ROOMS=1 \
+./tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py build/lamps --all --fields \
+  --lamps --quality 2 --sunlight --dust --reference build/prelamps --pixels lamps
+```
+
+All floor allocations matched the baseline. Shadows darkened
+20,031,529 pixels across 91 first views, including 6,139,295 by
+at least six channel levels. None brightened. The remaining 31
+views matched exactly. For the Ultra stability run use a fresh
+directory, `REVIEW_QUALITY=3 REVIEW_STABILITY=1` and `--quality 3`
+without the baseline arguments. The [lamp comparisons](gallery/README.md#shadows-from-room-lights)
+show the Low Crypt and Boat House at the same tick.

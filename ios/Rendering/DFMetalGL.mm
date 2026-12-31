@@ -492,7 +492,7 @@ static void drawPlants(id<MTLRenderCommandEncoder> encoder, const MeadowRange &r
                       indexBuffer:form.indices indexBufferOffset:0 instanceCount:range.count*layers];
 }
 static DFLighting frameLight;
-static unsigned floorField;
+static unsigned floorField, roomBlockers;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
 static bool layeredShadows;
@@ -617,9 +617,11 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     worldSurface = gTex[gFbo[gCurFbo].colorTex].tex;
     const DFRoomShade &field=env->roomShade;
     floorField=env->quality>0 ? field.texture : 0;
-    metrics.floorBytes=floorField ? field.bytes : 0;
+    roomBlockers=env->quality>=2 ? field.blockers : 0;
+    metrics.floorBytes=floorField ? field.bytes-field.blockerBytes : 0;
+    metrics.blockerBytes=roomBlockers ? field.blockerBytes : 0;
     frameLight.grade={};
-    frameLight.floorField={field.scaleX,field.scaleZ,floorField ? .41f : 0.f,0};
+    frameLight.floorField={field.scaleX,field.scaleZ,floorField ? .41f : 0.f,roomBlockers ? field.bias : 0.f};
     const float s = sinf(env->yaw), c = cosf(env->yaw);
     const float sp = sinf(env->pitch), cp = cosf(env->pitch);
     simd_float3 eye = {env->x,env->y,env->z};
@@ -1193,7 +1195,7 @@ static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool 
 // Use an immutable R8 texture for each room, independent of whichever
 // atlas is bound by the previous draw. The existing texture table handles
 // lifetime and the shutdown path, including aborted entries.
-unsigned dfMetalRoomShade(const unsigned char *field,int w,int h) {
+unsigned dfMetalRoomShade(const unsigned char *field,int w,int h,int blockers) {
     GLuint name=0;
     glGenTextures(1,&name);
     if (!name) return 0;
@@ -1203,7 +1205,7 @@ unsigned dfMetalRoomShade(const unsigned char *field,int w,int h) {
         glDeleteTextures(1,&name);
         return 0;
     }
-    t->tex.label=@"Room floor visibility";
+    t->tex.label=blockers ? @"Obstructions between fixtures and surfaces" : @"Room floor visibility";
     [t->tex replaceRegion:MTLRegionMake2D(0,0,w,h) mipmapLevel:0 withBytes:field bytesPerRow:w];
     metrics.uploadBytes+=w*h;
     return name;
@@ -1948,6 +1950,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:4];
         [enc setFragmentTexture:frameLight.local.z ? (ridges ? ridges : ground) : strata atIndex:5];
         [enc setFragmentTexture:floorField ? gTex[floorField].tex : ground atIndex:6];
+        [enc setFragmentTexture:roomBlockers ? gTex[roomBlockers].tex : ground atIndex:7];
         [enc setFragmentSamplerState:materialSampler atIndex:4];
         for (int i=0; i<DFShadowLevels; ++i)
             [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];

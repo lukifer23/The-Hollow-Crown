@@ -1290,8 +1290,51 @@ static inline float localVisibility(float2 uv, float distance, float3 delta,
     return 1-.82*shade;
 }
 
+// The camera depth test can see moving limbs and doors, but loses a
+// chair or column behind the eye. Test the same light segment against
+// the room's stationary surfaces. Each height layer is independently
+// filtered in XZ, then interpolated through height above the local floor.
+static inline float roomBlock(float3 p, float2 shape, texture2d<half> field,
+                              constant DFLighting &s) {
+    float height=p.y-clamp(dot(p.xz,s.grade.xy)+s.grade.z,0.f,s.grade.w);
+    float z=(height-.083)*(100.f/float(DFRoomSliceCm))-.5;
+    float2 uv=p.xz*s.floorField.xy+.5;
+    if (z<=-1. || z>=DFRoomLevels || any(uv<0.) || any(uv>1.)) return 0.;
+    // One gather returns all eight height bands in four adjacent columns.
+    // The first pair spans y+1 and the last pair y, in reverse order.
+    constexpr sampler nearest(coord::normalized,address::clamp_to_edge,filter::nearest);
+    ushort4 bits=ushort4(field.gather(nearest,uv)*255.h+.5h);
+    ushort layer=ushort(clamp(floor(z),0.f,float(DFRoomLevels-1)));
+    ushort4 slab=bits>>layer;
+    half4 low=half4(slab&1);
+    half4 high=half4((slab>>1)&1);
+    half4 coverage=mix(low,high,half(saturate(z-float(layer))));
+    half2 f=half2(fract(uv*shape-.5));
+    half2 pair=mix(coverage.wx,coverage.zy,f.x);
+    return float(mix(pair.x,pair.y,f.y))*saturate(z+1.);
+}
+static inline float roomLamp(float3 p,float3 n,float3 delta,float d2,
+                             texture2d<half> field,constant DFLighting &s) {
+    if (d2<.16) return 1.;
+    float2 shape=float2(field.get_width(),field.get_height());
+    // Start in front of the receiving surface and stop short of the
+    // wick, particularly for lights inside glass or a wrought cage.
+    float bias=s.floorField.w;
+    float3 start=p+bias*n;
+    float3 span=delta-bias*n;
+    float reach=saturate((length(span)-.37)*1.81);
+    if (reach<=0.) return 1.;
+    int count=s.detail.x>2 ? 5 : 3;
+    float3 step=span/float(count+1);
+    float block=0.;
+    for (int i=1;i<=count;++i)
+        block=max(block,roomBlock(start+step*float(i),shape,field,s));
+    return 1.-.81*reach*smoothstep(.075,.92,block);
+}
+
 static inline float3 bounce(float3 color, float3 p, float3 normal, float2 uv,
-                            float distance, depth2d<float> depth, constant DFLighting &s, float4 sheen) {
+                            float distance, depth2d<float> depth, texture2d<half> field,
+                            constant DFLighting &s, float4 sheen) {
     float3 energy = 0, shine = 0;
     for (int i=0; i<int(s.local.x); ++i) {
         DFLocalLight light = s.lights[i];
@@ -1319,6 +1362,14 @@ static inline float3 bounce(float3 color, float3 p, float3 normal, float2 uv,
         if (s.detail.x>=2 && max(exposure,gleam)>.012) {
             float open = localVisibility(uv,distance,delta,light.tint.w,
                                          rsqrt(light.center.w),depth,s);
+            // The strongest extra obstruction is bounded by the .19
+            // indirect floor in roomLamp. Avoid a volume trace when it
+            // cannot change any channel by even one level in the target.
+            if (s.floorField.w>0.) {
+                float3 bound=((.077+color*.96)*exposure+gleam)*light.tint.rgb;
+                if (max(bound.r,max(bound.g,bound.b))*(open-.19)>1./255.)
+                    open=min(open,roomLamp(p,normal,delta,d2,field,s));
+            }
             exposure *= open;
             gleam *= open;
         }
@@ -1600,7 +1651,7 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
                         depth2d<float> depth [[texture(1)]], depth2d<float> west [[texture(2)]],
                         depth2d<float> east [[texture(3)]], texture2d<half> clouds [[texture(4)]],
                         texture2d<half> ridges [[texture(5)]], sampler tile [[sampler(4)]],
-                        texture2d<half> field [[texture(6)]],
+                        texture2d<half> field [[texture(6)]], texture2d<half> blockers [[texture(7)]],
                         sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 size = float2(depth.get_width(),depth.get_height());
     float2 uv = (floor(in.uv*size)+.5)/size;
@@ -1635,7 +1686,7 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     }
     graded = shelterLight(graded,p,n,view,west,east,s);
     if (s.local.x>0)
-        graded = bounce(graded,p,n,uv,distance,depth,s,sheen);
+        graded = bounce(graded,p,n,uv,distance,depth,blockers,s,sheen);
     return half4(mix(color,half3(graded),source.a),1);
 }
 
@@ -1793,7 +1844,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
                           depth2d<float> landscape [[texture(3)]],
                           texture2d<half> fields [[texture(4)]], sampler tile [[sampler(4)]],
                           texture2d<half> strata [[texture(5)]],
-                          texture2d<half> field [[texture(6)]],
+                          texture2d<half> field [[texture(6)]], texture2d<half> blockers [[texture(7)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 uv = in.uv;
     half4 source = half4(scene.sample(smp,uv,level(0)));
@@ -1897,7 +1948,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
         }
         if (s.local.x > 0)
-            graded = bounce(graded,p,n,pixelCenter,distance,depth,s,sheen);
+            graded = bounce(graded,p,n,pixelCenter,distance,depth,blockers,s,sheen);
         if (s.sky.w>0 && distance>5.) {
             float fog = saturate(s.weather.x*.52+s.weather.y*.92+s.ambience.z*.41+s.weather.z*.36);
             float low = 1.-smoothstep(.0,12.,p.y-s.eye.y);

@@ -18,7 +18,7 @@ unsigned dfMetalChartSheet(int index);
 unsigned dfMetalWorldSheet(void);
 unsigned dfMetalNightSheet(void);
 enum { DFPortraitStudio=1, DFKeepsakeStudio=2 };
-unsigned dfMetalRoomShade(const unsigned char *field,int width,int height);
+unsigned dfMetalRoomShade(const unsigned char *field,int width,int height,int blockers);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;
@@ -47,7 +47,7 @@ int dfGLBeginFrame(int width, int height, void *metalLayer);
 void dfGLUseDrawable(void *drawable);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
-    unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB, floorBytes;
+    unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB, floorBytes, blockerBytes;
     unsigned boughs, boughTriangles;
     unsigned localLights, particles, windowDust, shadowLevels, plants, plantDraws, precipitation;
     unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;

@@ -2663,13 +2663,17 @@ static bool show(Game *g, int tick, const char *name, bool save) {
                 h ? h->textured : 0,h ? h->windows : 0,h ? h->lamps : 0,
                 h ? h->roof : 0,h ? h->extent : 0);
         DFRoomShade field=dfActiveRoomShade(g->p.area);
-        if (!field.texture || field.bytes<=0 || field.bytes>65536 ||
-            m.floorBytes!=(appleDisplay.quality ? (unsigned)field.bytes : 0u)) {
+        int floor=field.bytes-field.blockerBytes;
+        if (!field.texture || !field.blockers || floor<=0 || field.blockerBytes<=0 ||
+            field.bytes>DFRoomFieldLimit || field.bytes%256 ||
+            m.floorBytes!=(appleDisplay.quality ? (unsigned)floor : 0u) ||
+            m.blockerBytes!=(rich ? (unsigned)field.blockerBytes : 0u)) {
             fprintf(stderr,"Room %d has an invalid visibility field, %u of %d bytes\n",
                     g->p.area,m.floorBytes,field.bytes);
             return false;
         }
-        fprintf(report,"V\t%u\t%d\n",m.floorBytes,field.bytes);
+        fprintf(report,"V\t%u\t%d\n",m.floorBytes,floor);
+        fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
         if (!rich || !m.figureTriangles || m.figureTriangles%4 || m.figureStoreKiB>16384 ||

@@ -138,6 +138,13 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 
 ## Interior checks
 
+Compare the [lamp shadows](gallery/README.md#shadows-from-room-lights)
+in the Low Crypt, Hushwater and the Treasure Cellar on High. Walk
+sideways with your eye on the edge of the light. The fixed occluder
+survives a pan and the moving traveler retains contact shading.
+These are also the three tightest rooms in the cache. Keep the floor
+and lamp resources together on every eviction and return trip.
+
 Look through the Drowned Choir toward the glass, then turn across the
 galley stairs. Check that the specks only catch the light crossing the
 window beams. Check the dark room again near midnight. Use the

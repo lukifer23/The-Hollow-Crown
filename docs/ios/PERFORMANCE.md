@@ -639,3 +639,31 @@ High and 8–193 at Ultra. The shader then applied frame, scene and
 shadow occlusion. Only a subset of the submitted points can be visible.
 The [comparison](VALIDATION.md#december-31--dust-in-the-window-light)
 also checks the rendered pixels.
+
+### Offscreen obstructions between lights and surfaces
+
+During room construction the renderer clips stationary faces against
+eight height bands 40 cm apart above the walkable floor. Each texel
+packs one bit per band. The height bands follow the ramps and allow
+a gap under a bench. High and Ultra trace three or five positions
+between a bright lamp and its receiver, including the reflected lamp.
+One Metal gather at each position retrieves the adjacent columns. The
+shader interpolates the visibility in three dimensions and combines it
+with the existing camera-depth test. A single lamp whose largest
+possible change is below 1/255 skips the additional trace.
+
+The first attempt doubled the floor allocation and reduced the floor
+resolution in three rooms. Packing the bands preserved all 122 original
+sizes. Each lamp volume costs 2,304 to 9,216 bytes, median 6,400. The
+nine pinned rooms grew by 24 KiB. The largest cached mesh with both
+fields was 720,662 bytes in the Low Crypt. The cap remains 720,896
+bytes and all four on-demand slots share the same 2 MiB. Construction
+of 115 on-demand rooms including revisits took a median 0.86 ms and
+p95 1.75 ms on the Mac, up from 0.52 ms and 1.26 ms.
+
+At 2034 × 1398 on High, the initial 3,904 warmed draws across 122 first
+visits took 1.844 ms median GPU time and 2.811 ms p95. The final pass
+used 4,392 warmed draws and took 1.985 ms median and 2.965 ms p95.
+Peak Metal allocation increased from 131.8 to 132.0 MiB. Ultra used
+2.617 ms median, 4.111 ms p95 and 143.6 MiB. The Mac also ran simulator
+journeys. Long physical sessions in these rooms remain to be measured.

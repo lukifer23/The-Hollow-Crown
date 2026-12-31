@@ -28,6 +28,7 @@ static void dispose(Mesh *m) {
     DeleteBuffers(1, &m->order);
 #if defined(__APPLE__)
     if (m->floor.texture) glDeleteTextures(1,&m->floor.texture);
+    if (m->floor.blockers) glDeleteTextures(1,&m->floor.blockers);
 #endif
     *m = (Mesh){0};
 }
@@ -122,6 +123,7 @@ static bool carve(Mesh *m, int area, bool fixed) {
         return false;
     }
     if (m->floor.texture) glDeleteTextures(1,&m->floor.texture);
+    if (m->floor.blockers) glDeleteTextures(1,&m->floor.blockers);
     m->floor=field;
     bytes+=field.bytes;
 #endif

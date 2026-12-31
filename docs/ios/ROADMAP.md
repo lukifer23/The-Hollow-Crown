@@ -55,6 +55,9 @@ Keep all code, validation and release notes on `ios/duo`.
    the 176 journeys. The interior check captures 122 distinct first
    playable views. Check the soft floor shading around chair legs and
    columns at Balanced through Ultra, including after room eviction.
+   A second field now accounts for stationary objects between lamps
+   and their receivers, including furniture outside the frame. Sweep the
+   camera past the Low Crypt waybell and the Boat House workbench.
    The six raised rooms now follow their actual ramps. Check the
    reflected lamps on slate, wood and marble in motion on the phone
    at High and Ultra, especially when descending Rain Stair.

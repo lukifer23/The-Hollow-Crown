@@ -50,7 +50,10 @@ def compare_pixels(directory, reference, rows, mode):
             if after.size != before.size:
                 raise ValueError(f"Capture dimensions changed in {file}")
             w, h = after.size
-            diff = ImageChops.difference(after.convert("RGB"), before.convert("RGB"))
+            current, old = after.convert("RGB"), before.convert("RGB")
+            diff = ImageChops.difference(current, old)
+            if mode == "lamps" and ImageChops.subtract(current, old).getbbox():
+                problems.append(f"{file} gained brightness in a lamp obstruction test")
         red, green, blue = diff.split()
         strongest = ImageChops.lighter(red, ImageChops.lighter(green, blue))
         hist = strongest.histogram()
@@ -65,6 +68,8 @@ def compare_pixels(directory, reference, rows, mode):
         peak = max(peak, strongest.getextrema()[1])
         if mode == "exact" and count:
             problems.append(f"{file} changed {count} pixels")
+        if mode == "lamps" and area in (3, 19) and high==0:
+            problems.append(f"{file} lost the shadows behind the furniture")
         if mode == "dust":
             if not row["windows"] and count:
                 problems.append(f"{file} changed {count} pixels without a window projection")
@@ -129,7 +134,7 @@ def performance(rows):
           f"GPU median {median(gpu):.3f}, p95 {p95:.3f} ms, Metal peak {max(memory)/1024:.1f} MiB.")
 
 
-def check(rows, quality, all_rooms, fields=False):
+def check(rows, quality, all_rooms, fields=False, lamps=False):
     if all_rooms and len(rows)!=122:
         raise ValueError(f"Expected 122 unique rooms, found {len(rows)}")
     issues = []
@@ -142,6 +147,12 @@ def check(rows, quality, all_rooms, fields=False):
                 why.append(f"invalid visibility field, {size} bytes")
             if quality is not None and f.get("floorActive") != (size if quality else 0):
                 why.append(f"unexpected visibility sampling at quality {quality}")
+        if lamps or "wallBytes" in f:
+            size = f.get("wallBytes",0)
+            if not 0 < size <= 96*96 or size%256:
+                why.append(f"invalid lamp volume, {size} bytes")
+            if quality is not None and f.get("wallActive") != (size if quality>=2 else 0):
+                why.append(f"unexpected lamp sampling at quality {quality}")
         if f["detail"]<16 or f["flat"]>.84 or f["luma"]<8 or f["luma"]>241:
             why.append(f"{f['detail']}/32 tiles, flat {f['flat']:.2f}, luma {f['luma']:.1f}")
         if quality is not None:
@@ -167,6 +178,11 @@ def check(rows, quality, all_rooms, fields=False):
         active = sum(bool(f.get("floorActive")) for f in rows.values())
         print(f"Visibility fields {len(fields)}, {active} active. "
               f"Range {min(fields)} to {max(fields)} bytes, median {median(fields):.0f}.")
+    volumes = [f["wallBytes"] for f in rows.values() if "wallBytes" in f]
+    if volumes:
+        active = sum(bool(f.get("wallActive")) for f in rows.values())
+        print(f"Lamp volumes {len(volumes)}, {active} active. "
+              f"Range {min(volumes)} to {max(volumes)} bytes, median {median(volumes):.0f}.")
     performance(rows)
     if issues:
         raise SystemExit("Interior checks failed\n" + "\n".join(issues))
@@ -178,15 +194,16 @@ if __name__ == "__main__":
     p.add_argument("--all",action="store_true")
     p.add_argument("--quality",type=int,choices=range(4))
     p.add_argument("--reference",type=Path)
-    p.add_argument("--pixels",choices=("floor","dust","exact"),help="Check floor reflections, isolate window dust or compare exact RGB.")
+    p.add_argument("--pixels",choices=("floor","dust","lamps","exact"),help="Isolate floor, window dust or lamp changes, or compare exact RGB.")
     p.add_argument("--fields",action="store_true",help="Require a validated geometry visibility field for every interior.")
+    p.add_argument("--lamps",action="store_true",help="Require all eight lamp blocker layers for every interior.")
     p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
     p.add_argument("--dust",action="store_true",help="Require daylight particles and a dark night in the six window checks.")
     args=p.parse_args()
     if args.pixels and not args.reference:
         p.error("--pixels needs a --reference directory")
     data=measure(args.dir)
-    check(data,args.quality,args.all,args.fields)
+    check(data,args.quality,args.all,args.fields,args.lamps or args.pixels=="lamps")
     if args.sunlight or args.dust or args.pixels=="dust":
         sunlight(args.dir, data, args.dust or args.pixels=="dust")
     if args.reference:
@@ -194,6 +211,9 @@ if __name__ == "__main__":
         if data.keys()!=before.keys() or any((v["route"],v["tick"],v["metrics"][:2])!=
                  (before[k]["route"],before[k]["tick"],before[k]["metrics"][:2]) for k,v in data.items()):
             raise ValueError("Routes, times or scene sizes differ")
+        if args.pixels=="lamps" and any(r.get("floorBytes")!=before[a].get("floorBytes")
+                                         for a,r in data.items()):
+            raise ValueError("The lamp change altered the floor field dimensions")
         delta=[r["luma"]-before[a]["luma"] for a,r in data.items()]
         print(f"Median luma difference {median(delta):+.1f} / 255. Reference timings follow.")
         performance(before)

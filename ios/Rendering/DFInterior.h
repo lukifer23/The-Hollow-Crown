@@ -2,6 +2,9 @@
 // Shared with the Metal uniform layout. Keep SIMD types out of the
 // room builders, whose vector names include single-letter identifiers.
 enum { DFPaneLimit=4 };
+// Layout shared by the room rasterizer, the lamp shader and the replay audit.
+enum { DFRoomLevels=8, DFRoomSliceCm=40, DFRoomEdge=256, DFBlockerEdge=96,
+       DFRoomFieldLimit=DFRoomEdge*DFRoomEdge+DFBlockerEdge*DFBlockerEdge };
 
 #if !defined(__METAL_VERSION__)
 #ifdef __cplusplus
@@ -32,9 +35,9 @@ typedef struct {
 } DFInterior;
 
 typedef struct {
-    unsigned texture;
-    int bytes;
-    float scaleX,scaleZ;
+    unsigned texture, blockers;
+    int bytes, blockerBytes;
+    float scaleX,scaleZ,bias;
 } DFRoomShade;
 
 DFRoomShade dfBakeRoomShade(int area, int budget);

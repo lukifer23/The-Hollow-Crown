@@ -54,6 +54,8 @@ def frames(path):
             elif values[0] == "D":
                 row["textures"], row["windows"], row["lamps"] = map(int,values[1:4])
                 row["roof"], row["extent"] = map(float,values[4:])
+            elif values[0] == "WALL":
+                row["wallActive"], row["wallBytes"] = map(int,values[1:])
             elif values[0] == "V":
                 row["floorActive"], row["floorBytes"] = map(int,values[1:])
             elif values[0] == "K":

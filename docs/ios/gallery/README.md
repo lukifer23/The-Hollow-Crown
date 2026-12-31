@@ -654,3 +654,14 @@ dragged to a weapon. The selected item has a check mark.
 | [![Scout’s open Gear controls](sim-compact-field-equipment.jpg)](sim-compact-field-equipment.jpg) | [![The four earned weapons](sim-compact-four-earned-weapons.jpg)](sim-compact-four-earned-weapons.jpg) |
 | After sliding to the maul | The clue inside the rock |
 | [![Bell maul at the river](sim-compact-maul-at-the-river.jpg)](sim-compact-maul-at-the-river.jpg) | [![First Number Nine clue](sim-compact-inside-the-rock.jpg)](sim-compact-inside-the-rock.jpg) |
+
+## Shadows from room lights
+
+December 31, High on the Metal host. Each row uses the same save,
+clock, entrance and camera position. Look to the right of the waybell
+in the Low Crypt and beneath the workbench in the Boat House.
+
+| Camera depth and floor shading | With the room geometry between the light and the surface |
+|---|---|
+| [![Low Crypt before](metal-lamps-low-crypt-before.jpg)](metal-lamps-low-crypt-before.jpg) | [![Low Crypt after](metal-lamps-low-crypt-after.jpg)](metal-lamps-low-crypt-after.jpg) |
+| [![Boat House before](metal-lamps-boat-house-before.jpg)](metal-lamps-boat-house-before.jpg) | [![Boat House after](metal-lamps-boat-house-after.jpg)](metal-lamps-boat-house-after.jpg) |
