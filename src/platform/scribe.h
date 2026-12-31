@@ -11,5 +11,5 @@
 // clear first, and so does everything a player asks for by hand.
 bool openDesk(void);
 void saveSoon(Game *g);   // In place of finishSave
-void collectSave(Game *g); // Each tick. Hears how the last one went
+bool collectSave(Game *g); // Each tick. True when there was news of the last one
 void closeDesk(Game *g);  // Wait for the last page, then go home

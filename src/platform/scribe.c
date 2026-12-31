@@ -52,12 +52,11 @@ static void hear(Game *g) {
     saveWritten(g, &desk.copy, 1, desk.ok);
 }
 
-void collectSave(Game *g) {
-    if (!desk.busy)
-        return;
-    if (!desk.dry && SDL_SemTryWait(desk.written))
-        return;
+bool collectSave(Game *g) {
+    if (!desk.busy || (!desk.dry && SDL_SemTryWait(desk.written)))
+        return false;
     hear(g);
+    return true;
 }
 
 void saveSoon(Game *g) {
