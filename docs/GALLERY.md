@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The long road home](gallery/roadhome.md) | The needle goes round your pond, and Claude can be stroked at midnight. |
 | [A long walk](gallery/longwalk.md) | The view sees a wall coming, and a tune takes a rest. |
 | [Everything Together](gallery/jarround.md) | Penny has a job. |
 | [A Life Remembered](gallery/mylife.md) | The book has been paying attention. |
