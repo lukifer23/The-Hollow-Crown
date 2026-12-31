@@ -721,6 +721,29 @@ static void woven(V m, float r, float h, Color c, bool handle) {
         limb((V){m.x + r * cosf(a), m.y + h + r * 1.1f * sinf(a), m.z}, (V){m.x + r * cosf(b), m.y + h + r * 1.1f * sinf(b), m.z}, .022f, .022f, 4, shade(c, .8f));
     }
 }
+// A face on paper, pinned up. The nose is always the same nose.
+static void pinnedFace(const Face *f, float u, float y, float lean, Color paper, Color hair, Color skin, Color line, bool plaits) {
+#define ON(a, b, d) upon(f, u + (a) - lean * (b), y + (b) + lean * (a), d)
+    quad(ON(-.32f, 0, .02f), ON(.32f, 0, .02f), ON(.32f, .84f, .05f), ON(-.32f, .84f, .05f), paper);
+    quad(ON(.32f, 0, .02f), ON(.32f, 0, .005f), ON(.32f, .84f, .005f), ON(.32f, .84f, .05f), shade(paper, .7f));
+    ball(ON(0, .8f, .06f), .035f, 0xc4574a);
+    for (int k = -1; k <= 1; k += 2) {
+        if (plaits)
+            for (int i = 0; i < 3; i++)
+                limb(ON(.19f * k + .015f * i * k, .4f - .09f * i, .04f), ON(.2f * k + .015f * i * k, .33f - .09f * i, .045f), .045f, .03f, 5, hair);
+        else
+            limb(ON(.16f * k, .42f, .04f), ON(.2f * k, .22f, .045f), .06f, .035f, 5, hair);
+    }
+    limb(ON(0, .46f, .035f), ON(0, .46f, .06f), .21f, .2f, 11, hair);
+    limb(ON(0, .42f, .05f), ON(0, .42f, .075f), .17f, .16f, 11, skin);
+    for (int k = -1; k <= 1; k += 2)
+        limb(ON(.06f * k, .46f, .07f), ON(.06f * k, .46f, .082f), .02f, .018f, 6, line);
+    limb(ON(0, .43f, .075f), ON(.035f, .385f, .11f), .018f, .03f, 5, shade(skin, .84f)); // This one
+    for (int i = -1; i <= 1; i++)
+        limb(ON(.03f * i - .02f, .325f + .012f * i * i, .078f), ON(.03f * i + .02f, .325f + .012f * i * i, .078f), .009f, .009f, 3, line);
+    limb(ON(0, .05f, .035f), ON(0, .24f, .05f), .2f, .08f, 8, line);
+#undef ON
+}
 static void tinRoom(void) {
     Face north = inside(NORTH_WALL, W, D), east = inside(EAST_WALL, W, D), west = inside(WEST_WALL, W, D);
     static const Color cane[] = {0xd9a45a, 0xc48a48, 0xe8c078, 0xb07a44, 0xd0b070};
@@ -750,6 +773,9 @@ static void tinRoom(void) {
     }
     pane(&east, -.4f, 0xd9705a);
     pane(&west, -2.6f, 0xd9705a);
+    pinnedFace(&north, -1.15f, 1.7f, .03f, 0xead7ac, 0xd8d4d0, complexions[teaselLook.skin], 0x6b4a3a, false); // Etta, and the first basket she let Teasel finish
+    ledge(&north, -2.05f, 1.72f, .4f, OAK);
+    woven(upon(&north, -2.05f, 1.78f, .19f), .2f, .22f, 0xb98a5c, true);
     chair((V){1.9f, 0, 1.5f}, 0xe8b04c);
     box3(4.9f, 0, 3.5f, .7f, 1, .55f, 0x4a4456); // A stove, with a kettle
     box3(4.9f, .3f, 2.93f, .34f, .3f, .03f, 0xffa04a);
@@ -913,6 +939,9 @@ static void overTheKitchen(void) {
         quad((V){1.1f, .046f, .2f + .3f * i}, (V){1.7f, .046f, .2f + .3f * i}, (V){1.7f, .046f, .44f + .3f * i}, (V){1.1f, .046f, .44f + .3f * i}, shade(0x8a98a4, .7f + .07f * i));
     for (int k = -1; k <= 1; k += 2)
         box3(.6f * k, .05f, 1.2f, .035f, .015f, 1.25f, OAKDARK);
+    // Nell sat next to Rue at school. Rue at six, and Little Rue at six. Look at the noses
+    pinnedFace(&north, -4.3f, 1.55f, -.03f, 0xe2cfa2, 0x6a4a3c, blend(complexions[rueLook.skin], 0xe2cfa2, .35f), 0x4a3028, true);
+    pinnedFace(&north, -5.15f, 1.6f, .05f, 0xfbf6e8, hairDyes[rueLook.hair], complexions[rueLook.skin], 0x3f3a6a, true);
     slab(&west, 1, 1.72f, .02f, 2.1f, .16f, .06f, HONEYPINE); // Seven hooks, and one more
     for (int k = 0; k <= WISHES; k++) {
         float u = -.75f + .5f * k, y = k < WISHES ? 1.8f : 2.2f;
