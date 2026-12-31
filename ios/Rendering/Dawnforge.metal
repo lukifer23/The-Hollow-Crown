@@ -626,15 +626,21 @@ vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
     float fog;
     float4 position=dfPlace(v.position,u,fog);
     float3 tint=mix(dfLit(float4(v.tint,v.material),u),u.fog.rgb,fog);
-    return {position,float4(tint,v.material),float4(v.uv,(1-fog)*rig.detail,0.f),
-            uint2(v.textureKind,rig.coverage)};
+    // An extended wing can reach the lens while its owner is still
+    // beside the traveler. Interpolate depth over the actual bent wing.
+    float coverage=rig.clearance>0 ? position.w/rig.clearance : 2.f;
+    return {position,float4(tint,v.material),float4(v.uv,(1-fog)*rig.detail,coverage),
+            uint2(v.textureKind,rig.coverage|(rig.clearance>0 ? 32u : 0u))};
 }
 
 fragment half4 figureF(FigureFrag in [[stage_in]],
                        texture2d<half> yarn [[texture(3)]],sampler tile [[sampler(3)]]) {
-    if (in.kind.y<16) {
+    if (in.kind.y!=16) {
         float2 p=in.position.xy;
-        if (float(in.kind.y)<pairP(p)*4+pairP(p*.5)+.5) discard_fragment();
+        float coverage=float(in.kind.y&31u);
+        if (in.kind.y&32u)
+            coverage*=smoothstep(.50f,1.f,in.coord.interpolate_at_center().w);
+        if (coverage<pairP(p)*4+pairP(p*.5)+.5) discard_fragment();
     }
     uint dye=in.kind.x;
     half ink=0;

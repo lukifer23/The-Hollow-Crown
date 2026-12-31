@@ -20,7 +20,16 @@ static Vertex crossing[3*12288];
 typedef struct { int first, last, level; } ScreenFace;
 static ScreenFace faces[COUNT(prints)/FIELD_FACE_POINTS];
 static int screenVertices, faceRanges;
-void dfClothClear(void) { count = screenVertices = faceRanges = 0; }
+#ifdef DF_REPLAY_AUDIT
+static int visibility[PETS];
+int dfFriendVisibility(int pet) { return visibility[pet]; }
+#endif
+void dfClothClear(void) {
+    count = screenVertices = faceRanges = 0;
+#ifdef DF_REPLAY_AUDIT
+    for (int i=0;i<PETS;++i) visibility[i]=-1;
+#endif
+}
 
 DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
     DFSight s = {nv,count,printCount,16,dfFigureCheckpoint()};
@@ -45,6 +54,41 @@ DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
     float cover=near*high*center;
     s.level=(int)(16.5f-16*cover*cover*(3-2*cover));
     return s;
+}
+DFSight dfFriendBegin(void) { return (DFSight){nv,count,printCount,16,dfFigureCheckpoint()}; }
+void dfFriendEnd(DFSight s,const Game *g,V center,float radius,float wing) {
+    if (g->page!=PLAY) return;
+    V high={center.x,center.y+radius,center.z};
+    s.level=dfSightBegin(g,high,radius).level;
+    float dx=center.x-eye.x, dy=center.y-eye.y, dz=center.z-eye.z;
+    float range=sqrtf(dx*dx+dy*dy+dz*dz);
+    // A small companion can pass underneath the camera. Use the actual
+    // height of its body instead of cutting a cylinder out of the floor.
+    float opacity=clamp((range-radius-.23f)/(.32f+radius*.6f),0,1);
+    // First-person hands share this volume. A low wing can reach the
+    // bow before the body reaches the center of the view.
+    if (g->opt.firstPerson && wing>0)
+        opacity*=clamp((range-.77f-wing)/(.28f+wing*.39f),0,1);
+    float focus=g->opt.firstPerson ? 1 : g->view.aim;
+    if (focus>0) {
+        float along=dx*sinf(yaw)+dz*cosf(yaw);
+        float across=dx*cosf(yaw)-dz*sinf(yaw);
+        float above=along*sinf(pitch)+dy*cosf(pitch);
+        float front=along*cosf(pitch)-dy*sinf(pitch);
+        // Keep free aim clear as the pet crosses the line of fire.
+        float overlap=clamp((radius+.27f-dist(across,above))/.45f,0,1);
+        float near=clamp((6-front)*.66f,0,1)*clamp((front+radius)/.42f,0,1);
+        opacity*=1-focus*near*overlap;
+    }
+    int visible=(int)(16*opacity*opacity*(3-2*opacity)+.5f);
+    if (s.level>visible) s.level=visible;
+#ifdef DF_REPLAY_AUDIT
+    visibility[wing>0 ? BELLWING : HARE]=s.level;
+#endif
+    // The tips of a beating wing can pass through the near plane even
+    // when their owner is fully visible. Only fade those fragments.
+    if (wing>0 && range<2+wing*3.8f) dfFigureClearance(s.figure,.85f+wing*.72f);
+    dfSightEnd(s);
 }
 static void screen(Vertex *source,int n,int level) {
     for (int i=0;i<n;++i) {

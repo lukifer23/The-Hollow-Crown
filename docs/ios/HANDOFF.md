@@ -120,6 +120,8 @@ lift to fire. Check Shoot and Cast separately, then switch weapons in Gear
 and check the Attack symbol. Both the hold and the drag begin on the
 button. The simulator suite checks the resulting movement and arrow flight
 in the game frame log. Try simultaneous steering and aim on the Duo.
+Run `tools/ios/check.sh --field` to repeat the focused bow, cottage,
+first-person and companion tests with a temporary earned save.
 
 ## Character detail
 

@@ -4,6 +4,7 @@
 #include "friends.h"
 #if defined(__APPLE__)
 #include "DFPanels.h"
+#include "DFSight.h"
 #endif
 
 bool visiting(const Game *g) {
@@ -43,20 +44,38 @@ void partyMembers(Game *g) {
     for (int k = 0; k < PETS; k++) {
         const Buddy *b = g->party.pet + k;
         float d = dist(b->x - eye.x, b->z - eye.z);
+#if defined(__APPLE__)
+        float size=k==BELLWING ? cinderSize(&g->p) : REED_SIZE;
+        float span=k==BELLWING ? fmaxf(1.32f,2.76f*size) : 1.32f;
+        if (!b->active || d>32 || !inView(b->x,b->z,span)) continue;
+#else
         // A full wing can pass through the eye even when the body is
         // outside the lens. Include its span in the first-person cut.
         float near = k == BELLWING && g->opt.firstPerson ? 2.43f * (cinderGrown(&g->p) ? 1.5f : 1) : cinderGrown(&g->p) ? 1.7f : 1.173f;
         if (!b->active || d < near || d > 32 || !inView(b->x, b->z, 1.32f))
             continue;
+#endif
         float y = surface(g->p.area, b->x, b->z);
         if (k == HARE) {
             contact(g->p.area, b->x, b->z, .31, .379, 170);
+#if defined(__APPLE__)
+            DFSight sight=dfFriendBegin();
+#endif
             trailHare(b, g->p.area, y, t, showing(g, RABBIT_PLACE));
+#if defined(__APPLE__)
+            dfFriendEnd(sight,g,(V){b->x,y+.38f*size,b->z},.35f*size,0);
+#endif
         } else {
             bool bell = g->p.area == FIELD && !following(&g->p, k);
             if (!bell)
                 contact(g->p.area, b->x, b->z, .95f * cinderSize(&g->p), .76f * cinderSize(&g->p), 99);
+#if defined(__APPLE__)
+            DFSight sight=dfFriendBegin();
+#endif
             trailDrake(b, g->p.area, y, t, cinderSize(&g->p), bell, showing(g, BELLWING_PLACE));
+#if defined(__APPLE__)
+            dfFriendEnd(sight,g,transform(drakeSaddle(),(V){0,.84f,0}),.75f*size,size);
+#endif
             if (canLight(&g->p) && day < .62f) // Lesson three
                 glowPool(g->p.area, b->x, b->z, 2.6f, (int)(150 * clamp((.62f - day) * 5, 0, 1)), 0xffcf7a);
         }

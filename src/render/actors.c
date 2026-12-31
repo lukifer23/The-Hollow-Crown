@@ -187,6 +187,27 @@ static bool eyesOnly;    // And somebody big needs a bit more room
 static void diamond(float x, float y, float z, Color c) {
     if (heartToHeart && dist(eye.x - x, eye.z - z) < (eyesOnly ? 9 : 5))
         return;
+#if defined(__APPLE__)
+    float mid=y+.31f, horizontal=(x-eye.x)*sinf(yaw)+(z-eye.z)*cosf(yaw);
+    float depth=horizontal*cosf(pitch)-(mid-eye.y)*sinf(pitch);
+    float s=dfMarkerScale(depth,lensScale);
+    if (s<=0) return;
+    // Light the two sides of a narrow bevel separately. Keep the
+    // center fixed so the cue stays anchored to the site.
+    V top={x,mid+s*.31f,z}, low={x,mid-s*.31f,z};
+    V v[4]={{x+.193f*s,mid,z},{x,mid,z+.193f*s},
+            {x-.193f*s,mid,z},{x,mid,z-.193f*s}};
+    V rim[4];
+    for (int i=0;i<4;++i)
+        rim[i]=(V){x+(v[i].x-x)*.88f,mid+.058f*s,z+(v[i].z-z)*.88f};
+    for (int i=0;i<4;++i) {
+        int j=(i+1)%4;
+        float light=.92f+.28f*cosf(i*PI*.5f+yaw-.4f);
+        tri(rim[i],rim[j],top,shade(c,light+.18f));
+        quad(v[i],v[j],rim[j],rim[i],shade(c,light+.46f));
+        tri(v[i],v[j],low,shade(c,light-.18f));
+    }
+#else
     V top = {x, y + .62f, z}, low = {x, y, z};
     for (int i = 0; i < 4; i++) { // Eight sides and no more. There can be sixteen of these in view.
         float a = i * PI / 2, b = a + PI / 2;
@@ -195,6 +216,7 @@ static void diamond(float x, float y, float z, Color c) {
         tri(p, q, top, shade(c, lit + .1f));
         tri(p, q, low, shade(c, lit - .1f));
     }
+#endif
 }
 void goalMarker(float x, float y, float z, Color c) {
     diamond(x, y, z, c);

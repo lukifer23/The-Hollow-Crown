@@ -545,3 +545,14 @@ actual windup, contact, recovery, counter, bow and parry state.
 combat cues. The status readout includes the current cue. The simulator
 traces include speed, heading, pitch, guard and parry ticks, evasion,
 bow tension and counts of the traveler's arrows and spells.
+
+## Companions near the camera
+
+The sight test compares an animal's height and projected position with
+the camera and the traveler's shoulders. A hare under the lens can remain
+visible. The drake uses its animated back joint, so hovering and settling
+change the clearance. Its wings also have their own depth test in the
+Metal fragment shader. A wingtip close to the lens fades before the rest
+of the wing. First person reserves space for the bow and both hands.
+Near site markers keep their center but taper with projected depth and
+zoom. Their two bevels remain legible at the smaller size.

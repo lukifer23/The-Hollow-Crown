@@ -12,4 +12,5 @@ void dfFigureEnd(void);
 bool dfFigureModel(const Rig *rig,const Model *model);
 int dfFigureCheckpoint(void);
 void dfFigureCoverage(int first,int level);
+void dfFigureClearance(int first,float depth);
 int dfFigureSubmit(void);

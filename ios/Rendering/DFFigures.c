@@ -151,6 +151,7 @@ void dfFigureBegin(const Rig *r,V at,unsigned kind) {
     }
     p->coverage=16;
     p->kind=kind;
+    p->clearance=0;
     p->detail=clamp((reach-sqrtf(distance2))/(reach*.32f),0,1);
 }
 void dfFigureShape(unsigned kind) { shape=kind; }
@@ -172,6 +173,9 @@ bool dfFigureModel(const Rig *r,const Model *m) {
 int dfFigureCheckpoint(void) { return rigs; }
 void dfFigureCoverage(int first,int level) {
     for (int i=first;i<rigs;++i) poses[i].coverage=level;
+}
+void dfFigureClearance(int first,float depth) {
+    for (int i=first;i<rigs;++i) poses[i].clearance=depth;
 }
 int dfFigureSubmit(void) {
     if (!used) return 0;

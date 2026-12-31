@@ -329,3 +329,11 @@ The shot is still nocked in all three views. Each JPEG is 1356 pixels wide.
 | iPhone 13 mini | Duo | iPad mini |
 |---|---|---|
 | [![Compact](sim-compact-bow-hold.jpg)](sim-compact-bow-hold.jpg) | [![Duo](sim-duo-bow-hold.jpg)](sim-duo-bow-hold.jpg) | [![Tablet](sim-tablet-bow-hold.jpg)](sim-tablet-bow-hold.jpg) |
+
+The release shows Cinder on the left, Reed on the path and the blue
+marker near the bottom-right corner. The second view uses the same Scout
+journey in first person with the camera turned back toward the cottage.
+
+| Duo simulator after release | Offscreen Metal, first person |
+|---|---|
+| [![Release](sim-duo-aimed-release.jpg)](sim-duo-aimed-release.jpg) | [![First person](metal-first-draw.jpg)](metal-first-draw.jpg) |

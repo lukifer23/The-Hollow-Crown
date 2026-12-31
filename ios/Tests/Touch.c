@@ -17,6 +17,7 @@
 #include <sys/file.h>
 #include <unistd.h>
 #include "art.h"
+#include "DFSight.h"
 
 void meshChecks(void);
 bool writeFrame(const char *directory, const char *name, unsigned char *pixels, int width, int height);
@@ -1441,6 +1442,21 @@ static void checkUnlocked(const char *dir) {
     assert(close(fd) == 0);
 }
 
+static void checkMarkers(void) {
+    for (int lens=5;lens<=28;++lens) {
+        float zoom=lens*.1f, prior=0;
+        for (int i=1;i<3600;++i) {
+            float depth=i*.01f;
+            float s=dfMarkerScale(depth,zoom);
+            assert(s>=prior-.00001f && s<=1);
+            assert(.62f*.90665f*zoom*s/depth<.08f);
+            prior=s;
+        }
+        assert(prior==1);
+    }
+    puts("PASS near marker height at 24 focal lengths");
+}
+
 static void bowAndShield(void) {
     assert(g->p.weapon && !g->attack && !g->cool && !g->dodge);
     DFPlayState s=dfHostPlayState();
@@ -1503,6 +1519,81 @@ static void bowAndShield(void) {
     puts("PASS aimed full draw, one charged arrow on release, parry, moving guard and recovery");
 }
 
+static void toggleView(void) {
+    bool before=g->opt.firstPerson;
+    action(START);
+    assert(g->page==PAUSE);
+    chooseRow(TOUCH_ROW,4,A);
+    assert(g->page==OPTIONS);
+    dfHostScroll(0,12);
+    for (int i=0;i<10;++i) draw();
+    chooseRow(TOUCH_ROW,12,RIGHT);
+    assert(!!g->opt.firstPerson!=before);
+    activate(B);
+    chooseRow(TOUCH_ROW,0,A);
+    assert(g->page==PLAY);
+}
+
+// Use the same taps and drags in both camera modes with both earned
+// companions. Finish with a sprint across the path in both directions.
+static void friendsAtLens(void) {
+    assert(g->party.pet[HARE].active && g->party.pet[BELLWING].active);
+    int seen[PETS]={0}, transitions[PETS]={0}, close[PETS]={0};
+    int lowest[PETS]={16,16};
+    float nearest[PETS]={100,100};
+    dfHostSetSurfaceSize(678,466,1017,699,1.5,93,0,0,20);
+    for (int i=0;i<480;++i) {
+        if (i==265) dfTouchSetHeld(0);
+        if (i==305) toggleView();
+        if (i==325) dfTouchSetHeld(DF_DRAW_CHORD);
+        if (i==415) {
+            dfTouchSetHeld(SPRINT);
+            dfTouchSetMove(-1,0);
+        }
+        if (i==445) dfTouchSetMove(1,0);
+        if (i==473) {
+            dfTouchSetHeld(0);
+            dfTouchSetMove(0,0);
+        }
+        if (i==76) dfTouchSetHeld(DF_DRAW_CHORD);
+        float step=.016f+.006f*g->opt.speed;
+        float turn=i<415 ? .041f : i<445 ? -.094f : .083f;
+        dfTouchAddLook(turn/(drawing(g) ? step*.54f : step),0);
+        draw();
+        assert(g->page==PLAY);
+        for (int pet=0;pet<PETS;++pet) {
+            const Buddy *b=g->party.pet+pet;
+            int level=dfFriendVisibility(pet);
+            if (level<0) continue;
+            assert(level<=16);
+            seen[pet]++;
+            float distance=dist(b->x-eye.x,b->z-eye.z);
+            if (distance<nearest[pet]) nearest[pet]=distance;
+            if (distance<1.173f) ++close[pet];
+            if (level<lowest[pet]) {
+                if (level<12 && lowest[pet]>=12) saveFrame(pet==HARE ? "reed-cross" : "cinder-cross");
+                lowest[pet]=level;
+            }
+            if (level>0 && level<16) {
+                transitions[pet]++;
+            }
+        }
+        if (i==180) saveFrame("party-aim");
+        if (i==362) saveFrame("party-first");
+        if (i==432) saveFrame("party-retreat");
+    }
+    toggleView();
+    for (int k=0;k<PETS;++k) {
+        printf("Pet %d in view %d, nearest %.3f m, inside %.3f m %d, partial %d, min %d\n",
+               k,seen[k],nearest[k],1.173,close[k],transitions[k],lowest[k]);
+        assert(seen[k]>100 && close[k]>0);
+    }
+    assert(lowest[BELLWING]==0 && transitions[BELLWING]>0 && transitions[BELLWING]<60);
+    assert(lowest[HARE]==16);
+    puts("PASS companion orbit, armed first-person aim and sprint across the lens");
+    fflush(stdout);
+}
+
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1538,6 +1629,7 @@ static void cottageDoor(void) {
     assert(g->view.arm >= 3.6f && fabsf(eye.y-g->view.y) < .001f);
     saveFrame("outside");
     bowAndShield();
+    friendsAtLens();
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
 }
 static void restart(const char *dir) {
@@ -1564,9 +1656,11 @@ static void restart(const char *dir) {
     puts("PASS card unlock, missing resource, renderer restart and Scout reload");
 }
 int main(int argc, char **argv) {
-    if (argc != 3) return 2;
+    bool field=argc==4 && !strcmp(argv[3],"--field");
+    if (argc != 3 && !field) return 2;
     gallery = argv[2];
     layoutChecks();
+    checkMarkers();
     if (!dfHostStart(argv[1],"ios/Generated/DawnforgeData")) {
         fprintf(stderr, "Cannot initialize test host %s\n", dfHostError());
         return 3;
@@ -1578,6 +1672,12 @@ int main(int argc, char **argv) {
     draw();
     saveFrame("title");
     tap(142,288);
+    if (field) {
+        cottageDoor();
+        dfGLDrain();
+        dfHostStop();
+        return 0;
+    }
     navigation();
     village();
     controls();

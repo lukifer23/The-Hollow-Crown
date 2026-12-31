@@ -20,7 +20,8 @@ struct DFFigurePose {
     DFFigureBone bones[DFFigureBones];
     uchar4 colors[DFFigureDyes];
     float detail;
-    uint coverage, kind, reserved;
+    uint coverage, kind;
+    float clearance;
 };
 struct DFFigureBlock { uint first; ushort rig; uchar count, shape; };
 #else
@@ -37,7 +38,8 @@ typedef struct {
     float bones[DFFigureBones][12];
     uint8_t colors[DFFigureDyes][4];
     float detail;
-    uint32_t coverage, kind, reserved;
+    uint32_t coverage, kind;
+    float clearance;
 } DFFigurePose;
 typedef struct { uint32_t first; uint16_t rig; uint8_t count, shape; } DFFigureBlock;
 #ifdef __cplusplus

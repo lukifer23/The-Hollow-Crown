@@ -795,3 +795,21 @@ That journey passed in 103.299 seconds.
 * The [held-bow images](gallery/README.md) came from the corresponding
   simulators during the drag. The test presses one finger at a time.
   Simultaneous two-thumb handling remains a physical check.
+
+## Lens clearance on the cottage path
+
+`MTL_DEBUG_LAYER=1 tools/ios/check.sh --field` uses a newly earned
+homestead save. It opens the cottage door, draws, aims, fires, guards,
+dodges and shoots again. A 480-frame check turns the camera, changes
+to first person via Pause and Settings, turns while aiming, sprints
+across both pets and restores the original view. The full check uses
+the same route. Both passed. The hare stayed solid while passing
+underneath the camera at 0.467 m horizontal separation. The drake
+reached 0.576 m and passed through 16 partially covered frames and
+a full fade. Marker height passed 3,599 depths at 24 focal lengths.
+
+The compact High Metal replay of the combat controls passed the strict
+audit on 176 routes, 129,855 screens and 418,982 action probes, with
+8,079 hold and release checks. The 1,487 alternate input observations,
+45 timed screens and ten reel releases are advisory. A follow-up replay
+of `hammer weave hunt` verified the separate field and workshop wording.
