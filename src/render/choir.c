@@ -103,7 +103,8 @@ static void shell(void) {
         box3(0, -1.9f, 17.35f * k, 14, 13, .35f, shade(CHOIRSTONE, k > 0 ? .92f : 1.04f));
         // Old tide lines. Nobody has ever needed a ladder longer than this.
         for (int i = 0; i < 3; i++)
-            box3(13.98f * k, .5f + .42f * i, 0, .03f, .07f, 17, i ? shade(WATERLINE, .8f) : WATERLINE);
+            box3(13.94f * k, .5f + .42f * i, 0, .03f, .07f, 17, // Clear of the proudest stones
+                  i ? shade(WATERLINE, .8f) : WATERLINE);
         box3(13.9f * k, 8.6f, 0, .14f, .2f, 17, RIB);
         const Bond old = {CHOIRSTONE, WATERLINE, 0x7d7688, 1.5f, 0};
         Face long_ = inside(k > 0 ? EAST_WALL : WEST_WALL, 14, 17), end = inside(k > 0 ? NORTH_WALL : SOUTH_WALL, 14, 17);
