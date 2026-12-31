@@ -262,11 +262,19 @@ static void showTrace(const Game *g, Point at, float passed) {
     rect(398, 134, 199, 6, 0x3e516c, 255);
     if (x > 399)
         rect(398, 134, x - 398, 6, TEAL, 255);
-    rect(x - 4, 130, 9, 14, GOLD, 255);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        rect(x-9,127,19,20,INK,255);
+        rect(x-6,130,13,14,GOLD,255);
+        touchCell(389,115,217,44,TOUCH_TRACE,10,0);
+        touchName("Route progress");
+    } else
+#endif
+        rect(x - 4, 130, 9, 14, GOLD, 255);
     if (d->stop == d->lastStop)
         label(391, 159, 0, GOLD, "End of the path");
     else {
-        Point next = tracePoint(g, d->stop + 1);
+        Point next = tracePoint(g, (int)d->stop + 1);
         label(391, 159, 0, TEAL, "Next stretch   %s", bearing(at, next));
     }
     int sight = -1;
@@ -293,6 +301,16 @@ static void showTrace(const Game *g, Point at, float passed) {
                       : "Go back to choose this route.",
                   391, 205, 214, CREAM);
     rect(391, 293, 217, 1, SELECTED, 255);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchButton(391,304,106,48,"Previous",LEFT);
+        touchButton(502,304,106,48,"Next",RIGHT);
+        touchButton(391,359,106,48,"Start",UP);
+        touchButton(502,359,106,48,"End",DOWN);
+        label(-320,427,0,GOLD,"L1 / R1   Zoom        B   Back to map");
+        return;
+    }
+#endif
     label(391, 309, 0, GOLD, "Left / Right   Step");
     label(391, 341, 0, CREAM, "Up   Start");
     label(391, 373, 0, CREAM, "Down   End");
@@ -552,7 +570,7 @@ void atlasView(Game *g) {
         label(391, 27, 0, TEAL, "%d / %d flags saved", used, MAP_FLAGS);
     atlasWindow(28, 61, 352, left, high, span);
 #if defined(__APPLE__)
-    if (TOUCH_UI && d->mode == MOVE_CURSOR) {
+    if (TOUCH_UI && (d->mode == MOVE_CURSOR || tracing)) {
         appleDisplay.atlas.left = left;
         appleDisplay.atlas.top = high;
         appleDisplay.atlas.scale = v.scale;

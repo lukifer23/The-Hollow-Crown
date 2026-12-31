@@ -271,3 +271,18 @@ earlier pending simulator checks.
   shutdown and a failed load, then repeated renderer startup, Scout
   reload and teardown twice. Metal API validation and all 334
   gameplay, migration and failure checks passed.
+
+## 2026-12-31 UTC · route inspection and tablet
+
+* The first iPad mini (A17 Pro) run caught a portrait-coordinate swipe
+  in a landscape scene. The simulator runner now sets the physical
+  orientation before launch. The three Release tests then passed in
+  167.290 seconds, including the two Settings swipes, work and notices.
+* The route test enters Trace route from Waypoints, drags the progress
+  indicator to an intermediate percentage, steps through the route and
+  verifies zero and 100 percent. The host also taps a point halfway
+  along the underlying path, checks the discrete stops, backs out and
+  checks player, zoom and cursor positions. All 334 host routes and
+  checks still pass, including the existing flags test.
+* See the [tablet gallery](gallery/README.md#tablet). The iPad test
+  covers full-screen landscape only.

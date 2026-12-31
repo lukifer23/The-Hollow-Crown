@@ -61,6 +61,8 @@ int dfHostReadout(int kind, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostPress(double x, double y);
+int dfHostScrub(int hit, double x);
+int dfHostTracePercent(int hit);
 int dfHostReelStart(int hit, double x, double *cursor, double *span);
 void dfHostScroll(int horizontal, int steps);
 void dfHostZoom(int steps);

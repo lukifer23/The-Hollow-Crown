@@ -73,3 +73,10 @@ These High captures use the same Mac runner, resolution and JPEG scale.
 iPhone 13 mini simulator on iOS 27.3. [Travel](sim-compact-brindlewick.jpg)
 and [expanded Gear](sim-compact-camera-and-gear.jpg) show the distance
 to the bell clear of the wrapped controls.
+
+## Tablet
+
+The iPad mini simulator shows [travel](sim-tablet-brindlewick.jpg)
+and [route inspection](sim-tablet-route-inspection.jpg). The route is
+drawn from the actual guide. Its gold cursor is between the start and
+the first stop.

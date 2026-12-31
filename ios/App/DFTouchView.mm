@@ -5,7 +5,7 @@
 
 // Track each finger by identity. Button presses never turn into camera moves,
 // and a drag through a button never activates it.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
@@ -23,6 +23,21 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @end
 @implementation DFMenuElement
 - (BOOL)accessibilityActivate { return self.activate ? self.activate() : NO; }
+@end
+
+@interface DFRouteElement : DFMenuElement
+@end
+@implementation DFRouteElement
+- (NSString *)accessibilityValue {
+    int percent = dfHostTracePercent(self.menuIndex+1);
+    return percent >= 0 ? [NSString stringWithFormat:@"%d%%",percent] : nil;
+}
+- (void)accessibilityIncrement {
+    if (dfHostTracePercent(self.menuIndex+1) >= 0) dfHostScroll(1,1);
+}
+- (void)accessibilityDecrement {
+    if (dfHostTracePercent(self.menuIndex+1) >= 0) dfHostScroll(1,-1);
+}
 @end
 
 static UIColor *ink(CGFloat alpha) {
@@ -116,13 +131,19 @@ static UIColor *mint(void) {
     int context = _layout.context;
     for (int i=0; dfHostMenuItem(i, &item); ++i) {
         if (!*item.name) continue;
-        DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
+        BOOL route = dfHostTracePercent(i+1)>=0;
+        DFMenuElement *element = route ? [[DFRouteElement alloc] initWithAccessibilityContainer:self] :
+                                        [[DFMenuElement alloc] initWithAccessibilityContainer:self];
         element.menuIndex = i;
         NSString *name = [NSString stringWithUTF8String:item.name];
         element.accessibilityLabel = name;
         element.accessibilityIdentifier = [@"crown." stringByAppendingString:name];
-        element.accessibilityTraits = UIAccessibilityTraitButton;
+        element.accessibilityTraits = route ? UIAccessibilityTraitAdjustable : UIAccessibilityTraitButton;
         element.accessibilityFrameInContainerSpace = CGRectMake(item.x,item.y,item.w,item.h);
+        if (route) {
+            [items addObject:element];
+            continue;
+        }
         CGFloat x = item.x+item.w*.5, y = item.y+item.h*.5;
         element.activate = ^BOOL{
             DFTouchView *view = weakSelf;
@@ -420,6 +441,7 @@ static UIColor *mint(void) {
                 c.reelStart = cursor;
                 c.reelSpan = span;
             } else if (c.button) c.action = Press;
+            else if (!_contacts.count && dfHostScrub(c.hit,p.x)) c.action = TraceDrag;
             else if (_layout.atlasScale && x >= 28 && x < 380 && y >= 61 && y < 413) {
                 c.action = MapCursor;
                 c.mapX = _layout.atlasX;
@@ -474,6 +496,9 @@ static UIColor *mint(void) {
         break;
     case Look:
         dfTouchAddLook((p.x-prev.x)*.135,(p.y-prev.y)*.10);
+        break;
+    case TraceDrag:
+        dfHostScrub(c.hit,p.x);
         break;
     case MapCursor:
         if (distance>5) [self moveCursor:c];

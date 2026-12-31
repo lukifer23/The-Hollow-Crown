@@ -1744,10 +1744,18 @@ typedef struct {
     int filter, count, row;
     int id[NMARKS + 1];
 } PlaceList;
+#if defined(__APPLE__)
+// Fractional stops belong only to the open chart. No saved field changes.
+typedef float TraceStep;
+#else
+typedef int TraceStep;
+#endif
 typedef struct {
     Point cursor, proposed;
     int mode, zoom, slot, moving, steps, touching;
-    int beforeTrace, oldZoom, stop, lastStop;
+    int beforeTrace, oldZoom;
+    TraceStep stop;
+    int lastStop;
     bool clear, adjusted;
     GuidePath trial;
     PlaceList stops;
@@ -4012,7 +4020,7 @@ void atlasInput(Game *g, Cmd c);
 void atlasPoint(Game *g, float x, float z);
 void atlasFlag(Game *g, int slot);
 bool canTrace(const Game *g);
-Point tracePoint(const Game *g, int stop);
+Point tracePoint(const Game *g, TraceStep stop);
 void reachFlag(Game *g);
 
 #include "items.h"

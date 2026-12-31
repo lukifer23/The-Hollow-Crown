@@ -12,6 +12,9 @@
     return;
 #endif
     self.continueAfterFailure = NO;
+    // On a tablet the runner can keep portrait coordinates even when
+    // the game's landscape scene has rotated. Align real swipe events.
+    XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
     self.game.launchArguments = @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1"};
@@ -191,6 +194,23 @@
     [self tap:@"Regions"];
     [self tap:@"Waypoints"];
     [self capture:@"Waypoints"];
+    [self tap:@"Trace route"];
+    XCUIElement *track = [self.game descendantsMatchingType:XCUIElementTypeAny][@"crown.Route progress"].firstMatch;
+    XCTAssertTrue([track waitForExistenceWithTimeout:6]);
+    XCTAssertEqualObjects(track.value,@"0%");
+    [[track coordinateWithNormalizedOffset:CGVectorMake(.1,.5)]
+        pressForDuration:.08 thenDragToCoordinate:[track coordinateWithNormalizedOffset:CGVectorMake(.64,.5)]];
+    XCTAssertGreaterThan([track.value intValue],40);
+    XCTAssertLessThan([track.value intValue],90);
+    [self capture:@"Route inspection"];
+    [self tap:@"Previous"];
+    [self tap:@"End"];
+    XCTAssertEqualObjects(track.value,@"100%");
+    [self tap:@"Start"];
+    XCTAssertEqualObjects(track.value,@"0%");
+    [self tap:@"Next"];
+    [self tap:@"Back to map"];
+    [self button:@"Find me"];
     XCUICoordinate *cursor = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.51)];
     [cursor pressForDuration:.08 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.41,.43)]];
     [self tap:@"Zoom +"];

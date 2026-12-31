@@ -24,8 +24,9 @@ Keep all code, validation and release notes on `ios/duo`.
    job transactions. Use the Metal campaigns to check optional activities
    after touch changes. The host also completes two puzzles and lands fish
    through converted touches. Extend UIKit testing to more field mechanics
-   and tablets. The compact phone now checks control placement against
-   the status and objective. Keep the migration suite passing.
+   and more side activities. The compact phone and iPad now check control
+   placement against the status and objective. The tablet also checks
+   the route inspector. Keep the migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing
    saves on reconnection. Verify the exact Release build on the Duo before
    making device-specific quality or frame-rate claims.

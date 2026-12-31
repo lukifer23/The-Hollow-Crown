@@ -40,6 +40,12 @@ one. A tap on overlapping places opens a scrollable list sorted by distance
 from the finger. Select the name to view its normal card. Use Map and Journal
 to go back.
 
+With a route active, tap Trace route. Drag the distance bar or touch
+a position along the route to see the nearest point and its distance.
+Previous, Next, Start and End step through the original stops. The
+bar exposes its percentage and adjustment actions to VoiceOver.
+Back to map restores the original zoom and cursor.
+
 ## Activities
 
 * When a fish bites, press the float and drag horizontally to steer.

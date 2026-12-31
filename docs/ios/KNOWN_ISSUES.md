@@ -9,6 +9,9 @@
   have touch equivalents or are ignored in a given state. Verify physical
   reach, timing and conditional instructions in activities by playing them.
   The simulator suite covers selected paths.
+* The tablet run was full-screen in landscape. The SDK warns about
+  landscape-only and full-screen configuration on iPad. Exercise
+  resizing and alternate orientations before promising windowed support.
 * Travel controls have a minimum 44-point diameter on tested layouts.
   Dense menu rows can still be smaller on compact screens. Review
   row spacing, the gear drawer in combat and VoiceOver navigation.

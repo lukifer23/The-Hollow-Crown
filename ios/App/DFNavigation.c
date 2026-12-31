@@ -100,8 +100,15 @@ static bool chooseNearby(TouchRegion point, double x, double y) {
     return true;
 }
 void dfNavQueue(int index, double x, double y) {
-    if (index < 0 || index >= appleDisplay.count || pending.tapped) return;
+    if (index < 0 || index >= appleDisplay.count) return;
     TouchRegion r = appleDisplay.regions[index];
+    if (pending.tapped && (pending.region.target != TOUCH_TRACE || r.target != TOUCH_TRACE))
+        return;
+    if (r.target == TOUCH_TRACE) {
+        if (!isfinite(x)) return;
+        double t = (x-r.x-r.value)/(r.w-2.*r.value);
+        r.value = (int)round(clamp(t,0,1)*65536.);
+    }
     pending.steps = 0;
     if (r.target == TOUCH_DISMISS) {
         appleDisplay.nearby.count = 0;
@@ -251,6 +258,10 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_ORDER: g->deskBook.agree = i; break;
     case TOUCH_FLAG: atlasFlag(g,i); break;
     case TOUCH_STOP: g->desk.stops.row = i; break;
+    case TOUCH_TRACE:
+        if (g->page == MAP && g->desk.mode == TRACE_PATH)
+            g->desk.stop = (i/65536.f)*g->desk.lastStop;
+        break;
     case TOUCH_FAR: g->far.at = i; break;
     case TOUCH_GUIDE: g->guideRow = i; break;
     case TOUCH_STORY: g->stories.topic = i; break;

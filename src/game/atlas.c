@@ -142,7 +142,7 @@ static void beginTrace(Game *g) {
 
 // Equally spaced pages along the real polyline, including the precise
 // start and destination. This also handles a flag at our own feet.
-Point tracePoint(const Game *g, int stop) {
+Point tracePoint(const Game *g, TraceStep stop) {
     const MapDesk *d = &g->desk;
     Point a = {g->p.x, g->p.z};
     if (stop <= 0 || !d->lastStop)
@@ -244,7 +244,40 @@ static void moveCursor(Game *g, Cmd c) {
     atlasPoint(g, d->cursor.x + x, d->cursor.z + z);
 }
 
+#if defined(__APPLE__)
+// The touch inspector can land between the original 64-metre steps.
+// Project onto the polyline, which can turn many times between stops.
+static void followTrace(Game *g, float x, float z) {
+    MapDesk *d = &g->desk;
+    if (d->lastStop <= 0 || d->distance <= 0) return;
+    Point a = {g->p.x,g->p.z};
+    float travelled = 0, best = INFINITY, along = 0;
+    for (int i=d->trial.next; i<d->trial.count; ++i) {
+        Point b = d->trial.bends[i];
+        float dx=b.x-a.x, dz=b.z-a.z, length2=dx*dx+dz*dz;
+        if (length2 > 0) {
+            float t=clamp(((x-a.x)*dx+(z-a.z)*dz)/length2,0,1);
+            float gapX=a.x+t*dx-x, gapZ=a.z+t*dz-z;
+            float gap=gapX*gapX+gapZ*gapZ, length=sqrtf(length2);
+            if (gap < best) {
+                best=gap;
+                along=travelled+t*length;
+            }
+            travelled+=length;
+        }
+        a=b;
+    }
+    d->stop = d->lastStop*clamp(along/d->distance,0,1);
+}
+#endif
+
 void atlasPoint(Game *g, float x, float z) {
+#if defined(__APPLE__)
+    if (g->desk.mode == TRACE_PATH && isfinite(x) && isfinite(z)) {
+        followTrace(g,x,z);
+        return;
+    }
+#endif
     if (g->desk.mode != MOVE_CURSOR || !isfinite(x) || !isfinite(z)) return;
     float half = COUNTRY_SIDE * FIELD_CELL;
     g->desk.cursor.x = clamp(x, -half, EAST_END * FIELD_CELL);
@@ -277,9 +310,15 @@ void atlasInput(Game *g, Cmd c) {
         else if (h & DOWN)
             d->stop = d->lastStop;
         else if (h & LEFT && d->stop > 0)
+#if defined(__APPLE__)
+            d->stop = ceilf(d->stop)-1;
+        else if (h & RIGHT && d->stop < d->lastStop)
+            d->stop = floorf(d->stop)+1;
+#else
             d->stop--;
         else if (h & RIGHT && d->stop < d->lastStop)
             d->stop++;
+#endif
         else if (h & L && d->zoom)
             d->zoom--;
         else if (h & R && d->zoom < 3)

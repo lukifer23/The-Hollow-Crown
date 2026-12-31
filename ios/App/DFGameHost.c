@@ -181,6 +181,17 @@ int dfHostHit(double x, double y) {
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
 }
+int dfHostTracePercent(int hit) {
+    if (!ready || paused || g.page != MAP || g.desk.mode != TRACE_PATH || g.desk.lastStop < 1 ||
+        hit <= 0 || hit > appleDisplay.count || !layout.scale || !appleDisplay.touch ||
+        appleDisplay.regions[hit-1].target != TOUCH_TRACE) return -1;
+    return (int)lround(100.*g.desk.stop/g.desk.lastStop);
+}
+int dfHostScrub(int hit, double x) {
+    if (dfHostTracePercent(hit) < 0 || !isfinite(x)) return 0;
+    dfNavQueue(hit-1,(x-layout.x)/layout.scale,0);
+    return 1;
+}
 int dfHostReelStart(int hit, double x, double *cursor, double *span) {
     if (!ready || paused || g.page != ANGLING || hit <= 0 || hit > appleDisplay.count ||
         !layout.scale || !appleDisplay.touch) return 0;
