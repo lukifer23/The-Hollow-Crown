@@ -372,7 +372,7 @@ def test_queue():
             if mark and target in ("check-release", "check-package", "check-arm-capacity", "matrix-inputs", "emulate", "check-arm-audio",
                                    "check-sanitized", "check-nosy", "check-battered", "check-mash",
                                    "package", "check-native", "check-reading", "check-flashes", "check-pictures", "check-words", "check-folio",
-                                   "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-core") and "=" not in rest:
+                                   "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-scribe", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
 
@@ -421,10 +421,11 @@ def test_queue():
     assert group["check-geometry"] == ["build/flicker", "build/backs"]
     assert sorted(queue[3:gate]) == sorted(inputs | {"check-native", "check-reading"}), (queue[:gate], inputs)
     assert set(group["check-fullwidth"]) == {"desktop", "trace"}
+    assert set(group["check-scribe"]) == {"desktop", "trace", "build/scribe", "build/scribe-threads"}
     assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
     # of the core suite in a release.
-    for target in ("check-reading", "check-words", "check-folio", "check-faces", "check-board", "check-geometry", "check-fullwidth"):
+    for target in ("check-reading", "check-words", "check-folio", "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-scribe"):
         assert target in solo["check-core"] and target not in group["check-core"]
         assert queue.count(target) == 1
     independent = ["check-arm-audio", "check-arm-capacity"]

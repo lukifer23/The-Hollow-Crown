@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -207,13 +208,42 @@ static void anyOrder(Game *g) {
         abort(); // A purse holds less than that
 }
 
+// Save for as long as we're let, and say so each time the card has. tests/scribe.py
+// pulls the plug on us somewhere in the middle and reads what's left.
+static void untilKilled(Game *g) {
+    assert(openDesk());
+    int gold = goldOnCard(0), said = gold;
+    for (gold = gold < 0 ? 1 : gold + 1;; gold = gold % 9000 + 1) {
+        g->p.gold = gold;
+        g->saved = 0;
+        g->save = 1;
+        while (g->save || !g->saved) {
+            collectSave(g);
+            assert(g->card == CARD_OK);
+            if (g->save)
+                saveSoon(g);
+        }
+        if (g->p.gold != said) {
+            said = g->p.gold;
+            printf("%d\n", said);
+            fflush(stdout);
+        }
+    }
+}
+
 int main(int argc, char **argv) {
-    assert(argc == 2 && !chdir(argv[1]) && storage("."));
+    assert(argc >= 2 && !chdir(argv[1]) && storage("."));
     held = SDL_CreateSemaphore(0);
     static Game g;
     init(&g);
     g.p = (Save){.hp = 100, .x = 4, .z = 44};
     g.page = PLAY;
+    if (argc == 3 && !strcmp(argv[2], "read")) {
+        printf("%d\n", goldOnCard(0));
+        return 0;
+    }
+    if (argc == 3)
+        untilKilled(&g);
     assert(openDesk());
     carryOn(&g);
     byHand(&g);
