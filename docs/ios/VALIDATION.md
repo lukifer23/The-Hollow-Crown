@@ -1551,3 +1551,21 @@ All four save banks were backed up immediately beforehand and their
 readback matched byte for byte. The app launched with `--df-scout`.
 See [the cover measurements](PERFORMANCE.md#later-duo-build-with-the-new-lighting-and-controls).
 The physical session includes the field and Bellwater.
+
+## December 31 · Display scheduling and touch delivery
+
+* All 17 Release Duo simulator methods passed. The test runner script
+  changed during execution, interrupting the reporting step after the
+  successful XCTest result. The reports were run separately on the
+  same 22 traces. Seven sessions resumed audio. Both stick sides reached
+  4.40 m/s on foot and 7.30 m/s sprinting. Each canceled a drawn arrow
+  and started rolling 16.7 ms after release. The Cradle Hall visitor
+  completed the fight and reloaded with 79 health.
+* The 34 movement pairs matched the camera, game state and rendered
+  pixels at all 4,017 common ticks. The full Metal host and mixer checks
+  passed. The signed update preserved the four files on the physical
+  Duo. Its new measurements currently cover the title screen.
+* The compact simulator passed the weapon test once with the layer and
+  once at each Metal display-link latency. The one-frame setting also
+  passed rotation and six background audio resumes. See
+  [the comparison](PERFORMANCE.md#display-scheduling-comparison).

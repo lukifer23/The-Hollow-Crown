@@ -47,6 +47,36 @@ the queue length. The longest audio render took 3.088 ms. The p95
 callback work interval in Bellwater was 8.29 ms, including waiting for
 graphics resources. Simulation alone measured 0.155 ms at p95.
 
+The 20:59 UTC update separated graphics waits. The 455 title frames
+following startup scheduled 59.99/s at the same resolution. The p95
+layer request took 0.265 ms and p95 stream wait rounded to zero.
+This short menu sample cannot attribute the Bellwater intervals.
+
+## Display scheduling comparison
+
+Three Release runs used the same outdoor weapon journey at 2436 × 1125
+on the compact simulator. Field rates below are **scheduled callbacks**.
+Touch p95 covers all UIKit touch samples across one launch. The test
+presses controls, aims a bow, rolls, changes weapons and sprints.
+All three passed the same gameplay and audio checks.
+
+| Source | Field callbacks/s | Field interval p95 | Field GPU p95 | Touch samples | Touch to next step p95 |
+|---|---:|---:|---:|---:|---:|
+| Current layer request | 59.75 | 16.67 ms | 0.61 ms | 169 | 16.111 ms |
+| Metal display link, latency 1 | 42.28 | 33.33 ms | 0.61 ms | 144 | 22.334 ms |
+| Metal display link, latency 2 | 41.43 | 33.33 ms | 0.62 ms | 146 | 25.675 ms |
+
+The current path waited at most 0.083 ms for the layer at p95
+in the field. In the other two runs the display link supplied every
+drawable. Its callback spacing often doubled even with similar GPU work.
+Keep late acquisition in ordinary launches. This experiment measures
+one simulator and cannot tell how the two paths differ on a physical panel.
+
+The system target is useful for diagnosis only. In the first run,
+4,118 of 5,892 post-startup callbacks began the host work after that
+timestamp. Just one additional submission crossed it. The app still
+scheduled nearly 60 frames/s. Actual display intervals require hardware.
+
 ## Release simulator, initial comparison
 
 Duo simulator, iOS 27.3, 2034 × 1398 drawable, 1729 × 1188 world,
@@ -78,6 +108,19 @@ python3 tools/ios/profile.py build/duo.csv
 
 The opt-in CSV contains counters only. It flushes every 60 frames and on pause,
 stops after 36,000 callbacks and is replaced on a new profiled launch.
+Read the wait columns separately. `stream_wait_ms` times a blocking
+wait to reuse an in-flight command buffer's storage. `drawable_wait_ms`
+measures the call to acquire the presentation surface. Both count toward
+`draw_ms`. The report subtracts them **per frame** before computing the
+remaining CPU interval's p95. Percentiles themselves are not additive.
+
+`budget_ms` is the time remaining to the callback target just before
+the host runs. A late submission can still appear on the screen. Use
+the drawable's presentation timestamp on hardware for display timing.
+`touch_to_step_ms` counts from the first UIKit touch delivery to the
+next simulation step, with −1 for no sample. It excludes time before
+event delivery, game actions with their own timing, GPU work and scanout.
+
 Measure cold startup separately from warm play. Use the original device for
 thermal, energy, audio latency, display rate and final frame-time acceptance.
 Record dense crowds, Windmere, combat, snow, long sightlines, streaming,

@@ -66,12 +66,16 @@ products="$IOS_ROOT/build/DerivedData/Build/Products"
 run="$products/DuoTouch.xctestrun"
 python3 - "$products" "$run" "$session" <<'PYTHON'
 from pathlib import Path
-import plistlib, sys
+import os, plistlib, sys
 source = max(Path(sys.argv[1]).glob("TheHollowCrown_iphonesimulator*.xctestrun"),
              key=lambda item: item.stat().st_mtime)
 plan = plistlib.loads(source.read_bytes())
 suite = plan["DuoTouchTests"]
 suite.setdefault("EnvironmentVariables", {})["DF_SESSION_SECONDS"] = sys.argv[3]
+link = os.environ.get("DF_METAL_LINK", "0")
+if link not in ("0", "1", "2"):
+    raise SystemExit("DF_METAL_LINK must be 0, 1 or 2")
+suite["EnvironmentVariables"]["DF_METAL_LINK"] = link
 for key in ("TestingEnvironmentVariables", "UITargetAppEnvironmentVariables"):
     env = suite[key]
     paths = env.get("DYLD_LIBRARY_PATH", "").split(":")

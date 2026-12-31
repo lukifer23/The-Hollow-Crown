@@ -250,6 +250,26 @@ requires a developer team and an authorized device. Use the existing bundle ID
 to keep a traveler's progress accessible. The separate `device-signed` target
 accepts `DEVELOPMENT_TEAM`, `IOS_BUNDLE_ID` and `DEVICE_UDID` from the shell.
 
+For a frame trace, set `DF_PROFILE=1` in the process environment on
+launch. The trace is `tmp/Dawnforge-frames.csv` inside the app container.
+Copy the file before the next profiling launch. Run
+`python3 tools/ios/profile.py path/to/Dawnforge-frames.csv`. See
+[the measurement guide](PERFORMANCE.md#reproduce) for the timing columns.
+
+An optional display comparison also requires `DF_PROFILE=1`.
+Set `DF_METAL_LINK=1` or `DF_METAL_LINK=2` for the respective
+[frame latency](https://developer.apple.com/documentation/quartzcore/cametaldisplaylink/preferredframelatency).
+The simulator test runner already requests profiling. Repeat this
+on a dedicated simulator with the variable unset, then with 1 and 2.
+
+```sh
+DF_METAL_LINK=1 tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage
+```
+
+Pass the printed directory's `trace-*.csv` files to `tools/ios/profile.py`.
+A launch without the profiling environment uses the standard display link.
+
 ## Repository hygiene
 
 Never commit saves, generated resources, device IDs, provisioning profiles,

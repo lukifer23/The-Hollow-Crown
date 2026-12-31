@@ -26,7 +26,8 @@
     self.game.launchArguments = visitor
         ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
-                                    @"DF_UI_CASE":NSStringFromSelector(self.invocation.selector)};
+                                    @"DF_UI_CASE":NSStringFromSelector(self.invocation.selector),
+                                    @"DF_METAL_LINK":NSProcessInfo.processInfo.environment[@"DF_METAL_LINK"] ?: @"0"};
     [self.game launch];
 }
 - (void)tearDown {

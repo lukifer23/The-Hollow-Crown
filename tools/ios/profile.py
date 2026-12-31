@@ -124,6 +124,28 @@ def audio_summary(frames, require_play):
           f"{int(end['audio_long_gaps'])} intervals over queue duration.")
 
 
+def link_summary(frames):
+    if not frames or "metal_link" not in frames[0]:
+        return
+    kinds = {r["metal_link"] for r in frames}
+    if len(kinds) != 1:
+        raise ValueError("Display link changed within a launch")
+    metal = bool(kinds.pop())
+    if metal and any(r["drawable_wait_ms"] for r in frames):
+        raise ValueError("Metal display link asked for a second drawable")
+    name = "Metal display link" if metal else "Layer acquisition"
+    valid = [r for r in frames if "cpu" in r and r["presented"]]
+    expired = sum(r["budget_ms"] <= 0 for r in valid)
+    late = sum(0 < r["budget_ms"] < r["cpu"] for r in valid)
+    touches = [r["touch_to_step_ms"] for r in frames if r["touch_to_step_ms"] >= 0]
+    print(f"{name}. Of {len(valid)} frames, {expired} started past the callback target "
+          f"and {late} more crossed it during submission.")
+    if touches:
+        unit = "sample" if len(touches) == 1 else "samples"
+        print(f"UIKit contact to next step, {len(touches)} {unit}. "
+              f"Median {percentile(touches,.50):.3f} ms, p95 {percentile(touches,.95):.3f} ms.")
+
+
 def summarize(path, warmup, require_play=0):
     groups = defaultdict(list)
     with path.open(newline="") as fp:
@@ -137,7 +159,15 @@ def summarize(path, warmup, require_play=0):
         if i < warmup:
             continue
         row["cpu"] = row["sim_ms"] + row["draw_ms"] + row["present_ms"]
+        if "drawable_wait_ms" in row:
+            # Both measurements belong to this callback. GPU completion
+            # and actual display time are matched separately above.
+            waiting = row["stream_wait_ms"] + row["drawable_wait_ms"]
+            if min(row["stream_wait_ms"], row["drawable_wait_ms"]) < 0 or waiting > row["draw_ms"] + .005:
+                raise ValueError(f"Invalid Metal wait time on frame {int(row['frame'])}")
+            row["other_cpu"] = max(0., row["cpu"] - waiting)
         groups[int(row["page"]), int(row["area"]), int(row["width"]), int(row["height"])].append(row)
+    link_summary(frames)
     audio = int(frames[-1]["audio_samples"] - frames[0]["audio_samples"])
     elapsed = sum(row["dt_ms"] for row in frames[1:])/1000
     print(f"{path.name}   {len(frames)} callbacks, {elapsed:.2f}s, {audio} queued samples, "
@@ -157,7 +187,8 @@ def summarize(path, warmup, require_play=0):
     print(f"Skipping {warmup} startup frames in the table. Cadence uses display-link intervals. "
           + ("GPU times matched by frame number." if matched else "GPU times trail by up to three submissions."))
     print("page/area  resolution  frames  queued/s    p95dt    p99dt  cpu p95  gpu p95"
-          "   tris  draws   KB/frame  resident  passes" + ("  shadows  caster tris" if "shadow_levels" in frames[0] else ""))
+          "   tris  draws   KB/frame  resident  passes" + ("  shadows  caster tris" if "shadow_levels" in frames[0] else "")
+          + ("   stream p95  drawable p95  rest p95" if "drawable_wait_ms" in frames[0] else ""))
     for (page, area, w, h), group in groups.items():
         def p(key, q=.95):
             return percentile([row[key] for row in group], q)
@@ -172,7 +203,9 @@ def summarize(path, warmup, require_play=0):
               f"  {p('dt_ms'):7.2f}  {p('dt_ms', .99):7.2f}  {p('cpu'):7.2f}  {gpu_time}"
               f" {avg('triangles'):6.0f} {avg('draws'):6.1f} {avg('upload_bytes')/1000:10.1f}"
               f" {avg('resident_draws'):9.1f}  {avg('passes'):6.2f}"
-              + (f"  {avg('shadow_levels'):7.2f}  {avg('shadow_triangles'):11.0f}" if "shadow_levels" in group[0] else ""))
+              + (f"  {avg('shadow_levels'):7.2f}  {avg('shadow_triangles'):11.0f}" if "shadow_levels" in group[0] else "")
+              + (f"  {p('stream_wait_ms'):11.3f}  {p('drawable_wait_ms'):12.3f}  {p('other_cpu'):8.3f}"
+                 if "other_cpu" in group[0] else ""))
 
 
 if __name__ == "__main__":

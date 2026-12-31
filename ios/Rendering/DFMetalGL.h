@@ -44,6 +44,7 @@ void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count);
 int dfGLInit(void);
 void dfGLShutdown(void);
 int dfGLBeginFrame(int width, int height, void *metalLayer);
+void dfGLUseDrawable(void *drawable);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB, floorBytes;
@@ -51,6 +52,7 @@ typedef struct {
     unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;
     unsigned figureRigs, figureTriangles, figureStoreKiB, figureUploadBytes;
     double gpuMs, displaySeconds, displayDelayMs;
+    double streamWaitMs, drawableWaitMs;
     int presented, gpuFrame, displayFrame;
 } DFMetalMetrics;
 DFMetalMetrics dfMetalMetrics(void);
@@ -70,7 +72,7 @@ const char *dfGLRendererName(void);
 // same object before any drawable is acquired; call after dfGLInit succeeds.
 void *dfGLDevice(void);
 // Present the drawable acquired during the compositing pass.
-void dfMetalResetProfile(void);
+void dfMetalResetProfile(int enabled);
 int dfGLPresent(int profileFrame);
 #ifdef __cplusplus
 }

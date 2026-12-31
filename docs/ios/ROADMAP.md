@@ -34,7 +34,9 @@ Keep all code, validation and release notes on `ios/duo`.
    joins. Test a sustained right turn on the physical cover while
    steering past a door, after a hit and with the grip reversed. The cover delivered about 119 frames/s
    in the first short travel sample at full resolution. Recheck the
-   busy streets and dungeons over longer sessions. The cottage orbit checks Reed,
+   busy streets and dungeons over longer sessions. Use the two Metal
+   wait timings and touch delivery interval to separate display pressure
+   from game work in Bellwater. The cottage orbit checks Reed,
    Cinder and first-person clearance. Four motion replays check guard,
    dodge, aim and release against the real attack clock. Keep checking
    enemy windups, companion movement and camera clearance.

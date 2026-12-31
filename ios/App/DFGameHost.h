@@ -13,7 +13,8 @@ int dfHostStart(const char *dataDir, const char *resourcesDir);
 void dfHostStop(void);
 // Advance simulation/render and present into a CAMetalLayer (may be NULL for
 // offline frame runs). dt is seconds since the previous presentation.
-void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHeight);
+void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs);
+void dfHostNoteTouch(bool active);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
 // pending input; resume resets timing so no backlog is simulated.
 int dfHostStartAudio(void);

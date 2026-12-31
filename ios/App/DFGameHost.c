@@ -22,10 +22,18 @@ static unsigned queuedControl, strikeControl;
 static FILE *profile;
 static int samples, screenHz = 60, fastFrames, previewFrames;
 static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
+// Measure from delivery of the oldest UIKit contact since the last
+// simulation tick. At 120 Hz one display callback may draw without a tick.
+static double touchReceived;
+void dfHostNoteTouch(bool active) {
+    if (!active) touchReceived=0;
+    else if (profile && !touchReceived) touchReceived=nowMs();
+}
 int dfHostProfile(const char *path) {
     if (profile) fclose(profile);
-    dfMetalResetProfile();
     profile = path ? fopen(path, "w") : NULL;
+    dfMetalResetProfile(profile!=NULL);
+    touchReceived=0;
     dfAudioProfile(profile!=NULL);
     samples = 0;
     if (!profile) return 0;
@@ -37,7 +45,8 @@ int dfHostProfile(const char *path) {
           "draw_percent,charged_arrows,quick_arrows,staff_shots,"
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
           "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
-          "health,form,attack,opponent,opponent_hp,windup,opponent_range\n",profile);
+          "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
+          "metal_link,budget_ms,touch_to_step_ms\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -551,7 +560,7 @@ void dfHostResume(void) {
     acc = 0;
 }
 
-void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHeight) {
+void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
     if (!ready || paused)
         return;
     double start = nowMs();
@@ -572,6 +581,11 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         fastFrames--;
     if (!fastFrames) dfMotionReset();
     int n = ticks(&acc, dt);
+    double touchToStep = -1;
+    if (n && touchReceived) {
+        touchToStep = nowMs() - touchReceived;
+        touchReceived = 0;
+    }
     for (int j = 0; j < n; j++) {
         if (fastFrames && j == n-1) dfMotionBeforeStep(&g);
         Cmd c = dfInputBuild(&g, 1);
@@ -627,6 +641,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         return;
     }
     errorText[0] = 0;
+    if (drawable) dfGLUseDrawable(drawable);
     // At 120 Hz a half-step of history is enough. At other cadences a
     // full step spans each display interval without predicting a collision.
     float phase = (float)(acc*60.);
@@ -638,7 +653,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     }
     double presentStart = nowMs();
     stats.render = presentStart - renderStart;
-    if (metalLayer && drawableWidth > 0 && drawableHeight > 0) {
+    if (metalLayer) {
         if (!dfGLPresent(profile ? samples : -1))
             snprintf(errorText, sizeof errorText, "present: %s", dfGLLastError());
     }
@@ -660,7 +675,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         int opponent=g.page==PLAY ? frameOpponent(&g) : -1;
         const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -678,7 +693,8 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 appleDisplay.overlay.movementRight,
                 g.p.hp, g.attack ? g.fight.action.form : -1, g.attack, opponent,
                 target ? target->hp : 0, target ? target->wind : 0,
-                target ? dist(target->x-g.p.x,target->z-g.p.z) : 0);
+                target ? dist(target->x-g.p.x,target->z-g.p.z) : 0,
+                m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

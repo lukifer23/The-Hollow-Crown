@@ -31,7 +31,7 @@ static void frameAt(double dt) {
     // The app and replay runner have a pool per frame. Keep Metal's
     // temporary descriptors from accumulating across an entire journey.
     @autoreleasepool {
-        dfHostFrame(dt, NULL, 0, 0);
+        dfHostFrame(dt, NULL, NULL, 0);
     }
     if (*dfHostError()) fprintf(stderr, "Host error %s\n", dfHostError());
     assert(!*dfHostError());

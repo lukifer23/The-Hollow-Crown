@@ -142,6 +142,24 @@ drop history. The original game owns every durable decision. Touch camera
 motion integrates distance across coalesced events and limits large flicks to
 three fixed steps.
 
+When profiling, the renderer measures waits on the three streaming
+buffers separately from time inside the layer's drawable request. Both
+intervals are part of the submitting frame's draw time. GPU execution
+and panel presentation can arrive several callbacks later, so match
+those by frame number before comparing them. UIKit marks the first
+new touch delivery after a simulation step. Only the next actual step
+consumes that mark, even if an intermediate frame draws at 120 Hz.
+Canceling input clears the mark.
+
+The profiler can opt into a
+[Metal display link](https://developer.apple.com/documentation/quartzcore/cametaldisplaylinkdelegate/metaldisplaylink%28_%3Aneedsupdate%3A%29).
+Its update supplies one drawable, a submission target and a distinct
+presentation time. The latter drives the fixed-step accumulator.
+The normal link keeps using the layer request at composition time.
+Both paths share the power policy, input, scene, renderer, command buffer
+presentation and background handling. The comparison script checks
+that a Metal update never triggered another layer request.
+
 Thermal and power limits leave saved settings alone. A fair thermal state caps
 play at 60 Hz and High. Serious heat or Low Power Mode caps it at 60 Hz and
 the second preset. Critical heat requests at most 30 Hz and the lowest preset.

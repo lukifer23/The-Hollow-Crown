@@ -1,11 +1,15 @@
 #import "DFViewController.h"
 #import "DFMetalView.h"
 #import "DFTouchView.h"
+#import <QuartzCore/CAMetalDisplayLink.h>
 #import <AVFAudio/AVFAudio.h>
 #include "DFAudio.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include <string.h>
+
+@interface DFViewController () <CAMetalDisplayLinkDelegate>
+@end
 
 @implementation DFViewController {
     DFMetalView *_metalView;
@@ -13,6 +17,7 @@
     CGRect _safe;
     CGSize _drawable;
     CADisplayLink *_link;
+    CAMetalDisplayLink *_metalLink;
     CFTimeInterval _last;
     UILabel *_errorLabel;
     BOOL _started, _interrupted, _fast, _audioWanted;
@@ -130,13 +135,23 @@
                                                  name:AVAudioSessionMediaServicesWereResetNotification object:nil];
     [self activateAudio];
     _last = 0;
-    _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayTick:)];
+    // Compare a Metal-supplied drawable with late layer acquisition
+    // in a profiling session. Keep the measured cover path for play.
+    NSInteger latency=[NSProcessInfo.processInfo.environment[@"DF_METAL_LINK"] integerValue];
+    if (getenv("DF_PROFILE") && (latency==1 || latency==2)) {
+        _metalLink = [[CAMetalDisplayLink alloc] initWithMetalLayer:_metalView.metalLayer];
+        _metalLink.delegate = self;
+        _metalLink.preferredFrameLatency = (float)latency;
+    }
+    if (!_metalLink)
+        _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayTick:)];
     [self updateDisplayPlan];
     for (NSNotificationName name in @[NSProcessInfoThermalStateDidChangeNotification,
                                       NSProcessInfoPowerStateDidChangeNotification])
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(powerChanged:)
                                                  name:name object:nil];
-    [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+    [_metalLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(willResign:)
                                                  name:UIApplicationWillResignActiveNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(didBecome:)
@@ -165,7 +180,9 @@
     dfHostConfigureDisplay(plan.hz, plan.qualityCap);
     if (_targetHz != plan.hz) {
         _targetHz = plan.hz;
-        _link.preferredFrameRateRange = CAFrameRateRangeMake(MIN(60,plan.hz),plan.hz,plan.hz);
+        CAFrameRateRange range=CAFrameRateRangeMake(MIN(60,plan.hz),plan.hz,plan.hz);
+        _link.preferredFrameRateRange = range;
+        _metalLink.preferredFrameRateRange = range;
     }
 }
 // Discard size-dependent surfaces between frames. A second warning
@@ -295,8 +312,16 @@
     [_metalView layoutIfNeeded];
 }
 - (void)displayTick:(CADisplayLink *)link {
-    CFTimeInterval now = link.targetTimestamp;
-    double dt = _last > 0 ? now-_last : now-link.timestamp;
+    [self drawForTime:link.targetTimestamp deadline:link.targetTimestamp drawable:nil];
+}
+- (void)metalDisplayLink:(CAMetalDisplayLink *)link needsUpdate:(CAMetalDisplayLinkUpdate *)update {
+    if (link!=_metalLink || link.paused) return;
+    [self drawForTime:update.targetPresentationTimestamp deadline:update.targetTimestamp
+              drawable:update.drawable];
+}
+- (void)drawForTime:(CFTimeInterval)now deadline:(CFTimeInterval)deadline
+          drawable:(id<CAMetalDrawable>)drawable {
+    double dt = _last > 0 ? now-_last : 1./MAX(1,_targetHz);
     _last = now;
     if (!_started) {
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not start:\n%s", dfHostError()];
@@ -334,7 +359,8 @@
         return;
     }
     [_controls pollController];
-    dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
+    dfHostFrame(dt, (__bridge void *)layer, (__bridge void *)drawable,
+                (deadline-CACurrentMediaTime())*1000.);
     if (dfHostGraphicsPressure()) [self reduceGraphicsMemory];
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];
     [_controls refreshControls];
@@ -349,6 +375,7 @@
 - (void)willResign:(NSNotification *)n {
     (void)n;
     _link.paused = YES;
+    _metalLink.paused = YES;
     [_controls cancelInput];
     if (_started) dfHostPause();
     [self deactivateAudio];
@@ -359,10 +386,12 @@
     [self activateAudio];
     _last = 0;
     _link.paused = NO;
+    _metalLink.paused = NO;
 }
 - (void)enterBackground:(NSNotification *)n {
     (void)n;
     _link.paused = YES;
+    _metalLink.paused = YES;
     [_controls cancelInput];
     if (_started) {
         dfHostPause();
@@ -377,6 +406,7 @@
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_link invalidate];
+    [_metalLink invalidate];
     if (_started) dfHostStop();
     [self deactivateAudio];
 }

@@ -105,11 +105,15 @@ and Steady views keep their previous lens and tilt.
 
 ## Evidence and next work
 
-The December 31 signed Release installed at 20:39 UTC includes the
+The December 31 signed Release installed at 20:59 UTC includes the
 two-thumb sprint and camera grip, adaptive combat arc, Guard skills,
 Draw to Dodge, animated hair and eyelids, enclosed-room lighting,
 polished floors and the raised landings. Scout was selected on launch.
 All four banks matched a fresh backup on readback after the update.
+The optional frame trace now measures the layer request, streaming
+buffer waits and first UIKit touch delivery to the next game step.
+The new trace starts on the title screen. Capture a street or a vault
+before drawing conclusions about combat from the two waits.
 An earlier profiled launch with the sprint grip confirmed 2034 × 1398 on the cover, 120 Hz in play and
 7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
 and sample lengths. The app container was

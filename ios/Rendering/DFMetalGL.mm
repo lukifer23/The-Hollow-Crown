@@ -350,7 +350,9 @@ struct Stream {
 };
 static Stream streams[3];
 static unsigned current;
-void dfMetalResetProfile(void) {
+static bool profileWaits;
+void dfMetalResetProfile(int enabled) {
+    profileWaits = enabled;
 #if !TARGET_OS_SIMULATOR
     std::lock_guard<std::mutex> guard(displayLock);
     profileGeneration++;
@@ -365,7 +367,11 @@ DFMetalMetrics dfMetalMetrics(void) {
 }
 static bool waitFor(Stream &s) {
     if (!s.fence) return true;
-    if (s.fence.status < MTLCommandBufferStatusCompleted) [s.fence waitUntilCompleted];
+    if (s.fence.status < MTLCommandBufferStatusCompleted) {
+        double start = profileWaits ? CACurrentMediaTime() : 0;
+        [s.fence waitUntilCompleted];
+        if (profileWaits) metrics.streamWaitMs += (CACurrentMediaTime()-start)*1000.;
+    }
     bool ok = s.fence.status != MTLCommandBufferStatusError;
     metrics.gpuFrame = s.profileFrame;
     if (ok && s.fence.GPUEndTime > s.fence.GPUStartTime)
@@ -862,6 +868,14 @@ void dfGLDrain(void) {
     commitWait();
     for (auto &s : streams) waitFor(s);
 }
+// CAMetalDisplayLink supplies the sole drawable for this update.
+// Take ownership until present just as for the layer acquisition path.
+void dfGLUseDrawable(void *drawable) {
+    assert(displayLayer && drawable && !requestedDrawable && !frameDrawable);
+    frameDrawable = [(id<CAMetalDrawable>)drawable retain];
+    requestedDrawable = true;
+}
+
 int dfGLBeginFrame(int w, int h, void *layer) {
     if (!glReady || w <= 0 || h <= 0) return 0;
     // Warm-up and explicit offline frames have no presentation fence.
@@ -1679,7 +1693,9 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
             // Compose the scene and paint UIKit-aligned panels directly
             // into the native drawable, eliminating an extra full-screen pass.
             if (!requestedDrawable) {
+                double start = profileWaits ? CACurrentMediaTime() : 0;
                 frameDrawable = [[displayLayer nextDrawable] retain];
+                if (profileWaits) metrics.drawableWaitMs = (CACurrentMediaTime()-start)*1000.;
                 requestedDrawable = true;
             }
             if (!frameDrawable) return;

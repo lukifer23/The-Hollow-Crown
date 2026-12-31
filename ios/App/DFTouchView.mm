@@ -247,6 +247,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 }
 
 - (void)cancelInput {
+    dfHostNoteTouch(false);
     [_contacts removeAllObjects];
     dfHostCancel();
     dfTouchCancel();
@@ -537,6 +538,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 }
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    dfHostNoteTouch(true);
     if (_usingPad) {
         [self cancelInput];
         dfHostSetController(0,0,0,0,0,0,0,0);
@@ -816,6 +818,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    dfHostNoteTouch(true);
     for (UITouch *touch in touches) {
         DFContact *c = [_contacts objectForKey:touch];
         if (c) {
@@ -827,6 +830,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    dfHostNoteTouch(true);
     for (UITouch *touch in touches) {
         DFContact *c = [_contacts objectForKey:touch];
         if (!c) continue;

@@ -30,6 +30,9 @@
 * The simulator SDK omits drawable presentation callbacks. Its Metal device
   reports zero for current allocation on this Mac. The profiler marks
   both readings unavailable. Use an on-device trace for display intervals.
+  A profiling-only Metal display link reduced the compact simulator’s
+  field cadence at both latency settings. Keep the normal layer path for
+  play. The alternative has no physical comparison yet.
 * The normal app save directory can contain irreplaceable user data. Keep test
   generation in an isolated directory. Do not overwrite a busy slot or uninstall
   a player's app to reset tests.
