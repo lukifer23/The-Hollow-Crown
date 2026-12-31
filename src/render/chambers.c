@@ -82,7 +82,13 @@ static bool carve(Mesh *m, int area, bool fixed) {
     static uint16_t order[COUNT(verts)];
     Uint64 start = SDL_GetPerformanceCounter();
     nv = 0;
+#if defined(__APPLE__)
+    if (area!=SNUG) dfInteriorBegin(area);
+#endif
     room(area);
+#if defined(__APPLE__)
+    dfInteriorEnd();
+#endif
     int n = 0;
     m->parts = 0;
     if (!fixed && nv > 3 * 8000) {
@@ -205,6 +211,10 @@ bool prepareRoom(int area) {
 
 void submitRoom(GLuint world, int area, const Frustum *f) {
     cameraUniforms(world, area);
+#if defined(__APPLE__)
+    // A balcony behind the eye can still shade a floor in front of it.
+    if (appleDisplay.quality>=2 && dfInteriorInfo(area)) f=NULL;
+#endif
     BindBuffer(GL_ARRAY_BUFFER, current->vertices);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);

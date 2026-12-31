@@ -96,6 +96,11 @@ static void palaceWalls(int area, float width, float depth, float top) {
                    vault  ? 0x97727a
                    : gear ? (area == UPPER_GEAR ? COLD_PANE : 0xc86949)
                           : 0x6f88a7);
+#if defined(__APPLE__)
+            V sill=upon(&f,u,2.57f,.113f);
+            dfInteriorWindow(sill.x,sill.y,sill.z,f.nx,f.nz,.738f,h-.4f,DFPointed,
+                             vault ? 0x97727a : gear ? (area==UPPER_GEAR ? COLD_PANE : 0xc86949) : 0x6f88a7);
+#endif
             facing(&f, u, 2.48f, .125f, .052f, h, HALL_IRON);
             facing(&f, u, 3.85f, .14f, .823f, .084f, HALL_IRON);
             if (i) {
@@ -146,6 +151,9 @@ void flueGlow(const Save *p, float y) {
     for (int j = 0; j < 3; j++) {
         int n = palaceFire(p, j);
         const Site *s = sites + LOFT_PIPE + j;
+#if defined(__APPLE__)
+        if (n) dfFXLight(s->x,y+2.04f+.13f*n,s->z-.21f,4.8f,WARM_PANE,.36f+.23f*n);
+#endif
         for (int i = 0; i < 4; i++) {
             float x = s->x + (i % 2 ? .49f : -.49f), h = y + 1.867f + (i / 2) * 1.04f;
             Color light = i < n ? WARM_PANE : HOUSE_BLUE;

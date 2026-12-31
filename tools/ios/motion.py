@@ -89,7 +89,34 @@ def combat_performance(frames, move):
             raise ValueError("Expected a dodge ahead of the bow draw.")
 
 
-def read(path, samples, continuous, combat=None, flight=False):
+def door_crossing(frames, samples):
+    """Check an actual doorway, including the very first frame in the new room."""
+    entries = 0
+    cut_tick = None
+    for i in range(1, len(frames)):
+        a, b = frames[i-1:i+1]
+        entering = a["area"] != b["area"]
+        if entering:
+            entries += 1
+            if b["page"] != "2" or i % samples:
+                raise ValueError(f"Unexpected area change at {b['tick']}.")
+            boom = math.hypot(float(b["eye_x"])-float(b["x"]),float(b["eye_z"])-float(b["z"]))
+            if not 0 < boom < 6 or int(b["shadow_triangles"])<=0 or b["raw"] == a["raw"]:
+                raise ValueError(f"Stale doorway frame at {b['tick']}, boom {boom:.2f} m.")
+            print(f"Door {a['area']} to {b['area']} at {b['tick']}, first boom {boom:.2f} m.")
+        if entering or a["page"]!=b["page"]:
+            cut_tick = b["tick"]
+            continue
+        if b["page"]=="2" and b["tick"]!=cut_tick:
+            move = math.dist([float(a[k]) for k in ("eye_x","eye_y","eye_z")],
+                             [float(b[k]) for k in ("eye_x","eye_y","eye_z")])
+            if b["raw"]==a["raw"] or move*samples>.32:
+                raise ValueError(f"Repeated movement or camera jump at {b['tick']}, {move:.3f} m.")
+    if entries != 1:
+        raise ValueError(f"Expected one doorway, saw {entries}.")
+
+
+def read(path, samples, continuous, combat=None, flight=False, door=False):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -119,6 +146,8 @@ def read(path, samples, continuous, combat=None, flight=False):
             furthest = max(furthest,step)
     print(f"{len(frames)} frames, {duplicates} adjacent RGB repeats at {60*samples} Hz, "
           f"maximum camera step {furthest:.4f} m")
+    if door:
+        door_crossing(frames,samples)
     if flight:
         flight_performance(frames,samples)
     limit = .64 if flight else .32
@@ -129,9 +158,9 @@ def read(path, samples, continuous, combat=None, flight=False):
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False):
-    size,a = read(slow,1,continuous,flight=flight)
-    other,b = read(fast,2,continuous,combat,flight)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False):
+    size,a = read(slow,1,continuous,flight=flight,door=door)
+    other,b = read(fast,2,continuous,combat,flight,door)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
@@ -182,10 +211,12 @@ if __name__ == "__main__":
                         help="Check joint motion and contact against the replayed combat move.")
     parser.add_argument("--flight",action="store_true",
                         help="Check flight joints, midpoints, repeats and 0.64 m/tick camera limit.")
+    parser.add_argument("--door",action="store_true",
+                        help="Check the room cut, first eye, shadows and motion on both sides of a door.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

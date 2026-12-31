@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-const unsigned char *groundSurface, *craftSurface, *yarnSurface, *ridgeSurface, *cloudSurface;
+const unsigned char *groundSurface, *craftSurface, *strataSurface, *yarnSurface, *ridgeSurface, *cloudSurface;
 const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
     *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *worldPaper, *nightPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
@@ -31,7 +31,8 @@ typedef struct {
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
     B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
-    B(ground, groundSurface), B(craft, craftSurface), B(yarn, yarnSurface), B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
+    B(ground, groundSurface), B(craft, craftSurface), B(strata, strataSurface), B(yarn, yarnSurface),
+    B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -102,6 +103,7 @@ int artLoad(const char *dir) {
         if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
             ((b->slot == &groundSurface || b->slot == &craftSurface) &&
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
+            (b->slot == &strataSurface && want != dfASTCBytes(DF_GROUND_EDGE,DF_GROUND_EDGE,4,0)) ||
             (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
             (b->slot == &nightPaper && want != dfASTCBytes(DF_NIGHT_WIDTH,DF_NIGHT_HEIGHT,6,0)) ||
             (b->slot == &worldPaper && want != dfASTCBytes(DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0)) ||

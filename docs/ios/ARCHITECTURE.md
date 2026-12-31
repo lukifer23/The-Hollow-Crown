@@ -499,6 +499,38 @@ linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
 
+## Chambers, towers, workshops and homes
+
+`DFInterior.c` records a lighting plan for each enclosed area while the
+room builder emits the stationary mesh. Warming the next room keeps the
+active room's fixtures intact. At the end of the build, the pass examines
+remaining untagged opaque faces for floor level, aspect, direction,
+paint and ceiling height. Room builders can supply explicit materials.
+A panelled room gets the home finish even when its game flag says
+underground. Emissive colors remain available for clues and puzzle states.
+
+Dungeon floors have bevelled joints. Piers have fluted shafts. The new
+lanterns have individual ribs and brackets. In the Snug, the chair seams,
+pleats and hems are geometry. The stored furnishing choices still select
+the dyes. The mipmapped relief sheet from `strata.py` gives slate, marble,
+vault stone and hammered metal different responses to raking light.
+Shading normals change after the shadow bias has been calculated.
+
+The registered windows and fixtures use room coordinates. Stationary
+lamps and small patches of emissive paint feed the same light selection
+as a moving spell. The puzzle code supplies the current position of
+moving lamps. Quality limits the final list to zero, two, four or six.
+The High and Ultra shadow pass clips the room key below the ceiling.
+In a windowless vault it also draws a wider range. In a glazed room
+the other layer projects through one or two openings in a common wall.
+The glass shape, tint, time and occluder depth govern the light on
+surfaces and in the intervening air. The cottage and inn keep their
+dedicated paired window path. Open areas keep the exterior lighting.
+
+`dfMotionStep` also guards a change of area that leaves the old camera
+in place on a modal return. The first playable frame gets the new
+room's camera. A normal turn or a scripted eye change retains its motion.
+
 ## Boots, snow and wet paths
 
 `DFTracks.c` observes the same footfall phase as the walking cue. It

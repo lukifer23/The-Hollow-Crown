@@ -664,11 +664,18 @@ void holdScene(const Game *g) {
     dotsBook(g);
     float t = g->poseTime * DT;
     // Two hanging lamps, well above the camera, and the fire below the owl.
+#if defined(__APPLE__)
+    dfFXFlame(-8.51f,.62f,-1.5f,1.47f,0xff9a44,t);
+#endif
     for (int i = 0; i < 2; i++) {
         float z = -6 + 8 * i, sway = .03f * sinf(t * .8f + i);
         limb((V){0, 8.1f, z}, (V){sway, 7.95f, z}, .03f, .03f, 4, IRONWORK);
         taper(sway, 7.72f, z, .4f, .1f, .24f, 8, 0xb87b46);
         taper(sway, 7.3f, z, .24f, .28f, .42f, 8, LAMPLIGHT);
+#if defined(__APPLE__)
+        dfFXLight(sway,7.27f,z,11.7f,LAMPLIGHT,1.42f);
+        dfFXFlare(sway,7.27f,z,.77f,LAMPLIGHT,.37f);
+#endif
     }
     for (int i = 0; i < 7; i++) {
         float z = -1.5f + .26f * (i - 3), f = .5f + .22f * sinf(t * 6.1f + i * 2.4f);

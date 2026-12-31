@@ -60,6 +60,9 @@ static void brooch(void) {
 }
 
 static void floatLamp(float x, float y, float z, float r) {
+#if defined(__APPLE__)
+    dfInteriorFixture(x,y-.16f*r,z,3.85f+3*r,0xffb44f,1.05f,2.28f*r);
+#endif
     box3(x, y + r, z, .029f, 11 - y, .027f, 0x403140);
     taper(x, y + r * .71f, z, r * .76f, .08f, r * .44f, 6, 0xa86a44);
     taper(x, y, z, r * .91f, r * .68f, r * .79f, 6, 0xffd963);

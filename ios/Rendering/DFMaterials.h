@@ -8,6 +8,8 @@ enum { DFBootPrint, DFWetStep, DFGravel, DFGrassStep, DFPowder };
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.
 enum {
+    DFParquet = 216, DFSlateFloor = 217, DFMarbleFloor = 218,
+    DFVaultStone = 219, DFMetalwork = 220, DFCarving = 221,
     DFEarthSurface = 222, DFTapestry = 223, DFGlaze = 224, DFLeadedGlass = 225,
     DFWetRoad = 226,
     DFCloth = 227, DFHide = 228, DFHair = 229,

@@ -64,6 +64,12 @@ void archBand(const Face *f, float u, float y, float d, float r, float thick, bo
 void window(const Face *f, float u, float y, float half, float high, bool pointed, const Glazing *g) {
     int first = nv;
     lancet(f, u, y, .03f, half, high, pointed, g->glass);
+#if defined(__APPLE__)
+    if (g->lit) {
+        V center=upon(f,u,y,.038f);
+        dfInteriorWindow(center.x,y,center.z,f->nx,f->nz,half,high,pointed,g->glass);
+    }
+#endif
     if (g->lit)
         aglowFrom(first);
     else // A bit of sky caught in the glass

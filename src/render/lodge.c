@@ -389,6 +389,11 @@ void innRoom(void) {
             float z = 5.4f * i - (k < 0 ? .4f : -.2f);
             if (k < 0 && i > 0)
                 z = 4.1f;
+#if defined(__APPLE__)
+            // The curtains below are live casters. When the inn changes
+            // hands, the opening widens without changing the window mesh.
+            dfInteriorWindow(10.81f*k,1.8f,z,-k,0,.88f,1.3f,DFRectangular,0xa9d8dc);
+#endif
             box3(10.95f * k, 1.7f, z, .08f, 1.5f, 1, BEAM);
             box3(10.9f * k, 1.8f, z, .06f, 1.3f, .88f, 0xa9d8dc);
             box3(10.88f * k, 1.8f, z, .06f, .5f, .88f, 0x7fae7a);
@@ -579,6 +584,9 @@ void innScene(const Game *g) {
             limb((V){-9.72f, .24f, z}, (V){-9.7f, .34f + f, z + .06f * sinf(t * 4 + i)}, .13f, .01f, 4, i % 2 ? 0xffb646 : 0xf6713a);
         }
         aglow(first);
+#if defined(__APPLE__)
+        dfFXFlame(-9.5f,.44f,0,1.32f,0xff913a,t);
+#endif
         lampPool(ROADHOUSE, -8.2f, 0, 2.6f, 150);
         // Two good chairs, turned the right way.
         for (int k = -1; k <= 1; k += 2) {

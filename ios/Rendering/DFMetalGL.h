@@ -1,4 +1,5 @@
 #pragma once
+#include "DFInterior.h"
 // Host-facing entry points for the Metal implementation of the engine's fixed
 // GLES2 subset (DFMetalGL.mm). The renderer itself uses the gl* functions in
 // src/render/glapple.h; these functions manage the device, default surface and
@@ -22,6 +23,7 @@ typedef struct {
     int quality, exterior;
     float mist, fog, snow, lying;
     int studio, shelter;
+    const DFInterior *interior;
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);

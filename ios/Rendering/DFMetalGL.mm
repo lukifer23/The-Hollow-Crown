@@ -50,7 +50,7 @@ static const char *const uniformNames[UN_COUNT] = {
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
-static id<MTLTexture> ground, craft, yarn, ridges, cloudbanks;
+static id<MTLTexture> ground, craft, strata, yarn, ridges, cloudbanks;
 static id<MTLSamplerState> materialSampler;
 static id<MTLLibrary> library;
 static CAMetalLayer *displayLayer;
@@ -524,6 +524,64 @@ static bool prepareShadowMaps(unsigned size) {
 static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
     return simd_make_float4(axis, offset);
 }
+// Project a second depth layer onto the physical wall just inside its
+// glass, in front of the opaque backing but behind the mullions. A chair,
+// a character or a shutter can interrupt either shaft independently.
+static void archProjection(const DFInterior &h, DFShadowView &v,
+                           float phase, float daylight, float resolution) {
+    const simd_float3 inward={h.tx,0,h.tz}, along={-h.tz,0,h.tx}, up={0,1,0};
+    const float shear=.49f*cosf(phase);
+    const float drop=.37f+.46f*std::max(0.f,sinf(phase));
+    const simd_float3 dir=simd_normalize(-inward-shear*along+drop*up);
+    const DFArch &one=h.glass[0], &two=h.glass[h.windows-1];
+    const simd_float3 mid={.5f*(one.x+two.x),one.base+.56f*one.height,.5f*(one.z+two.z)};
+    float radius=1.23f;
+    for (int i=0;i<h.windows;++i) {
+        const DFArch &f=h.glass[i];
+        float center=simd_dot(along,simd_float3{f.x,f.base,f.z}-mid);
+        float y=f.base-mid.y;
+        frameLight.arch[i]={center,y,f.radius,f.arch>1.f ? -f.height : f.height};
+        radius=std::max(radius,.16f+std::max(std::abs(center)+f.radius,
+                     std::max(-y,y+f.height+f.radius*f.arch)));
+    }
+    const simd_float3 x=along-shear*inward, y=up+drop*inward;
+    float span=std::max(12.f,2.f*h.extent);
+    v.x=axisWithOffset(x,-simd_dot(mid,x))/radius;
+    v.y=axisWithOffset(y,-simd_dot(mid,y))/radius;
+    v.z=axisWithOffset(inward,-simd_dot(mid,inward))/span;
+    v.scale={resolution,1.f/resolution,radius,2*radius/resolution};
+    v.motion.z=span;
+    v.motion.w=simd_dot(dir,inward);
+    frameLight.shaft=axisWithOffset(dir,one.arch);
+    unsigned color=h.glassColor;
+    simd_float3 tint=simd_float3{float(color>>16),float((color>>8)&255),float(color&255)}/255.f;
+    frameLight.glass=axisWithOffset(simd_mix(simd_float3{1,.853f,.65f},tint,.73f),0);
+    frameLight.chamber.z=float(h.windows);
+    frameLight.chamber.w=daylight;
+}
+
+// Use height as depth, so the near plane excludes the opaque ceiling
+// while rafters, arches and beams below that plane cast real shadows.
+static void hallProjection(const DFInterior &h, DFShadowView &v, simd_float3 eye,
+                           simd_float3 ahead, float resolution, bool far) {
+    const float whole=h.extent+.82f*h.roof+.55f;
+    const float radius=h.windows ? whole : far ? std::min(whole,24.f) : 6.1f;
+    const float spacing=2.f*radius/resolution;
+    const simd_float3 target=eye+ahead*(far ? 8.4f : 3.78f);
+    float x=0,z=0;
+    if (radius<whole) {
+        x=roundf(target.x/spacing)*spacing;
+        z=roundf(target.z/spacing)*spacing;
+    }
+    float span=h.roof+6.f;
+    v.x=simd_float4{1,-h.keyX,0,-x}/radius;
+    v.y=simd_float4{0,-h.keyZ,1,-z}/radius;
+    v.z=simd_float4{0,-1,0,h.roof}/span;
+    v.scale={resolution,1.f/resolution,radius,spacing};
+    v.motion.z=span;
+    v.motion.w=-frameLight.sun.y;
+}
+
 void dfMetalBeginWorld(const DFEnvironment *env) {
     figures={};
     casters.clear();
@@ -561,12 +619,24 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     bool room = env->shelter;
     float beam = day*std::max(0.f,1.f-.87f*cloud-.48f*env->fog-.36f*env->rain);
     if (room) key = {.91f*cosf(phase),.30f+.427f*sunHeight,1.f};
+    const DFInterior *hall=env->interior;
+    frameLight.chamber=frameLight.air=frameLight.shaft=simd_float4{};
+    if (hall) {
+        key={hall->keyX,1.f,hall->keyZ};
+        frameLight.chamber={hall->temperature,hall->haze,0,0};
+        unsigned ink=hall->air;
+        frameLight.air=simd_float4{float(ink>>16),float((ink>>8)&255),float(ink&255),0}/255.f;
+    }
     simd_float3 sun = simd_normalize(key);
     bool cast = (exterior || studio) && env->quality>=2;
     float strength = studio ? .22f : cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
     if (room) {
         cast = env->quality>=2 && beam>.015f;
         strength = cast ? beam : 0.f;
+    }
+    if (hall) {
+        cast=env->quality>=2;
+        strength=cast ? .22f : 0.f;
     }
     frameLight.sun = axisWithOffset(sun, strength);
     frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
@@ -594,6 +664,15 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     // zooming. The same casters, texture and pipeline serve both lights.
     const float range = studio ? 8.f : 96.f;
     for (int i=0; i<DFShadowLevels; ++i) {
+        if (hall) {
+            auto &v=frameLight.shadow[i];
+            v.motion={env->seconds,0,0,0};
+            if (i && hall->windows)
+                archProjection(*hall,v,phase,.07f+.93f*std::min(1.f,2.46f*sunHeight),resolution);
+            else
+                hallProjection(*hall,v,eye,ahead,resolution,i!=0);
+            continue;
+        }
         if (room) {
             // Each layer is an oblique orthographic projection onto one
             // opening. Clip the exterior wall and the opaque glass backing
@@ -1756,7 +1835,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
         [enc setFragmentTexture:worldDepth atIndex:1];
         [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:4];
-        if (frameLight.local.z) [enc setFragmentTexture:ridges ? ridges : ground atIndex:5];
+        [enc setFragmentTexture:frameLight.local.z ? (ridges ? ridges : ground) : strata atIndex:5];
         [enc setFragmentSamplerState:materialSampler atIndex:4];
         for (int i=0; i<DFShadowLevels; ++i)
             [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];
@@ -2057,7 +2136,9 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
-    if (!loadMaterials()) {
+    if (!loadMaterials() ||
+        !loadBlockTexture(strata,strataSurface,@"Chiselled slate and mineral veins",
+                          DF_GROUND_EDGE,DF_GROUND_EDGE,4,0)) {
         dfGLShutdown();
         return 0;
     }
@@ -2161,6 +2242,7 @@ void dfGLShutdown(void) {
         }
     [ground release]; ground = nil;
     [craft release]; craft = nil;
+    [strata release]; strata = nil;
     [yarn release]; yarn = nil;
     releaseAtmosphere();
     [materialSampler release]; materialSampler = nil;

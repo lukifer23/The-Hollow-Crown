@@ -30,10 +30,12 @@ Keep all code, validation and release notes on `ios/duo`.
    dodge, aim and release against the real attack clock. Keep checking
    enemy windups, companion movement and camera clearance.
    The sky, rain, puddles and snow now follow the game clock.
-   The cottage and the Copper Kettle use their real window geometry,
-   clock and weather for indoor lighting. Audit the full indoor list,
-   including towers, houses, shops, caves, mines and dungeon rooms.
-   Use the actual architecture for material detail, light and occlusion.
+   Lighting and material coverage now includes every enclosed area in
+   the 176 journeys. The interior check captures 122 distinct first
+   playable views. Keep the cottage and inn weather projection, the
+   schoolroom entry after a menu and the vault and archive doors in
+   regression tests. Follow up on device with a prolonged dungeon
+   fight, a room with moving lights and the stairs close to a wall.
    Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.
    Keep the wet and snowy walks to test boot contact and plant movement.

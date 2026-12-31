@@ -89,6 +89,18 @@ static float settle(float t) {
     return t*t*(3-2*t);
 }
 
+// A door opened from dialogue or a puzzle can finish the tick before
+// the ordinary play camera runs. A frame with the previous world's eye
+// can show a solid wall, and the old boom can take many ticks to recover.
+void dfMotionStep(Game *g, Cmd c) {
+    int area=g->p.area;
+    Camera from=g->view;
+    step(g,c);
+    if (area!=g->p.area && g->page>=PLAY && from.x==g->view.x &&
+        from.y==g->view.y && from.z==g->view.z)
+        updateCamera(g,true);
+}
+
 void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {

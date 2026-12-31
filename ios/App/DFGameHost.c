@@ -553,7 +553,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         // timing ring on the initiating control through the follow-through.
         unsigned intent=c.hit&(X|R|SHOT);
         if (!intent) intent=g.fight.action.queued ? queuedControl : c.held&(X|R|SHOT);
-        step(&g, c);
+        dfMotionStep(&g, c);
         queuedControl=g.fight.action.queued ? intent : 0;
         if (g.page==PLAY && g.attack && g.attack==forms[g.fight.action.form].duration)
             strikeControl=intent;

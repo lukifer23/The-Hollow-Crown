@@ -93,11 +93,38 @@ static void telltale(void) {
     }
 }
 
+#if defined(__APPLE__)
+// An organ builder's lamp with a bell-shaped copper reflector and a
+// porcelain counterweight. Keep the lowest point above the passage.
+static void bellLight(float x,float z,float top,Color pane) {
+    int from=nv;
+    linkBeam((V){x,4.95f,z},(V){x,top,z},.032f,.043f,6,PEAT);
+    taper(x,top-.22f,z,.187f,.074f,.26f,10,WARM_COPPER);
+    taper(x,top-.36f,z,.423f,.179f,.157f,12,WARM_COPPER);
+    taper(x,top-.409f,z,.46f,.418f,.066f,12,FLAX);
+    taper(x,top-.79f,z,.111f,.243f,.163f,10,WARM_COPPER);
+    for (int j=0;j<4;++j) {
+        float a=j*PI*.5f;
+        linkBeam((V){x+.24f*cosf(a),top-.66f,z+.24f*sinf(a)},
+                 (V){x+.33f*cosf(a),top-.39f,z+.33f*sinf(a)},.02f,.024f,4,WARM_COPPER);
+    }
+    appleMaterial(from,DFMetalwork);
+    from=nv;
+    linkBeam((V){x,top-.65f,z},(V){x,top-.396f,z},.222f,.32f,12,pane);
+    appleMaterial(from,0);
+    dfInteriorFixture(x,top-.737f,z,6.65f,pane,1.22f,.86f);
+}
+#endif
 static void galleryHall(int area) {
     bool upper = area == BIRCH_LOFT;
     const Decor decor = {upper ? 0x596376 : 0x54505c, 0x643339, 0x503745,
                          upper ? 0x886957 : 0x755253};
     paneledWalls(&decor, 10, 12);
+#if defined(__APPLE__)
+    for (int s=-1;s<=1;s+=2)
+        for (int n=-1;n<=1;n+=2)
+            bellLight(s*3.84f,n*5.32f,4.38f,upper ? 0xffd390 : 0xffb768);
+#endif
     for (int s = -1; s <= 1; s += 2) {
         int east = s > 0;
         rackAt(east);
@@ -143,6 +170,10 @@ static void galleryHall(int area) {
 static void tuningRoom(void) {
     const Decor decor = {0x343851, 0x502d3b, 0x69354b, 0x674753};
     paneledWalls(&decor, 7, 9);
+#if defined(__APPLE__)
+    for (int n=-1;n<=1;n+=2)
+        bellLight(0,n*4.58f,4.47f,0xffdb98);
+#endif
     Face entry = {0, -8.846f, 0, 1};
     doorway(&entry, 0, 1.06f, 2.451f, WARM_COPPER, POST_RED, FLAX);
     handLift(4.96f, 2.3f);

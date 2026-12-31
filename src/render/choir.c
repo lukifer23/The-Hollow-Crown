@@ -412,6 +412,10 @@ void choirScene(const Game *g) {
         float z = -12.4f + 8.2f * i, sway = .04f * sinf(t * .7f + i);
         limb((V){0, 12.4f, z}, (V){sway, 7.5f, z}, .025f, .025f, 4, BRASS);
         taper(sway, 6.8f, z, .32f, .38f, .62f, 8, WICKLIGHT);
+#if defined(__APPLE__)
+        dfFXLight(sway,6.73f,z,10.8f,WICKLIGHT,1.38f);
+        dfFXFlare(sway,6.73f,z,1.16f,WICKLIGHT,.43f);
+#endif
         taper(sway, 7.42f, z, .46f, .1f, .26f, 8, 0xb87b46);
     }
     aglow(first);

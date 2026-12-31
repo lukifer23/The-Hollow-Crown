@@ -78,7 +78,17 @@ static void way(Face f, Color c, bool great, bool inner) {
         for (int j = -1; j <= 1; j++)
             band(f, j * .151f, h + .037f, .24f, .04f, j ? .35f : .5f, .04f, c);
 }
+#if defined(__APPLE__)
+static void watchGlass(Face f,float width,float height,float relief,Color light) {
+    V sill=on(f,0,.64f,relief);
+    dfInteriorWindow(sill.x,sill.y,sill.z,(f.side==WEST)-(f.side==EAST),
+                     (f.side==SOUTH)-(f.side==NORTH),width,height,1,light);
+}
+#endif
 static void lancet(Face f, float w, float h, Color light) {
+#if defined(__APPLE__)
+    watchGlass(f,w,h-.37f,.197f,light);
+#endif
     arch(f, w + .32f, .27f, h, 1.8f * w, .03f, 0x302843);
     arch(f, w + .2f, .46f, h - .22f, 1.59f * w, .064f, 0xa77354);
     arch(f, w + .12f, .51f, h - .26f, 1.51f * w, .098f, 0x28203f);
@@ -112,6 +122,9 @@ void skySlot(int side, float x, float y, float z, Color light) {
     arch(f, 1.06f, .46f, 3.56f, 1.368f, .173f, 0xa77354);
     arch(f, .98f, .51f, 3.52f, 1.299f, .257f, 0x28203f);
     arch(f, .86f, .64f, 3.41f, 1.195f, .346f, light);
+#if defined(__APPLE__)
+    watchGlass(f,.86f,3.41f,.515f,light);
+#endif
     for (int k = -1; k <= 1; k += 2) {
         Face pane = {on(f, k * .421f, .52f, .346f), side};
         arch(pane, .321f, .12f, 2.457f, .679f, .084f, shade(light, .69f));
@@ -252,6 +265,9 @@ static void mosaic(int a) {
 }
 static void hangingLamp(float x, float z, float h, Color c) {
     // Jewel-like oil lamp, with a long point below the light.
+#if defined(__APPLE__)
+    dfInteriorFixture(x,h-.21f,z,h+3.22f,c,1.13f,.91f);
+#endif
     taper(x, h - 1.1f, z, .017f, .31f, .65f, 5, BRONZE);
     taper(x, h - .48f, z, .33f, .24f, .84f, 5, c);
     taper(x, h + .36f, z, .41f, .039f, .54f, 5, 0xae6b34);

@@ -24,6 +24,9 @@ static void archWire(Face f, Color c) {
              i == 2 ? c : BLUE_ASH);
 }
 static void markerLamp(float x, float z) {
+#if defined(__APPLE__)
+    dfInteriorFixture(x,1.46f,z,3.85f,HONEYED,.96f,.38f);
+#endif
     box3(x, .012f, z, .167f, 1.34f, .174f, BLUE_ASH);
     box3(x, 1.14f, z, .198f, .087f, .209f, UPPER_BRASS);
     box3(x, 1.34f, z, .112f, .268f, .112f, HONEYED);
@@ -154,6 +157,10 @@ static void relayDown(void) {
                     slab(&f, x, .853f + 1.123f * b, .333f, .316f, .126f, .263f, UPPER_BRASS);
                 if (j < 2) {
                     lancet(&f, x + 2.47f, 1.365f, .202f, .788f, 1.668f, true, 0xf99e59);
+#if defined(__APPLE__)
+                    V at=upon(&f,x+2.47f,1.365f,.212f);
+                    dfInteriorWindow(at.x,at.y,at.z,f.nx,f.nz,.788f,1.668f,DFPointed,0xf99e59);
+#endif
                     plate(&f, x + 2.47f, 1.864f, .296f, .81f, .073f, 0x674649);
                     plate(&f, x + 2.47f, 1.364f, .329f, .048f, 2.42f, 0x674649);
                 }

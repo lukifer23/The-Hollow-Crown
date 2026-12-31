@@ -48,6 +48,7 @@ targets:
       - path: Rendering/DFBattleHUD.c
       - path: Rendering/DFActivities.c
       - path: Rendering/DFCasebook.c
+      - path: Rendering/DFInterior.c
       - path: Rendering/DFFlight.c
       - path: Rendering/DFMapPanels.c
       - path: Rendering/DFWardrobe.c

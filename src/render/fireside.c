@@ -5,6 +5,9 @@
 #include "petlook.h"
 #include "rig.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFHearth.h"
+#endif
 
 // The Snug, and the tower that it's in. Five of its colors are up to you, so
 // the whole room is made again when one of them changes, and not before.
@@ -119,7 +122,14 @@ static void armchair(float x, float z, float turn, Color c) { // Seat at .5, lik
     Stand q = {{x, 0, z}, sinf(turn), cosf(turn), 1, 1};
     static const float parts[][6] = { // Middle, then half of how big
         {0, .24f, 0, .42f, .1f, .4f}, {0, .42f, .04f, .36f, .09f, .38f}, {0, .74f, -.4f, .46f, .5f, .12f}, {-.48f, .42f, .02f, .12f, .28f, .42f}, {.48f, .42f, .02f, .12f, .28f, .42f}};
+#if defined(__APPLE__)
+    dfSeatPads(x,z,turn,c);
+    int upholstery=nv;
+#endif
     for (int i = 0; i < (int)COUNT(parts); i++) {
+#if defined(__APPLE__)
+        if (i==1 || i==2) continue;
+#endif
         const float *b = parts[i];
         V v[8];
         for (int k = 0; k < 8; k++)
@@ -133,13 +143,31 @@ static void armchair(float x, float z, float turn, Color c) { // Seat at .5, lik
     }
     for (int k = -1; k <= 1; k += 2) {
         part(&q, (V){.48f * k, .72f, -.36f}, (V){.48f * k, .72f, .45f}, .135f, .135f, 8, shade(c, 1.08f));
+#if defined(__APPLE__)
+        dfSurfaceFinish(upholstery,true);
+        int legs = nv;
+#endif
         for (int j = -1; j <= 1; j += 2)
             part(&q, (V){.4f * k, 0, .3f * j}, (V){.4f * k, .16f, .3f * j}, .035f, .06f, 5, OAKDARK);
+#if defined(__APPLE__)
+        appleMaterial(legs,DFPost);
+        int stud = nv;
+#endif
         part(&q, (V){.17f * k, 1.02f, -.285f}, (V){.17f * k, 1.02f, -.27f}, .035f, .02f, 6, GILDED); // Buttons
+#if defined(__APPLE__)
+        appleMaterial(stud,DFBrass);
+        upholstery = nv;
+#endif
     }
     part(&q, (V){-.485f, 1.24f, -.4f}, (V){.485f, 1.24f, -.4f}, .125f, .125f, 8, shade(c, 1.08f));
+#if defined(__APPLE__)
+    dfSurfaceFinish(upholstery,true);
+#endif
 }
 static void fireplace(void) {
+#if defined(__APPLE__)
+    int firstFinish = nv;
+#endif
     box3(0, 0, 4.72f, 1.7f, 2, .3f, BRICKY);
     box3(0, 2, 4.8f, 1.15f, CEILING_AT - 2, .22f, shade(BRICKY, .93f));
     for (int side = -1; side <= 1; side += 2) // Two fat piers with an arch between them
@@ -151,11 +179,23 @@ static void fireplace(void) {
         float a = PI * (i + .5f) / 9;
         limb((V){-1.02f * cosf(a - .15f), 1.14f + .62f * sinf(a - .15f), 4.36f}, (V){-1.02f * cosf(a + .15f), 1.14f + .62f * sinf(a + .15f), 4.36f}, .12f, .12f, 5, shade(BRICKLIT, .9f + .1f * (i % 2)));
     }
+#if defined(__APPLE__)
+    appleMaterial(firstFinish,DFVaultStone);
+    firstFinish = nv;
+#endif
     box3(0, 1.98f, 4.5f, 1.86f, .13f, .5f, OAK);
     box3(0, 1.88f, 4.55f, 1.74f, .1f, .42f, OAKDARK);
+#if defined(__APPLE__)
+    dfSurfaceFinish(firstFinish,false);
+    firstFinish = nv;
+#endif
     box3(0, 0, 3.95f, 1.6f, .07f, .5f, HEARTHSTONE);
     for (int i = 0; i < 4; i++)
         box3(-1.2f + .8f * i, .07f, 3.95f, .37f, .012f, .46f, shade(HEARTHSTONE, 1.06f + .05f * (i % 2)));
+#if defined(__APPLE__)
+    appleMaterial(firstFinish,DFVaultStone);
+    firstFinish = nv;
+#endif
     // Firedogs, with dogs on
     for (int k = -1; k <= 1; k += 2) {
         limb((V){.62f * k, .07f, 4.1f}, (V){.62f * k, .46f, 4.1f}, .05f, .04f, 6, INKY);
@@ -163,6 +203,9 @@ static void fireplace(void) {
         for (int e = -1; e <= 1; e += 2)
             taper(.62f * k + .06f * e, .6f, 4.1f, .035f, .008f, .1f, 4, 0x3d3a56);
     }
+#if defined(__APPLE__)
+    appleMaterial(firstFinish,DFMetalwork);
+#endif
     // Along the top: three jars of colored sparks, a clock and a snow globe
     static const Color jars[] = {0x4c8cff, 0x3fc46a, 0xff5fa8};
     for (int i = 0; i < 3; i++) {
@@ -301,6 +344,10 @@ void snugScene(const Game *g) {
     static Still still;
     unsigned key = 1 + (p->snug >> CHOICES & 0x7fff) + ((p->games & 0xffff) << 15);
     if (!stillAgain(&still, key)) {
+#if defined(__APPLE__)
+        // This room is recarved when its paper, furniture or pictures change.
+        dfInteriorBegin(SNUG);
+#endif
         const Color *w = papers[snugColor(p, SNUG_PAPER)];
         Color curtain = cloths[snugColor(p, SNUG_CURTAINS)], chair = plush[snugColor(p, SNUG_CHAIRS)];
         roomShell(&(Decor){w[0], w[2], LINEN, 0xb77d50}, W, D);
@@ -311,8 +358,14 @@ void snugScene(const Game *g) {
         fireplace();
         frames(&west, p, 0);
         frames(&east, p, JIGSAWS / 2);
+#if defined(__APPLE__)
+        int carpet=nv;
+#endif
         for (int i = 0; i < 4; i++) // A rug that's nearly round, and thick enough to lose a shoe in
             taper(0, .006f + .006f * i, 1.5f, 2.35f - .5f * i, 2.33f - .5f * i, .006f, 22, i % 2 ? LINEN : i ? shade(curtain, 1.1f) : curtain);
+#if defined(__APPLE__)
+        appleMaterial(carpet,DFRug);
+#endif
         armchair(sites[SNUG_CHAIR].x, sites[SNUG_CHAIR].z, CHAIR_TURN, chair);
         armchair(sites[SNUG_GUEST].x, sites[SNUG_GUEST].z, -CHAIR_TURN, chair);
         roundTable();
@@ -338,6 +391,9 @@ void snugScene(const Game *g) {
             box3(5.2f, .1f + .47f * i, 3.7f, .05f, .38f, .74f, 0x4a2f30);
         for (int i = 0; i < 7; i++)
             box3(5.35f, i < 4 ? .1f + .1f * i : 1.05f + .11f * (i - 4), 3.7f + .06f * (i % 3 - 1), .25f, .045f, .52f - .05f * (i % 3), shade(cloths[(i * 5 + 1) % 6], i % 2 ? .9f : 1.08f));
+#if defined(__APPLE__)
+        dfInteriorEnd();
+#endif
         stillKeep(&still);
     }
     if (p->palace & DAWN_PLATE)

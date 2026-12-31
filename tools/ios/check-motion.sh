@@ -19,6 +19,7 @@ pair() {
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
+        adventure-vault | adventure-archive | lark-inClass) flags=(--door) ;;
         hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
         wings-* | kite-* | nightpost-* | crosswinds-* | peak-*) flags+=(--flight) ;;
     esac
@@ -33,6 +34,10 @@ pair hunt lunge 80 95
 pair hunt arrow 87 76
 pair trail eaststring 52 66
 pair village kettle 0 48
+pair adventure vault 64 58
+pair adventure archive 13 63
+pair lark inClass 190 8
+pair nightprint shieldRoom 12 32
 pair livingday noon 0 184
 pair snow ice 92 50
 pair weatherbook snowman 259 8

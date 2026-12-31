@@ -11,6 +11,7 @@ width=${REVIEW_WIDTH:-1280}
 height=${REVIEW_HEIGHT:-880}
 quality=${REVIEW_QUALITY:--1}
 if [[ ${1:-} == --capture ]]; then mode=as; shift; fi
+if [[ ${1:-} == --interiors ]]; then mode=si; shift; fi
 if [[ ${1:-} == --all ]]; then
     mode+=r
     shift
@@ -18,7 +19,7 @@ if [[ ${1:-} == --all ]]; then
     while IFS= read -r name; do set -- "$@" "$name"; done <tests/routes.txt
 fi
 if [[ $# -lt 1 ]]; then
-    echo "Usage: $0 [--capture] route ... | --all" >&2
+    echo "Usage: $0 [--capture|--interiors] route ... | --all" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh

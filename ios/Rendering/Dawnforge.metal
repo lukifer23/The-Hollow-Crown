@@ -80,7 +80,8 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
     float tag = color.a*255.0;
-    float lit = tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
+    float lit = ((tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5) ||
+                 (tag >= DFParquet-.5 && tag <= DFCarving+.5)) ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
@@ -101,6 +102,16 @@ static inline float3 dfSettled(float4 color, constant U &u) {
 static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     int tag = int(a*255.0+.5);
     if (tag == DFTapestry && u.mode.w > 0) return float4(p.x+p.z,-p.y,0,1);
+    if (tag >= DFParquet && tag <= DFCarving && u.mode.w>0) {
+        float reach = u.mode.w>=3 ? 42 : u.mode.w>=2 ? 28 : 16;
+        float density = 1.-smoothstep(.33*reach,reach,depth);
+        if (tag == DFParquet) return float4(p.xz*float2(.72,.34),0,density);
+        if (tag == DFSlateFloor || tag == DFMarbleFloor)
+            return float4(p.xz*float2(.331,.303),0,density);
+        if (tag == DFVaultStone)
+            return float4((p.x+p.z)*.186,-p.y*.243,0,density);
+        return float4((p.x+p.z)*.71,(p.z-p.x-p.y)*.45,0,density);
+    }
     if (tag < DFFloor || tag > DFRoofZSnow || u.mode.w <= 0) return 0;
     float2 q = float2(p.x+p.z,-p.y);
     float reach = u.mode.w >= 3 ? 39 : u.mode.w >= 2 ? 29 : 17;
@@ -149,7 +160,17 @@ static inline float4 craftColor(float4 tint, Pattern pattern, texture2d<half> cr
             float2 pitch = (abs(dx.xy)+abs(dy.xy))*float2(29,36);
             float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,pitch));
             ink = half3(.055h*half(wave.x+wave.y)+value.g*.95h);
-        } else if (tag == DFFloor || tag == DFPost || tag == DFBeam)
+        } else if (tag==DFSlateFloor)
+            ink=value.g*half3(1.63h,1.68h,1.6h)+value.b*.21h;
+        else if (tag==DFMarbleFloor)
+            ink=value.g*half3(1.07h,1.19h,1.26h)+value.r*.36h;
+        else if (tag==DFVaultStone)
+            ink=value.b*half3(1.14h,1.18h,1.07h)+value.g*.62h;
+        else if (tag==DFMetalwork)
+            ink=value.g*half3(1.04h,.86h,.59h)+value.r*.24h;
+        else if (tag==DFCarving)
+            ink=value.g*half3(.86h,.86h,.76h)+value.r*.38h;
+        else if (tag==DFParquet || tag == DFFloor || tag == DFPost || tag == DFBeam)
             ink = value.r*half3(1.28h,1.09h,.86h);
         else if (tag == DFPlaster)
             ink = value.g*half3(.79h,.92h,1.04h);
@@ -730,6 +751,12 @@ static inline float shadowTent(float3 light, float3 normal, float nl,
     float step = s.scale.w / s.motion.z;
     float2 slope = float2(dot(normal,s.x.xyz),-dot(normal,s.y.xyz))*s.scale.z;
     if (s.motion.w > 0.) slope = normal.xy*float2(1,-1)*s.motion.w;
+    if (s.motion.w < 0.) {
+        // Remove the shear component to recover the two wall/floor axes.
+        float3 inward = s.z.xyz*s.motion.z;
+        float3 along = normal-inward*dot(normal,inward);
+        slope=float2(dot(along,s.x.xyz),-dot(along,s.y.xyz))*s.scale.z*(-s.motion.w);
+    }
     slope *= step*nl/max(.12,nl*nl);
     float ref = light.z - step*mix(.86,.23,abs(nl));
     float2 a = float2(end.x,start.y), b = float2(start.x,end.y);
@@ -746,6 +773,8 @@ static inline float occluded(float3 p, float3 normal, depth2d<float> focus,
     float3 close = lightPosition(p,s.shadow[0]);
     if (s.local.y > .5)
         return shadowTent(close,normal,nl,focus,s.shadow[0]);
+    if (s.chamber.z > .5)
+        return close.z>0 && close.z<1 ? shadowTent(close,normal,nl,focus,s.shadow[0]) : 0;
     float blend = smoothstep(.72,.98,max(abs(close.x),abs(close.y)));
     float detail = 0;
     if (blend < 1. && close.z > 0. && close.z < 1.)
@@ -1326,10 +1355,125 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     return half4(mix(color,half3(graded),source.a),1);
 }
 
+static inline float archMask(float2 p, float4 aperture, float soft, float rise) {
+    float2 offset=p-aperture.xy;
+    float h=max(0.,offset.y-abs(aperture.w));
+    float x=abs(offset.x);
+    // The straight sided opening continues into a circular or a lancet head.
+    float d=rise==0 ? max(x-aperture.z,offset.y-aperture.w) :
+        aperture.w>0 ? length(float2(x,h))-aperture.z :
+        max(x-aperture.z,length(float2(x+aperture.z*.345,h))-1.345*aperture.z);
+    return 1.-smoothstep(-soft,soft,max(d,-offset.y));
+}
+
+// Clip the scattering integral separately for each shaft. Three samples
+// across an opening can cover a narrow window many metres from the eye.
+static inline float archDust(float3 origin, float3 ray, float3 inv,
+                             float4 f, depth2d<float> map, constant DFLighting &s) {
+    constant DFShadowView &w=s.shadow[1];
+    float2 base=f.xy/w.scale.z;
+    float side=(f.z+.035)/w.scale.z;
+    float height=(abs(f.w)+f.z*s.shaft.w)/w.scale.z;
+    float3 a=(float3(base-float2(side,0.),0.)-origin)*inv;
+    float3 b=(float3(base+float2(side,height),.79)-origin)*inv;
+    float3 enter=min(a,b), leave=max(a,b);
+    float lo=max(0.,max(enter.x,max(enter.y,enter.z)));
+    float hi=min(1.,min(leave.x,min(leave.y,leave.z)));
+    if (hi<=lo) return 0;
+    int taps=s.detail.x>2 ? 6 : 3;
+    float dt=(hi-lo)/taps;
+    float3 q=origin+ray*(lo+.5*dt);
+    float sum=0;
+    for (int i=0;i<taps;++i,q+=ray*dt) {
+        float2 uv=q.xy*float2(.5,-.5)+.5;
+        float transmission=map.sample_compare(shadowCompare,uv,q.z,level(0));
+        sum+=transmission*archMask(q.xy*w.scale.z,f,.115,s.shaft.w)*saturate(1.-q.z*1.52);
+    }
+    return sum*dt;
+}
+
+static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view, float distance,
+                                  float material, float shadow, depth2d<float> wall,
+                                  constant DFLighting &s) {
+    float facing=saturate(dot(n,s.sun.xyz));
+    float warmth=s.chamber.x;
+    float3 key=float3(1.+.23*warmth,1.+.036*warmth,1.-.25*warmth);
+    float glow=(1.-shadow)*facing;
+    float3 toEye=-normalize(view);
+    // Retain cool indirect light under a table or a raised arm. A
+    // ceiling-facing floor receives more fill than the underside of a beam.
+    float3 fill=float3(.823,.839,.907)+.042*n.y-.047*shadow;
+    color*=fill+key*(.133+.134*glow);
+    float3 reflection=reflect(-toEye,n);
+    float rim=1.-saturate(dot(toEye,n));
+    if (material>DFParquet-.45 && material<DFCarving+.45) {
+        int kind=int(material+.5);
+        float polished=kind==DFMetalwork ? .21 : kind==DFMarbleFloor ? .119 :
+                       kind==DFParquet ? .064 : kind==DFSlateFloor ? .045 : .021;
+        float gloss=powr(saturate(dot(reflection,s.sun.xyz)),kind==DFMetalwork ? 45. : 20.);
+        color+=key*polished*(1.-shadow)*(gloss+.36*rim*rim);
+    }
+    if (s.chamber.z>0.) {
+        constant DFShadowView &w=s.shadow[1];
+        float3 pos=lightPosition(p,w);
+        float nl=dot(n,s.shaft.xyz);
+        float3 transmitted=s.glass.rgb*s.chamber.w;
+        if (nl>.0 && pos.z>.0 && pos.z<1.) {
+            float2 q=pos.xy*w.scale.z;
+            float soft=.013+.077*pos.z;
+            float amount=archMask(q,s.arch[0],soft,s.shaft.w);
+            if (s.chamber.z>1.) amount=max(amount,archMask(q,s.arch[1],soft,s.shaft.w));
+            if (amount>.0) {
+                float open=1.-shadowTent(pos,n,nl,wall,w);
+                float gloss=powr(saturate(dot(reflection,s.shaft.xyz)),21.);
+                color+=transmitted*amount*open*(nl*(.126+.39*color)+.185*gloss);
+            }
+        }
+        if (s.chamber.w>.19) {
+            float3 origin=lightPosition(s.eye.xyz,w);
+            float3 ray=pos-origin;
+            float3 inv=1./select(float3(.000001),ray,abs(ray)>.000001);
+            float dust=archDust(origin,ray,inv,s.arch[0],wall,s);
+            if (s.chamber.z>1.) dust+=archDust(origin,ray,inv,s.arch[1],wall,s);
+            color+=transmitted*min(.132,dust*length(view)*.033);
+        }
+    }
+    float mist=smoothstep(4.,25.,distance)*s.chamber.y;
+    return mix(color,s.air.rgb,mist);
+}
+
+// The original triangle remains the receiver for shadow bias and horizon
+// tests. Only the reflected light follows the grain. An explicit footprint
+// keeps mip choice stable across polygon edges and divergent materials.
+static inline float3 chiseled(float3 color, thread float3 &n, float3 p, float3 view,
+                              float distance, float pixel, int tag,
+                              texture2d<half> strata, sampler tile) {
+    bool wall=tag==DFVaultStone;
+    bool metal=tag==DFMetalwork;
+    bool marble=tag==DFMarbleFloor;
+    float density=metal ? 1.28 : wall ? .41 : .293;
+    float2 surface=p.xz;
+    if (wall || metal) surface=float2(p.x+p.z,-p.y);
+    float facing=saturate(dot(-normalize(view),n));
+    float footprint=pixel*distance*density*1024./max(.22,facing);
+    float mip=log2(max(1.,footprint));
+    float4 relief=float4(strata.sample(tile,surface*density,level(mip)))-float(128./255.);
+    float3 slope=float3(relief.b,0,relief.a);
+    if (wall || metal) slope=float3(relief.b,-relief.a,relief.b);
+    float reach=1.-smoothstep(12.,26.,distance);
+    float amount=marble ? .087 : metal ? .27 : wall ? .42 : .54;
+    n=normalize(n+slope*(amount*reach));
+    float3 tint=marble ? relief.g*float3(1.69,1.42,1.31)+relief.r*.35 :
+                metal ? relief.r*float3(.42,.64,.91)+relief.g*.29 :
+                relief.r*float3(1.06,1.,.86)+relief.g*.21;
+    return color*(1.+reach*tint);
+}
+
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
                           depth2d<float> landscape [[texture(3)]],
                           texture2d<half> fields [[texture(4)]], sampler tile [[sampler(4)]],
+                          texture2d<half> strata [[texture(5)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 uv = in.uv;
     half4 source = half4(scene.sample(smp,uv,level(0)));
@@ -1344,9 +1488,16 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float3 view = ray * distance;
         float3 n = surfaceNormal(pixelCenter,distance,ray,depth,s);
         float visibility = 1.0 - smoothstep(21.0,64.0,distance);
-        float ndl = saturate(dot(n,s.sun.xyz));
         float3 p = view + s.eye.xyz;
-        float blocked = s.sun.w > 0 ? occluded(p,n,lightMap,landscape,s) : 0;
+        // A filtered material ID could turn a silhouette into a different surface.
+        float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
+        float3 geometric=n, paint=float3(color);
+        if (s.chamber.y>0. && s.detail.x>=2 && distance<26. &&
+            material>DFSlateFloor-.45 && material<DFMetalwork+.45)
+            paint=chiseled(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,
+                           int(material+.5),strata,tile);
+        float ndl = saturate(dot(n,s.sun.xyz));
+        float blocked = s.sun.w > 0 ? occluded(p,geometric,lightMap,landscape,s) : 0;
         float cloudShade = 0;
         if (s.sky.w>0 && s.ambience.x>.07 && s.ambience.y<.94) {
             float2 slide = s.eye.w*float2(.0036,.00145);
@@ -1358,7 +1509,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         }
         float direct = (1.0 - blocked) * ndl*(1.-.42*cloudShade);
         float ambient = (s.detail.x >= 2 && distance < 24.0) ?
-            contactShade(pixelCenter,view,n,distance,depth,s) * (1.0 - smoothstep(14.f,24.f,distance)) : 0;
+            contactShade(pixelCenter,view,geometric,distance,depth,s) * (1.0 - smoothstep(14.f,24.f,distance)) : 0;
         float outdoor = s.ambience.w, day = s.ambience.x, clear = 1.0 - s.ambience.y;
         float strength = mix(.13, (.13+.13*day)*(.38+.62*clear), outdoor);
         float3 keyColor = float3(1.065,1.0,.91) + s.detail.w * float3(.07,-.012,-.08);
@@ -1367,10 +1518,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         light += (.035 * (sky-.48)) * float3(.70,.87,1.2);
         light -= blocked * s.sun.w * float3(.82,.63,.35)*(1.-.36*cloudShade);
         light -= cloudShade*float3(.053,.032,.014);
-        float3 graded = float3(color)*light*(1.0-ambient);
-        // Use the same nearest sample as the depth. A filtered material
-        // would tag silhouettes even when neither surface contains water.
-        float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
+        float3 graded = paint*light*(1.0-ambient);
         if (abs(material-float(DFWaterSurface)) < .45 && view.y < 0.0) {
             graded = waterLight(graded,pixelCenter,p,view,distance,blocked,scene,depth,s);
         }
@@ -1401,6 +1549,8 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             }
             graded += (.044*ndl*(1.-blocked))*float3(.65,.8,1.);
         }
+        if (s.chamber.y>0.)
+            graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
         if (s.local.x > 0)
             graded = bounce(graded,p,n,pixelCenter,distance,depth,s);
         if (s.sky.w>0 && distance>5.) {

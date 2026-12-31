@@ -1,0 +1,330 @@
+#include "render.h"
+#include "DFInterior.h"
+#include "DFHearth.h"
+
+// Geometry is authored in metres. Record the fixed lights and finish the
+// opaque faces once at carve time. A room the player is about to visit can
+// be prepared while the previous one is still being drawn.
+enum { LampLimit=32, WindowLimit=16 };
+typedef struct {
+    float x,y,z,radius,energy;
+    unsigned color;
+    float halo;
+} Lamp;
+typedef struct {
+    DFInterior plan;
+    Lamp lights[LampLimit];
+} Hall;
+typedef struct {
+    float nx,nz;
+    DFArch glass;
+    unsigned color;
+} Opening;
+static Hall halls[AREAS], *work;
+static Opening openings[WindowLimit];
+static int openingCount,roomId,firstVertex;
+static bool panelled;
+
+void dfJoineryShell(void) {
+    if (!work) return;
+    panelled=true;
+    DFInterior *p=&work->plan;
+    if (roomId!=BELLOWS_HALL && roomId!=BIRCH_LOFT && roomId!=REED_VAULT) {
+        p->temperature=.65f;
+        p->air=0xffcb9a;
+        p->haze=.046f;
+    }
+}
+
+typedef enum { Joinery, Keep, Treasury, Grotto, Foundry, Ice, Dream } Finish;
+
+static Finish finish(int a) {
+    switch (a) {
+    case VAULT: case HUSH: case ARCHIVE: case CRYPT: case OWLHOLD:
+    case PUMP_HALL: case PAPER_LOCK: case FLOODGATE: case RAIN_STAIR:
+    case DRILL_YARD: case PLUMB_CELLAR: case LOWER_GEAR: case UPPER_GEAR:
+    case REED_VAULT: case RELAY_ROOM: case DARK_BIT: case INN_CELLAR:
+    case TIDE_GLASS: case MERIDIAN: case HOURWELL: case UNDERFAIR:
+        return Keep;
+    case RILL: case LISTENING_MINE: case OLD_WORKINGS: case UNDERDEEP:
+    case TIDE_CAVES: case UNDERGLASS: case CROCUS_RUN: case SOUNDING_WELL:
+        return Grotto;
+    case ARMORY: case EMBER_RISE: case SHIELD_FORGE: case BELLOWS_HALL:
+    case FIRST_FURNACE: case SUNK_STORE: case EMBERFALL:
+        return Foundry;
+    case BAD_WINTER: case WINTER_COURT: case WINTER_TABLE: case HIGH_WALK:
+        return Ice;
+    case NIGHT_ROOM: case STARLESS: case HALFWAY: case DRIP_END:
+    case DAWDLE: case TOPSY: case TOPSIDE: case UM: case UNLIT_ROOMS:
+    case LOOKING_ROOMS: case THORN_COURT:
+        return Dream;
+    case GREAT_HALL: case SCRIPTORIUM: case CHOIR: case GLASS_ABBEY:
+    case OBSERVATORY: case CHOIR_LOFT: case ORRERY: case SUN_LOFT:
+    case ROUND_ROOM: case SUN_STORE: case LONG_HALL: case TREASURE_HALL:
+        return Treasury;
+    default:
+        return places[a].underground ? Keep : Joinery;
+    }
+}
+
+void dfInteriorBegin(int a) {
+    work=NULL;
+    // These two use the exact cottage mullions and weather at the door.
+    if (a==HOME || a==INN || a==KITE_SEA || outside(a) || openAir(a)) return;
+    roomId=a;
+    panelled=false;
+    firstVertex=nv;
+    openingCount=0;
+    work=halls+a;
+    DFInterior *p=&work->plan;
+    *p=(DFInterior){.active=1,.extent=fmaxf(places[a].width,places[a].depth)};
+    // A high, diffuse key from the open side of a vault. The window
+    // registration below supplies its direction when a wall is glazed.
+    static const struct { float x,z,warmth,haze; unsigned air; } tones[] = {
+        [Joinery]  = {-.52f, .43f, .71f,.050f,0xffc798},
+        [Keep]     = { .63f,-.37f,-.24f,.151f,0x787aa9},
+        [Treasury] = {-.56f, .63f, .42f,.111f,0xd29d94},
+        [Grotto]   = {-.38f, .52f,-.71f,.176f,0x3d92a2},
+        [Foundry]  = { .67f, .32f, .94f,.135f,0xe07148},
+        [Ice]      = {-.69f,-.44f,-.58f,.128f,0x8aaccf},
+        [Dream]    = { .52f, .34f,-.12f,.136f,0x986ab9},
+    };
+    Finish style=finish(a);
+    p->keyX=tones[style].x;
+    p->keyZ=tones[style].z;
+    p->air=tones[style].air;
+    p->temperature=tones[style].warmth;
+    p->haze=tones[style].haze;
+    p->roof=style==Joinery ? 4.84f : 7.68f;
+}
+
+void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color) {
+    if (!work || y<.3f || x*nx+z*nz>=-.5f || height<=0) return;
+    dfInteriorFixture(x+nx*.22f,y+.49f*height,z+nz*.22f,clamp(4.2f+height,5.5f,8.f),color,.87f,0);
+    if (openingCount<WindowLimit)
+        openings[openingCount++]=(Opening){nx,nz,{x,z,y,radius,height,arch<0 ? 0.f : arch ? 1.3f : 1.f},color};
+}
+
+static void panes(DFInterior *p) {
+    int best=-1;
+    float score=0;
+    for (int i=0;i<openingCount;++i) {
+        const Opening *w=openings+i;
+        float area=w->glass.radius*(w->glass.height+w->glass.radius*.7f);
+        float priority=area*(1.f-.24f*w->nz);
+        if (priority>score) { score=priority; best=i; }
+    }
+    if (best<0) return;
+    const Opening *chosen=openings+best;
+    p->tx=chosen->nx;
+    p->tz=chosen->nz;
+    p->glassColor=chosen->color;
+    p->glass[0]=chosen->glass;
+    p->windows=1;
+    p->keyX=-.82f*p->tx+.29f*p->tz;
+    p->keyZ=-.82f*p->tz-.29f*p->tx;
+    float most=0;
+    for (int i=0;i<openingCount;++i) {
+        if (i==best) continue;
+        const Opening *w=openings+i;
+        float x=w->glass.x-chosen->glass.x,z=w->glass.z-chosen->glass.z;
+        if (w->nx!=p->tx || w->nz!=p->tz || w->glass.arch!=chosen->glass.arch || fabsf(p->tx*x+p->tz*z)>.004f) continue;
+        float d=x*x+z*z;
+        if (d>most && d<160.f) {
+            most=d;
+            p->glass[1]=w->glass;
+            p->windows=2;
+        }
+    }
+}
+
+void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float power,float halo) {
+    if (!work) return;
+    DFInterior *plan=&work->plan;
+    Lamp *list=work->lights;
+    int weak=0;
+    for (int i=0;i<plan->lamps;++i) {
+        float dx=x-list[i].x,dy=y-list[i].y,dz=z-list[i].z;
+        if (dx*dx+dy*dy+dz*dz<.64f) {
+            if (list[i].radius<range) list[i]=(Lamp){x,y,z,range,power,color,halo};
+            return;
+        }
+        if (list[i].radius<list[weak].radius) weak=i;
+    }
+    if (plan->lamps<LampLimit) weak=plan->lamps++;
+    else if (list[weak].radius>=range) return;
+    list[weak]=(Lamp){x,y,z,range,power,color,halo};
+}
+
+// A lantern can be many triangles. Accumulate a connected patch of
+// emissive paint, stopping at another lamp even if the colors match.
+// Ignore murals, stars, underfloor pools and pinpoints.
+static int emission(int first) {
+    float x=verts[first].x,y=verts[first].y,z=verts[first].z;
+    float left=x,right=x,top=y,base=y,nearZ=z,farZ=z;
+    unsigned r=0,g=0,b=0;
+    int i=first;
+    for (;i+2<nv && !verts[i].a;i+=3) {
+        const Vertex *v=verts+i;
+        if (v->x<left-.45f || v->x>right+.45f || v->y<base-.45f || v->y>top+.45f ||
+            v->z<nearZ-.45f || v->z>farZ+.45f) break;
+        for (int k=0;k<3;++k) {
+            left=fminf(left,v[k].x); right=fmaxf(right,v[k].x);
+            top=fmaxf(top,v[k].y); base=fminf(base,v[k].y);
+            nearZ=fminf(nearZ,v[k].z); farZ=fmaxf(farZ,v[k].z);
+            r+=v[k].r; g+=v[k].g; b+=v[k].b;
+        }
+    }
+    int count=i-first;
+    r/=count; g/=count; b/=count;
+    float extent=(right-left)+(top-base)+(farZ-nearZ);
+    y=(top+base)*.5f;
+    if (y>.36f && y<7.5f && extent>.22f && extent<6.3f && r+g+b>341 && (r>164 || g>164 || b>164))
+        dfInteriorFixture((left+right)*.5f,y,(nearZ+farZ)*.5f,clamp(3.04f+.95f*extent,3.2f,6.73f),
+                          r<<16|g<<8|b,clamp(.42f+.15f*extent,.46f,1.04f),0);
+    return i;
+}
+
+// Preserve the authored paint, seams and unlit story cues. Only the
+// material byte changes. Slabs and railings follow their long grain.
+static int surfaceFinish(DFInterior *p,Finish style,const Vertex *v) {
+    const Vertex *b=v+1,*c=v+2;
+    if (v->a!=255 || b->a!=255 || c->a!=255) return 0;
+    float dx=fmaxf(v->x,fmaxf(b->x,c->x))-fminf(v->x,fminf(b->x,c->x));
+    float dy=fmaxf(v->y,fmaxf(b->y,c->y))-fminf(v->y,fminf(b->y,c->y));
+    float dz=fmaxf(v->z,fmaxf(b->z,c->z))-fminf(v->z,fminf(b->z,c->z));
+    float span=fmaxf(dx,dz);
+    bool flat=dy<.006f, longFace=span>.72f || dy>.8f;
+    if (flat && dx>places[roomId].width && dz>places[roomId].depth && v->y>3.57f)
+        p->roof=fminf(p->roof,v->y-.037f);
+    bool honey=(int)v->r>v->b+37 && v->g>v->b+17;
+    bool metal=honey && v->g*4>=v->r*3 && v->b*3<v->r*2;
+    if (fmaxf(dy,span)<.19f) return 0;
+    if (flat && v->y>-.35f && v->y<.033f && dx*dz>.29f) {
+        if (style==Joinery && (honey || span>=3.5f*fminf(dx,dz)))
+            return dz>dx ? DFParquet : DFFloor;
+        return style==Treasury || style==Ice ? DFMarbleFloor : DFSlateFloor;
+    }
+    if (metal && v->g>89 && (dy<.4f || span<.57f)) return DFMetalwork;
+    if (honey && !metal && v->g*5<v->r*4) {
+        if (flat) return dz>dx ? DFParquet : DFFloor;
+        return dy>span ? DFPost : DFBeam;
+    }
+    if (!longFace) return 0;
+    if (flat) return style==Joinery ? DFCarving : DFSlateFloor;
+    if (style==Joinery && dy>1.04f && span>1.1f) return DFPlaster;
+    if (style==Joinery && (dy>span*2.9f || span>dy*3.f))
+        return dy>span ? DFPost : DFBeam;
+    // Bricks belong on walls and vaults, not the sides of a small
+    // chest or a cushion. Retain finer tooling on furniture.
+    return style==Joinery || (dy<1.65f && span<1.48f) ? DFCarving : DFVaultStone;
+}
+
+void dfInteriorEnd(void) {
+    if (!work) return;
+    DFInterior *p=&work->plan;
+    Finish style=panelled ? Joinery : finish(roomId);
+    panes(p);
+    for (int i=firstVertex;i+2<nv;) {
+        Vertex *v=verts+i;
+        if (!v->a) {
+            i=emission(i);
+            continue;
+        }
+        int tag=surfaceFinish(p,style,v);
+        if (tag) {
+            v[0].a=v[1].a=v[2].a=(unsigned char)tag;
+            ++p->textured;
+        }
+        i+=3;
+    }
+    work=NULL;
+}
+
+const DFInterior *dfInteriorInfo(int a) {
+    return halls[a].plan.active ? &halls[a].plan : NULL;
+}
+
+const DFInterior *dfInteriorLight(int a,float seconds) {
+    const DFInterior *p=dfInteriorInfo(a);
+    if (!p) return NULL;
+    for (int i=0;i<p->lamps;++i) {
+        const Lamp *s=halls[a].lights+i;
+        float glow=s->energy;
+        if ((s->halo>0 || s->radius<4.5f) && (s->color>>16)>(s->color&255)+50)
+            glow*=1.f+.046f*sinf(7.49f*seconds+s->x)+.027f*sinf(12.16f*seconds-s->z);
+        dfFXLight(s->x,s->y,s->z,s->radius,s->color,glow);
+        if (s->halo>0) dfFXFlare(s->x,s->y,s->z,s->halo,s->color,.29f*glow);
+    }
+    return p;
+}
+
+
+// Wrought brackets and a six-rib cage around a cut glass body. A real
+// opening below the foot lets light land on the floor close to the wall.
+void dfInteriorSconce(float x,float y,float z,int side,unsigned glow) {
+    float center=x-side*.324f;
+    V hook={center,y-.078f,z};
+    int start=nv;
+    linkBeam((V){x,y-.47f,z},hook,.076f,.065f,6,0x65424a);
+    linkBeam((V){x,y-.08f,z},hook,.054f,.061f,6,0xa6754d);
+    taper(center,y-.15f,z,.096f,.256f,.179f,12,0x954f3d);
+    taper(center,y+.027f,z,.251f,.218f,.046f,12,0xe5ac58);
+    taper(center,y+.611f,z,.236f,.259f,.057f,12,0xd2984c);
+    taper(center,y+.667f,z,.269f,.077f,.188f,12,0x764039);
+    taper(center,y+.849f,z,.069f,.009f,.139f,8,0xe0ab6b);
+    for (int j=0;j<6;j++) {
+        float a=PI*j/3, dx=.215f*cosf(a),dz=.215f*sinf(a);
+        V low={center+dx*.86f,y+.048f,z+dz*.86f};
+        V fold={center+dx,y+.426f,z+dz};
+        V high={center+dx*.87f,y+.635f,z+dz*.87f};
+        linkBeam(low,fold,.023f,.018f,4,0xb4743f);
+        linkBeam(fold,high,.018f,.031f,4,0xe1ac66);
+    }
+    appleMaterial(start,DFMetalwork);
+    start=nv;
+    linkBeam((V){center,y+.04f,z},(V){center,y+.43f,z},.171f,.204f,12,glow);
+    linkBeam((V){center,y+.43f,z},(V){center,y+.637f,z},.204f,.176f,12,shade(glow,.91f));
+    appleMaterial(start,0);
+    dfInteriorFixture(center-side*.21f,y+.347f,z,5.67f,glow,1.33f,.72f);
+}
+
+// Cut fine flutes between the wider faces. The original square plinth,
+// gilded collar, top and collision radius still surround the new stone.
+void dfInteriorPier(float x,float z,float radius) {
+    V last={0},base={0};
+    int start=nv;
+    for (int i=0;i<=48;i++) {
+        float a=i*(2*PI/48), r=radius*(i%3==1 ? .937f : 1.f);
+        float dx=r*cosf(a), dz=r*sinf(a);
+        V bottom={x+.693f*dx,.807f,z+.693f*dz};
+        V top={x+.626f*dx,7.162f,z+.626f*dz};
+        if (i) quad(base,bottom,top,last,i%3==0 ? 0x565177 : i%3==1 ? 0x373658 : 0x47446b);
+        base=bottom;
+        last=top;
+    }
+    appleMaterial(start,DFVaultStone);
+    for (int i=0;i<2;i++) {
+        float y=i ? 6.618f : 1.221f;
+        start=nv;
+        taper(x,y,z,radius*.749f,radius*.737f,.047f,24,0xbb7953);
+        taper(x,y+.064f,z,radius*.724f,radius*.731f,.026f,24,0xe2aa65);
+        appleMaterial(start,DFMetalwork);
+    }
+}
+
+void dfInteriorJoint(float x,float z,float w,float d,unsigned stone) {
+    if (w<=0 || d<=0) return;
+    V lower[4],upper[4];
+    for (int i=0;i<4;i++) {
+        float u=i==1 || i==2 ? 1 : -1,v=i>=2 ? 1 : -1;
+        upper[i]=(V){x+w*u,0,z+d*v};
+        lower[i]=(V){x+(w+.009f)*u,-.014f,z+(d+.011f)*v};
+    }
+    int start=nv;
+    for (int i=0;i<4;i++) {
+        int j=(i+1)%4;
+        quad(upper[i],upper[j],lower[j],lower[i],shade(stone,i==0 || i==1 ? 1.26f : .81f));
+    }
+    appleMaterial(start,DFSlateFloor);
+}

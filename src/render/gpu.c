@@ -1696,7 +1696,9 @@ bool frame(Game *g) {
         g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
         beyond.cloud, beyond.rain, weather.wind, qualityIndex,
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
-        beyond.mist, beyond.fog, beyond.snow, beyond.lying, fittingRoom(g), shelterLight
+        beyond.mist, beyond.fog, beyond.snow, beyond.lying, fittingRoom(g), shelterLight,
+        (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
+            dfInteriorLight(a,renderPose(g)*DT) : NULL
     };
     dfMetalBeginWorld(&environment);
 #endif

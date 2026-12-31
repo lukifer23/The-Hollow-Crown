@@ -135,15 +135,20 @@ static void crossShoulder(const Game *g,float arm) {
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
-    if (g->page != PLAY || !outside(p->area) || p->riding || g->opt.firstPerson ||
+    bool outdoors=outside(p->area);
+    if (g->page != PLAY || (!outdoors && (openAir(p->area) || p->area==KITE_SEA)) ||
+        p->riding || g->opt.firstPerson ||
         g->cart.active || g->line.active || arm < .1f) return;
     bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
     if (switchSide) crossShoulder(g,arm);
-    float lift;
-    arm = overLowFixtures(g,arm,&lift);
-    arm = easeBoom(g,arm,lift);
+    float lift=0;
+    if (outdoors) {
+        arm = overLowFixtures(g,arm,&lift);
+        arm = easeBoom(g,arm,lift);
+    }
     if (lift>0) pitch = atanf(tanf(pitch)+lift/fmaxf(arm,1.7f));
     if (arm >= 3.6f) {
+        if (!outdoors) return;
         Point drift=dfDodgeDrift(g);
         float weight=clamp((arm-3.6f)*1.5f,0,1)*(1-g->view.aim);
         if ((drift.x || drift.z) && weight>0) {

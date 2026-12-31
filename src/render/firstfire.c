@@ -58,6 +58,11 @@ static void shell(int a) {
                            green  ? 0xb0d4b1
                            : hall ? 0xf29558
                                   : 0x80c4d1);
+#if defined(__APPLE__)
+                    V at=upon(&f,u,2.39f,.231f);
+                    dfInteriorWindow(at.x,at.y,at.z,f.nx,f.nz,.886f,1.09f,DFPointed,
+                                     green ? 0xb0d4b1 : hall ? 0xf29558 : 0x80c4d1);
+#endif
                     plate(&f, u, 2.378f, .257f, .084f, 1.973f, PIPE_DARK);
                     plate(&f, u, 3.191f, .263f, .904f, .087f, PIPE_DARK);
                 }
@@ -68,6 +73,12 @@ static void shell(int a) {
 }
 static void stoveHouse(float x, float y, float z, float r, bool on, bool stocking, float drop) {
     Color c = on ? HONEYED : BOTTLE_BLUE;
+#if defined(__APPLE__)
+    if (on) {
+        dfFXLight(x,y+.37f*r,z-.405f*r,r*2.83f,HONEYED,1.09f);
+        dfFXFlare(x,y+.37f*r,z-.405f*r,r*.44f,HONEYED,.33f);
+    }
+#endif
     box3(x, y, z, .393f * r, .705f * r, .314f * r, stocking ? 0xde8e61 : 0xd5b497);
     box3(x, y + .071f * r, z - .318f * r, .211f * r, .556f * r, .024f * r, PIPE_DARK);
     box3(x, y + .15f * r, z - .348f * r, .163f * r, .414f * r, .025f * r, c);

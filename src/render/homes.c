@@ -3,6 +3,9 @@
 #include "joinery.h"
 #include "conversations.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFHearth.h"
+#endif
 #include <stdio.h>
 
 // The insides of six houses in Brindlewick. One set of joinery, and then
@@ -25,6 +28,10 @@ void paneledWalls(const Decor *c, float w, float d) {
     // The long seams and the staggered ends need the same support.
     // Looking along the boards in either direction used to expose a
     // second floor through the whole width of the room at once.
+#if defined(__APPLE__)
+    dfJoineryShell();
+    int from=nv;
+#endif
     const Color seam = shade(OAKDARK, 1.25f);
     const float gap = .014f; // As in the cottage, including the ends.
     int n = (int)(w * 2.2f);
@@ -42,6 +49,9 @@ void paneledWalls(const Decor *c, float w, float d) {
         floorStrip(left, right, cut + gap, d, shade(c->boards, .84f + .055f * ((i * 3 + 2) % 5)));
         edge = right;
     }
+#if defined(__APPLE__)
+    appleMaterial(from,DFParquet);
+#endif
     box3(0, CEILING - .01f, 0, w, .2f, d, shade(c->trim, .8f));
     for (int i = -2; i <= 2; i++) {
         box3(0, CEILING - .3f, i * d * .42f, w, .3f, .13f, OAKDARK);
@@ -51,13 +61,27 @@ void paneledWalls(const Decor *c, float w, float d) {
     for (int side = 0; side < 4; side++) {
         Face f = inside(side, w, d);
         float half = side < 2 ? d : w, lit = side == EAST_WALL ? 1 : side == WEST_WALL ? .92f : side == NORTH_WALL ? 1.03f : .86f;
+#if defined(__APPLE__)
+        from=nv;
+#endif
         box3(side < 2 ? f.x - .2f * f.nx : 0, -.3f, side < 2 ? 0 : f.z - .2f * f.nz, side < 2 ? .2f : w, CEILING + .34f, side < 2 ? d : .2f, shade(c->wall, lit));
+#if defined(__APPLE__)
+        appleMaterial(from,DFPlaster);
+        from=nv;
+#endif
         int bays = (int)(half / .42f);
         for (int i = 0; i < bays; i++)
             facing(&f, -half + (2 * i + 1) * half / bays, .2f, .05f, half / bays - .04f, .84f, shade(c->panel, lit * (i % 2 ? 1.04f : .95f)));
+#if defined(__APPLE__)
+        appleMaterial(from,DFPost);
+        from=nv;
+#endif
         plate(&f, 0, 0, .09f, half, .2f, shade(c->panel, lit * .7f));
         plate(&f, 0, 1.06f, .12f, half, .09f, shade(c->trim, lit));
         plate(&f, 0, CEILING - .2f, .088f, half, .2f, OAKDARK);
+#if defined(__APPLE__)
+        appleMaterial(from,DFBeam);
+#endif
     }
 }
 void roomShell(const Decor *c, float w, float d) {
@@ -67,8 +91,14 @@ void roomShell(const Decor *c, float w, float d) {
     taper(0, .004f, -d + 1.1f, .95f, .95f, .012f, 14, shade(c->panel, .8f)); // A mat
 }
 void rug(float x, float z, float r, Color a, Color b) {
+#if defined(__APPLE__)
+    int start=nv;
+#endif
     for (int i = 0; i < 4; i++)
         taper(x, .005f + .004f * i, z, r * (1 - .24f * i), r * (1 - .24f * i), .004f, 18, i % 2 ? b : a);
+#if defined(__APPLE__)
+    appleMaterial(start,DFRug);
+#endif
 }
 void legs(float x, float z, float w, float d, float h, Color c) {
     for (int k = 0; k < 4; k++)
@@ -136,11 +166,15 @@ void roomLamps(int area, Color shadeColor) {
 void pane(const Face *f, float u, Color curtain) {
     static const Glazing glass = {0xb98a5c, 0xfff0dc, 0xfff0c0, OAKDARK, true};
     window(f, u, 1.7f, .62f, 1.1f, false, &glass);
+#if defined(__APPLE__)
+    dfDrapes(f,u,curtain);
+#else
     for (int k = -1; k <= 1; k += 2) {
         slab(f, u + .92f * k, 1.5f, .1f, .2f, 2.1f, .07f, curtain);
         slab(f, u + 1.02f * k, 1.5f, .12f, .05f, 2.1f, .08f, shade(curtain, .82f));
     }
     slab(f, u, 3.6f, .1f, 1.3f, .06f, .08f, BRASSY);
+#endif
 }
 
 // The Sugar Mouse. Everything in it is a color that ought to be a taste.

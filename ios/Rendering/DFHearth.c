@@ -1,4 +1,5 @@
 #include "DFHearth.h"
+#include "thicket.h"
 #include <assert.h>
 
 enum { Honey=0xffbf54, Wax=0xffedbd, Walnut=0x703242, Iron=0x392432 };
@@ -141,10 +142,10 @@ void dfBolster(void) {
     int start = nv;
     for (int layer=-1;layer<=1;layer+=2) {
         for (int j=0;j<=Deep;j++) {
-            float v = 2.f*j/Deep-1.f;
+            float v = 2.f*j/(float)Deep-1.f;
             V *line = row[j&1], *back = row[1-(j&1)];
             for (int i=0;i<=Across;i++) {
-                float u = 2.f*i/Across-1.f;
+                float u = 2.f*i/(float)Across-1.f;
                 float fill = sqrtf((1-u*u)*(1-v*v));
                 float tuck = .093f*fill*(.93f+.07f*cosf(12.f*u));
                 line[i] = (V){-3+.707f*u*(1-.042f*v*v),
@@ -159,10 +160,10 @@ void dfBolster(void) {
     dfSurfaceFinish(start,true);
     start = nv;
     for (int j=0;j<=Deep;j+=Deep) {
-        float v = 2.f*j/Deep-1.f;
+        float v = 2.f*j/(float)Deep-1.f;
         V prior = {0};
         for (int i=0;i<=Across;i++) {
-            float u = 2.f*i/Across-1.f;
+            float u = 2.f*i/(float)Across-1.f;
             V p = {-3+.707f*u*(1-.042f*v*v),.884f+.045f*v+.013f*u*u,
                    3.138f+.309f*v*(1-.052f*u*u)};
             if (i) linkBeam(prior,p,.009,.009,5,0xd88f42);
@@ -229,4 +230,87 @@ void dfKindling(float t) {
         }
     }
     appleMaterial(start,0);
+}
+
+
+// The three gatherings at the rail fan out at the hem. The two rows at
+// the tie form a narrow band and a second band weights the lower edge.
+// Real folds interrupt the light from the glass behind them.
+void dfDrapes(const Face *wall,float u,Color cloth) {
+    static const float row[][4]={
+        {1.48f,.596f,.597f,.081f},{1.543f,.607f,.581f,.079f},
+        {1.948f,.784f,.367f,.052f},{2.16f,.922f,.227f,.028f},
+        {2.247f,.92f,.233f,.028f},{2.73f,.749f,.408f,.069f},
+        {3.18f,.644f,.522f,.084f},{3.579f,.607f,.56f,.079f}
+    };
+    V fold[2][13];
+    for (int side=-1;side<=1;side+=2) {
+        int start=nv;
+        for (int j=0;j<COUNT(row);j++) {
+            V *line=fold[j&1],*last=fold[1-(j&1)];
+            for (int i=0;i<=12;i++) {
+                float v=i/12.f, wave=cosf(6*PI*v);
+                float at=u+side*(row[j][1]+v*row[j][2]);
+                float y=row[j][0]+(j<2 ? .029f*wave : 0);
+                line[i]=upon(wall,at,y,.202f+row[j][3]*wave);
+                if (i && j) {
+                    Color dye=j==4 ? Honey : j==1 ? blend(cloth,Honey,.42f) : cloth;
+                    float lit=.916f+.173f*sinf((i-.5f)*PI*.5f);
+                    quad(last[i-1],last[i],line[i],line[i-1],shade(dye,lit));
+                }
+            }
+        }
+        appleMaterial(start,DFTapestry);
+        start=nv;
+        V knot=upon(wall,u+side*.987f,2.196f,.259f);
+        V tie=upon(wall,u+side*.945f,2.001f,.276f);
+        linkBeam(knot,tie,.019f,.024f,5,Honey);
+        taper(tie.x,tie.y-.142f,tie.z,.065f,.028f,.151f,7,0xf1c976);
+        V cap=upon(wall,u+side*1.343f,3.621f,.21f);
+        taper(cap.x,cap.y-.072f,cap.z,.053f,.087f,.076f,8,0xcd8c49);
+        taper(cap.x,cap.y+.004f,cap.z,.087f,.031f,.088f,8,Honey);
+        appleMaterial(start,DFMetalwork);
+    }
+    int start=nv;
+    limb(upon(wall,u-1.344f,3.621f,.21f),upon(wall,u+1.344f,3.621f,.21f),
+         .049f,.049f,8,0xdfa851);
+    appleMaterial(start,DFMetalwork);
+}
+
+// Rounded square cross-sections with a rolled seam. The final ring
+// leaves the original sitting height and the back's buttons exposed.
+static void padded(const Stand *q,bool back,Color fabric) {
+    static const float radii[]={.82f,.98f,1,.988f,.968f,.88f,.59f};
+    static const float fill[]={-1.f,-.64f,-.06f,.06f,.56f,.84f,.955f};
+    V rings[2][25];
+    int begin=nv;
+    for (int j=0;j<COUNT(radii);j++) {
+        V *a=rings[j&1],*b=rings[1-(j&1)];
+        float h=fill[j];
+        for (int i=0;i<=24;i++) {
+            float angle=(i%24)*(2*PI/24),x=cosf(angle),y=sinf(angle);
+            float r=radii[j]/powf(x*x*x*x*x*x+y*y*y*y*y*y,1.f/6);
+            x*=r;
+            y*=r;
+            a[i]=back ? in(q,.463f*x,.759f+.489f*y,-.4f+.124f*h)
+                      : in(q,.361f*x,.42f+.092f*h,.04f+.376f*y);
+            if (i && j) {
+                Color dye=j==3 ? blend(fabric,Wax,.31f) :
+                    shade(fabric,back ? .902f+.124f*y+.118f*h : 1.02f+.164f*h);
+                quad(b[i-1],b[i],a[i],a[i-1],dye);
+            }
+        }
+        if (!j || j+1==COUNT(radii)) {
+            float d=j ? 1 : -1;
+            V middle=back ? in(q,0,.759f,-.4f+.124f*d) : in(q,0,.42f+.092f*d,.04f);
+            for (int i=0;i<24;i++) tri(middle,a[i],a[i+1],shade(fabric,back ? 1.02f : 1.182f));
+        }
+    }
+    dfSurfaceFinish(begin,true);
+}
+
+void dfSeatPads(float x,float z,float turn,Color fabric) {
+    Stand q={{x,0,z},sinf(turn),cosf(turn),1,1};
+    padded(&q,false,fabric);
+    padded(&q,true,fabric);
 }

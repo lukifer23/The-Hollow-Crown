@@ -1,5 +1,6 @@
 #pragma once
 #include "render.h"
+#include "masonry.h"
 
 // Built in place with the original rooms. Static pieces share the room's
 // resident vertex buffer. Only the moving fire uses the frame stream.
@@ -12,3 +13,7 @@ void dfPull(float x,float y,float z);
 void dfBolster(void);
 void dfCoverlet(Color cloth,Color border);
 void dfKindling(float seconds);
+
+void dfDrapes(const Face *wall,float u,Color cloth);
+void dfSeatPads(float x,float z,float turn,Color fabric);
+void dfJoineryShell(void);

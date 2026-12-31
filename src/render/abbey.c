@@ -60,6 +60,10 @@ static void gallery(int area) {
                 float x = d * i * .395f;
                 Color c = low ? i % 2 ? MELT_WATER : BANK_TEAL : i % 2 ? 0x9dccf0 : 0xf0ae74;
                 lancet(&f, x, 1.251f, .36f, .721f, 1.551f, true, c);
+#if defined(__APPLE__)
+                V pane=upon(&f,x,1.251f,.369f);
+                dfInteriorWindow(pane.x,pane.y,pane.z,f.nx,f.nz,.721f,1.551f,DFPointed,c);
+#endif
                 archBand(&f, x, 2.794f, .393f, .758f, .085f, true, MILK_GLASS);
                 slab(&f, x, 1.221f, .388f, .059f, 2.265f, .041f, BLUISH_LEAD);
                 plate(&f, x, 1.996f, .446f, .719f, .089f, BLUISH_LEAD);
@@ -107,6 +111,10 @@ static void choir(void) {
     for (int i = -2; i <= 2; i++) {
         float h = 4.829f - i * i * .528f;
         lancet(&f, i * 1.47f, .676f, .016f, .672f, h, true, i % 2 ? 0x6198bf : 0xfac8a8);
+#if defined(__APPLE__)
+        V at=upon(&f,i*1.47f,.676f,.032f);
+        dfInteriorWindow(at.x,at.y,at.z,f.nx,f.nz,.672f,h,DFPointed,i%2 ? 0x6198bf : 0xfac8a8);
+#endif
         archBand(&f, i * 1.47f, h + .676f, .041f, .657f, .096f, true, COPPER_JAW);
     }
     taper(-.42f, 0, 6.41f, .96f, .73f, .9f, 8, BLUISH_LEAD);
@@ -186,6 +194,10 @@ static void pattern(unsigned k) {
     // A long pool of coloured light. A wing and two branches run up
     // through the centre to the black tower with its lit windows.
     V centre = {-2.38f, .049f, .67f};
+#if defined(__APPLE__)
+    dfFXLight(centre.x,.32f,centre.z,5.59f,a,.74f);
+    dfFXLight(-1.17f,2.64f,10.73f,6.4f,b,1.18f);
+#endif
     for (int j = 0; j < 14; j++) {
         float r = j * 2 * PI / 14, t = (j + 1) * 2 * PI / 14;
         V u = add(centre, (V){3.714f * sinf(r), 0, 5.683f * cosf(r)}, 1);
@@ -259,6 +271,11 @@ void abbeyLife(const Game *g) {
         linkBeam(a, (V){-.42f, 2.66f, 6.41f}, .769f, .023f, 4, MILK_GLASS);
         linkBeam(a, b, .218f, .112f, 6, MARIGOLD);
         if (angle == 1) {
+#if defined(__APPLE__)
+            dfFXLight(a.x,a.y,a.z,4.3f,LAMP_GLOW,1.36f);
+            dfFXFlare(b.x,b.y,b.z,.89f,MARIGOLD,.46f);
+            dfFXLight(4.79f,1.19f,9.17f,4.86f,MARIGOLD,1.14f);
+#endif
             linkBeam(a, (V){-.42f, 3.664f, 9.181f}, .082f, .161f, 5, LAMP_GLOW);
             linkBeam(b, (V){4.817f, 1.186f, 9.33f}, .067f, .081f, 5, MARIGOLD);
         }
@@ -269,6 +286,9 @@ void abbeyLife(const Game *g) {
                   12);
         for (int s = -1; s <= 1; s += 2) {
             bool lit = s == 1 ? angle == 1 : flow == 2;
+#if defined(__APPLE__)
+            if (lit) dfFXLight(s*4.86f,2.95f,7.67f,5.13f,s>0 ? LAMP_GLOW : MELT_WATER,1.05f);
+#endif
             if (lit)
                 for (int i = 0; i < 6; i++) {
                     float p = fmodf(t * .38f + i / 6.f, 1);

@@ -28,7 +28,7 @@ typedef struct {
 static int width, height, reviewed, snapped, quality = -1;
 static const char *directory, *selection;
 static FILE *report;
-static bool shots, audit, checkedPlaces;
+static bool shots, audit, checkedPlaces, interiors, visitedRoom[AREAS];
 static size_t peakMetal;
 static double leftEdge,topEdge,rightEdge,bottomEdge;
 static int repetitions, repeatCheck, fixedPictures;
@@ -1658,6 +1658,12 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             m.triangles,m.draws,m.uploadBytes,m.residentDraws,m.passes,
             m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,
             m.plants,m.plantDraws,m.precipitation,tested,holds,appleDisplay.count);
+    if (interiors && !strncmp(name,"room",4)) {
+        const DFInterior *h=dfInteriorInfo(g->p.area);
+        fprintf(report,"D\t%d\t%d\t%d\t%.3f\t%.3f\n",
+                h ? h->textured : 0,h ? h->windows : 0,h ? h->lamps : 0,
+                h ? h->roof : 0,h ? h->extent : 0);
+    }
     if (m.figureRigs) {
         if (!rich || !m.figureTriangles || m.figureTriangles%4 || m.figureStoreKiB>16384 ||
             m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) return false;
@@ -1874,7 +1880,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         held = c.held;
         bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
         if (clip) dfMotionBeforeStep(g);
-        step(g,c);
+        dfMotionStep(g,c);
         dfMotionAdvance(g);
         dfTracksStep(g);
         if (g->save) finishSave(g);
@@ -1882,6 +1888,21 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         if (clip && !captureMotion(g,tick)) return 3;
         bool changed = previous != dfNavContext(g);
         if (changed) appleDisplay.list.valid = false;
+        if (interiors && g->page==PLAY) {
+            // Record the same live entry across runs. No test teleports,
+            // camera edits or made-up room states. Every pilot marker
+            // and final result still has to match.
+            int a=g->p.area;
+            if (!visitedRoom[a] && !outside(a) && !openAir(a) && a!=KITE_SEA) {
+                char id[32];
+                snprintf(id,sizeof id,"room%03d",a);
+                if (!show(g,tick,id,true)) return 3;
+                visitedRoom[a]=true;
+                printf("INTERIOR %d %s at %s %d from %.2f %.2f %.2f arm %.2f to %.2f %.2f yaw %.2f\n",
+                       a,places[a].name,route,tick,g->view.x,g->view.y,g->view.z,
+                       g->view.arm,g->p.x,g->p.z,g->p.yaw);
+            }
+        }
         while (pending == 1 && 2*(mark.index+1) == tick) {
             if (g->page != mark.page || g->p.area != mark.area ||
                 fabsf(g->p.x-mark.x) > .001f || fabsf(g->p.z-mark.z) > .001f) {
@@ -1889,7 +1910,8 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                         mark.name,tick,mark.page,mark.area,mark.x,mark.z,g->page,g->p.area,g->p.x,g->p.z);
                 return 4;
             }
-            if (!show(g,tick,mark.name,captureMarker(mark.name))) return 3;
+            if ((!interiors || (selection && captureMarker(mark.name))) &&
+                !show(g,tick,mark.name,captureMarker(mark.name))) return 3;
             milestones++;
             lastDraw = tick;
             pending = nextMarker(index,&mark);
@@ -2010,6 +2032,7 @@ int main(int argc, char **argv) {
         quality = atoi(argv[3]);
         shots = strchr(argv[4],'s') != NULL;
         audit = strchr(argv[4],'a') != NULL;
+        interiors = strchr(argv[4],'i') != NULL;
         selection = getenv("REVIEW_MARKS");
         const char *count = getenv("REVIEW_BENCH");
         repetitions = count ? atoi(count) : 0;
@@ -2018,12 +2041,28 @@ int main(int argc, char **argv) {
             quality < -1 || quality>3 || (!shots && !audit)) return 2;
         if (shots && !(pixels = malloc((size_t)width*height*4))) return 2;
         repeatCheck = getenv("REVIEW_STABILITY")!=NULL;
-        if (repeatCheck && (repetitions<=SettleFrames-BenchWarmup || !(baseline = malloc((size_t)width*height*4)))) return 2;
+        if (repeatCheck && repetitions<=SettleFrames-BenchWarmup) {
+            fprintf(stderr,"REVIEW_STABILITY requires REVIEW_BENCH of at least %d\n",SettleFrames-BenchWarmup+1);
+            return 2;
+        }
+        if (repeatCheck && !(baseline=malloc((size_t)width*height*4))) return 2;
         int rc = 0;
         for (int i=5; i<argc && !rc; i+=6) @autoreleasepool {
             rc = journey(argv+i);
         }
-        if (!rc && strchr(argv[4],'r')) {
+        if (!rc && interiors) {
+            int n=0,missing=0;
+            for (int a=0;a<AREAS;++a) {
+                if (outside(a) || openAir(a) || a==KITE_SEA) continue;
+                if (visitedRoom[a]) ++n;
+                else if (strchr(argv[4],'r')) {
+                    fprintf(stderr,"No visit to %s (%d)\n",places[a].name,a);
+                    ++missing;
+                }
+            }
+            printf("Measured %d interiors, %d missing visits\n",n,missing);
+            if (!n || missing) rc=7;
+        } else if (!rc && strchr(argv[4],'r')) {
             if (!completedTouchChecks()) {
                 fprintf(stderr,"Full replay missed one or more required touch journeys\n");
                 rc = 7;

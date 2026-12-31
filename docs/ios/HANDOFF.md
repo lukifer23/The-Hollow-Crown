@@ -44,10 +44,10 @@ ferry. The motion suite also checks the rider and both wingtips.
 
 ## Evidence and next work
 
-The December 31 signed Release with the new sprint grip and the first
-six casebook panels was installed over the existing Duo companion app.
-All four banks matched the fresh backup after installation. The first
-profiled launch confirmed 2034 × 1398 on the cover, 120 Hz in play and
+The December 31 signed Release on the Duo includes the two-thumb
+sprint grip, casebook panels and the lighting pass for enclosed rooms.
+All four banks matched a fresh backup on readback after the update.
+An earlier profiled launch with the sprint grip confirmed 2034 × 1398 on the cover, 120 Hz in play and
 7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
 and sample lengths. The app container was
 empty before seeding Scout. Both slot-three banks matched the host files
@@ -60,6 +60,19 @@ Listen on the Duo for gaps when returning to the game or changing routes.
 Do not use simulator timings for the phone's GPU or thermal budget.
 See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 [open issues](KNOWN_ISSUES.md) and the [plan](ROADMAP.md) for the current gates.
+
+## Interior checks
+
+Use the [gallery](gallery/README.md#interiors) and the
+[room sweep](VALIDATION.md#interior-coverage) as references. Check the
+view immediately on entering Willowwood School, the Airing Cupboard,
+the Reed Loft, the drowned stage and Under Glass. The first controllable frame used to be blank or
+face a wall. Turn beside the pillars in the vault, walk into the beam at
+the north arch and check the moving light on the stage. In the Snug,
+change chairs and curtains and verify the new dye from both sides.
+Compare High to Balanced, which limits simultaneous lamps and skips
+the two shadow maps. Use the physical cover to judge reach and sustained
+frame delivery during combat.
 
 ## Current build
 

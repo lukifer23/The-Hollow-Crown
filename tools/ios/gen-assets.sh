@@ -47,6 +47,10 @@ if [[ ! -s build/craft.bin || tools/ios/craft.py -nt build/craft.bin ||
       tools/ios/surface.py -nt build/craft.bin ]]; then
     "$IOS_PY" tools/ios/craft.py build/craft.bin
 fi
+if [[ ! -s build/strata.bin || tools/ios/strata.py -nt build/strata.bin ||
+      tools/ios/block_texture.py -nt build/strata.bin || tools/ios/surface.py -nt build/strata.bin ]]; then
+    "$IOS_PY" tools/ios/strata.py build/strata.bin
+fi
 if [[ ! -s build/yarn.bin || tools/ios/needle.py -nt build/yarn.bin ]]; then
     "$IOS_PY" tools/ios/needle.py build/yarn.bin
 fi
@@ -78,7 +82,7 @@ if [[ ! -s build/studio.bin || tools/ios/studio.py -nt build/studio.bin ||
 fi
 # Stage the Apple resource table in DFArt.c.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
-blobs="ground craft yarn skyline cloudbanks type4x fieldink studio expressions cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch charts farink nightroad grain bank"
+blobs="ground craft strata yarn skyline cloudbanks type4x fieldink studio expressions cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch charts farink nightroad grain bank"
 manifest="$staging/manifest.txt"
 : > "$manifest"
 for name in $blobs; do

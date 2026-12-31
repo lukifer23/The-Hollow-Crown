@@ -69,6 +69,11 @@ static void port(int a, int side, float x, float y, bool door, Color hue) {
         trim(a, side, x, y, .068f, 3.05f, .151f, hue);
     } else {
         trim(a, side, x, y + .36f, .82f, h - .5f, .126f, shade(hue, .57f));
+#if defined(__APPLE__)
+        V pane=wallPoint(a,side,x,y+.36f,.136f);
+        dfInteriorWindow(pane.x,pane.y,pane.z,(side==3)-(side==1),(side==2)-(side==0),
+                         .82f,h-.5f,0,hue);
+#endif
         for (int j = -1; j <= 1; j++)
             trim(a, side, x + .43f * j, y + .32f, .069f, h, .178f, JOINT);
         trim(a, side, x, y + 1.94f, .93f, .095f, .18f, BASALT);
@@ -80,6 +85,9 @@ static void port(int a, int side, float x, float y, bool door, Color hue) {
         if (door) {
             V k = wallPoint(a, side, x + s * (span - .341f), y + 1.3f, .23f);
             taper(k.x, k.y, k.z, .16f, .104f, .67f, 5, hue);
+#if defined(__APPLE__)
+            dfInteriorFixture(k.x,k.y+.36f,k.z,3.78f,hue,.66f,.47f);
+#endif
         }
     }
     V center = wallPoint(a, side, x, y + h, .089f);

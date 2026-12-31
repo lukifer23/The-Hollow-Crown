@@ -43,6 +43,9 @@ void drillDoor(void) {
         limb((V){-9.359f,2.851f,z+k*.53f},(V){-9.342f,3.542f,z+k*.718f},.071f,.044f,6,0xffab67);
     }
     // A lamp in two hands above the lintel.
+#if defined(__APPLE__)
+    dfInteriorFixture(-9.24f,3.16f,z,5.3f,LAMPLIGHT,.86f,.55f);
+#endif
     box3(-9.456f,2.931f,z,.14f,.546f,.298f,LAMPLIGHT);
     box3(-9.313f,3.031f,z,.031f,.332f,.199f,SNOW_DROP);
     box3(-9.453f,3.484f,z,.213f,.086f,.422f,VELVET);
@@ -124,6 +127,9 @@ static void carvedWall(void) {
     }
 }
 static void windowAt(float x) {
+#if defined(__APPLE__)
+    dfInteriorWindow(x,1.36f,8.48f,0,-1,1.307f,5.35f,DFRectangular,0x91c5d6);
+#endif
     box3(x,1.02f,8.781f,1.672f,6.139f,.178f,NIGHT_BEAM);
     box3(x,1.36f,8.565f,1.307f,5.35f,.064f,0x91c5d6);
     for(int j=0;j<3;j++)
@@ -365,6 +371,10 @@ void escortPerson(const Game *g, V pos, float face) {
 
 static void yardLight(V p, int age) {
     float t = .04f*sinf(age*.19f);
+#if defined(__APPLE__)
+    dfFXLight(p.x,p.y+.36f,p.z,3.66f,LAMPLIGHT,1.12f+t);
+    dfFXFlare(p.x,p.y+.41f,p.z,.64f+t,LAMPLIGHT,.48f);
+#endif
     taper(p.x,p.y,p.z,.26f,.29f,.07f,8,NIGHT_BEAM);
     taper(p.x,p.y+.07f,p.z,.22f,.25f,.27f,8,LAMPLIGHT);
     taper(p.x,p.y+.34f,p.z,.29f,.17f,.08f,8,0xfd8029);

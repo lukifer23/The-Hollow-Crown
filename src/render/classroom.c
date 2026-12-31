@@ -10,6 +10,9 @@ enum {
     SKY = 0x6cded6
 };
 static void brassLamp(float x, float z, float y) {
+#if defined(__APPLE__)
+    dfInteriorFixture(x,y-.22f,z,5.84f,0xffc86b,.98f,.68f);
+#endif
     limb((V){x, y + .2f, z}, (V){x, 5.84f, z}, .027f, .027f, 4, CHESTNUT);
     taper(x, y - .36f, z, .061f, .251f, .21f, 6, 0xbe5733);
     taper(x, y - .158f, z, .248f, .175f, .432f, 6, 0xffe680);

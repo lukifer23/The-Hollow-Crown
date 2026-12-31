@@ -73,6 +73,9 @@ static void floorTiles(int area) {
             float k = ((x * x + z * z + x * 13 + z * 31 + 1200) % 13) * .018f + .855f;
             k *= .71f + .29f * clamp((p.width - fabsf(x + 1.f)) * .241f, 0, 1);
             tile(x + 1, (a + b) / 2, .986, (b - a) / 2 - .017, 0, shade(c, k));
+#if defined(__APPLE__)
+            dfInteriorJoint(x+1,(a+b)*.5f,.986f,(b-a)*.5f-.017f,shade(c,k));
+#endif
         }
     }
     if (water) {
@@ -111,7 +114,11 @@ static void floorTiles(int area) {
 static void column(float x, float z, float r, Color color) {
     taper(x, .015, z, r, r, .42, 8, BASALT);
     taper(x, .431, z, r, r * .696, .38, 8, SLAB);
+#if defined(__APPLE__)
+    dfInteriorPier(x,z,r);
+#else
     taper(x, .81, z, r * .696, r * .628, 6.36, 8, SLATE);
+#endif
     taper(x, 7.15, z, r * .716, r * 1.58, .714, 8, SLAB);
     taper(x, 7.86, z, r * 1.54, r * 1.72, .286, 8, BASALT);
     for (int i = 0; i < 2; i++) {
@@ -170,7 +177,11 @@ static void hall(int a) {
             }
             Color c = a == ARCHIVE ? SUNLIT : a == RILL ? MOONLIT : i % 2 ? 0x8ec5ff : 0xf7b757;
             box3(j * (w - .431f), 1.68, z, .036, 2.543, .072, shade(c, .84));
+#if defined(__APPLE__)
+            dfInteriorSconce(j*(w-.44f),2.41f,z,j,c);
+#else
             limb((V){j * (w - .44f), 2.41, z}, (V){j * (w - .44f), 3.016, z}, .184, .03, 5, c);
+#endif
         }
         for (int k = -1; k <= 1; k += 2) {
             if (a == HUSH || a == VAULT) {

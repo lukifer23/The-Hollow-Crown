@@ -1116,3 +1116,46 @@ The largest group came from the casebook.
   clock, reset and solved the hoist and finished all three birthdays.
 * The compact simulator passed both grips, both orientations, layout
   editing and combat in four tests. Six audio traces passed.
+
+## Interior coverage
+
+Run from the iOS worktree after the host setup. Choose a fresh output
+directory for each comparison. The second command uses the Python
+environment with Pillow.
+
+```sh
+MTL_DEBUG_LAYER=1 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 \
+  REVIEW_SCALE=3 REVIEW_INSETS=279,0,0,60 REVIEW_QUALITY=2 \
+  REVIEW_DIR=build/rooms-high REVIEW_BENCH=32 \
+  tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py build/rooms-high --all --quality 2
+```
+
+The pilot drives the real routes. The replay checks all markers and
+renders the first PLAY frame it reaches in each enclosed area. This
+includes special puzzle rooms and omits exterior areas, open air and
+the flight course. The run fails on an unvisited interior. The report
+checks 122 distinct entries, room materials, shadow sizes, active
+casters and local light limits. A contrast check divides the center
+of each image into 32 tiles to catch a black cut or a single wall
+behind the HUD. It detected five bad views in the earlier renderer.
+Review the images too. A detailed wall could pass this check.
+
+Repeat with quality 0, 1 and 3. For the separate shadow encoder path
+set `DF_SEPARATE_SHADOWS=1`. To compare repeated draws, enable
+`REVIEW_STABILITY=1` and use at least 43 measured frames. For a matched
+run add `--reference build/rooms-before` to the Python command.
+The reference must use the same visits, ticks and render sizes.
+
+The 2026-12-31 cover runs visited all 122 areas at each setting.
+Low had no active lights or maps. Balanced used one or two lights.
+High and Ultra drew two depth maps in each captured room. Ultra on
+the separate encoder path repeated 1,586 settled frames without a
+pixel change. A separate High review of 51 named campaign moments
+compared another 1,479 stable frames. See [interiors](gallery/README.md#interiors).
+
+The motion checks pair 60 and 120 Hz passages into the vault, archive
+and schoolroom with movement in the shield room. At a door only the
+actual change of area can cut. The first playable eye must be within
+six metres of the player. The four pairs matched across 440 common
+ticks, including the schoolroom entry after the page change.

@@ -92,6 +92,9 @@ static void pavement(void) {
     for (int i = -1; i <= 1; i += 2) {
         box3(0, 9, 18 * i, 16.25f, .28f, 2.25f, 0x10243d);
         taper(0, 8.88f, 18 * i, 3.385f, 3.399f, .206f, 18, MILK);
+#if defined(__APPLE__)
+        dfInteriorFixture(0,8.68f,18*i,15.4f,i<0 ? TOPAZ : 0xffaf5a,1.41f,0);
+#endif
         taper(0, 8.833f, 18 * i, 3.069f, 3.067f, .103f, 18, i < 0 ? TOPAZ : 0xffaf5a);
     }
 }

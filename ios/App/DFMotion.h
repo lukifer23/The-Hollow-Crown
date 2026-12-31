@@ -8,6 +8,7 @@ void dfMotionBeforeStep(const Game *current);
 // Track action changes at simulation cadence, even on a 60 Hz display
 // where the renderer has no need for a second full game snapshot.
 void dfMotionClearAction(void);
+void dfMotionStep(Game *g, Cmd c);
 void dfMotionAdvance(const Game *current);
 bool dfMotionFlight(const Game *current);
 Game *dfMotionSample(Game *current, float fraction);

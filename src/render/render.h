@@ -368,6 +368,7 @@ void tri(V a, V b, V c, Color col);
 #if defined(__APPLE__)
 #include "../../ios/Rendering/DFMaterials.h"
 #include "../../ios/Rendering/DFEffects.h"
+#include "../../ios/Rendering/DFInterior.h"
 static inline void appleMaterial(int first, unsigned char tag) {
     for (int i = first; i < nv; ++i)
         verts[i].a = tag;

@@ -417,3 +417,21 @@ cover geometry at 2034 × 1398. The gallery uses 1356 × 932 copies.
 |---|---|
 | [![Pin and compare](metal-pinned-evidence.jpg)](metal-pinned-evidence.jpg) | [![Adjust the clock](metal-clock-hands.jpg)](metal-clock-hands.jpg) |
 | [![The second boat](metal-weigh-boat.jpg)](metal-weigh-boat.jpg) | |
+
+## Interiors
+
+The Mac Metal replay host rendered these campaign moments at 2034 × 1398
+using the cover safe area and High settings. These 1356 × 932 copies show
+the game HUD. The live UIKit movement and action controls appear only
+in simulator and device captures.
+
+| In the vault | Light through the north arch |
+|---|---|
+| [![Guardian of the vault](metal-vault.jpg)](metal-vault.jpg) | [![Tall windows and the north stair](metal-north-arch.jpg)](metal-north-arch.jpg) |
+| [![The Hanging Sky](metal-hanging-sky.jpg)](metal-hanging-sky.jpg) | [![Vesper at the meridian](metal-meridian.jpg)](metal-meridian.jpg) |
+| [![Willowwood](metal-willowwood.jpg)](metal-willowwood.jpg) | [![Bells on the prism walk](metal-choir-loft.jpg)](metal-choir-loft.jpg) |
+
+| Mill and fireside | Shops in Brindlewick |
+|---|---|
+| [![The white windmill](metal-windmill.jpg)](metal-windmill.jpg) | [![The Sugar Mouse](metal-sugar-mouse.jpg)](metal-sugar-mouse.jpg) |
+| [![The Snug](metal-snug.jpg)](metal-snug.jpg) | [![Talla's Kitchen](metal-tallas-kitchen.jpg)](metal-tallas-kitchen.jpg) |

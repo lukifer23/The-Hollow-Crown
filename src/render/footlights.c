@@ -36,6 +36,10 @@ static void screenWall(int side) {
     box3(x * .966f, 1.296f, 0, .131f, .117f, 12.341f, METAL);
     for (int i = 0; i < 5; i++) {
         float z = (i - 2) * 4.723f;
+#if defined(__APPLE__)
+        dfInteriorWindow(side*10.69f,1.919f,z,-side,0,1.38f,3.35f,DFRectangular,0x57c9b1);
+        dfInteriorFixture(side*10.26f,4.87f,z-1.727f,6.1f,BRIGHT,1.05f,.54f);
+#endif
         box3(side * 10.911f, 1.706f, z, .135f, 4.291f, 1.546f, BLACK_WATER);
         for (int j = -1; j <= 1; j++) {
             float h = j ? 3.069f : 3.764f;
@@ -279,6 +283,10 @@ static void lights(const Game *g) {
         taper(x, y - 1.018f, 10.621f, .333f, .442f, .852f, 8, lit ? BRIGHT : SLIP);
         taper(x, y - 1.171f, 10.621f, .204f, .426f, .173f, 8, COPPER);
         if (lit) {
+#if defined(__APPLE__)
+            dfFXLight(x,y-1.22f,10.381f,6.9f,BRIGHT,1.25f);
+            dfFXFlare(x,y-1.22f,10.381f,.99f,BRIGHT,.52f);
+#endif
             ball((V){x, y - 1.202f, 10.621f}, .125f, GLAZE);
             sparkle((V){x + .193f, y - .332f, 10.112f}, t + i, .127f, BRIGHT);
         }

@@ -408,3 +408,27 @@ These are single-run Mac process readings from `/usr/bin/time -l`. The
 large difference in resident memory comes from draining Objective-C
 temporaries in the command-line test. UIKit already cycles autorelease
 pools. Use the Metal allocation difference to compare the two depth modes.
+
+## Interior lighting across the campaign
+
+On December 31 the Mac Metal host rendered 122 first playable interior
+views at 2034 × 1398 on High with validation enabled. Both runs used
+the same camera correction, routes, ticks, cover insets and 32 warmed
+frames per view. Each column represents 3,904 frames of a fixed state.
+
+| Measurement | Before room lighting | With room lighting and upholstery |
+|---|---:|---:|
+| Views with both 1024² maps | 2 | 122 |
+| Views with at least one local light | 73 | 122 |
+| Median CPU submission | 0.128 ms | 0.158 ms |
+| Median GPU | 0.818 ms | 1.417 ms |
+| GPU p95 | 1.139 ms | 2.171 ms |
+| Peak tracked Metal allocation | 126.5 MiB | 128.2 MiB |
+
+The new relief sheet takes 1,398,128 bytes including its mip chain.
+The new capture registered window projections in 74 rooms and fixed
+sources in 108. High used four lights in 97 entries, three in 12,
+two in nine and one in four. The central field's median change in
+mean luminance was −5.9 levels out of 255. The tail includes other
+host activity. Use these figures to compare rendering cost. Sustained
+frame delivery on the phone still needs a trace from a dungeon session.

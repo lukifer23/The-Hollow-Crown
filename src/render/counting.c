@@ -89,6 +89,9 @@ static void belfry(float x, Color trim) {
     taper(x, 4.062f, 0, .473f, .138f, .333f, 10, trim);
     taper(x, 4.365f, 0, .094f, .06f, .44f, 6, trim);
     taper(x, 2.687f, 0, .191f, .191f, .52f, 8, LIGHT);
+#if defined(__APPLE__)
+    dfInteriorFixture(x,2.63f,0,6.4f,LIGHT,1.1f,.65f);
+#endif
     taper(x, 0, 0, .897f, .826f, .416f, 8, BASALT);
     taper(x, .418f, 0, .91f, .914f, .128f, 8, COPPER);
     taper(x, .53f, 0, .124f, .121f, 1.483f, 6, trim);
