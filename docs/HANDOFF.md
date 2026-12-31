@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.112 · Stones That Remember](archive/releases/1.112.md). Long-Road-1.112.tar.gz. 93 stories, 64 jobs. [Before and after](gallery/stones.md).
+**Released** [1.113 · The Life Between the Roads](archive/releases/1.113.md). Long-Road-1.113.tar.gz. 93 stories, 64 jobs. [Before and after](gallery/roadside.md).
 
-**Next** [1.113 · Life Between the Roads](ROADMAP.md#the-final-forging), IX.e. Animals, weather and work on the roads between places.
+**Next** [1.114 · Every Voice Has a Home](ROADMAP.md#the-final-forging), VII.c.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.113** IX.e closed. The 21 places are a table in [milestones.c](../src/game/milestones.c), and nothing about them is saved. `build/adventure DIR roadside` prints how empty each road is and how often leaving it pays. New sites in the open need a line in `reachByGuide`.
 * **From 1.112** V.k closed. [leftbehind.c](../src/render/leftbehind.c) holds what stands by the walls below ground, and [underways.tsv](../tools/underways.tsv) says who left it. The two are checked against each other. A room longer than 32 m needs its own `hazeOver`, or check-lens fails. `box3` takes the bottom and the full height.
 * **From 1.111** IV.e closed. [porch.c](../src/render/porch.c) holds what’s by each door. A new room with `doorway2` needs a row there, or its wall stays bare. Stock that changes with the hour is drawn in a room’s scene, not its shell.
 

@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.113 · The Life Between the Roads** | [Twenty-one places to stop](gallery/roadside.md) on the emptiest roads, with washing, nets, salt pans and four shelters. Some get finished while you’re away. [Notes](archive/releases/1.113.md) |
 | **1.112 · Stones That Remember** | [Beds, tools, names and camps](gallery/stones.md) left in 43 old rooms. Long halls no longer fade to black, and the palace has the bottom half of its walls. [Notes](archive/releases/1.112.md) |
 | **1.111 · A Place Someone Lives** | [Forty rooms have their owner’s own things by the door](gallery/lived-in.md). Purl’s chimney hats and Brim’s bread boats are on show. [Notes](archive/releases/1.111.md) |
 | **1.110 · A Second Pair of Eyes** | [You can see the room you walked into](gallery/another-look.md). Pillars, rocks and one very large speech bubble are out of the way. [All 160 places](archive/releases/1.110.md#what-we-looked-at) |

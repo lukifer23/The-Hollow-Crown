@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Life Between the Roads](gallery/roadside.md) | A hat on a hayrick, and a cart short of a wheel. |
 | [Stones That Remember](gallery/stones.md) | A wall where there wasn’t one, and an engineer’s bed. |
 | [A Place Someone Lives](gallery/lived-in.md) | Five front doors, a newt in a nightcap and two girls with the same nose. |
 | [A Second Pair of Eyes](gallery/another-look.md) | Seven rooms before and after, seen past your own shoulder. |
