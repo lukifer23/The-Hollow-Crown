@@ -136,6 +136,25 @@ static void byHand(Game *g) {
     }
 }
 
+// Somebody opens another book while the last page of this one is still wet
+static void anotherBook(Game *g) {
+    for (int broken = 0; broken < 2; broken++) {
+        SDL_AtomicSet(&fault, broken ? WRITE_FAILS : NOTHING);
+        SDL_AtomicSet(&stall, 1);
+        autosave(g, 60 + broken);
+        SDL_Thread *t = dryIn(20);
+        Save other;
+        assert(load(1, &other) == 0);
+        SDL_WaitThread(t, NULL);
+        g->slot = 1;
+        collectSave(g);
+        assert(g->page == PLAY && !g->saved && g->card == CARD_OK && !g->save);
+        g->slot = 0;
+        assert(goldOnCard(0) == 60 && timesSaved(1) == 0);
+    }
+    SDL_AtomicSet(&fault, NOTHING);
+}
+
 static void trouble(Game *g) {
     for (int what = WRITE_FAILS; what < FAULTS; what++) {
         autosave(g, 100 + what);
@@ -247,6 +266,7 @@ int main(int argc, char **argv) {
     assert(openDesk());
     carryOn(&g);
     byHand(&g);
+    anotherBook(&g);
     trouble(&g);
     anyOrder(&g);
     SDL_AtomicSet(&stall, 1);

@@ -45,6 +45,10 @@ bool openDesk(void) {
 
 static void hear(Game *g) {
     desk.busy = false;
+    // Gone to the cover, or to somebody else's book. This isn't their news.
+    // The shelf reads the card for itself.
+    if (g->page == TITLE || g->slot != desk.slot)
+        return;
     saveWritten(g, &desk.copy, 1, desk.ok);
 }
 
