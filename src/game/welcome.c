@@ -7,6 +7,7 @@ enum {
     TICKS = 60,
     BACK_FOR = 9 * TICKS,      // Coming back to an old traveler
     QUIET_FOR = 180 * TICKS,        // Nothing found, bought, learned or reached
+    ENDED_FOR = 40 * TICKS,         // The same, when a story's just ended and there's no arrow
     OFFER_FOR = 10 * TICKS,
     OFFER_AGAIN = 600 * TICKS  // After that they've heard us
 };
@@ -17,6 +18,9 @@ bool brandNew(const Save *p) {
 void comeBack(Game *g) {
     if (!brandNew(&g->p))
         g->welcome.back = BACK_FOR;
+}
+static bool justEnded(const Game *g) {
+    return !g->pin && completed(&g->p, g->p.tracked) && g->welcome.ended != g->p.tracked + 1;
 }
 void welcomeTick(Game *g, int page) {
     if (page == PLAY && (g->page == PAUSE || g->page == BOOK || g->page == WHAT_NEXT)) {
@@ -43,7 +47,9 @@ void welcomeTick(Game *g, int page) {
     }
     if (g->welcome.offer)
         g->welcome.offer -= showing;
-    else if (++g->welcome.lull >= QUIET_FOR) {
+    else if (++g->welcome.lull >= (justEnded(g) ? ENDED_FOR : QUIET_FOR)) {
+        if (justEnded(g))
+            g->welcome.ended = p->tracked + 1; // Once a story is plenty
         g->welcome.offer = OFFER_FOR;
         g->welcome.lull = QUIET_FOR - OFFER_AGAIN;
     }

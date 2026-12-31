@@ -1059,6 +1059,23 @@ static void firstWords(void) {
     g.p.guideChoice = GUIDE_EXPLORER;
     stand(&g, 900);
     assert(!welcomeWords(&g));
+
+    // A story has just ended and its arrow's gone, so ask sooner. Only once for each one
+    resume(&g, old);
+    g.p.flags |= BEACON;
+    g.p.tracked = Q_LAMP;
+    assert(completed(&g.p, Q_LAMP));
+    for (int time = 0; time < 2; time++) {
+        first = 0;
+        for (int t = 1; t < 200 && !first; t++) {
+            stand(&g, 1);
+            first = says(&g, "Not sure") ? t : 0;
+        }
+        assert(time ? first >= 178 && first <= 182 : first >= 38 && first <= 42);
+        g.p.xp++;
+        step(&g, (Cmd){0});
+        assert(!welcomeWords(&g));
+    }
     puts("PASS first words wait to be read, and the offer comes once in a quiet spell");
 }
 // The note a story began with is signed, so the page can say who asked

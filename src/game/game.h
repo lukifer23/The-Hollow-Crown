@@ -1949,6 +1949,7 @@ typedef struct {
         int back, lull, offer; // Ticks
         int xp, gold, area;    // As they were when something last happened
         bool menus;            // They've opened Pause or the journal
+        int ended;             // The last finished story they've been offered ideas after, plus one
     } welcome;                 // Only for this sitting
     struct {
         int at, from, row;
