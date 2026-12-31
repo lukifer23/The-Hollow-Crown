@@ -120,6 +120,17 @@
     XCTAssertTrue([caption.label hasPrefix:@"Sky glass."]);
     [self capture:@"Supply storage"];
     [self tap:@"Pack"];
+    [self tap:@"Money"];
+    [self verifyPanel];
+    [self tap:@"An inn for sale"];
+    [self capture:@"Buying the inn"];
+    [self tap:@"Repairs"];
+    [self verifyPanel];
+    [self tap:@"The stable"];
+    XCTAssertTrue([caption.label containsString:@"Mend the stable"]);
+    [self capture:@"Repair estimate"];
+    [self tap:@"Back"];
+    [self tap:@"Back"];
     [self button:@"Moves"];
 }
 - (void)testScoutJournalAndNotices {

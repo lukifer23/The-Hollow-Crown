@@ -29,8 +29,9 @@ Keep all code, validation and release notes on `ios/duo`.
    all 20 outfits. The move guide now supports rotation and scrubbing.
    Supplies, recipes, weapons and market listings have separate inspection
    and action controls. The 25 accessories use the same touch model,
-   with paired lights and fitted fabric in the mirror. Continue with
-   business accounts and storage.
+   with paired lights and fitted fabric in the mirror. Business accounts, repair estimates,
+   the pantry, school cupboard and wagon basket have direct controls.
+   Continue with personal ledgers, workstations and smaller activities.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

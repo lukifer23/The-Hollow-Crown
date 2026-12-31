@@ -1785,7 +1785,8 @@ bool frame(Game *g) {
     bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
-                                    g->page==SUPPLIES || g->page==SHOP || g->page==MOVES || waypoint || directory)) {
+                                    g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
+                                    g->page==MONEY || g->page==PANTRY || waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }

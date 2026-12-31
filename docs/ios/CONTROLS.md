@@ -137,3 +137,19 @@ input and returns to the original controller prompts. Touch once to return to
 touch mode. The game clears held input when a screen changes or the app resigns
 active. Accessibility elements expose the rendered controls and their frames.
 See [PARITY.md](PARITY.md) for the routes actually exercised.
+
+## Money and storage
+
+In Pack, open Money. Swipe through businesses and tap a row to check
+income and costs. Details shows a statement. Tap Repairs for the inn
+and select a job to compare its price and supplies. Find this job or
+Find sale board sets a destination. A named payment button gives
+directions to whoever owes you money. Collect in person.
+
+At the cottage pantry or school cupboard, choose the direction at the
+top. Tap an item, then Move one or Move stack. The bars show both
+inventories. At the cottage, Iris's basket appears after you back a
+wagon run. Tap the goods, the number you need and your payment source.
+Review shows the total including delivery and the balance after payment.
+Go back to edit or tap the price to pay. Music box still opens the
+parade when you've earned it.

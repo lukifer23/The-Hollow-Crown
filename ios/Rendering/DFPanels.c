@@ -15,6 +15,10 @@ void dfPanelPaper(int width) {
 void dfPanelDivider(int width,int y) {
     rect(26,y,width-52,1,0x92784e,210);
 }
+void dfFooterButton(int w,int i,int n,const char *text,int command) {
+    int x = 20+(w-34)*i/n, end = 20+(w-34)*(i+1)/n;
+    touchButton(x,400,end-x-6,62,text,command);
+}
 int dfPanelRows(int height,int requested) {
     int available = height/(appleDisplay.minTap>0 ? appleDisplay.minTap : 44);
     return available<3 ? 3 : available<requested ? available : requested;

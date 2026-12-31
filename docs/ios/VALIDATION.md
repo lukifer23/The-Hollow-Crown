@@ -597,3 +597,24 @@ correctness test, independent of the time it takes the phone to draw them.
   Straw hat on High. The host checked both light layers in all 20 outfit
   previews and that the lower settings skip the shadows. The generic
   device Release compiled. See the [comparison](PERFORMANCE.md).
+
+## 2026-12-31 UTC · accounts and storage
+
+* Scout checked the inn estimate without changing the pin or purse, then
+  scrolled to the final distant shop. The cupboard test refused a missing
+  item, stored two Sun teas and took the stack back. Account, estimate
+  and pantry controls passed the six safe-area checks.
+* On `dinah`, taps selected the remaining jobs with the same route and
+  187 coins. Find this job set the garden pin. On `odyssey` the test
+  chose two Honey cordials, reviewed the bill and went back without a
+  deduction. It then bought them on two separate branches. Each put
+  two on the shelf. One deducted 16 from the purse and the other 16
+  from wagon earnings. Neither changed the pack. These checks are now
+  required by the full replay. See the [gallery](gallery/README.md).
+* The iPad mini Release simulator passed all five journeys in 359.870
+  seconds, including the quote on the inn, companion previews and
+  relaunch. Ultra at 892 × 614 under Metal validation passed all 176
+  routes and 16,410 markers. The strict audit covered 129,855 screens,
+  819,318 targets and 415,655 action probes, including 8,079 holds, with
+  no tracked failures. Remaining advisories cover 1,482 input shortcuts,
+  45 timed screens and ten fishing releases.

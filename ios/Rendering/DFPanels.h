@@ -29,3 +29,6 @@ void dfFriendLead(const Game *g,const char *name);
 void dfMarket(const Game *g,const char *(*foundNear)(int));
 void dfLesson(const Game *g,const char *name);
 void dfFinery(const Game *g,const char *const who[],const int marks[]);
+void dfFooterButton(int width,int index,int count,const char *text,int command);
+void dfMoney(const Game *g);
+void dfPantry(const Game *g);

@@ -2,6 +2,7 @@
 // renderer for every named picture and for changed touch panels in the audit.
 #include "platform.h"
 #include "render.h"
+#include "room.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
@@ -388,8 +389,76 @@ static bool paintHouse(Game *play) {
     puts("PASS scroll to wall and roof paint and change both ways");
     return true;
 }
+// Work from earned licenses, full pockets and actual inn repairs. Keep
+// both transfers off the pilot's branch and exercise the real command
+// path, including taking a different line and backing out of the bill.
+static bool salePhotos(const char *name) {
+    if (!captureMarker(name)) return true;
+    if (!writeFrame(directory,name,pixels,width,height)) return false;
+    ++snapped;
+    return true;
+}
+static bool tryBasket(Game *play,int run,int count,bool wagon) {
+    int purse = play->p.gold, till = play->p.till;
+    int id = runs[run].offer.item, shelf = inPantry(&play->p,id), packed = stock(&play->p,id);
+    int amount = count*unitCost(&play->p,run)+DROP_FEE;
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,SHOT) ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_DELIVERY,run,0) ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_QUANTITY,count,0) ||
+        play->hamper.count!=count || play->hamper.run!=run || play->hamper.confirm ||
+        !renderTurn(play) || !salePhotos("basketChoices") ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || !play->hamper.confirm) return false;
+    if (!renderTurn(play) || appleDisplay.count!=2 || !puzzleTap(play,TOUCH_ACTION,0,B) ||
+        play->hamper.confirm || play->p.gold!=purse || play->p.till!=till ||
+        inPantry(&play->p,id)!=shelf || play->hamper.count!=count) return false;
+    if (wagon && (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X))) return false;
+    if (play->hamper.wagon!=wagon || !renderTurn(play) ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || !play->hamper.confirm ||
+        !renderTurn(play) || !salePhotos(wagon ? "wagonInvoice" : "purseInvoice") ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || play->hamper.count || play->hamper.confirm ||
+        play->p.gold!=purse-(wagon ? 0 : amount) || play->p.till!=till-(wagon ? amount*DAY_TICKS : 0) ||
+        inPantry(&play->p,id)!=shelf+count || stock(&play->p,id)!=packed ||
+        !renderTurn(play) || !salePhotos(wagon ? "wagonDrop" : "purseDrop")) return false;
+    printf("PASS delivery, %d %s, %d coins from %s, shelf %d -> %d\n",
+           count,item(id)->name,amount,wagon ? "wagon" : "purse",shelf,shelf+count);
+    return true;
+}
+static bool selectJob(Game *play) {
+    int pin = play->pin, purse = play->p.gold;
+    int job = play->money.repair;
+    for (int i=0; i<REPAIRS; ++i) {
+        if (mended(&play->p,i)) continue;
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_REPAIR,i,0) || play->money.repair!=i ||
+            play->pin!=pin || play->p.gold!=purse) return false;
+        job = i;
+    }
+    if (job<0 || !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) ||
+        play->page!=PLAY || play->pin!=SITE_PIN-repairs[job].site || play->p.gold!=purse) return false;
+    printf("PASS repair quotes, guided to %s with %d coins intact\n",repairs[job].name,purse);
+    return true;
+}
+static bool checkedRepairs, checkedTransfer;
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (!checkedRepairs && g->page==MONEY && g->row==INN_TRADE && g->money.details &&
+        (g->p.inn&OWN_INN) && !(g->p.inn&INN_OPENED) && g->money.repair>=0) {
+        play = *g;
+        if (!selectJob(&play)) return false;
+        checkedRepairs = true;
+    }
+    if (!checkedTransfer && g->page==PANTRY && servesCottage(&g->p) && !g->hamper.count) {
+        for (int i=g->p.partnership-1; i>=0; --i) {
+            int cost = 2*unitCost(&g->p,i)+DROP_FEE;
+            if (inPantry(&g->p,runs[i].offer.item)>97 || g->p.gold<cost || g->p.till<cost*DAY_TICKS)
+                continue;
+            play = *g;
+            if (!tryBasket(&play,i,2,false)) return false;
+            play = *g;
+            if (!tryBasket(&play,i,2,true)) return false;
+            checkedTransfer = true;
+            break;
+        }
+    }
     if (!checkedLock && g->page == LOCK_PILOT && !g->p.skiff) {
         play = *g;
         if (!deliverLetter(&play)) return false;
@@ -808,7 +877,8 @@ static int journey(char **args) {
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
     if (!checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
-        !checkedWater || !checkedWire || !checkedPlans || !checkedPaint) return false;
+        !checkedWater || !checkedWire || !checkedPlans || !checkedPaint ||
+        !checkedTransfer || !checkedRepairs) return false;
     for (int i=0; i<ROADS; ++i) if (!checkedPost[i]) return false;
     for (int i=0; i<FRAMES_TO_SEW; ++i) if (!checkedSleeve[i]) return false;
     for (int i=0; i<2; ++i) if (!checkedDial[i] || !checkedSupper[i] || !checkedButton[i]) return false;

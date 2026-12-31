@@ -1,5 +1,6 @@
 #include "DFNavigation.h"
 #include "conversations.h"
+#include "room.h"
 #include <limits.h>
 
 static struct {
@@ -44,6 +45,8 @@ int dfNavContext(const Game *g) {
     case WHAT_NEXT: mode = g->next.tab; break;
     case SHOP: mode = g->shop + 16*!!g->shopNeeds; break;
     case FINERY_BOX: mode = g->box.stall + 2*g->box.sure; break;
+    case MONEY: mode = g->money.details + 2*(g->money.repair>=0); break;
+    case PANTRY: mode = !!g->hamper.count + 2*(g->hamper.count && g->hamper.confirm); break;
     }
     if (onActionFloor(g)) mode |= 128;
     return g->page + 256 * (mode + 256 * (g->pen.open + 2 * g->p.area));
@@ -174,6 +177,24 @@ static unsigned scrollCommand(Game *g) {
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
     case FINERY_BOX: n = FINERY_COUNT; break;
+    case PANTRY:
+        if (g->hamper.count) {
+            if (g->hamper.confirm) return 0;
+            n = g->p.partnership;
+            row = g->hamper.run;
+        } else n = bagRows(&g->p);
+        break;
+    case MONEY:
+        if (!g->money.details) n = BUSINESSES;
+        else {
+            if (g->money.repair<0) return 0;
+            // The game's cursor skips finished work. Stop at the last
+            // outstanding job, even when the last row is already done.
+            int i = g->money.repair + dir;
+            while ((unsigned)i<REPAIRS && mended(&g->p,i)) i+=dir;
+            if ((unsigned)i>=REPAIRS) { pending.steps=0; return 0; }
+        }
+        break;
     case SHOP:
         n = stallRows(&g->p,g->shop);
         if (g->shopNeeds) {
@@ -247,6 +268,22 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_HOLD:
         g->row = i;
         return 0; // first tap selects, a fresh press must cover the whole hold
+    case TOUCH_REPAIR:
+        if (g->page==MONEY && g->money.details && g->row==INN_TRADE &&
+            (unsigned)i<REPAIRS && !mended(&g->p,i)) {
+            g->money.repair = i;
+            g->notice = 0;
+        }
+        return 0;
+    case TOUCH_DELIVERY: case TOUCH_QUANTITY:
+        if (g->page==PANTRY && g->hamper.count && !g->hamper.confirm && servesCottage(&g->p)) {
+            if (r.target==TOUCH_DELIVERY && (unsigned)i<(unsigned)g->p.partnership)
+                g->hamper.run = i;
+            if (r.target==TOUCH_QUANTITY && i>0 && i<=HAMPER_LIMIT)
+                g->hamper.count = i;
+            g->notice = 0;
+        }
+        return 0;
     case TOUCH_INGREDIENT:
         if (g->page==SHOP && g->shopNeeds && (unsigned)i<2 &&
             (unsigned)g->row<(unsigned)stallRows(&g->p,g->shop) &&
@@ -254,7 +291,8 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             return i ? DOWN : UP;
         return 0;
     case TOUCH_ROW:
-        if ((g->page==SHOP || g->page==SUPPLIES) && g->row!=i) g->notice = 0;
+        if ((g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY) &&
+            g->row!=i) g->notice = 0;
         if (g->page==FINERY_BOX && g->row!=i) {
             g->box.sure = false;
             g->notice = 0;

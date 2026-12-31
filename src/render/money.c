@@ -1,6 +1,9 @@
 #include "dungeon.h"
 #include "interface.h"
 #include <stdio.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // At the inn, compare the five real jobs. A quote leaves the choice of
 // materials at the work site, even when the whole job is in the pack.
@@ -108,6 +111,12 @@ static void statement(const Game *g, const Business *b) {
 
 // What everything you own has made, on one page. No sums to do.
 void moneyPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfMoney(g);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     int each = 0, waiting = 0, owned = 0;
     Business b = business(p, g->row);
@@ -181,15 +190,6 @@ void moneyPanel(const Game *g) {
         label(-320, 386, 0, TEAL, "Altogether   %d a day   /   %d waiting", each, waiting);
     else
         label(-320, 386, 0, TEAL, "A share earns coins while you're out walking.");
-    if (TOUCH_UI) {
-        char fish[32] = "", club[32] = "", hunt[32] = "";
-        if (p->fishPay) snprintf(fish,sizeof fish,"L1  Fathom %u    ",p->fishPay);
-        if (p->clubPay) snprintf(club,sizeof club,"R1  Burdock %u    ",p->clubPay);
-        if (p->huntPay) snprintf(hunt,sizeof hunt,"R2  Brock %u    ",p->huntPay);
-        label(-320,437,0,CREAM,"%s%s%s%sA  Way    %sB  Back",fish,club,hunt,b.known ? "Y  Details    " : "",
-              completed(p,Q_ADDRESS) ? "X  Orders    " : "");
-        return;
-    }
     if (p->fishPay || p->clubPay || p->huntPay) {
         char fish[32] = "", club[32] = "", hunt[32] = "";
         if (p->fishPay)

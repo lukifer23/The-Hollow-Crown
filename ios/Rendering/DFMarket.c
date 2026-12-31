@@ -20,10 +20,6 @@ static const char *method(const Game *g,int i) {
     int id = stalls[KITCHEN].deals[i].item;
     return id==SUPPER ? "Pan-fried" : id==NECTAR ? "Wild nectar" : "Pollard's recipe";
 }
-static void shopButton(int w,int i,int n,const char *s,int command) {
-    int x = 20+(w-34)*i/n, end = 20+(w-34)*(i+1)/n;
-    touchButton(x,400,end-x-6,62,s,command);
-}
 static void shopTitle(const Game *g,const MarketLayout *c) {
     const Save *p = &g->p;
     int w = c->width;
@@ -118,11 +114,11 @@ static void supplyCard(const Game *g,const MarketLayout *c,int row) {
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. In pack %d. %s %s",
              name,stock(p,id),text,status);
     int n = 1+2*usable+!!kit;
-    shopButton(c->width,0,n,"Pack",B);
-    if (kit) shopButton(c->width,1,n,kit,Y);
+    dfFooterButton(c->width,0,n,"Pack",B);
+    if (kit) dfFooterButton(c->width,1,n,kit,Y);
     if (usable) {
-        shopButton(c->width,n-2,n,"Set quick item",X);
-        shopButton(c->width,n-1,n,"Use",A);
+        dfFooterButton(c->width,n-2,n,"Set quick item",X);
+        dfFooterButton(c->width,n-1,n,"Use",A);
     }
 }
 
@@ -180,13 +176,13 @@ static void dealCard(const Game *g,const MarketLayout *c,int row) {
                         g->shop==ANVIL && (p->flags&ARMED) ? "Talla's bench" : NULL;
     bool talk = g->shop==ANVIL && canDiscuss(p,SMITH);
     int n = 2+recipe+!!extra+talk, at = 0;
-    shopButton(c->width,at++,n,g->campKitchen ? "Pack" : "Leave",B);
-    if (talk) shopButton(c->width,at++,n,"Ask Talla",R);
-    if (extra) shopButton(c->width,at++,n,extra,Y);
-    if (recipe) shopButton(c->width,at++,n,"Supplies",X);
+    dfFooterButton(c->width,at++,n,g->campKitchen ? "Pack" : "Leave",B);
+    if (talk) dfFooterButton(c->width,at++,n,"Ask Talla",R);
+    if (extra) dfFooterButton(c->width,at++,n,extra,Y);
+    if (recipe) dfFooterButton(c->width,at++,n,"Supplies",X);
     const char *confirm = d->make ? "Make" : g->shop==BUY ? "Buy one" :
                           g->shop==SELL ? "Sell one" : c->stall->verb;
-    shopButton(c->width,at,n,confirm,A);
+    dfFooterButton(c->width,at,n,confirm,A);
 }
 
 static void recipeCard(const Game *g,const MarketLayout *c,const Deal *d,const char *source) {
@@ -233,8 +229,8 @@ static void recipeCard(const Game *g,const MarketLayout *c,const Deal *d,const c
              want.count,stock(p,want.item),columns[2],inPantry(p,want.item),more,hint,extra);
     const char *pin = sourceSite==STORE ? "Pin pantry" : sourceSite==CLASS_PANTRY ? "Pin school" :
                       sourceSite==TRADER ? "Pin Vico" : "Pin source";
-    shopButton(w,0,sourceSite<0 ? 1 : 2,"Back",B);
-    if (sourceSite>=0) shopButton(w,1,2,pin,A);
+    dfFooterButton(w,0,sourceSite<0 ? 1 : 2,"Back",B);
+    if (sourceSite>=0) dfFooterButton(w,1,2,pin,A);
 }
 
 void dfMarket(const Game *g,const char *(*foundNear)(int)) {

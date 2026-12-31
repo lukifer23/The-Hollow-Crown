@@ -226,3 +226,17 @@ and the way the antler ribbons move. These are High Metal captures.
 |---|---|
 | [![Straw hat](metal-straw.jpg)](metal-straw.jpg) | [![Rowan](metal-antlers.jpg)](metal-antlers.jpg) |
 | [![Propeller](metal-propeller.jpg)](metal-propeller.jpg) | [![Crown](metal-bellwing.jpg)](metal-bellwing.jpg) |
+
+## Business and deliveries
+
+The repair list compares the cost of opening the inn with what the
+traveler can cover from the pack. The pantry shows both inventories.
+The first Metal frame comes from `dinah`, the rest from `odyssey`.
+
+| Estimate | Pantry |
+|---|---|
+| [![Inn repairs](metal-quote.jpg)](metal-quote.jpg) | [![Cottage](metal-store.jpg)](metal-store.jpg) |
+
+| Basket | Bill |
+|---|---|
+| [![Choose goods](metal-basket.jpg)](metal-basket.jpg) | [![Confirm payment](metal-invoice.jpg)](metal-invoice.jpg) |

@@ -391,3 +391,13 @@ lower quality and distance. `dfMirrorPose` eases lens changes for the
 traveler, Rowan, the rabbit and the bellwing. The code still uses
 `fineryInput` to check ownership, quote a price and authorize a purchase.
 The touch context distinguishes the quote from the preview.
+
+## Accounts
+
+`DFAccounts.c` draws business statements and storage from `business`,
+`innPlan`, `stock`, `inPantry` and `basketPrice`. The money and pantry
+pages share the adaptive safe width with the market. Touch can change
+an inspection row, the repair cursor, a delivery line or the quantity.
+The game alone follows a site, accepts a quote, transfers inventory or
+pays a bill. A delivery confirmation replaces all row and quantity targets
+with two actions. The navigation context discards queued swipes on entry.

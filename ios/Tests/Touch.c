@@ -126,7 +126,8 @@ static void checkPanel(const char *name) {
                 }
             }
         }
-        if (g->page==SHOP || g->page==SUPPLIES || g->page==FINERY_BOX) {
+        if (g->page==SHOP || g->page==SUPPLIES || g->page==FINERY_BOX ||
+            g->page==MONEY || g->page==PANTRY) {
             DFMenuItem description;
             assert(dfHostReadout(DFReading,&description) && strlen(description.name)>20);
             assert(description.w>145 && description.h>75 && description.x+.001>=p[2]);
@@ -441,6 +442,59 @@ static void stallChecks(void) {
     assert(g->page==SHOP && g->shop==BUY && g->row==old && validFinery(&g->p));
 }
 
+static void checkMoney(void) {
+    int selected = g->row, pin = g->pin, purse = g->p.gold;
+    activate(SPRINT);
+    assert(g->page==MONEY && !g->money.details && !g->row);
+    checkPanel("accounts");
+    chooseRow(TOUCH_ROW,INN_TRADE,0);
+    assert(g->row==INN_TRADE && pin==g->pin);
+    activate(Y);
+    assert(g->money.details && !(g->p.inn&OWN_INN));
+    checkPanel("inn-quote");
+    chooseRow(TOUCH_REPAIR,MEND_STABLE,0);
+    assert(g->money.repair==MEND_STABLE && pin==g->pin);
+    checkPanel("inn-stable");
+    activate(B);
+    assert(!g->money.details && g->page==MONEY && g->row==INN_TRADE);
+    dfHostScroll(0,10);
+    for (int i=0; i<10; ++i) draw();
+    assert(g->row==BUSINESSES-1 && g->pin==pin && purse==g->p.gold);
+    checkPanel("distant-shop");
+    activate(B);
+    assert(g->page==BOOK && g->bookTab==PACK && g->row==selected);
+}
+
+static void checkPantry(void) {
+    int packed = stock(&g->p,SUN_TEA), stored = inPantry(&g->p,SUN_TEA);
+    openPantry(g);
+    draw();
+    assert(g->page==PANTRY && !g->take && !g->row && packed==2 && !stored);
+    checkPanel("pantry");
+    chooseRow(TOUCH_ROW,1,0);
+    activate(A);
+    assert(g->notice && !stock(&g->p,NECTAR) && !inPantry(&g->p,NECTAR));
+    chooseRow(TOUCH_ROW,0,0);
+    assert(!g->notice);
+    activate(A);
+    assert(inPantry(&g->p,SUN_TEA)==1 && stock(&g->p,SUN_TEA)==1);
+    activate(X);
+    assert(inPantry(&g->p,SUN_TEA)==2 && !stock(&g->p,SUN_TEA));
+    activate(RIGHT);
+    assert(g->take && !g->notice);
+    checkPanel("from-pantry");
+    activate(X);
+    assert(inPantry(&g->p,SUN_TEA)==stored && stock(&g->p,SUN_TEA)==packed);
+    dfHostScroll(0,12);
+    for (int i=0; i<12; ++i) draw();
+    assert(g->row==bagRows(&g->p)-1 && !g->notice);
+    activate(LEFT);
+    assert(!g->take);
+    activate(B);
+    assert(g->page==PLAY);
+    puts("PASS inn quotes, inventory, refused and successful pantry transfers");
+}
+
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -514,6 +568,7 @@ static void navigation(void) {
     if (g->page == PLAY) { action(SELECT); chooseRow(TOUCH_TAB,PACK,0); }
     assert(g->page == BOOK && g->bookTab == PACK);
     lessonChecks();
+    checkMoney();
     activate(Y);
     assert(g->page==SUPPLIES);
     int quick = quickItem(&g->p);
@@ -582,6 +637,7 @@ static void navigation(void) {
     checkPanel("quilt");
     action(B);
     assert(g->page == PLAY);
+    checkPantry();
     openShop(g, BUY);
     draw();
     saveFrame("shop");

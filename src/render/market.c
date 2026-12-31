@@ -337,6 +337,12 @@ static void hamperPanel(Game *g) {
 }
 
 void pantryPanel(Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfPantry(g);
+        return;
+    }
+#endif
     if (g->hamper.count && servesCottage(&g->p)) {
         hamperPanel(g);
         return;

@@ -74,3 +74,10 @@ the last receipt. Confirm the price with Buy one or Sell one.
 3. When the Duo returns, protect existing slots, verify audio and touch by
    hand and measure presentation timing, memory and thermal response on the
    exact Release revision. Check both folded and open displays.
+
+## Accounts and storage
+
+In Scout's Pack, Money opens the list of businesses. Select the inn,
+then Repairs and The stable. Try the same screen on the `dinah` journey,
+which also shows owned repairs. `odyssey` covers both payment sources
+at Iris's basket. The return to Scout never depends on this later save.
