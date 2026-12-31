@@ -107,7 +107,7 @@ ifneq ($(filter check-release,$(MAKECMDGOALS)),)
 # repaired. Get every early result before tying up the long replays.
 # .WAIT orders them but -k alone still runs after a failed prerequisite.
 release_screen := check-words check-folio check-board check-native check-reading
-emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash: | $(release_screen)
+emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash check-lives: | $(release_screen)
 # Standalone check-package still inspects an existing archive.
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their
