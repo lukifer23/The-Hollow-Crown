@@ -196,6 +196,17 @@
     [self tap:@"Quilt"];
     [self verifyPanel];
     [self capture:@"Quilt"];
+    [self tap:@"Read stories"];
+    [self verifyPanel];
+    [self tap:@"Vico"];
+    [self tap:@"First morning"];
+    XCUIElement *story = self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([story.label hasPrefix:@"Vico. First morning."]);
+    [self capture:@"Quilt stories"];
+    [self tap:@"Previous voice"];
+    [self tap:@"Long night"];
+    XCTAssertTrue([story.label hasPrefix:@"Pip. Long night."]);
+    [self tap:@"Back"];
     [self tap:@"Close"];
     [self tap:@"Pause"];
     [self verifyPanel];

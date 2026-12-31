@@ -754,3 +754,13 @@ correctness test, independent of the time it takes the phone to draw them.
   frames checked stop visibility, safe bounds, card separation, center
   hits and a minimum target of 44 points. This run also reached the
   second late-game save with 407 local entries on 23 sheets.
+
+## Quilt reader
+
+The Scout Metal check selected each of 26 patches, inspected both sides
+and verified that viewing leaves the saved stitches intact. The quilt
+route changed a heard story and checked the single changed bit and the
+save request. The quilt and another-dawn pilots passed 2,709 screens
+and 8,263 action probes at Duo point scale. The Duo simulator selected
+Vico and Pip by touch, changed sides and continued to the notice board.
+That journey passed in 103.299 seconds.

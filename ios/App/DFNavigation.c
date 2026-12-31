@@ -1,5 +1,6 @@
 #include "DFNavigation.h"
 #include "DFPanels.h"
+#include "memories.h"
 #include "conversations.h"
 #include "room.h"
 #include <limits.h>
@@ -419,6 +420,12 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         return 0;
     case TOUCH_GUIDE: g->guideRow = i; break;
     case TOUCH_STORY: g->stories.topic = i; break;
+    case TOUCH_PATCH:
+        if (g->page==ALBUM && (unsigned)i<PATCHES) {
+            g->stories.reader=i;
+            openAlbum(g);
+        }
+        return 0;
     case TOUCH_MEMORY: g->stories.question = i; break;
     case TOUCH_STAMP: g->stories.stamp = i; break;
     case TOUCH_RING: g->school.ring = i; break;

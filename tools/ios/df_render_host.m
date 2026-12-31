@@ -448,11 +448,11 @@ static bool inSafeArea(DFMenuItem r) {
     return r.name && *r.name && r.x+.001>=leftEdge && r.x+r.w<=rightEdge+.001 &&
            r.y+.001>=topEdge && r.y+r.h<=bottomEdge+.001;
 }
-static bool checkConversation(const Game *g) {
+static bool checkReadingPage(const Game *g) {
     DFMenuItem text;
     if (!dfHostReadout(DFReading,&text) || !inSafeArea(text) || !appleDisplay.count) return false;
     if (dfHostReadingTap(text.x+text.w*.5,text.y+text.h*.5)!=appleDisplay.tapReading) return false;
-    if ((g->stories.mode==TABLE_INVITE || teaChoice(g) || tableChoice(g) ||
+    if (g->page==TALK && (g->stories.mode==TABLE_INVITE || teaChoice(g) || tableChoice(g) ||
          (!g->stories.mode && (g->dialog==TRADER || g->dialog==INNKEEPER ||
                                (g->dialog==WICK && g->p.secondFire)))) &&
          appleDisplay.tapReading) return false;
@@ -646,8 +646,25 @@ static bool checkPuzzles(const Game *g) {
         }
         return true;
     }
+    if (g->page==ALBUM) {
+        if (!checkReadingPage(g)) return false;
+        const Memory *m=memories+g->stories.reader;
+        bool known=heardStory(&g->p,g->stories.reader,g->stories.question);
+        if (known && !strstr(appleDisplay.reading,m->story[g->stories.question])) return false;
+        static bool changed;
+        if (!changed && known && patchSide(&g->p,g->stories.reader)!=g->stories.question) {
+            play=*g;
+            if (!salePhotos("nightAndDawn") || !puzzleTap(&play,TOUCH_ACTION,0,X) ||
+                !play.save || (play.p.bySun^g->p.bySun)!=m->bit ||
+                !renderTurn(&play) || !checkReadingPage(&play) ||
+                !strstr(appleDisplay.reading,"Stitched.")) return false;
+            changed=true;
+            puts("PASS quilt, stitch a heard story and change only the selected patch");
+        }
+        return true;
+    }
     if (g->page==TALK) {
-        if (!checkConversation(g)) {
+        if (!checkReadingPage(g)) {
             fprintf(stderr,"Invalid dialogue layout in mode %d for %s\n",g->stories.mode,talkHeading(g));
             return false;
         }

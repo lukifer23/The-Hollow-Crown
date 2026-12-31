@@ -1,5 +1,8 @@
 #include "interface.h"
 #include "memories.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // Copper and blue cloth always carry different silhouettes, even without color.
 static const int emblems[] = {I_SPARK, I_COIN,    I_TEA,    I_BELL,   I_HAMMER, I_BLOOM,
@@ -59,8 +62,15 @@ void quiltPreview(const Game *g) {
               storyCount(p->nightTales) + storyCount(p->dawnTales), 2 * PATCHES);
     }
     cloth(p, -1, 188);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchCell(30,188,580,134,TOUCH_ACTION,0,A);
+        touchName("Open quilt");
+    }
+#endif
     const char *task = p->woven      ? "Stitch a different memory to change your coat."
                        : canWeave(p) ? "Pip is ready to sew your coat in Brindlewick."
+                                     : TOUCH_UI ? "Tap Stories near Pip and four other friends."
                                      : "Ask Pip and four others for stories with L1 + A.";
     label(-320, 354, 0, CREAM, "%s", task);
     label(-320, 406, 0, GOLD, TOUCH_UI ? "A    Read stories      B    Close" :
@@ -68,6 +78,12 @@ void quiltPreview(const Game *g) {
 }
 
 void albumPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfAlbum(g);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     int i = g->stories.reader, d = g->stories.question;
     const Memory *m = &memories[i];

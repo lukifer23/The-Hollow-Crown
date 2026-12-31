@@ -26,6 +26,9 @@ to use a door. When Stories appears beside a name, tap it to ask for a story.
 Tap Questions and choose a line to ask it. Swipe to see more. A check
 marks a question you've already asked. Stories lets you hear both sides
 of a memory. Tap Stitch this to change the side sewn into the quilt.
+Open Book, Friends, Quilt, then tap the cloth or Read stories. Tap any
+patch to inspect that voice, then Long night or First morning. Both
+sides have their own heard marks. The arrows step between voices.
 
 Tapping the passage itself can continue a conversation. Trading, joining a
 meal, making a purchase or changing a design requires its labeled button.

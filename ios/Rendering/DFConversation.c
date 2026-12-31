@@ -294,3 +294,93 @@ void dfConversation(const Game *g) {
     if (choice) stamps(g,bottom+1,h,tea);
     replies(&a,foot,h);
 }
+
+static void patchTile(const Save *p,int i,int x,int y,int w,int h,bool picked) {
+    bool heardOne=(heard(p)&memories[i].bit)!=0;
+    int side=patchSide(p,i);
+    Color dye=!heardOne ? 0x26364c : side ? 0x8e473b : 0x254d76;
+    Color thread=!heardOne ? 0x8ca0ad : side ? 0xffde88 : 0x9ceadc;
+    int u=x+w/2;
+    touchBox(x+1,y+1,w-2,h-2,6,picked ? GOLD : 0x172435,255);
+    touchBox(x+3,y+3,w-6,h-6,5,picked && !heardOne ? 0x4b5255 : dye,255);
+    for (int d=0; d<2; ++d) {
+        int a=d ? x+w-8 : x+6;
+        Color c=picked ? GOLD : thread;
+        for (int j=8;j<h-8;j+=8)
+            rect(a,y+j,2,4,c,158);
+        rect(d ? u+6 : u-12,y+6,6,1,c,184);
+        icon(u-17+18*d,y+h-23,16,d ? I_SUN : I_MOON,
+             heardStory(p,i,d) ? CREAM : 0x758498);
+    }
+    int size=(int)fminf(w-16,h-33);
+    icon(u-size/2,y+9,size,dfPatchGlyph(i),picked ? GOLD : thread);
+    touchCell(x,y,w,h,TOUCH_PATCH,i,0);
+    touchName(memories[i].name);
+}
+
+void dfAlbum(const Game *g) {
+    const Save *p=&g->p;
+    int i=g->stories.reader, side=g->stories.question;
+    const Memory *m=memories+i;
+    bool known=heardStory(p,i,side), sewn=known && side==patchSide(p,i);
+    int width=touchWidth(), min=(int)clamp(appleDisplay.minTap,40,62);
+    // Keep the cloak's two rows of thirteen when the hit areas fit.
+    // A smaller window wraps the same cells without changing save IDs.
+    int columns=min*ROW_LENGTH<=width ? ROW_LENGTH : 9;
+    int rows=(PATCHES+columns-1)/columns, pitch=(int)fminf(68,width/columns);
+    int left=(width-columns*pitch)/2, high=rows==2 ? 70 : min;
+    int header=(int)fmaxf(min,50), top=header+19;
+    dfPanelPaper(width);
+    drawText(25,13+(header-32)/2,1,GOLD,"A Quilt of Voices",width-374);
+    char count[64];
+    snprintf(count,sizeof count,"%d / %d stories",storyCount(p->nightTales)+storyCount(p->dawnTales),2*PATCHES);
+    drawText(width-166-textWidth(count,0),13+(header-24)/2,0,TEAL,count,168);
+    touchButton(width-152,13,62,header,"<",LEFT);
+    touchName("Previous voice");
+    touchButton(width-84,13,62,header,">",RIGHT);
+    touchName("Next voice");
+    for (int j=0;j<PATCHES;++j) {
+        int cell=quiltCell(j), x=left+cell%columns*pitch, y=top+cell/columns*high;
+        patchTile(p,j,x,y,pitch,high,i==j);
+    }
+    int y=top+high*rows+6, h=(int)fmaxf(min,50);
+    int start=width*39/100, column=(width-16-start)/2;
+    drawText(26,y+(h-32)/2-(sewn ? 10 : 0),1,GOLD,m->name,start-34);
+    if (sewn) {
+        icon(26,y+h/2+5,20,I_CHECK,TEAL);
+        drawText(52,y+h/2+3,0,TEAL,"Stitched",start-58);
+    }
+    const char *title[2]={"Long night","First morning"};
+    for (int d=0;d<2;d++) {
+        bool hot=side==d;
+        int x=start+column*d;
+        touchBox(x,y,column-6,h,9,hot ? GOLD : 0x3e6077,255);
+        touchBox(x+1,y+1,column-8,h-3,8,hot ? (d ? 0x784036 : 0x284e79) : 0x1f354b,255);
+        icon(x+10,y+(h-25)/2,25,d ? I_SUN : I_MOON,hot ? GOLD : TEAL);
+        drawText(x+42,y+(h-24)/2,0,hot ? GOLD : CREAM,title[d],column-55);
+        touchCell(x,y,column-6,h,TOUCH_MEMORY,d,0);
+        touchName(title[d]);
+    }
+    y+=h+8;
+    char hint[256];
+    if (m->site==IRIS_WAIN && !(p->amber&IN_YARD))
+        snprintf(hint,sizeof hint,"Follow The Amber Caravan. Iris is somewhere under the west road. At the wagon, look for Hobb.");
+    else snprintf(hint,sizeof hint,"Find %s in %s. Tap Stories and choose %s.",m->name,
+                  places[sites[m->site].area].name,title[side]);
+    const char *body=known ? m->story[side] : hint;
+    int lines=(409-y)/25;
+    dfPanelWrap(28,y,width-56,lines,body,known ? CREAM : MUTED);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s%s",
+             m->name,title[side],sewn ? "Stitched. " : "",body);
+    appleDisplay.readingFrame=(DFPrompt){28,y,width-56,lines*25};
+    const char *find=albumAction(g);
+    if (find) {
+        // The original action includes its control prefix.
+        while (*find && *find!=' ') ++find;
+        while (*find==' ') ++find;
+    }
+    int n=1+!!find+(known && !sewn), col=(width-34)/n;
+    touchButton(20,413,col-6,61,"Back",B);
+    if (find) touchButton(20+col,413,col-6,61,find,Y);
+    if (known && !sewn) touchButton(20+col*(n-1),413,col-6,61,"Stitch this",X);
+}

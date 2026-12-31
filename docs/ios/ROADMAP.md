@@ -39,7 +39,8 @@ Keep all code, validation and release notes on `ios/duo`.
    Conversation cards, questions and stories use the full safe width.
    The two design choices require a separate confirmation. World and
    Closer support direct selection, scrollable directories and explicit
-   navigation actions. Continue with personal ledgers, workstations and
+   navigation actions. All 26 quilt patches and their two story sides
+   have direct controls. Continue with personal ledgers, workstations and
    smaller activities.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail

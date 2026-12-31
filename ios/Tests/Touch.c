@@ -10,6 +10,7 @@
 #include "DFMotion.h"
 #include "render.h"
 #include "items.h"
+#include "memories.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <fcntl.h>
@@ -721,6 +722,22 @@ static void navigation(void) {
     chooseRow(TOUCH_ROW,PETS,0);
     assert(g->row==PETS);
     checkPanel("quilt");
+    activate(A);
+    assert(g->page==ALBUM);
+    checkPanel("album");
+    int stitched=g->p.bySun;
+    for (int i=0; i<PATCHES; ++i) {
+        chooseRow(TOUCH_PATCH,i,0);
+        assert(g->stories.reader==i && g->stories.question==patchSide(&g->p,i));
+        assert(strstr(appleDisplay.reading,memories[i].name)==appleDisplay.reading);
+        for (int d=0; d<2; ++d) {
+            chooseRow(TOUCH_MEMORY,d,0);
+            assert(g->stories.question==d && g->p.bySun==stitched);
+            if (heardStory(&g->p,i,d)) assert(strstr(appleDisplay.reading,memories[i].story[d]));
+        }
+    }
+    activate(B);
+    assert(g->page==BOOK && g->bookTab==FRIENDS);
     action(B);
     assert(g->page == PLAY);
     checkPantry();

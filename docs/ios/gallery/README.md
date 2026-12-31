@@ -300,3 +300,9 @@ images show Closer and Stops on the compact simulator.
 | [![The world](sim-duo-the-world.jpg)](sim-duo-the-world.jpg) | [![Opening list](sim-duo-world-places.jpg)](sim-duo-world-places.jpg) |
 | [![Waybells](metal-waybells.jpg)](metal-waybells.jpg) | [![Waybell list](metal-waybell-index.jpg)](metal-waybell-index.jpg) |
 | [![Closer](sim-mini-closer.jpg)](sim-mini-closer.jpg) | [![Local stops](sim-mini-local-stops.jpg)](sim-mini-local-stops.jpg) |
+
+## Quilt reader
+
+| Duo simulator | Metal replay with eleven heard stories |
+|---|---|
+| [![Vico](sim-duo-quilt-stories.jpg)](sim-duo-quilt-stories.jpg) | [![Fen](metal-fens-quilt.jpg)](metal-fens-quilt.jpg) |
