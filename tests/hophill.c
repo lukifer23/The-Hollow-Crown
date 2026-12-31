@@ -27,7 +27,7 @@ static void readable(const char *line) {
     for (const char *c = line; *c; c++)
         assert(*c >= ' ' && *c <= '~');
 }
-static void wait(int n) {
+static void waitTicks(int n) {
     while (n--)
         step(&t, (Cmd){0});
 }
@@ -66,7 +66,7 @@ static void lessonOne(void) {
     // Straight down is a perfectly good landing, and so is walking away
     at(TOP_STEP);
     assert(t.page == HILL_GLIDE);
-    wait(20);
+    waitTicks(20);
     step(&t, (Cmd){.hit = B});
     assert(t.page == PLAY && !t.hill.air && t.p.x == sites[TOP_STEP].x && valid(&t.p));
     // Doing nothing at all gets one, and it stays caught
@@ -113,7 +113,7 @@ static void lessonTwo(void) {
             at(site);
             interact(&t, site); // One thing at a time
             for (int k = 0; k < FETCH_TICKS + 5 && t.hill.fetch; k++)
-                wait(1);
+                waitTicks(1);
             assert(!t.hill.fetch);
             turnip |= t.page == PLAY;
         }
@@ -163,23 +163,23 @@ static void lessonThree(void) {
     start(SAW_HILL | MET_BILLOW | EVERY_CLOCK | EVERY_FIND);
     // Just before the wind, and out it goes
     while (t.hill.wind % WIND_EVERY < WIND_EVERY - WIND_BLOWS - 60)
-        wait(1);
+        waitTicks(1);
     at(HILL_LAMP);
-    wait(BREATH_TICKS);
+    waitTicks(BREATH_TICKS);
     assert(t.hill.taking[0]);
-    wait(60);
+    waitTicks(60);
     assert(!t.hill.taking[0] && !(t.p.hop & EVERY_HILL_LAMP) && hillWindy(&t));
     for (int i = 0; i < HILL_LAMPS; i++) {
         assert(nextHop(&t.p) == HILL_LAMP + i);
         while (hillWindy(&t))
-            wait(1);
+            waitTicks(1);
         while (t.hill.wind % WIND_EVERY > 60)
-            wait(1);
+            waitTicks(1);
         at(HILL_LAMP + i);
-        wait(BREATH_TICKS + LAMP_TAKES + 2);
+        waitTicks(BREATH_TICKS + LAMP_TAKES + 2);
         assert(t.p.hop & (unsigned)LAMP_LIT << i && !hillSiteOpen(&t.p, HILL_LAMP + i) && valid(&t.p));
     }
-    wait(3 * WIND_EVERY); // It stays lit now, whatever the wind says
+    waitTicks(3 * WIND_EVERY); // It stays lit now, whatever the wind says
     assert(canLight(&t.p) && lessonsPassed(&t.p) && nextHop(&t.p) == TALL_POST);
     puts("PASS lesson three is Lamps: seven, and the wind only got the first one");
 }

@@ -30,11 +30,11 @@ if (( reuse )); then
     sha256sum < "$tmp/new" > "$tmp/hash"
 fi
 if [[ -L $output ]] || ! cmp -s "$tmp/new" "$output"; then
-    mv -T "$tmp/new" "$output"
+    mv -f "$tmp/new" "$output"
 fi
 if (( reuse )); then
     # Record the bytes produced, even if another caller published
     # its own file in between. A mismatched receipt forces a fresh run.
     cat "$tmp/before" "$tmp/hash" > "$tmp/stamp"
-    mv -T "$tmp/stamp" "$stamp"
+    mv -f "$tmp/stamp" "$stamp"
 fi

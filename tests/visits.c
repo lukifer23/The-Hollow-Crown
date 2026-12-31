@@ -538,7 +538,7 @@ static void refuse(unsigned bits, int area, int toast, int quiet, int cocoa) {
         fprintf(stderr, "%x in %d should not be possible\n", bits, area);
     assert(!validFarCalls(&p));
 }
-static void wait(int n) {
+static void waitTicks(int n) {
     for (int i = 0; i < n; i++)
         step(&g, (Cmd){0});
 }
@@ -567,7 +567,7 @@ void visitsChecks(void) {
                     assert(valid(&g.p) && g.p.area == sites[site].area && strlen(g.msg) < sizeof g.msg);
                     said += line != NULL;
                     g.page = PLAY;
-                    wait(20);
+                    waitTicks(20);
                 }
                 assert(!done || g.p.gold == 2000); // Paid once
             }
@@ -610,7 +610,7 @@ void visitsChecks(void) {
     for (int i = 0; i < COUNT(pull); i++) {
         resume(&g, within(TOAST_WORKS, ALL));
         assert(!does_(VISIT_AGAIN));
-        wait(pull[i]);
+        waitTicks(pull[i]);
         assert(toastStage(g.call.clock) == i + 1 && strstr(does_(VISIT_AGAIN), comes[i]));
         assert(!(g.p.visits & TOAST_GOLDEN) == (i != 1) && g.p.gold == (i == 1 ? 2020 : 2000));
     }
@@ -633,11 +633,11 @@ void visitsChecks(void) {
         step(&g, (Cmd){.x = n / 20 % 2 ? 1 : -1});
     assert(!g.call.jar && g.call.woke == 1);
     does_(BLANKETS);
-    wait(2000); // Standing still is always all right
+    waitTicks(2000); // Standing still is always all right
     assert(g.call.jar && g.call.woke == 1);
     // The books come out right by going along and back, the way anybody would.
     resume(&g, within(BOOK_HOUSE, ALL));
-    wait(2);
+    waitTicks(2);
     int moves = 0;
     while (!(g.p.visits & BOOKS_SORTED))
         for (int k = 0; k < MOON_BOOKS - 1 && !(g.p.visits & BOOKS_SORTED); k++)
@@ -651,13 +651,13 @@ void visitsChecks(void) {
         resume(&g, within(TOY_HOUSE, ALL));
         for (int i = 0; i < TOYS; i++) {
             does_(WIND_UP + (way ? i : TOYS - 1 - i));
-            wait(150);
+            waitTicks(150);
         }
         for (int n = 0; n < 900 && g.page == PLAY; n++)
-            wait(1);
+            waitTicks(1);
         assert(!(g.p.visits & TOYS_MET) == !way);
         g.page = PLAY;
-        wait(900);
+        waitTicks(900);
         assert(!g.call.toy[0] && !g.call.toy[1] && !g.call.toy[2] && g.p.gold == 2000 + 20 * way);
     }
 

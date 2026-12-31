@@ -25,7 +25,7 @@ static void readable(const char *line) {
     for (const char *c = line; *c; c++)
         assert(*c >= ' ' && *c <= '~');
 }
-static void wait(int n) {
+static void waitTicks(int n) {
     while (n--)
         step(&t, (Cmd){0});
 }
@@ -68,13 +68,13 @@ static void sorting(void) {
     Save back;
     assert(writeSave(1, &t.p) && load(1, &back) == SLOT_READY);
     resume(&t, back);
-    wait(2);
+    waitTicks(2);
     step(&t, (Cmd){.hit = A});
     assert(t.page == PLAY && t.p.area == SORTING_ROOM && t.p.post == open && t.p.xp == arrived);
-    wait(2);
+    waitTicks(2);
     step(&t, (Cmd){.hit = A});
     assert(t.p.area == HOP_HILL);
-    wait(2);
+    waitTicks(2);
     step(&t, (Cmd){.hit = A});
     assert(t.p.area == SORTING_ROOM && t.p.post == open && t.p.xp == arrived);
     assert(goal(&t)->site == SORT_TABLE);
@@ -92,7 +92,7 @@ static void sorting(void) {
 static void theRoad(void) {
     start(sorted, SORTING_ROOM);
     at(ROAD_DOOR);
-    wait(2); // She comes through just behind you
+    waitTicks(2); // She comes through just behind you
     assert(t.p.area == OLD_ROAD && t.p.post & SAW_OLD_ROAD);
     int shooed = 0;
     for (int i = 0; i < POST_LAMPS; i++) {
@@ -105,7 +105,7 @@ static void theRoad(void) {
         for (int puffs = 0; postLit(&t.p) == i; puffs++) {
             assert(puffs < 2);
             at(POST_LAMP + i);
-            wait(BREATH_TICKS + 2);
+            waitTicks(BREATH_TICKS + 2);
             shooed += postLit(&t.p) == i;
         }
         assert(valid(&t.p));

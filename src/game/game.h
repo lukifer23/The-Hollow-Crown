@@ -4339,6 +4339,10 @@ void fire(Game *g, int n, int weapon, float x, float z, float yaw, float reach, 
 void impact(Game *g, float x, float z, float y, Color color, int strength);
 void note(Game *g, const char *s);
 void interact(Game *g, int i);
+#if defined(__APPLE__)
+// Darwin's linker has no GNU --wrap. A host test may define this weak hook.
+void crownPicked(Game *g, int site) __attribute__((weak));
+#endif
 // The glass hoofprints, from the watchtower to the meadow where Rowan stopped
 enum { STRIDES = 48 };
 typedef struct {

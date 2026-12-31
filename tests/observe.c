@@ -4,8 +4,10 @@
 #include "pilot.h"
 #include "memories.h"
 
+#if !defined(__APPLE__)
 void __real_interact(Game *t, int site);
 bool __real_askForStory(Game *t, int site);
+#endif
 
 static void picked(Game *t, int site) {
     if (pickedByPlayer && t == &g && t->page == PLAY) {
@@ -15,6 +17,7 @@ static void picked(Game *t, int site) {
     }
 }
 
+#if !defined(__APPLE__)
 void __wrap_interact(Game *t, int site) {
     picked(t, site);
     __real_interact(t, site);
@@ -23,3 +26,8 @@ bool __wrap_askForStory(Game *t, int site) {
     picked(t, site);
     return __real_askForStory(t, site);
 }
+#else
+void crownPicked(Game *t, int site) {
+    picked(t, site);
+}
+#endif

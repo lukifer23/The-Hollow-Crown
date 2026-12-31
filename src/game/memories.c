@@ -323,6 +323,10 @@ static void leaf(Game *g, unsigned h) {
 }
 
 bool askForStory(Game *g, int site) {
+#if defined(__APPLE__)
+    if (crownPicked)
+        crownPicked(g, site);
+#endif
     int i = memoryIndex(site);
     if (i < 0)
         return false;

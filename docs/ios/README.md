@@ -1,0 +1,28 @@
+# The Hollow Crown — Native iOS Edition
+
+This directory is the working plan and record for the `ios/duo` branch, a
+native Apple-platform edition of The Hollow Crown (Avarra) alongside the
+existing Tekko One / Linux edition.
+
+The canonical game still lives in `src/`. The iOS work adds an Apple platform
+layer, build definition, resources and tests; it does not fork gameplay,
+content or save format.
+
+## Start here
+
+* [HANDOFF.md](HANDOFF.md) — current state, what works, next task.
+* [ROADMAP.md](ROADMAP.md) — authoritative milestone order.
+* [ARCHITECTURE.md](ARCHITECTURE.md) — target structure and platform boundaries.
+* [BUILD.md](BUILD.md) — reproducible setup and build commands.
+* [CONTROLS.md](CONTROLS.md) — controller/touch mapping and coverage status.
+* [PARITY.md](PARITY.md) — gameplay and visual parity inventory.
+* [VALIDATION.md](VALIDATION.md) — what was actually run, where, and with what result.
+* [PERFORMANCE.md](PERFORMANCE.md) — measurements only; no estimates.
+* [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — active defects and blockers.
+* [UPSTREAM.md](UPSTREAM.md) — source baseline and integration record.
+
+## Identity
+
+The initial port keeps the existing title, opening, story, art and save
+identity. It is offline, account-free, ad-free and purchase-free. The game's
+version and the iOS port's version are separate: see [UPSTREAM.md](UPSTREAM.md).

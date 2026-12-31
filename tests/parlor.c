@@ -24,7 +24,7 @@ static void readable(const char *line) {
     for (const char *c = line; *c; c++)
         assert(*c >= ' ' && *c <= '~');
 }
-static void wait(int n) {
+static void waitTicks(int n) {
     for (int i = 0; i < n; i++)
         step(&g, (Cmd){0});
 }
@@ -42,7 +42,7 @@ static int gives(int k) { // Solves it, whatever way round it came out, and says
         c = g.call.jar;
         tries(SACK + (c + 1) % SACKS);
         tries(SACK + c);
-        wait(SCALE_TIPS + 2);
+        waitTicks(SCALE_TIPS + 2);
         break;
     case SOCK_MILL:
         for (int a = 0; a < DRUMS; a++)
@@ -56,7 +56,7 @@ static int gives(int k) { // Solves it, whatever way round it came out, and says
     case LUTE_SHOP: {
         Point at = pegPlace(g.call.jar - 1);
         g.p.x = at.x + .3f, g.p.z = at.z;
-        wait(2);
+        waitTicks(2);
         break;
     }
     case COAT_SHOP: {
@@ -74,7 +74,7 @@ static int gives(int k) { // Solves it, whatever way round it came out, and says
         tries(BOSUN_PLUM);
         for (int round = 0; round < BUCKET_ROUNDS; round++) {
             for (int n = 0; n < 2000 && g.call.stage != CHOOSING; n++)
-                wait(1);
+                waitTicks(1);
             for (int i = 0; i < PAILS; i++)
                 if (g.call.peg[i] == g.call.jar) {
                     tries(BUCKET + i);
@@ -103,7 +103,7 @@ void parlorChecks(void) {
                     said += tries(k % 2 ? then : first) != NULL;
                     assert(g.p.area == sites[first].area && strlen(g.msg) < sizeof g.msg);
                     g.page = PLAY;
-                    wait(20);
+                    waitTicks(20);
                     g.page = PLAY;
                 }
                 assert(!after || g.p.gold == 2000);
@@ -170,7 +170,7 @@ void parlorChecks(void) {
         for (int way = 0; way < 40; way++) {
             resume(&g, within(k, ALL_IN));
             g.tick += way * 37;
-            wait(1);
+            waitTicks(1);
             int got = gives(k);
             assert(got == 20 && g.p.parlors & finish[k] && valid(&g.p) && g.save);
             paid += got;
@@ -186,7 +186,7 @@ void parlorChecks(void) {
         }
     // Wrong answers cost nothing
     resume(&g, within(0, ALL_IN));
-    wait(1);
+    waitTicks(1);
     int her = g.call.jar;
     tries(SACK + (her + 1) % SACKS);
     assert(strlen(tries(SACK + (her + 2) % SACKS)) && !g.call.filed && !(g.p.parlors & MOUSE_WOKEN));

@@ -198,6 +198,10 @@ static const char *isleVisit(Game *g, int i) {
 }
 
 void interact(Game *g, int i) {
+#if defined(__APPLE__)
+    if (crownPicked)
+        crownPicked(g, i);
+#endif
     Save *p = &g->p;
     if (i >= GILT_KID && i <= HIGH_CALL) {
         sailSite(g, i);

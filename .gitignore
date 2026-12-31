@@ -15,3 +15,12 @@ __pycache__/
 sdk/
 private/
 *.so*
+# iOS development outputs and fetched dependencies.
+.venv-ios/
+ios/Generated/
+ios/ThirdParty/
+ios/TheHollowCrown.xcodeproj/project.xcworkspace/xcuserdata/
+ios/TheHollowCrown.xcodeproj/xcuserdata/
+DerivedData/
+*.xcarchive
+*.ipa

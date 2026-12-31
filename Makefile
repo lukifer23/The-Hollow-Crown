@@ -251,8 +251,13 @@ ledger: trace build/ledger
 build/native/tools/ledger.o: build/routines.inc
 build/ledger: $(call native,$(CORE) tools/ledger.c) | build/score.h
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
+ifeq ($(shell uname -s),Darwin)
+ADVENTURE_WRAP :=
+else
+ADVENTURE_WRAP := -Wl,--wrap=interact,--wrap=askForStory
+endif
 build/adventure: $(native_test) $(call native,tests/observe.c) tests/journeys.mk
-	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -lm -Wl,--wrap=interact,--wrap=askForStory -o $@
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -lm $(ADVENTURE_WRAP) -o $@
 build/sanitize: $(san_test) tests/journeys.mk
 	$(CC) $(SAN) $(filter %.o,$^) -lm -o $@
 build/mash: $(call debugobj,$(CORE) tests/mash.c)
