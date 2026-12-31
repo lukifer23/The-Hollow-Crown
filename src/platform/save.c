@@ -2868,9 +2868,17 @@ bool restoreSlot(int slot) {
            (!fsync(dir) || lostCard(errno));
 }
 bool options(Settings *s, bool putIt) {
+    // Until 1.107 everybody began at 480, and most never touched it. Full width is
+    // now the quicker one. Only leave 480 alone if it was asked for since. Nothing
+    // else writes the mark, so an older game can still read everybody else's.
+    enum { SOFTER = 2, FULL };
     Record r = {.s = *s};
+    r.s.narrow = r.s.res == SOFTER;
     int n = accessSlot(3, &r, putIt);
-    if (n > 0 && !putIt)
+    if (n > 0 && !putIt) {
         *s = r.s;
+        if (s->res == SOFTER && !s->narrow)
+            s->res = FULL;
+    }
     return n > 0;
 }

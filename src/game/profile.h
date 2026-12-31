@@ -176,7 +176,8 @@ enum { MAX_COINS = 9999 };
     F(3, firstPerson, 1)   \
     F(4, running, 2)       \
     F(5, follow, 1)        \
-    F(6, trail, 1)
+    F(6, trail, 1)         \
+    F(7, narrow, 1)
 
 // clang-format on
 // Stable IDs in the personal tailoring record. Zeroes reproduce the original outfit.

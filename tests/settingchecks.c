@@ -550,9 +550,54 @@ static void landingViews(Game *t) {
     init(t);
 }
 
+// Settings from before 1.107 at 480 were nearly always just the ones the game came
+// with. They move to full width, once. Anybody who asks for 480 now keeps it.
+static void widths(void) {
+    Settings kept = {0}, s = {.mode = 1, .guide = 1, .volume = 6, .res = 3, .running = 2}, back;
+    const bool before = options(&kept, false);
+    for (int k = 0; k < 4; k++) {
+        s.res = k;
+        assert(options(&s, true) && options(&s, true) && options(&back, false));
+        assert(back.res == k && back.narrow == (k == 2) && back.volume == 6 && back.running == 2);
+    }
+    // Take the mark back off both generations, as an older game would have left it
+    s.res = 3;
+    assert(options(&s, true) && options(&s, true));
+    for (int bank = 0; bank < 2; bank++) {
+        char name[] = "dawn-3-0.save";
+        name[7] += bank;
+        uint32_t word[32];
+        FILE *f = fopen(name, "rb");
+        assert(f);
+        int n = fread(word, 4, COUNT(word), f);
+        fclose(f);
+        assert(n == 17 && word[12] == 3 && word[14] == 4 && word[15] == 2); // One tag: running
+        word[12] = 2;
+        uint32_t sum = ~0u;
+        const unsigned char *b = (const unsigned char *)word;
+        for (int i = 0; i < 4 * (n - 1); i++) {
+            sum ^= b[i];
+            for (int j = 0; j < 8; j++)
+                sum = sum >> 1 ^ ((0u - (sum & 1)) & 0xedb88320u);
+        }
+        word[n - 1] = ~sum;
+        f = fopen(name, "wb");
+        assert(f && fwrite(word, 4, n, f) == (size_t)n && !fclose(f));
+    }
+    assert(options(&back, false) && back.res == 3 && !back.narrow && back.volume == 6 && back.running == 2);
+    back.res = 2; // On purpose this time
+    assert(options(&back, true) && options(&back, false) && back.res == 2);
+    if (before)
+        assert(options(&kept, true));
+    else // The checks after this want the game's own
+        assert(!remove("dawn-3-0.save") && !remove("dawn-3-1.save"));
+    puts("PASS all four widths, settings from an older game and 480 on purpose");
+}
+
 void settingChecks(void) {
     Game t;
     init(&t);
+    widths();
     roundTheDesk(&t);
     landingViews(&t);
     bowlWords();

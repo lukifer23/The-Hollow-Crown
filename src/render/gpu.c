@@ -100,6 +100,16 @@ static void (*forget)(GLenum target, GLsizei count, const GLenum *what);
 // submission records for explicit flushes and depth discards even after
 // glFinish. Use the replay's existing 30-frame fences for both instead.
 static bool deferred;
+// On a desktop, do either of these the long way round to compare against
+static bool longWay(const char *what) {
+#ifdef TEKKO
+    (void)what;
+    return false;
+#else
+    const char *way = getenv("CROWN_LONG_WAY");
+    return way && !strcmp(way, what);
+#endif
+}
 bool groupOffscreenFrames(void) {
     const char *vendor = (const char *)GetString(GL_VENDOR);
     deferred = vendor && strstr(vendor, "NVIDIA");
@@ -115,6 +125,10 @@ static void forgetDepth(void) {
 static void resize(int w) {
     int h = w * 3 / 4;
     texture(&view, w, h, GL_RGBA, NULL);
+    if (w == 640) { // One for one. Don't mix in the neighbors.
+        TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, view, 0);
     BindRenderbuffer(GL_RENDERBUFFER, depth);
@@ -362,6 +376,7 @@ bool renderer(const Game *start) {
     texture(&airtex, 1024, 256, GL_RGB, cirrus);
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
     GetIntegerv(GL_DEPTH_BITS, &screenDepth);
+    fprintf(stderr, "Screen depth %d bits\n", screenDepth);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(resolution[start->opt.res]);
@@ -749,7 +764,7 @@ void cameraUniforms(GLuint id, int a) {
     V sun = sunlight(a);
     const bool noon = sun.x == 1 && sun.y == 1 && sun.z == 1;
     GLuint usual = id == worldP && noon ? noonP : id;
-    passing.near = id == worldP ? noon ? nearNoonP : nearP : id == worldSnowP ? nearSnowP : 0;
+    passing.near = longWay("haze") ? 0 : id == worldP ? noon ? nearNoonP : nearP : id == worldSnowP ? nearSnowP : 0;
     passing.usual = passing.now = usual;
     passing.area = a;
     passing.ready = false;
@@ -801,7 +816,7 @@ static void lens(GLuint id, int a) {
     set(id, LIGHT, r, g, b, 1);
     set(id, GAIN, r - 1, g - 1, b - 1, 0);
     murk = room || valley || lensShift != 0 ? 0 : fmaxf(.6f * weather.fog, .28f * weather.rain);
-    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP) {
+    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == nearSnowP || id == leavesP) {
         // What the year does to leaves, early and late, and to the grass
         static const float turns[SEASONS][3][4] = {
             [SUMMER] = {{1, 1, 1, 0}, {1, 1, 1, 0}, {1, 1, 1, 1}},
@@ -1484,7 +1499,7 @@ bool frame(Game *g) {
     // At the full 640 there's nothing to stretch. Draw where it will be seen, and
     // save the console a pass over every pixel. The screen has to be able to tell
     // near from far as finely as our own buffer does.
-    const bool direct = w == 640 && screenDepth >= 24;
+    const bool direct = w == 640 && screenDepth >= 24 && !longWay("stretch");
     if (!direct && w != width)
         resize(w);
     nv = printCount = woodcutCount = 0;

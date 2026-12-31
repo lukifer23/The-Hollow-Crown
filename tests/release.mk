@@ -8,7 +8,7 @@ CHECK_SEED ?= 2
 # even start until the two replay workers finish.
 release_checks := emulate check-pictures check-flashes package check-faces check-package \
                   check-arm-capacity check-battered check-nosy check-arm-audio check-sanitized \
-                  check-mash check-core check-geometry check-map
+                  check-mash check-fullwidth check-core check-geometry check-map
 .PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The
 # mandatory run below always uses the factory setting on every journey.
@@ -58,7 +58,7 @@ endif
 check-release: $(release_inputs) .WAIT $(release_checks)
 # Check print width as soon as the illustrated pages exist. Give camera
 # checks their own result so a bad greeting cannot skip the word review.
-.PHONY: check-words check-folio check-faces check-board check-geometry
+.PHONY: check-words check-folio check-faces check-board check-geometry check-fullwidth
 # Story text needs only source files. Report a bad line before building
 # the recordings and leave every independent check runnable under -k.
 check-words:
@@ -76,6 +76,8 @@ check-folio: build/fieldink.bin build/width.h
 	python3 tests/folio.py
 check-faces: desktop build/sights trace
 	python3 tests/faces.py
+check-fullwidth: desktop trace
+	python3 tests/fullwidth.py
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
 check-reading: trace
@@ -96,7 +98,7 @@ emulate check-pictures check-flashes check-sanitized check-nosy check-battered c
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their
 # own. QEMU has a long tail of independent jobs, each with its own slot.
-check-core check-mash check-battered: private export JOBS := 1
+check-core check-mash check-battered check-fullwidth: private export JOBS := 1
 # Trace has finished. The two multi-worker replays can't start yet.
 check-native: private export JOBS := 3
 # At most six gameplay workers across four make slots, even on a
@@ -114,7 +116,7 @@ $(timed_checks): private SHELL := python3
 $(timed_checks): private .SHELLFLAGS = tests/release.py $(CROWN_EVIDENCE) $@ -c
 endif
 else
-check-core: check-reading check-words check-folio check-faces check-board check-geometry
+check-core: check-reading check-words check-folio check-faces check-board check-geometry check-fullwidth
 # Standalone emulate must keep the same coverage.
 emulate: check-arm-audio check-arm-capacity
 endif

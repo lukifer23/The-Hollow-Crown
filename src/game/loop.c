@@ -124,7 +124,7 @@ void init(Game *g) {
                         .volume = 7,
                         .music = 6,
                         .effects = 8,
-                        .res = 2}};
+                        .res = 3}};
     options(&g->opt, false);
     resume(g, (Save){.z = -27, .hp = 100, .tea = 2});
     g->page = TITLE;
