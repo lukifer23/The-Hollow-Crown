@@ -236,3 +236,21 @@ earlier pending simulator checks.
 * Six inset and aspect combinations passed projection checks. The
   [gallery](gallery/README.md) and [timings](PERFORMANCE.md) include the
   new materials and four quality presets.
+
+## 2026-12-31 UTC · buildings, trees and compact phone
+
+* The Duo passed the eight-minute simulator test at `d5d72543` and
+  continued through flag placement, removal and save. See the
+  [recorded measurements](PERFORMANCE.md#sustained-simulator-session).
+* The first pass at the new tree meshes tripped the static geometry
+  limit. Trimming the small branches left room for rounded crowns.
+  The revised Hearthvale mesh uses 541,575 of 600,000 corners before
+  welding. Worst cached geometry is 18,279 KiB of 20 MiB. The 448
+  terrain pages still peak at 7,945 triangles.
+* Metal validation, the original audio bank and the new material
+  assertions passed. The nine house meshes contain 10,392 snow-bearing
+  roof triangles. The generated resource manifest now has 26 entries.
+  The latest [gallery](gallery/README.md) includes the revised captures.
+* A dedicated iPhone 13 mini simulator on iOS 27.3 passed all three
+  UIKit journeys in the first building pass. Visual inspection found
+  the Map button over the goal distance despite successful input.

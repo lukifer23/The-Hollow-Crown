@@ -45,8 +45,8 @@ static const char *const uniformNames[UN_COUNT] = {
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
-static id<MTLTexture> ground;
-static id<MTLSamplerState> groundSampler;
+static id<MTLTexture> ground, craft;
+static id<MTLSamplerState> materialSampler;
 static id<MTLLibrary> library;
 static CAMetalLayer *displayLayer;
 static id<CAMetalDrawable> frameDrawable;
@@ -236,11 +236,11 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
 }
 // Static, GPU-private and mipmapped. The staging buffer is retained by
 // Metal until the upload finishes and never crosses the game tick.
-static bool loadGround(void) {
+static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSString *name) {
     constexpr NSUInteger edge = DF_GROUND_EDGE;
     constexpr NSUInteger row = edge*4;
-    if (!groundSurface) {
-        fail("No ground surface in the resource bank");
+    if (!data) {
+        fail("Missing material %s", name.UTF8String);
         return false;
     }
     MTLTextureDescriptor *td =
@@ -248,35 +248,43 @@ static bool loadGround(void) {
                                                          width:edge height:edge mipmapped:YES];
     td.storageMode = MTLStorageModePrivate;
     td.usage = MTLTextureUsageShaderRead;
-    ground = [dev newTextureWithDescriptor:td];
-    ground.label = @"Trail gravel, meadow strokes and relief";
-    MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
-    sd.sAddressMode = sd.tAddressMode = MTLSamplerAddressModeRepeat;
-    sd.minFilter = sd.magFilter = MTLSamplerMinMagFilterLinear;
-    sd.mipFilter = MTLSamplerMipFilterLinear;
-    sd.maxAnisotropy = 4;
-    groundSampler = [dev newSamplerStateWithDescriptor:sd];
-    [sd release];
-    id<MTLBuffer> upload = [dev newBufferWithBytes:groundSurface length:edge*row
+    texture = [dev newTextureWithDescriptor:td];
+    texture.label = name;
+    id<MTLBuffer> upload = [dev newBufferWithBytes:data length:edge*row
                                           options:MTLResourceStorageModeShared];
-    if (!ground || !groundSampler || !upload) {
+    if (!texture || !upload) {
         [upload release];
-        fail("Unable to allocate Metal ground materials");
+        fail("Unable to allocate %s", name.UTF8String);
         return false;
     }
     id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
     if (!blit) {
         [upload release];
-        fail("No blit encoder for the ground material");
+        fail("No blit encoder for %s", name.UTF8String);
         return false;
     }
     [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*edge
-              sourceSize:MTLSizeMake(edge,edge,1) toTexture:ground destinationSlice:0
+              sourceSize:MTLSizeMake(edge,edge,1) toTexture:texture destinationSlice:0
         destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
-    [blit generateMipmapsForTexture:ground];
+    [blit generateMipmapsForTexture:texture];
     [blit endEncoding];
     [upload release];
     return true;
+}
+static bool loadMaterials(void) {
+    MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
+    sd.sAddressMode = sd.tAddressMode = MTLSamplerAddressModeRepeat;
+    sd.minFilter = sd.magFilter = MTLSamplerMinMagFilterLinear;
+    sd.mipFilter = MTLSamplerMipFilterLinear;
+    sd.maxAnisotropy = 4;
+    materialSampler = [dev newSamplerStateWithDescriptor:sd];
+    [sd release];
+    if (!materialSampler) {
+        fail("No surface sampler available");
+        return false;
+    }
+    return loadMaterial(ground,groundSurface,@"Trail gravel, meadow strokes and relief") &&
+           loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves");
 }
 // Reuse upload pages only after Metal has finished their last submission.
 // Large draws spill into additional pages, without invalidating earlier offsets.
@@ -1278,6 +1286,12 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     u.fb[2] = gCurFbo != 0;
     u.fb[3] = frameLight.eye.w;
     u.gain[3] = frameLight.forward.w;
+    if (kind == K_WORLD || kind == K_WORLD_SNOW || kind == K_LEAVES) {
+        // Transparent particles use ordinary alpha, never material codes.
+        u.mode[3] = lightingWorld && !gBlend ? frameLight.detail.x : 0;
+        [enc setFragmentTexture:craft atIndex:3];
+        [enc setFragmentSamplerState:materialSampler atIndex:3];
+    }
     if (kind >= K_SOIL && kind <= K_MEADOW_SNOW) {
         // mode belongs to the material currently bound. The quad uses
         // channel flags and earth uses light direction, weather and quality.
@@ -1286,7 +1300,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         u.mode[2] = frameLight.ambience.z;
         u.mode[3] = frameLight.detail.x;
         [enc setFragmentTexture:ground atIndex:3];
-        [enc setFragmentSamplerState:groundSampler atIndex:3];
+        [enc setFragmentSamplerState:materialSampler atIndex:3];
     }
     if (gCurFbo == 0) {
         u.fb[0] = gVpW;
@@ -1536,7 +1550,7 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
-    if (!loadGround()) {
+    if (!loadMaterials()) {
         dfGLShutdown();
         return 0;
     }
@@ -1588,7 +1602,8 @@ void dfGLShutdown(void) {
             memset(&gRbo[i], 0, sizeof gRbo[i]);
         }
     [ground release]; ground = nil;
-    [groundSampler release]; groundSampler = nil;
+    [craft release]; craft = nil;
+    [materialSampler release]; materialSampler = nil;
     if (defaultColor) [defaultColor release];
     if (defaultDepth) [defaultDepth release];
     if (dsLessW) [dsLessW release];

@@ -26,7 +26,13 @@ static void pendant(V c, float s, Color glass) {
 }
 static void cap(V center,float r,Color col,bool middle) {
     if(!middle) {
+#if defined(__APPLE__)
+        int first = nv;
+#endif
         parasol(center,r,col);
+#if defined(__APPLE__)
+        appleMaterial(first,DFLeaves);
+#endif
         return;
     }
     taper(center.x,center.y,center.z,r,0,.56f*r,6,col);

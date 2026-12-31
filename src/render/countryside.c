@@ -25,6 +25,9 @@ static float leafRand(int i) {
 // Boughs reach out unevenly and hang at different heights, so no two sides of
 // a crown match. Each bough has a dark belly, a lit face and a brighter top.
 void foliage(float x, float y, float z, float r, float h, int n, Color c) {
+#if defined(__APPLE__)
+    int first = nv;
+#endif
     V low[8], mid[8], high[8];
     int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
     float turn = seed * .77f, side[8];
@@ -46,6 +49,9 @@ void foliage(float x, float y, float z, float r, float h, int n, Color c) {
         tri(mid[m], high[m], high[k], shade(c, .87f * light));
         tri(high[k], high[m], tip, shade(c, 1.19f * light));
     }
+#if defined(__APPLE__)
+    appleMaterial(first,DFLeaves);
+#endif
 }
 // The same crown from across a valley: the same boughs in the same places, with
 // two of them sharing each bright top and a plain belly nobody can see into.

@@ -46,7 +46,10 @@ input from the panels. The latest [gallery](gallery/README.md) includes
 these frames. For longer UIKit profiling use `DF_SESSION_SECONDS` with
 the simulator script.
 
-Next, inspect close architecture and tree shapes, then retest effects,
-frame pacing and compact screens. When the Duo returns, protect the
+The village now has raised frames, overlapping slates, stone, timber,
+plaster and fuller trees. The Duo completed an eight-minute session and
+the compact simulator passed the three UIKit journeys. Address the
+small-screen overlap between Map and the direction strip. Next, verify
+resource cleanup, improve moving effects and retest frame pacing. When the Duo returns, protect the
 existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

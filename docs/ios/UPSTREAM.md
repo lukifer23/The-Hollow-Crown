@@ -22,6 +22,11 @@
   remains 1.106 plus the iOS changes. The iOS work keeps the selected baseline.
   Any future integration requires a separate parity review.
 
+The iOS salt gate uses the 1.107 clearance for the decorative rivets
+on the strap. The iOS presets retain High as the default and do not
+apply the console conversion for a 480-pixel setting. The comparison
+from 1.106 to 1.107 found no new gameplay or audio content.
+
 ## Rules carried into this branch
 
 * Saved site/tune/person/story/quest/equipment identifiers and enum values stay

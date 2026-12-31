@@ -15,9 +15,16 @@ void panelAt(Wall w, float x, float y, float a, float h, float d, Color c) {
     // Zero alpha on an opaque batch identifies a luminous pane.
     if(c==lamp || c==0xffeeb1)
         for(int i=first;i<nv;i++) verts[i].a=0;
+#if defined(__APPLE__)
+    else if(c==heartwood || c==oak || c==shadow)
+        appleMaterial(first,h>2*a ? DFPost : DFBeam);
+#endif
 }
 static void slant(Wall w, float a, float b, float y, float v, float r, float d, Color c) {
     quad(pt(w, a - r, y, d), pt(w, a + r, y, d), pt(w, b + r, v, d), pt(w, b - r, v, d), c);
+#if defined(__APPLE__)
+    appleMaterial(nv-6,DFPost);
+#endif
 }
 static void lampAt(Wall w, float u, float y) {
     V p = pt(w, u, y, .29f);
@@ -331,6 +338,71 @@ static void dressed(int index, House b, float y, float peak, bool north) {
 }
 
 Color cottagePaint[3] = {0xffebbf, 0x315769, 0x3d7773}; // Walls, roof and front door. See annex.c.
+#if defined(__APPLE__)
+// A real sill and bevel catch the key and cast short shadows on the
+// plaster. Keep the panes inset behind the glazing bars at oblique views.
+static void casement(Wall w, float u, float y, float r, Color paint, bool shutters) {
+    float h = r * 2.09f;
+    int first = nv;
+    plank(w,u,y-.131f,.158f,r+.18f,.124f,.142f,heartwood);
+    plank(w,u,y-.025f,.162f,r+.201f,.048f,.164f,shade(oak,1.14f));
+    plank(w,u,y+h,.116f,r+.16f,.12f,.109f,heartwood);
+    plank(w,u,y+h*.47f,.159f,r+.003f,.08f,.037f,heartwood);
+    appleMaterial(first,DFBeam);
+    first = nv;
+    plank(w,u,y,.15f,.044f,h,.06f,heartwood);
+    for (int j=-1; j<=1; j+=2) {
+        float x = u+j*(r+.066f);
+        plank(w,x,y,.115f,.061f,h,.1f,heartwood);
+        plank(w,x-j*.052f,y,.178f,.017f,h,.045f,oak);
+        if (shutters) {
+            float edge = u+j*(r+.29f);
+            for (int k=-1; k<=1; k+=2)
+                panelAt(w,edge+.053f*k,y,.009f,h,.082f,shade(paint,.65f));
+        }
+    }
+    appleMaterial(first,DFPost);
+    if (shutters) {
+        for (int j=-1; j<=1; j+=2) {
+            for (int k=0; k<2; ++k) {
+                float x=u+j*(r+.312f), base=y+h*(.1f+k*.71f);
+                panelAt(w,x,base+.012f,.114f,.053f,.176f,shadow);
+                panelAt(w,x+.073f*j,base+.022f,.016f,.033f,.18f,copper);
+            }
+        }
+    }
+}
+
+// Each overlapping course has a shallow nose at the drip edge. The
+// continuous base hides the sky between slates when seen from below.
+static void slateCourse(Wall end, float d, float w, int side, int course,
+                        float h, float peak, Color tint) {
+    int start = nv, count = (int)ceilf(d*3.33f);
+    float u = course*.2f, v = u+.2f;
+    float high = h+peak*(1-u)+u*u*.19f-.14f*u;
+    float low = h+peak*(1-v)+v*v*.19f-.14f*v;
+    float a = side*w*u, b = side*w*v;
+    quad(pt(end,a,high,-d),pt(end,a,high,d),pt(end,b,low,d),pt(end,b,low,-d),
+         shade(tint,.58f));
+    float pitch = (2.f*d)/count;
+    float phase = course&1 ? .5f : 0.f;
+    for (int i=0; i<count+(course&1); ++i) {
+        float x = fmaxf(-d,-d+(i-phase)*pitch) + .006f;
+        float z = fminf(d,-d+(i+1-phase)*pitch) - .006f;
+        float wobble = some(i*23 + 97*course + 7*side);
+        float lip = b+side*(.024f+.022f*wobble);
+        Color slate = shade(tint,.95f+.094f*some(i*31+41*course));
+        V p=pt(end,lip,low+.048f,x), q=pt(end,lip,low+.048f,z);
+        quad(pt(end,a,high+.009f,x),pt(end,a,high+.009f,z),q,p,slate);
+        V l=pt(end,lip+.022f*side,low+.025f,x+.017f);
+        V r=pt(end,lip+.022f*side,low+.025f,z-.017f);
+        quad(p,q,r,l,shade(slate,1.19f));
+        quad(l,r,pt(end,b,low-.012f,z),pt(end,b,low-.012f,x),shade(slate,.59f));
+    }
+    appleMaterial(start,end.nx ? DFRoofX : DFRoofZ);
+}
+#endif
+
 static void facade(Wall w, int style, float h, float peak, Color roof, bool front, bool gable) {
     float a = w.width;
     bool tall = h > 4.18f;
@@ -349,6 +421,10 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
         if (a > 3.45f || front) {
             glass(w, j * a * .615f, 1.057f, front ? .408f : .524f, shutters,
                   style != 3 && a > 3.48f);
+#if defined(__APPLE__)
+            casement(w, j*a*.615f, 1.057f, front ? .408f : .524f, shutters,
+                     style != 3 && a > 3.48f);
+#endif
         }
         if (tall) {
             panelAt(w, j * a * .42f, 2.926, .087, h - 2.93f, .06, heartwood);
@@ -357,18 +433,28 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
     }
     if (tall) {
         panelAt(w, 0, 2.838, a, .19, .074, heartwood);
-        for (int i = -1; i <= 1; i += 2)
+        for (int i = -1; i <= 1; i += 2) {
             glass(w, i * a * .684f, 3.227, .385, shutters, false);
+#if defined(__APPLE__)
+            casement(w, i*a*.684f, 3.227f, .385f, shutters, false);
+#endif
+        }
     }
     if (front)
         threshold(w, style == 1 ? cottagePaint[2] : 0x994c2d);
-    else if (a <= 3.45f)
+    else if (a <= 3.45f) {
         glass(w, 0, 1.035f, .62, shutters, true);
-    else
+#if defined(__APPLE__)
+        casement(w, 0, 1.035f, .62f, shutters, true);
+#endif
+    } else
         panelAt(w, 0, .41f, .117f, h - .56f, .049, heartwood);
     if (!gable)
         return;
     tri(pt(w, -a, h, 0), pt(w, a, h, 0), pt(w, 0, h + peak, 0), style == COTTAGE_HOUSE && cottagePaint[0] != 0xffebbf ? shade(cottagePaint[0], .88f) : shade(chalk, .72f));
+#if defined(__APPLE__)
+    appleMaterial(nv-3,DFPlaster);
+#endif
     panelAt(w, 0, h, .082f, peak, .04f, heartwood);
     for (int j = -1; j <= 1; j += 2) {
         slant(w, j * (a - .16f), 0, h, h + peak - .123f, .126, .042, heartwood);
@@ -388,11 +474,17 @@ static void shingles(Wall end, float d, float h, float peak, Color roof) {
             float a = h + peak * (1 - u) + u * u * .19f,
                   b = h + peak * (1 - v) + v * v * .19f - .14f;
             Color tint = shade(roof, (j < 0 ? .82f : 1.1f) * (1 - .052f * i));
+#if defined(__APPLE__)
+            a -= .14f*u;
+            b += .14f*(1-v);
+            slateCourse(end,d,w,j,i,h,peak,tint);
+#else
             for (int k = 0; k < 4; k++) {
                 float x = -d + k * d * .5f, y = x + d * .5f;
                 quad(pt(end, u * w * j, a, x), pt(end, u * w * j, a, y), pt(end, v * w * j, b, y),
                      pt(end, v * w * j, b, x), shade(tint, .974f + .046f * ((i + k * 5) % 3)));
             }
+#endif
             for (int k = -1; k <= 1; k += 2) {
                 float z = d * k;
                 quad(pt(end, u * w * j, a, z), pt(end, v * w * j, b, z),
@@ -405,8 +497,21 @@ static void shingles(Wall end, float d, float h, float peak, Color roof) {
         quad(pt(end, w * j, h - .17, -d), pt(end, w * j, h - .17, d), pt(end, 0, h - .17, d),
              pt(end, 0, h - .17, -d), shadow);
     }
+#if defined(__APPLE__)
+    int ridge = (int)ceilf(2*d/.63f), start = nv;
+    for (int k=0; k<ridge; ++k) {
+        float a = -d-.13f + (2*d+.26f)*k/ridge;
+        float b = -d-.13f + (2*d+.26f)*(k+1)/ridge;
+        linkBeam(pt(end,0,h+peak,a),pt(end,0,h+peak,b),.167f,.184f,10,
+                 shade(roof,.77f+.22f*some(k)));
+        limb(pt(end,0,h+peak,b-.043f),pt(end,0,h+peak,b+.012f),.197f,.197f,10,
+             shade(roof,.64f));
+    }
+    appleMaterial(start,end.nx ? DFRoofX : DFRoofZ);
+#else
     limb(pt(end, 0, h + peak, -d - .13f), pt(end, 0, h + peak, d + .13f), .155, .155, 5,
          shade(roof, .69f));
+#endif
     for (int j = -1; j <= 1; j += 2) {
         V finial = pt(end, 0, h + peak - .096f, j * d);
         taper(finial.x, finial.y, finial.z, .163, .111, .48, 5, heartwood);
@@ -425,8 +530,18 @@ void house(int index) {
     float x = b.x, z = b.z, y = ground(x, z), w = b.w, d = b.d, h = b.h;
     bool north = index == 1 || index == 2 || index == 4 || index == 7;
     float peak = index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
+#if defined(__APPLE__)
+    int wall = nv;
+#endif
     box3(x, y - 1.6f, z, w, h + 1.6f, d, ours ? cottagePaint[0] : plaster[index % COUNT(plaster)]);
+#if defined(__APPLE__)
+    appleMaterial(wall,DFPlaster);
+    wall = nv;
+#endif
     box3(x, y - 1.15f, z, w + .034f, 1.63f, d + .034f, 0x70606a);
+#if defined(__APPLE__)
+    appleMaterial(wall,DFStone);
+#endif
     for (int j = -1; j <= 1; j += 2) {
         facade((Wall){x, y, z + d * j, 0, j, w}, index, h, peak, b.roof, j == -1, north);
         facade((Wall){x + w * j, y, z, j, 0, d}, index, h, peak, b.roof, false, !north);
@@ -450,6 +565,9 @@ void house(int index) {
     float top = y + h + peak + .7f;
     x += w * .63f;
     z += .6f;
+#if defined(__APPLE__)
+    wall = nv;
+#endif
     box3(x, y + h - .23f, z, .383, peak + .96, .413, 0x995940);
     for (int i = 0; i < 5; i++) {
         float u = (i % 2) * .275f - .142f;
@@ -457,10 +575,19 @@ void house(int index) {
     }
     box3(x, top - .18f, z, .534, .335, .546, heartwood);
     box3(x, top + .14f, z, .412, .246, .41, 0xb76c4c);
+#if defined(__APPLE__)
+    box3(x, top-.27f, z, .427f, .115f, .463f, 0xb17256);
+    box3(x, top+.38f, z, .449f, .086f, .45f, 0xc37c56);
+    box3(x, top+.464f, z, .29f, .009f, .297f, 0x271e31);
+    appleMaterial(wall,DFStone);
+#endif
 }
 
 // Worn stones from the bell to the shop, the forge and the inn. Sunk well in.
 static void paving(void) {
+#if defined(__APPLE__)
+    int start = nv;
+#endif
     static const Color worn[] = {0xb09a86, 0xa08d80, 0xbfa88e, 0x968478};
     static const float way[][4] = {{-1, -1.6f, 5, -6}, {-.6f, 1.6f, 6, 1.4f}, {-5.2f, 1, -9.6f, 1.2f}, {-3, 3.4f, -1.4f, 9}};
     for (int k = 0; k < (int)COUNT(way); k++) {
@@ -482,6 +609,9 @@ static void paving(void) {
             }
         }
     }
+#if defined(__APPLE__)
+    appleMaterial(start,DFStonePath);
+#endif
 }
 
 // The flood bell hangs over an empty ring of paving stones.

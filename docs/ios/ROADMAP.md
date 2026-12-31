@@ -9,7 +9,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Touch and menus | Simulator, hold checks and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Mixing and queuing | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
-| Performance | Initial counters recorded | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
+| Performance | Matched views and an eight-minute simulator run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
 | Save integrity | Original banks retained | Migration and failure suite, progress readback, relaunch and physical device backup |
 | Release | Open | Full game, device, battery, accessibility and distribution review |
 
@@ -17,7 +17,9 @@ Keep all code, validation and release notes on `ios/duo`.
 
 1. The visual pass covers native text, terrain, lighting, shadows, higher
    refresh rates, weather-driven clothing, gravel, meadow relief, animated
-   water and direct fishing. Continue with architecture, trees and effects. Measure the cost against the [current results](PERFORMANCE.md).
+   water, fishing, architecture, foliage and bark. Continue with moving
+   effects, local lighting and character detail. Measure the cost against
+   the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. Use the Metal campaigns to check optional activities
    after touch changes. The host also completes two puzzles and lands fish

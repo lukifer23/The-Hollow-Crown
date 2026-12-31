@@ -357,6 +357,10 @@ void coverCompany(const Game *g);
 void tri(V a, V b, V c, Color col);
 #if defined(__APPLE__)
 #include "../../ios/Rendering/DFMaterials.h"
+static inline void appleMaterial(int first, unsigned char tag) {
+    for (int i = first; i < nv; ++i)
+        verts[i].a = tag;
+}
 void appleWater(int first);
 void appleWaterLevel(int first, float y);
 void meadowBlade(V foot, V head, float dx, float dz, Color color);

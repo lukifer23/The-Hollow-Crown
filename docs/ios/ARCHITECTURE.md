@@ -84,6 +84,16 @@ blit fills a private texture with mip levels and a repeating anisotropic
 sampler. The second quality preset uses a single sample, High and Ultra
 add a rotated second scale, and the lowest skips the detail layer.
 
+A second 1024² RGBA8 sheet carries grain, lime plaster, masonry and
+foliage. The geometry assigns materials directly. On a house the fibres
+follow the framing and rows of slate follow the roof ridge. Leaves use
+three projections blended by the surface normal. They use the rest
+positions, so the detail stays on the branch as it bends. The method
+also applies to streamed trees. Snow uses a paired tag on the same
+surface. The material fades with depth and the lowest quality skips
+the extra texture reads. Both swatches share one sampler and require
+one private upload each at startup.
+
 Marked river and sea faces use an opaque material byte. The water shares
 the existing composite and uses world-space cross-currents, weather,
 sun glints, rain impacts and view-dependent sky color. High and Ultra

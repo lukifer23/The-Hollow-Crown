@@ -12,10 +12,10 @@ struct U {
 struct WIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
 struct WSIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; float2 pattern [[attribute(2)]]; };
 struct QIn { float4 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
-struct WOut { float4 position [[position]]; float4 tint; };
+struct WOut { float4 position [[position]]; float4 tint; float4 coord; };
 struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
 struct SnowEarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
-struct LOut { float4 position [[position]]; float4 tint; float2 cover; };
+struct LOut { float4 position [[position]]; float4 tint; float2 cover; float4 coord; };
 struct FOut { float4 position [[position]]; float2 printed; float3 light; float3 skin; float4 haze; };
 struct QOut { float4 position [[position]]; float2 uv; float4 tint; };
 
@@ -23,11 +23,18 @@ struct QOut { float4 position [[position]]; float2 uv; float4 tint; };
 // codes. Everything else, including emissive and snow-capped surfaces,
 // retains its original material. The same bend runs in the shadow pass.
 static inline float3 dfBend(float3 pos, float a, float t, float wind) {
-    if (a >= 249.5/255.0 && a < 253.5/255.0) {
-        float weight = saturate((a*255.0 - 250.0)/3.0);
+    float tag = a*255.0;
+    if (tag >= DFGrassRoot-.5 && tag < DFGrassTip+.5) {
+        float weight = saturate((tag - float(DFGrassRoot))/3.0);
         float wave = sin(dot(pos.xz,float2(.67,.41)) - t*1.97);
         float flutter = sin(dot(pos.xz,float2(1.17,-.53)) - t*3.31);
         pos.xz += float2(.089,.035) * weight * (.4+wind) * (.27+wave+.33*flutter);
+    } else if (tag >= DFLeaves-.5 && tag < DFFirSnow+.5) {
+        float sway = sin(t*1.61 - dot(pos.xz,float2(.36,.24)) + pos.y*.27);
+        float gust = sin(t*3.16 + dot(pos.xz,float2(.56,-.38)) - pos.y*.71);
+        float flex = (tag < DFFir-.5 ? .068 : .043) * (.31 + wind);
+        pos.xz += flex * float2(sway + gust*.27, .41*sway-.21*gust);
+        pos.y += flex * .17*gust;
     }
     return pos;
 }
@@ -42,8 +49,8 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 }
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
-    float lit = step(0.979,color.a);
-    if (abs(color.a*255.0 - float(DFWaterSurface)) < .45) lit = 1.0;
+    float tag = color.a*255.0;
+    float lit = tag >= DFStonePath-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
@@ -52,21 +59,82 @@ static inline float3 dfSettled(float4 color, constant U &u) {
     float leaf = clamp((color.g - max(color.r, color.b) - 0.075) * u.early.a, 0.0, 1.0);
     float lf = clamp((color.r - color.b) * u.late.a, 0.0, 1.0);
     c = mix(c, mix(u.late.rgb, u.early.rgb, lf) * c.g, leaf);
-    return mix(c, u.frost.rgb * (0.74 + 0.44 * lit.g),
-               u.frost.a * step(color.a, 0.998) * step(0.994, color.a));
+    int tag = int(color.a*255.0+.5);
+    bool snow = tag == DFSnowCap || tag == DFLeavesSnow || tag == DFFirSnow ||
+                tag == DFRoofXSnow || tag == DFRoofZSnow;
+    return mix(c, u.frost.rgb * (0.74 + 0.44 * lit.g), snow ? u.frost.a : 0.0);
+}
+
+// Project the drawings in metres on the unbent mesh. Long fibres follow
+// beams and posts, slate courses follow the ridge, and branch tips carry
+// the drawing with them as they move. Keep the distant painted silhouette.
+static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
+    int tag = int(a*255.0+.5);
+    if (tag < DFStonePath || tag > DFRoofZSnow || u.mode.w <= 0) return 0;
+    float2 q = float2(p.x+p.z,-p.y);
+    float reach = u.mode.w >= 3 ? 39 : u.mode.w >= 2 ? 29 : 17;
+    float density = 1.0-smoothstep(.28*reach,reach,depth);
+    if (tag == DFStonePath) q = p.xz*.23;
+    else if (tag <= DFFirSnow) {
+        // The canopy folds in every direction. Carry all three rest
+        // coordinates to avoid smearing a design across a steep fold.
+        float3 scale = tag >= DFFir ? float3(.57,.32,.57) : float3(.411);
+        if (tag == DFLeavesSnow || tag == DFFirSnow)
+            density *= 1.0-u.frost.a*.76;
+        return float4(p*scale,density);
+    } else if (tag == DFPost) q *= float2(.73,.39);
+    else if (tag == DFBeam) q = q.yx*float2(.73,.39);
+    else if (tag == DFPlaster) q *= .36;
+    else if (tag == DFStone) q *= float2(.194,.228);
+    else q = float2(tag <= DFRoofXSnow ? p.x : p.z,-p.y) * float2(.25,.397);
+    bool snow = tag == DFRoofXSnow || tag == DFRoofZSnow;
+    return float4(q,0,density*(snow ? 1.0-u.frost.a*.76 : 1.0));
+}
+
+static inline float4 craftColor(float4 tint, float4 coord, texture2d<half> craft, sampler tile) {
+    if (coord.w <= 0.0) return tint;
+    int tag = int(tint.a*255.0+.5);
+    half3 ink;
+    if (tag >= DFLeaves && tag <= DFFirSnow) {
+        float3 n = cross(dfdx(coord.xyz),dfdy(coord.xyz));
+        float3 weight = n*n;
+        weight *= weight;
+        weight /= max(1.e-32f, dot(weight,float3(1)));
+        float2 side = coord.zy*float2(1,-1), front = coord.xy*float2(1,-1);
+        half4 value = craft.sample(tile,side)*half(weight.x) +
+                      craft.sample(tile,coord.xz)*half(weight.y) +
+                      craft.sample(tile,front)*half(weight.z) - half(128.0/255.0);
+        ink = (value.a-.012h)*half3(1.37h,1.19h,.72h) + value.g*.17h;
+    } else {
+        half4 value = craft.sample(tile,coord.xy) - half(128.0/255.0);
+        if (tag == DFPost || tag == DFBeam)
+            ink = value.r*half3(1.28h,1.09h,.86h);
+        else if (tag == DFPlaster)
+            ink = value.g*half3(.79h,.92h,1.04h);
+        else if (tag == DFStonePath)
+            ink = value.g*half3(1.4h,1.28h,1.18h)+value.b*.16h;
+        else
+            ink = half3((value.b-.009h) * (tag >= DFRoofX ? .74h : 1.06h) + value.g*.26h);
+    }
+    return float4(tint.rgb*(1.0+float3(ink)*coord.w),tint.a);
 }
 
 vertex WOut worldV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     WOut o; float v;
     o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w), u, v);
+    o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     o.tint = float4(mix(dfLit(in.color, u), u.fog.rgb, v), in.color.a);
     return o;
 }
-fragment float4 tintF(WOut in [[stage_in]], constant U &u [[buffer(0)]]) { return in.tint; }
+fragment float4 tintF(WOut in [[stage_in]],texture2d<half> craft [[texture(3)]],
+                      sampler tile [[sampler(3)]]) {
+    return craftColor(in.tint,in.coord,craft,tile);
+}
 
 vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     WOut o; float v;
     o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w), u, v);
+    o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     float3 c = dfSettled(in.color, u);
     o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
     return o;
@@ -74,9 +142,10 @@ vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
 
 vertex LOut leavesV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     LOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
+    o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w),u,v);
+    o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     float3 c = dfSettled(in.color, u);
-    o.tint = float4(mix(c, u.fog.rgb, v), 1.0);
+    o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
     float2 p = in.pos.xz - u.cam.xz;
     float d = dot(p, u.rot.xy);
     o.cover = float2((d - u.opening.x - 0.78 * clamp(in.pos.y - u.opening.z, 0.0, 2.6)) * u.opening.y,
@@ -87,11 +156,12 @@ static inline float pairP(float2 p) {
     float2 b = fmod(floor(p), 2.0);
     return abs(b.x - b.y) * 2.0 + b.y;
 }
-fragment float4 leavesF(LOut in [[stage_in]], constant U &u [[buffer(0)]]) {
+fragment float4 leavesF(LOut in [[stage_in]], constant U &u [[buffer(0)]],
+                        texture2d<half> craft [[texture(3)]], sampler tile [[sampler(3)]]) {
     float2 f = float2(in.position.x, u.fb.y - in.position.y);
     float visible = in.cover.x + clamp((abs(in.cover.y) - 0.703) * 1.68, 0.0, 1.9);
     if (visible * 16.0 < pairP(f) * 4.0 + pairP(f * 0.5) + 0.5) discard_fragment();
-    return in.tint;
+    return craftColor(in.tint,in.coord,craft,tile);
 }
 
 vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {

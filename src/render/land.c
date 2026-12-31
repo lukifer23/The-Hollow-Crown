@@ -6,8 +6,7 @@
 // Mark the geometry itself. Fishing gear, mist, bridge planks and
 // floating debris keep their own materials even when touching a sheet.
 void appleWater(int first) {
-    for (int i = first; i < nv; ++i)
-        verts[i].a = DFWaterSurface;
+    appleMaterial(first,DFWaterSurface);
 }
 // Only the upper face of a trough or pond catches the sky. The box
 // builder offsets coincident faces by up to three millimetres.
@@ -47,6 +46,7 @@ void meadowBlade(V foot, V head, float dx, float dz, Color color) {
 // Form a scalloped bough with an underside and a folded outer edge.
 // Adjacent layers rotate independently around the trunk.
 static void pineSpray(float x, float y, float z, float r, float h, float seed, Color col) {
+    int first = nv;
     const int sides = 16;
     V rim[sides], crown[sides], top = {x+.034f*h*sinf(seed),y+h,z+.04f*h*cosf(seed)};
     for (int k=0;k<sides;++k) {
@@ -63,6 +63,78 @@ static void pineSpray(float x, float y, float z, float r, float h, float seed, C
         tri(rim[k],rim[j],(V){x,y+.15f*h,z},shade(col, .62f*light));
         quad(rim[k],crown[k],crown[j],rim[j],shade(col,light));
         tri(crown[k],top,crown[j],shade(col,light*1.13f));
+    }
+    appleMaterial(first,DFFir);
+}
+
+// The broad crowns in the valley have room for a second layer of
+// leaves. Tie each spray back into the old silhouette. Roots follow
+// the local slope so the foot of the tree is solid even on the bank.
+static void roots(Tree b, float y) {
+    float h = b.size;
+    int first = nv;
+    for (int j=0; j<3; ++j) {
+        float a = b.x*.69f + b.z*.285f + j*(PI*2.f/3.f);
+        float u = sinf(a), v = cosf(a), r = h*(.73f+.11f*cosf(a*3.f));
+        float x = b.x + r*u, z = b.z + r*v;
+        V foot = {x,ground(x,z)-.135f*h,z};
+        V start = {b.x+.125f*h*u,y+(.52f+.109f*v)*h,b.z+.125f*h*v};
+        linkBeam(start,foot,.146f*h,.066f*h,3,j&1 ? 0x684236 : 0x613733);
+    }
+    appleMaterial(first,DFPost);
+}
+
+// A scalloped lower rim and staggered lobes keep the silhouette from
+// reading as a single cone. Side faces share positions to avoid cracks
+// when the shadow pass bends the canopy in the wind.
+static void broadCrown(Tree b, float y, Color col) {
+    enum { N = 11 };
+    V layers[4][N];
+    const float radius[] = {.42f,.94f,.91f,.59f};
+    const float level[] = {.052f,.32f,.56f,.823f};
+    float h = b.size, turn = b.x*.27f + b.z*.53f;
+    V bottom = {b.x,y+1.86f*h,b.z};
+    V top = {b.x+.24f*h*sinf(turn),y+5.42f*h,b.z+.24f*h*cosf(turn)};
+    int first = nv;
+    for (int j=0; j<4; ++j) {
+        for (int k=0; k<N; ++k) {
+            float a = turn + k*(2.f*PI/N) + (j&1)*PI/N;
+            float swell = .09f*sinf(3*a+turn)+.088f*cosf(5*a-turn);
+            float r = 2.18f*h*radius[j]*(1+swell);
+            float rise = 3.54f*h*(level[j]+.065f*cosf(4*a+j*.73f));
+            layers[j][k] = (V){b.x+r*sinf(a), bottom.y+rise, b.z+r*cosf(a)};
+        }
+    }
+    for (int k=0; k<N; ++k) {
+        int m=(k+1)%N;
+        float light = .99f + .071f*sinf(turn+k*(2.f*PI/N));
+        tri(bottom,layers[0][k],layers[0][m],shade(col,light*.56f));
+        for (int j=0; j<3; ++j) {
+            V *lower=layers[j], *upper=layers[j+1];
+            float value = light*(.72f+j*.185f);
+            int tip = j&1 ? m : k;
+            tri(lower[k],lower[m],upper[tip],shade(col,value*.958f));
+            tri(upper[k],upper[m],lower[j&1 ? k : m],shade(col,value*1.055f));
+        }
+        tri(layers[3][k],layers[3][m],top,shade(col,light*1.22f));
+    }
+    appleMaterial(first,DFLeaves);
+}
+
+static void leafyTips(Tree b, float y, Color c) {
+    float h = b.size;
+    for (int j=0; j<3; ++j) {
+        float a = b.x*.74f + b.z*.24f + j*(2.f*PI/3.f);
+        float u = sinf(a), v = cosf(a);
+        float reach = 1.65f+.16f*cosf(a*5.f);
+        float rise = 2.69f + .5f*sinf(a*2.f);
+        V stem = {b.x+.16f*h*u,y+1.96f*h,b.z+.16f*h*v};
+        V tip = {b.x+reach*h*u,y+rise*h,b.z+reach*h*v};
+        int first = nv;
+        linkBeam(stem,tip,.086f*h,.037f*h,3,0x623c33);
+        appleMaterial(first,DFPost);
+        foliage(tip.x,tip.y-.18f*h,tip.z,(.79f+.08f*v)*h,1.41f*h,4,
+                shade(c, .96f+.09f*u+.07f*sinf(a*3.f)));
     }
 }
 #endif
@@ -83,12 +155,19 @@ void tri(V a, V b, V c, Color col) {
     v[2] = (Vertex){c.x, c.y, c.z, r, g, blue, 255};
     nv += 3;
 }
-// Roofs and branches, once, when they're made. The last bit of a corner's
-// alpha says so, and nothing looks at it until there's snow. Flat things are
+// Roofs and branches, once, when they're made. Plain faces reserve 254
+// for snow. On Metal a pair of codes keeps the material. Flat things are
 // floors, tables and the undersides of them, and upright ones are walls.
 void snowCaps(int first) {
     for (int i = first; i + 2 < nv; i += 3) {
         Vertex *v = verts + i;
+        unsigned char cap = 254;
+#if defined(__APPLE__)
+        unsigned char tag = v[0].a;
+        if (tag == DFLeaves || tag == DFFir || tag == DFRoofX || tag == DFRoofZ)
+            cap = tag + 1;
+        else
+#endif
         if (v[0].a != 255 || v[1].a != 255 || v[2].a != 255)
             continue;
         float ax = v[1].x - v[0].x, ay = v[1].y - v[0].y, az = v[1].z - v[0].z;
@@ -99,7 +178,7 @@ void snowCaps(int first) {
         // the cottage can follow any number of moving triangles when
         // its buffer is first kept, even on a snowy day in the village.
         if (y * y < .96f * n && (y * y > .16f * n || (y * y > .05f * n && ((i - first) / 3 % 5 & 1))))
-            v[0].a = v[1].a = v[2].a = 254;
+            v[0].a = v[1].a = v[2].a = cap;
     }
 }
 void quad(V a, V b, V c, V d, Color col) {
@@ -418,6 +497,11 @@ void terrain(int area, int X, int Z, bool middle) {
             continue;
         }
         linkBeam((V){x, y - .5, z}, (V){x, y - .5 + 4 * h, z}, .32 * h, .14 * h, 5, 0x683f36); // It ends inside the leaves
+#if defined(__APPLE__)
+        appleMaterial(full,DFPost);
+        if (area == FIELD)
+            roots(b,y);
+#endif
         if (b.kind < 2) {
 #if defined(__APPLE__)
             if (area == FIELD) {
@@ -437,7 +521,14 @@ void terrain(int area, int X, int Z, bool middle) {
             // Two boughs show under the leaves, and three crowns share the light.
             linkBeam((V){x, y + 1.3f * h, z}, (V){x + 1.05f * h, y + 2.75f * h, z + .3f * h}, .15f * h, .07f * h, 4, 0x683f36);
             linkBeam((V){x, y + 1.6f * h, z}, (V){x - .95f * h, y + 2.9f * h, z - .4f * h}, .14f * h, .07f * h, 4, 0x5b3732);
-            foliage(x, y + 1.85f * h, z, 2.26f * h, 3.52f * h, 7, col);
+#if defined(__APPLE__)
+            appleMaterial(full,DFPost);
+            if (area == FIELD) {
+                leafyTips(b,y,col);
+                broadCrown(b,y,col);
+            } else
+#endif
+                foliage(x, y + 1.85f * h, z, 2.26f * h, 3.52f * h, 7, col);
             foliage(x + 1.02f * h, y + 3.5f * h, z + .1f * h, 1.18f * h, 2.2f * h, 5, shade(col, 1.13f));
             foliage(x - .82f * h, y + 3.32f * h, z - .55f * h, 1.06f * h, 1.72f * h, 5, shade(col, .95f));
         }

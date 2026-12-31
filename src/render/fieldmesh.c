@@ -117,7 +117,14 @@ static void hillPine(Tree t, float y) {
     Color base = cedar                 ? (a > .13f ? 0x205c62 : 0x1e5563)
                  : t.kind == TREE_PINE ? 0x245a52
                                        : 0x23614a;
+#if defined(__APPLE__)
+    int trunk = nv;
+#endif
     rootFan(t, y, height, a, b, cedar ? 0x643a42 : 0x764638);
+#if defined(__APPLE__)
+    appleMaterial(trunk,DFPost);
+    int spray = nv;
+#endif
     for (int j = 0; j < layers; j++) {
         float f = (float)j / (layers - 1);
         float r = (cedar ? 2.31f : 1.88f) * h * (1.f - (cedar ? .52f : .42f) * f);
@@ -146,6 +153,9 @@ static void hillPine(Tree t, float y) {
         a = .86f * a - .51f * b;
         b = .51f * old + .86f * b;
     }
+#if defined(__APPLE__)
+    appleMaterial(spray,DFFir);
+#endif
 }
 
 static void youngTree(Tree t) {
@@ -164,7 +174,13 @@ static void youngTree(Tree t) {
         bool birch = t.kind == TREE_BIRCH;
         Color bark = birch ? 0xe4cead : 0x674039, leaf = colors[t.kind];
         float r = birch ? 1.41f : 2.21f;
+#if defined(__APPLE__)
+        int trunk = nv;
+#endif
         taper(x, y - .71f, z, h * .31f, h * .13f, 4.29f * h, 5, bark);
+#if defined(__APPLE__)
+        appleMaterial(trunk,DFPost);
+#endif
         float dx = sinf(x + z) * h;
         foliage(x, y + 2.09f * h, z, r * h, (birch ? 3.3f : 3.31f) * h, 6, leaf);
         if (birch)

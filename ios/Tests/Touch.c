@@ -360,6 +360,32 @@ static void projection(void) {
     }
     puts("PASS puzzle lens and combat aim projection across six safe areas");
 }
+// Run the real builders after drawing. Every triangle of a material
+// must agree on its type, including shapes that retain snow.
+static void verifyMaterials(void) {
+    int bins[256] = {0};
+    for (int i=0; i<=nhouses; ++i) {
+        nv = 0;
+        if (i < nhouses)
+            house(i);
+        else
+            foliage(0,0,0,2.26f,3.52f,7,0x67a13e);
+        assert(nv > 0 && nv%3 == 0);
+        snowCaps(0);
+        for (int k=0; k<nv; k+=3) {
+            unsigned char tag = verts[k].a;
+            assert(tag == verts[k+1].a && tag == verts[k+2].a);
+            ++bins[tag];
+        }
+    }
+    assert(bins[0] && bins[DFPost] && bins[DFBeam] && bins[DFPlaster] && bins[DFStone]);
+    assert(bins[DFRoofXSnow] && bins[DFRoofZSnow] && bins[DFLeavesSnow] && bins[DFLeaves]);
+    assert(!bins[DFWaterSurface]);
+    printf("PASS %d house meshes, %d winter roof triangles, %d luminous triangles and %d plaster triangles\n",
+           nhouses, bins[DFRoofXSnow]+bins[DFRoofZSnow], bins[0], bins[DFPlaster]);
+    nv = 0;
+}
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     gallery = argv[2];
@@ -382,6 +408,7 @@ int main(int argc, char **argv) {
     dfHostStop();
     appleDisplay.wide = 1.f;
     meshChecks();
+    verifyMaterials();
     puts("PASS touch navigation, inventory, map, notice board, settings, audio settings and save round trip");
     return 0;
 }

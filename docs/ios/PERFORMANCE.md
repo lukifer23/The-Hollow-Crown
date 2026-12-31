@@ -91,3 +91,35 @@ profiling enabled, the physical build also collects asynchronous drawable
 timestamps in a bounded ring. The CSV reads eight frames behind and
 reports unavailable and zero timestamps separately. The simulator SDK
 omits this facility. Its submitted rate uses the display-link intervals.
+
+## Sustained simulator session
+
+On the Duo simulator the terrain and water revision `d5d72543` ran
+`DF_SESSION_SECONDS=480` on the fresh journey. The test left the
+traveler standing in Brindlewick during the timed interval, then
+continued through the chart, journal and save. At High, 2034 × 1398,
+the 530.50-second log contained 31,800 callbacks and 11,684,352 queued
+samples. During 487.83 seconds on the play page the app submitted 29,264
+frames (59.99/s), with four callback gaps above 1.5 times the target.
+CPU p95 was 2.06 ms and matched GPU p95 was 0.56 ms. Peak sampled RSS
+was 364.5 MiB, with medians of 364.4 early and 350.1 late. This was a
+static view on a simulator, with no drawable presentation timestamps.
+
+## Architecture and foliage
+
+Repeating the six-view benchmark after the village work yielded the
+following median GPU times in milliseconds on the Mac. Each cell uses
+90 samples at the same scale and camera as the previous table.
+
+| Preset | Forge road | West road | Parry | Minnow bend |
+|---|---:|---:|---:|---:|
+| 0 | 0.191 | 0.137 | 0.151 | 0.473 |
+| 1 | 0.465 | 0.469 | 0.492 | 0.631 |
+| 2 | 0.904 | 0.930 | 0.964 | 1.177 |
+| 3 | 1.215 | 1.227 | 1.283 | 1.542 |
+
+High added 0.118 ms at the forge and 0.148 ms on the road. High p95
+was 0.926 ms and 1.168 ms respectively. The village grew from 134,168
+to 180,525 triangles before visibility selection. Welded vertices grew
+from 4,955 to 6,656 KiB. The forge view submits 51,089 triangles.
+The second swatch adds about 5.3 MiB including its mip chain.

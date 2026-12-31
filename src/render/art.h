@@ -4,7 +4,7 @@
 #include <stddef.h>
 #if defined(__APPLE__)
 enum { DF_TYPE_EDGE = 512 * 4, DF_GROUND_EDGE = 1024 };
-extern const unsigned char *groundSurface;
+extern const unsigned char *groundSurface, *craftSurface;
 extern const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments,
     *cirrus, *cards, *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain,
     *recordings;

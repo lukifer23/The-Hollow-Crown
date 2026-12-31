@@ -57,3 +57,13 @@ the simulator captures above.
 | [The Eighth Window](metal-window.jpg) | Turn buttons, puzzle and ring alignment |
 
 The last three use 279 pixels of left inset and 60 pixels at the bottom.
+
+## Timber, stone and the orchard
+
+These High captures use the same Mac runner, resolution and JPEG scale.
+
+| Checkpoint | Detail |
+|---|---|
+| [Talla at the anvil](metal-casement.jpg) | Sill, glazing bars, plaster, paving and the canopy |
+| [Orrin at the bell](metal-valley.jpg) | Slate courses, ridge caps and chimney behind Orrin |
+| [West road in leaf](metal-crowns.jpg) | Branches, tree roots, fir sprays and ground detail |
