@@ -458,7 +458,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == HOME && s.pets == p->pets && petBond(&s, SASHA_PET) == BEST_OF_FRIENDS &&
                s.table == p->table && (s.table & RANG_HOME) && s.rabbitName == p->rabbitName &&
                samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && samePages(finishedStories(p), finishedStories(&s)) &&
-               myRoad(&s, 0, NULL) == ROAD_PRINTS && myRoad(p, 0, NULL) == ROAD_PRINTS &&
+               myRoad(&s, 0, NULL) == ROAD_PRINTS + lifePage(&s, 0, NULL) && myRoad(p, 0, NULL) == myRoad(&s, 0, NULL) &&
+               lifePage(&s, 0, NULL) > 2 &&
                !g->endingFrom && valid(p);
     if (!strcmp(name, "basketHome")) // Two pots on the wagon's account, one bottle from the purse
         return s.area == HOME && s.partnership == RUNS && s.storedHoney == 2 && p->storedHoney == 2 &&

@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.117 · The Veteran’s Road](archive/releases/1.117.md). Long-Road-1.117.tar.gz. 93 stories, 76 jobs.
+**Released** [1.118 · A Life Remembered](archive/releases/1.118.md). Long-Road-1.118.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.118 · A Life Remembered](ROADMAP.md#the-final-forging), III.f.
+**Next** [1.119 · Everything Together](ROADMAP.md#the-final-forging), XI.e.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.118** III.f closed. The new pages are a table in `lifePage` in [recap.c](../src/game/recap.c), after the first five. A page needs a fact in the save, an existing print and under 145 characters. Nothing new is saved.
 * **From 1.117** V.m closed. The Captain’s second bout is [rival.c](../src/game/rival.c) and one save field, `rival`. `build/adventure DIR styles` prints 810 veteran fights on five grounds. `iceHolds` keeps an early Glasswalker roll waiting, and nobody else’s.
 * **From 1.116** V.l closed. The trail is three bits in `arms`, and [longwatch.c](../src/game/longwatch.c) holds all of it. A third sword isn’t in `ARMS`, so ask `hasPair` and `longReady`, never `ownsArm` alone. A coat that isn’t in the trunk list breaks Another Dawn if you’re wearing it.
 * **From 1.115** II.d closed. A commission is a row in `commissions` in [jobs.c](../src/game/jobs.c), with a way of working, a rank and up to three versions chosen by finished turns. Nothing new is saved. Adding a job moves the first unknown number in `tests/migration.py`, now 77.

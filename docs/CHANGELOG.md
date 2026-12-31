@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.118 · A Life Remembered** | [My road has thirteen more pages](gallery/mylife.md), and you only get the ones you earned. In Another Dawn somebody knows your souvenir. [Notes](archive/releases/1.118.md) |
 | **1.117 · The Veteran’s Road** | [Captain Clack gets out her best cap](gallery/oldfriend.md) and remembers how you fight. Levels only promise what they give, and an early roll waits on the ice. [Notes](archive/releases/1.117.md) |
 | **1.116 · The Things of Legend** | [Find out who lit one lamp](gallery/longwatch.md). There’s a sword that keeps the blows you block, armor for standing your ground, and an owl. [Notes](archive/releases/1.116.md) |
 | **1.115 · A Different Kind of Adventure** | [Twelve new jobs](gallery/handswork.md) that ask you to choose, carry gently, mend, work it out, find or help. Seven open with your rank at Owlhold. |

@@ -211,6 +211,10 @@ enum {
     CHAIR_EMPTY,
     STAMP_DOWN,
     SECOND_TIME,
+    KEPT_SPOON, // In the order the souvenirs are kept
+    KEPT_BOAT,
+    KEPT_BUTTON,
+    KEPT_CHAIR,
     RAFT_SAILS,
     LID_OFF,
     DAWN_HOME
@@ -453,6 +457,11 @@ static bool happened(const Save *p, int evidence) {
         return p->city & SAW_THRONE;
     case SECOND_TIME:
         return p->again;
+    case KEPT_SPOON:
+    case KEPT_BOAT:
+    case KEPT_BUTTON:
+    case KEPT_CHAIR:
+        return p->again && souvenirOf(p) == evidence - KEPT_SPOON;
     case STAMP_DOWN:
         return p->city & TOLD_QUILL;
     case SAW_PANES:
