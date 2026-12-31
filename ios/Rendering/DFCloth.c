@@ -1,5 +1,6 @@
 #include "DFCloth.h"
 #include "DFSight.h"
+#include "DFFigures.h"
 #include "expression.h"
 #include "gl.h"
 #include "DFMetalGL.h"
@@ -22,7 +23,7 @@ static int screenVertices, faceRanges;
 void dfClothClear(void) { count = screenVertices = faceRanges = 0; }
 
 DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
-    DFSight s = {nv,count,printCount,16};
+    DFSight s = {nv,count,printCount,16,dfFigureCheckpoint()};
     if (!dfSightEnabled(g)) return s;
     float x=top.x-eye.x, z=top.z-eye.z;
     if (x*x+z*z>49) return s;
@@ -62,6 +63,7 @@ void dfSightEnd(DFSight s) {
         screen(verts+s.first,rigid,s.level);
         screen(garment+s.panel,cloth,s.level);
     } else if (s.level>=8) return;
+    dfFigureCoverage(s.figure,s.level);
     nv=s.first;
     count=s.panel;
     if (s.face<printCount) {

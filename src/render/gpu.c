@@ -6,6 +6,7 @@
 #include "DFMeadow.h"
 #include "DFTracks.h"
 #include "DFCloth.h"
+#include "DFFigures.h"
 #include "DFSight.h"
 #include "DFCharts.h"
 #include "manners.h"
@@ -1603,6 +1604,7 @@ bool frame(Game *g) {
 #if defined(__APPLE__)
     dfFXClear();
     dfClothClear();
+    dfFigureClear(qualityIndex);
     appleMannersSample(g);
 #endif
     Uint64 start = SDL_GetPerformanceCounter();
@@ -1707,6 +1709,11 @@ bool frame(Game *g) {
     else
         batch(0, opaque);
 #if defined(__APPLE__)
+    int figures = dfFigureSubmit();
+    if (figures) {
+        stats.tris += figures;
+        ++stats.calls;
+    }
     int crossing = dfSightSubmit();
     if (crossing) {
         stats.tris += crossing;

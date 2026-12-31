@@ -20,7 +20,10 @@ Keep all code, validation and release notes on `ios/duo`.
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
-   ground cover. The sky, rain, puddles and snow now follow the game clock.
+   ground cover. Nearby people and several animal rigs now use curved
+   faces in one Metal batch. Keep checking other enemies, attack timing,
+   companion movement and how a thumb can aim during a hold.
+   The sky, rain, puddles and snow now follow the game clock.
    The cottage and the Copper Kettle use their real window geometry,
    clock and weather for indoor lighting. Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.

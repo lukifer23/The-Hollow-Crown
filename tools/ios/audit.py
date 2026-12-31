@@ -40,6 +40,8 @@ def frames(path):
             elif values[0] == "M":
                 row["metrics"] = tuple(map(int, values[1:]))
                 assert row["metrics"][-1] == len(row["hits"])
+            elif values[0] == "J":
+                row["rigs"], row["actorTris"], row["meshKiB"], row["rigBytes"] = map(int,values[1:])
             elif values[0] == "G":
                 row["marks"], row["scuffs"] = map(int,values[1:])
             elif values[0] == "P":

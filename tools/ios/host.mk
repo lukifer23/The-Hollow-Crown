@@ -6,7 +6,7 @@ IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framew
 IOS_CORE := $(call native,$(filter-out src/audio/scene.c,$(CORE))) build/ios-host/src/audio/scene.o
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
-    ios/App/DFGameHost.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFCloth.c ios/Rendering/DFHearth.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
+    ios/App/DFGameHost.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFHearth.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
 build/ios-host/%.o: %.c tools/ios/host.mk
 	@mkdir -p $(@D)
@@ -17,7 +17,7 @@ build/ios-host/DFEffects.o: ios/Rendering/DFEffects.cpp ios/Rendering/DFLighting
 build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm ios/Rendering/DFLighting.h ios/Rendering/DFMetalGL.h ios/Rendering/DFCharts.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
-build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h ios/Rendering/DFMaterials.h
+build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h ios/Rendering/DFMaterials.h ios/Rendering/DFFigureData.h
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@

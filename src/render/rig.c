@@ -1,4 +1,7 @@
 #include "rig.h"
+#if defined(__APPLE__)
+#include "DFFigures.h"
+#endif
 #include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -85,6 +88,9 @@ static inline Four four(V v) {
     return (Four){v.x, v.y, v.z, 0};
 }
 void drawModel(const Rig *r, const Model *m) {
+#if defined(__APPLE__)
+    if (dfFigureModel(r,m)) return;
+#endif
     _Static_assert(sizeof(Vertex) == 16 && offsetof(Vertex, r) == 12, "three floats and four bytes");
     _Static_assert(sizeof(JointPoint) == 8 && offsetof(JointPoint, z) == 4, "three small numbers and a joint");
     Four out[1024];

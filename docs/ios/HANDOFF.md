@@ -111,3 +111,11 @@ In Scout's Pack, Money opens the list of businesses. Select the inn,
 then Repairs and The stable. Try the same screen on the `dinah` journey,
 which also shows owned repairs. `odyssey` covers both payment sources
 at Iris's basket. The return to Scout never depends on this later save.
+
+## Character detail
+
+Compare Talla at the forge, the hound winding up for a lunge and the traveler
+on the gold road at each quality. At High and Ultra, check facial marks,
+fur, the bow case and the outline of the hair in motion. Try the same
+views after a cold launch. The frame log reports rigs, subdivided actor
+triangles, mesh storage and the bytes sent per frame for poses and batches.

@@ -874,6 +874,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             m.triangles,m.draws,m.uploadBytes,m.residentDraws,m.passes,
             m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,
             m.plants,m.plantDraws,m.precipitation,tested,holds,appleDisplay.count);
+    if (m.figureRigs) {
+        if (!rich || !m.figureTriangles || m.figureTriangles%4 || m.figureStoreKiB>16384 ||
+            m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) return false;
+        fprintf(report,"J\t%u\t%u\t%u\t%u\n",m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes);
+    }
     if (m.impressions || m.scuffs)
         fprintf(report,"G\t%u\t%u\n",m.impressions,m.scuffs);
     if (save) {

@@ -1,5 +1,8 @@
 #include "animal.h"
 #include "bestiary.h"
+#if defined(__APPLE__)
+#include "DFFigures.h"
+#endif
 
 // Eye discs share the skull's bind space. Closing along local Y keeps
 // both lower edges attached through every nod and roll.
@@ -165,7 +168,13 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
     if (grownUp)
         for (int i = 0; i < 3; i++)
             swell(p + TENDRIL0 + i, tail[i], 1.1f, 1.1f, 1.1f);
+#if defined(__APPLE__)
+    dfFigureBegin(&r,origin,DFWing);
+#endif
     drawModel(&r, &bellwing);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     if (grownUp)
         grownBits(p, t);
     drawBellwing(p, worn, t);
@@ -241,9 +250,15 @@ static void drawHare(V origin, float angle, float t, float size, float phase, bo
         return;
     }
     eyelids(p, .406f, t, motion.nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0);
+#if defined(__APPLE__)
+    dfFigureBegin(&r,origin,DFPelt);
+#endif
     drawModel(&r, &riverHare);
     if (tame)
         drawModel(&r, &hareCollar);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     drawRabbit(p, worn, t);
 }
 
@@ -350,7 +365,13 @@ static void dogPose(Rig *r, const Enemy *e, const Joint *base, Point grade, floa
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146, -1.076}, -.373f * stride,
                 .325f * sinf(t * 4 - .418f), 0);
     bool wolf = ashWolf(e->toy);
+#if defined(__APPLE__)
+    dfFigureBegin(r,base->pos,DFPelt);
+#endif
     drawEmbers(r, &quarryHound, wolf && e->fading > 36 ? 0 : e->fading, 2);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     if (e->toy == BOLT && !e->fading) {
         V base = transform(p + BODY, (V){0, 1.19f, -.206f});
         V tip = transform(p + BODY, (V){0, 1.78f, -.206f});
@@ -392,8 +413,14 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
         rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){j * 1.098f, 1.623f, .053f},
                     -.097f + .38f * weight * (raise - hit), -.132f * j, -.218f * j * hit);
     }
+#if defined(__APPLE__)
+    dfFigureBegin(r,p[BODY].pos,DFCarved);
+#endif
     drawEmbers(r, &brassFrame, e->fading, 3.56f);
     drawEmbers(r, &brassHands, e->fading, 3.56f);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
 }
 
 // Dumpling and her pups. The hill's hound without its forge: soft coat, cream
@@ -447,7 +474,13 @@ void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup)
     rotateJoint(p + TENDRIL0, p + BODY, (V){0, .852f, -.581f}, .5f * sit - .4f * low, slow * sinf(t * 3) + glad * sinf(t * 11) + .7f * doze, 0);
     rotateJoint(p + TENDRIL1, p + TENDRIL0, (V){0, 1.146f, -1.076f}, -.25f * low,
                 slow * sinf(t * 3 - .5f) + glad * sinf(t * 11 - .5f) + .9f * doze, 0);
+#if defined(__APPLE__)
+    dfFigureBegin(&r,at,DFPelt);
+#endif
     drawModel(&r, &denMother);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
 }
 
 void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
@@ -576,7 +609,13 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
             rotateJoint(p + SAIL0 + i, p + BODY, (V){.61f * j, .917f, .014f}, -hit * 1.31f, 0,
                         j * 1.97f * raise);
         }
+#if defined(__APPLE__)
+        dfFigureBegin(&r,pos,DFCarved);
+#endif
         drawEmbers(&r, &millImp, e->fading, 1.91f);
+#if defined(__APPLE__)
+        dfFigureEnd();
+#endif
     } else {
         rotateJoint(p + SKULL, p + BODY, (V){0, 1.343f, 0}, -.384f * raise, 0, 0);
         for (int i = 0; i < 2; i++) {
@@ -584,7 +623,13 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
             rotateJoint(p + SAIL0 + i, p + BODY, (V){.11f * j, 1.296f, .021f}, 0,
                         j * (.413f + .786f * sinf(t * 10.56f)), j * .181f * raise);
         }
+#if defined(__APPLE__)
+        dfFigureBegin(&r,pos,DFWing);
+#endif
         drawEmbers(&r, &glassWings, e->fading, 2.2f);
+#if defined(__APPLE__)
+        dfFigureEnd();
+#endif
         if (!e->fading && (e->toy == PEAL || e->toy == CHIME_KITE))
             for (int i = 0; i < 2; i++) {
                 float side = i ? 1 : -1;
@@ -636,8 +681,14 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
         }
     }
     eyelids(r.pose, 1.945f, t, 0);
+#if defined(__APPLE__)
+    dfFigureBegin(&r,origin,DFPelt);
+#endif
     drawModel(&r, far ? &hartFar : &sunhartModel);
     drawModel(&r, post == LISTENING_STAG ? &listeningBough : fawn ? &reedAntlers : &courtAntlers);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     if (post == LISTENING_STAG && dist(eye.x - origin.x, eye.z - origin.z) < 15)
         roostOnTines(r.pose + SKULL, t, speed);
     drawAntlers(r.pose + SKULL, antlers, t, speed);
@@ -689,8 +740,14 @@ void hillSheep(V origin, float angle, float t, float phase, float pace, float si
                 0);
     eyelids(p, .752f, t, 0);
     animalFeet(p, &bed, EWE_STEP, phase, animalEffort(EWE_STEP, pace), grade, (HartSpring){0});
+#if defined(__APPLE__)
+    dfFigureBegin(&r,origin,DFPelt);
+#endif
     drawModel(&r,&cloudLamb);
     if(id>=0) drawModel(&r,&hillHorns);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
 }
 
 void wildModel(int kind, V origin, float angle, float t, float phase, float pace, float size,

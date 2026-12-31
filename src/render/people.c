@@ -8,6 +8,7 @@
 #include "joinery.h"
 #if defined(__APPLE__)
 #include "DFCloth.h"
+#include "DFFigures.h"
 #endif
 
 enum Material {
@@ -316,7 +317,15 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
             drawModel(r, p->weapon == BOW || p->weapon == MAUL ? &claspLeft : &restLeft);
         drawModel(r, p->weapon && p->weapon != BOW ? &claspRight : &restRight);
     }
+#if defined(__APPLE__)
+    // The ink for eyes and lips lies just above the original head.
+    // Smooth the lighting on that surface without lifting its vertices.
+    dfFigureShape(DFPortrait);
+#endif
     drawModel(r, far ? &farFace : fine ? &portrait : &roadFace);
+#if defined(__APPLE__)
+    dfFigureShape(DFPerson);
+#endif
     if (hair)
         drawModel(r, far ? &farHair : fine ? &haircut : &crown);
 }
@@ -431,6 +440,9 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
     if (distance <= 10.f)
         expression(g, r.pose + NECK, a->skin, id, eyeStyle[index]);
     guestTalking = false;
+#if defined(__APPLE__)
+    dfFigureBegin(&r,feet,DFPerson);
+#endif
     body(&r, &residentsNear, distance > 10.f,
          id != STRANGER && id != GUARD && id != INNKEEPER && id != TRADER, p.talking,
          id == KEEPER ? FEATURES
@@ -442,6 +454,9 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
         drillKit(&r, &p, 3, &g->yard);
     if (distance < 7.7f)
         drawModel(&r, details[index]);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     if (!table && !visit && distance < 15.5f && (!p.talking || p.activity == SERVE_TEA))
         toolsInHand(&r, &p, distance < 9.3f);
 }
@@ -1201,12 +1216,16 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 #endif
     const Model *base =
         outfit ? (detailed ? &liveryBase : &residentsNear) : (detailed ? &townNear : &townField);
+#if defined(__APPLE__)
+    dfFigureBegin(&r,feet,DFPerson);
+#endif
     body(&r, base, guestFar, g->p.style != 2 || guestFar > 1, p.display, g->p.features, &p);
     if (!guestFar)
         expression(g, r.pose + NECK, playerLook.skin, keeper ? VESKA : engineer ? MALKA : -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, detailed ? &wristFine : &wristField);
 #if defined(__APPLE__)
+    dfFigureShape(DFUnbatched);
     const Model *coatMesh = outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle;
     DFDrape cloth = dfDrape(&r,&p,guestFar ? 0 : appleDisplay.quality);
     if (outfit && outfit->id==PATCHWORK) {
@@ -1245,8 +1264,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &longWaveField,   &doublePlaitField, &cloudCurlsField,
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
+#if defined(__APPLE__)
+    dfFigureShape(DFPerson);
+#endif
     if (guestFar < 2)
         drawModel(&r, detailed ? cuts[g->p.style] : fieldCuts[g->p.style]);
+#if defined(__APPLE__)
+    dfFigureEnd();
+#endif
     if (!g->trims)
         drawHat(r.pose + NECK, showing(g, HAT_PLACE), g->p.style, p.elapsed);
     if ((g->p.sleeve & FOUR_LETTERS) && !guestFar && guestManners && guestManners->who == 91) {

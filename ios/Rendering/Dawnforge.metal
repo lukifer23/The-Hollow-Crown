@@ -2,6 +2,7 @@
 using namespace metal;
 #include "DFLighting.h"
 #include "DFMaterials.h"
+#include "DFFigureData.h"
 struct U {
     float4 fog, lightScale, gain, mx, my, mz, mt;
     float4 early, late, frost, sward, opening, cam, rot, survey, mode;
@@ -535,6 +536,138 @@ vertex ShadowOut layeredShadowV(WIn in [[stage_in]], uint i [[instance_id]],
     float3 p = dfBend(in.pos,in.color.a,s.motion.x,s.motion.y);
     return {float4(lightPosition(p,s),1.),i};
 }
+// Four triangles for each source face. A shared edge is evaluated from
+// the same two bones in both windings. A hinge can bend without splitting
+// the surface or casting a different silhouette into either shadow map.
+static_assert(sizeof(DFFigurePoint)==16 && sizeof(DFFigurePose)==1680 && sizeof(DFFigureBlock)==8,
+              "character layout");
+struct FigureVertex {
+    float3 position;
+    float3 tint;
+    float2 uv;
+    float material;
+    uint textureKind;
+};
+struct FigureOut {
+    float4 position [[position]];
+    float4 tint;
+    float4 coord;
+    uint2 kind [[flat]];
+};
+struct FigureFrag {
+    float4 position [[position]];
+    float4 tint;
+    Pattern coord;
+    uint2 kind [[flat]];
+};
+
+static inline float3 figureAxis(const device DFFigureBone &frame,float3 p) {
+    return float3(frame.x)*p.x+float3(frame.y)*p.y+float3(frame.z)*p.z;
+}
+static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
+                                      const device DFFigurePoint *points,
+                                      const device DFFigurePose &pose) {
+    uint triangle=v/DFVerticesPerFace;
+    if (triangle>=block.count) return {};
+    // Corners 0..2, then midpoints of AB, BC and CA.
+    constexpr uchar sequence[] = {0,3,5, 3,1,4, 5,4,2, 3,4,5};
+    uint corner=sequence[v%DFVerticesPerFace];
+    uint base=block.first+triangle*3;
+    DFFigurePoint a=points[base+corner%3];
+    const device DFFigureBone &bone=pose.bones[a.joint];
+    float3 bind=float3(a.position)*(1.f/1024.f);
+    float3 n=float3(a.normal)*(1.f/127.f);
+    float3 p=float3(bone.origin)+figureAxis(bone,bind);
+    float3 normal=figureAxis(bone,n);
+    float detail=pose.detail;
+    float ink=block.shape==DFPortrait ? 0 : block.shape==DFCarved ? .37f :
+              block.shape==DFPerson ? .48f : .81f;
+    if (corner>=3) {
+        DFFigurePoint b=points[base+(corner+1)%3];
+        const device DFFigureBone &other=pose.bones[b.joint];
+        float3 adjacent=float3(b.position)*(1.f/1024.f);
+        float3 n2=float3(b.normal)*(1.f/127.f);
+        float3 curve=float3(a.bend)*(detail*ink/4096.f);
+        float3 endpoint=float3(other.origin)+figureAxis(other,adjacent);
+        p=.5f*(p+endpoint)+
+          .5f*(figureAxis(bone,curve)+figureAxis(other,curve));
+        normal+=figureAxis(other,n2);
+        n+=n2;
+        bind=.5f*(bind+adjacent)+curve;
+    }
+    n*=rsqrt(max(.00001f,dot(n,n)));
+    normal*=rsqrt(max(.00001f,dot(normal,normal)));
+    float4 paint=float4(pose.colors[a.pigment])*(1.f/255.f);
+    float baked=.63f+float(a.light)*(1.f/22.f);
+    float sky=.83f+.16f*n.y+.26f*saturate(dot(n,float3(-.60,.70,.39)))+.05f*n.z;
+    float light=mix(baked,sky,.68f*detail);
+    float rim=saturate(dot(normal,float3(.61f,.62f,-.46f)));
+    light+=detail*(.034f*rim*rim+.031f*(normal.y-n.y));
+    int tag=int(paint.a*255.f+.5f);
+    bool coat=a.pigment<=3 || a.pigment==9;
+    uint dye=block.shape==DFPelt && coat ? 4u : block.shape==DFWing && coat ? 5u :
+             tag==DFCloth ? 1u : tag==DFHide ? 2u : tag==DFHair ? 3u : 0u;
+    float2 uv=float2(bind.x+.57f*bind.z,bind.y-.33f*bind.z);
+    if (dye==3) uv*=float2(1.72f,1.05f);
+    else if (dye==4) uv=float2(bind.x*.91f+bind.y*.76f,bind.z-bind.y*.56f)*2.46f;
+    else if (dye==5) uv*=1.56f;
+    else uv*=2.9f;
+    return {p,paint.rgb*light,uv,paint.a,dye};
+}
+
+vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
+                         const device DFFigurePoint *points [[buffer(0)]],
+                         constant U &u [[buffer(1)]],
+                         const device DFFigureBlock *blocks [[buffer(2)]],
+                         const device DFFigurePose *poses [[buffer(3)]]) {
+    DFFigureBlock block=blocks[i];
+    const device DFFigurePose &rig=poses[block.rig];
+    FigureVertex v=figurePoint(id,block,points,rig);
+    float fog;
+    float4 position=dfPlace(v.position,u,fog);
+    float3 tint=mix(dfLit(float4(v.tint,v.material),u),u.fog.rgb,fog);
+    return {position,float4(tint,v.material),float4(v.uv,(1-fog)*rig.detail,0.f),
+            uint2(v.textureKind,rig.coverage)};
+}
+
+fragment half4 figureF(FigureFrag in [[stage_in]],
+                       texture2d<half> yarn [[texture(3)]],sampler tile [[sampler(3)]]) {
+    if (in.kind.y<16) {
+        float2 p=in.position.xy;
+        if (float(in.kind.y)<pairP(p)*4+pairP(p*.5)+.5) discard_fragment();
+    }
+    uint dye=in.kind.x;
+    half ink=0;
+    if (dye) {
+        float4 coord=in.coord.interpolate_at_center();
+        float2 dx=spanAcross(in.coord,float2(.25,0)).xy;
+        float2 dy=spanAcross(in.coord,float2(0,.25)).xy;
+        half4 weave=yarn.sample(tile,coord.xy,gradient2d(dx,dy))-.5h;
+        ink=half(coord.z)*(dye==1 ? weave.r*.28h : dye==2 ? weave.g*.49h :
+             dye==3 ? weave.b*.34h : dye==4 ? weave.b*.46h+weave.g*.14h : weave.a*.52h);
+    }
+    return half4(half3(in.tint.rgb)*(1.h+ink),half(in.tint.a));
+}
+
+vertex float4 figureDepthV(uint id [[vertex_id]],uint i [[instance_id]],
+                           const device DFFigurePoint *points [[buffer(0)]],
+                           constant DFShadowView &s [[buffer(1)]],
+                           const device DFFigureBlock *blocks [[buffer(2)]],
+                           const device DFFigurePose *poses [[buffer(3)]]) {
+    DFFigureBlock b=blocks[i];
+    return float4(lightPosition(figurePoint(id,b,points,poses[b.rig]).position,s),1.f);
+}
+vertex ShadowOut figureLayersV(uint id [[vertex_id]],uint i [[instance_id]],
+                               const device DFFigurePoint *points [[buffer(0)]],
+                               constant DFShadowView *views [[buffer(1)]],
+                               const device DFFigureBlock *blocks [[buffer(2)]],
+                               const device DFFigurePose *poses [[buffer(3)]]) {
+    uint layer=i%DFShadowLevels;
+    DFFigureBlock b=blocks[i/DFShadowLevels];
+    float3 p=figurePoint(id,b,points,poses[b.rig]).position;
+    return {float4(lightPosition(p,views[layer]),1.f),layer};
+}
+
 // Points in the shared mesh are local to the stem. Rotate before
 // wind and contact displacement so the root is stationary. The exact
 // same function projects each member of the batch into the light.

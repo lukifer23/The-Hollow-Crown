@@ -204,7 +204,7 @@ static void checkWardrobe(void) {
     g->opt.steady = 1;
     Save before = g->p;
     double remainder = g->visit.remainder;
-    int high = 0, peak = 0;
+    int high = 0, peak = 0, garments = 0;
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
     activate(Y);
     for (int i=0; i<noutfits; ++i) {
@@ -223,6 +223,14 @@ static void checkWardrobe(void) {
             DFMetalMetrics frame = dfMetalMetrics();
             assert(frame.shadowLevels==(preset>=2 ? 2 : 0));
             assert((frame.shadowDraws>0)==(preset>=2));
+            if (preset<2) assert(!frame.figureTriangles && !frame.figureRigs);
+            else {
+                assert(frame.figureTriangles>1000 && frame.figureTriangles%4==0 && frame.figureRigs);
+                assert(frame.figureUploadBytes<frame.figureTriangles*3);
+                int remaining=stats.movingTris-(int)frame.figureTriangles;
+                assert(remaining>0);
+                if (remaining>garments) garments=remaining;
+            }
             if (preset==2) low = stats.movingTris;
         }
         if (high<low) high = low;
@@ -232,8 +240,8 @@ static void checkWardrobe(void) {
         snprintf(name,sizeof name,"cloak-%02d",i);
         saveFrame(name);
     }
-    assert(peak>high && peak<18000);
-    printf("PASS %d original outfits at four presets, High and Ultra cloth peaks %d and %d triangles\n",
+    assert(peak>high && garments<high && peak<18000);
+    printf("PASS %d original outfits at four presets, High and Ultra actor peaks %d and %d triangles\n",
            noutfits,high,peak);
     // The journal counts time spent reading. Account for exactly one
     // turn and one tick per outfit, including the remainder.

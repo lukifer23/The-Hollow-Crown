@@ -117,6 +117,13 @@ def summarize(path, warmup, require_play=0):
         display_summary(frames)
     audio_summary(frames, require_play)
     play_summary(frames, require_play)
+    if "actor_triangles" in frames[0]:
+        posed = [r for r in frames if r["rigs"]]
+        if posed:
+            print(f"Close-up actors on {len(posed)} frames, peaks of {max(r['rigs'] for r in posed):.0f} rigs,"
+                  f" {max(r['actor_triangles'] for r in posed):.0f} triangles,"
+                  f" {max(r['mesh_kib'] for r in posed):.0f} KiB bind data,"
+                  f" {max(r['rig_bytes'] for r in posed):.0f} bytes of poses and batches.")
     print(f"Skipping {warmup} startup frames in the table. Cadence uses display-link intervals. "
           + ("GPU times matched by frame number." if matched else "GPU times trail by up to three submissions."))
     print("page/area  resolution  frames  queued/s    p95dt    p99dt  cpu p95  gpu p95"

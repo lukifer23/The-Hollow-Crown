@@ -12,6 +12,7 @@
 #include "DFEffects.h"
 #include "DFMeadow.h"
 #include "DFCharts.h"
+#include "DFFigureData.h"
 extern "C" {
 #include "art.h"
 }
@@ -292,8 +293,7 @@ static bool loadMaterials(void) {
     }
     return loadMaterial(ground,groundSurface,@"Trail gravel, meadow strokes and relief") &&
            loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves") &&
-           loadMaterial(yarn,yarnSurface,@"Herringbone and saddle leather",DF_YARN_EDGE,
-                        0,DF_YARN_EDGE,MTLPixelFormatRG8Unorm);
+           loadMaterial(yarn,yarnSurface,@"Wool, leather, fibers and scales",DF_YARN_EDGE);
 }
 static void releaseAtmosphere() {
     [ridges release]; ridges = nil;
@@ -394,6 +394,45 @@ struct MeadowRange {
 static MeadowForm meadow[DFMeadowForms];
 static std::vector<MeadowRange> plantRanges;
 static id<MTLRenderPipelineState> meadowPipe, meadowShadowPipe, skyPipe;
+static id<MTLRenderPipelineState> figurePipe, figureShadowPipe;
+static id<MTLBuffer> figureStore;
+static size_t storedPoints;
+static struct {
+    id<MTLBuffer> frame;
+    size_t blocks, poses;
+    unsigned instances;
+} figures;
+
+// Mesh data never changes once published. Appending to this buffer
+// cannot race an earlier frame. Command buffers retain the old store
+// across a growth, just like the resident terrain buffers.
+int dfMetalStoreFigure(const DFFigurePoint *points,unsigned n) {
+    if (!dev || !n) return -1;
+    size_t needed=(storedPoints+n)*sizeof *points;
+    if (needed>16*1024*1024) return -1;
+    if (needed>figureStore.length) {
+        size_t size=256*1024;
+        while (size<needed) size*=2;
+        id<MTLBuffer> buf=[dev newBufferWithLength:size options:MTLResourceStorageModeShared];
+        if (!buf) return -1;
+        buf.label=@"Character meshes in bind space";
+        if (storedPoints) memcpy(buf.contents,figureStore.contents,storedPoints*sizeof *points);
+        [figureStore release];
+        figureStore=buf;
+    }
+    int start=(int)storedPoints;
+    memcpy((DFFigurePoint *)figureStore.contents+start,points,n*sizeof *points);
+    storedPoints+=n;
+    metrics.uploadBytes+=n*sizeof *points;
+    return start;
+}
+static void issueFigures(id<MTLRenderCommandEncoder> encoder,unsigned layers) {
+    [encoder setVertexBuffer:figureStore offset:0 atIndex:0];
+    [encoder setVertexBuffer:figures.frame offset:figures.blocks atIndex:2];
+    [encoder setVertexBuffer:figures.frame offset:figures.poses atIndex:3];
+    [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0
+                vertexCount:DFBlockSize*DFVerticesPerFace instanceCount:figures.instances*layers];
+}
 static bool loadMeadow() {
     for (unsigned k=0;k<DFMeadowForms;++k) {
         DFPlantMesh mesh;
@@ -463,6 +502,7 @@ static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
     return simd_make_float4(axis, offset);
 }
 void dfMetalBeginWorld(const DFEnvironment *env) {
+    figures={};
     casters.clear();
     plantRanges.clear();
     lightingWorld = true;
@@ -573,7 +613,7 @@ void dfMetalFinishWorld(void) {
     lightingWorld = false;
     endEncoder();
     compositePending = frameLight.detail.x > 0;
-    if ((casters.empty() && plantRanges.empty()) || frameLight.sun.w <= 0) {
+    if ((casters.empty() && plantRanges.empty() && !figures.instances) || frameLight.sun.w <= 0) {
         frameLight.sun.w = 0;
         return;
     }
@@ -604,6 +644,12 @@ void dfMetalFinishWorld(void) {
                 [shadow drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:draw.vertexCount instanceCount:layers];
             metrics.shadowDraws++;
             metrics.shadowTriangles += layers*(unsigned)(draw.indices ? draw.indexCount : draw.vertexCount)/3;
+        }
+        if (figures.instances) {
+            [shadow setRenderPipelineState:figureShadowPipe];
+            issueFigures(shadow,layers);
+            metrics.shadowDraws++;
+            metrics.shadowTriangles+=layers*metrics.figureTriangles;
         }
         if (!plantRanges.empty()) {
             [shadow setRenderPipelineState:meadowShadowPipe];
@@ -1222,15 +1268,18 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass, FigurePass, FigureShadowPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
-    const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
-    const char *vn = pass == CrossingPass ? "crossingV" :
+    const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass || pass == FigureShadowPass;
+    const char *vn = pass == FigurePass ? "figureV" :
+                     pass == FigureShadowPass ? (layeredShadows ? "figureLayersV" : "figureDepthV") :
+                     pass == CrossingPass ? "crossingV" :
                      pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ImpressionPass ? "impressionV" : pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == CrossingPass ? "crossingF" :
+    const char *fn = pass == FigurePass ? "figureF" :
+                     pass == CrossingPass ? "crossingF" :
                      pass == FabricPass ? "garmentF" : pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
                      pass == ImpressionPass ? "impressionF" : pass == ParticlePass ? "particleF" : pass == StudioPass ? "studioF" :
                      pass == ShelterPass ? "shelterF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
@@ -1286,7 +1335,8 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
             vd.layouts[0].stride = 16;
         }
     }
-    if (pass != ParticlePass && pass != ImpressionPass && pass != SkyPass) d.vertexDescriptor = vd;
+    if (pass != ParticlePass && pass != ImpressionPass && pass != SkyPass &&
+        pass != FigurePass && pass != FigureShadowPass) d.vertexDescriptor = vd;
     NSError *err = nil;
     id<MTLRenderPipelineState> ps = [dev newRenderPipelineStateWithDescriptor:d error:&err];
     if (!ps)
@@ -1780,6 +1830,43 @@ void dfMetalDrawCrossing(const void *corners,unsigned count) {
     drawPrepared(K_WORLD,vb,offset,count,nil,0,0,CrossingPass);
 }
 
+void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigurePose *poses,
+                        unsigned rigs,unsigned triangles,unsigned fading) {
+    if (!count) return;
+    if (!gUseProg || gProg[gUseProg].kind!=K_WORLD || gBlend || !figureStore || figures.instances) {
+        fail("Invalid actor draw");
+        return;
+    }
+    if (!enc) startEncoder(NO,NO,YES);
+    if (!enc) return;
+    size_t poseBytes=rigs*sizeof *poses, blockBytes=count*sizeof *blocks;
+    size_t offset;
+    id<MTLBuffer> buffer=reserveBytes(poseBytes+blockBytes,&offset);
+    if (!buffer) return;
+    memcpy((uint8_t *)buffer.contents+offset,poses,poseBytes);
+    memcpy((uint8_t *)buffer.contents+offset+poseBytes,blocks,blockBytes);
+    figures={buffer,offset+poseBytes,offset,count};
+    U u=gProg[gUseProg].u;
+    u.fb[2]=gCurFbo!=0;
+    u.mode[0]=frameLight.sun.x;
+    u.mode[1]=frameLight.sun.y;
+    u.mode[2]=frameLight.sun.z;
+    u.mode[3]=frameLight.detail.x;
+    [enc setRenderPipelineState:figurePipe];
+    [enc setDepthStencilState:dsLessW];
+    [enc setVertexBytes:&u length:sizeof u atIndex:1];
+    [enc setFragmentTexture:yarn atIndex:3];
+    [enc setFragmentSamplerState:materialSampler atIndex:3];
+    issueFigures(enc,1);
+    metrics.figureRigs=rigs;
+    metrics.figureTriangles=triangles;
+    metrics.figureStoreKiB=(unsigned)(figureStore.length/1024);
+    metrics.figureUploadBytes=(unsigned)(poseBytes+blockBytes);
+    metrics.triangles+=triangles;
+    metrics.crossingTriangles+=fading;
+    metrics.draws++;
+}
+
 void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count) {
     if (!count) return;
     if (!gUseProg || gProg[gUseProg].kind!=K_WORLD || gBlend || count%3) {
@@ -1948,10 +2035,12 @@ int dfGLInit(void) {
     studioPipe = makePipeline(K_QUAD,0,StudioPass);
     crossingPipe = makePipeline(K_WORLD,0,CrossingPass);
     fabricPipe = makePipeline(K_WORLD,0,FabricPass);
+    figurePipe = makePipeline(K_WORLD,0,FigurePass);
+    figureShadowPipe = makePipeline(K_WORLD,0,FigureShadowPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
-    if (!shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !crossingPipe || !meadowPipe ||
+    if (!figurePipe || !figureShadowPipe || !shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !crossingPipe || !meadowPipe ||
         !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
@@ -2019,6 +2108,11 @@ void dfGLShutdown(void) {
     [crossingPipe release]; crossingPipe = nil;
     [fabricPipe release]; fabricPipe = nil;
     [skyPipe release]; skyPipe = nil;
+    dfFigureReset();
+    [figureStore release]; figureStore=nil;
+    figures={}; storedPoints=0;
+    [figurePipe release]; figurePipe=nil;
+    [figureShadowPipe release]; figureShadowPipe=nil;
     [meadowPipe release]; meadowPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;
     plantRanges.clear();

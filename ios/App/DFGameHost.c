@@ -31,7 +31,8 @@ int dfHostProfile(const char *path) {
     fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
           "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,"
           "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples,local_lights,particles,shadow_levels,plants,plant_draws,precipitation,"
-          "audio_active,audio_stereo,audio_starts,audio_errors,audio_long_gaps,audio_gap_us,audio_mix_us\n", profile);
+          "audio_active,audio_stereo,audio_starts,audio_errors,audio_long_gaps,audio_gap_us,audio_mix_us,"
+          "rigs,actor_triangles,mesh_kib,rig_bytes\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -540,7 +541,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         DFAudioMetrics audio = dfAudioMetrics();
         DFMetalMetrics m = dfMetalMetrics();
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -549,7 +550,8 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 m.displaySeconds, m.displayDelayMs,
                 (unsigned long long)dfAudioSamples(), m.localLights, m.particles, m.shadowLevels, m.plants, m.plantDraws, m.precipitation,
                 (unsigned long long)audio.audible,(unsigned long long)audio.stereo,
-                audio.starts,audio.failures,audio.longGaps,audio.maxGapUS,audio.maxMixUS);
+                audio.starts,audio.failures,audio.longGaps,audio.maxGapUS,audio.maxMixUS,
+                m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

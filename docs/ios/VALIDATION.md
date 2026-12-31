@@ -764,3 +764,17 @@ save request. The quilt and another-dawn pilots passed 2,709 screens
 and 8,263 action probes at Duo point scale. The Duo simulator selected
 Vico and Pip by touch, changed sides and continued to the notice board.
 That journey passed in 103.299 seconds.
+
+## Curved Metal meshes
+
+* `MTL_DEBUG_LAYER=1 tools/ios/check.sh` passed with 20 outfits at four
+  qualities. High and Ultra character peaks on the outfit screen were
+  12,986 and 15,967 triangles. All batched previews stayed below three
+  uploaded pose and batch bytes per subdivided triangle.
+* `tools/ios/check-motion.sh` with Metal validation compared eight pairs
+  at 60 and 120 Hz. All 1,183 shared samples matched in state, camera and
+  raw image. Separate and layered shadows matched exactly on 39,809,448
+  pixels in 14 rooms and indoor scenes.
+* [Performance](PERFORMANCE.md) compares 25 High and Ultra views before
+  and after the change. [Gallery](gallery/README.md) includes Talla, Ivi,
+  the hound warning and a traveler carrying the Ash bow.

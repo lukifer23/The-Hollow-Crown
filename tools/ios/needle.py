@@ -1,4 +1,4 @@
-"""Tileable herringbone wool and saddle leather, two linear channels."""
+"""Tileable wool, leather, combed fibers and scales in four linear channels."""
 
 from math import cos, floor, pi, sin
 from pathlib import Path
@@ -32,6 +32,10 @@ def weave():
     nap = noise_field(rng, 128)
     warp = [rng.uniform(-12, 12) for _ in range(64)]
     weft = [rng.uniform(-12, 12) for _ in range(64)]
+    # The fibers follow a slow warp around the tail and forehead. This
+    # noise repeats over the full tile, including the offset of each row.
+    comb = noise_field(rng, 6)
+    strands = [rng.uniform(-40, 40) for _ in range(SIDE)]
     tile = bytearray()
     for y in range(SIDE):
         for x in range(SIDE):
@@ -49,7 +53,24 @@ def weave():
             wool = 128 + 50 * yarn + tone + 14 * tint + 12 * thread + 14 * fleck
             hide = 135 + 20 * tint + 22 * thread + 33 * fleck - 48 * abs(thread) ** 7
             hide -= 45 * max(0, 1 - abs(thread) * 7)
-            tile.extend((sample(wool), sample(hide)))
+            flow = x + 6*comb(x, y) + 1.5*sin(4*pi*y/SIDE) + tint*2
+            u = floor(flow)
+            fiber = strands[u % SIDE] + (flow-u)*(strands[(u+1) % SIDE]-strands[u % SIDE])
+            bundle = cos(pi*flow/8)
+            lock = 128 + fiber*1.7 + 23*bundle + 24*cos(pi*flow/32) + 16*fleck
+            # Each row of plated scales overlaps half the previous one.
+            axis = y + 2*thread
+            row = floor(axis/16)
+            dx = (x + 16*(row & 1)) % 32 / 16 - 1
+            dy = axis/16-row
+            lip = dy - .86 + .42*dx*dx
+            if lip>0:
+                dx += 1 if dx<0 else -1
+                dy -= 1
+                lip = dy - .86 + .42*dx*dx
+            shell = 119 + 40*(dy+.5*dx) + 13*tint + 10*fleck
+            shell += 48*max(0, 1-abs(lip+.16)*7) - 80*max(0, 1-abs(lip)*8)
+            tile.extend((sample(wool), sample(hide), sample(lock), sample(shell)))
     return tile
 
 

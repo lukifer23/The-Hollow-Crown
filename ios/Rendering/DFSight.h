@@ -1,7 +1,7 @@
 #pragma once
 #include "render.h"
 
-typedef struct { int first, panel, face, level; } DFSight;
+typedef struct { int first, panel, face, level, figure; } DFSight;
 DFSight dfSightBegin(const Game *g,V top,float halfWidth);
 void dfSightEnd(DFSight sight);
 int dfSightSubmit(void);

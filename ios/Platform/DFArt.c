@@ -105,7 +105,7 @@ int artLoad(const char *dir) {
             (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
             (b->slot == &worldPaper && want != dfASTCBytes(DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
-            (b->slot == &yarnSurface && want != DF_YARN_EDGE * DF_YARN_EDGE * 2) ||
+            (b->slot == &yarnSurface && want != DF_YARN_EDGE * DF_YARN_EDGE * 4) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
             (b->slot == &windowView && want != dfASTCBytes(DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
                                                           DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4)) ||

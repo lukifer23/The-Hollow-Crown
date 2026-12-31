@@ -332,3 +332,24 @@ rooms grew from 2,407 to 2,890 KiB. The new shader has a separate Metal
 pipeline so open country and water never evaluate the window code.
 The p95 measurements include normal Mac scheduling variance. Repeat
 this comparison on the phone to establish the cost on its GPU.
+
+## Nearby people and creatures
+
+Offscreen Metal, same 25 saved views per quality, 80 warm frames per
+view before the rig pass and 90 after. Timings here are Mac GPU times.
+The table isolates `trail/goldroad`. Uploads cover frame geometry.
+The cost of populating the mesh cache falls on first use.
+
+| World | Triangles | Draws | Bytes per frame | CPU median ms | GPU median ms | GPU p95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| High 2034 × 1398 before | 39,374 | 65 | 371,940 | 0.111 | 1.198 | 1.311 |
+| High after | 48,710 | 66 | 295,532 | 0.105 | 1.219 | 1.331 |
+| Ultra 2288 × 1573 before | 43,514 | 65 | 461,380 | 0.150 | 1.542 | 1.753 |
+| Ultra after | 52,850 | 66 | 384,972 | 0.144 | 1.576 | 1.806 |
+
+Across the 25 views the largest GPU p95 rose from 1.578 to 1.664 ms
+on High and 2.110 to 2.151 ms on Ultra. Peak Metal storage grew by
+2,736 KiB at either quality. A Release trace with `DF_PROFILE=1` now
+reports `rigs`, `actor_triangles`, `mesh_kib` and `rig_bytes` for
+this batch. Use these counters to investigate first encounters or
+crowded views on the phone. They exclude separately drawn equipment.

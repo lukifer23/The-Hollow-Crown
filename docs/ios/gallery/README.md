@@ -306,3 +306,16 @@ images show Closer and Stops on the compact simulator.
 | Duo simulator | Metal replay with eleven heard stories |
 |---|---|
 | [![Vico](sim-duo-quilt-stories.jpg)](sim-duo-quilt-stories.jpg) | [![Fen](metal-fens-quilt.jpg)](metal-fens-quilt.jpg) |
+
+## Nearby people and creatures
+
+High on the offscreen Mac Metal renderer. These four 2034 × 1398
+captures from the original journeys are scaled to 1552 pixels wide.
+The people and creatures use the curved Metal meshes and the traveler
+keeps the animated cloak and separate leather case.
+
+| Talla by the forge | Ivi at the village gate |
+|---|---|
+| [![Talla](metal-smith-hair.jpg)](metal-smith-hair.jpg) | [![Ivi](metal-copper-comb.jpg)](metal-copper-comb.jpg) |
+| Hound about to lunge | Traveler on the road |
+| [![Hound](metal-hound-lunge.jpg)](metal-hound-lunge.jpg) | [![Traveler](metal-cape-and-case.jpg)](metal-cape-and-case.jpg) |
