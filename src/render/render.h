@@ -319,6 +319,9 @@ bool blocksView(const Game *g, V top, float halfWidth);
 // Scratch arrays have space for n elements each. Zero requests unindexed submission.
 int packRoom(const Vertex *input, int n, Vertex *out, uint16_t *order);
 void room(int area);
+float airEnds(void);
+int leftCount(void); // See leftbehind.c
+int leftAt(int i, int *wall, float *along);
 void imprint(const Game *g, V at, float angle, int role, float phase, float step, float point);
 void glassRoom(const Game *g);
 bool glassView(const Game *g);

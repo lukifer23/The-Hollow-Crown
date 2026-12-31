@@ -719,6 +719,7 @@ static void aim(GLuint id, V from, float s, float c, float sp, float cp, float s
 static float murk; // How much closer the weather brings it
 static Color hazed;  // And its colour, for the sky behind
 static float hazeStarts; // Nothing nearer than this has any
+float airEnds(void) { return 4 * hazeStarts; } // Further off than this you see only air
 static void hazeOver(GLuint id, float r, float g, float b, float solid) {
     solid *= 1 - murk;
     hazeStarts = .25f * solid;
@@ -1070,7 +1071,7 @@ static void lens(GLuint id, int a) {
         return;
     }
     if (a == CRYPT) {
-        hazeOver(id, .05f, .09f, .14f, 38);
+        hazeOver(id, .07f, .12f, .18f, 48);
         return;
     }
     if (a == CHOIR) {

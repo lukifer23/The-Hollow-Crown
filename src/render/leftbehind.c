@@ -316,8 +316,14 @@ static const struct {
 } left[] = {
 #include "leftbehind.inc"
 };
-int leftCount(void) { return COUNT(left); }
-int leftAt(int i, int *wall, float *along) { return *wall = left[i].wall, *along = left[i].along, left[i].area; }
+int leftCount(void) {
+    return COUNT(left);
+}
+int leftAt(int i, int *wall, float *along) {
+    *wall = left[i].wall;
+    *along = left[i].along;
+    return left[i].area;
+}
 
 void leftBehind(int area) {
     const Place *p = places + area;

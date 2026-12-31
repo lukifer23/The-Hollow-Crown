@@ -18,6 +18,7 @@ static int setting(const char *name) {
     return s ? atoi(s) : 0;
 }
 static bool blue, drawn;
+static float air; // How far you can see in here
 static int views, hidden, close; // Close is under 1.2 m, where the game stops drawing them
 
 void __wrap_hud(Game *g) { (void)g; }
@@ -42,6 +43,7 @@ static int coat(Game *g) {
         blue = pass;
         if (!__real_frame(g))
             abort();
+        air = airEnds();
         ReadPixels(0, 0, PICTURE_W, PICTURE_H, GL_RGBA, GL_UNSIGNED_BYTE, pass ? b : a);
     }
     if (!drawn) // With the lens at their shoulder you look past them, on purpose.
@@ -162,15 +164,50 @@ static void walk(int res, int area, int spots, unsigned *r) {
         around(res, area, x, z, chance(r) * PI / 4);
     }
 }
+// What was left in the ruins stands by a wall. It can't be in a doorway, on top
+// of anything you use or where a pillar already is, and there's room for each.
+static void remains(void) {
+    int bad = 0;
+    for (int i = 0; i < leftCount(); i++) {
+        int wall, other;
+        float u, v;
+        const int a = leftAt(i, &wall, &u);
+        const Place *p = places + a;
+        const bool side = wall < 2;
+        const float sign = wall == 1 || wall == 3 ? -1 : 1, half = side ? p->depth : p->width;
+        const float reach = sign * (side ? p->width : p->depth);
+        bool wrong = fabsf(u) > half - 1;
+        for (int k = 0; k < SITES; k++)
+            if (sites[k].area == a) {
+                const float along = side ? sites[k].z : sites[k].x, out = side ? sites[k].x : sites[k].z;
+                wrong |= fabsf(along - u) < 1.6f && fabsf(out - reach) < 2;
+            }
+        for (int k = -2; k <= 2; k++) {
+            const float along = u + .45f * k, out = reach - sign * .9f;
+            wrong |= solid(a, side ? out : along, side ? along : out, .3f);
+        }
+        for (int k = 0; k < i; k++)
+            wrong |= leftAt(k, &other, &v) == a && other == wall && fabsf(u - v) < 2.3f;
+        if (wrong)
+            printf("LEFT %d %d %.2f %s\n", a, wall, u, p->name);
+        bad += wrong;
+    }
+    printf("RUINS %d %d\n", leftCount(), bad);
+}
 bool __wrap_frame(Game *start) {
     int parts = setting("PARTS"), spots = setting("SPOTS");
     unsigned r = setting("SEED") * 2654435761u + setting("PART");
+    if (!setting("PART"))
+        remains();
     for (int area = setting("PART"); area < AREAS; area += parts) {
         if (getenv("ONLY") && setting("ONLY") != area)
             continue;
         views = hidden = close = 0;
+        air = 0;
         walk(start->opt.res, area, spots, &r);
         printf("AREA %d %d %d %d %s\n", area, views, hidden, close, places[area].name);
+        if (places[area].underground && air > 0)
+            printf("AIR %d %.0f %.0f %s\n", area, air, 2 * fmaxf(places[area].width, places[area].depth), places[area].name);
         fflush(stdout);
     }
     exit(0);
