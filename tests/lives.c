@@ -343,8 +343,14 @@ static void live(int ticks) {
         const Task *t = goal(&g);
         int want = t ? t->site : -1;
         times = want == same ? times + 1 : 0, same = want;
-        if (times > 9) // It's too hard. Something else, then
+        if (times > 9) { // It's too hard. Something else, then
+            if (getenv("HARD"))
+                printf("hard\t%d\t%s\t%s\t%s\t%s\n", g.p.tracked, questTitle(g.p.tracked), t ? t->goal : "-", places[g.p.area].name, hintFor(&g, g.p.tracked));
+            if (g.p.area == KITE_SEA) // The screen says how to get down
+                for (int i = 0; i < 90 && g.p.area == KITE_SEA; i++)
+                    press((Cmd){.held = DOWN});
             anotherStory(), times = 0;
+        }
         else if (what < me->follow)
             followIt();
         else if (what < me->follow + me->roam)

@@ -455,7 +455,7 @@ static void hudPlay(Game *g) {
             label(-320, 411, 0, GOLD, "A   Look     L1 + stick click   Grow");
         else if (friend) {
             label(88, 411, 0, GOLD, "A   %s", action);
-            label(406, 411, 0, TEAL, "L1 + A    Stories");
+            label(406, 411, 0, !g->pin && p.tracked == Q_QUILT ? GOLD : TEAL, "L1 + A    Stories");
         } else
             label(-320, 411, 0, GOLD, g->tern.call ? "%s" : "A   %s", action);
     } else if (nearbyPlace(g)>=0) {
@@ -936,15 +936,26 @@ void hud(Game *g) {
         }
         icon(41, 302, 28, I_SUN, GOLD);
         label(80, 298, 1, GOLD, "%s", talkHeading(g));
-        if (canDiscuss(&p, g->dialog))
-            label(450, 303, 0, TEAL, "R1   Questions");
+        // The arrow led here for a story or a question, and A only says hello
+        const Task *sent = g->pin ? NULL : questStep(g, p.tracked);
+        const bool cameFor = sent && sent->site == g->dialog;
+        if (canDiscuss(&p, g->dialog)) {
+            const bool ask = cameFor && (p.tracked == Q_TABLE || p.tracked == Q_BASKET);
+            label(450, 303, 0, ask ? GOLD : TEAL, "R1   Questions");
+            if (ask)
+                rect(450, 327, textWidth("R1   Questions", 0), 2, GOLD, 255);
+        }
         paragraph(g->msg, 40, 344, 560, CREAM);
         if (g->dialog == FOX_PERCH && p.skyInk) {
             icon(396, 302, 27, I_CHECK, TEAL);
             label(429, 303, 0, TEAL, "Quest complete");
             label(43, 444, 0, TEAL, "X   Quest list");
-        } else if (memoryIndex(g->dialog) >= 0)
-            label(43, 444, 0, TEAL, "X   Stories");
+        } else if (memoryIndex(g->dialog) >= 0) {
+            const bool story = cameFor && p.tracked == Q_QUILT;
+            label(43, 444, 0, story ? GOLD : TEAL, "X   Stories");
+            if (story)
+                rect(43, 468, textWidth("X   Stories", 0), 2, GOLD, 255);
+        }
         if (skyPass(g))
             label(200, 444, 0, TEAL,
                   p.area == HOURWELL      ? "Y  Send forever       A  Leave"

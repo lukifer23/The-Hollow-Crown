@@ -42,6 +42,8 @@ void skyHUD(const Game *g) {
     }
     rect(12, 55, 139, 31, INK, 184);
     label(20, 58, 0, CREAM, "Height  %dm", (int)f->altitude);
+    rect(12, 90, 187, 31, INK, 184);
+    label(20, 93, 0, CREAM, "Hold Down   Home");
     if (g->saved) {
         rect(505, 379, 123, 35, INK, 214);
         label(-565, 385, 0, TEAL, "Saved");

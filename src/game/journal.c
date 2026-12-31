@@ -524,14 +524,15 @@ const Task *goal(const Game *g) {
 }
 // Some rooms answer every story with the job that's waiting in there. Then
 // the hint has to be about that job too, whichever page is open.
-static const char *roomHint(const Save *p, const Task *t, int quest) {
+static const char *roomHint(const Game *g, const Task *t, int quest) {
+    const Save *p = &g->p;
     const Chapter *own = chapter(p, quest);
     if (t->site < 0 || (own && own->task.site == t->site))
         return NULL;
     for (int id = 0; id < QUEST_COUNT; id++) {
         const Chapter *c = id == quest || completed(p, id) ? NULL : chapter(p, id);
         if (c && c->task.site == t->site && !strcmp(c->task.goal, t->goal))
-            return c->hint;
+            return hintFor(g, id);
     }
     return NULL;
 }
@@ -589,7 +590,7 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
-    const char *room = roomHint(p, q, quest);
+    const char *room = roomHint(g, q, quest);
     if (room)
         return room;
     if (rowing(g))

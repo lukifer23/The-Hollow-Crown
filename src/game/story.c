@@ -198,6 +198,21 @@ static const char *isleVisit(Game *g, int i) {
     return yes ? yes : i >= DAY_OUT ? heardVisit(g, i) : i >= DARK_GAP ? skyfulVisit(g, i) : i >= UM_POT ? umVisit(g, i) : i >= TOPSY_POT ? topsyVisit(g, i) : i >= PLAY_POT ? playVisit(g, i) : i >= SEA_POT ? seaVisit(g, i) : teapotVisit(g, i);
 }
 
+// Somebody waiting for you to do a thing will say so. Ask again, and they'll
+// talk about whatever else there is. After that they may say it again.
+static bool saidIt(Game *g, int who, const char *line) {
+    if (!line)
+        return true;
+    unsigned k = 2166136261u ^ (unsigned)who;
+    for (const char *c = line; *c; c++)
+        k = (k ^ (unsigned char)*c) * 16777619u;
+    if (g->told == k) {
+        g->told = 0;
+        return true;
+    }
+    g->told = k;
+    return false;
+}
 void interact(Game *g, int i) {
     Save *p = &g->p;
     if (i >= GILT_KID && i <= HIGH_CALL) {
@@ -257,8 +272,10 @@ void interact(Game *g, int i) {
     sayHello(g, i);
     g->wild.ivi = IVI_CHAT;
     const char *latest = NULL;
-    for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) // The post first. It's waited three hundred years
-        latest = laterStory(id)->ask(g, i);
+    for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) { // The post first. It's waited three hundred years
+        const char *line = laterStory(id)->ask(g, i);
+        latest = saidIt(g, i, line) ? NULL : line;
+    }
     if (!latest)
         latest = tellLamp(g, i);
     if (!latest)

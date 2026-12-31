@@ -258,6 +258,7 @@ void skyMenu(Game *g, Cmd c) {
     }
     if (!(p->sent & (1 << l->to))) {
         p->sent |= 1 << l->to;
+        f->aimless = 0;
         gainExperience(p, 12);
         train(g, EXPLORING, 3);
         f->goal = nextStop(p);

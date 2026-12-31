@@ -2019,6 +2019,7 @@ typedef struct {
     int battery;
     // Shown only while the just-opened conversation owns the screen.
     struct { int xp, coins; bool purseFull, listCoin; } receipt;
+    unsigned told; // What the last person said, so they don't only say that
     char msg[160], later[160]; // And one that's waiting for somebody to finish talking
 } Game;
 

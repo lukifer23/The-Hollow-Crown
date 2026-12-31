@@ -77,6 +77,19 @@ const char *tellTune(Game *g, int site) {
         return NULL;
     for (int k = 0; k < TUNE_KINDS; k++)
         if (bandTunes[k].teacher == site && !tuneKnown(p, k)) {
+            // Turn and turn about with whatever else they've got to say, or
+            // nobody could finish a story with them before learning the tune.
+            // If a story sent you, that goes first.
+            if (g->band.heard == 1 + site) {
+                g->band.heard = 0;
+                return NULL;
+            }
+            const Task *t = g->pin ? NULL : questStep(g, p->tracked);
+            if (t && t->site == site && g->band.heard != -1 - site) {
+                g->band.heard = -1 - site;
+                return NULL;
+            }
+            g->band.heard = 1 + site;
             g->band.lesson = k + 1; // Once you've read it. See bandTick.
             g->sound = CHIME;
             return bandTunes[k].asks;

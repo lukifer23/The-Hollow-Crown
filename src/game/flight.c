@@ -183,5 +183,11 @@ void skyStep(Game *g, Cmd c) {
         return;
     }
     steer(g, c);
+    int had = g->p.feathers;
     hearFeather(g);
+    // Nobody has to remember what was said before they took off
+    if (g->p.feathers != had)
+        f->aimless = 0;
+    else if (++f->aimless % RIME_ASKS == 0)
+        note(g, "Rime   /   Hold Down, and I'll take us home");
 }

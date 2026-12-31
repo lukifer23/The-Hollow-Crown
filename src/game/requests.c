@@ -328,7 +328,7 @@ const Task *localTask(const Game *g, int quest) {
     if (quest == Q_WORKS && outside(p->area))
         return roadTo(p->area, FIELD);
     if (p->area == KITE_SEA) {
-        static const Task descend = {0, -1, "Return to the White Spine"};
+        static const Task descend = {0, -1, "Hold Down   Take Rime home"};
         return quest == Q_SKY ? &c->task : &descend;
     }
     if (p->area == LEDGER || (outside(p->area) && quest == Q_LEDGER))

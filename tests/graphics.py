@@ -5081,7 +5081,7 @@ def check_lamps(west, east, guests, trip):
     # Both saved signs show up on the actual roadside, with a clear
     # driver, traveler and doorway after stepping off or reloading.
     least(west, "byMarn", (224, 143, 334, 166), rose_floor, 860)
-    least(west, "hettiesTurn", (256, 157, 307, 189), garnet, 153)
+    least(west, "hettiesTurn", (308, 160, 342, 197), garnet, 153)
     least(west, "holdingLight", (251, 78, 374, 208), tin_light, 4400)
     least(west, "holdingLight", (140, 170, 181, 249), new_metal, 430)
     least(west, "glowHome", (181, 262, 330, 397), garnet, 7240)
