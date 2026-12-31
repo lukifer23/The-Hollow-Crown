@@ -619,7 +619,7 @@ void tideCaves(void) {
     float w = places[TIDE_CAVES].width, d = places[TIDE_CAVES].depth;
     box3(0, -.4f, 0, w, .37f, d, CAVEDARK);
     flagstones(w, d, 1.7f, 0x7f9a94, 141, 99, 99);
-    cavern(w, d, 7.6f, CAVEROCK, 0x2f4f5e, 151);
+    cavern(TIDE_CAVES, w, d, 7.6f, CAVEROCK, 0x2f4f5e, 151);
     Face back=inside(NORTH_WALL,w,d);
     tidalArch(&back);
     for (int i = 0; i < caveWallCount; i++) {

@@ -603,6 +603,11 @@ def landscape(book, evidence, walking):
     return dict(areas=details, access=classes, fronts=fronts, directions=roadsides(book))
 
 
+# How far a place has got. "open" is only listed. "reviewed" was looked at by itself,
+# "sampled" in passing. Accepted, deferred and waiting have to say why.
+LOOKED = ("sampled", "reviewed", "revised", "accepted", "deferred", "waiting")
+
+
 def inspect_places(book, rows, area_records, evidence):
     """Associate a review with a compiled identity, never just a row number."""
     by_place = {}
@@ -611,7 +616,7 @@ def inspect_places(book, rows, area_records, evidence):
         i = int(key)
         require(0 <= i < len(area_records) and key not in by_place and
                 book["areas"][i]["name"] == title, "Unrecognized or repeated place", line)
-        require(owner in ("IV.c", "IX.d", "V.h") and status in ("open", "sampled", "revised")
+        require(owner in ("IV.c", "IX.d", "V.h") and status in ("open", "working", *LOOKED)
                 and finding.strip() and (finding == "-") == (status == "open"),
                 "Missing disposition", line)
         by_place[key] = dict(owner=owner, status=status, finding=None if status == "open" else finding)

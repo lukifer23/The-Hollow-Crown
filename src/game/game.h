@@ -1637,7 +1637,7 @@ typedef struct {
     float axes[6];
 } PadState;
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen, aside;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -3716,6 +3716,7 @@ bool onLoftShelf(const Save *p, int k);
 bool validCottage(const Save *p);
 void cottageMorning(Save *p);
 bool cottageOpen(const Save *p, int site);
+bool sunroomBlocks(const Save *p, float x, float z, float r);
 bool cottageBlocks(const Save *p, float x, float z, float r);
 const char *cottageVisit(Game *g, int site);
 int cottageRows(const Save *p);

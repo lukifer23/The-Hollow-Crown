@@ -133,7 +133,7 @@ void mineScene(const Game *g);
 void oldWorkings(void);
 void workingsScene(const Game *g);
 void colossusSeated(V pos, float yaw, float t);
-void cavern(float w, float d, float high, Color stone, Color roof, int seed);
+void cavern(int area, float w, float d, float high, Color stone, Color roof, int seed);
 void flagstones(float w, float d, float size, Color c, int seed, float gap0, float gap1);
 void boulder(float x, float y, float z, float r, float h, Color c, int seed);
 void steam(float x, float y, float z, float t, float r);

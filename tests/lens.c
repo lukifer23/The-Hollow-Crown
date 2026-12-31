@@ -5,6 +5,7 @@
 #include "everywhere.h"
 #include "gl.h"
 #include "rig.h"
+#include "standing.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -12,8 +13,12 @@ bool __real_frame(Game *g);
 void __real_traveler(const Game *g, V feet, float angle);
 
 enum { PICTURE_W = 640, PICTURE_H = 480, HIDDEN = 1100, SIDE = 121 };
+static int setting(const char *name) {
+    const char *s = getenv(name);
+    return s ? atoi(s) : 0;
+}
 static bool blue, drawn;
-static int views, hidden;
+static int views, hidden, close; // Close is under 1.2 m, where the game stops drawing them
 
 void __wrap_hud(Game *g) { (void)g; }
 void __wrap_traveler(const Game *g, V feet, float angle) {
@@ -72,6 +77,8 @@ static void around(int res, int area, float x, float z, float turn) {
         return;
     Save p = everywhere;
     p.area = area;
+    if (setting("LEARN")) // What isn't built yet can't be in anybody's way
+        p.cottage = 0;
     p.x = x;
     p.z = z;
     p.bells = FIRST_BELLS;
@@ -84,11 +91,14 @@ static void around(int res, int area, float x, float z, float turn) {
     g.p.z = z;
     g.poseTime = 300;
     g.notice = 0;
+    if (otherOccupants(&g, area, x, z, .32f)) // Built, parked or standing there in this save
+        return;
     for (int t = 0; t < 8; t++) {
         g.tick = 2000;
         g.p.yaw = g.face = t * PI / 4 + turn;
         updateCamera(&g, true);
         views++;
+        close += g.view.arm < 1.2f;
         if (g.view.arm < 1.2f || coat(&g) >= HIDDEN) // Their back's to a wall
             continue;
         g.tick += 3170; // People move along. Pillars don't.
@@ -152,17 +162,15 @@ static void walk(int res, int area, int spots, unsigned *r) {
         around(res, area, x, z, chance(r) * PI / 4);
     }
 }
-static int setting(const char *name) {
-    const char *s = getenv(name);
-    return s ? atoi(s) : 0;
-}
 bool __wrap_frame(Game *start) {
     int parts = setting("PARTS"), spots = setting("SPOTS");
     unsigned r = setting("SEED") * 2654435761u + setting("PART");
     for (int area = setting("PART"); area < AREAS; area += parts) {
-        views = hidden = 0;
+        if (getenv("ONLY") && setting("ONLY") != area)
+            continue;
+        views = hidden = close = 0;
         walk(start->opt.res, area, spots, &r);
-        printf("AREA %d %d %d %s\n", area, views, hidden, places[area].name);
+        printf("AREA %d %d %d %d %s\n", area, views, hidden, close, places[area].name);
         fflush(stdout);
     }
     exit(0);

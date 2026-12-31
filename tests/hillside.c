@@ -479,6 +479,19 @@ void hillsideChecks(void) {
     assert(!cottageBlocks(&wet, sites[POND_LINE].x, sites[POND_LINE].z, .3f) && !solid(FIELD, sites[POND_LINE].x, sites[POND_LINE].z, .3f));
     wet.cottage = 0;
     assert(!cottageBlocks(&wet, POND_X, POND_Z, .3f));
+    // The lens stays out of the glass once there's glass, and has the garden to itself before
+    Game out = g;
+    out.p.area = FIELD;
+    out.p.x = SUNROOM_X + SUNROOM_WIDE + 1.1f;
+    out.p.z = SUNROOM_Z;
+    out.p.yaw = out.face = PI / 2;
+    updateCamera(&out, true);
+    float near = out.view.arm;
+    assert(near > .3f); // Really in the yard, with some room behind
+    assert(out.view.x > SUNROOM_X + SUNROOM_WIDE && !sunroomBlocks(&out.p, out.view.x, out.view.z, .2f));
+    out.p.cottage = 0;
+    updateCamera(&out, true);
+    assert(out.view.arm > near + .3f);
     // Up the ladder, along the hooks, and down again
     face(1.75f, 2.3f, ATTIC_LADDER);
     press(A);

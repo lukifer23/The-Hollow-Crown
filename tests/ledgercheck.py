@@ -256,7 +256,7 @@ def check_doors(report):
     for pair, row in zip(pairs, source["doors"], strict=True):
         a, b = pair["outer"], pair["inner"]
         assert pair["enter"] and pair["leave"], row
-        assert rooms[b]["review"]["status"] in ("sampled", "revised") or row["kind"] == "post"
+        assert rooms[b]["review"]["status"] in ledger.LOOKED or row["kind"] == "post"
         assert int(row["id"]) in report["areas"][a]["doors"]
         assert int(row["id"]) in report["areas"][b]["exits"]
         # Hop Hill -> office -> Old Post Road is a through journey.
@@ -319,7 +319,7 @@ def check_underways(report):
     parts[1] = "0"
     rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
     for group in report["underways"].values():
-        assert all(places[i]["review"]["status"] in ("sampled", "revised") for i in group["rooms"])
+        assert all(places[i]["review"]["status"] in ledger.LOOKED for i in group["rooms"])
         assert set(group["checks"]) <= set(report["journeys"]), group
     # The same two interactions can serve more than one floor. A
     # different recording, or arriving by bell, cannot supply the return.

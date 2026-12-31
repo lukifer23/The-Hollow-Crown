@@ -20,7 +20,8 @@ PARTS = 4
 
 def sweep(probe, seed, spots):
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy",
-               SEED=str(seed), SPOTS=str(spots), PARTS=str(PARTS))
+               SEED=str(seed), SPOTS=str(spots), PARTS=str(PARTS),
+               LEARN=str(int("--learn" in sys.argv)))
     found, places = [], {}
     with tempfile.TemporaryDirectory() as home:
         jobs = [subprocess.Popen(
@@ -29,11 +30,11 @@ def sweep(probe, seed, spots):
             for i in range(PARTS)]
         for job in jobs:
             for line in job.communicate()[0].splitlines():
-                f = line.split(maxsplit=4) if line.startswith("AREA") else line.split()
+                f = line.split(maxsplit=5) if line.startswith("AREA") else line.split()
                 if line.startswith("HID "):
                     found.append((int(f[1]), *map(float, f[2:])))
                 elif line.startswith("AREA "):
-                    places[int(f[1])] = (int(f[2]), int(f[3]), f[4])
+                    places[int(f[1])] = (int(f[2]), int(f[3]), int(f[4]), f[5])
             assert job.returncode == 0, f"The sweep stopped early, {job.returncode}"
     return found, places
 
@@ -59,9 +60,10 @@ def learn(found):
 
 if __name__ == "__main__":
     found, places = sweep(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
-    seen = sum(v for v, _, _ in places.values())
-    print(f"{len(found)} hidden of {seen} views in {len(places)} places")
+    seen = sum(p[0] for p in places.values())
+    # A post that pulls the lens in too far hides them as surely as a pillar. Watch both.
+    print(f"{len(found)} hidden and {sum(p[2] for p in places.values())} too close of {seen} views in {len(places)} places")
     for area, n in collections.Counter(f[0] for f in found).most_common(8):
-        print(f"  {places[area][2]}: {n} of {places[area][0]}")
+        print(f"  {places[area][3]}: {n} of {places[area][0]}")
     if "--learn" in sys.argv:
         learn(found)

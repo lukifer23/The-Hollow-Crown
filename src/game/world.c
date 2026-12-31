@@ -662,10 +662,11 @@ static const Fixture fixtures[] = {
     {WINTER_TABLE, SPEAKING_TABLE, 0, 0, 1.82f, 0, 1.21f},
     {RELAY_ROOM, RED_WRIT, -5.77f, -6.25f, 1.13f, .44f, 1.27f},
     {RELAY_ROOM, STORED_BRICK, 5.74f, -6.13f, 1.24f, .75f, 1.16f},
-    {RELAY_ROOM, WATCH_TEST, 0, .12f, 1.58f, .86f, 1.41f},
+    {RELAY_ROOM, WATCH_TEST, 0, .12f, 1.58f, .86f, 2.4f}, // Up to the little roofs
     {RELAY_ROOM, TWO_KEYS, -5.82f, 7, 1.26f, .48f, 2.23f},
     {HIGH_WALK, -1, -4.8f, -7.41f, .16f, .16f, 5.75f},
     {HIGH_WALK, -1, 4.8f, -7.41f, .16f, .16f, 5.75f},
+    {HIGH_WALK, -1, 0, -13.96f, 2.79f, .41f, 5.09f}, // Behind the door
     {HIGH_WALK, VESKA, 0, 4.88f, .42f, 0, 1.91f},
     {HIGH_WALK, LOFT_LIGHT, -5.36f, 1.63f, .97f, .43f, 1.29f},
     {HIGH_WALK, STEAM_RULE, 5.36f, 1.63f, .97f, .43f, 1.29f},

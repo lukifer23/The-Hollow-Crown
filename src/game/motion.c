@@ -410,6 +410,17 @@ static float porchTurn(const Game *g, float s, float c) {
     return sign * turn * near * clamp((sign * s + .04f) * 7, 0, 1);
 }
 
+// How far the lens can slide along a wall before it touches anything
+static float roomBeside(int area, float x, float z, float u, float v, float eye, float most) {
+    float room = 0;
+    for (float d = .08f; room < most; d += .08f) {
+        float a = x + u * d, b = z + v * d;
+        if (cameraBlocked(area, a, b, eye - surface(area, a, b)) || lensPost(area, a, b, 1.5f))
+            break;
+        room = fminf(d, most);
+    }
+    return room;
+}
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -683,6 +694,9 @@ void updateCamera(Game *g, bool snap) {
     float horizon = -INFINITY;
     bool market = p->area == FIELD && fabsf(p->x - FRUIT_X) < 11 && fabsf(p->z - FRUIT_Z) < 11;
     float limit = wanted;
+    // A pillar found by tools/lens.py shortens the boom, but never so far that
+    // the traveler fades out. That would hide them just as well as the pillar.
+    const float nearest = 1.2f;
     for (int i = 1; i <= 27; i++) {
         float d = wanted * i / 27;
         float x = p->x + dx * d, z = p->z + dz * d;
@@ -692,8 +706,9 @@ void updateCamera(Game *g, bool snap) {
         if (market)
             limit = fminf(limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
         if (cameraBlocked(p->area, x, z, y - h) ||
-            (d > .9f && lensPost(p->area, x, z, y - h)) ||
+            (d > nearest + wanted / 27 && lensPost(p->area, x, z, y - h)) ||
             (p->area == FIELD && y - h < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, y - h))) ||
+            (p->area == FIELD && y - h < 3.2f && sunroomBlocks(p, x, z, .4f)) ||
             (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
             (!outside(p->area) && p->area != TRAINING &&
              y > ((inSkyworks(p->area) || p->area == NIGHT_ROOM) ? vaultRoof(p->area) - .67f
@@ -727,6 +742,23 @@ void updateCamera(Game *g, bool snap) {
     view->widen = snap || g->opt.steady ? wide : view->widen + clamp(wide - view->widen, -.014f, .024f);
     view->x = p->x + dx * target;
     view->z = p->z + dz * target;
+    // Coming through a door there's a wall at their back, and from that close a
+    // head of hair hides the whole room. Step to one side and look past it.
+    float aside = 0;
+    if (!outside(p->area) && !p->riding && !g->fight.conflict && !g->opt.steady && target > .5f)
+        aside = .3f * target * clamp((3 - target) / 1.3f, 0, 1) * (1 - aim);
+    if (aside > .05f) { // The right, unless something's standing there
+        float eye = focus + slope * target;
+        float right = roomBeside(p->area, view->x, view->z, c, -s, eye, aside);
+        float left = right < .6f * aside ? roomBeside(p->area, view->x, view->z, -c, s, eye, aside) : 0;
+        aside = left > right + .1f ? -left : right;
+    }
+    view->aside = snap ? aside : view->aside + clamp(aside - view->aside, -.02f, .02f);
+    // Crossing over, or squeezed by a wall. Never go through it to get there.
+    float hand = view->aside < 0 ? -1 : 1;
+    view->aside = hand * roomBeside(p->area, view->x, view->z, hand * c, -hand * s, focus + slope * target, fabsf(view->aside));
+    view->x += c * view->aside;
+    view->z -= s * view->aside;
     bottom = fmaxf(bottom, surface(p->area, view->x, view->z) + .45f);
     view->y = fmaxf(bottom, focus + slope * target);
 }

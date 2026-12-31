@@ -153,7 +153,7 @@ void hushwater(void) {
     float w = places[UNDERDEEP].width, d = places[UNDERDEEP].depth;
     box3(0, -.4f, 0, w, .37f, d, NIGHTDEEP);
     flagstones(w, d, 1.8f, FELTFLOOR, 71, 99, 99);
-    cavern(w, d, 10.4f, NIGHTROCK, NIGHTROOF, 63);
+    cavern(UNDERDEEP, w, d, 10.4f, NIGHTROCK, NIGHTROOF, 63);
     for (int i = 0; i < deepWallCount; i++)
         nestHouse(deepWalls + i, i + 1);
     for (int i = 0; i < TOWN_LAMPS; i++)
@@ -312,7 +312,7 @@ void pillowRoom(void) {
     float w = places[PILLOW].width, d = places[PILLOW].depth;
     box3(0, -.4f, 0, w, .37f, d, NIGHTDEEP);
     flagstones(w, d, 2, 0x6e6698, 83, 99, 99);
-    cavern(w, d, 9, 0x4a4274, 0x342f5c, 91);
+    cavern(PILLOW, w, d, 9, 0x4a4274, 0x342f5c, 91);
     // Rugs, laid on rugs.
     for (int i = 0; i < 7; i++)
         box3(-.4f + 1.1f * sinf(i * 2.2f), .004f + .006f * i, -10 + 3.1f * i, 2.3f - .1f * (i % 3), .02f, 1.5f, shade(patches[i % 6], .8f));
@@ -527,7 +527,7 @@ void unlitRooms(void) {
     float w = places[UNLIT_ROOMS].width, d = places[UNLIT_ROOMS].depth;
     box3(0, -.4f, 0, w, .37f, d, SLATEDARK);
     flagstones(w, d, 2.2f, 0x47426a, 101, 99, 99);
-    cavern(w, d, 8.6f, 0x353052, 0x221e3a, 117);
+    cavern(UNLIT_ROOMS, w, d, 8.6f, 0x353052, 0x221e3a, 117);
     Face north=inside(NORTH_WALL,w,d);
     emptyStreet(&north);
     for (int i = 0; i < unlitWallCount; i++) {

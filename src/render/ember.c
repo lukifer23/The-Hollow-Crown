@@ -37,7 +37,14 @@ static Color facet(V a, V b, V c, Color stone, float extra) {
 // Rock walls all the way round. The beds run level through the whole mountain, some
 // hard and some soft, and lean in as they rise. Nothing stands further out than a
 // hand's breadth from the old wall, except above head height.
-void cavern(float w, float d, float high, Color stone, Color roof, int seed) {
+// Is there a door in this bit of wall, or anything else to walk up to?
+static bool wayThrough(int area, V foot) {
+    for (int i = 0; i < SITES; i++)
+        if (sites[i].area == area && dist(sites[i].x - foot.x, sites[i].z - foot.z) < 2.7f)
+            return true;
+    return false;
+}
+void cavern(int area, float w, float d, float high, Color stone, Color roof, int seed) {
     enum { TIERS = 6 };
     static const float bed[TIERS + 1] = {0, .1f, .24f, .4f, .58f, .8f, 1}, step[TIERS + 1] = {-.1f, .1f, -.06f, .3f, .12f, .62f, .9f};
     static const float tone[TIERS] = {.8f, 1.02f, .86f, 1.08f, .92f, .82f};
@@ -68,14 +75,14 @@ void cavern(float w, float d, float high, Color stone, Color roof, int seed) {
                     tri(b, e, f, facet(b, e, f, c, extra));
                 }
             }
-            if (rough(seed + i * 17 + side * 5) > .62f) { // A rib of something harder, holding the roof up
+            if (rough(seed + i * 17 + side * 5) > .62f && !wayThrough(area, p[0][0])) { // A rib of something harder, holding the roof up
                 V foot = p[0][0], top = p[TIERS][0];
                 Color c = shade(stone, .74f + .14f * rough(seed + i));
                 V waist = {foot.x + (top.x - foot.x) * .3f, high * .46f, foot.z + (top.z - foot.z) * .3f};
                 limb(foot, waist, .5f, .34f, 5, c);
                 limb(waist, top, .34f, .8f, 5, shade(c, 1.1f));
             }
-            if (rough(seed + i * 11 + side * 3) > .45f) { // What has come down over the years
+            if (rough(seed + i * 11 + side * 3) > .45f && !wayThrough(area, p[0][1])) { // What has come down over the years
                 V foot = p[0][1];
                 float r = .22f + .26f * rough(seed + i * 5 + side);
                 taper(foot.x, -.06f, foot.z, r * 1.3f, r * .7f, r * 1.1f, 5, shade(stone, .78f + .2f * rough(i + side)));
@@ -279,7 +286,7 @@ void emberTown(void) {
     float w = places[EMBERFALL].width, d = places[EMBERFALL].depth;
     box3(0, -.4f, 0, w, .37f, d, ROCKDEEP);
     flagstones(w, d, 1.9f, FLAG, 5, 99, 99);
-    cavern(w, d, 9.4f, ROCKWARM, ROCK, 3);
+    cavern(EMBERFALL, w, d, 9.4f, ROCKWARM, ROCK, 3);
     static const Color doors[] = {0x3f7f86, 0xc4574a, 0xe0a63a};
     for (int i = 0; i < 3; i++)
         rockHouse(emberWalls + i, doors[i], i);
@@ -565,7 +572,7 @@ void listeningMine(void) {
             }
     }
     box3(0, -7.2f, GAP_Z, w, .2f, GAP_HALF, 0x1c1628);
-    cavern(w, d, 6.6f, 0x55485f, 0x41374e, 9);
+    cavern(LISTENING_MINE, w, d, 6.6f, 0x55485f, 0x41374e, 9);
     for (int i = 0; i < mineWallCount - 1; i++) {
         const CryptWall *r = mineWalls + i;
         if (i < 2)
@@ -825,7 +832,7 @@ void oldWorkings(void) {
     float w = places[OLD_WORKINGS].width, d = places[OLD_WORKINGS].depth;
     box3(0, -.4f, 0, w, .37f, d, 0x2b2234);
     flagstones(w, d, 2.3f, 0x67565e, 23, 99, 99);
-    cavern(w, d, 8.6f, 0x57424f, 0x3d3142, 17);
+    cavern(OLD_WORKINGS, w, d, 8.6f, 0x57424f, 0x3d3142, 17);
     Face end=inside(NORTH_WALL,w,d);
     windingHouse(&end);
     for (int i = 0; i < workWallCount; i++) {
