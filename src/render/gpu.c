@@ -1103,6 +1103,43 @@ static void lens(GLuint id, int a) {
         hazeOver(id, .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
         return;
     }
+    // The Ashen halls are 26 to 32 m long. The plain room air at the bottom is
+    // solid at 32, so their far walls used to be black. These end past them.
+    if (inPalace(a)) {
+        if (a == PLUMB_CELLAR)
+            hazeOver(id, .22f, .16f, .22f, 52);
+        else if (a == LOWER_GEAR)
+            hazeOver(id, .29f, .17f, .2f, 62);
+        else if (a == UPPER_GEAR)
+            hazeOver(id, .19f, .23f, .33f, 62);
+        else
+            hazeOver(id, .19f, .2f, .32f, 74);
+        return;
+    }
+    if (inAudience(a)) {
+        if (a == HIGH_WALK)
+            hazeOver(id, .36f, .24f, .33f, 96);
+        else
+            hazeOver(id, .27f, .17f, .2f, 62);
+        return;
+    }
+    if (inFurnace(a)) {
+        if (a == SUNK_STORE)
+            hazeOver(id, .11f, .19f, .29f, 54);
+        else if (a == CROCUS_RUN)
+            hazeOver(id, .15f, .2f, .22f, 58);
+        else
+            hazeOver(id, .28f, .16f, .17f, 74);
+        return;
+    }
+    if (inAbbey(a) && a != KILN_YARD) {
+        hazeOver(id, .2f, .22f, .36f, 60);
+        return;
+    }
+    if (a == BELLOWS_HALL || a == BIRCH_LOFT || a == REED_VAULT) {
+        hazeOver(id, .22f, .17f, .19f, 56);
+        return;
+    }
     if (a == LEDGER) {
         hazeOver(id, .155f, .108f, .273f, 46);
         return;

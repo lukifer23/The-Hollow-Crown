@@ -76,6 +76,11 @@ static void speakingRing(float y) {
     taper(0, y - .43f, 0, .53f, 1.56f, .418f, 8, FIRE_IRON);
 }
 
+// A block with its back in the wall. Seen from below as well as in front
+static void shaft(const Face *f, float u, float y, float d, float half, float high, Color c) {
+    plate(f, u, y, d, half, high, c);
+    quad(upon(f, u - half, y, d), upon(f, u + half, y, d), upon(f, u + half, y, 0), upon(f, u - half, y, 0), shade(c, .55f));
+}
 static void palaceWalls(int area, float width, float depth, float top) {
     bool vault = area == PLUMB_CELLAR, gear = area == UPPER_GEAR || area == LOWER_GEAR;
     for (int k = 0; k < 4; k++) {
@@ -84,8 +89,11 @@ static void palaceWalls(int area, float width, float depth, float top) {
         int bays = vault ? 3 : gear ? 5 : 7;
         float step = 2 * span / bays;
         Color stone = vault ? 0x48384f : gear ? 0x5b3a50 : 0x384366;
-        slab(&f, 0, top * .5f, -.25f, span + .2f, top * .5f + .1f, .26f, stone);
-        plate(&f, 0, 1.04f, .045f, span, 1.02f, HALL_DARK);
+        // Down to the floor. Box3 wants the bottom and the whole height, and
+        // until 1.112 these had the middle and half of it.
+        slab(&f, 0, -.1f, -.25f, span + .2f, top + .2f, .26f, stone);
+        plate(&f, 0, .02f, .045f, span, 1.96f, shade(stone, .66f));
+        plate(&f, 0, .02f, .09f, span, .2f, HALL_IRON);
         plate(&f, 0, 2.01f, .086f, span, .053f, INLAY);
         plate(&f, 0, top - .85f, .103f, span, .13f, BRONZE_CAST);
         for (int i = 0; i < bays; i++) {
@@ -99,8 +107,8 @@ static void palaceWalls(int area, float width, float depth, float top) {
             facing(&f, u, 2.48f, .125f, .052f, h, HALL_IRON);
             facing(&f, u, 3.85f, .14f, .823f, .084f, HALL_IRON);
             if (i) {
-                slab(&f, u - step * .5f, top * .5f, .21f, .213f, top * .5f, .234f, HALL_IRON);
-                slab(&f, u - step * .5f, 2.055f, .213f, .291f, .103f, .31f, GILT_WIRE);
+                plate(&f, u - step * .5f, 0, .444f, .213f, top, HALL_IRON);
+                shaft(&f, u - step * .5f, 1.952f, .523f, .291f, .206f, GILT_WIRE);
             }
             if (!gear && !vault && !(i % 2))
                 banner(&f, u, top - 1.26f, .55f, 2.15f, VESKA_RED, GILT_WIRE);
@@ -113,12 +121,12 @@ static void flue(int room, float base) {
     const Site *s = sites + LOFT_PIPE + room;
     float x = s->x, z = s->z + .93f;
     Color c = room == 1 ? BURNT_EDGE : room == 2 ? 0x755578 : BOTTLE_BLUE;
-    box3(x, base + 1.94f, z, 1.22f, 1.96f, .91f, c);
+    box3(x, base - .02f, z, 1.22f, 3.92f, .91f, c);
     Face face = {x, z - .915f, 0, -1};
     gable(&face, 0, base + 3.82f, 1.35f, 1.091f, 1.91f, c, HALL_DARK, GILT_WIRE);
-    plate(&face, 0, base + 2.408f, .026f, 1.107f, 1.259f, HALL_IRON);
+    plate(&face, 0, base + 1.149f, .026f, 1.107f, 2.518f, HALL_IRON);
     for (int i = -1; i <= 1; i += 2) {
-        slab(&face, i * 1.106f, base + 1.84f, .054f, .08f, 1.84f, .147f, INLAY);
+        slab(&face, i * 1.106f, base, .054f, .08f, 3.68f, .147f, INLAY);
         slab(&face, i * .846f, base + 3.83f, .042f, .235f, .117f, .168f, GILT_WIRE);
     }
     taper(x, base + 3.72f, z, .548f, .37f, 3.05f, 8, PIPE_DARK);
@@ -136,7 +144,7 @@ static void flue(int room, float base) {
     } else {
         for (int i = 0; i < 2; i++) {
             float u = (i ? 1 : -1) * .58f;
-            slab(&face, u, base + 4.186f, .153f, .48f, .44f, .026f, i ? WHITE_GLASS : 0xcc99cf);
+            slab(&face, u, base + 3.746f, .153f, .48f, .88f, .026f, i ? WHITE_GLASS : 0xcc99cf);
             plate(&face, u, base + 3.913f, .193f, .47f, .062f, 0x985365);
         }
     }
@@ -149,9 +157,9 @@ void flueGlow(const Save *p, float y) {
         for (int i = 0; i < 4; i++) {
             float x = s->x + (i % 2 ? .49f : -.49f), h = y + 1.867f + (i / 2) * 1.04f;
             Color light = i < n ? WARM_PANE : HOUSE_BLUE;
-            box3(x, h, s->z - .034f, .354f, .423f, .05f, light);
+            box3(x, h - .423f, s->z - .034f, .354f, .846f, .05f, light);
             if (i < n)
-                box3(x, h, s->z - .109f, .065f, .356f, .03f, WHITE_GLASS);
+                box3(x, h - .356f, s->z - .109f, .065f, .712f, .03f, WHITE_GLASS);
         }
     }
 }
@@ -197,9 +205,9 @@ static void toTheBell(int site) {
     lancet(&f, 0, .03f, .085f, 1.521f, 3.03f, true, 0x100f21);
     archBand(&f, 0, 3.03f, .113f, 1.51f, .22f, true, INLAY);
     for (int i = -1; i <= 1; i += 2) {
-        slab(&f, i * 1.53f, 1.48f, .14f, .149f, 1.52f, .24f, HALL_IRON);
-        slab(&f, i * 1.53f, 2.91f, .14f, .263f, .123f, .226f, GILT_WIRE);
-        slab(&f, i * 1.53f, 1.55f, .43f, .13f, .386f, .105f, WARM_PANE);
+        slab(&f, i * 1.53f, 0, .14f, .149f, 3, .24f, HALL_IRON);
+        slab(&f, i * 1.53f, 2.787f, .14f, .263f, .246f, .226f, GILT_WIRE);
+        slab(&f, i * 1.53f, 1.164f, .43f, .13f, .772f, .105f, WARM_PANE);
     }
 }
 
