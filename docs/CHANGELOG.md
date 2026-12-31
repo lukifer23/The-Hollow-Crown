@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.110 · A Second Pair of Eyes** | [You can see the room you walked into](gallery/another-look.md). Pillars, rocks and one very large speech bubble are out of the way. [All 160 places](archive/releases/1.110.md#what-we-looked-at) |
 | **1.109 · Finding the Way Home** | [The first words wait until you’ve read them](gallery/wayhome.md). *What was I doing?* also says who asked. [Notes](archive/releases/1.109.md) |
 | **1.108 · Keeping What Matters** | The game no longer stops while the memory card saves. “Saved” still means it’s safe. [How often it used to freeze](archive/releases/1.108.md#how-often-it-froze) |
 | **1.107 · The Engineer’s Review** | [A sharper picture](gallery/steady.md) and far fewer late frames in towns and snow. Iris has hung a cloth in her wagon. [Measurements](archive/releases/1.107.md) |
