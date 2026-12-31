@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.106](archive/releases/1.106.md#handhelds) · Lamp on the original and the second from the same archive, with two short visits home. Lamp’s 817 play frames ran at 47.6 Hz on both, with 125 above 30 ms.
+
 [1.105](archive/releases/1.105.md#handhelds) · Seven trips including the whole treasure hunt. The earlier controller could ask for a save while planning a route. Count physical requests from the actual player and group them by presented frame. [What changed](archive/releases/1.105.md#the-extra-saves).
 
 [1.104](archive/releases/1.104.md#handhelds) · The opening and Lamp share controls with 1.103. Four additional Crypt trials use paired Odyssey saves in isolated test storage. Compare their individual requests with the frames in which they land.
