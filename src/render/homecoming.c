@@ -978,7 +978,7 @@ void lakeRoom(int call) {
     int k = call - FIRST_LAKE;
     roomShell(lakeDecor + k, W, D);
     papered(W, D, lakeDecor[k].wall, lakeFlecks[k]);
-    doorway2(W, D, k + 2);
+    doorway2(W, D, TIN_ROOM + k);
     furnish[k]();
 }
 void lakeScene(const Game *g, int call) {

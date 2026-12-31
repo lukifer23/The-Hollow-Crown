@@ -22,7 +22,7 @@ void pane(const Face *f, float u, Color curtain);
 void ball(V c, float r, Color col);
 void stool(float x, float z, float h, Color seat);
 void pot(float x, float z, float s, int plant);
-void doorway2(float w, float d, int house);
+void doorway2(float w, float d, int area);
 void papered(float w, float d, Color wall, Color sprig);
 void cogwheel(V c, float r, int teeth, float turn, Color col);
 void furnishRoom(int house);

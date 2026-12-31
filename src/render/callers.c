@@ -1021,7 +1021,7 @@ void callRoom(int area) {
     }
     roomShell(callDecor + call, W, D);
     papered(W, D, callDecor[call].wall, sprig[call]);
-    doorway2(W, D, call + 1);
+    doorway2(W, D, NET_LOFT + call);
     furnish[call]();
 }
 void callScene(const Game *g) {

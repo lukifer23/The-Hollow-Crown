@@ -833,7 +833,7 @@ void parlorRoom(int call) {
     int k = call - FIRST_PARLOR;
     roomShell(parlorDecor + k, W, D);
     papered(W, D, parlorDecor[k].wall, flecks[k]);
-    doorway2(W, D, k + 1);
+    doorway2(W, D, MILL_ROOM + k);
     furnish[k]();
 }
 void parlorScene(const Game *g, int call) {

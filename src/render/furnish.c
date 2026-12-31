@@ -34,34 +34,6 @@ void pot(float x, float z, float s, int plant) { // Something green by the door
             taper(tip.x, h + .04f, tip.z, .05f, .07f, .07f, 6, i % 2 ? 0xffd25a : 0xf7a0b0);
     }
 }
-// Coats, boots and somebody's hat. Every house has the same corner.
-void doorway2(float w, float d, int house) {
-    Face south = inside(SOUTH_WALL, w, d);
-    slab(&south, 2.05f, 1.86f, 0, .82f, .1f, .07f, OAK);
-    for (int i = 0; i < 4; i++) {
-        float u = 1.45f + .4f * i;
-        limb(upon(&south, u, 1.91f, .07f), upon(&south, u, 1.97f, .2f), .025f, .03f, 5, BRASSY);
-        if (i == 3) { // The hat
-            limb(upon(&south, u, 1.82f, .1f), upon(&south, u, 1.84f, .15f), .26f, .26f, 9, cloth[(house + 4) % 7]);
-            limb(upon(&south, u, 1.84f, .15f), upon(&south, u, 1.86f, .34f), .15f, .12f, 9, cloth[(house + 4) % 7]);
-            continue;
-        }
-        Color c = cloth[(house + 2 * i) % 7];
-        float drop = .8f + .16f * ((i + house) % 3);
-        quad(upon(&south, u - .07f, 1.9f, .17f), upon(&south, u + .07f, 1.9f, .17f), upon(&south, u + .19f, 1.9f - drop, .13f), upon(&south, u - .19f, 1.9f - drop, .13f), c);
-        quad(upon(&south, u - .07f, 1.9f, .17f), upon(&south, u - .19f, 1.9f - drop, .13f), upon(&south, u - .2f, 1.9f - drop, .04f), upon(&south, u - .08f, 1.9f, .04f), shade(c, .8f));
-        quad(upon(&south, u + .07f, 1.9f, .17f), upon(&south, u + .19f, 1.9f - drop, .13f), upon(&south, u + .2f, 1.9f - drop, .04f), upon(&south, u + .08f, 1.9f, .04f), shade(c, .8f));
-        facing(&south, u, 1.9f - drop + .02f, .15f, .17f, .05f, shade(c, 1.15f));
-    }
-    for (int i = 0; i < 3; i++) // Boots, in order of size
-        for (int k = -1; k <= 1; k += 2) {
-            V m = upon(&south, 1.45f + .5f * i + .1f * k, 0, .3f);
-            float s = 1 - .2f * i;
-            taper(m.x, 0, m.z, .075f * s, .085f * s, .36f * s, 7, cloth[(house + i + 3) % 7]);
-            box3(m.x, .005f, m.z + .09f * s, .07f * s, .11f * s, .13f * s, shade(cloth[(house + i + 3) % 7], .8f));
-        }
-    pot(-1.55f, -d + .5f, 1.05f, house % 2);
-}
 // Paper from the good end of the market, hung by somebody patient.
 void papered(float w, float d, Color wall, Color sprig) {
     for (int side = 0; side < 4; side++) {
@@ -646,7 +618,7 @@ void furnishRoom(int house) {
     static const Color sprig[HOUSEHOLDS] = {0xfff0f0, 0xf6cf9c, 0xd8eef4, 0xfdeec4, 0xe6dcf2, 0xb4c8d2};
     float w = places[SWEET_SHOP + house].width, d = places[SWEET_SHOP + house].depth;
     papered(w, d, wall[house], sprig[house]);
-    doorway2(w, d, house);
+    doorway2(w, d, SWEET_SHOP + house);
     more[house]();
 }
 void cogwheel(V c, float r, int teeth, float turn, Color col) {

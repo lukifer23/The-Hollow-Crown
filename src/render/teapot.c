@@ -555,7 +555,7 @@ void teapotRoom(void) {
     static const Decor decor = {CHINA, CHINABLUE, GILDEDGE, 0xa8714a};
     roomShell(&decor, W, D);
     papered(W, D, 0xe6eefc, 0xbcd0f0);
-    doorway2(W, D, 1);
+    doorway2(W, D, TEAPOT_ROOM);
     Face north = inside(NORTH_WALL, W, D), east = inside(EAST_WALL, W, D), west = inside(WEST_WALL, W, D);
     // The big round window at the front, with sky in it
     for (int k = 0; k < 18; k++) {

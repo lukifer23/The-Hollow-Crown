@@ -1103,7 +1103,7 @@ void visitRoom(int call) {
     int k = call - FIRST_VISIT;
     roomShell(visitDecor + k, W, D);
     papered(W, D, visitDecor[k].wall, sprigs[k]);
-    doorway2(W, D, k + 2);
+    doorway2(W, D, TOAST_ROOM + k);
     furnish[k]();
 }
 void visitScene(const Game *g, int call) {
