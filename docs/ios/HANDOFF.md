@@ -105,10 +105,11 @@ and Steady views keep their previous lens and tilt.
 
 ## Evidence and next work
 
-The December 31 signed Release installed at 20:59 UTC includes the
+The December 31 signed Release installed at 21:18 UTC includes the
 two-thumb sprint and camera grip, adaptive combat arc, Guard skills,
 Draw to Dodge, animated hair and eyelids, enclosed-room lighting,
-polished floors and the raised landings. Scout was selected on launch.
+polished floors, raised landings, window dust and direct weapon choices.
+Scout was selected on launch.
 All four banks matched a fresh backup on readback after the update.
 The optional frame trace now measures the layer request, streaming
 buffer waits and first UIKit touch delivery to the next game step.
@@ -261,6 +262,15 @@ work both hoist positions and complete all three birthday activities.
 Run the touch reach audit with `--page CASE_PAGE --reach` to check them.
 
 ## Touch combat
+
+Tap Gear. Scout should have Sword, Bow and Staff. Tap one to equip it,
+then drag from Gear to another to switch with one gesture. Check that
+letting go outside the buttons keeps your previous weapon. On the
+simulator, `testBellMaul` uses a separate seven-story traveler from
+the treasure journey. That traveler earned all four weapons. The test
+switches to Bow, cancels a slide and equips the maul by dragging.
+It breaks the stone and reads the clue. Keep Scout and the phone's
+other slots separate from this disposable save.
 
 Steer with the stick while holding Draw. Drag onto Dodge. Check for
 **Lift to roll** below the bars and **Roll** on the button.

@@ -1480,6 +1480,33 @@ static void verifyMeadow(void) {
 }
 static void layoutChecks(void) {
     int plans = 0;
+    // Previous profiles let people park any two controls where the new
+    // gear buttons go. New slots may shift or shrink, old ones may not.
+    const int spans[][4]={{678,466,93,20},{812,375,100,21},{568,320,0,0},{1133,744,0,20}};
+    for (int d=0;d<COUNT(spans);d++) for (int grip=0;grip<2;grip++) {
+        double w=spans[d][0]-spans[d][2], h=spans[d][1]-spans[d][3];
+        double left=d==0 ? 93 : spans[d][2]*.5;
+        double scale=fmin(w/640.,h/480.);
+        DFTouchLayout hud={.x=left+(w-640*scale)*.5,.y=(h-480*scale)*.5,.scale=scale,
+                           .screenWidth=spans[d][0],.screenHeight=spans[d][1],.armed=1};
+        DFControlSpace space={hud,left,0,w,h};
+        DFControlPlan before=dfControlPreset(space,grip);
+        assert(dfControlValid(space,&before));
+        before.controls[DFGuide]=before.controls[DFStaffSlot];
+        before.controls[DFGear]=before.controls[DFMaulSlot];
+        DFControlPlan migrated=before;
+        assert(dfControlAddGear(space,&migrated));
+        assert(dfControlValid(space,&migrated) && migrated.movementRight==grip);
+        for (int i=0;i<DFControlCount;i++) {
+            DFControlFrame after=migrated.controls[i];
+            if (i!=DFStaffSlot && i!=DFMaulSlot)
+                assert(!memcmp(&after,&before.controls[i],sizeof after));
+            if (after.size) assert(dfControlHit(&migrated,after.x,after.y)==i);
+        }
+        before.controls[DFGuide]=before.controls[DFRun];
+        assert(!dfControlAddGear(space,&before));
+    }
+    puts("PASS two added weapon slots preserve older layouts and reject invalid controls on both grips");
     for (double r=35;r<=76;r+=.5) {
         assert(!dfControlSprint(r+4,r,false));
         assert(dfControlSprint(r+18,r,false));
@@ -1544,7 +1571,7 @@ static void layoutChecks(void) {
                 assert(a[DFMapButton].size && a[DFRun].size && a[DFUse].size);
                 assert((a[DFJoystick].x>left+w*.5)==grip && (a[DFRun].x<left+w*.5)==grip &&
                        (a[DFGuard].x<left+w*.5)==grip);
-                if (a[DFNext].size) assert(a[DFPrevious].x<a[DFNext].x);
+                if (a[DFBowSlot].size) assert((a[DFBladeSlot].x>a[DFBowSlot].x)==grip);
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
                 assert(!!a[DFDraw].size == !!a[DFAttack].size);
@@ -1553,7 +1580,7 @@ static void layoutChecks(void) {
                     assert(hypot(attack.x-a[DFUse].x,attack.y-a[DFUse].y)<1.75*a[DFUse].size);
                     for (int t=DFBladeTool;t<=DFMaulTool;++t) {
                         DFControlPlan equipped=plan;
-                        DFPlayState s={.tool=t};
+                        DFPlayState s={.tool=t,.maul=true};
                         dfControlEquipment(&equipped,&s,mode&1);
                         for (int j=0;j<DFControlCount;++j) {
                             bool hidden=!(mode&1) && ((j==DFShoot && t==DFBowTool) ||
@@ -1572,7 +1599,17 @@ static void layoutChecks(void) {
                         }
                     }
                 }
-                assert(!!a[DFNext].size == (hud.armed && (mode&1)));
+                for (int slot=0;slot<DFJoystick;slot++)
+                    if (dfControlWeapon(slot)) assert(!!a[slot].size==(hud.armed && (mode&1)));
+                if (a[DFMaulSlot].size) {
+                    DFControlPlan locked=plan;
+                    DFPlayState state={.tool=DFBladeTool};
+                    dfControlEquipment(&locked,&state,true);
+                    assert(!locked.controls[DFMaulSlot].size);
+                    assert(dfControlHit(&locked,a[DFMaulSlot].x,a[DFMaulSlot].y)<0);
+                    assert(locked.controls[DFBladeSlot].size && locked.controls[DFBowSlot].size &&
+                           locked.controls[DFStaffSlot].size);
+                }
                 assert(plan.promptWidth >= 245 && plan.promptX >= 0 && plan.promptY >= 0);
                 assert(plan.promptHeight*scale >= 44-.0001 && plan.promptY+plan.promptHeight <= 480);
                 assert(plan.promptX+plan.promptWidth <= 640);
@@ -2085,6 +2122,35 @@ static float travelerLine(float height) {
     float z=along*cosf(pitch)-above*sinf(pitch);
     return .5f-.90665f*lensScale*(along*sinf(pitch)+above*cosf(pitch))/z;
 }
+static void gearInMotion(void) {
+    assert(g->page==PLAY && g->p.area==FIELD && !g->p.maul && weaponCount(&g->p)==3);
+    assert(!dfHostPlayState().maul);
+    for (int i=0;i<45;++i) draw();
+    dfTouchSetMove(1,0);
+    for (int i=0;i<16;++i) draw();
+    float x=g->p.x,z=g->p.z;
+    unsigned pick[]={DF_BIT_BLADE,DF_BIT_STAFF,DF_BIT_BOW,DF_BIT_MAUL,
+                     DF_BIT_STAFF|DF_BIT_BLADE,DF_BIT_BLADE};
+    int expected[]={SWORD,STAFF,BOW,BOW,BOW,SWORD};
+    for (int i=0;i<COUNT(pick);i++) {
+        dfTouchTap(pick[i]);
+        draw();
+        assert(g->p.weapon==expected[i] && !g->attack && !g->dodge);
+        assert(g->gait.speed>3.f && g->page==PLAY);
+    }
+    dfTouchSetMove(0,0);
+    draw();
+    assert(dist(g->p.x-x,g->p.z-z)>.35f);
+    // Simultaneous Pause wins before equipment. A guarded tap must
+    // neither pass through to gameplay nor reappear upon returning.
+    dfTouchTap(DF_BIT_START|DF_BIT_STAFF);
+    draw();
+    assert(g->page==PAUSE && g->p.weapon==SWORD);
+    dfTouchTap(DF_BIT_B);
+    draw(); draw();
+    assert(g->page==PLAY && g->p.weapon==SWORD);
+    puts("PASS direct weapon changes on the next step while walking, locked maul, conflicting taps and pause");
+}
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -2146,6 +2212,7 @@ static void cottageDoor(void) {
     friendsAtLens();
     guardSlide();
     bowDrops();
+    gearInMotion();
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
 }
 static void restart(const char *dir) {

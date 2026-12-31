@@ -9,7 +9,8 @@ enum {
     DF_BIT_A = 1 << 0, DF_BIT_B = 1 << 1, DF_BIT_X = 1 << 2, DF_BIT_Y = 1 << 3,
     DF_BIT_L = 1 << 4, DF_BIT_R = 1 << 5, DF_BIT_SPRINT = 1 << 6, DF_BIT_SHOT = 1 << 7,
     DF_BIT_UP = 1 << 8, DF_BIT_DOWN = 1 << 9, DF_BIT_LEFT = 1 << 10, DF_BIT_RIGHT = 1 << 11,
-    DF_BIT_START = 1 << 12, DF_BIT_SELECT = 1 << 13, DF_BIT_WONDER = 1 << 14
+    DF_BIT_START = 1 << 12, DF_BIT_SELECT = 1 << 13, DF_BIT_WONDER = 1 << 14,
+    DF_BIT_BLADE = 1 << 15, DF_BIT_BOW = 1 << 16, DF_BIT_STAFF = 1 << 17, DF_BIT_MAUL = 1 << 18
 };
 
 // A single finger can hold the original Guard and Shoot chord.

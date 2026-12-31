@@ -1197,6 +1197,23 @@ static void playTick(Game *g, Cmd c) {
         castShade(g, &c);
     if (!rowing(g))
         rideInput(g, &c);
+#if defined(__APPLE__)
+    // Absolute touch selection runs at the same point as a pad change.
+    // A paused page or an activity that took the input already returned.
+    if ((c.hit & CHOOSE_WEAPON) && p->weapon) {
+        unsigned choice = c.hit & CHOOSE_WEAPON;
+        static const unsigned key[] = {CHOOSE_BLADE, CHOOSE_BOW, CHOOSE_STAFF, CHOOSE_MAUL};
+        _Static_assert(COUNT(key) == COUNT(gear), "One touch target per weapon");
+        for (int i = 0; i < weaponCount(p); ++i)
+            if (choice == key[i]) {
+                p->weapon = gear[i].id;
+                g->sound = UI;
+                break;
+            }
+        c.hit &= ~CHOOSE_WEAPON;
+        c.held &= ~CHOOSE_WEAPON;
+    } else
+#endif
     if ((c.hit & (LEFT | RIGHT)) && p->weapon) {
         int n = weaponCount(p);
         for (int i = 0; i < n; i++)

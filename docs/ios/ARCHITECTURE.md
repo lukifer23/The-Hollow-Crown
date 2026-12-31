@@ -692,9 +692,26 @@ clear. Other bounds or inset combinations use UIKit's safe rectangle.
 The two grip presets have their own button anchors and reserved prompt
 strip. A side change reflects edits about the new anchors and checks
 the result for collisions. A right stick beside a lower camera stays
-inside the safe margin. The menu groups trade sides while Prev stays
-left of Next. Previous profiles remain readable and default to a left
-stick. Free movement and free look use opposite halves of the glass.
+inside the safe margin. The menu groups and weapon square trade sides. Previous
+profiles remain readable and default to a left stick when no grip was
+saved. Free movement and free look use opposite halves of the glass.
+
+Four direct Gear choices send separate Apple-only press bits. The
+normal play step checks weapon ownership at the existing equipment
+change, after pause, activities and other transitions have taken
+their input. A tap or lift over a weapon closes the tray. A canceled
+slide never reaches gameplay. The stick finger remains captured.
+Two simultaneous choices cannot combine to select a different tool.
+VoiceOver exposes the current choice as selected. The original pad,
+save and command sizes stay unchanged.
+
+The older control arrays have two fewer entries. The sword and bow
+occupy the two existing arrow slots. The loader reads the saved stick
+from the old final position and places the two additional controls
+around prior edits. It rejects an invalid old plan before searching.
+Every proposed placement must fit the same safe areas, quest strip,
+context controls and rounded touch silhouettes as a new arrangement.
+Only Done writes the full layout.
 
 With combat on the left in third-person travel, the presentation eye
 crosses the traveler's back. It checks the arc and the line to the

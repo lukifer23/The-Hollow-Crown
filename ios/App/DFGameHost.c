@@ -156,6 +156,7 @@ DFPlayState dfHostPlayState(void) {
     if (g.page!=PLAY) return s;
     s.tool = g.p.weapon==MAUL ? DFMaulTool : g.p.weapon==STAFF ? DFStaffTool :
              g.p.weapon==BOW ? DFBowTool : g.p.weapon==SWORD ? DFBladeTool : DFNoTool;
+    s.maul=g.p.maul && s.tool!=DFNoTool;
     s.walkButton=g.opt.running==RUN_ALWAYS;
     s.toggleRun=g.opt.running==RUN_PRESSED;
     s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&

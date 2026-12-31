@@ -636,3 +636,15 @@ the press shows the weave continuing from the flat run onto the ramp.
 | [![Top landing](metal-stair-landing.jpg)](metal-stair-landing.jpg) | [![Red pillars in the floor](metal-watch-floor.jpg)](metal-watch-floor.jpg) |
 | **The Night Printer** | **The Tide Caves** |
 | [![Woven runner](metal-press-ribbon.jpg)](metal-press-ribbon.jpg) | [![Reflections on slate](metal-tide-floor.jpg)](metal-tide-floor.jpg) |
+
+## Choosing a weapon
+
+These compact simulator captures show Scout's three weapons and the
+set earned on the treasure journey. Gear can be tapped or held and
+dragged to a weapon. The selected item has a check mark.
+
+| Scout outside Hillside | After Talla’s forge |
+|---|---|
+| [![Scout’s open Gear controls](sim-compact-field-equipment.jpg)](sim-compact-field-equipment.jpg) | [![The four earned weapons](sim-compact-four-earned-weapons.jpg)](sim-compact-four-earned-weapons.jpg) |
+| After sliding to the maul | The clue inside the rock |
+| [![Bell maul at the river](sim-compact-maul-at-the-river.jpg)](sim-compact-maul-at-the-river.jpg) | [![First Number Nine clue](sim-compact-inside-the-rock.jpg)](sim-compact-inside-the-rock.jpg) |

@@ -17,6 +17,7 @@
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
+                 self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
@@ -78,13 +79,18 @@
     }
 }
 - (void)checkPlayControls {
+    [self checkPlayControlsWithObjective:YES];
+}
+- (void)checkPlayControlsWithObjective:(BOOL)tracked {
     XCUIElement *status = self.game.staticTexts[@"crown.Vitals"];
     XCUIElement *goal = self.game.staticTexts[@"crown.Objective"];
     XCTAssertTrue([status waitForExistenceWithTimeout:5]);
-    XCTAssertTrue([goal waitForExistenceWithTimeout:5]);
     XCTAssertTrue([status.label containsString:@"Health"]);
-    XCTAssertTrue(goal.label.length > 0);
-    CGRect bars = status.frame, guide = goal.frame;
+    if (tracked) {
+        XCTAssertTrue([goal waitForExistenceWithTimeout:5]);
+        XCTAssertTrue(goal.label.length > 0);
+    }
+    CGRect bars=status.frame, guide=goal.exists ? goal.frame : CGRectNull;
     for (XCUIElement *button in self.game.buttons.allElementsBoundByIndex) {
         if (![button.identifier hasPrefix:@"crown."]) continue;
         CGRect frame = button.frame;
@@ -192,6 +198,52 @@
     [self button:@"Cookbook"];
     [self capture:@"After the second meal"];
 }
+- (void)expectWeapon:(NSString *)weapon {
+    XCUIElement *vitals=self.game.staticTexts[@"crown.Vitals"];
+    [self expectationForPredicate:[NSPredicate predicateWithFormat:@"label CONTAINS %@",weapon]
+              evaluatedWithObject:vitals handler:nil];
+    [self waitForExpectationsWithTimeout:4 handler:nil];
+    [self button:@"Gear"];
+    XCTAssertFalse(self.game.buttons[@"crown.Hide"].exists);
+}
+- (void)testBellMaul {
+    [self tap:@"Continue"];
+    [self expectWeapon:@"Bell maul"];
+    [self verifySite:@"A rock that says COLD"];
+    [self tap:@"Gear"];
+    // This traveler has no tracked objective. Check every control
+    // against the status bars and the nearby rock in both states.
+    [self checkPlayControlsWithObjective:NO];
+    [self verifySite:@"A rock that says COLD"];
+    XCUIElement *maul=[self button:@"Maul"];
+    XCTAssertTrue(maul.selected);
+    CGRect here=maul.frame;
+    [self capture:@"Four earned weapons"];
+    [self tap:@"Bow"];
+    [self expectWeapon:@"Ash bow"];
+    // The opposite slot takes one gesture. A lift in free space
+    // should leave the current weapon alone and the choices open.
+    XCUICoordinate *gear=[[self button:@"Gear"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *cancel=[gear coordinateWithOffset:CGVectorMake(-4,120)];
+    [gear pressForDuration:.19 thenDragToCoordinate:cancel withVelocity:310 thenHoldForDuration:.13];
+    XCTAssertTrue([self button:@"Bow"].selected);
+    [self assertPlace:@"Maul" at:here];
+    [self tap:@"Hide"];
+    XCUIElement *toggle=[self button:@"Gear"];
+    gear=[toggle coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    CGRect from=toggle.frame;
+    XCUICoordinate *end=[gear coordinateWithOffset:CGVectorMake(CGRectGetMidX(here)-CGRectGetMidX(from),
+                                                                CGRectGetMidY(here)-CGRectGetMidY(from))];
+    [gear pressForDuration:.18 thenDragToCoordinate:end withVelocity:310 thenHoldForDuration:.13];
+    [self expectWeapon:@"Bell maul"];
+    [self capture:@"Maul at the river"];
+    [self tap:@"Attack"];
+    [self tap:@"A rock that says COLD"];
+    [self button:@"OK"];
+    XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([reading.label containsString:@"spoon"],@"%@",reading.label);
+    [self capture:@"Inside the rock"];
+}
 - (void)testGuardSkills {
     [self tap:@"Continue"];
     [self button:@"Room"];
@@ -201,10 +253,8 @@
            thenHoldForDuration:1.8];
     [self tap:@"Back to Brindlewick"];
     [self tap:@"Gear"];
-    XCUIElement *vitals=self.game.staticTexts[@"crown.Vitals"];
-    for (int i=0;i<3 && ![vitals.label containsString:@"Spark staff"];++i) [self tap:@"Next"];
-    XCTAssertTrue([vitals.label containsString:@"Spark staff"]);
-    [self tap:@"Hide"];
+    [self tap:@"Staff"];
+    [self expectWeapon:@"Spark staff"];
     [self weaponButton:@"Cast"];
     [self capture:@"Staff controls"];
     XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
@@ -683,9 +733,10 @@
     [self tap:@"Gear"];
     [self checkPlayControls];
     [self verifySite:@"Hillside cottage"];
-    XCTAssertLessThan(CGRectGetMidX([self button:@"Prev"].frame),CGRectGetMidX([self button:@"Next"].frame));
+    XCTAssertGreaterThan(CGRectGetMidX([self button:@"Sword"].frame),CGRectGetMidX([self button:@"Bow"].frame));
     [self capture:@"Right stick equipment"];
-    [self tap:@"Hide"];
+    [self tap:@"Sword"];
+    [self expectWeapon:@"Sunsteel"];
     [self rollFromDraw:YES];
     XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
     [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(133,-28)]
@@ -713,7 +764,7 @@
     [self checkPlayControls];
     [self capture:@"Cottage right"];
     [self tap:@"Gear"];
-    [self button:@"Next"];
+    [self button:@"Staff"];
     [self checkPlayControls];
     [self capture:@"Gear right"];
     [self tap:@"Hide"];
@@ -763,7 +814,7 @@
     [self weaponButton:@"Cast"];
     [self checkPlayControls];
     [self tap:@"Gear"];
-    [self button:@"Next"];
+    [self button:@"Staff"];
     [self checkPlayControls];
     [self verifySite:@"Hillside cottage"];
     [self capture:@"Field equipment"];
@@ -774,24 +825,19 @@
     CGFloat distance=hypot(CGRectGetMidX(use)-CGRectGetMidX(primary),CGRectGetMidY(use)-CGRectGetMidY(primary));
     XCTAssertLessThan(distance,1.75*use.size.width);
     XCTAssertGreaterThan(CGRectGetWidth(primary),1.45*use.size.width);
-    // Start with whatever Scout had equipped at the last autosave. The
-    // field controls should reach each of the three earned weapons.
+    // Every slot is stable and only the earned weapons should appear.
     XCUIElement *vitals = self.game.staticTexts[@"crown.Vitals"];
     NSArray<NSString *> *weapons = @[@"Sunsteel",@"Ash bow",@"Spark staff"];
-    NSMutableSet *seen = [NSMutableSet set];
+    NSArray<NSString *> *slots = @[@"Sword",@"Bow",@"Staff"];
+    CGRect blade=[self button:@"Sword"].frame, bowFrame=[self button:@"Bow"].frame;
+    CGRect staff=[self button:@"Staff"].frame;
     for (int i = 0; i < 3; ++i) {
-        [self tap:@"Next"];
-        NSPredicate *updated = [NSPredicate predicateWithBlock:^BOOL(id obj, NSDictionary *bindings) {
-            NSString *label = [obj label];
-            for (NSString *name in weapons)
-                if ([label containsString:name] && ![seen containsObject:name]) return YES;
-            return NO;
-        }];
-        [self expectationForPredicate:updated evaluatedWithObject:vitals handler:nil];
-        [self waitForExpectationsWithTimeout:4 handler:nil];
-        for (NSString *name in weapons)
-            if ([vitals.label containsString:name]) [seen addObject:name];
-        [self tap:@"Hide"];
+        [self assertPlace:@"Sword" at:blade];
+        [self assertPlace:@"Bow" at:bowFrame];
+        [self assertPlace:@"Staff" at:staff];
+        XCTAssertFalse(self.game.buttons[@"crown.Maul"].exists);
+        [self tap:slots[i]];
+        [self expectWeapon:weapons[i]];
         [self assertPlace:@"Attack" at:primary];
         [self button:@"Draw"];
         if ([vitals.label containsString:@"Ash bow"]) {
@@ -808,9 +854,8 @@
         }
         [self tap:@"Gear"];
     }
-    XCTAssertEqual(seen.count,3u);
-    [self tap:@"Prev"];
-    [self tap:@"Hide"];
+    [self tap:@"Staff"];
+    [self expectWeapon:@"Spark staff"];
     [[self button:@"Guard"] pressForDuration:.61];
     [self tap:@"Attack"];
     [[self weaponButton:@"Shoot"] pressForDuration:.84];

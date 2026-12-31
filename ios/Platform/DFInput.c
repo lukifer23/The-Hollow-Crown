@@ -282,7 +282,9 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
 _Static_assert(DF_BIT_A == A && DF_BIT_B == B && DF_BIT_X == X && DF_BIT_Y == Y &&
                DF_BIT_L == L && DF_BIT_R == R && DF_BIT_SPRINT == SPRINT && DF_BIT_SHOT == SHOT &&
                DF_BIT_UP == UP && DF_BIT_DOWN == DOWN && DF_BIT_LEFT == LEFT && DF_BIT_RIGHT == RIGHT &&
-               DF_BIT_START == START && DF_BIT_SELECT == SELECT && DF_BIT_WONDER == WONDER, "Cmd mapping");
+               DF_BIT_START == START && DF_BIT_SELECT == SELECT && DF_BIT_WONDER == WONDER &&
+               DF_BIT_BLADE == CHOOSE_BLADE && DF_BIT_BOW == CHOOSE_BOW &&
+               DF_BIT_STAFF == CHOOSE_STAFF && DF_BIT_MAUL == CHOOSE_MAUL, "Cmd mapping");
 void dfTouchSetMove(float x, float z) { dfInputSetMove(DF_SOURCE_TOUCH, x, z); }
 void dfTouchSetReel(int active, float cursor) {
     ensure();

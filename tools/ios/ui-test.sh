@@ -37,6 +37,7 @@ mkdir "$testdir/cases"
 while read -r method; do
     case "$method" in
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
+        testBellMaul)       visit=forge; routes=(treasures) ;;
         testCradleHall)     visit=vault; routes=(start finish) ;;
         testMirrorLake)     visit=lake; routes=(playtime) ;;
         testTucksMirrors)   visit=mirrors; routes=(millrace) ;;

@@ -117,7 +117,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 @implementation DFActionButton {
     NSString *_symbol;
     int _tool;
-    BOOL _down, _nav;
+    BOOL _down, _nav, _equipped;
     CAShapeLayer *_meter, *_glow;
     DFActionMeter _value;
 }
@@ -131,15 +131,15 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [DFMapButton]=@"Map", [DFUse]=@"Use", [DFDodge]=@"Dodge", [DFJump]=@"Jump",
         [DFRun]=@"Run", [DFGuard]=@"Guard", [DFRoom]=@"Room", [DFAttack]=@"Attack",
         [DFCast]=@"Cast", [DFShoot]=@"Shoot", [DFFace]=@"Face", [DFItem]=@"Item",
-        [DFPrevious]=@"Prev", [DFNext]=@"Next", [DFDraw]=@"Draw"
+        [DFBladeSlot]=@"Sword", [DFBowSlot]=@"Bow", [DFDraw]=@"Draw",
+        [DFStaffSlot]=@"Staff", [DFMaulSlot]=@"Maul"
     };
-    static NSString *const badges[]={
+    static NSString *const badges[DFJoystick]={
         [DFGuide]=@"location.north.fill", [DFGear]=@"square.grid.2x2.fill", [DFBook]=@"book.fill",
         [DFPauseButton]=@"pause.fill", [DFMapButton]=@"map.fill", [DFUse]=@"hand.tap.fill",
         [DFDodge]=@"wind", [DFJump]=@"arrow.up", [DFRun]=@"figure.run", [DFGuard]=@"shield.fill",
         [DFRoom]=@"house.fill", [DFAttack]=@"burst.fill", [DFCast]=@"sparkles", [DFShoot]=@"arrow.up.right",
-        [DFFace]=@"scope", [DFItem]=@"cross.case.fill", [DFPrevious]=@"chevron.left",
-        [DFNext]=@"chevron.right", [DFDraw]=@"scope"
+        [DFFace]=@"scope", [DFItem]=@"cross.case.fill", [DFDraw]=@"scope"
     };
     NSParameterAssert(control>=0 && control<DFJoystick);
     NSString *label=control==DFGear && expanded ? @"Hide" : control==DFRun && walk ? @"Walk" :
@@ -156,7 +156,10 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         _symbol=control==DFGear && expanded ? @"chevron.up" :
                 control==DFRun && walk ? @"figure.walk" : badges[control];
         _nav=dfControlSquare(control);
-        _tool=control==DFAttack ? tool : control==DFCast ? DFStaffTool :
+        int weapon=dfControlWeapon(control);
+        _equipped=weapon && weapon==tool;
+        if (_equipped) self.accessibilityTraits|=UIAccessibilityTraitSelected;
+        _tool=weapon ? weapon : control==DFAttack ? tool : control==DFCast ? DFStaffTool :
               control==DFDraw || control==DFShoot ? DFBowTool : DFNoTool;
         UIBezierPath *shape=[self shape:1];
         self.layer.shadowOpacity=.26;
@@ -222,7 +225,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 - (void)drawRect:(CGRect)rect {
     CGContextRef c=UIGraphicsGetCurrentContext();
     CGFloat size=self.bounds.size.width;
-    BOOL use=_control==DFUse;
+    BOOL use=_control==DFUse || _equipped;
     BOOL warm=_control==DFAttack;
     NSString *technique=_bowDrop==DFBowRoll ? @"Roll" : _bowDrop==DFBowLower ? @"Lower" :
                         [DFActionButton skillName:_guardSkill];
@@ -237,6 +240,17 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     [paint(color,use ? .95 : warm ? .84 : .58) setStroke];
     face.lineWidth=technique ? 2.1 : use ? 1.8 : 1.1;
     [face stroke];
+    if (_equipped) {
+        // Keep the active weapon legible in icon mode and in grayscale.
+        [paint(0xffefaa,1) setStroke];
+        CGContextSetLineWidth(c,2);
+        CGContextSetLineJoin(c,kCGLineJoinRound);
+        CGContextSetLineCap(c,kCGLineCapRound);
+        CGContextMoveToPoint(c,size*.724,size*.213);
+        CGContextAddLineToPoint(c,size*.785,size*.274);
+        CGContextAddLineToPoint(c,size*.885,size*.144);
+        CGContextStrokePath(c);
+    }
     if (!_nav) {
         [paint(color,.27) setStroke];
         CGContextSetLineWidth(c,.9);

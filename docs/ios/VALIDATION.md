@@ -1594,3 +1594,30 @@ tools/ios/replay.sh --interiors --all
 For a matched comparison against a run without window dust, include
 `--reference path/to/earlier --pixels dust`. Use the same preset,
 resolution, insets and sunlight flag in both runs.
+
+## December 31 · Direct weapon selection
+
+The compact Release simulator switched Scout among the three earned
+weapons. The blade, bow and staff controls stayed at their original
+centers. The maul was absent. The staff still supported Guard and
+Starweave. The field check reached 7.30 m/s sprinting, held a charged
+arrow for 1.98 seconds and entered a roll after a canceled draw without
+firing. All three initial audio traces passed.
+
+A second pilot started the treasure journey without the maul and had
+Talla forge it. A copy of that seven-story traveler reloaded with four
+weapons at the rock by the river. The simulator switched from the maul
+to Bow, lifted a Gear drag over empty space, checked that the bow was
+still selected and dragged through the tray to Maul. An ordinary attack
+opened the stone. Tapping the rock revealed the spoon clue. See
+[the captures](gallery/README.md#choosing-a-weapon).
+
+The Metal host selected weapons while walking and checked each next
+simulation tick. The test rejected a locked maul, two conflicting
+choices and a change at the same time as Pause. The layout sweep passed
+137,016 cases. Eight additional checks put existing controls at the new
+weapon locations on both grips. Existing controls retained their positions
+and sizes, and the added slots found open space. Invalid layouts were
+rejected. All 334 journey and migration jobs passed. The signed Release
+installed and launched on the physical Duo
+at 21:18 UTC with all four save files byte-identical on readback.

@@ -7,7 +7,7 @@
 
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property BOOL choosing;
@@ -198,14 +198,15 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         }
         element.accessibilityHint = button.accessibilityHint;
         element.accessibilityIdentifier = button.accessibilityIdentifier;
-        element.accessibilityTraits = UIAccessibilityTraitButton;
+        element.accessibilityTraits = UIAccessibilityTraitButton | (button.accessibilityTraits & UIAccessibilityTraitSelected);
         element.accessibilityFrameInContainerSpace = CGRectMake(button.center.x-button.bounds.size.width*.5,
             button.center.y-button.bounds.size.height*.5,button.bounds.size.width,button.bounds.size.height);
         element.activate = ^BOOL{
             DFTouchView *view = weakSelf;
             if (!view || view->_layout.context != context || ![view->_buttons containsObject:button])
                 return NO;
-            if (button.tag == OpenMap) dfHostMap();
+            if (dfControlWeapon(button.control)) [view chooseWeapon:button];
+            else if (button.tag == OpenMap) dfHostMap();
             else if (button.tag == More) {
                 view->_expanded = !view->_expanded;
                 [view setNeedsLayout];
@@ -349,7 +350,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         _expanded = NO;
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
-    if (changed || state.tool!=_state.tool || state.skill[DFCast]!=_state.skill[DFCast] ||
+    if (changed || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
@@ -378,10 +379,20 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
 
+- (void)chooseWeapon:(DFActionButton *)button {
+    if (!_expanded || _layout.screen!=DFPlay || !dfControlWeapon(button.control)) return;
+    dfTouchTap((unsigned)button.tag);
+    _expanded=NO;
+    _elements=nil;
+    [self setNeedsLayout];
+}
+
 - (void)add:(int)slot bit:(NSInteger)bit frame:(DFControlFrame)frame {
     DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame tool:_state.tool
         target:_layout.target expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
+    if (slot==DFGear) b.accessibilityHint=@"Tap to show equipment or drag to a weapon and lift.";
+    if (dfControlWeapon(slot)) b.accessibilityHint=@"Equip this weapon and close Gear.";
     b.restingAlpha=_visibility;
     b.iconsOnly=_iconsOnly;
     // Keep the center button's identity while its displayed verb follows
@@ -442,7 +453,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             static const NSInteger actions[]={
                 DF_BIT_WONDER,More,DF_BIT_SELECT,DF_BIT_START,OpenMap,DF_BIT_A,DF_BIT_B,
                 DF_BIT_Y,DF_BIT_SPRINT,DF_BIT_L,DF_BIT_R,DF_BIT_X,DF_BIT_R,DF_BIT_SHOT,
-                DF_BIT_UP,DF_BIT_DOWN,DF_BIT_LEFT,DF_BIT_RIGHT,DF_DRAW_CHORD
+                DF_BIT_UP,DF_BIT_DOWN,DF_BIT_BLADE,DF_BIT_BOW,DF_DRAW_CHORD,
+                DF_BIT_STAFF,DF_BIT_MAUL
             };
             static_assert(sizeof actions/sizeof actions[0]==DFJoystick,"Missing touch action");
             for (int slot=0;slot<DFJoystick;++slot)
@@ -532,7 +544,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         BOOL down=b.bowDrop || (running && b.control==DFRun) ||
                   (b.guardSkill && b.guardSkill==guard.guardAim.skill);
         for (DFContact *c in _contacts.objectEnumerator)
-            if (c.action==b.tag) { down=YES; break; }
+            if (c.action==b.tag || (c.action==GearChoice && c.hit==b.control)) { down=YES; break; }
         [b press:down animated:animated];
     }
 }
@@ -576,9 +588,20 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             c.pressedAt=NSProcessInfo.processInfo.systemUptime;
             _guardFinger=c;
         }
-        if (c.action == More) {
-            _expanded = !_expanded;
-            [self setNeedsLayout];
+        if (c.action==More || (dfControlWeapon(slot) && _layout.screen==DFPlay)) {
+            BOOL busy=NO;
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other.action==GearChoice) busy=YES;
+            if (busy) c.action=Ignored;
+            else if (c.action==More) {
+                _expanded=!_expanded;
+                c.action=_expanded ? GearChoice : Ignored;
+                c.hit=-1;
+                [self setNeedsLayout];
+            } else {
+                c.action=GearChoice;
+                c.hit=slot;
+            }
         } else if (!c.action && _layout.scale) {
             CGPoint p = c.origin;
             c.hit = dfHostHit(p.x,p.y);
@@ -668,6 +691,15 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     c.last = p;
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
+    if (c.action==GearChoice) {
+        int slot=dfControlHit(&_plan,p.x,p.y);
+        int choice=_expanded && dfControlWeapon(slot) ? slot : -1;
+        if (choice!=c.hit) {
+            c.hit=choice;
+            [self updateButtons];
+        }
+        return;
+    }
     if (c.action>0 && _layout.screen==DFPlay) {
         if (c.action==DF_BIT_SPRINT) {
             BOOL otherSteering=NO;
@@ -836,7 +868,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         if (!c) continue;
         CGPoint p = [touch locationInView:self];
         [self moveContact:c withTouch:touch];
-        if (c.action == ReelDrag) {
+        if (c.action==GearChoice) {
+            // Releasing in empty space leaves the equipment open. It
+            // never passes a tap through to an attack or the camera.
+            for (DFActionButton *b in _buttons)
+                if (b.control==c.hit) { [self chooseWeapon:b]; break; }
+        } else if (c.action == ReelDrag) {
             dfTouchSetReel(0,0);
         } else if (c.steering) {
             dfTouchSetMove(0,0);

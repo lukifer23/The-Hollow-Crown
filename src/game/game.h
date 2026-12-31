@@ -75,6 +75,15 @@ enum {
     SELECT = 8192,
     WONDER = 16384 // Click either stick: what shall I do next?
 };
+#if defined(__APPLE__)
+// Apple touch-only edges, above the existing pad bits. They travel with
+// the input command and do not add a field to the save or replay.
+enum {
+    CHOOSE_BLADE = 1 << 15, CHOOSE_BOW = 1 << 16,
+    CHOOSE_STAFF = 1 << 17, CHOOSE_MAUL = 1 << 18,
+    CHOOSE_WEAPON = CHOOSE_BLADE | CHOOSE_BOW | CHOOSE_STAFF | CHOOSE_MAUL
+};
+#endif
 typedef struct {
     float x, z, turn, tilt;
     unsigned held, hit;

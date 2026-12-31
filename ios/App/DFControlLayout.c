@@ -42,10 +42,20 @@ DFRunDrag dfControlRunDrag(DFRunDrag c,double x,double y,bool stick) {
     return c;
 }
 
+int dfControlWeapon(int slot) {
+    switch (slot) {
+    case DFBladeSlot: return DFBladeTool;
+    case DFBowSlot:   return DFBowTool;
+    case DFStaffSlot: return DFStaffTool;
+    case DFMaulSlot:  return DFMaulTool;
+    default:          return DFNoTool;
+    }
+}
+
 bool dfControlSquare(int slot) {
     switch (slot) {
     case DFGuide: case DFGear: case DFBook: case DFPauseButton: case DFMapButton:
-    case DFFace: case DFItem: case DFPrevious: case DFNext:
+    case DFFace: case DFItem: case DFBladeSlot: case DFBowSlot: case DFStaffSlot: case DFMaulSlot:
         return true;
     default:
         return false;
@@ -86,7 +96,7 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     double status=hud.y+105*scale+.5*nav+4;
     double menuRoom=movementRight ? right-hud.x-640*scale : hud.x-left;
     double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
-    double guide=menuRoom>=2*pitch ? high : fmax(high,status);
+    double guide=menuRoom>=4*pitch ? high : fmax(high,status);
     // Keep the second line of the objective clear for dungeon locks,
     // race splits and enemy windup indicators, including when Gear is open.
     double book=bookRoom>=3*pitch ? high : fmax(high,status);
@@ -98,16 +108,16 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     at[DFMapButton]=(DFControlFrame){r-2*pitch,book,nav};
     at[DFFace]=(DFControlFrame){l,row,nav};
     at[DFItem]=(DFControlFrame){l+pitch,row,nav};
-    at[DFPrevious]=(DFControlFrame){l+2*pitch,row,nav};
-    at[DFNext]=(DFControlFrame){l+3*pitch,row,nav};
+    // The four earned weapons form a square next to Gear. The lower
+    // pair inherits the original two shortcut positions on saved grips.
+    at[DFBladeSlot]=(DFControlFrame){l+2*pitch,row,nav};
+    at[DFBowSlot]=(DFControlFrame){l+3*pitch,row,nav};
+    at[DFStaffSlot]=(DFControlFrame){l+2*pitch,guide,nav};
+    at[DFMaulSlot]=(DFControlFrame){l+3*pitch,guide,nav};
 
     if (movementRight) {
         for (int i=0;i<DFControlCount;++i)
             if (at[i].size) at[i].x=left+right-at[i].x;
-        // Readers still expect previous to the left of next.
-        DFControlFrame prev=at[DFPrevious];
-        at[DFPrevious]=at[DFNext];
-        at[DFNext]=prev;
     }
 
     double reach=bounded((space.height-320)*.12,0,31);
@@ -187,12 +197,14 @@ DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expan
         at[DFAttack]=(DFControlFrame){0};
     }
     if (!expanded) at[DFFace]=at[DFItem]=(DFControlFrame){0};
-    if (!expanded || !hud.armed) at[DFPrevious]=at[DFNext]=(DFControlFrame){0};
+    if (!expanded || !hud.armed)
+        at[DFBladeSlot]=at[DFBowSlot]=at[DFStaffSlot]=at[DFMaulSlot]=(DFControlFrame){0};
     return plan;
 }
 
 void dfControlEquipment(DFControlPlan *plan,const DFPlayState *state,bool expanded) {
     DFControlFrame *at=plan->controls;
+    if (!state->maul) at[DFMaulSlot]=(DFControlFrame){0};
     if (expanded || !at[DFAttack].size) return;
     // Keep Draw separate. Releasing a held shot and firing successive
     // arrows on hold are different gestures. Likewise, a learned Heal
@@ -220,11 +232,13 @@ static double arc(int slot, double size) {
     return size*(dfControlSquare(slot) ? .31 : .50);
 }
 
-bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
+_Static_assert(DFControlCount<=32,"Control layout mask");
+static bool validExcept(DFControlSpace space, const DFControlPlan *plan, unsigned omitted) {
     const DFControlFrame *at=plan->controls;
     for (int i=0;i<DFControlCount;++i) {
         DFControlFrame b=at[i];
         double r=.5*b.size;
+        if (omitted&(1u<<i)) continue;
         if (i==DFRoom) {
             if (r!=0) return false;
             continue;
@@ -244,6 +258,7 @@ bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
             intersects(b,space.hud,plan->promptX,plan->promptY,plan->promptWidth,plan->promptHeight,4))
             return false;
         for (int j=0;j<i;++j) {
+            if (omitted&(1u<<j)) continue;
             DFControlFrame a=at[j];
             if (!a.size) continue;
             double corner=arc(i,b.size)+arc(j,a.size);
@@ -252,6 +267,41 @@ bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
             if (dx*dx+dy*dy<(corner+3)*(corner+3)) return false;
         }
     }
+    return true;
+}
+
+bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
+    return validExcept(space,plan,0);
+}
+
+// Two more weapon buttons must fit around any saved edits. Never move an
+// old control to make room. Search out from the preferred corner of the
+// weapon group in small rings, keeping the full 44-point minimum size.
+static bool fitSlot(DFControlSpace space, DFControlPlan *plan, int slot, unsigned omitted) {
+    if (validExcept(space,plan,omitted)) return true;
+    DFControlFrame preferred=plan->controls[slot];
+    double extent=fmax(space.width,space.height);
+    for (int r=0;r<=extent+4;r+=4) {
+        for (int d=-r;d<=r;d+=4) {
+            const int dx[]={d,d,r,-r},dy[]={-r,r,d,d};
+            for (int k=0;k<4;k++) {
+                double x=preferred.x+dx[k], y=preferred.y+dy[k];
+                if (x<space.left+22 || x>space.left+space.width-22 ||
+                    y<space.top+22 || y>space.top+space.height-22) continue;
+                plan->controls[slot]=(DFControlFrame){x,y,44};
+                if (validExcept(space,plan,omitted)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool dfControlAddGear(DFControlSpace space, DFControlPlan *plan) {
+    if (!validExcept(space,plan,(1u<<DFStaffSlot)|(1u<<DFMaulSlot))) return false;
+    DFControlPlan copy=*plan;
+    if (!fitSlot(space,&copy,DFStaffSlot,1u<<DFMaulSlot) ||
+        !fitSlot(space,&copy,DFMaulSlot,0)) return false;
+    *plan=copy;
     return true;
 }
 

@@ -52,9 +52,17 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
 | Draw | Hold and drag to aim. Lift to fire. To cancel, slide onto Dodge and lift. |
 | Room | Open home furnishings inside the cottage. |
-| Gear | Tap Prev or Next for a weapon, Face to turn and Item for your quick item. Hold Face to call Rowan in open country. |
+| Gear | Tap a weapon to equip it. Face turns you around. Item uses your quick item. Hold Face to call Rowan in open country. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
+
+To switch in one gesture, **drag from Gear to a weapon and lift**. You
+can also tap Gear, then tap Sword, Bow or Staff. The Bell maul appears
+after you earn it. The selected weapon has a check mark and a gold
+border. The weapons stay in their own positions as you switch. Lifting
+in empty space leaves Gear open without changing your weapon. Tap Hide
+to close it. These gestures work while steering with your other thumb.
+[See both weapon sets](gallery/README.md#choosing-a-weapon).
 
 To cancel a drawn arrow while moving, leave your steering thumb on the
 stick. Slide your aiming thumb onto Dodge. **Lift to roll** spends the

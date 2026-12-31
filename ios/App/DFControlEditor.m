@@ -51,18 +51,22 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
 + (DFControlProfile)profileForSpace:(DFControlSpace)s {
     DFControlProfile result=standardLayout(s);
     NSArray *values=[NSUserDefaults.standardUserDefaults arrayForKey:displayKey(s)];
-    // Accept the previous layouts with only opacity or opacity and grip.
-    const NSUInteger count=DFControlCount*3;
+    // Older profiles saved two arrows and a final stick. Preserve the
+    // positions of both shortcuts and move the stick to its current index.
+    BOOL old=values.count<DFControlCount*3;
+    const NSUInteger count=(DFControlCount-(old ? 2 : 0))*3;
     if (values.count<count+1 || values.count>count+3) return result;
     for (id n in values) if (![n isKindOfClass:NSNumber.class]) return result;
     DFControlProfile saved=result;
     if (values.count>=count+2 && [values[count+1] boolValue]) saved.plan=dfControlPreset(s,true);
     if (values.count==count+3) saved.iconsOnly=[values[count+2] boolValue];
-    for (int i=0;i<DFControlCount;++i) {
-        saved.plan.controls[i]=(DFControlFrame){[values[3*i] doubleValue],
+    for (int i=0;i<count/3;++i) {
+        int slot=old && i==DFStaffSlot ? DFJoystick : i;
+        saved.plan.controls[slot]=(DFControlFrame){[values[3*i] doubleValue],
             [values[3*i+1] doubleValue],[values[3*i+2] doubleValue]};
     }
-    saved.visibility=[values[DFControlCount*3] intValue];
+    saved.visibility=[values[count] intValue];
+    if (old && !dfControlAddGear(s,&saved.plan)) return result;
     if (saved.visibility<60 || saved.visibility>100 || !dfControlValid(s,&saved.plan)) return result;
     return saved;
 }

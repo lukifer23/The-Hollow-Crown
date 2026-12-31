@@ -68,7 +68,13 @@ tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRiverCompass
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testCopperPot
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testGlassDrum
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testBellMaul
 ```
+
+The maul check replays `treasures` through Talla’s forge. It writes a
+separate test card at the first rock on the Number Nine trail and
+requires the real title screen to restore the interaction before the
+simulator receives a copy.
 
 The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `--df-scout` selects a matching existing slot. It never writes a save.

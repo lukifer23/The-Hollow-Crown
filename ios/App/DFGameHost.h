@@ -53,7 +53,8 @@ DFTouchLayout dfHostLayout(void);
 enum DFControl {
     DFGuide, DFGear, DFBook, DFPauseButton, DFMapButton, DFUse, DFDodge,
     DFJump, DFRun, DFGuard, DFRoom, DFAttack, DFCast, DFShoot,
-    DFFace, DFItem, DFPrevious, DFNext, DFDraw, DFJoystick, DFControlCount
+    DFFace, DFItem, DFBladeSlot, DFBowSlot, DFDraw, DFStaffSlot, DFMaulSlot,
+    DFJoystick, DFControlCount
 };
 typedef struct { double x, y, size; } DFControlFrame;
 enum DFHandTool { DFNoTool, DFBladeTool, DFBowTool, DFStaffTool, DFMaulTool };
@@ -67,7 +68,7 @@ typedef struct {
     DFActionMeter meter[DFControlCount];
     int skill[DFControlCount];
     int tool, bowDrop;
-    bool walkButton, toggleRun, stickRun, steady;
+    bool walkButton, toggleRun, stickRun, steady, maul;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
 typedef struct {
@@ -95,6 +96,8 @@ DFRunDrag dfControlRunDrag(DFRunDrag contact,double x,double y,bool stick);
 DFControlPlan dfControlDefaults(DFControlSpace space);
 DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);
+int dfControlWeapon(int slot);
+bool dfControlAddGear(DFControlSpace space, DFControlPlan *plan);
 DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded);
 // The equipped weapon can already shoot or cast on the center control.
 void dfControlEquipment(DFControlPlan *plan, const DFPlayState *state, bool expanded);
