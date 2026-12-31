@@ -158,6 +158,31 @@ static void bobble(V m, float s, Color c, int seed) { // One hat, with a bobble 
     taper(m.x, m.y + .2f * s, m.z, .235f * s, .215f * s, .06f * s, 10, gay[(seed + 2) % 6]);
     ball((V){m.x, m.y + .56f * s, m.z}, .09f * s, gay[(seed + 4) % 6]);
 }
+// A piece of roof to try them on, up where you'd see it from the door.
+static void rooftop(const Face *f, float from, float to, int pots, int first) {
+    const float low = 2.05f, mid = (from + to) / 2, half = (to - from) / 2;
+    for (int row = 0; row < 4; row++) { // Slates
+        const float y = low + .13f * row, out = .62f - .13f * row;
+        const int n = (int)(half * 2 / .34f);
+        for (int i = 0; i < n; i++) {
+            const float u = from + (i + .5f) * half * 2 / n, w = half / n - .012f;
+            V a = upon(f, u - w, y, out), b = upon(f, u + w, y, out), c = upon(f, u + w, y + .17f, out - .17f), d = upon(f, u - w, y + .17f, out - .17f);
+            quad(a, b, c, d, shade(0x6a6f98, .84f + .07f * ((i * 3 + row * 2) % 5)));
+            slab(f, u, y - .02f, out - .06f, w, .03f, .06f, 0x4a4660);
+        }
+    }
+    slab(f, mid, low - .1f, 0, half + .06f, .09f, .56f, OAK);
+    for (int k = -1; k <= 1; k += 2)
+        limb(upon(f, mid + (half - .2f) * k, low - .5f, .03f), upon(f, mid + (half - .2f) * k, low - .08f, .5f), .04f, .04f, 5, OAKDARK);
+    for (int i = 0; i < pots; i++) {
+        const float u = from + (i + .5f) * half * 2 / pots, tall = .3f + .13f * ((i + first) % 3), r = .15f + .03f * ((i + first) % 2);
+        V m = upon(f, u, low + .3f, .3f);
+        box3(m.x, m.y, m.z, r + .07f, .2f, r + .07f, 0xb0604a);
+        taper(m.x, m.y + .2f, m.z, r, r * .86f, tall, 9, 0xd08058);
+        taper(m.x, m.y + .2f + tall, m.z, r * 1.06f, r * 1.06f, .06f, 9, 0xb0604a);
+        bobble((V){m.x, m.y + .24f + tall, m.z}, r * 5.2f, gay[(i * 2 + first) % 6], i + first);
+    }
+}
 static void hatRoom(void) {
     Face north = inside(NORTH_WALL, W, D), west = inside(WEST_WALL, W, D), east = inside(EAST_WALL, W, D);
     // The armchair, in its jumper
@@ -181,6 +206,19 @@ static void hatRoom(void) {
     box3(0, 1.46f, 4.4f, .37f, .15f, .32f, 0x6fc06a);
     for (int i = 0; i < 5; i++)
         box3(.28f, .82f + .13f * i, 4.02f, .1f, .13f, .04f, i % 2 ? 0x6fc06a : 0xffc55e);
+    rooftop(&north, .75f, 4.9f, 4, 0);
+    rooftop(&north, -2.5f, -.75f, 2, 3);
+    // Who's next. Three chimneys, with their measurements
+    slab(&north, -4.8f, 1.5f, .03f, .78f, 1.3f, .06f, OAK);
+    facing(&north, -4.8f, 1.58f, .095f, .7f, 1.14f, 0x3a4a56);
+    for (int i = 0; i < 3; i++) {
+        const float u = -5.24f + .44f * i, tall = .3f + .1f * (i * 2 % 3);
+        facing(&north, u, 1.76f, .1f, .1f, tall, 0xd08058);
+        facing(&north, u, 1.76f + tall, .1f, .125f, .05f, LINEN);
+        facing(&north, u + .165f, 1.76f, .1f, .008f, tall, LINEN); // As tall as this
+        tri(upon(&north, u - .1f, 2.24f, .1f), upon(&north, u + .1f, 2.24f, .1f), upon(&north, u, 2.45f, .1f), gay[i * 2]);
+        ball(upon(&north, u, 2.47f, .11f), .035f, LINEN);
+    }
     // Tea
     table(4.4f, -2.6f, .8f, .6f, .76f, HONEYPINE);
     teapot((V){4.4f, .83f, -2.6f}, 1.25f, 0x5f93d8, true);

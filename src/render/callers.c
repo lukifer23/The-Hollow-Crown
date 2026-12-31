@@ -156,6 +156,19 @@ static void tangleScene(const Game *g, float t) {
 }
 
 // The Second Bowl
+// A loaf with a sail. The captain is a pea.
+static void breadBoat(V m, float turn, Color sail) {
+    Stand q = {m, sinf(turn), cosf(turn), 1, 1};
+    part(&q, (V){0, .07f, -.2f}, (V){0, .07f, .2f}, .1f, .1f, 8, 0xd0935a);
+    part(&q, (V){0, .07f, .19f}, (V){0, .1f, .33f}, .1f, .015f, 8, 0xc07f48);
+    part(&q, (V){0, .07f, -.19f}, (V){0, .08f, -.27f}, .1f, .04f, 8, 0xc07f48);
+    part(&q, (V){0, .14f, -.15f}, (V){0, .14f, .17f}, .055f, .055f, 6, 0xf2dcb0); // The soft part
+    part(&q, (V){0, .14f, .02f}, (V){0, .6f, .02f}, .012f, .01f, 4, OAK);
+    V top = in(&q, 0, .58f, .02f), low = in(&q, 0, .22f, .02f), out = in(&q, .05f, .24f, -.22f);
+    tri(top, low, out, sail);
+    tri(low, top, out, shade(sail, .84f));
+    ball(in(&q, 0, .21f, .1f), .035f, 0x6fc06a);
+}
 static void bowlRoom(void) {
     Face north = inside(NORTH_WALL, W, D), west = inside(WEST_WALL, W, D), east = inside(EAST_WALL, W, D);
     box3(0, 0, 1.9f, 2.2f, .95f, .42f, 0xc85a42);
@@ -168,6 +181,20 @@ static void bowlRoom(void) {
             V m = upon(&north, -3.3f + .6f * i, 1.65f + .8f * s, .16f);
             for (int k = 0; k < 2 + (i * 5 + s) % 3; k++)
                 taper(m.x, m.y + .09f * k, m.z, .1f, .2f, .12f, 9, s ? gay[(i + k) % 6] : k % 2 ? LINEN : 0x9fd0d8);
+        }
+    }
+    // What there is. The first bowl, and the second, which is the same
+    slab(&north, 4.85f, 1.55f, .03f, .72f, 1.35f, .06f, OAK);
+    facing(&north, 4.85f, 1.63f, .095f, .64f, 1.19f, 0x3a4a56);
+    for (int s = 0; s < 2; s++) {
+        const float u = 4.72f, y = 2.38f - .55f * s;
+        for (int i = 0; i < 5; i++) // A chalk bowl
+            facing(&north, u, y - .03f * i, .1f, .24f - .03f * i, .032f, i ? 0xc9d6d8 : 0xffe2a4);
+        for (int i = 0; i <= s; i++)
+            facing(&north, u + .44f + .1f * i, y - .1f, .1f, .025f, .16f, LINEN);
+        for (int i = 0; s && i < 5; i++) { // Just better
+            const float a = -1 + .5f * i;
+            limb(upon(&north, u + .17f * sinf(a), y + .08f + .06f * cosf(a), .1f), upon(&north, u + .32f * sinf(a), y + .1f + .16f * cosf(a), .1f), .013f, .008f, 4, 0xffd25a);
         }
     }
     // The great pot
@@ -232,6 +259,12 @@ static void bowlScene(const Game *g, float t) {
         taper(4.4f + .15f * i, .03f, 1 + .1f * (i % 2), .09f, .01f, .24f + .06f * sinf(t * (5 + i) + i), 5, i % 2 ? 0xffc04a : 0xff8a3a);
     aglow(first);
     glowPool(CHOWDER_HOUSE, 4.2f, -.1f, 1.9f, 120, 0xffa04a);
+    // The fleet's in at breakfast. By supper there's one left
+    const float minute = localMinute(&g->p);
+    const int fleet = minute < 360 ? 1 : (int)clamp(6 - (minute - 360) / 170, 1, 5);
+    static const float berth[] = {-1.15f, .95f, -.7f, .5f, -.2f};
+    for (int i = 0; i < fleet; i++)
+        breadBoat((V){berth[i], 1.03f, 1.86f + .08f * (i % 2)}, .5f + .35f * (i % 3), gay[(i * 2 + 1) % 6]);
     if (share >= 1)
         till(-1.7f, 1.03f, 1.8f, g->p.bowlTill / DAY_TICKS);
     if (share >= 2) { // The second pot, for second bowls
