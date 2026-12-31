@@ -27,6 +27,7 @@ static int seen(float x, float z, int *what) {
         LOOK(2, houses[i].x, houses[i].z);
     return n;
 }
+static void offTheRoad(bool before);
 float roadsideSurvey(void) {
     float longest[20] = {0}, total[20] = {0}, bare[20] = {0};
     for (int t = 0; t < nlanes; t++) {
@@ -57,12 +58,66 @@ float roadsideSurvey(void) {
     }
     for (int d = 0; d < 17; d++)
         printf("DISTRICT %d, %.0f m of road, %.0f with nothing near, longest %.0f\n", d, total[d], bare[d], longest[d]);
+    offTheRoad(true);
+    offTheRoad(false);
     float most = 0;
     for (int d = 0; d < 17; d++)
         most = fmaxf(most, longest[d]);
     return most;
 }
 
+// Step off the road at right angles, straight, until something new is close
+// enough to see. The way on foot has to be walkable. Anything visible from the
+// road already doesn't count.
+static void offTheRoad(bool before) {
+    static Game t;
+    static const struct { const char *how; float pace; bool ground; } ways[] =
+        {{"on foot", 4.4f, true}, {"riding", 7.8f, true}, {"flying", 12.5f, false}};
+    enum { LIMITS = 3 };
+    static const float limit[LIMITS] = {10, 20, 30}; // Seconds
+    resume(&t, (Save){.hp = 100, .z = -27});
+    for (int w = 0; w < COUNT(ways); w++) {
+        int tries = 0, found[LIMITS] = {0}, stuck = 0;
+        for (int i = 0; i < nlanes; i++)
+            for (int j = 1; j < lanes[i].count; j++) {
+                Point a = lanes[i].path[j - 1], b = lanes[i].path[j];
+                float len = dist(b.x - a.x, b.z - a.z);
+                for (float s = 0; s < len; s += 24)
+                    for (int side = -1; side < 2; side += 2) {
+                        float ux = -(b.z - a.z) / len * side, uz = (b.x - a.x) / len * side;
+                        float x0 = a.x + (b.x - a.x) * s / len, z0 = a.z + (b.z - a.z) * s / len;
+                        float first = 1e9f, end = ways[w].pace * limit[LIMITS - 1];
+                        for (float d = 2; d <= end; d += 2) {
+                            float x = x0 + ux * d, z = z0 + uz * d;
+                            bool shut = ways[w].ground;
+                            for (int e = -6; e <= 6 && shut; e += 3) // Round a tree, not across a river
+                                shut = solid(FIELD, x + uz * e, z - ux * e, .4f) || openWater(&t.p, x + uz * e, z - ux * e, .4f);
+                            if (shut) {
+                                stuck++;
+                                break;
+                            }
+                            bool fresh = false;
+#define NEW(X, Z) fresh |= dist((X) - x, (Z) - z) < 8 && dist((X) - x0, (Z) - z0) > EYES
+                            for (int k = 0; k < (before ? FIRST_MILE : SITES); k++)
+                                if (sites[k].area == FIELD)
+                                    NEW(sites[k].x, sites[k].z);
+                            for (int k = 0; k < NMARKS; k++)
+                                NEW(waymarks[k].x, waymarks[k].z);
+#undef NEW
+                            if (fresh) {
+                                first = d / ways[w].pace;
+                                break;
+                            }
+                        }
+                        tries++;
+                        for (int k = 0; k < LIMITS; k++)
+                            found[k] += first <= limit[k];
+                    }
+            }
+        printf("OFF ROAD %s, %s, %d tries, within 10 s %.0f%%, 20 s %.0f%%, 30 s %.0f%%, turned back %.0f%%\n", before ? "without them" : "with them", ways[w].how, tries,
+               100.f * found[0] / tries, 100.f * found[1] / tries, 100.f * found[2] / tries, 100.f * stuck / tries);
+    }
+}
 static void arrive(Game *t, int k, int hour) {
     const Site *at = sites + FIRST_MILE + k;
     const Milestone *m = mileposts + k;
