@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.121 · The Long Road Home](archive/releases/1.121.md). Long-Road-1.121.tar.gz. 93 stories, 76 jobs.
+**Released** [1.122 · The Player’s Perspective](archive/releases/1.122.md). Long-Road-1.122.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.122 · The Player’s Perspective](ROADMAP.md#the-final-forging), XI.d.
+**Next** [1.123 · Release Candidate One](ROADMAP.md#the-final-forging), XII.a. Nothing new goes in after this. Corrections only.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.122** XI.d closed for what a script can see. The rest is [twelve questions](PLAYTESTING.md#twelve-things-we-cant-find-out-by-ourselves) for people, and nobody has answered one. `boom` in [motion.c](../src/game/motion.c) carries the view over anything under 1.95 m right behind you. `FIRSTS=1` makes `build/lives` print when each new thing first happened.
 * **From 1.121** XI.a closed for what a script can see. [lives.c](../tests/lives.c) is fourteen people with habits. `build/lives DIR SEED HOURS [WHO]` for new travelers, or minutes and a list of old saves. `PICTURE=1` draws the floor round anybody who gets lost. [directions.c](../src/game/directions.c) plans round `occupied`, `otherOccupants` and `boatsStop`, so anything new that stops the feet turns the needle too, if it goes through one of those. [detours.c](../tests/detours.c) tries every area. `HARD=1` with lives lists what people gave up on. In [story.c](../src/game/story.c) `saidIt` stops anybody saying the same line twice running, so a waiting errand can’t hold up a story. Anything new in that list has to give way too. `roomHint` in journal.c lends a page the hint of whoever’s job it’s showing. [lastfirst.py](../tests/lastfirst.py) puts each story last and presses **A**. A new step that needs another button goes in its list with the reason. `check-lives` and `check-lastfirst` are both in the release plan.
 * **From 1.120** XI.c closed for what a script can see. Anybody who walks needs `strollOn` for their legs and their real speed. `keepingUp` does it at a steady pace, `afoot` for anybody who speeds up. [steady.py](../tests/steady.py) fails if they skate or the view jumps. `restful` lists the tunes that rest.
 * **From 1.119** XI.e closed, and [every open row has an owner](archive/releases/1.119.md#every-open-row). `build/adventure DIR livings` prints ten livelihoods and `archery` prints 405 fights with three bows. Penny’s round is `PENNY_ROUND` in `dispatch`. An arrow over open country slopes to whoever `aheadOf` finds, only with aim assistance on.

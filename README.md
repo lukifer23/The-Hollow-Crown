@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.122 · The Player’s Perspective.** You stay in the picture when somebody’s right behind you, and ideas come sooner when a story ends. [Pictures](docs/gallery/perspective.md) · [Release notes](docs/archive/releases/1.122.md)
+
 **1.121 · The Long Road Home.** You can always finish the first story, and the needle goes round your pond. [Pictures](docs/gallery/roadhome.md) · [Release notes](docs/archive/releases/1.121.md)
 
 **1.120 · The Finished World on the Handheld.** A steadier view and quieter valleys. [Pictures](docs/gallery/longwalk.md) · [Release notes](docs/archive/releases/1.120.md)

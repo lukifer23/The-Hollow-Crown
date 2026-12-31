@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The player’s perspective](gallery/perspective.md) | Back to back with Fathom, and what to do when a story ends. |
 | [The long road home](gallery/roadhome.md) | The needle goes round your pond, and Claude can be stroked at midnight. |
 | [A long walk](gallery/longwalk.md) | The view sees a wall coming, and a tune takes a rest. |
 | [Everything Together](gallery/jarround.md) | Penny has a job. |
