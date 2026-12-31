@@ -37,7 +37,7 @@ static void porcelain(float x, float y, float z, Color c) {
 static void bunting(float z, float y) {
     for (int i = -6; i <= 6; i++) {
         float x = i * .85f, a = y + .01f * x * x, b = y + .01f * (x + .85f) * (x + .85f);
-        limb((V){x - .425f, a, z}, (V){x + .425f, b, z}, .022f, .022f, 4, ROPE);
+        linkBeam((V){x - .425f, a, z}, (V){x + .425f, b, z}, .022f, .022f, 4, ROPE);
         Color c = (Color[]){CLOTH, WATERGLASS, GOLDLEAF, EGG}[(i + 6) % 4];
         quad((V){x - .345f, a, z}, (V){x + .342f, b, z}, (V){x + .047f, a - .46f, z + .06f},
              (V){x - .055f, a - .46f, z + .06f}, c);
@@ -82,7 +82,7 @@ static void liftFrame(void) {
         box3(i * 1.426f, .47f, 6.08f, .11f, 3.441f, .129f, OXIDE);
         for (int j = 0; j < 4; j++)
             box3(i * 1.67f, .795f + .793f * j, 5.938f, .251f, .061f, .034f, EGG);
-        limb((V){i * 2.01f, 4.14f, 6.136f}, (V){i * 7.76f, 4.32f, .38f}, .058f, .059f, 6, ROPE);
+        linkBeam((V){i * 2.01f, 4.14f, 6.136f}, (V){i * 7.76f, 4.32f, .38f}, .058f, .059f, 6, ROPE);
         taper(i * 7.76f, 3.57f, .38f, .059f, .058f, .76f, 7, ROPE);
         for (int j = 0; j < 2; j++) {
             V mid = {i * (1.43f - .912f * j), 4.008f, 5.63f};

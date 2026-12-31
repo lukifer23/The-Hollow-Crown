@@ -56,10 +56,13 @@ static const Porch porches[] = {
     [TEAPOT_ROOM] = {{COAT, TOWEL, HANDLAMP, HAT}, {BOOTS, CRATE, BASKET}, FLOWERS, 0x5f7fc0, 0xe8b04c, 0xf6ecd2},
     [SORTING_ROOM] = {{COAT, BAG, BAG, HAT}, {BOOTS, WRAPPED, WRAPPED}, STAND, 0x3f6fa8, 0xf0b84a, 0x8a5a3c},
     [WEST_ROOM] = {{COAT, BAG, SCARF, HANDLAMP}, {BOOTS, BOOKS, SLIPPERS}, PLANT, 0xb83248, 0xf2c14e, 0x5a4a6a}, // Yours
-    [WEIGH_HOUSE] = {{COIL, SMOCK, KEYS, HAT}, {BOOTS, FLOUR, CRATE}, BARREL, 0x3f8f86, 0xd79256, 0x5f4a44},
+    [WEIGH_HOUSE] = {{COIL, SMOCK, KEYS, HAT}, {BOOTS, FLOUR, CRATE}, BROOM, 0x3f8f86, 0xd79256, 0x5f4a44},
     [AIRING] = {{SMOCK, SOCKS, TOWEL, TOWEL}, {BASKET, SLIPPERS, BASKET}, BROOM, 0xd4e2f6, 0xffd25a, 0x9ab6e2},
     [REED_LOFT] = {{COAT, COIL, HORN, HAT}, {BOOTS, BASKET, FLOUR}, RUSHES, 0x569898, 0xe8b04c, 0x987253}};
 
+static void open(float x, float y, float z, float r, float top, float h, int n, Color c) { // A taper with something on top of it
+    linkBeam((V){x, y, z}, (V){x, y + h, z}, r, top, n, c);
+}
 // Small and round, or near enough from where anyone will be standing
 static void lump(V c, float r, Color col) {
     linkBeam((V){c.x, c.y - r * .6f, c.z}, (V){c.x, c.y + r * .1f, c.z}, r * .7f, r, 7, col);
@@ -104,7 +107,7 @@ static void onPeg(const Face *f, float u, int what, Color c, Color d) {
     case HAT:
         limb(upon(f, u, y - .08f, .1f), upon(f, u, y - .06f, .15f), .26f, .26f, 9, c);
         limb(upon(f, u, y - .06f, .15f), upon(f, u, y - .04f, .34f), .15f, .12f, 9, c);
-        limb(upon(f, u, y - .06f, .155f), upon(f, u, y - .055f, .19f), .158f, .154f, 9, d);
+        linkBeam(upon(f, u, y - .06f, .155f), upon(f, u, y - .055f, .19f), .158f, .154f, 9, d);
         break;
     case SCARF:
         for (int k = -1; k <= 1; k += 2)
@@ -124,7 +127,7 @@ static void onPeg(const Face *f, float u, int what, Color c, Color d) {
         break;
     case COIL:
         for (int i = 0; i < 3; i++)
-            hoop(f, u, y - .24f - .02f * i, .1f + .035f * i, .2f - .01f * i, .024f, 9, i == 1 ? shade(d, .85f) : d);
+            hoop(f, u, y - .24f - .02f * i, .1f + .035f * i, .2f - .01f * i, .024f, 8, i == 1 ? shade(d, .85f) : d);
         break;
     case BAG:
         limb(upon(f, u - .13f, y - .42f, .11f), upon(f, u, y + .03f, .12f), .018f, .018f, 4, shade(d, .7f));
@@ -175,7 +178,7 @@ static void onPeg(const Face *f, float u, int what, Color c, Color d) {
         for (int k = -1; k <= 1; k += 2) {
             Color s = k < 0 ? c : d;
             float v = u + .1f * k, low = y - .42f - .05f * k;
-            limb(upon(f, v, y - .02f, .13f), upon(f, v, low, .13f), .055f, .05f, 7, s);
+            linkBeam(upon(f, v, y - .02f, .13f), upon(f, v, low, .13f), .055f, .05f, 7, s);
             limb(upon(f, v, low, .13f), upon(f, v + .1f, low - .04f, .14f), .052f, .045f, 7, s);
             limb(upon(f, v, y - .02f, .13f), upon(f, v, y - .1f, .13f), .06f, .06f, 7, shade(s, 1.25f));
         }
@@ -226,8 +229,8 @@ static void onFloor(const Face *f, float u, int what, const Porch *p) {
         }
         break;
     case FLOUR:
-        taper(m.x, .005f, m.z, .18f, .2f, .2f, 8, 0xd9c49a);
-        taper(m.x, .205f, m.z, .2f, .07f, .16f, 8, 0xd9c49a);
+        open(m.x, .005f, m.z, .18f, .2f, .2f, 8, 0xd9c49a);
+        open(m.x, .205f, m.z, .2f, .07f, .16f, 8, 0xd9c49a);
         taper(m.x, .355f, m.z, .06f, .1f, .07f, 8, 0xe8d8b0);
         facing(f, u, .1f, .505f, .06f, .1f, p->c);
         break;
@@ -284,10 +287,10 @@ static void beside(float x, float z, int what, const Porch *p) {
         pot(x, z, 1.05f, what == FLOWERS);
         break;
     case BARREL:
-        taper(x, .005f, z, .25f, .31f, .34f, 11, OAK);
+        open(x, .005f, z, .25f, .31f, .34f, 11, OAK);
         taper(x, .345f, z, .31f, .25f, .34f, 11, OAK);
         for (int i = 0; i < 3; i++)
-            taper(x, .06f + .27f * i, z, i == 1 ? .32f : .276f, i == 1 ? .32f : .286f, .05f, 11, 0x6a7080);
+            open(x, .06f + .27f * i, z, i == 1 ? .32f : .276f, i == 1 ? .32f : .286f, .05f, 11, 0x6a7080);
         taper(x, .686f, z, .23f, .23f, .015f, 11, shade(OAK, 1.2f));
         lump((V){x + .06f, .75f, z}, .09f, p->b);
         break;
