@@ -17,7 +17,7 @@ What has to be true before we call this 2.0, and what shows that it is. A row st
 | A fresh copy builds | [First build](../tests/firstbuild.py) | Passed |
 | The package is what we tested | [Packaged journeys](../tests/packaged.py) and its checksums | Passed |
 | It keeps going for hours on a handheld | The whole journey, played by a script on a Tekko | Open |
-| It starts, saves, stops and starts again on a handheld | The installed copy and a made-up traveler in a separate folder | Open |
+| It starts, saves, stops and starts again on a handheld | The installed copy and a made-up traveler in a separate folder | Passed. [Three starts](archive/releases/2.0.md#tried-on-the-handhelds-since) on the second |
 
 ## What we know isn’t perfect
 
