@@ -3274,7 +3274,8 @@ least(fair,"tinSnowmen",(420,120,560,300),lambda r,g,b:max(r,g,b)<60,500) # Five
 least(fair,"lampsUpTheLane",(200,60,560,290),lambda r,g,b:r>120 and g<100 and b<90,400) # Somebody's coming
 least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:g>r+25 and g>b and g<130,9000)
 least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:max(r,g,b)>200,900) # Every light on it
-least(fair,"newCoatNewFriend",(200,200,440,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
+# Out of the door, with the shed close behind, the lens looks past their right side
+least(fair,"newCoatNewFriend",(40,260,200,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
 assert ImageChops.difference(fair["fiveHoops"].crop((0,120,640,400)),fair["tinSnowmen"].crop((0,120,640,400))).getbbox()
 print("PASS a gate, five hoops, six lanterns, a very long supper and a red coat")
 pot = capture(("notAHouse","floatingTea","bigTeaLeaf","offComesTheCozy","itsATeapot","insideTheTeapot","ringsOfSteam","halfwayRock","mizzle","rumble","herdingClouds","sevenInTheFold","fiveLegs","notHereEither","starAtTheSpoon","numberFive"), width=high_width, route="build/flyingteapot.txt", index="build/flyingteapot-points.txt", verify=True)
