@@ -116,10 +116,23 @@ Keep a whole course, its first award and its record together. The hot pot, clock
 
 ## Commit path
 
-1. A simulation change raises a save request. [finishSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.
+1. A simulation change raises a save request. [pageToSave](../../src/game/loop.c) indexes the book and takes a safe profile snapshot. The snapshot must be safe to resume after a ride, trip, fight or puzzle is interrupted.
 2. [save.c](../../src/platform/save.c) locks the directory, checks storage, reads both generations and selects the current revision. It checks the tag sequence, checksum, length, slot, ranges, prerequisites, inventory and safe location. The little-endian record starts with DAWN, version, owner and generation. Encoded length varies.
 3. Encode and verify. Create the pending file, write, sync it and close it. Preserve a rejected bank in a free .badN when necessary. Rename the new generation and sync the directory. Keep errors visible even when the rename already succeeded. Never let an unverified or newer layout be overwritten.
-4. Only a successful return updates the saved state, notices and completed-story feedback. The timed section includes book work and the notice board. A slow finishSave may be CPU work. [Timing definitions](../PERFORMANCE.md)
+4. Only a successful return updates the saved state, notices and completed-story feedback, in saveWritten. In the foreground the timed section includes book work and the notice board. A slow finishSave may be CPU work. [Timing definitions](../PERFORMANCE.md)
+
+## While the ink dries
+
+Since 1.108 [scribe.c](../../src/platform/scribe.c) does steps 2 and 3 of an autosave on a second thread. The bytes, banks, order and both syncs are the same. The main thread makes the copy, so the writer never sees the live game.
+
+* **One page at a time.** A request that arrives while a page is being written stays raised. The next copy is taken once the first is heard from, and holds everything since. Nothing queues up.
+* **Saved means saved.** The notice, the finished story and the notice board wait for the card’s answer, as before.
+* **Everything else waits its turn.** Loading, the title’s three slots, settings, erasing and restoring go through clearDesk in [save.c](../../src/platform/save.c), which waits for the page to dry. Call it from any new function that opens the folder.
+* **By hand is still in the foreground.** Save now, Save and return to title, a new traveler’s first page and the finale wait for the answer. So does closing the game, which also writes a request that was waiting.
+* **A failure** opens the menu on Save now, a few frames later than it used to. The request isn’t repeated by itself, as before. If the player has moved to another slot or the title, the news is dropped and the shelf checks the card for itself.
+* **If no thread can be started,** saves happen in the foreground.
+
+A replay saves in the foreground unless given `--background-saves`, so its stages can be timed and its pictures repeat. [The test](../../tests/scribe.c) makes the card stall and fail, and runs under a thread checker. [Killing the process](../../tests/scribe.py) at random moments never lost a page that had been called saved. That isn’t a power cut. Nobody has pulled the battery on purpose.
 
 ## Following one write
 
@@ -127,7 +140,7 @@ Keep a whole course, its first award and its record together. The hot pot, clock
 
 [The frame loop](../../src/platform/main.c) accepts `--save-times requests.csv` with `--bench frames.csv --trace ...` for an isolated replay. Each request includes the two-tick frame number, simulation tick, trigger, page, area, generation, bytes, completion, eight measured stages, total save work and elapsed time from sampling the command to returning from swap. This last interval excludes time before the input sample and any later display scanout. It is not a measurement of human reaction or button-to-photon time.
 
-[The writer](../../src/platform/save.c) uses the calling thread. It marks completion only after syncing the directory. Ordinary play does no extra stage timing. [Join and check the two files](../../tools/save_report.py) with `python3 tools/save_report.py frames.csv requests.csv`. The script also accepts compressed files and the older diagnostic player's format. A missing or failed request invalidates the run.
+`--save-times` keeps [the writer](../../src/platform/save.c) on the calling thread. It marks completion only after syncing the directory. Ordinary play does no extra stage timing. [Join and check the two files](../../tools/save_report.py) with `python3 tools/save_report.py frames.csv requests.csv`. The script also accepts compressed files and the older diagnostic player's format. A missing or failed request invalidates the run. [save_tails.py](../../tools/save_tails.py) puts any number of these files together and shows how often a save is slow and which stage held it up.
 
 ## A change to the record
 
