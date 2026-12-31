@@ -435,6 +435,7 @@ static bool oldGame(const char *hex, const char *room) {
 }
 //   lives FOLDER SEED HOURS [WHO]
 //   lives FOLDER SEED MINUTES old/one.hex old/two.hex ...
+#ifndef HANDOVER // It only wants the people
 int main(int argc, char **argv) {
     if (argc < 4)
         return 2;
@@ -485,3 +486,4 @@ int main(int argc, char **argv) {
     }
     return puts("PASS lives"), 0;
 }
+#endif
