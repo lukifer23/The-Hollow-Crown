@@ -102,12 +102,17 @@ void towerOutside(const Save *p, Color wall, Color roof) {
 void towerSmoke(const Game *g) { // So that people know there's a fire in
     if (g->p.area != FIELD || !(g->p.snug & FIRE_LIT) || dist(eye.x - CHIMNEY_X, eye.z - PARLOR_Z) > 70)
         return;
-    float t = g->poseTime * DT, y = ground(CHIMNEY_X, PARLOR_Z) + 4.4f;
+    float y = ground(CHIMNEY_X, PARLOR_Z) + 4.4f;
     Color c = sparkColor(&g->p) ? blend(0xe6dccf, burning[sparkColor(&g->p)][1], .45f) : 0xe6dccf;
+#if defined(__APPLE__)
+    dfFXSmoke(CHIMNEY_X,y,PARLOR_Z-.28f,.59f,renderPose(g)*DT,c);
+#else
+    float t = g->poseTime * DT;
     for (int i = 0; i < 5; i++) {
         float u = fmodf(t * .16f + i * .2f, 1), r = (.1f + .3f * u) * fminf(1, 7 * (1 - u));
         ball((V){CHIMNEY_X + .25f * sinf(t * .6f + i * 2) * u, y + 2.3f * u, PARLOR_Z - .28f + .5f * u}, r, c);
     }
+#endif
 }
 
 static void armchair(float x, float z, float turn, Color c) { // Seat at .5, like all the chairs that people sit in
@@ -238,6 +243,9 @@ static void hangPictures(const Face *f, const Save *p, int first) {
 }
 static void flamesUp(const Game *g, float t) {
     const Color *c = burning[sparkColor(&g->p)];
+#if defined(__APPLE__)
+    dfFXFlame(0,.52f,4.04f,1.1f,c[0],renderPose(g)*DT);
+#endif
     int first = nv;
     for (int i = 0; i < 9; i++) {
         float x = -.56f + .14f * i, tall = .34f + .3f * sinf(PI * (i + .5f) / 9), h = tall * (1 + .2f * sinf(t * (6 + i % 4) + i * 2.1f));

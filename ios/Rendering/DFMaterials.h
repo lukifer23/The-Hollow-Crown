@@ -4,7 +4,7 @@
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.
 enum {
-    DFStonePath = 235,
+    DFFloor = 233, DFRug = 234, DFStonePath = 235,
     DFLeaves = 236, DFLeavesSnow = 237,
     DFFir = 238, DFFirSnow = 239,
     DFPost = 240, DFBeam = 241, DFPlaster = 242, DFStone = 243,

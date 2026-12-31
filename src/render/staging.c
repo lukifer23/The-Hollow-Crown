@@ -538,6 +538,12 @@ int finishContacts(void) {
     for (int i = 0; i < count; i++) {
         Contact s = pool[i];
         V origin = point(&s, s.x, s.z), last = point(&s, s.x, s.z + s.d);
+#if defined(__APPLE__)
+        if (s.tone != 0x15132d && s.density > 0) {
+            float r = clamp(s.w,1.1f,4.6f);
+            dfFXLight(origin.x,origin.y+.39f*r,origin.z,r*1.28f,s.tone,.0039f*s.density);
+        }
+#endif
         for (int j = 1; j <= 10; j++) {
             float a = 2 * PI * j / 10;
             V edge = point(&s, s.x + s.w * sinf(a), s.z + s.d * cosf(a));

@@ -33,12 +33,13 @@ def report(primary, reference):
     if reference and previous.keys() != samples.keys():
         raise ValueError(f"Routes, markers, ticks or scene sizes differ. {previous.keys() ^ samples.keys()}")
     print("Host Metal, milliseconds per warmed picture. Submission excludes the final GPU wait.")
-    print("route/marker                 size       n   cpu50   gpu50   gpu95  wall95  MiB   tris    KB"
+    print("route/marker                 size       n   cpu50   gpu50   gpu95  wall95  MiB   tris    KB lamps sprites"
           + ("  delta GPU50" if previous else ""))
     for key, row in samples.items():
         route, label, _, width, height = key
         cpu, wall, gpu, memory = zip(*row["samples"])
         triangles, _, upload = row["metrics"][2:5]
+        lights, particles = row['metrics'][10:12] if len(row['metrics']) == 15 else ('-', '-')
         gpu = [t for t in gpu if t>0]
         gpu50 = median(gpu) if gpu else math.nan
         gpu95 = p95(gpu) if gpu else math.nan
@@ -49,7 +50,7 @@ def report(primary, reference):
                 diff = f"  {gpu50-median(baseline):+8.3f}"
         print(f"{route+'/'+label:26s} {width:4}x{height:<4} {len(cpu):4}"
               f" {median(cpu):7.3f} {gpu50:7.3f} {gpu95:7.3f} {p95(wall):7.3f}"
-              f" {max(memory)/1024:5.1f} {triangles:6} {upload/1024:5.0f}{diff}")
+              f" {max(memory)/1024:5.1f} {triangles:6} {upload/1024:5.0f} {lights:>5} {particles:>7}{diff}")
 
 
 if __name__ == "__main__":

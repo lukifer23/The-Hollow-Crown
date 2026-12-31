@@ -153,3 +153,24 @@ taps through successful delivery, window lighting or landing a fish.
 They use a copy of the game, run real ticks and never write a card.
 Only the recorded pilot commands advance the original journey. Simulator UI tests separately verify UIKit gestures,
 app lifecycle and persisted choices.
+
+## Flame, smoke and local illumination
+
+The Metal path collects light and effect sources at the actual positions of
+lamps, windows, chimneys, hearths, spell projectiles and impacts. The effects
+use the pose clock and combat timers. They never write to the simulation.
+`DFEffects.cpp` projects billboards using the same eye, lens shift and
+field of view as the scene. It rejects offscreen particles, sorts up to
+384 sprites back to front and sends one instanced draw after the world
+composite and before first-person geometry and menus. A soft depth test
+handles intersections. Smoke follows the wind. Hot coals have a moving
+solid flame and flying embers. The cottage and inn have wood grain,
+plaster and woven cloth with distance filtering.
+
+Quality levels 0 through 3 allow 0, 2, 4 and 6 local lights respectively.
+The CPU selects sources by reach, energy and distance. The lighting pass
+reconstructs the surface point, facing and falloff. High and Ultra check
+the depth along the light ray for nearby blockers. The visibility estimate
+only sees the frontmost surface inside the view. The main sun shadow map
+remains independent. Frame profiles and review captures report both the
+active light count and the number of submitted sprites.

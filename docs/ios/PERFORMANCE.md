@@ -123,3 +123,21 @@ was 0.926 ms and 1.168 ms respectively. The village grew from 134,168
 to 180,525 triangles before visibility selection. Welded vertices grew
 from 4,955 to 6,656 KiB. The forge view submits 51,089 triangles.
 The second swatch adds about 5.3 MiB including its mip chain.
+
+## Lamps, smoke, fire and impact light
+
+Median GPU milliseconds for 90 warmed samples on the same Mac and views.
+Every preset draws the effect sprites, while the lowest omits local lighting.
+
+| Preset | Forge road | West road | Parry | Minnow bend |
+|---|---:|---:|---:|---:|
+| 0 | 0.199 | 0.150 | 0.161 | 0.271 |
+| 1 | 0.542 | 0.473 | 0.593 | 0.649 |
+| 2 | 1.009 | 0.932 | 1.129 | 1.207 |
+| 3 | 1.346 | 1.237 | 1.516 | 1.574 |
+
+At High the cost rose by 0.105 ms at the forge with 38 sprites and
+two lights. The parry with 28 sprites and two lights rose by 0.165 ms.
+The p95 values were 1.056 and 1.236 ms. The road has no active sources
+at the sampled spot. Its median moved by 0.002 ms. The capture runner
+reports Mac timings, without a phone display, battery or thermal load.

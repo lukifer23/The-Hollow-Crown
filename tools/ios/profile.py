@@ -41,6 +41,9 @@ def display_summary(frames):
     allocation = f"{peak:.1f} MiB" if peak else "unavailable"
     print(f"Drawable timestamps {len(shown)}, zero {skipped}, unreported {missing}. "
           f"Peak Metal {allocation}.")
+    if "local_lights" in frames[0]:
+        print(f"Peak local lights {max(f['local_lights'] for f in frames):.0f}, "
+              f"peak effect sprites {max(f['particles'] for f in frames):.0f}.")
     if len(shown)<2:
         print("Presentation cadence unavailable on this target.")
         return

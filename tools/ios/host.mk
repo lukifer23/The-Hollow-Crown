@@ -6,11 +6,14 @@ IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framew
 IOS_CORE := $(call native,$(CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/App/DFNavigation.c \
-    ios/App/DFGameHost.c ios/App/DFMotion.c src/audio/mixer.c) build/ios-host/DFMetalGL.o
+    ios/App/DFGameHost.c ios/App/DFMotion.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
 build/ios-host/%.o: %.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
+build/ios-host/DFEffects.o: ios/Rendering/DFEffects.cpp ios/Rendering/DFLighting.h ios/Rendering/DFEffects.h tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CXX) -std=c++17 $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
 build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm ios/Rendering/DFLighting.h ios/Rendering/DFMetalGL.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@

@@ -205,10 +205,14 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     stats.actors++;
 }
 static void smoke(V at, float t, float size) {
+#if defined(__APPLE__)
+    dfFXSmoke(at.x,at.y,at.z,size,t,0xdacdc1);
+#else
     for (int j = 0; j < 4; j++) {
         float k = fmodf(t * .8f + j, 4);
         taper(at.x + k * .34f, at.y + k * .9f, at.z + .1f * k, (.2f + .1f * k) * size, (.26f + .09f * k) * size, .6f * size, 6, 0xdacdc1);
     }
+#endif
 }
 static void pony(V at, float yaw, float t) {
     // Only the front of Biscuit ever comes out. The rest of him is happy where it is.

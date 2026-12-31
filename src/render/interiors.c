@@ -17,8 +17,14 @@ enum {
 static void lantern(int j, float z) {
     float x = 4.45f * j;
     limb((V){4.9f * j, 2.43f, z}, (V){x, 2.94f, z}, .08, .08, 5, IRON);
+#if defined(__APPLE__)
+    int glass = nv;
+#endif
     taper(x, 2.59, z, .25, .195, .57, 6, 0xffbf48);
     taper(x, 2.73, z, .26, .21, .298, 6, 0xfff29a);
+#if defined(__APPLE__)
+    appleMaterial(glass,0);
+#endif
     taper(x, 3.14, z, .33, .087, .235, 6, IRON);
     taper(x, 2.47, z, .143, .279, .147, 6, IRON);
 }
@@ -43,6 +49,9 @@ static void carpentry(bool home) {
     }
     box3(0, 5.7, 0, 5, .2, 5, 0x54313a);
     for (int j = -1; j <= 1; j += 2) {
+#if defined(__APPLE__)
+        int section = nv;
+#endif
         if (home) {
             // Four fitted bays meet the original footprint at the posts.
             if (j > 0) {
@@ -60,6 +69,10 @@ static void carpentry(bool home) {
             box3(0, 2.67, -5.2f, 5, 3.13, .2, 0xe7a267);
         } else
             box3(0, 0, j * 5.2f, 5, 5.8, .2, 0xe7a267);
+#if defined(__APPLE__)
+        appleMaterial(section,DFPlaster);
+        section = nv;
+#endif
         for (int k = 0; k < 3; k++) {
             float y = k == 2 ? 4.48f : k * 1.15f;
             Color c = k == 1 ? BEAM : POST;
@@ -70,6 +83,10 @@ static void carpentry(bool home) {
                 box3(j * 4.966f, y, shortBeam ? 2.5f : 0, .066, .18, shortBeam ? 2.5f : 5, c);
             box3(0, y, j * 4.966f, 5, .18, .066, c);
         }
+#if defined(__APPLE__)
+        appleMaterial(section,DFBeam);
+        section = nv;
+#endif
         for (int k = -5; k <= 5; k++) {
             // Keep the wardrobe open between the first pair of posts.
             if (home && j < 0 && !k)
@@ -86,12 +103,21 @@ static void carpentry(bool home) {
             if (j > 0)
                 box3(0, 5.14, z, 5, .34, .138, POST);
         }
+#if defined(__APPLE__)
+        appleMaterial(section,DFPost);
+#endif
         lantern(j, -2.414f);
         lantern(j, 2.414f);
     }
+#if defined(__APPLE__)
+    int door = nv;
+#endif
     box3(0, 0, -4.892, 1.09, 3.28, .113, POST);
     for (int k = -3; k <= 3; k++)
         box3(.262f * k, 0, -4.761, .127, 3.06, .044, k % 2 ? PINE : 0x9c502d);
+#if defined(__APPLE__)
+    appleMaterial(door,DFPost);
+#endif
     box3(0, 1.74, -4.65, .451, .81, .061, IRON);
     for (int i = -1; i <= 1; i += 2)
         for (int k = 0; k < 2; k++)
@@ -129,6 +155,9 @@ static void jug(float x, float y, float z, float r, Color c) {
 }
 static void hearth(void) {
     // Recessed flue, iron rack, rope and suspended copper pot.
+#if defined(__APPLE__)
+    int chimney = nv;
+#endif
     box3(0, 0, 4.43, 1.86, 5.72, .57, 0x70404a);
     box3(0, .06, 3.869, 1.43, 2.31, .11, 0x361c35);
     for (int i = 0; i < 8; i++)
@@ -138,6 +167,9 @@ static void hearth(void) {
             if (i > 4)
                 box3(j * .636f, .427f * i, 3.616, .622, .414, .264, shade(c, .81f));
         }
+#if defined(__APPLE__)
+    appleMaterial(chimney,DFStone);
+#endif
     box3(0, 2.384, 3.51, 2.058, .276, .322, POST);
     box3(0, 2.642, 3.502, 2.16, .147, .374, PINE);
     for (int j = -1; j <= 1; j += 2) {
@@ -272,6 +304,9 @@ static void thread(float x0, float x1, float z0, float z1, float w, Color cloth,
         woven(x, h, z, r, cloth);
 }
 static void carpet(bool home, Color c, Color edge) {
+#if defined(__APPLE__)
+    int first = nv;
+#endif
     float r = home ? 1.508f : 1.573f;
     float z = home ? 0 : -.678f;
     float d = home ? 3.866f : 2.8f;
@@ -300,6 +335,9 @@ static void carpet(bool home, Color c, Color edge) {
             a = b;
         }
     }
+#if defined(__APPLE__)
+    appleMaterial(first,DFRug);
+#endif
 }
 
 // Shade the static furniture once. Daylight falls away from the two
@@ -361,6 +399,14 @@ static void flames(float t) {
 }
 
 void furnishings(const Game *g) {
+#if defined(__APPLE__)
+    for (int j = -1; j <= 1; j += 2)
+        for (int k = -1; k <= 1; k += 2) {
+            float x = 4.45f*j, z = 2.414f*k;
+            dfFXLight(x,2.87f,z,3.56f,0xffb257,.79f);
+            dfFXFlare(x,2.87f,z,1.32f,0xffc96d,.37f);
+        }
+#endif
     if (g->p.area == INN) {
         if (supperOpen(&g->p))
             pearDoor();
@@ -371,7 +417,10 @@ void furnishings(const Game *g) {
             if (g->p.breakfast)
                 innLadle(g->p.breakfast);
         }
-        flames(g->poseTime * DT);
+#if defined(__APPLE__)
+        dfFXFlame(0,.72f,2.85f,1.15f,0xff7e31,renderPose(g)*DT);
+#endif
+        flames(renderPose(g) * DT);
         return;
     }
     nookFurniture(g);

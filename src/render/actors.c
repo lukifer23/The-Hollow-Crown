@@ -1220,20 +1220,46 @@ void scene(Game *g) {
         if (p.flags & BEACON) {
             sparkle((V){-3, 2.6, 1}, t, 1.3, 0xffdf66);
             lantern(-1.4, 0, 0, true);
+#if defined(__APPLE__)
+            dfFXLight(-1.4f,1.92f,0,4.46f,0xffc752,1.07f-.77f*day);
+            dfFXFlare(-1.4f,1.92f,0,1.8f,0xffd370,.58f-.36f*day);
+#endif
         }
         if (p.flags & PAID)
             for (int j = -5; j <= 5; j++)
                 tri((V){j, 4, -3}, (V){j + .81, 4, -3}, (V){j + .4, 3.28, -3},
                     j % 2 ? 0xec6850 : 0xffcc54);
+#if defined(__APPLE__)
+        if (inView(8.74f,2.71f,4)) {
+            int glow = nv;
+            for (int i = 0; i < 7; ++i) {
+                float a = (i-3)*.133f;
+                float flicker = sinf(8.1f*t+2.75f*i);
+                V base = {8.74f+a,1.181f,2.69f+.21f*sinf(i*2.34f)};
+                V tip = {base.x+.081f*sinf(5.21f*t+i),1.87f-.49f*fabsf(a)+.13f*flicker,
+                         base.z+.062f*cosf(t*6.42f+i)};
+                limb(base,tip,.133f,.006f,6,i%2 ? 0xffa127 : 0xff5b24);
+                taper(base.x,base.y,base.z-.063f,.098f,0,.68f*(tip.y-base.y),6,0xffe986);
+            }
+            appleMaterial(glow,0);
+            dfFXFlame(8.74f,1.38f,2.69f,.88f,0xff7328,t);
+            dfFXLight(7.51f,1.20f,2.32f,1.57f,0xff7b26,.81f);
+            dfFXFlare(7.51f,1.14f,2.32f,.52f,0xff8e21,.39f);
+        }
+#endif
         for (int i = 0; i < nhouses; i++) {
             House b = houses[i];
             if (dist(b.x - p.x, b.z - p.z) > 38 || !inView(b.x, b.z, 5))
                 continue;
+#if defined(__APPLE__)
+            appleVillageEffects(i,t,day);
+#else
             for (int j = 0; j < 4; j++) {
                 float k = fmodf(t + i + j, 4);
                 taper(b.x + b.w * .63 + k * .38, ground(b.x, b.z) + b.h + 4 + k, b.z + .6,
                       .26 + .09 * k, .32 + .08 * k, .68, 5, 0xdacdc1);
             }
+#endif
         }
     }
 }

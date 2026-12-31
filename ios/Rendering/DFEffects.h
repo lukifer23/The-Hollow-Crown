@@ -1,0 +1,23 @@
+#pragma once
+
+// Frame-local visual effects. The scene supplies actual emitter locations
+// and animation phases. These functions never advance the simulation.
+#ifdef __cplusplus
+extern "C" {
+#endif
+void dfFXClear(void);
+void dfFXSmoke(float x, float y, float z, float size, float time, unsigned color);
+void dfFXFlame(float x, float y, float z, float size, unsigned color, float time);
+void dfFXLight(float x, float y, float z, float radius, unsigned color, float energy);
+void dfFXFlare(float x, float y, float z, float size, unsigned color, float opacity);
+void dfFXImpact(float x, float y, float z, float power, unsigned color, float life);
+void dfMetalDrawEffects(void);
+#ifdef __cplusplus
+}
+#include "DFLighting.h"
+struct DFEffectBatch {
+    DFParticle sprites[DFEffectCapacity];
+    unsigned count;
+};
+const DFEffectBatch &dfFXPrepare(DFLighting &lighting);
+#endif

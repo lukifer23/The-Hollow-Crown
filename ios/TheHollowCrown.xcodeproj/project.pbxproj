@@ -524,6 +524,7 @@
 		CFE46D17BFD638A6631B96C1 /* writ.c in Sources */ = {isa = PBXBuildFile; fileRef = B9C0CBE27629E173C4DA0CED /* writ.c */; };
 		D0AE74EA1096140F3FE03F6C /* gully.c in Sources */ = {isa = PBXBuildFile; fileRef = 4A65D8AE5C398BB170F4BAA2 /* gully.c */; };
 		D0F402ED1FFFC3B4E0EB22AC /* thorncourt.c in Sources */ = {isa = PBXBuildFile; fileRef = 1545F57FBDF6592D70EA8D59 /* thorncourt.c */; };
+		D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */; };
 		D18422ECA4EB40062DE11829 /* rail.c in Sources */ = {isa = PBXBuildFile; fileRef = 4456FBF2E0824575F12CBDFA /* rail.c */; };
 		D1BBD1BDB3E5CBBCC5A25F79 /* expression.c in Sources */ = {isa = PBXBuildFile; fileRef = 9275A127502D34EE5F73E7DE /* expression.c */; };
 		D1CF5DDFB1EE159199B7BDE6 /* osier.c in Sources */ = {isa = PBXBuildFile; fileRef = 879567A97A69418EF62C3CFA /* osier.c */; };
@@ -899,6 +900,7 @@
 		66242FBB3C5C855705EA03B2 /* brakehud.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = brakehud.c; sourceTree = "<group>"; };
 		664DFF187DF6BA2677B5FCA9 /* post.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = post.c; sourceTree = "<group>"; };
 		6691306267C65CB22C4FF242 /* plans.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = plans.c; sourceTree = "<group>"; };
+		66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DFEffects.cpp; sourceTree = "<group>"; };
 		66AF9DB2B01C4AA81EFFA3B8 /* hollow.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hollow.c; sourceTree = "<group>"; };
 		66C1D36A982E72C35D25909E /* steam.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = steam.c; sourceTree = "<group>"; };
 		6728BB78BDBA3A5E8D49EC2D /* airmail.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = airmail.c; sourceTree = "<group>"; };
@@ -1732,6 +1734,7 @@
 			isa = PBXGroup;
 			children = (
 				5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */,
+				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
 				F1D9B7765CC519DF2BC22C5C /* DFMetalGL.mm */,
 			);
 			path = Rendering;
@@ -2246,6 +2249,7 @@
 			files = (
 				2E5AD0CACD5132E88CF26112 /* DFArt.c in Sources */,
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
+				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,
 				4932C315093DDF6C77975668 /* DFMetalGL.mm in Sources */,
 				F10915BC6F7BDBB6720FEE7F /* abbey.c in Sources */,

@@ -8,6 +8,7 @@
 #include "glapple.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
+#include "DFEffects.h"
 extern "C" {
 #include "art.h"
 }
@@ -351,7 +352,8 @@ static std::vector<Caster> casters;
 static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> lightDepth, worldDepth;
-static id<MTLRenderPipelineState> shadowPipe, compositePipe;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe;
+static const DFEffectBatch *effectBatch;
 
 static simd_float4 axisWithOffset(simd_float3 axis, float offset) {
     return simd_make_float4(axis, offset);
@@ -389,6 +391,8 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
     const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
+    effectBatch = &dfFXPrepare(frameLight);
+    metrics.localLights = (unsigned)frameLight.local.x;
 
     // Center the high-detail shadow region slightly ahead of the eye.
     // Round translations in light space so walking doesn't shimmer.
@@ -457,6 +461,31 @@ void dfMetalFinishWorld(void) {
     casters.clear();
 }
 
+// Stay in the drawable's existing pass, after opaque composition and
+// before first-person hands and the UI. One instanced, depth-aware draw.
+void dfMetalDrawEffects(void) {
+    if (!effectBatch || !effectBatch->count) return;
+    if (!enc || gCurFbo || !worldDepth) {
+        fail("No composite surface for scene particles");
+        return;
+    }
+    unsigned count = effectBatch->count;
+    size_t bytes = count*sizeof(DFParticle), offset;
+    id<MTLBuffer> vertices = reserveBytes(bytes,&offset);
+    if (!vertices) return;
+    memcpy((unsigned char *)vertices.contents+offset,effectBatch->sprites,bytes);
+    [enc setRenderPipelineState:particlePipe];
+    [enc setDepthStencilState:dsNone];
+    [enc setVertexBuffer:vertices offset:offset atIndex:0];
+    [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
+    [enc setFragmentTexture:worldDepth atIndex:1];
+    [enc setFragmentTexture:craft atIndex:3];
+    [enc setFragmentSamplerState:materialSampler atIndex:3];
+    [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4 instanceCount:count];
+    ++metrics.draws;
+    metrics.triangles += 2*count;
+    metrics.particles += count;
+}
 void dfGLDrain(void) {
     commitWait();
     for (auto &s : streams) waitFor(s);
@@ -941,11 +970,11 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass;
-    const char *vn = depthOnly ? "shadowV" : vsNameOf(kind);
-    const char *fn = pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
+    const char *vn = pass == ParticlePass ? "particleV" : depthOnly ? "shadowV" : vsNameOf(kind);
+    const char *fn = pass == ParticlePass ? "particleF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
     id<MTLFunction> ff = depthOnly ? nil : [library newFunctionWithName:[NSString stringWithUTF8String:fn]];
     if (!vf || (!ff && !depthOnly)) {
@@ -997,7 +1026,7 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
             vd.layouts[0].stride = 16;
         }
     }
-    d.vertexDescriptor = vd;
+    if (pass != ParticlePass) d.vertexDescriptor = vd;
     NSError *err = nil;
     id<MTLRenderPipelineState> ps = [dev newRenderPipelineStateWithDescriptor:d error:&err];
     if (!ps)
@@ -1556,7 +1585,8 @@ int dfGLInit(void) {
     }
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
-    if (!shadowPipe || !compositePipe) {
+    particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
+    if (!shadowPipe || !compositePipe || !particlePipe) {
         dfGLShutdown();
         return 0;
     }
@@ -1614,6 +1644,8 @@ void dfGLShutdown(void) {
     dsLessW = dsLessNoW = dsLequalW = dsLequalNoW = dsNone = nil;
     [shadowPipe release]; shadowPipe = nil;
     [compositePipe release]; compositePipe = nil;
+    [particlePipe release]; particlePipe = nil;
+    effectBatch = nullptr;
     [lightDepth release]; lightDepth = worldDepth = nil;
     casters.clear();
     if (library) [library release];

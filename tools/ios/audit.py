@@ -127,7 +127,7 @@ def run(args):
             if args.page and page != args.page:
                 continue
             visited[page] += 1
-            if len(row['metrics']) == 13:
+            if len(row['metrics']) in (13,15):
                 metrics['probes'] += row['metrics'][-3]
                 metrics['holds'] += row['metrics'][-2]
             metrics["strings"] += len(row["texts"])

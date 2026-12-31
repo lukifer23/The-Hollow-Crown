@@ -52,7 +52,10 @@ the compact simulator passed the three UIKit journeys. Map now
 moves below Pause to clear the direction strip when needed. The host
 tests restart the renderer and check card locks on success and failure.
 The iPad mini also passes the three journeys. Trace route now supports
-a draggable distance indicator and projection onto the path. Next, improve
-moving effects, review side activities and retest frame pacing. When the Duo returns, protect the
+a draggable distance indicator and projection onto the path. Interior
+materials, lit windows, moving fire, smoke and combat sparks now run on
+Metal. Use the last two profile columns to see light and particle counts.
+Next, improve close-up characters and motion, review side activities
+and retest frame pacing. When the Duo returns, protect the
 existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

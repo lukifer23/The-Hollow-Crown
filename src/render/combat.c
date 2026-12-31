@@ -207,6 +207,11 @@ void projectile(const Game *g, float base, const Missile *b) {
         V dir = {b->dx, b->gradient, b->dz};
         V end = addV(tip, scaleV(dir, -length));
         if (b->charged || b->amber) {
+#if defined(__APPLE__)
+            Color light = b->charged ? 0x55e8ff : 0xffbb35;
+            dfFXLight(x,h,z,1.98f,light,.92f);
+            dfFXFlare(x,h,z,.53f,light,.62f);
+#endif
             V streak =
                 addV(tip, scaleV(dir, -fminf(length + .032f + 1.27f * far, length + .3f * depth)));
             limb(streak, tip, .005f * size, .043f * size, 5, b->charged ? 0x51f7ff : 0xffba37);
@@ -246,6 +251,10 @@ void projectile(const Game *g, float base, const Missile *b) {
                 z = tip.z;
             }
         }
+#if defined(__APPLE__)
+        dfFXLight(x,h,z,2.48f,glow,1.25f);
+        dfFXFlare(x,h,z,.94f*scale,glow,.78f);
+#endif
         if (dist(tail.x - x, tail.z - z) > .01f)
             limb(tail, tip, .012f * scale, .171f * scale, 6, glow);
         taper(x, h - .241f * scale, z, .004f, .211f * scale, .231f * scale, 7, glow);
@@ -259,7 +268,13 @@ void projectile(const Game *g, float base, const Missile *b) {
     }
 }
 static void burst(int area, const Impact *p) {
+#if defined(__APPLE__)
+    float t = clamp(1-(p->life+appleDisplay.tickBack)/21.f,0,1);
+    dfFXImpact(p->x,surface(area,p->x,p->z)+p->height,p->z,
+               .78f+.38f*p->strength,p->color,1-t);
+#else
     float t = 1 - p->life / 21.f;
+#endif
     for (int i = 0; i < p->strength * 7 + 3; i++) {
         float a = i * 2.4f;
         float x = cosf(a), z = sinf(a);

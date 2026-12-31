@@ -40,6 +40,7 @@ targets:
       - path: Platform/DFArt.c
       - path: Platform/DFInput.c
       - path: Platform/DFAudio.c
+      - path: Rendering/DFEffects.cpp
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"
     settings:

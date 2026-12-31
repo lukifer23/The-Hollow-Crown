@@ -9,6 +9,19 @@ typedef float4 DFLightVector;
 typedef simd_float4 DFLightVector;
 #endif
 
+enum { DFLightLimit = 6, DFEffectCapacity = 384 };
+enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact };
+typedef struct {
+    DFLightVector center; // xyz centre in metres, w inverse squared range
+    DFLightVector tint;   // rgb radiance, w camera depth
+} DFLocalLight;
+typedef struct {
+    DFLightVector frame; // xy centre and zw scale in the final clip space
+    DFLightVector tint;
+    DFLightVector shape; // positive view depth, radius, animation phase, kind
+    DFLightVector axis;  // oriented local axes
+} DFParticle;
+
 typedef struct {
     DFLightVector eye;          // xyz camera, w animation seconds
     DFLightVector right;        // per unit of clip x, w depth numerator
@@ -20,4 +33,6 @@ typedef struct {
     DFLightVector lightZ;
     DFLightVector ambience;     // daylight, cloud cover, wetness, outdoor
     DFLightVector detail;       // quality, inverse shadow size, AO scale, daylight warmth
+    DFLightVector local;        // x number of active local lights
+    DFLocalLight lights[DFLightLimit];
 } DFLighting;

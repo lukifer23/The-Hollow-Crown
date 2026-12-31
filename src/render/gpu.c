@@ -1491,6 +1491,9 @@ bool frame(Game *g) {
         resize(w, h);
     nv = printCount = woodcutCount = 0;
     clearStills();
+#if defined(__APPLE__)
+    dfFXClear();
+#endif
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
     season = g->page > CREATE && !fitting && !stage ? seasonOf(&g->p) : SUMMER;
@@ -1648,6 +1651,7 @@ bool frame(Game *g) {
     sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
     flush(view, 0);
 #if defined(__APPLE__)
+    dfMetalDrawEffects();
     // The final target has a fresh depth plane. Keep the hands in front
     // of close walls without erasing the depth used for world lighting.
     if (firstPersonVertices) {

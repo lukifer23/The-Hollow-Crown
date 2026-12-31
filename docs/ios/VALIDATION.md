@@ -286,3 +286,20 @@ earlier pending simulator checks.
   checks still pass, including the existing flags test.
 * See the [tablet gallery](gallery/README.md#tablet). The iPad test
   covers full-screen landscape only.
+
+## 2026-12-31 UTC · local lighting and particles
+
+* The Mac Metal renderer with API validation completed all 176 journeys
+  with 7,062,930 fixed steps and 16,410 verified markers. The audit checked
+  129,453 screens across 130 pages, 1,441,006 strings and 778,744 targets.
+  The 422,355 dispatch probes include 8,079 holds. Strict checks passed.
+  The shortcut differences, timed gaps and fresh fishing presses remain
+  advisory categories. Peak reported allocation at 800 × 550 was 92.1 MiB.
+* The host exercised cottage lamps at every preset. The same view retained
+  one visible halo and selected 0, 2, 4 and 4 lights. The transaction,
+  mesh, restart, clock and 141-track audio checks passed. The release
+  iPhone SDK build compiled without device signing.
+* The Duo simulator ran the three Release UI journeys with zero failures
+  in 170.934 seconds, including route inspection, day-one movement,
+  Scout's loadout, notices, app switching and restore. Captures of the
+  working forge, window light and a parry are in the [gallery](gallery/README.md).

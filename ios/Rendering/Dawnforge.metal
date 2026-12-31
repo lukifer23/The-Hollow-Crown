@@ -50,7 +50,7 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
     float tag = color.a*255.0;
-    float lit = tag >= DFStonePath-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
+    float lit = tag >= DFFloor-.5 && abs(tag-float(DFWindow)) > .5 ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
@@ -70,11 +70,13 @@ static inline float3 dfSettled(float4 color, constant U &u) {
 // the drawing with them as they move. Keep the distant painted silhouette.
 static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     int tag = int(a*255.0+.5);
-    if (tag < DFStonePath || tag > DFRoofZSnow || u.mode.w <= 0) return 0;
+    if (tag < DFFloor || tag > DFRoofZSnow || u.mode.w <= 0) return 0;
     float2 q = float2(p.x+p.z,-p.y);
     float reach = u.mode.w >= 3 ? 39 : u.mode.w >= 2 ? 29 : 17;
     float density = 1.0-smoothstep(.28*reach,reach,depth);
-    if (tag == DFStonePath) q = p.xz*.23;
+    if (tag == DFFloor) q = p.zx * float2(.58,.32);
+    else if (tag == DFRug) q = p.xz;
+    else if (tag == DFStonePath) q = p.xz*.39;
     else if (tag <= DFFirSnow) {
         // The canopy folds in every direction. Carry all three rest
         // coordinates to avoid smearing a design across a steep fold.
@@ -107,7 +109,11 @@ static inline float4 craftColor(float4 tint, float4 coord, texture2d<half> craft
         ink = (value.a-.012h)*half3(1.37h,1.19h,.72h) + value.g*.17h;
     } else {
         half4 value = craft.sample(tile,coord.xy) - half(128.0/255.0);
-        if (tag == DFPost || tag == DFBeam)
+        if (tag == DFRug) {
+            float2 threads = coord.xy*float2(29,36);
+            float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,fwidth(threads)));
+            ink = half3(.055h*half(wave.x+wave.y)+value.g*.95h);
+        } else if (tag == DFFloor || tag == DFPost || tag == DFBeam)
             ink = value.r*half3(1.28h,1.09h,.86h);
         else if (tag == DFPlaster)
             ink = value.g*half3(.79h,.92h,1.04h);
@@ -485,6 +491,107 @@ static inline float3 waterLight(float3 base, float2 uv, float3 p, float3 view, f
     return surface;
 }
 
+// Particle coverage is resolved by the fixed-function blend unit
+// over the lit scene. Keep the depth test soft at a plume's intersection
+// with a chimney, roof, hand or branch.
+struct ParticleOut {
+    float4 position [[position]];
+    float2 corner;
+    float2 screen;
+    half4 tint [[flat]];
+    float4 shape [[flat]];
+};
+vertex ParticleOut particleV(const device DFParticle *sprites [[buffer(0)]],
+                             uint cornerIndex [[vertex_id]], uint index [[instance_id]]) {
+    DFParticle p = sprites[index];
+    float2 corner = float2(cornerIndex & 1, (cornerIndex>>1)&1)*2.0-1.0;
+    float2 ndc = p.frame.xy + (p.axis.xy*corner.x + p.axis.zw*corner.y)*p.frame.zw;
+    return {float4(ndc,0,1),corner,.5+.5*ndc,half4(p.tint),p.shape};
+}
+fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[buffer(1)]],
+                         depth2d<float> depth [[texture(1)]],
+                         texture2d<half> grain [[texture(3)]], sampler tile [[sampler(3)]]) {
+    float scene = cameraDepth(depth.sample(depthPoint,in.screen,level(0)),s);
+    float z = in.shape.x, radius = in.shape.y;
+    float softness = smoothstep(-.16f,.44f,(scene-z)/radius);
+    if (softness <= 0.0) discard_fragment();
+    int kind = int(in.shape.w);
+    float2 p = in.corner;
+    float phase = in.shape.z;
+    float r2 = dot(p,p);
+    float mask;
+    half3 tint = in.tint.rgb;
+    if (kind == DFSmoke) {
+        // Eddies are sampled in the puff's own moving coordinates.
+        float2 uv = p*.138 + float2(.31*phase,-.27*phase);
+        float coarse = float(grain.sample(tile,uv,level(3.0)).g)-.5;
+        float fine = float(grain.sample(tile,uv*1.86,level(1.5)).g)-.5;
+        float density = .77-r2 + coarse*3.18 + fine*.91;
+        mask = smoothstep(.0,.76,density)*saturate(1-r2);
+        tint *= half(.98+.16*p.y+coarse*.9);
+    } else if (kind == DFHalo) {
+        mask = exp2(-6.7*r2)*saturate(1-r2);
+    } else if (kind == DFFire) {
+        float h = .5+.5*p.y;
+        p.x += .25*h*sin(7*h+phase*3.3);
+        float radial = length(float2(p.x*(.87+h*h*.93),p.y));
+        float taper = smoothstep(-1.f,-.6f,in.corner.y);
+        mask = (1-smoothstep(.35f,.99f,radial))*taper;
+        float hot = saturate((1.04-radial)*1.54-.76*h);
+        tint = mix(tint,half3(1.0h,.975h,.60h),half(hot));
+    } else {
+        mask = max(0.f,1.f-r2);
+        mask *= mask;
+    }
+    return half4(tint,in.tint.a*half(softness*mask));
+}
+
+// Project the segment between a visible surface and a local light.
+// Only nearby blockers should shadow a lamp. A remote object in front
+// of the segment is an occluder for the camera, not for the flame.
+static inline float localVisibility(float2 uv, float distance, float3 delta,
+                                    float lightDepth, float radius,
+                                    depth2d<float> depth, constant DFLighting &s) {
+    float dz = lightDepth-distance;
+    float3 lateral = delta-s.forward.xyz*dz;
+    float2 endpoint = float2(dot(lateral,s.right.xyz)/dot(s.right.xyz,s.right.xyz),
+                             dot(lateral,s.up.xyz)/dot(s.up.xyz,s.up.xyz));
+    float2 step = .5*(endpoint+dz);
+    int samples = s.detail.x>2 ? 4 : 2;
+    float shade = 0.0;
+    for (int j=1; j<=samples; ++j) {
+        float t = float(j)/float(samples+1);
+        float z = distance+t*dz;
+        if (z <= .29) break;
+        float2 coord = (uv*distance+step*t)/z;
+        if (any(coord<=.0) || any(coord>=1.)) break;
+        float surface = cameraDepth(depth.sample(depthPoint,coord,level(0)),s);
+        float gap = z-surface;
+        shade = max(shade,smoothstep(.048f,.19f,gap)*(1-smoothstep(.65f,1.f,gap/radius)));
+    }
+    return 1-.82*shade;
+}
+
+static inline float3 bounce(float3 color, float3 p, float3 normal, float2 uv,
+                            float distance, depth2d<float> depth, constant DFLighting &s) {
+    float3 energy = 0;
+    for (int i=0; i<int(s.local.x); ++i) {
+        DFLocalLight light = s.lights[i];
+        float3 delta = light.center.xyz-p;
+        float d2 = dot(delta,delta)+.0001;
+        float relative = d2*light.center.w;
+        if (relative >= 1) continue;
+        float facing = saturate(dot(normal,delta)*rsqrt(d2));
+        float falloff = (1-relative)*(1-relative)/(1+5*relative);
+        float exposure = (.125+.875*facing)*falloff;
+        if (s.detail.x>=2 && exposure>.012)
+            exposure *= localVisibility(uv,distance,delta,light.tint.w,
+                                         rsqrt(light.center.w),depth,s);
+        energy += exposure*light.tint.rgb;
+    }
+    return color + (.077+color*.96)*energy;
+}
+
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
@@ -527,6 +634,8 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             float gloss = powr(saturate(dot(n,h)),38.f) * saturate(n.y);
             graded += (.12 * s.ambience.z * gloss * (1.0-blocked)) * float3(.84,.92,1.0);
         }
+        if (s.local.x > 0)
+            graded = bounce(graded,p,n,pixelCenter,distance,depth,s);
         color = mix(color,half3(graded),half(visibility)*source.a);
     }
     return half4(color,1.0h);

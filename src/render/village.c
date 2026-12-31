@@ -519,6 +519,43 @@ static void shingles(Wall end, float d, float h, float peak, Color roof) {
     }
 }
 
+static float roofPeak(int index) {
+    return index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
+}
+#if defined(__APPLE__)
+// Collect window light only from the camera side of an actual facade.
+// Fading as the wall turns edge-on keeps its glow off the other rooms.
+static void roomLights(Wall w, bool front, float dark) {
+    float along = (eye.x-w.x)*w.nx + (eye.z-w.z)*w.nz;
+    float gain = dark*clamp(along*.76f,0,1);
+    if (gain <= .02f)
+        return;
+    if (front) {
+        V door = pt(w,1.08f,1.91f,.44f);
+        dfFXLight(door.x,door.y,door.z,4.34f,0xffac49,1.86f*gain);
+        dfFXFlare(door.x,door.y,door.z,1.36f,lamp,.67f*gain);
+    }
+    int n = front || w.width > 3.45f;
+    for (int j = -n; j <= n; j += 2) {
+        float u = j*w.width*.615f, y = front ? 1.48f : 1.637f;
+        V glow = pt(w,u,y,.48f), light = pt(w,u,y,.71f);
+        dfFXLight(light.x,light.y,light.z,3.19f,0xffb554,1.46f*gain);
+        dfFXFlare(glow.x,glow.y,glow.z,1.64f,lamp,.38f*gain);
+    }
+}
+void appleVillageEffects(int index, float time, float daylight) {
+    House b = houses[index];
+    float groundY = ground(b.x,b.z);
+    float top = groundY+b.h+roofPeak(index)+1.18f;
+    dfFXSmoke(b.x+b.w*.63f,top,b.z+.6f,.92f,time+index,0xdacdc1);
+    if (daylight < .98f)
+        for (int j = -1; j <= 1; j += 2) {
+            roomLights((Wall){b.x,groundY,b.z+b.d*j,0,j,b.w},j<0,1-daylight);
+            roomLights((Wall){b.x+b.w*j,groundY,b.z,j,0,b.d},false,1-daylight);
+        }
+}
+#endif
+
 int upClose[2]; // Which corners of a house are too small to see from across the village
 void house(int index) {
     static const Color plaster[] = {0xf4c37f, 0xffebbf, 0xeeb06a, 0xcd8553, 0xe9ddb3,
@@ -529,7 +566,7 @@ void house(int index) {
         b.roof = cottagePaint[1];
     float x = b.x, z = b.z, y = ground(x, z), w = b.w, d = b.d, h = b.h;
     bool north = index == 1 || index == 2 || index == 4 || index == 7;
-    float peak = index == 1 ? 3.52f : index == 2 ? 3.68f : index == 3 ? 1.95f : 2.61f;
+    float peak = roofPeak(index);
 #if defined(__APPLE__)
     int wall = nv;
 #endif
@@ -791,12 +828,20 @@ static void forge(void) {
     // A hot bar stays on the anvil while Talla turns to greet visitors.
     limb((V){7.12f, 1.118f, 2.327f}, (V){7.89f, 1.118f, 2.327f}, .053f, .038f, 5, 0xff9727);
     box3(8.74, .256, 2.71, .484, .843, .561, 0x873c32);
+#if defined(__APPLE__)
+    int coals = nv;
+#endif
     box3(8.74, .914, 2.71, .449, .285, .509, 0xff8930);
+#if !defined(__APPLE__)
     for (int i = 0; i < 6; i++) {
         float a = i * .167f - .41f;
         taper(8.75f + a, 1.039f, 2.69f + .13f * sinf(i * 2), .157, 0, i % 2 ? .427f : .72f, 5,
               i % 2 ? lamp : 0xf65923);
     }
+#else
+    // The flame and sparks move each frame. Keep the hot coals emissive.
+    appleMaterial(coals,0);
+#endif
 }
 
 void villageDetails(int X, int Z) {

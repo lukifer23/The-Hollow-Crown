@@ -2,6 +2,7 @@
 // A caller supplies a NEW disposable Scout directory, never a device path.
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
+#include "DFLighting.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
@@ -60,6 +61,21 @@ static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
     saveFrame("cottage");
+    // The four actual hanging lamps are collected from the room every
+    // frame. Check thermal limits without persisting a settings change.
+    int previous = g->opt.res;
+    g->opt.res = 3;
+    for (int quality = 0; quality <= 3; ++quality) {
+        dfHostConfigureDisplay(60,quality);
+        draw();
+        DFMetalMetrics m = dfMetalMetrics();
+        printf("Cottage preset %d lights %u particles %u\n",quality,m.localLights,m.particles);
+        assert(m.localLights <= 2u*quality && m.localLights <= DFLightLimit);
+        assert((quality > 0) == (m.localLights > 0));
+        assert(m.particles > 0 && m.particles <= 4 && m.particles <= DFEffectCapacity);
+    }
+    g->opt.res = previous;
+    draw();
     action(START);
     saveFrame("pause");
     tap(108,326);

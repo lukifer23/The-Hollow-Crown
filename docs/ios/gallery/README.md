@@ -80,3 +80,11 @@ The iPad mini simulator shows [travel](sim-tablet-brindlewick.jpg)
 and [route inspection](sim-tablet-route-inspection.jpg). The route is
 drawn from the actual guide. Its gold cursor is between the start and
 the first stop.
+
+## Local lighting and effects
+
+Matched High views from the Metal replay host at 2034 × 1398, reduced to
+1356 pixels wide. Compare the earlier [anvil view](metal-casement.jpg)
+with [the working forge](metal-fire.jpg). The [night street](metal-lamps.jpg)
+shows the window light and chimney smoke. A [perfect guard](metal-impact.jpg)
+lights the nearby grass, blade and shield.
