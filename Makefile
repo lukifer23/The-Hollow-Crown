@@ -161,8 +161,10 @@ build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardian
 	@build/backs $@
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/san/tests/poses.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
-build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
-build/native/tests/seatproof.o: build/width.h
+# Whoever includes textflow.h. tests/firstbuild.py checks that nobody's missing.
+widths := gpu contents
+$(foreach k,native san cross,$(widths:%=build/$k/src/render/%.o)): build/width.h
+build/native/tests/seatproof.o build/native/tests/sights.o build/san/tests/sights.o: build/width.h
 include tools/compile.mk
 -include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 

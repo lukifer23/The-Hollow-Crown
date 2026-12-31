@@ -172,6 +172,7 @@ def run():
     compare(separate, scheduled, seed)
     check_runners(scheduled)
     required = Counter({cmd: n for cmd, n in scheduled.items() if measured(cmd)})
+    subprocess.run([sys.executable, "tests/firstbuild.py"], check=True)
     print("PASS Tekko release, one trace producer and one normal picture and motion pass", flush=True)
     if sys.argv[1:] == ["--plan"]:
         return 0
