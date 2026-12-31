@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.123 · Release Candidate One](archive/releases/1.123.md). Long-Road-1.123.tar.gz. 93 stories, 76 jobs.
+**Released** [1.124 · Release Candidate Two](archive/releases/1.124.md). Long-Road-1.124.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.124](ROADMAP.md#the-final-forging), XII.b. The final candidate. Nothing new goes in. Corrections only.
+**Next** [2.0](ROADMAP.md#the-final-forging), XII.c. Every row in [what has to be true](DEFINITIVE.md) needs its evidence. Nothing new goes in.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.124** XII.b. [peace.py](../tests/peace.py) lists every fight the main story needs. [handover.py](../tests/handover.py) passes travelers between two versions and wants `build/handover` from each. Only `main` goes to GitHub.
 * **From 1.123** XII.a. [manual.py](../tools/manual.py) makes the booklet from the map table, so run it after changing `farStops`. Anything that includes a generated header needs a line in the Makefile, and [firstbuild.py](../tests/firstbuild.py) says which one’s missing.
 * **From 1.122** XI.d closed for what a script can see. The rest is [twelve questions](PLAYTESTING.md#twelve-things-we-cant-find-out-by-ourselves) for people, and nobody has answered one. `boom` in [motion.c](../src/game/motion.c) carries the view over anything under 1.95 m right behind you. `FIRSTS=1` makes `build/lives` print when each new thing first happened.
 * **From 1.121** XI.a closed for what a script can see. [lives.c](../tests/lives.c) is fourteen people with habits. `build/lives DIR SEED HOURS [WHO]` for new travelers, or minutes and a list of old saves. `PICTURE=1` draws the floor round anybody who gets lost. [directions.c](../src/game/directions.c) plans round `occupied`, `otherOccupants` and `boatsStop`, so anything new that stops the feet turns the needle too, if it goes through one of those. [detours.c](../tests/detours.c) tries every area. `HARD=1` with lives lists what people gave up on. In [story.c](../src/game/story.c) `saidIt` stops anybody saying the same line twice running, so a waiting errand can’t hold up a story. Anything new in that list has to give way too. `roomHint` in journal.c lends a page the hint of whoever’s job it’s showing. [lastfirst.py](../tests/lastfirst.py) puts each story last and presses **A**. A new step that needs another button goes in its list with the reason. `check-lives` and `check-lastfirst` are both in the release plan.

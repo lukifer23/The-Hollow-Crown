@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.124 · Release Candidate Two.** Which fights you can’t skip, and what happens if you go back to the version before. [Release notes](docs/archive/releases/1.124.md)
+
 **1.123 · Release Candidate One.** A booklet to print, and it builds from a fresh copy. [Booklet](docs/manual/hollow-crown.pdf) · [Release notes](docs/archive/releases/1.123.md)
 
 **1.122 · The Player’s Perspective.** You stay in the picture when somebody’s right behind you, and ideas come sooner when a story ends. [Pictures](docs/gallery/perspective.md) · [Release notes](docs/archive/releases/1.122.md)
