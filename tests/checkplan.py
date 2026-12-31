@@ -469,10 +469,10 @@ sys.exit(21 if target == os.getenv("REJECT") else 0)
                                     env=dict(env, REJECT=reject), capture_output=True, text=True)
             assert bool(result.returncode) == bool(reject), result
             counts = Counter(row.split()[0] for row in result.stdout.splitlines())
-            # Folio runs two distinct commands, unless its first one failed.
+            # Folio runs three distinct commands, unless its first one failed.
             expected = dict.fromkeys(screen + ["trace", "check-faces"], 1)
             if reject != "check-folio":
-                expected["check-folio"] = 2
+                expected["check-folio"] = 3
             assert all(counts[name] == expected[name] for name in expected), counts
             assert "check-native 3" in result.stdout.splitlines()
             assert all(counts[name] == int(not reject) for name in consumers), counts

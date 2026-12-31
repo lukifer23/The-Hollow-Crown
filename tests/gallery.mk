@@ -8,7 +8,8 @@ gallery_render/rig := drawModel
 gallery_rename = -D$(gallery_$*)=__real_$(gallery_$*)
 gallery_objects = $(filter-out $(addprefix build/$(1)/src/,$(addsuffix .o,$(gallery_sources))),$(2)) \
                   $(addprefix build/$(1)/gallery/,$(addsuffix .o,$(gallery_sources))) \
-                  tests/gallery.c tests/sights.c tests/catalogues.h tests/charge.h tests/pilot.h
+                  tests/gallery.c tests/sights.c tests/catalogues.h tests/charge.h tests/pilot.h \
+                  tests/callview.h tests/longnames.h tests/tells.h src/render/textflow.h
 gallery_defs = -D__wrap_main=main -D__wrap_frame=frame -D__wrap_scene=scene -D__wrap_drawModel=drawModel
 build/native/gallery/%.o: src/%.c tests/gallery.mk $(compile_inputs)
 	@mkdir -p $(@D)

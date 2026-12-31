@@ -199,13 +199,14 @@ build/sitting-gpu.c: src/render/gpu.c Makefile
 	test `grep -c sitting $@` = 7
 build/weapons: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.o tests/weapons.c
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/sitting-gpu.o: build/sitting-gpu.c
-	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) -c $< -o $@
-build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/sitting.c
-	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c tests/catalogues.h
+build/sitting-gpu.o: build/sitting-gpu.c build/width.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) -MMD -MP -c $< -o $@
+-include build/sitting-gpu.d
+build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/sitting.c src/render/textflow.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h
+build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c tests/catalogues.h src/render/textflow.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
+build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h tests/dragonroads.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
 build/sights: $(native_game) tests/sights.c tests/tells.h tests/callview.h src/game/warning.h tests/longnames.h tests/catalogues.h tests/charge.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
@@ -267,8 +268,8 @@ scribe_wraps := -Wl,--wrap=writeCopy,--wrap=write,--wrap=fsync,--wrap=renameat,-
 build/scribe: $(call native,$(CORE) src/platform/scribe.c tests/scribe.c)
 	$(CC) $(OPT) $^ $(SDL_LIBS) -lm $(scribe_wraps) -o $@
 # Two threads and one folder. Watch every access both of them make.
-build/scribe-threads: $(CORE) src/platform/scribe.c tests/scribe.c | build/scribe
-	$(CC) -O1 -g -fsanitize=thread $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(scribe_wraps) -o $@
+build/scribe-threads: $(CORE) src/platform/scribe.c tests/scribe.c build/scribe
+	$(CC) -O1 -g -fsanitize=thread $(WARN) $(SDL_CFLAGS) $(filter %.c,$^) $(SDL_LIBS) -lm $(scribe_wraps) -o $@
 build/shelf: $(call native,$(CORE) tests/shelf.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=renameat,--wrap=unlinkat,--wrap=fsync,--wrap=fstatvfs -o $@
 build/pages: tests/pages.c src/game/storypages.h

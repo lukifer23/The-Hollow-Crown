@@ -30,8 +30,12 @@ build/observed: $(native_game) tests/same.c tests/jerks.c tests/release.mk
 build/branch-proof: $(native_test) tests/same.c tests/release.mk tests/journeys.mk
 	$(CC) $(OPT) $(WARN) -DPILOT_WITNESS $(filter %.o %.c,$^) -lm $(witness) -o $@
 proof_drivers := $(call armobj,tests/pilot.c tests/itinerary.c tests/adventure.c)
-build/arm-branch-proof: $(arm_test) tests/armproof.c tests/same.c tests/release.mk tests/journeys.mk
-	$(ARM) tests/armproof.c $(filter-out $(proof_drivers),$(arm_test)) -lm -o $@
+# armproof.c includes the drivers' source, so they and all they read count too
+build/arm-branch-proof: $(arm_test) tests/armproof.c tests/same.c tests/release.mk tests/journeys.mk build/arm-branch-proof.d
+	$(ARM) -MMD -MP -MF $@.d -MT $@ -c tests/armproof.c -o $@.o
+	$(ARM) $@.o $(filter-out $(proof_drivers),$(arm_test)) -lm -o $@
+build/arm-branch-proof.d: ;
+-include build/arm-branch-proof.d
 check-branches: build/branch-proof
 	python3 tests/branches.py build/branch-proof
 check-sharing: build/direct build/observed build/twice build/fullview trace
@@ -74,6 +78,7 @@ check-geometry: build/flicker build/backs
 # Check the dependency graph with the first small tests.
 check-folio: build/fieldink.bin build/width.h
 	python3 tests/checkplan.py
+	python3 tests/stale.py
 	python3 tests/folio.py
 check-faces: desktop build/sights trace
 	python3 tests/faces.py
