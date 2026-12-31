@@ -1347,6 +1347,9 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<4I',0x20008,255,0x2000a,3|(6<<19)), # bad tide detent
               current[:92] + pack('<4I',0x20008,255,0x2000a,1|16384), # order without the sky
               current[:92] + pack('<6I',0x20008,255,0x2000a,1,0x2000a,1),
+              current[:92] + pack('<II',0x200011,6<<14), # a sixth step to the lamp
+              current[:92] + pack('<II',0x200011,1<<14), # a torn page out of a log nobody's read
+              current[:92] + pack('<II',0x200011,1<<17), # Longwatch, still in the floor
               current[:92] + pack('<II', 0x2000b, 0), # empty keeper record
               current[:92] + pack('<II', 0x2000b, 4), # beyond the shut dial
               current[:92] + pack('<6I',0x20008,255,0x2000a,16607|(2<<22)|(7<<25),0x2000b,7|64), # missing both voices
@@ -1672,7 +1675,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x1f0001,1<<31), # one more at the table
                       current[:92]+pack('<II',0x1f0002,1),
                       current[:92]+pack('<II',0x200001,1<<17), # further round than anybody's been
-                      current[:92]+pack('<II',0x200002,1<<17), # a coat nobody's sewn yet
+                      current[:92]+pack('<II',0x200002,1<<18), # a coat nobody's sewn yet
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
@@ -1794,9 +1797,6 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x200088,1<<13),
                       current[:92]+pack('<II',0x200089,1<<24), # first future bit after the third sword
                       current[:92]+pack('<II',0x200011,1<<18), # an arm nobody's found yet
-                      current[:92]+pack('<II',0x200011,6<<14), # a sixth step to the lamp
-                      current[:92]+pack('<II',0x200011,1<<14), # a torn page out of a log nobody's read
-                      current[:92]+pack('<II',0x200011,1<<17), # Longwatch, still in the floor
                       current[:92]+pack('<II',0x20008a,1),
                       current[:92]+pack('<II',0x20008b,1<<16),
                       current[:92]+pack('<II',0x20008d,1<<27),

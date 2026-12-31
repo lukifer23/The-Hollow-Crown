@@ -287,7 +287,10 @@ static void packing(void) {
                 // even in the spare roll, belong to the first traveler.
                 old.weapon = MAUL;
                 old.maul = 1;
-                old.arms = 255 | 15 * ARM_READY;
+                old.arms = 255 | 14 * ARM_READY | OWL_CARVED * LAMP_STEP | LONG_READY;
+                old.outfit = WARDEN_PLATE;
+                old.knock |= ENTERED_BOUGH, old.hold = HOLD_BITS, old.march = MARCH_BITS, old.marchSites = MARCH_SIGHTS;
+                old.choir = MET_WARDEN * 2 - 1, old.crypt = READ_WARNING | ENTERED_CRYPT;
                 old.oddities = ODD_BITS;
                 old.xp = 12852;
                 old.crafting = 75;
@@ -297,6 +300,7 @@ static void packing(void) {
             }
             Save was = old, now = dawnAgain(&old, keep), disk;
             assert(!panInHand(&now) && !now.arms && !now.oddities && !now.pot && !now.spare);
+            assert(!ownsLongwatch(&now) && canWear(&now, WARDEN_PLATE) == (keep == WOODEN_SPOON)); // The plate comes along. The sword is still down there
             assert(now.guideChoice == old.guideChoice);
             assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
             assert(!now.postscript && !now.turn && !now.roadLamps);

@@ -474,7 +474,7 @@ static void dense(Save p) {
     p.finery = FINERY_BITS;
     for (int i = 0; i < HOLLY_CROWN; i++)
         wearFinery(&p, i, true);
-    p.arms = ARMS_BITS;
+    p.arms = (ARMS_BITS & ~(LAMP_RECORD | LONG_READY)) | OWL_CARVED * LAMP_STEP;
     p.oddities = ODD_BITS;
     p.upgrades = 3;
     p.storedHerbs = p.storedFish = p.storedHoney = p.storedGlass = 99;
