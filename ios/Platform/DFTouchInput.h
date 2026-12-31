@@ -14,6 +14,10 @@ enum {
 
 // A single finger can hold the original Guard and Shoot chord.
 enum { DF_DRAW_CHORD = DF_BIT_L | DF_BIT_SHOT };
+enum DFBowDrop { DFBowNoDrop, DFBowRoll, DFBowLower };
+void dfTouchBowHover(int choice);
+int dfTouchBowTarget(void);
+void dfTouchBowRelease(int choice);
 void dfTouchSetMove(float x, float z);
 void dfTouchSetHeld(unsigned buttons);
 void dfTouchSetReel(int active, float cursor);

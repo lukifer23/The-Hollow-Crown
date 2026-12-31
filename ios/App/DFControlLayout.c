@@ -280,6 +280,18 @@ int dfGuardButton(int skill) {
     }
 }
 
+// The nocked arrow can be put away over Dodge, including after a
+// layout edit. Allow slight drift once the thumb enters the control.
+int dfBowTarget(const DFControlPlan *plan,const DFPlayState *state,int selected,double x,double y) {
+    if (!state->bowDrop || !isfinite(x) || !isfinite(y)) return DFBowNoDrop;
+    DFControlFrame f=plan->controls[DFDodge];
+    if (f.size<=0 || !plan->controls[DFDraw].size) return DFBowNoDrop;
+    int hit=dfControlHit(plan,x,y);
+    if (hit==DFDodge || (selected && hit<0 && hypot(x-f.x,y-f.y)<=f.size*.56))
+        return state->bowDrop;
+    return DFBowNoDrop;
+}
+
 DFGuardAim dfGuardAim(const DFControlPlan *plan,const DFPlayState *state,DFGuardAim aim,double x,double y) {
     DFGuardAim clear={0};
     if (!isfinite(x) || !isfinite(y)) return clear;

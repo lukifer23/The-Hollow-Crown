@@ -1530,3 +1530,24 @@ For an A/B comparison, capture the same arrivals on `232619af` in
 a separate directory. Add `--reference build/before --pixels floor`
 to the analysis command. Use `--pixels exact` when identical output
 is expected. The tool rejects mismatched routes, ticks or dimensions.
+
+## 2026-12-31 — Draw to Dodge and the Duo update
+
+The Metal gameplay check passed with the original Scout state. Both
+grips used one held draw plus an independent movement input, a fully
+nocked arrow and a directional roll with the correct stamina charge.
+Repeated rolls spent enough stamina to reach **Lift to lower**. That
+gesture lowered the bow without a roll, stamina charge or shot.
+
+The Release Duo cover simulator passed `testSwitchedSides` and
+`testWeaponsOutsideCottage`. In both UIKit traces the last drawn frame
+was followed by a roll 16.7 ms later and no arrow appeared. A separate
+aiming drag fired one charged shot. Walking reached 4.4 m/s, stick
+sprint reached 7.3 m/s and lifting ended movement. These tests use
+one contact at a time. The host checked simultaneous steering.
+
+The signed Release was installed in place on the idle Duo at 20:39 UTC.
+All four save banks were backed up immediately beforehand and their
+readback matched byte for byte. The app launched with `--df-scout`.
+See [the cover measurements](PERFORMANCE.md#later-duo-build-with-the-new-lighting-and-controls).
+The physical session includes the field and Bellwater.

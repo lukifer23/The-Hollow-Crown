@@ -50,11 +50,17 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Guard | Hold to defend. Drag right away to move. Hold still first to choose a skill. Hold with Action to sketch or ask for a story. |
 | Attack | Use the equipped weapon. The icon changes with the weapon. Keep holding to repeat a sequence. |
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
-| Draw | Hold for a charged bow shot. Drag to aim, then lift to fire. The bar below your stamina and mana fills as the string tightens. |
+| Draw | Hold and drag to aim. Lift to fire. To cancel, slide onto Dodge and lift. |
 | Room | Open home furnishings inside the cottage. |
 | Gear | Tap Prev or Next for a weapon, Face to turn and Item for your quick item. Hold Face to call Rowan in open country. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
+
+To cancel a drawn arrow while moving, leave your steering thumb on the
+stick. Slide your aiming thumb onto Dodge. **Lift to roll** spends the
+usual stamina and rolls in your movement direction. When you are in
+the air or short of stamina, **Lift to lower** puts the arrow away.
+Slide off the button before lifting to keep aiming and fire as usual.
 
 The large center button uses your equipped weapon. It reads **Shoot**
 with the bow and **Cast** with the staff when it can replace the matching

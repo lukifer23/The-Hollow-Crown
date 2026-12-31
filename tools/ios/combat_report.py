@@ -43,6 +43,20 @@ def verify(path, right=False):
     def seconds(frames):
         return sum(r["dt_ms"] for r in frames) / 1000
 
+    # Draw once to roll, then aim a second arrow and let it fly. Match
+    # the release against the live combat log, including the quiet gap
+    # between the two drags.
+    roll = next((r for r in rows if r["frame"] > aiming[0]["frame"] and r["dodge"]), None)
+    require(roll is not None, "dodge from the draw control")
+    canceled = [r for r in aiming if r["frame"] < roll["frame"]]
+    require(seconds(r for r in canceled if r["draw_percent"] == 100) > .18, "full draw before roll")
+    aiming = [r for r in aiming if r["frame"] > roll["frame"]]
+    require(aiming, "second draw after roll")
+    transition = [r for r in rows if canceled[-1]["frame"] < r["frame"] <= roll["frame"]]
+    require(seconds(transition) < .12, "roll on lift")
+    quiet = [r for r in rows if canceled[0]["frame"] <= r["frame"] < aiming[0]["frame"]]
+    require(not any(r["charged_arrows"] or r["quick_arrows"] for r in quiet), "roll released an arrow")
+    print(f"PASS slide from Draw to Dodge, {seconds(transition)*1000:.1f} ms to roll and no arrow")
     ready = [r for r in aiming if r["draw_percent"] == 100]
     require(seconds(ready) > .45, "sustained full draw")
     require(not any(r["charged_arrows"] for r in aiming), "held arrows stay nocked")

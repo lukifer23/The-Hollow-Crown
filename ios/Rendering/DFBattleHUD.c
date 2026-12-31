@@ -1,4 +1,5 @@
 #include "DFPanels.h"
+#include "DFTouchInput.h"
 #include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "warning.h"
@@ -33,7 +34,9 @@ void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus) 
     } else if (drawing(g)) {
         bool full=a->tension==STRING_POWER;
         text=!full ? "Drag to aim" : rank(p,ARCHERY)>=2 ? "Lift to pierce" : "Lift to fire";
-        tint=full ? TEAL : CREAM;
+        int drop=dfTouchBowTarget();
+        if (drop) text=drop==DFBowRoll ? "Lift to roll" : "Lift to lower";
+        tint=drop ? GOLD : full ? TEAL : CREAM;
         progress=a->tension/(float)STRING_POWER;
     } else if (glide) {
         bool cut=a->slip>1 && !g->shield && !g->cool;

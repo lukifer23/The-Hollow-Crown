@@ -12,6 +12,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property NSInteger action;
 @property BOOL choosing;
 @property DFGuardAim guardAim;
+@property int bowDrop;
 @property DFRunDrag runDrag;
 @property NSTimeInterval pressedAt;
 @property int hit, button;
@@ -355,6 +356,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
     BOOL skillsChanged=memcmp(_state.skill,state.skill,sizeof state.skill)!=0;
+    BOOL bowChanged=state.bowDrop!=_state.bowDrop;
     if (skillsChanged) _elements=nil;
     _state=state;
     _layout = now;
@@ -362,7 +364,14 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         CGPoint p=_guardFinger.last;
         _guardFinger.guardAim=dfGuardAim(&_plan,&_state,_guardFinger.guardAim,p.x,p.y);
     }
-    if (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger]))
+    if (bowChanged) {
+        // The shot can begin, stamina can recover or the archer can
+        // land while the aiming thumb stays still.
+        for (DFContact *c in _contacts.objectEnumerator)
+            if (c.action==DF_DRAW_CHORD)
+                c.bowDrop=dfBowTarget(&_plan,&_state,c.bowDrop,c.last.x,c.last.y);
+    }
+    if (bowChanged || (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
         [self updateButtons];
     if (!_usingPad && now.screen==DFPlay)
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
@@ -381,7 +390,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     if (quickShot) b.accessibilityLabel=@"Shoot";
     if (quickCast) b.accessibilityLabel=@"Cast";
     if (slot==DFCast || quickCast) b.accessibilityHint=@"Cast with the staff. Keep holding to repeat or drag to aim.";
-    if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
+    if (slot==DFDraw) b.accessibilityHint=@"Hold and drag to aim. Lift over Dodge to put the arrow away and roll if able. Lift elsewhere to fire.";
     if (slot==DFShoot || quickShot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
     if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag immediately to move. Slide to a highlighted skill and lift, or use the Actions menu.";
     if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk. With the stick down, drag and hold to turn." :
@@ -501,12 +510,15 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 
 - (void)updateButtons {
     unsigned held = 0;
+    int drop=DFBowNoDrop;
     for (DFContact *c in _contacts.objectEnumerator) {
+        if (c.action==DF_DRAW_CHORD) drop=c.bowDrop;
         if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
         if (c.sprinting && _state.stickRun) held |= DF_BIT_SPRINT;
     }
     dfTouchSetHeld(held);
+    dfTouchBowHover(drop);
     BOOL running=_layout.screen==DFPlay && _state.stickRun &&
                  (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
     _ring.sprinting=_thumb.sprinting=running;
@@ -515,7 +527,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     BOOL animated=!_state.steady && !UIAccessibilityIsReduceMotionEnabled();
     for (DFActionButton *b in _buttons) {
         b.guardSkill=guard.choosing ? _state.skill[b.control] : DFGuardNone;
-        BOOL down=(running && b.control==DFRun) ||
+        b.bowDrop=b.control==DFDodge ? drop : DFBowNoDrop;
+        BOOL down=b.bowDrop || (running && b.control==DFRun) ||
                   (b.guardSkill && b.guardSkill==guard.guardAim.skill);
         for (DFContact *c in _contacts.objectEnumerator)
             if (c.action==b.tag) { down=YES; break; }
@@ -546,6 +559,10 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
                 }
                 break;
             }
+        }
+        if (c.action==DF_DRAW_CHORD) {
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other.action==DF_DRAW_CHORD) c.action=Ignored;
         }
         if (c.action==DF_BIT_SPRINT && _layout.screen==DFPlay) {
             BOOL stick=NO;
@@ -674,6 +691,13 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             if (c.steering) [self updateStick:c];
         } else if (c.action==DF_BIT_X || c.action==DF_BIT_SHOT ||
                    c.action==(DF_DRAW_CHORD) || (c.action==DF_BIT_R && !_layout.home)) {
+            if (c.action==DF_DRAW_CHORD) {
+                int drop=dfBowTarget(&_plan,&_state,c.bowDrop,p.x,p.y);
+                if (drop!=c.bowDrop) {
+                    c.bowDrop=drop;
+                    [self updateButtons];
+                }
+            }
             if (!c.aiming) {
                 // A small thumb tremor while pressing must not turn the
                 // camera. Keep the part of the first drag outside the slop.
@@ -828,6 +852,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))
                 dfTouchTap(DF_BIT_A);
         }
+        if (c.action==DF_DRAW_CHORD && c.bowDrop)
+            dfTouchBowRelease(c.bowDrop);
         // Stick extension can keep the Sprint bit down after Run lifts.
         if (c.action==DF_BIT_SPRINT) dfTouchSetRunLook(0,0);
         if (c==_guardFinger) {

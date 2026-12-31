@@ -1,6 +1,7 @@
 // Exercise real menu logic and Metal rendering against an isolated journey.
 // A caller supplies a NEW disposable Scout directory, never a device path.
 #include "DFGameHost.h"
+#include "fieldcraft.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
 #include "DFLighting.h"
@@ -1627,6 +1628,77 @@ static void checkMarkers(void) {
     puts("PASS near marker height at 24 focal lengths");
 }
 
+static void checkQuiver(void) {
+    for (int i=0;i<PROJECTILES;++i)
+        assert(g->fight.shots[i].left<=0 || g->fight.shots[i].owner>=0);
+}
+
+static void bowDrops(void) {
+    DFControlSpace space={dfHostLayout(),93,0,585,446};
+    for (int tick=0;tick<80;++tick) draw();
+    for (int hand=0;hand<2;++hand) {
+        DFControlPlan plan=dfControlPreset(space,hand);
+        DFControlFrame dodge=plan.controls[DFDodge],key=plan.controls[DFDraw];
+        dfTouchSetHeld(DF_DRAW_CHORD);
+        for (int tick=0;tick<58;++tick) draw();
+        assert(drawing(g) && g->fight.action.tension==STRING_POWER);
+        dfTouchSetMove(hand ? -.85f : .85f,0);
+        draw();
+        DFPlayState state=dfHostPlayState();
+        assert(!dfBowTarget(&plan,&state,0,key.x,key.y));
+        int hover=dfBowTarget(&plan,&state,0,dodge.x,dodge.y);
+        assert(hover==DFBowRoll);
+        assert(!dfBowTarget(&plan,&state,hover,key.x,key.y));
+        assert(!dfBowTarget(&plan,&state,hover,NAN,dodge.y));
+        dfTouchBowHover(hover);
+        draw();
+        assert(strstr(appleDisplay.vitals,"Lift to roll"));
+        if (!hand) saveFrame("bow-roll");
+        float cost=rollStamina(g),before=g->energy;
+        float yaw=g->p.yaw;
+        dfTouchBowRelease(hover);
+        dfTouchSetHeld(0);
+        draw();
+        assert(!drawing(g) && g->dodge && !dfTouchBowTarget());
+        assert(g->energy<before && g->fight.action.rollPaid==cost);
+        float lateral=g->dashX*cosf(yaw)-g->dashZ*sinf(yaw);
+        assert(hand ? lateral<-.95f : lateral>.95f);
+        checkQuiver();
+        dfTouchSetMove(0,0);
+        for (int t=0;t<32;++t) draw();
+        assert(!g->dodge && !g->attack && !g->cool);
+        checkQuiver();
+    }
+    // Spend stamina through repeated real rolls. End well below the
+    // cost so the following shot cannot earn another one on release.
+    for (int i=0;g->energy>rollStamina(g)-3;++i) {
+        assert(i<10);
+        while (g->energy<rollStamina(g)) draw();
+        dfTouchSetMove((i&1) ? -.85f : .85f,0);
+        dfTouchTap(B);
+        draw();
+        assert(g->dodge);
+        dfTouchSetMove(0,0);
+        for (int k=0;k<40 && g->dodge;++k) draw();
+    }
+    dfTouchSetHeld(DF_DRAW_CHORD);
+    draw();
+    int drop=dfHostPlayState().bowDrop;
+    assert(drawing(g) && drop==DFBowLower);
+    dfTouchBowHover(drop);
+    draw();
+    assert(strstr(appleDisplay.vitals,"Lift to lower"));
+    saveFrame("bow-lower");
+    float before=g->energy;
+    dfTouchBowRelease(drop);
+    dfTouchSetHeld(0);
+    draw();
+    assert(!drawing(g) && !g->dodge && g->energy>=before);
+    for (int i=0;i<48;++i) draw();
+    checkQuiver();
+    puts("PASS draw to Dodge in both grips, steered rolls, tired lower and no loose arrows");
+}
+
 static void bowAndShield(void) {
     assert(g->p.weapon && !g->attack && !g->cool && !g->dodge);
     DFPlayState s=dfHostPlayState();
@@ -2073,6 +2145,7 @@ static void cottageDoor(void) {
     bowAndShield();
     friendsAtLens();
     guardSlide();
+    bowDrops();
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
 }
 static void restart(const char *dir) {

@@ -684,6 +684,18 @@ While it covers the game, the display callback updates audio health and
 checks for a display change without acquiring a Metal drawable. Closing
 the editor resumes normal rendering without replaying elapsed input.
 
+### Releasing a drawn bow
+
+During a real Sunstring draw, UIKit tracks whether the aiming contact
+is over Dodge in the current layout. The shared hit test includes a
+small allowance for drift after entering the button. Dragging away
+clears the choice. The HUD, accessibility value and button show the
+selected action. On release, the input bridge checks the current roll
+cost again before emitting a single dodge press. The normal game step
+handles rolling, direction, recovery and stamina. The fallback calls
+`lowerBow` without adding a dodge press. Cancellation, loss of focus
+and new input contexts clear the hover and pending choice.
+
 ## Combat motion
 
 `dfMotionAdvance` samples the traveler's actual position, facing, brace

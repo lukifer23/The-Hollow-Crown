@@ -152,6 +152,7 @@ DFPlayState dfHostPlayState(void) {
     s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&
                g.p.area!=KITE_SEA && g.p.area!=HOME;
     s.steady=g.opt.steady;
+    s.bowDrop=dfInputBowChoice(&g);
     const Fight *f=&g.fight;
     const Sequence *a=&f->action;
     DFActionMeter *m=s.meter;

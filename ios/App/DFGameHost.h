@@ -65,7 +65,7 @@ enum DFGuardSkill {
 typedef struct {
     DFActionMeter meter[DFControlCount];
     int skill[DFControlCount];
-    int tool;
+    int tool, bowDrop;
     bool walkButton, toggleRun, stickRun, steady;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
@@ -104,6 +104,7 @@ void dfHostSetControlFrames(const DFControlPlan *visible);
 int dfControlHit(const DFControlPlan *plan, double x, double y);
 // Slide destinations follow the active grip, including swapped buttons.
 typedef struct { int slot, skill; bool expired; } DFGuardAim;
+int dfBowTarget(const DFControlPlan *plan,const DFPlayState *state,int selected,double x,double y);
 DFGuardAim dfGuardAim(const DFControlPlan *plan,const DFPlayState *state,DFGuardAim aim,double x,double y);
 int dfGuardButton(int skill);
 

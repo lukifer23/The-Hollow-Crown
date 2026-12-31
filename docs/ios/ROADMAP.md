@@ -25,6 +25,8 @@ Keep all code, validation and release notes on `ios/duo`.
    checks. The fitting room now exercises all nine lid positions during
    a blink. Test the motion of loose ends while sprinting and turning
    on the physical cover. Draw aims on drag and fires on lift.
+   Dragging it onto Dodge lets one thumb cancel a shot while the other
+   thumb steers. Test both tired and rested releases in a crowded fight.
    Run and Guard moved beside Attack. The stick alone now covers
    walking and sprinting. The larger center control takes over a duplicate
    quick shot or cast. Use sits on the upper arc within 1.75 button widths

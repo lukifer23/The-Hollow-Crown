@@ -105,9 +105,10 @@ and Steady views keep their previous lens and tilt.
 
 ## Evidence and next work
 
-The December 31 signed Release on the Duo includes the two-thumb
-sprint grip, casebook panels, the lighting pass for enclosed rooms,
-upholstery and the new Cradle Hall medallions and combat header.
+The December 31 signed Release installed at 20:39 UTC includes the
+two-thumb sprint and camera grip, adaptive combat arc, Guard skills,
+Draw to Dodge, animated hair and eyelids, enclosed-room lighting,
+polished floors and the raised landings. Scout was selected on launch.
 All four banks matched a fresh backup on readback after the update.
 An earlier profiled launch with the sprint grip confirmed 2034 × 1398 on the cover, 120 Hz in play and
 7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
@@ -250,6 +251,14 @@ work both hoist positions and complete all three birthday activities.
 Run the touch reach audit with `--page CASE_PAGE --reach` to check them.
 
 ## Touch combat
+
+Steer with the stick while holding Draw. Drag onto Dodge. Check for
+**Lift to roll** below the bars and **Roll** on the button.
+Lift, then try it again and move off Dodge before letting go. The first
+gesture should spend stamina and leave the bow empty. The second should
+fire one arrow. At low stamina **Lift to lower** puts the bow away
+without a roll. Repeat in the opposite grip. The game trace can verify
+each action on the simulator. Check simultaneous thumb comfort on Duo.
 
 Leave Hillside cottage with Scout. Outside, hold Run and turn the stick
 with the other thumb. Try starting those contacts in both orders.

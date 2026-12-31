@@ -635,6 +635,17 @@
     [self assertPlace:@"Jump" at:jump];
     [self assertPlace:@"Room" at:center];
 }
+- (void)rollFromDraw:(BOOL)right {
+    XCUICoordinate *draw=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUIElement *dodge=[self button:@"Dodge"];
+    XCUICoordinate *end=[dodge coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [draw pressForDuration:.91 thenDragToCoordinate:end withVelocity:420 thenHoldForDuration:.49];
+    [self capture:right ? @"Right stick bow roll" : @"Bow roll"];
+    NSPredicate *done=[NSPredicate predicateWithFormat:@"value != 'Active'"];
+    [self expectationForPredicate:done evaluatedWithObject:dodge handler:nil];
+    [self waitForExpectationsWithTimeout:4 handler:nil];
+}
+
 - (void)testSwitchedSides {
     [self tap:@"Continue"];
     [self openLayout];
@@ -674,6 +685,7 @@
     XCTAssertLessThan(CGRectGetMidX([self button:@"Prev"].frame),CGRectGetMidX([self button:@"Next"].frame));
     [self capture:@"Right stick equipment"];
     [self tap:@"Hide"];
+    [self rollFromDraw:YES];
     XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
     [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(133,-28)]
          withVelocity:233 thenHoldForDuration:1.55];
@@ -813,6 +825,7 @@
     [guard pressForDuration:.11 thenDragToCoordinate:[guard coordinateWithOffset:CGVectorMake(88,-24)]
            withVelocity:490 thenHoldForDuration:.70];
     [self capture:@"After guarding"];
+    [self rollFromDraw:NO];
     XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
     [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(-133,-28)]
          withVelocity:233 thenHoldForDuration:1.55];

@@ -37,6 +37,7 @@ static inline bool dfSteeringFlight(const Game *g) {
 // Each simulation tick consumes one bounded portion of camera motion.
 // Latched hits are consumed only once, even during catch-up.
 Cmd dfInputBuild(Game *g, int consumeMotion);
+int dfInputBowChoice(const Game *g);
 
 // Test/diagnostic accessors.
 unsigned dfInputCurrentHeld(void);

@@ -6,7 +6,7 @@
 @interface DFActionButton : UIView
 @property(nonatomic, readonly) int control;
 @property(nonatomic) CGFloat restingAlpha;
-@property(nonatomic) int guardSkill;
+@property(nonatomic) int guardSkill, bowDrop;
 @property(nonatomic) BOOL iconsOnly;
 + (NSString *)skillName:(int)skill;
 @property(nonatomic, readonly) NSString *meterText;

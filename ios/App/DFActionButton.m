@@ -1,4 +1,5 @@
 #import "DFActionButton.h"
+#include "DFTouchInput.h"
 
 static UIColor *paint(int rgb, CGFloat alpha) {
     return [UIColor colorWithRed:((rgb>>16)&255)/255. green:((rgb>>8)&255)/255.
@@ -205,6 +206,12 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     [self setNeedsDisplay];
 }
 
+- (void)setBowDrop:(int)drop {
+    if (_bowDrop==drop) return;
+    _bowDrop=drop;
+    [self setNeedsDisplay];
+}
+
 - (void)setGuardSkill:(int)skill {
     if (_guardSkill==skill) return;
     _guardSkill=skill;
@@ -217,7 +224,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     CGFloat size=self.bounds.size.width;
     BOOL use=_control==DFUse;
     BOOL warm=_control==DFAttack;
-    NSString *technique=[DFActionButton skillName:_guardSkill];
+    NSString *technique=_bowDrop==DFBowRoll ? @"Roll" : _bowDrop==DFBowLower ? @"Lower" :
+                        [DFActionButton skillName:_guardSkill];
     int color=technique ? 0xffe090 : use || warm ? 0xffd98a : _nav ? 0xffebba : 0xacffe6;
     UIBezierPath *face=[self shape:1.1];
     CGContextSaveGState(c);
@@ -256,7 +264,9 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
             [DFGuardReply]=@"arrow.uturn.backward", [DFGuardHeal]=@"heart.fill",
             [DFGuardFrost]=@"snowflake", [DFGuardLull]=@"music.note", [DFGuardGlow]=@"lightbulb.fill"
         };
-        UIImage *icon=[[UIImage systemImageNamed:technique ? symbols[_guardSkill] : _symbol withConfiguration:config]
+        NSString *symbol=_bowDrop==DFBowLower ? @"arrow.down.to.line" :
+                         _guardSkill ? symbols[_guardSkill] : _symbol;
+        UIImage *icon=[[UIImage systemImageNamed:symbol withConfiguration:config]
                        imageWithTintColor:paint(color,1) renderingMode:UIImageRenderingModeAlwaysOriginal];
         CGFloat scale=side/MAX(1,MAX(icon.size.width,icon.size.height));
         CGSize sz=CGSizeMake(icon.size.width*scale,icon.size.height*scale);
@@ -319,6 +329,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 }
 
 - (NSString *)meterText {
+    if (_bowDrop) return _bowDrop==DFBowRoll ? @"Lift to roll" : @"Lift to lower the bow";
     if (_guardSkill) return [DFActionButton skillName:_guardSkill];
     switch (_value.signal) {
         case DFCharged: return _control==DFRun ? @"On" : @"Fully drawn";

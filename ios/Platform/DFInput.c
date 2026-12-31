@@ -1,10 +1,13 @@
 #include "DFInput.h"
+#include "DFTouchInput.h"
+#include "fieldcraft.h"
 #include <math.h>
 #include <string.h>
 
 static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
 static unsigned srcHeld[DF_SOURCES];
 static unsigned guardedRelease;
+static int bowHover, bowRelease;
 static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
 static float lookX, lookY;     // bounded unconsumed displacement, in camera units
@@ -29,6 +32,7 @@ void dfInputInit(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
+    bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
     draggingReel = 0;
     controllerActive = 0;
@@ -121,6 +125,7 @@ void dfInputContextChanged(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
+    bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -137,6 +142,7 @@ void dfInputFocusLost(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
+    bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -157,6 +163,7 @@ void dfInputCancelSource(int source) {
     if (source == DF_SOURCE_TOUCH) {
         keyCount = firstKey = draggingReel = 0;
         guardedRelease = 0;
+        bowHover = bowRelease = DFBowNoDrop;
     }
     if (source == DF_SOURCE_CONTROLLER)
         controllerActive = 0;
@@ -189,6 +196,13 @@ static unsigned navigate(Game *g, Point l) {
     return 0;
 }
 
+int dfInputBowChoice(const Game *g) {
+    if (!g || g->page!=PLAY || !drawing(g) || g->fight.action.released)
+        return DFBowNoDrop;
+    return !g->p.riding && !g->y && !g->dodge && g->energy>=rollStamina(g) ?
+           DFBowRoll : DFBowLower;
+}
+
 Cmd dfInputBuild(Game *g, int consumeMotion) {
     ensure();
     float mx = 0, mz = 0;
@@ -213,11 +227,22 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
             --keyCount;
         }
     }
+    // Resolve the drop on the same game tick as releasing the string.
+    // The regular dodge path lowers the bow and charges stamina. If the
+    // roll is unavailable, put the arrow away without firing or rolling.
+    if (bowRelease && !controllerActive) {
+        int available=dfInputBowChoice(g);
+        if (bowRelease==DFBowRoll && available==DFBowRoll && !(blocked&B))
+            hit |= B;
+        else if (available)
+            lowerBow(g);
+    }
     // A touch which began and ended between display callbacks still occupies
     // one simulation tick (including any modifier that went down with it).
     unsigned held = (raw | hit) & ~blocked;
     if (guardedRelease && (hit & guardedRelease) && !(blocked & L)) held |= L;
     guardedRelease = 0;
+    bowRelease = DFBowNoDrop;
     memset(edges, 0, sizeof edges);
 
     Cmd c = {l.x, l.z, 0, 0, held, hit};
@@ -254,7 +279,6 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
 }
 
 // ---- ObjC-safe bridge ------------------------------------------------------
-#include "DFTouchInput.h"
 _Static_assert(DF_BIT_A == A && DF_BIT_B == B && DF_BIT_X == X && DF_BIT_Y == Y &&
                DF_BIT_L == L && DF_BIT_R == R && DF_BIT_SPRINT == SPRINT && DF_BIT_SHOT == SHOT &&
                DF_BIT_UP == UP && DF_BIT_DOWN == DOWN && DF_BIT_LEFT == LEFT && DF_BIT_RIGHT == RIGHT &&
@@ -276,6 +300,21 @@ void dfTouchGuardRelease(unsigned action) {
         (blocked & (L|action)) || (anyHeld() & action)) return;
     edges[DF_SOURCE_TOUCH] |= action;
     guardedRelease=action;
+}
+static int activeDrop(int choice) {
+    unsigned held = srcHeld[DF_SOURCE_TOUCH]&~blocked;
+    if (controllerActive || (held&DF_DRAW_CHORD)!=DF_DRAW_CHORD) return DFBowNoDrop;
+    return choice==DFBowRoll || choice==DFBowLower ? choice : DFBowNoDrop;
+}
+void dfTouchBowHover(int choice) {
+    ensure();
+    bowHover=activeDrop(choice);
+}
+int dfTouchBowTarget(void) { return bowHover; }
+void dfTouchBowRelease(int choice) {
+    ensure();
+    bowRelease=activeDrop(choice);
+    bowHover=DFBowNoDrop;
 }
 void dfTouchAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }
 void dfTouchSetRunLook(float turn,float tilt) {

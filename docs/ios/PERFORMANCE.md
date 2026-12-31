@@ -28,6 +28,25 @@ errors or intervals over the queue duration. The trace cannot establish
 speaker balance or sustained thermal behavior. Reproduce with
 `tools/ios/profile.py` on a profiled physical launch.
 
+### Later Duo build with the new lighting and controls
+
+At 20:39 UTC the signed Release with floor reflections, moving hair
+and Draw to Dodge ran at the full 2034 × 1398 on the physical cover.
+This 75.22 second sample includes menus. The gameplay rows use actual
+display times, omitting transitions. The field and Bellwater are
+exteriors. Neither provides a physical timing for a dungeon.
+
+| Area | Time | Displayed frames/s | p95 interval | p99 interval | GPU p95 |
+|---|---:|---:|---:|---:|---:|
+| Field | 32.25 s | 118.15 | 8.33 ms | 12.50 ms | 5.88 ms |
+| Bellwater | 17.31 s | 117.91 | 8.33 ms | 16.67 ms | 5.71 ms |
+
+The process peaked at 180.3 MiB RSS. Metal reported 159.8 MiB peak.
+Audio had one start, zero errors and no active refill interval over
+the queue length. The longest audio render took 3.088 ms. The p95
+callback work interval in Bellwater was 8.29 ms, including waiting for
+graphics resources. Simulation alone measured 0.155 ms at p95.
+
 ## Release simulator, initial comparison
 
 Duo simulator, iOS 27.3, 2034 × 1398 drawable, 1729 × 1188 world,
