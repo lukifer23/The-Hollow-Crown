@@ -125,7 +125,8 @@ static bool act(const Save *p, int who) {
     // Some of them stand a little way from where you talk to them
     looking = true, closest = 2.6f;
     g.p.z = s.z + 7.5f, g.page = PLAY, g.poseTime = 200;
-    g.view.x = at.x, g.view.z = at.z + 2.6f, g.view.y = at.y + 1.5f;
+    // From over their heads. The game leaves out whoever's right in front of the lens
+    g.view.x = at.x, g.view.z = at.z + 2.6f, g.view.y = at.y + 3;
     __real_frame(&g);
     looking = false;
     if (closest < 2.6f)
@@ -228,8 +229,10 @@ bool __wrap_frame(Game *g) {
     } else
         for (int i = 0; i < NEWS_FOLK; i++)
             bad += !act(&p, i), count++;
-    if (!list)
-        bad += missing > 12; // Dragons and lamplighters have bones of their own
+    if (!list && missing > 12) { // Dragons and lamplighters have bones of their own
+        printf("FAIL %d people couldn't be found to film\n", missing);
+        bad++;
+    }
     printf("%s %d people filmed, %d moved badly\n", bad ? "FAIL" : "PASS", count - missing, bad);
     exit(bad > 0);
 }
