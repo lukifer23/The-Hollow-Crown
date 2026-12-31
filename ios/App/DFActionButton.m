@@ -244,7 +244,9 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         CGContextSaveGState(c);
         CGContextTranslateCTM(c,(size-side)/2,center-side/2);
         CGContextScaleCTM(c,side/24.,side/24.);
-        insignia(c,_tool,_control==DFDraw || _control==DFAttack);
+        // Draw depicts the string under tension. Quick shots retain
+        // the arrow symbol when they move to the center.
+        insignia(c,_tool,_control==DFDraw);
         CGContextRestoreGState(c);
     } else {
         UIImageSymbolConfiguration *config=[UIImageSymbolConfiguration

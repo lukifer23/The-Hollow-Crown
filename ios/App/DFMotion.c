@@ -324,6 +324,16 @@ Game *dfMotionSample(Game *current, float t) {
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    if (b->page==KEEPSAKES && a->page==KEEPSAKES && a->slot==b->slot &&
+        a->row==b->row && b->poseTime==a->poseTime+1) {
+        // The gold band reads its back at a precise angle on a fixed
+        // tick. Interpolate the object alone and keep that event discrete.
+        t=fmaxf(0,t);
+        picture=*b;
+        appleDisplay.poseBack=1-t;
+        picture.spin=blendAngle(a->spin,b->spin,t);
+        return &picture;
+    }
     if (b->page==ROUND_PAGE) return roundFlight(a,current,fmaxf(0,t));
     if (dfMotionActivity(b)) return activity(a,current,fmaxf(0,t));
     if (a->page==MOVES && b->page==MOVES && a->lesson.form==b->lesson.form &&

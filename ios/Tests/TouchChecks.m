@@ -1466,6 +1466,30 @@ static void layoutChecks(void) {
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
                 assert(!!a[DFDraw].size == !!a[DFAttack].size);
+                if (a[DFAttack].size) {
+                    DFControlFrame attack=a[DFAttack];
+                    assert(hypot(attack.x-a[DFUse].x,attack.y-a[DFUse].y)<1.75*a[DFUse].size);
+                    for (int t=DFBladeTool;t<=DFMaulTool;++t) {
+                        DFControlPlan equipped=plan;
+                        DFPlayState s={.tool=t};
+                        dfControlEquipment(&equipped,&s,mode&1);
+                        for (int j=0;j<DFControlCount;++j) {
+                            bool hidden=!(mode&1) && ((j==DFShoot && t==DFBowTool) ||
+                                                     (j==DFCast && t==DFStaffTool));
+                            if (!hidden) assert(!memcmp(&a[j],&equipped.controls[j],sizeof a[j]));
+                            else {
+                                assert(!equipped.controls[j].size);
+                                assert(dfControlHit(&equipped,a[j].x,a[j].y)<0);
+                            }
+                        }
+                        if (t==DFStaffTool) {
+                            s.skill[DFCast]=DFGuardHeal;
+                            equipped=plan;
+                            dfControlEquipment(&equipped,&s,mode&1);
+                            assert(dfControlHit(&equipped,a[DFCast].x,a[DFCast].y)==DFCast);
+                        }
+                    }
+                }
                 assert(!!a[DFNext].size == (hud.armed && (mode&1)));
                 assert(plan.promptWidth >= 245 && plan.promptX >= 0 && plan.promptY >= 0);
                 assert(plan.promptHeight*scale >= 44-.0001 && plan.promptY+plan.promptHeight <= 480);

@@ -19,6 +19,8 @@ pair() {
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
         forest-tide) flags+=(--activity city) ;;
+        warmbrick-cheaperLine) flags+=(--activity keepsake) ;;
+        odyssey-engraving) flags+=(--activity engraving) ;;
         snow-skating | river-goldboat | warmrock-offTheTopStep | playtime-ringsOfSteam | forest-curl | midwinter-fiveHoops) flags+=(--activity ride) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
         adventure-vault | adventure-archive | lark-inClass) flags=(--door) ;;
@@ -36,6 +38,8 @@ pair hunt lunge 80 95
 pair hunt arrow 87 76
 pair trail eaststring 52 66
 pair village kettle 0 48
+pair warmbrick cheaperLine 18 1
+pair odyssey engraving 72 1
 pair adventure vault 64 58
 pair adventure clock 2 156
 pair adventure archive 13 63

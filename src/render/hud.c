@@ -436,11 +436,11 @@ static void hudPlay(Game *g) {
             if (g->growthNotice)
                 snprintf(detail,sizeof detail,"%s grew!  Skills",marks[skill].name);
             else if (level==2 && skill==SORCERY)
-                snprintf(detail,sizeof detail,"Starweave   Staff   Guard + Attack");
+                snprintf(detail,sizeof detail,"Starweave   Slide Guard to center");
             else if (style>=0)
                 snprintf(detail,sizeof detail,"%s   /   Skills",fieldStyles[style].name);
             else if (level==2 && skill==BLADES)
-                snprintf(detail,sizeof detail,"Sunwheel   Sword   Guard + Attack");
+                snprintf(detail,sizeof detail,"Sunwheel   Slide Guard to center");
             else if (level==1)
                 snprintf(detail,sizeof detail,"%s   /   Skills",marks[skill].name);
             dfPlayMessage(skill,GOLD,header,detail,333);

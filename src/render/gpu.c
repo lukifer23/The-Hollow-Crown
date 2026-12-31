@@ -1713,7 +1713,8 @@ bool frame(Game *g) {
     bool skyLens = a == KITE_SEA && lensShift == 0 && !stage;
     bool valleyLens = a == FIELD && lensShift == 0 && !stage;
     bool shelterLight = (a==HOME || a==INN) && !stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES;
-    Weather beyond = weather;
+    bool cabinet=g->page==KEEPSAKES;
+    Weather beyond = cabinet ? (Weather){.sun=1} : weather;
     if (shelterLight) {
         const int door = a==HOME ? COTTAGE : DOOR;
         Save street = g->p;
@@ -1731,7 +1732,8 @@ bool frame(Game *g) {
         g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
         beyond.cloud, beyond.rain, weather.wind, qualityIndex,
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
-        beyond.mist, beyond.fog, beyond.snow, beyond.lying, fittingRoom(g), shelterLight,
+        beyond.mist, beyond.fog, beyond.snow, beyond.lying,
+        cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0, shelterLight,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
             dfInteriorLight(a,renderPose(g)*DT) : NULL,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?

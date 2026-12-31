@@ -836,12 +836,20 @@ static inline float shadowTent(float3 light, float3 normal, float nl,
               + hi.x*hi.y*map.sample_compare(shadowCompare,uv+k*end,ref+dot(slope,end),level(0));
     return saturate(1.-lit*(1./16.));
 }
+// Large display cases can extend beyond the portrait shadow map. An
+// edge texel clamped outside the key would shade a stripe across the lid.
+static inline float portraitOcclusion(float3 p,float3 n,float facing,depth2d<float> depth,
+                                      constant DFShadowView &s) {
+    float edge=max(abs(p.x),abs(p.y));
+    if (edge>=1. || p.z<=0. || p.z>=1.) return 0.;
+    return (1.-smoothstep(.86,1.,edge))*shadowTent(p,n,facing,depth,s);
+}
 static inline float occluded(float3 p, float3 normal, depth2d<float> focus,
                               depth2d<float> landscape, constant DFLighting &s) {
     float nl = clamp(dot(normal,s.sun.xyz),-1.,1.);
     float3 close = lightPosition(p,s.shadow[0]);
     if (s.local.y > .5)
-        return shadowTent(close,normal,nl,focus,s.shadow[0]);
+        return portraitOcclusion(close,normal,nl,focus,s.shadow[0]);
     if (s.chamber.z > .5)
         return close.z>0 && close.z<1 ? shadowTent(close,normal,nl,focus,s.shadow[0]) : 0;
     float blend = smoothstep(.72,.98,max(abs(close.x),abs(close.y)));
@@ -1611,6 +1619,27 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         else if (abs(material-float(DFWetRoad))<.45 && view.y<0.0) {
             graded = wetPath(graded,p,n,view,pixelCenter,distance,blocked,scene,depth,fields,tile,s);
         }
+        else if (abs(material-float(DFCaseVelvet))<.45) {
+            // Padded velvet in the display case. Keep the nap in object
+            // space and limit the stitch density by the pixel footprint.
+            float3 at=p-float3(-.341,.65,0);
+            bool shelf=abs(n.y)>.7;
+            float2 uv=shelf ? at.xz : p.xy-float2(-.85,.83);
+            float radius=length(uv);
+            float pool=1.-smoothstep(.8,5.8,radius);
+            float seam=exp2(-14.*abs(p.z-1.27));
+            float edge=exp2(-9.*max(0.,p.y));
+            float contact=shelf ? exp2(-9.*max(0.,radius-.69)) : edge;
+            float fiber=0;
+            if (s.detail.x>0.) {
+                float pitch=min(62.,size.y*.096);
+                float2 threads=sin(float2(uv.x+uv.y,uv.x-uv.y)*pitch);
+                fiber=.028*threads.x*threads.y;
+            }
+            float sheen=powr(1.-saturate(-dot(n,normalize(view))),3.);
+            graded*=.62+.53*pool+fiber-.22*contact-.12*(shelf ? seam : edge);
+            graded+=float3(.055,.066,.091)*sheen*pool;
+        }
         else if (material >= DFCloth-.45 && material <= DFJewel+.45 && distance < 20.f) {
             float3 finish = finishGear(int(material+.5),graded,n,view,blocked,s);
             graded = mix(finish,graded,smoothstep(11.f,20.f,distance));
@@ -1629,7 +1658,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             float facing = dot(back,n);
             float rim = saturate(1. + dot(n,normalize(view)));
             if (facing > .01) {
-                float shade = shadowTent(lightPosition(p,window),n,facing,landscape,window);
+                float shade = portraitOcclusion(lightPosition(p,window),n,facing,landscape,window);
                 float glow = facing*(1.-shade)*(.24 + .76*rim);
                 graded += float3(.49,.308,.128)*glow*(1.-.52*saturate(graded));
             }

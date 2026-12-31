@@ -23,7 +23,10 @@ Keep all code, validation and release notes on `ios/duo`.
    ground cover. Nearby people and several animal rigs now use curved
    faces in one Metal batch. Draw now aims on drag and fires on lift.
    Run and Guard moved beside Attack. The stick alone now covers
-   walking and sprinting. The cover delivered about 119 frames/s
+   walking and sprinting. The larger center control takes over a duplicate
+   quick shot or cast. Use sits on the upper arc within 1.75 button widths
+   of the center. Test the grip on the physical cover while changing
+   direction and after taking a hit. The cover delivered about 119 frames/s
    in the first short travel sample at full resolution. Recheck the
    busy streets and dungeons over longer sessions. The cottage orbit checks Reed,
    Cinder and first-person clearance. Four motion replays check guard,

@@ -39,10 +39,19 @@ static void scaleModel(const Game *g) {
               load ? (open ? "Left" : "Right") : (open ? "Open" : "Shut"));
         if (active)
             rect(x + 12, 314, width - 24, 4, GOLD, 255);
+        if (TOUCH_UI) {
+            touchCell(x+7,249,width-14,70,TOUCH_FURNACE,i,A);
+            char name[32];
+            if (load) snprintf(name,sizeof name,"Weight %d",i+1);
+            else snprintf(name,sizeof name,"%s",house[i]);
+            touchName(name);
+            touchStatus(load ? (open ? "Left" : "Right") : (open ? "Open" : "Shut"),active);
+        }
     }
     if (load) {
         int l = furnaceLoad(w->value);
-        label(-320, 328, 0, GOLD, "Left   %d     /     Right   %d", l, 10 - l);
+        label(-320, 328, 0, GOLD, TOUCH_UI ? "%d left     /     %d right" :
+              "Left   %d     /     Right   %d", l, 10 - l);
         label(-320, 368, 0, CREAM, "%s",
               w->advice   ? "Pair the heaviest with the lightest."
               : w->answer ? "Uneven. Try a different pair."
@@ -56,7 +65,10 @@ static void scaleModel(const Game *g) {
               : ready   ? "Warm two houses at once."
                         : "Open every tap. Test the stove.");
     }
-    keysFire("Move     A   Turn     X   Test     Y   Hint     B   Leave");
+    if (TOUCH_UI) {
+        label(-320,96,0,CREAM,"%s",load ? "Tap a weight to change sides." : "Tap a room to turn its valve.");
+        keysFire("X   Test     Y   Hint     B   Leave");
+    } else keysFire("Move     A   Turn     X   Test     Y   Hint     B   Leave");
 }
 static void atWheel(const Game *g) {
     const Furnace *w = &g->furnace;

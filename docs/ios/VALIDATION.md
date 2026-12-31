@@ -1356,3 +1356,30 @@ campaign. It taps the second pan, resets and follows both hints. While
 Flash is selected, Beacon still reports Current. It then learns Flash,
 saves, returns to the title, reloads and checks that Flash is both
 selected and equipped. See the [gallery](gallery/README.md).
+
+### Combat reach, puzzle interaction and the display case
+
+Release UIKit on the Duo cover and the iPhone 13 mini simulator passed
+six tests apiece. These exercised weapon changes, a draw while moving, a
+cancelled Guard slide and a completed Starweave, both stick sides, saved
+layouts, rotation, and the Brass Keeper fight through reload. Measured
+movement reached 4.40 m/s at walk and 7.30 m/s at sprint. See the
+[layout comparisons](gallery/README.md#combat-reach).
+
+With Metal validation enabled, the compact 1624 × 750 replay passed the
+strict audit over 176 routes, 129,964 screens, 130 pages, 983,479 targets
+and 417,694 action probes, including 8,406 hold and release probes. A
+separate size check found 689 appearances under 44 points across 17 page
+types. None were in free play. The host also selects pieces by their
+displayed targets and plays through consequences, including a failed seal
+and retry, pottery choices, mirror turns, the two White Road rescues,
+warmth and payment, and reading a keepsake. No progress is injected.
+
+Mac Metal at 864 × 594 compared 19 shared ticks of Lamplighter's Needle
+and 73 of the gold band. Every shared tick matched in pixels, camera and
+state, with zero adjacent RGB repeats at either rate. During the turn the
+object advances 0.037 radians per simulation tick, half that per 120 Hz
+sample. The band displays its inscription at the original angle and stops
+on the first tick after release. The host check also passed its save,
+layout, rendering and 141-track mixer passes. These are host and simulator
+results. The physical phone last received the build from `09c7376e`.

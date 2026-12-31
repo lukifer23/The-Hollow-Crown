@@ -1666,8 +1666,209 @@ static bool trySchools(Game *p,int rows) {
     return true;
 }
 
+// Work from the actual first visit. Changes before the player commits
+// should affect only the preview, even when crossing from one hand to the other.
+static bool shutterTested[2],sealTested,cranksTested,nightSigns,roadOffer,wheelOrder;
+static bool checkShutter(Game *p) {
+    bool column=p->inspected==TIDE_COLUMN;
+    unsigned old=p->p.skyworks;
+    for (int i=0;i<5;++i)
+        if (!panelTap(p,TOUCH_SHUTTER,i,0) || (column ? p->vault.hand : p->vault.bite)!=i ||
+            p->p.skyworks!=old) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,Y) || !p->vault.help ||
+        !panelTap(p,TOUCH_ACTION,0,B) || p->page!=PLAY || p->p.skyworks!=old) return false;
+    return true;
+}
+static bool checkSeal(Game *p) {
+    unsigned old=p->p.skyworks;
+    if (!panelTap(p,TOUCH_DIAL_HAND,1,0) || !panelTap(p,TOUCH_DIAL_MARK,4,0) ||
+        p->vault.bite!=4 || p->p.skyworks!=old ||
+        !panelTap(p,TOUCH_ACTION,0,A) || !p->vault.wrong || p->page!=CLOCK_FACE) return false;
+    old=p->p.skyworks;
+    if (!panelTap(p,TOUCH_ACTION,0,Y) || !p->vault.help ||
+        !panelTap(p,TOUCH_DIAL_HAND,0,0) || !panelTap(p,TOUCH_DIAL_MARK,2,0) ||
+        !panelTap(p,TOUCH_DIAL_HAND,1,0) || !panelTap(p,TOUCH_DIAL_MARK,7,0) ||
+        p->vault.hand!=2 || p->vault.bite!=7 || p->p.skyworks!=old) return false;
+    return panelTap(p,TOUCH_ACTION,0,A) && p->page==TALK && (p->p.skyworks & FIRED_POST);
+}
+static bool checkCranks(Game *p) {
+    unsigned old=p->p.turn;
+    for (int i=0;i<GLASSES;++i) {
+        int turn=turnMoves(&p->haul,i);
+        if (!panelTap(p,TOUCH_ROAD,i,0) || p->haul.row!=i) return false;
+        if (turn && !panelTap(p,TOUCH_ACTION,0,turn>0 ? RIGHT : LEFT)) return false;
+        if (turnMoves(&p->haul,i) || p->p.turn!=old) return false;
+    }
+    return panelTap(p,TOUCH_ACTION,0,Y) && p->haul.score==4 &&
+           panelTap(p,TOUCH_ACTION,0,A) && p->page==PLAY && (p->p.turn & SET_GLASS);
+}
+static bool rescued[2];
+static bool rescueByTouch(Game *p,bool high) {
+    // Wren routes from tests/white.c. Test the rendered destinations,
+    // confirm the fee and read back the game's actual tape at each stop.
+    const char *path=high ? "UUURRDURRDDDL" : "UURRRDURDDD";
+    const char *letters="ULRD";
+    const int keys[]={UP,LEFT,RIGHT,DOWN};
+    const WhiteMap *map=whiteChart(high);
+    RailLesson *board=&p->palace.lesson;
+    Sleigh *sled=&board->sled;
+    unsigned *tape=high ? &p->p.lastTrip : &p->p.whiteTrip;
+    for (int i=0;path[i];++i) {
+        int d=(int)(strchr(letters,path[i])-letters);
+        unsigned old=*tape;
+        Sleigh before=*sled,after=before;
+        int result=sledStep(map,&after,d);
+        if (!panelTap(p,TOUCH_ACTION,0,keys[d]) || board->face!=d ||
+            *tape!=old || sled->coal!=before.coal || sled->spot!=before.spot ||
+            !panelTap(p,TOUCH_ACTION,0,A)) return false;
+        if (!path[i+1]) {
+            if (result!=SLED_HOME || *tape || p->palace.mode==WHITE_RUN ||
+                after.aboard!=(ROAD_PAIR|SLED_WREN)) return false;
+            fprintf(stderr,"PASS %s sled rescue through touch with both passengers and wren\n",
+                    high ? "upper" : "lower");
+            return true;
+        }
+        Sleigh back;
+        if (result!=SLED_GO || sled->spot!=after.spot || sled->coal!=after.coal ||
+            !readTrip(high,*tape,&back) || back.spot!=sled->spot || back.coal!=sled->coal ||
+            back.taken!=sled->taken || back.aboard!=sled->aboard) return false;
+        if (!i || before.taken!=after.taken) {
+            if (!panelTap(p,TOUCH_ACTION,0,X) || *tape!=old ||
+                sled->spot!=before.spot || sled->coal!=before.coal || sled->taken!=before.taken ||
+                !panelTap(p,TOUCH_ACTION,0,keys[d]) || !panelTap(p,TOUCH_ACTION,0,A) ||
+                sled->spot!=after.spot || sled->coal!=after.coal) return false;
+        }
+    }
+    return false;
+}
+static bool thrownPot,sharedPots,inspectedMarks,inspectedKeeps,valves[2];
+static bool makeOldBell(Game *p) {
+    Pottery *pot=&p->clay;
+    int initial=pot->glaze;
+    int before=p->p.borrowers;
+    if (!panelTap(p,TOUCH_ACTION,0,Y) || !panelTap(p,TOUCH_ACTION,0,R) ||
+        pot->glaze==initial || !panelTap(p,TOUCH_ACTION,0,L) || pot->glaze!=initial) return false;
+    for (int i=2;i>=0;--i) {
+        if (!panelTap(p,TOUCH_CLAY,i,0) || pot->row!=i) return false;
+        for (int count=0;pot->size[i]!=clayForm[i];++count) {
+            if (count>=4 || !panelTap(p,TOUCH_CLAY,i,pot->size[i]<clayForm[i] ? RIGHT : LEFT))
+                return false;
+        }
+    }
+    return p->p.borrowers==before && panelTap(p,TOUCH_ACTION,0,A) && pot->step &&
+           potGlaze(&p->p)==initial;
+}
+static bool givePots(Game *p) {
+    for (int i=0;i<3;++i) {
+        int pick=nextBorrower(&p->p);
+        if (pick<0 || !panelTap(p,TOUCH_CLAY,(pick+1)%3,0) || !panelTap(p,TOUCH_ACTION,0,A) ||
+            !p->clay.message || tradedPots(&p->p)!=i || !panelTap(p,TOUCH_CLAY,pick,0) ||
+            p->clay.row!=pick || !panelTap(p,TOUCH_ACTION,0,A) || tradedPots(&p->p)!=i+1 ||
+            !panelTap(p,TOUCH_ACTION,0,A)) return false;
+    }
+    return p->clay.mode==LIGHT_FEAST;
+}
+static bool chooseMarks(Game *p) {
+    int sun=p->p.sunMark,moon=p->p.moonMark;
+    for (int i=0;i<SKILL_COUNT;++i) {
+        if (!panelTap(p,TOUCH_INSCRIPTION,i,0) || p->row!=i) return false;
+        for (int j=0;j<2;++j)
+            if (!panelTap(p,TOUCH_SOCKET,j,p->markSlot==j ? 0 : DOWN) || p->markSlot!=j) return false;
+    }
+    return panelTap(p,TOUCH_ACTION,0,SHOT) && p->markGrowth &&
+           panelTap(p,TOUCH_ACTION,0,B) && !p->markGrowth &&
+           p->p.sunMark==sun && p->p.moonMark==moon;
+}
+static bool directValves(Game *p,bool load) {
+    Furnace *w=&p->furnace;
+    int n=load ? 4 : 3;
+    unsigned before=p->p.furnace;
+    for (int i=0;i<n;++i) {
+        int current=w->value;
+        if (!panelTap(p,TOUCH_FURNACE,i,A) || w->value!=(current^(1<<i)) ||
+            !panelTap(p,TOUCH_FURNACE,i,A) || w->value!=current) return false;
+    }
+    int answer=load ? 9 : (before&THREE_COLD) ? 3 : 7;
+    for (int i=0;i<n;++i)
+        if (((w->value^answer)&(1<<i)) && !panelTap(p,TOUCH_FURNACE,i,A)) return false;
+    if (p->p.furnace!=before || !panelTap(p,TOUCH_ACTION,0,X)) return false;
+    return w->mode==(load ? DIVIDE_DONE : (before&THREE_COLD) ? STOVE_DONE : STOVE_COLD);
+}
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==POTTERY && !g->clay.step) {
+        if (g->clay.mode==THROW_POT && !thrownPot) {
+            play=*g;
+            return thrownPot=makeOldBell(&play);
+        }
+        if (g->clay.mode==SHARE_POTS && !sharedPots && !tradedPots(&g->p)) {
+            play=*g;
+            return sharedPots=givePots(&play);
+        }
+    }
+    if (g->page==SUNMARKS && !g->markGrowth && !g->markLesson && !inspectedMarks) {
+        play=*g;
+        return inspectedMarks=chooseMarks(&play);
+    }
+    if (g->page==KEEPSAKES && !inspectedKeeps && keepsakes(&g->p)>=3) {
+        play=*g;
+        for (int i=0;i<KEEPS;++i) if (kept(&g->p,i))
+            if (!panelTap(&play,TOUCH_RELIC,i,0) || play.row!=i || play.page!=KEEPSAKES)
+                return false;
+        return inspectedKeeps=panelTap(&play,TOUCH_ACTION,0,B) && play.page==BOOK;
+    }
+    if (g->page==FURNACE_PAGE && (g->furnace.mode==DIVIDE_TRY || g->furnace.mode==STOVE_TRY)) {
+        bool load=g->furnace.mode==DIVIDE_TRY;
+        if (!valves[load]) {
+            play=*g;
+            return valves[load]=directValves(&play,load);
+        }
+    }
+    if (g->page==PALACE_PAGE && g->palace.mode==WHITE_RUN && !g->palace.lesson.sled.moves) {
+        bool high=g->p.area==UPPER_GEAR;
+        if (!rescued[high]) {
+            play=*g;
+            return rescued[high]=rescueByTouch(&play,high);
+        }
+    }
+    if (g->page==CLOCK_FACE) {
+        if (g->inspected==SKY_DIAL && !sealTested) {
+            play=*g;
+            return sealTested=checkSeal(&play);
+        }
+        if (g->inspected!=SKY_DIAL && !shutterTested[g->inspected==TIDE_COLUMN]) {
+            play=*g;
+            return shutterTested[g->inspected==TIDE_COLUMN]=checkShutter(&play);
+        }
+    }
+    if (g->page==HAUL_PAGE) {
+        const Haul *w=&g->haul;
+        if (w->mode==TURN_DISKS && !cranksTested) {
+            play=*g;
+            return cranksTested=checkCranks(&play);
+        }
+        if (w->mode==LIGHT_CALL && !nightSigns) {
+            play=*g;
+            return nightSigns=panelTap(&play,TOUCH_ACTION,0,RIGHT) && play.haul.row!=w->row &&
+                    panelTap(&play,TOUCH_ACTION,0,LEFT) && play.haul.row==w->row &&
+                    panelTap(&play,TOUCH_ACTION,0,Y) && play.haul.turn[0]!=w->turn[0] &&
+                    play.p.roadLamps==g->p.roadLamps;
+        }
+        if (w->mode==LIGHT_OFFER && !roadOffer) {
+            play=*g;
+            return roadOffer=panelTap(&play,TOUCH_ROAD,1,0) && play.haul.row==1 &&
+                    panelTap(&play,TOUCH_ROAD,0,0) && play.haul.row==0 &&
+                    play.p.roadLamps==g->p.roadLamps && panelTap(&play,TOUCH_ACTION,0,A) &&
+                    play.haul.mode==LIGHT_CUT;
+        }
+        if (w->mode==CART_STOP && !wheelOrder) {
+            play=*g;
+            for (int i=0;i<4;++i)
+                if (!panelTap(&play,TOUCH_ROAD,i,0) || play.haul.row!=i ||
+                    play.p.gold!=g->p.gold || play.haul.mode!=CART_STOP) return false;
+            return wheelOrder=true;
+        }
+    }
     if (g->page==MILL_PAGE) {
         const Millrace *m=&g->mill;
         if (m->mode==MILL_PUZZLE && !m->step && !m->hint && !m->done &&
@@ -2276,7 +2477,7 @@ static bool beginMotion(FILE *index) {
             "character,tool,form,attack,strike,guard,fold,tension,recover,dodge,"
             "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through,"
             "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
-            "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age\n");
+            "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal\n");
     return true;
 }
 
@@ -2337,11 +2538,12 @@ static bool captureMotion(Game *g, int tick) {
         WindTrip *w=&view.winds;
         V root=mount==2 ? (V){view.p.x,view.flight.altitude,view.p.z} : (V){w->x,w->y,w->z};
         fprintf(motion.measure,"%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
-                "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f\n",mount,
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f,%.7f,%d,%d\n",mount,
                 seat.x,seat.y,seat.z,port.x,port.y,port.z,star.x,star.y,star.z,
                 root.x,root.y,root.z,mount==2 ? view.flight.bank : w->bank,
                 mount==2 ? view.flight.angle : w->dive,w->flap+appleDisplay.air.flap,
-                w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night);
+                w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night,
+                view.spin,view.page==KEEPSAKES ? view.row : -1,view.page==KEEPSAKES && view.hint);
         motion.written++;
     }
     return true;
@@ -2540,7 +2742,18 @@ static bool completedTouchChecks(void) {
     for (int i=0;i<WIND_LABELS;++i) if (!tagged[i]) return false;
     if (!checkedFurnace || !checkedCarts || !checkedGrips || !carriedLamp) return false;
     for (int i=0;i<YARD_ROUNDS;++i) if (!checkedBridge[i]) return false;
-    if (!allBirthdays || !liftMaud || !clockHands) return false;
+    if (!allBirthdays || !liftMaud || !clockHands || !rescued[0] || !rescued[1]) return false;
+    if (!inspectedKeeps || !inspectedMarks || !thrownPot || !sharedPots || !valves[0] || !valves[1]) {
+        fprintf(stderr,"Missing tray, mark, pottery or furnace checks %d %d %d %d %d %d\n",
+                inspectedKeeps,inspectedMarks,thrownPot,sharedPots,valves[0],valves[1]);
+        return false;
+    }
+    if (!shutterTested[0] || !shutterTested[1] || !sealTested || !cranksTested ||
+        !nightSigns || !roadOffer || !wheelOrder) {
+        fprintf(stderr,"Missing sky or road checks %d %d %d %d %d %d %d\n",
+                shutterTested[0],shutterTested[1],sealTested,cranksTested,nightSigns,roadOffer,wheelOrder);
+        return false;
+    }
     if (!innTabs || !caravanTabs || !checkedTable || !checkedSwatches ||
         !freightTouch[BACK_RUN] || !freightTouch[LOAD_MEAL] || !freightTouch[LOAD_TOOLS]) return false;
     for (int i=INN_BUY;i<=INN_HIRE;++i) if (!innTouch[i]) return false;

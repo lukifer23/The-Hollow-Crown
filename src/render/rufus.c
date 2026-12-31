@@ -51,14 +51,29 @@ static void offer(const Game *g) {
     paragraph(lightVoice(p, east), 204, 117, 383, CREAM);
     label(-320, 253, 0, CREAM, "Give each inn its own sign. Then try a free ride.");
     for (int i = 0; i < 2; i++) {
-        int y = 293 + i * 54;
+        int y = TOUCH_UI ? 284+66*i : 293 + i * 54;
         bool pick = g->haul.row == i;
+        if (TOUCH_UI) {
+            const char *name=i ? "Leave it for another day" : "Help Dinah make the signs";
+            touchBox(63,y,514,62,11,pick ? GOLD : TEAL,255);
+            touchBox(65,y+2,510,58,9,pick ? SELECTED : SKY_INK,255);
+            label(-320,y+19,0,pick ? GOLD : CREAM,"%s",name);
+            touchCell(63,y,514,62,TOUCH_ROAD,i,0);
+            touchName(name);
+            touchStatus("",pick);
+            continue;
+        }
         rect(63, y, 514, 45, pick ? GOLD : SKY_INK, 255);
         rect(67, y + 3, 506, 39, pick ? SELECTED : SKY_INK, 255);
         label(94, y + 8, 0, pick ? GOLD : CREAM, "%s%s", pick ? ">  " : "   ",
               i ? "Leave it for another day" : "Help Dinah make the signs");
     }
-    lightKeys("Up / Down   Choose     A   Answer     B   Leave");
+    lightKeys(TOUCH_UI ? "A   Answer     B   Leave" : "Up / Down   Choose     A   Answer     B   Leave");
+}
+
+static void changeSign(void) {
+    touchButton(69,156,132,64,"Previous",LEFT);
+    touchButton(439,156,132,64,"Next",RIGHT);
 }
 
 static void cutTin(const Game *g, int east) {
@@ -69,15 +84,18 @@ static void cutTin(const Game *g, int east) {
     label(-320, 75, 0, TEAL, "%s", through ? "Dinah has saved the brass pins from the shutters."
                                             : "Dinah has beaten a bent shield flat for the tin.");
     glass(320, 192, tin, east, true);
-    label(162, 165, 1, GOLD, "<");
-    label(452, 165, 1, GOLD, ">");
+    if (TOUCH_UI) changeSign();
+    else {
+        label(162, 165, 1, GOLD, "<");
+        label(452, 165, 1, GOLD, ">");
+    }
     label(-320, 265, 0, GOLD, "%s", cutoutName(tin));
     paragraph(cutoutMaker(tin), 58, 299, 529, CREAM);
     if (other)
         label(-320, 369, 0, TEAL, "%s already has a sign   /   %s", east ? "Marn" : "Hettie", cutoutName(other));
     else
         label(-320, 369, 0, TEAL, "You can swap the tin later for free.");
-    lightKeys("Left / Right   Pick     A   Hang sign     B   Back");
+    lightKeys(TOUCH_UI ? "A   Hang sign     B   Back" : "Left / Right   Pick     A   Hang sign     B   Back");
 }
 
 static void lampBench(const Game *g, int east) {
@@ -93,6 +111,7 @@ static void lampBench(const Game *g, int east) {
         label(-x, 248, 0, tin ? CREAM : TEAL, "%s", tin ? cutoutName(tin) : "Needs a sign");
     }
     paragraph(lightVoice(p, east), 48, 290, 548, CREAM);
+    if (TOUCH_UI) touchStartPrompt(371);
     if (ready)
         label(-320, 371, 0, TEAL, "A   Try the cart      Y   Change this sign");
     else
@@ -108,15 +127,26 @@ static void callCart(const Game *g, int east) {
     label(-320, 22, 1, GOLD, "To %s", east ? "Brindlewick" : "Bellwater");
     label(-320, 72, 0, CREAM, "Show Rufus the sign at %s inn.", east ? "Marn's" : "Hettie's");
     glass(320, 188, w->row, !east, true);
-    label(162, 173, 1, GOLD, "<");
-    label(452, 173, 1, GOLD, ">");
+    if (TOUCH_UI) changeSign();
+    else {
+        label(162, 173, 1, GOLD, "<");
+        label(452, 173, 1, GOLD, ">");
+    }
     label(-320, 262, 0, GOLD, "%s", cutoutName(w->row));
     if (w->turn[0])
         label(-320, 299, 0, TEAL, "Look for this picture   /   %s", cutoutName(goal));
+    else if (TOUCH_UI)
+        label(-320,299,0,w->score ? GOLD : TEAL,"%s",
+              w->score ? "That won't take us there. Tap Hint for a clue." : "Choose the sign above or tap Hint.");
     else
         label(-320, 299, 0, w->score ? GOLD : TEAL, "%s", w->score ? "That won't take us there. Try Y for a clue."
                                                                    : "Left / Right   Choose     Y   Remind me");
     label(-320, 355, 0, CREAM, "Free ride   /   Half an hour on the road");
+    if (TOUCH_UI) {
+        label(-320,424,0,GOLD,"Y   %s     A   %s     B   Back",w->turn[0] ? "Hide hint" : "Hint",
+              night ? "Ring and ride" : "Wait until dusk and ride");
+        return;
+    }
     lightKeys(night ? "A   Ring and ride       B   Back" : "A   Wait until dusk and ride     B   Back");
 }
 

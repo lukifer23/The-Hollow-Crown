@@ -72,7 +72,8 @@ const char *markAction(const Save *p, int k, char *text, size_t n) {
         snprintf(text, n, "Arrows deal %d more damage from %.1f meters away or farther.",
                  FAR_BONUS, amberRange(step));
     else if (k == SORCERY)
-        snprintf(text, n, "Hold L1, then tap R1 to heal %d health for %d mana.", HEAL_AMOUNT, mendPrice(step));
+        snprintf(text, n, TOUCH_UI ? "Slide from Guard to Heal. Restore %d health for %d mana." :
+                 "Hold L1, then tap R1 to heal %d health for %d mana.", HEAL_AMOUNT, mendPrice(step));
     else
         return marks[k].action;
     return text;
@@ -82,7 +83,8 @@ static void improvement(char *text, size_t n, int k, int step, const Save *p) {
     switch (k) {
     case BLADES:
         if (step == 1)
-            snprintf(text, n, "A little longer to press X after a roll.");
+            snprintf(text, n, TOUCH_UI ? "A little longer to strike after a roll." :
+                     "A little longer to press X after a roll.");
         else
             snprintf(text, n, "Land the cut. Get up to %d stamina back.", slipReturn(step));
         break;
@@ -148,7 +150,8 @@ static void growthPanel(const Save *p, int k) {
         label(62, y + 36, 0, CREAM, "%s", text);
     }
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Left / Right   Change skill       B   Back");
+    label(-320,420,0,CREAM, TOUCH_UI ? "Left   Previous     Right   Next     B   Back" :
+                                       "Left / Right   Change skill       B   Back");
 }
 
 static void fieldLesson(const Save *p, int k) {
@@ -169,7 +172,8 @@ static void fieldLesson(const Save *p, int k) {
     label(54, 126, 0, CREAM, "%s", disciplines[k].practice);
     bool worn = bears(p, m->id);
     label(54, 165, 0, worn ? TEAL : GOLD, "%s   /   %s", m->name,
-          worn ? "Wearing" : r ? "B, pick a slot, then A to wear" : "Wear from rank 1");
+          worn ? "Wearing" : r ? (TOUCH_UI ? "Tap Sun or Moon in Sunmarks" :
+                                               "B, pick a slot, then A to wear") : "Wear from rank 1");
     if (missing)
         label(54, 194, 0, GOLD, "%s", missing);
     else
@@ -187,7 +191,8 @@ static void fieldLesson(const Save *p, int k) {
     char text[100];
     paragraph(art ? art->lesson : markAction(p, k, text, sizeof text), 54, 310, 532, CREAM);
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Left / Right   Lessons    R2   Growth    B   Sunmarks");
+    label(-320,420,0,CREAM, TOUCH_UI ? "Left   Previous    Right   Next    R2   Growth    B   Sunmarks" :
+                                       "Left / Right   Lessons    R2   Growth    B   Sunmarks");
 }
 
 void marksPanel(const Game *g) {
@@ -208,9 +213,12 @@ void marksPanel(const Game *g) {
     }
     label(49, 35, 1, GOLD, "Sunmarks");
     label(238, 42, 0, CREAM, "Wear up to two");
-    label(444, 42, 0, TEAL, "R2  Growth");
-    label(50, 98, 0, GOLD, "<");
-    label(576, 98, 0, GOLD, ">");
+    if (TOUCH_UI) touchButton(445,8,150,62,"Growth",SHOT);
+    else {
+        label(444, 42, 0, TEAL, "R2  Growth");
+        label(50, 98, 0, GOLD, "<");
+        label(576, 98, 0, GOLD, ">");
+    }
     for (int i = 0; i < SKILL_COUNT; i++) {
         bool learned = rank(p, i) > 0;
         int x = 108 + 85 * i;
@@ -223,13 +231,35 @@ void marksPanel(const Game *g) {
             icon(x + 15, 76, 20, I_CHECK, TEAL);
         else if (!learned)
             icon(x + 14, 76, 19, I_LOCK, MUTED);
+        if (TOUCH_UI) {
+            touchCell(x-36,75,72,70,TOUCH_INSCRIPTION,i,0);
+            touchName(marks[i].name);
+            touchStatus(!learned ? "Locked" : bears(p,marks[i].id) ? "Worn" : "",i==k);
+        }
     }
     label(53, 156, 1, GOLD, "%s", m->name);
     label(330, 163, 0, level ? TEAL : MUTED, "%s    Rank %d", d->name, level);
     char text[100];
     paragraph(markAction(p, k, text, sizeof text), 54, 202, 531, CREAM);
-    socketRow(g, 0);
-    socketRow(g, 1);
+    if (TOUCH_UI) {
+        for (int i=0;i<2;++i) {
+            int skill=markSkill(i ? p->moonMark : p->sunMark),x=49+i*275;
+            bool pick=g->markSlot==i;
+            const char *slot=i ? "Moon" : "Sun",*name=skill<0 ? "Empty" : marks[skill].name;
+            touchBox(x,281,265,64,10,pick ? GOLD : MUTED,255);
+            touchBox(x+2,283,261,60,8,pick ? SELECTED : 0x1d3047,255);
+            icon(x+12,296,34,i ? I_MOON : I_SUN,i ? TEAL : GOLD);
+            label(x+56,288,0,CREAM,"%s",slot);
+            label(x+56,315,0,pick ? GOLD : TEAL,"%s",name);
+            if (skill>=0) icon(x+225,298,28,I_SPARK,gemTint(marks[skill].id));
+            touchCell(x,281,265,64,TOUCH_SOCKET,i,pick ? 0 : DOWN);
+            touchName(slot);
+            touchStatus(name,pick);
+        }
+    } else {
+        socketRow(g, 0);
+        socketRow(g, 1);
+    }
     int active = g->markSlot ? p->moonMark : p->sunMark;
     const char *verb = active == m->id   ? "Remove"
                        : bears(p, m->id) ? "Swap"
@@ -242,7 +272,8 @@ void marksPanel(const Game *g) {
     else
         paragraph(m->tip, 54, 360, 532, MUTED);
     rect(49, 410, 542, 1, GOLD, 110);
-    label(-320, 420, 0, CREAM, "Up/Down  Slot   A  %s   X  Roll   Y  Lessons   B  Back",
+    label(-320, 420, 0, CREAM, TOUCH_UI ? "A   %s     X   Roll     Y   Lessons     B   Back" :
+          "Up/Down  Slot   A  %s   X  Roll   Y  Lessons   B  Back",
           level ? verb : "Check");
 }
 

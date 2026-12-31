@@ -187,6 +187,8 @@ between Izzy and the snowman. Six more pairs cover the Weather Round,
 Rime over the islands, night mail, the brass hawk, hail and a loop.
 Seven more test skating, a ferry, Cinder's first glide, the teapot,
 a leaf run, the winter hoops and the turning model of the Drowned March.
+Two display case comparisons check the angle at each sample. The gold band
+must reveal the inscription on the original game tick and stop at release.
 Three doorway pairs check the first frame and the steps on either side.
 Two more clips cover the clock and the shield room.
 The wet and icy walks require both ground marks and foot particles.

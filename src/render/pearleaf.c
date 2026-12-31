@@ -187,7 +187,9 @@ static void soupRun(const Game *g) {
     panel(10, 10, 620, 460);
     label(30, 22, 1, CREAM, "%s", b->want == BREAD_PORTS ? "Bread boat" : "Stew boat");
     label(-316, 26, 0, left > 2 ? GOLD : RUST, "%d strokes left", left);
-    if (extra)
+    if (extra && TOUCH_UI)
+        touchButton(451,6,160,62,g->p.pets & WALKIES ? "Sasha  +1" : "Coat  +1",R);
+    else if (extra)
         label(441, 26, 0, TEAL, "%s", g->p.pets & WALKIES ? "R   Sasha  +1" : "R   Coat  +1");
     else
         label(439, 26, 0, TEAL, b->covered ? "One extra stroke" : "Shortest  %d", b->par);
@@ -212,7 +214,7 @@ static void soupRun(const Game *g) {
             int key = i ? RIGHT : LEFT;
             touchCell((i ? 363 : 277)-40, 131, 80, 63, TOUCH_ACTION, 0, key);
             touchName(i ? "Row right" : "Row left");
-            int half = by[next] == 101 ? 29 : 36;
+            int half = by[next] == 101 ? 31 : 36;
             touchCell(bx[next]-36, by[next]-half, 72, 2*half, TOUCH_ACTION, next+1, key);
             touchName(i ? "Right berth" : "Left berth");
         }
@@ -220,7 +222,7 @@ static void soupRun(const Game *g) {
     }
     if (!b->clock) {
         if (TOUCH_UI) {
-            touchButton(251,201,138,44,"Wait here",A);
+            touchButton(251,196,138,62,"Wait here",A);
         } else {
             label(-320, 202, 0, CREAM, "A    Wait here");
             label(-320, 232, 0, MUTED, "L    One hint");

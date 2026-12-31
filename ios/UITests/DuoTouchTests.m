@@ -119,6 +119,8 @@
     for (int i=0;i<3 && ![vitals.label containsString:@"Spark staff"];++i) [self tap:@"Next"];
     XCTAssertTrue([vitals.label containsString:@"Spark staff"]);
     [self tap:@"Hide"];
+    [self weaponButton:@"Cast"];
+    [self capture:@"Staff controls"];
     XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
     XCUICoordinate *attack=[[self button:@"Attack"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
     XCUICoordinate *clear=[guard coordinateWithOffset:CGVectorMake(-74,-16)];
@@ -197,6 +199,14 @@
     XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"wind dragon"],@"After reload %@",goal.label);
     [self capture:@"Collected suns after reload"];
 }
+- (XCUIElement *)weaponButton:(NSString *)verb {
+    XCUIElement *attack=[self button:@"Attack"];
+    if ([attack.label isEqualToString:verb]) {
+        XCTAssertFalse(self.game.buttons[[@"crown." stringByAppendingString:verb]].exists);
+        return attack;
+    }
+    return [self button:verb];
+}
 - (void)testCradleHall {
     [self tap:@"Continue"];
     [self button:@"Sun stone"];
@@ -205,9 +215,9 @@
     [self tap:@"Sun stone"];
     [self checkMessages:@"The keeper wakes"];
     [self capture:@"Waking the keeper"];
-    [[self button:@"Cast"] pressForDuration:3.1];
+    [[self weaponButton:@"Cast"] pressForDuration:3.1];
     [self capture:@"Brass keeper"];
-    [[self button:@"Shoot"] pressForDuration:4.6];
+    [[self weaponButton:@"Shoot"] pressForDuration:4.6];
     [self capture:@"Vault after volley"];
     XCUIElement *goal=self.game.staticTexts[@"crown.Objective"];
     XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"nest"],@"After combat %@",goal.label);
@@ -650,15 +660,22 @@
     [self capture:@"Cottage exit"];
     [self tap:@"Back to Brindlewick"];
     [self button:@"Attack"];
-    [self button:@"Shoot"];
+    [self weaponButton:@"Shoot"];
     [self button:@"Draw"];
-    [self button:@"Cast"];
+    [self weaponButton:@"Cast"];
     [self checkPlayControls];
     [self tap:@"Gear"];
     [self button:@"Next"];
     [self checkPlayControls];
     [self verifySite:@"Hillside cottage"];
     [self capture:@"Field equipment"];
+    [self button:@"Shoot"];
+    [self button:@"Cast"];
+    CGRect primary=[self button:@"Attack"].frame;
+    CGRect use=[self button:@"Use"].frame;
+    CGFloat distance=hypot(CGRectGetMidX(use)-CGRectGetMidX(primary),CGRectGetMidY(use)-CGRectGetMidY(primary));
+    XCTAssertLessThan(distance,1.75*use.size.width);
+    XCTAssertGreaterThan(CGRectGetWidth(primary),1.45*use.size.width);
     // Start with whatever Scout had equipped at the last autosave. The
     // field controls should reach each of the three earned weapons.
     XCUIElement *vitals = self.game.staticTexts[@"crown.Vitals"];
@@ -676,15 +693,31 @@
         [self waitForExpectationsWithTimeout:4 handler:nil];
         for (NSString *name in weapons)
             if ([vitals.label containsString:name]) [seen addObject:name];
+        [self tap:@"Hide"];
+        [self assertPlace:@"Attack" at:primary];
+        [self button:@"Draw"];
+        if ([vitals.label containsString:@"Ash bow"]) {
+            XCTAssertEqualObjects([self button:@"Attack"].label,@"Shoot");
+            [self weaponButton:@"Shoot"];
+            [self capture:@"Bow controls"];
+        } else if ([vitals.label containsString:@"Spark staff"]) {
+            [self weaponButton:@"Cast"];
+            [self capture:@"Staff controls"];
+        } else {
+            [self button:@"Shoot"];
+            [self button:@"Cast"];
+            [self capture:@"Blade controls"];
+        }
+        [self tap:@"Gear"];
     }
     XCTAssertEqual(seen.count,3u);
     [self tap:@"Prev"];
     [self tap:@"Hide"];
     [[self button:@"Guard"] pressForDuration:.61];
     [self tap:@"Attack"];
-    [[self button:@"Shoot"] pressForDuration:.84];
+    [[self weaponButton:@"Shoot"] pressForDuration:.84];
     [self capture:@"After shooting"];
-    [[self button:@"Cast"] pressForDuration:.67];
+    [[self weaponButton:@"Cast"] pressForDuration:.67];
     [self capture:@"After casting"];
     // Move directly off the Run button. The first finger stays in the
     // button's command even when the drag crosses an unrelated control.

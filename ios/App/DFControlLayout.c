@@ -96,15 +96,20 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     double ty=bottom-.75*d-dy-reach;
     if (!movementRight && margin<0) ty=fmin(ty,hud.screenHeight-104-.5*d);
     radius*=direction;
-    at[DFAttack]=(DFControlFrame){tx,ty,1.4*d};
+    at[DFAttack]=(DFControlFrame){tx,ty,1.5*d};
     at[DFRun]=(DFControlFrame){tx+radius,ty,d};
     at[DFGuard]=(DFControlFrame){tx-radius,ty,d};
-    at[DFUse]=(DFControlFrame){tx+1.06*radius,ty-2.04*d,d};
     at[DFJump]=(DFControlFrame){tx+.5*radius,ty+dy,d};
     at[DFDodge]=(DFControlFrame){tx-.5*radius,ty+dy,d};
-    at[DFShoot]=(DFControlFrame){tx-1.37*radius,ty-dy,d};
-    at[DFDraw]=(DFControlFrame){tx-.5*radius,ty-dy,d};
-    at[DFCast]=(DFControlFrame){tx+.5*radius,ty-dy,d};
+
+    // The thumb sweeps a shallower arc towards the edge. Keep Use next
+    // to Run and the two distinct bow actions together. Reserve all four
+    // even when the current weapon can use the larger center button.
+    double step=direction*d;
+    at[DFUse]=(DFControlFrame){tx+1.29*step,ty-1.15*d,d};
+    at[DFCast]=(DFControlFrame){tx+.19*step,ty-1.53*d,d};
+    at[DFDraw]=(DFControlFrame){tx-.94*step,ty-1.33*d,d};
+    at[DFShoot]=(DFControlFrame){tx-2.05*step,ty-1.02*d,d};
 
     // Reserve one stationary strip even when a weapon is put away. The HUD
     // and accessibility hit frames must agree before the first drawn frame.
@@ -155,6 +160,16 @@ DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expan
     if (!expanded) at[DFFace]=at[DFItem]=(DFControlFrame){0};
     if (!expanded || !hud.armed) at[DFPrevious]=at[DFNext]=(DFControlFrame){0};
     return plan;
+}
+
+void dfControlEquipment(DFControlPlan *plan,const DFPlayState *state,bool expanded) {
+    DFControlFrame *at=plan->controls;
+    if (expanded || !at[DFAttack].size) return;
+    // Keep Draw separate. Releasing a held shot and firing successive
+    // arrows on hold are different gestures. Likewise, a learned Heal
+    // still needs a stable target when sliding from Guard.
+    if (state->tool==DFBowTool) at[DFShoot]=(DFControlFrame){0};
+    if (state->tool==DFStaffTool && !state->skill[DFCast]) at[DFCast]=(DFControlFrame){0};
 }
 
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,

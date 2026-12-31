@@ -56,9 +56,16 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
-Attack has the large central position when armed. Six actions surround
-it. Room uses that position in the cottage, and Action uses it before
-you have a weapon. The space below the objective holds short messages,
+The large center button uses your equipped weapon. It reads **Shoot**
+with the bow and **Cast** with the staff when it can replace the matching
+shortcut. Draw stays separate so you can still charge an arrow. If the
+staff shortcut carries Heal, it stays within reach of Guard. Open Gear
+to see all the shortcuts in their saved positions.
+
+Run and Guard sit on either side of the large button. Jump and Dodge
+sit below it. Slide your thumb up toward the outer edge to find Use.
+Room takes the center position in the cottage, and Action uses it
+before you have a weapon. The space below the objective holds short messages,
 combat warnings and puzzle clues. When that space is busy, notices move
 around the current buttons. Open Gear or rearrange your controls and the
 notices follow the available space. VoiceOver can read messages, status
@@ -196,6 +203,27 @@ bar exposes its percentage and adjustment actions to VoiceOver.
 Back to map restores the original zoom and cursor.
 
 ## Activities
+
+### Clocks, crafts and winter roads
+
+* At a shutter, tap a row or column and check the crossing. Tap Set to
+  save or Cancel to go back. At the seal, choose Beak or Bite, then tap
+  a sign on the clock. Test seal checks both hands.
+* In Hares’ Turn tap a mirror to select it. Turn left or right to move
+  it and its neighbor. At the inns, use the arrows beside the lamp to
+  choose a sign. Hang sign or Ring and ride confirms.
+* Tap an earned keepsake at the top of the tray. Drag its model to turn
+  it over. The buttons beneath the tray open its note or story.
+* In Sunmarks, pick an inscription and tap Sun or Moon. Wear, Replace,
+  Swap or Remove changes your gear. Growth and Lessons are safe to browse.
+* At the kiln use the controls beside Foot, Belly and Lid to shape the
+  pot. Choose a glaze and fire it. On the boat select a crab, then
+  offer the pot. You can check its size first.
+* At the furnace tap a room to turn its valve, or a weight to change
+  sides. Test checks the whole arrangement. On the White Road the lit
+  posts show where you can go. Choose one and check the coal price.
+  Pay moves the sled. Undo restores the previous stop and its fuel.
+
 
 ### Dot’s trials and Emberfall
 

@@ -18,7 +18,15 @@ static void warning(const Game *g) {
     int to = w->target;
     int cueY=TOUCH_UI ? 380 : 396;
     panel(12, cueY-10, 616, TOUCH_UI ? 110 : 84);
-    if (r->stage == RESET_GLOVE)
+    if (TOUCH_UI && w->opening && r->draw) {
+        int full=pullTime(bowLimb(&g->p));
+        label(-320,cueY,0,TEAL,"%s",r->draw>=full ? "Release Draw!" : "Keep drawing...");
+        rect(175,cueY+25,290,4,INK,255);
+        rect(175,cueY+25,(int)clamp(290.f*r->draw/full,0,290),4,GOLD,255);
+    } else if (TOUCH_UI && w->opening && !r->lash && !r->delay && !r->cast) {
+        label(-320,cueY,0,TEAL,"%s catch open   /   %s",side[w->last],
+              g->p.weapon==BOW ? "Hold Draw" : "Strike now");
+    } else if (r->stage == RESET_GLOVE)
         label(-320, cueY, 0, RUST, "%s valve shut. Try for the next one.", side[w->last]);
     else if (!gloveKnown(g))
         label(-320, cueY, 0, CREAM, "%s",
@@ -76,8 +84,10 @@ static void practiceSign(const Game *g) {
              : "Nobody inside. The crew wind the armor with a key. Stand on the marked valve. "
                "Lift your guard as the ring closes. Release it to cool off.",
         34, 129, 568, CREAM);
-    label(34, 266, 0, TEAL, "L   Catch the blow     B   Roll     Start   Rest");
+    label(34, 266, 0, TEAL, TOUCH_UI ? "Guard the blow or roll away. Pause to rest." :
+          "L   Catch the blow     B   Roll     Start   Rest");
     label(34, 302, 0, CREAM, "%s",
+          TOUCH_UI ? (g->p.weapon==BOW ? "Hold Draw and release at full strength." : "Strike the catch before it shuts.") :
           g->p.weapon == BOW ? "Draw with X. Let go at the full draw."
                              : "X   Strike the catch before it shuts.");
     label(34, 343, 0, GOLD, "%s",
@@ -108,14 +118,16 @@ static void rules(const Game *g) {
         for (int i = 0; i < 3; i++) {
             bool ready = handLearned(g->p.school, i);
             label(34, 86 + 38 * i, 0, ready ? TEAL : MUTED, "%s%s", ready ? "" : "Learn   ",
-                  magic[i]);
+                  TOUCH_UI ? magic[i]+4 : magic[i]);
         }
-        paragraph("Roll through the marked ring with B to save it without opening a catch. "
+        paragraph(TOUCH_UI ? "Roll through the marked ring to save it without opening a catch. Guard at the last moment to keep cool and wake a bound cuff." :
+                  "Roll through the marked ring with B to save it without opening a catch. "
                   "Guard at the last moment to keep cool and wake a bound cuff.",
                   34, 208, 563, CREAM);
         label(34, 361, 0, GOLD, "%s",
               g->p.weapon == BOW ? "Draw as you cross. Let go at the chime."
-                                 : "Watch the heat. Release L to cool off.");
+                                 : TOUCH_UI ? "Watch the heat. Release Guard to cool off."
+                                            : "Watch the heat. Release L to cool off.");
     } else {
         const char *main =
             lost ? "The crew pulled you out. All your earlier work is safe. "
@@ -124,18 +136,23 @@ static void rules(const Game *g) {
                  : "Stand on the marked valve. Hold L as the glove comes down. "
                    "Let go, then strike the open catch with X or run to the next valve. "
                    "Holding L too long gets hot.";
+        if (TOUCH_UI) main=lost ?
+            "The crew pulled you out. Your earlier work is safe. Stand in the marked valve. Hold Guard as the ring closes, then release it." :
+            "Stand on the marked valve. Hold Guard as the glove falls. Let go, then strike the open catch or run to the next valve. A long guard gets hot.";
         label(34, 85, 0, GOLD, "%s",
               lost    ? "Try again or go to the crew bench."
-              : pause ? "B   Leave the bout. Keep the crews' work."
+              : pause ? (TOUCH_UI ? "Retreat keeps the crews' work." : "B   Leave the bout. Keep the crews' work.")
                       : "Red rail   /   Optional. The crews can do it too.");
         paragraph(main, 34, 131, 568, CREAM);
         label(34, 286, 0, TEAL, "%s",
               high ? "Two hands? Trust the one with a ring."
                    : "The armor obeys Veska up on the high walk.");
         label(34, 324, 0, CREAM, "%s",
-              g->p.weapon == BOW ? "Draw with X as you move. Let go at the chime."
+              g->p.weapon == BOW ? (TOUCH_UI ? "Draw as you move. Release at the chime." :
+                                               "Draw with X as you move. Let go at the chime.")
                                  : "Get close to the catch before you strike.");
-        label(34, 369, 0, CREAM, "B   Roll     Start   Pause and retreat");
+        label(34, 369, 0, CREAM, TOUCH_UI ? "Roll to dodge. Pause to rest or retreat." :
+              "B   Roll     Start   Pause and retreat");
     }
     palaceKeys(practice ? "B   Back"
                : pause  ? "A   Resume     Y   Help     B   Retreat"

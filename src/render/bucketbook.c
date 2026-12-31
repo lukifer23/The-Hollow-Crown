@@ -174,7 +174,9 @@ static void yard(const Game *g) {
         wheelMark(hx, y, 26, caught ? 0 : g->haul.age * .081f, n, caught);
         if (lock)
             label(-hx, 145, 0, CREAM, "LOCKED");
-        else if (caught)
+        else if (caught && TOUCH_UI) {
+            touchButton(hx-47,130,94,62,"Pin",X);
+        } else if (caught)
             label(-hx, 141, 0, TEAL, "X   Pin");
     }
     rect(50, 345, 540, 5, 0x344258, 255);
@@ -266,6 +268,26 @@ void haulPanel(const Game *g) {
     case CART_STOP:
         heading("Jemima  /  Bucket maker");
         panel(14, 74, 612, 345);
+        if (TOUCH_UI) {
+            maker(g,29,92);
+            label(-149,332,0,GOLD,"Windmere");
+            label(-149,365,0,CREAM,"East to Brindlewick");
+            paragraph("Twelve buckets for Vico. Four wheels to take them. One has gone on ahead.",
+                      271,77,338,CREAM);
+            const char *const choices[]={"Track wheel","Build a wheel for free","Buy a spare for 12 coins","Another time"};
+            for (int i=0;i<4;++i) {
+                int y=151+i*66;
+                bool current=w->row==i;
+                touchBox(268,y,343,62,11,current ? GOLD : MUTED,255);
+                touchBox(270,y+2,339,58,9,current ? SELECTED : 0x192f45,255);
+                label(289,y+19,0,current ? GOLD : CREAM,"%s",choices[i]);
+                touchCell(268,y,343,62,TOUCH_ROAD,i,0);
+                touchName(choices[i]);
+                touchStatus("",current);
+            }
+            keys("A   Choose    B   Leave");
+            break;
+        }
         maker(g, 32, 95);
         label(-156, 330, 0, GOLD, "Windmere");
         label(-156, 364, 0, CREAM, "East to Brindlewick");

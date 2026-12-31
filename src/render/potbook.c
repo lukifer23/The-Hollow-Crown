@@ -1,8 +1,56 @@
 #include "interface.h"
 
+#if defined(__APPLE__)
+static void clayControls(const Pottery *c,const char **names) {
+    panel(306,8,318,314);
+    icon(322,19,29,I_TEA,GOLD);
+    label(365,17,1,CREAM,"Old Bell");
+    for (int i=0;i<3;++i) {
+        int y=54+i*67;
+        bool active=i==c->row, fits=c->size[i]==clayForm[i];
+        touchBox(316,y,128,62,9,active ? SELECTED : INK,255);
+        label(327,y+6,0,active ? GOLD : CREAM,"%s",names[i]);
+        if (c->hints) label(327,y+32,0,TEAL,"Fit  %d",clayForm[i]);
+        else for (int j=0;j<clayForm[i];++j)
+            rect(331+j*15,y+36,8,17,TEAL,255);
+        touchCell(316,y,128,62,TOUCH_CLAY,i,0);
+        touchName(names[i]);
+        char desc[56];
+        snprintf(desc,sizeof desc,"Width %d, %d marks",c->size[i],clayForm[i]);
+        touchStatus(desc,active);
+        for (int k=0;k<2;++k) {
+            touchChoiceButton(449+104*k,y,62,62,k ? "+" : "-",TOUCH_CLAY,i,k ? RIGHT : LEFT);
+            snprintf(desc,sizeof desc,"%s %s",k ? "Widen" : "Narrow",names[i]);
+            touchName(desc);
+            snprintf(desc,sizeof desc,"Width %d",c->size[i]);
+            touchStatus(desc,false);
+        }
+        label(-532,y+19,0,c->hints && fits ? TEAL : GOLD,"%d",c->size[i]);
+    }
+    touchButton(316,255,62,62,"<",L);
+    touchName("Previous glaze");
+    touchButton(553,255,62,62,">",R);
+    touchName("Next glaze");
+    label(-466,274,0,GOLD,"%s",glazeName(c->glaze));
+}
+#endif
+
 static void wheelNotes(const Game *g) {
     const Pottery *c = &g->clay;
     const char *rows[] = {"Foot", "Belly", "Lid"};
+#if defined(__APPLE__)
+    if (TOUCH_UI && !c->step) {
+        clayControls(c,rows);
+        panel(22,327,596,82);
+        if (c->message)
+            label(-320,340,0,RUST,"%s the %s.",c->size[c->row]>clayForm[c->row] ? "Narrow" : "Widen",rows[c->row]);
+        else label(-320,340,0,CREAM,"%s",c->hints ? "Match the three numbers." : "Match each width to its marks.");
+        label(-320,371,0,TEAL,"Choose any glaze, then fire the pot.");
+        label(-320,428,0,GOLD,"Y   %s     A   Fire the pot     B   Leave",
+              c->hints ? "Count marks" : "Show numbers");
+        return;
+    }
+#endif
     panel(341, 29, 277, 263);
     icon(366, 48, 26, I_TEA, GOLD);
     label(408, 46, 1, CREAM, "Old Bell");
@@ -72,6 +120,13 @@ static void tradeNotes(const Game *g) {
         int size = roomFor(p, i);
         bool moved = size > free;
         label(-x, 50, 0, moved ? TEAL : CREAM, moved ? "Fits   %d" : "Wears   %d", size);
+        if (TOUCH_UI && !c->step) {
+            touchCell(x-69,16,138,292,TOUCH_CLAY,i,0);
+            touchName(potName(i));
+            char info[24];
+            snprintf(info,sizeof info,moved ? "Fits %d" : "Wears %d",size);
+            touchStatus(info,chosen);
+        }
     }
     panel(23, 313, 594, 150);
     if (c->step) {
@@ -91,6 +146,11 @@ static void tradeNotes(const Game *g) {
                                     : "Too big! Try a bigger crab.")
           : c->hints ? "Choose the crab one size below the spare."
                      : "Each one needs the next size up.");
+    if (TOUCH_UI) {
+        label(-320,428,0,GOLD,"Y   %s     A   Offer to %s     B   Leave",
+              c->hints ? "Hide hint" : "Hint",potName(c->row));
+        return;
+    }
     label(48, 398, 0, TEAL, "Left / Right    Pick a crab        Y   Hint");
     label(48, 428, 0, GOLD, "A    Offer to %s         B    Leave", potName(c->row));
 }

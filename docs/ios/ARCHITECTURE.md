@@ -763,3 +763,27 @@ and the two share one allocation budget. The hall and shelter materials
 sample it in world coordinates and fade the effect with height. Low skips
 the lookup. Raising quality reuses the cached texture. Moving actors use
 their existing shadows and stay out of this bake.
+
+### Equipment and control reach
+
+`dfControlPreset` fits both grips with the whole upper arc present.
+`dfControlVisible` applies the context and Gear state.
+`dfControlEquipment` then removes a duplicated quick shot or staff
+cast from the live plan. This happens before UIKit builds the buttons,
+accessibility actions and hit regions. The editor stores every position.
+No profile migration or change to saved weapons is required.
+
+The equipped attack retains its combat command when it displays Shoot or
+Cast. Draw keeps its own chord and release gesture. The Cast shortcut
+stays in place for a learned Heal so Guard can reach the same position
+throughout the slide. The full arc returns when Gear opens.
+
+### Keepsake case
+
+The iOS case uses the fitting room's two portrait maps at High and Ultra.
+The maps follow the stand, with a side light that clears the back of the
+case. The matte lid and padded stand use an opaque material tag. Brass,
+steel and cut stones share the equipment finishes. The portrait shader
+fades occlusion near each map boundary to keep a clamped edge from
+shadowing the wider shelf. The game clock and the traveler's weather
+resume when the tray closes.

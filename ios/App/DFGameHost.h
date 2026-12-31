@@ -88,6 +88,8 @@ DFControlPlan dfControlDefaults(DFControlSpace space);
 DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);
 DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded);
+// The equipped weapon can already shoot or cast on the center control.
+void dfControlEquipment(DFControlPlan *plan, const DFPlayState *state, bool expanded);
 bool dfControlValid(DFControlSpace space, const DFControlPlan *plan);
 bool dfControlSquare(int slot);
 bool dfHostTakeLayoutRequest(void);

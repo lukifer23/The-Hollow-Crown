@@ -170,6 +170,25 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
     if flight:
         flight_performance(frames,samples)
     limit = .64 if flight else .32
+    if activity in ("keepsake","engraving"):
+        # turnBand releases the control at the engraving marker. Verify its
+        # first resting tick as well as every display sample under input.
+        item=int(frames[0]["keepsake"])
+        if item<0 or any(int(f["keepsake"])!=item or not int(f["shadow_triangles"]) for f in frames):
+            raise ValueError("Missing keepsake or shadow casters in the rotating display.")
+        for a,b in zip(frames,frames[1:]):
+            step=math.remainder(float(b["spin"])-float(a["spin"]),math.tau)
+            released=activity=="engraving" and b["tick"]==frames[-1]["tick"]
+            expected=0. if released else .037
+            if abs(step*samples-expected)>.00001:
+                raise ValueError(f"Unexpected rotation at tick {b['tick']} and phase {b['phase']}.")
+        fixed=frames[samples-1::samples]
+        if activity=="engraving":
+            if int(fixed[0]["reveal"]) or not int(fixed[-1]["reveal"]):
+                raise ValueError("The engraving must be revealed during this turn.")
+            for frame in fixed:
+                if int(frame["reveal"])!=(abs(float(frame["spin"]))>math.pi-.36):
+                    raise ValueError("Engraving moved away from its original trigger angle.")
     if activity=="city":
         limit=city_orbit(frames,samples)
     if (continuous or flight) and (duplicates or furthest*samples>limit):
@@ -186,6 +205,8 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    if activity in ("keepsake","engraving"):
+        checks += ("spin","keepsake","reveal")
     if flight:
         checks += FLIGHT
     if combat or "character" in a[0] or "character" in b[0]:
@@ -234,7 +255,7 @@ if __name__ == "__main__":
                         help="Check flight joints, midpoints, repeats and 0.64 m/tick camera limit.")
     parser.add_argument("--door",action="store_true",
                         help="Check the room cut, first eye, shadows and motion on both sides of a door.")
-    parser.add_argument("--activity",choices=("ride","city"),
+    parser.add_argument("--activity",choices=("ride","city","keepsake","engraving"),
                         help="Require continuous movement within one activity at every display sample.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")

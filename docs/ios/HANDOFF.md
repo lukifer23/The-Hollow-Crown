@@ -23,7 +23,9 @@ real saves. Never copy a test directory over it.
   visibility of the live controls. The two-arrow button switches the
   stick, camera drag area and action buttons. Use Done to keep an arrangement for the
   current display and safe area. Reset then Done restores the defaults.
-  Use Aa for larger icons without permanent names.
+  Use Aa for larger icons without permanent names. The latest default
+  brings Use closer to Attack and increases the center target. A saved
+  arrangement stays in place. For a clean comparison use Reset and Done.
 * For a quick skill check, leave the cottage with Scout and equip Spark
   staff from Gear. Hold Guard still, slide to Starweave and lift. Repeat
   with one thumb already steering. A slide into empty space should
@@ -31,6 +33,11 @@ real saves. Never copy a test directory over it.
   The space below the objective also carries combat warnings and new
   skill messages. Open Gear in both orientations and check the view while
   holding a weapon. The complete control reference is in [CONTROLS.md](CONTROLS.md).
+
+Run `orbits`, `knocker`, `warmbrick`, `inscribe` and `kettle` for direct
+taps on the shutters, seal, mirrors, lamps, rescue boards, furnace,
+Sunmarks and clay. Spin the Last Bell. The entire screen should show the
+inside of the case, including at the sides on the compact phone.
 
 Run the `yard` and `hammer` replays to check direct taps on the
 planks, grip previews, bellows and carts. At the trial board, look for
@@ -224,8 +231,11 @@ with the other thumb. Try starting those contacts in both orders. Push
 just past the rim with the stick alone, back inside and lift. Repeat with
 the other grip. An existing custom profile can retain old positions. Reset
 then Done loads the new defaults. Try dragging sideways from Guard. Hold Draw and drag across the view. Wait for the gold ring and
-lift to fire. Check Shoot and Cast separately, then switch weapons in Gear
-and check the Attack symbol. Both the hold and the drag begin on the
+lift to fire. Switch weapons in Gear and check both layouts. With Gear
+closed, the equipped bow moves Shoot to the large button. Cast does the
+same for the staff unless the shortcut is needed for Heal. With Gear open,
+all the shortcuts return. Check that a camera drag can start in a shortcut’s
+empty space. See the [cover and compact captures](gallery/README.md#combat-reach). Both the hold and the drag begin on the
 button. The simulator suite checks the resulting movement and arrow flight
 in the game frame log. Try simultaneous steering and aim on the Duo.
 Run `tools/ios/check.sh --field` to repeat the focused bow, cottage,

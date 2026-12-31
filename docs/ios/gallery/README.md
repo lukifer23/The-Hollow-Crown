@@ -526,3 +526,36 @@ Hushwater.
 | Hushwater | Saved technique |
 |---|---|
 | [![Pan three in gold](sim-duo-bend-the-light.jpg)](sim-duo-bend-the-light.jpg) | [![Flash is current](sim-duo-flash-after-reload.jpg)](sim-duo-flash-after-reload.jpg) |
+
+## Combat reach
+
+Release simulator captures with the default button size. The large button
+takes the equipped weapon. The positions around it stay fixed.
+
+| Duo cover with blade | Duo cover with staff |
+|---|---|
+| [![Blade and upper arc](sim-duo-arc-blade-controls.jpg)](sim-duo-arc-blade-controls.jpg) | [![Staff on the center control](sim-duo-arc-staff-controls.jpg)](sim-duo-arc-staff-controls.jpg) |
+
+| Compact left stick | Compact right stick with names hidden |
+|---|---|
+| [![Stick and cast](sim-compact-arc-stick-travel.jpg)](sim-compact-arc-stick-travel.jpg) | [![Mirrored controls](sim-compact-arc-right-stick-travel.jpg)](sim-compact-arc-right-stick-travel.jpg) |
+
+## Touch puzzle boards
+
+Mac Metal captures at the compact phone aspect ratio. The dial shows
+a failed test. The sled shows the fare before the move is confirmed.
+
+| Seal | Hares’ Turn |
+|---|---|
+| [![Choosing a hand](metal-seal-hands.jpg)](metal-seal-hands.jpg) | [![Linked mirrors](metal-skyline.jpg)](metal-skyline.jpg) |
+
+| White Road | Old Bell |
+|---|---|
+| [![Price at the next post](metal-sled-fare.jpg)](metal-sled-fare.jpg) | [![Shaping the pot](metal-potter-wheel.jpg)](metal-potter-wheel.jpg) |
+
+## Rotating a keepsake
+
+[![The Last Bell in the display case](metal-last-bell.jpg)](metal-last-bell.jpg)
+
+Mac Metal at 1624 × 750. Tap a relic in the tray, swipe the object to
+turn it or tap the bottom actions to read the story and practical note.

@@ -171,11 +171,53 @@ static void letter(Face f, int ink) {
     }
 }
 
+#if defined(__APPLE__)
+// Stretch the velvet beyond the widest supported aperture. The old
+// box ended inside the picture when the camera saw past the page.
+static void displayCase(void) {
+    int first=nv;
+    box3(0,-.14f,1.37f,22,7,.07f,0x213553);
+    box3(0,-.121f,0,22,.124f,4,0x412d49);
+    appleMaterial(first,DFCaseVelvet);
+    first=nv;
+    for (int i=0;i<2;++i) {
+        float z=1.214f-.036f*i;
+        linkBeam((V){-14,.04f,z},(V){14,.04f,z},.018f,.018f,6,i ? TOFFEE : BRASS);
+    }
+    for (int i=-5;i<=6;++i) {
+        if (i==0) continue;
+        float x=-.85f+i*2.62f;
+        for (int j=-1;j<=1;j+=2)
+            linkBeam((V){x+.046f*j,.04f,1.26f},(V){x+.046f*j,6,1.26f},
+                     .009f,.009f,4,0xbd805c);
+        for (int j=0;j<7;++j) {
+            float y=.38f+.59f*j;
+            diamond(facing((V){x,y,1.21f},.09f,0),0,.02f,.72f,1.3f,HONEY);
+            diamond(facing((V){x,y,1.198f},.06f,0),0,.02f,.65f,1.2f,0x743e51);
+        }
+    }
+    appleMaterial(first,DFBrass);
+}
+static void specimen(int first) {
+    // Each facet keeps its original paint. Select the reflectance for
+    // each triangle together, including the tiny cut stones in the band.
+    for (int i=first;i+2<nv;i+=3) {
+        Vertex *v=verts+i;
+        int tag=v->r>v->b*1.45f && v->g>v->b && v->g*2>v->r ? DFBrass :
+                v->r>155 && v->g>155 && v->b>155 ? DFSteel : DFJewel;
+        v[0].a=v[1].a=v[2].a=tag;
+    }
+}
+#endif
 static void caseLining(void) {
     // A star-stitched velvet lid behind the unlit model. The same scene
     // can be opened in a bright meadow or in the dark under the mill.
+#if defined(__APPLE__)
+    displayCase();
+#else
     box3(0, -.1f, 1.37f, 5, 4, .07f, 0x17263e);
     box3(0, -.121f, 0, 4, .124f, 2.03f, 0x2e2541);
+#endif
     V center = {-.85f, .83f, 1.23f};
     for (int i = 0; i < 42; i++) {
         float a = 2 * PI * i / 42, b = 2 * PI * (i + 1) / 42;
@@ -298,15 +340,37 @@ static void orchardGate(Face f) {
 }
 
 void keepsakePortrait(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
+#if defined(__APPLE__)
+    day=1;
+#endif
     eye = (V){1.006f, 1.725f, -3.502f};
     pitch = .213f;
     yaw = 0;
     caseLining();
     V at = {-.341f, .448f, .035f};
+#if defined(__APPLE__)
+    int start=nv;
+    taper(at.x,-.004f,at.z,.764f,.733f,.056f,44,TOFFEE);
+    taper(at.x,.052f,at.z,.746f,.718f,.039f,44,BRASS);
+    appleMaterial(start,DFBrass);
+    start=nv;
+    taper(at.x,.091f,at.z,.716f,.726f,.199f,44,0x532339);
+    appleMaterial(start,DFCaseVelvet);
+    start=nv;
+    taper(at.x,.278f,at.z,.747f,.85f,.052f,44,BRASS);
+    taper(at.x,.33f,at.z,.87f,.844f,.021f,44,HONEY);
+    appleMaterial(start,DFBrass);
+    start=nv;
+    taper(at.x,.35f,at.z,.849f,.808f,.068f,44,VELVET);
+    taper(at.x,.418f,at.z,.808f,.766f,.048f,44,0x552b46);
+    appleMaterial(start,DFCaseVelvet);
+    start=nv;
+#else
     taper(at.x, -.004f, at.z, .731f, .726f, .291f, 16, 0x612e3a);
     taper(at.x, .278f, at.z, .747f, .85f, .052f, 16, BRASS);
     taper(at.x, .33f, at.z, .871f, .756f, .136f, 16, VELVET);
+#endif
     at.y += .023f + .025f * sinf(t * 1.69f);
     if (g->row == GOLD_BAND) {
         goldenBand(&g->p, at, 1, g->spin, true);
@@ -330,6 +394,9 @@ void keepsakePortrait(const Game *g) {
             orchardGate(face);
         lit(first);
     }
+#if defined(__APPLE__)
+    specimen(start);
+#endif
     stats.actors++;
 }
 
@@ -349,13 +416,29 @@ void keepsakePanel(const Game *g) {
                 selected = n;
             tray[n++] = i;
         }
-    panel(24, 24, 592, 63);
-    icon(42, 38, 36, I_BEZEL, TEAL);
-    label(89, 36, 1, GOLD, "Keepsakes");
-    if (n > 4)
-        label(290, 43, 0, CREAM, "%d / %d", selected + 1, n);
-    label(410, 43, 0, CREAM, "L1 / R1   Turn");
-    panel(284, 96, 332, 363);
+    if (TOUCH_UI && n>1) {
+        // Every earned object is available in one tap. The remaining
+        // left side stays clear for examining both sides of its model.
+        panel(25,8,590,82);
+        for (int j=0;j<n;++j) {
+            int x=320-36*n+j*72+4,kind=tray[j];
+            bool active=kind==k;
+            touchBox(x,17,64,64,13,active ? GOLD : MUTED,255);
+            touchBox(x+2,19,60,60,11,active ? SELECTED : INK,255);
+            icon(x+13,30,38,icons[kind],active ? GOLD : CREAM);
+            touchCell(x,17,64,64,TOUCH_RELIC,kind,0);
+            touchName(names[kind]);
+            touchStatus("",active);
+        }
+    } else {
+        panel(24, 24, 592, 63);
+        icon(42, 38, 36, I_BEZEL, TEAL);
+        label(89, 36, 1, GOLD, "Keepsakes");
+        if (n > 4)
+            label(290, 43, 0, CREAM, "%d / %d", selected + 1, n);
+        if (!TOUCH_UI) label(410, 43, 0, CREAM, "L1 / R1   Turn");
+    }
+    panel(284, 96, 332, TOUCH_UI ? 312 : 363);
     label(-450, 110, 1, GOLD, "%s", names[k]);
     if (k >= SILVER_THREAD)
         label(306, 156, 0, TEAL, "%s", g->hint ? "How to use it" : "The Last Watchfire");
@@ -371,6 +454,21 @@ void keepsakePanel(const Game *g) {
     paragraph(keepsakeStory(g), 306, 190, 286, CREAM);
     rect(306, 347, 287, 2, GOLD, 131);
     int id = keepsakeLead(g);
+    if (TOUCH_UI) {
+        panel(25,353,241,55);
+        label(-145,369,0,TEAL,"Drag to turn");
+        if (k==FOX_SEAL) {
+            bool pink=wingInk(p)==1;
+            icon(304,361,26,I_LEAF,pink ? 0xff9fbc : 0x74f0ca);
+            label(339,363,0,CREAM,"%s wings",pink ? "Pink" : "Green");
+            label(-320,425,0,TEAL,"Y   Change wing color");
+        } else if (k>=SILVER_THREAD) {
+            label(306,363,0,TEAL,"%s",g->hint ? "Practical note" : "Keepsake story");
+            label(-320,425,0,TEAL,"Y   %s",g->hint ? "Turn over" : "How to use it");
+        } else label(306,363,0,TEAL,"%s",questTitle(id));
+        label(-320,425,0,CREAM,"A   %s     B   Back",completed(p,id) ? "Read story" : "Read hint");
+        return;
+    }
     if (k == FOX_SEAL) {
         int color = wingInk(p);
         Color dye = color == 1 ? 0xff9fbc : 0x74f0ca;

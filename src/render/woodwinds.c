@@ -42,7 +42,8 @@ static void crossingKeys(const Game *g) {
     icon(25, 20, 22, I_LEAF, TEAL);
     label(55, 19, 0, GOLD, "Span %d / 3", f->leg + 1);
     label(-320, 19, 0, CREAM, "Calls %d    /    Fewest %d", f->calls, f->row);
-    label(492, 19, 0, TEAL, "Start   Help");
+    if (TOUCH_UI) touchButton(508,6,111,62,"Help",START);
+    else label(492, 19, 0, TEAL, "Start   Help");
     bool cone = g->p.farstep & FOUND_NUT;
     bool meet = f->place < 3 && footTrack(f, f->place) == footTrack(f, f->place + 1);
     panel(14, 374, 612, 95);
@@ -181,7 +182,8 @@ static void rootMagic(const Game *g) {
     unsigned k = g->p.school;
     for (int i = 0; i < HANDS; i++) {
         bool learnt = handLearned(k, i);
-        label(44, 95 + i * 58, 0, learnt ? GOLD : MUTED, "%s", hands[i]);
+        label(44, 95 + i * 58, 0, learnt ? GOLD : MUTED, "%s",
+              TOUCH_UI ? hands[i]+4 : hands[i]);
         label(216, 95 + i * 58, 0, learnt ? CREAM : MUTED, "%s",
               learnt ? effect[i] : "Still to learn");
     }
@@ -249,6 +251,13 @@ void farstepPanel(const Game *g) {
         panel(36, 80, 568, 318);
         for (int i = 0; i < 3; i++) {
             label(61, 97 + 95 * i, 0, GOLD, "%d    %s", 1 + i, places[i]);
+            if (TOUCH_UI) {
+                label(61,137+95*i,0,CREAM,"%s",
+                      i==0 ? "Low moves near. High moves far." :
+                      i==1 ? "Low moves both. High moves far." :
+                             "Low moves both. High moves near back and far twice.");
+                continue;
+            }
             label(61, 137 + 95 * i, 0, CREAM, "%s",
                   i == 0   ? "X   Near              Y   Far"
                   : i == 1 ? "X   Both             Y   Far"
@@ -262,6 +271,17 @@ void farstepPanel(const Game *g) {
     case STEP_HELP:
         crest(I_BELL, "Calling the roots");
         panel(30, 72, 580, 330);
+        if (TOUCH_UI) {
+            paragraph("Line up the next foot with yours, then tap Step. Tap a whistle to ride the root beneath you.",
+                      54,91,532,CREAM);
+            paragraph(f->leg==0 ? "Low moves the near root. High moves the far one. The arrows turn at each end." :
+                      f->leg==1 ? "Low moves both roots. High moves the far one. Follow the arrows." :
+                                  "Low moves both roots. High moves the near root back once and the far root ahead twice.",
+                      54,200,532,GOLD);
+            label(54,347,0,TEAL,"Use Hint or Reset while on the roots.");
+            legend("A   Carry on     B   Back to the posts");
+            break;
+        }
         paragraph("Line up the next foot with yours. A takes a step. Ride a root by calling it "
                   "while you stand on it.",
                   54, 91, 532, CREAM);

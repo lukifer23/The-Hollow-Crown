@@ -346,7 +346,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         _expanded = NO;
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
-    if (changed || state.tool!=_state.tool || state.walkButton!=_state.walkButton ||
+    if (changed || state.tool!=_state.tool || state.skill[DFCast]!=_state.skill[DFCast] ||
+        state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
         now.scale != _layout.scale ||
@@ -372,8 +373,15 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     b.tag=bit;
     b.restingAlpha=_visibility;
     b.iconsOnly=_iconsOnly;
+    // Keep the center button's identity while its displayed verb follows
+    // the equipped weapon. Gear exposes every shortcut in its saved place.
+    BOOL quickShot=slot==DFAttack && _state.tool==DFBowTool && !_plan.controls[DFShoot].size;
+    BOOL quickCast=slot==DFAttack && _state.tool==DFStaffTool && !_plan.controls[DFCast].size;
+    if (quickShot) b.accessibilityLabel=@"Shoot";
+    if (quickCast) b.accessibilityLabel=@"Cast";
+    if (slot==DFCast || quickCast) b.accessibilityHint=@"Cast with the staff. Keep holding to repeat or drag to aim.";
     if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
-    if (slot==DFShoot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
+    if (slot==DFShoot || quickShot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
     if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag immediately to move. Slide to a highlighted skill and lift, or use the Actions menu.";
     if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk." :
         _state.toggleRun ? @"Tap to toggle running. Drag to steer." :
@@ -417,6 +425,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             _visibility=profile.visibility*.01;
             _iconsOnly=profile.iconsOnly;
             _plan=dfControlVisible(profile.plan,_layout,_expanded);
+            dfControlEquipment(&_plan,&_state,_expanded);
             dfHostSetControlFrames(&_plan);
             const DFControlFrame *at = _plan.controls;
             static const NSInteger actions[]={

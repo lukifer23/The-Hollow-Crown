@@ -190,6 +190,8 @@ DFPlayState dfHostPlayState(void) {
     else if (a->poised && a->window && !g.attack)
         m[DFAttack]=(DFActionMeter){DFTimingWindow,clamp(a->window/(float)CHAIN_TICKS,0,1)};
     if (!m[DFCast].signal && g.mana<spellCost(&g.p)) m[DFCast]=(DFActionMeter){DFBlocked,1};
+    if (s.tool==DFStaffTool && !m[DFAttack].signal && m[DFCast].signal==DFBlocked)
+        m[DFAttack]=m[DFCast];
     return s;
 }
 
@@ -453,6 +455,7 @@ static bool cityModel(void) {
 
 bool dfHostFastMotion(void) {
     if (ready && cityModel()) return g.leaf.tick<360 || previewFrames>0;
+    if (ready && g.page==KEEPSAKES) return previewFrames>0;
     return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||
                      (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
@@ -594,6 +597,10 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         dfNavAfterStep(&g);
         if (cityModel()) {
             if (turn!=g.leaf.turn) previewFrames=24;
+            else if (previewFrames>0) --previewFrames;
+        } else if (g.page==KEEPSAKES) {
+            appleDisplay.mirror.key=0;
+            if (g.spin!=spin) previewFrames=24;
             else if (previewFrames>0) --previewFrames;
         } else if (!fittingRoom(&g) || g.pen.open) {
             previewFrames = 0;

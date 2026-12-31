@@ -93,6 +93,11 @@ static void optionInk(int y, int symbol, bool pick, const char *name, const char
     icon(78, y + 19, 39, symbol, pick ? GOLD : MUTED);
     label(133, y + 9, 0, pick ? GOLD : TEAL, "%s", name);
     label(133, y + 38, 0, CREAM, "%s", line);
+    if (TOUCH_UI) {
+        touchCell(43,y,554,76,TOUCH_ROAD,y==317,0);
+        touchName(name);
+        touchStatus(line,pick);
+    }
 }
 
 static void glassPanel(const Haul *w) {
@@ -119,10 +124,25 @@ static void glassPanel(const Haul *w) {
         else
             postBellInk(x, 246, slot);
         label(-x, 266, 0, pick ? GOLD : CREAM, "%s%s", pick ? "> " : "", legend[i]);
-        label(-x, 294, 0, slot == trueSky(i) ? TEAL : CREAM, "%s%s",
-              spot[slot], slot == trueSky(i) ? "  OK" : "");
+        if (TOUCH_UI) {
+            bool matched=slot==trueSky(i);
+            label(-x,294,0,matched ? TEAL : CREAM,"%s%s",spot[slot],matched ? ", fits" : "");
+            touchCell(x-82,175,164,145,TOUCH_ROAD,i,0);
+            touchName(legend[i]);
+            char info[40];
+            snprintf(info,sizeof info,"%s%s",spot[slot],matched ? ", fits" : "");
+            touchStatus(info,pick);
+        } else
+            label(-x, 294, 0, slot == trueSky(i) ? TEAL : CREAM, "%s%s",
+                  spot[slot], slot == trueSky(i) ? "  OK" : "");
     }
     label(-320, 332, 0, GOLD, "%s + %s", legend[w->row], legend[(w->row + 1) % 3]);
+    if (TOUCH_UI) {
+        label(-320,366,0,CREAM,"%s",w->score==0 ? "Tap a mirror. Turning it also moves the next." :
+                          w->score==4 ? "It fits. Tap Fit to take the map." : advice[w->score]);
+        roadKeys("Left   Turn left    Right   Turn right    A   Fit    Y   Hint    B   Back");
+        return;
+    }
     label(-320, 366, 0, CREAM, "%s", advice[w->score]);
     roadKeys("Up / Down   Pick    < >   Turn    A   Fit    Y   Hint    B   Back");
 }
@@ -140,7 +160,7 @@ static void atPost(const Game *g) {
         optionInk(317, night ? I_MOON : I_SUN, g->haul.row,
                   east ? "Ride to Brindlewick" : "Ride to Bellwater",
                   night ? "Wait until dawn, then ride for free." : "Five minutes. No fare.");
-        roadKeys("Up / Down   Choose      A   Go      B   Stay");
+        roadKeys(TOUCH_UI ? "A   Go      B   Stay" : "Up / Down   Choose      A   Go      B   Stay");
     } else if (p->turn & DRY_WALK) {
         label(-320, 204, 0, TEAL, "Olwen has left a note");
         paragraph("Try the covered walk. It's dry all the way to the other gate now. If you have a trout, we can cook it for you.", 64, 257, 506, CREAM);
@@ -163,7 +183,8 @@ static void findWitness(const Game *g) {
     paragraph("The hares used to measure the road. They stopped at the last gate. We need to go as far as the last door.", 53, 124, 534, CREAM);
     optionInk(231, I_HOME, !g->haul.row, "Olwen   /   Carried the post", "I went on foot. Even in the rain.");
     optionInk(317, I_SUN, g->haul.row, "Corin   /   Drives the coach", "I know it by the sound of the wheels.");
-    roadKeys("Up / Down   Pick      A   Ask      X   Follow      B   Leave");
+    roadKeys(TOUCH_UI ? "A   Ask      X   Follow      B   Leave" :
+                        "Up / Down   Pick      A   Ask      X   Follow      B   Leave");
 }
 
 static void postChallenge(const Save *p) {
@@ -194,7 +215,8 @@ static void twoOffers(const Game *g) {
         label(-320, 196, 0, TEAL, "Both plans open both gates.");
         optionInk(231, I_SUN, !walk, "The public coach", "Free by day. A glass cart. No roof.");
         optionInk(317, I_HOME, walk, "The neighbors' walk", "A roof. A supper pot. No day coach.");
-        roadKeys("Up / Down   Choose      A   Read terms      B   Leave");
+        roadKeys(TOUCH_UI ? "A   Read terms      B   Leave" :
+                            "Up / Down   Choose      A   Read terms      B   Leave");
         return;
     }
     oldChart(79);

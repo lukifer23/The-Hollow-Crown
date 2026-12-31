@@ -117,8 +117,10 @@ static void sample(const Game *g) {
         label(-320, 307, 0, full ? GOLD : CREAM, "Reached %.0f steps", length);
     else
         label(-320, 307, 0, full ? GOLD : TEAL, "%s",
+              TOUCH_UI ? (full ? "Full pull. Release Shoot." : "Hold Shoot until the bell.") :
               full ? "Full pull. Release R2." : "Hold R2 until the bell.");
-    label(-320, 357, 0, MUTED, "In the field hold L1 and R2. Let R2 go.");
+    label(-320,357,0,MUTED, TOUCH_UI ? "In the field, hold Draw. Drag to aim and lift to fire." :
+                                       "In the field hold L1 and R2. Let R2 go.");
     keys(TOUCH_UI ? "Hold R2    Shoot      B    Back without paying" :
                     "R2    Try a shot        B    Back without paying");
 }
@@ -242,7 +244,8 @@ static void roll(const Game *g) {
                                        "Sunsteel", "Bow limbs", "Sun",  "Moon",   "Cuff",
                                        "Arrows",   "Frost",     "Glow", "Growing"};
     title("Spare roll", I_PACK);
-    label(390, 37, 0, MUTED, "X   %s", b->page ? "See weapons" : "See magic");
+    if (TOUCH_UI) touchButton(401,8,188,62,b->page ? "See weapons" : "See magic",X);
+    else label(390, 37, 0, MUTED, "X   %s", b->page ? "See weapons" : "See magic");
     label(55, 75, 0, MUTED, "%s", b->page ? "Magic" : "Weapons");
     label(184, 75, 0, GOLD, "Now");
     label(382, 75, 0, TEAL, "%s", paired ? "Remembered" : "Empty");
@@ -412,7 +415,8 @@ static void floorHud(const Game *g) {
         label(32, 21, 0, GOLD, "Catch   %d / 3", b->step + 1);
         for (int j = 0; j < 3; ++j)
             icon(226 + 35 * j, 20, 27, I_BELL, j < b->lives ? GOLD : 0x575873);
-        label(431, 21, 0, CREAM, "Start   Pause");
+        if (TOUCH_UI) touchButton(490,6,126,62,"Pause",START);
+        else label(431, 21, 0, CREAM, "Start   Pause");
         if (b->draw) {
             int full = NOCKED + pullTime(bowLimb(&g->p));
             rect(199, 60, 150, 29, INK, 235);
@@ -426,7 +430,8 @@ static void floorHud(const Game *g) {
               !b->brake ? "The brake"
               : b->cog  ? "Route the light"
                         : "The spring");
-        label(432, 21, 0, CREAM, "Start   Pause");
+        if (TOUCH_UI) touchButton(490,6,126,62,"Pause",START);
+        else label(432, 21, 0, CREAM, "Start   Pause");
     }
 #if defined(__APPLE__)
     if (TOUCH_UI) {
@@ -436,23 +441,23 @@ static void floorHud(const Game *g) {
             if (b->stop) line = "Frozen! Attack the pin or take a full shot.";
             else if (b->phase == TREAD_OPEN) line = "Pin open! Attack up close or take a full shot.";
             else if (b->phase == TREAD_FALL && !b->blank) line = "Guard as it lands or dodge.";
-            touchHoldButton(24,408,100,52,"Guard",L);
+            touchHoldButton(24,408,100,62,"Guard",L);
             if (g->p.school & TUB_LESSON)
-                touchButton(133,408,106,52,"Freeze",L|A);
-            touchButton(300,408,100,52,"Dodge",B);
-            touchButton(409,408,100,52,"Attack",X);
-            touchHoldButton(518,408,100,52,"Shoot",SHOT);
+                touchButton(133,408,106,62,"Freeze",L|A);
+            touchButton(300,408,100,62,"Dodge",B);
+            touchButton(409,408,100,62,"Attack",X);
+            touchHoldButton(518,408,100,62,"Shoot",SHOT);
         } else if (!b->brake) {
             line = b->until && b->note == WORK_LOW ? "Keep holding until the board drops." :
                    "Hold Brake at the foot of the middle tread.";
-            touchHoldButton(460,408,158,50,"Brake",A);
-            if (g->p.pets & WALKIES) touchButton(285,408,158,50,"Call Sasha",Y);
+            touchHoldButton(460,408,158,62,"Brake",A);
+            if (g->p.pets & WALKIES) touchButton(285,408,158,62,"Call Sasha",Y);
         } else {
             if (line[0] == 'A' && line[1] == ' ') {
                 ++line;
                 while (*line == ' ') ++line;
             }
-            touchButton(460,408,158,50,"Turn",A);
+            touchButton(460,408,158,62,"Turn",A);
         }
         char hint[192];
         touchWording(line,hint,sizeof hint);
@@ -482,6 +487,11 @@ static void floorEnd(const Game *g) {
                                   : "A nail sticks out of the broken spring. Dot hides one boot "
                                     "behind the other. 'Best show Talla.'";
     paragraph(s, 96, 181, 448, CREAM);
+    if (TOUCH_UI) {
+        touchButton(105,297,230,62,pause ? "Continue" : "Back to the rail",A);
+        touchButton(346,297,186,62,pause ? "Leave" : "Retry",X);
+        return;
+    }
     label(-320, 311, 0, TEAL, "%s",
           pause ? "A   Continue     X   Leave" : "A   Back to the rail     X   Retry");
 }

@@ -17,6 +17,7 @@ unsigned dfMetalStudioSheet(void);
 unsigned dfMetalChartSheet(int index);
 unsigned dfMetalWorldSheet(void);
 unsigned dfMetalNightSheet(void);
+enum { DFPortraitStudio=1, DFKeepsakeStudio=2 };
 unsigned dfMetalRoomShade(const unsigned char *field,int width,int height);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;

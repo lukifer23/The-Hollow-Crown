@@ -184,6 +184,25 @@ static void sledPanel(const Game *g) {
         linkRoad(m, s, i, SLED_RIGHT, chosen);
         linkRoad(m, s, i, SLED_DOWN, chosen);
     }
+    if (TOUCH_UI) {
+        // Pick a real adjacent stop. The displayed fee still needs an
+        // explicit Pay tap before changing coal or the saved route.
+        const int keys[]={UP,LEFT,RIGHT,DOWN};
+        const int offsets[]={-SLED_COLS,-1,1,SLED_COLS};
+        const char *const names[]={"North","West","East","South"};
+        for (int k=0;k<4;++k) {
+            int cost=sledCharge(m,s,k);
+            if (!cost) continue;
+            int to=s->spot+offsets[k],cx=px(to),cy=pz(to);
+            touchBox(cx-31,cy-31,62,62,17,k==dir ? GOLD : TEAL,218);
+            touchBox(cx-29,cy-29,58,58,15,k==dir ? SELECTED : MAP_PAPER,255);
+            touchCell(cx-31,cy-31,62,62,TOUCH_ACTION,0,keys[k]);
+            touchName(names[k]);
+            char price[28];
+            snprintf(price,sizeof price,"%d coal",cost);
+            touchStatus(price,dir==k);
+        }
+    }
     for (int i = 0; i < ROAD_POSTS; i++)
         marker(m, s, i, i == chosen);
     int x = px(s->spot), y = pz(s->spot);
@@ -213,6 +232,18 @@ static void sledPanel(const Game *g) {
     } else
         label(-537, 259, 0, MUTED, "%s", s->threaded ? (s->used ? "Thread spent" : "Thread ready")
                                                      : fee ? "Road chosen" : "Pick a road");
+    if (TOUCH_UI) {
+        if (fee) {
+            char pay[32];
+            snprintf(pay,sizeof pay,"Pay %d coal",fee);
+            touchButton(458,294,158,62,pay,A);
+        } else label(-537,312,0,TEAL,"Tap a post");
+        panel(12,373,616,40);
+        label(-320,381,0,GOLD,"%s",sledCall(g));
+        palaceKeys(s->moves ? "X   Undo     L   Start over     Y   Help     B   Leave"
+                            : "Y   Help     B   Leave");
+        return;
+    }
     if (fee)
         label(-537, 299, 0, fee > s->coal ? RUST : GOLD, "A   Pay %d", fee);
     else
@@ -235,7 +266,8 @@ static void whiteRules(const Game *g) {
     figurePin(86, 110, 1, TEAL);
     hearth(118, 110);
     label(154, 97, 0, GOLD, "Take both people to the house.");
-    paragraph("Choose a road with the arrows. A pulls the sled. Each number is the coal it "
+    paragraph(TOUCH_UI ? "Tap a lit post, then pay for the ride. Each number shows the cost in coal with your riders. Take up to 14 steps. No clock."
+                     : "Choose a road with the arrows. A pulls the sled. Each number is the coal it "
               "costs with your riders. Take up to 14 steps. No clock.",
               36, 143, 560, CREAM);
     icon(34, 258, 32, I_STOVE, TEAL);
@@ -247,7 +279,14 @@ static void whiteRules(const Game *g) {
                            ? (thread ? "Thread ready   /   R1 puts the Needle away."
                                      : "R1   Take the Needle for a cheaper crossing.")
                            : "First rescue   /   Lamplighter's Needle";
-    label(35, 363, 0, GOLD, "%s", line);
+    if (TOUCH_UI) {
+        if (resume)
+            label(35,363,0,GOLD,"Resume at the last post.");
+        else if (p->watchfire & NEEDLE_KEPT) {
+            touchButton(40,346,232,62,thread ? "Put Needle away" : "Take Needle",R);
+            label(298,365,0,GOLD,"For a cheaper crossing.");
+        } else label(35,363,0,GOLD,"%s",line);
+    } else label(35, 363, 0, GOLD, "%s", line);
     palaceKeys(resume ? "A  Resume      X  Marks      Y  Help      B  Leave"
                       : "A  Begin      X  Marks      Y  Help      B  Leave");
 }

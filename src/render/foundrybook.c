@@ -95,8 +95,9 @@ static void branchFrame(const Game *g) {
         const char *home = g->p.watchfire & APPLE_SHELTER ? "Rest by the apple tree in Windmere."
                            : g->p.school & APPLE_TREE     ? "A   Shelter the tree in Windmere."
                                                           : "Cress knows where to plant a pip.";
-        label(-320, 277, 0, CREAM, "See the frame   /   Select, Skills, Y");
-        label(-320, 336, 0, TEAL, "%s", home);
+        label(-320, 277, 0, CREAM, TOUCH_UI ? "See the frame in Book under Skills." :
+                                               "See the frame   /   Select, Skills, Y");
+        label(-320, 336, 0, TEAL, "%s", TOUCH_UI && home[0]=='A' && home[1]==' ' ? home+4 : home);
         palaceKeys("Y   Malka's note      A   Leave");
         return;
     }

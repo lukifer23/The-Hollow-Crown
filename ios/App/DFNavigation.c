@@ -502,6 +502,89 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         if (g->leaf.door!=i) g->sound=UI;
         g->leaf.door=i;
         return 0;
+    case TOUCH_FURNACE: {
+        if (g->page!=FURNACE_PAGE) return 0;
+        Furnace *w=&g->furnace;
+        int count=w->mode==DIVIDE_TRY ? 4 : w->mode==STOVE_TRY ? 3 : 0;
+        if ((unsigned)i>=(unsigned)count) return 0;
+        w->row=i;
+        w->answer=w->advice=false;
+        return A;
+    }
+    case TOUCH_INSCRIPTION:
+        if (g->page!=SUNMARKS || g->markGrowth || g->markLesson || (unsigned)i>=SKILL_COUNT) return 0;
+        if (g->row!=i) {
+            g->row=i;
+            if (bears(&g->p,marks[i].id)) g->markSlot=g->p.moonMark==marks[i].id;
+            else if (!g->p.sunMark || !g->p.moonMark) g->markSlot=g->p.sunMark!=0;
+            g->sound=UI;
+        }
+        g->notice=0;
+        return 0;
+    case TOUCH_SOCKET:
+        if (g->page!=SUNMARKS || g->markGrowth || g->markLesson || (unsigned)i>=2) return 0;
+        return g->markSlot==i ? 0 : DOWN;
+    case TOUCH_RELIC:
+        if (g->page!=KEEPSAKES || (unsigned)i>=KEEPS || !kept(&g->p,i)) return 0;
+        if (g->row!=i) {
+            g->row=i;
+            g->hint=0;
+            g->spin=0;
+            g->sound=RUSTLE;
+        }
+        return 0;
+    case TOUCH_CLAY:
+        if (g->page!=POTTERY || (unsigned)i>=3 || g->clay.step ||
+            (g->clay.mode!=THROW_POT && g->clay.mode!=SHARE_POTS)) return 0;
+        if (g->clay.row!=i) g->sound=UI;
+        g->clay.row=i;
+        g->clay.message=0;
+        return g->clay.mode==THROW_POT && (r.button==LEFT || r.button==RIGHT) ? r.button : 0;
+    case TOUCH_ROAD: {
+        if (g->page!=HAUL_PAGE) return 0;
+        Haul *w=&g->haul;
+        int count;
+        switch (w->mode) {
+        case TURN_ENTRY: count=(g->p.turn & MAIL_COACH) ? 2 : 0; break;
+        case TURN_HELP: case TURN_OFFER: case LIGHT_OFFER: count=2; break;
+        case TURN_DISKS: count=GLASSES; break;
+        case CART_STOP: count=4; break;
+        default: return 0;
+        }
+        if ((unsigned)i>=(unsigned)count) return 0;
+        if (w->row!=i) {
+            if (w->mode==TURN_DISKS) w->score=0;
+            g->sound=UI;
+        }
+        w->row=i;
+        return 0;
+    }
+    case TOUCH_SHUTTER:
+    case TOUCH_DIAL_HAND:
+    case TOUCH_DIAL_MARK: {
+        // The dial and shutters preview turns. Only Set or Test seal
+        // can alter the saved detents or complete the puzzle.
+        if (g->page!=CLOCK_FACE) return 0;
+        SkyWork *v=&g->vault;
+        int *pos;
+        if (r.target==TOUCH_SHUTTER) {
+            if ((unsigned)i>=5 || (g->inspected!=TIDE_COLUMN && g->inspected!=TIDE_ROW)) return 0;
+            pos=g->inspected==TIDE_ROW ? &v->bite : &v->hand;
+        } else {
+            if (g->inspected!=SKY_DIAL) return 0;
+            if (r.target==TOUCH_DIAL_HAND) {
+                if ((unsigned)i>=2) return 0;
+                pos=&v->ring;
+            } else {
+                if ((unsigned)i>=8) return 0;
+                pos=v->ring ? &v->bite : &v->hand;
+            }
+        }
+        if (*pos!=i) g->sound=pos==&v->ring ? UI : GLASS_CALL;
+        *pos=i;
+        v->wrong=0;
+        return 0;
+    }
     case TOUCH_PAN:
         if (g->page!=MILL_PAGE || g->mill.mode!=MILL_PUZZLE || g->mill.hand!=BRIGHT_HAND ||
             (unsigned)i>=(unsigned)mirrorCount(&g->mill) || g->mill.done) return 0;
