@@ -519,6 +519,7 @@ static void (*const checks[])(void) = {
     slateChecks,
     lampChecks,
     postRoadChecks,
+    ruinChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
