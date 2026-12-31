@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.116 · The Things of Legend** | [Find out who lit one lamp](gallery/longwatch.md). There’s a sword that keeps the blows you block, armor for standing your ground, and an owl. [Notes](archive/releases/1.116.md) |
 | **1.115 · A Different Kind of Adventure** | [Twelve new jobs](gallery/handswork.md) that ask you to choose, carry gently, mend, work it out, find or help. Seven open with your rank at Owlhold. |
 | **1.114 · Every Voice Has a Home** | [Twenty shopkeepers have their own first words](archive/releases/1.114.md), and calm people stopped shouting. All 93 stories reread for who is speaking. |
 | **1.113 · The Life Between the Roads** | [Twenty-one places to stop](gallery/roadside.md) on the emptiest roads, with washing, nets, salt pans and four shelters. Some get finished while you’re away. [Notes](archive/releases/1.113.md) |

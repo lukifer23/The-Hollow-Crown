@@ -67,6 +67,12 @@ static void lampInOrder(void) {
         assert(v.p.arms == once.arms && v.p.xp == once.xp);
     }
     assert(canWear(&v.p, WARDEN_PLATE) && longReady(&v.p));
+    int told = 0; // The journal has been asking for a long time
+    for (int row = 0; row < recapCount(&v.p); row++) {
+        const StoryCard card = storyCard(&v.p, row);
+        told += card.quest == Q_LIGHT && card.question && strstr(card.question, "We do");
+    }
+    assert(told == 1);
     // Dot can hand it over as well.
     v.p = onTheTrail(VEIL_ANSWERED);
     visit(&v, DOT);
@@ -231,7 +237,12 @@ void oneLampWalk(void) {
     strollTo(CRYPT_DOOR);
     use(CRYPT_DOOR);
     assert(g.p.area == CRYPT);
+    const int quiet = g.p.xp;
     travelTo(STANDING_BLADE);
+    // The captain has stood down, so nobody has to be fought on the way in.
+    assert(g.p.xp == quiet);
+    for (int n = CRYPT_FOES; n < CRYPT_FOES + 3; n++)
+        assert(g.enemy[n].hp == encounters[n].hp);
     go(8.9f, 16.1f);
     look(sites[STANDING_BLADE].x + 1.2f, sites[STANDING_BLADE].z, .05f);
     pauseSteps(20);
@@ -258,8 +269,8 @@ void oneLampWalk(void) {
     wearReward(WARDEN_PLATE, "wardensPlate", "plateBehind");
     resumeTrip();
     assert(g.p.outfit == WARDEN_PLATE && longReady(&g.p) && valid(&g.p));
-    go(7.4f, 7);
-    look(9.6f, 4, .03f);
+    go(7.2f, 5.9f);
+    look(9.8f, 6.1f, .03f);
     pauseSteps(30);
     mark("twoHandles");
     puts("PASS one torn page, one barricade, a sword, an answer and an owl");

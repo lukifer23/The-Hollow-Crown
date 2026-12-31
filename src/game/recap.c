@@ -1164,7 +1164,10 @@ static StoryCard nightRoad(const Save *p) {
                       "lit one lamp for them and signed with an owl.";
         card.question = "Does anyone remember that lamp?";
     }
-    if (k & ROAD_OPEN) {
+    if (k & ROAD_OPEN && lampTrail(p) == OWL_CARVED) {
+        card.memory = "The road is lit down to the Drowned March. Whoever lit that lamp stayed behind until the cart was gone. Dot carved them an owl.";
+        card.question = "Does anyone remember that lamp? We do.";
+    } else if (k & ROAD_OPEN) {
         card.memory = k & SENT_GOODNIGHT
                           ? "The road is lit down to the Drowned March. I blinked goodnight with "
                             "the great lamp and a blue light said goodnight back."

@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.116 · The Things of Legend.** Somebody once lit one lamp for a cart of children, and then stayed behind. Follow the torn page from Owlhold. [Pictures, with the ending](docs/gallery/longwatch.md) · [Release notes](docs/archive/releases/1.116.md)
+
 **1.115 · A Different Kind of Adventure.** Twelve jobs that ask for more than legs. Pack the right basket, don’t spill the jug, and find out who had the washing. [Pictures](docs/gallery/handswork.md) · [Release notes](docs/archive/releases/1.115.md)
 
 **1.114 · Every Voice Has a Home.** Cobb has three clocks and three opinions. Everybody sounds a bit more like themselves. [Release notes](docs/archive/releases/1.114.md)
