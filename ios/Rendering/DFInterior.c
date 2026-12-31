@@ -1,4 +1,5 @@
 #include "render.h"
+#include "dungeon.h"
 #include "DFInterior.h"
 #include "DFHearth.h"
 
@@ -327,4 +328,80 @@ void dfInteriorJoint(float x,float z,float w,float d,unsigned stone) {
         quad(upper[i],upper[j],lower[j],lower[i],shade(stone,i==0 || i==1 ? 1.26f : .81f));
     }
     appleMaterial(start,DFSlateFloor);
+}
+
+void dfVaultPlinth(float x,float z) {
+    int n=appleDisplay.quality>=2 ? 16 : 8;
+    int stone=nv;
+    taper(x,0,z,.78f,.76f,.096f,n,0x55476a);
+    taper(x,.096f,z,.76f,.665f,.093f,n,0x807598);
+    taper(x,.189f,z,.665f,.533f,.792f,n,0x5d5176);
+    appleMaterial(stone,DFVaultStone);
+    int brass=nv;
+    taper(x,.19f,z,.69f,.681f,.049f,n,COPPER);
+    taper(x,.935f,z,.555f,.679f,.08f,n,BRONZE);
+    taper(x,1.015f,z,.679f,.679f,.094f,n,COPPER);
+    taper(x,1.109f,z,.679f,.64f,.033f,n,SUNLIT);
+    appleMaterial(brass,DFMetalwork);
+    int enamel=nv;
+    taper(x,1.142f,z,.604f,.604f,.008f,n,BASALT);
+    appleMaterial(enamel,DFGlaze);
+    if (n==16) {
+        int studs=nv;
+        for (int i=0;i<8;++i) {
+            float a=(i+.25f)*PI/4;
+            float dx=sinf(a),dz=cosf(a);
+            limb((V){x+.646f*dx,1.061f,z+.646f*dz},(V){x+.693f*dx,1.061f,z+.693f*dz},
+                 .035f,.024f,6,PEARL);
+        }
+        appleMaterial(studs,DFBrass);
+    }
+}
+
+// Once the three stones agree, seat the medallions in their sockets.
+// The player can see the keeper past a solved stone. The same rigid
+// rotation moves every face, the bezel and the cast shadow together.
+void dfVaultSigil(float x,float z,int index,int puzzle,int cleared,unsigned color,
+                  float time,float ticks) {
+    bool high=appleDisplay.quality>=2, lit=index<puzzle;
+    float a=puzzle<3 ? 0 : clamp((ticks-3*(2-index))/32.f,0,1);
+    float close=a*a*(3-2*a), angle=close*(PI*.5f);
+    float c=cosf(angle),s=sinf(angle);
+    float radius=.674f-.097f*close;
+    float h=1.178f+c*(.728f+.066f*sinf(time*2.4f+index));
+    V center={x,h,z};
+    int first=nv;
+    rune(index,center,radius*.773f,true,color);
+    if (lit) appleMaterial(first,0);
+    int metal=nv;
+    int segments=high ? 32 : 16;
+    wheel((V){x,h,z+.012f},radius,.046f,segments,lit ? PEARL : BRONZE);
+    if (high) {
+        wheel(center,radius-.055f,.019f,segments,lit ? COPPER : SUNLIT);
+        for (int i=0;i<16;++i) {
+            float a=i*PI/8, r=radius-.022f;
+            float dx=r*sinf(a),dy=r*cosf(a);
+            limb((V){x+dx,h+dy,z+.014f},(V){x+dx,h+dy,z-.015f},
+                 .027f,.021f,5,i%4 ? COPPER : SUNLIT);
+        }
+    }
+    appleMaterial(metal,DFMetalwork);
+    if (angle>0) for (int i=first;i<nv;++i) {
+        float v=verts[i].y-h,w=verts[i].z-z;
+        verts[i].y=h+v*c-w*s;
+        verts[i].z=z+v*s+w*c;
+    }
+    if (!lit) return;
+    dfFXLight(x,h+.18f,z,2.85f,MOONLIT,.72f+.06f*sinf(time*3.1f+index));
+    if (cleared) return;
+    // Keep the light paths to the door. Recess them in the floor as
+    // the lock releases, below the flight of the player's projectiles.
+    float low=1-close;
+    V from={x,.052f+low*1.139f,z},to={0,.052f+low*4.198f,13.164f};
+    int line=nv;
+    dais(x,.037f,z,1.33f,.06f,segments,MOONLIT);
+    limb(from,to,.021f,.021f,5,color);
+    appleMaterial(line,0);
+    float q=fmodf(time*.56f+index*.331f,1.f);
+    dfFXFlare(from.x*(1-q),from.y+q*(to.y-from.y),z+q*(to.z-z),.129f,MOONLIT,.68f);
 }

@@ -25,14 +25,23 @@ static int exportVisit(const char *folder,int target) {
 }
 
 int main(int argc,char **argv) {
-    if (argc!=5 || strcmp(argv[1],"nightpost") || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if (argc!=5) return 1;
+    bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
+    if ((!post && !vault) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
     while (readCommand(commands,&c)) {
-        if (game.page==PLAY && game.p.area==SORTING_ROOM && game.target==ROUND_MAP &&
+        // Stop before activating the stone. The test must wake the
+        // keeper with a touch and complete the fight using normal input.
+        if (vault && game.page==PLAY && game.p.area==VAULT && game.p.puzzle==2 &&
+            game.target==SUN && game.p.weapon && (c.hit & A)) {
+            fclose(commands);
+            return exportVisit(argv[4],SUN);
+        }
+        if (post && game.page==PLAY && game.p.area==SORTING_ROOM && game.target==ROUND_MAP &&
             (game.p.night & NIGHT_ASKED) && (c.hit & A)) {
             fclose(commands);
             return exportVisit(argv[4],ROUND_MAP);
@@ -41,6 +50,6 @@ int main(int argc,char **argv) {
         if (game.save) finishSave(&game);
     }
     fclose(commands);
-    fprintf(stderr,"No visit to the Sorting Office map in this recording\n");
+    fprintf(stderr,"No visit for %s in this recording\n",argv[1]);
     return 3;
 }

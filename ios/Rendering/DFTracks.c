@@ -111,11 +111,11 @@ void dfTracksDraw(const Game *g) {
         const Contact *touch = &trail.strike[(trail.next+k)%Trails];
         if (touch->shoe.strength<=0) continue;
         float t = (g->tick-touch->born)-appleDisplay.tickBack;
-        if (t<0 || t>=Life) continue;
+        if (t<0 || t>=(float)Life) continue;
         DFStepSource s = touch->shoe;
         s.age = t*DT;
         dfFXFoot(s);
-        float load = (1-t/Life);
+        float load = 1-t/(float)Life;
         pressure[pressed].weight = load*load*(.37f+.42f*s.strength)*fminf(1,t*.55f);
         pressure[pressed].x = s.x; pressure[pressed++].z = s.z;
     }

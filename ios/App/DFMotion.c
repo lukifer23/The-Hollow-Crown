@@ -93,9 +93,13 @@ static float settle(float t) {
 // the ordinary play camera runs. A frame with the previous world's eye
 // can show a solid wall, and the old boom can take many ticks to recover.
 void dfMotionStep(Game *g, Cmd c) {
-    int area=g->p.area;
+    int area=g->p.area, puzzle=g->p.puzzle;
     Camera from=g->view;
     step(g,c);
+    if (g->p.area!=VAULT || area!=VAULT || g->p.puzzle<3 || g->page<PLAY)
+        appleDisplay.vaultOpened=0;
+    else if (puzzle<3)
+        appleDisplay.vaultOpened=g->poseTime+1;
     if (area!=g->p.area && g->page>=PLAY && from.x==g->view.x &&
         from.y==g->view.y && from.z==g->view.z)
         updateCamera(g,true);

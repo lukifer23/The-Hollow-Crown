@@ -435,3 +435,22 @@ in simulator and device captures.
 |---|---|
 | [![The white windmill](metal-windmill.jpg)](metal-windmill.jpg) | [![The Sugar Mouse](metal-sugar-mouse.jpg)](metal-sugar-mouse.jpg) |
 | [![The Snug](metal-snug.jpg)](metal-snug.jpg) | [![Talla's Kitchen](metal-tallas-kitchen.jpg)](metal-tallas-kitchen.jpg) |
+
+## Cradle Hall on the cover
+
+The Duo simulator continued a real journey at the last stone, woke
+the keeper and fought with the Spark staff and Ash bow. The quest
+and the loss of health persisted after saving and returning to the title.
+These captures include the UIKit controls.
+
+| Before tapping the Sun stone | Opening the seal |
+|---|---|
+| [![Cradle Hall](sim-duo-cradle-hall.jpg)](sim-duo-cradle-hall.jpg) | [![Three standing medallions](sim-duo-waking-the-keeper.jpg)](sim-duo-waking-the-keeper.jpg) |
+| [![View over the folded stones](sim-duo-brass-keeper.jpg)](sim-duo-brass-keeper.jpg) | [![Nest objective on reload](sim-duo-hall-after-reload.jpg)](sim-duo-hall-after-reload.jpg) |
+
+The Metal replay host follows another approach to the keeper. The
+gold timer builds above the health bar before the wave reaches the player.
+
+| Warning | Jump |
+|---|---|
+| [![Wave windup](metal-vault-warning.jpg)](metal-vault-warning.jpg) | [![Clearing the wave](metal-vault-jump.jpg)](metal-vault-jump.jpg) |

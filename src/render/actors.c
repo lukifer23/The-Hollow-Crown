@@ -1067,8 +1067,12 @@ void scene(Game *g) {
                 diamond(x, y + .39, z, b.color);
             }
         } else if (i >= SUN && i <= STAR) {
+#if defined(__APPLE__)
+            dfVaultPlinth(x,z);
+#else
             taper(x, 0, z, .78, .55, 1.1, 7, 0x55476a);
             taper(x, .994, z, .665, .644, .148, 7, BRONZE);
+#endif
         } else if (i == VALVE || i == LENS || (i >= MIRROR_A && i <= MIRROR_E) || i == WELL ||
                    i == TALLY || i == MEMORY) {
             if ((i == TALLY || i == MEMORY) && !portrait)

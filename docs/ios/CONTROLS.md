@@ -62,6 +62,12 @@ and the current goal, including distance and turn direction when the
 guide is visible. Tap the named destination above the bottom edge
 to use a door. When Stories appears beside a name, tap it to ask for a story.
 
+Saved appears beside your weapon or the clock. A check takes its
+place when the name is long. In a fight, watch the enemy's health
+across the top. A gold strip above it fills as the enemy prepares to
+strike. Tap a named move such as Frost when it appears. In Cradle Hall
+the glowing stones fold down once you solve the lock.
+
 The rings around your controls follow the move. A mint ring fills on
 the way into an attack. Gold marks an active hit or parry window, and
 the pale ring shrinks during recovery. For a charged arrow, wait until

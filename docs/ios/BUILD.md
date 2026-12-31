@@ -46,13 +46,16 @@ tools/ios/run.sh
 `tools/ios/test.sh` runs the offline checks and either UI tests when
 `SIM_UDID` is set or a Release simulator build otherwise. The UI suite uses
 `Dawnforge/UI-Tests` inside the simulator and resets only that directory.
-Each method gets independent copies of Scout’s banks and a separate
-control preference key. A cold relaunch sees its own autosaves.
+Each method gets independent banks and a separate control preference key.
+Most start with Scout. A cold relaunch sees its own autosaves.
 The adjustment test restores the default layout. For the night post test, the host replays the campaign
 up to the Sorting Office table. It writes two banks to a new folder,
 loads them from the title screen and checks the action before the
 script moves them to `UI-Tests/testNightPost`. The simulator-only selector
-chooses this directory for the test and its relaunch.
+chooses this directory for the test and its relaunch. The same readback
+check prepares `testCradleHall` from the two-part opening journey.
+The pilot stops before pressing the last stone. The UI test must
+solve it, fight and save through the actual interface.
 The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `--df-scout` selects a matching existing slot. It never writes a save.
 `SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer

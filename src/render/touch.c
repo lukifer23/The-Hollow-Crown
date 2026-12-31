@@ -35,6 +35,18 @@ static const Key *prefix(const char *s) {
     return NULL;
 }
 
+// A combat cue can be both a warning and a direct action. Separate
+// the action before translating its text so "Jump" is said just once.
+int touchCue(const char *source,char *out,size_t capacity) {
+    const Key *key=prefix(source);
+    if (key && key->button) {
+        source+=strlen(key->word);
+        while (*source==' ') ++source;
+    }
+    touchWording(source,out,capacity);
+    return key ? key->button : 0;
+}
+
 // Inline directions also occur in story prose. Do this before measuring
 // paragraphs, so translated instructions still wrap within their panel.
 void touchWording(const char *source, char *out, size_t capacity) {

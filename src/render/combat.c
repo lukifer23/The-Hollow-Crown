@@ -780,8 +780,16 @@ void danger(const Game *g) {
             message = "Armour up";
     }
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
-    rect(211, top, 218, 46, INK, 222);
-    label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
+#if defined(__APPLE__)
+    bool heading=TOUCH_UI && top==12 && id!=CAPTAIN && !g->parade.active;
+    if (heading)
+        dfOpponentBar(g,id,message,name);
+    else
+#endif
+    {
+        rect(211, top, 218, 46, INK, 222);
+        label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
+    }
     if (id == CAPTAIN) {
         int marks = g->bout.running ? g->bout.marks : g->p.badges;
         for (int j = 0; j < 4; j++) {
@@ -830,8 +838,13 @@ void danger(const Game *g) {
             label(-320, 433, 0, CREAM, "%s", tip);
         }
     } else {
-        rect(222, top + 32, 196, 6, 0x523048, 255);
-        rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+#if defined(__APPLE__)
+        if (!heading)
+#endif
+        {
+            rect(222, top + 32, 196, 6, 0x523048, 255);
+            rect(222, top + 32, 196 * e->hp / def->hp, 6, e->stun ? TEAL : 0xe96452, 255);
+        }
         // The same button does one thing with the shield up and one with it down.
         bool cold = frostOpponent(g, id);
         const char *does = NULL;
@@ -866,13 +879,23 @@ void danger(const Game *g) {
                 does = "Lure into stone";
         }
         if (does) {
+            Color tint=ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff;
 #if defined(__APPLE__)
-            if (TOUCH_UI) dfReserveMessage(211,top+52,218,28);
+            if (heading) dfOpponentCue(does,tint);
+            else
 #endif
-            rect(211, top + 52, 218, 28, INK, 210);
-            label(-320, top + 55, 0, ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff, "%s", does);
+            {
+#if defined(__APPLE__)
+                if (TOUCH_UI) dfReserveMessage(211,top+52,218,28);
+#endif
+                rect(211, top + 52, 218, 28, INK, 210);
+                label(-320, top + 55, 0, tint, "%s", does);
+            }
         }
     }
+#if defined(__APPLE__)
+    if (heading) return;
+#endif
     if (f->impactTime && f->lastTarget == id) {
         int rise = (33 - f->impactTime) / 6 - (g->parade.active ? 51 : 0);
         rect(438, top + 6 - rise, 184, 34, INK, 218);

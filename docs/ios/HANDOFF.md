@@ -45,7 +45,8 @@ ferry. The motion suite also checks the rider and both wingtips.
 ## Evidence and next work
 
 The December 31 signed Release on the Duo includes the two-thumb
-sprint grip, casebook panels and the lighting pass for enclosed rooms.
+sprint grip, casebook panels, the lighting pass for enclosed rooms,
+upholstery and the new Cradle Hall medallions and combat header.
 All four banks matched a fresh backup on readback after the update.
 An earlier profiled launch with the sprint grip confirmed 2034 × 1398 on the cover, 120 Hz in play and
 7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
@@ -73,6 +74,9 @@ change chairs and curtains and verify the new dye from both sides.
 Compare High to Balanced, which limits simultaneous lamps and skips
 the two shadow maps. Use the physical cover to judge reach and sustained
 frame delivery during combat.
+
+The simulator has a repeatable [Cradle Hall fight](VALIDATION.md#cradle-hall-on-uikit).
+It uses its own traveler. Leave the player's real slots and Scout intact on the phone.
 
 ## Current build
 

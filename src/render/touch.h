@@ -67,6 +67,7 @@ typedef struct {
     int panelLimit, panelWidth, minTap;
     DFPrompt prompt;
     DFPlayOverlay overlay;
+    int vaultOpened;  // Pose clock plus one, zero when loading a solved room.
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     struct { float night, fire, loop, flap, takeoff, burst; } air;
     int qualityCap, quality;
@@ -178,6 +179,7 @@ static inline void touchHoldButton(int x, int y, int w, int h, const char *name,
 }
 bool touchLabel(int x, int y, int size, Color color, char *line);
 void touchWording(const char *source, char *out, size_t capacity);
+int touchCue(const char *source,char *out,size_t capacity);
 #define TOUCH_UI (appleDisplay.touch)
 #define TOUCH_MOVE_RIGHT (appleDisplay.overlay.movementRight)
 #define WORLD_WIDE appleDisplay.wide

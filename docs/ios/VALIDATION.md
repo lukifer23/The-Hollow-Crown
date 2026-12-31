@@ -1159,3 +1159,27 @@ and schoolroom with movement in the shield room. At a door only the
 actual change of area can cut. The first playable eye must be within
 six metres of the player. The four pairs matched across 440 common
 ticks, including the schoolroom entry after the page change.
+
+## Cradle Hall on UIKit
+
+```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testCradleHall
+```
+
+Set `SIM_UDID` first. The real journey stops before the Sun stone in
+Cradle Hall. Its own traveler has three weapons and two puzzle lights.
+After reloading, the test taps the third stone, checks the warning
+against the live controls, holds Cast, holds Shoot, verifies the nest
+objective, saves to title and checks the same objective on reload.
+`vault_report.py` checks the recorded encounter, projectiles, damage,
+windup, victory and the shadow and light data in the playable frames.
+
+On December 31 the Release Duo simulator completed this journey in
+27.321 s. There were 1,122 playable frames in the trace, 333 with the
+Brass keeper selected, two 1024² shadow maps and four lights. The
+traveler finished with 79 health. The compact phone simulator also
+passed in 28.503 s. Its trace had 1,122 playable frames, 332 with the
+keeper selected. The separate 60 and 120 Hz motion
+pair around `adventure clock` matched at 158 shared ticks with no
+adjacent repeats. The other 21 pairs matched at 2,613 shared ticks.
+[Inspect both approaches](gallery/README.md#cradle-hall-on-the-cover).

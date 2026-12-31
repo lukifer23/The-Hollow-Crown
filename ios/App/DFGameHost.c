@@ -36,7 +36,8 @@ int dfHostProfile(const char *path) {
           "rigs,actor_triangles,mesh_kib,rig_bytes,speed,heading,aim_pitch,guard,parry,dodge,"
           "draw_percent,charged_arrows,quick_arrows,staff_shots,"
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
-          "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick\n",profile);
+          "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
+          "health,form,attack,opponent,opponent_hp,windup,opponent_range\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -88,7 +89,7 @@ DFTouchLayout dfHostLayout(void) {
                     dfSteeringFlight(&g) ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
-    layout.plateStep = g.page==STAR_SCOPE && g.p.area!=HOME ? DF_PLATE_STEP*layout.scale : 0;
+    layout.plateStep = g.page==STAR_SCOPE && g.p.area!=HOME ? (double)DF_PLATE_STEP*layout.scale : 0;
     layout.plateX = g.scope.x;
     layout.plateY = g.scope.y;
     layout.lesson = !g.pen.open && g.page==MOVES;
@@ -614,8 +615,10 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 else ++quick;
             }
         }
+        int opponent=g.page==PLAY ? frameOpponent(&g) : -1;
+        const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -630,7 +633,10 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 drawing(&g) ? 100*g.fight.action.tension/STRING_POWER : -1,charged,quick,spells,
                 audio.queueUS,audio.firstUS,audio.peakRun,audio.peakCall,audio.peakPhase,
                 audio.inactiveCalls,audio.inactiveGaps,audio.inactiveMaxUS,audio.deviceIO,
-                appleDisplay.overlay.movementRight);
+                appleDisplay.overlay.movementRight,
+                g.p.hp, g.attack ? g.fight.action.form : -1, g.attack, opponent,
+                target ? target->hp : 0, target ? target->wind : 0,
+                target ? dist(target->x-g.p.x,target->z-g.p.z) : 0);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

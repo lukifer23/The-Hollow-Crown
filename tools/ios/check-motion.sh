@@ -35,6 +35,7 @@ pair hunt arrow 87 76
 pair trail eaststring 52 66
 pair village kettle 0 48
 pair adventure vault 64 58
+pair adventure clock 2 156
 pair adventure archive 13 63
 pair lark inClass 190 8
 pair nightprint shieldRoom 12 32

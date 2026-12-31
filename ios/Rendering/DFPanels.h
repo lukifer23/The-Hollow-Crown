@@ -46,6 +46,9 @@ void dfAlbum(const Game *g);
 int dfPatchGlyph(int index);
 void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus);
 
+void dfSaveBadge(int usedWidth);
+void dfOpponentBar(const Game *g,int id,const char *message,const char *move);
+void dfOpponentCue(const char *cue,Color tint);
 void dfBeginMessages(const Game *g);
 void dfReserveMessage(int x,int y,int w,int h);
 void dfGustWarning(const char *message,Color tint,int ticks,int duration);

@@ -207,6 +207,9 @@ static void hudPlay(Game *g) {
         touchBox(13,76,96,29,7,INK,207);
         icon(17, 79, 21, minute < 360 || minute >= 1140 ? I_MOON : I_SUN, GOLD);
         label(43, 78, 0, CREAM, "%02d:%02d", minute / 60, minute % 60);
+#if defined(__APPLE__)
+        if (TOUCH_UI && g->saved && !g->card) dfSaveBadge(96);
+#endif
     } else {
         if (TOUCH_UI)
             touchBox(13,76,textWidth(equipment,0)+textWidth(plus,0)+14,29,7,INK,202);
@@ -417,6 +420,9 @@ static void hudPlay(Game *g) {
     bool crowded = duel && g->target >= 0 && g->notice;
 #if defined(__APPLE__)
     if (TOUCH_UI) {
+        // Claim the timing and puzzle strips before fitting rewards.
+        if (places[p.area].underground) lockPanel(g);
+        danger(g);
         if (g->outfitTimer)
             dfPlayMessage(I_SHIELD,TEAL,"New outfit   /   Book",outfits[g->newOutfit].name,333);
         else if (g->storyTimer && !g->skillTimer && p.area!=VAULT)
@@ -481,9 +487,14 @@ static void hudPlay(Game *g) {
         } else
             label(x + 40, y + 6, 0, TEAL, "%s", landmarks[g->found].name);
     }
-    if (places[p.area].underground)
-        lockPanel(g);
-    danger(g);
+#if defined(__APPLE__)
+    if (!TOUCH_UI)
+#endif
+    {
+        if (places[p.area].underground)
+            lockPanel(g);
+        danger(g);
+    }
     sketchMeter(g);
     lookMeter(g);
     reticle(g, id);
@@ -618,10 +629,7 @@ static void hudPlay(Game *g) {
     }
     if (g->saved) {
 #if defined(__APPLE__)
-        if (TOUCH_UI) {
-            dfPlayMessage(-1,TEAL,"Saved",NULL,152);
-            return;
-        }
+        if (TOUCH_UI) return;
 #endif
         int left = 542;
         int top = 377;

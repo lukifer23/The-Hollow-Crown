@@ -16,7 +16,9 @@
     // the game's landscape scene has rotated. Align real swipe events.
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
-    self.game.launchArguments = self.invocation.selector==@selector(testNightPost)
+    BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
+                 self.invocation.selector==@selector(testCradleHall);
+    self.game.launchArguments = visitor
         ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
                                     @"DF_UI_CASE":NSStringFromSelector(self.invocation.selector)};
@@ -101,6 +103,27 @@
 }
 - (void)verifyPanel {
     [self verifyPanelWithChoices:0];
+}
+- (void)testCradleHall {
+    [self tap:@"Continue"];
+    [self button:@"Sun stone"];
+    [self checkPlayControls];
+    [self capture:@"Cradle Hall"];
+    [self tap:@"Sun stone"];
+    [self checkMessages:@"The keeper wakes"];
+    [self capture:@"Waking the keeper"];
+    [[self button:@"Cast"] pressForDuration:3.1];
+    [self capture:@"Brass keeper"];
+    [[self button:@"Shoot"] pressForDuration:4.6];
+    [self capture:@"Vault after volley"];
+    XCUIElement *goal=self.game.staticTexts[@"crown.Objective"];
+    XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"nest"],@"After combat %@",goal.label);
+    [self tap:@"Pause"];
+    [self tap:@"Save and return to title"];
+    [self tap:@"Continue"];
+    [self button:@"Map"];
+    XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"nest"],@"Reloaded %@",goal.label);
+    [self capture:@"Hall after reload"];
 }
 - (void)testNightPost {
     [self tap:@"Continue"];

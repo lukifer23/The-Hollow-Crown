@@ -1,6 +1,8 @@
 #include "DFPanels.h"
 #include "fieldcraft.h"
 #include "fieldmagic.h"
+#include "warning.h"
+#include "dungeon.h"
 #include <limits.h>
 #include <stdlib.h>
 
@@ -75,7 +77,9 @@ void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus) 
     if (p->riding || g->parade.active) wait=0;
     bool glow=drawing(g) && fireflyBow(p);
     bool timeline=progress>=0 || hammer>=0 || chain;
-    int w=timeline || wait || glow ? 171 : (int)fminf(171,textWidth(text,0)+14);
+    bool saved=g->saved && !g->card;
+    int w=timeline || wait || glow ? 171 : (int)fminf(saved ? 139 : 171,textWidth(text,0)+14);
+    if (saved) dfSaveBadge(w);
     touchBox(13,76,w,29,7,INK,218);
     int end=13+w-7;
     if (wait) {
@@ -122,6 +126,23 @@ void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus) 
     }
 }
 
+// Keep routine confirmations beside the equipment name. When a timing
+// strip needs the full width, keep its ticks in place and show the check
+// in the clearance between the two panels.
+void dfSaveBadge(int usedWidth) {
+    announce("Saved");
+    int width=textWidth("Saved",0)+12;
+    if (usedWidth+width+3<=171) {
+        int x=13+usedWidth+3;
+        touchBox(x,76,width,29,7,INK,218);
+        drawText(x+6,79,0,TEAL,"Saved",width-12);
+    } else {
+        int x=usedWidth>140 ? 180 : 16+usedWidth;
+        touchBox(x,78,usedWidth>140 ? 18 : 26,24,7,0x134046,250);
+        icon(x+(usedWidth>140 ? 0 : 3),80,usedWidth>140 ? 18 : 20,I_CHECK,TEAL);
+    }
+}
+
 void dfReserveMessage(int x,int y,int w,int h) {
     DFPlayOverlay *o=&appleDisplay.overlay;
     if (o->count<COUNT(o->occupied) && w>0 && h>0)
@@ -136,10 +157,17 @@ void dfBeginMessages(const Game *g) {
     // discoveries here, away from the character and nearby faces.
     const Save *s=&g->p;
     o->header=0;
-    if (!places[s->area].underground && !g->cart.active && !g->line.active &&
+    // The underground simulation flag also covers homes and shops.
+    // Only the puzzle meters drawn by lockPanel occupy a second row.
+    int a=s->area, foe=frameOpponent(g);
+    bool lock=places[a].underground && (a==UNDERFAIR || inMeridian(a) ||
+        (g->opt.guide && (inSkyworks(a) || inCitadel(a) || a==LEDGER ||
+                         a==RILL || a==HUSH || a==ARCHIVE)));
+    bool occupied=combatBanner(g) ? foe<0 || foe==CAPTAIN || foe==VESPER : foe>=0;
+    if (!lock && !occupied && !g->cart.active && !g->line.active &&
         s->area!=KITE_SEA && s->area!=TRAINING && !g->parade.active &&
         !runningCourse(s->riding) && !(s->area==FIELD && s->garland==WAKING_WOOD) &&
-        !g->wind.carry && !g->fight.conflict && frameOpponent(g)<0 && !combatBanner(g))
+        !g->wind.carry)
         o->header=199;
     DFPrompt p=appleDisplay.prompt;
     dfReserveMessage(p.x,p.y,p.w,p.h);
@@ -202,6 +230,78 @@ static void messageReadout(DFPrompt b,const char *text,const char *detail) {
              detail && *detail ? ". " : "",detail ? detail : "");
 }
 
+// Both a quest and the selected enemy use the same 428 x 36 heading.
+// A hit report shares the top line with the incoming move. Health and
+// the time to impact have separate tracks during a windup.
+void dfOpponentBar(const Game *g,int id,const char *message,const char *move) {
+    const Encounter *definition=encounters+id;
+    const Enemy *enemy=g->enemy+id;
+    const Fight *f=&g->fight;
+    int health=(int)clamp(ceilf(100.f*enemy->hp/definition->hp),0,100);
+    bool impact=f->impactTime && f->lastTarget==id;
+    char cue[160],status[96];
+    int button=touchCue(message,cue,sizeof cue);
+    if (impact) snprintf(status,sizeof status,"%s   %d",move,f->amount);
+    else snprintf(status,sizeof status,"%d%%",health);
+    int width=(int)fminf(170,textWidth(status,0));
+    int x=615-width;
+    touchBox(199,12,428,38,10,INK,238);
+    Color tone=enemy->wind ? GOLD : enemy->stun ? TEAL : CREAM;
+    drawText(211,13,0,tone,cue,x-222);
+    drawText(x,13,0,impact ? TEAL : CREAM,status,width);
+    if (button) {
+        int height=(int)fmax(50,appleDisplay.minTap);
+        touchCell(199,0,428,height,TOUCH_PRESS,0,button);
+        touchName(cue);
+    }
+    // Health keeps a fixed scale. The gold clock builds above it.
+    int bar=404;
+    touchBox(211,42,bar,5,2,0x5b384e,255);
+    int live=(int)clamp(bar*(float)enemy->hp/definition->hp,0,bar);
+    if (live) touchBox(211,42,live,5,2,enemy->stun ? TEAL : 0xf47563,255);
+    if (enemy->wind) {
+        int filled=(int)clamp(warningStrip(g,id)*bar/218.f,0,bar);
+        touchBox(211,36,bar,4,2,0x795634,255);
+        if (filled) touchBox(211,36,filled,4,2,GOLD,255);
+    }
+    snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%.50s, %d%% health%s%.88s",
+             definition->name,health,strcmp(definition->name,cue) ? ". " : "",
+             strcmp(definition->name,cue) ? cue : "");
+}
+
+void dfOpponentCue(const char *cue,Color tint) {
+    DFPlayOverlay *overlay=&appleDisplay.overlay;
+    char text[160];
+    int button=touchCue(cue,text,sizeof text);
+    if (button) {
+        // Tap the actual move. Keep the modifier even when the shield
+        // happens to be up as the finger lands on a changing prompt.
+        if (button==A && !strcmp(text,"Frost")) button|=L;
+        if (button==Y && !strcmp(text,"Glow")) button|=L;
+        int h=(int)fmax(39,appleDisplay.minTap);
+        int w=(int)fmax(h+28,textWidth(text,0)+34);
+        bool row=overlay->header && h<=52;
+        DFPrompt b=row ? (DFPrompt){199,53,w,h} : messageSpace(w,h,109);
+        if (b.w) {
+            touchHoldButton(b.x,b.y,b.w,b.h,text,button);
+            dfReserveMessage(b.x,b.y,b.w,b.h);
+            if (row) overlay->header=b.x+b.w+6;
+        }
+        return;
+    }
+    // The puzzle can already own the right side of this row.
+    if (!overlay->header) {
+        dfPlayMessage(-1,tint,text,NULL,109);
+        return;
+    }
+    int w=(int)fmin(428,textWidth(text,0)+26);
+    int x=199;
+    touchBox(x,54,w,34,9,INK,234);
+    drawText(x+10,59,0,tint,text,w-20);
+    messageReadout((DFPrompt){x,54,w,34},text,NULL);
+    overlay->header=x+w+6;
+}
+
 void dfGustWarning(const char *message,Color tint,int ticks,int duration) {
     DFPrompt b={199,54,428,43};
     touchBox(b.x,b.y,b.w,b.h,10,INK,231);
@@ -220,7 +320,7 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
     int width=textWidth(text,0),second=detail ? textWidth(detail,0) : 0;
     int desired=(int)fmax(70,fmax(width,second)+lead+13);
     bool two=detail && *detail;
-    int available=o->header ? 627-o->header : 0;
+    int available=o->header ? (int)fmax(0,627-o->header) : 0;
     bool compact=desired<=available || (available>=260 && !two && desired<=available*1.65f);
     bool wrap=compact && desired>available;
     int height=two || wrap ? 51 : 34;
