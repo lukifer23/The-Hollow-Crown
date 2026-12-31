@@ -87,6 +87,9 @@ fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage"* ]]; then
     python3 tools/ios/combat_report.py "$traces"
 fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testGuardSkills"* ]]; then
+    python3 tools/ios/combat_report.py "$traces" --skill
+fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testSwitchedSides"* ]]; then
     python3 tools/ios/combat_report.py "$traces" --right-stick
 fi

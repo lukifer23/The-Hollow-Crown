@@ -58,8 +58,13 @@ typedef struct { double x, y, size; } DFControlFrame;
 enum DFHandTool { DFNoTool, DFBladeTool, DFBowTool, DFStaffTool, DFMaulTool };
 enum DFSignal { DFUnlit, DFCharge, DFCharged, DFTimingWindow, DFRecover, DFBlocked };
 typedef struct { int signal; float progress; } DFActionMeter;
+enum DFGuardSkill {
+    DFGuardNone, DFGuardWheel, DFGuardWeave, DFGuardReply, DFGuardHeal,
+    DFGuardFrost, DFGuardLull, DFGuardGlow
+};
 typedef struct {
     DFActionMeter meter[DFControlCount];
+    int skill[DFControlCount];
     int tool;
     bool walkButton, toggleRun, stickRun, steady;
 } DFPlayState;
@@ -88,6 +93,10 @@ bool dfControlSquare(int slot);
 bool dfHostTakeLayoutRequest(void);
 void dfHostSetControlFrames(const DFControlPlan *visible);
 int dfControlHit(const DFControlPlan *plan, double x, double y);
+// Slide destinations follow the active grip, including swapped buttons.
+typedef struct { int slot, skill; bool expired; } DFGuardAim;
+DFGuardAim dfGuardAim(const DFControlPlan *plan,const DFPlayState *state,DFGuardAim aim,double x,double y);
+int dfGuardButton(int skill);
 
 typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);

@@ -1,4 +1,5 @@
 #include "DFGameHost.h"
+#include "DFTouchInput.h"
 #include <math.h>
 
 static double bounded(double x, double a, double b) {
@@ -223,4 +224,31 @@ int dfControlHit(const DFControlPlan *plan, double x, double y) {
         if (gap<best) { hit=i; best=gap; }
     }
     return hit;
+}
+
+int dfGuardButton(int skill) {
+    switch (skill) {
+    case DFGuardWeave: case DFGuardWheel: case DFGuardReply: return DF_BIT_X;
+    case DFGuardHeal: return DF_BIT_R;
+    case DFGuardFrost: case DFGuardLull: return DF_BIT_A;
+    case DFGuardGlow: return DF_BIT_Y;
+    default: return 0;
+    }
+}
+
+DFGuardAim dfGuardAim(const DFControlPlan *plan,const DFPlayState *state,DFGuardAim aim,double x,double y) {
+    DFGuardAim clear={0};
+    if (!isfinite(x) || !isfinite(y)) return clear;
+    int slot=dfControlHit(plan,x,y);
+    if (slot<0) return clear;
+    DFControlFrame f=plan->controls[slot];
+    int skill=state->skill[slot];
+    // A parry can expire underneath a stationary finger. Require leaving
+    // that button before its replacement can consume stamina or mana.
+    bool same=(aim.skill || aim.expired) && aim.slot==slot;
+    if (same && (aim.expired || aim.skill!=skill))
+        return (DFGuardAim){slot,DFGuardNone,true};
+    // Allow a little thumb wobble after entering a target.
+    if (!skill || hypot(x-f.x,y-f.y)>f.size*(same ? .51 : .43)) return clear;
+    return (DFGuardAim){slot,skill,false};
 }

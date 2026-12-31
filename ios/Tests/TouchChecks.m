@@ -1749,6 +1749,67 @@ static void walkAndSprint(void) {
     }
     puts("PASS held sprint with steering, stick extension and retreat, stamina and both release orders");
 }
+static void guardSlide(void) {
+    // Equip Scout's earned staff through Gear. Try the same short move in
+    // both orientations of the grip with an independent steering contact.
+    assert(g->p.weapon==SWORD && rank(&g->p,SORCERY)>=2);
+    assert(!dfHostPlayState().skill[DFAttack]);
+    action(LEFT);
+    for (int i=0;i<20;++i) draw();
+    DFPlayState state=dfHostPlayState();
+    assert(g->p.weapon==STAFF && state.skill[DFAttack]==DFGuardWeave);
+    DFControlSpace space={dfHostLayout(),93,0,585,446};
+    static Game actor;
+    for (int side=0;side<=1;++side) {
+        DFControlPlan plan=dfControlPreset(space,side);
+        DFControlFrame key=plan.controls[DFAttack],shield=plan.controls[DFGuard];
+        DFGuardAim start={0};
+        assert(!dfGuardAim(&plan,&state,start,shield.x,shield.y).skill);
+        DFGuardAim choice=dfGuardAim(&plan,&state,start,key.x,key.y);
+        assert(choice.skill==DFGuardWeave);
+        assert(!dfGuardAim(&plan,&state,choice,key.x+key.size,key.y).skill);
+        assert(!dfGuardAim(&plan,&state,choice,NAN,key.y).skill);
+        assert(!dfGuardAim(&plan,&state,start,key.x+.49*key.size,key.y).skill);
+        assert(dfGuardAim(&plan,&state,choice,key.x+.49*key.size,key.y).skill==choice.skill);
+        DFGuardAim reply={DFAttack,DFGuardReply,false};
+        DFGuardAim expired=dfGuardAim(&plan,&state,reply,key.x,key.y);
+        assert(expired.expired && !expired.skill);
+        assert(!dfGuardAim(&plan,&state,expired,key.x,key.y).skill);
+        DFGuardAim away=dfGuardAim(&plan,&state,expired,shield.x,shield.y);
+        assert(!away.expired && !away.skill);
+        assert(dfGuardAim(&plan,&state,away,key.x,key.y).skill==choice.skill);
+        actor=*g;
+        dfTouchSetMove(.45f,.81f);
+        dfTouchSetHeld(L);
+        for (int i=0;i<24;++i) step(&actor,dfInputBuild(&actor,1));
+        assert(actor.shield && actor.moving);
+        float mana=actor.mana;
+        dfTouchGuardRelease(dfGuardButton(choice.skill));
+        dfTouchSetHeld(0);
+        Cmd release=dfInputBuild(&actor,1);
+        assert(release.held==(L|X) && release.hit==X && release.z>.65f && release.x>.3f);
+        step(&actor,release);
+        assert(actor.attack && actor.fight.action.form==STARWEAVE && actor.mana<mana);
+        Cmd next=dfInputBuild(&actor,1);
+        assert(!next.held && !next.hit && next.z==release.z);
+        dfTouchSetMove(0,0);
+    }
+    for (int i=0;i<3;++i) {
+        dfTouchSetHeld(L);
+        assert(dfInputBuild(g,1).hit==L);
+        dfTouchGuardRelease(X);
+        if (i==0) dfTouchCancel();
+        else if (i==1) dfInputFocusLost();
+        else dfInputContextChanged();
+        dfTouchSetHeld(0);
+        Cmd clear=dfInputBuild(g,1);
+        assert(!clear.held && !clear.hit);
+    }
+    action(RIGHT);
+    assert(g->p.weapon==SWORD);
+    puts("PASS both grips, moving Guard to Starweave, one release, no new parry and three cancellations");
+}
+
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1799,6 +1860,7 @@ static void cottageDoor(void) {
     saveFrame("outside");
     bowAndShield();
     friendsAtLens();
+    guardSlide();
     puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
 }
 static void restart(const char *dir) {

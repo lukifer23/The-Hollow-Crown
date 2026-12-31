@@ -10,6 +10,9 @@
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16 };
 @interface DFContact : NSObject
 @property NSInteger action;
+@property BOOL choosing;
+@property DFGuardAim guardAim;
+@property NSTimeInterval pressedAt;
 @property int hit, button;
 @property BOOL horizontal, steering, aiming, anchored, sprinting;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
@@ -60,9 +63,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     CGFloat _visibility;
     DFControlEditor *_editor;
     CGPoint _rest;
-    BOOL _expanded, _usingPad, _waitForRest;
+    BOOL _expanded, _usingPad, _waitForRest, _iconsOnly;
     unsigned _lastButtons;
     __weak GCController *_controller;
+    __weak DFContact *_guardFinger;
     CGFloat _radius, _pinchDistance;
 }
 
@@ -157,6 +161,23 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
         element.control=button;
         element.accessibilityLabel = button.accessibilityLabel;
+        if (button.control==DFGuard) {
+            NSMutableArray *choices=[NSMutableArray array];
+            for (int slot=0;slot<DFJoystick;++slot) {
+                int skill=_state.skill[slot];
+                if (!skill || !_plan.controls[slot].size) continue;
+                NSString *name=[DFActionButton skillName:skill];
+                [choices addObject:[[UIAccessibilityCustomAction alloc] initWithName:name
+                    actionHandler:^BOOL(UIAccessibilityCustomAction *action) {
+                        DFTouchView *view=weakSelf;
+                        if (!view || view->_layout.context!=context || view->_state.skill[slot]!=skill)
+                            return NO;
+                        dfTouchTap(DF_BIT_L|dfGuardButton(skill));
+                        return YES;
+                    }]];
+            }
+            element.accessibilityCustomActions=choices;
+        }
         element.accessibilityHint = button.accessibilityHint;
         element.accessibilityIdentifier = button.accessibilityIdentifier;
         element.accessibilityTraits = UIAccessibilityTraitButton;
@@ -213,6 +234,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     dfTouchCancel();
     dfControllerCancel();
     _lastButtons = 0;
+    _guardFinger=nil;
     _waitForRest = YES;
     _usingPad = NO;
     _expanded = NO;
@@ -302,6 +324,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     }
     BOOL changed = now.context != _layout.context || now.screen != _layout.screen || now.analog != _layout.analog;
     if (changed) {
+        _guardFinger=nil;
         [_contacts removeAllObjects];
         dfTouchCancel();
         _expanded = NO;
@@ -313,8 +336,16 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
+    BOOL skillsChanged=memcmp(_state.skill,state.skill,sizeof state.skill)!=0;
+    if (skillsChanged) _elements=nil;
     _state=state;
     _layout = now;
+    if (skillsChanged && _guardFinger.choosing) {
+        CGPoint p=_guardFinger.last;
+        _guardFinger.guardAim=dfGuardAim(&_plan,&_state,_guardFinger.guardAim,p.x,p.y);
+    }
+    if (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger]))
+        [self updateButtons];
     if (!_usingPad && now.screen==DFPlay)
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
@@ -324,9 +355,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         target:_layout.target expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
     b.restingAlpha=_visibility;
+    b.iconsOnly=_iconsOnly;
     if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
     if (slot==DFShoot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
-    if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag to move under guard.";
+    if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag immediately to move. Slide to a highlighted skill and lift, or use the Actions menu.";
     if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk." :
         _state.toggleRun ? @"Tap to toggle running. Drag to steer." :
         _state.stickRun ? @"Hold while steering, or drag the stick past the rim to run." :
@@ -367,6 +399,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         case DFPlay: {
             DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
             _visibility=profile.visibility*.01;
+            _iconsOnly=profile.iconsOnly;
             _plan=dfControlVisible(profile.plan,_layout,_expanded);
             dfHostSetControlFrames(&_plan);
             const DFControlFrame *at = _plan.controls;
@@ -422,6 +455,24 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     } else _ring.alpha = _thumb.alpha = 1;
 }
 
+// A moving thumb keeps the stick. With just one finger, an immediate
+// guard drag still walks. A deliberate hold reveals learned moves.
+// Once a contact owns one of these gestures it cannot slip into the other.
+- (BOOL)offerGuardSkills:(DFContact *)guard {
+    if (guard.choosing || guard.steering || _layout.screen!=DFPlay) return NO;
+    BOOL otherThumb=NO;
+    for (DFContact *finger in _contacts.objectEnumerator)
+        if (finger!=guard && finger.steering) otherThumb=YES;
+    if (!otherThumb && NSProcessInfo.processInfo.systemUptime-guard.pressedAt<.30) return NO;
+    for (int i=0;i<DFJoystick;++i) {
+        if (_state.skill[i] && _plan.controls[i].size) {
+            guard.choosing=YES;
+            return YES;
+        }
+    }
+    return NO;
+}
+
 - (void)updateButtons {
     unsigned held = 0;
     for (DFContact *c in _contacts.objectEnumerator) {
@@ -433,9 +484,13 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     BOOL running=_layout.screen==DFPlay && _state.stickRun &&
                  (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
     _ring.sprinting=_thumb.sprinting=running;
+    DFContact *guard=_guardFinger;
+    if (guard) [self offerGuardSkills:guard];
     BOOL animated=!_state.steady && !UIAccessibilityIsReduceMotionEnabled();
     for (DFActionButton *b in _buttons) {
-        BOOL down=running && b.control==DFRun;
+        b.guardSkill=guard.choosing ? _state.skill[b.control] : DFGuardNone;
+        BOOL down=(running && b.control==DFRun) ||
+                  (b.guardSkill && b.guardSkill==guard.guardAim.skill);
         for (DFContact *c in _contacts.objectEnumerator)
             if (c.action==b.tag) { down=YES; break; }
         [b press:down animated:animated];
@@ -465,6 +520,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 }
                 break;
             }
+        }
+        if (c.action==DF_BIT_L && !_guardFinger) {
+            c.pressedAt=NSProcessInfo.processInfo.systemUptime;
+            _guardFinger=c;
         }
         if (c.action == More) {
             _expanded = !_expanded;
@@ -554,6 +613,12 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     CGFloat distance = hypot(dx,dy);
     if (c.action>0 && _layout.screen==DFPlay) {
         if (c.action==DF_BIT_L || c.action==DF_BIT_SPRINT) {
+            if (c==_guardFinger && ([self offerGuardSkills:c] || c.choosing)) {
+                DFGuardAim previous=c.guardAim;
+                c.guardAim=dfGuardAim(&_plan,&_state,previous,p.x,p.y);
+                if (previous.skill!=c.guardAim.skill) [self updateButtons];
+                return;
+            }
             if (!c.steering && distance>=8) {
                 for (DFContact *other in _contacts.objectEnumerator)
                     if (other!=c && other.steering) return;
@@ -706,6 +771,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             if (c.hit && dfHostHit(p.x,p.y)==c.hit) dfHostTap(p.x,p.y);
             else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))
                 dfTouchTap(DF_BIT_A);
+        }
+        if (c==_guardFinger) {
+            if (c.choosing && c.guardAim.skill) dfTouchGuardRelease(dfGuardButton(c.guardAim.skill));
+            _guardFinger=nil;
         }
         [_contacts removeObjectForKey:touch];
     }

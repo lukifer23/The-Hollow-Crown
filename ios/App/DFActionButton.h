@@ -6,6 +6,9 @@
 @interface DFActionButton : UIView
 @property(nonatomic, readonly) int control;
 @property(nonatomic) CGFloat restingAlpha;
+@property(nonatomic) int guardSkill;
+@property(nonatomic) BOOL iconsOnly;
++ (NSString *)skillName:(int)skill;
 @property(nonatomic, readonly) NSString *meterText;
 - (instancetype)initWithControl:(int)control frame:(DFControlFrame)frame tool:(int)tool
                          target:(BOOL)target expanded:(BOOL)expanded walk:(BOOL)walk;

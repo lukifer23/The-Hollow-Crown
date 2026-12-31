@@ -15,6 +15,10 @@ up when pressed or when a move needs timing. Reduce Transparency keeps
 the controls at full visibility. In VoiceOver, use a control’s Actions
 menu to move it in four-point steps.
 
+Tap **Aa** to hide the permanent button names and enlarge their icons.
+Tap it again to bring the names back. Skill names still appear while
+you choose a move. VoiceOver always has the button names.
+
 Use the **two arrows** to switch sides. With the stick on the right,
 drag on the left to look. The action buttons, Gear and the view over
 your shoulder move with the grip. Most adjustments carry across. If a
@@ -43,7 +47,7 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
 | Run | Hold while steering with the other thumb, or drag directly from Run. In tap mode it toggles running. In automatic mode it becomes Walk. |
-| Guard | Hold to defend, sketch or ask for a story with Action. Drag while guarding to move. |
+| Guard | Hold to defend. Drag right away to move. Hold still first to choose a skill. Hold with Action to sketch or ask for a story. |
 | Attack | Use the equipped weapon. The icon changes with the weapon. Keep holding to repeat a sequence. |
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
 | Draw | Hold for a charged bow shot. Drag to aim, then lift to fire. The bar below your stamina and mana fills as the string tightens. |
@@ -74,6 +78,24 @@ the pale ring shrinks during recovery. For a charged arrow, wait until
 the strip reads **Lift to fire** or **Lift to pierce**. To move at the
 same time, keep the other thumb on the stick. You can still hold Guard
 and Shoot together.
+
+### Skills without a third finger
+
+While steering, hold **Guard** with the other thumb. The skills you can
+use appear over the nearby buttons. Slide to a name and lift to try
+that move. Slide off before lifting to cancel. With the stick at rest,
+hold Guard still for a third of a second before sliding. A drag straight
+away lets you walk behind the shield. VoiceOver offers the moves in
+Guard's Actions menu.
+
+* Attack shows **Sunwheel** with a sword and Blades rank 2 or
+  **Starweave** with a staff and Magic rank 2. **Counter** takes priority
+  after a parry. If it expires, move off the button and back to pick
+  the next skill.
+* With Hearthfire, Cast offers **Mend**. Watch for **Glow** on Jump and
+  **Frost** or **Dot's song** on Use when the situation calls for them.
+
+[See the skill and icon views](gallery/README.md#one-thumb-for-guard-and-skills).
 
 ## Talking to people
 

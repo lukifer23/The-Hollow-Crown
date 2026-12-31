@@ -6,6 +6,28 @@ import math
 from pathlib import Path
 
 
+def verify_skill(path):
+    with path.open(newline="") as f:
+        play = [{k: float(v) for k, v in row.items()}
+                for row in csv.DictReader(f) if all(row.values()) and
+                row["page"] == "2" and row["area"] == "0"]
+    # Starweave is form 12. A single release spends the next 56 game
+    # ticks in this move, even if UIKit delivers several callbacks together.
+    weave = [i for i, r in enumerate(play) if r["form"] == 12]
+    if not weave:
+        return False
+    turns = sum(r["guard"] and (i == 0 or not play[i-1]["guard"]) for i, r in enumerate(play))
+    if turns != 2 or not weave[0] or not play[weave[0]-1]["guard"]:
+        raise ValueError("Expected a canceled hold followed by a guarded skill")
+    if (weave[-1]-weave[0]+1 != len(weave) or play[weave[0]]["attack"] < 51 or
+            play[weave[-1]]["attack"] > 6 or any(r["form"] not in (-1, 12) for r in play)):
+        raise ValueError("Expected exactly one full Starweave")
+    if any(r["speed"] > .5 for r in play):
+        raise ValueError("A deliberate skill drag steered the traveler")
+    print("PASS canceled guard slide, then one full Starweave with no extra attack or drift")
+    return True
+
+
 def verify(path, right=False):
     with path.open(newline="") as f:
         rows = [{k: float(v) for k, v in row.items()}
@@ -76,6 +98,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--right-stick", action="store_true")
+    parser.add_argument("--skill", action="store_true")
     args = parser.parse_args()
-    if not any(verify(p, args.right_stick) for p in sorted(args.directory.glob("trace-*.csv"))):
+    if args.skill:
+        if not any(verify_skill(p) for p in sorted(args.directory.glob("trace-*.csv"))):
+            raise SystemExit("No Starweave in simulator traces")
+    elif not any(verify(p, args.right_stick) for p in sorted(args.directory.glob("trace-*.csv"))):
         raise SystemExit("No aimed shot found in simulator traces")

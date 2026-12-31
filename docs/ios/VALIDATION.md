@@ -1183,3 +1183,21 @@ keeper selected. The separate 60 and 120 Hz motion
 pair around `adventure clock` matched at 158 shared ticks with no
 adjacent repeats. The other 21 pairs matched at 2,613 shared ticks.
 [Inspect both approaches](gallery/README.md#cradle-hall-on-the-cover).
+
+### Guard slide and button names
+
+Run `tools/ios/check.sh --field` with Metal validation. The December 31
+run checked a moving Guard with both grips, a slide to Scout's learned
+staff technique, a single attack edge with Guard still held, no second
+parry, a changing counter target and cancellation on touch loss, loss
+of focus and screen change. The parry clock advances before the game
+reads the attack. A one-tick remainder no longer offers Counter.
+
+The Release Duo simulator passed GuardSkills, ThumbLayout, SwitchedSides
+and WeaponsOutsideCottage. The first journey walks out from home, equips
+Spark staff, cancels a slide and commits another. The trace recorded
+one complete Starweave without a second attack or walking. The layout
+journeys exercised Aa, larger icons, VoiceOver names, Undo, Cancel,
+Reset, reloading and switching sides. The weapon run reached 7.30 m/s
+and included a 1.97 s full draw and 0.85 s of moving guard.
+[See the captures](gallery/README.md#one-thumb-for-guard-and-skills).

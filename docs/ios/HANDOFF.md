@@ -23,6 +23,11 @@ real saves. Never copy a test directory over it.
   visibility of the live controls. The two-arrow button switches the
   stick, camera drag area and action buttons. Use Done to keep an arrangement for the
   current display and safe area. Reset then Done restores the defaults.
+  Use Aa for larger icons without permanent names.
+* For a quick skill check, leave the cottage with Scout and equip Spark
+  staff from Gear. Hold Guard still, slide to Starweave and lift. Repeat
+  with one thumb already steering. A slide into empty space should
+  consume no mana. Aim, roll and check that the stick still responds.
   The space below the objective also carries combat warnings and new
   skill messages. Open Gear in both orientations and check the view while
   holding a weapon. The complete control reference is in [CONTROLS.md](CONTROLS.md).

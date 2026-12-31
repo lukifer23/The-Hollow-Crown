@@ -104,6 +104,29 @@
 - (void)verifyPanel {
     [self verifyPanelWithChoices:0];
 }
+- (void)testGuardSkills {
+    [self tap:@"Continue"];
+    [self button:@"Room"];
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.45)];
+    XCUICoordinate *back=[self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.78)];
+    [start pressForDuration:.08 thenDragToCoordinate:back withVelocity:XCUIGestureVelocitySlow
+           thenHoldForDuration:1.8];
+    [self tap:@"Back to Brindlewick"];
+    [self tap:@"Gear"];
+    XCUIElement *vitals=self.game.staticTexts[@"crown.Vitals"];
+    for (int i=0;i<3 && ![vitals.label containsString:@"Spark staff"];++i) [self tap:@"Next"];
+    XCTAssertTrue([vitals.label containsString:@"Spark staff"]);
+    [self tap:@"Hide"];
+    XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *attack=[[self button:@"Attack"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *clear=[guard coordinateWithOffset:CGVectorMake(-74,-16)];
+    [guard pressForDuration:.5 thenDragToCoordinate:clear withVelocity:355 thenHoldForDuration:.26];
+    [self capture:@"Canceled guard skill"];
+    [guard pressForDuration:.56 thenDragToCoordinate:attack withVelocity:265 thenHoldForDuration:.7];
+    [self capture:@"Guard Starweave"];
+    [self button:@"Guard"];
+    [self capture:@"Magic recovery"];
+}
 - (void)testCradleHall {
     [self tap:@"Continue"];
     [self button:@"Sun stone"];
@@ -417,6 +440,8 @@
     XCTAssertEqualWithAccuracy(sized.size.width,center.size.width-4,1);
     [self tap:@"Visibility"];
     XCTAssertEqualObjects([self button:@"Visibility"].value,@"80%");
+    [self tap:@"Button names"];
+    XCTAssertEqualObjects([self button:@"Button names"].value,@"Hidden");
     [self capture:@"Adjusted controls"];
     [self tap:@"Done"];
     [self tap:@"Back"];
@@ -431,10 +456,13 @@
     [self openLayout];
     [self assertPlace:@"Adjust Stick" at:stick];
     XCTAssertEqualObjects([self button:@"Visibility"].value,@"80%");
+    XCTAssertEqualObjects([self button:@"Button names"].value,@"Hidden");
     [self tap:@"Reset"];
+    XCTAssertEqualObjects([self button:@"Button names"].value,@"Shown");
     [self tap:@"Cancel"];
     [self tap:@"Arrange controls"];
     [self assertPlace:@"Adjust Jump" at:roll];
+    XCTAssertEqualObjects([self button:@"Button names"].value,@"Hidden");
     [self tap:@"Reset"];
     [self tap:@"Done"];
     [self tap:@"Back"];
@@ -456,6 +484,7 @@
     [self capture:@"Right stick arrangement"];
     [self tap:@"Undo"];
     [self assertPlace:@"Adjust Stick" at:first];
+    [self tap:@"Button names"];
     [self tap:@"Switch sides"];
     [self tap:@"Done"];
     [self tap:@"Back"];

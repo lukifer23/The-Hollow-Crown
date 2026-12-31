@@ -6,7 +6,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Work | Progress | Exit evidence |
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
-| Touch and menus | Two grip layouts, movable controls, holds, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
+| Touch and menus | Two grips, editable icons, stick sprint, Guard skills, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Directional effects, exact mono fold-down and repeated foreground recovery on simulator | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Matched views, eight-minute simulator run and short physical 120 Hz cover run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
@@ -73,7 +73,8 @@ Keep all code, validation and release notes on `ios/duo`.
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
-   job transactions. The right-stick test checks a cold relaunch, reversed drag areas and
+   job transactions. Try Guard while steering in both grips, then cancel a
+   slide. Verify Aa, Undo and reset on each screen. The right-stick test checks a cold relaunch, reversed drag areas and
    a charged shot. The weapon test reads back real speed, heading,
    draw strength, missiles and defense. Keep the travel, combat, menu, rotation and layout journeys passing. The full Metal
    sweep requires successful touch play in the lock, window, night roads,

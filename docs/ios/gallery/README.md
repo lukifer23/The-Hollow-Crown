@@ -454,3 +454,15 @@ gold timer builds above the health bar before the wave reaches the player.
 | Warning | Jump |
 |---|---|
 | [![Wave windup](metal-vault-warning.jpg)](metal-vault-warning.jpg) | [![Clearing the wave](metal-vault-jump.jpg)](metal-vault-jump.jpg) |
+
+## One thumb for Guard and skills
+
+Release on the Duo simulator with Scout. The temporary skill name takes
+the place of Attack. Hiding the permanent names leaves room for larger
+icons on either side of the screen.
+
+| Hold Guard, slide to Starweave | Right stick with names off |
+|---|---|
+| ![Starweave in the field](sim-duo-guard-skill.jpg) | ![Right stick in Brindlewick](sim-icons-right-stick-travel.jpg) |
+
+[Arrange controls with names off](sim-icons-adjusted-controls.jpg)

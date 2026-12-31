@@ -117,6 +117,30 @@ DFTouchLayout dfHostLayout(void) {
 
 // Visual feedback follows the same clock as the move. In particular, an
 // interrupted hold cannot leave a timer running on the button.
+static void guardSkills(DFPlayState *s) {
+    const Save *p=&g.p;
+    if (p->riding || g.line.active || g.cart.active || g.parade.active || p->area==KITE_SEA) return;
+    // Techniques advances the parry clock before reading the attack.
+    if (g.fight.action.counter>1 && !g.attack && !g.dodge)
+        s->skill[DFAttack]=DFGuardReply;
+    else if (p->weapon==SWORD && rank(p,BLADES)>=2)
+        s->skill[DFAttack]=DFGuardWheel;
+    else if (p->weapon==STAFF && rank(p,SORCERY)>=2)
+        s->skill[DFAttack]=DFGuardWeave;
+    if (bears(p,HEARTHFIRE)) s->skill[DFCast]=DFGuardHeal;
+    // The actual combat prompts decide which field spell is available.
+    // This also keeps a pulse that calls for Jump from turning into Glow.
+    if (appleDisplay.page!=PLAY) return;
+    for (int i=0;i<appleDisplay.count;++i) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=TOUCH_PRESS) continue;
+        if (r->button==(L|A)) {
+            if (!strcmp(r->name,"Frost")) s->skill[DFUse]=DFGuardFrost;
+            if (!strcmp(r->name,"Dot's song")) s->skill[DFUse]=DFGuardLull;
+        } else if (r->button==(L|Y) && !strcmp(r->name,"Glow")) s->skill[DFJump]=DFGuardGlow;
+    }
+}
+
 DFPlayState dfHostPlayState(void) {
     DFPlayState s={0};
     if (g.page!=PLAY) return s;
@@ -140,6 +164,7 @@ DFPlayState dfHostPlayState(void) {
         m[DFGuard]=(DFActionMeter){DFTimingWindow,clamp(f->parry/(float)parryWindow(&g),0,1)};
     else if (g.shield && f->brace) m[DFGuard]=(DFActionMeter){DFCharge,f->brace/(float)BRACE_TICKS};
     if (!s.tool || g.p.area==HOME) return s;
+    guardSkills(&s);
     if (g.attack) {
         const Technique *move=forms+a->form;
         int age=move->duration-g.attack;

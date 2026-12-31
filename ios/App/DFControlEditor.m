@@ -14,7 +14,7 @@ static NSString *displayKey(DFControlSpace s) {
 }
 
 static DFControlProfile standardLayout(DFControlSpace s) {
-    return (DFControlProfile){dfControlDefaults(s),100};
+    return (DFControlProfile){dfControlDefaults(s),100,false};
 }
 
 static UIColor *ink(unsigned rgb, CGFloat a) {
@@ -27,7 +27,7 @@ static CGRect square(DFControlFrame f) {
 }
 
 static BOOL different(DFControlProfile a, DFControlProfile b) {
-    if (a.visibility!=b.visibility || a.plan.movementRight!=b.plan.movementRight) return YES;
+    if (a.iconsOnly!=b.iconsOnly || a.visibility!=b.visibility || a.plan.movementRight!=b.plan.movementRight) return YES;
     for (int i=0;i<DFControlCount;++i) {
         DFControlFrame x=a.plan.controls[i], y=b.plan.controls[i];
         if (fabs(x.x-y.x)>.001 || fabs(x.y-y.y)>.001 || x.size!=y.size) return YES;
@@ -42,7 +42,7 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     UIControl *_handles[DFControlCount];
     CGPoint _grab[DFControlCount];
     UILabel *_tip, *_detail;
-    UIButton *_minus, *_plus, *_undo, *_opacity, *_sides;
+    UIButton *_minus, *_plus, *_undo, *_opacity, *_sides, *_names;
     UIView *_toolbar;
     UISelectionFeedbackGenerator *_feedback;
     int _selected, _drag, _swap, _tool;
@@ -51,12 +51,13 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
 + (DFControlProfile)profileForSpace:(DFControlSpace)s {
     DFControlProfile result=standardLayout(s);
     NSArray *values=[NSUserDefaults.standardUserDefaults arrayForKey:displayKey(s)];
-    // Earlier custom arrangements include the opacity but no grip flag.
-    BOOL gripStored=values.count==DFControlCount*3+2;
-    if (!gripStored && values.count!=DFControlCount*3+1) return result;
+    // Accept the previous layouts with only opacity or opacity and grip.
+    const NSUInteger count=DFControlCount*3;
+    if (values.count<count+1 || values.count>count+3) return result;
     for (id n in values) if (![n isKindOfClass:NSNumber.class]) return result;
     DFControlProfile saved=result;
-    if (gripStored && [values.lastObject boolValue]) saved.plan=dfControlPreset(s,true);
+    if (values.count>=count+2 && [values[count+1] boolValue]) saved.plan=dfControlPreset(s,true);
+    if (values.count==count+3) saved.iconsOnly=[values[count+2] boolValue];
     for (int i=0;i<DFControlCount;++i) {
         saved.plan.controls[i]=(DFControlFrame){[values[3*i] doubleValue],
             [values[3*i+1] doubleValue],[values[3*i+2] doubleValue]};
@@ -70,13 +71,14 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     if (_drag>=0 || !dfControlValid(_space,&_profile.plan)) return;
     NSString *key=displayKey(_space);
     if (different(standardLayout(_space),_profile)) {
-        NSMutableArray *values=[NSMutableArray arrayWithCapacity:DFControlCount*3+2];
+        NSMutableArray *values=[NSMutableArray arrayWithCapacity:DFControlCount*3+3];
         for (int i=0;i<DFControlCount;++i) {
             DFControlFrame f=_profile.plan.controls[i];
             [values addObjectsFromArray:@[@(f.x),@(f.y),@(f.size)]];
         }
         [values addObject:@(_profile.visibility)];
         [values addObject:@(_profile.plan.movementRight)];
+        [values addObject:@(_profile.iconsOnly)];
         [NSUserDefaults.standardUserDefaults setObject:values forKey:key];
     } else {
         [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
@@ -121,12 +123,12 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
 
 - (void)buildToolbar {
     DFTouchLayout h=_space.hud;
-    CGFloat w=MIN(626,616*h.scale);
+    CGFloat w=MIN(_space.width,MIN(626,MAX(420,616*h.scale)));
     CGFloat x0=h.x+320*h.scale-w*.5;
     // The toolbar touches the very top edge. Round display corners can
     // extend farther inward here than the ordinary landscape side insets.
     CGFloat lo=MAX(60,x0),hi=MIN(h.screenWidth-60,x0+w);
-    if (hi-lo>=380) { x0=lo; w=hi-lo; }
+    if (hi-lo>=412) { x0=lo; w=hi-lo; }
     _toolbar=[[UIView alloc] initWithFrame:CGRectMake(x0,_space.top+4,w,44)];
     [self addSubview:_toolbar];
     UIButton *cancel=[self button:@"Cancel" symbol:nil action:@selector(closeEditor)];
@@ -135,17 +137,19 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     _plus=[self button:@"Larger" symbol:@"plus" action:@selector(larger)];
     _sides=[self button:@"Switch sides" symbol:@"arrow.left.arrow.right" action:@selector(switchSides)];
     _sides.accessibilityHint=@"Moves the stick and combat buttons to opposite sides. The camera drag area follows.";
+    _names=[self button:@"Button names" symbol:@"textformat" action:@selector(toggleNames)];
+    _names.accessibilityHint=@"Show or hide the names on the travel controls.";
     _opacity=[self button:@"Visibility" symbol:nil action:@selector(toggleOpacity)];
     _opacity.enabled=!UIAccessibilityIsReduceTransparencyEnabled();
     UIButton *reset=[self button:@"Reset" symbol:nil action:@selector(resetAll)];
     UIButton *done=[self button:@"Done" symbol:nil action:@selector(saveChanges)];
     done.backgroundColor=ink(0x28695e,1);
     done.tintColor=ink(0xfcf3d1,1);
-    NSArray<UIButton *> *row=@[cancel,_undo,_minus,_plus,_sides,_opacity,reset,done];
-    CGFloat gap=MIN(9,MAX(4,(w-380)/7)), unit=(w-gap*7-44*4)/4;
+    NSArray<UIButton *> *row=@[cancel,_undo,_minus,_plus,_sides,_names,_opacity,reset,done];
+    CGFloat gap=MIN(8,MAX(0,(w-408)/8)), unit=(w-gap*8-44*5)/4;
     CGFloat x=0;
     for (UIButton *b in row) {
-        CGFloat width=(b==_minus || b==_plus || b==_undo || b==_sides) ? 44 : unit;
+        CGFloat width=(b==_minus || b==_plus || b==_undo || b==_sides || b==_names) ? 44 : unit;
         b.frame=CGRectMake(x,0,width,44);
         x+=width+gap;
     }
@@ -267,6 +271,7 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     } else {
         DFActionButton *b=[[DFActionButton alloc] initWithControl:i frame:f tool:_tool
             target:YES expanded:NO walk:NO];
+        b.iconsOnly=_profile.iconsOnly;
         b.frame=handle.bounds;
         [handle addSubview:b];
         handle.accessibilityLabel=b.accessibilityLabel;
@@ -299,6 +304,8 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     CGFloat x=_space.hud.x+k*layout.promptX,y=_space.hud.y+k*layout.promptY;
     _tip.frame=CGRectMake(x+5,y,k*layout.promptWidth-10,line);
     _detail.frame=CGRectMake(x+4,y+line-2,k*layout.promptWidth-8,line);
+    _names.accessibilityValue=_profile.iconsOnly ? @"Hidden" : @"Shown";
+    _names.backgroundColor=ink(_profile.iconsOnly ? 0x234054 : 0x23685d,.92);
     _sides.accessibilityValue=layout.movementRight ? @"Stick on right" : @"Stick on left";
     _sides.backgroundColor=ink(layout.movementRight ? 0x23685d : 0x234054,.92);
     [self setNeedsDisplay];
@@ -306,6 +313,10 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
         UIControl *h=_handles[i];
         if (!h) continue;
         DFControlFrame f=_profile.plan.controls[i];
+        if (i!=DFJoystick) {
+            DFActionButton *face=(DFActionButton *)h.subviews.firstObject;
+            face.iconsOnly=_profile.iconsOnly;
+        }
         if (!CGRectEqualToRect(h.frame,square(f))) {
             if (fabs(h.bounds.size.width-f.size)>.01) [self drawControl:i];
             else h.center=CGPointMake(f.x,f.y);
@@ -366,6 +377,15 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
         _detail.text=p.plan.movementRight ? @"Move on the right. Look on the left." :
                                             @"Move on the left. Look on the right.";
     }
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification,_detail.text);
+}
+
+- (void)toggleNames {
+    if (_drag>=0) return;
+    DFControlProfile next=_profile;
+    next.iconsOnly=!next.iconsOnly;
+    [self apply:next];
+    _detail.text=next.iconsOnly ? @"Icons only. Skill names still appear." : @"Button names shown.";
     UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification,_detail.text);
 }
 

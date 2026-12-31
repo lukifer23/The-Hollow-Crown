@@ -4,6 +4,7 @@
 
 static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
 static unsigned srcHeld[DF_SOURCES];
+static unsigned guardedRelease;
 static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
 static float lookX, lookY;     // bounded unconsumed displacement, in camera units
@@ -26,6 +27,7 @@ void dfInputInit(void) {
     blocked = 0;
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
+    guardedRelease = 0;
     lookX = lookY = 0;
     draggingReel = 0;
     controllerActive = 0;
@@ -116,6 +118,7 @@ void dfInputContextChanged(void) {
     blocked |= anyHeld();
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
+    guardedRelease = 0;
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -131,6 +134,7 @@ void dfInputFocusLost(void) {
     }
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
+    guardedRelease = 0;
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
@@ -148,7 +152,10 @@ void dfInputCancelSource(int source) {
     srcMoveX[source] = srcMoveZ[source] = 0;
     unsigned newAny = anyHeld();
     blocked &= ~(oldAny & ~newAny);
-    if (source == DF_SOURCE_TOUCH) keyCount = firstKey = draggingReel = 0;
+    if (source == DF_SOURCE_TOUCH) {
+        keyCount = firstKey = draggingReel = 0;
+        guardedRelease = 0;
+    }
     if (source == DF_SOURCE_CONTROLLER)
         controllerActive = 0;
 }
@@ -207,6 +214,8 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
     // A touch which began and ended between display callbacks still occupies
     // one simulation tick (including any modifier that went down with it).
     unsigned held = (raw | hit) & ~blocked;
+    if (guardedRelease && (hit & guardedRelease) && !(blocked & L)) held |= L;
+    guardedRelease = 0;
     memset(edges, 0, sizeof edges);
 
     Cmd c = {l.x, l.z, 0, 0, held, hit};
@@ -252,6 +261,16 @@ void dfTouchSetReel(int active, float cursor) {
 }
 void dfTouchSetHeld(unsigned buttons) { dfInputSetHeld(buttons, DF_SOURCE_TOUCH); }
 void dfTouchTap(unsigned bit) { dfInputTap(bit); }
+// The guard finger lifts between game ticks. Carry its existing hold
+// through the chosen action for one tick without a second parry edge.
+void dfTouchGuardRelease(unsigned action) {
+    ensure();
+    if (controllerActive || guardedRelease || !(srcHeld[DF_SOURCE_TOUCH] & L) ||
+        (action!=X && action!=R && action!=A && action!=Y) ||
+        (blocked & (L|action)) || (anyHeld() & action)) return;
+    edges[DF_SOURCE_TOUCH] |= action;
+    guardedRelease=action;
+}
 void dfTouchAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }
 void dfTouchCancel(void) {
     dfInputCancelSource(DF_SOURCE_TOUCH);

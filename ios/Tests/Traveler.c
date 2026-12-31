@@ -21,6 +21,8 @@ int main(int argc, char **argv) {
         weaponCount(&readback) < 3 || pageCount(finishedStories(&readback)) < 2) return 5;
     printf("%s in slot %d at %s with %d weapons and %d gold\n", name, slot + 1,
            places[readback.area].name, weaponCount(&readback), readback.gold);
+    printf("Equipped %d, Blades rank %d, Magic rank %d\n", readback.weapon,
+           rank(&readback, BLADES), rank(&readback, SORCERY));
     for (int i = 0; i < QUEST_COUNT; ++i)
         if (completed(&readback, i)) printf("Completed %s\n", questTitle(i));
     return 0;

@@ -4,6 +4,7 @@
 typedef struct {
     DFControlPlan plan;
     int visibility;
+    bool iconsOnly;
 } DFControlProfile;
 
 // Preferences belong to the local display, independently of the three

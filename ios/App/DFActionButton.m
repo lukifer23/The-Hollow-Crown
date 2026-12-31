@@ -152,7 +152,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         self.accessibilityIdentifier=[@"crown." stringByAppendingString:label];
         _control=control;
         _restingAlpha=1;
-        _symbol=badges[control];
+        _symbol=control==DFGear && expanded ? @"chevron.up" :
+                control==DFRun && walk ? @"figure.walk" : badges[control];
         _nav=dfControlSquare(control);
         _tool=control==DFAttack ? tool : control==DFCast ? DFStaffTool :
               control==DFDraw || control==DFShoot ? DFBowTool : DFNoTool;
@@ -185,21 +186,48 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     return [UIBezierPath bezierPathWithOvalInRect:r];
 }
 
++ (NSString *)skillName:(int)skill {
+    switch (skill) {
+        case DFGuardWheel: return @"Sunwheel";
+        case DFGuardWeave: return @"Starweave";
+        case DFGuardReply: return @"Counter";
+        case DFGuardHeal: return @"Mend";
+        case DFGuardFrost: return @"Frost";
+        case DFGuardLull: return @"Dot's song";
+        case DFGuardGlow: return @"Glow";
+        default: return nil;
+    }
+}
+
+- (void)setIconsOnly:(BOOL)iconsOnly {
+    if (_iconsOnly==iconsOnly) return;
+    _iconsOnly=iconsOnly;
+    [self setNeedsDisplay];
+}
+
+- (void)setGuardSkill:(int)skill {
+    if (_guardSkill==skill) return;
+    _guardSkill=skill;
+    [self setNeedsDisplay];
+    [self refreshOpacity];
+}
+
 - (void)drawRect:(CGRect)rect {
     CGContextRef c=UIGraphicsGetCurrentContext();
     CGFloat size=self.bounds.size.width;
     BOOL use=_control==DFUse;
     BOOL warm=_control==DFAttack;
-    int color=use || warm ? 0xffd98a : _nav ? 0xffebba : 0xacffe6;
+    NSString *technique=[DFActionButton skillName:_guardSkill];
+    int color=technique ? 0xffe090 : use || warm ? 0xffd98a : _nav ? 0xffebba : 0xacffe6;
     UIBezierPath *face=[self shape:1.1];
     CGContextSaveGState(c);
     [face addClip];
     BOOL solid=UIAccessibilityIsReduceTransparencyEnabled();
-    wash(c,self.bounds,paint(use ? 0x28796e : warm ? 0x584040 : 0x1f3947,solid ? 1 : use ? .96 : .85),
+    wash(c,self.bounds,paint(technique ? 0x664791 : use ? 0x28796e : warm ? 0x584040 : 0x1f3947,solid ? 1 : use ? .96 : .85),
          paint(use ? 0x104248 : 0x0e1529,solid ? 1 : .94));
     CGContextRestoreGState(c);
     [paint(color,use ? .95 : warm ? .84 : .58) setStroke];
-    face.lineWidth=use ? 1.8 : 1.1;
+    face.lineWidth=technique ? 2.1 : use ? 1.8 : 1.1;
     [face stroke];
     if (!_nav) {
         [paint(color,.27) setStroke];
@@ -207,9 +235,12 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         CGContextAddArc(c,size*.5,size*.5,size*.5-3.45,M_PI*1.12,M_PI*1.88,0);
         CGContextStrokePath(c);
     }
-    CGFloat side=size*.43;
-    CGFloat center=size*.345;
-    if (_tool!=DFNoTool) {
+    // Always name temporary learned moves. Permanent controls retain
+    // their full accessibility labels even in the smaller visual style.
+    BOOL compact=_iconsOnly && !technique;
+    CGFloat side=size*(compact ? (_tool ? .615 : .505) : .43);
+    CGFloat center=size*(compact ? .5 : .345);
+    if (_tool!=DFNoTool && !technique) {
         CGContextSaveGState(c);
         CGContextTranslateCTM(c,(size-side)/2,center-side/2);
         CGContextScaleCTM(c,side/24.,side/24.);
@@ -218,13 +249,19 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     } else {
         UIImageSymbolConfiguration *config=[UIImageSymbolConfiguration
             configurationWithPointSize:size*.323 weight:UIImageSymbolWeightSemibold];
-        UIImage *icon=[[UIImage systemImageNamed:_symbol withConfiguration:config]
+        static NSString *const symbols[]={
+            [DFGuardWheel]=@"sun.max.fill", [DFGuardWeave]=@"sparkles",
+            [DFGuardReply]=@"arrow.uturn.backward", [DFGuardHeal]=@"heart.fill",
+            [DFGuardFrost]=@"snowflake", [DFGuardLull]=@"music.note", [DFGuardGlow]=@"lightbulb.fill"
+        };
+        UIImage *icon=[[UIImage systemImageNamed:technique ? symbols[_guardSkill] : _symbol withConfiguration:config]
                        imageWithTintColor:paint(color,1) renderingMode:UIImageRenderingModeAlwaysOriginal];
         CGFloat scale=side/MAX(1,MAX(icon.size.width,icon.size.height));
         CGSize sz=CGSizeMake(icon.size.width*scale,icon.size.height*scale);
         [icon drawInRect:CGRectMake((size-sz.width)/2,center-sz.height*.5,sz.width,sz.height)];
     }
-    NSString *title=self.accessibilityLabel;
+    if (compact) return;
+    NSString *title=technique ?: self.accessibilityLabel;
     CGFloat fontSize=MIN(14,MAX(10.3,size*.235));
     UIFont *font=[UIFont systemFontOfSize:fontSize weight:UIFontWeightSemibold];
     CGFloat cap=size*(_nav ? .89 : .82);
@@ -237,7 +274,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 }
 
 - (void)refreshOpacity {
-    BOOL bright=_down || UIAccessibilityIsReduceTransparencyEnabled() ||
+    BOOL bright=_down || _guardSkill || UIAccessibilityIsReduceTransparencyEnabled() ||
         (_value.signal!=DFUnlit && _value.signal!=DFBlocked);
     self.alpha=bright ? 1 : _restingAlpha*(_value.signal==DFBlocked ? .82 : 1);
 }
@@ -280,6 +317,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 }
 
 - (NSString *)meterText {
+    if (_guardSkill) return [DFActionButton skillName:_guardSkill];
     switch (_value.signal) {
         case DFCharged: return _control==DFRun ? @"On" : @"Fully drawn";
         case DFBlocked: return @"Resting";
