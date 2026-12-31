@@ -173,7 +173,7 @@ static void arms(const Face *f, float u, Color c) { // Whoever kept this place, 
 static void names(const Face *f, float u, Color c) { // Everybody who worked here, and flowers
     block(f, u, 0, .03f, .85f, .22f, .22f, SLATY);
     block(f, u, .22f, .03f, .68f, 1.45f, .09f, 0x7a8098);
-    limb(upon(f, u, 1.67f, .03f), upon(f, u, 1.67f, .21f), .68f, .68f, 12, 0x7a8098);
+    limb(upon(f, u, 1.67f, .03f), upon(f, u, 1.67f, .185f), .68f, .68f, 12, 0x7a8098);
     lump(upon(f, u, 1.95f, .22f), .07f, BRASSY);
     for (int i = 0; i < 7; i++)
         for (int k = 0; k < 2; k++) {
