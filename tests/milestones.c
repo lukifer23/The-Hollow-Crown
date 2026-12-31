@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "charge.h"
 #include "country.h"
 #include "everywhere.h"
 #include <string.h>
@@ -134,4 +135,31 @@ void milestoneChecks(void) {
     float longest = roadsideSurvey();
     printf("PASS %d places by the road, and %.0f m is the furthest without anything\n", milestoneCount(), longest);
     assert(longest <= 90);
+}
+
+// Four of them, one after another, the way anybody would come across them.
+static void stopAt(int site, const char *view) {
+    const Milestone *m = mileposts + site - FIRST_MILE;
+    strollTo(site);
+    look(m->x, m->z, .12f);
+    mark(view);
+    assert(nearest(&g) == site);
+    press(A);
+    assert(g.page == TALK && g.dialog == site && *g.msg);
+    pauseSteps(150);
+    press(B);
+    assert(g.page == PLAY);
+}
+void waysideWalk(void) {
+    init(&g);
+    press(A);
+    press(A);
+    assert(g.page == PLAY && g.p.area == FIELD);
+    const int xp = g.p.xp, coins = g.p.gold;
+    stopAt(STOP_RICK, "halfARick");
+    stopAt(STOP_OAT_REST, "roofAndBench");
+    stopAt(STOP_FORD_WALL, "noMortar");
+    stopAt(STOP_WIND_SEAT, "seatForTwo");
+    resumeTrip();
+    assert(g.p.xp == xp && g.p.gold == coins && g.p.hp == 100);
 }

@@ -34,6 +34,7 @@ void lateLamps(void);
 void dinahWalk(void);
 void keysWalk(void);
 void buttonWalk(bool old);
+void waysideWalk(void);
 void shelterWalk(bool old);
 void tollWalk(void);
 void cloudWalk(void);

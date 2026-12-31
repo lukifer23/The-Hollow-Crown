@@ -235,6 +235,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.picnic == (MICE_OVER | 4 * FIRST_SAIL) && s.picnic == p->picnic &&
                completed(&s, Q_BUTTON) && weatherAt(&s).rain > .25f && valid(p) &&
                dist(s.x - sites[BUTTON_TUB].x, s.z - sites[BUTTON_TUB].z) < TALK_RANGE;
+    if (!strcmp(name, "wayside")) // A walk, and nothing to show for it but a rest
+        return s.area == FIELD && !s.xp && !s.gold && !s.flags && s.hp == 100 && valid(p) &&
+               dist(s.x - sites[STOP_WIND_SEAT].x, s.z - sites[STOP_WIND_SEAT].z) < TALK_RANGE;
     if (!strcmp(name, "plimsoll"))
         return s.area == FIELD && s.xp == 80 && !s.gold && !s.flags && s.tracked == Q_BUTTON &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && s.picnic == p->picnic &&
