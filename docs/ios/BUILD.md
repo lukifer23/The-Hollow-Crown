@@ -92,6 +92,18 @@ frames. Run `python3 tools/ios/benchmark.py build/village` or add
 Keep other GPU work idle when comparing timings. CPU submission, GPU
 timestamps and synchronous wall time refer to the Mac.
 
+To test an individual view for changes at a fixed game tick, use a fresh
+capture directory and at least 31 repetitions. The comparison begins on
+frame 40, including the ten warm-up frames. Every subsequent BGRA byte
+must match. This mode reads back on every frame. Time a separate run
+without `REVIEW_STABILITY` for performance results.
+
+```sh
+MTL_DEBUG_LAYER=1 REVIEW_STABILITY=1 REVIEW_BENCH=2000 \
+  REVIEW_MARKS=goldroad REVIEW_QUALITY=2 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 \
+  REVIEW_DIR=build/steady-road ./tools/ios/replay.sh --capture trail
+```
+
 For an image check, capture the same named views twice in separate
 directories. Set `DF_SEPARATE_SHADOWS=1` on the second host capture to
 exercise the single-layer fallback. Compare using the project's Python

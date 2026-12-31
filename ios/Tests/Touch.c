@@ -4,6 +4,7 @@
 #include "DFMetalGL.h"
 #include "DFLighting.h"
 #include "DFMeadow.h"
+#include "DFCloth.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
@@ -188,6 +189,51 @@ static void chartJoin(bool east) {
     free(image);
     saveFrame(east ? "east-join" : "south-join");
 }
+static void checkWardrobe(void) {
+    int res = g->opt.res, steady = g->opt.steady;
+    g->opt.res = 3;
+    g->opt.steady = 1;
+    Save before = g->p;
+    double remainder = g->visit.remainder;
+    int high = 0, peak = 0;
+    dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    activate(Y);
+    for (int i=0; i<noutfits; ++i) {
+        if (i) dfHostScroll(0,1);
+        for (int preset=0; preset<=2; ++preset) {
+            dfHostConfigureDisplay(60,preset);
+            draw();
+            assert(appleDisplay.quality==preset);
+        }
+        assert(g->page==BOOK && g->bookTab==OUTFITS && g->row==i);
+        int low = stats.movingTris;
+        if (high<low) high = low;
+        dfHostConfigureDisplay(60,3);
+        draw();
+        assert(stats.movingTris>=low);
+        if (peak<stats.movingTris) peak = stats.movingTris;
+        char name[64];
+        snprintf(name,sizeof name,"cloak-%02d",i);
+        saveFrame(name);
+    }
+    assert(peak>high && peak<18000);
+    printf("PASS %d original outfits at four presets, High and Ultra cloth peaks %d and %d triangles\n",
+           noutfits,high,peak);
+    // The journal counts time spent reading. Account for exactly one
+    // turn and four presentation ticks per outfit, including the remainder.
+    double ms = (1+4*noutfits)*1000./60.;
+    unsigned tenths = g->p.here-before.here;
+    assert(fabs(tenths*100.+g->visit.remainder-remainder-ms)<1.e-6);
+    before.here += tenths;
+    before.active += tenths;
+    assert(!memcmp(&before,&g->p,sizeof before));
+    activate(Y);
+    g->opt.res = res;
+    g->opt.steady = steady;
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    draw();
+}
+
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -271,6 +317,7 @@ static void navigation(void) {
     assert(g->bookTab == OUTFITS);
     checkPanel("outfits");
     saveFrame("outfits");
+    checkWardrobe();
     for (int i=0; i<noutfits+3; ++i) {
         dfHostScroll(0,1);
         draw();

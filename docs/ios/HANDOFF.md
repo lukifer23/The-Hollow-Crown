@@ -48,7 +48,9 @@ tabs on the screen even while previewing gear. Try Pack, Ash bow, Equip,
 then Outfits, drag through the list, and tap Friends. Nickname edits
 in the simulator tests affect only the disposable copy of Scout.
 Start a new slot to see the arched fitting room. Drag to turn, tap Zoom,
-then use Details to see the back of the cloak. A short press on the
+then use Details to see the back of the cloak. Preview Patchwork and
+turn the traveler to see how the embroidery follows the folds. On the
+road with the bow equipped, look for the leather arrow case. A short press on the
 erase prompt cannot substitute for the required two-second hold.
 
 ## Repeat before release

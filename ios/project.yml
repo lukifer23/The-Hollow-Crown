@@ -46,6 +46,7 @@ targets:
       - path: Rendering/DFMapPanels.c
       - path: Rendering/DFWardrobe.c
       - path: Rendering/DFBook.c
+      - path: Rendering/DFCloth.c
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"
     settings:

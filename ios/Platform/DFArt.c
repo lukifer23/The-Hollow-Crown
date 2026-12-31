@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-const unsigned char *groundSurface, *craftSurface, *ridgeSurface, *cloudSurface;
+const unsigned char *groundSurface, *craftSurface, *yarnSurface, *ridgeSurface, *cloudSurface;
 const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
     *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
@@ -31,7 +31,7 @@ typedef struct {
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
     B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
-    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
+    B(ground, groundSurface), B(craft, craftSurface), B(yarn, yarnSurface), B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -104,6 +104,7 @@ int artLoad(const char *dir) {
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
             (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
+            (b->slot == &yarnSurface && want != DF_YARN_EDGE * DF_YARN_EDGE * 2) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
             (b->slot == &windowView && want != dfASTCBytes(DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
                                                           DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4)) ||

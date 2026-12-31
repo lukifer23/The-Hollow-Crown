@@ -25,7 +25,8 @@ Keep all code, validation and release notes on `ios/duo`.
    Pause, settings, notice boards and charts now adapt to the safe width.
    The higher-density chart and fitting room use compressed Metal textures.
    Character creation and the five book tabs have 44-point touch checks.
-   Continue with character movement, trading, supplies and combat guides.
+   High and Ultra now animate cloth and preserve the earned markings on
+   all 20 outfits. Continue with trading, supplies and combat guides.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

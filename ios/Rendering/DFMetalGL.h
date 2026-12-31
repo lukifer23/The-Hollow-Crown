@@ -24,6 +24,9 @@ void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
 int dfMetalPrepareSky(int quality);
 int dfMetalDrawSky(void);
+// Standard 16-byte positions and paint, followed on the GPU by signed
+// pattern coordinates in units of 1/8192 m. Reuse the shadow geometry.
+void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count);
 // Allocates the Metal device, command queue, shader library and the 640x480
 // default surface. Returns 1 on success; on failure dfGLLastError() explains.
 int dfGLInit(void);

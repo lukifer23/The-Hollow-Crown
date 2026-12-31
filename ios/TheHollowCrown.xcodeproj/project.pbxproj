@@ -591,6 +591,7 @@
 		E7F5D2B3436D2F66B3D6381D /* libDawnforge.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D5E46D184F20196D1A6CAE37 /* libDawnforge.a */; };
 		E8316318F0803C76283DFEF2 /* contents.c in Sources */ = {isa = PBXBuildFile; fileRef = EB951D6D204953845C7BD7F2 /* contents.c */; };
 		E86AB10D8056E69A87E914F1 /* turnpanel.c in Sources */ = {isa = PBXBuildFile; fileRef = 96949BA8A1340F741CC567EF /* turnpanel.c */; };
+		E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */ = {isa = PBXBuildFile; fileRef = 0F20DF170E98EA9D50649BB6 /* DFCloth.c */; };
 		E8D00A40455D9DC7CBBB6128 /* eyelet.c in Sources */ = {isa = PBXBuildFile; fileRef = 91ABBF554C749A510A9900DA /* eyelet.c */; };
 		E98FEA53F0EE06677FCBBC0A /* lidwork.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF9B335B940D3C7816F5C14 /* lidwork.c */; };
 		E99220E15808EA4D8DDA76D0 /* starprint.c in Sources */ = {isa = PBXBuildFile; fileRef = DFB9536380C5ED67909B4DB6 /* starprint.c */; };
@@ -708,6 +709,7 @@
 		0EC5CFAF29186434B058F16B /* footbridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = footbridge.c; sourceTree = "<group>"; };
 		0ED82E0F4505D3DD27AC4D00 /* changes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = changes.c; sourceTree = "<group>"; };
 		0F1D19BD0F557E8A54A4DAFF /* conversations.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = conversations.c; sourceTree = "<group>"; };
+		0F20DF170E98EA9D50649BB6 /* DFCloth.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFCloth.c; sourceTree = "<group>"; };
 		0FE71B12BBA7DE6AE2DBA1DF /* debt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = debt.c; sourceTree = "<group>"; };
 		10087793E284525C9B0DF82F /* garland.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = garland.c; sourceTree = "<group>"; };
 		12FFF071BED00C223B4D7D88 /* thursday.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = thursday.c; sourceTree = "<group>"; };
@@ -1745,6 +1747,7 @@
 			children = (
 				5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */,
 				AD0B4A17801152CA25344E76 /* DFBook.c */,
+				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
 				49E87B075353762C2667D77A /* DFMapPanels.c */,
 				902F1C7996A175D432EAF75C /* DFMeadow.c */,
@@ -2265,6 +2268,7 @@
 				2E5AD0CACD5132E88CF26112 /* DFArt.c in Sources */,
 				2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */,
 				B397F217F6D3EFDE2274D468 /* DFBook.c in Sources */,
+				E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */,
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,
 				63BDC7BEA742A5A2DFF38121 /* DFMapPanels.c in Sources */,

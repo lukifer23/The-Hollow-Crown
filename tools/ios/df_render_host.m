@@ -26,7 +26,9 @@ static const char *directory, *selection;
 static FILE *report;
 static bool shots, audit, checkedPlaces;
 static size_t peakMetal;
-static int repetitions;
+static int repetitions, repeatCheck, fixedPictures;
+enum { SettleFrames = 40, BenchWarmup = 10 };
+static unsigned char *baseline;
 static double elapsedMilliseconds(void) {
     struct timespec stamp;
     clock_gettime(CLOCK_MONOTONIC,&stamp);
@@ -460,18 +462,40 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     fprintf(report,"F\t%d\t%d\t%d\t%d\t%d\t%s\n",tick,g->page,g->p.area,g->row,dfNavContext(g),name);
     // Warm the scene and all cache rows before measuring a fixed, named
     // view. Report CPU submission, full wall and Metal timestamps separately.
-    int passes = save ? 10 + repetitions : 1;
+    int passes = save ? BenchWarmup + repetitions : 1;
+    size_t variants = 0, changedBytes = 0, worst = 0;
+    int maxChange = 0, changedX = -1, changedY = -1;
     for (int i=1; i<=passes; i++) @autoreleasepool {
         appleDisplay.trace = i == passes ? report : NULL;
-        double begin = i>10 ? elapsedMilliseconds() : 0;
+        double begin = i>BenchWarmup ? elapsedMilliseconds() : 0;
         if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
-        double encoded = i>10 ? elapsedMilliseconds() : 0;
+        double encoded = i>BenchWarmup ? elapsedMilliseconds() : 0;
         dfGLDrain();
-        if (i > 10) {
+        if (i > BenchWarmup) {
             double end = elapsedMilliseconds();
             DFMetalMetrics sample = dfMetalMetrics();
             fprintf(report,"P\t%d\t%.4f\t%.4f\t%.4f\t%u\n",
-                    i-10,encoded-begin,end-begin,sample.gpuMs,sample.allocatedKiB);
+                    i-BenchWarmup,encoded-begin,end-begin,sample.gpuMs,sample.allocatedKiB);
+        }
+        if (repeatCheck && save && i>=SettleFrames) {
+            size_t size = (size_t)width*height*4;
+            if (!dfMetalReadBGRA(pixels,width,height)) return false;
+            if (i==SettleFrames) memcpy(baseline,pixels,size);
+            else if (memcmp(pixels,baseline,size)) {
+                size_t changed = 0;
+                for (size_t j=0; j<size; ++j) {
+                    int diff = abs((int)pixels[j]-baseline[j]);
+                    if (diff) ++changed;
+                    if (diff>maxChange) {
+                        maxChange = diff;
+                        changedX = j/4%width;
+                        changedY = j/4/width;
+                    }
+                }
+                changedBytes += changed;
+                if (changed>worst) worst = changed;
+                variants++;
+            }
         }
         size_t metal = dfMetalMetrics().allocatedKiB;
         if (metal > peakMetal) peakMetal = metal;
@@ -480,6 +504,12 @@ static bool show(Game *g, int tick, const char *name, bool save) {
                     name,tick,g->page,metal);
             return false;
         }
+    }
+    if (save && repeatCheck) {
+        fixedPictures++;
+        fprintf(stderr,"Same tick %d %s, %zu/%d changed frames, %zu differing channels total, max %zu/frame, peak delta %d at %d %d\n",
+                tick,name,variants,passes-SettleFrames,changedBytes,worst,maxChange,changedX,changedY);
+        if (variants) return false;
     }
     appleDisplay.trace = NULL;
     int tested = 0, holds = 0;
@@ -800,6 +830,8 @@ int main(int argc, char **argv) {
         if (width<480 || width>4096 || height<270 || height>3072 ||
             quality < -1 || quality>3 || (!shots && !audit)) return 2;
         if (shots && !(pixels = malloc((size_t)width*height*4))) return 2;
+        repeatCheck = getenv("REVIEW_STABILITY")!=NULL;
+        if (repeatCheck && (repetitions<=SettleFrames-BenchWarmup || !(baseline = malloc((size_t)width*height*4)))) return 2;
         int rc = 0;
         for (int i=5; i<argc && !rc; i+=6) @autoreleasepool {
             rc = journey(argv+i);
@@ -810,7 +842,12 @@ int main(int argc, char **argv) {
                 rc = 7;
             } else puts("PASS all required touch journeys");
         }
+        if (!rc && repeatCheck && !fixedPictures) {
+            fprintf(stderr,"No named views reached for the repeat test\n");
+            rc = 8;
+        }
         dfHostStop();
+        free(baseline);
         free(pixels);
         return rc;
     }

@@ -1,4 +1,7 @@
 #include "humanoid.h"
+#if defined(__APPLE__)
+#include "DFCloth.h"
+#endif
 
 enum { GRIP, TIP_UP, TIP_DOWN, CASE, STONE, BUCKLER };
 enum {
@@ -222,6 +225,9 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
     shorten(q, 1 - p->fold);
     drawModel(r, &quiver);
+#if defined(__APPLE__)
+    if (p->fineKit && !p->guard && appleDisplay.quality>=2) dfArrowCase(q,p,forged);
+#endif
     if (p->fisher && !p->guard)
         drawModel(r, &crest);
 }

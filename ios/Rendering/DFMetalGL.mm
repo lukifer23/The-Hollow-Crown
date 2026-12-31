@@ -48,7 +48,7 @@ static const char *const uniformNames[UN_COUNT] = {
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
-static id<MTLTexture> ground, craft, ridges, cloudbanks;
+static id<MTLTexture> ground, craft, yarn, ridges, cloudbanks;
 static id<MTLSamplerState> materialSampler;
 static id<MTLLibrary> library;
 static CAMetalLayer *displayLayer;
@@ -290,7 +290,9 @@ static bool loadMaterials(void) {
         return false;
     }
     return loadMaterial(ground,groundSurface,@"Trail gravel, meadow strokes and relief") &&
-           loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves");
+           loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves") &&
+           loadMaterial(yarn,yarnSurface,@"Herringbone and saddle leather",DF_YARN_EDGE,
+                        0,DF_YARN_EDGE,MTLPixelFormatRG8Unorm);
 }
 static void releaseAtmosphere() {
     [ridges release]; ridges = nil;
@@ -419,7 +421,7 @@ static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth;
 static bool layeredShadows;
-static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe, studioPipe;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe, particlePipe, studioPipe, fabricPipe;
 static const DFEffectBatch *effectBatch;
 
 static void releaseShadowMaps() {
@@ -683,12 +685,11 @@ static id<MTLSamplerState> samplerFor(Tex *t) {
 
 static unsigned alignUp(unsigned v, unsigned a) { return a <= 1 ? v : (v + a - 1) / a * a; }
 
-// Convert any GL pixel layout this engine uses into RGBA8 rows.
+// Expand the multi-channel paint sources into RGBA8 rows.
 static void convertToRGBA(uint8_t *dst, const uint8_t *src, int w, int h, GLenum fmt, GLenum type,
                           int align) {
     int bpp = fmt == GL_RGBA ? 4 : fmt == GL_RGB ? (type == GL_UNSIGNED_SHORT_5_6_5 ? 2 : 3)
-                                  : fmt == GL_ALPHA || fmt == GL_LUMINANCE ? 1
-                                                                          : 4;
+                                  : 4;
     unsigned rowBytes = alignUp((unsigned)(w * bpp), (unsigned)align);
     for (int y = 0; y < h; y++) {
         const uint8_t *s = src + (size_t)y * rowBytes;
@@ -708,12 +709,6 @@ static void convertToRGBA(uint8_t *dst, const uint8_t *src, int w, int h, GLenum
                 d[x * 4 + 1] = (uint8_t)((g * 255 + 31) / 63);
                 d[x * 4 + 2] = (uint8_t)((b * 255 + 15) / 31);
                 d[x * 4 + 3] = 255;
-            } else if ((fmt == GL_ALPHA || fmt == GL_LUMINANCE) && type == GL_UNSIGNED_BYTE) {
-                uint8_t a = s[x];
-                d[x * 4] = fmt == GL_LUMINANCE ? a : 0;
-                d[x * 4 + 1] = fmt == GL_LUMINANCE ? a : 0;
-                d[x * 4 + 2] = fmt == GL_LUMINANCE ? a : 0;
-                d[x * 4 + 3] = fmt == GL_LUMINANCE ? 255 : a;
             } else {
                 memset(d + x * 4, 0, 4);
             }
@@ -725,12 +720,12 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
                         const void *data) {
     if (!data || !t->tex)
         return;
-    if (fmt == GL_ALPHA) {
-        // All current single-channel sheets are immutable. Copy their
-        // native bytes directly. Small text benefits from prefiltered mips.
+    if (fmt == GL_ALPHA || fmt == GL_LUMINANCE) {
+        // The ground grain and type sheets are immutable R8 textures.
+        // The grain already has its own paint-authored mip chain.
         [t->tex replaceRegion:MTLRegionMake2D(x,y,w,h) mipmapLevel:level
                     withBytes:data bytesPerRow:alignUp(w,gUnpackAlign)];
-        if (!level && t->tex.mipmapLevelCount > 1) {
+        if (fmt == GL_ALPHA && !level && t->tex.mipmapLevelCount > 1) {
             endEncoder();
             auto blit = [command() blitCommandEncoder];
             [blit generateMipmapsForTexture:t->tex];
@@ -917,7 +912,7 @@ static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool 
     MTLTextureUsage usage = MTLTextureUsageShaderRead;
     if (scene) usage |= MTLTextureUsageRenderTarget;
     t->tex = makeTexture(w, h, scene ? MTLPixelFormatBGRA8Unorm :
-                         coverage ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm,
+                         (coverage || fmt == GL_LUMINANCE) ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm,
                          levels > 1, usage, levels);
     if (!t->tex) {
         fail("Could not allocate a %dx%d Metal texture",w,h);
@@ -1161,23 +1156,21 @@ static const char *fsNameOf(int kind) {
     switch (kind) {
     case K_WORLD: case K_WORLD_SNOW: return "tintF";
     case K_LEAVES: return "leavesF";
-    case K_SOIL: return "soilF";
-    case K_MEADOW: return "meadowF";
-    case K_SOIL_SNOW: return "soilSnowF";
-    case K_MEADOW_SNOW: return "meadowSnowF";
+    case K_SOIL: case K_SOIL_SNOW: return "soilF";
+    case K_MEADOW: case K_MEADOW_SNOW: return "meadowF";
     case K_FACES: return "facesF";
     case K_QUAD: return "quadF";
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ParticlePass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
-    const char *vn = pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
+    const char *vn = pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
+    const char *fn = pass == FabricPass ? "garmentF" : pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
                      pass == ParticlePass ? "particleF" : pass == StudioPass ? "studioF" :
                      pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
@@ -1547,7 +1540,7 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
 }
 
 static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCount,
-                         id<MTLBuffer> ib, size_t io, size_t icount) {
+                         id<MTLBuffer> ib, size_t io, size_t icount, bool fabric = false) {
     if (!enc)
         startEncoder(NO, NO, YES);
     if (!enc)
@@ -1555,7 +1548,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     Prog *p = &gProg[gUseProg];
     bool composite = compositePending && !gCurFbo && kind == K_QUAD && p->u.mode[1] > .5f;
     bool studio = kind==K_QUAD && p->u.mode[3]>.5f;
-    id<MTLRenderPipelineState> ps = composite ? compositePipe : studio ? studioPipe : p->pipes[gBlend != 0];
+    id<MTLRenderPipelineState> ps = fabric ? fabricPipe : composite ? compositePipe : studio ? studioPipe : p->pipes[gBlend != 0];
     if (!ps)
         return;
     metrics.draws++;
@@ -1571,7 +1564,8 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (kind == K_WORLD || kind == K_WORLD_SNOW || kind == K_LEAVES) {
         // Transparent particles use ordinary alpha, never material codes.
         u.mode[3] = lightingWorld && !gBlend ? frameLight.detail.x : 0;
-        [enc setFragmentTexture:craft atIndex:3];
+        if (fabric) [enc setVertexBuffer:vb offset:vo+vertexCount*16 atIndex:2];
+        [enc setFragmentTexture:fabric ? yarn : craft atIndex:3];
         [enc setFragmentSamplerState:materialSampler atIndex:3];
     }
     if (kind >= K_SOIL && kind <= K_MEADOW_SNOW) {
@@ -1699,6 +1693,22 @@ static void drawRange(int kind, uint32_t firstVertex, uint32_t vertexCount, cons
     }
     drawPrepared(kind, vb, vo, vertexCount, ib, io, indexCount);
 }
+void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count) {
+    if (!count) return;
+    if (!gUseProg || gProg[gUseProg].kind!=K_WORLD || gBlend || count%3) {
+        fail("Cloth must be submitted with opaque world geometry");
+        return;
+    }
+    size_t offset;
+    size_t points = (size_t)count*16, coords = (size_t)count*4;
+    id<MTLBuffer> vb = reserveBytes(points+coords,&offset);
+    if (!vb) return;
+    uint8_t *out = (uint8_t *)vb.contents+offset;
+    memcpy(out,corners,points);
+    memcpy(out+points,pattern,coords);
+    drawPrepared(K_WORLD,vb,offset,count,nil,0,0,true);
+}
+
 void glDrawArrays(GLenum mode, GLint first, GLsizei count) {
     if (!gUseProg || gUseProg >= MAX_PROG || !gProg[gUseProg].used || count <= 0)
         return;
@@ -1847,10 +1857,11 @@ int dfGLInit(void) {
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
     studioPipe = makePipeline(K_QUAD,0,StudioPass);
+    fabricPipe = makePipeline(K_WORLD,0,FabricPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
-    if (!shadowPipe || !compositePipe || !particlePipe || !studioPipe || !meadowPipe ||
+    if (!shadowPipe || !compositePipe || !particlePipe || !studioPipe || !fabricPipe || !meadowPipe ||
         !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
@@ -1898,6 +1909,7 @@ void dfGLShutdown(void) {
         }
     [ground release]; ground = nil;
     [craft release]; craft = nil;
+    [yarn release]; yarn = nil;
     releaseAtmosphere();
     [materialSampler release]; materialSampler = nil;
     if (defaultColor) [defaultColor release];
@@ -1912,6 +1924,7 @@ void dfGLShutdown(void) {
     [compositePipe release]; compositePipe = nil;
     [particlePipe release]; particlePipe = nil;
     [studioPipe release]; studioPipe = nil;
+    [fabricPipe release]; fabricPipe = nil;
     [skyPipe release]; skyPipe = nil;
     [meadowPipe release]; meadowPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;

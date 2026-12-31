@@ -6,6 +6,9 @@
 #include "manners.h"
 #include "dungeon.h"
 #include "joinery.h"
+#if defined(__APPLE__)
+#include "DFCloth.h"
+#endif
 
 enum Material {
     WOOL,
@@ -477,10 +480,14 @@ void visitor(const Game *g, int id, V feet, float home, float reach, bool seated
 
 // Rest coordinates follow the same top fold as livery.cloak. Attach both
 // halves to CAPE so the central seam stays closed during jumps and turns.
+#if defined(__APPLE__)
+static void patchwork(const Save *p, const DFDrape *cloth) {
+#else
 static V patchPoint(const Joint *cape, float x, float y, float seam) {
     return transform(cape, (V){x, y, -.317f + (y - 1.014f) * .2395f - seam});
 }
 static void patchwork(const Joint *cape, const Save *p) {
+#endif
     int i = 0;
     for (int r = 0; r < 4; r++) {
         int width = r == 1 || r == 2 ? 5 : 4;
@@ -492,10 +499,14 @@ static void patchwork(const Joint *cape, const Save *p) {
             bool dawn = patchSide(p, i);
             Color high = !known ? 0x689999 : dawn ? 0xffed87 : 0x83fbe5;
             Color low = !known ? 0x364466 : dawn ? 0xf76b35 : 0x3878e9;
+#if defined(__APPLE__)
+            dfSewDiamond(cloth,x,y,half,high,low);
+#else
             V a = patchPoint(cape, x - half, y, .01f), b = patchPoint(cape, x, y + .05f, .01f),
               d = patchPoint(cape, x + half, y, .01f), e = patchPoint(cape, x, y - .05f, .01f);
             tri(a, b, d, high);
             tri(a, d, e, low);
+#endif
         }
     }
 }
@@ -1195,16 +1206,38 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         expression(g, r.pose + NECK, playerLook.skin, keeper ? VESKA : engineer ? MALKA : -1, g->p.features);
     if (g->p.weapon)
         drawModel(&r, detailed ? &wristFine : &wristField);
+#if defined(__APPLE__)
+    const Model *coatMesh = outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle;
+    DFDrape cloth = dfDrape(&r,&p,guestFar ? 0 : appleDisplay.quality);
+    if (outfit && outfit->id==PATCHWORK) {
+        cloth.panel = coatMesh;
+        cloth.rig = &r;
+        cloth.fabric = FABRIC;
+        cloth.piping = PIPING;
+        cloth.stitch = IVORY;
+    }
+    if (guestFar<2) dfDrawCloth(&r,coatMesh,&cloth);
+#else
     if (guestFar < 2)
         drawModel(&r, outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle);
+#endif
     if (!outfit && !guestFar) {
         static const Model *const signs[] = {&dawnSign, &firSign,   &swiftSign,
                                              &reedSign, &hatchSign, &kettleSign};
         _Static_assert(COUNT(signs) == CLOAK_SIGNS, "cloak signs");
+#if defined(__APPLE__)
+        dfDrawCloth(&r,signs[t.sign],&cloth);
+#else
         drawModel(&r, signs[t.sign]);
+#endif
     }
-    if (outfit && outfit->id == PATCHWORK && guestFar < 2)
+    if (outfit && outfit->id == PATCHWORK && guestFar < 2) {
+#if defined(__APPLE__)
+        patchwork(&g->p,&cloth);
+#else
         patchwork(r.pose + CAPE, &g->p);
+#endif
+    }
     static const Model *const cuts[] = {&ribbonKnot,  &windcut,    &hillHood,  &longWave,
                                         &doublePlait, &cloudCurls, &stormCrest};
     _Static_assert(COUNT(cuts) == HAIRCUTS, "traveler haircuts");

@@ -529,3 +529,29 @@ All 542 shared ticks agreed on raw BGRA, view, plants, terrain uploads,
 total triangles and shadow triangles. No adjacent RGB frame repeated in
 either cadence. No tick uploaded two terrain patches. This is an offline
 correctness test, independent of the time it takes the phone to draw them.
+
+## 2026-12-31 UTC · fabric and texture stability
+
+* The previous fitting room and book update passed all four Duo UIKit
+  journeys in 296.891 seconds. The compact phone had already covered the
+  book in a separate run. Both runs used the simulator.
+* The host renders all 20 wardrobe entries at all four presets. The
+  largest moving batches in the latest pass had 3,189 triangles on High
+  and 6,525 on Ultra. Inspecting outfits did not change the saved player
+  except for 81 ticks of reading time, including the fractional remainder.
+* The Ultra Metal replay at 812 × 558 with the new fabric completed
+  7,062,930 ticks on 176 routes with 16,410 verified markers. It audited
+  129,815 views on 130 pages, 1,390,970 strings and 818,908 targets.
+  The strict checks passed with 415,843 action probes including 8,079
+  press and release cases. Tracked peak Metal allocation was 118,272 KiB.
+  This run preceded the change to texture filtering.
+* At tick 762 on the west road, repeated frames occasionally changed
+  seven channel values by one at the gate. Using the same texture data
+  with explicit in-pixel gradients fixed the repeat case. After extending
+  the change to the adjoining trees and buildings, six runs in two groups
+  of three concurrent hosts at 864 × 594 compared 11,820 frames without a
+  single changed BGRA byte. See the [repeat test](BUILD.md).
+* The final filtered shader passed the 60 and 120 Hz motion comparison
+  on all 542 shared ticks. All 1,626 frames advanced without adjacent
+  RGB repeats. The Release build launched on the Duo simulator with Scout
+  selected. The generic unsigned device Release build also compiled.

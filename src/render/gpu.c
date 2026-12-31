@@ -4,6 +4,7 @@
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
 #include "DFMeadow.h"
+#include "DFCloth.h"
 #include "DFCharts.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
@@ -1583,6 +1584,7 @@ bool frame(Game *g) {
     clearStills();
 #if defined(__APPLE__)
     dfFXClear();
+    dfClothClear();
     appleMannersSample(g);
 #endif
     Uint64 start = SDL_GetPerformanceCounter();
@@ -1669,6 +1671,13 @@ bool frame(Game *g) {
         crowd(opaque);
     else
         batch(0, opaque);
+#if defined(__APPLE__)
+    int fabric = dfClothSubmit();
+    if (fabric) {
+        stats.tris += fabric;
+        ++stats.calls;
+    }
+#endif
     stats.movingTris = stats.tris - before;
     drawStills();
     nearLight = false;

@@ -14,7 +14,31 @@ struct WSIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; float2
 struct QIn { float4 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
 struct WOut { float4 position [[position]]; float4 tint; float4 coord; };
 struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
-struct SnowEarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
+struct EarthFrag {
+    float4 position [[position]];
+    float4 tint, haze;
+    interpolant<float2,interpolation::perspective> uv;
+};
+struct Footprint {
+    float2 uv, x, y;
+};
+// Measure both axes within this pixel. At the edge of a foreshortened
+// triangle a neighbouring lane can be outside the visible face. Using
+// symmetric quarter-pixel offsets keeps the mip and anisotropy choices
+// local, including where the horizon runs behind fences and branches.
+template<class T>
+static inline T spanAcross(interpolant<T,interpolation::perspective> value,float2 offset) {
+    return 2.*(value.interpolate_at_offset(offset)-value.interpolate_at_offset(-offset));
+}
+static inline Footprint footprint(EarthFrag in) {
+    return {in.uv.interpolate_at_center(),spanAcross(in.uv,float2(.25,0)),spanAcross(in.uv,float2(0,.25))};
+}
+using Pattern = interpolant<float4,interpolation::perspective>;
+struct CraftFrag { float4 position [[position]]; float4 tint; Pattern coord; };
+struct LeafFrag { float4 position [[position]]; float4 tint; float2 cover; Pattern coord; };
+static inline float2 grainDirection(float2 p) {
+    return float2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*1.73;
+}
 struct LOut { float4 position [[position]]; float4 tint; float2 cover; float4 coord; };
 struct FOut { float4 position [[position]]; float2 printed; float3 light; float3 skin; float4 haze; };
 struct QOut {
@@ -98,25 +122,30 @@ static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     return float4(q,0,density*(snow ? 1.0-u.frost.a*.76 : 1.0));
 }
 
-static inline float4 craftColor(float4 tint, float4 coord, texture2d<half> craft, sampler tile) {
+static inline float4 craftColor(float4 tint, Pattern pattern, texture2d<half> craft, sampler tile) {
+    float4 coord = pattern.interpolate_at_center();
     if (coord.w <= 0.0) return tint;
+    float3 dx = spanAcross(pattern,float2(.25,0)).xyz;
+    float3 dy = spanAcross(pattern,float2(0,.25)).xyz;
     int tag = int(tint.a*255.0+.5);
     half3 ink;
     if (tag >= DFLeaves && tag <= DFFirSnow) {
-        float3 n = cross(dfdx(coord.xyz),dfdy(coord.xyz));
+        float3 n = cross(dx,dy);
         float3 weight = n*n;
         weight *= weight;
         weight /= max(1.e-32f, dot(weight,float3(1)));
-        float2 side = coord.zy*float2(1,-1), front = coord.xy*float2(1,-1);
-        half4 value = craft.sample(tile,side)*half(weight.x) +
-                      craft.sample(tile,coord.xz)*half(weight.y) +
-                      craft.sample(tile,front)*half(weight.z) - half(128.0/255.0);
+        float2 flip = float2(1,-1);
+        half4 side = craft.sample(tile,coord.zy*flip,gradient2d(dx.zy*flip,dy.zy*flip));
+        half4 top = craft.sample(tile,coord.xz,gradient2d(dx.xz,dy.xz));
+        half4 front = craft.sample(tile,coord.xy*flip,gradient2d(dx.xy*flip,dy.xy*flip));
+        half4 value = side*half(weight.x)+top*half(weight.y)+front*half(weight.z)-half(128.0/255.0);
         ink = (value.a-.012h)*half3(1.37h,1.19h,.72h) + value.g*.17h;
     } else {
-        half4 value = craft.sample(tile,coord.xy) - half(128.0/255.0);
+        half4 value = craft.sample(tile,coord.xy,gradient2d(dx.xy,dy.xy)) - half(128.0/255.0);
         if (tag == DFRug) {
             float2 threads = coord.xy*float2(29,36);
-            float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,fwidth(threads)));
+            float2 pitch = (abs(dx.xy)+abs(dy.xy))*float2(29,36);
+            float2 wave = sin(6.283185f*threads)*(1-smoothstep(.18f,.48f,pitch));
             ink = half3(.055h*half(wave.x+wave.y)+value.g*.95h);
         } else if (tag == DFFloor || tag == DFPost || tag == DFBeam)
             ink = value.r*half3(1.28h,1.09h,.86h);
@@ -137,9 +166,32 @@ vertex WOut worldV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     o.tint = float4(mix(dfLit(in.color, u), u.fog.rgb, v), in.color.a);
     return o;
 }
-fragment float4 tintF(WOut in [[stage_in]],texture2d<half> craft [[texture(3)]],
+fragment float4 tintF(CraftFrag in [[stage_in]],texture2d<half> craft [[texture(3)]],
                       sampler tile [[sampler(3)]]) {
     return craftColor(in.tint,in.coord,craft,tile);
+}
+
+// Displacement and shadowing use the posed positions. Yarn coordinates
+// come from the original pattern and follow each hinge and fold.
+vertex WOut garmentV(WIn in [[stage_in]], constant U &u [[buffer(1)]],
+                     const device short2 *pattern [[buffer(2)]], uint i [[vertex_id]]) {
+    WOut o;
+    float fog;
+    o.position = dfPlace(in.pos,u,fog);
+    o.tint = float4(mix(dfLit(in.color,u),u.fog.rgb,fog),in.color.a);
+    float2 bind = float2(pattern[i])*(1.0/8192.0);
+    o.coord = float4(bind/.32,1-fog,0);
+    return o;
+}
+fragment half4 garmentF(CraftFrag in [[stage_in]], texture2d<half> threadMap [[texture(3)]],
+                        sampler tile [[sampler(3)]]) {
+    float4 coord = in.coord.interpolate_at_center();
+    float2 dx = spanAcross(in.coord,float2(.25,0)).xy;
+    float2 dy = spanAcross(in.coord,float2(0,.25)).xy;
+    half2 fiber = threadMap.sample(tile,coord.xy,gradient2d(dx,dy)).rg-half2(.5h);
+    int tag = int(in.tint.a*255+.5);
+    half ink = tag==DFCloth ? .53h*fiber.r : tag==DFHide ? .62h*fiber.g : 0.h;
+    return half4(half3(in.tint.rgb)*(1.h+ink*half(coord.z)),half(in.tint.a));
 }
 
 vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
@@ -167,7 +219,7 @@ static inline float pairP(float2 p) {
     float2 b = fmod(floor(p), 2.0);
     return abs(b.x - b.y) * 2.0 + b.y;
 }
-fragment float4 leavesF(LOut in [[stage_in]], constant U &u [[buffer(0)]],
+fragment float4 leavesF(LeafFrag in [[stage_in]], constant U &u [[buffer(0)]],
                         texture2d<half> craft [[texture(3)]], sampler tile [[sampler(3)]]) {
     float2 f = float2(in.position.x, u.fb.y - in.position.y);
     float visible = in.cover.x + clamp((abs(in.cover.y) - 0.703) * 1.68, 0.0, 1.9);
@@ -186,24 +238,25 @@ vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
 // The survey supplies landmarks, roads and the larger painted shapes.
 // Detail is locked to metres, independent of page size and camera. Keep
 // the water and distant haze smooth. Two scales break up visible repeats.
-static inline float4 groundColor(float3 paint, float4 haze, float2 uv, float invDepth,
+static inline float4 groundColor(float3 paint, float4 haze, Footprint area, float invDepth,
                                  texture2d<half> ground, sampler repeatSampler, constant U &u) {
     float3 base = mix(paint,haze.rgb,haze.a);
     if (u.mode.w <= 0.0) return float4(base,1);
     float depth = 1.0 / max(.001,invDepth);
     float reach = u.mode.w > 2.5 ? 31.0 : (u.mode.w > 1.5 ? 23.0 : 14.0);
     float blend = 1.0-smoothstep(.30*reach,reach,depth);
-    float2 metres = uv*128.0;
-    float2 p = metres*(1.0/6.0);
-    half4 maps = ground.sample(repeatSampler,p) - half(128.0/255.0);
+    float2 p = area.uv*(128./6.);
+    float2 dx = area.x*(128./6.), dy = area.y*(128./6.);
+    half4 maps = ground.sample(repeatSampler,p,gradient2d(dx,dy)) - half(128.0/255.0);
     float turf = smoothstep(-.023,.085,paint.g-paint.r) * smoothstep(.005,.095,paint.g-paint.b);
     float covered = 1.0-smoothstep(.01,.16,paint.b-paint.g);
     float2 key = u.mode.xy;
     half2 values = maps.rg;
     half2 slope = maps.ba;
     if (u.mode.w > 1.5) {
-        float2 q = float2(p.x*.8+p.y*.6, p.y*.8-p.x*.6);
-        half4 fine = ground.sample(repeatSampler,q*1.73+float2(.34,.79)) - half(128.0/255.0);
+        float2 q = grainDirection(p)+float2(.34,.79);
+        half4 fine = ground.sample(repeatSampler,q,gradient2d(grainDirection(dx),grainDirection(dy))) -
+                     half(128.0/255.0);
         values += fine.rg*.55h;
         slope += half2(.8h*fine.b-.6h*fine.a,.6h*fine.b+.8h*fine.a)*.38h;
     }
@@ -227,24 +280,27 @@ static inline float4 groundColor(float3 paint, float4 haze, float2 uv, float inv
     return float4(saturate(base*(1.0+variation*blend*covered)),code);
 }
 
-fragment float4 soilF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
+fragment float4 soilF(EarthFrag in [[stage_in]], texture2d<float> tex [[texture(0)]],
                       sampler smp [[sampler(0)]], texture2d<half> ground [[texture(3)]],
                         sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
+    Footprint area = footprint(in);
+    float3 c = tex.sample(smp,area.uv,gradient2d(area.x,area.y)).rgb * in.tint.rgb;
+    return groundColor(c,in.haze,area,in.position.w,ground,repeatSampler,u);
 }
-fragment float4 meadowF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
+fragment float4 meadowF(EarthFrag in [[stage_in]], texture2d<float> tex [[texture(0)]],
                         texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
                         sampler smp1 [[sampler(1)]], texture2d<half> ground [[texture(3)]],
                         sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
-    float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
+    Footprint area = footprint(in);
+    float3 c = tex.sample(smp,area.uv*u.survey.x+u.survey.yz,
+                          gradient2d(area.x*u.survey.x,area.y*u.survey.x)).rgb * in.tint.rgb;
+    float grit = detail.sample(smp1,area.uv*16.,gradient2d(area.x*16.,area.y*16.)).r;
     c *= 0.39 + grit * 0.83;
-    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
+    return groundColor(c,in.haze,area,in.position.w,ground,repeatSampler,u);
 }
 
-vertex SnowEarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    SnowEarthOut o; float v;
+vertex EarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
+    EarthOut o; float v;
     o.position = dfPlace(in.pos, u, v);
     o.uv = (in.pos.xz + float2(64.0, 40.0)) / 128.0;
     float a = 1.0 - (1.0 - u.frost.a) * (1.0 - v);
@@ -252,22 +308,6 @@ vertex SnowEarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]])
     o.tint = float4(dfLit(in.color, u) * u.sward.rgb, in.color.a);
     return o;
 }
-fragment float4 soilSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                          sampler smp [[sampler(0)]], texture2d<half> ground [[texture(3)]],
-                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
-}
-fragment float4 meadowSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                            texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
-                            sampler smp1 [[sampler(1)]], texture2d<half> ground [[texture(3)]],
-                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
-    float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
-    float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
-    c *= 0.39 + grit * 0.83;
-    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
-}
-
 vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     FOut o; float v;
     o.position = dfPlace(in.pos, u, v);

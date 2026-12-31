@@ -263,3 +263,27 @@ all 176 routes was 110,672 KiB with the two compressed textures. The previous
 wide run used 112,192 KiB. The new charts leave about 1.5 MiB more headroom
 in this workload despite the increase in source resolution. Other changes
 between the runs included larger People and Places rows.
+
+## Fabric, quiver and in-pixel terrain filtering
+
+Ten matched views cover the forge, village, rain, road, combat and
+fishing. The earlier pass used 100 samples per view. The new pass used
+130, both after ten warm frames. Values below come from the Mac. The
+slowest median and 95th percentile are maxima across the ten views.
+Differences of a few hundredths of a millisecond vary between runs.
+
+| Preset and pass | Slowest median GPU ms | Highest GPU p95 ms | Peak tracked KiB |
+|---|---:|---:|---:|
+| High before | 1.420 | 2.185 | 142,048 |
+| High after | 1.391 | 1.974 | 142,688 |
+| Ultra before | 1.826 | 2.874 | 153,888 |
+| Ultra after | 1.816 | 2.402 | 154,528 |
+
+On the west road at 2034 × 1398, the cloth and leather add 784
+triangles, one draw and 48,432 uploaded bytes. Median GPU time there
+changed from 1.160 to 1.181 ms. Ultra renders 2288 × 1573 internally.
+It adds 2,200 triangles and 133,392 uploaded bytes in that scene. Its
+median GPU time changed from 1.478 to 1.512 ms. Both presets add
+640 KiB of tracked Metal allocation at peak. The bounded CPU scratch
+arrays hold another 480 KiB. Measure sustained device power and motion
+before considering Ultra as a default.

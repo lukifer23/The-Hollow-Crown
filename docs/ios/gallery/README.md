@@ -182,3 +182,13 @@ two rows show the companion book and a name change in the test copy.
 | [![Skills](sim-compact-skills.jpg)](sim-compact-skills.jpg) | [![Outfits](sim-compact-outfit-preview.jpg)](sim-compact-outfit-preview.jpg) |
 | [![Scrolled wardrobe](sim-compact-outfits-after-drag.jpg)](sim-compact-outfits-after-drag.jpg) | [![Quilt](sim-compact-quilt.jpg)](sim-compact-quilt.jpg) |
 | [![Friends](sim-compact-companions.jpg)](sim-compact-companions.jpg) | [![Notes](sim-compact-companion-notes.jpg)](sim-compact-companion-notes.jpg) |
+
+## Cloth in motion
+
+The road image shows the Ash bow case, stitched bands, arrow feathers
+and the moving cloak at High. The Ultra preview shows all 18 story
+diamonds on Patchwork. Both are offscreen Metal captures on the Mac.
+
+| West road | Fitting room |
+|---|---|
+| [![Ash bow and quiver](metal-ash-quiver.jpg)](metal-ash-quiver.jpg) | [![Patchwork](metal-patchwork.jpg)](metal-patchwork.jpg) |
