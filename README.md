@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.111 · A Place Someone Lives.** Whose boots are those? You can tell now. Get to Brim’s early, before the bread boats go. [Pictures](docs/gallery/lived-in.md) · [Release notes](docs/archive/releases/1.111.md)
+
 **1.110 · A Second Pair of Eyes.** Walk into the Sugar Mouse. You’ll see Dilly before you see the back of your own head. [Before and after](docs/gallery/another-look.md) · [Release notes](docs/archive/releases/1.110.md)
 
 **1.109 · Finding the Way Home.** Been away? Press **Start** and then **R2**. It’s all there, and so is the note that got you into this. [Pictures](docs/gallery/wayhome.md) · [Release notes](docs/archive/releases/1.109.md)
