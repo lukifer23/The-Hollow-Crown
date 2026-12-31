@@ -612,6 +612,7 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     const DFRoomShade &field=env->roomShade;
     floorField=env->quality>0 ? field.texture : 0;
     metrics.floorBytes=floorField ? field.bytes : 0;
+    frameLight.grade={};
     frameLight.floorField={field.scaleX,field.scaleZ,floorField ? .41f : 0.f,0};
     const float s = sinf(env->yaw), c = cosf(env->yaw);
     const float sp = sinf(env->pitch), cp = cosf(env->pitch);
@@ -662,6 +663,8 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
         }
         key={hall->keyX,1.f,hall->keyZ};
         frameLight.chamber={hall->temperature,hall->haze,0,0};
+        auto g=hall->grade;
+        frameLight.grade={g.dx,g.dz,g.bias,g.top};
         unsigned ink=hall->air;
         frameLight.air=simd_float4{float(ink>>16),float((ink>>8)&255),float(ink&255),0}/255.f;
     }

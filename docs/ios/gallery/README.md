@@ -624,3 +624,15 @@ host at 120 Hz. The host checks all nine positions.
 | Open | Halfway | Closed |
 |---|---|---|
 | [![Open](metal-blink-open.jpg)](metal-blink-open.jpg) | [![Halfway](metal-blink-mid.jpg)](metal-blink-mid.jpg) | [![Closed](metal-blink-shut.jpg)](metal-blink-shut.jpg) |
+
+## Slopes and surface finishes
+
+Direct Metal captures at the first controllable moment on High. The
+landing is four metres above the bottom of Rain Stair. The view at
+the press shows the weave continuing from the flat run onto the ramp.
+
+| Rain Stair | Hall of the Last Watch |
+|---|---|
+| [![Top landing](metal-stair-landing.jpg)](metal-stair-landing.jpg) | [![Red pillars in the floor](metal-watch-floor.jpg)](metal-watch-floor.jpg) |
+| **The Night Printer** | **The Tide Caves** |
+| [![Woven runner](metal-press-ribbon.jpg)](metal-press-ribbon.jpg) | [![Reflections on slate](metal-tide-floor.jpg)](metal-tide-floor.jpg) |

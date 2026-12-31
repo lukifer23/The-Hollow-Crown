@@ -1502,3 +1502,31 @@ It verifies direction, maximum step, camera angle and save bytes. The
 atlas now has 5,091,840 bytes including four mip levels. Rebuilding the
 console sheet gave the same SHA-256 before and after the iOS change
 (`c3b4a5de39b6fd55dd8caab44b7ee8f1a68ca7409bd4a4f2ec0bd4e9914b7e37`).
+
+## 2026-12-31 — Polished stone, boards and raised floors
+
+The signed build and all 122 High and Ultra arrivals passed. At High,
+ten additional reads per settled frame gave 1,220 identical comparisons.
+In 24 alternate-hour checks the light moved in all six glazed rooms.
+The first reflection-only comparison at Balanced left all 26 matched
+rooms byte-identical in RGB. The later ramp fix also affects Balanced.
+
+Compared with the High captures before the floor pass, 121 entry
+views changed. The island at Um stayed matte. Of the changed pixels,
+6,684,862 differed by six or more levels in at least one RGB channel.
+No channel in the upper fifth of the images changed by two or more.
+The host checked the six grades against collision heights, including
+both landings. The camera and controls used the same grip throughout.
+
+```sh
+export REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_SCALE=3
+export REVIEW_INSETS=279,0,0,60 REVIEW_QUALITY=2 REVIEW_BENCH=40
+export REVIEW_STABILITY=1 REVIEW_SUNLIGHT=1 REVIEW_DIR=build/polished
+MTL_DEBUG_LAYER=1 tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py "$REVIEW_DIR" --quality 2 --all --fields --sunlight
+```
+
+For an A/B comparison, capture the same arrivals on `232619af` in
+a separate directory. Add `--reference build/before --pixels floor`
+to the analysis command. Use `--pixels exact` when identical output
+is expected. The tool rejects mismatched routes, ticks or dimensions.

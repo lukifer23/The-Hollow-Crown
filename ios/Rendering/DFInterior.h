@@ -14,11 +14,20 @@ typedef struct {
     float x,z,base,radius,height,arch;
     unsigned color[3]; // Colored glass repeats a three-color pattern. Plain glass uses the first entry.
 } DFArch;
+// Relative floor height in the room coordinates. Low and high
+// landings are horizontal and the plane between them has this grade.
+typedef struct { float dx,dz,bias,top; } DFFloorGrade;
+static inline float dfFloorHeight(DFFloorGrade g,float x,float z) {
+    float y=x*g.dx+z*g.dz+g.bias;
+    return y<0 ? 0 : y>g.top ? g.top : y;
+}
+
 typedef struct {
     int active, area, windows, lamps, textured;
     float tx,tz,roof,extent;
     float keyX,keyZ,temperature,haze;
     unsigned air;
+    DFFloorGrade grade;
     DFArch glass[DFPaneLimit];
 } DFInterior;
 

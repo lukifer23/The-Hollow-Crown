@@ -112,6 +112,9 @@ void nightPress(void) {
     tympan();
     printBench();
     ribbonBook();
+#if defined(__APPLE__)
+    int ribbons=nv;
+#endif
     // The three ribbons meet at the paper feed. Stitches end exactly
     // where the tiled approach breaks over the step.
     for (int j = -1; j <= 1; j++) {
@@ -130,6 +133,9 @@ void nightPress(void) {
             rune(k % 2 ? RUNE_STAR : RUNE_MOON, (V){j * 1.25f, .052f, k * 2 - 11.3f}, .225f, false,
                  PAPER);
     }
+#if defined(__APPLE__)
+    appleMaterial(ribbons,DFRug);
+#endif
     // Loom at the east wall. Broad swathes of blue ribbon fan down
     // through overhead bobbins to a feeding drum.
     for (int j = -1; j <= 1; j += 2) {

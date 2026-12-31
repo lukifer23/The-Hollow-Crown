@@ -46,6 +46,9 @@ Keep all code, validation and release notes on `ios/duo`.
    the 176 journeys. The interior check captures 122 distinct first
    playable views. Check the soft floor shading around chair legs and
    columns at Balanced through Ultra, including after room eviction.
+   The six raised rooms now follow their actual ramps. Check the
+   reflected lamps on slate, wood and marble in motion on the phone
+   at High and Ultra, especially when descending Rain Stair.
    The clock now drives reflected light as well as the shadow projection
    in glazed halls. Compare the sky behind the West Window and light
    beneath the galley portholes on the cover after the next install.

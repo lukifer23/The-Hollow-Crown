@@ -30,16 +30,38 @@ static int clip(V *dst,const V *src,int n,float height,int up) {
     return k;
 }
 
-static void stamp(const Vertex *v,int w,int h,float sx,float sz) {
-    // Keep floorboards, carpets, inlaid puzzle diagrams and ceilings
-    // out of the field. Higher surfaces occlude a smaller solid angle.
+// Split at the two ends of a ramp before subtracting floor height.
+// A long wall or bench can extend across a bend. Subtracting height
+// only at its corners would project a false step onto the landing.
+static int split(V *out,const V *p,int n,DFFloorGrade grade,float y,float side) {
+    if (!n) return 0;
+    V a=p[n-1];
+    float d=(a.x*grade.dx+a.z*grade.dz+grade.bias-y)*side;
+    int count=0;
+    for (int i=0;i<n;++i) {
+        V b=p[i];
+        float e=(b.x*grade.dx+b.z*grade.dz+grade.bias-y)*side;
+        if ((d<0 && e>0) || (e<0 && d>0)) {
+            float f=d/(d-e);
+            out[count++]=(V){a.x+f*(b.x-a.x),a.y+f*(b.y-a.y),a.z+f*(b.z-a.z)};
+        }
+        if (e>=0) out[count++]=b;
+        a=b;
+        d=e;
+    }
+    return count;
+}
+
+static void stamp(const V *v,int count,int w,int h,float sx,float sz,DFFloorGrade grade) {
+    // A triangle split by two slope breaks and two height planes
+    // has at most seven corners. Keep carpets and diagrams below
+    // the sill. Higher surfaces occlude a smaller solid angle.
     const float sill=.083f, high=1.72f;
-    if (!v->a || !v[1].a || !v[2].a) return;
-    if (v->y<sill && v[1].y<sill && v[2].y<sill) return;
-    if (v->y>=high && v[1].y>=high && v[2].y>=high) return;
-    V p[6],q[6];
-    for (int j=0;j<3;++j) p[j]=(V){v[j].x*sx+.5f*w,v[j].y,v[j].z*sz+.5f*h};
-    int n=clip(q,p,3,sill,1);
+    V p[7],q[7];
+    if (count<3) return;
+    for (int j=0;j<count;++j)
+        p[j]=(V){v[j].x*sx+.5f*w,v[j].y-dfFloorHeight(grade,v[j].x,v[j].z),v[j].z*sz+.5f*h};
+    int n=clip(q,p,count,sill,1);
     n=clip(p,q,n,high,-1);
     if (!n) return;
     float top=p[0].z,bottom=p[0].z,low=p[0].y;
@@ -114,7 +136,29 @@ DFRoomShade dfBakeRoomShade(int area,int budget) {
     }
     float sx=w/spanX, sz=h/spanZ;
     memset(cover,0,w*h);
-    for (int i=0;i+2<nv;i+=3) stamp(verts+i,w,h,sx,sz);
+    const DFInterior *plan=dfInteriorInfo(area);
+    DFFloorGrade grade=plan ? plan->grade : (DFFloorGrade){0};
+    for (int i=0;i+2<nv;i+=3) {
+        const Vertex *v=verts+i;
+        if (!v->a || !v[1].a || !v[2].a) continue;
+        if (v->y<.083f && v[1].y<.083f && v[2].y<.083f) continue;
+        float high=grade.top+1.72f;
+        if (v->y>=high && v[1].y>=high && v[2].y>=high) continue;
+        V tri[3];
+        for (int j=0;j<3;++j) tri[j]=(V){v[j].x,v[j].y,v[j].z};
+        if (!grade.top) {
+            stamp(tri,3,w,h,sx,sz,grade);
+            continue;
+        }
+        V part[5],rise[4];
+        int count=split(part,tri,3,grade,0,-1);
+        stamp(part,count,w,h,sx,sz,grade);
+        count=split(part,tri,3,grade,grade.top,1);
+        stamp(part,count,w,h,sx,sz,grade);
+        count=split(rise,tri,3,grade,0,1);
+        count=split(part,rise,count,grade,grade.top,-1);
+        stamp(part,count,w,h,sx,sz,grade);
+    }
     integrate(w,h);
     int nx=(int)fmaxf(1,roundf(.146f*sx)), nz=(int)fmaxf(1,roundf(.146f*sz));
     int fx=(int)fmaxf(nx+1,roundf(.58f*sx)),fz=(int)fmaxf(nz+1,roundf(.58f*sz));

@@ -525,3 +525,21 @@ use existing palette space, with no additional draw call or texture.
 The fitting room records head-relative tip displacement for each
 style. In the still previews the three loose styles moved about
 10–14 mm and the other four stayed fixed.
+
+## Reflections and raised floors
+
+At 2034 × 1398 on the Mac Metal host the original 122 entry views at
+High used 1.498 ms median GPU time. With reflections and ramp-aware
+contact shading they took 1.804 ms across the same 2,928 warm frames.
+The 95th percentile went from 1.863 to 2.208 ms. Median CPU submission
+was 0.149 and 0.148 ms respectively, with peak Metal storage unchanged
+at 130.8 MiB. Shorter rays on wood and slate saved a median 0.025 ms
+per room across 26 rooms but lost visible detail. High keeps seven
+steps plus two refinements. Ultra can take ten steps.
+
+After assigning the loom ribbons to the woven material, the stability
+run with 4,880 warm frames, including GPU readbacks, reported a
+1.813 ms median and 2.725 ms p95. Ultra, measured separately across
+976 warm frames, used 2.321 ms median, 2.869 ms p95 and peaked at
+142.4 MiB. These are host timings. A sustained physical cover sample
+is still needed for the new lighting.

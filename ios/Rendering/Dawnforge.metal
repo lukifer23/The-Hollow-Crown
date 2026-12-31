@@ -954,6 +954,16 @@ static inline half3 edgeFilter(float2 uv, half3 center, texture2d<float> scene, 
     return mix(center,smooth,.61h);
 }
 
+// Convert a world-space offset to a homogeneous UV increment. Dividing
+// after adding it to (uv * distance) preserves perspective and the
+// off-centre lens in both grips.
+static inline float2 screenOffset(float3 delta, float dz, constant DFLighting &s) {
+    float3 lateral = delta-s.forward.xyz*dz;
+    float2 offset = float2(dot(lateral,s.right.xyz)/dot(s.right.xyz,s.right.xyz),
+                           dot(lateral,s.up.xyz)/dot(s.up.xyz,s.up.xyz));
+    return .5*(offset+dz);
+}
+
 // Sample the scene already rendered from this lens. The projection is
 // affine in camera space including an off-center lens. March a short ray
 // above the water and accept only a visible, close depth crossing. The
@@ -964,9 +974,7 @@ static inline float3 reflectedShore(float2 uv, float distance, float3 reflected,
     if (s.detail.x < 2.0 || distance >= 29.0 || reflected.y < .035) return sky;
     float3 ahead = normalize(cross(s.right.xyz,s.up.xyz));
     float dz = dot(reflected,ahead);
-    float3 lateral = reflected - s.forward.xyz * dz;
-    float2 projected = .5 * float2(dot(lateral,s.right.xyz) / dot(s.right.xyz,s.right.xyz),
-                                    dot(lateral,s.up.xyz) / dot(s.up.xyz,s.up.xyz)) + .5*dz;
+    float2 projected = screenOffset(reflected,dz,s);
     float stride = .067 + .027 * distance;
     float t = stride;
     bool ultra = s.detail.x >= 3.0;
@@ -1228,10 +1236,7 @@ static inline float localVisibility(float2 uv, float distance, float3 delta,
                                     float lightDepth, float radius,
                                     depth2d<float> depth, constant DFLighting &s) {
     float dz = lightDepth-distance;
-    float3 lateral = delta-s.forward.xyz*dz;
-    float2 endpoint = float2(dot(lateral,s.right.xyz)/dot(s.right.xyz,s.right.xyz),
-                             dot(lateral,s.up.xyz)/dot(s.up.xyz,s.up.xyz));
-    float2 step = .5*(endpoint+dz);
+    float2 step = screenOffset(delta,dz,s);
     int samples = s.detail.x>2 ? 4 : 2;
     float shade = 0.0;
     for (int j=1; j<=samples; ++j) {
@@ -1248,23 +1253,41 @@ static inline float localVisibility(float2 uv, float distance, float3 delta,
 }
 
 static inline float3 bounce(float3 color, float3 p, float3 normal, float2 uv,
-                            float distance, depth2d<float> depth, constant DFLighting &s) {
-    float3 energy = 0;
+                            float distance, depth2d<float> depth, constant DFLighting &s, float4 sheen) {
+    float3 energy = 0, shine = 0;
     for (int i=0; i<int(s.local.x); ++i) {
         DFLocalLight light = s.lights[i];
         float3 delta = light.center.xyz-p;
         float d2 = dot(delta,delta)+.0001;
         float relative = d2*light.center.w;
-        if (relative >= 1) continue;
+        bool polished = sheen.w > 0. && relative < 4.;
+        if (relative >= 1 && !polished) continue;
         float facing = saturate(dot(normal,delta)*rsqrt(d2));
-        float falloff = (1-relative)*(1-relative)/(1+5*relative);
+        float edge = saturate(1-relative);
+        float falloff = edge*edge/(1+5*relative);
         float exposure = (.125+.875*facing)*falloff;
-        if (s.detail.x>=2 && exposure>.012)
-            exposure *= localVisibility(uv,distance,delta,light.tint.w,
+        float gleam = 0;
+        if (polished && facing>0.) {
+            // The image of a lamp reaches beyond its pool of diffuse
+            // light. Share the blocker test with the diffuse component.
+            float angle = saturate(dot(sheen.xyz,delta)*rsqrt(d2));
+            float reach = 1.-.25*relative;
+            float lobe = angle*angle;
+            lobe *= lobe;
+            lobe *= lobe;
+            lobe *= lobe;
+            gleam = 1.18*sheen.w*lobe*lobe*reach*reach/(1.+.64*relative);
+        }
+        if (s.detail.x>=2 && max(exposure,gleam)>.012) {
+            float open = localVisibility(uv,distance,delta,light.tint.w,
                                          rsqrt(light.center.w),depth,s);
+            exposure *= open;
+            gleam *= open;
+        }
         energy += exposure*light.tint.rgb;
+        shine += gleam*light.tint.rgb;
     }
-    return color + (.077+color*.96)*energy;
+    return color + (.077+color*.96)*energy + shine;
 }
 
 // View-dependent highlights move across the actual posed facets. Preserve
@@ -1444,6 +1467,8 @@ static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view,
 // beams, local lights and emitted highlights are added afterwards.
 static inline float roomVisibility(float3 p,float3 normal,constant DFLighting &s,
                                    texture2d<half> field) {
+    float ramp=dot(p.xz,s.grade.xy)+s.grade.z;
+    p.y-=clamp(ramp,0.f,s.grade.w);
     if (s.floorField.z<=0. || p.y>.39 || p.y<-.28) return 1.;
     constexpr sampler linear(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv=(p.xz+.064*normal.xz)*s.floorField.xy+.5;
@@ -1451,6 +1476,86 @@ static inline float roomVisibility(float3 p,float3 normal,constant DFLighting &s
     float blocked=float(field.sample(linear,uv,level(0)).r);
     float floor=smoothstep(-.28,-.05,p.y)*(1.-smoothstep(.028,.39,p.y));
     return 1.-s.floorField.z*floor*blocked*mix(.56,1.,saturate(normal.y));
+}
+
+// A short reflection of the room on polished floors. Project with
+// the off-centre lens of the primary view. Accept objects above
+// the receiving plane and fade out near the image boundary.
+static inline float3 reflectedFloor(float3 base, float2 uv, float3 view, float distance,
+                                 float3 n, int tag, texture2d<float> scene,
+                                 depth2d<float> depth, sampler smp, constant DFLighting &s,
+                                 thread float4 &sheen) {
+    if (s.detail.x<2 || distance>=17.) return base;
+    float3 p=view+s.eye.xyz;
+    float ramp=dot(p.xz,s.grade.xy)+s.grade.z;
+    float y=p.y-clamp(ramp,0.f,s.grade.w);
+    if (y<-.36 || y>.05) return base;
+    float3 plane=float3(0,1,0);
+    if (ramp>0 && ramp<s.grade.w) plane=normalize(float3(-s.grade.x,1,-s.grade.y));
+    if (dot(n,plane)<.93 || dot(view,plane)>-.08) return base;
+    bool marble=tag==DFMarbleFloor, stone=tag==DFSlateFloor;
+    if (!marble && !stone && tag!=DFParquet && tag!=DFFloor) return base;
+    float strength=marble ? .34 : stone ? .135 : .091;
+    float3 polish=normalize(mix(plane,n,marble ? .44 : .16));
+    float3 ray=reflect(normalize(view),polish);
+    float cosine=dot(ray,plane);
+    if (cosine<.03) return base;
+    float fresnel=.52+.68*(1.-saturate(cosine));
+    float reach=1.-smoothstep(9.,17.,distance);
+    sheen=float4(ray,strength*fresnel*reach);
+    float3 ahead=normalize(cross(s.right.xyz,s.up.xyz));
+    float dz=dot(ray,ahead);
+    float2 screen=screenOffset(ray,dz,s);
+    bool ultra=s.detail.x>=3;
+    int count=ultra ? 10 : 7;
+    float stride=.058+.023*distance;
+    float t=stride;
+    for (int i=0;i<count;++i) {
+        float z=distance+t*dz;
+        if (z<.24) break;
+        float2 q=(uv*distance+screen*t)/z;
+        float edge=.5-max(abs(q.x-.5),abs(q.y-.5));
+        if (edge<=0.) break;
+        float found=cameraDepth(depth.sample(depthPoint,q,level(0)),s);
+        if (found<z) {
+            // Bracket the first crossing. A foreground silhouette that
+            // overshoots the whole interval cannot be our reflection.
+            float span=z-found;
+            if (span>.22+stride) break;
+            float width=stride;
+            for (int k=0;k<2;++k) {
+                width*=.5;
+                float r=t-width;
+                float mid=distance+r*dz;
+                float2 m=(uv*distance+screen*r)/max(.24,mid);
+                float other=cameraDepth(depth.sample(depthPoint,m,level(0)),s);
+                if (other<mid) {
+                    t=r;
+                    found=other;
+                    span=mid-other;
+                }
+            }
+            // A straight wall can be between samples. Resolve its depth
+            // within the last bracket to avoid steps along the reflection.
+            float at=t-clamp(span/max(.07,dz),0.,width);
+            q=(uv*distance+screen*at)/max(.24,distance+at*dz);
+            float confidence=1.-smoothstep(.024+width,.104+width*1.56,span);
+            float lift=dot(found*viewRay(q,s)-view,plane);
+            float fade=confidence*smoothstep(.004,.066,lift)*smoothstep(.0,.065,edge);
+            fade*=1.-smoothstep(1.8,6.8,t);
+            if (fade<=0.) break;
+            // A rough reflection spreads with the object's height.
+            float blur=(marble ? .0032 : .0073)*min(1.,lift);
+            float2 skew=float2(blur,.29*blur);
+            float3 hit=scene.sample(smp,q,level(0)).rgb*.46;
+            hit+=scene.sample(smp,q+skew,level(0)).rgb*.27;
+            hit+=scene.sample(smp,q-skew,level(0)).rgb*.27;
+            return mix(base,hit*(.77+.4*base),fade*sheen.w);
+        }
+        stride*=ultra ? 1.39 : 1.74;
+        t+=stride;
+    }
+    return base;
 }
 
 fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
@@ -1471,7 +1576,10 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     if (tag==DFLeadedGlass) return half4(half3(throughGlass(p,view,s,ridges,clouds,tile)),1);
     float3 n = surfaceNormal(uv,distance,ray,depth,s);
     float occ = s.detail.x>=2 ? contactShade(uv,view,n,distance,depth,s) : 0;
-    float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y)*roomVisibility(p,n,s,field);
+    float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y);
+    float4 sheen=0;
+    graded = reflectedFloor(graded,uv,view,distance,n,tag,scene,depth,smp,s,sheen);
+    graded *= roomVisibility(p,n,s,field);
     if (tag>=DFCloth && tag<=DFJewel)
         graded = finishGear(tag,graded,n,view,0,s);
     if (tag==DFGlaze) {
@@ -1489,7 +1597,7 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     }
     graded = shelterLight(graded,p,n,view,west,east,s);
     if (s.local.x>0)
-        graded = bounce(graded,p,n,uv,distance,depth,s);
+        graded = bounce(graded,p,n,uv,distance,depth,s,sheen);
     return half4(mix(color,half3(graded),source.a),1);
 }
 
@@ -1744,12 +1852,14 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             }
             graded += (.044*ndl*(1.-blocked))*float3(.65,.8,1.);
         }
+        float4 sheen=0;
         if (s.chamber.y>0.) {
+            graded=reflectedFloor(graded,pixelCenter,view,distance,n,int(material+.5),scene,depth,smp,s,sheen);
             graded*=roomVisibility(p,geometric,s,field);
             graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
         }
         if (s.local.x > 0)
-            graded = bounce(graded,p,n,pixelCenter,distance,depth,s);
+            graded = bounce(graded,p,n,pixelCenter,distance,depth,s,sheen);
         if (s.sky.w>0 && distance>5.) {
             float fog = saturate(s.weather.x*.52+s.weather.y*.92+s.ambience.z*.41+s.weather.z*.36);
             float low = 1.-smoothstep(.0,12.,p.y-s.eye.y);

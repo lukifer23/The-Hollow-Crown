@@ -2,6 +2,7 @@
 #include "dungeon.h"
 #include "DFInterior.h"
 #include "DFHearth.h"
+#include <assert.h>
 
 // Geometry is authored in metres. Record the fixed lights and finish the
 // opaque faces once at carve time. A room the player is about to visit can
@@ -68,6 +69,32 @@ static Finish finish(int a) {
     }
 }
 
+// Interior floors with a rise use a constant grade between two
+// landings. Validate against surface() on every audited arrival so
+// changes to a walkable ramp also change the lighting data.
+static DFFloorGrade gradeForRoom(int area) {
+    switch (area) {
+    case UNDERGLASS: return (DFFloorGrade){0,.25f,-1,1.5f};
+    case ORRERY:     return (DFFloorGrade){0,.5f,-1.75f,4};
+    case NIGHT_ROOM: return (DFFloorGrade){0,.375f,0,1.5f};
+    case EMBER_RISE: return (DFFloorGrade){0,.4f,2,6};
+    case GREAT_HALL: return (DFFloorGrade){.46f,0,-1.6f*.46f,1.38f};
+    case RAIN_STAIR: return (DFFloorGrade){0,.25f,2,4};
+    default:         return (DFFloorGrade){0};
+    }
+}
+
+#ifdef DF_REPLAY_AUDIT
+static void checkGrade(int area,DFFloorGrade grade) {
+    for (int i=0;i<=128;++i) {
+        float t=i/64.f-1;
+        float x=places[area].width*t,z=places[area].depth*t;
+        assert(fabsf(dfFloorHeight(grade,x,z)-surface(area,x,z))<.00001f);
+        assert(fabsf(dfFloorHeight(grade,-x,z)-surface(area,-x,z))<.00001f);
+    }
+}
+#endif
+
 void dfInteriorBegin(int a) {
     work=NULL;
     // These two use the exact cottage mullions and weather at the door.
@@ -79,6 +106,10 @@ void dfInteriorBegin(int a) {
     work=halls+a;
     DFInterior *p=&work->plan;
     *p=(DFInterior){.active=1,.area=a,.extent=fmaxf(places[a].width,places[a].depth)};
+    p->grade=gradeForRoom(a);
+#ifdef DF_REPLAY_AUDIT
+    checkGrade(a,p->grade);
+#endif
     // A high, diffuse key from the open side of a vault. The window
     // registration below supplies its direction when a wall is glazed.
     static const struct { float x,z,warmth,haze; unsigned air; } tones[] = {
@@ -229,7 +260,15 @@ static int surfaceFinish(DFInterior *p,Finish style,const Vertex *v) {
     bool honey=(int)v->r>v->b+37 && v->g>v->b+17;
     bool metal=honey && v->g*4>=v->r*3 && v->b*3<v->r*2;
     if (fmaxf(dy,span)<.19f) return 0;
-    if (flat && v->y>-.35f && v->y<.033f && dx*dz>.29f) {
+    bool paving=flat && v->y>-.35f && v->y<.033f;
+    if (p->grade.top>0) {
+        paving=true;
+        for (int k=0;k<3;++k) {
+            float lift=v[k].y-dfFloorHeight(p->grade,v[k].x,v[k].z);
+            if (lift<-.35f || lift>.033f) paving=false;
+        }
+    }
+    if (paving && dx*dz>.29f) {
         if (style==Joinery && (honey || span>=3.5f*fminf(dx,dz)))
             return dz>dx ? DFParquet : DFFloor;
         return style==Treasury || style==Ice ? DFMarbleFloor : DFSlateFloor;

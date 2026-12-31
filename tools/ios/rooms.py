@@ -39,6 +39,47 @@ def measure(directory):
     return rows
 
 
+def compare_pixels(directory, reference, rows, mode):
+    """Compare matched arrival images, including the unlit interface."""
+    changed = significant = protected = peak = 0
+    altered = 0
+    problems = []
+    for area, row in rows.items():
+        file = Path(row["route"]) / (row["label"] + ".png")
+        with Image.open(directory/file) as after, Image.open(reference/file) as before:
+            if after.size != before.size:
+                raise ValueError(f"Capture dimensions changed in {file}")
+            w, h = after.size
+            diff = ImageChops.difference(after.convert("RGB"), before.convert("RGB"))
+        red, green, blue = diff.split()
+        strongest = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+        hist = strongest.histogram()
+        count = w*h - hist[0]
+        high = sum(hist[6:])
+        border = strongest.crop((0, 0, w, h//5))
+        spill = sum(border.histogram()[2:])
+        changed += count
+        significant += high
+        protected += spill
+        altered += count > 0
+        peak = max(peak, strongest.getextrema()[1])
+        if mode == "exact" and count:
+            problems.append(f"{file} changed {count} pixels")
+        if mode == "floor":
+            # First arrivals face horizontally. This protects the health
+            # bars and objective from an accidental full-frame change.
+            if spill:
+                problems.append(f"{file} changed {spill} pixels in the upper fifth")
+            # Cottage boards, ceremonial marble and the Tide Caves have
+            # an unobstructed patch of floor at these entry points.
+            if area in (3, 19, 34, 48) and count < w*h*.001:
+                problems.append(f"{file} lost the floor reflection")
+    print(f"{altered}/{len(rows)} arrivals changed. {changed} pixels, {significant} by at least "
+          f"6 levels. Upper fifth {protected} by at least 2. Peak channel delta {peak}.")
+    if problems:
+        raise ValueError("\n".join(problems))
+
+
 def sunlight(directory, rows):
     # The six rooms share no screenshot fixture. Compare the actual
     # renderer at different times in the same pose. The upper part of
@@ -123,9 +164,12 @@ if __name__ == "__main__":
     p.add_argument("--all",action="store_true")
     p.add_argument("--quality",type=int,choices=range(4))
     p.add_argument("--reference",type=Path)
+    p.add_argument("--pixels",choices=("floor","exact"),help="Check the floor pass or require identical RGB in matched arrivals.")
     p.add_argument("--fields",action="store_true",help="Require a validated geometry visibility field for every interior.")
     p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
     args=p.parse_args()
+    if args.pixels and not args.reference:
+        p.error("--pixels needs a --reference directory")
     data=measure(args.dir)
     check(data,args.quality,args.all,args.fields)
     if args.sunlight:
@@ -138,3 +182,5 @@ if __name__ == "__main__":
         delta=[r["luma"]-before[a]["luma"] for a,r in data.items()]
         print(f"Median luma difference {median(delta):+.1f} / 255. Reference timings follow.")
         performance(before)
+        if args.pixels:
+            compare_pixels(args.dir,args.reference,data,args.pixels)

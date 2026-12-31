@@ -135,6 +135,11 @@ change chairs and curtains and verify the new dye from both sides.
 Compare High to Balanced, which limits simultaneous lamps and skips
 the two shadow maps. The shadows along walls and beneath fixed
 furniture should remain at Balanced. Low disables the floor texture.
+At High and Ultra, turn at the lip of Rain Stair and walk down to the
+drift net. Check where the floor meets a wall on both landings. In the
+choir, watch the boots and pillars reflected in the marble. Check a dark
+room for light below a sconce. The stitched runner at the night press
+should remain matte. Reflections soften at the screen edge.
 Use the physical cover to judge reach and sustained
 frame delivery during combat.
 

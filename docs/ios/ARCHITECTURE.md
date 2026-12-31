@@ -803,6 +803,29 @@ sample it in world coordinates and fade the effect with height. Low skips
 the lookup. Raising quality reuses the cached texture. Moving actors use
 their existing shadows and stay out of this bake.
 
+Six rooms have ramps between two landings. A four-component uniform
+describes the slopes along x and z, the intercept and the upper landing.
+The room builder cuts geometry at both slope breaks before projecting it
+into the field. The shader and material classification measure height
+above the same floor. The host checks 258 points per room against the
+game's `surface()` function.
+
+### Floor reflections
+
+High and Ultra trace the current scene along a reflected ray for marble,
+slate and finished boards. The off-centre projection includes the grip
+and the vertical lens shift. The two depth refinements locate the first
+visible surface above the floor. Confidence falls near silhouettes,
+screen boundaries and grazing angles. The finishing filter widens with
+the height of the reflected object. Direct lamp highlights share the
+local shadow test. Only lamps in the active light list can contribute.
+Rugs and the stitched ribbons at the press keep their woven material.
+
+The reflection uses the scene and depth before composition. Objects
+beyond the edge of the screen can disappear from it. The lamp highlights
+continue within the range of each light. There is no feedback from the
+previous frame, second room draw or reflection texture.
+
 ### Equipment and control reach
 
 `dfControlPreset` fits both grips with the whole upper arc present.
