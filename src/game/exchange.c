@@ -191,7 +191,7 @@ static const char *askTansy(Game *g) {
     const char *word = sisterWord(g);
     if (word)
         return word;
-    if (p->march & CARRIED_WORD)
+    if ((p->march & CARRIED_WORD) && (p->knock & RETURN_WIRE)) // Not while she's still waiting for the reply
         return "I sent a pot of soup down with the wardens. Burnt, the way she likes it. She sent "
                "the pot back. Scraped clean, and full of nails for me.";
     if (p->knock & RETURN_WIRE)

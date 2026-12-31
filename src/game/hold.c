@@ -160,6 +160,13 @@ const char *holdHint(const Game *g, int quest) {
 
 static const char *askBrock(Game *g) {
     Save *p = &g->p;
+    if ((p->hold & ROAD_OPEN) && !(p->hold & OWL_BADGE)) { // Before anything else he'd like to say
+        p->hold |= MET_BROCK | OWL_BADGE;
+        gainExperience(p, 64);
+        g->sound = TRUE_NOTE;
+        return "Somebody answered? After all this time? Here. I knitted you an owl. Nightwardens "
+               "wear one. After dark, creatures won't notice you so soon.";
+    }
     const char *home = p->hold & OWL_BADGE ? homeWords(p, BROCK) : NULL;
     if (home)
         return home;
@@ -178,13 +185,6 @@ static const char *askBrock(Game *g) {
     if (p->hold & OWL_BADGE)
         return "I used to count to a hundred in the dark. Now I count lamps. I always fall asleep "
                "before I get to the last one.";
-    if ((p->hold & ROAD_OPEN)) {
-        p->hold |= MET_BROCK | OWL_BADGE;
-        gainExperience(p, 64);
-        g->sound = TRUE_NOTE;
-        return "Somebody answered? After all this time? Here. I knitted you an owl. Nightwardens "
-               "wear one. After dark, creatures won't notice you so soon.";
-    }
     if (!(p->hold & MET_BROCK)) {
         p->hold |= MET_BROCK;
         return "Boots off the map, please. I'm Brock and that's Dot. We keep the night road. The "
