@@ -1733,7 +1733,9 @@ bool frame(Game *g) {
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
         beyond.mist, beyond.fog, beyond.snow, beyond.lying, fittingRoom(g), shelterLight,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
-            dfInteriorLight(a,renderPose(g)*DT) : NULL
+            dfInteriorLight(a,renderPose(g)*DT) : NULL,
+        (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
+            dfActiveRoomShade(a) : (DFRoomShade){0}
     };
     dfMetalBeginWorld(&environment);
 #endif

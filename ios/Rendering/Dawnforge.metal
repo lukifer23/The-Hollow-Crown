@@ -1385,10 +1385,26 @@ static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view,
 
 // Keep the shelter's oblique shadows and volumetric beam out of the
 // field shader. This variant needs neither open-air reflections nor fog.
+// A soft exposure term for indirect floor light. The two radii were
+// integrated at room build time. Keep the camera's fine contact shadow
+// and the directional lighting for moving hands and feet. The window
+// beams, local lights and emitted highlights are added afterwards.
+static inline float roomVisibility(float3 p,float3 normal,constant DFLighting &s,
+                                   texture2d<half> field) {
+    if (s.floorField.z<=0. || p.y>.39 || p.y<-.28) return 1.;
+    constexpr sampler linear(coord::normalized, address::clamp_to_edge, filter::linear);
+    float2 uv=(p.xz+.064*normal.xz)*s.floorField.xy+.5;
+    if (any(uv<0.) || any(uv>1.)) return 1.;
+    float blocked=float(field.sample(linear,uv,level(0)).r);
+    float floor=smoothstep(-.28,-.05,p.y)*(1.-smoothstep(.028,.39,p.y));
+    return 1.-s.floorField.z*floor*blocked*mix(.56,1.,saturate(normal.y));
+}
+
 fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                         depth2d<float> depth [[texture(1)]], depth2d<float> west [[texture(2)]],
                         depth2d<float> east [[texture(3)]], texture2d<half> clouds [[texture(4)]],
                         texture2d<half> ridges [[texture(5)]], sampler tile [[sampler(4)]],
+                        texture2d<half> field [[texture(6)]],
                         sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 size = float2(depth.get_width(),depth.get_height());
     float2 uv = (floor(in.uv*size)+.5)/size;
@@ -1402,7 +1418,7 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     if (tag==DFLeadedGlass) return half4(half3(throughGlass(p,view,s,ridges,clouds,tile)),1);
     float3 n = surfaceNormal(uv,distance,ray,depth,s);
     float occ = s.detail.x>=2 ? contactShade(uv,view,n,distance,depth,s) : 0;
-    float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y);
+    float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y)*roomVisibility(p,n,s,field);
     if (tag>=DFCloth && tag<=DFJewel)
         graded = finishGear(tag,graded,n,view,0,s);
     if (tag==DFGlaze) {
@@ -1543,6 +1559,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
                           depth2d<float> landscape [[texture(3)]],
                           texture2d<half> fields [[texture(4)]], sampler tile [[sampler(4)]],
                           texture2d<half> strata [[texture(5)]],
+                          texture2d<half> field [[texture(6)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
     float2 uv = in.uv;
     half4 source = half4(scene.sample(smp,uv,level(0)));
@@ -1618,8 +1635,10 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             }
             graded += (.044*ndl*(1.-blocked))*float3(.65,.8,1.);
         }
-        if (s.chamber.y>0.)
+        if (s.chamber.y>0.) {
+            graded*=roomVisibility(p,geometric,s,field);
             graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
+        }
         if (s.local.x > 0)
             graded = bounce(graded,p,n,pixelCenter,distance,depth,s);
         if (s.sky.w>0 && distance>5.) {

@@ -480,6 +480,7 @@ static void drawPlants(id<MTLRenderCommandEncoder> encoder, const MeadowRange &r
                       indexBuffer:form.indices indexBufferOffset:0 instanceCount:range.count*layers];
 }
 static DFLighting frameLight;
+static unsigned floorField;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
 static bool layeredShadows;
@@ -590,6 +591,10 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     compositePending = false;
     worldDepth = gRbo[gFbo[gCurFbo].depthRbo].tex;
     worldSurface = gTex[gFbo[gCurFbo].colorTex].tex;
+    const DFRoomShade &field=env->roomShade;
+    floorField=env->quality>0 ? field.texture : 0;
+    metrics.floorBytes=floorField ? field.bytes : 0;
+    frameLight.floorField={field.scaleX,field.scaleZ,floorField ? .41f : 0.f,0};
     const float s = sinf(env->yaw), c = cosf(env->yaw);
     const float sp = sinf(env->pitch), cp = cosf(env->pitch);
     simd_float3 eye = {env->x,env->y,env->z};
@@ -1131,6 +1136,25 @@ static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool 
         gError = GL_OUT_OF_MEMORY;
     }
 }
+// Use an immutable R8 texture for each room, independent of whichever
+// atlas is bound by the previous draw. The existing texture table handles
+// lifetime and the shutdown path, including aborted entries.
+unsigned dfMetalRoomShade(const unsigned char *field,int w,int h) {
+    GLuint name=0;
+    glGenTextures(1,&name);
+    if (!name) return 0;
+    Tex *t=gTex+name;
+    allocateTexture(t,w,h,GL_ALPHA,GL_UNSIGNED_BYTE,false);
+    if (!t->tex) {
+        glDeleteTextures(1,&name);
+        return 0;
+    }
+    t->tex.label=@"Room floor visibility";
+    [t->tex replaceRegion:MTLRegionMake2D(0,0,w,h) mipmapLevel:0 withBytes:field bytesPerRow:w];
+    metrics.uploadBytes+=w*h;
+    return name;
+}
+
 void glTexImage2D(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h, GLint border,
                   GLenum format, GLenum type, const void *data) {
     (void)target;
@@ -1854,6 +1878,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         [enc setFragmentTexture:worldDepth atIndex:1];
         [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:4];
         [enc setFragmentTexture:frameLight.local.z ? (ridges ? ridges : ground) : strata atIndex:5];
+        [enc setFragmentTexture:floorField ? gTex[floorField].tex : ground atIndex:6];
         [enc setFragmentSamplerState:materialSampler atIndex:4];
         for (int i=0; i<DFShadowLevels; ++i)
             [enc setFragmentTexture:frameLight.sun.w > 0 ? lightDepth[i] : worldDepth atIndex:2+i];

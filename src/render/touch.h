@@ -50,6 +50,8 @@ typedef struct {
     enum TouchTarget target;
     int value, button, split;
     char name[96];
+    char status[48];
+    bool selected;
 } TouchRegion;
 typedef struct {
     int key, tick, dragTick;
@@ -125,7 +127,7 @@ static inline AppleProjection touchProjection(bool aligned) {
 }
 static inline void touchCell(int x, int y, int w, int h, enum TouchTarget target, int value, int button) {
     if (appleDisplay.touch && appleDisplay.count < (int)(sizeof appleDisplay.regions / sizeof(TouchRegion)))
-        appleDisplay.regions[appleDisplay.count++] = (TouchRegion){x,y,w,h,target,value,button,0,{0}};
+        appleDisplay.regions[appleDisplay.count++] = (TouchRegion){x,y,w,h,target,value,button,0,{0},{0},false};
 }
 static inline void touchRegion(int x, int y, int w, int h, int row, int button, int split) {
     int before = appleDisplay.count;
@@ -136,6 +138,13 @@ static inline void touchName(const char *name) {
     if (!appleDisplay.touch || !appleDisplay.count) return;
     TouchRegion *r = &appleDisplay.regions[appleDisplay.count-1];
     snprintf(r->name, sizeof r->name, "%s", name);
+}
+// Focus and the stored choice can differ while the player is previewing.
+static inline void touchStatus(const char *status,bool selected) {
+    if (!appleDisplay.touch || !appleDisplay.count) return;
+    TouchRegion *r=&appleDisplay.regions[appleDisplay.count-1];
+    snprintf(r->status,sizeof r->status,"%s",status);
+    r->selected=selected;
 }
 // The viewport belongs to the finger. A tap inside it can change focus
 // without moving the selected row out from under that finger.
@@ -208,6 +217,7 @@ int touchCue(const char *source,char *out,size_t capacity);
 #define touchCell(...) ((void)0)
 #define touchRegion(...) ((void)0)
 #define touchName(...) ((void)0)
+#define touchStatus(...) ((void)0)
 #define touchList(row,count,rows,initial) (initial)
 #define touchOrderBar(...) ((void)0)
 #define touchDuel(...) ((void)0)

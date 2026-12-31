@@ -98,6 +98,10 @@ static void beamBoard(const Millrace *m) {
             char name[32];
             snprintf(name,sizeof name,"Turn pan %d",j+1);
             touchName(name);
+            const char *tilt=b.face[cell]==1 ? "Rising right" : "Falling right";
+            char state[48];
+            snprintf(state,sizeof state,"%s%s",m->hint && j==active ? "Turn this mirror. " : "",tilt);
+            touchStatus(state,active==j);
         }
         arrow(19,78+4*pitch,1,GOLD);
         mark(m->race ? 404 : 300,m->race ? 78 : 30,I_SPARK,TEAL);
@@ -278,6 +282,7 @@ static void handBook(const Game *g) {
         if (TOUCH_UI) {
             touchCell(x,79,182,60,TOUCH_SCHOOL,j,0);
             touchName(handName(j));
+            touchStatus(handLearned(k,j) ? "Learned" : "Lesson needed",j==h);
         }
 #endif
         mark(x + 27, 109, emblem[j], handLearned(k, j) ? paint[j] : MUTED);
@@ -319,6 +324,7 @@ static void workbench(const Game *g) {
         if (TOUCH_UI) {
             touchCell(32,y-8,212,60,TOUCH_SCHOOL,j+1,0);
             touchName(handName(j));
+            touchStatus(!ready ? "Lesson needed" : j==old ? "Current" : "",j==pick);
         }
 #endif
         if (j == pick)
@@ -396,6 +402,7 @@ static void wayPage(const Game *g) {
         if (TOUCH_UI) {
             touchCell(31,y,577,135,TOUCH_SCHOOL,j,0);
             touchName(ways[h][j]);
+            touchStatus(j==way(g->p.school,h) ? "Current" : "",j==m->row);
         }
 #endif
         label(47, y + 9, 0, j == m->row ? GOLD : CREAM, "%s", ways[h][j]);

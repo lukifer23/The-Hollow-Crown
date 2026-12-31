@@ -47,6 +47,20 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 }
 @end
 
+// The frame, button name and action can all stay the same while focus
+// changes. Preserve VoiceOver's place on the existing accessibility element.
+static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
+    if (element.accessibilityTraits&UIAccessibilityTraitAdjustable) return;
+    UIAccessibilityTraits traits=UIAccessibilityTraitButton;
+    if (item.selected) traits|=UIAccessibilityTraitSelected;
+    if (element.accessibilityTraits!=traits) element.accessibilityTraits=traits;
+    NSString *old=element.accessibilityValue;
+    if (*item.status) {
+        if (!old || strcmp(old.UTF8String,item.status))
+            element.accessibilityValue=[NSString stringWithUTF8String:item.status];
+    } else if (old) element.accessibilityValue=nil;
+}
+
 @implementation DFTouchView {
     NSMapTable<UITouch *, DFContact *> *_contacts;
     NSMutableArray<DFActionButton *> *_buttons;
@@ -122,6 +136,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 _elements = nil;
                 break;
             }
+            updateMenuState(_elements[row],item);
             ++row;
         }
         if (_elements && row == _namedRows) return _elements;
@@ -139,6 +154,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         element.accessibilityLabel = name;
         element.accessibilityIdentifier = [@"crown." stringByAppendingString:name];
         element.accessibilityTraits = slider ? UIAccessibilityTraitAdjustable : UIAccessibilityTraitButton;
+        updateMenuState(element,item);
         element.accessibilityFrameInContainerSpace = CGRectMake(item.x,item.y,item.w,item.h);
         if (slider) {
             [items addObject:element];

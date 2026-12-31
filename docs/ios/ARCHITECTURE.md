@@ -748,3 +748,18 @@ time as the camera. A change of target or a new throw takes effect on
 the original tick. The model city continues to support a smooth turn
 after the reveal. It can idle at 60 Hz between gestures. Display and
 thermal caps in `dfHostDisplayPlan` apply to every activity.
+
+### Interior contact shadows
+
+When the room cache builds a mesh, `DFOcclusion.c` clips fixed geometry
+to the band 0.083 to 1.72 metres above the floor. The projection includes
+edge-on surfaces so a narrow post still shades its base. Floor patterns
+and ceilings fall outside this band. Heights weight the contribution of
+each triangle. A summed area table produces the tight shadow at the base
+and a wider penumbra using radii of roughly 0.15 and 0.58 metres.
+
+The R8 visibility texture belongs to the mesh. It has the same lifetime
+and the two share one allocation budget. The hall and shelter materials
+sample it in world coordinates and fade the effect with height. Low skips
+the lookup. Raising quality reuses the cached texture. Moving actors use
+their existing shadows and stay out of this bake.

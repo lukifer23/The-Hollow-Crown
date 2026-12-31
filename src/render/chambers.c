@@ -8,6 +8,9 @@ static const int pinned[] = {VAULT,      INN,         HOME,         TRAINING,  K
                              GREAT_HALL, SCRIPTORIUM, SHIELD_FORGE, WATCH_MESS};
 typedef struct {
     GLuint vertices, order;
+#if defined(__APPLE__)
+    DFRoomShade floor;
+#endif
     int area, count, bytes;
     bool indexed;
     // A large place is kept in parts, west to east within north to south, so
@@ -23,6 +26,9 @@ static int homeBytes, looseBytes;
 static void dispose(Mesh *m) {
     DeleteBuffers(1, &m->vertices);
     DeleteBuffers(1, &m->order);
+#if defined(__APPLE__)
+    if (m->floor.texture) glDeleteTextures(1,&m->floor.texture);
+#endif
     *m = (Mesh){0};
 }
 static int partOf(int i, const Bounds *b) {
@@ -107,6 +113,18 @@ static bool carve(Mesh *m, int area, bool fixed) {
         fprintf(stderr, "Room %d needs %d geometry bytes\n", area, bytes);
         return false;
     }
+#if defined(__APPLE__)
+    // The mask follows the mesh through the same room cache. It cannot
+    // be evicted from under a pinned house or an in-flight Metal draw.
+    DFRoomShade field=dfBakeRoomShade(area,fixed ? ROOM_LIMIT : ROOM_LIMIT-bytes);
+    if (area!=KITE_SEA && !openAir(area) && !field.texture) {
+        fprintf(stderr,"Room %d could not shade %d geometry bytes\n",area,bytes);
+        return false;
+    }
+    if (m->floor.texture) glDeleteTextures(1,&m->floor.texture);
+    m->floor=field;
+    bytes+=field.bytes;
+#endif
     int drops = m->area != 0;
     if (!fixed) { // Let the oldest go until this one fits
         int total = bytes;
@@ -208,6 +226,12 @@ bool prepareRoom(int area) {
     current = rack;
     return true;
 }
+
+#if defined(__APPLE__)
+DFRoomShade dfActiveRoomShade(int area) {
+    return current && current->area==area ? current->floor : (DFRoomShade){0};
+}
+#endif
 
 void submitRoom(GLuint world, int area, const Frustum *f) {
     cameraUniforms(world, area);

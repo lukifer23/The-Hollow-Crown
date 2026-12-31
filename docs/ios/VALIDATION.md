@@ -1128,7 +1128,7 @@ MTL_DEBUG_LAYER=1 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 \
   REVIEW_SCALE=3 REVIEW_INSETS=279,0,0,60 REVIEW_QUALITY=2 \
   REVIEW_DIR=build/rooms-high REVIEW_BENCH=32 \
   tools/ios/replay.sh --interiors --all
-.venv-ios/bin/python tools/ios/rooms.py build/rooms-high --all --quality 2
+.venv-ios/bin/python tools/ios/rooms.py build/rooms-high --all --fields --quality 2
 ```
 
 The pilot drives the real routes. The replay checks all markers and
@@ -1141,6 +1141,12 @@ of each image into 32 tiles to catch a black cut or a single wall
 behind the HUD. It detected five bad views in the earlier renderer.
 Review the images too. A detailed wall could pass this check.
 
+Use `--fields` to require a floor visibility texture for each room and
+check its use against the selected quality. Low keeps the data ready
+for a settings change. Balanced, High and Ultra sample it even in rooms
+without direct sun. Set `DF_REPORT_ROOMS=1` on the replay to see
+construction time and allocated bytes for individual entries.
+
 Repeat with quality 0, 1 and 3. For the separate shadow encoder path
 set `DF_SEPARATE_SHADOWS=1`. To compare repeated draws, enable
 `REVIEW_STABILITY=1` and use at least 43 measured frames. For a matched
@@ -1148,6 +1154,12 @@ run add `--reference build/rooms-before` to the Python command.
 The reference must use the same visits, ticks and render sizes.
 
 The 2026-12-31 cover runs visited all 122 areas at each setting.
+With contact shading enabled all four runs reported 122 fields, with
+0 active at Low and 122 each at Balanced, High and Ultra. An Ultra
+run on the Mac during other tests returned a Metal out-of-memory error
+in room 9. After shutting down the simulator, the same path completed
+all 122 rooms with 976 warm frames and a 140.4 MiB peak. The cause of
+the first failure is unconfirmed. See [timings](PERFORMANCE.md#floor-shading-in-enclosed-rooms).
 Low had no active lights or maps. Balanced used one or two lights.
 High and Ultra drew two depth maps in each captured room. Ultra on
 the separate encoder path repeated 1,586 settled frames without a
@@ -1334,3 +1346,13 @@ Moving that button up by six design units cleared all overlaps on a
 fresh pass. The strict audit passed. The separate size report still
 identified 1,918 appearances under 44 points, down from 3,585. The
 remaining groups include Farstep, the palace and the workshop.
+
+### Mirror lesson and technique readback
+
+The Release cover simulator ran Cradle Hall, Guard while moving, Mirror
+Lake and Tuck's mirrors together on 2026-12-31. All four passed.
+The mirror case starts before the lesson in a separate copy of the
+campaign. It taps the second pan, resets and follows both hints. While
+Flash is selected, Beacon still reports Current. It then learns Flash,
+saves, returns to the title, reloads and checks that Flash is both
+selected and equipped. See the [gallery](gallery/README.md).

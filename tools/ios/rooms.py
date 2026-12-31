@@ -49,13 +49,19 @@ def performance(rows):
           f"GPU median {median(gpu):.3f}, p95 {p95:.3f} ms, Metal peak {max(memory)/1024:.1f} MiB.")
 
 
-def check(rows, quality, all_rooms):
+def check(rows, quality, all_rooms, fields=False):
     if all_rooms and len(rows)!=122:
         raise ValueError(f"Expected 122 unique rooms, found {len(rows)}")
     issues = []
     for area, f in sorted(rows.items()):
         m = f["metrics"]
         why = []
+        if fields or "floorBytes" in f:
+            size = f.get("floorBytes",0)
+            if not 0 < size <= 65536 or size%256:
+                why.append(f"invalid visibility field, {size} bytes")
+            if quality is not None and f.get("floorActive") != (size if quality else 0):
+                why.append(f"unexpected visibility sampling at quality {quality}")
         if f["detail"]<16 or f["flat"]>.84 or f["luma"]<8 or f["luma"]>241:
             why.append(f"{f['detail']}/32 tiles, flat {f['flat']:.2f}, luma {f['luma']:.1f}")
         if quality is not None:
@@ -76,6 +82,11 @@ def check(rows, quality, all_rooms):
           f"Local lights {dict(Counter(f['metrics'][10] for f in rows.values()))}.")
     print(f"Rooms with registered arches {sum(bool(f.get('windows')) for f in rows.values())}, "
           f"with light sources {sum(bool(f.get('lamps')) for f in rows.values())}.")
+    fields = [f["floorBytes"] for f in rows.values() if "floorBytes" in f]
+    if fields:
+        active = sum(bool(f.get("floorActive")) for f in rows.values())
+        print(f"Visibility fields {len(fields)}, {active} active. "
+              f"Range {min(fields)} to {max(fields)} bytes, median {median(fields):.0f}.")
     performance(rows)
     if issues:
         raise SystemExit("Interior checks failed\n" + "\n".join(issues))
@@ -87,9 +98,10 @@ if __name__ == "__main__":
     p.add_argument("--all",action="store_true")
     p.add_argument("--quality",type=int,choices=range(4))
     p.add_argument("--reference",type=Path)
+    p.add_argument("--fields",action="store_true",help="Require a validated geometry visibility field for every interior.")
     args=p.parse_args()
     data=measure(args.dir)
-    check(data,args.quality,args.all)
+    check(data,args.quality,args.all,args.fields)
     if args.reference:
         before=measure(args.reference)
         if data.keys()!=before.keys() or any((v["route"],v["tick"],v["metrics"][:2])!=

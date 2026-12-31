@@ -27,8 +27,8 @@ static int exportVisit(const char *folder,int target) {
 int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
-    bool lake=!strcmp(argv[1],"lake");
-    if ((!post && !vault && !lake) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
+    if ((!post && !vault && !lake && !mirrors) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
@@ -41,6 +41,11 @@ int main(int argc,char **argv) {
             game.target==SUN && game.p.weapon && (c.hit & A)) {
             fclose(commands);
             return exportVisit(argv[4],SUN);
+        }
+        if (mirrors && game.page==PLAY && game.target==TUCK_GLASS && (c.hit&A) &&
+            !handLearned(game.p.school,BRIGHT_HAND)) {
+            fclose(commands);
+            return exportVisit(argv[4],TUCK_GLASS);
         }
         if (lake && game.page==PLAY && game.target==SKATES && (game.p.snow&MET_YARA) &&
             !game.p.suns && !game.p.iceStop && (c.hit&A)) {

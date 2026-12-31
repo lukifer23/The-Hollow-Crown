@@ -2050,7 +2050,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         double begin = i>BenchWarmup ? elapsedMilliseconds() : 0;
         if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
         if (stats.roomBuilt && stats.roomBytes>0) {
-            if (stats.roomBytes>ROOM_LIMIT) return false;
+            if (stats.roomBytes>ROOM_LIMIT) {
+                fprintf(stderr,"Room %d, %d bytes exceed %d\n",view.p.area,stats.roomBytes,ROOM_LIMIT);
+                return false;
+            }
             if (getenv("DF_REPORT_ROOMS"))
                 fprintf(stderr,"Room cache %d, %d of %d bytes, %.2f ms build, %.2f ms upload\n",
                         view.p.area,stats.roomBytes,ROOM_LIMIT,stats.roomCpuMs,stats.roomUploadMs);
@@ -2173,6 +2176,14 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"D\t%d\t%d\t%d\t%.3f\t%.3f\n",
                 h ? h->textured : 0,h ? h->windows : 0,h ? h->lamps : 0,
                 h ? h->roof : 0,h ? h->extent : 0);
+        DFRoomShade field=dfActiveRoomShade(g->p.area);
+        if (!field.texture || field.bytes<=0 || field.bytes>65536 ||
+            m.floorBytes!=(appleDisplay.quality ? (unsigned)field.bytes : 0u)) {
+            fprintf(stderr,"Room %d has an invalid visibility field, %u of %d bytes\n",
+                    g->p.area,m.floorBytes,field.bytes);
+            return false;
+        }
+        fprintf(report,"V\t%u\t%d\n",m.floorBytes,field.bytes);
     }
     if (m.figureRigs) {
         if (!rich || !m.figureTriangles || m.figureTriangles%4 || m.figureStoreKiB>16384 ||

@@ -511,3 +511,18 @@ The stars in the second view appear only after the story reveal.
 |---|---|
 | ![Steam rings above Halfway Rock](metal-steam-sky.jpg) | ![Stars around the kettle](metal-isle-stars.jpg) |
 | ![Topsy at sunset](metal-traveler-sunset.jpg) | ![Diving at High Tide](metal-undersea.jpg) |
+
+## Shading below furniture and Tuck’s mirrors
+
+The host views use High at the cover resolution. Look below the stools
+and along the underside of the benches. The simulator views show the
+last mirror in the lesson and the saved choice after returning to
+Hushwater.
+
+| Copper Kettle | Willowwood School |
+|---|---|
+| [![Stools and table legs](metal-kettle-floor.jpg)](metal-kettle-floor.jpg) | [![Benches and empty desks](metal-willow-school.jpg)](metal-willow-school.jpg) |
+
+| Hushwater | Saved technique |
+|---|---|
+| [![Pan three in gold](sim-duo-bend-the-light.jpg)](sim-duo-bend-the-light.jpg) | [![Flash is current](sim-duo-flash-after-reload.jpg)](sim-duo-flash-after-reload.jpg) |

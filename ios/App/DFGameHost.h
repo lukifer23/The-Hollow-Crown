@@ -98,7 +98,7 @@ typedef struct { int slot, skill; bool expired; } DFGuardAim;
 DFGuardAim dfGuardAim(const DFControlPlan *plan,const DFPlayState *state,DFGuardAim aim,double x,double y);
 int dfGuardButton(int skill);
 
-typedef struct { double x, y, w, h; const char *name; } DFMenuItem;
+typedef struct { double x, y, w, h; const char *name,*status; bool selected; } DFMenuItem;
 int dfHostMenuItem(int index, DFMenuItem *item);
 enum { DFVitals, DFObjective, DFReading, DFChart, DFAlert, DFReadoutCount=DFAlert+8 };
 int dfHostReadout(int kind, DFMenuItem *item);

@@ -16,6 +16,14 @@ typedef struct {
     DFArch glass[2];
 } DFInterior;
 
+typedef struct {
+    unsigned texture;
+    int bytes;
+    float scaleX,scaleZ;
+} DFRoomShade;
+
+DFRoomShade dfBakeRoomShade(int area, int budget);
+DFRoomShade dfActiveRoomShade(int area);
 enum { DFRectangular=-1, DFRoundHead=0, DFPointed=1 };
 void dfInteriorBegin(int area);
 void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float power,float halo);

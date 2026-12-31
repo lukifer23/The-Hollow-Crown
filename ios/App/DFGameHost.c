@@ -198,7 +198,7 @@ int dfHostMenuItem(int index, DFMenuItem *item) {
         return 0;
     const TouchRegion *r = &appleDisplay.regions[index];
     *item = (DFMenuItem){paperLeft()+r->x*layout.scale,layout.y+r->y*layout.scale,
-                         r->w*layout.scale,r->h*layout.scale,r->name};
+                         r->w*layout.scale,r->h*layout.scale,r->name,r->status,r->selected};
     return 1;
 }
 
@@ -207,25 +207,25 @@ int dfHostReadout(int kind, DFMenuItem *item) {
     double s = layout.scale;
     if (kind == DFChart && appleDisplay.chart[0]) {
         *item = (DFMenuItem){paperLeft()+28*s,layout.y+61*s,(appleDisplay.atlas.right-28)*s,
-                             352*s,appleDisplay.chart};
+                             352*s,appleDisplay.chart,NULL,false};
         return 1;
     }
     if (kind == DFReading && appleDisplay.reading[0]) {
         DFPrompt f = appleDisplay.readingFrame;
-        *item = (DFMenuItem){paperLeft()+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.reading};
+        *item = (DFMenuItem){paperLeft()+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.reading,NULL,false};
         return 1;
     }
     if (g.page != PLAY) return 0;
     if (kind>=DFAlert && kind<DFAlert+appleDisplay.overlay.displayed) {
         int i=kind-DFAlert;
         DFPrompt f=appleDisplay.overlay.messages[i].frame;
-        *item=(DFMenuItem){layout.x+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.overlay.messages[i].text};
+        *item=(DFMenuItem){layout.x+f.x*s,layout.y+f.y*s,f.w*s,f.h*s,appleDisplay.overlay.messages[i].text,NULL,false};
         return 1;
     }
     if (kind == DFVitals)
-        *item = (DFMenuItem){layout.x+13*s,layout.y+12*s,171*s,93*s,appleDisplay.vitals};
+        *item = (DFMenuItem){layout.x+13*s,layout.y+12*s,171*s,93*s,appleDisplay.vitals,NULL,false};
     else if (kind == DFObjective)
-        *item = (DFMenuItem){layout.x+199*s,layout.y+12*s,428*s,36*s,appleDisplay.objective};
+        *item = (DFMenuItem){layout.x+199*s,layout.y+12*s,428*s,36*s,appleDisplay.objective,NULL,false};
     else return 0;
     return !!*item->name;
 }

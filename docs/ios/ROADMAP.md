@@ -37,11 +37,14 @@ Keep all code, validation and release notes on `ios/duo`.
    story colors tested at every quality.
    Lighting and material coverage now includes every enclosed area in
    the 176 journeys. The interior check captures 122 distinct first
-   playable views. Keep the cottage and inn weather projection, the
+   playable views. Check the soft floor shading around chair legs and
+   columns at Balanced through Ultra, including after room eviction.
+   Keep the cottage and inn weather projection, the
    schoolroom entry after a menu and the vault and archive doors in
    regression tests. The cover simulator now solves the last stone,
    beats the Brass keeper and reloads the nest objective with touch
-   alone. Follow up on device with a prolonged dungeon
+   alone. It also solves Tuck’s mirrors and checks the equipped technique
+   after saving and loading. Follow up on device with a prolonged dungeon
    fight, a room with moving lights and the stairs close to a wall.
    Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.

@@ -55,7 +55,14 @@ script moves them to `UI-Tests/testNightPost`. The simulator-only selector
 chooses this directory for the test and its relaunch. The same readback
 check prepares `testCradleHall` from the two-part opening journey.
 The pilot stops before pressing the last stone. The UI test must
-solve it, fight and save through the actual interface.
+solve it, fight and save through the actual interface. The same process
+prepares a visit to Tuck before the mirror lesson in `millrace`.
+Run that test with a simulator selected in the environment.
+
+```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors
+```
+
 The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `--df-scout` selects a matching existing slot. It never writes a save.
 `SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer

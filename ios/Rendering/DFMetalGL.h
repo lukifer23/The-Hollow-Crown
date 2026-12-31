@@ -17,6 +17,7 @@ unsigned dfMetalStudioSheet(void);
 unsigned dfMetalChartSheet(int index);
 unsigned dfMetalWorldSheet(void);
 unsigned dfMetalNightSheet(void);
+unsigned dfMetalRoomShade(const unsigned char *field,int width,int height);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;
@@ -25,6 +26,7 @@ typedef struct {
     float mist, fog, snow, lying;
     int studio, shelter;
     const DFInterior *interior;
+    DFRoomShade roomShade;
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
@@ -43,7 +45,7 @@ void dfGLShutdown(void);
 int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
-    unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
+    unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB, floorBytes;
     unsigned localLights, particles, shadowLevels, plants, plantDraws, precipitation;
     unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;
     unsigned figureRigs, figureTriangles, figureStoreKiB, figureUploadBytes;

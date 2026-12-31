@@ -467,3 +467,18 @@ and Ultra were 0.181, 0.463, 0.936 and 1.204 ms. Each view had eight
 measured frames, ten for High. The figures cover the complete scenes
 in that sample. They do not measure phone presentation or battery use.
 See [sky checks](VALIDATION.md#island-skies).
+
+### Floor shading in enclosed rooms
+
+At 2034 × 1398 on the Mac Metal host, 24 warm High frames for each of
+122 first visits gave 2,928 matched frames. Median CPU submission went
+from 0.157 to 0.152 ms, GPU median from 1.407 to 1.425 ms and GPU p95 from
+1.707 to 1.774 ms. Peak Metal allocation went from 128.2 to 128.8 MiB.
+These figures measure repeated draws and exclude room construction.
+Measure frame delivery on the physical cover separately.
+
+The visibility data used 16,384 to 65,536 bytes per room, median 49,920.
+The mesh takes priority within 720,896 bytes. Hushwater used 672,704
+bytes for geometry and 43,264 for the adapted field. Run the
+[room sweep](VALIDATION.md#interior-coverage) with `DF_REPORT_ROOMS=1`
+for per-room bytes and construction time.

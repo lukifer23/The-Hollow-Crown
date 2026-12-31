@@ -18,7 +18,8 @@
     self.game = [[XCUIApplication alloc] init];
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testCradleHall) ||
-                 self.invocation.selector==@selector(testMirrorLake);
+                 self.invocation.selector==@selector(testMirrorLake) ||
+                 self.invocation.selector==@selector(testTucksMirrors);
     self.game.launchArguments = visitor
         ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
     self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
@@ -127,6 +128,38 @@
     [self capture:@"Guard Starweave"];
     [self button:@"Guard"];
     [self capture:@"Magic recovery"];
+}
+- (void)testTucksMirrors {
+    [self tap:@"Continue"];
+    [self tap:@"Tuck's mirrors"];
+    [self tap:@"Try the lesson"];
+    [self button:@"Turn pan 1"];
+    [self verifyPanelWithChoices:6];
+    [self tap:@"Turn pan 2"];
+    [self tap:@"Reset"];
+    [self tap:@"Hint"];
+    XCTAssertTrue([[[self button:@"Turn pan 1"] value] hasPrefix:@"Turn this mirror"]);
+    [self capture:@"Mirror hint"];
+    [self tap:@"Turn pan 1"];
+    [self tap:@"Hint"];
+    [self capture:@"Bend the light"];
+    [self tap:@"Turn pan 3"];
+    [self tap:@"Choose technique"];
+    [self tap:@"Flash"];
+    XCTAssertTrue([self button:@"Flash"].selected);
+    XCTAssertEqualObjects([self button:@"Beacon"].value,@"Current");
+    [self capture:@"Choose flash"];
+    [self tap:@"Learn"];
+    [self tap:@"Done"];
+    [self tap:@"Pause"];
+    [self tap:@"Save and return to title"];
+    [self tap:@"Continue"];
+    [self tap:@"Tuck's mirrors"];
+    [self button:@"Practice"];
+    [self tap:@"Technique"];
+    XCTAssertEqualObjects([self button:@"Flash"].value,@"Current");
+    XCTAssertTrue([self button:@"Flash"].selected);
+    [self capture:@"Flash after reload"];
 }
 - (void)testMirrorLake {
     [self tap:@"Continue"];

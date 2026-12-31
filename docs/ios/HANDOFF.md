@@ -48,6 +48,9 @@ all five eggs, the three school sequences, the flyer picker and the
 four drawers. Watch the full fall after an incorrect label.
 
 Use `millrace` for the three board lessons and the binding bench.
+Run `testTucksMirrors` on the cover. Turn a pan, reset, follow the gold
+cue and preview Flash. Beacon should still say Current until Learn.
+Check Flash again after returning to the title and loading the save.
 The `odyssey` replay reaches the three harder mill rooms. Test the
 gold hint on a mirror, a drift into a post, Undo and Reset. At the
 cottage, check the four-row compact list and both paint selectors.
@@ -108,7 +111,9 @@ face a wall. Turn beside the pillars in the vault, walk into the beam at
 the north arch and check the moving light on the stage. In the Snug,
 change chairs and curtains and verify the new dye from both sides.
 Compare High to Balanced, which limits simultaneous lamps and skips
-the two shadow maps. Use the physical cover to judge reach and sustained
+the two shadow maps. The shadows along walls and beneath fixed
+furniture should remain at Balanced. Low disables the floor texture.
+Use the physical cover to judge reach and sustained
 frame delivery during combat.
 
 The simulator has a repeatable [Cradle Hall fight](VALIDATION.md#cradle-hall-on-uikit).

@@ -35,7 +35,7 @@ build/ios-host/traveler "$testdir" "$testdir/scout"
 # same Scout slot that the next method expects to find inside the cottage.
 mkdir "$testdir/cases"
 while read -r method; do
-    [[ $method == testNightPost || $method == testCradleHall || $method == testMirrorLake ]] || cp -R "$testdir/scout" "$testdir/cases/$method"
+    [[ $method == testNightPost || $method == testCradleHall || $method == testMirrorLake || $method == testTucksMirrors ]] || cp -R "$testdir/scout" "$testdir/cases/$method"
 done < <(sed -nE 's/^- \(void\)(test[a-zA-Z0-9]+) *\{.*/\1/p' ios/UITests/DuoTouchTests.m)
 test -d "$testdir/cases/testWeaponsOutsideCottage"
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testNightPost"* ]]; then
@@ -53,6 +53,11 @@ if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testMirrorL
     mkdir "$testdir/lake"
     build/adventure "$testdir/lake" playtime route
     build/ios-host/visit lake "$testdir/lake/route" "$testdir/skates" "$testdir/cases/testMirrorLake"
+fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors"* ]]; then
+    mkdir "$testdir/mill"
+    build/adventure "$testdir/mill" millrace route
+    build/ios-host/visit mirrors "$testdir/mill/route" "$testdir/pans" "$testdir/cases/testTucksMirrors"
 fi
 # Move only test-owned data after the new journey has been verified.
 if [[ -d "$dir" ]]; then mv "$dir" "$testdir/previous"; fi
