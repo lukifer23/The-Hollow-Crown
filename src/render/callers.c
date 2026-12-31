@@ -29,7 +29,7 @@ void coil(V c, float r, int turns, Color col) {
     for (int k = 0; k < turns; k++)
         for (int i = 0; i < 8; i++) {
             float a = i * PI / 4, b = a + PI / 4, y = c.y + .09f * k;
-            limb((V){c.x + r * sinf(a), y, c.z + r * cosf(a)}, (V){c.x + r * sinf(b), y, c.z + r * cosf(b)}, .05f, .05f, 4, shade(col, k % 2 ? .9f : 1.05f));
+            linkBeam((V){c.x + r * sinf(a), y, c.z + r * cosf(a)}, (V){c.x + r * sinf(b), y, c.z + r * cosf(b)}, .05f, .05f, 4, shade(col, k % 2 ? .9f : 1.05f));
         }
 }
 static void hung(const Face *f, float u, float y, float r, Color col) {
@@ -37,7 +37,7 @@ static void hung(const Face *f, float u, float y, float r, Color col) {
     for (int k = 0; k < 2; k++)
         for (int i = 0; i < 8; i++) {
             float a = i * PI / 4, b = a + PI / 4, q = r * (1 - .16f * k);
-            limb(upon(f, u + q * .7f * sinf(a), y + q * cosf(a), .1f + .07f * k), upon(f, u + q * .7f * sinf(b), y + q * cosf(b), .1f + .07f * k), .045f, .045f, 4, shade(col, 1 - .12f * k));
+            linkBeam(upon(f, u + q * .7f * sinf(a), y + q * cosf(a), .1f + .07f * k), upon(f, u + q * .7f * sinf(b), y + q * cosf(b), .1f + .07f * k), .045f, .045f, 4, shade(col, 1 - .12f * k));
         }
 }
 static void netting(const Face *f, float u, float y, float half, float high, Color c) {

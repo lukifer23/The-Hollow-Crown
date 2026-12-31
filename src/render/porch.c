@@ -19,7 +19,7 @@ static const Porch porches[] = {
     [LOST_PROPERTY] = {{BROLLY, HORN, SCARF, TINY_HAT}, {SMALL_BOOTS, WRAPPED, BOOTS}, STAND, 0x7f6aa0, 0xffd25a, 0x5fa8b8}, // None of it hers
     [CLOCK_ROOM] = {{COAT, KEYS, KEYS, HAT}, {BOOTS, CRATE, 0}, STAND, 0x466074, 0xd9b46a, 0x2c3a4a},
     // Saltwake
-    [NET_LOFT] = {{NET, COIL, NET, HAT}, {BOOTS, BASKET, PAIL}, BARREL, 0x5f93a8, 0xd9b46a, 0xc4574a},
+    [NET_LOFT] = {{NET, COIL, NET, HAT}, {BOOTS, BASKET, SMALL_BOOTS}, LADDER, 0x5f93a8, 0xd9b46a, 0xc4574a},
     [CHOWDER_HOUSE] = {{NET, APRON, SPOONS, HAT}, {BOOTS, BASKET, SHELLS}, CHURN, 0xffd25a, 0xf6ecd2, 0x3f6a86},
     [CRAB_HOMES] = {{TOWEL, BAG, BARE, HAT}, {SHELLS, PAIL, SHELLS}, RUSHES, 0xf0a08a, 0xf6ecd2, 0x5fa8b8},
     [TIDE_ROOM] = {{COAT, COAT, TOWEL, BROLLY}, {PAIL, PAIL, BOOTS}, STAND, 0xffd25a, 0x8fc0d0, 0x3f6a86},
@@ -60,6 +60,11 @@ static const Porch porches[] = {
     [AIRING] = {{SMOCK, SOCKS, TOWEL, TOWEL}, {BASKET, SLIPPERS, BASKET}, BROOM, 0xd4e2f6, 0xffd25a, 0x9ab6e2},
     [REED_LOFT] = {{COAT, COIL, HORN, HAT}, {BOOTS, BASKET, FLOUR}, RUSHES, 0x569898, 0xe8b04c, 0x987253}};
 
+// Small and round, or near enough from where anyone will be standing
+static void lump(V c, float r, Color col) {
+    linkBeam((V){c.x, c.y - r * .6f, c.z}, (V){c.x, c.y + r * .1f, c.z}, r * .7f, r, 7, col);
+    linkBeam((V){c.x, c.y + r * .1f, c.z}, (V){c.x, c.y + r, c.z}, r, 0, 7, shade(col, 1.08f));
+}
 // One side of a cloth, with a front, two edges and a lighter hem
 static void hang(const Face *f, float u, float y, float top, float hem, float drop, Color c) {
     V p = upon(f, u - top, y, .17f), q = upon(f, u + top, y, .17f), r = upon(f, u + hem, y - drop, .15f), s = upon(f, u - hem, y - drop, .15f);
@@ -72,7 +77,7 @@ static void hang(const Face *f, float u, float y, float top, float hem, float dr
 static void hoop(const Face *f, float u, float y, float d, float r, float thick, int n, Color c) {
     for (int i = 0; i < n; i++) {
         float a = 2 * PI * i / n, b = 2 * PI * (i + 1) / n;
-        limb(upon(f, u + r * sinf(a), y + r * cosf(a), d), upon(f, u + r * sinf(b), y + r * cosf(b), d), thick, thick, 5, c);
+        linkBeam(upon(f, u + r * sinf(a), y + r * cosf(a), d), upon(f, u + r * sinf(b), y + r * cosf(b), d), thick, thick, 4, c); // No ends to see
     }
 }
 static void onPeg(const Face *f, float u, int what, Color c, Color d) {
@@ -111,15 +116,15 @@ static void onPeg(const Face *f, float u, int what, Color c, Color d) {
     case NET:
         for (int i = 0; i < 5; i++)
             for (int k = -1; k <= 1; k += 2)
-                limb(upon(f, u, y, .16f), upon(f, u + k * .05f * i, y - .95f + .03f * i * i, .13f), .009f, .009f, 3, c);
+                linkBeam(upon(f, u, y, .16f), upon(f, u + k * .05f * i, y - .95f + .03f * i * i, .13f), .009f, .009f, 3, c);
         for (int j = 1; j < 5; j++)
-            limb(upon(f, u - .052f * j, y - .21f * j, .15f), upon(f, u + .052f * j, y - .21f * j, .15f), .009f, .009f, 3, c);
+            linkBeam(upon(f, u - .052f * j, y - .21f * j, .15f), upon(f, u + .052f * j, y - .21f * j, .15f), .009f, .009f, 3, c);
         for (int k = -1; k <= 1; k++) // Floats
             limb(upon(f, u + .15f * k, y - .96f + .08f * (k != 0), .1f), upon(f, u + .15f * k, y - .96f + .08f * (k != 0), .19f), .045f, .045f, 7, d);
         break;
     case COIL:
         for (int i = 0; i < 3; i++)
-            hoop(f, u, y - .24f - .02f * i, .1f + .035f * i, .2f - .01f * i, .02f, 11, i == 1 ? shade(d, .85f) : d);
+            hoop(f, u, y - .24f - .02f * i, .1f + .035f * i, .2f - .01f * i, .024f, 9, i == 1 ? shade(d, .85f) : d);
         break;
     case BAG:
         limb(upon(f, u - .13f, y - .42f, .11f), upon(f, u, y + .03f, .12f), .018f, .018f, 4, shade(d, .7f));
@@ -210,14 +215,14 @@ static void onFloor(const Face *f, float u, int what, const Porch *p) {
         taper(m.x, .005f, m.z, .14f, .2f, .22f, 10, 0xb98a5c);
         taper(m.x, .2f, m.z, .212f, .212f, .04f, 10, 0xd9b07a);
         for (int i = 0; i < 4; i++)
-            ball((V){m.x + .09f * sinf(i * 1.7f), .24f, m.z + .08f * cosf(i * 1.7f)}, .075f, i % 2 ? p->a : p->b);
+            lump((V){m.x + .09f * sinf(i * 1.7f), .24f, m.z + .08f * cosf(i * 1.7f)}, .075f, i % 2 ? p->a : p->b);
         break;
     case PAIL:
         taper(m.x, .005f, m.z, .12f, .17f, .28f, 10, 0x8fa0ac);
         taper(m.x, .11f, m.z, .149f, .153f, .03f, 10, p->a);
         for (int i = 0; i < 6; i++) {
             float a = PI * i / 6 - PI / 2, b = a + PI / 6;
-            limb((V){m.x + .17f * sinf(a), .28f + .15f * cosf(a), m.z}, (V){m.x + .17f * sinf(b), .28f + .15f * cosf(b), m.z}, .01f, .01f, 4, INKY);
+            linkBeam((V){m.x + .17f * sinf(a), .28f + .15f * cosf(a), m.z}, (V){m.x + .17f * sinf(b), .28f + .15f * cosf(b), m.z}, .01f, .01f, 4, INKY);
         }
         break;
     case FLOUR:
@@ -268,7 +273,7 @@ static void onFloor(const Face *f, float u, int what, const Porch *p) {
         for (int i = 0; i < 4; i++)
             for (int j = 0; j < 10; j++) {
                 float a = j * PI / 5, b = a + PI / 5, r = .19f - .015f * (i % 2);
-                limb((V){m.x + r * sinf(a), .03f + .05f * i, m.z + r * cosf(a)}, (V){m.x + r * sinf(b), .03f + .05f * i, m.z + r * cosf(b)}, .026f, .026f, 5, i % 2 ? p->b : shade(p->b, .84f));
+                linkBeam((V){m.x + r * sinf(a), .03f + .05f * i, m.z + r * cosf(a)}, (V){m.x + r * sinf(b), .03f + .05f * i, m.z + r * cosf(b)}, .026f, .026f, 4, i % 2 ? p->b : shade(p->b, .84f));
             }
     }
 }
@@ -284,7 +289,7 @@ static void beside(float x, float z, int what, const Porch *p) {
         for (int i = 0; i < 3; i++)
             taper(x, .06f + .27f * i, z, i == 1 ? .32f : .276f, i == 1 ? .32f : .286f, .05f, 11, 0x6a7080);
         taper(x, .686f, z, .23f, .23f, .015f, 11, shade(OAK, 1.2f));
-        ball((V){x + .06f, .77f, z}, .09f, p->b);
+        lump((V){x + .06f, .75f, z}, .09f, p->b);
         break;
     case CHURN:
         taper(x, .005f, z, .24f, .24f, .5f, 11, 0xb4c0cc);
