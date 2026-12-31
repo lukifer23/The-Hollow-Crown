@@ -313,6 +313,14 @@ queue starts, errors, worst mix time and refill gaps longer than the
 entire source queue. A long interval merits investigation. Callback
 batching and the route's own buffering can affect these measurements.
 
+Use `audio_peak_run`, `audio_peak_call` and `audio_peak_phase` to locate the
+largest playback interval. The first two count from one. The phase follows
+the Priming, Starting, Running, Pausing, Paused order from zero. The
+`audio_paused_*` fields capture buffers still arriving after pause begins.
+`audio_first_us` includes the queue start call and the wait for a first
+return. `audio_device_io_us` is the session's reported I/O buffer duration.
+Neither value measures the time from tapping the screen to hearing a sound.
+
 ## Window light and richer rooms
 
 Fourteen matched views of the cottage and Copper Kettle, 90 warmed

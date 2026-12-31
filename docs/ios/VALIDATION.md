@@ -913,3 +913,24 @@ and no queue errors. One trace first reported a 42.44 ms refill interval
 on the frame where audio resumed, beyond the 34.83 ms queue span.
 That is a scheduling risk. The trace cannot establish an audible dropout.
 The prior seven-test pass (526.234 s) had no intervals over the queue.
+
+## Repeated audio transitions on the Duo cover
+
+A single repeat produced a 42.73 ms interval on the first frame after
+a return. Six app switches reproduced five long intervals. The largest
+was 42.97 ms and its callback arrived while paused. The new profiler
+keeps every paused return in a separate series, including late returns.
+
+Two Release runs switched between the game and Settings six times each,
+alternating active play and the pause page. Both observed seven starts,
+six returns with fresh nonzero samples and zero queue errors.
+
+| Test time | Queued stereo frames | Longest active refill | Paused returns | Paused intervals over 34.83 ms | Longest paused interval |
+|---|---:|---:|---:|---:|---:|
+| 37.622 s | 592,640 | 21.60 ms | 17 | 4 | 53.44 ms |
+| 36.367 s | 565,248 | 21.56 ms | 16 | 1 | 42.74 ms |
+
+The simulator reported a 10 ms I/O buffer. The wait for a first refill
+after resume ranged from 33.25 to 62.71 ms. The source queue remains
+three buffers of 256 frames. The simulator muted its output gain, so
+device listening and physical route changes still need verification.

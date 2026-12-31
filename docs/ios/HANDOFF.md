@@ -33,6 +33,8 @@ ran on the phone after the developer trust step. The app container was
 empty before seeding Scout. Both slot-three banks matched the host files
 on readback. The traveler in slot one now has two banks as well. Keep all
 of them when updating the app. Do not reinstall by deleting the app.
+The six-cycle audio test now separates refills during pause from playback.
+Listen on the Duo for gaps when returning to the game or changing routes.
 Do not use simulator timings for the phone's GPU or thermal budget.
 See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 [open issues](KNOWN_ISSUES.md) and the [plan](ROADMAP.md) for the current gates.

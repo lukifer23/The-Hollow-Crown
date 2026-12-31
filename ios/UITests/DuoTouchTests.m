@@ -454,6 +454,36 @@
     [self button:@"Pause"];
     [self checkPlayControls];
 }
+- (void)switchAwayAndBack {
+    // The Duo has multiple displays. Launch a second full-screen app on
+    // the test display to drive a real scene transition on that display.
+    XCUIApplication *settings = [[XCUIApplication alloc] initWithBundleIdentifier:@"com.apple.Preferences"];
+    [settings activate];
+    XCTAssertTrue([settings waitForState:XCUIApplicationStateRunningForeground timeout:8]);
+    // iOS may suspend the game before the other scene has finished opening.
+    NSPredicate *away = [NSPredicate predicateWithBlock:^BOOL(XCUIApplication *app, NSDictionary *bindings) {
+        XCUIApplicationState state = app.state;
+        return state == XCUIApplicationStateRunningBackground ||
+               state == XCUIApplicationStateRunningBackgroundSuspended;
+    }];
+    [self expectationForPredicate:away evaluatedWithObject:self.game handler:nil];
+    [self waitForExpectationsWithTimeout:6 handler:nil];
+    [self.game activate];
+    XCTAssertTrue([self.game waitForState:XCUIApplicationStateRunningForeground timeout:8]);
+}
+- (void)testAudioTransitions {
+    [self tap:@"Continue"];
+    [self button:@"Room"];
+    // Transition with the game running and with its pause panel open.
+    for (int i=0;i<6;++i) {
+        [self switchAwayAndBack];
+        [self tap:i%2 ? @"Resume" : @"Pause"];
+        [self button:i%2 ? @"Room" : @"Resume"];
+    }
+    [self tap:@"Pause"];
+    [self tap:@"Resume"];
+    [self button:@"Room"];
+}
 - (void)testTravelSaveAndRecover {
     [self tap:@"Slot 2, New journey"];
     [self tap:@"Name"];
@@ -473,20 +503,7 @@
     [self checkPlayControls];
     [self capture:@"Camera and gear"];
     [self tap:@"Hide"];
-    // The Duo has multiple displays. Launch a second full-screen app on
-    // the test display to drive a real scene transition on that display.
-    XCUIApplication *settings = [[XCUIApplication alloc] initWithBundleIdentifier:@"com.apple.Preferences"];
-    [settings activate];
-    XCTAssertTrue([settings waitForState:XCUIApplicationStateRunningForeground timeout:8]);
-    // iOS may suspend the game before the other scene has finished opening.
-    NSPredicate *away = [NSPredicate predicateWithBlock:^BOOL(XCUIApplication *app, NSDictionary *bindings) {
-        XCUIApplicationState state = app.state;
-        return state == XCUIApplicationStateRunningBackground ||
-               state == XCUIApplicationStateRunningBackgroundSuspended;
-    }];
-    [self expectationForPredicate:away evaluatedWithObject:self.game handler:nil];
-    [self waitForExpectationsWithTimeout:6 handler:nil];
-    [self.game activate];
+    [self switchAwayAndBack];
     [self tap:@"Pause"];
     [self tap:@"Save and return to title"];
     [self button:@"Slot 2, Rio"];

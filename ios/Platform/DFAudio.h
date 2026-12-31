@@ -19,8 +19,11 @@ int dfAudioHasFailed(void);
 typedef struct {
     uint64_t audible, stereo;
     uint32_t starts, failures, longGaps, maxGapUS, maxMixUS;
+    uint32_t queueUS, firstUS, peakRun, peakCall, peakPhase;
+    uint32_t inactiveCalls, inactiveGaps, inactiveMaxUS, deviceIO;
 } DFAudioMetrics;
 void dfAudioProfile(int enabled);
+void dfAudioDeviceIO(double seconds);
 DFAudioMetrics dfAudioMetrics(void);
 #ifdef __cplusplus
 }

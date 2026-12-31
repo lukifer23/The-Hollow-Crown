@@ -169,9 +169,11 @@
         BOOL ready = ([session.category isEqualToString:AVAudioSessionCategoryAmbient] ||
                       [session setCategory:AVAudioSessionCategoryAmbient error:&error]) &&
                      [session setActive:YES error:&error];
+        double duration = ready ? session.IOBufferDuration : 0;
         dispatch_async(dispatch_get_main_queue(), ^{
             DFViewController *view = owner;
             if (!view || generation != view->_audioGeneration || !view->_started) return;
+            dfAudioDeviceIO(duration);
             view->_lastQueuedAudio = UINT64_MAX;
             if (!ready) {
                 view->_audioWanted = NO;

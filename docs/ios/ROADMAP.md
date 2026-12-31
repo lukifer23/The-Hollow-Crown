@@ -7,7 +7,7 @@ Keep all code, validation and release notes on `ios/duo`.
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
 | Touch and menus | Movable controls, holds, direct puzzle input and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
-| Game audio | Directional effects, exact mono fold-down and queue monitoring | Device listening, route recovery and interruption checks |
+| Game audio | Directional effects, exact mono fold-down and repeated foreground recovery on simulator | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Matched views and an eight-minute simulator run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
 | Save integrity | Original banks retained | Migration and failure suite, progress readback, relaunch and physical device backup |

@@ -59,6 +59,18 @@ check the whole suite again. Omit the last flag for a single journey.
 The report checks the generated PCM before simulator output gain is muted.
 It cannot establish how the physical speakers sound.
 
+To exercise repeated background transitions, use a dedicated simulator.
+The test opens Settings and returns to the game six times.
+
+```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testAudioTransitions
+```
+
+Rerun the report on the printed trace directory with `--min-resumes 6`.
+Include `--no-gaps` to fail on an active refill interval beyond the queue
+duration. Each resume needs another half second of queued samples and
+new nonzero PCM. The report also lists returns during pause.
+
 ## Replaying journeys through Metal
 
 Run these from the repository root after setup. The first command generates

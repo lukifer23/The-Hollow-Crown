@@ -66,7 +66,9 @@ fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage"* ]]; then
     python3 tools/ios/combat_report.py "$traces"
 fi
-if [[ $# == 0 ]]; then
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testAudioTransitions"* ]]; then
+    python3 tools/ios/audio_report.py "$traces" --min-resumes 6
+elif [[ "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testTravelSaveAndRecover"* ]]; then
     python3 tools/ios/audio_report.py "$traces" --require-resume
 else
     python3 tools/ios/audio_report.py "$traces"

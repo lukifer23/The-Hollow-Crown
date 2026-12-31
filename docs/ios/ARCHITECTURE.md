@@ -470,6 +470,13 @@ from the left and added to the right. Averaging the pair gives the exact
 original sample, including when many sounds overlap. The iOS host build
 keeps its mixer and scene objects separate from the portable objects.
 
+The serial audio queue runs at user-interactive priority. Profiled runs
+mark each AudioQueue callback at entry. Starting and running intervals
+measure active playback. Pausing and paused callbacks have their own
+return count, long interval count and maximum. Queue priming contributes
+to the generated frame counters. Each start gets a new timing origin and
+records the delay to its first refill separately.
+
 ## Light in the mill rooms
 
 The two windows in each room use the same measurements for the pane

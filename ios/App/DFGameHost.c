@@ -34,7 +34,9 @@ int dfHostProfile(const char *path) {
           "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples,local_lights,particles,shadow_levels,plants,plant_draws,precipitation,"
           "audio_active,audio_stereo,audio_starts,audio_errors,audio_long_gaps,audio_gap_us,audio_mix_us,"
           "rigs,actor_triangles,mesh_kib,rig_bytes,speed,heading,aim_pitch,guard,parry,dodge,"
-          "draw_percent,charged_arrows,quick_arrows,staff_shots\n", profile);
+          "draw_percent,charged_arrows,quick_arrows,staff_shots,"
+          "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
+          "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -577,7 +579,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
             }
         }
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -589,7 +591,9 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 audio.starts,audio.failures,audio.longGaps,audio.maxGapUS,audio.maxMixUS,
                 m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes,
                 g.gait.speed,g.p.yaw,g.view.pitch,g.shield,g.fight.parry,g.dodge,
-                drawing(&g) ? 100*g.fight.action.tension/STRING_POWER : -1,charged,quick,spells);
+                drawing(&g) ? 100*g.fight.action.tension/STRING_POWER : -1,charged,quick,spells,
+                audio.queueUS,audio.firstUS,audio.peakRun,audio.peakCall,audio.peakPhase,
+                audio.inactiveCalls,audio.inactiveGaps,audio.inactiveMaxUS,audio.deviceIO);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);
