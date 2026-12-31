@@ -46,6 +46,15 @@ enum { PILOT_MID = 199 };
 extern V eye;
 extern float yaw, pitch, day, lensScale;
 #include "touch.h"
+// Fractional time is for presentation only. Gameplay events and discrete
+// animation selectors continue to use the integer counters.
+#if defined(__APPLE__)
+#define renderPose(g) ((g)->poseTime - appleDisplay.poseBack)
+#define renderTick(g) ((g)->tick - appleDisplay.tickBack)
+#else
+#define renderPose(g) ((g)->poseTime)
+#define renderTick(g) ((g)->tick)
+#endif
 extern const Color threads[THREAD_DYES];
 extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];
 extern int resolution[4];

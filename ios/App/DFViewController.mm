@@ -15,7 +15,8 @@
     CADisplayLink *_link;
     CFTimeInterval _last;
     UILabel *_errorLabel;
-    BOOL _started, _interrupted;
+    BOOL _started, _interrupted, _fast;
+    int _targetHz;
 }
 
 - (void)viewDidLoad {
@@ -89,15 +90,14 @@
     _metalView.metalLayer.device = metalDevice;
     _metalView.metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
     _metalView.metalLayer.framebufferOnly = YES;
-    _metalView.metalLayer.contentsScale = [UIScreen mainScreen].scale;
+    _metalView.metalLayer.contentsScale = self.view.window.windowScene.screen.scale;
     _metalView.metalLayer.drawableSize = CGSizeMake(_metalView.bounds.size.width * _metalView.metalLayer.contentsScale,
                                                     _metalView.bounds.size.height * _metalView.metalLayer.contentsScale);
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-scout"])
         dfHostSelectScout();
     if (getenv("DF_PROFILE")) {
         NSString *capture = [NSTemporaryDirectory() stringByAppendingPathComponent:@"Dawnforge-frames.csv"];
-        if (!dfHostProfile(capture.fileSystemRepresentation,
-                           (int)self.view.window.windowScene.screen.maximumFramesPerSecond))
+        if (!dfHostProfile(capture.fileSystemRepresentation))
             NSLog(@"Unable to open frame profile");
     }
     _started = YES;
@@ -108,9 +108,11 @@
     [self activateAudio];
     _last = 0;
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayTick:)];
-    _link.preferredFramesPerSecond = 60;
-    if (@available(iOS 15.0, *))
-        _link.preferredFrameRateRange = CAFrameRateRangeMake(60, 60, 60);
+    [self updateDisplayPlan];
+    for (NSNotificationName name in @[NSProcessInfoThermalStateDidChangeNotification,
+                                      NSProcessInfoPowerStateDidChangeNotification])
+        [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(powerChanged:)
+                                                 name:name object:nil];
     [_link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(willResign:)
                                                  name:UIApplicationWillResignActiveNotification object:nil];
@@ -122,6 +124,23 @@
                                                  name:UIApplicationWillEnterForegroundNotification object:nil];
 }
 
+- (void)powerChanged:(NSNotification *)note {
+    if (NSThread.isMainThread) [self updateDisplayPlan];
+    else dispatch_async(dispatch_get_main_queue(), ^{ [self updateDisplayPlan]; });
+}
+- (void)updateDisplayPlan {
+    NSProcessInfo *process = NSProcessInfo.processInfo;
+    UIScreen *screen = self.view.window.windowScene.screen;
+    _fast = dfHostFastMotion();
+    int maximum = (int)screen.maximumFramesPerSecond;
+    if (!_fast && maximum > 60) maximum = 60;
+    DFDisplayPlan plan = dfHostDisplayPlan(maximum, (int)process.thermalState, process.lowPowerModeEnabled);
+    dfHostConfigureDisplay(plan.hz, plan.qualityCap);
+    if (_targetHz != plan.hz) {
+        _targetHz = plan.hz;
+        _link.preferredFrameRateRange = CAFrameRateRangeMake(MIN(60,plan.hz),plan.hz,plan.hz);
+    }
+}
 - (void)activateAudio {
     if (!_started || _interrupted || UIApplication.sharedApplication.applicationState != UIApplicationStateActive)
         return;
@@ -174,6 +193,7 @@
     CGRect safe = UIEdgeInsetsInsetRect(self.view.bounds, insets);
     if (!CGSizeEqualToSize(_drawable, ds) || !CGRectEqualToRect(_safe, safe)) {
         [_controls cancelInput];
+        [self updateDisplayPlan];
         _safe = safe;
         _drawable = ds;
         CGSize size = self.view.bounds.size;
@@ -182,6 +202,7 @@
     }
     [_controls pollController];
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
+    if (_fast != dfHostFastMotion()) [self updateDisplayPlan];
     [_controls refreshControls];
     const char *err = dfHostError();
     if (err && *err) {
@@ -199,7 +220,7 @@
 }
 - (void)didBecome:(NSNotification *)n {
     (void)n;
-    if (_started) dfHostResume();
+    if (_started) { dfHostResume(); [self updateDisplayPlan]; }
     [self activateAudio];
     _last = 0;
     _link.paused = NO;

@@ -113,7 +113,7 @@ static void cradle(const Game *g) {
     int key = 0;
     int age = shellSongAge(g, &key);
     float voice = age >= 0 && age < 24 ? sinf((age + 1) * PI / 25) : 0;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     if (!(g->p.flags & HATCH) && (!birth || g->hatching > 57)) {
         float bob = .045f * sinf(t * 2), x = birth ? .117f * sinf(g->hatching * .741f) : 0;
         taper(x, .889f + bob, 11, .457f, .689f, .61f, 10, 0x1e9b9b);
@@ -277,7 +277,7 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     beholder = g->page > CREATE && g->page != FIELD_GUIDE ? (V){p.x, 0, p.z} : (V){1e6f, 0, 1e6f};
-    float t = g->tick * DT, gy = surface(a, p.x, p.z);
+    float t = renderTick(g) * DT, gy = surface(a, p.x, p.z);
     day = !outside(a) && !openAir(a)
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
@@ -953,7 +953,7 @@ void scene(Game *g) {
     if (g->page >= PLAY)
         showScene(g);
     if (g->page >= PLAY && !fittingRoom(g))
-        chairScene(g, portrait), kindScene(g, g->poseTime * DT);
+        chairScene(g, portrait), kindScene(g, renderPose(g) * DT);
     if (a == TRAINING)
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)

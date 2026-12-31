@@ -367,11 +367,11 @@ void foes(Game *g) {
         if (e->chill && !e->fading)
             chillMark(e, species[def->kind].radius, (V){x, surface(a, x, z), z});
         if (deepFoe(i))
-            dimBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, inLight(g, e->x, e->z));
+            dimBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, inLight(g, e->x, e->z));
         else if (winterFoe(i))
-            winterBody(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, g->winterCold);
+            winterBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, g->winterCold);
         else
-            opponent(e, def->kind, (V){x, surface(a, x, z), z}, g->poseTime * DT, grade);
+            opponent(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, grade);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)

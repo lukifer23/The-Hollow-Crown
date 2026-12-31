@@ -181,7 +181,8 @@ static void question(const Game *g) {
         bool release = last && g->row == i && !s->armed;
         touchName(last ? (erase ? "Hold to erase" : "Hold to forget forever") : words[!erase][i]);
         choice(CARD_X + 14, y, w, g->row == i,
-               release ? "Let go of A first" : words[!erase][i]);
+               release ? "Let go of A first" :
+               TOUCH_UI && last ? (erase ? "Hold to erase" : "Hold to forget forever") : words[!erase][i]);
         if (last && s->hold) {
             rect(CARD_X + 14, y + 26, w, 4, 0x536075, 255);
             rect(CARD_X + 14, y + 26, w * s->hold / ERASE_TICKS, 4, RUST, 255);
@@ -352,6 +353,14 @@ void coverPanel(const Game *g) {
     int state = g->row < TRAVELERS ? g->slotState[g->row] : 0;
     bool lost = g->row < TRAVELERS && s->lost[g->row];
 #if defined(__APPLE__)
+    if (TOUCH_UI && (s->mode == SHELF_ERASE || s->mode == SHELF_LOST)) {
+        touchButton(CARD_X,387,111,40,"Cancel",B);
+        if ((g->row == 1 && s->mode == SHELF_ERASE) || (g->row == 2 && s->mode == SHELF_LOST)) {
+            rect(CARD_X+115,387,213,40,INK,220);
+            label(CARD_X+124,394,0,CREAM,"Hold for two seconds");
+        }
+        return;
+    }
     if (!s->mode && appleDisplay.touch) {
         if (state == 0 && !lost && g->row < TRAVELERS) {
             rect(26, 371, 340, 34, INK, 170);

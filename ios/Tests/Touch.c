@@ -4,6 +4,7 @@
 #include "DFMetalGL.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
+#include "DFMotion.h"
 #include "render.h"
 #include "items.h"
 #include <assert.h>
@@ -204,7 +205,90 @@ static void village(void) {
     activate(B);
     assert(g->page == PLAY);
 }
+static void cadence(void) {
+    assert(dfHostFastMotion());
+    const int rates[] = {30,60,80,90,120};
+    for (int k=0; k<5; k++) {
+        int hz = rates[k], start = g->tick;
+        dfHostConfigureDisplay(hz,3);
+        dfTouchSetMove(.43f,.3f);
+        int fractional = 0;
+        for (int j=0; j<hz; j++) {
+            frameAt(1./hz);
+            fractional += appleDisplay.poseBack > 0 && appleDisplay.poseBack < 1;
+            assert(g->page == PLAY);
+        }
+        dfTouchSetMove(0,0);
+        assert(g->tick-start == 60);
+        assert(hz > 60 ? fractional >= hz/4 : !fractional);
+        printf("PASS %d Hz, %d ticks and %d intermediate poses\n", hz,g->tick-start,fractional);
+    }
+    dfHostConfigureDisplay(60,3);
+    int before = g->tick;
+    frameAt(1.33);
+    assert(g->tick == before+6);
+    dfHostPause();
+    frameAt(2);
+    dfHostResume();
+    assert(g->tick == before+6);
+    frameAt(1./60.);
+    assert(g->tick == before+7 && !appleDisplay.poseBack);
+
+    static Game first, second, reference;
+    first = *g;
+    first.face = PI-.1f;
+    first.walk = 2*PI-.05f;
+    second = first;
+    second.face = -PI+.1f;
+    second.walk = .05f;
+    second.p.x += .16f;
+    second.poseTime++;
+    second.tick++;
+    reference = second;
+    dfMotionBeforeStep(&first);
+    Game *sample = dfMotionSample(&second,.5f);
+    assert(sample != &second && fabsf(sample->face-PI)<.001f);
+    assert(fabsf(sinf(sample->walk)) < .001f);
+    assert(fabsf(sample->p.x - first.p.x - .08f)<.001f);
+    assert(!memcmp(&second,&reference,sizeof second));
+    second.p.x += 14;
+    assert(dfMotionSample(&second,.5f) == &second && !appleDisplay.poseBack);
+    second = reference;
+    second.opt.firstPerson = !first.opt.firstPerson;
+    dfMotionBeforeStep(&first);
+    assert(dfMotionSample(&second,.5f) == &second);
+
+    DFDisplayPlan hot = dfHostDisplayPlan(120,3,false);
+    assert(hot.hz == 30 && hot.qualityCap == 0);
+    assert(dfHostDisplayPlan(120,2,false).qualityCap == 1);
+    assert(dfHostDisplayPlan(120,1,false).hz == 60);
+    assert(dfHostDisplayPlan(120,0,true).hz == 60);
+    assert(dfHostDisplayPlan(120,0,false).hz == 120);
+    assert(dfHostDisplayPlan(60,0,false).hz == 60);
+    int res = g->opt.res;
+    dfHostConfigureDisplay(hot.hz, hot.qualityCap);
+    frameAt(1./30.);
+    assert(appleDisplay.sceneWidth == 384 && appleDisplay.sceneHeight == 288);
+    assert(g->opt.res == res);
+    dfHostConfigureDisplay(60,3);
+    draw();
+    assert(appleDisplay.sceneWidth > 384 && g->opt.res == res);
+    puts("PASS camera cuts, angular wrap, suspend, catch-up ceiling and thermal policy");
+}
+
 static void controls(void) {
+    dfTouchAddLook(9,-6);
+    float dx=0, dy=0;
+    for (int i=0; i<3; i++) {
+        Cmd c = dfInputBuild(g,1);
+        assert(fabsf(c.turn)<=4 && fabsf(c.tilt)<=3);
+        dx+=c.turn; dy+=c.tilt;
+    }
+    assert(fabsf(dx-9)<.001f && fabsf(dy+6)<.001f);
+    dfTouchAddLook(12,5);
+    dfInputContextChanged();
+    Cmd stopped = dfInputBuild(g,1);
+    assert(!stopped.turn && !stopped.tilt);
     dfTouchSetMove(.6f,.7f);
     dfTouchSetHeld(X);
     dfTouchSetHeld(0);
@@ -242,6 +326,7 @@ int main(int argc, char **argv) {
     navigation();
     village();
     controls();
+    cadence();
     dfGLDrain();
     dfHostStop();
     appleDisplay.wide = 1.f;

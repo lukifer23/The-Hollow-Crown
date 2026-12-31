@@ -19,7 +19,8 @@ typedef struct {
     int count, page;
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
-    float wide;
+    float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
+    int qualityCap;
     bool touch;
     struct { int first, rows, count; bool valid; } list;
     struct { float left, top, scale; } atlas;

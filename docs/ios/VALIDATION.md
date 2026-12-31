@@ -166,3 +166,19 @@ earlier pending simulator checks.
   and [measurements](PERFORMANCE.md). Generic unsigned iOS Release also built.
 * The existing 1× symbol sheet remained byte-identical. The Apple bundle
   uses the separate 4× sheet with the original logical positions.
+
+## 2026-12-31 UTC · motion and lifecycle
+
+* The Metal host rendered one second each at 30, 60, 80, 90 and 120 callbacks
+  per second. All five advanced exactly 60 gameplay ticks. At 120 Hz there
+  were 60 in-between poses. This tests timing with controlled intervals.
+  The simulator reports 60 Hz and cannot demonstrate 120 Hz delivery.
+* Verified angle wrapping, camera cuts, teleport rejection, immutable game
+  state during interpolation, the six-step stall limit, suspension, thermal
+  and Low Power Mode caps and camera displacement after a large touch delta.
+* All three Release UI tests passed together in 122 seconds. Rio traveled toward the bell, jumped, rotated the
+  camera, opened Gear, switched to Settings and returned. It saved, terminated
+  and reopened Rio, checked protection against a short press, deliberately
+  erased the disposable slot and restored it. Scout remained in slot 3.
+  The initial simulated Home press left the scene active. Activating a second
+  app produced a verified background state before resuming.

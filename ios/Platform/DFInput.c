@@ -6,7 +6,7 @@ static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
 static unsigned srcHeld[DF_SOURCES];
 static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
-static float lookX, lookY;     // camera motion consumed once per frame
+static float lookX, lookY;     // bounded unconsumed displacement, in camera units
 static int controllerActive;
 static int autoRepeat = 1;
 static int navDirection, repeatIn;
@@ -76,12 +76,11 @@ void dfInputTap(unsigned bit) {
 
 void dfInputAddLook(float turn, float tilt) {
     ensure();
-    lookX += turn;
-    lookY += tilt;
-    if (lookX > 1.5f) lookX = 1.5f;
-    if (lookX < -1.5f) lookX = -1.5f;
-    if (lookY > 1.5f) lookY = 1.5f;
-    if (lookY < -1.5f) lookY = -1.5f;
+    // UIKit can batch a whole swipe into one callback. Integrate by
+    // distance and allow up to three simulation steps for a large flick.
+    if (!isfinite(turn) || !isfinite(tilt)) return;
+    lookX = clamp(lookX+turn, -12, 12);
+    lookY = clamp(lookY+tilt, -9, 9);
 }
 
 void dfInputSetControllerActive(int active) {
@@ -182,9 +181,11 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
 
     Cmd c = {l.x, l.z, 0, 0, held, hit};
     if (consumeMotion) {
-        c.turn = lookX;
-        c.tilt = lookY;
-        lookX = lookY = 0;
+        float parts = fmaxf(1, fmaxf(fabsf(lookX) * .25f, fabsf(lookY) / 3.f));
+        c.turn = lookX / parts;
+        c.tilt = lookY / parts;
+        lookX -= c.turn;
+        lookY -= c.tilt;
     }
     if (g) {
         if (g->page == MAP && g->desk.mode == MOVE_CURSOR) {

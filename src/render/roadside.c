@@ -131,7 +131,7 @@ static void cart(const Game *g, CartPose pos, bool close, bool stopped) {
     V hook = {top.x - .98f * a.c, top.y, top.z + .98f * a.s};
     linkBeam(carriage(&a, -.39f, .66f, -.62f), top, .069f, .045f, 4, STAVE);
     linkBeam(top, hook, .055f, .04f, 4, STAVE);
-    float swing = .09f * sinf(g->poseTime * .046f);
+    float swing = .09f * sinf(renderPose(g) * .046f);
     V sample = {hook.x + swing, hook.y - .57f, hook.z};
     pail(sample, .216f, SPOKE, close);
     if (!close)
@@ -151,7 +151,7 @@ static void cart(const Game *g, CartPose pos, bool close, bool stopped) {
     V knot = carriage(&a, 0, 1.84f, 0);
     for (int side = -1; side <= 1; side += 2)
         linkBeam(carriage(&a, side * .28f, 1.61f, 0), knot, .03f, .026f, 3, RIM);
-    float wave = sinf(g->poseTime * .066f) * .11f;
+    float wave = sinf(renderPose(g) * .066f) * .11f;
     linkBeam(knot, carriage(&a, wave, 1.75f + wave, -.66f), .066f, .085f, 3, WAX);
     if (close && stopped && broken)
         pail(carriage(&a, 0, .78f, -.61f), .22f, SPOKE, true);
@@ -185,7 +185,7 @@ static void lidPress(const Game *g, float x, float z, bool close) {
         box3(x + i * .57f, 1.92f, z, .086f, .136f, .079f, HANDLED);
     }
     box3(x, 1.96f, z, .72f, .1f, .066f, STAVE);
-    float y = 1.14f + sinf(g->poseTime * DT * 2.18f) * .045f;
+    float y = 1.14f + sinf(renderPose(g) * DT * 2.18f) * .045f;
     box3(x - .19f, y, z, .017f, 1.98f - y, .022f, ROPE);
     taper(x, y, z, .465f, .383f, .091f, 8, WAX);
     taper(x, y + .091f, z, .383f, .173f, .063f, 8, SPOKE);
@@ -236,7 +236,7 @@ static void settingCloth(const Game *g, float x, float z, bool close) {
         taper(a, .936f, z, .131f, .131f, .012f, 6, meal ? HANDLED : STAVE);
         if (meal)
             for (int j = 0; j < 3; ++j) {
-                float h = fmodf(g->poseTime * (.68f * DT) + .34f * j + .21f * i + 1, 1);
+                float h = fmodf(renderPose(g) * (.68f * DT) + .34f * j + .21f * i + 1, 1);
                 taper(a + .039f * sinf(5 * h), .97f + .39f * h, z, .026f * (1 - h), 0, .062f, 4, ROPE);
             }
     }
@@ -270,7 +270,7 @@ static void stall(const Game *g, bool close) {
     box3(x, .62f, z + .66f, .91f, .095f, .28f, STAVE);
     box3(x, 0, z + .66f, .85f, .62f, .21f, MAIL_BLUE);
     if (k & GOODS_IN) {
-        float t = g->poseTime * DT;
+        float t = renderPose(g) * DT;
         if (!(g->p.lid & EXTRA_LID)) {
             // The spare copper lid hangs from the west upright.
             box3(x - 1.11f, 1.68f, z, .015f, .59f, .021f, ROPE);
@@ -372,7 +372,7 @@ void roadside(const Game *g) {
     if (p->area == WINDMERE) {
         if (still && !rimFrom(k))
             ruts();
-        float t = g->poseTime * DT;
+        float t = renderPose(g) * DT;
         for (int i = MILL_RIM; i <= RAIN_CUPS; ++i)
             pageMark(g, i, t);
     } else if (p->area == FIELD && !still) {

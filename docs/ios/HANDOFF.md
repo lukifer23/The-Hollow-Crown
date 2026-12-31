@@ -31,8 +31,9 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 
 The [current gallery](gallery/README.md) shows full-resolution High mode,
 sharper text, shadowed landscapes, richer terrain, touch menus, draggable maps
-and the equipped traveler. All 334 host journeys and checks now pass. Next,
-measure motion and frame pacing, improve close surfaces, and test more screens
-and lifecycle transitions. When the Duo returns, protect
+and the equipped traveler. All 334 host journeys and checks now pass.
+High-refresh sampling and heat limits are wired up. A third simulator journey
+walks, jumps, turns, switches apps and recovers Rio from an erased slot.
+Next, inspect additional routes, improve close surfaces and check frame pacing. When the Duo returns, protect
 its existing slots and verify audio, touch comfort, folding and sustained frame
 delivery with the same Release revision.

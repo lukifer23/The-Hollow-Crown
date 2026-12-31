@@ -380,7 +380,7 @@ static void footprints(const Game *g) {
             for (int k = 0; k < 3; k++)
                 tread(s.area, (Point){s.x - .5f + .45f * k, s.z - .4f + .36f * k}, .85f, .15f, BIRD_TOES, k % 2 ? 1 : -1, JUST_NOW);
         if (nextPrint(p) == i && g->page == PLAY)
-            sparkle((V){s.x, surface(s.area, s.x, s.z) + .3f, s.z}, g->poseTime * DT, .55f, 0xffe08a);
+            sparkle((V){s.x, surface(s.area, s.x, s.z) + .3f, s.z}, renderPose(g) * DT, .55f, 0xffe08a);
     }
 }
 
@@ -455,7 +455,7 @@ static void choirLife(float t) {
 }
 
 void roadLife(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     int area = g->p.area;
     if (area == BELLBOUGH)
         toastMoths(g, t);

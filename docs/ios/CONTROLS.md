@@ -21,7 +21,10 @@ lists. A drag cancels the pending tap. Flicks carry a scrollable list a short
 distance and a fresh touch stops it. Swipe horizontally to change tabs or
 settings, or tap the visible value controls. On the notice board, select a
 notice before following it. Switch to Work to inspect jobs before accepting.
-Use the letter grid to name a traveler. Hold the final confirmation to erase.
+Use the letter grid to name a traveler. To erase, select the final
+confirmation row and then hold it for two seconds. A short press resets the
+progress. An erased traveler can be restored from that slot until replaced
+or permanently forgotten.
 
 Drag on the Waypoints chart to position the cursor. Pinch for zoom or tap the
 zoom controls. A drag keeps the scale and origin from contact time so chart

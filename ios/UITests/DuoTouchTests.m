@@ -70,6 +70,62 @@
     [self button:@"Follow + map"];
     [self capture:@"Notices after drag"];
 }
+- (void)testTravelSaveAndRecover {
+    [self tap:@"Slot 2, New journey"];
+    [self tap:@"Name"];
+    for (NSString *letter in @[@"R",@"I",@"O"]) [self tap:letter];
+    [self tap:@"Keep"];
+    [self tap:@"Begin"];
+    [self button:@"Map"];
+    XCUICoordinate *left = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.73)];
+    XCUICoordinate *up = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.45)];
+    [left pressForDuration:.08 thenDragToCoordinate:up withVelocity:XCUIGestureVelocitySlow thenHoldForDuration:1.3];
+    [self tap:@"Jump"];
+    [self capture:@"Travel"];
+    XCUICoordinate *right = [self.game coordinateWithNormalizedOffset:CGVectorMake(.60,.44)];
+    [right pressForDuration:.06 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.79,.49)]];
+    [self tap:@"Gear"];
+    [self button:@"Face"];
+    [self capture:@"Camera and gear"];
+    [self tap:@"Hide"];
+    // The Duo has multiple displays. Launch a second full-screen app on
+    // the test display to drive a real scene transition on that display.
+    XCUIApplication *settings = [[XCUIApplication alloc] initWithBundleIdentifier:@"com.apple.Preferences"];
+    [settings activate];
+    XCTAssertTrue([settings waitForState:XCUIApplicationStateRunningForeground timeout:8]);
+    // iOS may suspend the game before the other scene has finished opening.
+    NSPredicate *away = [NSPredicate predicateWithBlock:^BOOL(XCUIApplication *app, NSDictionary *bindings) {
+        XCUIApplicationState state = app.state;
+        return state == XCUIApplicationStateRunningBackground ||
+               state == XCUIApplicationStateRunningBackgroundSuspended;
+    }];
+    [self expectationForPredicate:away evaluatedWithObject:self.game handler:nil];
+    [self waitForExpectationsWithTimeout:6 handler:nil];
+    [self.game activate];
+    [self tap:@"Pause"];
+    [self tap:@"Save and return to title"];
+    [self button:@"Slot 2, Rio"];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Slot 2, Rio"];
+    [self tap:@"Continue"];
+    [self button:@"Map"];
+    [self capture:@"Resumed travel"];
+    [self tap:@"Pause"];
+    [self tap:@"Save and return to title"];
+    [self tap:@"Erase"];
+    [self tap:@"Hold to erase"];
+    [[self button:@"Hold to erase"] pressForDuration:.35];
+    [self button:@"Keep this traveler"];
+    [self capture:@"Hold confirmation"];
+    [[self button:@"Hold to erase"] pressForDuration:2.45];
+    [self button:@"Slot 2, Restore"];
+    [self tap:@"Restore"];
+    [self capture:@"Recovery"];
+    [self tap:@"Bring them back"];
+    [self button:@"Slot 2, Rio"];
+    [self button:@"Slot 3, Scout"];
+}
 - (void)testFreshJourneyAndMap {
     [self tap:@"Slot 1, New journey"];
     [self tap:@"Name"];

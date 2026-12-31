@@ -29,7 +29,7 @@ static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width, height;
 #if defined(__APPLE__)
-AppleDisplay appleDisplay = {.wide = 1};
+AppleDisplay appleDisplay = {.wide = 1, .qualityCap = 3};
 #endif
 static void hudViewport(void) {
 #if defined(__APPLE__)
@@ -1091,7 +1091,7 @@ static void fourStars(const Game *g, float u, float v, float scale) {
     up += g->p.playtime & SEVENTH_UP && !g->play.rising;
     up += g->p.topsy & EIGHTH_UP && !g->topsy.rising;
     up += g->p.um & NINTH_UP && !g->um.rising;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     if (g->p.skyful & DREW_US) { // Wherever you put them
         usInTheSky(&g->p, u, v, scale, t);
         return;
@@ -1134,7 +1134,7 @@ static void starlessSky(const Game *g) {
                 continue;
             Color c = j % 5 == 0 ? 0xffeeb8 : j % 7 == 0 ? 0xffd0dc : 0xdce8ff;
             if (j % 29 == 0) { // Some of them are showing off
-                int r = 3 + (int)(2 * sinf(g->poseTime * DT * 2 + j));
+                int r = 3 + (int)(2 * sinf(renderPose(g) * DT * 2 + j));
                 rect(x - r, y, 2 * r + 1, 1, c, 200), rect(x, y - r, 1, 2 * r + 1, c, 200), rect(x - 1, y - 1, 3, 3, c, 255);
             } else
                 rect(x, y, 1 + j % 2, 1 + j % 2, c, 130 + 60 * (j % 3));
@@ -1422,12 +1422,13 @@ bool frame(Game *g) {
     }
     int a = g->p.area, w = resolution[g->opt.res], h = w * 3 / 4;
 #if defined(__APPLE__)
+    int qualityIndex = g->opt.res < appleDisplay.qualityCap ? g->opt.res : appleDisplay.qualityCap;
     if (appleDisplay.width) {
         // Keep the original settings indices for portable saves.
         static const float quality[] = {.60f, .80f, 1.f, 1.125f};
         static const float budgets[] = {1600000, 2800000, 4200000, 6250000};
         float pixels = (float)appleDisplay.width * appleDisplay.height;
-        float scale = fminf(quality[g->opt.res], sqrtf(budgets[g->opt.res]/pixels));
+        float scale = fminf(quality[qualityIndex], sqrtf(budgets[qualityIndex]/pixels));
         w = (int)roundf(appleDisplay.width * scale);
         h = (int)roundf(appleDisplay.height * scale);
         appleDisplay.sceneWidth = w;
@@ -1515,9 +1516,9 @@ bool frame(Game *g) {
         eye.x, eye.y, eye.z, yaw, pitch, lensScale, lensShift, WORLD_WIDE,
         skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
         skyLens ? 2.8f : valleyLens ? .5605f : .56f,
-        g->poseTime * DT, day,
+        renderPose(g) * DT, day,
         g->page == TITLE ? 395.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
-        weather.cloud, weather.rain, weather.wind, g->opt.res,
+        weather.cloud, weather.rain, weather.wind, qualityIndex,
         !fitting && !stage && (outside(a) || openAir(a)) && g->page != KEEPSAKES
     };
     dfMetalBeginWorld(&environment);

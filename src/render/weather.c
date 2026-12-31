@@ -37,7 +37,7 @@ static void softDot(V p, float w, float h, Color c, int alpha, V right) {
 static void puddles(const Game *g, float strength) {
     if (g->p.area != FIELD || greyDepth(eye.x, eye.z) < -16)
         return;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     int cx = (int)floorf(eye.x * .5f) * 2, cz = (int)floorf(eye.z * .5f) * 2;
     for (int j = cz - 6; j <= cz + 6; j += 2)
         for (int i = cx - 8; i <= cx + 8; i += 2) {
@@ -79,7 +79,7 @@ static void drops(const Game *g, Weather w, V right) {
         return;
     bool snow = w.snow > 0;
     int cx = (int)floorf(eye.x), cz = (int)floorf(eye.z);
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     for (int j = cz - 10; j <= cz + 10; j++)
         for (int i = cx - 10; i <= cx + 10; i++) {
             unsigned key = pattern(i, j);
@@ -132,7 +132,7 @@ static void spill(float x, float z, float r, float strength) {
     }
 }
 static void dusk(const Game *g, float amount, V right) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     for (int i = 0; i < nhouses; i++) {
         const House *h = houses + i;
         float x = h->x + 1.08f, z = h->z - h->d - .31f;
@@ -205,7 +205,7 @@ static void rainbow(const Game *g, float strength) {
 static void flecks(const Game *g, float strength) {
     static const Color paints[SEASONS][4] = {{0xffc3d6, 0xe59a45, 0xfff1dc, 0xb7c957}, {0xf0923a, 0xffc24a, 0xd0553e, 0xb8762f}, {0xffffff, 0xe6f4ff, 0xffffff, 0xe6f4ff}, {0xffc3d6, 0xffffff, 0xffafcc, 0xffe3ee}};
     const Color *paint = paints[blooming(g->p.area) ? seasonOf(&g->p) : SUMMER];
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     int cx = (int)floorf(eye.x / 3), cz = (int)floorf(eye.z / 3);
     for (int j = cz - FLECK_REACH; j <= cz + FLECK_REACH; j++)
         for (int i = cx - FLECK_REACH; i <= cx + FLECK_REACH; i++) {

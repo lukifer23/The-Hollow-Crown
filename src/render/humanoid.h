@@ -57,7 +57,12 @@ typedef struct {
     int habit, carry; // Whose movements to carry on with, plus one
     float brace, ready, link, plant, closeGuard;
     float gather, previous, soar, spring, wing, trail;
+#if defined(__APPLE__)
+    int form;
+    float age, crosswind;
+#else
     int form, age;
+#endif
     bool attacking, firstPerson, parrying;
     float fold, recover, tension;
     int carryForm, carryAge;

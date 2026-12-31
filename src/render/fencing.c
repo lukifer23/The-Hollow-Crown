@@ -278,6 +278,9 @@ void carryWeapon(Pose *p, const Game *g) {
     p->clearNote = a->clearNote;
     p->dive = a->dive;
     p->age = forms[p->form].duration - g->attack;
+#if defined(__APPLE__)
+    if (g->page == PLAY && g->attack) p->age -= appleDisplay.strikeBack;
+#endif
     p->tension = p->form == SUNSTRING && g->attack
                      ? a->tension / (float)STRING_POWER * clamp((TAUT + 4 - p->age) / 3.f, 0, 1)
                      : 0;

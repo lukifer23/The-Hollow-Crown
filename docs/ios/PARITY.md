@@ -12,8 +12,8 @@ Compiling every source does not prove that touch can complete every route.
 | Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Install only to a safe empty slot on the returning phone |
 | Touch | Name grid, book, weapon selection, settings swipe, notices, jobs and maps | Exercise rarer activities, gamepad handoff and edge cases |
 | Audio | Complete offline score test and advancing simulator AudioQueue sample count | Listen through the phone, route changes and interruptions |
-| Lifecycle | Host input cancellation and sandbox save readback | Device background, lock, relaunch and interruption runs |
-| Frame delivery | Release simulator counters | Sustained Release device run with heat and power measurements |
+| Lifecycle | Simulator app switch, resume, cold reopen, short hold protection, erase and restore | Physical device lock and audio interruption runs |
+| Frame delivery | Release simulator counters and 30–120 Hz fixed-step tests | Sustained Release device run with heat and power measurements |
 
 The earlier physical prototype and current simulator revision have different
 coverage. See [validation](VALIDATION.md) and [performance](PERFORMANCE.md).

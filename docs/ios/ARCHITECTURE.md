@@ -70,3 +70,26 @@ contact shading, wet highlights and edge filtering, and writes to the drawable.
 First-person objects and the HUD draw afterward. Offscreen tests use the same
 pipeline with a readable surface. Apple-specific geometry and cache capacity
 are isolated by platform conditions in the scene builders.
+
+## Motion and power
+
+The display link follows the window's screen. Free play requests up to 120 Hz
+on a capable panel. Menus request at most 60. The system chooses delivery
+within the range. A small timestamp tolerance handles nanosecond differences
+at fixed-step boundaries. Each 1/60-second tick still consumes input, advances
+gameplay and handles audio and saves exactly once.
+
+For fast presentation, DFMotion retains the previous completed tick and
+samples the traveler, camera, gait, nearby characters, pets and enemies in
+a display-only copy. Wrapped angles take the shorter arc. Animation time,
+weapon curves, landing and dodge samples are fractional. Area changes,
+teleports, camera cuts, riding changes, game suspension and menu transitions
+drop history. The original game owns every durable decision. Touch camera
+motion integrates distance across coalesced events and limits large flicks to
+three fixed steps.
+
+Thermal and power limits leave saved settings alone. A fair thermal state caps
+play at 60 Hz and High. Serious heat or Low Power Mode caps it at 60 Hz and
+the second preset. Critical heat requests at most 30 Hz and the lowest preset.
+The UI always uses the full drawable. Test these policies under real heat and
+display-rate changes before choosing a final phone default.

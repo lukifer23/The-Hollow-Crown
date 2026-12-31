@@ -1,0 +1,101 @@
+#include "DFMotion.h"
+#include "render.h"
+
+static Game previous, picture;
+static bool available;
+
+static void clearOffsets(void) {
+    appleDisplay.poseBack = appleDisplay.tickBack = appleDisplay.strikeBack = 0;
+    appleDisplay.dodgeBack = appleDisplay.landBack = 0;
+}
+
+void dfMotionReset(void) {
+    available = false;
+    clearOffsets();
+}
+
+void dfMotionBeforeStep(const Game *current) {
+    previous = *current;
+    available = true;
+}
+
+static inline float blend(float a, float b, float t) { return a + (b-a)*t; }
+static inline float blendAngle(float a, float b, float t) {
+    float d = b - a;
+    if (fabsf(d) > PI) d = remainderf(d, 2*PI);
+    return a + d*t;
+}
+static inline bool cut(float x, float z, float u, float v) {
+    float dx = x-u, dz = z-v;
+    return dx*dx + dz*dz > 1.f;
+}
+
+Game *dfMotionSample(Game *current, float t) {
+    clearOffsets();
+    if (!available || t >= 1) return current;
+    const Game *a = &previous;
+    const Game *b = current;
+    // Never sweep through a wall on fast travel, resuming play, mounting,
+    // a story transition or a switch between camera rigs.
+    if (b->page != PLAY || a->page != PLAY || a->p.area != b->p.area ||
+        a->slot != b->slot || a->p.riding != b->p.riding ||
+        a->cart.active != b->cart.active || a->line.active != b->line.active ||
+        a->opt.firstPerson != b->opt.firstPerson || a->opt.steady != b->opt.steady ||
+        cut(a->p.x,a->p.z,b->p.x,b->p.z) || fabsf(a->y-b->y) > 1 ||
+        cut(a->view.x,a->view.z,b->view.x,b->view.z) || fabsf(a->view.y-b->view.y) > 1 ||
+        b->poseTime != a->poseTime + 1) {
+        dfMotionReset();
+        return current;
+    }
+    if (t < 0) t = 0;
+    appleDisplay.poseBack = 1-t;
+    if (b->tick == a->tick+1) appleDisplay.tickBack = 1-t;
+    // A hit-stop, charge hold or newly selected attack has no prior
+    // sample on this curve. Only rewind consecutive animation samples.
+    if (b->attack && a->attack == b->attack+1 && a->attackId == b->attackId &&
+        a->fight.action.form == b->fight.action.form) appleDisplay.strikeBack = 1-t;
+    if (b->dodge && a->dodge == b->dodge+1) appleDisplay.dodgeBack = 1-t;
+    if (a->gait.landing == b->gait.landing+1) appleDisplay.landBack = 1-t;
+    picture = *b;
+    // Blend positions in metres and wrapped angles along the shorter arc.
+    // Leave gameplay counters, action state, quest progress and inventory as-is.
+#define VALUE(field) picture.field = blend(a->field, b->field, t)
+#define ANGLE(field) picture.field = blendAngle(a->field, b->field, t)
+    VALUE(p.x); VALUE(p.z); ANGLE(p.yaw); ANGLE(face);
+    VALUE(y); VALUE(vy); VALUE(pitch); ANGLE(walk); VALUE(stride);
+    VALUE(view.x); VALUE(view.y); VALUE(view.z); VALUE(view.arm);
+    VALUE(view.lift); VALUE(view.pitch); ANGLE(view.orbit);
+    VALUE(view.rise); VALUE(view.bias); VALUE(view.aim); VALUE(view.crowd); VALUE(view.widen);
+    VALUE(gait.speed); VALUE(gait.turn); ANGLE(gait.heading); VALUE(gait.push);
+    VALUE(gait.swish.x); VALUE(gait.swish.z); VALUE(gait.flutter.x); VALUE(gait.flutter.z);
+    VALUE(gait.trail); VALUE(gait.spread); VALUE(gait.bank);
+    if (a->gait.steps && b->gait.steps)
+        for (int i=0; i<2; i++) {
+            VALUE(gait.shoe[i].x); VALUE(gait.shoe[i].z); VALUE(gait.shoe[i].lift);
+            VALUE(gait.shoe[i].heel); VALUE(gait.shoe[i].toe);
+        }
+    for (int i=0; i<RESIDENTS; i++) {
+        const Neighbor *u = &a->folk[i], *v = &b->folk[i];
+        if (!u->nearby || !v->nearby || u->away != v->away ||
+            cut(u->at.x,u->at.z,v->at.x,v->at.z)) continue;
+        VALUE(folk[i].at.x); VALUE(folk[i].at.z); ANGLE(folk[i].facing); ANGLE(folk[i].glance);
+        VALUE(folk[i].attention); VALUE(folk[i].speed); ANGLE(folk[i].walk);
+        VALUE(folk[i].stride); ANGLE(folk[i].heading);
+    }
+    for (int i=0; i<PETS; i++) {
+        const Buddy *u = &a->party.pet[i], *v = &b->party.pet[i];
+        if (!u->active || !v->active || cut(u->x,u->z,v->x,v->z)) continue;
+        VALUE(party.pet[i].x); VALUE(party.pet[i].z); ANGLE(party.pet[i].yaw);
+        VALUE(party.pet[i].speed); ANGLE(party.pet[i].phase);
+        VALUE(party.pet[i].bank); VALUE(party.pet[i].settled);
+    }
+    for (int i=0; i<ENCOUNTERS; i++) {
+        const Enemy *u = &a->enemy[i], *v = &b->enemy[i];
+        if (u->hp <= 0 || v->hp <= 0 || cut(u->x,u->z,v->x,v->z)) continue;
+        VALUE(enemy[i].x); VALUE(enemy[i].z); ANGLE(enemy[i].yaw);
+        ANGLE(enemy[i].walk); VALUE(enemy[i].speed);
+    }
+#undef VALUE
+#undef ANGLE
+    return &picture;
+}

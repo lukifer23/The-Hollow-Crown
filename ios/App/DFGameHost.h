@@ -24,6 +24,11 @@ void dfHostResume(void);
 void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW,
                           double drawableH, double scale, double safeLeft,
                           double safeRight, double safeTop, double safeBottom);
+// The requested display rate and quality limit never change saved settings.
+typedef struct { int hz, qualityCap; } DFDisplayPlan;
+DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower);
+void dfHostConfigureDisplay(int hz, int qualityCap);
+bool dfHostFastMotion(void);
 // Diagnostics / tests.
 const void *dfHostGame(void);
 int dfHostReady(void);
@@ -49,7 +54,7 @@ void dfHostMap(void);
 void dfHostCancel(void);
 int dfHostSelectScout(void);
 // Optional performance capture. Consists only of counters, no player data.
-int dfHostProfile(const char *path, int displayHz);
+int dfHostProfile(const char *path);
 void dfHostSetController(int active, unsigned buttons, float lx, float ly, float rx, float ry,
                          float lt, float rt);
 #ifdef __cplusplus

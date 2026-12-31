@@ -6,6 +6,7 @@
 #include "DFMetalGL.h"
 #include "DFInput.h"
 #include "DFNavigation.h"
+#include "DFMotion.h"
 #include "glapple.h"
 #include <mach/mach.h>
 #include "DFAudio.h"
@@ -17,16 +18,15 @@
 
 static Game g;
 static FILE *profile;
-static int samples, screenHz;
+static int samples, screenHz = 60, fastFrames;
 static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
-int dfHostProfile(const char *path, int displayHz) {
+int dfHostProfile(const char *path) {
     if (profile) fclose(profile);
     profile = path ? fopen(path, "w") : NULL;
-    screenHz = displayHz;
     samples = 0;
     if (!profile) return 0;
     fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
-          "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,rss_kib,audio_samples\n", profile);
+          "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,audio_samples\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -179,6 +179,8 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
         return 0;
     }
     dfInputInit();
+    dfMotionReset();
+    fastFrames = 0;
     dfNavCancel();
     appleDisplay.touch = true;
     paused = false;
@@ -191,12 +193,31 @@ void dfHostStop(void) {
     if (!ready)
         return;
     dfGLDrain();
-    dfHostProfile(NULL,0);
+    dfHostProfile(NULL);
     dfAudioClose();
     shutdownGL();
     dfGLShutdown();
     artUnload();
     ready = false;
+}
+
+DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
+    int hz = maxHz > 0 ? maxHz : 60;
+    int limit = thermal >= 3 ? 30 : (thermal || lowPower) ? 60 : 120;
+    int quality = thermal >= 3 ? 0 : (thermal >= 2 || lowPower) ? 1 : thermal ? 2 : 3;
+    return (DFDisplayPlan){hz < limit ? hz : limit, quality};
+}
+
+bool dfHostFastMotion(void) { return ready && g.page == PLAY; }
+
+void dfHostConfigureDisplay(int hz, int qualityCap) {
+    if (hz <= 0 || hz > 120 || qualityCap < 0 || qualityCap > 3) return;
+    if (screenHz != hz) {
+        dfMotionReset();
+        fastFrames = 0;
+    }
+    screenHz = hz;
+    appleDisplay.qualityCap = qualityCap;
 }
 
 void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double drawableH,
@@ -229,6 +250,8 @@ void dfHostPause(void) {
     dfAudioPause();
     dfGLDrain();
     dfInputFocusLost();
+    dfMotionReset();
+    fastFrames = 0;
     acc = 0;
 }
 void dfHostResume(void) {
@@ -248,9 +271,19 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     if (dt > 0.1)
         dt = 0.1; // never fast-forward after a stall or resume
     visitFrame(&g, dt * 1000., true);
+    // targetTimestamp differences can be nanoseconds short of a tick.
+    // Only correct round-off at the boundary, preserving fractional time.
+    double whole = round((dt + acc) * 60.) / 60.;
+    if (whole > 0 && fabs(dt+acc-whole) < 1.e-7) dt = whole-acc;
+    if (screenHz > 60 && g.page == PLAY && dt < .0159)
+        fastFrames = 3;
+    else if (fastFrames > 0)
+        fastFrames--;
+    if (!fastFrames) dfMotionReset();
     int n = ticks(&acc, dt);
     for (int j = 0; j < n; j++) {
-        Cmd c = dfInputBuild(&g, j == 0);
+        if (fastFrames && j == n-1) dfMotionBeforeStep(&g);
+        Cmd c = dfInputBuild(&g, 1);
         if (dfInputControllerActive()) {
             Point look = shapeStick(padX, padY, deadPercent(g.opt.deadzone) * .01f);
             c.turn = look.x;
@@ -280,7 +313,12 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         return;
     }
     errorText[0] = 0;
-    if (!frame(&g)) {
+    // At 120 Hz a half-step of history is enough. At other cadences a
+    // full step spans each display interval without predicting a collision.
+    float phase = (float)(acc*60.);
+    if (screenHz == 120 && fabs(dt-1./120.) < .0001) phase += .5f;
+    Game *picture = fastFrames ? dfMotionSample(&g,phase) : &g;
+    if (!frame(picture)) {
         snprintf(errorText, sizeof errorText, "frame failed in %s", places[g.p.area].name);
         return;
     }
@@ -294,15 +332,16 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
     if (profile) {
         DFMetalMetrics m = dfMetalMetrics();
-        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%llu\n",
+        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%llu\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
-                m.shadowDraws, m.shadowTriangles, m.shadowSize, stats.rss,
+                m.shadowDraws, m.shadowTriangles, m.shadowSize, appleDisplay.qualityCap,
+                appleDisplay.poseBack, stats.rss,
                 (unsigned long long)dfAudioSamples());
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
-        if (samples == 36000-1) dfHostProfile(NULL,0);
+        if (samples == 36000-1) dfHostProfile(NULL);
     }
     ++samples;
 }

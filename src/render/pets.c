@@ -11,7 +11,7 @@ float towards(const Game *g, float x, float z, float face, float far) {
     if (dx * dx + dz * dz > far * far)
         return NOWHERE;
     float off = remainderf(atan2f(dx, dz) - face, 2 * PI);
-    return fabsf(off) > 2.2f || sinf(g->poseTime * DT * .45f + x) < -.55f ? NOWHERE : off;
+    return fabsf(off) > 2.2f || sinf(renderPose(g) * DT * .45f + x) < -.55f ? NOWHERE : off;
 }
 // SASHA, over the door, in five letters made out of sticks.
 void dogName(float x, float y, float z) {
@@ -34,7 +34,7 @@ void macawPortrait(void) { // Everybody sat very nicely for theirs
 // Sitting for the Friends page, on your own hearth rug.
 void petSitting(const Game *g, int pet) {
     bool waiting = pet != ANDARNA_PET && !metPet(&g->p, pet);
-    float t = g->poseTime * DT, x = -.46f, z = 0, turn = PI - .37f + .19f * sinf(t * 1.7f);
+    float t = renderPose(g) * DT, x = -.46f, z = 0, turn = PI - .37f + .19f * sinf(t * 1.7f);
     bool hello = g->respond;
     int trick = hello ? trickOnPage(g) : -1;
     int act = trick >= 0 ? petTricks[trick].mood : -1;
@@ -110,7 +110,7 @@ void petSitting(const Game *g, int pet) {
 void petsAlong(const Game *g, float face, bool riding) {
     const Save *p = &g->p;
     const PetsNow *n = &g->pets;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     if (p->pets & ON_SHOULDER && !riding) {
         // On your shoulder, and not just near it, whatever you're up to
         V left = shoulderNow;
@@ -128,7 +128,7 @@ void yardDog(const Game *g) {
     if (g->p.pets & WALKIES)
         return;
     contact(BACK_YARD, n->dog.x, n->dog.z, .6f, .85f, 135);
-    bigDog(&(Sitter){.at = {n->dog.x, 0, n->dog.z}, .turn = n->dog.yaw, .t = g->poseTime * DT, .size = 1.5f, .mood = n->dog.mood, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 7), .step = n->dog.step, .pace = n->dog.pace, .happy = n->dog.happy, .ball = n->dog.carrying});
+    bigDog(&(Sitter){.at = {n->dog.x, 0, n->dog.z}, .turn = n->dog.yaw, .t = renderPose(g) * DT, .size = 1.5f, .mood = n->dog.mood, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 7), .step = n->dog.step, .pace = n->dog.pace, .happy = n->dog.happy, .ball = n->dog.carrying});
 }
 static void coastPennant(float x, float y, float z, float t) {
     // High enough to see over the traveler. Two tails, like the tips of her beard.
@@ -150,7 +150,7 @@ static void coastPennant(float x, float y, float z, float t) {
     tri(d, (V){tip.x, tip.y - .68f, tip.z}, cut, 0x289dff);
 }
 void warmRock(const Game *g) { // The best seat on the Glass Coast
-    float t = g->poseTime * DT, x = sunnyRock.x, z = sunnyRock.z, y = surface(GLASS_COAST, x, z);
+    float t = renderPose(g) * DT, x = sunnyRock.x, z = sunnyRock.z, y = surface(GLASS_COAST, x, z);
     taper(x, y - .2f, z, .92f, .8f, .5f, 9, 0xc99a6a);
     taper(x, y + .3f, z, .8f, .62f, .28f, 9, 0xe2b680);
     taper(x + .1f, y + .58f, z, .6f, .5f, .04f, 9, 0xf4d29a);

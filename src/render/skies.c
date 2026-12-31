@@ -37,12 +37,12 @@ bool showery(const Game *g) {
 void neighborUmbrella(const Game *g, int id, V feet, float yaw, float tall) {
     static const Color pair[][2] = {{0xd9573f, 0xffe3b0}, {0x3f7f9c, 0xbfe6ea}, {0xf2b63a, 0xfff0c4}, {0x7d5aa6, 0xe6d3f4}, {0x4f9a5c, 0xd8f0c0}, {0xe07a9a, 0xffdfe6}};
     int k = (unsigned)id * 7 % COUNT(pair);
-    umbrella(feet, yaw, tall, pair[k][0], pair[k][1], g->poseTime * DT + id);
+    umbrella(feet, yaw, tall, pair[k][0], pair[k][1], renderPose(g) * DT + id);
 }
 void ownUmbrella(const Game *g, V feet, float yaw) {
     if (!umbrellaUp(g) || g->p.riding || g->attack || g->dodge || g->shield || g->fight.conflict || g->line.active || g->cart.active)
         return;
-    umbrella(feet, yaw, 1, SOUWESTER, 0x2f6f96, g->poseTime * DT);
+    umbrella(feet, yaw, 1, SOUWESTER, 0x2f6f96, renderPose(g) * DT);
 }
 
 // Barometer. She's round, she's brown, and she's right.
@@ -224,7 +224,7 @@ static void snowman(const Game *g, float t, float lying) {
 void weatherStation(const Game *g) {
     if (g->p.area != FIELD || dist(sites[IZZY_BARR].x - eye.x, sites[IZZY_BARR].z - eye.z) > 44)
         return;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     Weather w = weatherAt(&g->p);
     station(g, t, &w);
     snowman(g, t, w.lying);
@@ -257,7 +257,7 @@ void musicBox(const Game *g) {
     const Site *s = sites + MUSIC_BOX;
     if (!inView(s->x, s->z, 1.4f))
         return;
-    float t = g->poseTime * DT, x = s->x, z = s->z;
+    float t = renderPose(g) * DT, x = s->x, z = s->z;
     bool wound = g->p.boxTune > 0;
     contact(TREASURE_HALL, x, z, .85f, .85f, 150);
     for (int k = 0; k < 6; k++) { // Six little lion feet, all different lions

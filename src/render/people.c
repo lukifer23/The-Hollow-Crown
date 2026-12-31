@@ -313,7 +313,7 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
     const Look look = residentLook(id);
     const Look *a = &look;
     Rig r;
-    float t = g->poseTime * DT + id * 3.75f;
+    float t = renderPose(g) * DT + id * 3.75f;
     Pose p = {.role = id,
               .elapsed = t,
               .breath = sinf(t * 2.1f),
@@ -446,7 +446,7 @@ void visitor(const Game *g, int id, V feet, float home, float reach, bool seated
     if (!inView(feet.x, feet.z, 1.6f))
         return;
     float d = dist(g->p.x - feet.x, g->p.z - feet.z);
-    float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(g->poseTime * DT * .31f + id);
+    float face = d < reach ? atan2f(g->p.x - feet.x, g->p.z - feet.z) : home + .18f * sinf(renderPose(g) * DT * .31f + id);
     contact(g->p.area, feet.x, feet.z, .5f, .42f, 150);
     Manners m = mannersOf(g, VISITOR_POSE + id, feet, face, reach > 0, d < reach);
     if (seated && g->page == TALK && g->dialog == SNUG_GUEST) {
@@ -689,14 +689,35 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
               .drape = g->gait.swish,
               .steps = g->gait.steps ? g->gait.shoe : NULL,
               .direction = g->gait.heading - angle,
-              .elapsed = g->poseTime * DT,
+              .elapsed = renderPose(g) * DT,
               .turnSpeed = g->gait.turn,
               .push = g->gait.push,
               .land = sinf(PI * g->gait.landing / 12),
               .look = clamp(remainderf(g->p.yaw - angle, 2 * PI), -.69f, .69f) * .381f,
               .phase = g->walk,
-              .breath = sinf(g->poseTime * .039f),
+              .breath = sinf(renderPose(g) * .039f),
               .lean = .212f * g->stride};
+#if defined(__APPLE__)
+    if (g->page == PLAY) {
+        // A quick compression into the ground, then a slower recovery.
+        // Both feet still use the terrain solver's planted positions.
+        float remaining = (g->gait.landing + appleDisplay.landBack) / 12.f;
+        p.land = sinf(PI * remaining * (.42f + .58f * remaining));
+        float t = p.elapsed;
+        p.breath = .87f*sinf(t*2.34f) + .13f*sinf(t*4.68f-.7f);
+        if (!g->attack && !g->shield && !g->dodge && !g->fight.hurtTime && !g->y) {
+            float walk = clamp(g->stride,0,1);
+            // A shoulder leads the next planted foot. The neck stabilizes
+            // the gaze so the head does not swing with the chest.
+            float shoulder = .058f*walk*sinf(p.phase+.36f);
+            p.turn += shoulder;
+            p.look -= shoulder*.37f;
+            p.tilt -= .016f*walk*sinf(p.phase-.38f);
+            p.nod += .037f*p.land + .017f*walk*sinf(2*p.phase-.48f);
+            if (!g->opt.steady) p.roll += .012f*(1-walk)*sinf(t*1.14f+.3f);
+        }
+    }
+#endif
     carryWeapon(&p, g);
     if (g->page == READING) {
         float turn = sinf(PI * g->reader.turn / 24.f);
@@ -826,7 +847,11 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.roll = .13f * sinf(p.phase) * p.stride;
     } else if (g->dodge) {
         float direction = atan2f(g->dashX, g->dashZ) - angle;
-        evadePose(&p, EVADE_TICKS - g->dodge, direction);
+        float age = EVADE_TICKS - g->dodge;
+#if defined(__APPLE__)
+        age -= appleDisplay.dodgeBack;
+#endif
+        evadePose(&p, age, direction);
     } else if (g->y > 0) {
         p.airborne = true;
         p.stride = 0;
@@ -1102,6 +1127,20 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         Manners idle = idleManners(g, feet, angle);
         withManners(&p, &idle);
     }
+#if defined(__APPLE__)
+    if (g->page == PLAY && !p.seated && !p.surfing && !p.laden &&
+        (outside(g->p.area) || openAir(g->p.area))) {
+        // Sample the same two travelling gusts as the field shader, then
+        // project the breeze onto the traveler's lateral and forward axes.
+        float wave = sinf(feet.x*.67f + feet.z*.41f - p.elapsed*1.97f);
+        float flutter = sinf(feet.x*1.17f - feet.z*.53f - p.elapsed*3.31f);
+        float gust = (.4f + weatherAt(&g->p).wind) * (.27f + wave + .33f*flutter);
+        float ca = cosf(angle), sa = sinf(angle);
+        p.crosswind = gust * (.93f*ca - .366f*sa);
+        p.drape.x += .35f*p.crosswind;
+        p.drape.z += .19f*fabsf(gust*(.93f*sa + .366f*ca));
+    }
+#endif
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
@@ -1244,7 +1283,7 @@ void imprint(const Game *g, V at, float angle, int role, float phase, float step
                                      : 1.04f,
                        role == SMITH ? 1.18f : 1, 0x28437b, 0xffffcb, 0x72e7f1};
     const Pattern *coat = mine ? design(g->p.outfit) : NULL;
-    float t = DT * g->poseTime;
+    float t = DT * renderPose(g);
     Pose p = {.role = role,
               .breath = sinf(t * 2.76f),
               .elapsed = t,

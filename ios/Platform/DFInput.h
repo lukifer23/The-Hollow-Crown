@@ -26,9 +26,8 @@ void dfInputAddLook(float turn, float tilt);
 void dfInputSetControllerActive(int active);
 void dfInputSetAutoRepeat(int enabled);
 
-// Builds the command for this simulation tick. consumeMotion is true only for
-// the first tick of a presentation frame; latched hits are consumed by the
-// first tick that runs after they happened.
+// Each simulation tick consumes one bounded portion of camera motion.
+// Latched hits are consumed only once, even during catch-up.
 Cmd dfInputBuild(Game *g, int consumeMotion);
 
 // Test/diagnostic accessors.

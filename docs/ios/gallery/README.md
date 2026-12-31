@@ -25,3 +25,10 @@ journeys use disposable save slots. The UI is the actual Metal and UIKit output.
 | [![Notices after a drag](sim-notices-after-drag.jpg)](sim-notices-after-drag.jpg) | [![Work](sim-work.jpg)](sim-work.jpg) |
 
 [Pause and navigation](sim-pause-menu.jpg) also shows the touch help entry.
+
+## Movement and recovery
+
+Rio's test includes [travel and jump](sim-travel.jpg), [camera rotation and
+Gear](sim-camera-and-gear.jpg), [the hold confirmation](sim-hold-confirmation.jpg)
+and [slot recovery](sim-recovery.jpg). The title cards show only travelers
+from the simulator test directory.

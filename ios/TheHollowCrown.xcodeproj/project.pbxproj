@@ -380,6 +380,7 @@
 		9125C59427C9ECD77F25C979 /* habitat.c in Sources */ = {isa = PBXBuildFile; fileRef = 92922ED61D4E18D2A2925942 /* habitat.c */; };
 		92C453EE5F785ABE90225AD2 /* potshop.c in Sources */ = {isa = PBXBuildFile; fileRef = 5A34B41A46AF3AD621C6969C /* potshop.c */; };
 		92F76155FBECF9CCE93D4863 /* crypt.c in Sources */ = {isa = PBXBuildFile; fileRef = EDF6EDBC92A0FC6BBEACB5CD /* crypt.c */; };
+		938879E9A76442D8ACDF6570 /* DFMotion.c in Sources */ = {isa = PBXBuildFile; fileRef = A4611A9BB0ED58E8466B8FE1 /* DFMotion.c */; };
 		93BD7E54A4ACC69513220E3A /* counting.c in Sources */ = {isa = PBXBuildFile; fileRef = D9B5AFE8447FBA9E71A1FB49 /* counting.c */; };
 		9483F8CCD27F9C3798C9EB1E /* millrace.c in Sources */ = {isa = PBXBuildFile; fileRef = DDEABF0D45C5CDC90E5D3F9D /* millrace.c */; };
 		949034882F7C64E4E35E6AD0 /* bellcut.c in Sources */ = {isa = PBXBuildFile; fileRef = E18DFC6BFE1E46B17781D35A /* bellcut.c */; };
@@ -684,6 +685,7 @@
 		06B10452034BFCE471D39336 /* combat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = combat.c; sourceTree = "<group>"; };
 		07D943E2EA25BDC545D28EC7 /* day.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = day.c; sourceTree = "<group>"; };
 		084AA9BA8B88D892F4A506A8 /* petals.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = petals.c; sourceTree = "<group>"; };
+		08838B948D6E058359804C27 /* DFMotion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFMotion.h; sourceTree = "<group>"; };
 		08E73DADAC3567A61211ECB9 /* sitting.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sitting.c; sourceTree = "<group>"; };
 		099BDE6146E101D1BE9D51FF /* rime.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rime.c; sourceTree = "<group>"; };
 		0A3EBB056BED9924652CD33D /* threads.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = threads.c; sourceTree = "<group>"; };
@@ -1053,6 +1055,7 @@
 		A2574BA26149ABD372294D07 /* packing.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = packing.c; sourceTree = "<group>"; };
 		A3A0CBBBE9C03E3E5596FFD0 /* stagesluice.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = stagesluice.c; sourceTree = "<group>"; };
 		A4315D8511273B32FA4B0867 /* market.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = market.c; sourceTree = "<group>"; };
+		A4611A9BB0ED58E8466B8FE1 /* DFMotion.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFMotion.c; sourceTree = "<group>"; };
 		A492F719E08BA93ADD6A9DEA /* stream.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = stream.c; sourceTree = "<group>"; };
 		A4B642DF822EFBAF4A614B79 /* shoal.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = shoal.c; sourceTree = "<group>"; };
 		A57AFBD884A22DE98B7BEE29 /* breakfast.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = breakfast.c; sourceTree = "<group>"; };
@@ -2075,6 +2078,8 @@
 				880B45B27169E1D7EAA15BA5 /* DFGameHost.h */,
 				B699CF5D7116764CEF523647 /* DFMetalView.h */,
 				81376E2E2BCE3DEB61BE9DA5 /* DFMetalView.mm */,
+				A4611A9BB0ED58E8466B8FE1 /* DFMotion.c */,
+				08838B948D6E058359804C27 /* DFMotion.h */,
 				2F7196CA5B5AE1AC996E149D /* DFNavigation.c */,
 				B7C0F6A35EB5CB6E6BC4369B /* DFNavigation.h */,
 				D1D1006F424354BFB2CD0A63 /* DFSceneDelegate.h */,
@@ -2874,6 +2879,7 @@
 				63D1FABB7A215182617E50D5 /* DFAppDelegate.mm in Sources */,
 				FF419C82AE4FFB460847EFAF /* DFGameHost.c in Sources */,
 				0C876F940FC5C9468A4C368B /* DFMetalView.mm in Sources */,
+				938879E9A76442D8ACDF6570 /* DFMotion.c in Sources */,
 				640041F5825C448DD192C9BF /* DFNavigation.c in Sources */,
 				A41ABF4A327D3F3A3C129C11 /* DFSceneDelegate.mm in Sources */,
 				E38085E0B2E8649A07D2AB7B /* DFTouchView.mm in Sources */,

@@ -265,9 +265,15 @@ static void cloth(Joint *j, const Pose *p, float step) {
         int s = k ? 1 : -1;
         rotateJoint(j + BRAID_L + k, j + NECK, (V){.237f * s, 1.647f, 0}, step * .13f * s,
                     -sway * .46f, .067f * s * p->stride + .229f * drag - .159f * lag);
+        float ripple = 0;
+#if defined(__APPLE__)
+        // The two free edges follow the pinned clasp with different phases.
+        ripple = .071f * p->crosswind * sinf(5.8f*p->elapsed - .94f*s) +
+                 .069f * p->stride * sinf(2*p->phase - .74f + .61f*s);
+#endif
         rotateJoint(
             j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f},
-            wind * .41f + step * .226f * s + .124f * billow * sinf(11 * p->elapsed + s) +
+            wind * .41f + ripple + step * .226f * s + .124f * billow * sinf(11 * p->elapsed + s) +
                 (p->riding ? .157f * p->speed * sinf(13 * p->elapsed - .86f + s * .63f) : 0),
             -.092f * s * p->stride + .186f * lag, .067f * s * wind + .116f * step + .156f * drag);
     }
