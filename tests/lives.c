@@ -203,12 +203,14 @@ static void picture(void) {
     }
 }
 // Go where the needle says. True if they got there
+static void anotherStory(void);
 static bool followIt(void) {
     const Task *t = goal(&g);
     int want = t ? t->site : -1, area = g.p.area, still = 0, tries = 0;
-    Point last = {g.p.x, g.p.z};
+    Point last = {g.p.x, g.p.z}, trail[16] = {{0}}, aims[16] = {{0}};
+    int steps = 0;
     log_.walks++;
-    for (int i = 0; i < 9000 && playing(); i++) {
+    for (int i = 0; i < 16000 && playing(); i++) {
         t = goal(&g);
         if (riding())
             return true;
@@ -229,6 +231,13 @@ static bool followIt(void) {
         float d = 0;
         if (!guideTurn(&g, &to, &d))
             break;
+        if (want < 0 && d < 2.2f) { // A flag on the map, or an animal. There's nothing to press
+            log_.arrived++;
+            anotherStory();
+            return true;
+        }
+        if (i % 40 == 0)
+            trail[steps++ % COUNT(trail)] = (Point){g.p.x, g.p.z}, aims[(steps - 1) % COUNT(trail)] = to;
         towards(to.x, to.z, false, e && !(i % 40) ? B : 0, SPRINT);
         float gone = dist(g.p.x - last.x, g.p.z - last.z);
         if (gone > .28f) {
@@ -252,8 +261,11 @@ static bool followIt(void) {
         log_.lost++;
         if (!lostAt[want]++)
             printf("lost %s: %s in %s, from %.1f %.1f, %s, clock %d, story %d, tick %d, route %d %d/%d, riding %d, y %.2f, over %d gliding %d cart %d line %d, tries %d\n", me->name, sites[want].name, places[area].name, g.p.x, g.p.z, t->goal, g.p.clock, g.p.tracked, tick_, g.guide.found, g.guide.next, g.guide.count, g.p.riding, g.y, g.gait.over, g.gait.gliding, g.cart.active, g.line.active, tries);
-        if (lostAt[want] == 1 && getenv("PICTURE"))
+        if (lostAt[want] == 1 && getenv("PICTURE")) {
+            for (int k = 0; k < COUNT(trail); k++)
+                printf("  %.2f %.2f toward %.2f %.2f\n", trail[(steps + k) % COUNT(trail)].x, trail[(steps + k) % COUNT(trail)].z, aims[(steps + k) % COUNT(trail)].x, aims[(steps + k) % COUNT(trail)].z);
             picture();
+        }
     }
     return false;
 }
@@ -394,8 +406,10 @@ int main(int argc, char **argv) {
         return 2;
     int first = atoi(argv[2]), length = atoi(argv[3]);
     bool old = argc > 4 && strstr(argv[4], ".hex");
-    if (length < 1 || length > 200)
+    if (length < 1 || length > 1200) {
+        fprintf(stderr, "Between 1 and 1200, not %d\n", length);
         return 2;
+    }
     setvbuf(stdout, NULL, _IOLBF, 0);
     char *from[256];
     int count = 0;

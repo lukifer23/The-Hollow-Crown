@@ -115,7 +115,16 @@ static float offTrack(Point a, Point b, Point p) {
 static float berth(const Save *p) { // Outdoors everything's wide enough for Rowan, so is this
     return p->riding || p->area == FIELD ? .53f : .36f;
 }
+// Water, a missing floor or a bolted door. The feet stop at the very edge, so
+// that's where a route may go. Anything over a berth is asking what's nearby.
+static bool gulf(const Save *p, Point a, float r) {
+    bool wide = r > berth(p) + .01f;
+    float near = wide ? r : 0, side = wide ? r : .12f; // Not down the very edge of a raft
+    return boatsStop(p, a.x, a.z, near) || boatsStop(p, a.x - side, a.z, near) || boatsStop(p, a.x + side, a.z, near);
+}
 static bool barred(const Game *g, Point a, float r) {
+    if (gulf(&g->p, a, r))
+        return true;
     // Out of doors people are on their way somewhere. passResident() sees to them.
     return (outside(g->p.area) ? otherOccupants : occupied)(g, g->p.area, a.x, a.z, r);
 }
@@ -704,7 +713,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
     // Once in sight, point across the water or up at the balloon.
     bool watching = site == SPY_TARGET && spyPin(g) >= 0 &&
                     gap(at, to) < (outings[spyPin(g)].high > 0 ? 90 : 13);
-    bool special = watching || air || runningCourse(p->riding) || p->area == LEDGER || site == COACH_TARGET ||
+    bool special = watching || air || runningCourse(p->riding) || site == COACH_TARGET ||
                    (site == PETAL_TARGET && (onLily(p) || g->y > 0)) ||
                    (site == SIGNAL_TARGET && onDisk(p));
     if (special) {
@@ -754,7 +763,12 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
     *remaining = gap(at, *next);
     for (int i = t->next + 1; i < t->count; i++)
         *remaining += gap(t->bends[i - 1], t->bends[i]);
-    if (t->next + 1 == t->count && *remaining < .78f) {
+    // The map leaves out a gap that's only just wide enough, like the one to the
+    // cottage's back door. Once there's a straight way in, don't call them back
+    float body = p->riding ? .49f : .32f;
+    bool straightIn = gap(at, to) < 4.5f && gap(t->bends[t->count - 1], to) > .78f && gradeLine(p->area, at, to, body, false) &&
+                      (!t->mindful || openUpTo(g, at, to, body - .02f));
+    if (straightIn || (t->next + 1 == t->count && *remaining < .78f)) {
         *next = to;
         *remaining = gap(at, to);
     }

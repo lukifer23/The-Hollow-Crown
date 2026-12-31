@@ -14,7 +14,7 @@ static float between(float a, float b) {
     return a + (b - a) * (float)((luck >> 9) & 0xffff) / 65536;
 }
 static bool blockedAt(const Game *g, Point p, float r) { // People too, where they stay put
-    return (outside(g->p.area) ? otherOccupants : occupied)(g, g->p.area, p.x, p.z, r);
+    return boatsStop(&g->p, p.x, p.z, 0) || (outside(g->p.area) ? otherOccupants : occupied)(g, g->p.area, p.x, p.z, r);
 }
 static bool empty(const Game *g, Point p, float r) {
     return !solid(g->p.area, p.x, p.z, r) && !blockedAt(g, p, r);
@@ -108,6 +108,59 @@ void detourChecks(void) {
     }
     // The end of the ravine wall used to leave room to slide in behind the rock
     assert(solid(CINDER_CUT, -10.35f, 13.67f, .28f) && !solid(CINDER_CUT, -8, 12.6f, .32f));
+    // Wherever Claude's asleep, somebody can walk up and stroke him. On top of
+    // the climber he used to be out of sight of the whole floor
+    Save home = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = BIG_ROOM, .z = -3};
+    home.hold = full.hold;
+    resume(&g, home);
+    g.p = home;
+    for (int k = 0; k < CLAUDE_SPOTS; k++) {
+        const PetSpot *c = claudeSpots + k;
+        g.pets.area = BIG_ROOM;
+        g.pets.seed = 1;
+        g.pets.cat.x = c->x, g.pets.cat.y = c->y, g.pets.cat.z = c->z;
+        int open = 0, seen = 0;
+        for (int a = 0; a < 64; a++) {
+            float x = c->x + 1.2f * sinf(a * PI / 32), z = c->z + 1.2f * cosf(a * PI / 32);
+            if (!solid(BIG_ROOM, x, z, .32f))
+                open++, seen += visibleSite(&g, x, z, CLAUDE);
+        }
+        assert(open > 8 && seen == open);
+    }
+    // Past the end of the table to the cottage's back door, from anywhere, and never turned round
+    for (int k = 0; k < 24; k++) {
+        Save in = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = HOME};
+        in.hold = full.hold;
+        const float inside[] = {-3, 4.5f, -3, 3.6f};
+        resume(&g, in);
+        g.p = in;
+        Point from, turn;
+        if (!somewhere(&g, inside, &from))
+            continue;
+        g.p.x = from.x, g.p.z = from.z;
+        g.guide = (GuidePath){0};
+        followSpot(&g, BIG_DOOR);
+        int steps = 0;
+        float left = 9;
+        for (; steps < 400 && dist(g.p.x - sites[BIG_DOOR].x, g.p.z - sites[BIG_DOOR].z) > .9f; steps++) {
+            assert(guideTurn(&g, &turn, &left));
+            float d = dist(turn.x - g.p.x, turn.z - g.p.z);
+            assert(d > .01f);
+            moveTraveler(&g, (turn.x - g.p.x) * .06f / d, (turn.z - g.p.z) * .06f / d);
+            g.tick++;
+        }
+        assert(steps < 400);
+    }
+    // Round the desk in the Counting House, not through it
+    Save desk = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = LEDGER, .z = -2.6f};
+    desk.hold = full.hold;
+    resume(&g, desk);
+    g.p = desk;
+    g.p.x = -3.5f, g.p.z = .5f;
+    followSpot(&g, EAST_DOCK);
+    Point next;
+    float left;
+    assert(guideTurn(&g, &next, &left) && g.guide.found && walkableLine(LEDGER, (Point){g.p.x, g.p.z}, next, .3f));
     // Nobody's sent across boats that are still down on the water
     Save early = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = MARCH, .x = -40, .z = 17, .march = ENTERED_MARCH};
     early.hold = full.hold;

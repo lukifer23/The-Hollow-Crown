@@ -1377,6 +1377,14 @@ bool visibleSite(const Game *g,float x, float z, int site) {
     if (site >= DROVE_OUT && site <= HERD_GATE && z > DROVE_LINE)
         return false;
     Site s=liveSite(g,site);
+    // He's asleep on top of the thing that would be in the way. Look up
+    if (g && site == CLAUDE && g->pets.cat.y > 1) {
+        int n = (int)(dist(s.x - x, s.z - z) * 5) + 1;
+        for (int i = 1; i < n; i++)
+            if (blocked(s.area, x + (s.x - x) * i / n, z + (s.z - z) * i / n, .035f, 1.6f, site))
+                return false;
+        return true;
+    }
     return sightline(s.area, x, z, s.x, s.z, site);
 }
 
