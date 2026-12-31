@@ -24,7 +24,7 @@ wants = {
     "Find the star up high": "a jump", "Catch a ball of tea": "a jump", "Put the kettle on": "a wait",
     "Catch the one that giggles": "a chase", "Bring the cloud sheep home": "herding",
     "Go and look at the harbor light": "a climb", "Find the lantern that isn't one": "another lantern",
-    "Follow the giggling": "a walk", "Listen to both bells at once": "R1", "Choose a signal for the road": "Y",
+    "Follow the giggling": "another box", "Listen to both bells at once": "R1", "Choose a signal for the road": "Y",
     "Free the broken die": "R1", "Give the guest a voice": "R1", "Find the lamplighter's fire": "R1"}
 # Nobody can sit down at the round table before Letter Forty-Two is finished,
 # so these are games that can't exist. See validTable and notices.c.

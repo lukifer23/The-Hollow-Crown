@@ -4346,6 +4346,7 @@ const char *welcomeWords(const Game *g);
 void nextInput(Game *g, unsigned h);
 void lightTheWay(Game *g);
 int wayLights(const Game *g, Point *at, int most);
+float litLength(const Game *g);
 void easyHands(Game *g, Cmd *c);
 void followSide(Game *g, int k, bool map);
 bool drawing(const Game *g);

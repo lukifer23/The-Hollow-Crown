@@ -266,7 +266,7 @@ void nextFootstep(Game *g, TripNote *note) {
     float length;
     if (!guideTurn(g, &aim, &length) || !g->guide.found)
         return;
-    if (length < TALK_RANGE || !lightsAlong(length)) {
+    if (length < TALK_RANGE || !lightsAlong(litLength(g))) {
         note->body = id < 0 ? note->body :
             "You're close. Walk a little nearer. Check the name beside A before you press it.";
         return;

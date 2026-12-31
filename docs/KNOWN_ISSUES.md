@@ -8,6 +8,8 @@
 
 High • reproduced in automation, [fixed in 1.121](archive/releases/1.121.md#what-they-gave-up-on). Once you’d met Quaver at the bandstand, eight people offered their tune every time you spoke to them until you could play it. For Orrin that held back the end of The Bell That Rang at Dawn, its 35 coins and the cottage key. Marn did the same with a waiting errand in three later stories. On earlier versions, learn the tune first, or ask Marn’s errand to its end. No progress was ever lost.
 
+Tansy had a line about soup that hid The Second Knock’s last errand from anybody who’d been to the Drowned March first. That one couldn’t be worked round on earlier versions, and playing on in 1.121 finishes it.
+
 This could explain an [open travel report](#open-travel-reports) that arriving at somebody’s side seemed not to count. We can’t tell, so that report stays open.
 
 ## Coming down from the Kite Sea
