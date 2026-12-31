@@ -98,6 +98,133 @@ static bool checkPlaces(const Game *g) {
     return true;
 }
 
+// Branch from the first live puzzle and fishing screens reached by the
+// pilot. Finish each on a second Game using hit tests and ordinary game
+// ticks. Never write out this branch or consume the pilot's next command.
+static bool checkedLock, checkedGlass, checkedFish[WATERS];
+static bool renderTurn(Game *play) {
+    if (!dfGLBeginFrame(width,height,NULL) || !frame(play)) return false;
+    dfGLDrain();
+    return !*dfGLLastError();
+}
+static bool puzzleTap(Game *play, enum TouchTarget kind, int value, int key) {
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = &appleDisplay.regions[i];
+        if (r->target != kind || r->button != key || r->value != value) continue;
+        DFMenuItem item;
+        if (!dfHostMenuItem(i,&item) || !dfHostTap(item.x+.5*item.w,item.y+.5*item.h)) return false;
+        Cmd tap = dfInputBuild(play,1);
+        dfNavApply(play,&tap);
+        if (tap.hit != (unsigned)key) return false;
+        step(play,tap);
+        return true;
+    }
+    return false;
+}
+static bool deliverLetter(Game *play) {
+    int moves = 0;
+    while (play->p.skiff % POOLS != POST_POOL) {
+        for (int i=0;i<14;++i) step(play,(Cmd){0});
+        int start = play->p.skiff, key = lockHint(start), motion;
+        int next = tryLock(start,key,&motion);
+        if (++moves > PILOT_STATES || next == start || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_ACTION,next%POOLS,key) || play->p.skiff != next) return false;
+    }
+    if (!(play->p.works & POST_DELIVERED) || !renderTurn(play) ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || play->page != PLAY) return false;
+    printf("PASS Paper Lock, %d basin taps, letter delivered and exited\n",moves);
+    return true;
+}
+static bool lightWindow(Game *play) {
+    int moves = 0;
+    while (!(play->p.lark & EIGHTH_LIGHT)) {
+        if (!renderTurn(play) || ++moves > SHUTTERS*PANES+1) return false;
+        int ring = litRings(&play->p);
+        if (ring == SHUTTERS) {
+            if (!puzzleTap(play,TOUCH_ACTION,0,A)) return false;
+        } else {
+            int key = nextTurn(&play->p,ring) > 0 ? RIGHT : LEFT;
+            if (!puzzleTap(play,TOUCH_RING,ring,key)) return false;
+        }
+        for (int i=0; i<10; ++i) step(play,(Cmd){0});
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || play->page != PLAY) return false;
+    printf("PASS Eighth Window, %d ring and light taps, lit and exited\n",moves);
+    return true;
+}
+static bool hookAndLand(Game *play) {
+    int water = play->rod.water;
+    // Hook from the center of the actual float's drag region.
+    bool hook = false;
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = &appleDisplay.regions[i];
+        if (r->target != TOUCH_PRESS || r->value != REEL_FLOAT) continue;
+        DFMenuItem item;
+        double start,span;
+        if (!dfHostMenuItem(i,&item)) return false;
+        double x = item.x+.5*item.w, y=item.y+.5*item.h;
+        if (dfHostPress(x,y) != A || !dfHostReelStart(dfHostHit(x,y),x,&start,&span)) return false;
+        dfTouchSetReel(1,start);
+        dfTouchSetHeld(A);
+        step(play,dfInputBuild(play,1));
+        hook = play->rod.mode == REEL;
+        break;
+    }
+    if (!hook || !renderTurn(play)) return false;
+    // Lift, then steer by dragging the gold band. Use the visible fish
+    // position from the preceding tick. There is no aim assist in the app.
+    dfTouchSetReel(0,0);
+    dfTouchSetHeld(0);
+    Cmd released = dfInputBuild(play,1);
+    if (released.held || released.hit) return false;
+    step(play,released);
+    bool band = false;
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = &appleDisplay.regions[i];
+        if (r->target != TOUCH_PRESS || r->value != REEL_BAND) continue;
+        DFMenuItem item;
+        if (!dfHostMenuItem(i,&item)) return false;
+        double x = item.x+.5*item.w, y=item.y+.5*item.h;
+        dfTouchSetHeld(dfHostPress(x,y));
+        for (int j=0;j<350 && play->rod.mode==REEL;++j) {
+            double target = x + play->rod.trout*188*dfHostLayout().scale;
+            double cursor,span;
+            if (!dfHostReelStart(dfHostHit(target,y),target,&cursor,&span) ||
+                fabs(cursor-play->rod.trout) > .001) return false;
+            dfTouchSetReel(1,cursor);
+            float before = play->rod.cursor;
+            Cmd cmd = dfInputBuild(play,1);
+            if (!(cmd.held & A) || fabsf(cmd.x) > 1) return false;
+            step(play,cmd);
+            if (fabsf(before-play->rod.cursor) > .0371f) return false;
+        }
+        band = true;
+        break;
+    }
+    dfTouchCancel();
+    if (!band || play->rod.mode != LANDED || !renderTurn(play) ||
+        !puzzleTap(play,TOUCH_ACTION,0,A) || play->page != PLAY) return false;
+    printf("PASS fishing water %d, hooked, released, dragged, landed and exited\n",water);
+    return true;
+}
+static bool checkPuzzles(const Game *g) {
+    static Game play;
+    if (!checkedLock && g->page == LOCK_PILOT && !g->p.skiff) {
+        play = *g;
+        if (!deliverLetter(&play)) return false;
+        checkedLock = true;
+    } else if (!checkedGlass && g->page == ROSE_WINDOW && !(g->p.lark & EIGHTH_LIGHT)) {
+        play = *g;
+        if (!lightWindow(&play)) return false;
+        checkedGlass = true;
+    } else if (g->page == ANGLING && g->rod.mode == BITE && !checkedFish[g->rod.water]) {
+        play = *g;
+        if (!hookAndLand(&play)) return false;
+        checkedFish[g->rod.water] = true;
+    }
+    return true;
+}
+
 static bool show(Game *g, int tick, const char *name, bool save) {
     static Game view;
     view = *g;
@@ -155,6 +282,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     if (save) {
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
+    }
+    if (!checkPuzzles(g)) {
+        fprintf(stderr,"Touch play failed at tick %d, marker %s, page %d\n",tick,name,g->page);
+        return false;
     }
     if (!checkPlaces(g)) {
         fprintf(stderr,"Map choice failed at tick %d, marker %s\n",tick,name);
@@ -268,7 +399,15 @@ static int journey(char **args) {
             fprintf(stderr,"Cannot start review. %s\n",dfHostError());
             return 2;
         }
-        dfHostSetSurfaceSize(width,height,width,height,1,0,0,0,0);
+        int left=0, top=0, right=0, bottom=0;
+        const char *insets = getenv("REVIEW_INSETS");
+        if (insets && (sscanf(insets,"%d,%d,%d,%d",&left,&top,&right,&bottom) != 4 ||
+                       left < 0 || top < 0 || right < 0 || bottom < 0 ||
+                       left >= width-right || top >= height-bottom)) {
+            fprintf(stderr,"Expected left,top,right,bottom in drawable pixels.\n");
+            return 2;
+        }
+        dfHostSetSurfaceSize(width,height,width,height,1,left,right,top,bottom);
     } else {
         if (!storage(args[3])) {
             fprintf(stderr,"Cannot open new pilot card %s\n",args[3]);

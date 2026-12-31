@@ -14,7 +14,13 @@ void gorge(void) {
         taper(x, h - .445f, z, .4f, .18f, 3.917f, 5, 0x574354);
         taper(x, h + 1.015f, z, 1.863f, .06f, 6.394f, 7, 0x22616c);
     }
+#if defined(__APPLE__)
+    int waterStart = nv;
+#endif
     box3(0, -.66f, 15, 4.52f, .518f, 47.82f, 0x2e94ae);
+#if defined(__APPLE__)
+    appleWaterLevel(waterStart, -.142f);
+#endif
     for (int j = -1; j <= 1; j += 2)
         for (int k = 0; k < 16; ++k) {
             float z = -20 + 5.1f * k;

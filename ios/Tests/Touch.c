@@ -258,6 +258,26 @@ static void cadence(void) {
     dfMotionBeforeStep(&first);
     assert(dfMotionSample(&second,.5f) == &second);
 
+    first = *g;
+    first.page = ANGLING;
+    first.rod.mode = REEL;
+    first.rod.cursor = .22f;
+    first.rod.trout = .54f;
+    second = first;
+    second.rod.cursor += .04f;
+    second.rod.trout -= .02f;
+    second.rod.time++;
+    second.poseTime++;
+    second.tick++;
+    reference = second;
+    dfMotionBeforeStep(&first);
+    sample = dfMotionSample(&second,.5f);
+    assert(sample != &second && appleDisplay.poseBack == .5f);
+    assert(fabsf(sample->rod.cursor - .24f) < .0001f);
+    assert(fabsf(sample->rod.trout - .53f) < .0001f);
+    assert(!memcmp(&second,&reference,sizeof second));
+    second.rod.mode = LANDED;
+    assert(dfMotionSample(&second,.5f) == &second && !appleDisplay.poseBack);
     DFDisplayPlan hot = dfHostDisplayPlan(120,3,false);
     assert(hot.hz == 30 && hot.qualityCap == 0);
     assert(dfHostDisplayPlan(120,2,false).qualityCap == 1);
@@ -310,6 +330,36 @@ static void controls(void) {
     dfHostSetController(0,0,0,0,0,0,0,0);
     assert(appleDisplay.touch && !dfInputBuild(g,1).held);
 }
+static void projection(void) {
+    static const int screens[][6] = {
+        {2034,1398,279,0,0,60}, {2034,1398,0,279,0,60},
+        {2340,1080,141,141,0,63}, {2266,1488,0,0,72,60},
+        {2853,2007,0,0,66,63}, {1334,750,0,0,0,0}
+    };
+    for (int i=0; i<COUNT(screens); i++) {
+        const int *m = screens[i];
+        float w=m[0], h=m[1];
+        dfHostSetSurfaceSize(w,h,w,h,1,m[2],m[3],m[4],m[5]);
+        AppleProjection fit = touchProjection(true);
+        float wide = w*.75f/h;
+        for (int v=111; v<397; v+=60) for (int u=102; u<533; u+=52) {
+            // The same point projected by the puzzle lens and by the HUD.
+            float worldX = .5f*w*(1+((u-320)/320.f*fit.scale + fit.x)/wide);
+            float worldY = .5f*h*(1-((240-v)/240.f*fit.scale + fit.y));
+            float hudX = appleDisplay.x + u*appleDisplay.hudWidth/640.f;
+            float hudY = appleDisplay.y + v*appleDisplay.hudHeight/480.f;
+            assert(fabsf(hudX-worldX) < .6f && fabsf(hudY-worldY) < .6f);
+            // A combat marker goes the opposite way, through an unshifted lens.
+            int x=u,y=v;
+            touchAimPoint(&x,&y);
+            assert(fabsf(appleDisplay.x + x*appleDisplay.hudWidth/640.f -
+                         (.5f*w + (u-320)*h/480.f)) <= h/960.f+.01f);
+            assert(fabsf(appleDisplay.y + y*appleDisplay.hudHeight/480.f -
+                         v*h/480.f) <= h/960.f+.01f);
+        }
+    }
+    puts("PASS puzzle lens and combat aim projection across six safe areas");
+}
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     gallery = argv[2];
@@ -319,6 +369,7 @@ int main(int argc, char **argv) {
     }
     g = (Game *)dfHostGame();
     assert(!g->slotState[0] && !g->slotState[1] && dfHostSelectScout());
+    projection();
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
     saveFrame("title");

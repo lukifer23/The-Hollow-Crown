@@ -210,3 +210,29 @@ earlier pending simulator checks.
   retained Scout. The session activation warnings seen before moving audio
   session work off the main thread were absent. The host terrain, mixer
   and menu checks passed. The generic unsigned device Release build passed.
+
+## 2026-12-31 UTC · terrain, water and direct input
+
+* The 25-resource bundle includes a generated terrain swatch. Release
+  simulator and unsigned iPhone SDK builds succeeded. The Duo simulator
+  passed all three UI journeys again in 148.0 seconds.
+* The renderer passed 176 pilot journeys with Metal validation enabled.
+  It verified 16,410 checkpoints over 7,062,930 fixed ticks. There were
+  129,453 sampled screens across 130 pages, 1,440,764 text runs, 778,381
+  targets and 422,113 action probes including 8,079 holds and releases.
+  The stricter standalone button-letter check caught missing touch support
+  for quilt questions and Paper Lock before the fixes. The rerun passed
+  the strict legend, overlap, bounds, covered target and hold checks.
+* In additional branches from the live pilot, the host delivered the
+  letter with ten taps on basins and completed the Eighth Window with
+  nine ring and light taps. It hooked, released, dragged the band,
+  landed a fish and exited at four waters. Each branch runs real ticks
+  on a copy and leaves the original pilot and its save intact.
+* Remaining advisory samples include 1,479 differences in command
+  availability and 45 timed screens without a target. Ten fishing result
+  samples retained the pilot's held reel while the game waited for a
+  fresh tap. The host checked return after release. These scripted
+  controls do not cover every physical touch gesture.
+* Six inset and aspect combinations passed projection checks. The
+  [gallery](gallery/README.md) and [timings](PERFORMANCE.md) include the
+  new materials and four quality presets.

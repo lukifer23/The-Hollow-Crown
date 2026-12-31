@@ -5,12 +5,12 @@
 
 // Track each finger by identity. Button presses never turn into camera moves,
 // and a drag through a button never activates it.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
 @property BOOL horizontal;
-@property CGFloat remainder, mapX, mapZ, mapScale, velocity;
+@property CGFloat remainder, mapX, mapZ, mapScale, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
 @end
@@ -330,10 +330,6 @@ static UIColor *mint(void) {
                 if (c.action == Move) [self updateStick:c];
             break;
         }
-        case DFReel:
-            BUTTON(B,"Leave","chevron.left",l,high);
-            MAIN(@"Reel","water.waves",r-4,top+h*.57);
-            break;
         default:
             // The renderer paints and hit-tests the controls in each panel.
             break;
@@ -357,7 +353,7 @@ static UIColor *mint(void) {
     unsigned held = 0;
     for (DFContact *c in _contacts.objectEnumerator)
         if (c.action > 0) held |= (unsigned)c.action;
-        else if (c.action == Press) held |= c.button;
+        else if (c.action == Press || c.action == ReelDrag) held |= c.button;
     dfTouchSetHeld(held);
     for (UIButton *b in _buttons) {
         BOOL down = b.tag > 0 && (held & b.tag);
@@ -403,7 +399,12 @@ static UIColor *mint(void) {
             c.hit = dfHostHit(p.x,p.y);
             c.button = dfHostPress(p.x,p.y);
             CGFloat x = (p.x-_layout.x)/_layout.scale, y = (p.y-_layout.y)/_layout.scale;
-            if (c.button) c.action = Press;
+            double cursor,span;
+            if (c.button && _layout.screen == DFReel && dfHostReelStart(c.hit,p.x,&cursor,&span)) {
+                c.action = ReelDrag;
+                c.reelStart = cursor;
+                c.reelSpan = span;
+            } else if (c.button) c.action = Press;
             else if (_layout.atlasScale && x >= 28 && x < 380 && y >= 61 && y < 413) {
                 c.action = MapCursor;
                 c.mapX = _layout.atlasX;
@@ -424,6 +425,7 @@ static UIColor *mint(void) {
                 } else if (old.action == c.action || (_layout.screen != DFPlay && !_layout.analog))
                     c.action = Ignored;
             }
+            if (c.action == ReelDrag) dfTouchSetReel(1,c.reelStart);
             if (c.action == Move) {
                 if (_layout.analog) _radius = 48;
                 [self updateStick:c];
@@ -470,6 +472,9 @@ static UIColor *mint(void) {
                 _pinchDistance = MAX(pinch,1);
             }
         }
+        break;
+    case ReelDrag:
+        dfTouchSetReel(1,c.reelStart+dx/c.reelSpan);
         break;
     case Press:
         if (dfHostPress(p.x,p.y) != c.button || distance > 18) {
@@ -524,7 +529,9 @@ static UIColor *mint(void) {
         if (!c) continue;
         CGPoint p = [touch locationInView:self];
         [self moveContact:c withTouch:touch];
-        if (c.action == Move) {
+        if (c.action == ReelDrag) {
+            dfTouchSetReel(0,0);
+        } else if (c.action == Move) {
             dfTouchSetMove(0,0);
             [self setNeedsLayout];
         } else if (c.action == Scroll && !c.horizontal && _layout.scrollable) {

@@ -37,6 +37,16 @@ to go back.
 
 ## Activities
 
+* When a fish bites, press the float and drag horizontally to steer.
+  You can also drag the gold band. To use two hands, hold Reel and
+  steer on the left. Release before choosing Return or Try again.
+* On Paper Lock, tap an adjacent basin to sail. Tap the boat's own gold
+  ring to turn its lift, or use Lift. A wrong move explains the gate or
+  water level. Show next move gives a hint and Hide closes it.
+* At the Eighth Window, use the two arrows beside a ring to turn it.
+  Check the light tests your arrangement. Light the bird finishes it.
+* Tap a quilt question or scroll through a speaker's topics. Tap the tea
+  pattern or breakfast stamp to select it, then confirm the keepsake.
 * During a flight, drag on the left to steer and on the right to look.
   Hold the elevation or speed controls. Use the destination arrows, then
   Line up. On the mail route hold Home to return to the White Spine.

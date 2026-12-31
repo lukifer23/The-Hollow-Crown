@@ -185,6 +185,9 @@ static void lake(float t) {
                 continue;
             int first = nv;
             quad((V){x, LAKE_LEVEL, z}, (V){x + 6, LAKE_LEVEL, z}, (V){x + 6, LAKE_LEVEL, zz}, (V){x, LAKE_LEVEL, zz}, LAKEBLUE);
+#if defined(__APPLE__)
+            appleWater(first);
+#endif
             for (int k = first; k < nv; k++) { // No edges. It's all one lake.
                 float u = verts[k].x, v = verts[k].z, s = sinf(u * .23f + v * .17f + t * .33f) + sinf(v * .31f - u * .11f - t * .2f), deep = clamp((v + 10) / 14, 0, 1);
                 Color c = blend(blend(0x6fbcc0, LAKEBLUE, deep), s > 0 ? 0x62b2c0 : LAKEDEEP, .3f * fabsf(s));

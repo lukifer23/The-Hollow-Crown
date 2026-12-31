@@ -7,6 +7,14 @@ source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
 sim=${SIM_UDID:?Set SIM_UDID to the ID of the desired iPhone simulator}
 bundle=com.lukifer23.thehollowcrown
+session=${DF_SESSION_SECONDS:-0}
+[[ $session =~ ^(0|[1-9][0-9]{0,2})$ && $session -le 540 ]] || {
+    echo 'DF_SESSION_SECONDS must be a whole number from 0 through 540' >&2
+    exit 2
+}
+if [[ $session != 0 ]]; then
+    set -- -only-testing:DuoTouchTests/DuoTouchTests/testFreshJourneyAndMap "$@"
+fi
 xcrun simctl bootstatus "$sim" -b
 args=(-project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown -configuration Release
       -derivedDataPath "$IOS_ROOT/build/DerivedData" -destination "platform=iOS Simulator,id=$sim"
@@ -30,13 +38,14 @@ mv "$testdir/scout" "$dir"
 # runner even when the project uses XcodeDefault. Keep the simulator's ABI.
 products="$IOS_ROOT/build/DerivedData/Build/Products"
 run="$products/DuoTouch.xctestrun"
-python3 - "$products" "$run" <<'PYTHON'
+python3 - "$products" "$run" "$session" <<'PYTHON'
 from pathlib import Path
 import plistlib, sys
 source = max(Path(sys.argv[1]).glob("TheHollowCrown_iphonesimulator*.xctestrun"),
              key=lambda item: item.stat().st_mtime)
 plan = plistlib.loads(source.read_bytes())
 suite = plan["DuoTouchTests"]
+suite.setdefault("EnvironmentVariables", {})["DF_SESSION_SECONDS"] = sys.argv[3]
 for key in ("TestingEnvironmentVariables", "UITargetAppEnvironmentVariables"):
     env = suite[key]
     paths = env.get("DYLD_LIBRARY_PATH", "").split(":")
@@ -45,3 +54,10 @@ Path(sys.argv[2]).write_bytes(plistlib.dumps(plan))
 PYTHON
 xcodebuild -xctestrun "$run" -destination "platform=iOS Simulator,id=$sim" \
     -parallel-testing-enabled NO test-without-building "$@"
+if [[ $session != 0 ]]; then
+    container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
+    target=$(mktemp "$IOS_ROOT/build/ios-session.XXXXXX")
+    cp "$container/tmp/Dawnforge-frames.csv" "$target.csv"
+    rm "$target"
+    python3 tools/ios/profile.py "$target.csv" --require-play "$session"
+fi

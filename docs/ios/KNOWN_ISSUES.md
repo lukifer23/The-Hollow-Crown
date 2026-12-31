@@ -9,8 +9,12 @@
   have touch equivalents or are ignored in a given state. Verify physical
   reach, timing and conditional instructions in activities by playing them.
   The simulator suite covers selected paths.
-* Road and field materials look soft at close range in the village. Review
-  remaining angular plants, animation cadence and shadow stability in motion.
+* Terrain relief and animated water need motion checks on the Duo. Screen
+  reflections fall back to sky at occluded and offscreen edges. Review
+  angular plants, animation cadence and shadow stability in motion.
+* The simulator SDK omits drawable presentation callbacks. Its Metal device
+  reports zero for current allocation on this Mac. The profiler marks
+  both readings unavailable. Use an on-device trace for display intervals.
 * The normal app save directory can contain irreplaceable user data. Keep test
   generation in an isolated directory. Do not overwrite a busy slot or uninstall
   a player's app to reset tests.

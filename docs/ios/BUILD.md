@@ -62,7 +62,9 @@ python3 tools/ios/audit.py build/ios-reviews --examples build/review.tsv --stric
 For a frame comparison, select named checkpoints and keep each experiment
 in its own directory. Omit `REVIEW_MARKS` for all pictures in the named
 journeys. The default quality follows the save. Set `REVIEW_QUALITY` to
-0, 1, 2 or 3 for a forced preset.
+0, 1, 2 or 3 for a forced preset. Add `REVIEW_INSETS=279,0,0,60` to test
+an asymmetric safe area. Values are left, top, right and bottom in
+pixels at the specified drawable size.
 
 ```sh
 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_DIR=build/village \
@@ -82,6 +84,13 @@ frames. Run `python3 tools/ios/benchmark.py build/village` or add
 `--reference build/previous` to compare the same routes, ticks and sizes.
 Keep other GPU work idle when comparing timings. CPU submission, GPU
 timestamps and synchronous wall time refer to the Mac.
+
+To run a longer test on a dedicated simulator, set `SIM_UDID` as above
+and use `DF_SESSION_SECONDS=480 ./tools/ios/ui-test.sh`. A nonzero
+duration up to 540 seconds selects the fresh journey, repeatedly turns
+the camera and jumps in Brindlewick, then exercises the map and saves.
+A successful run copies the frame counters to `build/ios-session.*.csv`
+and checks the duration, audio sample progression and frame submission.
 
 ## Device build
 

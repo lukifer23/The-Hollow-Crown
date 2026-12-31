@@ -6,9 +6,11 @@ enum TouchTarget {
     TOUCH_ACTION, TOUCH_ROW, TOUCH_LETTER, TOUCH_TAB, TOUCH_FILTER, TOUCH_NOTICE, TOUCH_JOB,
     TOUCH_IDEA, TOUCH_IDEA_TAB, TOUCH_HOLD, TOUCH_MARK, TOUCH_FLAG, TOUCH_STOP, TOUCH_FAR,
     TOUCH_REGION, TOUCH_STORY, TOUCH_GUIDE, TOUCH_PRESS, TOUCH_ORDER, TOUCH_SPY, TOUCH_SHEET,
-    TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH
+    TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH,
+    TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING
 };
 #if defined(__APPLE__)
+enum { REEL_FLOAT = 1, REEL_BAND = 2 };
 typedef struct {
     int x, y, w, h;
     enum TouchTarget target;
@@ -31,6 +33,31 @@ typedef struct {
     struct { float left, top, scale; } atlas;
 } AppleDisplay;
 extern AppleDisplay appleDisplay;
+// Gameplay uses the whole drawable. Convert a projected point from
+// the camera's 480-line coordinate system back to the inset HUD.
+static inline void touchAimPoint(int *x, int *y) {
+    const AppleDisplay *a = &appleDisplay;
+    if (!a->hudWidth || !a->hudHeight) return;
+    float s = a->height / 480.f;
+    float u = .5f*a->width + (*x-320)*s;
+    float v = *y*s;
+    *x = (int)roundf((u-a->x)*640.f/a->hudWidth);
+    *y = (int)roundf((v-a->y)*480.f/a->hudHeight);
+}
+typedef struct { float scale, x, y; } AppleProjection;
+// Puzzles and portraits are composed against the safe-area panels.
+// Keep the scene full bleed while centering their lens on the panel.
+// x is in the same units as the game's shift, before aspect correction.
+static inline AppleProjection touchProjection(bool aligned) {
+    const AppleDisplay *a = &appleDisplay;
+    if (!aligned || !a->width || !a->height || !a->hudHeight)
+        return (AppleProjection){1,0,0};
+    return (AppleProjection){
+        (float)a->hudHeight/a->height,
+        (2*a->x + a->hudWidth - a->width)*.75f/a->height,
+        (float)(a->height - 2*a->y - a->hudHeight)/a->height
+    };
+}
 static inline void touchCell(int x, int y, int w, int h, enum TouchTarget target, int value, int button) {
     if (appleDisplay.touch && appleDisplay.count < (int)(sizeof appleDisplay.regions / sizeof(TouchRegion)))
         appleDisplay.regions[appleDisplay.count++] = (TouchRegion){x,y,w,h,target,value,button,0,{0}};
@@ -88,6 +115,7 @@ void touchWording(const char *source, char *out, size_t capacity);
 #else
 #define TOUCH_UI false
 #define WORLD_WIDE 1.f
+#define touchAimPoint(...) ((void)0)
 #define touchCell(...) ((void)0)
 #define touchRegion(...) ((void)0)
 #define touchName(...) ((void)0)

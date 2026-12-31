@@ -14,7 +14,7 @@ build/ios-host/%.o: %.c tools/ios/host.mk
 build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm ios/Rendering/DFLighting.h ios/Rendering/DFMetalGL.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
-build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h
+build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h ios/Rendering/DFMaterials.h
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@

@@ -443,7 +443,13 @@ void hollowRoom(int area) {
         for (int i = 0; i < LAIR_PROPS; i++)
             drain(hollowProps[k][i].x, hollowProps[k][i].z);
         taper(11.6f, 0, -2.6f, 1.6f, 1.56f, .22f, 14, STONELIT); // The wishing pool
+#if defined(__APPLE__)
+        int waterStart = nv;
+#endif
         taper(11.6f, .22f, -2.6f, 1.34f, 1.34f, .012f, 14, WATER);
+#if defined(__APPLE__)
+        appleWaterLevel(waterStart, .232f);
+#endif
         for (int i = 0; i < 9; i++)
             taper(11.6f + 1.1f * sinf(i * 2.4f) * speckle(i), .235f, -2.6f + 1.1f * cosf(i * 2.4f) * speckle(i), .06f, .06f, .012f, 6, LAMPGOLD);
         for (int i = 0; i < 12; i++) { // Buckets with holes in them. It did try.

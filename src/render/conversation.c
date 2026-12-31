@@ -3,6 +3,8 @@
 #include "conversations.h"
 
 static void brass(int x, int mark, bool selected) {
+    touchCell(x,376,265,50,TOUCH_STAMP,mark,0);
+    touchName(mark == TABLE_DUCK ? "A brass duck" : "An open door");
     Color c = selected ? GOLD : MUTED;
     int y = 376;
     rect(x, y, 265, 50, selected ? SELECTED : 0x1d2b43, 255);
@@ -41,6 +43,7 @@ void questionsPanel(const Game *g) {
         label(493, top + 12, 0, TEAL, "X   Stories");
     if (topics) {
         int n = questionCount(g), first = g->stories.topic / 4 * 4;
+        first = touchList(g->stories.topic, n, 4, first);
         if (n > 4)
             label(293, top + 12, 0, MUTED, "%d / %d", g->stories.topic + 1, n);
         for (int i = first; i < n && i < first + 4; ++i) {
@@ -71,6 +74,8 @@ void questionsPanel(const Game *g) {
         for (int k = 0; k < 2; k++) {
             int x = 43 + 277 * k;
             bool hot = g->stories.stamp == k + 1;
+            touchCell(x, 379, 266, 50, TOUCH_STAMP, k+1, 0);
+            touchName(k ? "Two stars" : "A little sun");
             rect(x, 379, 266, 50, hot ? SELECTED : 0x1d2b43, 255);
             icon(x + 17, 388, 30, k ? I_SPARK : I_SUN, hot ? GOLD : TEAL);
             label(x + 61, 391, 0, hot ? GOLD : CREAM, "%s", k ? "Two stars" : "A little sun");

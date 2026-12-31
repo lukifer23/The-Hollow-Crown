@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+const unsigned char *groundSurface;
 const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
     *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
@@ -28,7 +29,7 @@ typedef struct {
 
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
-    B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits, pigments),
+    B(ground, groundSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
@@ -97,6 +98,7 @@ int artLoad(const char *dir) {
         }
         struct stat st;
         if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
+            (b->slot == &groundSurface && want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);
             close(fd);

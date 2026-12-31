@@ -71,9 +71,32 @@ First-person objects and the HUD draw afterward. Offscreen tests use the same
 pipeline with a readable surface. Apple-specific geometry and cache capacity
 are isolated by platform conditions in the scene builders.
 
+The HUD uses the safe-area rectangle while the world extends to the glass.
+The camera for fitted portraits, the Paper Lock, the Eighth Window and
+the survey lens accounts for both the size and the offset of the rectangle.
+The Metal depth reconstruction uses the same vertical and horizontal
+shifts. In free play the camera keeps its full angle. Aim brackets,
+threat indicators and enemy marks convert back into the HUD rectangle.
+
+The resource build generates a 1024² periodic terrain material from a
+fixed seed. RGBA packs gravel, grass and a two-component slope. A startup
+blit fills a private texture with mip levels and a repeating anisotropic
+sampler. The second quality preset uses a single sample, High and Ultra
+add a rotated second scale, and the lowest skips the detail layer.
+
+Marked river and sea faces use an opaque material byte. The water shares
+the existing composite and uses world-space cross-currents, weather,
+sun glints, rain impacts and view-dependent sky color. High and Ultra
+sample the scene along a reflected ray with at most eight and eleven
+steps respectively. A miss uses the sky. The scene contains only visible
+geometry, so an offscreen bridge cannot appear in the reflection.
+Light pools and spray preserve the surface byte. The original fishing
+and navigation rules still determine water levels, catch windows and
+which gates can open.
+
 ## Motion and power
 
-The display link follows the window's screen. Free play requests up to 120 Hz
+The display link follows the window's screen. Travel and fishing request up to 120 Hz
 on a capable panel. Menus request at most 60. The system chooses delivery
 within the range. A small timestamp tolerance handles nanosecond differences
 at fixed-step boundaries. Each 1/60-second tick still consumes input, advances
@@ -103,6 +126,9 @@ opening a new card directory. At each named frame and panel transition the
 runner records the actual rendered text and targets. It also checks control
 centers with the point-to-HUD transform and exercises tap events or the
 press, sustained and release ticks for action controls. Those probes stop
-before executing a second simulation step. Only the recorded pilot commands
-advance the journey. Simulator UI tests separately verify UIKit gestures,
+before executing a second simulation step. Additional checks branch from
+the real game at the start of each puzzle or catch. Those branches exercise
+taps through successful delivery, window lighting or landing a fish.
+They use a copy of the game, run real ticks and never write a card.
+Only the recorded pilot commands advance the original journey. Simulator UI tests separately verify UIKit gestures,
 app lifecycle and persisted choices.

@@ -132,6 +132,30 @@
     [self button:@"Slot 2, Rio"];
     [self button:@"Slot 3, Scout"];
 }
+// Optional sustained run inside the same real journey. Exercise the
+// landscape from opposite headings, spend time on each view and keep
+// checking that the controls and foreground scene still respond.
+- (void)exerciseVillageFor:(NSTimeInterval)seconds {
+    NSProcessInfo *process = NSProcessInfo.processInfo;
+    NSTimeInterval until = process.systemUptime + seconds;
+    XCUICoordinate *near = [self.game coordinateWithNormalizedOffset:CGVectorMake(.61,.48)];
+    XCUICoordinate *far = [self.game coordinateWithNormalizedOffset:CGVectorMake(.80,.49)];
+    int cycle = 0;
+    while (process.systemUptime < until) {
+        @autoreleasepool {
+            XCUICoordinate *from = cycle%2 ? far : near;
+            XCUICoordinate *to = cycle%2 ? near : far;
+            [from pressForDuration:.08 thenDragToCoordinate:to
+                      withVelocity:XCUIGestureVelocitySlow thenHoldForDuration:4];
+            XCTAssertEqual(self.game.state, XCUIApplicationStateRunningForeground);
+            if (cycle%4 == 0) [self tap:@"Jump"];
+            if (cycle%12 == 0) [self capture:[NSString stringWithFormat:@"Village view %d",cycle]];
+            ++cycle;
+        }
+    }
+    [self button:@"Pause"];
+    [self capture:@"End of village session"];
+}
 - (void)testFreshJourneyAndMap {
     [self tap:@"Slot 1, New journey"];
     [self tap:@"Name"];
@@ -143,6 +167,8 @@
     [self tap:@"Begin"];
     [self button:@"Map"];
     [self capture:@"Brindlewick"];
+    NSTimeInterval session = [NSProcessInfo.processInfo.environment[@"DF_SESSION_SECONDS"] doubleValue];
+    if (session > 0) [self exerciseVillageFor:session];
     [self tap:@"Map"];
     [self tap:@"Regions"];
     [self tap:@"Waypoints"];

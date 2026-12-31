@@ -235,7 +235,13 @@ void helmScene(const Game *g) {
     yaw = x * .018f;
     day = (float[]){.94f, .72f, .62f, .263f}[h->leg];
     setSightline();
+#if defined(__APPLE__)
+    int waterStart = nv;
+#endif
     box3(0, -.56f, 13, 77, .544f, 59, 0x1e6988);
+#if defined(__APPLE__)
+    appleWaterLevel(waterStart, -.016f);
+#endif
     seaCliffs(t, h->leg == 2);
     if (h->leg != 2)
         leadingLights(t);

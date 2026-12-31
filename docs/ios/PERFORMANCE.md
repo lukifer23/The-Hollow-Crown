@@ -62,3 +62,32 @@ journeys and 129,330 screen samples. Peak Metal allocation was 79.6 MiB.
 This measures GPU resources on the host at the stated dimensions. It
 excludes the rest of the process. Use the [benchmark commands](BUILD.md)
 for matched, full-resolution comparisons.
+
+## Terrain, water and fishing
+
+The Mac rendered six matched checkpoints per quality preset with the
+Metal debug layer off. Each view warmed for ten frames, then recorded
+90 command-buffer timings. The drawable was 2034 × 1398. The table gives
+median GPU time in milliseconds for four representative views.
+
+| Preset | World pixels | Forge road | West road | Parry | Minnow bend |
+|---|---|---:|---:|---:|---:|
+| 0 | 1220 × 839 | 0.162 | 0.134 | 0.132 | 0.346 |
+| 1 | 1627 × 1118 | 0.387 | 0.382 | 0.377 | 0.685 |
+| 2 | 2034 × 1398 | 0.786 | 0.782 | 0.805 | 1.149 |
+| 3 | 2288 × 1573 | 1.061 | 1.056 | 1.117 | 1.520 |
+
+At High the p95 was 0.824 ms on the forge road and 1.397 ms over the
+river. A separate matched test with the ground material alone moved the
+forge road median from 0.669 to 0.746 ms. The terrain mip chain added
+about 5.4 MiB to Metal on the Mac without a new recurring upload. The
+fishing view now submits 12,812 triangles, up from 11,619. Filtered
+reflections are a significant part of the additional cost in this
+water-dominated view. The full 800 × 550 validation run peaked at
+85 MiB of Metal allocations. These results do not establish phone timing.
+
+Profiles now associate each GPU time with its submission number. With
+profiling enabled, the physical build also collects asynchronous drawable
+timestamps in a bounded ring. The CSV reads eight frames behind and
+reports unavailable and zero timestamps separately. The simulator SDK
+omits this facility. Its submitted rate uses the display-link intervals.

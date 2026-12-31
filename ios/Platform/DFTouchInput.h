@@ -14,6 +14,7 @@ enum {
 
 void dfTouchSetMove(float x, float z);
 void dfTouchSetHeld(unsigned buttons);
+void dfTouchSetReel(int active, float cursor);
 void dfTouchTap(unsigned bit);
 void dfTouchAddLook(float turn, float tilt);
 void dfTouchCancel(void);

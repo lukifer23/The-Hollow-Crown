@@ -408,6 +408,9 @@ static Color seaColor(float x, float z, float edge, float t) {
 static void sea(float edge, float t) {
     enum { ROWS = 9, COLS = 14 };
     float far = 27;
+#if defined(__APPLE__)
+    int water = nv;
+#endif
     for (int j = 0; j < ROWS; j++)
         for (int i = 0; i < COLS; i++) {
             V p[4];
@@ -427,6 +430,9 @@ static void sea(float edge, float t) {
             quad((V){-140 + 35 * i, SEALEVEL, to[j]}, (V){-105 + 35 * i, SEALEVEL, to[j]}, (V){-105 + 35 * i, SEALEVEL, to[j + 1]}, (V){-140 + 35 * i, SEALEVEL, to[j + 1]},
                  blend(DEEPSEA, FARSEA, .33f * (j + 1)));
     }
+#if defined(__APPLE__)
+    appleWater(water);
+#endif
     int first = nv;
     for (int k = 0; k < 3; k++) { // White edges, taking turns
         float u = fmodf(t * .11f + k / 3.f, 1);

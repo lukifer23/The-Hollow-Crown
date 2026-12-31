@@ -11,7 +11,7 @@ enum DFMetalSurface {
 };
 unsigned dfMetalProgram(enum DFMetalSurface surface);
 typedef struct {
-    float x, y, z, yaw, pitch, lens, shift, wide;
+    float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;
     float seconds, day, minute, cloud, rain, wind;
     int quality, exterior;
@@ -26,8 +26,8 @@ int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
-    double gpuMs;
-    int presented;
+    double gpuMs, displaySeconds, displayDelayMs;
+    int presented, gpuFrame, displayFrame;
 } DFMetalMetrics;
 DFMetalMetrics dfMetalMetrics(void);
 void dfGLDrain(void);
@@ -41,7 +41,8 @@ const char *dfGLRendererName(void);
 // same object before any drawable is acquired; call after dfGLInit succeeds.
 void *dfGLDevice(void);
 // Present the drawable acquired during the compositing pass.
-int dfGLPresent(void);
+void dfMetalResetProfile(void);
+int dfGLPresent(int profileFrame);
 #ifdef __cplusplus
 }
 #endif

@@ -22,11 +22,13 @@ static int samples, screenHz = 60, fastFrames;
 static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
 int dfHostProfile(const char *path) {
     if (profile) fclose(profile);
+    dfMetalResetProfile();
     profile = path ? fopen(path, "w") : NULL;
     samples = 0;
     if (!profile) return 0;
     fputs("frame,page,area,hz,dt_ms,ticks,sim_ms,draw_ms,present_ms,gpu_ms,presented,width,height,"
-          "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,audio_samples\n", profile);
+          "triangles,draws,upload_bytes,resident_draws,passes,shadow_draws,shadow_triangles,shadow_size,quality_cap,pose_lag,rss_kib,"
+          "metal_kib,gpu_frame,display_frame,display_sec,display_delay_ms,audio_samples\n", profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -68,8 +70,9 @@ DFTouchLayout dfHostLayout(void) {
     bool riding = g.page == PLAY && (g.cart.active || g.line.active || g.p.area == KITE_SEA);
     bool crossing = g.page == CASE_PAGE && !g.file.pause &&
                     (g.file.mode == FILE_DUEL || g.file.mode == FILE_CHASE);
+    bool fishing = g.page == ANGLING && g.rod.mode != LANDED && g.rod.mode != SLIPPED;
     layout.analog = onActionFloor(&g) || crossing || riding ||
-                    (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || g.page == SKATING || g.page == ANGLING ||
+                    (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || g.page == SKATING || fishing ||
                     (g.page == ROOT_RUN && (g.leaf.state == CARVING || g.leaf.state == MAP_OF_MARCH)) ||
                     g.page == SKY_LIFT || g.page == HILL_GLIDE || g.page == POT_FLIGHT ||
                     (g.page == ROUND_PAGE && (!g.winds.night.stage || g.winds.night.stage == NIGHT_FLY ||
@@ -87,7 +90,7 @@ DFTouchLayout dfHostLayout(void) {
         case CREATE: layout.screen = DFCreate; break;
         case DRESSING: layout.screen = DFDress; break;
         case PLAY: if (!riding) layout.screen = DFPlay; break;
-        case ANGLING: layout.screen = DFReel; break;
+        case ANGLING: if (fishing) layout.screen = DFReel; break;
         case TALK: if (!g.stories.mode) layout.screen = DFTalk; break;
         case PAUSE: layout.screen = DFPause; break;
         case OPTIONS: layout.screen = DFOptions; break;
@@ -115,6 +118,16 @@ int dfHostHit(double x, double y) {
 }
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
+}
+int dfHostReelStart(int hit, double x, double *cursor, double *span) {
+    if (!ready || paused || g.page != ANGLING || hit <= 0 || hit > appleDisplay.count ||
+        !layout.scale || !appleDisplay.touch) return 0;
+    const TouchRegion *r = &appleDisplay.regions[hit-1];
+    if (r->target != TOUCH_PRESS || r->button != A ||
+        (r->value != REEL_FLOAT && r->value != REEL_BAND)) return 0;
+    *span = 188 * layout.scale;
+    *cursor = r->value == REEL_FLOAT ? g.rod.cursor : (x-layout.x-320*layout.scale)/(*span);
+    return 1;
 }
 int dfHostTap(double x, double y) {
     if (!localPoint(&x, &y)) return 0;
@@ -219,7 +232,7 @@ DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
     return (DFDisplayPlan){hz < limit ? hz : limit, quality};
 }
 
-bool dfHostFastMotion(void) { return ready && g.page == PLAY; }
+bool dfHostFastMotion(void) { return ready && (g.page == PLAY || g.page == ANGLING); }
 
 void dfHostConfigureDisplay(int hz, int qualityCap) {
     if (hz <= 0 || hz > 120 || qualityCap < 0 || qualityCap > 3) return;
@@ -286,7 +299,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     // Only correct round-off at the boundary, preserving fractional time.
     double whole = round((dt + acc) * 60.) / 60.;
     if (whole > 0 && fabs(dt+acc-whole) < 1.e-7) dt = whole-acc;
-    if (screenHz > 60 && g.page == PLAY && dt < .0159)
+    if (screenHz > 60 && dfHostFastMotion() && dt < .0159)
         fastFrames = 3;
     else if (fastFrames > 0)
         fastFrames--;
@@ -336,19 +349,20 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
     double presentStart = nowMs();
     stats.render = presentStart - renderStart;
     if (metalLayer && drawableWidth > 0 && drawableHeight > 0) {
-        if (!dfGLPresent())
+        if (!dfGLPresent(profile ? samples : -1))
             snprintf(errorText, sizeof errorText, "present: %s", dfGLLastError());
     }
     stats.present = nowMs() - presentStart;
     if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
     if (profile) {
         DFMetalMetrics m = dfMetalMetrics();
-        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%llu\n",
+        fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
                 m.shadowDraws, m.shadowTriangles, m.shadowSize, appleDisplay.qualityCap,
-                appleDisplay.poseBack, stats.rss,
+                appleDisplay.poseBack, stats.rss, m.allocatedKiB, m.gpuFrame, m.displayFrame,
+                m.displaySeconds, m.displayDelayMs,
                 (unsigned long long)dfAudioSamples());
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

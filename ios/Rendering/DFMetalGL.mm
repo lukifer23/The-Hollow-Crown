@@ -8,7 +8,12 @@
 #include "glapple.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
+extern "C" {
+#include "art.h"
+}
 #include <algorithm>
+#include <mutex>
+#include <QuartzCore/CABase.h>
 #include <stdarg.h>
 #include <vector>
 #include <stdio.h>
@@ -40,6 +45,8 @@ static const char *const uniformNames[UN_COUNT] = {
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
+static id<MTLTexture> ground;
+static id<MTLSamplerState> groundSampler;
 static id<MTLLibrary> library;
 static CAMetalLayer *displayLayer;
 static id<CAMetalDrawable> frameDrawable;
@@ -154,6 +161,46 @@ static void endEncoder(void) {
     }
 }
 static DFMetalMetrics metrics;
+
+// The simulator SDK omits both presentedTime and addPresentedHandler:.
+// Leave the display columns unreported there. GPU completion on its
+// own cannot establish that a drawable reached the screen.
+#if !TARGET_OS_SIMULATOR
+// Drawable callbacks run on Metal's queues. They only deposit timings in
+// this bounded ring, never touching the game, renderer resources or CSV.
+// Delay collection by eight callbacks to avoid waiting on the display.
+struct DisplayStamp {
+    int frame = -1;
+    double time = 0, delay = 0;
+};
+static std::mutex displayLock;
+static const int history = 32, delayFrames = 8;
+static DisplayStamp timing[history];
+static unsigned profileGeneration;
+
+static void trackDrawable(id<CAMetalDrawable> drawable, int frame) {
+    if (frame < 0) return;
+    unsigned generation = profileGeneration;
+    double queued = CACurrentMediaTime();
+    [drawable addPresentedHandler:^(id<MTLDrawable> shown) {
+        double time = shown.presentedTime;
+        std::lock_guard<std::mutex> guard(displayLock);
+        DisplayStamp &slot = timing[frame % history];
+        if (generation == profileGeneration && frame > slot.frame)
+            slot = {frame,time,time > 0 ? (time - queued)*1000. : 0};
+    }];
+    if (frame >= delayFrames) {
+        std::lock_guard<std::mutex> guard(displayLock);
+        int index = frame - delayFrames;
+        const DisplayStamp &sample = timing[index % history];
+        if (sample.frame == index) {
+            metrics.displayFrame = sample.frame;
+            metrics.displaySeconds = sample.time;
+            metrics.displayDelayMs = sample.delay;
+        }
+    }
+}
+#endif
 static void commitWait(void) {
     endEncoder();
     if (cmd) {
@@ -187,15 +234,68 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
     d.storageMode = fmt == MTLPixelFormatDepth32Float ? MTLStorageModePrivate : MTLStorageModeShared;
     return [dev newTextureWithDescriptor:d];
 }
+// Static, GPU-private and mipmapped. The staging buffer is retained by
+// Metal until the upload finishes and never crosses the game tick.
+static bool loadGround(void) {
+    constexpr NSUInteger edge = DF_GROUND_EDGE;
+    constexpr NSUInteger row = edge*4;
+    if (!groundSurface) {
+        fail("No ground surface in the resource bank");
+        return false;
+    }
+    MTLTextureDescriptor *td =
+        [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                                         width:edge height:edge mipmapped:YES];
+    td.storageMode = MTLStorageModePrivate;
+    td.usage = MTLTextureUsageShaderRead;
+    ground = [dev newTextureWithDescriptor:td];
+    ground.label = @"Trail gravel, meadow strokes and relief";
+    MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
+    sd.sAddressMode = sd.tAddressMode = MTLSamplerAddressModeRepeat;
+    sd.minFilter = sd.magFilter = MTLSamplerMinMagFilterLinear;
+    sd.mipFilter = MTLSamplerMipFilterLinear;
+    sd.maxAnisotropy = 4;
+    groundSampler = [dev newSamplerStateWithDescriptor:sd];
+    [sd release];
+    id<MTLBuffer> upload = [dev newBufferWithBytes:groundSurface length:edge*row
+                                          options:MTLResourceStorageModeShared];
+    if (!ground || !groundSampler || !upload) {
+        [upload release];
+        fail("Unable to allocate Metal ground materials");
+        return false;
+    }
+    id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+    if (!blit) {
+        [upload release];
+        fail("No blit encoder for the ground material");
+        return false;
+    }
+    [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*edge
+              sourceSize:MTLSizeMake(edge,edge,1) toTexture:ground destinationSlice:0
+        destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+    [blit generateMipmapsForTexture:ground];
+    [blit endEncoding];
+    [upload release];
+    return true;
+}
 // Reuse upload pages only after Metal has finished their last submission.
 // Large draws spill into additional pages, without invalidating earlier offsets.
 struct Stream {
     std::vector<id<MTLBuffer>> pages;
     size_t page, offset;
     id<MTLCommandBuffer> fence;
+    int profileFrame = -1;
 };
 static Stream streams[3];
 static unsigned current;
+void dfMetalResetProfile(void) {
+#if !TARGET_OS_SIMULATOR
+    std::lock_guard<std::mutex> guard(displayLock);
+    profileGeneration++;
+    for (auto &stamp : timing) stamp = {};
+#endif
+    for (auto &stream : streams) stream.profileFrame = -1;
+}
 DFMetalMetrics dfMetalMetrics(void) {
     DFMetalMetrics m = metrics;
     m.allocatedKiB = (unsigned)(dev.currentAllocatedSize/1024);
@@ -205,6 +305,7 @@ static bool waitFor(Stream &s) {
     if (!s.fence) return true;
     if (s.fence.status < MTLCommandBufferStatusCompleted) [s.fence waitUntilCompleted];
     bool ok = s.fence.status != MTLCommandBufferStatusError;
+    metrics.gpuFrame = s.profileFrame;
     if (ok && s.fence.GPUEndTime > s.fence.GPUStartTime)
         metrics.gpuMs = (s.fence.GPUEndTime - s.fence.GPUStartTime) * 1000.;
     if (!ok) fail("GPU submission: %s", s.fence.error.localizedDescription.UTF8String);
@@ -260,7 +361,8 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     frameLight.eye = axisWithOffset(eye, env->seconds);
     frameLight.right = axisWithOffset(right * sx * env->wide, env->clipOffset * .5f);
     frameLight.up = axisWithOffset(up / (1.8133f * env->lens), (1.f + env->clipScale) * .5f);
-    frameLight.forward = axisWithOffset(ahead - right * sx * env->shift, env->wind);
+    frameLight.forward = axisWithOffset(ahead - right * sx * env->shift -
+                                       up * (env->verticalShift / (1.8133f * env->lens)), env->wind);
 
     // The sun travels east to west. Below the horizon the diffuse sky and
     // reflected light take over, with a softer moonlit key for visibility.
@@ -357,6 +459,7 @@ int dfGLBeginFrame(int w, int h, void *layer) {
     if (cmd) commitWait();
     Stream &s = streams[current];
     metrics = {};
+    metrics.gpuFrame = metrics.displayFrame = -1;
     casters.clear();
     lightingWorld = compositePending = false;
     worldDepth = nil;
@@ -853,8 +956,12 @@ static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass
         d.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
         d.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
         d.colorAttachments[0].rgbBlendOperation = MTLBlendOperationAdd;
-        d.colorAttachments[0].sourceAlphaBlendFactor = MTLBlendFactorOne;
-        d.colorAttachments[0].destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+        // Weather and lamp pools blend over the visible surface without
+        // replacing its material byte. Quads also draw into the final
+        // drawable, where destination alpha has its ordinary meaning.
+        bool preserve = kind == K_WORLD || kind == K_WORLD_SNOW;
+        d.colorAttachments[0].sourceAlphaBlendFactor = preserve ? MTLBlendFactorZero : MTLBlendFactorOne;
+        d.colorAttachments[0].destinationAlphaBlendFactor = preserve ? MTLBlendFactorOne : MTLBlendFactorOneMinusSourceAlpha;
         d.colorAttachments[0].alphaBlendOperation = MTLBlendOperationAdd;
     }
     MTLVertexDescriptor *vd = [MTLVertexDescriptor vertexDescriptor];
@@ -1171,6 +1278,16 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     u.fb[2] = gCurFbo != 0;
     u.fb[3] = frameLight.eye.w;
     u.gain[3] = frameLight.forward.w;
+    if (kind >= K_SOIL && kind <= K_MEADOW_SNOW) {
+        // mode belongs to the material currently bound. The quad uses
+        // channel flags and earth uses light direction, weather and quality.
+        u.mode[0] = frameLight.sun.x;
+        u.mode[1] = frameLight.sun.z;
+        u.mode[2] = frameLight.ambience.z;
+        u.mode[3] = frameLight.detail.x;
+        [enc setFragmentTexture:ground atIndex:3];
+        [enc setFragmentSamplerState:groundSampler atIndex:3];
+    }
     if (gCurFbo == 0) {
         u.fb[0] = gVpW;
         u.fb[1] = gVpH;
@@ -1416,6 +1533,11 @@ int dfGLInit(void) {
     defaultDepth = makeTexture(640, 480, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
     if (!defaultColor || !defaultDepth) {
         fail("could not allocate the default render target");
+        dfGLShutdown();
+        return 0;
+    }
+    if (!loadGround()) {
+        dfGLShutdown();
         return 0;
     }
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
@@ -1465,6 +1587,8 @@ void dfGLShutdown(void) {
             if (gRbo[i].tex) [gRbo[i].tex release];
             memset(&gRbo[i], 0, sizeof gRbo[i]);
         }
+    [ground release]; ground = nil;
+    [groundSampler release]; groundSampler = nil;
     if (defaultColor) [defaultColor release];
     if (defaultDepth) [defaultDepth release];
     if (dsLessW) [dsLessW release];
@@ -1486,11 +1610,14 @@ void dfGLShutdown(void) {
     dev = nil;
     glReady = 0;
 }
-int dfGLPresent(void) {
+int dfGLPresent(int profileFrame) {
     if (!glReady || !displayLayer || !cmd) return 0;
     if (enc && !gCurFbo) [enc setDepthStoreAction:MTLStoreActionDontCare];
     endEncoder();
     if (frameDrawable) {
+#if !TARGET_OS_SIMULATOR
+        trackDrawable(frameDrawable,profileFrame);
+#endif
         [cmd presentDrawable:frameDrawable];
         metrics.presented = 1;
         [frameDrawable release];
@@ -1499,6 +1626,7 @@ int dfGLPresent(void) {
     // Submit outstanding work even when paused during drawable acquisition.
     [cmd commit];
     streams[current].fence = cmd;
+    streams[current].profileFrame = profileFrame;
     cmd = nil;
     displayLayer = nil;
     current = (current + 1) % 3;

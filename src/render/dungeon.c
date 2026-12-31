@@ -52,7 +52,13 @@ static void floorTiles(int area) {
     Place p = places[area];
     bool water = area == RILL;
     Color c = water ? 0x315967 : area == ARCHIVE ? 0x775063 : 0x454665;
+#if defined(__APPLE__)
+    int waterStart = nv;
+#endif
     box3(0, -1.82, 0, p.width, water ? 1.74 : 1.79, p.depth, water ? 0x18677a : BASALT);
+#if defined(__APPLE__)
+    if (water) appleWaterLevel(waterStart, -.08f);
+#endif
     for (int z = -p.depth; z < p.depth; z += 2) {
         float a = z, b = z + 2;
         if (water && b > -7.5 && a < 7.5) {

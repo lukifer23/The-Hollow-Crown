@@ -39,3 +39,21 @@ The map test selects [Blue shell](sim-flag-choice.jpg), saves and follows
 the flag, opens the flag list and chooses [Keep it](sim-keep-a-flag.jpg)
 before testing removal. Scout accepts [A pot of blue](sim-accepted-job.jpg)
 and returns the job to the board using the confirmation.
+
+## Material and touch comparisons
+
+The following captures came from the macOS Metal journey runner. They use
+High at 2034 × 1398 with the original campaign, saved states and clock.
+The JPEGs are scaled to 1356 pixels wide. UIKit overlays appear only in
+the simulator captures above.
+
+| Checkpoint | What to inspect |
+|---|---|
+| [The village forge](metal-gravel.jpg) | Gravel, warm ground light and shadows |
+| [The west road](metal-trail.jpg) | Grass and stone textures, foliage and bow |
+| [Minnow bend](metal-tackle.jpg) | Reflected bridge, flexible cane and tappable float |
+| [Minnow bend in rain](metal-rain.jpg) | Drop impacts, rain and wet highlights |
+| [Paper Lock](metal-lock.jpg) | Boat over the lift, level markers and hint |
+| [The Eighth Window](metal-window.jpg) | Turn buttons, puzzle and ring alignment |
+
+The last three use 279 pixels of left inset and 60 pixels at the bottom.

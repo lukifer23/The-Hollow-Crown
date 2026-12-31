@@ -1,5 +1,6 @@
 #include "dungeon.h"
 #include "interface.h"
+#include <stdlib.h>
 
 static float liftProgress(const Game *g) {
     float u = clamp(g->pilot.age / 13.f, 0, 1);
@@ -57,7 +58,13 @@ void lockWaters(const Game *g, float t) {
         Point p = basinCenter(i);
         int level = lockLevel(state, i);
         float y = poolY(g, i);
+#if defined(__APPLE__)
+        int waterStart = nv;
+#endif
         box3(p.x, -.01f, p.z, 1.982f, y + .01f, 1.982f, water[level]);
+#if defined(__APPLE__)
+        appleWaterLevel(waterStart, y);
+#endif
         for (int j = 0; j < 6; j++) {
             float x = p.x - 1.51f + .55f * j + .14f * sinf(2 * t + j),
                   z = p.z + 1.48f * cosf(.568f * t + 2.19f * j + i);
@@ -137,8 +144,25 @@ void pilotPanel(const Game *g) {
         }
         int w = basins[i].lift ? 48 : 26;
         rect(x - w / 2, y + 8, w, 26, INK, 216);
-        if (basins[i].lift)
-            label(x - 17, y + 9, 0, GOLD, "A");
+        if (basins[i].lift) {
+            if (TOUCH_UI)
+                icon(x-22,y+10,21,I_UPDRAFT,GOLD);
+            else
+                label(x - 17, y + 9, 0, GOLD, "A");
+        }
+#if defined(__APPLE__)
+        // These directions deliberately include shut gates and uneven
+        // levels. The ordinary lock input explains why a move failed.
+        int dx = i%3 - which%3, dz = i/3 - which/3;
+        if (TOUCH_UI && !done && (i == which ? basins[i].lift != 0 :
+                                  abs(dx)+abs(dz) == 1)) {
+            int key = i == which ? A : dx < 0 ? LEFT : dx > 0 ? RIGHT : dz > 0 ? UP : DOWN;
+            touchCell(x-39,y-35,78,70,TOUCH_ACTION,i,key);
+            char name[64];
+            snprintf(name,sizeof name,"%s %s",i == which ? "Lift at" : "Sail to",basins[i].name);
+            touchName(name);
+        }
+#endif
         label(x + (basins[i].lift ? 4 : -6), y + 9, 0, c, "%d", 1 + lockLevel(state, i));
     }
     panel(375, 13, 253, 453);
@@ -150,8 +174,11 @@ void pilotPanel(const Game *g) {
     rect(395, 149, 213, 2, SELECTED, 255);
     label(395, 161, 0, GOLD, "%s   /   Level %d", basins[which].name, 1 + lockLevel(state, which));
     const char *msg = "Sail between equal numbers. A turns a gold lift.";
+    if (TOUCH_UI)
+        msg = "Tap a neighbor at the same level. Tap your gold ring to lift.";
     if (done)
-        msg = "Letter delivered! The west seal is open. A to leave.";
+        msg = TOUCH_UI ? "Letter delivered! The west seal is open." :
+                         "Letter delivered! The west seal is open. A to leave.";
     else if (v->age < 155)
         switch (v->motion) {
         case PURL_SAVED:
@@ -168,6 +195,24 @@ void pilotPanel(const Game *g) {
             break;
         }
     paragraph(msg, 395, 201, 214, CREAM);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (done) {
+            touchButton(389,348,225,46,"Replay",X);
+            touchButton(389,401,225,49,"Leave",A);
+        } else {
+            if (v->help) {
+                rect(389,296,225,47,SELECTED,237);
+                drawText(399,307,0,GOLD,helpFor(lockHint(state)),149);
+                touchButton(556,296,58,47,"Hide",Y);
+            } else touchButton(389,296,225,47,"Show next move",Y);
+            touchButton(389,350,108,47,"Lift",A);
+            touchButton(504,350,110,47,"Reset",X);
+            touchButton(389,404,225,47,"Leave",B);
+        }
+        return;
+    }
+#endif
     rect(388, 302, 226, 36, SELECTED, 250);
     label(-501, 307, 0, GOLD, "%s",
           done      ? "Post delivered"

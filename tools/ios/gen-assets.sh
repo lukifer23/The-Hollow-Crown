@@ -40,9 +40,12 @@ if [[ ! -s build/type4x.bin || tools/ios/type_sheet.py -nt build/type4x.bin ||
       tools/icons.py -nt build/type4x.bin || build/type.bin -nt build/type4x.bin ]]; then
     "$IOS_PY" tools/ios/type_sheet.py build/type4x.bin
 fi
+if [[ ! -s build/ground.bin || tools/ios/surface.py -nt build/ground.bin ]]; then
+    "$IOS_PY" tools/ios/surface.py build/ground.bin
+fi
 # Stage the Apple resource table in DFArt.c.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
-blobs="type4x fieldink atelier portraits cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch chart grain bank"
+blobs="ground type4x fieldink atelier portraits cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch chart grain bank"
 manifest="$staging/manifest.txt"
 : > "$manifest"
 for name in $blobs; do

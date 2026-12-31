@@ -11,11 +11,11 @@ game = (root / "src/game/game.h").read_text()
 sections = game[game.index("\n    TITLE,\n"):].split("};", 1)[0]
 pages = [p.strip() for p in re.sub("//.*", "", sections).split(",") if p.strip()]
 assert pages[:3] == ["TITLE", "CREATE", "PLAY"] and pages[-1] == "BUTTON_PAGE"
-pattern = re.compile(r"\b(?:[LR][123]|[BXYLR]|START|SELECT|D-?pad|D-Pad|left stick|right stick)\b"
+pattern = re.compile(r"^A$|\b(?:[LR][123]|[BXYLR]|START|SELECT|D-?pad|D-Pad|left stick|right stick)\b"
                      r"|\b(?:hold|Hold|[pP]ress|[tT]ap|with|and|or) A(?:\W|$)"
                      r"|\bA(?::| (?:turns|pulls|takes)\b|\s*[/+]\s*|\s{2,}|\s+to\b)")
 # These screens have UIKit controls or can consist only of an animation.
-overlays = {"PLAY", "CREATE", "DRESSING", "ANGLING", "TALK"}
+overlays = {"PLAY", "CREATE", "DRESSING", "TALK"}
 
 
 def frames(path):
@@ -68,6 +68,12 @@ def inspect(frame):
             for r in hits:
                 if r[4] in {9,17}:
                     sustained &= ~r[6]
+            if page == "ANGLING" and sustained & 1 and not hit & 1 and any(
+                    r[4] == 0 and r[6] == 1 and r[-1] in {"Return", "Try again"} for r in hits):
+                # The pilot can still be holding the reel on the result
+                # page. angleLine only accepts a fresh tap on that page.
+                yield "reel-release", "answer requires a fresh tap"
+                sustained &= ~1
             if sustained:
                 yield "hold", str(sustained)
         if (moving or looking) and not analog and page not in {"MAP","BOOK","OPTIONS","MOVES","PORTRAIT_PAGE"}:

@@ -39,6 +39,14 @@ The Duo UI tests also set and remove a flag and accept and return a job.
 the campaign through Metal. A single session traverses the renderer caches
 with fresh pilot and player directories for each route.
 
-Next, compare close surfaces and effects using identical views and check
-frame pacing. When the Duo returns, protect its existing slots and verify audio, touch comfort, folding and sustained frame
+Recent work adds a mipmapped ground material, animated water, direct
+fishing, puzzle controls and safe-area corrections. The campaign runner
+can also finish the lock, the rose window and catches by sending touch
+input from the panels. The latest [gallery](gallery/README.md) includes
+these frames. For longer UIKit profiling use `DF_SESSION_SECONDS` with
+the simulator script.
+
+Next, inspect close architecture and tree shapes, then retest effects,
+frame pacing and compact screens. When the Duo returns, protect the
+existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

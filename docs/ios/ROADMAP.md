@@ -16,11 +16,12 @@ Keep all code, validation and release notes on `ios/duo`.
 ## Next iterations
 
 1. The visual pass covers native text, terrain, lighting, shadows, higher
-   refresh rates, weather-driven clothing and fractional animation. Improve
-   close materials and effects. Measure the cost against the [current results](PERFORMANCE.md).
+   refresh rates, weather-driven clothing, gravel, meadow relief, animated
+   water and direct fishing. Continue with architecture, trees and effects. Measure the cost against the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. Use the Metal campaigns to check optional activities
-   after touch changes. Extend real UIKit testing to more field mechanics
+   after touch changes. The host also completes two puzzles and lands fish
+   through converted touches. Extend UIKit testing to more field mechanics
    and the smaller landscape layouts. Keep the migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing
    saves on reconnection. Verify the exact Release build on the Duo before

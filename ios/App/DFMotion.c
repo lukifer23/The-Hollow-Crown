@@ -35,6 +35,18 @@ Game *dfMotionSample(Game *current, float t) {
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    if (b->page == ANGLING && a->page == ANGLING && a->p.area == b->p.area &&
+        a->slot == b->slot && a->rod.mode == b->rod.mode && a->rod.water == b->rod.water &&
+        a->rod.kind == b->rod.kind && b->rod.time == a->rod.time+1 &&
+        b->poseTime == a->poseTime+1) {
+        t = fmaxf(0,t);
+        picture = *b;
+        appleDisplay.poseBack = 1-t;
+        if (b->tick == a->tick+1) appleDisplay.tickBack = 1-t;
+        picture.rod.cursor = blend(a->rod.cursor,b->rod.cursor,t);
+        picture.rod.trout = blend(a->rod.trout,b->rod.trout,t);
+        return &picture;
+    }
     // Never sweep through a wall on fast travel, resuming play, mounting,
     // a story transition or a switch between camera rigs.
     if (b->page != PLAY || a->page != PLAY || a->p.area != b->p.area ||

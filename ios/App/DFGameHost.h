@@ -47,6 +47,7 @@ int dfHostMenuItem(int index, DFMenuItem *item);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostPress(double x, double y);
+int dfHostReelStart(int hit, double x, double *cursor, double *span);
 void dfHostScroll(int horizontal, int steps);
 void dfHostZoom(int steps);
 void dfHostPoint(float x, float z);

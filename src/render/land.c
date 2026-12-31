@@ -3,10 +3,27 @@
 #include <assert.h>
 #include <stdlib.h>
 #if defined(__APPLE__)
+// Mark the geometry itself. Fishing gear, mist, bridge planks and
+// floating debris keep their own materials even when touching a sheet.
+void appleWater(int first) {
+    for (int i = first; i < nv; ++i)
+        verts[i].a = DFWaterSurface;
+}
+// Only the upper face of a trough or pond catches the sky. The box
+// builder offsets coincident faces by up to three millimetres.
+void appleWaterLevel(int first, float y) {
+    for (int i = first; i + 2 < nv; i += 3) {
+        Vertex *v = verts + i;
+        if (fabsf(v[0].y - y) < .004f && fabsf(v[1].y - y) < .004f &&
+            fabsf(v[2].y - y) < .004f)
+            v[0].a = v[1].a = v[2].a = DFWaterSurface;
+    }
+}
+
 // Static mesh vertices carry three bend weights. The root stays anchored
 // while the shoulder and tip follow the weather in both Metal passes.
 static Vertex bladePoint(V p, Color color, int weight) {
-    return (Vertex){p.x, p.y, p.z, color >> 16, color >> 8, color, 250 + weight};
+    return (Vertex){p.x, p.y, p.z, color >> 16, color >> 8, color, DFGrassRoot + weight};
 }
 void meadowBlade(V foot, V head, float dx, float dz, Color color) {
     if (nv + 9 > COUNT(verts)) abort();
@@ -436,11 +453,13 @@ void villageCell(int X, int Z) {
     villageDetails(X, Z);
 }
 void farSights(int area);
+#if !defined(__APPLE__)
 // Light on the water. Only the top of it is ever out of the water.
 static void glint(float x, float z, float w) {
     const float y = -.33f;
     quad((V){x - w, y, z - .04f}, (V){x + w, y, z - .04f}, (V){x + w, y, z + .04f}, (V){x - w, y, z + .04f}, 0xb6ffff);
 }
+#endif
 void buildLandmarks(int area) {
     for (int i = WEST_ROAD; i < SITES; ++i)
         if (sites[i].area == area && gateAt(i)) {
@@ -485,9 +504,16 @@ void buildLandmarks(int area) {
             box3(2 * j, -.4, 24 + k * 2, .13, 1.6, .13, 0x603629);
     }
     endLandmark();
+#if defined(__APPLE__)
+    int river = nv;
+#endif
     box3(0, -.7, 28, 64, .35, 3.51, 0x399ba9);
+#if defined(__APPLE__)
+    appleWaterLevel(river, -.35f);
+#else
     for (int j = 0; j < 55; j++)
         glint(randf() * 70 - 35, 25.5 + randf() * 5, .12 + randf() * .61);
+#endif
 }
 void room(int a) {
     int first = nv;

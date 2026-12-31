@@ -68,6 +68,9 @@ static void vanishedBridge(void) {
 }
 
 static void pool(void) {
+#if defined(__APPLE__)
+    int water = nv;
+#endif
     V center = {-166, -.345f, 12};
     for (int k = 0; k < 48; k++) {
         float a = 2 * PI * k / 48, b = 2 * PI * (k + 1) / 48;
@@ -75,6 +78,9 @@ static void pool(void) {
         V v = {center.x + 33 * sinf(b), center.y, center.z + 25.7f * cosf(b)};
         tri(center, u, v, 0x308e9a);
     }
+#if defined(__APPLE__)
+    appleWater(water);
+#else
     for (int i = 0; i < 65; i++) {
         float t = 2 * PI * i / 65;
         float r = 16.38f + .221f * (i * 31 % 62);
@@ -83,6 +89,7 @@ static void pool(void) {
         tri((V){u - w, -.287f, v}, (V){u + .14f, -.287f, v - .18f}, (V){u + w, -.287f, v},
             i % 4 ? 0x58b6b0 : 0xc2ebce);
     }
+#endif
 }
 static bool inPool(float x, float z) {
     return dist((x + 166) / 33, (fabsf(z - 12) + 4.2f) / 25.7f) < .98f;
@@ -98,6 +105,9 @@ void greywaterBanks(void) {
         float z = greyZ(x), v = greyZ(x + 2), y = waterline(x);
         if (inPool(x, z) && inPool(x + 2, v)) // It's all one water in there
             continue;
+#if defined(__APPLE__)
+        int water = nv;
+#endif
         quad((V){x, y, z - 4.12f}, (V){x + 2, y, v - 4.12f}, (V){x + 2, y, v + 4.12f},
              (V){x, y, z + 4.12f}, 0x399ba9);
         for (int k = -1; k <= 1; k += 2) {
@@ -105,9 +115,13 @@ void greywaterBanks(void) {
             quad((V){x, y + .02f, a}, (V){x + 2, y + .02f, b}, (V){x + 2, y + .02f, v + k * 4.12f},
                  (V){x, y + .02f, z + k * 4.12f}, 0x49b9b2);
         }
+#if defined(__APPLE__)
+        appleWater(water);
+#else
         float a = z + sin(x * .75f) * 2.6f;
         tri((V){x, y + .064f, a}, (V){x + .81f, y + .064f, a + .15f}, (V){x + 1.82f, y + .064f, a},
             0x89d7c3);
+#endif
     }
     endLandmark();
     for (int i = 0; i < nCrossings; i++)
@@ -124,6 +138,9 @@ void greywaterBanks(void) {
              (V){198, -.35f, z}, 0x77d1ce);
         quad((V){200, 18.65f, z}, (V){200, 18.65f, z + .51f}, (V){196.4f, 18.65f, z + .51f},
              (V){196.4f, 18.65f, z}, 0x65caca);
+#if defined(__APPLE__)
+        appleWater(nv - 12); // The two horizontal shelves above and below the drop.
+#endif
         quad((V){196.4f, 18.65f, z}, (V){196.4f, 18.65f, z + .51f}, (V){194.3f, -.36f, z + .51f},
              (V){194.3f, -.36f, z}, 0x459daf);
         tri((V){196.21f, 18.63f, z}, (V){196.27f, 18.63f, z + .52f}, (V){u - 1.9f, .22f, z},

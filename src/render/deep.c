@@ -162,7 +162,13 @@ void hushwater(void) {
     for (int i = EMBER_END; i < HUSH_END; i++)
         callFront(i);
     // The lake, and a rim of stones with moss put on for sitting.
+#if defined(__APPLE__)
+    int waterStart = nv;
+#endif
     taper(0, .012f, LAKE_Z, LAKE_R + .1f, LAKE_R - .1f, .05f, 32, LAKEDARK);
+#if defined(__APPLE__)
+    appleWaterLevel(waterStart, .062f);
+#endif
     for (int i = 0; i < 34; i++) {
         float a = i * 2 * PI / 34, r = LAKE_R + .1f;
         boulder(r * sinf(a), 0, LAKE_Z + r * cosf(a), .46f, .3f + .14f * hushRough(i), i % 3 ? NIGHTROCK : 0x5a7a78, i + 11);

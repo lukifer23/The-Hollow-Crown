@@ -1,6 +1,7 @@
 #include <metal_stdlib>
 using namespace metal;
 #include "DFLighting.h"
+#include "DFMaterials.h"
 struct U {
     float4 fog, lightScale, gain, mx, my, mz, mt;
     float4 early, late, frost, sward, opening, cam, rot, survey, mode;
@@ -41,7 +42,9 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 }
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
-    return c + c * u.gain.rgb * step(0.979, color.a);
+    float lit = step(0.979,color.a);
+    if (abs(color.a*255.0 - float(DFWaterSurface)) < .45) lit = 1.0;
+    return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
     float3 lit = dfLit(color, u);
@@ -99,17 +102,56 @@ vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     o.tint = float4(dfLit(in.color, u), in.color.a);
     return o;
 }
+// The survey supplies landmarks, roads and the larger painted shapes.
+// Detail is locked to metres, independent of page size and camera. Keep
+// the water and distant haze smooth. Two scales break up visible repeats.
+static inline float4 groundColor(float3 paint, float4 haze, float2 uv, float invDepth,
+                                 texture2d<half> ground, sampler repeatSampler, constant U &u) {
+    float3 base = mix(paint,haze.rgb,haze.a);
+    if (u.mode.w <= 0.0) return float4(base,1);
+    float depth = 1.0 / max(.001,invDepth);
+    float reach = u.mode.w > 2.5 ? 31.0 : (u.mode.w > 1.5 ? 23.0 : 14.0);
+    float blend = 1.0-smoothstep(.30*reach,reach,depth);
+    float2 metres = uv*128.0;
+    float2 p = metres*(1.0/6.0);
+    half4 maps = ground.sample(repeatSampler,p) - half(128.0/255.0);
+    float turf = smoothstep(-.023,.085,paint.g-paint.r) * smoothstep(.005,.095,paint.g-paint.b);
+    float covered = 1.0-smoothstep(.01,.16,paint.b-paint.g);
+    float2 key = u.mode.xy;
+    half2 values = maps.rg;
+    half2 slope = maps.ba;
+    if (u.mode.w > 1.5) {
+        float2 q = float2(p.x*.8+p.y*.6, p.y*.8-p.x*.6);
+        half4 fine = ground.sample(repeatSampler,q*1.73+float2(.34,.79)) - half(128.0/255.0);
+        values += fine.rg*.55h;
+        slope += half2(.8h*fine.b-.6h*fine.a,.6h*fine.b+.8h*fine.a)*.38h;
+    }
+    float relief = dot(float2(slope),key);
+    float stone = float(values.r)*.85 + relief*.41;
+    float leaf = float(values.g)*.73;
+    float value = mix(stone,leaf,turf);
+    float snow = saturate(u.frost.a);
+    value = mix(value,stone*.24+relief*.10,snow);
+    float wet = saturate(u.mode.z);
+    value *= 1.0-.18*wet;
+    float3 variation = value * mix(float3(1.05,.97,.82),float3(.98,1.06,.68),turf);
+    return float4(saturate(base*(1.0+variation*blend*covered)),1.0);
+}
+
 fragment float4 soilF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                      sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
+                      sampler smp [[sampler(0)]], texture2d<half> ground [[texture(3)]],
+                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
     float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
+    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
 }
 fragment float4 meadowF(EarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                         texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
-                        sampler smp1 [[sampler(1)]], constant U &u [[buffer(0)]]) {
+                        sampler smp1 [[sampler(1)]], texture2d<half> ground [[texture(3)]],
+                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
     float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
     float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
-    return float4(mix(c * (0.39 + grit * 0.83), in.haze.rgb, in.haze.a), 1.0);
+    c *= 0.39 + grit * 0.83;
+    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
 }
 
 vertex SnowEarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
@@ -122,16 +164,19 @@ vertex SnowEarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]])
     return o;
 }
 fragment float4 soilSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
-                          sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
+                          sampler smp [[sampler(0)]], texture2d<half> ground [[texture(3)]],
+                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
     float3 c = tex.sample(smp, in.uv).rgb * in.tint.rgb;
-    return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);
+    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
 }
 fragment float4 meadowSnowF(SnowEarthOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                             texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
-                            sampler smp1 [[sampler(1)]], constant U &u [[buffer(0)]]) {
+                            sampler smp1 [[sampler(1)]], texture2d<half> ground [[texture(3)]],
+                        sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
     float3 c = tex.sample(smp, in.uv * u.survey.x + u.survey.yz).rgb * in.tint.rgb;
     float3 grit = detail.sample(smp1, in.uv * 16.0).rgb;
-    return float4(mix(c * (0.39 + grit * 0.83), in.haze.rgb, in.haze.a), 1.0);
+    c *= 0.39 + grit * 0.83;
+    return groundColor(c,in.haze,in.uv,in.position.w,ground,repeatSampler,u);
 }
 
 vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {
@@ -265,6 +310,111 @@ static inline half3 edgeFilter(float2 uv, half3 center, texture2d<float> scene, 
     return mix(center,smooth,.61h);
 }
 
+// Sample the scene already rendered from this lens. The projection is
+// affine in camera space including an off-center lens. March a short ray
+// above the water and accept only a visible, close depth crossing. The
+// analytic sky takes over at silhouettes, screen edges and distant shores.
+static inline float3 reflectedShore(float2 uv, float distance, float3 reflected, float3 sky,
+                                     texture2d<float> scene, depth2d<float> depth,
+                                     constant DFLighting &s) {
+    if (s.detail.x < 2.0 || distance >= 29.0 || reflected.y < .035) return sky;
+    float3 ahead = normalize(cross(s.right.xyz,s.up.xyz));
+    float dz = dot(reflected,ahead);
+    float3 lateral = reflected - s.forward.xyz * dz;
+    float2 projected = .5 * float2(dot(lateral,s.right.xyz) / dot(s.right.xyz,s.right.xyz),
+                                    dot(lateral,s.up.xyz) / dot(s.up.xyz,s.up.xyz)) + .5*dz;
+    float stride = .067 + .027 * distance;
+    float t = stride;
+    bool ultra = s.detail.x >= 3.0;
+    int steps = ultra ? 11 : 8;
+    for (int i=0; i<steps; ++i) {
+        float z = distance + t * dz;
+        if (z <= .32) break;
+        float2 q = (uv*distance + projected*t) / z;
+        float edge = min(.5-abs(q.x-.5),.5-abs(q.y-.5));
+        if (edge <= 0.0) break;
+        float hit = cameraDepth(depth.sample(depthPoint,q,level(0)),s);
+        float crossed = z - hit;
+        if (crossed > 0.0) {
+            float confidence = 1.0-smoothstep(.12, .31+stride, crossed);
+            if (confidence <= 0.0) break;
+            float4 material = scene.sample(depthPoint,q,level(0));
+            if (abs(material.a*255.0 - float(DFWaterSurface)) < .45) break;
+            // The sampled point must be above the bank of the mirrored ray.
+            float height = hit * viewRay(q,s).y - distance * viewRay(uv,s).y;
+            float fade = smoothstep(.016,.17,height) * smoothstep(.0,.085,edge) *
+                         (1.0 - smoothstep(14.0,29.0,distance));
+            return mix(sky,material.rgb,.89*confidence*fade);
+        }
+        stride *= ultra ? 1.35 : 1.55;
+        t += stride;
+    }
+    return sky;
+}
+
+// World-space ripples. Large swells and small cross-currents advect at
+// independent rates. Suppress subpixel crests at grazing views. No
+// displacement of the actual banks, boat hulls or fishing intersections.
+static inline float3 waterLight(float3 base, float2 uv, float3 p, float3 view, float distance,
+                                float blocked, texture2d<float> scene, depth2d<float> depth,
+                                constant DFLighting &s) {
+    float t = s.eye.w, wind = s.forward.w, rain = s.ambience.z;
+    float3 incident = normalize(view);
+    float day = s.ambience.x, clear = 1.0-s.ambience.y;
+    float2 x = p.xz;
+    float2 swell = sin(float2(dot(x,float2(.87,1.76)),dot(x,float2(-1.88,.63))) +
+                       float2(-1.41,.89)*t);
+    float4 u = float4(dot(x,float2(1.72,7.49)),dot(x,float2(-5.2,5.14)),
+                      dot(x,float2(5.57,13.73)),dot(x,float2(-2.18,21.6)));
+    float4 wave = sin(u + float4(2.4,-2.06,-3.23,3.71)*t + swell.xyxy*1.57);
+    float aperture = abs(incident.y) / max(.001,distance) * depth.get_height();
+    float sharp = smoothstep(18.0,75.0,aperture);
+    float2 slope = float2(.4*wave.x - .89*wave.y + .4*wave.z, wave.x + .42*wave.y + .93*wave.z);
+    slope += swell*.8 + wave.w * float2(-.14,.78);
+    float flecks = 0.0;
+    if (s.detail.x > 0.0 && sharp > .001) {
+        float3 bands = float3(dot(x,float2(8.73,47.69)),dot(x,float2(-17.13,30.52)),
+                              dot(x,float2(7.34,72.71)));
+        float3 crests = sin(bands + float3(5.74,-4.37,6.87)*t + wave.yzx*2.03 + swell.x);
+        slope += sharp * float2(.37*crests.x-.43*crests.y, .55*crests.y+.71*crests.x+.43*crests.z);
+        flecks = sharp * (.84-.54*rain) * smoothstep(2.54,3.24,crests.x+.76*crests.y+wave.z+.67*wave.w);
+    }
+    // Short-lived rain impacts in a stationary, jittered grid.
+    if (rain > .025 && s.detail.x >= 2.0 && sharp > .001) {
+        float2 cell = floor(x*1.92);
+        float3 seed = fract(float3(cell.xyx)*float3(.1031,.1030,.0973));
+        seed += dot(seed,seed.yzx+33.33);
+        float3 jitter = fract((seed.xxy+seed.yzz)*seed.zyx);
+        float2 local = fract(x*1.92)-.5-(jitter.xy-.5)*.44;
+        float age = min(1.0,fract(t*.89 + jitter.z)*1.96);
+        float radius = length(local);
+        float ring = (1.0-smoothstep(.0,.027,abs(radius-age*.27)))*(1.0-age)*smoothstep(.0,.16,age);
+        slope += rain*sharp*ring*local*9.0;
+        flecks += rain*sharp*ring*.63;
+    }
+    float roughness = .033 + .014*wind + .010*rain;
+    float3 n = normalize(float3(slope.x*roughness,1.0,slope.y*roughness));
+    float3 reflected = reflect(incident,n);
+    float elevation = saturate(reflected.y);
+    float facing = saturate(-dot(n,incident));
+    float fresnel = .155 + .57*powr(1.0-facing,3.6);
+    float3 zenith = mix(float3(.080,.132,.24),float3(.34,.73,.94),day);
+    float3 mist = mix(float3(.20,.27,.37),float3(.91,.949,.93),day);
+    float3 sky = mix(mist,zenith,elevation*(.35+.65*clear));
+    sky += s.detail.w * float3(.15,.01,-.14) * (1.0-elevation);
+    sky = mix(base*.67,sky,s.ambience.w);
+    float3 reflection = reflectedShore(uv,distance,reflected,sky,scene,depth,s);
+    float broad = .028*(swell.x+swell.y)+.018*(wave.x+wave.y)+.021*slope.y;
+    float3 deep = base * (float3(.56,.78,.88)+broad);
+    float3 surface = mix(deep,reflection,fresnel);
+    float sun = saturate(dot(reflected,s.sun.xyz));
+    float sheen = .135*powr(sun,24.0) + .59*powr(sun,256.0);
+    float light = (.21+.79*day) * (1.0-.88*blocked);
+    surface += light * (.47*flecks*float3(.71,.98,1.0) +
+                         clear*sheen*float3(1.0,.98-.14*s.detail.w,.84-.21*s.detail.w));
+    return surface;
+}
+
 fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                           depth2d<float> depth [[texture(1)]], depth2d<float> lightMap [[texture(2)]],
                           sampler smp [[sampler(0)]], constant DFLighting &s [[buffer(1)]]) {
@@ -295,8 +445,14 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         light += (.035 * (sky-.48)) * float3(.70,.87,1.2);
         light -= blocked * s.sun.w * float3(.82,.63,.35);
         float3 graded = float3(color)*light*(1.0-ambient);
+        // Use the same nearest sample as the depth. A filtered material
+        // would tag silhouettes even when neither surface contains water.
+        float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
+        if (abs(material-float(DFWaterSurface)) < .45 && view.y < 0.0) {
+            graded = waterLight(graded,pixelCenter,p,view,distance,blocked,scene,depth,s);
+        }
         // A wet, sky-facing surface reflects the key at a grazing angle.
-        if (s.ambience.z > .01 && outdoor > .5) {
+        else if (s.ambience.z > .01 && outdoor > .5) {
             float3 h = normalize(s.sun.xyz-normalize(view));
             float gloss = powr(saturate(dot(n,h)),38.f) * saturate(n.y);
             graded += (.12 * s.ambience.z * gloss * (1.0-blocked)) * float3(.84,.92,1.0);

@@ -3,6 +3,7 @@
 #include "gl.h"
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
+static AppleProjection framing = {1,0,0};
 #endif
 #include "art.h"
 #include "sceneclock.h"
@@ -733,8 +734,15 @@ static void aim(GLuint id, V from, float s, float c, float sp, float cp, float s
     static const char *const names[] = {"mx", "my", "mz"};
     float shiftX = 0, shiftY = 0, shiftW = 0;
     const float at[3] = {from.x, from.y, from.z};
+#if defined(__APPLE__)
+    scale *= framing.scale;
+    shift = shift * framing.scale + framing.x;
+#endif
     for (int k = 0; k < 3; k++) {
         float x = (1.36f * scale * side[k] + shift * depth[k]) / WORLD_WIDE, y = 1.8133f * scale * up[k];
+#if defined(__APPLE__)
+        y += framing.y * depth[k];
+#endif
         Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
         shiftX -= x * at[k];
         shiftY -= y * at[k];
@@ -1440,6 +1448,8 @@ bool frame(Game *g) {
         appleDisplay.sceneWidth = w;
         appleDisplay.sceneHeight = h;
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
+        framing = touchProjection(fitting || g->page == LOCK_PILOT ||
+                                  g->page == ROSE_WINDOW || g->page == SURVEY_GLASS);
     }
 #endif
     stats.renderArea = a;
@@ -1520,7 +1530,8 @@ bool frame(Game *g) {
     bool skyLens = a == KITE_SEA && lensShift == 0 && !stage;
     bool valleyLens = a == FIELD && lensShift == 0 && !stage;
     DFEnvironment environment = {
-        eye.x, eye.y, eye.z, yaw, pitch, lensScale, lensShift, WORLD_WIDE,
+        eye.x, eye.y, eye.z, yaw, pitch, lensScale * framing.scale,
+        lensShift * framing.scale + framing.x, WORLD_WIDE, framing.y,
         skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
         skyLens ? 2.8f : valleyLens ? .5605f : .56f,
         renderPose(g) * DT, day,

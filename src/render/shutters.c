@@ -154,6 +154,25 @@ void rosePanel(const Game *g) {
         label(-508, 79, 0, CREAM, "Join the gold line");
         for (int i = 0; i < SHUTTERS; i++) {
             int y = 120 + 42 * i;
+#if defined(__APPLE__)
+            if (TOUCH_UI) {
+                rect(403,y-5,211,40,s->ring == i ? SELECTED : 0x1d2b43,255);
+                icon(410,y,27,i < lit ? I_CHECK : I_SUN,i < lit ? GOLD : shutters[i].glass);
+                drawText(442,y+2,0,s->ring == i ? GOLD : CREAM,shutters[i].name,79);
+                touchCell(403,y-5,121,40,TOUCH_RING,i,0);
+                touchName(shutters[i].name);
+                for (int side=0;side<2;side++) {
+                    int x = 526+side*45;
+                    rect(x,y-5,43,40,0x293f56,255);
+                    label(x+15,y+2,0,CREAM,"%s",side ? ">" : "<");
+                    touchCell(x,y-5,43,40,TOUCH_RING,i,side ? RIGHT : LEFT);
+                    char name[64];
+                    snprintf(name,sizeof name,"Turn %s %s",shutters[i].name,side ? "right":"left");
+                    touchName(name);
+                }
+                continue;
+            }
+#endif
             if (s->ring == i)
                 rect(403, y - 2, 211, 34, SELECTED, 255);
             icon(410, y, 27, i < lit ? I_CHECK : I_SUN, i < lit ? GOLD : shutters[i].glass);
@@ -164,7 +183,7 @@ void rosePanel(const Game *g) {
         rect(404, 253, 208, 1, 0x985e46, 255);
         if (lit == SHUTTERS) {
             label(-508, 282, 0, GOLD, "All three connected");
-            label(-508, 336, 0, TEAL, "A   Light the bird");
+            if (!TOUCH_UI) label(-508, 336, 0, TEAL, "A   Light the bird");
         } else if (s->help) {
             label(-508, 274, 0, TEAL, "Try the %s", shutters[lit].name);
             label(-508, 313, 0, GOLD, "Turn %s", nextTurn(p, lit) > 0 ? "right   >" : "<   left");
@@ -177,7 +196,10 @@ void rosePanel(const Game *g) {
         }
     }
     panel(13, 414, 614, 52);
-    if (done)
+    if (TOUCH_UI && !done) {
+        touchButton(39,418,265,44,lit == SHUTTERS ? "Light the bird" : "Check the light",A);
+        touchButton(336,418,265,44,"Back",B);
+    } else if (done)
         label(-320, 428, 0, CREAM, "A   Step away from the window");
     else
         label(-320, 428, 0, CREAM,

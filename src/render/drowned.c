@@ -593,6 +593,9 @@ static float swell(float x, float z, float t, float level, float away) {
 }
 static void sea(float t, float level) {
     const float half = 72;
+#if defined(__APPLE__)
+    int water = nv;
+#endif
     int cx = (int)floorf(eye.x / 16) * 16, cz = (int)floorf(eye.z / 16) * 16;
     float light = .42f + .58f * day;
     for (int X = cx - 80; X <= cx + 64; X += 16)
@@ -616,6 +619,9 @@ static void sea(float t, float level) {
                     tri(p[0], p[2], p[3], shade(c, .97f));
                 }
         }
+#if defined(__APPLE__)
+    appleWater(water);
+#endif
 }
 
 // One stair of boats. Before the ropes are set the decks sit where the board

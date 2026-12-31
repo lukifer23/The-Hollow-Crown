@@ -8,6 +8,8 @@ static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
 static float lookX, lookY;     // bounded unconsumed displacement, in camera units
 static int controllerActive;
+static int draggingReel;
+static float reelTarget;
 static int autoRepeat = 1;
 static int navDirection, repeatIn;
 static int waitForCenter = 1;
@@ -20,6 +22,7 @@ void dfInputInit(void) {
     blocked = 0;
     memset(edges, 0, sizeof edges);
     lookX = lookY = 0;
+    draggingReel = 0;
     controllerActive = 0;
     autoRepeat = 1;
     navDirection = repeatIn = 0;
@@ -101,6 +104,7 @@ void dfInputContextChanged(void) {
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
+    draggingReel = 0;
 }
 
 void dfInputFocusLost(void) {
@@ -114,6 +118,7 @@ void dfInputFocusLost(void) {
     lookX = lookY = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
+    draggingReel = 0;
 }
 
 void dfInputCancelSource(int source) {
@@ -127,6 +132,7 @@ void dfInputCancelSource(int source) {
     srcMoveX[source] = srcMoveZ[source] = 0;
     unsigned newAny = anyHeld();
     blocked &= ~(oldAny & ~newAny);
+    if (source == DF_SOURCE_TOUCH) draggingReel = 0;
     if (source == DF_SOURCE_CONTROLLER)
         controllerActive = 0;
 }
@@ -180,6 +186,11 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
     memset(edges, 0, sizeof edges);
 
     Cmd c = {l.x, l.z, 0, 0, held, hit};
+    // Aim for the finger at the normal steering speed. The game remains
+    // in charge of clamping, fish motion, alignment, time and catch logic.
+    if (!controllerActive && draggingReel && g && g->page == ANGLING &&
+        g->rod.mode == REEL && (held & A))
+        c.x = clamp((reelTarget - g->rod.cursor) / .037f, -1, 1);
     if (consumeMotion) {
         float parts = fmaxf(1, fmaxf(fabsf(lookX) * .25f, fabsf(lookY) / 3.f));
         c.turn = lookX / parts;
@@ -209,6 +220,11 @@ _Static_assert(DF_BIT_A == A && DF_BIT_B == B && DF_BIT_X == X && DF_BIT_Y == Y 
                DF_BIT_UP == UP && DF_BIT_DOWN == DOWN && DF_BIT_LEFT == LEFT && DF_BIT_RIGHT == RIGHT &&
                DF_BIT_START == START && DF_BIT_SELECT == SELECT && DF_BIT_WONDER == WONDER, "Cmd mapping");
 void dfTouchSetMove(float x, float z) { dfInputSetMove(DF_SOURCE_TOUCH, x, z); }
+void dfTouchSetReel(int active, float cursor) {
+    ensure();
+    draggingReel = active && isfinite(cursor);
+    if (draggingReel) reelTarget = clamp(cursor,-1,1);
+}
 void dfTouchSetHeld(unsigned buttons) { dfInputSetHeld(buttons, DF_SOURCE_TOUCH); }
 void dfTouchTap(unsigned bit) { dfInputTap(bit); }
 void dfTouchAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }

@@ -356,6 +356,9 @@ bool coverTraveler(const Game *g);
 void coverCompany(const Game *g);
 void tri(V a, V b, V c, Color col);
 #if defined(__APPLE__)
+#include "../../ios/Rendering/DFMaterials.h"
+void appleWater(int first);
+void appleWaterLevel(int first, float y);
 void meadowBlade(V foot, V head, float dx, float dz, Color color);
 #endif
 void quad(V a, V b, V c, V d, Color col);

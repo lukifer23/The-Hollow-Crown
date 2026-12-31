@@ -25,7 +25,9 @@ int dfNavContext(const Game *g) {
     case PALACE_PAGE: mode = g->palace.mode; break;
     case TITLE: mode = g->shelf.mode + 8 * g->visit.showTime; break;
     case CREATE: case DRESSING: mode = g->trims; break;
-    case TALK: mode = g->stories.mode; break;
+    case TALK: mode = g->stories.mode + 32 * !!(teaChoice(g) || tableChoice(g)); break;
+    case LOCK_PILOT: mode = g->p.skiff % POOLS; break;
+    case ANGLING: mode = (g->rod.mode == SLIPPED || g->rod.mode == LANDED) ? g->rod.mode : 0; break;
     case BOOK: mode = g->bookTab; break;
     case MAP: mode = g->desk.mode + 16 * (g->peopleChart + 2 * g->regionChart + 4 * g->far.look); break;
     case CONTENTS: mode = g->index.leads + 2 * g->index.work + 4 * g->index.letGo +
@@ -252,6 +254,9 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_FAR: g->far.at = i; break;
     case TOUCH_GUIDE: g->guideRow = i; break;
     case TOUCH_STORY: g->stories.topic = i; break;
+    case TOUCH_MEMORY: g->stories.question = i; break;
+    case TOUCH_STAMP: g->stories.stamp = i; break;
+    case TOUCH_RING: g->school.ring = i; break;
     }
     return r.button;
 }

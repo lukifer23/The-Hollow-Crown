@@ -174,6 +174,9 @@ static void gardenPond(void) {
         V s = onPond(a, 1, top), t = onPond(b, 1, top);
         tri3(mid, u, v, 0x1f6f8c, 0x2a86a0, 0x2a86a0);
         quad3(u, s, t, v, 0x2a86a0, 0x63b9c6, 0x63b9c6, 0x2a86a0);
+#if defined(__APPLE__)
+        appleWater(nv - 9);
+#endif
         quad(onPond(b, 1.2f, y - .1f), onPond(a, 1.2f, y - .1f), onPond(a, 1.08f, y + .17f), onPond(b, 1.08f, y + .17f), 0x7a7468);
         V at = onPond(a, 1.08f, y - .08f);
         taper(at.x, at.y, at.z, .29f + .05f * (i * 7 % 3), .2f + .04f * (i * 5 % 3), .3f + .06f * (i * 3 % 4), 7,

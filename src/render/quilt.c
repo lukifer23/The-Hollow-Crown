@@ -110,7 +110,9 @@ void talesPanel(const Game *g) {
             label(84, y + 7, 0, d == k ? GOLD : CREAM, "%s", question);
             if (k < 2 && heardStory(p, i, k))
                 icon(489, y + 8, 22, I_CHECK, TEAL);
-            if (d == k)
+            touchCell(33, y, 574, 42, TOUCH_MEMORY, k, A);
+            touchName(question);
+            if (d == k && !TOUCH_UI)
                 label(540, y + 7, 0, GOLD, "A");
         }
         if (!ready)

@@ -13,7 +13,68 @@ def percentile(values, fraction):
     return ordered[max(0, math.ceil(fraction * len(ordered))-1)] if ordered else 0
 
 
-def summarize(path, warmup):
+def match_timings(frames):
+    # A recycled command buffer and an asynchronous drawable callback
+    # describe earlier frames. Link both by submission number, including
+    # across a menu transition. The last few can still be in flight.
+    if "gpu_frame" not in frames[0]:
+        return False
+    by_number = {row["frame"]: row for row in frames}
+    if len(by_number) != len(frames):
+        raise ValueError("duplicate frame number")
+    gpu = {r["gpu_frame"]: r["gpu_ms"] for r in frames if r["gpu_frame"] >= 0}
+    for row in frames:
+        row["gpu_ms"] = gpu.get(row["frame"],0)
+        frame = row["display_frame"]
+        if frame in by_number:
+            original = by_number[frame]
+            original["shown_at"] = row["display_sec"]
+            original["delay"] = row["display_delay_ms"]
+    return True
+
+
+def display_summary(frames):
+    shown = [f for f in frames if f.get("shown_at",0)>0]
+    skipped = sum(f.get("shown_at",-1)==0 for f in frames)
+    missing = sum(f["presented"] and "shown_at" not in f for f in frames)
+    peak = max(f["metal_kib"] for f in frames)/1024
+    allocation = f"{peak:.1f} MiB" if peak else "unavailable"
+    print(f"Drawable timestamps {len(shown)}, zero {skipped}, unreported {missing}. "
+          f"Peak Metal {allocation}.")
+    if len(shown)<2:
+        print("Presentation cadence unavailable on this target.")
+        return
+    times = sorted(f["shown_at"] for f in shown)
+    intervals = [(b-a)*1000 for a,b in zip(times,times[1:])]
+    latency = [f["delay"] for f in shown if f["delay"]>0]
+    if times[-1] > times[0]:
+        print(f"Displayed {len(intervals)/(times[-1]-times[0]):.2f}/s, "
+              f"p95 {percentile(intervals,.95):.2f} ms, p99 {percentile(intervals,.99):.2f} ms. "
+              f"Submission to display p95 {percentile(latency,.95):.2f} ms.")
+
+
+def play_summary(frames, require_play):
+    play = [row for row in frames if int(row["page"]) == 2]
+    if not play and not require_play:
+        return
+    seconds = sum(r["dt_ms"] for r in play)/1000
+    if seconds + .25 < require_play:
+        raise ValueError(f"Expected at least {require_play}s of play, recorded {seconds:.2f}s")
+    if not play or seconds <= 0:
+        return
+    submitted = sum(r["presented"] for r in play)
+    if require_play and (not submitted or play[-1]["audio_samples"] <= play[0]["audio_samples"]):
+        raise ValueError("No ongoing drawable or audio submission in the play session")
+    n = max(1,min(len(play)//4,600))
+    early = statistics.median(row["rss_kib"] for row in play[n:2*n] or play[:n])
+    late = statistics.median(row["rss_kib"] for row in play[-n:])
+    slow = sum(r["dt_ms"] > 1500/max(1,r["hz"]) for r in play)
+    print(f"Play {seconds:.2f}s, {submitted:.0f} scheduled, {submitted/seconds:.2f}/s, "
+          f"{slow} intervals above 1.5x target. "
+          f"Median RSS early {early/1024:.1f} MiB, late {late/1024:.1f} MiB.")
+
+
+def summarize(path, warmup, require_play=0):
     groups = defaultdict(list)
     with path.open(newline="") as fp:
         data = csv.DictReader(fp)
@@ -21,6 +82,7 @@ def summarize(path, warmup):
         frames = [{k: float(v) for k, v in row.items()} for row in data if all(row.values()) and row["audio_samples"].isdecimal()]
     if not frames:
         raise ValueError(f"no complete frames in {path}")
+    matched = match_timings(frames)
     for i, row in enumerate(frames):
         if i < warmup:
             continue
@@ -30,8 +92,11 @@ def summarize(path, warmup):
     elapsed = sum(row["dt_ms"] for row in frames[1:])/1000
     print(f"{path.name}   {len(frames)} callbacks, {elapsed:.2f}s, {audio} queued samples, "
           f"peak RSS {max(f['rss_kib'] for f in frames)/1024:.1f} MiB")
-    print(f"Skipping {warmup} startup frames. Cadence uses display-link intervals. "
-          "GPU times trail by up to three submissions.")
+    if matched:
+        display_summary(frames)
+    play_summary(frames, require_play)
+    print(f"Skipping {warmup} startup frames in the table. Cadence uses display-link intervals. "
+          + ("GPU times matched by frame number." if matched else "GPU times trail by up to three submissions."))
     print("page/area  resolution  frames  queued/s    p95dt    p99dt  cpu p95  gpu p95"
           "   tris  draws   KB/frame  resident  passes")
     for (page, area, w, h), group in groups.items():
@@ -54,6 +119,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("capture", type=Path, nargs="+")
     cli.add_argument("--warmup", type=int, default=60, help="discard this many initial frames")
+    cli.add_argument("--require-play", type=float, default=0, help="minimum gameplay seconds for the simulator session")
     args = cli.parse_args()
     for capture in args.capture:
-        summarize(capture, args.warmup)
+        summarize(capture, args.warmup, args.require_play)

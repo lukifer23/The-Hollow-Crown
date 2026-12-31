@@ -429,6 +429,7 @@ static void bowSight(const Game *g) {
     float s = 435.2f * lensScale / fmaxf(.28f, forward);
     int u = 320 + (int)(s * (dx * cosf(yaw) - dz * sinf(yaw)));
     int v = 240 - (int)(s * (depth * sinf(pitch) + h * cosf(pitch)));
+    touchAimPoint(&u,&v);
     if (forward < .28f || u < 24 || u > 616 || v < 99 || v > 408) {
         u = clamp(u, 24, 616);
         v = clamp(v, 99, 408);
@@ -474,6 +475,7 @@ static void linkSight(const Game *g) {
         float k = 435.2f * lensScale / depth;
         int x = 320 + (int)((dx * c - dz * s) * k),
             y = 235 - (int)((h * cosf(pitch) + d * sinf(pitch)) * k);
+        touchAimPoint(&x,&y);
         y -= (int)clamp(1.02f * k, 19, 65);
         if (x < 24 || x > 616 || y < 115 || y > 384)
             continue;
@@ -498,6 +500,7 @@ static void foeMarker(const Game *g) {
         return;
     float k = 435.2f * lensScale / z;
     int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
+    touchAimPoint(&x,&y);
     if (x < 20 || x > 620)
         return;
     y = (int)clamp(y, 118, 380);
@@ -517,6 +520,7 @@ static int edgeOfView(float x0, float z0, float height, int *px, int *py) {
     float z = d * cosf(pitch) - h * sinf(pitch), up = h * cosf(pitch) + d * sinf(pitch);
     float k = 435.2f * lensScale / fmaxf(.28f, z);
     int x = 320 + (int)(k * across), y = 240 - (int)(k * up);
+    touchAimPoint(&x,&y);
     *px = x;
     *py = y;
     if (z < .28f && fabsf(across) <= .5f * fabsf(d))

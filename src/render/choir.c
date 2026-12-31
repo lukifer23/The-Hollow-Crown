@@ -240,6 +240,9 @@ static void water(const Game *g, float t) {
     float level = -.52f + .2f * breath(t);
     for (int c = 0; c < CHANNELS; c++) {
         float z = channels[c];
+#if defined(__APPLE__)
+        int sheet = nv;
+#endif
         for (int i = 0; i < 14; i++)
             for (int j = 0; j < 2; j++) {
                 float x = -14 + 2 * i, a = z - 1.3f + 1.3f * j;
@@ -248,6 +251,9 @@ static void water(const Game *g, float t) {
                      (V){x + 2, level - lift, a + 1.3f}, (V){x, level - lift, a + 1.3f},
                      shade(0x2c8a86, .84f + .06f * ((i + 2 * j + c) % 4)));
             }
+#if defined(__APPLE__)
+        appleWater(sheet);
+#endif
         int first = nv;
         for (int i = 0; i < 7; i++) {
             float x = -12.6f + 4.1f * i + .5f * sinf(t * .35f + i + c);
