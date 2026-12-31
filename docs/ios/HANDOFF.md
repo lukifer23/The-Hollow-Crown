@@ -247,7 +247,10 @@ Run the touch reach audit with `--page CASE_PAGE --reach` to check them.
 ## Touch combat
 
 Leave Hillside cottage with Scout. Outside, hold Run and turn the stick
-with the other thumb. Try starting those contacts in both orders. Push
+with the other thumb. Try starting those contacts in both orders.
+Drag Run sideways a little and hold. Keep moving as the view turns.
+Return Run to center and check the horizon. Lifting the stick first
+should stop movement and leave the camera available until Run lifts. Push
 just past the rim with the stick alone, back inside and lift. Repeat with
 the other grip. An existing custom profile can retain old positions. Reset
 then Done loads the new defaults. Try dragging sideways from Guard. Hold Draw and drag across the view. Wait for the gold ring and

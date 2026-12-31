@@ -586,8 +586,15 @@ both drawing and site lookup, then restores the traveler's actual area.
 ## Weapon controls and timing
 
 UIKit captures each finger on contact. The movement stick and drags
-that start on Guard or Run share a single steering owner. A drag
-starting on a weapon remains bound to it and contributes bounded look
+that start on Guard or Run share a single steering owner. When the
+movement thumb joins a Run drag, the last Run position becomes the
+origin of a separate camera control. A thumb that starts on Run while
+the stick is active gets that role immediately. The first eight points
+remain neutral. At 26 points the camera reaches full speed, with a
+small margin on each axis so a sideways turn holds the horizon.
+The simulation samples the held rate on ticks. Moving back to center,
+lifting Run, cancellation, loss of focus or a screen change clears it.
+A drag starting on a weapon remains bound to it and contributes bounded look
 motion after seven points. Draw holds the existing Guard and Shoot
 combination. Quick shots keep their separate control. Releasing the
 finger gives control of the shot and recovery to the original game.

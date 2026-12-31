@@ -46,7 +46,7 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Drag on the right | Turn and tilt the camera. |
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
-| Run | Hold while steering with the other thumb, or drag directly from Run. In tap mode it toggles running. In automatic mode it becomes Walk. |
+| Run | Hold with the stick to sprint. Slide Run and hold to turn the view. With the stick free, drag Run to steer. In tap mode it toggles running. In automatic mode it becomes Walk. |
 | Guard | Hold to defend. Drag right away to move. Hold still first to choose a skill. Hold with Action to sketch or ask for a story. |
 | Attack | Use the equipped weapon. The icon changes with the weapon. Keep holding to repeat a sequence. |
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
@@ -61,6 +61,14 @@ with the bow and **Cast** with the staff when it can replace the matching
 shortcut. Draw stays separate so you can still charge an arrow. If the
 staff shortcut carries Heal, it stays within reach of Guard. Open Gear
 to see all the shortcuts in their saved positions.
+
+To run around a corner with two thumbs, steer with the stick and drag
+Run a short distance left or right. Hold there to keep turning. Slide
+up or down to tilt. Move back to the starting point to stop turning.
+If you started by dragging Run alone, pressing the stick takes over
+movement. Your current Run position becomes the center for turning.
+Lift Run and the stick keeps moving. Lift the stick first and you can
+look around while stationary.
 
 Run and Guard sit on either side of the large button. Jump and Dodge
 sit below it. Slide your thumb up toward the outer edge to find Use.

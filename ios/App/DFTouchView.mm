@@ -12,6 +12,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property NSInteger action;
 @property BOOL choosing;
 @property DFGuardAim guardAim;
+@property DFRunDrag runDrag;
 @property NSTimeInterval pressedAt;
 @property int hit, button;
 @property BOOL horizontal, steering, aiming, anchored, sprinting;
@@ -383,10 +384,10 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     if (slot==DFDraw) b.accessibilityHint=@"Hold to draw the bow, drag to aim and lift to fire.";
     if (slot==DFShoot || quickShot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
     if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag immediately to move. Slide to a highlighted skill and lift, or use the Actions menu.";
-    if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk." :
-        _state.toggleRun ? @"Tap to toggle running. Drag to steer." :
-        _state.stickRun ? @"Hold while steering, or drag the stick past the rim to run." :
-                          @"Hold while steering, or drag to run.";
+    if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk. With the stick down, drag and hold to turn." :
+        _state.toggleRun ? @"Tap to toggle running. Drag to steer, or hold off center to turn while using the stick." :
+        _state.stickRun ? @"Hold and drag to run. With the stick down, drag and hold to turn. Push the stick past the rim to run one-handed." :
+                          @"Hold and drag to run. With the stick down, drag and hold to turn.";
     [b show:_state.meter[slot]];
     [self addSubview:b];
     [_buttons addObject:b];
@@ -546,6 +547,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
                 break;
             }
         }
+        if (c.action==DF_BIT_SPRINT && _layout.screen==DFPlay) {
+            BOOL stick=NO;
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other.steering) stick=YES;
+            c.runDrag=(DFRunDrag){c.last.x,c.last.y,0,0,(bool)stick,false};
+        }
         if (c.action==DF_BIT_L && !_guardFinger) {
             c.pressedAt=NSProcessInfo.processInfo.systemUptime;
             _guardFinger=c;
@@ -611,6 +618,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             if (c.action == PlayKey) c.hit = dfHostKey(0,p.x,p.y);
             if (c.action == ReelDrag) dfTouchSetReel(1,c.reelStart);
             if (c.action == Move) {
+                if (_layout.screen==DFPlay) {
+                    for (DFContact *old in _contacts.objectEnumerator) {
+                        if (old.action==DF_BIT_SPRINT && !old.runDrag.camera)
+                            old.runDrag=dfControlRunDrag(old.runDrag,old.last.x,old.last.y,true);
+                    }
+                }
                 c.steering=YES;
                 [self updateStick:c];
             }
@@ -637,7 +650,16 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
     if (c.action>0 && _layout.screen==DFPlay) {
-        if (c.action==DF_BIT_L || c.action==DF_BIT_SPRINT) {
+        if (c.action==DF_BIT_SPRINT) {
+            BOOL otherSteering=NO;
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other!=c && other.steering) otherSteering=YES;
+            DFRunDrag drag=dfControlRunDrag(c.runDrag,p.x,p.y,otherSteering);
+            c.runDrag=drag;
+            c.steering=drag.dragging && !drag.camera;
+            if (c.steering) [self updateStick:c];
+            else if (drag.camera) dfTouchSetRunLook(drag.turn,drag.tilt);
+        } else if (c.action==DF_BIT_L) {
             if (c==_guardFinger && ([self offerGuardSkills:c] || c.choosing)) {
                 DFGuardAim previous=c.guardAim;
                 c.guardAim=dfGuardAim(&_plan,&_state,previous,p.x,p.y);
@@ -806,6 +828,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))
                 dfTouchTap(DF_BIT_A);
         }
+        // Stick extension can keep the Sprint bit down after Run lifts.
+        if (c.action==DF_BIT_SPRINT) dfTouchSetRunLook(0,0);
         if (c==_guardFinger) {
             if (c.choosing && c.guardAim.skill) dfTouchGuardRelease(dfGuardButton(c.guardAim.skill));
             _guardFinger=nil;

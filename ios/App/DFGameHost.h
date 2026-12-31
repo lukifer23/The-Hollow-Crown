@@ -84,6 +84,13 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
 typedef struct { DFTouchLayout hud; double left, top, width, height; } DFControlSpace;
 // Use the unclamped travel in points to distinguish a full walk from a run.
 bool dfControlSprint(double distance,double radius,bool wasRunning);
+// A Run contact can drive the stick until the movement thumb joins.
+// Its camera role then lasts through release, even if the stick lifts.
+typedef struct {
+    double x, y, turn, tilt; // origin in points, camera rates per simulation tick
+    bool camera, dragging;
+} DFRunDrag;
+DFRunDrag dfControlRunDrag(DFRunDrag contact,double x,double y,bool stick);
 DFControlPlan dfControlDefaults(DFControlSpace space);
 DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);

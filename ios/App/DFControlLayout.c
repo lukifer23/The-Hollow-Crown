@@ -13,6 +13,35 @@ bool dfControlSprint(double distance,double radius,bool wasRunning) {
     return distance>=(wasRunning ? .92*radius : radius+bounded(.30*radius,12,18));
 }
 
+DFRunDrag dfControlRunDrag(DFRunDrag c,double x,double y,bool stick) {
+    c.turn=c.tilt=0;
+    if (!isfinite(x) || !isfinite(y)) return c;
+    if (stick && !c.camera) {
+        // Rebase before turning. Any earlier travel steered the character.
+        return (DFRunDrag){.x=x,.y=y,.camera=true};
+    }
+    double dx=x-c.x,dy=y-c.y;
+    double distance=hypot(dx,dy);
+    if (!c.camera) {
+        if (distance>=8) c.dragging=true;
+        return c;
+    }
+    // Run can sit a thumb's width from the bezel. Treat its offset as
+    // a rate so the player can keep turning without another swipe.
+    c.dragging=distance>8;
+    if (c.dragging) {
+        double speed=bounded((distance-8)/18,0,1);
+        // Avoid climbing into the sky during a long, nearly horizontal
+        // turn. Preserve the speed through the diagonal transition.
+        double ax=copysign(fmax(0,fabs(dx)-.2*fabs(dy)),dx);
+        double ay=copysign(fmax(0,fabs(dy)-.2*fabs(dx)),dy);
+        double scale=speed*(.5+.5*speed)/hypot(ax,ay);
+        c.turn=ax*scale;
+        c.tilt=ay*scale*.63;
+    }
+    return c;
+}
+
 bool dfControlSquare(int slot) {
     switch (slot) {
     case DFGuide: case DFGear: case DFBook: case DFPauseButton: case DFMapButton:

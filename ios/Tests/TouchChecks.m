@@ -1773,6 +1773,92 @@ static void walkAndSprint(void) {
     }
     puts("PASS held sprint with steering, stick extension and retreat, stamina and both release orders");
 }
+static void runCamera(void) {
+    // Start at the cottage gate with Scout's actual save. Run can start
+    // as a second stick. Giving movement to the regular stick must turn
+    // its next swipe into a camera drag, without replaying the old vector.
+    static Game travel;
+    for (int hand=-1;hand<=1;hand+=2) for (int first=0;first<2;++first) {
+        travel=*g;
+        double x=hand>0 ? 64 : 614, y=318;
+        DFRunDrag drag={.x=x,.y=y};
+        if (first) {
+            dfTouchSetHeld(DF_BIT_SPRINT);
+            y-=54;
+            drag=dfControlRunDrag(drag,x,y,false);
+            assert(drag.dragging && !drag.camera && !drag.turn && !drag.tilt);
+            dfTouchSetMove(0,1);
+        } else {
+            dfTouchSetMove(0,1);
+        }
+        Cmd start=dfInputBuild(&travel,1);
+        assert(!start.turn && !start.tilt && !!(start.hit&SPRINT)==first);
+        step(&travel,start);
+        dfTouchSetHeld(DF_BIT_SPRINT);
+        dfTouchSetMove(.24f,.96f);
+        drag=dfControlRunDrag(drag,x,y,true);
+        assert(drag.camera && !drag.dragging && !drag.turn && !drag.tilt);
+        DFRunDrag jitter=dfControlRunDrag(drag,x+hand*5,y-2,true);
+        assert(!jitter.dragging && !jitter.turn && !jitter.tilt);
+        float yaw=travel.p.yaw, pitch=travel.pitch;
+        DFRunDrag flat=dfControlRunDrag(drag,x+hand*20,y-3,true);
+        assert(!flat.tilt && flat.turn*hand>.56);
+        DFRunDrag high=dfControlRunDrag(drag,x-4,y-27,true);
+        assert(!high.turn && fabs(high.tilt+.63)<.001);
+        drag=dfControlRunDrag(drag,x+hand*20,y-9,true);
+        assert(drag.camera && drag.dragging && drag.turn*hand>.55 && drag.turn*hand<.76);
+        assert(drag.tilt<-.08 && drag.tilt>-.14);
+        dfTouchSetRunLook(drag.turn,drag.tilt);
+        // A stationary thumb reports no further move events.
+        for (int t=0;t<18;++t) {
+            Cmd c=dfInputBuild(&travel,1);
+            assert(c.x>.17f && c.z>.88f && (c.held&SPRINT));
+            assert(!!(c.hit&SPRINT)==(!first && !t) && c.turn*hand>.53f);
+            assert(fabs(c.tilt-drag.tilt)<.001 && fabs(c.turn-drag.turn)<.001);
+            step(&travel,c);
+        }
+        assert(sinf(travel.p.yaw-yaw)*hand>.12f && fabsf(travel.pitch-pitch)>.01f);
+        assert(travel.gait.speed>7 && travel.energy<g->energy);
+        if (first) {
+            // Lift the stick, keep dragging Run. It stays a camera
+            // until lifted. A new Run contact can steer immediately.
+            dfTouchSetMove(0,0);
+            drag=dfControlRunDrag(drag,x-hand*26,y,false);
+            assert(drag.camera && drag.dragging);
+            dfTouchSetRunLook(drag.turn,drag.tilt);
+            Cmd pan=dfInputBuild(&travel,1);
+            assert(!pan.x && !pan.z && (pan.held&SPRINT) && pan.turn*hand < -.99f);
+            drag=dfControlRunDrag(drag,x+4,y,false);
+            assert(!drag.dragging && !drag.turn && !drag.tilt);
+            dfTouchSetRunLook(drag.turn,drag.tilt);
+            Cmd center=dfInputBuild(&travel,1);
+            assert(!center.x && !center.z && !center.turn && !center.tilt && (center.held&SPRINT));
+        } else {
+            dfTouchSetHeld(0);
+            Cmd walk=dfInputBuild(&travel,1);
+            assert(walk.x>.17f && walk.z>.88f && !walk.turn && !walk.tilt && !walk.held);
+        }
+        dfTouchSetHeld(0);
+        dfTouchSetMove(0,0);
+        Cmd rest=dfInputBuild(&travel,1);
+        assert(!rest.x && !rest.z && !rest.turn && !rest.tilt && !rest.held && !rest.hit);
+    }
+    for (int i=0;i<3;++i) {
+        dfTouchSetHeld(DF_BIT_SPRINT);
+        dfTouchSetRunLook(.9f,.4f);
+        assert(!dfInputBuild(&travel,0).turn);
+        assert(dfInputBuild(&travel,1).turn>.89f);
+        if (i==0) dfInputContextChanged();
+        if (i==1) dfInputFocusLost();
+        if (i==2) dfTouchCancel();
+        dfTouchSetHeld(0);
+        dfTouchSetHeld(DF_BIT_SPRINT);
+        Cmd restart=dfInputBuild(&travel,1);
+        assert(!restart.turn && !restart.tilt && (restart.hit&SPRINT));
+        dfTouchSetHeld(0);
+    }
+    puts("PASS two-thumb movement, sprint and camera together, either grip and both transfer orders");
+}
 static void guardSlide(void) {
     // Equip Scout's earned staff through Gear. Try the same short move in
     // both orientations of the grip with an independent steering contact.
@@ -1858,6 +1944,7 @@ static void cottageDoor(void) {
     for (int i=0; i<24; ++i) draw();
     assert(g->p.area == FIELD && g->target == COTTAGE);
     walkAndSprint();
+    runCamera();
     printf("Porch traveler %.2f %.2f yaw %.2f arm %.3f, eye %.2f %.2f %.2f, pitch %.3f, scale %.3f\n",
            g->p.x,g->p.z,g->p.yaw,g->view.arm,eye.x,eye.y,eye.z,pitch,lensScale);
     assert(g->view.arm < 2 && !g->opt.firstPerson && !g->opt.steady);

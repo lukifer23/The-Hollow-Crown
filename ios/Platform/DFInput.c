@@ -8,6 +8,7 @@ static unsigned guardedRelease;
 static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
 static float lookX, lookY;     // bounded unconsumed displacement, in camera units
+static float runTurn, runTilt; // held camera velocity, sampled per simulation tick
 static int controllerActive;
 static int draggingReel;
 static float reelTarget;
@@ -28,7 +29,7 @@ void dfInputInit(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
-    lookX = lookY = 0;
+    lookX = lookY = runTurn = runTilt = 0;
     draggingReel = 0;
     controllerActive = 0;
     autoRepeat = 1;
@@ -68,6 +69,7 @@ void dfInputSetHeld(unsigned buttons, int source) {
         return;
     unsigned oldAny = anyHeld();
     srcHeld[source] = buttons;
+    if (source==DF_SOURCE_TOUCH && !(buttons&SPRINT)) runTurn=runTilt=0;
     unsigned newAny = anyHeld();
     unsigned pressed = newAny & ~oldAny;
     unsigned released = oldAny & ~newAny;
@@ -119,7 +121,7 @@ void dfInputContextChanged(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
-    lookX = lookY = 0;
+    lookX = lookY = runTurn = runTilt = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
     draggingReel = 0;
@@ -135,7 +137,7 @@ void dfInputFocusLost(void) {
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
-    lookX = lookY = 0;
+    lookX = lookY = runTurn = runTilt = 0;
     navDirection = repeatIn = 0;
     waitForCenter = 1;
     draggingReel = 0;
@@ -147,7 +149,7 @@ void dfInputCancelSource(int source) {
         return;
     unsigned oldAny = anyHeld();
     edges[source] = 0;
-    lookX = lookY = 0;
+    lookX = lookY = runTurn = runTilt = 0;
     srcHeld[source] = 0;
     srcMoveX[source] = srcMoveZ[source] = 0;
     unsigned newAny = anyHeld();
@@ -230,6 +232,10 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
         c.tilt = lookY / parts;
         lookX -= c.turn;
         lookY -= c.tilt;
+        if (!controllerActive && g && g->page==PLAY && (held&SPRINT)) {
+            c.turn=clamp(c.turn+runTurn,-4,4);
+            c.tilt=clamp(c.tilt+runTilt,-3,3);
+        }
     }
     if (g) {
         if (g->page == MAP && g->desk.mode == MOVE_CURSOR) {
@@ -272,6 +278,12 @@ void dfTouchGuardRelease(unsigned action) {
     guardedRelease=action;
 }
 void dfTouchAddLook(float turn, float tilt) { dfInputAddLook(turn, tilt); }
+void dfTouchSetRunLook(float turn,float tilt) {
+    ensure();
+    bool active=(srcHeld[DF_SOURCE_TOUCH]&SPRINT) && !(blocked&SPRINT) && !controllerActive;
+    runTurn=active && isfinite(turn) ? clamp(turn,-1,1) : 0;
+    runTilt=active && isfinite(tilt) ? clamp(tilt,-1,1) : 0;
+}
 void dfTouchCancel(void) {
     dfInputCancelSource(DF_SOURCE_TOUCH);
     dfInputSetMove(DF_SOURCE_TOUCH, 0, 0);

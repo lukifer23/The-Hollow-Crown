@@ -1455,3 +1455,22 @@ scale. The choir, nursery and galley motion runs add 436 common
 ticks. Each pair had identical BGRA samples at the shared ticks and
 distinct intermediate frames at 120 Hz. Each displayed frame also
 had shadow casters in the correct area. Compare the [gallery](gallery/README.md#light-through-the-glass).
+
+### Run and camera
+
+The `tools/ios/check.sh --field` journey starts outside Hillside cottage
+with Scout. In both grips it exercises both starting orders, a short
+direction change, 18 game ticks of a held camera deflection, and both
+release orders. It checks the real travel speed, stamina, camera yaw
+and pitch, preservation of the stick vector and a single sprint edge.
+The camera input returns to neutral on recentering, a context change,
+loss of focus and touch cancellation. The host checks passed. This
+covers the shared drag calculation and game input. Confirm the
+simultaneous physical contacts on the cover as described in the
+[handoff](HANDOFF.md#touch-combat).
+
+The signed iOS build passed. The Release Duo cover simulator passed
+all six selected journeys covering Cradle Hall, Guard skills, switching
+hands, the layout editor, orientation and the weapons outside Hillside.
+The UI gestures test each drag independently. The host exercises the
+combined input.
