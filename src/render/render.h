@@ -83,6 +83,7 @@ bool proofWork(void);
 bool proofMap(void);
 bool proofTracks(void);
 void roadLife(const Game *g);
+void milestoneScene(const Game *g); // By the long empty stretches
 void neighborScene(const Game *g);
 void neighborLens(const Game *g);
 void ivisFrames(const Game *g);
@@ -345,6 +346,9 @@ bool blocksView(const Game *g, V top, float halfWidth);
 // Scratch arrays have space for n elements each. Zero requests unindexed submission.
 int packRoom(const Vertex *input, int n, Vertex *out, uint16_t *order);
 void room(int area);
+float airEnds(void);
+int leftCount(void); // See leftbehind.c
+int leftAt(int i, int *wall, float *along);
 void imprint(const Game *g, V at, float angle, int role, float phase, float step, float point);
 void glassRoom(const Game *g);
 bool glassView(const Game *g);
@@ -410,11 +414,11 @@ Color shade(Color c, float k);
 typedef struct {
     int start, count, room, from;
     unsigned look, shelf;
+    V lo, hi;
 } Still;
 bool stillAgain(Still *s, unsigned look);
 void stillKeep(Still *s);
 void clearStills(void);
-void drawStills(void);
 void freeStills(void);
 
 void recordFrame(void);

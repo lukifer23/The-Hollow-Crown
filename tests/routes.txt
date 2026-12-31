@@ -173,3 +173,8 @@ softprints
 twosounds
 loosescrew
 shortstraw
+wayside
+goodhands
+captainsround
+onelamp
+oldfriend

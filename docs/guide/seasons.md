@@ -80,6 +80,19 @@ They aren't better than your old ones. They're different, and you keep both. Eac
 
 ![The four arches, all full](../shots/treasures/arches.jpg)
 
+### Who lit one lamp?
+
+This one isn’t from V, and it isn’t a joke. Read the old log at **Owlhold** until there are no more pages. Then follow it. You’ll end up in the Low Crypt, so bring a weapon and somebody else’s courage if yours is out.
+
+| You’ll have | What it does |
+|---|---|
+| **Longwatch**, a third sword | Block with **L1**. Each blow lights a coal on the blade, up to three. Your next cut gives them all back. They go out after ten seconds, or if you change weapon. |
+| **The Warden’s plate** | A shield can hold a heavy blow. Dodging costs more. |
+
+Slow and steady? Wear both. Quick on your feet? Keep Sunsteel. In your Pack, **A** goes round all the swords you own.
+
+[See how it ends](../gallery/longwatch.md)
+
 ### Supper on the road
 
 Got **Number Nine**? Swap the bell maul for the pan in your Pack and take it in hand. Go outside on foot and wait until the fighting stops. Press **Y** in the Pack for **Supplies**, then **Y** again for **Pan**. Use **A** to check a dish you know. Press **A** again to eat or **B** to keep your ingredients.

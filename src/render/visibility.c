@@ -136,6 +136,11 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
             screenWall(&f, 1, x, h.w, z, h.d, y - .86f, y + h.h - .135f);
             screenWall(&f, 2, z, h.d, x, h.w, y - .86f, y + h.h - .135f);
         }
+    { // Iris's wagon, from the boards to the top of its cloth roof
+        float x = WAGON_X - origin.x, z = WAGON_Z - origin.z, y = ground(WAGON_X, WAGON_Z) - origin.y;
+        if (x * x + z * z < 34 * 34 && x * s + z * c > -6)
+            screenWall(&f, 2, z, .02f, x, 2.12f, y + .67f, y + 3.2f);
+    }
     // Both Saltwake LODs keep the continuous limewashed wall under
     // the roof. Leave off the foundation lip, grates and awnings.
     if (origin.z < -514 && origin.z > -675 && origin.x > -8)

@@ -18,6 +18,35 @@ int unlockedSteps(int lv, int r) {
     return step;
 }
 
+int nextGrowth(const Save *p, int *skill) {
+    int lv = travelerLevel(p), best = 0;
+    *skill = -1;
+    if (lv < LAST_POWER_LEVEL)
+        return lv + 1;
+    for (int k = 0; k < SKILL_COUNT; ++k) {
+        int r = rank(p, k), step = unlockedSteps(lv, r) + 1;
+        // Practice comes first. Don't name a level that wouldn't be enough.
+        if (step > MARK_STEPS || r < step + 1)
+            continue;
+        int at = markLevel(step, r);
+        if (at > lv && (!best || at < best))
+            best = at, *skill = k;
+    }
+    return best;
+}
+void levelLine(const Save *p, char *out, int size) {
+    int skill, next = nextGrowth(p, &skill);
+    if (p->xp == MAX_XP)
+        snprintf(out, size, "%d XP   /   Full", MAX_XP);
+    else if (!next)
+        snprintf(out, size, travelerLevel(p) >= markLevel(MARK_STEPS, 0) ? "%d XP   /   Every level lesson learned"
+                                                                          : "%d XP   /   Practice comes next", p->xp);
+    else if (skill < 0)
+        snprintf(out, size, "%d XP to level %d", (next - 1) * XP_PER_LEVEL - p->xp, next);
+    else
+        snprintf(out, size, "%s grows at level %d   /   %d XP", marks[skill].name, next, (next - 1) * XP_PER_LEVEL - p->xp);
+}
+
 int markDepth(const Save *p, int skill) {
     int steps = unlockedSteps(travelerLevel(p), rank(p, skill));
     // Even a veteran has to meet the cook and land both fish first.

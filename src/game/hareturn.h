@@ -44,7 +44,7 @@ typedef struct {
     bool reversed, engaged;
 } HareWatch;
 typedef struct {
-    float x, z, yaw, distance, pace;
+    float x, z, yaw, phase, pace;
 } MapWalker;
 
 enum { MAIL_CYCLE = 1080, MAIL_PASS = 655, WALK_PASS = 977 };

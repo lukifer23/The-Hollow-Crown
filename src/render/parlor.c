@@ -184,6 +184,19 @@ static void drumRoom(void) {
     pane(&west, 2.2f, 0x59b6a6);
     pane(&east, -2.6f, 0x59b6a6);
     painting(&west, -1.2f, 2.3f, .5f, .7f, 0, OAK);
+    // Three whole pairs, on a line of their own, and a letter about it
+    slab(&east, 1.3f, 2.5f, .02f, .95f, .07f, .06f, OAK);
+    for (int i = 0; i < 6; i++) {
+        const float u = .55f + .3f * i - .06f * (i % 2);
+        const Color c = gay[(i / 2) * 2];
+        limb(upon(&east, u, 2.5f, .1f), upon(&east, u, 2.14f, .1f), .06f, .055f, 7, c);
+        limb(upon(&east, u, 2.14f, .1f), upon(&east, u + .11f, 2.1f, .11f), .057f, .045f, 7, c);
+        limb(upon(&east, u, 2.5f, .1f), upon(&east, u, 2.42f, .1f), .066f, .066f, 7, LINEN);
+    }
+    slab(&east, 1.3f, 1.42f, .02f, .3f, .4f, .025f, 0xf6ecd2);
+    for (int i = 0; i < 4; i++)
+        slab(&east, 1.28f + .02f * (i % 2), 1.7f - .07f * i, .05f, .22f - .05f * (i == 3), .015f, .008f, 0x4a5488);
+    ball(upon(&east, 1.3f, 1.8f, .05f), .03f, 0xc4574a);
     for (int i = 0; i < 4; i++) // Soap, in bricks
         box3(3.6f + .34f * i, (i % 2) * .16f, -3.9f, .16f, .15f, .22f, i % 2 ? 0xfff0c0 : 0xf6d8e6);
     slab(&north, 0, 4.1f, 0, 1.1f, .5f, .06f, HONEYPINE);
@@ -259,7 +272,7 @@ static void crumbRoom(void) {
             V m = upon(&north, -3.7f + .74f * i, 1.5f + .75f * s, .18f);
             if ((i + s) % 5 == 4)
                 jar(m, .13f, .32f, gay[(i + s) % 6]);
-            else {
+            else if (s) { // The bottom shelf sells first. See crumbScene.
                 taper(m.x, m.y, m.z, .22f, .24f, .12f, 10, 0xc98646);
                 taper(m.x, m.y + .12f, m.z, .23f, .2f, .04f, 10, 0xe8b058);
             }
@@ -287,6 +300,17 @@ static void crumbScene(const Game *g, float t) {
         V m = {-2.8f + 1.4f * k, 1.07f, 2.1f};
         taper(m.x, 1.03f, m.z, .3f, .46f, .04f, 14, LINEN);
         cake(m, c->ready && k == c->jar);
+    }
+    // Fresh at six. By supper it's crumbs
+    Face north = inside(NORTH_WALL, W, D);
+    const int hour = localMinute(&g->p) / 60, left = hour < 6 ? 1 : (int)clamp(16 - hour, 1, 10);
+    for (int i = 0, n = 0; i < 12 && n < left; i++) {
+        V m = upon(&north, -3.7f + .74f * ((i * 7) % 12), 1.5f, .18f);
+        if (((i * 7) % 12) % 5 == 4)
+            continue;
+        taper(m.x, m.y, m.z, .22f, .24f, .12f, 10, 0xc98646);
+        taper(m.x, m.y + .12f, m.z, .23f, .2f, .04f, 10, 0xe8b058);
+        n++;
     }
     int first = nv;
     for (int i = 0; i < 5; i++) { // The fire
@@ -841,7 +865,7 @@ void parlorRoom(int call) {
     int k = call - FIRST_PARLOR;
     roomShell(parlorDecor + k, W, D);
     papered(W, D, parlorDecor[k].wall, flecks[k]);
-    doorway2(W, D, k + 1);
+    doorway2(W, D, MILL_ROOM + k);
     furnish[k]();
 }
 void parlorScene(const Game *g, int call) {

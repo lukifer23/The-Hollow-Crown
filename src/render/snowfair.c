@@ -657,7 +657,7 @@ void shedRoom(void) {
     static const Decor decor = {0xf0dcc0, 0x7fae9a, 0xf6ecd2, 0xb07a50};
     roomShell(&decor, W, D);
     papered(W, D, 0xf0dcc0, 0xe0a890);
-    doorway2(W, D, 1);
+    doorway2(W, D, SHED_ROOM);
     Face north = inside(NORTH_WALL, W, D), east = inside(EAST_WALL, W, D);
     table(0, 2.2f, 1.7f, .65f, .84f, HONEYPINE);
     for (int i = 0; i < 6; i++) // Cotton reels, along the back of the bench

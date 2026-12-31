@@ -201,7 +201,7 @@ static const char *askBettany(Game *g) {
                    : "Buns are up at six. I go by the dough now. Can't go by the clock. Go and have a lean on the pipe, love, you look perished.";
     if (!(k & MET_BETTANY))
         return learn(g, MET_BETTANY, TONE_LOW,
-                     "My great-gran's great-gran saw bread freeze IN the oven. People got very ill. He promised it would never happen again. And it hasn't. So mind what you say.");
+                     "My great-gran's great-gran saw bread freeze in the oven. People got very ill. He promised it would never happen again. And it hasn't. So mind what you say.");
     if (k & TOLD_QUILL)
         return "I'd still like us to be warm. I'd just like it if it was ours. If the neighbors come to talk about it, I'll do the buns. A lot of buns.";
     if (k & SAW_THRONE)
@@ -217,8 +217,8 @@ static const char *askQuill(Game *g) {
     if (!(k & GAVE_LETTER))
         return learn(g, GAVE_LETTER, DEEP_BELL,
                      k & READ_HOLES
-                         ? "You pass the rack. 'You're giving it to ME?' Quill reads. 'Please could you stop. It is asleep, and it hurts.' A pause. 'All forty-one?'"
-                         : "You're giving it to ME? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-one of these I stamped. I thought HE read them.");
+                         ? "You pass the rack. 'You're giving it to me?' Quill reads. 'Please could you stop. It is asleep, and it hurts.' A pause. 'All forty-one?'"
+                         : "You're giving it to me? Nobody ever... 'Please could you stop. It is asleep, and it hurts.' Forty-one of these I stamped. I thought he read them.");
     if (!(k & SAME_COUGH))
         return "He's behind the curtain. He talks through the horn. I've never been past my desk. You go. I'll hold your place in the queue.";
     if (!(k & LID_OPEN))
@@ -230,7 +230,7 @@ static const char *askQuill(Game *g) {
         p->city |= TOLD_QUILL;
         earnedOutfit(g, LAMP_CAPE);
         return learn(g, TOLD_QUILL, TRUE_NOTE,
-                     "Nobody. And each of us thought somebody ELSE was allowed to stop it. Right. The stamp goes in the drawer. I'm writing back. To everyone.");
+                     "Nobody. And each of us thought somebody else was allowed to stop it. Right. The stamp goes in the drawer. I'm writing back. To everyone.");
     }
     return tableWords(g, QUILL); // The rest of it is about chairs
 }

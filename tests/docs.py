@@ -1,4 +1,6 @@
 """Check local links, old anchors and every retained section, without git or network."""
+import subprocess
+import sys
 from collections import Counter
 import hashlib
 import json
@@ -149,6 +151,8 @@ def main():
     print(f"PASS {total} local links and images across {len(paths)} documents")
     front_page(texts)
     records(json.loads(Path("docs/archive/records.json").read_text()), texts, anchors)
+    # The booklet's map and directions come from the game's own table.
+    subprocess.run([sys.executable, "tools/manual.py", "--check"], check=True)
 
 
 if __name__ == "__main__":

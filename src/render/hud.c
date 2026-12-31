@@ -531,7 +531,9 @@ static void hudPlay(Game *g) {
         if (g->target == READY_STAR && skyfulNow(g))
             action = "Whisper";
         if (g->target == HOURGLASS && g->bout.running)
-            action = "Stop rematch";
+            action = g->bout.remembers ? "Stop here" : "Stop rematch";
+        if (g->target == BEST_CAP || g->target == ENSIGN_TICK)
+            action = rivalAction(g, g->target);
         if (p.area == LEDGER && (p.ledger & WEIGHED) &&
             (g->target == WEST_BELL || g->target == EAST_BELL))
             action = "Listen to the bell";
@@ -552,7 +554,7 @@ static void hudPlay(Game *g) {
             label(-320, 411, 0, GOLD, "A   Look     L1 + stick click   Grow");
         else if (friend) {
             label(88, 411, 0, GOLD, "A   %s", action);
-            label(406, 411, 0, TEAL, "L1 + A    Stories");
+            label(406, 411, 0, !g->pin && p.tracked == Q_QUILT ? GOLD : TEAL, "L1 + A    Stories");
         } else
             label(-320, 411, 0, GOLD, g->tern.call ? "%s" : "A   %s", action);
     } else if (nearbyPlace(g)>=0) {
@@ -607,21 +609,15 @@ static void hudPlay(Game *g) {
                                ? "Hold L1, tap Up to face the brass bird"
                                : "Hold L1 + R2   /   Let go of R2 at full draw";
         label(-320, 434, 0, CREAM, "%s", help);
-    } else if (p.area == FIELD && !p.flags && !p.tracked && !p.tales &&
-               p.travels[LEDGER_WALKED] < 48 && g->tick < 840) {
+    } else if (welcomeWords(g)) {
 #if defined(__APPLE__)
-        if (appleDisplay.touch) {
-            touchStartPrompt(436);
-            label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8 ?
-                  (TOUCH_MOVE_RIGHT ? "Drag right side to walk" : "Drag left side to walk") :
-                  (TOUCH_MOVE_RIGHT ? "Drag left side to look" : "Drag right side to look"));
+        if (TOUCH_UI) {
+            dfWelcome(g);
         } else
 #endif
         {
-        rect(92, 430, 456, 35, INK, 211);
-        label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8
-                                            ? "Left stick   Walk       Right stick   Look"
-                                            : "Start   Pause       Select   Journal + map");
+            rect(76, 430, 488, 35, INK, 211);
+            label(-320, 436, 0, CREAM, "%s", welcomeWords(g));
         }
     }
     if (g->fight.hitTicks > 32 && !g->opt.steady) {
@@ -1065,15 +1061,26 @@ void hud(Game *g) {
         }
         icon(41, 302, 28, I_SUN, GOLD);
         label(80, 298, 1, GOLD, "%s", talkHeading(g));
-        if (canDiscuss(&p, g->dialog))
-            label(450, 303, 0, TEAL, "R1   Questions");
+        // The arrow led here for a story or a question, and A only says hello
+        const Task *sent = g->pin ? NULL : questStep(g, p.tracked);
+        const bool cameFor = sent && sent->site == g->dialog;
+        if (canDiscuss(&p, g->dialog)) {
+            const bool ask = cameFor && (p.tracked == Q_TABLE || p.tracked == Q_BASKET);
+            label(450, 303, 0, ask ? GOLD : TEAL, "R1   Questions");
+            if (ask)
+                rect(450, 327, textWidth("R1   Questions", 0), 2, GOLD, 255);
+        }
         paragraph(g->msg, 40, 344, 560, CREAM);
         if (g->dialog == FOX_PERCH && p.skyInk) {
             icon(396, 302, 27, I_CHECK, TEAL);
             label(429, 303, 0, TEAL, "Quest complete");
             label(43, 444, 0, TEAL, "X   Quest list");
-        } else if (memoryIndex(g->dialog) >= 0)
-            label(43, 444, 0, TEAL, "X   Stories");
+        } else if (memoryIndex(g->dialog) >= 0) {
+            const bool story = cameFor && p.tracked == Q_QUILT;
+            label(43, 444, 0, story ? GOLD : TEAL, "X   Stories");
+            if (story)
+                rect(43, 468, textWidth("X   Stories", 0), 2, GOLD, 255);
+        }
         if (skyPass(g))
             label(200, 444, 0, TEAL,
                   p.area == HOURWELL      ? "Y  Send forever       A  Leave"
@@ -1135,18 +1142,18 @@ void hud(Game *g) {
         int width = textWidth(journey, 0) + 28;
         if (width < 404)
             width = 404;
-        panel(320 - width / 2, 78, width, 360);
-        label(-320, 384, 0, GOLD, "L2  Portrait    R2  What was I doing?");
-        label(-320, 409, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
+        panel(320 - width / 2, 78, width, 362);
+        label(-320, 387, 0, GOLD, "L2  Portrait    R2  What was I doing?");
+        label(-320, 411, 0, TEAL, "X  Quests   Y  Story   L1  World   R1  Trips");
         label(-320, 88, 1, GOLD, "%s", places[p.area].name);
         label(-320, 122, 0, TEAL, "%s", journey);
         const char *items[] = {"Resume",   "What shall I do next?", "Field notes",             "Save now",
                                "Settings", "Controller check",      "Save and return to title"};
         for (int j = 0; j < 7; j++)
-            row(g, j, 145, 150 + j * 34, 350, items[j]);
-        label(350, 289, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
+            row(g, j, 145, 149 + j * 33, 350, items[j]);
+        label(350, 284, 0, TEAL, "%s", g->opt.firstPerson ? "First person" : "Third person");
         if (g->saved)
-            label(384, 255, 0, TEAL, "Saved");
+            label(384, 251, 0, TEAL, "Saved");
         break;
     }
     case OPTIONS: {
@@ -1344,8 +1351,10 @@ void hud(Game *g) {
 #if defined(__APPLE__)
         if (TOUCH_UI && g->page == PLAY) {
             char text[256];
-            touchWording(g->msg,text,sizeof text);
-            dfPlayMessage(-1,GOLD,text,NULL,111);
+            if (!dfRivalMessageShown(g)) {
+                touchWording(g->msg,text,sizeof text);
+                dfPlayMessage(-1,GOLD,text,NULL,111);
+            }
         } else
 #endif
         {

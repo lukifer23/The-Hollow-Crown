@@ -2,6 +2,7 @@
 #include <SDL.h>
 #include "savebounds.h"
 #include "savetimes.h"
+#include "scribe.h"
 #include "render.h"
 #include "sceneclock.h"
 #include <unistd.h>
@@ -91,7 +92,7 @@ int main(int argc, char **argv) {
     const char *verify = NULL;
     bool card = false, record = false, bench = false, shots = false, hidden = false;
     int frames = 360, res = -1;
-    bool syncGpu = false, proof = false;
+    bool syncGpu = false, proof = false, scribe = false;
     double pace = 0;
     char tmp[100] = "/tmp/crown-XXXXXX";
     const char *dir = NULL;
@@ -154,6 +155,8 @@ int main(int argc, char **argv) {
             proof = true;
         else if (!strcmp(argv[i], "--scene-times"))
             timeScenes = true;
+        else if (!strcmp(argv[i], "--background-saves"))
+            scribe = true;
         else if (!strcmp(argv[i], "--sync-gpu"))
             syncGpu = true;
         else if (!strcmp(argv[i], "--half"))
@@ -170,7 +173,7 @@ int main(int argc, char **argv) {
             return 2;
         shots = true; // An isolated directory, never real travelers or settings.
     }
-    if (((timesPath || timeScenes) && (!bench || !trace)) || (syncGpu && !bench) || (pcm && !record) || (verify && !trace) ||
+    if (((timesPath || timeScenes) && (!bench || !trace)) || (syncGpu && !bench) || (pcm && !record) || (verify && !trace) || (scribe && (!bench || timesPath)) ||
         (trace && !bench && !shots) || (seed && !bench && !shots) || frames < 1)
         return 2;
     FILE *commands = trace ? fopen(trace, "r") : NULL;
@@ -270,6 +273,10 @@ int main(int argc, char **argv) {
     attach();
     startLap("sound");
     SDL_ShowCursor(0);
+    // A replay saves in the foreground unless it's asked not to. Each stage can
+    // be timed there, and the pictures come out the same twice.
+    if (scribe || (!bench && !shots))
+        openDesk();
     FILE *out = bench ? fopen(csv, "wx") : NULL;
     if (bench && !out) {
         perror("CSV");
@@ -390,6 +397,9 @@ int main(int argc, char **argv) {
                 result = 3;
                 break;
             }
+            double listened = now();
+            if (collectSave(&g)) // Looking at an empty desk isn't saving
+                saveMs += now() - listened;
             int before = g.page, from = g.p.area;
             double entered = out ? now() : 0;
             if (!j)
@@ -412,7 +422,7 @@ int main(int argc, char **argv) {
                     timeSave(&r->stages);
                 }
                 double a = now();
-                finishSave(&g);
+                saveSoon(&g);
                 double took = now() - a;
                 if (r) {
                     timeSave(NULL);
@@ -566,6 +576,7 @@ int main(int argc, char **argv) {
         printf("Omitted %d unobserved draws\n", omitted);
     }
 #endif
+    closeDesk(&g);
     if (timings && fclose(timings))
         result = 4;
     if (out && fclose(out))

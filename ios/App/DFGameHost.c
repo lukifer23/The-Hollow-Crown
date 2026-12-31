@@ -49,7 +49,7 @@ int dfHostProfile(const char *path) {
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
           "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
-          "metal_link,budget_ms,touch_to_step_ms,touch_cues\n",profile);
+          "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -116,7 +116,7 @@ DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
     layout.target = g.target >= 0;
-    layout.armed = !!g.p.weapon;
+    layout.armed = g.p.weapon || (g.bout.running && g.bout.rail);
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
     layout.zoom = g.page == MAP && !g.far.look && !appleDisplay.nearby.count && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
@@ -195,6 +195,20 @@ DFPlayState dfHostPlayState(void) {
     s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&
                g.p.area!=KITE_SEA && g.p.area!=HOME;
     s.steady=g.opt.steady;
+    if (g.bout.running && g.bout.rail) {
+        const Bout *b=&g.bout;
+        s.rail=true;
+        s.tool=DFBladeTool;
+        int slot=b->guard ? DFGuard : b->called==BY_ARROW ? DFShoot :
+                 b->called==BY_SPARK ? DFCast : DFAttack;
+        if (b->guard || b->called) {
+            float remaining=b->guard ? b->guard/(float)TICK_GUARD : b->calledFor/(float)TICK_MOVE;
+            s.meter[DFAttack]=s.meter[DFGuard]=s.meter[DFCast]=s.meter[DFShoot]=
+                (DFActionMeter){DFAwaitCall,0};
+            s.meter[slot]=(DFActionMeter){DFCalling,remaining};
+        }
+        return s;
+    }
     s.bowDrop=dfInputBowChoice(&g);
     const Fight *f=&g.fight;
     const Sequence *a=&f->action;
@@ -656,7 +670,19 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         // timing ring on the initiating control through the follow-through.
         unsigned intent=c.hit&(X|R|SHOT);
         if (!intent) intent=g.fight.action.queued ? queuedControl : c.held&(X|R|SHOT);
+        bool atRail=g.bout.running && g.bout.rail;
         dfMotionStep(&g, c);
+        if (appleDisplay.touch && !atRail && g.bout.running && g.bout.rail) {
+            // The start interaction faces the stool. Turn toward the ring
+            // once, then give every subsequent pan back to the player.
+            Enemy *owl=g.enemy+CAPTAIN;
+            g.p.yaw=atan2f(.5f*(g.bout.pupil.x+owl->x)-g.p.x,
+                           .5f*(g.bout.pupil.z+owl->z)-g.p.z);
+            g.face=g.p.yaw;
+            g.pitch=g.opt.firstPerson ? .099f : .174f;
+            updateCamera(&g,true);
+            dfMotionReset();
+        }
         queuedControl=g.fight.action.queued ? intent : 0;
         if (g.page==PLAY && g.attack && g.attack==forms[g.fight.action.form].duration)
             strikeControl=intent;
@@ -733,8 +759,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         }
         int opponent=g.page==PLAY ? frameOpponent(&g) : -1;
         const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
+        const Bout *rail=g.bout.running && g.bout.rail ? &g.bout : NULL;
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -753,7 +780,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 g.p.hp, g.attack ? g.fight.action.form : -1, g.attack, opponent,
                 target ? target->hp : 0, target ? target->wind : 0,
                 target ? dist(target->x-g.p.x,target->z-g.p.z) : 0,
-                m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep, touchCues);
+                m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep, touchCues,
+                rail ? (rail->guard ? BY_ANSWER : rail->called) : 0,
+                rail ? rail->feathers : -1, rail ? rail->breaths : -1);
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

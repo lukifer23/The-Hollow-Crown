@@ -410,7 +410,28 @@ int glassCue(const Game *g, int n) {
         dist(e->x - g->p.x, e->z - g->p.z) >= species[kind].reach ||
         !clear(g->p.area, g->p.x, g->p.z, e->x, e->z))
         return NO_ICE_STEP;
-    return ticks < EVADE_TICKS ? ROLL_ON_ICE : WAIT_FOR_ICE;
+    return ticks < EVADE_TICKS + ICE_LEAD ? ROLL_ON_ICE : WAIT_FOR_ICE;
+}
+// Only for the slowed blow the label is about, and only while nothing else
+// would land first. Everybody else's roll leaves at once.
+bool iceHolds(const Game *g) {
+    if (!g->fight.iceReady || !styleReady(&g->p, GLASS_WALKER))
+        return false;
+    int first = 0;
+    bool slowed = false;
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        const Enemy *e = g->enemy + *local.at;
+        if (!hostile(g, *local.at))
+            continue;
+        if (e->drive)
+            return false;
+        int ticks = releaseDelay(e);
+        if (ticks && (!first || ticks < first)) {
+            first = ticks;
+            slowed = glassCue(g, *local.at) == ROLL_ON_ICE;
+        }
+    }
+    return slowed && first >= EVADE_TICKS;
 }
 
 static void release(Game *g, int n, bool line, float distance) {

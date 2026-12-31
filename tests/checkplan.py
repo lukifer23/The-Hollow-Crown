@@ -370,9 +370,9 @@ def test_queue():
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
             if mark and target in ("check-release", "check-package", "check-arm-capacity", "matrix-inputs", "emulate", "check-arm-audio",
-                                   "check-sanitized", "check-nosy", "check-battered", "check-mash",
+                                   "check-sanitized", "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst", "check-peace",
                                    "package", "check-native", "check-reading", "check-flashes", "check-pictures", "check-words", "check-folio",
-                                   "check-faces", "check-board", "check-geometry", "check-core") and "=" not in rest:
+                                   "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-scribe", "check-core") and "=" not in rest:
                 found[target] = rest.split()
         return found
 
@@ -399,7 +399,7 @@ def test_queue():
     # All expensive consumers wait for the *same* early results, even
     # when make keeps going after an error. Direct checks stay independent.
     consumers = ("emulate", "check-pictures", "check-flashes", "check-sanitized",
-                 "check-nosy", "check-battered", "check-mash")
+                 "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst", "check-peace")
     for item in consumers:
         boundary = group[item].index("|")
         assert group[item][boundary + 1:] == screen
@@ -420,10 +420,12 @@ def test_queue():
     assert queue.count("check-geometry") == 1 and queue.index("check-geometry") > gate
     assert group["check-geometry"] == ["build/flicker", "build/backs"]
     assert sorted(queue[3:gate]) == sorted(inputs | {"check-native", "check-reading"}), (queue[:gate], inputs)
+    assert set(group["check-fullwidth"]) == {"desktop", "trace"}
+    assert set(group["check-scribe"]) == {"desktop", "trace", "build/scribe", "build/scribe-threads"}
     assert set(group["check-faces"]) == {"desktop", "build/sights", "trace"}
     # Each is still part of a standalone test run but can fail independently
     # of the core suite in a release.
-    for target in ("check-reading", "check-words", "check-folio", "check-faces", "check-board", "check-geometry"):
+    for target in ("check-reading", "check-words", "check-folio", "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-scribe"):
         assert target in solo["check-core"] and target not in group["check-core"]
         assert queue.count(target) == 1
     independent = ["check-arm-audio", "check-arm-capacity"]
@@ -443,7 +445,7 @@ def test_queue():
 .DEFAULT_GOAL := tekko
 include release.mk
 .DEFAULT: ; @:
-trace emulate check-flashes check-nosy check-battered check-mash check-package package: ; @:
+trace emulate check-flashes check-nosy check-battered check-mash check-lives check-lastfirst check-peace check-package package: ; @:
 """)
         (folder / "fake.py").write_text("""import os, sys
 target = sys.argv[1]
@@ -467,10 +469,10 @@ sys.exit(21 if target == os.getenv("REJECT") else 0)
                                     env=dict(env, REJECT=reject), capture_output=True, text=True)
             assert bool(result.returncode) == bool(reject), result
             counts = Counter(row.split()[0] for row in result.stdout.splitlines())
-            # Folio runs two distinct commands, unless its first one failed.
+            # Folio runs three distinct commands, unless its first one failed.
             expected = dict.fromkeys(screen + ["trace", "check-faces"], 1)
             if reject != "check-folio":
-                expected["check-folio"] = 2
+                expected["check-folio"] = 3
             assert all(counts[name] == expected[name] for name in expected), counts
             assert "check-native 3" in result.stdout.splitlines()
             assert all(counts[name] == int(not reject) for name in consumers), counts

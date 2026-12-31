@@ -32,7 +32,7 @@ unsigned buttons(Practice *p, Cue cue, bool captain) {
     p->stand = learned && ((roots && c.sheltered) || (light && c.mirror));
     if (p->stand)
         ++p->holds;
-    if (!p->prepared && prepare && policy != RUSH && p->since <= (learned ? 180 : 28)) {
+    if (!p->prepared && prepare && policy != RUSH && (p->renew || p->since <= (learned ? 180 : 28))) {
         p->prepared = true;
         int spell = frost ? A : light ? Y : roots ? WONDER : 0;
         if (spell && policy == WRONG)

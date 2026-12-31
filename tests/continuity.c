@@ -143,6 +143,18 @@ void checkDirections(const Game *here) {
         const char *hint = hintFor(&view, id);
         assert(questStory(&view, id)[0] && hint[0]);
         const Gate *gate = gateAt(task->site);
+        // A room's own job on somebody else's page brings its own hint along
+        const Chapter *own = chapter(p, id);
+        for (int k = 0; !gate && own && own->task.site != task->site && task->site >= 0 && k < QUEST_COUNT; k++) {
+            const Chapter *c = k == id || completed(p, k) ? NULL : chapter(p, k);
+            if (c && c->task.site == task->site && !strcmp(c->task.goal, task->goal)) {
+                assert(strcmp(hint, own->hint) || !strcmp(hint, c->hint));
+                break;
+            }
+        }
+        // And the way out is where it says it is
+        if (strstr(hint, "Look for the gold glint.") && task->site >= 0 && task->site < SITES && (strstr(hint, " at the ") || strstr(hint, "south wall")))
+            assert((strstr(hint, "north") != NULL) == (sites[task->site].z > 0));
         if (gate) {
             assert(!strcmp(hint, gate->hint));
             assert(strstr(hint, "ress A"));

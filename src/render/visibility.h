@@ -34,6 +34,8 @@ typedef struct {
     RidgeSector sector[4];
 } Frustum;
 
+#define WAGON_X (-10.f)
+#define WAGON_Z (-19.4f)
 void buildRidges(void);
 void frameRidges(Frustum *f);
 bool behindRidge(const Frustum *f, const Bounds *b);
@@ -41,4 +43,6 @@ Bounds measure(const Vertex *data, int count);
 Bounds workingBounds(int id, V feet, float distance);
 Frustum openLens(float yawRadians, float pitchRadians, float scale, V origin);
 Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin);
+// The lens the village is drawn with this frame. Houses hide what's behind them.
+Frustum townLens(void);
 bool inFrustum(const Frustum *f, const Bounds *b);

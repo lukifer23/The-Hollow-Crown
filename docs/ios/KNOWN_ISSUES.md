@@ -1,5 +1,10 @@
 # Open issues
 
+* One Metal error during overlapping host replay and simulator build
+  remains under observation. See [the 2.0 reruns](VALIDATION.md#definitive-edition).
+  In a separate extra-short 310-point safe height stress layout, some lists and
+  footers remain smaller than 44 points. The compact iPhone has 354 usable
+  points in the standard landscape checks.
 * A signed Release with the updated renderer, navigation and audio launched
   on the Duo. The simulator cannot prove the phone's frame delivery, battery
   cost, speaker output, folds, lock behavior or controller comfort. The Duo

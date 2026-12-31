@@ -239,12 +239,7 @@ static void saltLock(float x, float y, float z, bool small) {
             taper(u, h + .51f, z, 2.35f - .098f * k, 2.33f - .098f * k, .11f, 7, COPPER);
             for (int i = 0; i < 4; i++) {
                 float a = x + s * (.7f + .65f * i);
-#if defined(__APPLE__)
-                // Keep the bright studs clear of the strap at grazing angles.
-                plaque(a, h + .16f, z + 1.495f, .149f, SUNLIT);
-#else
-                plaque(a, h + .16f, z + 1.47f, .149f, SUNLIT);
-#endif
+                plaque(a, h + .16f, z + 1.495f, .149f, SUNLIT); // Its face stands clear of the strap
             }
         }
         if (!small) {

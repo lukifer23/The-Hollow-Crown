@@ -1,3 +1,4 @@
+#include "thicket.h"
 #include "humanoid.h"
 #if defined(__APPLE__)
 #include "DFCloth.h"
@@ -495,6 +496,18 @@ void gripFitting(const Joint *h, int fitting) {
     }
 }
 
+// A coal for each blow, up the middle of the blade, and the lantern in the pommel.
+static void keptLight(const Joint *h, int kept, float t) {
+    float w = sqrtf(h->x.x * h->x.x + h->x.y * h->x.y + h->x.z * h->x.z);
+    for (int i = 0; i < KEPT_MOST; i++) {
+        float z = .33f + .36f * i;
+        Color c = i < kept ? blend(0xff9a3c, 0xffe9a0, .5f + .5f * sinf(t * 7 + i)) : 0x2b3044;
+        for (int side = -1; side <= 1; side += 2)
+            limb(transform(h, (V){0, side * .022f, z}), transform(h, (V){0, side * .022f, z + .2f}), (i < kept ? .021f : .013f) * w, .006f * w, 4, c);
+    }
+    limb(transform(h, (V){0, 0, -.37f}), transform(h, (V){0, 0, -.315f}), .036f * w, .036f * w, 5, kept ? 0xffd070 : 0xb87a3c);
+}
+
 void dressHands(const Rig *body, const Pose *p, bool sharp) {
     Rig r;
     plate(&r, sharp);
@@ -525,11 +538,14 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             pigment(&r, GEMSTONE, 0xe07aa8);
             pigment(&r, FLETCH, 0xe07aa8);
             drawModel(&r, &bodkin);
+        } else if (p->longwatch) {
+            drawModel(&r, &longwatch);
+            keptLight(h, p->kept, p->elapsed);
         } else if (closeGear(p))
             drawModel(&r, sharp ? &noonEdge : &morningEdge);
         else
             drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
-        if (!p->other && p->fitting && p->fold < .95f)
+        if (!p->other && !p->longwatch && p->fitting && p->fold < .95f)
             gripFitting(h,p->fitting);
         if (p->attacking)
             trail(body->pose + WAIST, h, p, sharp);
@@ -579,6 +595,16 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
     }
 }
 
+// Point down, on its own, with the guard at the height of your chin.
+void longwatchStanding(V hilt, float turn) {
+    Rig r;
+    plate(&r, false);
+    Joint floor = {hilt, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, *h = r.pose + GRIP;
+    rotateJoint(h, &floor, (V){0}, PI / 2, turn, 0);
+    h->pos = hilt;
+    drawModel(&r, &longwatch);
+    keptLight(h, 0, 0);
+}
 // Standing on its end in an arch, being looked at.
 void armOnShow(int k, V at, float turn) {
     Rig r;

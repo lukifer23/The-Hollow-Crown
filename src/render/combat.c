@@ -397,7 +397,10 @@ void foes(Game *g) {
         else if (winterFoe(i))
             winterBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, g->winterCold);
         else
-            opponent(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, grade);
+            if (g->bout.remembers && def->kind == BRASS_OWL)
+                owl(e, (V){x, surface(a, x, z), z}, renderPose(g) * DT, 1, g->bout.feathers);
+            else
+                opponent(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, grade);
         stats.actors++;
     }
     for (int i = 0; i < PROJECTILES; i++)
@@ -734,7 +737,7 @@ void danger(const Game *g) {
                           : watchFoe(id) && screened(g, id)                 ? "Go round the shield"
                           : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Y   Jump the wave!"
                           : (e->wind || e->drive) && windGust(def->kind, e) ? "Shield or step aside!"
-                          : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
+                          : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? wardensPlate(&g->p) ? "Heavy!   Shield up!" : "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
                           : throwsBlots(def->kind) && e->wind && e->move == BLOTS ? "Stand in a gap!"
@@ -786,6 +789,15 @@ void danger(const Game *g) {
         else if (g->patrol.wall)
             message = "Armour up";
     }
+    if (id == CAPTAIN && g->bout.remembers) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfRivalBar(g);
+            return;
+        }
+#endif
+        message = rivalBanner(g);
+    }
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
 #if defined(__APPLE__)
     bool heading=TOUCH_UI && top==12 && id!=CAPTAIN && !g->parade.active;
@@ -808,7 +820,18 @@ void danger(const Game *g) {
 #endif
             label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
     }
-    if (id == CAPTAIN) {
+    if (id == CAPTAIN && g->bout.remembers) {
+        const Bout *b = &g->bout;
+        for (int j = 0; j < CAP_FEATHERS; ++j)
+            rect(222 + j * 33, top + 32, 29, 6, j < b->feathers ? GOLD : 0x435168, 255);
+        // Say what she's ready for, not just that she is.
+        int y = g->target >= 0 && g->notice ? 270 : 301;
+        rect(416, y, 206, 74, INK, 233);
+        label(-519, y + 6, 0, b->breaths == 1 ? GOLD : CREAM, "%s   %d", b->rail ? "Tick's breath" : "Breath", b->breaths);
+        label(-519, y + 40, 0, TEAL, b->watching ? "Not %s" : "Anything goes", habitWord(b->watching));
+        if (g->opt.guide && !g->notice && g->target < 0 && b->rail)
+            label(-320, 426, 0, CREAM, "L1 Guard     X Cut     R1 Spark     R2 Arrow");
+    } else if (id == CAPTAIN) {
         int marks = g->bout.running ? g->bout.marks : g->p.badges;
         for (int j = 0; j < 4; j++) {
             int bit = 1 << j;
@@ -845,7 +868,7 @@ void danger(const Game *g) {
 #if defined(__APPLE__)
             if (TOUCH_UI) {
                 touchStartPrompt(433);
-                tip=mark==CUT_MARK && g->p.weapon!=SWORD ? "Gear, then Next for Sunsteel" :
+                tip=mark==CUT_MARK && g->p.weapon!=SWORD ? "Choose Sword in Gear" :
                     mark==CUT_MARK ? "Hold Attack close for three cuts" :
                     mark==GUARD_MARK ? g->bout.running ? "Tap Guard, then Attack" : "Hold Guard or tap Dodge" :
                     mark==AIM_MARK ? "Step outside gold and tap Shoot" :

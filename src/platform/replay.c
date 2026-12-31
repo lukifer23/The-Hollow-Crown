@@ -235,6 +235,21 @@ bool verifyRun(const Game *g, const char *name) {
                s.picnic == (MICE_OVER | 4 * FIRST_SAIL) && s.picnic == p->picnic &&
                completed(&s, Q_BUTTON) && weatherAt(&s).rain > .25f && valid(p) &&
                dist(s.x - sites[BUTTON_TUB].x, s.z - sites[BUTTON_TUB].z) < TALK_RANGE;
+    if (!strcmp(name, "goodhands")) // Everything handed in, and one slip at half pay
+        return s.area == FIELD && (s.flags & PAID) && !heldJob(&s, DELIVER) && !heldJob(&s, LOOKOUT) &&
+               s.jobs[DELIVER] >> 19 >= 3 && s.jobs[LOOKOUT] >> 19 >= 2 && !s.followWork && valid(p);
+    if (!strcmp(name, "captainsround"))
+        return s.area == OWLHOLD && wardenRank(&s) == 4 && !heldJob(&s, HUNT) && s.jobs[HUNT] >> 19 && !s.followWork && valid(p);
+    if (!strcmp(name, "onelamp"))
+        return s.area == OWLHOLD && s.outfit == WARDEN_PLATE && longReady(&s) && lampTrail(&s) == OWL_CARVED && s.crypt == CRYPT_BITS &&
+               completed(&s, Q_KEEPER) && s.xp >= 386 && s.xp == p->xp && s.gold == p->gold && valid(p);
+    if (!strcmp(name, "oldfriend")) // Both ways of standing up to her, and home none the richer
+        return s.area == TRAINING && s.badges == GRADUATED && s.bestBout > 0 && stoodUp(&s) &&
+               (s.rival & (HELD_FLOOR | CALLED_FLOOR)) == (HELD_FLOOR | CALLED_FLOOR) && s.rival == p->rival &&
+               s.xp == p->xp && s.gold == p->gold && !g->bout.running && valid(p);
+    if (!strcmp(name, "wayside")) // A walk, and nothing to show for it but a rest
+        return s.area == FIELD && !s.xp && !s.gold && !s.flags && s.hp == 100 && valid(p) &&
+               dist(s.x - sites[STOP_WIND_SEAT].x, s.z - sites[STOP_WIND_SEAT].z) < TALK_RANGE;
     if (!strcmp(name, "plimsoll"))
         return s.area == FIELD && s.xp == 80 && !s.gold && !s.flags && s.tracked == Q_BUTTON &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && s.picnic == p->picnic &&
@@ -443,7 +458,8 @@ bool verifyRun(const Game *g, const char *name) {
         return s.area == HOME && s.pets == p->pets && petBond(&s, SASHA_PET) == BEST_OF_FRIENDS &&
                s.table == p->table && (s.table & RANG_HOME) && s.rabbitName == p->rabbitName &&
                samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && samePages(finishedStories(p), finishedStories(&s)) &&
-               myRoad(&s, 0, NULL) == ROAD_PRINTS && myRoad(p, 0, NULL) == ROAD_PRINTS &&
+               myRoad(&s, 0, NULL) == ROAD_PRINTS + lifePage(&s, 0, NULL) && myRoad(p, 0, NULL) == myRoad(&s, 0, NULL) &&
+               lifePage(&s, 0, NULL) > 2 &&
                !g->endingFrom && valid(p);
     if (!strcmp(name, "basketHome")) // Two pots on the wagon's account, one bottle from the purse
         return s.area == HOME && s.partnership == RUNS && s.storedHoney == 2 && p->storedHoney == 2 &&
@@ -451,6 +467,11 @@ bool verifyRun(const Game *g, const char *name) {
                s.travels[LEDGER_EARNED] == p->travels[LEDGER_EARNED] &&
                s.travels[LEDGER_SPENT] == p->travels[LEDGER_SPENT] &&
                samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && !g->hamper.count && valid(p);
+    if (!strcmp(name, "jarRound")) // Two shares, one beetle, and every jar emptied at the wagon
+        return s.area == FIELD && s.partnership == RUNS && s.dispatch == p->dispatch && s.dispatch & PENNY_ROUND &&
+               otherJars(&s, NULL) == ROUND_JARS && tradeShare(&s, SWEET_TRADE) == 2 && tradeShare(&s, BOWL_TRADE) == 1 &&
+               !business(&s, WAGON_TRADE).waiting && s.gold == p->gold &&
+               samePages(finishedStories(&s), firstPages(QUEST_COUNT)) && valid(p);
     if (!strcmp(name, "pondHome")) // Stones, reeds, and at least one line in the water
         return s.area == FIELD && built(&s, WORK_POND) && s.cottage == p->cottage && s.catches == p->catches &&
                s.fish == p->fish && !memcmp(s.shoal, p->shoal, sizeof s.shoal) &&
@@ -1031,8 +1052,9 @@ bool verifyRun(const Game *g, const char *name) {
                completed(&s, Q_BUTTON) && s.picnic == p->picnic &&
                s.picnic == (MICE_OVER | 2 * FIRST_SAIL) && completed(&s, Q_ADDRESS) && s.parcels == p->parcels &&
                s.parcels == (BOTH_LABELS | INN_FIRST | NEW_PLATE | BOTH_FITTED | TRADE_SENT | RETURN_BOUGHT) &&
-               // This route brings home a Starbloom. One of ten sky glass goes to Talla.
-               s.herbs == 4 && s.glass == 9 && s.honey == 1 && !s.fish && s.tea == 1 &&
+               // Thirteen Starblooms and sky glass, after one goes to Talla. Which
+               // of the two a present by the road is goes by the minute.
+               s.herbs + s.glass == 13 && s.honey == 1 && !s.fish && s.tea == 1 &&
                s.herbs == p->herbs && s.glass == p->glass && s.honey == p->honey && s.fish == p->fish &&
                s.tea == p->tea && s.convoy == p->convoy && completed(&s, Q_DRIVER) &&
                s.convoy == (DRIVER_NOTE | DRIVER_CUP | FINISHED_ON_GUARD | 7 * RED_ROAD | 7 * RED_SMOOTH |

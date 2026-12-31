@@ -3,7 +3,7 @@
 // Bits 0..2 identify permanent addresses, independent of their map order.
 enum { PEAR_WATCH, TWIN_MILLS, GOLD_ROOST, SKY_HEARTH, WIND_DOOR, PERCHES };
 enum { POST_BAG = 3, ALL_SENT = 7, PLUMES = 12, ALL_PLUMES = 4095 };
-enum { CALL_HOME = 60, FLIGHT_TOP = 53, FLIGHT_LIMIT = 96 };
+enum { CALL_HOME = 60, RIME_ASKS = 60 * 90, FLIGHT_TOP = 53, FLIGHT_LIMIT = 96 };
 enum { WIND_READY, MAIL_CHOOSER, MAIL_READ, MAIL_REPLY, FIRST_LIGHT, GATE_RETURN };
 typedef struct {
     float x, y, z;
@@ -20,6 +20,7 @@ typedef struct {
 typedef struct {
     float altitude, climb, speed, turn, bank, angle, orbit, beat, overlook;
     int goal, card, paper, recall, burst, petals, takeoff, looking;
+    int aimless;           // Ticks since a letter or a feather. Rime notices
     bool steer, reveal, wrong;
 } Flight;
 

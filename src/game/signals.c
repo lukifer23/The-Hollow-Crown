@@ -92,6 +92,8 @@ bool validSignals(const Save *p) {
     return (p->flags & ARMED) && p->archery >= count * 5;
 }
 const char *gearName(const Save *p, int id) {
+    if (id == SWORD && longReady(p))
+        return "Longwatch";
     if (holds(p, id))
         return armTrails[armOf(id)].name;
     if (id == BOW && p->signals != KINGFISHER && bowLimb(p) != ASH_BOW)

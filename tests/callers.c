@@ -92,7 +92,7 @@ void saltDoorsWalk(void) {
     assert(spotPin(&g) == BRIM);
     // Pull whichever's on top
     comeIn(TANGLE, "tangleDoor", "tangle");
-    at(2.4f, .1f, NETTLE, "Three ropes", "nettle");
+    at(2.4f, .1f, NETTLE, "Each rope", "nettle");
     at(-1.7f, 1.2f, NET_ROPE, "green one is lying", NULL);
     at(0, 1.2f, NET_ROPE + 1, "red one is sitting", NULL);
     at(1.7f, 1.2f, NET_ROPE + 2, "Swoosh", "greenRope");
@@ -127,7 +127,7 @@ void saltDoorsWalk(void) {
     leaveBy(RIGHT_SHELL);
     // Four o'clock. In here.
     comeIn(DRY_ROOM, "dryDoor", "dryRoom");
-    at(-2.6f, .3f, EBB, "The tide comes in at four", "ebb");
+    at(-2.6f, .3f, EBB, "the tide comes in at four", "ebb");
     at(0, 1.9f, TIDE_LIFT + 2, "without a cushion", NULL);
     at(2.6f, .9f, TIDE_LIFT + 1, "slides off", NULL);
     go(.6f, 1);

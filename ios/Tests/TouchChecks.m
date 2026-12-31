@@ -1603,6 +1603,14 @@ static void layoutChecks(void) {
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
                 assert(!!a[DFDraw].size == !!a[DFAttack].size);
                 if (a[DFAttack].size) {
+                    DFControlPlan calls=plan;
+                    dfControlEquipment(&calls,&(DFPlayState){.rail=true},mode&1);
+                    for (int j=0;j<DFControlCount;++j) {
+                        if (j==DFAttack || j==DFGuard || j==DFShoot || j==DFCast)
+                            assert(calls.controls[j].size>=44);
+                        if (j==DFGear || j==DFDraw || j==DFItem || j==DFFace || dfControlWeapon(j))
+                            assert(!calls.controls[j].size);
+                    }
                     DFControlFrame attack=a[DFAttack];
                     assert(hypot(attack.x-a[DFUse].x,attack.y-a[DFUse].y)<1.75*a[DFUse].size);
                     for (int t=DFBladeTool;t<=DFMaulTool;++t) {
@@ -2296,6 +2304,15 @@ static int runChecks(int argc, char **argv) {
     }
     g = (Game *)dfHostGame();
     assert(!g->slotState[0] && !g->slotState[1] && dfHostSelectScout());
+    assert(g->opt.res == 2);
+    Settings saved = g->opt, reloaded = {0};
+    for (int detail = 3; detail >= 0; --detail) {
+        saved.res = detail;
+        assert(options(&saved, true) && options(&reloaded, false));
+        assert(reloaded.res == detail && !reloaded.narrow);
+    }
+    assert(options(&g->opt, true));
+    puts("PASS High default and all four iOS detail presets through card reload");
     projection();
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();

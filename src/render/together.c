@@ -281,7 +281,7 @@ void togetherScene(const Game *g) {
     else if (g->page == TALK && g->dialog == WALK_MATE)
         figure(g, mateLooks[partnerOf(p)], at, n->yaw, 6, 83);
     else if (g->page != TALK || dist(n->x - eye.x, n->z - eye.z) > 1.1f)
-        keepingUp(g, mateLooks[partnerOf(p)], at, n->yaw, n->gone, n->pace, 83);
+        afoot(g, mateLooks[partnerOf(p)], at, n->yaw, n->phase, n->pace, 83);
 }
 bool togetherCamera(const Game *g) {
     if (takingHats(g)) {

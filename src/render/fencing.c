@@ -354,6 +354,8 @@ void carryWeapon(Pose *p, const Game *g) {
     }
 #endif
     p->other = holds(&g->p, h->id ? h->id : p->weapon);
+    p->longwatch = (h->id ? h->id : p->weapon) == SWORD && longReady(&g->p);
+    p->kept = g->fight.kept;
     if (h->id) {
         if (h->id != p->weapon) {
             p->attacking = false;

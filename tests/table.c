@@ -94,7 +94,7 @@ void meetingWalk(bool share) {
     int xp = g.p.xp, gold = g.p.gold;
     takeLead();
     backToTheCity();
-    sayYes(QUILL, "Where will they SIT", ASKED_CHAIRS, "whereWillTheySit");
+    sayYes(QUILL, "Where will they sit", ASKED_CHAIRS, "whereWillTheySit");
     travelTo(ROUND_DOOR);
     assert(goal(&g)->site == ROUND_DOOR);
     lookAt(-8.6f, 18, "doorByTheCurtain");
@@ -377,7 +377,7 @@ void tableOpens(void) {
     takeLead();
     backToTheCity();
     travelTo(QUILL);
-    signSays(QUILL, "Where will they SIT", NULL);
+    signSays(QUILL, "Where will they sit", NULL);
     resumeTrip();
     assert(g.p.table == ASKED_CHAIRS && g.p.city == old.city && g.p.deep == old.deep && g.p.ember == old.ember && g.p.gold == old.gold &&
            g.p.xp == old.xp && g.p.inn == old.inn && g.p.court == old.court && g.p.choir == old.choir && g.p.outfit == old.outfit &&
@@ -997,6 +997,76 @@ static void myRoadChecks(void) {
     puts("PASS 32 sets of five memories after each vote, six lessons, two names and the original bookmark");
 }
 
+// One fact at a time, then one fact short. An empty life has no pages, and
+// nobody gets a page for something they haven't done.
+static void lifeChecks(void) {
+    static const char *const title[] = {"Boots on the step", "On the list", "Mind your head", "Cold hands", "Talla's bench",
+        "Same bank", "Muddy knees", "Under the rug", "Hello, hello", "Six feathers", "One lamp", "Open hands", "Twice round"};
+    _Static_assert(COUNT(title) == LIFE_PAGES, "Every page");
+    const Save bare = {.table = RANG_HOME};
+    assert(!lifePage(&bare, 0, NULL) && !myRoad(&bare, 0, NULL));
+    int read = 0;
+    for (int way = 0; way < LIFE_PAGES; ++way)
+        for (int k = 0; k < 8; ++k) {
+            Save p = bare, less;
+            p.table |= k & 1 ? SHARED_DAWN : RETURNED_HOURS;
+            less = p;
+            switch (way) {
+            case 0: p.inn = INN_OPENED | (k & 2 ? ((1u << REPAIRS) - 1) * MENDED : 0); break;
+            case 1: p.hold = OWL_BADGE; break;
+            case 2:
+                p.flags = HATCH;
+                p.hop = k & 2 ? GROWN_UP : 0;
+                for (int i = 0; i < 6 && k & 4; ++i)
+                    p.drakeName = p.drakeName * 26 + 23;
+                break;
+            case 3: p.frost = FROST_KNOWN; break;
+            case 4: p.flags = FORGED, p.upgrades = 3, less.flags = FORGED, less.upgrades = 1 + (k & 1); break;
+            case 5:
+                p.tackle = less.tackle = MET_FATHOM;
+                for (int n = 0; n < FLOAT_AT; ++n) {
+                    p.shoal[n / 4] |= 9u << n % 4 * 7;
+                    if (n)
+                        less.shoal[n / 4] |= 9u << n % 4 * 7;
+                }
+                break;
+            case 6: p.club = IN_CLUB | PRESIDENT, less.club = IN_CLUB; break;
+            case 7: p.arms = less.arms = SAW_CELLAR, p.oddities = 63, less.oddities = 31; break;
+            case 8:
+                for (int n = 0; n < ENOUGH_FOLK; ++n)
+                    p.folkMet[n / 32] |= 1u << n % 32;
+                memcpy(less.folkMet, p.folkMet, sizeof p.folkMet);
+                less.folkMet[0] &= ~1u;
+                break;
+            case 9: p.rival = k & 2 ? HELD_FLOOR | CAP_READ : CALLED_FLOOR | TICK_READ, less.rival = CAP_READ | TICK_READ; break;
+            case 10: p.arms = OWL_CARVED * LAMP_STEP, less.arms = BLADE_LIFTED * LAMP_STEP; break;
+            case 11:
+                p.travels[LEDGER_SINCE] = 1, less = p;
+                if (k & 2)
+                    less.travels[LEDGER_FOES] = 1;
+                else
+                    less.travels[LEDGER_SINCE] = 9; // Counted from partway. Nobody can say.
+                break;
+            case 12: p.again = SECOND_DAWN | (k & 2 ? LAST_SHARED : LAST_RETURNED) | (unsigned)(k & 3) << KEEPSAKE_SHIFT | 1u << JOURNEY_SHIFT; break;
+            }
+            Save before = p;
+            StoryCard card = {0};
+            assert(lifePage(&p, 0, &card) == 1 && !strcmp(card.title, title[way]) && !lifePage(&less, 0, NULL));
+            assert(card.memory && !card.question && strlen(card.memory) < 145 && !memcmp(&p, &before, sizeof p));
+            if (way == 12) // The bell means what it meant last time only if it really did
+                assert(!!strstr(card.memory, "again") == (!(k & 1) == !(k & 2)));
+            if (way == 9)
+                assert(!!strstr(card.memory, "Tick") == !(k & 2));
+            // It comes after the five that were there before.
+            p.flags |= DEED;
+            assert(myRoad(&p, 0, NULL) == 2 && myRoad(&p, 0, &card) == 2 && card.plate == STEP_PRINT);
+            assert(myRoad(&p, 1, &card) == 2 && !strcmp(card.title, title[way]));
+            p.table &= ~RANG_HOME;
+            assert(!myRoad(&p, 0, NULL));
+            ++read;
+        }
+    printf("PASS %d readings of thirteen pages, and none without the fact behind it\n", read);
+}
 static void rereading(void) {
     for (int dawn = 0; dawn < 2; dawn++) {
         Game v = {0};
@@ -1142,7 +1212,7 @@ static void greenChecks(void) {
             stand(home);
             GuidePath trail = {0};
             previewTrail(&t, &trail, end[length][1 - back]);
-            assert(trail.found && trail.tableOut && trail.count);
+            assert(trail.found && trail.mindful && trail.count);
             for (int b = 0; b < trail.count; ++b) {
                 Point next = trail.bends[b];
                 int n = 1 + (int)(dist(next.x - at.x, next.z - at.z) * 10);
@@ -1171,6 +1241,7 @@ void tableChecks(void) {
     newsTravels();
     rereading();
     myRoadChecks();
+    lifeChecks();
     oldNews();
     ledgers();
 }

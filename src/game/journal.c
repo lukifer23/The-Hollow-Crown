@@ -411,6 +411,12 @@ static const Task *openGate(const Save *p, const Task *task) {
     if (p->area == HARES_TURN && !(p->turn & PUBLIC_WAY) &&
         (task->site == TURN_HOME || task->site == TURN_FALLS))
         return postRoadBack(p);
+    // Over boats that haven't come down. What brings them down is the next thing to do there.
+    if (p->area == MARCH && (p->march & ENTERED_MARCH) && task->site >= 0 && sites[task->site].area == MARCH && beyondBoats(p, sites[task->site].x, sites[task->site].z))
+        return &marchChapter(p)->task;
+    // Nor over the water in the Underfair, until the two baskets have let the bridge down
+    if (p->area == UNDERFAIR && (p->amber & HEARD_IRIS) && !(p->amber & FAIR_SPAN) && task->site >= 0 && sites[task->site].area == UNDERFAIR && sites[task->site].z > -3.6f)
+        return &amberChapter(p)->task;
     return task;
 }
 
@@ -516,6 +522,32 @@ const Task *goal(const Game *g) {
         return &tieBoat;
     return overWater(&g->p, task);
 }
+// Some rooms answer every story with the job that's waiting in there. Then
+// the hint has to be about that job too, whichever page is open.
+static const char *roomHint(const Game *g, const Task *t, int quest) {
+    const Save *p = &g->p;
+    const Chapter *own = chapter(p, quest);
+    if (t->site < 0 || (own && own->task.site == t->site))
+        return NULL;
+    for (int id = 0; id < QUEST_COUNT; id++) {
+        const Chapter *c = id == quest || completed(p, id) ? NULL : chapter(p, id);
+        if (c && c->task.site == t->site && !strcmp(c->task.goal, t->goal))
+            return hintFor(g, id);
+    }
+    return NULL;
+}
+// Which end it's at, and only call it a door if there's a wall round it
+static const char *wayOut(const Save *p, const Task *t) {
+    if (t->site >= 0 && t->site < SITES && sites[t->site].z > 0)
+        return "The way on is at the north end. Look for the gold glint.";
+    switch (p->area) {
+    case INN: case HOME: case DRAGON_HOUSE: case AIRING: case REED_LOFT:
+    case SORTING_ROOM: case WEIGH_HOUSE: case WEST_ROOM: case KILN_YARD:
+        return "Walk to the door on the south wall. Look for the gold glint.";
+    default:
+        return "The way out is at the south end. Look for the gold glint.";
+    }
+}
 const char *hintFor(const Game *g, int quest) {
     const Save *p = &g->p;
     if (p->area == HARES_TURN && quest == Q_POSTSCRIPT && letterTask(p, quest))
@@ -558,6 +590,9 @@ const char *hintFor(const Game *g, int quest) {
     const Gate *gate = gateAt(q->site);
     if (gate)
         return gate->hint;
+    const char *room = roomHint(g, q, quest);
+    if (room)
+        return room;
     if (rowing(g))
         return "Row up to a boardwalk or the bank. Press A at Tie up. Your boat floats back to the jetty.";
     if (p->area == BRIAR)
@@ -714,6 +749,8 @@ const char *hintFor(const Game *g, int quest) {
         return knockChapter(p)->hint;
     if (p->area == UNDERFAIR || (quest == Q_AMBER && p->area == FIELD))
         return fairHint(g, quest);
+    if (p->area == NIGHT_ROOM && quest != Q_PRINTER)
+        return wayOut(p, q);
     if (p->area == NIGHT_ROOM ||
         (quest == Q_PRINTER && (p->area == FIELD || inSkyworks(p->area) || inCitadel(p->area))))
         return printerHint(g);
@@ -850,6 +887,8 @@ const char *hintFor(const Game *g, int quest) {
                          "on the far bank.";
     }
     const Chapter *c = chapter(p, quest);
+    if (quest < Q_POST && (p->area == SORTING_ROOM || p->area == OLD_ROAD || p->area == WARM_ROCK))
+        return wayOut(p, q); // Nothing of theirs in here
     if (c && localTask(g, quest)) {
         if (quest != Q_QUILT && q->site == SMITH)
             return "Ask Talla at the forge for a sword, a bow and a staff. Look for the red coat.";
@@ -874,7 +913,7 @@ const char *hintFor(const Game *g, int quest) {
         return "Listen at the egg beyond the guardian. Both choices let you keep exploring.";
     }
     if (p->area != FIELD)
-        return "Walk to the door on the south wall. Look for the gold glint.";
+        return wayOut(p, q);
     if (quest) {
         if (p->flags & BEACON)
             return "The lamp feeds warmth to the bell. You can recover in Brindlewick for free.";

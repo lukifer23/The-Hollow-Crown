@@ -31,7 +31,7 @@ void lookingRooms(void) {
     float w = places[LOOKING_ROOMS].width, d = places[LOOKING_ROOMS].depth;
     box3(0, -.4f, 0, w, .37f, d, MARBLEDARK);
     flagstones(w, d, 1.9f, MARBLE, 171, 99, 99);
-    cavern(w, d, 8, 0x46566e, 0x2c3850, 181);
+    cavern(LOOKING_ROOMS, w, d, 8, 0x46566e, 0x2c3850, 181);
     box3(0, .006f, 2.6f, 1.5f, .02f, 15.6f, 0x8a4a68); // A long carpet, for walking down slowly
     for (int k = -1; k <= 1; k += 2)
         box3(1.42f * k, .01f, 2.6f, .06f, .025f, 15.6f, GILDED);

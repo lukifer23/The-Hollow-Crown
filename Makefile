@@ -155,14 +155,16 @@ build/native/src/render/rime.o build/san/src/render/rime.o build/cross/src/rende
 build/naturalist.h: tools/naturalist.py tools/sculpt.py build/backs
 	python3 tools/naturalist.py
 	@build/backs $@
-build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o build/native/src/render/jobs.o build/san/src/render/jobs.o build/cross/src/render/jobs.o: build/naturalist.h
+build/native/src/render/naturalist.o build/san/src/render/naturalist.o build/cross/src/render/naturalist.o: build/naturalist.h
 build/bestiary.h: tools/bestiary.py tools/tern.py tools/sculpt.py tools/guardians.py tools/stag.py tools/flock.py build/backs
 	python3 tools/bestiary.py
 	@build/backs $@
 build/native/src/render/beasts.o build/san/src/render/beasts.o build/san/tests/poses.o build/cross/src/render/beasts.o: build/bestiary.h
 build/native/src/render/people.o build/san/src/render/people.o build/cross/src/render/people.o: build/people.h
-build/native/src/render/gpu.o build/san/src/render/gpu.o build/cross/src/render/gpu.o: build/width.h
-build/native/tests/seatproof.o: build/width.h
+# Whoever includes textflow.h. tests/firstbuild.py checks that nobody's missing.
+widths := gpu contents
+$(foreach k,native san cross,$(widths:%=build/$k/src/render/%.o)): build/width.h
+build/native/tests/seatproof.o build/native/tests/sights.o build/san/tests/sights.o: build/width.h
 include tools/compile.mk
 -include $(wildcard build/*/src/*/*.d build/*/tests/*.d build/*/tools/*.d)
 
@@ -195,26 +197,37 @@ build/twice-rig.c: src/render/rig.c
 build/twice: $(filter-out build/native/src/render/land.o build/native/src/render/rig.o,$(review_game)) build/native/tests/unseen.o build/twice.c build/twice-rig.c tests/twice.c
 	$(CC) -O1 -g -no-pie -fno-omit-frame-pointer $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(probe_views) -Wl,--wrap=frame -Wl,--wrap=endLandmark -Wl,--wrap=treerange -Wl,--wrap=stillKeep,--wrap=prepareCountry -o $@
 build/sitting-gpu.c: src/render/gpu.c Makefile
-	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills();/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    drawHud(g, player);/    if (!sitting)\n&/' $< > $@
+	sed -e 's/^bool frame(Game \*g) {/extern bool sitting;\n&/' -e 's/^    drawStills(/    if (!sitting)\n    &/' -e 's/^    if (!fitting \&\& !stage \&\& g->page != KEEPSAKES) {/    if (!sitting \&\& !fitting \&\& !stage \&\& g->page != KEEPSAKES) {/' -e 's/^    if (g->page != THURSDAY)/    if (!sitting \&\& g->page != THURSDAY)/' -e 's/^    ClearColor(.09, .085, .16, 1);/    if (sitting) ClearColor(0, 1, 0, 1); else\n&/' -e 's/^    if (nv > opaque) {/    if (nv > opaque \&\& !sitting) {/' -e 's/^    drawHud(g, player);/    if (!sitting)\n&/' $< > $@
 	test `grep -c sitting $@` = 7
 build/weapons: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.o tests/weapons.c
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/sitting-gpu.o: build/sitting-gpu.c
-	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) -c $< -o $@
-build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/sitting.c
-	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c tests/catalogues.h
+build/sitting-gpu.o: build/sitting-gpu.c build/width.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) -MMD -MP -c $< -o $@
+-include build/sitting-gpu.d
+build/sitting: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/sitting.c src/render/textflow.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
-build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h
+build/film: $(filter-out build/native/src/render/gpu.o,$(native_game)) build/sitting-gpu.c tests/film.c tests/catalogues.h src/render/textflow.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=skeleton -o $@
+build/lens: $(native_game) tests/lens.c tests/everywhere.h tests/catalogues.h tests/dragonroads.h tests/pilot.h
+	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=hud -o $@
+build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalogues.h tests/dragonroads.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
 build/sights: $(native_game) tests/sights.c tests/tells.h tests/callview.h src/game/warning.h tests/longnames.h tests/catalogues.h tests/charge.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
+build/steady: $(native_game) tests/steady.c
+	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 build/jerks: $(native_game) tests/jerks.c
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 check-mash: build/mash trace
 	python3 tests/mash.py
 check-nosy: build/nosy trace
 	python3 tests/nosy.py $(NOSY_ARGS)
+check-lives: build/lives
+	python3 tests/lives.py $(CHECK_SEED)
+check-lastfirst: build/lastfirst trace
+	python3 tests/lastfirst.py
+check-peace: build/peace trace
+	python3 tests/peace.py
 check-battered: build/battered trace
 	python3 tests/battered.py 25 $(BATTERED_SEED) $(BATTERED_DEFAULT)
 check-jerks: build/jerks trace
@@ -266,8 +279,21 @@ build/battered: $(call debugobj,$(CORE) tests/battered.c)
 	$(CC) $(SAN) $^ -lm -o $@
 build/nosy: $(call native,$(CORE) tests/mash.c)
 	$(CC) $(OPT) $^ -lm -o $@
+build/lastfirst: $(call native,$(CORE) tests/lastfirst.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/peace: $(call native,$(CORE) tests/peace.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/lives: $(call native,$(CORE) tests/lives.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/native/tests/lives.o: tests/mash.c
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
+scribe_wraps := -Wl,--wrap=writeCopy,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=openat
+build/scribe: $(call native,$(CORE) src/platform/scribe.c tests/scribe.c)
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm $(scribe_wraps) -o $@
+# Two threads and one folder. Watch every access both of them make.
+build/scribe-threads: $(CORE) src/platform/scribe.c tests/scribe.c build/scribe
+	$(CC) -O1 -g -fsanitize=thread $(WARN) $(SDL_CFLAGS) $(filter %.c,$^) $(SDL_LIBS) -lm $(scribe_wraps) -o $@
 build/shelf: $(call native,$(CORE) tests/shelf.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=renameat,--wrap=unlinkat,--wrap=fsync,--wrap=fstatvfs -o $@
 build/pages: tests/pages.c src/game/storypages.h
@@ -352,7 +378,7 @@ tour: desktop trace
 clean:
 	rm -f build/folio.inc build/bestiary.h build/naturalist.h build/bank.h build/score.h
 	rm -rf build/native build/san build/cross
-	rm -f build/branch-proof build/arm-branch-proof build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
+	rm -f build/branch-proof build/arm-branch-proof build/review/main.o build/review/main.d build/review/gpu.o build/review/gpu.d build/direct build/observed build/bellview build/fieldprobe build/arm/fieldprobe build/gallery build/arm/gallery build/regions build/arm-regions build/arm-pages build/arm-headroom build/headroom-san build/save-matrix build/save-matrix-san build/arm-save-matrix build/saveprobe build/arm/saveprobe build/backs build/coaster.inc build/bedtime.inc build/signs.inc build/procession.inc build/habitats.inc build/classroll.inc build/footpaths build/footpaths.inc build/fullview build/mash build/lives build/lastfirst build/battered build/nosy build/film build/weapons build/sitting-gpu.o build/jerks build/twice build/twice.c build/twice-rig.c build/village.png build/routines.inc build/geography.inc build/cirrus.png build/crown build/adventure build/debug build/soundcheck build/soundcheck-san build/arm-soundcheck build/failures build/shelf build/headroom build/pad build/pages build/sanitize build/poses build/people.h build/windwyrm.h build/bestiary.h build/arsenal.h build/vane.h build/wick.h build/gloves.h build/captain.h build/rook.h build/tippet.h build/paperlock.inc build/osier.inc build/workshop.h build/survey build/survey.txt build/survey-*.txt build/valley.png $(ART) build/arm/crown build/arm-test build/api.so
 # Everything the Apple targets need from the generators, in one target. The
 # resource driver runs this before Xcode compiles or bundles anything.
 IOS_GENERATED := build/arsenal.h build/atelier.bin build/bank.bin build/bank.h \
@@ -369,4 +395,11 @@ IOS_GENERATED := build/arsenal.h build/atelier.bin build/bank.bin build/bank.h \
 .PHONY: ios-generated
 ios-generated: $(IOS_GENERATED)
 
-.PHONY: check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+.PHONY: check-lives check-lastfirst check-peace check-presentation check-battered check-jerks check-mash check-nosy check-flashes check-map check-routes check-visibility endurance music desktop headless tekko debug test emulate package benchmark trace clean capture tour
+# tests/handover.py needs this from two versions. The ARM one runs on a Tekko, in a folder of its own.
+build/handover: $(call native,$(CORE) tests/handover.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/native/tests/handover.o build/cross/tests/handover.o: tests/lives.c tests/mash.c
+build/arm/handover: $(call armobj,$(CORE) tests/handover.c)
+	@mkdir -p $(@D)
+	$(ARM) $^ -lm -o $@

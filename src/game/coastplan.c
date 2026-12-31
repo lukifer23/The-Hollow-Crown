@@ -77,7 +77,7 @@ bool coastSolid(int area, float x, float z, float r, float height) {
     // The channel is there whatever the tide is doing. The rest is up to the shells.
     if (area == GLASS_COAST && height < .6f && seaAt(x, z, r, true))
         return true;
-    if (height > 3.2f)
+    if (height > (area == LOOKING_ROOMS ? 4.1f : 3.2f)) // Those have a gold cap, and the lens used to sit on it
         return false;
     for (int i = 0; area == OBSERVATORY && i < SUN_MIRRORS; i++)
         if (dist(x - sunMirrors[i].x, z - sunMirrors[i].z) < .5f + r)

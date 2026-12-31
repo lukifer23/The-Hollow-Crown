@@ -1,16 +1,16 @@
 # Parity inventory
 
-The reference is game 1.106, with 93 stories and 64 jobs. The iOS target
+The reference is game 2.0, with 93 stories and 76 jobs. The iOS target
 compiles the original campaign, simulation, render builders and save code.
 Compiling every source does not prove that touch can complete every route.
 
 | Area | Current evidence | Remaining gate |
 |---|---|---|
-| Simulation | All 334 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
-| Campaign replays | 176 Metal replays verify 16,410 checkpoints and final game state | Scripted commands cover additional activities beyond the simulator journeys |
+| Simulation | All 345 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
+| Campaign replays | 181 Metal replays verify 16,846 checkpoints and final game state | Scripted commands cover additional activities beyond the simulator journeys |
 | Images and Metal | Metal validation, all 448 terrain pages, six safe areas and matched landscape and river views | Compare far terrain, weather, dense towns, combat and interiors |
 | New game | Simulator creates Duo, opens both charts, drags and zooms the chart, sets a flag, cancels removal, removes it and saves | Reopen after cold launch on hardware |
-| Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Install only to a safe empty slot on the returning phone |
+| Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Installed in slot 3 on the Duo. Recheck both generations before the next install |
 | Touch | Name grid, book, equipment, settings, notices, jobs, flags, maps, people, place filters and equipped travel on simulator. Host touch branches for clocks, loom, lamps, wire, boats, home improvements, window, lock and fishing | Exercise rarer activities, gamepad handoff and edge cases |
 | Audio | Full score, positional effects, exact mono fold-down and simulator queue traces | Listen through the phone, route changes and interruptions |
 | Lifecycle | Simulator app switch, resume, cold reopen, short hold protection, erase and restore | Physical device lock and audio interruption runs |

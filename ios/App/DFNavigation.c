@@ -16,7 +16,7 @@ static struct {
 int dfNavContext(const Game *g) {
     int mode = 0;
     switch (g->page) {
-    case PLAY: mode = g->cart.active + 2*g->line.active; break;
+    case PLAY: mode = g->cart.active + 2*g->line.active + 4*(g->bout.running && g->bout.rail); break;
     case INN_BOOK: mode = g->lodge.review + 16*g->lodge.tab; break;
     case WAYBILL: mode = g->deskBook.review + 16*g->deskBook.tab; break;
     case GREY_PAGE: mode = g->grey.mode; break;

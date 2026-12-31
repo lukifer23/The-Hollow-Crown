@@ -301,8 +301,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 
 - (void)refreshOpacity {
     BOOL bright=_down || _guardSkill || UIAccessibilityIsReduceTransparencyEnabled() ||
-        (_value.signal!=DFUnlit && _value.signal!=DFBlocked);
-    self.alpha=bright ? 1 : _restingAlpha*(_value.signal==DFBlocked ? .82 : 1);
+        (_value.signal!=DFUnlit && _value.signal!=DFBlocked && _value.signal!=DFAwaitCall);
+    self.alpha=bright ? 1 : _restingAlpha*(_value.signal==DFAwaitCall ? .59 : _value.signal==DFBlocked ? .82 : 1);
 }
 
 - (void)setRestingAlpha:(CGFloat)restingAlpha {
@@ -331,9 +331,9 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     _value=meter;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
-    _meter.hidden=meter.signal==DFUnlit;
+    _meter.hidden=meter.signal==DFUnlit || meter.signal==DFAwaitCall;
     if (old!=meter.signal) {
-        _meter.strokeColor=(meter.signal==DFTimingWindow ? paint(0xffd067,1) :
+        _meter.strokeColor=(meter.signal==DFTimingWindow || meter.signal==DFCalling ? paint(0xffd067,1) :
             meter.signal==DFBlocked ? paint(0xf4947b,.88) : meter.signal==DFRecover ?
             paint(0xb3c2df,.76) : meter.signal==DFCharged ? paint(0xfff1a6,1) : paint(0x6af4d2,1)).CGColor;
         [self refreshOpacity];
@@ -347,6 +347,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     if (_guardSkill) return [DFActionButton skillName:_guardSkill];
     switch (_value.signal) {
         case DFCharged: return _control==DFRun ? @"On" : @"Fully drawn";
+        case DFCalling: return @"Tick is acting";
+        case DFAwaitCall: return @"Wait for Tick";
         case DFBlocked: return @"Resting";
         case DFCharge: return [NSString stringWithFormat:@"%d%%",(int)round(100*_value.progress)];
         case DFRecover: return @"Recovering";

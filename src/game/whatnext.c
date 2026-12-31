@@ -344,20 +344,26 @@ void easyHands(Game *g, Cmd *c) {
 // turn, so that you aren't standing in front of them. They're counted back
 // from the far end, and that way they stay where they are while you walk.
 enum { LIGHT_LEFT = 1 };
-int wayLights(const Game *g, Point *at, int most) {
+// As far as the lights go. It can stop a step short of the thing itself
+float litLength(const Game *g) {
     const GuidePath *t = &g->guide;
-    if (!t->found || t->area != g->p.area || t->pin != g->pin || g->page != PLAY ||
-        !(g->next.lights || steadyTrail(g)))
-        return 0;
     Point from = {g->p.x, g->p.z};
     float length = 0;
     for (int k = t->next; k < t->count; k++) {
         length += dist(t->bends[k].x - from.x, t->bends[k].z - from.z);
         from = t->bends[k];
     }
+    return length;
+}
+int wayLights(const Game *g, Point *at, int most) {
+    const GuidePath *t = &g->guide;
+    if (!t->found || t->area != g->p.area || t->pin != g->pin || g->page != PLAY ||
+        !(g->next.lights || steadyTrail(g)))
+        return 0;
+    float length = litLength(g);
     int which = lightsAlong(length), n = 0;
     float along = length - which * LIGHT_GAP, past = 0;
-    from = (Point){g->p.x, g->p.z};
+    Point from = {g->p.x, g->p.z};
     for (int k = t->next; k < t->count && n < most; k++) {
         Point to = t->bends[k];
         float d = dist(to.x - from.x, to.z - from.z);

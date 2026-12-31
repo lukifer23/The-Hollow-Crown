@@ -258,6 +258,11 @@ compare("cloudcup", ("atTheBank", "answerBack", "bankWide", "bankClose", "riverD
                      "weatherTurn", "wetFlag", "fullCup", "rainBoat"))
 compare("plimsoll", ("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp cupAndRug "
                       "secondCrossing theLongRug fivePlates picnic").split())
+compare("wayside", ("halfARick", "roofAndBench", "noMortar", "seatForTwo"))
+compare("goodhands", ("sockInATree", "nearlySpilled", "aSmallBell", "thereSheIs", "levelRail"))
+compare("captainsround", ("secondDen", "upAPost"))
+compare("onelamp", ("fromThisSide", "standingThere", "twoHandles"))
+compare("oldfriend", ("firstFeather", "tickOnHerStool", "saucepanLid", "giltFeather"))
 compare("eveningin", ("theSnug", "somebodysRound", "feetUp"))
 compare("warmbrick", ("ridgeBeyond whiteGutters breadStory townPipes beforeTheBell smokeTurns lastChimney "
                     "palaceLit aWarmBrick redSide ovenCold frozenFlue theKeeper theCut waxSeal "

@@ -207,7 +207,7 @@ void armory(Game *g) {
     const Weapon *w = gear + g->row;
     int power = damage(g, w->id), difference = power - damage(g, p->weapon);
     bool ready = w->id == p->weapon, forged = improved(p, w->id);
-    bool pair = ownsArm(p, armOf(w->id)), other = holds(p, w->id);
+    bool pair = hasPair(p, w->id), other = holds(p, w->id);
     char mana[68];
     snprintf(mana, sizeof mana, "R1 casts for %d mana. Wait to recharge.", spellCost(p));
     if (rank(p, SORCERY) >= 2)
@@ -314,7 +314,7 @@ void fittingPanel(const Game *g) {
             icon(514, y + 5, 22, I_CHECK, TEAL);
             label(541, y + 5, 0, TEAL, "Worn");
         } else if (!owned)
-            label(o->quest == BY_HAND ? 526 : 537, y + 5, 0, MUTED, "%s", o->quest == BY_HAND ? "By hand" : o->quest < 0 ? "Dawn" : "Quest");
+            label(o->quest == BY_HAND || o->quest == FROM_BROCK ? 526 : 537, y + 5, 0, MUTED, "%s", o->quest == FROM_BROCK ? "Owlhold" : o->quest == BY_HAND ? "By hand" : o->quest < 0 ? "Dawn" : "Quest");
     }
     if (first + 7 > noutfits) {
         int y = 102 + (noutfits - first) * 27;

@@ -2,13 +2,13 @@
 
 [Handoff](HANDOFF.md) · [Released journeys](CHANGELOG.md) · [Earlier plans and moves](archive/roadmaps/README.md) · [Defects](KNOWN_ISSUES.md)
 
-**Now** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · **Next** [1.107 · The Engineer’s Review](roadmap/forging.md#acceptance-register) · **After definitive release** [maintenance](#commitments-beyond-the-schedule)
+**Now** [2.0](archive/releases/2.0.md), the finished game, and [maintenance](#commitments-beyond-the-schedule) · **How it got here** [The Final Forging II · A Kingdom Worth Remembering](roadmap/kingdom.md) · [What had to be true](DEFINITIVE.md)
 
 Build for people who want a home, people who want a formidable challenge and people who want both. Keep a serious adventure, a mixed one and a completely silly one in the rotation. Keep consequential peaceful choices and difficult optional combat. Protect discovery without a network, a shared wallet within each traveler, the world clock and the way home.
 
 ## The Dragon Roads now
 
-**Finished through 1.106.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
+**Finished through 2.0.** [Everybody Heard through The Grumbling Peak](guide/dragon-roads.md) includes the six letters, Warm Rock, six kinds of dragon, the Weather Round and both answers to Dudgeon. [Evidence](VALIDATION.md)
 
 * [x] **1.34 · Room to Grow.** [Geometry headroom, limits, save recovery, timing and standalone deployment](archive/releases/1.34.md). [Working references and preserved archives](archive/README.md) checked by [the documentation test](../tests/docs.py). No campaign additions.
 * [x] **1.34a · Crosswinds.** [Guide](guide/crosswinds.md) · [Release evidence](archive/releases/1.34a.md). Follow-up to 1.32 and 1.33 before the cottage. Keep the first race and three rescues. Add a second course teaching different skills, personal times, optional targets, a missed-gate signal and checkpoint retries. Let a traveler read the wind with sound off, choose a sheltered rescue approach, bring someone home and hear about it later. Connect a second cloud cave by a discoverable shortcut with a puzzle, a secret and a reason to return. Make each squall teach something different. Check flight controls, terrain clearance, companion placement and recovery at every entry, failure and reload. Keep the storm a weather event.
@@ -122,25 +122,26 @@ This brings one integration check forward from [the whole-game review](#across-t
 | 1.104 | [Steel and Sorcery](archive/releases/1.104.md) · [Three fights](gallery/steel.md). Read the swing, step clear of both sparks and leave the Crypt with the reward. |
 | 1.105 | [Treasures Worth Finding](archive/releases/1.105.md) · [Number Nine](gallery/number-nine.md). Take a kitchen trick out on the road. See what you can still learn past level 100. |
 | 1.106 | [A Life Well Lived](archive/releases/1.106.md) · [A pond and a basket](gallery/pond.md). Pay that waits for you, shopping delivered and fish at home. |
-| 1.107 | The Engineer’s Review. Revisit rendering, simulation, loading, sound and memory with the finished scenes. |
-| 1.108 | Keeping What Matters. Storage, recovery, compatibility, build integrity and maintenance. |
-| 1.109 | Finding the Way Home. Navigation, controls and accessibility from first launch to return. |
-| 1.110 | A Second Pair of Eyes. Look individually at the 134 places that were only sampled. |
-| 1.111 | A Place Someone Lives. Homes, shops and workrooms with an owner you can recognize. |
-| 1.112 | Stones That Remember. Dungeons, crypts and ruins, there and back. |
-| 1.113 | The Life Between the Roads. Wildlife, weather, travelers and places to stop. |
-| 1.114 | Every Voice Has a Home. Reread the 84 stories kept as they were. |
-| 1.115 | A Different Kind of Adventure. Work that asks for a different decision. |
-| 1.116 | The Things of Legend. A serious trail to an arm or armor worth its story. |
-| 1.117 | The Veteran’s Road. Reasons to come back strong. |
-| 1.118 | A Life Remembered. My road and Another Dawn. |
-| 1.119 | Everything Together. All of it in ordinary play, with every open row closed or reassigned. |
-| 1.120 | The Finished World on the Handheld. Extended physical trials and matched device comparisons. |
-| 1.121 | The Long Road Home. Continuous travelers, migration, interruptions and unusual orders. |
-| 1.122 | The Player’s Perspective. Independent discovery where offered, corrections and whole-game review. |
-| 1.123 | Feature freeze and first standalone candidate. |
-| 1.124 | Final candidate, fresh qualification, upgrade and recovery rehearsal. Add further candidates as needed. |
-| 2.0 | **The Hollow Crown — Definitive Edition.** Preferred designation when the verified product is ready. |
+| 1.107 | [The Engineer’s Review](archive/releases/1.107.md) · [A sharper morning](gallery/steady.md). Full width on the handheld, with everyone still in the picture and fewer late frames. |
+| 1.108 | [Keeping What Matters](archive/releases/1.108.md) · [While the ink dries](architecture/storage.md#while-the-ink-dries). The game carries on while the card saves. |
+| 1.109 | [Finding the Way Home](archive/releases/1.109.md) · [Pictures](gallery/wayhome.md). Words that wait to be read, and a page that says who asked. |
+| 1.110 | [A Second Pair of Eyes](archive/releases/1.110.md) · [Before and after](gallery/another-look.md). Every place looked at by itself, and a view that shows you the room. |
+| 1.111 | [A Place Someone Lives](archive/releases/1.111.md) · [Pictures](gallery/lived-in.md). Homes, shops and workrooms with an owner you can recognize. |
+| 1.112 | [Stones That Remember](archive/releases/1.112.md) · [Pictures](gallery/stones.md). Dungeons, crypts and ruins, there and back. |
+| 1.113 | [The Life Between the Roads](archive/releases/1.113.md) · [Pictures](gallery/roadside.md). Wildlife, weather, travelers and places to stop. |
+| 1.114 | [Every Voice Has a Home](archive/releases/1.114.md). Reread the 84 stories kept as they were. |
+| 1.115 | [A Different Kind of Adventure](archive/releases/1.115.md) · [Pictures](gallery/handswork.md). Work that asks for a different decision. |
+| 1.116 | [The Things of Legend](archive/releases/1.116.md) · [Pictures](gallery/longwatch.md). A serious trail to an arm or armor worth its story. |
+| 1.117 | [The Veteran’s Road](archive/releases/1.117.md) · [Pictures](gallery/oldfriend.md). Reasons to come back strong. |
+| 1.118 | [A Life Remembered](archive/releases/1.118.md) · [Pictures](gallery/mylife.md). My road and Another Dawn. |
+| 1.119 | [Everything Together](archive/releases/1.119.md) · [Pictures](gallery/jarround.md). All of it in ordinary play, with every open row closed or reassigned. |
+| 1.120 | [The Finished World on the Handheld](archive/releases/1.120.md) · [Pictures](gallery/longwalk.md). Extended physical trials and matched device comparisons. |
+| 1.121 | [The Long Road Home](archive/releases/1.121.md) · [Pictures](gallery/roadhome.md). Continuous travelers, migration, interruptions and unusual orders. |
+| 1.122 | [The Player’s Perspective](archive/releases/1.122.md) · [Pictures](gallery/perspective.md). Fresh starts, everything that answers and twelve questions for people. |
+| 1.123 | [Release Candidate One](archive/releases/1.123.md) · [Booklet](manual/hollow-crown.pdf). Feature freeze and first standalone candidate. |
+| 1.124 | [Release Candidate Two](archive/releases/1.124.md). Final candidate, fresh qualification, upgrade and recovery rehearsal. Add further candidates as needed. |
+| 1.125 | [Release Candidate Three](archive/releases/1.125.md). A fifth of a second’s wait when you asked the way from right beside something. Everything checked again. |
+| 2.0 | [The Hollow Crown, Definitive Edition](archive/releases/2.0.md) · [What had to be true](DEFINITIVE.md). The finished game, the same file as 1.125. |
 
 ## Commitments beyond the schedule
 

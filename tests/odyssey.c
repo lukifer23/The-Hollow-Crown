@@ -745,8 +745,13 @@ void pondAfterBreakfast(void) {
 void flowersAfterBreakfast(void) {
     Save back;
     assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
-    assert(wornDepth(&back, CRAFT) == 2 && back.herbs >= 3 && back.cordial < 99);
+    assert(wornDepth(&back, CRAFT) == 2 && back.cordial < 99);
     leaveBreakfast(&back);
+    int gathered = 0;
+    for (int bush = HERB2; g.p.herbs < 3 && bush <= HERB3; bush++) // Three to a cordial. Pick what's missing
+        if (!(g.p.picked & 1 << (bush - HERB1)))
+            trailTo(sites[bush].x, sites[bush].z + .9f), use(bush), gathered++;
+    assert(g.p.herbs == back.herbs + gathered && g.p.herbs >= 3);
     press(SELECT);
     press(RIGHT);
     press(Y);
@@ -767,7 +772,7 @@ void flowersAfterBreakfast(void) {
     press(SELECT);
     assert(g.page == PLAY);
     resumeTrip();
-    assert(g.p.herbs == back.herbs - 3 && g.p.honey == back.honey && g.p.cordial == back.cordial + 1);
+    assert(g.p.herbs == back.herbs + gathered - 3 && g.p.honey == back.honey && g.p.cordial == back.cordial + 1);
     assert(g.p.crafting == back.crafting + 5 && g.p.tracked == back.tracked &&
            g.p.sunMark == back.sunMark && g.p.moonMark == back.moonMark &&
            samePages(finishedStories(&g.p), finishedStories(&back)));
@@ -1487,7 +1492,8 @@ void odysseyWalk(void) {
     mark("allSeventyFive");
     press(B);
     press(B);
-    assert(g.p.glass == 10 && !g.p.tea);
+    // Which of the two a present by the road is goes by the minute
+    assert(g.p.glass + g.p.herbs == 13 && !g.p.tea);
     pearWalk(true);
     const int carriedGlass = g.p.glass;
     reached(Q_SUPPER);
@@ -1891,4 +1897,107 @@ void keepsakeChecks(void) {
     assert(t.page == BOOK && !keepsakes(&t.p));
     puts("PASS six crown and fire orders, Nim, Wick, Fox's two replies, repeats and mounted sketch "
          "hints");
+}
+
+static void buyInto(int trade, int keeper) {
+    look(sites[keeper].x, sites[keeper].z + 1, .1f);
+    for (int news = 0; g.page != SWEET_COUNTER && news < 6; news++) // Everything that's happened first, once each
+        use(keeper);
+    press(UP);
+    press(UP);
+    assert(g.page == SWEET_COUNTER && g.row == SWEETS && g.household.trade == trade);
+    int gold = g.p.gold, n = tradeShare(&g.p, trade);
+    press(A);
+    assert(g.household.sure && g.p.gold == gold);
+    press(A);
+    assert(tradeShare(&g.p, trade) == n + 1 && g.p.gold == gold - counters[trade].parts[n].price);
+    press(B);
+}
+static void atIris(void) {
+    strollTo(AMBER_WAGON);
+    use(AMBER_WAGON);
+    assert(g.page == WAYBILL && g.deskBook.tab == ACCOUNTS);
+}
+// Two shops in two towns, bought with coins from ninety-three stories. The
+// second is by the sea, so that's where the walk would have been.
+void jarsAfterBreakfast(void) {
+    Save back;
+    assert(load(0, &back) == SLOT_READY && back.area == SNUG && valid(&back));
+    leaveBreakfast(&back);
+    strollTo(HOUSE_DOOR + SWEET_HOUSE);
+    use(HOUSE_DOOR + SWEET_HOUSE);
+    assert(g.p.area == SWEET_SHOP);
+    go(0, -.3f);
+    buyInto(SWEET_TRADE, DILLY);
+    buyInto(SWEET_TRADE, DILLY); // The toffee machine
+    leaveHouse(SWEET_HOUSE);
+    atIris();
+    assert(!roundOffered(&g.p) && otherJars(&g.p, NULL) == 1);
+    press(X); // One jar isn't worth anybody's walk
+    assert(!g.deskBook.review);
+    press(LEFT);
+    for (int i = 1; i < RUNS; i++)
+        press(DOWN);
+    press(A);
+    press(RIGHT);
+    press(A);
+    assert(g.page == PLAY && nearbySign(&g) == coachStop(RUNS - 1));
+    strollTo(CALL_DOOR + SECOND_BOWL);
+    use(CALL_DOOR + SECOND_BOWL);
+    go(0, 0);
+    buyInto(BOWL_TRADE, BRIM);
+    go(1.6f, -.8f);
+    go(0, -2.9f);
+    look(0, -4.2f, .1f);
+    use(CALL_OUT + SECOND_BOWL);
+    // Back up to the sign, and home on a free seat
+    const Sign *sign = signs + coachStop(RUNS - 1);
+    trailTo(sign->x, sign->z + .8f);
+    assert(nearbySign(&g) == coachStop(RUNS - 1));
+    look(sign->x, sign->z, .1f);
+    press(A);
+    assert(g.page == SIGNPOST);
+    press(Y);
+    assert(g.deskBook.review == HOMEWARD);
+    press(RIGHT);
+    press(A);
+    assert(g.page == PLAY && nearest(&g) == AMBER_WAGON);
+    use(AMBER_WAGON);
+    assert(roundOffered(&g.p) && otherJars(&g.p, NULL) == 2);
+    mark("pennyWantsAJob");
+    int gold = g.p.gold, till = g.p.till;
+    press(X);
+    assert(g.deskBook.review == HIRE_ROUND);
+    mark("pennysRound");
+    press(A); // Not yet is already chosen
+    assert(!g.deskBook.review && g.p.gold == gold && !(g.p.dispatch & PENNY_ROUND));
+    press(X);
+    press(RIGHT);
+    press(A);
+    assert(g.p.gold == gold - ROUND_PRICE && g.p.dispatch & PENNY_ROUND && g.p.till == till);
+    mark("herOwnBasket");
+    // Out for a walk, until there's something in a jar somewhere else
+    press(B);
+    int full;
+    for (int lap = 0; otherJars(&g.p, &full) && !full && lap < 40; lap++) {
+        strollTo(HOUSE_DOOR + SWEET_HOUSE);
+        strollTo(AMBER_WAGON);
+    }
+    atIris();
+    mark("besideTheWagon");
+    int jars;
+    int wagon = g.p.till / DAY_TICKS;
+    otherJars(&g.p, &jars);
+    assert(jars > 0);
+    gold = g.p.gold;
+    press(A);
+    assert(g.p.gold == gold + wagon + jars && !business(&g.p, WAGON_TRADE).waiting && !business(&g.p, FIRST_SHOP).waiting);
+    mark("notOneBiteMark");
+    press(X);
+    assert(!g.deskBook.review); // Once is enough
+    press(B);
+    resumeTrip();
+    assert(g.p.dispatch & PENNY_ROUND && g.p.gold == gold + wagon + jars && valid(&g.p));
+    assert(samePages(finishedStories(&g.p), finishedStories(&back)));
+    printf("PASS two shares by the sea and at home, one beetle hired once, %d coins from the wagon and %d from the jars\n", wagon, jars);
 }

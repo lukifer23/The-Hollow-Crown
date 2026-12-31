@@ -11,6 +11,15 @@
 #include <unistd.h>
 static int dir = -1;
 static CardIssue issue;
+// Someone may still be writing. See scribe.c
+static void (*settle)(void);
+void beforeStorage(void (*wait)(void)) {
+    settle = wait;
+}
+static void clearDesk(void) {
+    if (settle)
+        settle();
+}
 static CardIssue fileProblem(int e) {
     switch (e) {
     case EROFS:
@@ -80,6 +89,7 @@ void appleStorageClose(void) {
 }
 #endif
 bool storage(const char *path) {
+    clearDesk();
     if (dir >= 0)
         close(dir);
     dir = -1;
@@ -428,6 +438,7 @@ enum {
     CLUB_PURSE = 0x2000c2,
     FERRY_STAMP = 0x2000c4, // c3 stays unknown to the prize reader
     HUNT_PURSE = 0x2000c6, // c5 stays unknown to the ticket reader
+    RIVAL_BOUTS = 0x2000c8, // c7 stays unknown to the hunt-book reader
     FINERY_WORN = 0x210001,
     AREA_FOLLOWED = 0x210002,
     SWEET_TILL = 0x210003,
@@ -505,7 +516,8 @@ static uint32_t crc(Buf *b) {
     X(FISH_PURSE, fishPay, 127)                                                                \
     X(CLUB_PURSE, clubPay, 127)                                                               \
     X(FERRY_STAMP, ferryWalk, 0xfff)                                                          \
-    X(HUNT_PURSE, huntPay, 511)
+    X(HUNT_PURSE, huntPay, 511)                                                               \
+    X(RIVAL_BOUTS, rival, RIVAL_BITS)
 #define ONE(n, m) +1
 #define PAIR(id, n, m) +2
 enum {
@@ -554,7 +566,7 @@ _Static_assert(CHAIR_BIT == 75 && OUT_BIT == 75 && SUPPER_BIT == 84,
 _Static_assert(NEWS_HISTORY + NEWS_WORDS <= FOLK_MET && EVERYBODY_HEARD + HEARD_WORDS <= 0x200048,
                "Do not run into the next set of story tags");
 _Static_assert(FERRY_WALK <= 0xfff, "Grow the travel stamp before changing the clock");
-_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < WATCH_CHARGE && WATCH_CHARGE < WHITE_TRIP && WHITE_TRIP < LAST_TRIP && LAST_TRIP < TRAVEL_GUIDE && TRAVEL_GUIDE < FRIEND_THREAD && FRIEND_THREAD < CART_BILL && CART_BILL < HOT_BOWL && HOT_BOWL < GATE_WHISTLE && GATE_WHISTLE < SUPPER_FLAG && SUPPER_FLAG < PARCEL_SLIP && PARCEL_SLIP < MOUSE_FERRY && MOUSE_FERRY < CARTS_THROUGH && CARTS_THROUGH < TWO_WINDOWS && TWO_WINDOWS < ROAD_CHART && ROAD_CHART < MENU_BACK && MENU_BACK < INN_REPAIR && INN_REPAIR < FISH_PURSE && FISH_PURSE < CLUB_PURSE && CLUB_PURSE < FERRY_STAMP && FERRY_STAMP < HUNT_PURSE && HUNT_PURSE < FINERY_WORN,
+_Static_assert(LAST_FOLK_MET + 2 * LAST_FOLK < REED_RECORD && SHUTTLE_BEST < DRAGON_STAY && DRAGON_STAY < DRAGON_ROOM && DRAGON_ROOM < NIGHT_DELIVERY && NIGHT_DELIVERY < RIVER_BOOK && RIVER_BOOK < WEST_WINDOW && WEST_WINDOW < WEST_YARD && WEST_YARD < FOX_THREAD && FOX_THREAD < THIRD_CUP && THIRD_CUP < HOUSE_LIGHTS && HOUSE_LIGHTS < LATER_XP && LATER_XP < WATER_SCHOOL && WATER_SCHOOL < TIME_HERE && TIME_HERE < TIME_ACTIVE && TIME_ACTIVE < SECOND_HAMMER && SECOND_HAMMER < SPARE_ROLL && SPARE_ROLL < FAIR_TICKET && FAIR_TICKET < LONG_TABLE && LONG_TABLE < FERRY_CHANNEL && FERRY_CHANNEL < GARDEN_MINUTE && GARDEN_MINUTE < SLIP_ROLL && SLIP_ROLL < SMALL_TRACK && SMALL_TRACK < PILOT_SLEEVE && PILOT_SLEEVE < PEAR_TABLE && PEAR_TABLE < OVEN_POST && OVEN_POST < COURIER_SCREEN && COURIER_SCREEN < KILN_BILL && KILN_BILL < WORKS_RECORD && WORKS_RECORD < ROYAL_ORDER && ROYAL_ORDER < NOTICE_THREAD && NOTICE_THREAD < WINTER_CHARGE && WINTER_CHARGE < WATCH_CHARGE && WATCH_CHARGE < WHITE_TRIP && WHITE_TRIP < LAST_TRIP && LAST_TRIP < TRAVEL_GUIDE && TRAVEL_GUIDE < FRIEND_THREAD && FRIEND_THREAD < CART_BILL && CART_BILL < HOT_BOWL && HOT_BOWL < GATE_WHISTLE && GATE_WHISTLE < SUPPER_FLAG && SUPPER_FLAG < PARCEL_SLIP && PARCEL_SLIP < MOUSE_FERRY && MOUSE_FERRY < CARTS_THROUGH && CARTS_THROUGH < TWO_WINDOWS && TWO_WINDOWS < ROAD_CHART && ROAD_CHART < MENU_BACK && MENU_BACK < INN_REPAIR && INN_REPAIR < FISH_PURSE && FISH_PURSE < CLUB_PURSE && CLUB_PURSE < FERRY_STAMP && FERRY_STAMP < HUNT_PURSE && HUNT_PURSE < RIVAL_BOUTS && RIVAL_BOUTS < FINERY_WORN,
                "Leave room for the 1.34 probe and the two courses");
 _Static_assert(FIRST_FOLK == 4 && MORE_FOLK == 4 && LAST_FOLK == 8,
                "Allocate a fresh pair of people ranges after 512");
@@ -2775,6 +2787,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
     return 1;
 }
 int load(int slot, Save *p) {
+    clearDesk();
     if ((unsigned)slot >= 3)
         return -1;
     Record r = {0};
@@ -2785,16 +2798,21 @@ int load(int slot, Save *p) {
 }
 // Every write of a slot adds one. Autosaves make it a rough clock.
 unsigned timesSaved(int slot) {
+    clearDesk();
     Record r = {0};
     return (unsigned)slot < 3 && accessSlot(slot, &r, false) > 0 ? r.rev : 0;
 }
-bool writeSave(int slot, const Save *p) {
+bool writeCopy(int slot, const Save *p) {
     Record r = {.p = *p};
     if ((unsigned)slot >= 3) {
         issue = CARD_STATE;
         return false;
     }
     return accessSlot(slot, &r, true) > 0;
+}
+bool writeSave(int slot, const Save *p) {
+    clearDesk();
+    return writeCopy(slot, p);
 }
 // An erased traveler is set aside under another name. Nothing on the title
 // page reads it as a live slot, and nothing deletes it until the player
@@ -2827,6 +2845,7 @@ static bool openSlot(int slot, Record a[2], const char *kind) {
     return true;
 }
 bool forgetSlot(int slot) {
+    clearDesk();
     issue = CARD_OK;
     if (dir < 0 || (unsigned)slot >= 3)
         return refused(CARD_IO);
@@ -2839,6 +2858,7 @@ bool forgetSlot(int slot) {
     return !fsync(dir) || lostCard(errno);
 }
 bool eraseSlot(int slot) {
+    clearDesk();
     Record a[2];
     // A bank from a newer game stays protected, here as everywhere else.
     if (!openSlot(slot, a, "save"))
@@ -2853,6 +2873,7 @@ bool eraseSlot(int slot) {
            renameBank(slot, best, "save", "erased") && (!fsync(dir) || lostCard(errno));
 }
 bool lostTraveler(int slot, Save *p) {
+    clearDesk();
     Record a[2];
     if (!openSlot(slot, a, "erased"))
         return false;
@@ -2863,6 +2884,7 @@ bool lostTraveler(int slot, Save *p) {
     return true;
 }
 bool restoreSlot(int slot) {
+    clearDesk();
     Record a[2];
     if (!openSlot(slot, a, "save"))
         return false;
@@ -2877,9 +2899,23 @@ bool restoreSlot(int slot) {
            (!fsync(dir) || lostCard(errno));
 }
 bool options(Settings *s, bool putIt) {
+    clearDesk();
+    // Until 1.107 everybody began at 480, and most never touched it. Full width is
+    // now the quicker one. Only leave 480 alone if it was asked for since. Nothing
+    // else writes the mark, so an older game can still read everybody else's.
     Record r = {.s = *s};
+#if !defined(DF_IOS_PORT)
+    enum { SOFTER = 2, FULL };
+    r.s.narrow = r.s.res == SOFTER;
+#endif
     int n = accessSlot(3, &r, putIt);
-    if (n > 0 && !putIt)
+    if (n > 0 && !putIt) {
         *s = r.s;
+#if !defined(DF_IOS_PORT)
+        // iOS has always used this field for scene quality. Keep every saved value.
+        if (s->res == SOFTER && !s->narrow)
+            s->res = FULL;
+#endif
+    }
     return n > 0;
 }

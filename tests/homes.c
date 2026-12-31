@@ -110,7 +110,7 @@ void homesWalk(void) {
     trailTo(-1, -5);
     // Three clocks with three opinions
     enterHouse(CLOCK_HOUSE, "clockHouse");
-    at(0, -.6f, COBB, "round one goes BACK", "askCobb");
+    at(0, -.6f, COBB, "round one goes back", "askCobb");
     at(-3.6f, -2.6f, KITTEN + CLOCK_HOUSE, "three o'clock", NULL);
     static const int turns[CLOCKS] = {2, 3, 3};
     for (int k = 0; k < CLOCKS; k++) {

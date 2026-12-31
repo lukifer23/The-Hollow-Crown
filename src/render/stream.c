@@ -593,6 +593,19 @@ void selectCountryPages(const Frustum *f) {
             ++stats.nearCells;
         }
     }
+    // How much detail a hill gets depends on where you stand, never on which
+    // way you were looking. Tiles behind you have to keep up as well.
+    for (int n = 0; n < SHEETS; n++) {
+        const Sheet *map = landscape + n;
+        for (int row = 0; row < map->side; row++)
+            for (int col = 0; col < map->side; col++) {
+                Distant *p = hills + pageIndex(map->left, map->bottom + row) + col;
+                float dx = centerX(map->left + col) - eye.x, dz = centerZ(map->bottom + row) - eye.z;
+                // A step nearer before it changes back, so nothing flickers on the line
+                const float off = sqrtf(dx * dx + dz * dz) / lensScale + (p->away ? 8 : 0);
+                p->away = (off > 158) + (off > 258);
+            }
+    }
     for (int n = 0; n < SHEETS; n++) {
         Panorama *v = vista + n;
         const Sheet *map = landscape + n;
@@ -612,9 +625,6 @@ void selectCountryPages(const Frustum *f) {
                 p->visible = r->buffer && far && inFrustum(f, &p->bounds);
                 float dx = centerX(map->left + col) - eye.x, dz = centerZ(map->bottom + row) - eye.z;
                 p->bare = dx * dx + dz * dz > 200 * 200 * lensScale * lensScale;
-                // A step nearer before it changes back, so nothing flickers on the line
-                const float off = sqrtf(dx * dx + dz * dz) / lensScale + (p->away ? 8 : 0);
-                p->away = (off > 158) + (off > 258);
                 stats.farCells += p->land || p->visible;
             }
         }
@@ -732,13 +742,25 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     selectCountryPages(f);
     cameraUniforms(world, FIELD);
     int first = stats.tris;
+#if defined(__APPLE__)
     for (int k = 0; k < SLOTS; k++) {
         Patch *p = cache + k;
-        if (!p->visible[1])
-            continue;
+        if (!p->visible[1]) continue;
         linkBuffer(p->buffer);
         closeTrees(p, f, s, c);
     }
+#else
+    for (int haze = 0; haze < 2; haze++) {
+        throughHaze(haze);
+        for (int k = 0; k < SLOTS; k++) {
+            Patch *p = cache + k;
+            if (!p->visible[1] || beforeHaze(&p->mesh.bounds[1]) == haze)
+                continue;
+            linkBuffer(p->buffer);
+            closeTrees(p, f, s, c);
+        }
+    }
+#endif
     stats.closeTris += stats.tris - first;
     first = stats.tris;
     for (int n = 0; n < SHEETS; n++)

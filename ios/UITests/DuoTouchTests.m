@@ -19,6 +19,8 @@
     BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testCradleHall) ||
+                 self.invocation.selector==@selector(testCallForTick) ||
+                 self.invocation.selector==@selector(testComingBack) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
                  self.invocation.selector==@selector(testRiverCompass) ||
@@ -360,6 +362,50 @@
         return attack;
     }
     return [self button:verb];
+}
+- (void)testComingBack {
+    [self tap:@"Continue"];
+    [self button:@"What was I doing?"];
+    [self capture:@"Returning to Owlhold"];
+    [self tap:@"What was I doing?"];
+    [self verifyPanel];
+    [self capture:@"The journey so far"];
+    [self tap:@"Help"];
+    [self tap:@"Step"];
+    [self tap:@"Notes"];
+    [self tap:@"Resume"];
+    [self button:@"Gear"];
+    XCTAssertFalse(self.game.buttons[@"crown.What was I doing?"].exists);
+    [self tap:@"Book"];
+    [self tap:@"Pack"];
+    [self button:@"Longwatch"];
+    [self verifyPanel];
+    [self capture:@"Carrying Longwatch"];
+    [self tap:@"Close"];
+    [self expectWeapon:@"Longwatch"];
+}
+- (void)testCallForTick {
+    [self tap:@"Continue"];
+    [self button:@"Call for Tick"];
+    [self capture:@"At the rail"];
+    [self tap:@"Call for Tick"];
+    [self button:@"Call Guard"];
+    [self capture:@"Calling Tick"];
+    // Use the live controls without a one-second existence wait before
+    // each move. The Captain keeps attacking while the test is looking.
+    for (NSString *move in @[@"Guard",@"Spark",@"Arrow",@"Cut"]) {
+        XCUIElement *call=self.game.buttons[[@"crown.Call " stringByAppendingString:move]];
+        NSDate *limit=[NSDate dateWithTimeIntervalSinceNow:1.5];
+        while ([call.value isEqual:@"Wait for Tick"] && limit.timeIntervalSinceNow>0)
+            [NSThread sleepForTimeInterval:.04];
+        [call tap];
+    }
+    XCTAssertFalse(self.game.buttons[@"crown.Draw"].exists);
+    XCTAssertFalse(self.game.buttons[@"crown.Gear"].exists);
+    [self capture:@"Tick takes a turn"];
+    [self button:@"Gear"];
+    [self button:@"Draw"];
+    XCTAssertFalse(self.game.buttons[@"crown.Call Guard"].exists);
 }
 - (void)testCradleHall {
     [self tap:@"Continue"];

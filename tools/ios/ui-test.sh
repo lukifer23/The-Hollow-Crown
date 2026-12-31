@@ -38,6 +38,8 @@ while read -r method; do
     case "$method" in
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
         testBellMaul)       visit=forge; routes=(treasures) ;;
+        testCallForTick)    visit=tick; routes=(oldfriend) ;;
+        testComingBack)     visit=lamp; routes=(onelamp) ;;
         testCradleHall)     visit=vault; routes=(start finish) ;;
         testMirrorLake)     visit=lake; routes=(playtime) ;;
         testTucksMirrors)   visit=mirrors; routes=(millrace) ;;
@@ -92,6 +94,9 @@ traces=$(mktemp -d "$IOS_ROOT/build/ios-frames.XXXXXX")
 find "$container/Library/Application Support/Dawnforge/UI-Tests" -maxdepth 2 -type f -name 'trace-*.csv' -exec cp '{}' "$traces/" \;
 echo "Frame traces in $traces"
 python3 tools/ios/feedback_report.py "$traces"
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testCallForTick"* ]]; then
+    python3 tools/ios/tick_report.py "$traces"
+fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testCradleHall"* ]]; then
     python3 tools/ios/vault_report.py "$traces"
 fi

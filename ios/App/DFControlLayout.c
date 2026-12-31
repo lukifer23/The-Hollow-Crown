@@ -224,6 +224,13 @@ DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expan
 
 void dfControlEquipment(DFControlPlan *plan,const DFPlayState *state,bool expanded) {
     DFControlFrame *at=plan->controls;
+    if (state->rail) {
+        // Tick makes the attacks. Every call is an immediate tap, whatever
+        // weapon the traveler brought into the training yard.
+        at[DFGear]=at[DFDraw]=at[DFItem]=at[DFFace]=(DFControlFrame){0};
+        at[DFBladeSlot]=at[DFBowSlot]=at[DFStaffSlot]=at[DFMaulSlot]=(DFControlFrame){0};
+        return;
+    }
     if (!state->maul) at[DFMaulSlot]=(DFControlFrame){0};
     if (expanded || !at[DFAttack].size) return;
     // Keep Draw separate. Releasing a held shot and firing successive

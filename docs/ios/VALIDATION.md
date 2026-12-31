@@ -1779,3 +1779,47 @@ The 1.106 baseline on the cover simulator ran 5,340 verified ticks in
 412 faced the keeper. Fight p95 was 1.329 ms for drawing and 0.520 ms on
 the simulator GPU. These are host timings. Several callbacks arrived
 after their target timestamp. Measure displayed frames on the phone.
+
+## Definitive Edition
+
+Integration baseline `844b890a` on 2026-12-31. The 345 campaign
+routes and checks passed, including migration. The first complete
+compact Metal replay passed 16,846 checkpoints in 7,286,798 game
+ticks across 181 journeys. The separate text audit found the flight
+instruction Hold Down in the sky. The touch version now uses Home.
+
+The signed iOS app's existing slot 1 generations 14 and 15 and slot 3
+generations 19 and 20 were read separately from a local backup.
+The 1.106 and 2.0 readers produced matching progress and identical
+fresh banks for each input. The [independent bank check](BUILD.md#check-a-local-traveler-backup)
+then read and rewrote all four on 2.0 with identical first and second
+exports. The Scout had three completed stories and three weapons.
+The host also wrote and read all four detail presets and checked the
+High default. These checks never write to the phone.
+
+The first compact run reported a Metal command buffer out of memory
+after 115 routes while Xcode built a simulator image. The same
+`smallcircus` route ran alone and then passed in the full replay
+without the concurrent build. That rules out an always-failing
+scene. The cause of the original error is unconfirmed.
+
+The Ultra replay at the cover aspect used a 1,017 × 699 offscreen
+target at 1.5 pixels per point, with 140 pixels kept clear on the
+left and 30 below. All 181 routes and the strict reach audit passed
+after the flight change. This covered 132,956 screens, 130 pages,
+1,418,276 displayed strings, 1,021,489 touch regions, 427,304 action
+probes including 9,044 holds, and 46 timed transitions. Peak Metal
+allocation was 134,416 KiB. The audit still reports 1,511 differences
+from pilot button sequences and ten releases at the end of fishing.
+These are review leads. A direct tap can take a different route from
+a scripted sequence. This run measures coverage and layout on the Mac.
+
+Two Release UIKit tests passed on the Duo simulator. In
+[testComingBack](gallery/README.md#longwatch-and-the-returning-traveler)
+a real onelamp traveler used the field recap, followed Help, Step
+and Notes and resumed with Longwatch still equipped. In
+[testCallForTick](gallery/README.md#calling-for-tick) the simulation
+accepted Guard, Spark, Arrow and Cut in order, took one feather
+and emitted four confirmation requests. The trace had 642 frames at
+the rail. Gear and Draw went away and returned after the bout.
+The simulator does not establish how the feedback feels in a hand.

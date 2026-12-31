@@ -1,7 +1,7 @@
 # Adding a journey relinks the three test drivers without invalidating
 # every object built with the compiler settings in tools/compile.mk.
 CHECKS := src/platform/replay.c tests/adventure.c tests/itinerary.c tests/region.c tests/return.c \
-    tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c \
+    tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/detours.c \
     tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c \
     tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c \
     tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c \
@@ -27,4 +27,4 @@ CHECKS := src/platform/replay.c tests/adventure.c tests/itinerary.c tests/region
     tests/tallrain.c tests/sundrift.c tests/trestle.c tests/farstep.c tests/sleeve.c tests/pear.c tests/ashbank.c tests/bellows.c tests/abbey.c tests/furnace.c tests/audience.c tests/palace.c tests/palacewalk.c tests/glove.c tests/white.c tests/practice.c tests/fieldcraft.c tests/watchwalk.c tests/wheelchecks.c tests/cratewalk.c tests/settingwalk.c tests/settingchecks.c tests/flockwalk.c tests/watchchecks.c tests/driverchecks.c tests/driverwalk.c tests/parcelwalk.c tests/parcelchecks.c tests/buttonchecks.c tests/buttonwalk.c tests/sitwalk.c tests/slatewalk.c tests/slatechecks.c tests/lamps.c tests/lampride.c tests/postwalk.c tests/letterwalk.c tests/postchecks.c tests/letterchecks.c tests/manners.c tests/money.c tests/cooking.c tests/tackle.c tests/show.c \
     tests/news.c tests/everybody.c tests/bustle.c tests/whatnext.c tests/isles.c \
     tests/hillside.c tests/housemate.c tests/trades.c tests/caravan.c tests/merchant.c \
-    tests/jobs.c
+    tests/jobs.c tests/ruins.c tests/milestones.c tests/voices.c tests/longwatch.c tests/rival.c tests/styles.c tests/livings.c

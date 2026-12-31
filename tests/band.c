@@ -102,7 +102,8 @@ void bandChecks(void) {
             bandInput(&t, START);
             assert(t.page == PLAY && !t.band.lesson && !tuneKnown(&t.p, k));
             bandTick(&t);
-            assert(t.page == PLAY && tellTune(&t, site));
+            // They've something else to say first. Then they'll ask again
+            assert(t.page == PLAY && !tellTune(&t, site) && tellTune(&t, site));
             t.page = PLAY;
             bandTick(&t);
             assert(t.page == BAND_PAGE);
@@ -121,6 +122,26 @@ void bandChecks(void) {
         t.page = PLAY;
         bandTick(&t);
         assert(t.page == PLAY);
+    }
+    // Orrin wants to teach a tune, and there's news for him. Somebody who
+    // can't play the tune still gets home.
+    for (int way = 0; way < 2; way++) {
+        static Game home;
+        init(&home);
+        home.p.flags = HEARD | ARMED | PRINTS | WOOD | OPEN | BOSS | HATCH;
+        home.p.band = BAND_MET;
+        home.p.tracked = way ? Q_LAMP : Q_BELL;
+        for (int asks = 0; asks <= way; asks++) {
+            assert(!(home.p.flags & PAID));
+            home.page = PLAY;
+            interact(&home, KEEPER);
+            assert(home.page == TALK);
+        }
+        assert(home.p.flags & PAID);
+        // And the tune's still there to be learned
+        for (int asks = 0; asks < 3 && !(home.band.lesson); asks++)
+            home.page = PLAY, interact(&home, KEEPER);
+        assert(home.band.lesson && !tuneKnown(&home.p, home.band.lesson - 1));
     }
     assert(instrumentsLent(&t.p) == INSTRUMENTS && bandSite(&t.p) == QUAVER && !sideDone(&t.p, SIDE_BAND));
     // Any tune you know, on anything you've got, sets everybody off

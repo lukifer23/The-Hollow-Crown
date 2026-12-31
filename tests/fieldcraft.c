@@ -205,7 +205,7 @@ static void throughTheSwing(void) {
     static Game t;
     int n = CRYPT_FOES;
     for (int mode = 0; mode < 3; ++mode)
-        for (int ticks = 1; ticks <= 20; ++ticks) {
+        for (int ticks = 1; ticks <= 30; ++ticks) {
             meeting(&t, n);
             fitted(&t, GLASS_WALKER);
             t.opt.mode = mode;
@@ -216,8 +216,10 @@ static void throughTheSwing(void) {
             e->chill = 100 + (ticks & 1);
             e->aim = PI;
             e->state = WARNING;
-            assert(glassCue(&t, n) == (ticks < EVADE_TICKS ? ROLL_ON_ICE : WAIT_FOR_ICE));
-            // An early roll is the control. It can miss the blow or
+            bool offered = ticks < EVADE_TICKS + ICE_LEAD;
+            assert(glassCue(&t, n) == (offered ? ROLL_ON_ICE : WAIT_FOR_ICE));
+            // Up to eight ticks too soon, the press waits for the swing. A
+            // roll before the label is the control. It can miss the blow or
             // take it, but can never earn the second step.
             for (int i = 1; i <= ticks; ++i) {
                 Cmd c = i == 1 ? (Cmd){.held = B, .hit = B, .z = 1} : (Cmd){0};
@@ -226,9 +228,9 @@ static void throughTheSwing(void) {
                 if (i < ticks)
                     assert(!t.fight.glide);
             }
-            if (!!t.fight.glide != (ticks < EVADE_TICKS))
+            if (!!t.fight.glide != offered)
                 fprintf(stderr,"Mode %d, roll %d, distance %.3f hp %d\n", mode,ticks,dist(t.p.x-e->x,t.p.z-e->z),t.p.hp);
-            assert(!!t.fight.glide == (ticks < EVADE_TICKS));
+            assert(!!t.fight.glide == offered);
         }
     meeting(&t, n);
     fitted(&t, GLASS_WALKER);

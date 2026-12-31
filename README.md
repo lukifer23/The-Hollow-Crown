@@ -16,9 +16,49 @@ The bellkeeper has been waiting his whole life for this morning. Ask him what wo
 |---|---|---|
 | ![A dragon and rider following a red kite above the mountains](docs/shots/crosswinds/aRedBow.jpg) | ![A clockwork fox on Bobbin’s workbench](docs/shots/pockets/restOfMe.png) | ![Rattlefin sweeps the boards in the drowned theater](docs/shots/footlights/aFanOfReeds.png) |
 
-Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The main stories have peaceful ways through. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
+Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, catch 20 kinds of fish, cook ten dinners or invest in eight businesses. The first story has two fights in it. After that you can finish the main story without beating anybody. If you like a fight, learn to catch a blow, train with the wardens and take a dragon into a squall.
 
 ## What's new
+
+**2.0 · The Hollow Crown, Definitive Edition.** The finished game. It’s the same file as 1.125, after two hours on a Tekko without a stop. [What had to be true](docs/DEFINITIVE.md) · [Release notes](docs/archive/releases/2.0.md)
+
+**1.125 · Release Candidate Three.** The picture doesn’t stop any more when you ask the way from right beside something. [Release notes](docs/archive/releases/1.125.md)
+
+**1.124 · Release Candidate Two.** Which fights you can’t skip, and what happens if you go back to the version before. [Release notes](docs/archive/releases/1.124.md)
+
+**1.123 · Release Candidate One.** A booklet to print, and it builds from a fresh copy. [Booklet](docs/manual/hollow-crown.pdf) · [Release notes](docs/archive/releases/1.123.md)
+
+**1.122 · The Player’s Perspective.** You stay in the picture when somebody’s right behind you, and ideas come sooner when a story ends. [Pictures](docs/gallery/perspective.md) · [Release notes](docs/archive/releases/1.122.md)
+
+**1.121 · The Long Road Home.** You can always finish the first story, and the needle goes round your pond. [Pictures](docs/gallery/roadhome.md) · [Release notes](docs/archive/releases/1.121.md)
+
+**1.120 · The Finished World on the Handheld.** A steadier view and quieter valleys. [Pictures](docs/gallery/longwalk.md) · [Release notes](docs/archive/releases/1.120.md)
+
+**1.119 · Everything Together.** Own the lot? Penny will bring your coins to you. [Pictures](docs/gallery/jarround.md) · [Release notes](docs/archive/releases/1.119.md)
+
+**1.118 · A Life Remembered.** After the ending, the book tells you what you did with your time. [Pictures](docs/gallery/mylife.md) · [Release notes](docs/archive/releases/1.118.md)
+
+**1.117 · The Veteran’s Road.** Captain Clack remembers how you fight, and she’s got out her best cap. Or stand at the rail and call it for a very small owl. [Pictures](docs/gallery/oldfriend.md) · [Release notes](docs/archive/releases/1.117.md)
+
+**1.116 · The Things of Legend.** Somebody once lit one lamp for a cart of children, and then stayed behind. Follow the torn page from Owlhold. [Pictures, with the ending](docs/gallery/longwatch.md) · [Release notes](docs/archive/releases/1.116.md)
+
+**1.115 · A Different Kind of Adventure.** Twelve jobs that ask for more than legs. Pack the right basket, don’t spill the jug, and find out who had the washing. [Pictures](docs/gallery/handswork.md) · [Release notes](docs/archive/releases/1.115.md)
+
+**1.114 · Every Voice Has a Home.** Cobb has three clocks and three opinions. Everybody sounds a bit more like themselves. [Release notes](docs/archive/releases/1.114.md)
+
+**1.113 · The Life Between the Roads.** Somebody’s left a hat on a hayrick. There’s more to stop for now, and somewhere to sit when it rains. [Pictures](docs/gallery/roadside.md) · [Release notes](docs/archive/releases/1.113.md)
+
+**1.112 · Stones That Remember.** Whose bed is that, under the palace? The old halls have things in them now, and you can see to the end. [Pictures](docs/gallery/stones.md) · [Release notes](docs/archive/releases/1.112.md)
+
+**1.111 · A Place Someone Lives.** Whose boots are those? You can tell now. Get to Brim’s early, before the bread boats go. [Pictures](docs/gallery/lived-in.md) · [Release notes](docs/archive/releases/1.111.md)
+
+**1.110 · A Second Pair of Eyes.** Walk into the Sugar Mouse. You’ll see Dilly before you see the back of your own head. [Before and after](docs/gallery/another-look.md) · [Release notes](docs/archive/releases/1.110.md)
+
+**1.109 · Finding the Way Home.** Been away? Press **Start** and then **R2**. It’s all there, and so is the note that got you into this. [Pictures](docs/gallery/wayhome.md) · [Release notes](docs/archive/releases/1.109.md)
+
+**1.108 · Keeping What Matters.** Keep walking. The game saves behind you now, and says so when it’s done. [How often it used to stop](docs/archive/releases/1.108.md#how-often-it-froze)
+
+**1.107 · The Engineer’s Review.** Same village, sharper and smoother. Stand at the market cross and count the window bars across the square. [Before and after](docs/gallery/steady.md) · [What we measured](docs/archive/releases/1.107.md)
 
 **1.106 · A Life Well Lived.** Talla will dig you a pond. The duck was already in it. [Fish at home](docs/gallery/pond.md) · [Send to Iris](docs/guide/caravan.md#iriss-basket) · [Release checks](docs/archive/releases/1.106.md)
 
@@ -164,7 +204,7 @@ Save format 29 reads earlier profiles. Before changing builds, back up the entir
 
 ## Engineering
 
-Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Linux, on ARMv7 and in headless controller tests. The Tekko renders the world at 480×360 by default with a 640×480 interface. [Measured performance](docs/PERFORMANCE.md) · [Earlier timings](docs/SPEED.md)
+Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Linux, on ARMv7 and in headless controller tests. The Tekko draws the world at its full 640×480. Narrower widths are under **3D width** in Settings. [Measured performance](docs/PERFORMANCE.md) · [Earlier timings](docs/SPEED.md)
 
 | I want to | Start here |
 |---|---|

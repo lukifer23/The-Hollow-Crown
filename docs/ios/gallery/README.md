@@ -705,3 +705,24 @@ the flues. In the vault, look below the bottom edges of the windows.
 The new [lighting test](../VALIDATION.md#the-abbey-works-and-palace)
 also exercises the furnace, the flooded store, the relay room and the
 walks above and below the Abbey.
+
+## Calling for Tick
+
+These are touch captures from the 2.0 campaign in the iPhone Duo
+simulator. The camera turns toward the ring on entry. Guard, Cut,
+Spark and Arrow occupy the combat positions. The header keeps the
+windup, remaining feathers and the move the Captain expects together.
+
+| At the rail | Watch the wing | After a counter |
+|---|---|---|
+| [![Call for Tick](sim-duo-at-the-rail.jpg)](sim-duo-at-the-rail.jpg) | [![The Captain winds up](sim-duo-calling-tick.jpg)](sim-duo-calling-tick.jpg) | [![Five feathers remaining](sim-duo-tick-takes-a-turn.jpg)](sim-duo-tick-takes-a-turn.jpg) |
+
+## Longwatch and the returning traveler
+
+The onelamp journey reached Owlhold with the sword and armor earned
+in the story. The simulator opened the save through Continue, used
+the field prompt to read the recap and opened Pack by touch.
+
+| Back in Owlhold | The recap | Pack |
+|---|---|---|
+| [![Owlhold with Longwatch](sim-duo-returning-to-owlhold.jpg)](sim-duo-returning-to-owlhold.jpg) | [![Recent progress](sim-duo-the-journey-so-far.jpg)](sim-duo-the-journey-so-far.jpg) | [![The Warden's plate](sim-duo-carrying-longwatch.jpg)](sim-duo-carrying-longwatch.jpg) |

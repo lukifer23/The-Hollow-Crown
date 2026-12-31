@@ -6,6 +6,20 @@
 
 | Where | What to look for |
 |---|---|
+| [The player’s perspective](gallery/perspective.md) | Back to back with Fathom, and what to do when a story ends. |
+| [The long road home](gallery/roadhome.md) | The needle goes round your pond, and Claude can be stroked at midnight. |
+| [A long walk](gallery/longwalk.md) | The view sees a wall coming, and a tune takes a rest. |
+| [Everything Together](gallery/jarround.md) | Penny has a job. |
+| [A Life Remembered](gallery/mylife.md) | The book has been paying attention. |
+| [For Old Friends](gallery/oldfriend.md) | The Captain’s best cap, and a very small owl. |
+| [Who Lit One Lamp?](gallery/longwatch.md) | A sword in a floor, and a very good owl. |
+| [Work for Your Hands and Your Head](gallery/handswork.md) | A jug that’s too full, and a lineman up a post. |
+| [Life Between the Roads](gallery/roadside.md) | A hat on a hayrick, and a cart short of a wheel. |
+| [Stones That Remember](gallery/stones.md) | A wall where there wasn’t one, and an engineer’s bed. |
+| [A Place Someone Lives](gallery/lived-in.md) | Five front doors, a newt in a nightcap and two girls with the same nose. |
+| [A Second Pair of Eyes](gallery/another-look.md) | Seven rooms before and after, seen past your own shoulder. |
+| [Finding the Way Home](gallery/wayhome.md) | The first words of the morning, and the note that says who asked. |
+| [The Engineer’s Review](gallery/steady.md) | The market cross at full width, and what Iris hung up in her wagon. |
 | [A Life Well Lived](gallery/pond.md) | A pond with a duck, a trout for lunch and a basket from Iris. |
 | [Treasures Worth Finding](gallery/number-nine.md) | A giant’s frying pan, a jar of star jam, four pairs of weapons and one more point of Defense. |
 | [Steel and Sorcery](gallery/steel.md) | Two sparks in the passage. Watch the last beat of a chilled swing, a counter and the end of the fight at four health. |

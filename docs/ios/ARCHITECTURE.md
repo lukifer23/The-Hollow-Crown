@@ -8,6 +8,15 @@ the Metal library, UIKit views, scene lifecycle and app sandbox. No SDL, OpenGL
 driver, emulator, second campaign implementation or network service runs in
 the app. The XcodeGen specification is `ios/project.yml`.
 
+The Apple targets build `ios/Rendering/DFRenderer.c` as the renderer
+entry point. The console renderer in `src/render/gpu.c` stays upstream.
+Both consume the shared world and scene builders. Apple uses the Metal
+pipelines for shadow ranges, haze, materials and display composition.
+The host builds the same Apple sources for these checks. `DF_IOS_PORT`
+keeps the four iOS detail presets independent of the legacy console
+resolution migration, including an untagged High setting from an older
+iOS build. Native campaign tests retain the console preference rules.
+
 ## Frame path
 
 1. `DFViewController` configures a landscape `CAMetalLayer`. Layout uses

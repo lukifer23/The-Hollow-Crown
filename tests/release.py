@@ -167,11 +167,12 @@ def run():
         raise ValueError("Release tests require Python assertions")
     os.environ.update(CHECK_SEED=str(seed), PYTHONUNBUFFERED="1", LP_NUM_THREADS="1", LOOK="60")
     separate = plan("desktop", "test", "emulate", "check-map", "check-presentation", "check-jerks",
-                    "check-flashes", "check-nosy", "check-mash", "check-battered", "package", "check-package")
+                    "check-flashes", "check-nosy", "check-mash", "check-lives", "check-lastfirst", "check-peace", "check-battered", "package", "check-package")
     scheduled = plan("check-release")
     compare(separate, scheduled, seed)
     check_runners(scheduled)
     required = Counter({cmd: n for cmd, n in scheduled.items() if measured(cmd)})
+    subprocess.run([sys.executable, "tests/firstbuild.py"], check=True)
     print("PASS Tekko release, one trace producer and one normal picture and motion pass", flush=True)
     if sys.argv[1:] == ["--plan"]:
         return 0

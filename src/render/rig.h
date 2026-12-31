@@ -90,6 +90,7 @@ void drawAntlers(const Joint *skull, int id, float t, float speed);
 void drawBlanket(const Joint *body, int id, float t);
 void drawRabbit(const Joint *pose, int id, float t);
 void drawBellwing(const Joint *pose, int id, float t);
+void wardenArmor(const Rig *r, float t); // See longwatch.c
 void hillSheep(V at, float angle, float t, float phase, float pace, float size, Point grade, int id,
                float pink, float forage);
 Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,
@@ -117,6 +118,8 @@ void hare(V origin, float angle, float time, float size, float phase, float hop,
 void restingFriend(V cushion, float angle, float t, float size, int kind, int worn);
 void rook(const Enemy *e, V pos, float time);
 void coach(const Enemy *e, V pos, float time);
+void owl(const Enemy *e, V pos, float time, float scale, int cap); // No cap below zero
+void bestCap(V at, V up, V side, V front, float size, int feathers);
 typedef struct {
     float yaw, lie, sit, look, awake, joy, stride, pace;
 } WolfPose;

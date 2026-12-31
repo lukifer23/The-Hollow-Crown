@@ -125,12 +125,9 @@ static void tools(const Game *g, const Save *p) {
 static void hitBreakdown(const Save *p) {
     int id = p->weapon, level = travelerLevel(p);
     label(269, 79, 1, GOLD, "%s", id ? gearName(p, id) : "First steps");
-    if (p->xp == MAX_XP)
-        label(269, 121, 0, TEAL, "%d XP   /   Full", MAX_XP);
-    else if (level == 1 + MAX_XP / XP_PER_LEVEL)
-        label(269, 121, 0, TEAL, "Last level   /   %d XP left", MAX_XP - p->xp);
-    else
-        label(269, 121, 0, TEAL, "%d XP to level %d", XP_PER_LEVEL - p->xp % XP_PER_LEVEL, level + 1);
+    char growth[72];
+    levelLine(p, growth, sizeof growth);
+    label(269, 121, 0, TEAL, "%s", growth);
     seam(153);
     if (!id) {
         label(269, 167, 0, CREAM, "Level %d", level);

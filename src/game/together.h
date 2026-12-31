@@ -23,7 +23,7 @@ extern const Trick petTricks[ALL_TRICKS];
 // None of this is saved
 typedef struct {
     int area;
-    float x, z, yaw, pace, gone; // Whoever's walking with you, and how far they've walked
+    float x, z, yaw, pace, phase; // Whoever's walking with you, and where their legs have got to
     float trail[STEPS_BEHIND][2];
     float wasX, wasZ;            // Where you were a moment ago, and how long you've been there
     int still;

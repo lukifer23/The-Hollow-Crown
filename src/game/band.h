@@ -23,6 +23,7 @@ typedef struct {
 typedef struct { // None of this is saved
     int lesson, at;    // Which tune somebody's teaching, from one, and how far along it you are
     int last[RIFF], kept; // The latest notes, newest at the end
+    int heard;         // Who's just told you theirs. Next time they'll talk about something else
     bool yours;        // Nobody's teaching. You just want to play something
     int note, ring;    // What to play, and how long its light stays on
     int dance, concert, tune; // Whoever's near, for a bit

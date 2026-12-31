@@ -160,7 +160,7 @@ const Spied spied[OUTINGS] = {
     [HAY_CART] = {"A cart full of hay", "Something tall and yellow, with two big wheels and two long ears.", "The donkey's called Buttons. She knows the way by heart, and lets somebody walk beside her so they won't get lost.", "Eight till six", WHITE_MILL},
     [GOOSE_SCHOOL] = {"Goose school", "Seven of them, in a line, and only one knows where they're going.", "Today's lesson was puddles. Yesterday's was puddles too. They're getting very good at puddles.", "In the morning", WHITE_MILL},
     [HAT_CHASE] = {"A hat, and its owner", "It's red, it's round, and it's always just a bit too far away.", "Every afternoon it's the same hat. You could almost think it enjoys it.", "One till five", ROWAN},
-    [LATE_STROLL] = {"Two old friends", "Four boots, side by side, when the lamps come on.", "They've walked here every evening for forty years. They still haven't finished the first conversation.", "Five till nine", FOREST_ROAD},
+    [LATE_STROLL] = {"Two old friends", "Four boots, side by side, when the lamps come on.", "They've walked here every evening since the lamps were new. They still haven't finished the first conversation.", "Five till nine", FOREST_ROAD},
     [WASHTUB] = {"A very small ship", "It ought to be full of socks, and it's floating.", "The captain says it's a ship until teatime. After that it has to go back to being a washtub.", "Nine till five", PADDLE_HOUSE},
     [SLEDGE_RUN] = {"A picnic on a sledge", "Two lines in the snow, and somebody small in front of them.", "There are nine sandwiches on that sledge. Eight are for the snowmen, just in case.", "Nine till four", YARA},
     [LANTERN_WALK] = {"The lantern walk", "Four little lights in the big dark wood, all in a row.", "They aren't scared of the dark. They bring the lanterns so that the dark won't be lonely.", "After seven at night", BINDERY},
@@ -188,10 +188,6 @@ int nextSpied(const Save *p) {
         found = k;
     }
     return found;
-}
-void openSpying(Game *g) {
-    g->folioView = LEAF_SPY;
-    g->sound = RUSTLE;
 }
 bool spyInput(Game *g, unsigned hit) {
     int k = g->spying;

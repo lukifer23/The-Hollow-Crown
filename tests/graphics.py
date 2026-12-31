@@ -3274,7 +3274,8 @@ least(fair,"tinSnowmen",(420,120,560,300),lambda r,g,b:max(r,g,b)<60,500) # Five
 least(fair,"lampsUpTheLane",(200,60,560,290),lambda r,g,b:r>120 and g<100 and b<90,400) # Somebody's coming
 least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:g>r+25 and g>b and g<130,9000)
 least(fair,"theGreatTree",(240,0,440,290),lambda r,g,b:max(r,g,b)>200,900) # Every light on it
-least(fair,"newCoatNewFriend",(200,200,440,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
+# Out of the door, with the shed close behind, the lens looks past their right side
+least(fair,"newCoatNewFriend",(40,260,200,400),lambda r,g,b:r>150 and g<70 and b<80,5000) # You made that
 assert ImageChops.difference(fair["fiveHoops"].crop((0,120,640,400)),fair["tinSnowmen"].crop((0,120,640,400))).getbbox()
 print("PASS a gate, five hoops, six lanterns, a very long supper and a red coat")
 pot = capture(("notAHouse","floatingTea","bigTeaLeaf","offComesTheCozy","itsATeapot","insideTheTeapot","ringsOfSteam","halfwayRock","mizzle","rumble","herdingClouds","sevenInTheFold","fiveLegs","notHereEither","starAtTheSpoon","numberFive"), width=high_width, route="build/flyingteapot.txt", index="build/flyingteapot-points.txt", verify=True)
@@ -5080,7 +5081,7 @@ def check_lamps(west, east, guests, trip):
     # Both saved signs show up on the actual roadside, with a clear
     # driver, traveler and doorway after stepping off or reloading.
     least(west, "byMarn", (224, 143, 334, 166), rose_floor, 860)
-    least(west, "hettiesTurn", (256, 157, 307, 189), garnet, 153)
+    least(west, "hettiesTurn", (308, 160, 342, 197), garnet, 153)
     least(west, "holdingLight", (251, 78, 374, 208), tin_light, 4400)
     least(west, "holdingLight", (140, 170, 181, 249), new_metal, 430)
     least(west, "glowHome", (181, 262, 330, 397), garnet, 7240)
@@ -5311,6 +5312,17 @@ supplies = capture(("crateByRoad firstString atThePress straightHome supperForSi
 school_boat = capture(("byTheFlag tinyChart lowSide readyToGo halfway twoOnShore littleHelp "
                        "cupAndRug secondCrossing theLongRug fivePlates picnic").split(),
                       route="build/plimsoll.txt", index="build/plimsoll-points.txt", width=low_width, verify=True)
+by_the_road = capture("halfARick roofAndBench noMortar seatForTwo".split(),
+                      route="build/wayside.txt", index="build/wayside-points.txt", width=low_width, verify=True)
+steady_hands = capture(("whichBasket thisBasket sockInATree goodBasket whoWasIt wrongThief nearlySpilled "
+                        "aSmallBell thereSheIs walkedHome levelRail leanedOnIt").split(),
+                       route="build/goodhands.txt", index="build/goodhands-points.txt", width=low_width, verify=True)
+two_dens = capture("anotherSlip captainsSlip secondDen upAPost sitDownCaptain".split(),
+                   route="build/captainsround.txt", index="build/captainsround-points.txt", width=low_width, verify=True)
+one_lamp = capture("fromThisSide standingThere lampFirst wardensPlate plateBehind twoHandles".split(),
+                   route="build/onelamp.txt", index="build/onelamp-points.txt", width=low_width, verify=True)
+best_cap = capture("bestCap firstFeather oneBadTurn holdOn sheBows tickOnHerStool saucepanLid tickHoldsOn giltFeather".split(),
+                   route="build/oldfriend.txt", index="build/oldfriend-points.txt", width=low_width, verify=True)
 in_rain = capture(("bankWide", "bankClose", "riverDrop", "wetFlag", "fullCup", "rainBoat"),
                   route="build/cloudcup.txt", index="build/cloudcup-points.txt", width=low_width, verify=True)
 under_roof = capture(("coldSupper byTheThumb scarletArch goldThread cutMap threeNotches byTheWall woodenRack "

@@ -76,7 +76,7 @@ static const char *purl(Game *g) {
     g->sound = CHIME;
     if (g->p.visits & WOOL_WOUND)
         return "The big chimney by the forge has a bobble hat now. It's stopped coughing! The little ones all want one. I shall need more wool, and no more visitors' feet.";
-    return "I'm Purl. I knit hats for chimneys, so they don't catch cold. But I've lost the END of my wool! It starts at the armchair. Follow it for me, would you?";
+    return "Eleven, twelve... bother. Chimneys do catch cold, you know, so I knit them hats. Only I've lost the end of my wool. It starts at the armchair. Would you?";
 }
 static const char *woolStop(Game *g, int k) {
     static const char *const found[WOOL_STOPS] = {"Under the armchair, twice round the leg, and off towards the tall clock. There's a cushion with teeth marks in it.",
@@ -131,7 +131,7 @@ static const char *suds(Game *g) {
     g->sound = CHIME;
     if (g->p.visits & BUBBLES_DONE)
         return "They're not really gone, you know. When you pop one, a very small bit of somebody's bath goes 'wheee.' Have another go! Blow the big pipe.";
-    return "I'm Suds! This is the bubble house. Blow the big pipe and seven come out. Pop all seven, just by walking into them, and I'll give you the prize!";
+    return "Blow the big pipe and seven bubbles come out. Walk into all seven and there's a prize. I did it once, and I've been slippery ever since.";
 }
 static void bubbleTick(Game *g) {
     static const int tone[BUBBLES] = {TONE_LOW, TONE_MIDDLE, TONE_LOW, TONE_MIDDLE, TONE_HIGH, TONE_HIGH, TONE_TOP};
@@ -195,7 +195,7 @@ static const char *lull(Game *g) {
         return work->neighbor;
     if (g->p.visits & NEWTS_TUCKED)
         return "All three, fast asleep. Listen. That small one's snoring in tune. Old Moss says you walk like a leaf. He doesn't say that about everybody.";
-    return "Shh! I'm Lull. Three newts to tuck in, one blanket each. Old Moss opens ONE EYE now and then. When he looks, stand still! When he snores, tiptoe.";
+    return "Shh. Three newts, three blankets. Tuck them in for me. Old Moss opens an eye now and then. When he looks, stand still. When he snores, tiptoe.";
 }
 static const char *blankets(Game *g) {
     g->sound = RUSTLE;
@@ -248,7 +248,7 @@ static const char *mumble(Game *g) {
     g->sound = CHIME;
     if (g->p.visits & BOOKS_SORTED)
         return "They tell it properly now. In the right order it's a story about a moon who goes out for a walk. The last page is just a big yawn. Oh. Excuse me.";
-    return "I'm Mumble. Five books that talk in their sleep! They only make sense in order. Thin moon on the left, and fatter and fatter, to the full moon on the right.";
+    return "They talk in their sleep, these five. It's nonsense unless they're in order. Thin moon on the left, then fatter and fatter, to the full moon on the right.";
 }
 static const char *swapBooks(Game *g, int k) {
     Call *c = &g->call;
@@ -283,7 +283,7 @@ static const char *dab(Game *g) {
     g->sound = CHIME;
     if (g->p.visits & PORTRAIT_DONE)
         return "It's the best thing on the wall! People stop and look up at the window. One of them waved. Stand on the cross if you'd like another. I've plenty of blue.";
-    return "A person! With a FACE! I'm Dab. I've only had a bowl of pears to paint for years. Stand on the cross for me, and don't move. Not even your nose.";
+    return "You've got a face! I've had nothing but a bowl of pears to paint for years. Would you stand on the cross for me? Don't move. Not even your nose.";
 }
 static const char *pose(Game *g) {
     g->call.clock = 1;
@@ -342,7 +342,7 @@ static const char *ratchet(Game *g) {
     g->sound = CHIME;
     if (g->p.visits & TOYS_MET)
         return "They've not stopped talking since! The snail does most of it, and it takes him ages. The mouse finishes his sentences.";
-    return "I'm Ratchet. These three are friends, and they want to meet at the BELL, all together! But the snail's slow, and the mouse is quick. Who should go first?";
+    return "They're friends, these three. They'd like to reach the bell all together, just once. But the snail's slow, and the mouse is quick. Who should go first?";
 }
 static const char *windUp(Game *g, int k) {
     static const char *const names[TOYS] = {"The snail sets off. He's thinking about it", "The duck sets off. Clack, clack, clack", "The mouse sets off. Zip!"};

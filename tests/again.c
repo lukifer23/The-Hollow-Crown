@@ -287,7 +287,10 @@ static void packing(void) {
                 // even in the spare roll, belong to the first traveler.
                 old.weapon = MAUL;
                 old.maul = 1;
-                old.arms = 255 | 15 * ARM_READY;
+                old.arms = 255 | 14 * ARM_READY | OWL_CARVED * LAMP_STEP | LONG_READY;
+                old.outfit = WARDEN_PLATE;
+                old.knock |= ENTERED_BOUGH, old.hold = HOLD_BITS, old.march = MARCH_BITS, old.marchSites = MARCH_SIGHTS;
+                old.choir = MET_WARDEN * 2 - 1, old.crypt = READ_WARNING | ENTERED_CRYPT;
                 old.oddities = ODD_BITS;
                 old.xp = 12852;
                 old.crafting = 75;
@@ -297,6 +300,7 @@ static void packing(void) {
             }
             Save was = old, now = dawnAgain(&old, keep), disk;
             assert(!panInHand(&now) && !now.arms && !now.oddities && !now.pot && !now.spare);
+            assert(!ownsLongwatch(&now) && canWear(&now, WARDEN_PLATE) == (keep == WOODEN_SPOON)); // The plate comes along. The sword is still down there
             assert(now.guideChoice == old.guideChoice);
             assert(!now.palace && !now.watchfire && !now.whiteTrip && !now.lastTrip);
             assert(!now.postscript && !now.turn && !now.roadLamps);
@@ -336,6 +340,24 @@ static void packing(void) {
         p = on;
     }
     puts("PASS what comes along, what stays behind, and twelve times round");
+}
+// Each souvenir has one person who knows it, and nobody mentions the others.
+static void keptThings(void) {
+    static const struct { int site; const char *ask; } who[SOUVENIRS] = {
+        {TUCK, "spoon"}, {QUILL, "boat"}, {MARRAM, "button"}, {NOD, "chair?"}};
+    for (int keep = -1; keep < SOUVENIRS; ++keep)
+        for (int person = 0; person < SOUVENIRS; ++person) {
+            static Game v;
+            Save old = done(keep & 1), p = keep < 0 ? (Save){.z = -27, .hp = 100, .tea = 2} : dawnAgain(&old, keep);
+            memset(&v, 0, sizeof v);
+            v.p = p;
+            v.dialog = who[person].site;
+            int found = 0;
+            for (int row = 0; row < questionCount(&v); ++row)
+                found += strstr(questionAt(&v, row).question, who[person].ask) != NULL;
+            assert(found == (keep == person));
+        }
+    puts("PASS a spoon, a boat, a button and a chair, each known by whoever made it");
 }
 static void oddRecords(void) {
     Save p = dawnAgain(&(Save){.table = TABLE_BITS & ~RETURNED_HOURS, .hp = 100}, 0), q;
@@ -428,6 +450,7 @@ static void eightLights(void) {
 }
 void dawnChecks(void) {
     packing();
+    keptThings();
     oddRecords();
     eightLights();
 }

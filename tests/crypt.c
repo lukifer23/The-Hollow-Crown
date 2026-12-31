@@ -11,7 +11,7 @@ static const Save byTheLamp = {.hp = 100, .area = CRYPT, .z = -18, .knock = ENTE
                            .crypt = READ_WARNING | ENTERED_CRYPT, .flags = ARMED, .weapon = SWORD};
 
 // What a careful player does. Wait for the shield to drop, guard late, hit often.
-static Cmd duel(int n, bool patient) {
+Cmd duel(int n, bool patient) {
     const Enemy *e = g.enemy + n, *near = e;
     for (int k = CRYPT_FOES; k < ENCOUNTERS; k++)
         if (hostile(&g, k) && g.enemy[k].wind && (near == e ? !e->wind : g.enemy[k].wind < near->wind) &&

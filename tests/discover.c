@@ -646,6 +646,8 @@ void boardChecks(void) {
                 p.heard[2] = ((1u << (OUTING + 1)) - 1) << (OUT_BIT - 64), p.skyful = DREW_US;
             if (k == SIDE_ORDERS)
                 p.parcels = BOTH_LABELS | NEW_PLATE | BOTH_FITTED | TRADE_SENT;
+            if (k == SIDE_LAMP)
+                p.arms |= OWL_CARVED * LAMP_STEP;
             assert(sideDone(&p, k) && !sideOpen(&p, k));
             switch (k) {
             case SIDE_INN:
@@ -768,6 +770,9 @@ void boardChecks(void) {
                 p.isles = LOOKED_UP * 2 - 1, p.teapot = FIFTH_UP * 2 - 1, p.wave = (SAW_HIGH_TIDE * 2 - 1) | FOUND_SIXTH | SIXTH_UP, p.playtime = (IN_LINE * 2 - 1) | FOUND_SEVENTH | SEVENTH_UP;
                 p.topsy = (SAW_TOPSIDE * 2 - 1) | FOUND_EIGHTH | EIGHTH_UP, p.um = (SAW_CUPBOARD * 2 - 1) | FOUND_NINTH | NINTH_UP, p.skyful = ASKED_SKY | ALL_INVITED | SAW_DARK | HID_WELL | COUNTED_TEN | DREW_US;
                 packUs(&p, (const signed char[US_STARS]){21, 11, 22, 24, 15, 25, 45, 41, 31}, 14);
+                break;
+            case SIDE_LAMP:
+                p.arms &= ~(unsigned)LAMP_RECORD;
                 break;
             case SIDE_ORDERS:
                 p.parcels &= ~TRADE_SENT;
@@ -992,7 +997,146 @@ void waybellChecks(void) {
     printf("PASS %d journeys by bell, and every one lands somewhere quiet\n", trips);
 }
 // Finished or not, every side adventure is in the quest list, with a way there.
+// The words at the bottom stay for as long as somebody needs them, and go when
+// they've been taken up. They never speak over a prompt, and an Explorer is left alone.
+static void stand(Game *g, int seconds) {
+    for (int i = 0; i < seconds * 60; i++) {
+        step(g, (Cmd){0});
+    }
+}
+static bool says(const Game *g, const char *part) {
+    const char *words = welcomeWords(g);
+    return words && strstr(words, part);
+}
+// With their back to somebody who never moves, like Fathom, or to anything as
+// low, a traveler used to vanish. The lens stopped at
+// whatever it was, right inside the traveler's own head.
+static void backToBack(void) {
+    static Game g;
+    init(&g);
+    int stood = 0, inside = 0;
+    for (int i = 0; i < SITES; i++) {
+        if (!outside(sites[i].area))
+            continue;
+        resume(&g, (Save){.hp = 100, .area = sites[i].area, .flags = ARMED, .clock = 30000 % DAY_TICKS});
+        Site s = liveSite(&g, i);
+        if (s.area != g.p.area || !siteStands(&g, i))
+            continue;
+        for (int side = 0; side < 8; side++) {
+            float a = side * PI / 4, d = .2f;
+            while (d < 1.3f && solid(s.area, s.x + sinf(a) * d, s.z + cosf(a) * d, .32f))
+                d += .02f; // Right up against them
+            float x = s.x + sinf(a) * d, z = s.z + cosf(a) * d;
+            // Only somebody. A wall or a roof behind them is a different matter
+            bool open = d < 1.3f;
+            for (float k = 0; k < 4.6f && open; k += .2f)
+                open = !cameraBlocked(s.area, x - sinf(a) * k, z - cosf(a) * k, 1.96f) && !cameraBlocked(s.area, x - sinf(a) * k, z - cosf(a) * k, 2.4f) &&
+                       fabsf(surface(s.area, x - sinf(a) * k, z - cosf(a) * k) - surface(s.area, x, z)) < .4f;
+            if (!open)
+                continue;
+            g.p.x = x, g.p.z = z, g.p.yaw = a;
+            updateCamera(&g, true);
+            stood++;
+            if (g.view.arm < 1.2f)
+                inside++, fprintf(stderr, "%s: %.2f from the lens at %.2f %.2f\n", sites[i].name, g.view.arm, x, z);
+        }
+    }
+    assert(stood > 100 && !inside);
+    printf("PASS back to back with whoever or whatever is there in %d places, and the traveler's always in the picture\n", stood);
+}
+static void firstWords(void) {
+    static Game g;
+    init(&g);
+    resume(&g, (Save){.z = -27, .hp = 100, .tea = 2});
+    g.opt.guide = 1;
+    stand(&g, 60); // A slow reader
+    assert(says(&g, "Left stick"));
+    g.p.travels[LEDGER_WALKED] = 9;
+    stand(&g, 300);
+    assert(says(&g, "Start   Ideas"));
+    step(&g, (Cmd){.hit = START});
+    assert(g.page == PAUSE);
+    step(&g, (Cmd){.hit = B});
+    assert(g.page == PLAY && !welcomeWords(&g));
+
+    // Back after a while. It waits for "Welcome back" to go, then has its turn
+    Save old = {.z = -27, .hp = 100, .flags = ARMED};
+    resume(&g, old);
+    comeBack(&g);
+    note(&g, "Welcome back");
+    assert(!welcomeWords(&g));
+    while (g.notice)
+        stand(&g, 1);
+    assert(says(&g, "What was I doing"));
+    Game away = g;
+    step(&away, (Cmd){.hit = START});
+    step(&away, (Cmd){.hit = SHOT});
+    assert(away.page == MY_TRIP && !away.welcome.back);
+    stand(&g, 12);
+    assert(!welcomeWords(&g));
+
+    // Three quiet minutes, one offer, then ten more
+    // before another. If a neighbor walks up in the meantime their prompt goes first.
+    resume(&g, old);
+    int first = 0, last = 0, shown = 0;
+    for (int t = 1; t < 770; t++) {
+        stand(&g, 1);
+        if (says(&g, "Not sure")) {
+            first = first ? first : t;
+            last = t;
+            shown++;
+        }
+    }
+    assert(first >= 178 && first <= 182 && shown >= 9 && last - first <= 11);
+    g.p.xp++; // Something happened
+    step(&g, (Cmd){0});
+    stand(&g, 170);
+    assert(!welcomeWords(&g));
+    g.p.guideChoice = GUIDE_EXPLORER;
+    stand(&g, 900);
+    assert(!welcomeWords(&g));
+
+    // A story has just ended and its arrow's gone, so ask sooner. Only once for each one
+    resume(&g, old);
+    g.p.flags |= BEACON;
+    g.p.tracked = Q_LAMP;
+    assert(completed(&g.p, Q_LAMP));
+    for (int time = 0; time < 2; time++) {
+        first = 0;
+        for (int t = 1; t < 200 && !first; t++) {
+            stand(&g, 1);
+            first = says(&g, "Not sure") ? t : 0;
+        }
+        assert(time ? first >= 178 && first <= 182 : first >= 38 && first <= 42);
+        g.p.xp++;
+        step(&g, (Cmd){0});
+        assert(!welcomeWords(&g));
+    }
+    puts("PASS first words wait to be read, and the offer comes once in a quiet spell");
+}
+// The note a story began with is signed, so the page can say who asked
+static void whoAsked(void) {
+    static Game g;
+    init(&g);
+    int signedNotes = 0;
+    for (int q = 0; q < QUEST_COUNT; q++) {
+        const char *paper = leadText(q);
+        assert(!paper || strstr(paper, "   - "));
+        signedNotes += !!paper;
+    }
+    assert(signedNotes == QUEST_COUNT - 15);
+    Save p = {.z = -31.5f, .hp = 100, .tracked = Q_SHEEP};
+    resume(&g, p);
+    TripNote n;
+    tripNote(&g, true, &n);
+    assert(n.began == leadText(Q_SHEEP) && strstr(n.began, "- Len"));
+    tripNote(&g, false, &n);
+    assert(!n.began || strcmp(n.began, n.body)); // Never the same words twice
+}
 void asideChecks(void) {
+    firstWords();
+    backToBack();
+    whoAsked();
     Save p = everywhere;
     p.company = 0;
     p.court = 0;
@@ -1011,7 +1155,7 @@ void asideChecks(void) {
         assert(sideNotice(k) && sideOpen(&g.p, k) != sideDone(&g.p, k) && (sideDone(&g.p, k) || !done));
         open += sideOpen(&g.p, k), done += sideDone(&g.p, k);
     }
-    assert(open == 4 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 7); // No labels yet. The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
+    assert(open == 5 && open + done == g.index.totals[LIST_ASIDE] && done == SIDE_NOTICES - 8); // The torn page is still in the log. No labels yet. The little lights haven't begun, there's nobody to walk with, and nobody's been asked about the sky
     int area = sideArea(&g.p, g.index.ids[0] - QUEST_COUNT);
     press(X);
     assert(g.page == PLAY && areaPin(&g) == area);
@@ -1021,26 +1165,27 @@ void lateWorkChecks(void) {
     static const int sets[] = {CAT_SUPPER, FUNNY_GOURDS, PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
     Save p = everywhere;
     bool seen[JOB_END] = {0};
-    int late = 0, newest = 0, village = 0;
+    int late = 0, newest = 0, village = 0, asks = 0;
     for (int day = 0; day < 60; day++) {
         p.sunrises = day;
         for (int slot = 0; slot < ESCORT; slot++) {
             int id = offeredJob(&p, slot);
             assert(id && jobOpen(&p, id));
             seen[id] = true;
-            late += id >= PIES_TONIGHT;
-            newest += id >= TABLE_FLOWERS;
+            asks += !!commissionAt(id);
+            late += id >= PIES_TONIGHT && !commissionAt(id);
+            newest += id >= TABLE_FLOWERS && !commissionAt(id);
             village += id < PIES_TONIGHT;
         }
     }
     // Two slips in three are from the new places, and everybody's turn comes.
-    assert(late == 120 && village == 60 && newest >= 60);
+    assert(late == 120 && village + asks == 60 && asks == 30 && newest >= 60);
     for (int i = 0; i < COUNT(sets); i++)
         for (int slot = 0; slot < ESCORT; slot++)
             assert(seen[sets[i] + slot]);
     for (int id = 1; id <= ESCORT * JOB_POOL; id++)
         assert(seen[id]);
-    printf("PASS late work, %d slips from new places and %d from the village in 60 days\n", late, village);
+    printf("PASS late work, %d slips from new places, %d from the village and %d that ask for more in 60 days\n", late, village, asks);
 }
 
 void fineryChecks(void) {

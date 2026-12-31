@@ -79,16 +79,23 @@ static void accounts(const Game *g) {
             done += !!delivered(p, i);
         }
         label(55, 320, 0, TEAL, "%d / 5 stops visited     %d / 5 orders filled", open, done);
-        label(55, 352, 0, CREAM, "%s",
-              done == RUNS  ? "Every stop supplied. Thank you!    - Iris"
+        int jars, coins;
+        jars = otherJars(p, &coins);
+        if (p->dispatch & PENNY_ROUND)
+            label(55, 352, 0, CREAM, "Penny's basket   /   %d more from %d jars", coins, jars);
+        else
+            label(55, 352, 0, CREAM, "%s",
+              roundOffered(p) ? "Penny wants a job. Iris has written it all down."
+              : done == RUNS  ? "Every stop supplied. Thank you!    - Iris"
               : done < open ? "Supply a stop to change its terms."
                             : "Visit a new stop to open its order.");
     }
     if (g->notice)
-        inks(376, g->msg);
+        inks(380, g->msg);
     const char *buttons = g->deskBook.copy ? "X  Find Iris       B  Pack"
                           : k == 0         ? "X  Read offer      B  Close"
                           : k < RUNS       ? "A  Collect     X  Read offer     B  Close"
+                          : roundOffered(p) ? "A  Collect     X  Read offer     B  Close"
                                            : "A  Collect      B  Close";
     label(-320, 417, 0, GOLD, "%s", buttons);
 }
@@ -160,6 +167,19 @@ static void slip(const Game *g) {
         if (!lineVisited(p, row))
             extra = "Free rides after your first visit";
         yes = "Invest";
+    } else if (mode == HIRE_ROUND) {
+        int coins, jars = otherJars(p, &coins);
+        label(56, 106, 0, TEAL, "Iris proposes    /    Penny's round");
+        paragraph("Penny goes out walking every night. She could take a basket, stop at all your shops and bring the coins "
+                  "back here. She's very careful. She only eats pencils.",
+                  56, 146, 527, CREAM);
+        if (p->gold < ROUND_PRICE)
+            label(56, 250, 0, GOLD, "Costs %d     /     Short by %d", ROUND_PRICE, ROUND_PRICE - p->gold);
+        else
+            label(56, 250, 0, GOLD, "Pay %d once     /     %d coins left", ROUND_PRICE, p->gold - ROUND_PRICE);
+        label(56, 281, 0, CREAM, "%d jars    /    %d coins in them now", jars, coins);
+        label(56, 312, 0, TEAL, "It won't earn you any more. It saves you the walk.");
+        yes = "Pay";
     } else if (mode == BUY_GOODS) {
         const Item *good = item(c->offer.item);
         label(56, 110, 0, TEAL, "One order from %s", c->road);

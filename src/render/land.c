@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "joinery.h"
 #include "wildflowers.h"
 #include <assert.h>
 #include <stdlib.h>
@@ -827,6 +828,7 @@ void room(int a) {
         depths(a);
     else
         shelter(a);
+    leftBehind(a); // Before the light, so that it falls on these too
     if (inCitadel(a) || inSkyworks(a) || a == UNDERFAIR)
         lastShift(a, first);
 }

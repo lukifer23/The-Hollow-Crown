@@ -57,18 +57,17 @@ static void pendant(const Face *f,float u,float y,Color glow) {
     dfInteriorFixture(p.x+.22f*f->nx,y,p.z+.22f*f->nz,8.12f,glow,1.64f,.77f);
 }
 
-void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,int bays,unsigned stone) {
+void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,int bays,unsigned stone,unsigned doors) {
     Face f={x,z,nx,nz};
     bool court=area==WINTER_COURT || area==WINTER_TABLE;
     float floor=area==WINTER_TABLE ? -7.f : 0.f;
     float step=2*span/bays;
-    // The shared slab and the upper ends of the piers begin halfway
-    // up the elevation. Carry them down to the lower hall, including
-    // the seven metres below the open centre of the speaking ring.
+    // The common wall reaches ground level. Continue below the
+    // speaking ring and leave the same doors clear as the upper piers.
     int first=nv;
-    facing(&f,0,floor-.09f,.003f,span,top*.5f-floor+.10f,stone);
-    if (floor<0.f) facing(&f,0,-.02f,.043f,span,.167f,0x594860);
+    if (floor<0.f) facing(&f,0,floor-.09f,.003f,span,-floor+.10f,stone);
     for (int i=1;i<bays;i++) {
+        if (doors & (1u<<i)) continue;
         float u=i*step-span;
         slab(&f,u,floor,.211f,.209f,top*.5f-floor,.225f,0x52435d);
         slab(&f,u,0,.232f,.316f,.378f,.256f,0x41364e);
@@ -89,7 +88,7 @@ void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,in
         lozenge(&f,u,1.506f,.056f,.309f,.355f,0xb58257);
         lozenge(&f,u,1.506f,.063f,.244f,.281f,court ? 0x416281 : 0x482f45);
         lozenge(&f,u,1.506f,.07f,.086f,.172f,0xf2c682);
-        if (i) {
+        if (i && !(doors & (1u<<i))) {
             float at=u-step*.5f;
             band(&f,at,.508f,.504f,.291f,.074f,.047f,0xad6441,0xf4b661);
             facing(&f,at,.627f,.447f,.031f,1.392f,0xad7152);
@@ -100,6 +99,7 @@ void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,in
     // Keep the glow above eye height on each walkable floor.
     float lamp=area==WINTER_COURT ? 3.27f : area==WINTER_TABLE ? 2.64f : 2.83f;
     for (int i=1;i<bays;i++) {
+        if (doors & (1u<<i)) continue;
         if (i!=1 && i!=bays-1 && !(court && (i==3 || i==4))) continue;
         pendant(&f,i*step-span,lamp,area==LOWER_GEAR ? 0xffb251 : 0xffd690);
     }

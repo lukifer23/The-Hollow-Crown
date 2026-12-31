@@ -58,6 +58,10 @@ pins = {
     "innkeys": [("blueArrival", 0, "Bellwater Falls"), ("backWithBoth", 0, "Hares' Turn")],
     # The flag from the path, then the rope, button and spray in motion.
     "plimsoll": [("byTheFlag", 0, "Hearthvale"), ("halfway", 0, "Hearthvale")],
+    "wayside": [("halfARick", 0, "Hearthvale"), ("roofAndBench", 0, "Hearthvale")],
+    "goodhands": [("nearlySpilled", 0, "Hearthvale"), ("levelRail", 0, "Hearthvale")],
+    "onelamp": [("standingThere", 0, "The Low Crypt"), ("twoHandles", -4, "Owlhold")],
+    "oldfriend": [("tickOnHerStool", 0, "The High Watch"), ("giltFeather", 0, "The High Watch")],
     "cloudcup": [("riverDrop", 0, "Hearthvale"), ("rainBoat", 0, "Hearthvale")],
     # The camera used to cut the wash in half at the hot stone.
     "treasures": [("hotPan", -2, "Emberfall")],

@@ -29,16 +29,31 @@ int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
-    bool forge=!strcmp(argv[1],"forge");
+    bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
+    bool lamp=!strcmp(argv[1],"lamp");
     int site=!strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
              !strcmp(argv[1],"glass") ? COPY_BELL : -1;
-    if ((!post && !vault && !lake && !mirrors && !forge && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!post && !vault && !lake && !mirrors && !forge && !tick && !lamp && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
     while (readCommand(commands,&c)) {
+        // Use a quiet moment after the lamp story. The recap prompt
+        // waits for an unoccupied spot in the play HUD.
+        if (lamp && game.page==PLAY && game.p.outfit==WARDEN_PLATE &&
+            holdsLongwatch(&game.p) && game.target<0) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
+        // The traveler has beaten the Captain on foot and met Tick.
+        if (tick && game.page==PLAY && game.target==ENSIGN_TICK &&
+            (game.p.rival&(TICK_READ|HELD_FLOOR))==(TICK_READ|HELD_FLOOR) &&
+            !game.bout.running && (c.hit&A)) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
         // Stop at the rock by the river on the first Number Nine trail.
         // The recorded player has already bought and equipped Talla's maul.
         if (forge && game.page==PLAY && game.p.maul && game.p.weapon==MAUL &&

@@ -10,6 +10,25 @@ void impact(Game *g, float x, float z, float height, Color color, int strength) 
     f->spark = (f->spark + 1) % IMPACTS;
 }
 
+// Whoever's straight ahead, for a shot over open country. The turning help
+// has already lined them up. Without this the arrow sloped to the ground at
+// the end of its reach, and somebody standing in a dip was never hit.
+static const Enemy *aheadOf(const Game *g, const Missile *b) {
+    const Enemy *best = NULL;
+    float nearest = b->left;
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
+        const Enemy *e = g->enemy + j;
+        float x = e->x - b->x, z = e->z - b->z, along = x * b->dx + z * b->dz;
+        if (!hostile(g, j) || along <= .5f || along > nearest ||
+            fabsf(x * b->dz - z * b->dx) > species[encounters[j].kind].radius + .268f)
+            continue;
+        nearest = along;
+        best = e;
+    }
+    return best;
+}
+
 void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach, int power) {
     for (int i = 0; i < PROJECTILES; i++) {
         Missile *b = &g->fight.shots[i];
@@ -46,6 +65,10 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
             b->freeFlight=true;
             b->gradient=g->fight.action.form==SUNSTRING ? -tanf(g->view.pitch)
                                                          : clamp(grade,-.91f,.91f);
+            const Enemy *e = g->opt.assist && !signalAim(g) ? aheadOf(g, b) : NULL;
+            if (e)
+                b->gradient = clamp((surface(FIELD, e->x, e->z) - surface(FIELD, x, z) - b->rise) /
+                                    dist(e->x - x, e->z - z), -.91f, .91f);
         }
         if (weaponId == BOW && n < 0 && g->attack && g->fight.action.form == SUNSTRING &&
             g->fight.action.tension == STRING_POWER) {
@@ -164,6 +187,10 @@ void strike(Game *g, int n, int id, int amount) {
         e->flash = 10;
         impact(g, e->x, e->z, 1.18f, 0xffdc64, 1);
         g->sound = STEEL;
+        if (g->bout.remembers) {
+            rivalStruck(g, id);
+            return;
+        }
         if (id == SWORD && f->action.form == SUNFALL)
             onLesson(g, CUT_MARK);
         if (id == SWORD && f->action.form == RIPOSTE)
@@ -387,6 +414,7 @@ void hurt(Game *g, int n, bool wave) {
         impact(g, g->p.x, g->p.z, 1.06, 0x8ffff6, 2);
         g->invul = 28;
         g->fight.parry = 0;
+        keepBlow(g);
         bool spring = (g->p.watchfire & FORGE_CLEAR) && ovenRing(&g->p,g->p.weapon) &&
                       g->p.area != TRAINING;
         if (spring)
@@ -417,7 +445,8 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (g->shield) {
         loss /= 4;
-        g->energy = fmaxf(0, g->energy - guardCost(&g->p) * (heavyBlow(g, n) ? 3 : 1));
+        g->energy = fmaxf(0, g->energy - guardCost(&g->p) * (heavyBlow(g, n) && !wardensPlate(&g->p) ? 3 : 1));
+        keepBlow(g);
         g->sound = STEEL;
         if (n != CAPTAIN)
             train(g, DEFENSE, 4);
@@ -637,7 +666,9 @@ static void projectileStep(Game *g, Missile *b, float length) {
             impact(g, e->x, e->z, 1.52f, 0xffc64a, 2);
         }
         if (j == CAPTAIN && b->weapon == BOW) {
-            if (b->outsideRing)
+            if (g->bout.remembers)
+                ;
+            else if (b->outsideRing)
                 onLesson(g, AIM_MARK);
             else if (!(AIM_MARK & (g->bout.running ? g->bout.marks : p->badges)))
                 note(g, "Try an arrow outside the gold ring");
@@ -771,7 +802,8 @@ bool combat(Game *g, Cmd c) {
         f->lapse = LAPSE; // Nothing came. Tapping away at the shield isn't timing.
     if (f->broken)
         --f->broken;
-    g->shield = (c.held & L) && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
+    keptTick(g);
+    g->shield = (c.held & L) && !g->labor.hoist && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L) && !f->lapse)
         f->parry = parryWindow(g);
     if (!g->shield && f->parry) {

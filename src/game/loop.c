@@ -124,20 +124,31 @@ void init(Game *g) {
                         .volume = 7,
                         .music = 6,
                         .effects = 8,
-                        .res = 2}};
+                        .res = 3}};
+#if defined(DF_IOS_PORT)
+    g->opt.res = 2; // High. The panel stays at native resolution for every preset.
+#endif
     options(&g->opt, false);
     resume(g, (Save){.z = -27, .hp = 100, .tea = 2});
     g->page = TITLE;
     refreshSlots(g);
 }
+// What goes on the card. From here on it's a copy, and the game can carry on.
+Save pageToSave(Game *g) {
+    g->save = 0;
+    indexBook(g, false);
+    return safeProfile(g);
+}
 void finishSave(Game *g) {
     if (!g->save)
         return;
     int mode = g->save;
-    g->save = 0;
-    indexBook(g, false);
-    Save snapshot = safeProfile(g);
-    if (writeSave(g->slot, &snapshot)) {
+    Save snapshot = pageToSave(g);
+    saveWritten(g, &snapshot, mode, writeSave(g->slot, &snapshot));
+}
+void saveWritten(Game *g, const Save *page, int mode, bool ok) {
+    if (ok) {
+        const Save snapshot = *page;
         g->card = CARD_OK;
         if (g->shelf.fresh)
             g->shelf.fresh = !forgetSlot(g->slot);
@@ -1112,6 +1123,14 @@ static void playTick(Game *g, Cmd c) {
     if (c.hit & (START | SELECT)) {
         lowerBow(g);
         g->page = c.hit & START ? PAUSE : BOOK;
+#if defined(__APPLE__)
+        if ((c.hit & VIEW_TRIP) && g->welcome.back) {
+            g->welcome.menus = true;
+            g->welcome.back = g->welcome.offer = g->welcome.lull = 0;
+            g->page = MY_TRIP;
+            g->sound = RUSTLE;
+        }
+#endif
         g->bookTab = QUESTS;
         g->spin = 0;
         g->hint = 0;
@@ -1240,7 +1259,7 @@ static void playTick(Game *g, Cmd c) {
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);
-    workStep(g);
+    workStep(g, c);
     if (p->area == FIELD || g->wind.carry)
         windWalk(g, c);
     reachFlag(g);
@@ -1269,6 +1288,8 @@ static void playTick(Game *g, Cmd c) {
         walkRill(g);
     if (p->area == HOURWELL && g->page == TALK)
         return;
+    if (g->bout.rail)
+        c = railCall(g, c);
     if (!combat(g, p->riding || rowing(g) ? (Cmd){0} : c))
         return;
     settleSteps(g);
@@ -1442,6 +1463,7 @@ void step(Game *g, Cmd c) {
     playTick(g, c);
     waitItsTurn(g);
     pealTick(g);
+    welcomeTick(g, was.page);
     if (was.page == PLAY && was.area == BELLBOUGH)
         basketBell(g);
     keepLedger(g, &was);

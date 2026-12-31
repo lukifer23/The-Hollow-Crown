@@ -472,6 +472,14 @@ void outfitChecks(void) {
             assert(t.page == PLAY && t.p.tracked == base.tracked && !t.p.outfit && strstr(t.msg, "another dawn"));
             continue;
         }
+        // Nor the one in Owlhold's big chest. It says what to find out, in case you like finding out.
+        if (o->quest == FROM_BROCK) {
+            resume(&t, base);
+            t.page = BOOK, t.bookTab = OUTFITS, t.row = i;
+            tap(&t, A);
+            assert(t.page == PLAY && t.p.tracked == base.tracked && !t.p.outfit && strstr(t.msg, "one lamp"));
+            continue;
+        }
         // Nor to the three you make. With a house, asking points up the lane. Without one, it says where.
         if (o->quest == BY_HAND) {
             for (int home = 0; home < 2; home++) {
@@ -505,7 +513,7 @@ void outfitChecks(void) {
                !t.p.outfit && valid(&t.p) && journalRow(&t.p, t.p.tracked) >= 0);
         ++count;
     }
-    assert(count == noutfits - 5 && count == 15);
+    assert(count == noutfits - 6 && count == 15);
     // Check actual damage and parry opportunity before and after.
     resume(&t, base);
     t.invul = 0;

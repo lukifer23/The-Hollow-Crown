@@ -77,7 +77,7 @@ void dfEquipment(Game *g,const char *tip) {
     const Weapon *w = gear+g->row;
     int count = weaponCount(p), id = w->id;
     int power = damage(g,id), diff = power-damage(g,p->weapon);
-    bool pair = ownsArm(p,armOf(id)), other = holds(p,id), ready = id==p->weapon;
+    bool pair = hasPair(p,id), other = holds(p,id), ready = id==p->weapon;
     int rows = dfPanelRows(184,4), pitch = 184/rows;
     int first = touchList(g->row,count,rows,g->row-rows/2);
     appleDisplay.list.pitch = pitch;
@@ -100,7 +100,7 @@ void dfEquipment(Game *g,const char *tip) {
     snprintf(reachText,sizeof reachText,reach==(int)reach ? "%.0f m reach" : "%.1f m reach",reach);
     drawText(283,y,0,ready ? GOLD : diff<0 ? RUST : TEAL,damageText,183);
     drawText(475,y,0,CREAM,reachText,139);
-    if (id==SWORD && !other && (p->trials & FITTING_PAID)) {
+    if (id==SWORD && !other && !longReady(p) && (p->trials & FITTING_PAID)) {
         int fit = swordGrip(p);
         snprintf(detail,sizeof detail,"%s at Owlhold. Recovery %d. Guard %d.",
                  gripName(fit),yardDelay(fit),yardParry(fit));

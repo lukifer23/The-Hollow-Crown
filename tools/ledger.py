@@ -603,6 +603,11 @@ def landscape(book, evidence, walking):
     return dict(areas=details, access=classes, fronts=fronts, directions=roadsides(book))
 
 
+# How far a place has got. "open" is only listed. "reviewed" was looked at by itself,
+# "sampled" in passing. Accepted, deferred and waiting have to say why.
+LOOKED = ("sampled", "reviewed", "revised", "accepted", "deferred", "waiting")
+
+
 def inspect_places(book, rows, area_records, evidence):
     """Associate a review with a compiled identity, never just a row number."""
     by_place = {}
@@ -611,7 +616,7 @@ def inspect_places(book, rows, area_records, evidence):
         i = int(key)
         require(0 <= i < len(area_records) and key not in by_place and
                 book["areas"][i]["name"] == title, "Unrecognized or repeated place", line)
-        require(owner in ("IV.c", "IX.d", "V.h") and status in ("open", "sampled", "revised")
+        require(owner in ("IV.c", "IX.d", "V.h") and status in ("open", "working", *LOOKED)
                 and finding.strip() and (finding == "-") == (status == "open"),
                 "Missing disposition", line)
         by_place[key] = dict(owner=owner, status=status, finding=None if status == "open" else finding)
@@ -651,14 +656,15 @@ def read_stories(book, chapters, lines):
     by_id = {}
     known = {s["id"]: s for s in book["stories"]}
     for line in lines:
-        key, title, decision, why, revisit = line.split("\t")
+        key, title, decision, why, revisit, voice, heard = line.split("\t")
         require(key in known and key not in by_id and known[key]["name"] == title,
                 "Stale or repeated story", key, title)
         owner = known[key]["pass"]
         require(owner in ("III.c", "IV.d") and decision in ("keep", "revise") and
-                why.strip() and revisit.strip(), "Missing story decision", key)
+                why.strip() and revisit.strip() and voice in ("kept", "changed") and heard.strip(),
+                "Missing story decision", key)
         by_id[key] = dict(owner=owner, status="read", decision=decision, finding=why,
-                          revisit=revisit)
+                          revisit=revisit, voice=voice, heard=heard)
     require(len(by_id) == len(known), "Missing story reading", sorted(set(known) - set(by_id)))
     for story, record in zip(book["stories"], chapters["records"], strict=True):
         record["review"] = by_id[story["id"]]
@@ -669,14 +675,15 @@ def underways(areas, lines):
     remaining = {i for i, room in enumerate(areas) if room["review"]["owner"] == "V.h"}
     places = {}
     for line in lines:
-        name, ids, history, choice, return_trip, checks = line.split("\t")
+        name, ids, builders, left_behind, danger, history, choice, return_trip, checks = line.split("\t")
         require(name and name not in places and all(s.strip() for s in
-                (ids, history, choice, return_trip, checks)), "Incomplete structure review", name)
+                (ids, builders, left_behind, danger, history, choice, return_trip, checks)), "Incomplete structure review", name)
         rooms = [int(v) for v in ids.split()]
         for room in rooms:
             require(room in remaining, "Unknown or repeated chamber", room, name)
             remaining.remove(room)
-        places[name] = dict(rooms=rooms, history=history, choice=choice,
+        places[name] = dict(rooms=rooms, builders=builders, left_behind=left_behind,
+                            danger=danger, history=history, choice=choice,
                             return_trip=return_trip, checks=checks.split())
     require(not remaining, "Missing chamber review", sorted(remaining))
     return places

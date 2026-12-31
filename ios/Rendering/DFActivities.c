@@ -28,7 +28,7 @@ void dfTricks(const Game *g,int pet,const char *whose) {
     const Together *n=&g->together;
     int width=touchWidth(),left=185+(width-640)/6,right=width-169;
     int index=pet*TRICKS_EACH+n->row;
-    int height=(int)clamp(appleDisplay.minTap,60,68);
+    int height=(int)fmaxf(appleDisplay.minTap,60);
     card(13,12,left,67+TRICKS_EACH*(height+5));
     icon(30,29,25,I_PAW,GOLD);
     drawText(65,24,1,CREAM,whose,left-61);
@@ -77,7 +77,7 @@ void dfTricks(const Game *g,int pet,const char *whose) {
 
 static void roadButton(int width,int i,int n,const char *label,int button) {
     int x=21+(width-34)*i/n,w=21+(width-34)*(i+1)/n-x-8;
-    int h=(int)clamp(appleDisplay.minTap,59,68);
+    int h=(int)fmaxf(appleDisplay.minTap,59);
     bool lit=button==X || button==A;
     touchBox(x,462-h,w,h,13,lit ? 0xe3c081 : 0x486780,250);
     touchBox(x+2,464-h,w-4,h-4,11,lit ? 0x174d50 : 0x20364b,255);
@@ -149,10 +149,11 @@ void dfRoadPanel(const Game *g) {
     bool lift=false;
     int tip=t->help && !t->wait ? roadTip(r,t->lamps,&lift) : -1;
     int span=(int)clamp((width-133)/4,112,173);
-    int pitch=(int)fmin(101,204/(high-low));
+    int d=(int)fmaxf(appleDisplay.minTap,62);
+    int pitch=(int)fmax(d,fmin(101,204/(high-low)));
     Point post[POSTS];
     for (int i=0;i<r->posts;++i)
-        post[i]=(Point){width/2+(r->at[i][0]-2)*span,218+(2*r->at[i][1]-low-high)*pitch/2};
+        post[i]=(Point){width/2+(r->at[i][0]-2)*span,218-(high-low)*pitch/2+(r->at[i][1]-low)*pitch};
     rect(20,80,width-40,276,0x896f4e,255);
     dfRoadPicture(22,82,width-44,272);
     for (int i=0;i<r->paths;++i) {
@@ -186,7 +187,6 @@ void dfRoadPanel(const Game *g) {
             ring(x+25,y-18,14,0x522d31,255);
             icon(x+12,y-31,26,I_SPARK,GOLD);
         }
-        int d=(int)clamp(appleDisplay.minTap,62,68);
         touchCell(x-d/2,y-d/2,d,d,TOUCH_LAMP,i,A);
         char caption[88];
         snprintf(caption,sizeof caption,"%s %d, %s, %s%s",den ? "Den" : "Post",i+1,
@@ -229,7 +229,7 @@ static void lightAxes(const LightPanel *t,int width,int tip) {
     static const int keys[]={LEFT,RIGHT,DOWN,UP,L,R};
     static const char *const labels[]={"Left","Right","Lower","Raise","Flatter","Steeper"};
     static const char *const spoken[]={"Lamp left","Lamp right","Water down","Water up","Tilt flatter","Tilt steeper"};
-    int height=(int)clamp(appleDisplay.minTap,60,68),y=455-height*2;
+    int height=(int)fmaxf(appleDisplay.minTap,60),y=455-height*2;
     for (int i=0;i<6;++i) {
         int pair=20+(width-28)*(i/2)/3;
         int size=(20+(width-28)*(i/2+1)/3-pair-16)/2;
@@ -447,7 +447,7 @@ static void bandCard(const Game *g,int wide,int tune,const Color *rainbow) {
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s %s",t->name,what,message);
     appleDisplay.readingFrame=(DFPrompt){17,15,wide-10,209};
     if (review) {
-        int h=(int)clamp(appleDisplay.minTap,60,67);
+        int h=(int)fmaxf(appleDisplay.minTap,60);
         touchBox(24,295-h,wide-24,h,12,0x21455a,255);
         drawText(-(12+wide/2),295-h+(h-24)/2,0,CREAM,"Back to tunes",wide-50);
         touchCell(24,295-h,wide-24,h,TOUCH_TUNE,0,0);
@@ -485,7 +485,7 @@ void dfBandPanel(const Game *g,const Color *rainbow) {
     }
     int n=instrumentsLent(p),now=instrumentNow(p);
     int w=(width-450)/2;
-    int side=width-188, h=(int)clamp(appleDisplay.minTap,60,65);
+    int side=width-188, h=(int)fmaxf(appleDisplay.minTap,60);
     int prev=n>1 ? w+20 : 20, next=n>1 ? side-w-9 : side;
     if (n>1) {
         touchButton(20,401,w,h,"Previous",L);

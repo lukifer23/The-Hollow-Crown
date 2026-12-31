@@ -432,6 +432,36 @@ def bodkin():
     return m
 
 
+def longwatch():
+    """Longwatch. As tall as whoever carries it, and it stood by itself for a very long time."""
+    m=Mesh("longwatch")
+    # Room for two hands. The pommel is a small closed lantern.
+    barrel(m,"GRIP",["BLUED","GILT","BLUED"],6,
+           (-.39,.016,.016,0),(-.365,.05,.05,0),(-.32,.05,.05,0),(-.295,.03,.03,0))
+    for j in range(3):
+        a=tau*j/3
+        m.stem("GRIP","GILT",(.056*cos(a),.056*sin(a),-.375),(.056*cos(a),.056*sin(a),-.31),.009,.009,4)
+    barrel(m,"GRIP","HIDE",6,(-.295,.031,.031,0),(-.09,.037,.037,0),(.1,.033,.033,0),caps="")
+    for z in (-.2,-.08,.04):
+        barrel(m,"GRIP","GILT",6,(z-.008,.039,.039,0),(z+.008,.039,.039,0),caps="")
+    # A straight guard, wide enough to stand behind, with its ends turned up
+    for s in (-1,1):
+        m.stem("GRIP","BLUED",(0,0,.13),(s*.27,0,.13),.036,.026,5)
+        m.stem("GRIP","GILT",(s*.27,0,.13),(s*.31,0,.2),.03,.014,5)
+    barrel(m,"GRIP",["GILT","BLUED"],6,(.09,.06,.05,0),(.13,.075,.055,0),(.18,.085,.04,0))
+    # The blade. Broad and dark, nicked twice on one side and never on the other
+    left=[(.17,.082),(.42,.094),(.46,.08),(.5,.093),(.93,.086),(.97,.074),(1.01,.085),(1.42,.07),(1.62,0)]
+    right=[(.17,.082),(.42,.094),(.46,.0935),(.5,.093),(.93,.086),(.97,.0855),(1.01,.085),(1.42,.07),(1.62,0)]
+    for (z,a),(w,b),(_,c),(_,d) in zip(left,left[1:],right,right[1:]):
+        t,u=(.026 if q<1.5 else 0 for q in (z,w))
+        for face in (-1,1):
+            f=lambda *p: m.poly("GRIP",*p) if face>0 else m.poly("GRIP",p[0],*reversed(p[1:]))
+            f("SHINE",(a,0,z),(b,0,w),(b*.55,face*u,w),(a*.55,face*t,z))
+            f("BLUED",(a*.55,face*t,z),(b*.55,face*u,w),(-d*.55,face*u,w),(-c*.55,face*t,z))
+            f("FACE",(-c*.55,face*t,z),(-d*.55,face*u,w),(-d,0,w),(-c,0,z))
+    return m
+
+
 def wendle_staff():
     """Come-Back. The head is the shape of the way home."""
     m=Mesh("wendleStaff")
@@ -487,4 +517,4 @@ def number_nine():
 if __name__=="__main__":
     export("arsenal.h",[f(level) for f in (sword,bow,staff) for level in (False,True)]
            +[sword(False,True),sword(True,True),river_knot(),halo(),inlay(),inlay(False),quiver(),crest(),shield(),backplate(),backplate(True),maul(),
-            bodkin(),bow(False,True),wendle_staff(),number_nine()])
+            bodkin(),longwatch(),bow(False,True),wendle_staff(),number_nine()])

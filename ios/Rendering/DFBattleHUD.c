@@ -466,3 +466,65 @@ void dfStudyMeter(const char *name,const char *status,int ticks,int duration,Col
         touchBox(b.x+20,y,(int)(w*clamp((float)ticks/duration,0,1)),5,2,tint,255);
     }
 }
+
+void dfWelcome(const Game *g) {
+    if (frameOpponent(g)>=0 || g->cart.active || g->line.active) return;
+    const Save *p=&g->p;
+    bool first=brandNew(p);
+    if (first && (p->travels[LEDGER_WALKED]<8 || g->tick<840)) {
+        bool right=TOUCH_MOVE_RIGHT;
+        dfPlayMessage(-1,CREAM,p->travels[LEDGER_WALKED]<8 ?
+                      (right ? "Drag right side to walk" : "Drag left side to walk") :
+                      (right ? "Drag left side to look" : "Drag right side to look"),NULL,420);
+        return;
+    }
+    bool back=!first && g->welcome.back;
+    const char *text=back ? "What was I doing?" : "What next?";
+    int h=(int)fmax(50,appleDisplay.minTap);
+    DFPrompt b=messageSpace(textWidth(text,0)+48,h,409);
+    if (b.w<appleDisplay.minTap) return;
+    touchChoiceButton(b.x,b.y,b.w,b.h,text,TOUCH_PRESS,0,back ? START|VIEW_TRIP : WONDER);
+    dfReserveMessage(b.x,b.y,b.w,b.h);
+}
+
+// The Captain spends feathers and the pupil spends breaths. Keep the
+// current warning in the same place as other opponents' incoming moves.
+void dfRivalBar(const Game *g) {
+    const Bout *b=&g->bout;
+    const Enemy *e=g->enemy+CAPTAIN;
+    const char *message=b->rail && b->flurry ? "Call Guard now" : rivalBanner(g);
+    char cue[96], breath[48], next[72];
+    bool won=b->feathers<CAP_FEATHERS && b->lull && g->notice && !strncmp(g->msg,"A feather!",10);
+    if (won && !e->wind && !b->flurry) message="Feather won!";
+    touchWording(message,cue,sizeof cue);
+    snprintf(breath,sizeof breath,"%s   %d",b->rail ? "Tick's breath" : "Breath",b->breaths);
+    snprintf(next,sizeof next,b->watching ? "Avoid %s" : "Any move",
+             b->watching==BY_ANSWER ? "a counter" : habitWord(b->watching));
+    touchBox(199,12,428,77,10,INK,238);
+    drawText(211,13,0,e->wind ? GOLD : e->stun ? TEAL : CREAM,cue,250);
+    drawText(468,13,0,b->breaths==1 ? RUST : CREAM,breath,147);
+    int row=404;
+    touchBox(211,40,row,4,2,0x643549,255);
+    if (e->wind) {
+        int filled=(int)clamp(warningStrip(g,CAPTAIN)*row/218.f,0,row);
+        if (filled) touchBox(211,40,filled,4,2,GOLD,255);
+    }
+    for (int j=0;j<CAP_FEATHERS;j++)
+        touchBox(211+j*34,58,28,11,5,j<b->feathers ? GOLD : 0x485469,255);
+    if (won)
+        touchBox(211+b->feathers*34,58,(b->lull*28+47)/48,11,5,TEAL,255);
+    drawText(430,51,0,TEAL,next,183);
+    dfReserveMessage(199,12,428,77);
+    snprintf(appleDisplay.objective,sizeof appleDisplay.objective,
+             "Captain Clack. %s. %d feathers. %s. %s.",cue,b->feathers,breath,next);
+}
+
+bool dfRivalMessageShown(const Game *g) {
+    if (!g->bout.running || !g->bout.remembers || frameOpponent(g)!=CAPTAIN) return false;
+    // These events have a persistent readout in the fight header. Keep
+    // the transient space for new advice such as closing the distance.
+    const char *m=g->msg;
+    return !strncmp(m,"A feather!",10) || !strncmp(m,"She remembers ",14) ||
+           !strncmp(m,"Six feathers   /",16) || !strncmp(m,"One breath left",15) ||
+           !strcmp(m,"Two breaths left") || !strcmp(m,"Three breaths left");
+}

@@ -547,16 +547,10 @@ void marchCell(int x, int z) {
         if (IN_CELL(lamps[i].x, lamps[i].z))
             lampPost(lamps[i].x, lamps[i].z);
     // Lines cross the water between houses, well above anybody's head.
-    static const float lines[][6] = {
-        {-44, 4.1f, 25, -41, 4.3f, 25.6f},   {-35.4f, 4.4f, 25.4f, -32, 4.3f, 28},
-        {-26.4f, 4.5f, 28.6f, -22, 4.7f, 29}, {-16.4f, 4.4f, 37, -13.2f, 4.6f, 36.6f},
-        {4.4f, 5.4f, 31, 9.6f, 5.6f, 30.6f},  {-15.5f, 4.2f, 3.6f, -14.2f, 4.2f, 2.6f},
-        {19.7f, 6.7f, 38, 21.9f, 6.8f, 37.4f}, {28, 6.8f, 37.6f, 30.4f, 6.8f, 37.4f},
-        {35.4f, 6.2f, 20.6f, 38, 6.2f, 16.2f}, {36.4f, 6.4f, 52, 33.6f, 6.4f, 53}};
-    for (int i = 0; i < COUNT(lines); i++)
-        if (IN_CELL(lines[i][0], lines[i][2]))
-            washing((V){lines[i][0], lines[i][1], lines[i][2]},
-                    (V){lines[i][3], lines[i][4], lines[i][5]}, i % 3 ? 4 : 5, i);
+    for (int i = 0; i < WASHING_LINES; i++)
+        if (IN_CELL(washingLines[i][0], washingLines[i][2]))
+            washing((V){washingLines[i][0], washingLines[i][1], washingLines[i][2]},
+                    (V){washingLines[i][3], washingLines[i][4], washingLines[i][5]}, i % 3 ? 4 : 5, i);
     // Boats tied up out of everybody's way.
     static const float moored[][3] = {{-42, 21.6f, 1}, {-34.6f, 9, 1}, {-15.8f, 33, 0},
                                       {-3.6f, 38.6f, 0}, {4.6f, -3, 0},  {-14.6f, -4.4f, 0},

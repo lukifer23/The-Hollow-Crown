@@ -460,4 +460,5 @@ int main(int argc, char **argv) {
     for (int i = 0; i < COUNT(pages); i++)
         seen += pages[i] > 0;
     printf("PASS %s seed %d, %d pages and %d places\n", route, began, seen, areas);
+    return 0;
 }

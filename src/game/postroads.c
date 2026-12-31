@@ -181,7 +181,7 @@ static const char *express(Game *g) {
     static const char *const late[] = {"I've nearly finished packing. I've done a sock.", "They've put their lamps on! I saw it. I was looking the right way and EVERYTHING."};
     const unsigned k = g->p.post;
     if (!(k & MET_SORTER))
-        return learn(g, MET_SORTER, 20, GUEST_CALL, "Oh! A customer! Good evening. I'm Express. I do the fast ones. We've six letters left, and I've got them ALL the way to the table. Would you mind?");
+        return learn(g, MET_SORTER, 20, GUEST_CALL, "Oh! A customer! Good evening. I'm Express. I do the fast ones. We've six letters left, and I've got them all the way to the table. Would you mind?");
     if (!(k & SORTED_POST))
         return "Wax and stamp, wax and stamp. Every letter has a hole that matches both. I'd point, but it would take me till Tuesday.";
     if (!(k & SAW_OLD_ROAD))

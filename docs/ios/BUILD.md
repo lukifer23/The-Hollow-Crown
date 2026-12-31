@@ -245,6 +245,17 @@ the camera and jumps in Brindlewick, then exercises the map and saves.
 A successful run copies the frame counters to `build/ios-session.*.csv`
 and checks the duration, audio sample progression and frame submission.
 
+## Check a local traveler backup
+
+Run `./tools/ios/banks.sh path/to/backup` against a directory containing
+`dawn-0-0.save` and any other backed-up traveler banks. The script
+works on isolated temporary copies. Each generation has to load and
+validate alone. It writes two new generations to a fresh folder, reloads
+them, writes another pair and compares their complete encodings. It
+also compares the input copy with the original. Empty directories and
+unreadable banks fail. Keep personal backups outside version control.
+A settings bank belongs to the preferences tests.
+
 ## Device build
 
 ```sh

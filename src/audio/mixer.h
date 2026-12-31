@@ -1,6 +1,7 @@
 #pragma once
 #include "game.h"
 
+enum { REST_ROUNDS = 2, REST_SECONDS = 25 }; // Out of doors. See playSong
 enum { MIX_HZ = 22050, MUSIC_VOICES = 14, VOICES = 24, ECHO = 4096 };
 
 typedef struct {
@@ -25,6 +26,7 @@ typedef struct {
     unsigned echo, steps, tack, breath, signalNote, stolen[2], peakVoices, limited;
     int playing;
     unsigned crossingSamples;
+    unsigned rounds, rest; // Times through a tune, and samples left of the quiet after it
     bool hoof;
     int axle, millTooth;
 #ifdef DF_IOS_AUDIO
@@ -40,4 +42,5 @@ void mixFrames(Mixer *m, int16_t *out, unsigned frames);
 void dfStereoFrames(Mixer *m, int16_t *output, unsigned frames);
 #endif
 unsigned songLength(int theme);
+bool restful(int theme); // Stops now and then, and lets you hear where you are
 unsigned bankBytes(void);

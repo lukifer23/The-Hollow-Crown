@@ -174,7 +174,7 @@ void portraitInput(Game *g, Cmd c) {
             q->detail = false;
         q->other = false;
     } else if (q->tab == PORTRAIT_GEAR && g->p.weapon && !q->spare &&
-               (h == LEFT || h == RIGHT) && ownsArm(&g->p, armOf(gear[q->row].id))) {
+               (h == LEFT || h == RIGHT) && hasPair(&g->p, gear[q->row].id)) {
         q->other = !q->other;
     } else if (h == A) {
         if (q->tab == PORTRAIT_GEAR)

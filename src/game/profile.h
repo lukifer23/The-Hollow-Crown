@@ -176,7 +176,8 @@ enum { MAX_COINS = 9999 };
     F(3, firstPerson, 1)   \
     F(4, running, 2)       \
     F(5, follow, 1)        \
-    F(6, trail, 1)
+    F(6, trail, 1)         \
+    F(7, narrow, 1)
 
 // clang-format on
 // Stable IDs in the personal tailoring record. Zeroes reproduce the original outfit.
@@ -327,6 +328,7 @@ typedef struct {
     unsigned tackle, shoal[5];     // Whether you've met Fathom, and the longest of each new fish. See tackle.h.
     int boxTune;                   // On the musical box, counted from one
     unsigned arms, oddities, keeping; // Everything in the cellar under the rug. See trove.h.
+    unsigned rival; // The Captain's best cap, and what she thinks you'll do. See rival.h.
     unsigned ferryWalk; // Half a Ferry Ticket. Travel left to dry the ink on the last payment.
     unsigned company; // Three newcomers, and which of them moved in. See housemate.h.
     unsigned cottage; // What Talla has built, and the colors. See hillside.h.

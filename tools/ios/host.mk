@@ -1,10 +1,11 @@
 # Use the same generated headers, game, render code, Metal shaders and mixer
 # as the app. Build host targets separately from Xcode's signed products.
 include Makefile
-IOS_FLAGS := -DDF_REPLAY_AUDIT -DDF_IOS_AUDIO -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
+IOS_FLAGS := -DDF_REPLAY_AUDIT -DDF_IOS_PORT -DDF_IOS_AUDIO -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
 IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framework AudioToolbox
-IOS_CORE := $(call native,$(filter-out src/audio/scene.c,$(CORE))) build/ios-host/src/audio/scene.o
-IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
+IOS_PLATFORM_CORE := src/audio/scene.c src/game/loop.c src/platform/save.c
+IOS_CORE := $(call native,$(filter-out $(IOS_PLATFORM_CORE),$(CORE))) $(patsubst %.c,build/ios-host/%.o,$(IOS_PLATFORM_CORE))
+IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(wildcard src/render/*.c)) ios/Rendering/DFRenderer.c \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
     ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
@@ -29,6 +30,8 @@ build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/TouchCh
 build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/stereo: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o ios/Tests/Stereo.o)
+	$(CC) $(OPT) $^ -o $@
+build/ios-host/bank-readback: $(IOS_CORE) build/ios-host/ios/Tests/BankReadback.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@

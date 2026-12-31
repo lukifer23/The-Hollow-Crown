@@ -49,6 +49,11 @@ int nextExercise(const Game *g) {
     return exercise(g->bout.running ? g->bout.marks : g->p.badges)->condition;
 }
 const char *exerciseHint(const Game *g) {
+    if (g->bout.remembers)
+        return g->bout.rail ? "Stay at the rail. Call with L1, X, R1 and R2, a moment before you'd do it yourself."
+                            : "Guard late with L1, or roll. Then use something she isn't watching for. X, R1 and R2 all count.";
+    if (!g->bout.running && rivalReady(&g->p) && !stoodUp(&g->p))
+        return "It's on the stand by the west rail. She keeps whatever worked last, so never do the same thing twice.";
     if (g->bout.running && nextExercise(g) == GUARD_MARK)
         return "Tap L1 just as the wing reaches you. Press X as soon as you block.";
     return exercise(g->bout.running ? g->bout.marks : g->p.badges)->hint;
@@ -57,11 +62,18 @@ const char *exerciseHint(const Game *g) {
 const Task *watchTask(const Game *g, int quest) {
     static const Task down = {0, WATCH_EXIT, "Take the south stairs"};
     static const Task up = {0, WATCH_DOOR, "Climb to the High Watch"};
+    static const Task feathers = {0, COACH_TARGET, "Six feathers off her cap"};
+    static const Task calling = {0, COACH_TARGET, "Call Tick's moves"};
+    static const Task cap = {0, BEST_CAP, "The Captain's best cap"};
     static const Task counter = {0, COACH_TARGET, "Perfect guard, then X"};
     const Save *p = &g->p;
     if (p->area == TRAINING) {
         if (quest != Q_FEN)
             return &down;
+        if (g->bout.remembers)
+            return g->bout.rail ? &calling : &feathers;
+        if (!g->bout.running && rivalReady(p) && !stoodUp(p))
+            return &cap;
         if (g->bout.running) {
             const Chapter *c = exercise(g->bout.marks);
             return c->condition == GUARD_MARK ? &counter : &c->task;
@@ -168,6 +180,10 @@ void onLesson(Game *g, int mark) {
 void coaching(Game *g) {
     Enemy *e = &g->enemy[CAPTAIN];
     const Species *s = species + BRASS_OWL;
+    if (g->bout.remembers) {
+        rivalTick(g);
+        return;
+    }
     if (g->bout.running && g->bout.ticks < 359999)
         ++g->bout.ticks;
     if (e->flash)

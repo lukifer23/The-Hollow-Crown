@@ -643,7 +643,11 @@ static bool activityControls(const char *name) {
         }
         for (int j=0;j<i;++j) {
             DFMenuItem other;
-            if (!dfHostMenuItem(j,&other) || !separate(other,b)) return false;
+            if (!dfHostMenuItem(j,&other)) return false;
+            if (!separate(other,b)) {
+                fprintf(stderr,"Overlapping controls %s and %s on %s\n",other.name,b.name,name);
+                return false;
+            }
         }
     }
     return appleDisplay.count>0;

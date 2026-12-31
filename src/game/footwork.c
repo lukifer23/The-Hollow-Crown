@@ -27,6 +27,14 @@ WalkCycle walkCycle(float speed, float effort, float side, float forward) {
     return (WalkCycle){distance, support};
 }
 
+float strolling(float pace) {
+    return clamp(pace * .176f, 0, 1.19f);
+}
+float strollOn(float phase, float step, float pace) {
+    WalkCycle cycle = walkCycle(pace, strolling(pace), 0, 1);
+    return fmodf(phase + step * 2 * PI / fmaxf(.04f, cycle.distance), 2 * PI);
+}
+
 GroundStep soleStep(float clock, float pace, float effort, float dir, int sign) {
     float strength = clamp(effort * 2.76f, 0, 1);
     float speed = pace > .1f ? pace : effort * 5.67f;

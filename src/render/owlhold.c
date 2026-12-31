@@ -640,6 +640,7 @@ static void lastSock(const Game *g) {
     box3(9.71f, .92f, -2.35f, .08f + w, .06f, .08f + w, CANDLE);
 }
 void holdScene(const Game *g) {
+    keptLamp(g);
     const Save *p = &g->p;
     if (p->convoy & DRIVER_CUP) {
         // A little side shelf at the end of the rug, in sight of

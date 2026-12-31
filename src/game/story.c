@@ -54,9 +54,10 @@ int nearest(Game *g) {
         if(dist(s.x-p->x,s.z-p->z)<best && visibleSite(g,p->x,p->z,visit)) return visit;
     }
     // The same for whoever the arrow's sending you to, if you've come right up
-    // and you're looking at them. They might have stopped beside a rabbit.
+    // and you're looking at them. They might have stopped beside a rabbit. And
+    // for a thing, when somebody's standing next to it with something to say.
     int sent = showNeedle(g) ? goal(g)->site : -1;
-    if (sent >= 0 && actorIndex(sent) >= 0 && couldBeIn(sent, p->area) && siteStands(g, sent)) {
+    if (sent >= 0 && sent < SITES && couldBeIn(sent, p->area) && siteStands(g, sent)) {
         Site s = liveSite(g, sent);
         float x = s.x - p->x, z = s.z - p->z, d = dist(x, z);
         if (s.area == p->area && d < 1.3f && x * sinf(p->yaw) + z * cosf(p->yaw) > .8f * d && visibleSite(g, p->x, p->z, sent))
@@ -200,6 +201,21 @@ static const char *isleVisit(Game *g, int i) {
 #if defined(__APPLE__)
 void (*crownPicked)(Game *g, int site);
 #endif
+// Somebody waiting for you to do a thing will say so. Ask again, and they'll
+// talk about whatever else there is. After that they may say it again.
+static bool saidIt(Game *g, int who, const char *line) {
+    if (!line)
+        return true;
+    unsigned k = 2166136261u ^ (unsigned)who;
+    for (const char *c = line; *c; c++)
+        k = (k ^ (unsigned char)*c) * 16777619u;
+    if (g->told == k) {
+        g->told = 0;
+        return true;
+    }
+    g->told = k;
+    return false;
+}
 void interact(Game *g, int i) {
 #if defined(__APPLE__)
     if (crownPicked)
@@ -243,6 +259,18 @@ void interact(Game *g, int i) {
     }
     if (p->riding)
         dismount(g);
+    if (i == BEST_CAP || i == ENSIGN_TICK) {
+        rivalVisit(g, i);
+        return;
+    }
+    if (i == EAST_BARRICADE || i == STANDING_BLADE) {
+        lampVisit(g, i);
+        return;
+    }
+    if (i >= FIRST_MILE) {
+        milestoneVisit(g, i);
+        return;
+    }
     if (i == POND_LINE) { // The same river, by way of a pipe
         cast(g);
         return;
@@ -251,8 +279,12 @@ void interact(Game *g, int i) {
     sayHello(g, i);
     g->wild.ivi = IVI_CHAT;
     const char *latest = NULL;
-    for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) // The post first. It's waited three hundred years
-        latest = laterStory(id)->ask(g, i);
+    for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) { // The post first. It's waited three hundred years
+        const char *line = laterStory(id)->ask(g, i);
+        latest = saidIt(g, i, line) ? NULL : line;
+    }
+    if (!latest)
+        latest = tellLamp(g, i);
     if (!latest)
         latest = tellThread(g, i);
     if (!latest)

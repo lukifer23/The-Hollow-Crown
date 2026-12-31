@@ -6,7 +6,8 @@ existing Tekko One / Linux edition.
 
 The canonical game still lives in `src/`. The iOS work adds an Apple platform
 layer, build definition, resources and tests. Gameplay, content and save
-format remain shared.
+format remain shared. The current campaign is **2.0 Definitive Edition**. See
+[the integration record](UPSTREAM.md) for the exact revision and save checks.
 
 ## Start here
 
@@ -15,7 +16,7 @@ format remain shared.
 * [ROADMAP.md](ROADMAP.md) — authoritative milestone order.
 * [ARCHITECTURE.md](ARCHITECTURE.md) — target structure and platform boundaries.
 * [BUILD.md](BUILD.md) — reproducible setup and build commands.
-* [CONTROLS.md](CONTROLS.md) — controller/touch mapping and coverage status.
+* [CONTROLS.md](CONTROLS.md) — touch play, controls and gestures.
 * [PARITY.md](PARITY.md) — gameplay and visual parity inventory.
 * [VALIDATION.md](VALIDATION.md) — what was actually run, where, and with what result.
 * [PERFORMANCE.md](PERFORMANCE.md) — measurements only; no estimates.

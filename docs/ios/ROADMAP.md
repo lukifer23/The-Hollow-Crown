@@ -1,6 +1,7 @@
 # iOS delivery plan
 
-The game reference is 1.106. The iOS work includes visual enhancements now.
+The game reference is [2.0 Definitive Edition](UPSTREAM.md).
+The iOS build remains in development.
 Keep all code, validation and release notes on `ios/duo`.
 
 | Work | Progress | Exit evidence |
@@ -15,7 +16,12 @@ Keep all code, validation and release notes on `ios/duo`.
 
 ## Next iterations
 
-1. The visual pass covers native text, terrain, lighting, shadows, higher
+1. Test the new routes with touch. Follow a returning traveler's recap,
+   accept and finish a village job, find Longwatch, and take both roles
+   in the Captain's bout. Check that no advice mentions a physical key.
+   Keep one thumb free to steer during combat and allow one-finger play at
+   the rail. Check both grips and the smallest supported landscape height.
+2. The visual pass covers native text, terrain, lighting, shadows, higher
    refresh rates, weather-driven clothing, gravel, meadow relief, animated
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
@@ -56,7 +62,7 @@ Keep all code, validation and release notes on `ios/duo`.
    island backdrops have continuous shading with the star reveal and
    story colors tested at every quality.
    Lighting and material coverage now includes every enclosed area in
-   the 176 journeys. The interior check captures 122 distinct first
+   the 181 journeys. The interior check captures 122 distinct first
    playable views. Check the soft floor shading around chair legs and
    columns at Balanced through Ultra, including after room eviction.
    A second field now accounts for stationary objects between lamps
@@ -120,7 +126,7 @@ Keep all code, validation and release notes on `ios/duo`.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
-2. The simulator covers fresh, progressed and recovery journeys, flags and
+3. The simulator covers fresh, progressed and recovery journeys, flags and
    job transactions. Try Guard while steering in both grips, then cancel a
    slide. Verify Aa, Undo and reset on each screen. The right-stick test checks a cold relaunch, reversed drag areas and
    a charged shot. The weapon test reads back real speed, heading,
@@ -132,7 +138,7 @@ Keep all code, validation and release notes on `ios/duo`.
    The compact phone and iPad check control
    placement against the status and objective. The tablet also checks
    the route inspector. Keep the migration suite passing.
-3. Repeat the checks at multiple aspect ratios. Protect the player's existing
+4. Repeat the checks at multiple aspect ratios. Protect the player's existing
    saves on reconnection. Verify the exact Release build on the Duo before
    making device-specific quality or frame-rate claims.
 

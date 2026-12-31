@@ -473,7 +473,7 @@ const char *deepVisit(Game *g, int site) {
         g->sound = UI;
         return NULL;
     case LETTER_RACK:
-        if (p->table & RANG_HOME)
+        if ((p->table & RANG_HOME) && (k & READ_LETTERS))
             return p->table & SHARED_DAWN
                        ? "Four coats. Letter forty-two in a frame. 'I'm sorry. I'll bring the spring plans down myself. Quill.' In pencil below, 'Slippers, please.'"
                        : "Four coats. Letter forty-two in a frame. 'I'm sorry. Did all the light get home? Quill.' In pencil below, 'Yes. You should see the lake.'";

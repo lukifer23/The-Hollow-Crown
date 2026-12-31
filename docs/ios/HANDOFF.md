@@ -1,8 +1,9 @@
 # iOS handoff
 
-Updated 2026-12-31 UTC on `ios/duo`. The port uses game 1.106 at
-`3e16d37b` and the original save format. See [upstream](UPSTREAM.md) for the
-separate history of the console release. Keep all work and pushes on this branch.
+Updated 2026-12-31 UTC on `ios/duo`. The port uses game **2.0 Definitive
+Edition** at `844b890a`, with the new optional rival record in save format 29.
+See [upstream](UPSTREAM.md) for the integration record. Keep iOS work and
+pushes on this branch.
 
 ## Play today
 
@@ -12,6 +13,12 @@ run the C game with Metal, UIKit and the original mixer. The simulator can use
 a disposable test directory. The ordinary app directory holds the player's
 real saves. Never copy a test directory over it.
 
+* Returning players can tap What was I doing? on the field to see their
+  recent journey. A first-time player sees directions for the current grip.
+  What next? opens suggestions when they are available.
+* At the Captain's rail, choose Call for Tick. Guard, Cut, Spark and Arrow
+  replace the ordinary action controls. The action side follows the current
+  grip. The camera faces the ring once. Swipe to look around afterward.
 * Tap an empty card to start, then choose a name and appearance. For an occupied
   card, select it and use Continue. Only a deliberate hold erases a slot.
 * The progress fixture is Scout in slot 3 at Hillside cottage. The homestead
@@ -109,6 +116,15 @@ with their parent trees, including their shadows. Turn near the inn
 to check that the raised cedar clears the sign and that the road
 stays legible when the tree enters the camera cutaway.
 See [matched views](gallery/README.md#timber-stone-and-the-orchard).
+
+## Definitive Edition checks
+
+Use [the new simulator journeys](VALIDATION.md#definitive-edition)
+for Tick's rail and Longwatch at Owlhold. They start by replaying the
+ordinary stories to the relevant place. The rail trace distinguishes
+actual calls from taps while Tick is still moving. Verify feedback on
+the physical cover. The extra-short landscape stress case and the
+position of the returning traveler prompt still need work.
 
 ## Evidence and next work
 
@@ -253,8 +269,8 @@ and the transition back to the speaker.
 
 ## Repeat before release
 
-1. Run the host checks, including restart and card locks, and all 334 host
-   journeys and checks. [Replay all 176 routes](BUILD.md#replaying-journeys-through-metal)
+1. Run the host checks, including restart and card locks, and all 345 host
+   journeys and checks. [Replay all 181 routes](BUILD.md#replaying-journeys-through-metal)
    through the persistent Metal renderer and run the strict touch audit.
    Touch branches must finish their activities on real campaign states.
 2. Keep the Release simulator journeys passing on Duo, compact and

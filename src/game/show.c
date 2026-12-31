@@ -13,7 +13,7 @@ const Judge judges[SHOW_JUDGES] = {
      "HONK! She can see her own face in it! She's put the red ribbon on it, and she won't let anybody else look.", "Honk. She's turned it over to see if the other side's any better.", IS_SHINY},
     {"Grandpa Woolly", "Four jumpers and I'm still chilly. I like something you'd want to hold in both hands, on a cold morning.",
      "Ooh, that's warmed my fingers right up. I've taken a jumper OFF. Red ribbon! Don't take it away yet.", "Bit of a draft coming off it. I'll put another scarf on. Well done, though.", IS_WARM},
-    {"Inch", "I'm Inch. I'm the smallest person I know. I want to see something that ISN'T.",
+    {"Inch", "Everybody I know is bigger than me. I'd like to see something that's bigger than them.",
      "It's ENORMOUS! I could live in it! Can I live in it? Red ribbon! I'll need somebody to lift me up.", "It's a very nice size. It's nearly my size. That's the trouble with it.", IS_BIG}};
 // Four mornings, and then they've been seen before
 const char *const rivals[SHOW_TABLES][RIVALS] = {

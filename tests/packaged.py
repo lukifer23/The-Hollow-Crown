@@ -84,7 +84,7 @@ echo "disk 1000000 20 $free 1% $2"
 test "$1" = --bench
 test ! -e "$2"
 test "$3" = --tekko
-test "$4 $5" = "--width 480"
+test "$4 $5" = "--width 640"
 test "$7" = --trace && test -s "$8"
 test "$9" = --frames && test "$((2 * ${10}))" = "$(wc -l < "$8")"
 test "${11}" = --card-test && test "$#" = 11
@@ -112,7 +112,7 @@ echo "$6 ${10} $2" > "$LOG"
         run(wrong, 2)
     routes = ("adventure", "visor", "peak", "crosswinds", "roost", "nightpost", "casebook",
               "midnight", "yard", "pockets", "thirdcup", "footlights", "millrace", "hammer",
-              "thursday", "longtable", "tallrain", "sundrift", "trestle", "farstep", "buttonline", "pearleaf", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell", "knocker", "cushion", "innkeys")
+              "thursday", "longtable", "tallrain", "sundrift", "trestle", "farstep", "buttonline", "pearleaf", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell", "knocker", "cushion", "innkeys", "wayside", "goodhands", "captainsround", "onelamp", "oldfriend")
     for route in routes:
         name = "verify" if route == "adventure" else route
         command = run(name, via="launch.sh")

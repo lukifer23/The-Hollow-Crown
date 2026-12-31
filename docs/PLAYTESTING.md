@@ -12,6 +12,27 @@ These are optional at-home trials. Pick one when somebody wants to play. They ma
 
 **At the other end.** If a player arrives and hesitates, give them time. “What did you expect to happen here?” is enough. If they want help, help. A useful anonymous note is the story or errand, place, last action, exact direction or prompt if remembered, what changed and whether leaving brought it back. No need to recreate a frustrating moment.
 
+## Twelve things we can’t find out by ourselves
+
+This is every open question from 1.109 to 1.121 in one place. Each takes about five minutes, and one is plenty for an evening. Don’t explain anything first. Whatever happens is a useful answer, including “I got bored”.
+
+| | Do this | What we’d like to know |
+|---:|---|---|
+| 1 | Start a new traveler and say nothing | What do they do first? Do they find somebody to talk to? |
+| 2 | Pick up an old traveler after a week or more | Can they tell what they were doing? Do they press **Start**, then **R2**? |
+| 3 | Finish any story | What do they do next, and did they decide or did the game? |
+| 4 | Walk any long road without the needle | Do they stop at anything? What was it? |
+| 5 | Go into three houses in the village | Whose are they? How can they tell? |
+| 6 | Talk to four neighbors, then have somebody read the lines aloud | Can they guess who said each one? |
+| 7 | Take a job that comes with a slip | Can they tell which basket or parcel it means? |
+| 8 | Fight the Captain on the practice ground, with the sound off | Can they see the blow coming? Do they want another go? |
+| 9 | Play on a Tekko in a bright room, then in the evening | What can’t they read? Is any room too dark? |
+| 10 | Wander about for ten minutes with the sound on | When the tune stops for 25 seconds, is that a rest or is it broken? |
+| 11 | Open **My road** in the book | Do they say “that’s me”? Is anything in it wrong? |
+| 12 | Put it down when they’ve had enough | Do they ask for it again? Nothing else on this list matters as much. |
+
+One question doesn’t need a player. Nobody has pulled the power during a save. If a battery ever runs out while somebody’s playing, look at whether their traveler is where they left them, and how long ago that was.
+
 ## One card at a time
 
 Read only the invitation aloud. Let the player decide what comes next. If they want help, give it and note the first hint. Don't count that part as unaided.

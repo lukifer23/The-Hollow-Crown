@@ -153,8 +153,8 @@ static void readAtHome(bool friends) {
         mark("myRoad");
     }
     press(Y);
-    int count = myRoad(&g.p, 0, NULL);
-    assert(count == (friends ? 5 : 4));
+    int more = lifePage(&g.p, 0, NULL), count = myRoad(&g.p, 0, NULL) - more;
+    assert(count == (friends ? 5 : 4) && more > 2);
     for (int i = 0; i < count; i++) {
         int picture = i + (!friends && i >= 2);
         assert(g.page == FINALE && g.row == MY_ROAD + i);
@@ -166,6 +166,20 @@ static void readAtHome(bool friends) {
         } else if (i == 2) {
             assert(strstr(card.memory, "Penny"));
             mark("beforePaw");
+        }
+        press(A);
+    }
+    // Then everything this traveler really did, and nothing they didn't.
+    for (int i = 0; i < more; i++) {
+        assert(g.page == FINALE && g.row == MY_ROAD + count + i);
+        StoryCard card = finaleCard(&g.p, g.row, NULL), same;
+        assert(lifePage(&g.p, i, &same) == more && same.plate == card.plate && !strcmp(same.title, card.title));
+        if (friends) {
+            char stamp[16];
+            snprintf(stamp, sizeof stamp, "life%d", i + 1);
+            pauseSteps(240);
+            mark(stamp);
+            printf("life%d %s: %s\n", i + 1, card.title, card.memory);
         }
         press(A);
     }
@@ -197,7 +211,7 @@ void fenceWalk(void) {
         go(0, .3f);
         yard(false, day == 1);
         assert(petBond(&g.p, SASHA_PET) == 2 * (day + 1));
-        assert(myRoad(&g.p, 0, NULL) == 4 + day);
+        assert(myRoad(&g.p, 0, NULL) == 4 + day + lifePage(&g.p, 0, NULL));
         mark(day ? "friendsAtLast" : "firstBall");
         homeAgain();
         if (!day) {
@@ -214,7 +228,7 @@ void fenceWalk(void) {
     assert(g.p.table == back.table && petBond(&g.p, SASHA_PET) == BEST_OF_FRIENDS);
     readAtHome(true);
     resumeTrip();
-    assert(myRoad(&g.p, 0, NULL) == 5 && samePages(finishedStories(&g.p), finishedStories(&back)));
+    assert(myRoad(&g.p, 0, NULL) == 5 + lifePage(&g.p, 0, NULL) && samePages(finishedStories(&g.p), finishedStories(&back)));
     puts("PASS a friend after all 93 stories, two days, three reloads, four pages then five and the same book");
 }
 

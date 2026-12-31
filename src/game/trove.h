@@ -28,7 +28,7 @@ enum {
     ARM_READY = 1 << 8, // One bit for each. Which of the pair is in your hand.
     SAW_CELLAR = 1 << 12,
     MET_VELVET = 1 << 13,
-    ARMS_BITS = (1 << 14) - 1
+    ARMS_BITS = (1 << 18) - 1 // Four trails, the cellar, and the lamp. See longwatch.h
 };
 enum { FROZEN_POOL = 1 << ODDITIES, COLD_POOLS = 6, ODD_BITS = (1 << (ODDITIES + COLD_POOLS)) - 1 };
 enum {

@@ -87,6 +87,10 @@ extern const Guest nightDrivers[NIGHT_CARTS];
 extern const Guest hettieLook;
 extern float guestHeight;
 extern V shoulderNow, handsNow[2];
+void longwatchStanding(V hilt, float turn);
+void standingBlade(const Game *g);
+void keptLamp(const Game *g);
+void carefulLoad(const Game *g, V left, V right);
 struct Manners;
 extern const struct Manners *guestManners;
 extern bool guestOilskin; // The weigher wears yellow waxed cloth in place of leather
@@ -94,6 +98,7 @@ extern bool guestTalking; // Whoever's face is being drawn is the one speaking
 extern int guestFar, guestHabit; // A habit, or -1 for whatever they like
 enum { STILL_SMALL = 0x400, SITTING_DOWN = 0x200, DOZING_OFF = 0x100 }; // Along with an outfit, for somebody asleep on their feet
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed);
+void afoot(const Game *g, Guest who, V at, float yaw, float phase, float pace, int seed); // Where their legs have got to, for anybody who changes speed
 void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed); // On their feet, and on their way
 extern const Guest mateLooks[]; // Juniper, Hollis and Perrin
 void togetherScene(const Game *g); // See together.c
@@ -133,7 +138,7 @@ void mineScene(const Game *g);
 void oldWorkings(void);
 void workingsScene(const Game *g);
 void colossusSeated(V pos, float yaw, float t);
-void cavern(float w, float d, float high, Color stone, Color roof, int seed);
+void cavern(int area, float w, float d, float high, Color stone, Color roof, int seed);
 void flagstones(float w, float d, float size, Color c, int seed, float gap0, float gap1);
 void boulder(float x, float y, float z, float r, float h, Color c, int seed);
 void steam(float x, float y, float z, float t, float r);

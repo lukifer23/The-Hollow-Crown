@@ -78,6 +78,8 @@ typedef struct {
     Dive dive;
     bool surfing, handrail, reading, offDuty, laden, leading, coolPail;
     int activity;
+    bool longwatch; // The third. See longwatch.h
+    int kept; // Blows it has stored
     bool other; // The second of a pair. See trove.h
     int limb;
     bool firefly;

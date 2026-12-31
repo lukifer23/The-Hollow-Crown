@@ -42,5 +42,5 @@ test "${actual%% *}" = "$checksum" && test "$(wc -l <"$trace")" -eq "$lines" ||
     { echo "Incomplete journey $name" >&2; exit 4; }
 out=$base/${where##*/}.csv
 echo "Measurements in $out"
-./crown --bench "$out" --tekko --width 480 "--verify-$check" \
+./crown --bench "$out" --tekko --width 640 "--verify-$check" \
     --trace "$trace" --frames "$frames" --card-test

@@ -1032,6 +1032,31 @@ const Site sites[SITES] = {
     [KETTLE_BOX] = {FIELD, -14.67f, 1.32f, 0xff9b6d, "Marn's letter box", ""},
     [ROADHOUSE_BOX] = {BELLWATER, 21.07f, 7.19f, 0x92deec, "Hettie's letter box", ""},
     [POND_LINE] = {FIELD, POND_X, POND_Z + POND_DEEP + .75f, 0x6cceff, "Fish in your pond", ""},
+    [STOP_RICK] = {FIELD, 139.13f, -42.92f, 0xffdd96, "A hayrick", ""},
+    [STOP_OAT_REST] = {FIELD, 158.88f, 3.69f, 0xffdd96, "Rest out of the weather", ""},
+    [STOP_LOGS] = {FIELD, -95.24f, 41.49f, 0xffdd96, "A woodpile", ""},
+    [STOP_WASH] = {FIELD, -97.29f, -135.66f, 0xffdd96, "Somebody's washing", ""},
+    [STOP_SKEPS] = {FIELD, 70.81f, -130.96f, 0xffdd96, "Tell the bees", ""},
+    [STOP_FORD_WALL] = {FIELD, 105.85f, 62.2f, 0xffdd96, "A dry-stone wall", ""},
+    [STOP_WIND_SEAT] = {FIELD, 136.55f, 82.9f, 0xffdd96, "Sit and look", ""},
+    [STOP_HIGH_LOGS] = {FIELD, -88.03f, 186.51f, 0xffdd96, "A woodpile", ""},
+    [STOP_FALL_REST] = {FIELD, 204.33f, 101.42f, 0xffdd96, "Rest out of the weather", ""},
+    [STOP_FALL_NETS] = {FIELD, 225.6f, 81.36f, 0xffdd96, "Nets, drying", ""},
+    [STOP_BOAT] = {FIELD, -222.45f, 24.71f, 0xffdd96, "An upside-down boat", ""},
+    [STOP_CLAMP] = {FIELD, 124.95f, -123.79f, 0xffdd96, "A charcoal clamp", ""},
+    [STOP_RIDGE_WALL] = {FIELD, 151.68f, 129.81f, 0xffdd96, "A dry-stone wall", ""},
+    [STOP_PANS] = {FIELD, -9.34f, -324.28f, 0xffdd96, "Salt pans", ""},
+    [STOP_WINCH_CART] = {FIELD, -51.9f, -264.54f, 0xffdd96, "A cart by the road", ""},
+    [STOP_WICK_REST] = {FIELD, 36.88f, -266.63f, 0xffdd96, "Rest out of the weather", ""},
+    [STOP_GULL_NETS] = {FIELD, -27.29f, -670.92f, 0xffdd96, "Nets, drying", ""},
+    [STOP_SALT_WASH] = {FIELD, -33.54f, -578.49f, 0xffdd96, "Somebody's washing", ""},
+    [STOP_OX_CART] = {FIELD, 235.83f, -49.6f, 0xffdd96, "A cart by the road", ""},
+    [STOP_PASS_REST] = {FIELD, 413.72f, -121.62f, 0xffdd96, "Rest out of the weather", ""},
+    [STOP_NOTCH_SEAT] = {FIELD, 285.54f, -34.32f, 0xffdd96, "Sit and look", ""},
+    [EAST_BARRICADE] = {CHOIR, -11.4f, 13.25f, 0xffd98a, "Look at the barricade", ""},
+    [STANDING_BLADE] = {CRYPT, 8.7f, 18.9f, 0xffd98a, "A sword in the floor", ""},
+    [BEST_CAP] = {TRAINING, -6.9f, -3.1f, 0xffd257, "The Captain's best cap", ""},
+    [ENSIGN_TICK] = {TRAINING, -7.7f, .3f, 0xf2a35c, "Tick", ""},
     [KETTLE_LIGHT] = {FIELD, -9.36f, -3.28f, 0xffd45c, "Marn's night lamp", ""},
     [BELLWATER_LIGHT] = {BELLWATER, 17.77f, 11.36f, 0x9aeafc, "Hettie's night lamp", ""},
     [SLATE_RACK] = {TOLL_CUT, -5.5f, -18.4f, 0xffcd73, "Shelter shutters", ""},
@@ -2215,6 +2240,8 @@ Site liveSite(const Game *g, int id) {
     if (g && id >= SUN_POT && id < SUN_POT + POTS &&
         (g->p.cottage & (unsigned)TENDED << (id - SUN_POT)))
         s.name = "Check pot  /  Watered today";
+    if (g && id == STANDING_BLADE && (g->p.arms / LAMP_STEP & 7) >= BLADE_LIFTED)
+        s.name = "Two marks in the floor";
     if (g && id == HOLD_STOVE && nextBowl(g->p.convoy))
         s.name = "Set out the spare bowl";
     if (g && id >= GOOSE_TABLE && id <= ROADHOUSE_BOX) {

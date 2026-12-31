@@ -277,7 +277,8 @@ static void activities(void) {
         const Job *j = jobAt(i);
         assert(j);
         static const char *const methods[JOB_SLOTS] = {"gather", "deliver", "lookout", "goose", "den"};
-        const char *method = i == SOFT_PRINTS ? "sketch" : i == TWO_SOUNDS ? "patrol"
+        static const char *const asks[] = {NULL, "sorting", "careful", "mending", "witness", "finding", "rescue"};
+        const char *method = jobMethod(i) ? asks[jobMethod(i)] : i == SOFT_PRINTS ? "sketch" : i == TWO_SOUNDS ? "patrol"
                              : i == ROOK_CALL ? "parade" : i == YARD_CALL ? "bridge or bout"
                              : methods[j->kind];
         printf("%d\t%s\t%d\t%s\t%d\t%d\t%d\t%s\t%s\t%s\t%d\t%d\t%s\n", i, label(j->title), j->kind,

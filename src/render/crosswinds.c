@@ -253,7 +253,7 @@ static void spindle(float x, float z, float y, float h, Color c) {
 void reedRoom(void) {
     const Decor decor = {0x74b9bd, 0x569898, FLUTE, 0x987253};
     roomShell(&decor, 9, 8);
-    doorway2(9, 8, 1);
+    doorway2(9, 8, REED_LOFT);
     // Bright varnish where the outside stops connect to the middle one.
     // Hang the cords high enough to pass underneath on both sides.
     for (int k = -1; k <= 1; k += 2) {

@@ -918,7 +918,7 @@ void scene(Game *g) {
     bool street = a == FIELD && g->page == PLAY && !portrait;
     Frustum streetView;
     if (street)
-        streetView = openLens(yaw, pitch, lensScale, eye);
+        streetView = townLens(); // Somebody round the back of a house needn't be posed
     const uint16_t *visible = sceneSites(a, p.x, p.z, &candidates);
     for (int j = 0; j < candidates; j++) {
         int i = visible[j];
@@ -966,6 +966,8 @@ void scene(Game *g) {
             continue;
         // Devices and doors already have models. Keep the paper, seals and
         // floor markings visible without a floating diamond in a close view.
+        if (i >= FIRST_MILE)
+            continue; // Somebody's work, or somewhere to sit. It can be seen for what it is.
         if (i >= GOOSE_TABLE && i <= ROADHOUSE_BOX)
             continue; // Blue cloth or a letter box matched to the night lamp.
         if (i >= TURN_WAYSIDE && i <= TURN_BARROW)
@@ -1227,7 +1229,7 @@ void scene(Game *g) {
     if (a == TRAINING)
         trainingMotion(g);
     if ((!portrait || sketch) && g->page >= PLAY)
-        roadLife(g);
+        roadLife(g), milestoneScene(g);
     if ((!portrait || sketch) && g->page >= PLAY) {
         neighborScene(g);
         glassTrail(g);

@@ -399,7 +399,7 @@ static NSString *feedbackKey(void) {
         _expanded = NO;
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
-    if (changed || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
+    if (changed || state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
@@ -418,6 +418,13 @@ static NSString *feedbackKey(void) {
                 break;
             }
         }
+    }
+    if (state.rail && !changed) {
+        // A contact during Tick's last move can be too early. Confirm only
+        // when the game starts the call, never just because a button was hit.
+        for (int i=0; i<DFControlCount; ++i)
+            if (state.meter[i].signal==DFCalling && _state.meter[i].signal!=DFCalling)
+                [self selectionCue:DFCallCue];
     }
     BOOL skillsChanged=memcmp(_state.skill,state.skill,sizeof state.skill)!=0;
     BOOL bowChanged=state.bowDrop!=_state.bowDrop;
@@ -471,6 +478,13 @@ static NSString *feedbackKey(void) {
         _state.toggleRun ? @"Tap to toggle running. Drag to steer, or hold off center to turn while using the stick." :
         _state.stickRun ? @"Hold and drag to run. With the stick down, drag and hold to turn. Push the stick past the rim to run one-handed." :
                           @"Hold and drag to run. With the stick down, drag and hold to turn.";
+    if (_state.rail && (slot==DFAttack || slot==DFGuard || slot==DFShoot || slot==DFCast)) {
+        NSString *name=slot==DFAttack ? @"Cut" : slot==DFShoot ? @"Arrow" :
+                       slot==DFCast ? @"Spark" : @"Guard";
+        b.accessibilityLabel=name;
+        b.accessibilityIdentifier=[@"crown.Call " stringByAppendingString:name];
+        b.accessibilityHint=[NSString stringWithFormat:@"Ask Tick to use %@.",name];
+    }
     [b show:_state.meter[slot]];
     [self addSubview:b];
     [_buttons addObject:b];
@@ -632,6 +646,10 @@ static NSString *feedbackKey(void) {
         for (DFActionButton *b in _buttons) {
             if (b.control==slot) {
                 c.action = b.tag;
+                if (_state.rail && (slot==DFAttack || slot==DFGuard || slot==DFShoot || slot==DFCast)) {
+                    dfTouchTap((unsigned)b.tag);
+                    c.action=Ignored;
+                }
                 if (_layout.screen != DFPlay && _layout.screen != DFReel) {
                     c.action = MenuButton;
                     c.button = (int)b.tag;

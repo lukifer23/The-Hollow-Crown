@@ -78,6 +78,57 @@ static double testClock(void) {
     errno = EDOM;
     return ++t;
 }
+// Reading the card, meeting Tick, and standing up to her both ways. Four
+// writes, seven faults each. What was there before is there after.
+static void rivalWrites(void) {
+    static const int sites[] = {BEST_CAP, ENSIGN_TICK, BEST_CAP, ENSIGN_TICK};
+    Save p = {.hp = 100, .area = TRAINING, .z = -.9f, .flags = ARMED, .weapon = SWORD, .badges = GRADUATED,
+              .bestBout = 900, .blades = 40, .gold = 12};
+    assert(valid(&p) && rivalReady(&p));
+    int runs = 0;
+    for (int part = 0; part < COUNT(sites); ++part) {
+        Save after = p;
+        for (int i = FULL; i <= DIRECTORY_SYNC; ++i) {
+            failure = OK;
+            assert(writeSave(2, &p));
+            static Game t;
+            init(&t);
+            t.slot = 2;
+            resume(&t, p);
+            t.page = PLAY;
+            rivalVisit(&t, sites[part]);
+            if (part > 1) {
+                assert(t.bout.running && !t.save);
+                t.bout.lull = 0, t.bout.feathers = 1, t.bout.puffed = true;
+                t.bout.watching = t.bout.before = 0;
+                if (part == 2)
+                    rivalStruck(&t, SWORD);
+                else {
+                    railCall(&t, (Cmd){.hit = X});
+                    while (t.bout.running)
+                        rivalTick(&t);
+                }
+            }
+            after = safeProfile(&t);
+            assert(t.save && valid(&after) && after.rival != p.rival && after.gold == p.gold && after.xp == p.xp);
+            failure = i;
+            finishSave(&t);
+            assert(!t.saved && t.card != CARD_OK);
+            failure = OK;
+            Save disk;
+            assert(load(2, &disk) == SLOT_READY);
+            assert(disk.rival == p.rival || (i == DIRECTORY_SYNC && disk.rival == after.rival));
+            t.save = 3;
+            finishSave(&t);
+            assert(t.card == CARD_OK && load(2, &disk) == SLOT_READY && disk.rival == after.rival &&
+                   disk.gold == p.gold && disk.xp == p.xp && disk.bestBout == p.bestBout);
+            ++runs;
+        }
+        p = after;
+    }
+    assert(stoodUp(&p) && (p.rival & 15) == 15);
+    printf("PASS her best cap, Tick and both bouts across %d interrupted writes\n", runs);
+}
 static void timedWrites(void) {
     Save p = {.hp=100, .z=-27};
     assert(valid(&p) && !mkdir("clock",0700) && storage("clock"));
@@ -2986,6 +3037,38 @@ int main(int argc, char **argv) {
         assert(load(1, &disk) > 0 && disk.gold == 1 && !disk.till && !disk.partnership &&
                !disk.dispatch);
     }
+    // Penny's basket is paid for and then brought home full. A lost write
+    // costs neither the coins nor the beetle, and a retry pays once.
+    Save round = {.hp = 100, .z = -27, .gold = ROUND_PRICE, .partnership = RUNS, .amber = v.amber,
+                  .homes = 1u << SWEET_HOUSE, .calls = 1u << SECOND_BOWL};
+    buyShare(&round, SWEET_TRADE);
+    buyShare(&round, BOWL_TRADE);
+    round.sweetTill = 4 * DAY_TICKS;
+    round.bowlTill = 3 * DAY_TICKS;
+    assert(valid(&round) && writeSave(2, &round));
+    resume(&family, round);
+    openFreight(&family);
+    for (int phase = 0; phase < 2; phase++) {
+        Save before = family.p;
+        if (!phase) {
+            freightInput(&family, X);
+            freightInput(&family, RIGHT);
+        }
+        freightInput(&family, A);
+        assert(family.p.gold == (phase ? 7 : 0) && family.p.dispatch & PENNY_ROUND && valid(&family.p));
+        for (int i = FULL; i <= REMOUNT; i++) {
+            failure = i;
+            assert(!writeSave(2, &family.p) && lastWriteIssue() == expected[i]);
+            failure = OK;
+            assert(load(2, &disk) > 0 && disk.gold == before.gold && disk.dispatch == before.dispatch &&
+                   disk.sweetTill == before.sweetTill && disk.bowlTill == before.bowlTill);
+        }
+        failure = DIRECTORY_SYNC;
+        assert(!writeSave(2, &family.p) && lastWriteIssue() == CARD_IO);
+        failure = OK;
+        assert(writeSave(2, &family.p) && load(2, &disk) > 0 && disk.gold == family.p.gold &&
+               disk.dispatch == PENNY_ROUND && disk.sweetTill == family.p.sweetTill && disk.bowlTill == family.p.bowlTill);
+    }
     puts("PASS interrupted stake, credit, collection, shipment and discounted purchase with "
          "directory retry");
     // Faults at each kind of persistence boundary, including the gift.
@@ -3292,7 +3375,7 @@ int main(int argc, char **argv) {
         else if (stage == 1) {
             work.p.x = jobAt(MILL_HINGES)->stop[0].x;
             work.p.z = jobAt(MILL_HINGES)->stop[0].z;
-            workStep(&work);
+            workStep(&work, (Cmd){0});
             assert(jobProgress(&work.p, DELIVER) == 1);
         } else if (stage == 2) {
             work.p.x = -.07f;
@@ -3555,6 +3638,7 @@ int main(int argc, char **argv) {
     breadWrites(expected, false);
     breadWrites(expected, true);
     shipWrites(expected);
+    rivalWrites();
     timedWrites();
     puts("PASS isolated profiles, ENOSPC, short write, fsync failure, denied rename, future "
          "schema, bad CRC");

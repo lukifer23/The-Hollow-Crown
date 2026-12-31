@@ -255,6 +255,7 @@ void shelfInput(Game *g, Cmd c) {
     if (r > 0) {
         openLedger(&p, timesSaved(g->slot));
         resume(g, p);
+        comeBack(g);
         char name[NAME_LETTERS + 1], line[48];
         travelerName(&p, name);
         snprintf(line, sizeof line, "Welcome back%s%s", *name ? ", " : "", name);

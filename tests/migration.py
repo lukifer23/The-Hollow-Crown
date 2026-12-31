@@ -272,6 +272,13 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
     broken += [(hunt_pay, n) for n in (0, 1, 30, 100, 200, 360, 511)]
     broken.append((hunt_pay, 30, hunt_pay, 30))
     future += [(hunt_pay, n) for n in (512, 513, 0xffffffff)] + [(hunt_pay + 1, 1)]
+    # Nobody this old has beaten the Captain's clock, so she can't have
+    # got out her best cap. Seven bits are hers. The eighth isn't yet.
+    second_bout = hunt_pay + 2
+    assert second_bout == 0x2000c8
+    broken += [(second_bout, n) for n in (0, 1, 2, 3, 5, 15, 16, 111, 127)]
+    broken.append((second_bout, 1, second_bout, 1))
+    future += [(second_bout, n) for n in (128, 129, 0xffffffff)] + [(second_bout + 1, 1)]
     print("PASS the dinner letter and the first guarded cart alongside an older ferry")
     print("PASS two mice over, the orchard label and the old palace choice")
     print("PASS one label, palace choice intact and no unearned deliveries")
@@ -1290,6 +1297,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<II', 0x90002, 0),
               current[:92] + pack('<II', 0x90002, 1<<10), # never met Hobb
               current[:92] + pack('<II', 0x90002, 1<<14), # no wool
+              current[:92] + pack('<II', 0x90002, 1<<15), # a round before every line is owned
               current[:92] + pack('<II', 0x10015, 1), # no Hobb conversation
               current[:92] + pack('<II', 0x10016, 1), # no Iris conversation
               current[:92] + pack('<II', 0x60019, 255), # stored sky before printing
@@ -1319,6 +1327,11 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<II', 0xd0005, 62 | 4<<8), # unknown patrol mark
               current[:92] + pack('<II', 0xd0005, 63), # unearned clockwork rematch
               current[:92] + pack('<II', 0xd0005, 64), # Dot has yet to sign the hall
+              current[:92] + pack('<II', 0xd0001, 65), # a basket in the gathering slot
+              current[:92] + pack('<II', 0xd0002, 65), # nobody chose a basket
+              current[:92] + pack('<II', 0xd0002, 65 | 1<<8), # on the way with nothing packed
+              current[:92] + pack('<II', 0xd0005, 75 | 12<<8), # one den, and a second one emptied
+              current[:92] + pack('<II', 0xd0005, 76 | 16<<8), # down the post before the wolves left
               current[:92] + pack('<II', 0xd0001, 240<<19), # turn beyond the cycle
               current[:92] + pack('<II', 0xd0002, 4 | 3<<8), # one stop too many
               current[:92] + pack('<II', 0xd0004, 10 | 1001<<8), # past the end of the lane
@@ -1342,6 +1355,9 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
               current[:92] + pack('<4I',0x20008,255,0x2000a,3|(6<<19)), # bad tide detent
               current[:92] + pack('<4I',0x20008,255,0x2000a,1|16384), # order without the sky
               current[:92] + pack('<6I',0x20008,255,0x2000a,1,0x2000a,1),
+              current[:92] + pack('<II',0x200011,6<<14), # a sixth step to the lamp
+              current[:92] + pack('<II',0x200011,1<<14), # a torn page out of a log nobody's read
+              current[:92] + pack('<II',0x200011,1<<17), # Longwatch, still in the floor
               current[:92] + pack('<II', 0x2000b, 0), # empty keeper record
               current[:92] + pack('<II', 0x2000b, 4), # beyond the shut dial
               current[:92] + pack('<6I',0x20008,255,0x2000a,16607|(2<<22)|(7<<25),0x2000b,7|64), # missing both voices
@@ -1630,7 +1646,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0xc0002,1<<17),
                       current[:92]+pack('<II',0xc0100,1<<24),
                       current[:92]+pack('<II',0xc0103,1),
-                      current[:92]+pack('<II',0xd0001,65), # first job after the west yard
+                      current[:92]+pack('<II',0xd0001,77), # first job after the captain's round
                       current[:92]+pack('<II',0x60027,255), # reserved after the moth-wing screen
                       current[:92]+pack('<II',0x6002b,255), # next piece after the orchard
                       current[:92]+pack('<II',0xd0005,13 | 1<<27), # reserved board bit
@@ -1667,7 +1683,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x1f0001,1<<31), # one more at the table
                       current[:92]+pack('<II',0x1f0002,1),
                       current[:92]+pack('<II',0x200001,1<<17), # further round than anybody's been
-                      current[:92]+pack('<II',0x200002,1<<17), # a coat nobody's sewn yet
+                      current[:92]+pack('<II',0x200002,1<<18), # a coat nobody's sewn yet
                       current[:92]+pack('<II',0x200003,1<<16), # a hat nobody's made yet
                       current[:92]+pack('<4I',0x200003,1,0x210001,1<<30), # worn somewhere new
                       current[:92]+pack('<II',0x210002,2000), # a place nobody's drawn yet
@@ -1736,7 +1752,7 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0xa0302,1), # different legend
                       current[:92]+pack('<II',0x90001,6),
                       current[:92]+pack('<II',0x90001,1<<27),
-                      current[:92]+pack('<II',0x90002,1<<15),
+                      current[:92]+pack('<II',0x90002,1<<16),
                       current[:92]+pack('<II',0x60040,128),
                       current[:4]+pack('<I',28)+current[8:92]+pack('<II',65537,1),
                       current[:92]+pack('<II',65536,1),     # reserved speaker zero
@@ -1787,7 +1803,8 @@ with TemporaryDirectory() as directory, protected_banks(directory) as reject:
                       current[:92]+pack('<II',0x200086,0xffffffff),
                       current[:92]+pack('<II',0x200087,1),
                       current[:92]+pack('<II',0x200088,1<<13),
-                      current[:92]+pack('<II',0x200089,1<<23),
+                      current[:92]+pack('<II',0x200089,1<<24), # first future bit after the third sword
+                      current[:92]+pack('<II',0x200011,1<<18), # an arm nobody's found yet
                       current[:92]+pack('<II',0x20008a,1),
                       current[:92]+pack('<II',0x20008b,1<<16),
                       current[:92]+pack('<II',0x20008d,1<<27),

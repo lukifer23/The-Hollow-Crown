@@ -251,4 +251,14 @@ Paid for the bench? Step outside Brim’s and look back. See who got there first
 
 Try helping Nettle, Twill or Lull nearby. Finish the improvements at the Second Bowl, the Upside-Down Bakery or the Midnight Kitchen. It works either way round. Talk to both neighbors and look outside again after six.
 
+## For old friends
+
+Come back to the High Watch once you’ve beaten the Captain’s clock and reached rank 3 in any skill, or level 35. There’s a gold cap on a stand, west of the ring. Read the card, then press **A** again to hand it to her.
+
+She has six feathers and she’s ready for whatever worked last time, so change what you do. A cut, an arrow, a spark, the maul and a counter all count as different things. From far away you’ll get two. Then you have to come closer. When she only has one left she swings three times in a row. Hold **L1** through all three and hit her while she’s out of puff.
+
+**Don’t feel like fighting?** Talk to Tick, the tiny owl on the stool. Stand at the rail and call for her. **L1** is guard, **X** is a cut, **R1** is a spark and **R2** is an arrow. She takes a moment, so call a bit early.
+
+Losing costs nothing. [Pictures](../gallery/oldfriend.md)
+
 [Current page](../TRAVELERS_GUIDE.md) · [Contents](README.md) · [Previous](weapons.md) · [Next](dragon-roads.md)

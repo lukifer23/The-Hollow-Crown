@@ -665,10 +665,11 @@ static const Fixture fixtures[] = {
     {WINTER_TABLE, SPEAKING_TABLE, 0, 0, 1.82f, 0, 1.21f},
     {RELAY_ROOM, RED_WRIT, -5.77f, -6.25f, 1.13f, .44f, 1.27f},
     {RELAY_ROOM, STORED_BRICK, 5.74f, -6.13f, 1.24f, .75f, 1.16f},
-    {RELAY_ROOM, WATCH_TEST, 0, .12f, 1.58f, .86f, 1.41f},
+    {RELAY_ROOM, WATCH_TEST, 0, .12f, 1.58f, .86f, 2.4f}, // Up to the little roofs
     {RELAY_ROOM, TWO_KEYS, -5.82f, 7, 1.26f, .48f, 2.23f},
     {HIGH_WALK, -1, -4.8f, -7.41f, .16f, .16f, 5.75f},
     {HIGH_WALK, -1, 4.8f, -7.41f, .16f, .16f, 5.75f},
+    {HIGH_WALK, -1, 0, -13.96f, 2.79f, .41f, 5.09f}, // Behind the door
     {HIGH_WALK, VESKA, 0, 4.88f, .42f, 0, 1.91f},
     {HIGH_WALK, LOFT_LIGHT, -5.36f, 1.63f, .97f, .43f, 1.29f},
     {HIGH_WALK, STEAM_RULE, 5.36f, 1.63f, .97f, .43f, 1.29f},
@@ -712,7 +713,7 @@ static const Fixture fixtures[] = {
     {ASHBANK, BREAD_OVEN, -7.24f, 4.94f, 1.16f, 1.41f, 2.53f},
     {ASHBANK, COPPER_JIG, -7.02f, -4.44f, .55f, .93f, 1.27f},
     {ASHBANK, ASH_WATCH, 3.84f, -6.81f, 1.09f, .38f, .96f},
-    {CINDER_CUT, -1, -11.26f, 1.4f, 1.75f, 11.94f, 5.31f},
+    {CINDER_CUT, -1, -11.26f, 1.7f, 1.75f, 12.24f, 5.31f}, // Right to the end. There was a crack behind it
     {GREY_MILE, PELLEN, 1, -14.13f, .38f, 0, 1.71f},
     {GREY_MILE, LOW_SCREEN, -5.56f, -10.16f, 1.87f, .25f, 1.9f},
     {GREY_MILE, HIGH_SCREEN, -5.56f, 5.84f, 1.87f, .25f, 1.9f},
@@ -722,6 +723,17 @@ static const Fixture fixtures[] = {
     {GREY_MILE, -1, 6.3f, -4.7f, 4.36f, 3.45f, 4.21f},
     {BELLOWS_HALL, NERIS, -2.74f, -6.32f, .38f, 0, 1.64f},
     {BELLOWS_HALL, -1, 0, .42f, 3.38f, 4.23f, 6.7f},
+    // The organ pipes, along three walls of both floors
+    {BELLOWS_HALL, -1, 0, 11.31f, 2.44f, .22f, 1.9f},
+    {BELLOWS_HALL, -1, -9.33f, 8.14f, .22f, 1.9f, 2.2f},
+    {BELLOWS_HALL, -1, 9.33f, 8.14f, .22f, 1.9f, 2.2f},
+    {BELLOWS_HALL, -1, -9.29f, -7.32f, .22f, 2.09f, 1.6f},
+    {BELLOWS_HALL, -1, 9.29f, -7.32f, .22f, 2.09f, 1.6f},
+    {BIRCH_LOFT, -1, 0, 11.31f, 2.44f, .22f, 1.9f},
+    {BIRCH_LOFT, -1, -9.33f, 8.14f, .22f, 1.9f, 2.2f},
+    {BIRCH_LOFT, -1, 9.33f, 8.14f, .22f, 1.9f, 2.2f},
+    {BIRCH_LOFT, -1, -9.29f, -7.32f, .22f, 2.09f, 1.6f},
+    {BIRCH_LOFT, -1, 9.29f, -7.32f, .22f, 2.09f, 1.6f},
     {BIRCH_LOFT, -1, 0, .42f, 3.38f, 4.23f, 3.7f},
     {BIRCH_LOFT, MASS_WEST, -5.57f, -5.3f, .56f, .54f, 1.45f},
     {BIRCH_LOFT, MASS_EAST, 5.57f, -5.3f, .56f, .54f, 1.45f},
@@ -1355,6 +1367,43 @@ bool cameraBlocked(int area, float x, float z, float height) {
         return true;
     return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }
+// Across the Drowned March, post to post. The lens keeps clear of the posts.
+const float washingLines[WASHING_LINES][6] = {
+    {-44, 4.1f, 25, -41, 4.3f, 25.6f},   {-35.4f, 4.4f, 25.4f, -32, 4.3f, 28},
+    {-26.4f, 4.5f, 28.6f, -22, 4.7f, 29}, {-16.4f, 4.4f, 37, -13.2f, 4.6f, 36.6f},
+    {4.4f, 5.4f, 31, 9.6f, 5.6f, 30.6f},  {-15.5f, 4.2f, 3.6f, -14.2f, 4.2f, 2.6f},
+    {19.7f, 6.7f, 38, 21.9f, 6.8f, 37.4f}, {28, 6.8f, 37.6f, 30.4f, 6.8f, 37.4f},
+    {35.4f, 6.2f, 20.6f, 38, 6.2f, 16.2f}, {36.4f, 6.4f, 52, 33.6f, 6.4f, 53}};
+// Pillars, trunks and curtains that nobody can bump into still hide the traveler
+// when the lens goes behind them. tools/lens.py finds these half-metre squares.
+typedef struct {
+    short x, z;
+    unsigned char area, top; // Decimetres above the ground
+} LensPost;
+static const LensPost posts[] = {
+#include "lensposts.h"
+    {0, 0, 255, 0}};
+bool lensPost(int area, float x, float z, float height) {
+    if (area == MARCH && height < 2.8f)
+        for (int i = 0; i < WASHING_LINES; i++)
+            for (int k = 0; k < 6; k += 3)
+                if (dist(x - washingLines[i][k], z - washingLines[i][k + 2]) < .42f)
+                    return true;
+    static short first[AREAS + 1];
+    static bool ready;
+    if (!ready) {
+        for (int i = COUNT(posts) - 1, a = AREAS; a >= 0; a--) {
+            while (i > 0 && posts[i - 1].area >= a)
+                i--;
+            first[a] = i;
+        }
+        ready = true;
+    }
+    for (const LensPost *p = posts + first[area]; p->area == area && p->x * .5f < x + .36f; p++) // In order, west to east
+        if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top)
+            return true;
+    return false;
+}
 static bool sightline(int area, float x, float z, float u, float v, int except) {
     int n = (int)(dist(u - x, v - z) * 5) + 1;
     for (int i = 1; i < n; i++)
@@ -1397,6 +1446,14 @@ bool visibleSite(const Game *g,float x, float z, int site) {
     if (site >= DROVE_OUT && site <= HERD_GATE && z > DROVE_LINE)
         return false;
     Site s=liveSite(g,site);
+    // He's asleep on top of the thing that would be in the way. Look up
+    if (g && site == CLAUDE && g->pets.cat.y > 1) {
+        int n = (int)(dist(s.x - x, s.z - z) * 5) + 1;
+        for (int i = 1; i < n; i++)
+            if (blocked(s.area, x + (s.x - x) * i / n, z + (s.z - z) * i / n, .035f, 1.6f, site))
+                return false;
+        return true;
+    }
     return sightline(s.area, x, z, s.x, s.z, site);
 }
 

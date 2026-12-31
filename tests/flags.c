@@ -1,4 +1,5 @@
 #include "pilot.h"
+#include "standing.h"
 #include "footpaths.h"
 #include <stdlib.h>
 #include <time.h>
@@ -380,6 +381,26 @@ void flagHistory(bool after) {
            "confirmed replacement\n");
 }
 
+static void rideToFlag(Point from, Point to) {
+    static Game rider;
+    init(&rider);
+    resume(&rider, (Save){.hp = 100, .x = from.x, .z = from.z, .riding = 1, .sunhart = MET_AMA | FED_ROWAN | COURIER,
+                          .flagsOnMap = {{to.x, to.z, true}}});
+    pinDirection(&rider, PERSONAL);
+    for (int n = 0; n < 60 * 60 && flagIndex(&rider) == 0; n++) {
+        Point q;
+        float remaining;
+        assert(guideTurn(&rider, &q, &remaining));
+        float x = q.x - rider.p.x, z = q.z - rider.p.z, d = fmaxf(1, dist(x, z));
+        float sn = sinf(rider.p.yaw), cs = cosf(rider.p.yaw);
+        step(&rider, (Cmd){.x = (x * cs - z * sn) / d, .z = (z * cs + x * sn) / d});
+        rider.p.hp = 100;
+    }
+    if (flagIndex(&rider) == 0)
+        fprintf(stderr, "Never arrived at %.0f %.0f, stopped at %.2f %.2f\n", to.x, to.z, rider.p.x, rider.p.z);
+    assert(flagIndex(&rider) < 0);
+}
+
 // Probe the same graph the cursor uses. This is a geometric stress test,
 // separate from flagsWalk, which drives the traveller with commands.
 static float sample(unsigned *seed) {
@@ -422,7 +443,8 @@ void mapSurvey(bool wide) {
         } while (!flagLanding(q, &candidates[n + i]));
     }
     GuidePath line = {0};
-    int peak = 0, turns = 0;
+    int peak = 0, turns = 0, shorts = 0, besides = 0;
+    static Point beside[16];
     const char *path = wide ? getenv("MAP_REPORT") : NULL;
     FILE *log = path ? fopen(path, "wx") : NULL;
     assert(!path || log);
@@ -463,7 +485,21 @@ void mapSurvey(bool wide) {
             meters += dist(a.x - line.bends[j].x, a.z - line.bends[j].z);
             a = line.bends[j];
         }
-        assert(dist(a.x - b.x, a.z - b.z) < .01f);
+        // Something of somebody's can stand right beside a landing. The route
+        // stops a step short, so ride those and see that they still count.
+        if (dist(a.x - b.x, a.z - b.z) >= .01f) {
+            assert(dist(a.x - b.x, a.z - b.z) < 1.01f && otherOccupants(&probe, FIELD, b.x, b.z, .53f));
+            int back = line.count > 4 ? line.count - 4 : 0;
+            bool rode = false;
+            for (int k = 0; k < besides; k++)
+                rode |= beside[k].x == b.x && beside[k].z == b.z;
+            if (!rode) {
+                assert(besides < COUNT(beside));
+                beside[besides++] = b;
+                rideToFlag(line.bends[back], b);
+            }
+            shorts++;
+        }
         sum += meters;
         if (log)
             fprintf(log, "%.0f,%.0f,%.0f,%.0f,%.3f,%d,%d,%.1f\n", probe.p.x, probe.p.z, b.x, b.z,
@@ -472,6 +508,8 @@ void mapSurvey(bool wide) {
     if (log)
         assert(!ferror(log) && !fclose(log));
     printf("Mean trip %.2fm\n", sum / (pairs + extra + special));
+    if (shorts)
+        printf("PASS %d trips stop a step short of %d landings with something beside them, and a rider still arrives\n", shorts, besides);
     printf("PASS flag navigation sample, %d trips, %d search high water, %d most turns\n",
            pairs + extra + special, peak, turns);
 }

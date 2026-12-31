@@ -4,6 +4,22 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[2.0](archive/releases/2.0.md#tried-on-the-handhelds) · Two hours of Odyssey on the original with the final package. 394,522 frames, 53.3 Hz in play, no play frame over 54.5 ms. Memory from 45.5 to 72.5 MB.
+
+[1.121](archive/releases/1.121.md#two-hours-in-one-go) · Two hours of Odyssey without a stop on the original. 394,518 frames, 53.3 Hz in play, level from start to finish. Memory from 45.9 to 73.0 MB. Compare quarters of an hour within the run.
+
+[1.125](archive/releases/1.125.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, level with 1.124, and the start of Odyssey against it. Planning a route no longer stops the picture in Hearthvale.
+
+[1.124](archive/releases/1.124.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, level with 1.119.
+
+[1.119](archive/releases/1.119.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, level with 1.109 after ten passes of new rooms, clutter and stories. No play frame reached 60 ms.
+
+[1.109](archive/releases/1.109.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, in line with 1.107. The longest waits were saves in the foreground.
+
+[1.108](archive/releases/1.108.md#before-and-after) · The same cuts of the opening and Lamp with saves in the foreground and the background, on the original and second. [53,207 earlier saves](archive/releases/1.108.md#how-often-it-froze) show how often the card is slow. Journeys timed with `--save-times` still save in the foreground, so their saves compare with older rows and their hitches are worse than a player’s.
+
+[1.107](archive/releases/1.107.md#before-and-after) · Matched runs of Lamp, Midwinter and Homestead against 1.106 on the original and second. From here the game and its packaged journeys run at 640 wide. Compare older rows at 480 with care.
+
 [1.106](archive/releases/1.106.md#handhelds) · Lamp on the original and the second from the same archive, with two short visits home. Lamp’s 817 play frames ran at 47.6 Hz on both, with 125 above 30 ms.
 
 [1.105](archive/releases/1.105.md#handhelds) · Seven trips including the whole treasure hunt. The earlier controller could ask for a save while planning a route. Count physical requests from the actual player and group them by presented frame. [What changed](archive/releases/1.105.md#the-extra-saves).

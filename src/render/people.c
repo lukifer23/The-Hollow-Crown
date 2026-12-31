@@ -119,7 +119,8 @@ static const Pattern patterns[] = {
     {STAR_CAPE, &lampTravel, &lampFine, 0x3a2f78, 0xfff0a8, 0x241c50, 0xc8d4f4, 0xfff6d0},
     {BERRY_COAT, &snowTravel, &snowFine, 0x3f7a4a, 0xff8f7a, 0x7a1f2c, 0xfaf4ec, 0xf0c45c},
     {BEE_COAT, &dawnTravel, &dawnFine, 0x5a3a2a, 0xffe08a, 0x3a2620, 0xffc62e, 0xf0a030},
-    {MOTH_COAT, &lampTravel, &lampFine, 0x8f7fc4, 0xf6f0ff, 0x5f5494, 0xe4dcf8, 0xc8f0ff}};
+    {MOTH_COAT, &lampTravel, &lampFine, 0x8f7fc4, 0xf6f0ff, 0x5f5494, 0xe4dcf8, 0xc8f0ff},
+    {WARDEN_PLATE, &guardTravel, &guardFine, 0x59627c, 0xf0b85a, 0x2a2f45, 0x8d97b4, 0xc9a25a}};
 const Pattern *design(int id) {
     for (int i = 0; i < COUNT(patterns); ++i)
         if (patterns[i].id == id)
@@ -235,6 +236,13 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
             colors[LEATHER] = 0x7a6e94;
             colors[LINING] = 0x8fb8ec;
             colors[GILT] = 0xf6f0ff;
+        }
+        if (s->id == WARDEN_PLATE) {
+            colors[FABRIC] = 0x3a4260;
+            colors[WOOL] = 0x232a44;
+            colors[LEATHER] = 0x4f3d38;
+            colors[LINING] = 0x8a4a34;
+            colors[GILT] = 0xe6b45c;
         }
         if (s->id == STAR_CAPE) {
             colors[FABRIC] = 0x4a3f94;
@@ -949,6 +957,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             const Save *kit = portraitKit(g, &view);
             p.weapon = packView(g) ? gear[g->row].id : kit->weapon;
             p.other = holds(kit, p.weapon);
+            p.longwatch = p.weapon == SWORD && longReady(kit);
             p.fisher = kit->signals == KINGFISHER;
             p.limb = bowLimb(kit);
             p.firefly = fireflyBow(kit);
@@ -962,7 +971,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.leading = true;
     }
     int tray = g->p.area == DRAGON_HOUSE && !guestManners && !p.display ? roostTray(&g->p) : 0;
-    if (tray || (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display)) {
+    bool careful = !guestManners && !p.display && !p.seated && !p.airborne && (fullHands(g) || g->labor.hoist);
+    if (tray || careful || (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display)) {
         p.weapon = p.guard = 0;
         p.laden = true;
         p.lean = .052f - .084f * p.stride;
@@ -1032,6 +1042,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.parrying = d->parry > 0;
         p.weapon = g->p.weapon;
         p.other = holds(&g->p, p.weapon);
+        p.longwatch = p.weapon == SWORD && longReady(&g->p);
+        p.kept = g->fight.kept;
         p.attacking = d->swung || d->draw || d->cast;
         if (d->cast) {
             p.form = KINDLE;
@@ -1068,6 +1080,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.parrying = b->guard > 0;
         p.weapon = b->draw || b->arrow ? BOW : b->fighting ? g->p.weapon : 0;
         p.other = holds(&g->p, p.weapon);
+        p.longwatch = p.weapon == SWORD && longReady(&g->p);
+        p.kept = g->fight.kept;
         p.attacking = b->wheel || b->draw || b->arrow;
         if (b->draw || b->arrow) {
             p.form = SUNSTRING;
@@ -1285,6 +1299,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         drawModel(&r, signs[t.sign]);
 #endif
     }
+    if (outfit && outfit->id == WARDEN_PLATE && guestFar < 2)
+        wardenArmor(&r, p.elapsed);
     if (outfit && outfit->id == PATCHWORK && guestFar < 2) {
 #if defined(__APPLE__)
         patchwork(&g->p,&cloth);
@@ -1335,7 +1351,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         beetleLamp(grip(&r, 1));
     if (tray)
         roostCarry(tray, grip(&r, 0), grip(&r, 1));
-    else if (p.laden) {
+    else if (careful && !g->labor.hoist)
+        carefulLoad(g, grip(&r, 0), grip(&r, 1));
+    else if (p.laden && !careful) {
         V left = grip(&r, 0), right = grip(&r, 1);
         V load = scaleV(addV(left, right), .5f);
         load.y -= .162f;

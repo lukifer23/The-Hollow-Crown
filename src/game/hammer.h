@@ -17,7 +17,8 @@ enum {
     HAMMER_MASK = 2047
 };
 enum {
-    ROLL_MASK = (1u << 23) - 1,
+    LONG_ROLL = 1u << 23, // Longwatch is the sword in the other roll
+    ROLL_MASK = (1u << 24) - 1,
     ROLL_HANDS = LONG_FROST | BRIEF_GLOW | ROOT_REACH | CUFF_INLAY,
     MEND_HAMMER = BRAKED_HAMMER | CAUGHT_HAMMER,
     TALLA_READ = 2048,

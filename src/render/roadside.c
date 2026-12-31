@@ -401,5 +401,5 @@ void roadside(const Game *g) {
     if (still || arrived)
         figure(g, jemima, feet, person.yaw, 4, JEMIMA_CART);
     else
-        keepingUp(g, jemima, feet, person.yaw, cartAge(k) * .033f, .78f, JEMIMA_CART);
+        keepingUp(g, jemima, feet, person.yaw, cartAge(k) * .033f, .033f * 60, JEMIMA_CART);
 }

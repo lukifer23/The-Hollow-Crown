@@ -145,6 +145,16 @@ Guard's Actions menu.
 
 [See the skill and icon views](gallery/README.md#one-thumb-for-guard-and-skills).
 
+## At the Captain's rail
+
+Choose Call for Tick. The camera turns toward the ring. You can still
+drag to look around. Tap Guard, Cut, Spark or Arrow as the Captain
+winds up. Give Tick time to act. The feather count and reminder above
+the ring show which approach the Captain now expects. You can tap
+each call with one finger. A gold ring counts down as Tick acts. The
+other calls dim until she is ready. Haptics confirms a call when enabled.
+Gear and Draw return when the bout ends.
+
 ## Talking to people
 
 Tap Questions and choose a line to ask it. Swipe to see more. A check
@@ -460,6 +470,12 @@ On the Grumbling Peak, count the beats between the flash and the thunder.
 Tap a number to select it. Say it submits the answer.
 
 ## Reading and returning
+
+Returning to a traveler brings up What was I doing? in a quiet moment.
+Tap it to see the recap. If you miss it, use the pause menu. A player
+without a clear goal may see What next? after a story or a long quiet
+stretch. Tap it to open the suggestions. Neither prompt takes over the
+camera or appears in front of an interaction.
 
 In the field guide, open the index and scroll or tap an entry. The
 arrows at the top switch sections. All sections shows Creatures and

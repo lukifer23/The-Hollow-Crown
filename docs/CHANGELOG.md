@@ -6,6 +6,26 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **2.0 · The Hollow Crown, Definitive Edition** | The finished game. The same file as 1.125, after every check and [two hours on a Tekko](archive/releases/2.0.md#tried-on-the-handhelds) without a stop. [Notes](archive/releases/2.0.md) |
+| **1.125 · Release Candidate Three** | Asking the way from right beside a fence or a pond could stop the picture for a fifth of a second on a Tekko. It doesn’t now. [Notes](archive/releases/1.125.md) |
+| **1.124 · Release Candidate Two** | The first story has two fights nobody can skip, and now we say so. Going back a version was rehearsed on two Tekkos. [Notes](archive/releases/1.124.md) |
+| **1.123 · Release Candidate One** | [A booklet to print](manual/hollow-crown.pdf). A fresh copy of the project didn’t build, and now it does. [Notes](archive/releases/1.123.md) |
+| **1.122 · The Player’s Perspective** | [You stay in the picture](gallery/perspective.md) when somebody’s right behind you, and ideas come sooner when a story ends. Everything in the game answers, and twelve questions are left for people. [Notes](archive/releases/1.122.md) |
+| **1.121 · The Long Road Home** | You can always finish the first story, and see how to come down from the Kite Sea. [The needle goes round your pond](gallery/roadhome.md). Fourteen made-up people lived here and we fixed what they ran into. [Notes](archive/releases/1.121.md) |
+| **1.120 · The Finished World on the Handheld** | [The view stops leaping](gallery/longwalk.md), nobody skates and outdoor tunes take a rest. [Notes](archive/releases/1.120.md) |
+| **1.119 · Everything Together** | [Penny brings all your jars to the wagon](gallery/jarround.md), and arrows stop flying over anybody who’s standing in a dip. [Notes](archive/releases/1.119.md) |
+| **1.118 · A Life Remembered** | [My road has thirteen more pages](gallery/mylife.md), and you only get the ones you earned. In Another Dawn somebody knows your souvenir. [Notes](archive/releases/1.118.md) |
+| **1.117 · The Veteran’s Road** | [Captain Clack gets out her best cap](gallery/oldfriend.md) and remembers how you fight. Levels only promise what they give, and an early roll waits on the ice. [Notes](archive/releases/1.117.md) |
+| **1.116 · The Things of Legend** | [Find out who lit one lamp](gallery/longwatch.md). There’s a sword that keeps the blows you block, armor for standing your ground, and an owl. [Notes](archive/releases/1.116.md) |
+| **1.115 · A Different Kind of Adventure** | [Twelve new jobs](gallery/handswork.md) that ask you to choose, carry gently, mend, work it out, find or help. Seven open with your rank at Owlhold. |
+| **1.114 · Every Voice Has a Home** | [Twenty shopkeepers have their own first words](archive/releases/1.114.md), and calm people stopped shouting. All 93 stories reread for who is speaking. |
+| **1.113 · The Life Between the Roads** | [Twenty-one places to stop](gallery/roadside.md) on the emptiest roads, with washing, nets, salt pans and four shelters. Some get finished while you’re away. [Notes](archive/releases/1.113.md) |
+| **1.112 · Stones That Remember** | [Beds, tools, names and camps](gallery/stones.md) left in 43 old rooms. Long halls no longer fade to black, and the palace has the bottom half of its walls. [Notes](archive/releases/1.112.md) |
+| **1.111 · A Place Someone Lives** | [Forty rooms have their owner’s own things by the door](gallery/lived-in.md). Purl’s chimney hats and Brim’s bread boats are on show. [Notes](archive/releases/1.111.md) |
+| **1.110 · A Second Pair of Eyes** | [You can see the room you walked into](gallery/another-look.md). Pillars, rocks and one very large speech bubble are out of the way. [All 160 places](archive/releases/1.110.md#what-we-looked-at) |
+| **1.109 · Finding the Way Home** | [The first words wait until you’ve read them](gallery/wayhome.md). *What was I doing?* also says who asked. [Notes](archive/releases/1.109.md) |
+| **1.108 · Keeping What Matters** | The game no longer stops while the memory card saves. “Saved” still means it’s safe. [How often it used to freeze](archive/releases/1.108.md#how-often-it-froze) |
+| **1.107 · The Engineer’s Review** | [A sharper picture](gallery/steady.md) and far fewer late frames in towns and snow. Iris has hung a cloth in her wagon. [Measurements](archive/releases/1.107.md) |
 | **1.106 · A Life Well Lived** | [Have a pond dug](gallery/pond.md) and fish at home. Send to Iris for the shopping. Owlhold keeps what won’t fit in your purse. [Checks](archive/releases/1.106.md) |
 | **1.105 · Treasures Worth Finding** | [Make a meal with Number Nine](guide/seasons.md#supper-on-the-road). Check a sword’s reach, find the closest rank after level 100 and see when a new piece of furniture earns a rank. [Pictures](gallery/number-nine.md) · [Checks](archive/releases/1.105.md) |
 | **1.104 · Steel and Sorcery** | [Wait for the ice step](guide/fieldcraft.md#four-ways-to-meet-a-blow). Read a shot on the floor, brace for a counter and keep the victory after Undertow surrenders. [Three films](gallery/steel.md) · [Checks](archive/releases/1.104.md) |

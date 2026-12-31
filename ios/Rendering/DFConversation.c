@@ -13,7 +13,7 @@ typedef struct {
     char name[108];
 } Reply;
 typedef struct {
-    int count;
+    int count, recommended;
     Reply item[5];
     char note[160];
     bool advance;
@@ -35,6 +35,11 @@ static void proceed(Answers *a,const char *name) {
 
 static void greeting(const Game *g,Answers *a) {
     const Save *p=&g->p;
+    const Task *sent=g->pin ? NULL : questStep(g,p->tracked);
+    if (sent && sent->site==g->dialog) {
+        if (p->tracked==Q_TABLE || p->tracked==Q_BASKET) a->recommended=R;
+        if (p->tracked==Q_QUILT) a->recommended=X;
+    }
     if (canDiscuss(p,g->dialog)) offer(a,R,"Questions");
     if (g->dialog==FOX_PERCH && p->skyInk) {
         offer(a,X,"Quest list");
@@ -84,7 +89,7 @@ static void greeting(const Game *g,Answers *a) {
 }
 
 static int replyHeight(void) {
-    return (int)clamp(appleDisplay.minTap,50,68);
+    return (int)fmaxf(appleDisplay.minTap,50);
 }
 static void replies(const Answers *a,int y,int h) {
     int room=touchWidth()-54, whole=0;
@@ -99,6 +104,8 @@ static void replies(const Answers *a,int y,int h) {
         const Reply *r=&a->item[i];
         int w=h+freeWidth*(used+r->width-h)/weights-freeWidth*used/weights;
         used+=r->width-h;
+        if (a->recommended==r->key)
+            touchBox(x-3,y-3,w+6,h+6,12,GOLD,244);
         touchButton(x,y,w,h,r->name,r->key);
         x+=w+8;
     }
@@ -323,21 +330,22 @@ void dfAlbum(const Game *g) {
     int i=g->stories.reader, side=g->stories.question;
     const Memory *m=memories+i;
     bool known=heardStory(p,i,side), sewn=known && side==patchSide(p,i);
-    int width=touchWidth(), min=(int)clamp(appleDisplay.minTap,40,62);
+    int width=touchWidth(), min=(int)fmaxf(appleDisplay.minTap,40);
     // Keep the cloak's two rows of thirteen when the hit areas fit.
     // A smaller window wraps the same cells without changing save IDs.
     int columns=min*ROW_LENGTH<=width ? ROW_LENGTH : 9;
-    int rows=(PATCHES+columns-1)/columns, pitch=(int)fminf(68,width/columns);
-    int left=(width-columns*pitch)/2, high=rows==2 ? 70 : min;
+    int rows=(PATCHES+columns-1)/columns, pitch=(int)fminf(fmaxf(min,68),width/columns);
+    int left=(width-columns*pitch)/2, high=rows==2 ? (int)fmaxf(min,70) : min;
+    int nav=(int)fmaxf(min,62), foot=(int)fmaxf(min,61), prev=width-28-2*nav;
     int header=(int)fmaxf(min,50), top=header+19;
     dfPanelPaper(width);
     drawText(25,13+(header-32)/2,1,GOLD,"A Quilt of Voices",width-374);
     char count[64];
     snprintf(count,sizeof count,"%d / %d stories",storyCount(p->nightTales)+storyCount(p->dawnTales),2*PATCHES);
-    drawText(width-166-textWidth(count,0),13+(header-24)/2,0,TEAL,count,168);
-    touchButton(width-152,13,62,header,"<",LEFT);
+    drawText(prev-14-textWidth(count,0),13+(header-24)/2,0,TEAL,count,168);
+    touchButton(prev,13,nav,header,"<",LEFT);
     touchName("Previous voice");
-    touchButton(width-84,13,62,header,">",RIGHT);
+    touchButton(prev+nav+6,13,nav,header,">",RIGHT);
     touchName("Next voice");
     for (int j=0;j<PATCHES;++j) {
         int cell=quiltCell(j), x=left+cell%columns*pitch, y=top+cell/columns*high;
@@ -368,7 +376,7 @@ void dfAlbum(const Game *g) {
     else snprintf(hint,sizeof hint,"Find %s in %s. Tap Stories and choose %s.",m->name,
                   places[sites[m->site].area].name,title[side]);
     const char *body=known ? m->story[side] : hint;
-    int lines=(409-y)/25;
+    int lines=(470-foot-y)/25;
     dfPanelWrap(28,y,width-56,lines,body,known ? CREAM : MUTED);
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s%s",
              m->name,title[side],sewn ? "Stitched. " : "",body);
@@ -380,7 +388,7 @@ void dfAlbum(const Game *g) {
         while (*find==' ') ++find;
     }
     int n=1+!!find+(known && !sewn), col=(width-34)/n;
-    touchButton(20,413,col-6,61,"Back",B);
-    if (find) touchButton(20+col,413,col-6,61,find,Y);
-    if (known && !sewn) touchButton(20+col*(n-1),413,col-6,61,"Stitch this",X);
+    touchButton(20,474-foot,col-6,foot,"Back",B);
+    if (find) touchButton(20+col,474-foot,col-6,foot,find,Y);
+    if (known && !sewn) touchButton(20+col*(n-1),474-foot,col-6,foot,"Stitch this",X);
 }

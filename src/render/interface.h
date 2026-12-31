@@ -43,6 +43,9 @@ enum Icon {
     I_LOCK
 };
 static inline bool combatBanner(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI && g->bout.running && g->bout.remembers) return true;
+#endif
     // Covering the last passenger has no targetable foe. Keep the
     // active defence legible even if the saved quest points outside.
     if (g->p.area == TOLL_CUT && (g->patrol.engaged || g->patrol.regroup))

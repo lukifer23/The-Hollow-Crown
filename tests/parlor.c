@@ -347,7 +347,7 @@ void parlorWalk(void) {
     toDoor(1, "sockDoor");
     mark("sockMill");
     assert(goal(&g)->site == TUMBLE && g.target == TUMBLE);
-    says(TUMBLE, "TWO drums", NULL);
+    says(TUMBLE, "two drums", NULL);
     for (int a = 0; a < DRUMS; a++)
         for (int b = a + 1; b < DRUMS; b++)
             if (!(g.call.filed >> a & 1) && drumSock(&g.call, a) == drumSock(&g.call, b)) {
@@ -381,7 +381,7 @@ void parlorWalk(void) {
     pauseSteps(20);
     toDoor(2, "crumbDoor");
     mark("crumbBakery");
-    says(CRUMB_BAKER, "ONE of the bites", NULL);
+    says(CRUMB_BAKER, "one of those bites", NULL);
     her = g.call.jar;
     says(MOONCAKE + (her + 1) % CAKES, "big round bite", NULL);
     says(MOONCAKE + her, "silver dust", "tinyBites");
@@ -403,7 +403,7 @@ void parlorWalk(void) {
     assert(g.page == PLAY && g.p.tracked == followed);
     toDoor(3, NULL);
     mark("luteMaker");
-    says(FRET, "HIGH", NULL);
+    says(FRET, "high when", NULL);
     Point at = pegPlace(g.call.jar - 1);
     bool hummed = false;
     for (int n = 0; n < 900 && g.page == PLAY; n++) {
@@ -432,7 +432,7 @@ void parlorWalk(void) {
     outAgain(4);
     toDoor(5, NULL);
     mark("bookbinder");
-    says(VELLUM, "WHO", NULL);
+    says(VELLUM, "Choose who", NULL);
     says(STORY_PART, NULL, NULL);
     says(STORY_PART + 1, NULL, NULL);
     press(A);

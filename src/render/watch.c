@@ -279,6 +279,88 @@ static void paradeDrum(const Game *g, float t) {
         }
     }
 }
+// Her best cap has its own stand. Once somebody has had all six feathers
+// she hangs a gilt one underneath, where she can see it from the ring.
+static void capStand(const Game *g, float t) {
+    float x = sites[BEST_CAP].x, z = sites[BEST_CAP].z;
+    if (!inView(x, z, .8f))
+        return;
+    V up = {0, 1, 0}, front = {.93f, 0, .37f}, side = {.37f, 0, -.93f};
+    taper(x, 0, z, .4f, .33f, .09f, 8, 0x4a2c33);
+    taper(x, .09f, z, .3f, .12f, .13f, 8, 0xc98d3a);
+    taper(x, .2f, z, .075f, .06f, .93f, 8, 0x7c4a35);
+    taper(x, .62f, z, .1f, .1f, .06f, 8, 0xe3b04c);
+    taper(x, 1.13f, z, .12f, .25f, .13f, 10, 0x8c5539);
+    V card = {x + front.x * .29f, .3f, z + front.z * .29f};
+    limb(card, addV(card, (V){0, .26f, 0}), .012f, .012f, 4, 0x6a3f33);
+    V low = addV(card, (V){0, .2f, 0});
+    quad(addV(low, scaleV(side, -.16f)), addV(low, scaleV(side, .16f)),
+         addV(low, addV(scaleV(side, .16f), (V){-.05f, .19f, 0})),
+         addV(low, addV(scaleV(side, -.16f), (V){-.05f, .19f, 0})), 0xffeccb);
+    if (!g->bout.remembers)
+        bestCap((V){x, 1.26f, z}, up, side, front, 1, CAP_FEATHERS);
+    if (stoodUp(&g->p)) {
+        V hook = {x + front.x * .1f, 1.1f, z + front.z * .1f};
+        float swing = .06f * sinf(t * 1.7f);
+        V drop = addV(hook, addV((V){0, -.16f, 0}, scaleV(side, swing)));
+        V end = addV(drop, addV((V){0, -.34f, 0}, scaleV(side, swing)));
+        V mid = scaleV(addV(drop, end), .5f);
+        limb(hook, drop, .012f, .012f, 4, 0xb93a3f);
+        limb(drop, mid, .012f, .07f, 6, 0xffc23d);
+        limb(mid, end, .07f, .006f, 6, 0xffedb0);
+    }
+}
+// Tick was a teapot. She still has the spout, the handle and the lid.
+static void ensign(const Game *g, float t) {
+    const Bout *b = &g->bout;
+    float x = sites[ENSIGN_TICK].x, z = sites[ENSIGN_TICK].z;
+    bool out = b->remembers && b->rail;
+    if (inView(x, z, .7f)) {
+        taper(x, .4f, z, .4f, .43f, .09f, 10, 0x9c6240);
+        for (int i = 0; i < 3; ++i) {
+            float a = i * 2 * PI / 3 + .4f;
+            limb((V){x + .33f * sinf(a), 0, z + .33f * cosf(a)}, (V){x + .2f * sinf(a), .42f, z + .2f * cosf(a)},
+                 .05f, .045f, 6, 0x6e4034);
+        }
+    }
+    Enemy e = b->pupil;
+    V at = {e.x, 0, e.z};
+    if (!out) {
+        e = (Enemy){.hp = 1, .yaw = 1.45f};
+        at = (V){x, .49f, z};
+        float dx = g->p.x - x, dz = g->p.z - z;
+        if (dist(dx, dz) < 4)
+            e.yaw = atan2f(dx, dz);
+    }
+    if (!inView(at.x, at.z, .9f))
+        return;
+    at.y += .035f * fabsf(sinf(t * 2.3f));
+    owl(&e, at, t + 1.3f, TICK_SIZE, -1);
+    float s = sinf(e.yaw), c = cosf(e.yaw);
+#define ON_TICK(a, b, d) ((V){at.x + (a) * c + (d) * s, at.y + (b), at.z - (a) * s + (d) * c})
+    taper(at.x, at.y + 1.13f, at.z, .2f, .1f, .09f, 10, 0xb9c4cc);
+    taper(at.x, at.y + 1.22f, at.z, .045f, .06f, .07f, 6, 0x6b4a8a);
+    limb(ON_TICK(.2f, .4f, -.12f), ON_TICK(.46f, .56f, -.16f), .07f, .05f, 7, 0xb9c4cc);
+    limb(ON_TICK(.46f, .56f, -.16f), ON_TICK(.54f, .8f, -.17f), .05f, .038f, 7, 0xd3dde2);
+    V ring[] = {ON_TICK(-.2f, .78f, -.13f), ON_TICK(-.46f, .8f, -.16f), ON_TICK(-.52f, .55f, -.16f), ON_TICK(-.24f, .36f, -.13f)};
+    for (int i = 0; i < 3; ++i)
+        limb(ring[i], ring[i + 1], .034f, .034f, 6, 0x9aa7b0);
+    if (out && b->guard) {
+        // A saucepan lid. It has a very good handle.
+        V hub = ON_TICK(0, .66f, .47f), face = ON_TICK(0, .66f, .53f), knob = ON_TICK(0, .66f, .6f);
+        limb(hub, face, .4f, .34f, 12, 0xd98a45);
+        limb(face, knob, .06f, .07f, 6, 0xffd58a);
+    }
+    if (out && b->calledFor && b->called != BY_CUT) {
+        const Enemy *w = g->enemy + CAPTAIN;
+        float k = 1 - b->calledFor / (float)TICK_MOVE;
+        V from = ON_TICK(0, .8f, .3f), to = {w->x, 1.3f, w->z};
+        V here = addV(scaleV(from, 1 - k), scaleV(to, k)), step = scaleV(addV(to, scaleV(from, -1)), .16f);
+        limb(addV(here, scaleV(step, -1)), here, .02f, b->called == BY_SPARK ? .1f : .035f, 6,
+             b->called == BY_SPARK ? 0x86ffff : 0xe7c07a);
+    }
+#undef ON_TICK
+}
 void trainingMotion(const Game *g) {
     float t = renderPose(g) * DT;
     for (int s = -1; s <= 1; s += 2) {
@@ -298,6 +380,10 @@ void trainingMotion(const Game *g) {
     if (g->page == MOVES)
         return;
     paradeDrum(g, t);
+    if (rivalReady(&g->p) && !g->parade.active) {
+        capStand(g, t);
+        ensign(g, t);
+    }
     float x = sites[HOURGLASS].x, z = sites[HOURGLASS].z;
     if (!inView(x, z, .62f))
         return;

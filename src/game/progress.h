@@ -35,6 +35,10 @@ bool validMarks(const Save *p);
 // its effects require an actual socket. Neither needs a new save field.
 enum { MARK_STEPS = 3, WARD_TICKS = 42 };
 int markLevel(int step, int practiceRank);
+// The next level that gives this traveler anything, and whose mark it is
+// (-1 for damage). Zero once levels only count the road.
+int nextGrowth(const Save *p, int *skill);
+void levelLine(const Save *p, char *out, int size);
 int markDepth(const Save *p, int skill);
 int wornDepth(const Save *p, int skill);
 int unlockedSteps(int level, int practiceRank);

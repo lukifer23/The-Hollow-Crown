@@ -363,6 +363,7 @@ void outlying4(void);
 void outlying5(void);
 void outlying6(void);
 void outlying7(void);
+void detourChecks(void);
 static void letterChecks(void) {
     postChecks(false);
 }
@@ -519,6 +520,12 @@ static void (*const checks[])(void) = {
     slateChecks,
     lampChecks,
     postRoadChecks,
+    ruinChecks,
+    milestoneChecks,
+    voiceChecks,
+    oneLampChecks,
+    rivalChecks,
+    detourChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {
@@ -715,6 +722,10 @@ int main(int argc, char **argv) {
         listTrips();
     } else if (!strncmp(argv[2], "check", 5))
         runCheck(atoi(argv[2] + 5));
+    else if (!strcmp(argv[2], "voices"))
+        askEverybody(stdout);
+    else if (!strcmp(argv[2], "roadside"))
+        roadsideSurvey();
     else if (!strcmp(argv[2], "bounties"))
         bountiesWalk();
     else if (!strcmp(argv[2], "feel"))
@@ -1593,6 +1604,12 @@ int main(int argc, char **argv) {
         if (!startRecording(late ? "moonlight.txt" : "partners.txt"))
             return 2;
         shopWindows(late);
+    } else if (argc == 3 && !strcmp(argv[2], "styles")) {
+        stylesTable();
+    } else if (argc == 3 && !strcmp(argv[2], "livings")) {
+        livingsTable();
+    } else if (argc == 3 && !strcmp(argv[2], "archery")) {
+        archeryTable();
     } else if (argc == 3 && !strcmp(argv[2], "fence")) {
         if (!startRecording("fence.txt"))
             return 2;
@@ -1609,6 +1626,10 @@ int main(int argc, char **argv) {
         if (!startRecording("pond.txt"))
             return 2;
         pondAfterBreakfast();
+    } else if (argc == 3 && !strcmp(argv[2], "jarRound")) {
+        if (!startRecording("jars.txt"))
+            return 2;
+        jarsAfterBreakfast();
     } else if (argc == 3 && !strcmp(argv[2], "stoveHome")) {
         if (!startRecording("stove.txt"))
             return 2;

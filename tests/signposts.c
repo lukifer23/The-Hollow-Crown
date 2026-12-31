@@ -90,8 +90,9 @@ void reachByGuide(int site) {
     bool chair = site == VISITOR_CHAIR + 3; // Once there's been a last meeting
     bool ferry = site == BUTTON_TUB;
     bool cart = site >= THREE_BOWLS && site <= SLATE_ARCH;
+    bool mile = site >= FIRST_MILE && site <= LAST_MILE;
     bool guest = site == DAY_OUT + 2 || site == SUPPER_GUEST; // Down for the day
-    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender || ferry || cart) &&
+    assert((actorIndex(site) >= 0 || cup || chair || guest || bank || lamp || wing || court || stand || lift || trail || barge || hill || door || two || boat || cord || tender || ferry || cart || mile) &&
            sites[site].area == FIELD);
     Game walk={0};
     Save p={.hp=100,.x=0,.z=-27,.flags=HEARD|ARMED|PRINTS|WOOD,.weapon=SWORD,
@@ -166,7 +167,7 @@ void reachByGuide(int site) {
             copyLead(&walk, Q_BUTTON);
             trackQuest(&walk, Q_BUTTON);
             assert(goal(&walk)->site == site && valid(&walk.p));
-        } else if (cup || door || bank || two) { // From the map, or from the notice on the board
+        } else if (cup || door || bank || two || mile) { // From the map, or from the notice on the board
             followSpot(&walk, site);
             assert(goal(&walk)->site == site);
         } else if (trail) {

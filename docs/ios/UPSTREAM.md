@@ -13,19 +13,38 @@
   (The Engineer's Review work: full-width start, snow/terrain draw changes,
   timing investigation). Not merged into the initial port baseline.
 
-## Observed progression — 2026-12-31
+## 2.0 Definitive Edition integration — 2026-12-31
 
-* `origin/main` advanced to `ef0533e972a4eb6eaed1e7475c1cff86b56011ac`
-  (**game 1.107 — The Engineer's Review**). `origin/work/1.108` also exists
-  (`c4759cab`).
-* 1.107 is **not yet integrated** into `ios/duo`; the working port baseline
-  remains 1.106 plus the iOS changes. The iOS work keeps the selected baseline.
-  Any future integration requires a separate parity review.
+Merged the published `origin/main` release at
+`844b890a6d2a22d0048761eef9a14a4ddc697510` into **ios/duo**. This
+incorporates 148 commits since the branch point. [Game 2.0](../archive/releases/2.0.md)
+contains the same game as 1.125. The iOS app version stays 0.1.0, a
+development build. No push to main or console deployment is involved.
 
-The iOS salt gate uses the 1.107 clearance for the decorative rivets
-on the strap. The iOS presets retain High as the default and do not
-apply the console conversion for a 480-pixel setting. The comparison
-from 1.106 to 1.107 found no new gameplay or audio content.
+The full release keeps references between story flags, characters,
+the map, the latest save tags, tests, data generators and rendering
+changes together. It also preserves the authorship and order of the
+shared changes. Review later work against this release commit.
+
+* The campaign gains [twelve jobs](../archive/releases/1.115.md),
+  Longwatch and the Warden's plate, the Captain's bout and Tick,
+  additional ending pages, village detail, route guidance and camera
+  fixes. The five additional journeys are `wayside`, `goodhands`,
+  `captainsround`, `onelamp` and `oldfriend`.
+* The iOS interface uses on-screen actions for guidance, jobs, the new
+  sword and calls at the rail. Flight uses Hold Home. High remains the
+  default. An iOS detail choice of 2 stays High when opened after the
+  upgrade. The console's old 480-pixel migration has separate semantics.
+* The console GPU entry point matches the upstream file. Metal draws
+  through `ios/Rendering/DFRenderer.c`, including the updated shared town
+  and static scene data. The palace walls use the corrected full height
+  with each glass light registered once. SDL, the console GL passes and
+  the console save thread stay outside the Apple target.
+* The game keeps save format 29 with 8,192-byte banks. The optional
+  rival tag stores the Captain's memory. Keep a matched build and bank
+  backup before rollback. An older reader can protect a bank containing
+  newer fields. See [bank verification](BUILD.md#check-a-local-traveler-backup)
+  and [validation](VALIDATION.md#definitive-edition).
 
 ## Rules carried into this branch
 

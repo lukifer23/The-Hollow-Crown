@@ -1,28 +1,14 @@
 #include "interface.h"
 #include "expression.h"
 #include "gl.h"
-#if defined(__APPLE__)
-#include "DFMetalGL.h"
-#include "DFMeadow.h"
-#include "DFTracks.h"
-#include "DFCloth.h"
-#include "DFFigures.h"
-#include "DFSight.h"
-#include "DFCharts.h"
-#include "manners.h"
-static AppleProjection framing = {1,0,0};
-#endif
-#include "art.h"
 #include "sceneclock.h"
 #include "horizon.h"
 #include <stdlib.h>
 #include "textflow.h"
 #define DECL(n) __typeof__(&gl##n) n;
 API(DECL)
-#if !defined(__APPLE__)
 extern unsigned char valleyPaper[], cloudCover[], sky[], cirrus[], gloam[], cards[], chapters[], sheet[],
     pigments[], windowView[];
-#endif
 int resolution[] = {320, 400, 480, 640};
 Stats stats;
 V eye;
@@ -33,27 +19,10 @@ static float lensShift;
 static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
-#if defined(__APPLE__)
-static GLuint chartTextures[DF_CHARTS], worldTexture, nightTexture;
-#else
-static GLuint atlasTex, passTex;
-#endif
-static GLuint cloudTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
+static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
-static int width, height;
-#if defined(__APPLE__)
-AppleDisplay appleDisplay = {.wide = 1, .qualityCap = 3};
-#endif
-static void hudViewport(void) {
-#if defined(__APPLE__)
-    if (appleDisplay.width) {
-        int side = (int)roundf((touchWidth()-640)*appleDisplay.hudWidth/1280.f);
-        Viewport(appleDisplay.x-side, appleDisplay.y, appleDisplay.hudWidth+side*2, appleDisplay.hudHeight);
-        return;
-    }
-#endif
-    Viewport(0, 0, 640, 480);
-}
+static int width, screenDepth;
+static GLuint copyP, nearP, noonP, nearNoonP, nearSnowP;
 void batch(int start, int count) {
     if (count <= 0)
         return;
@@ -62,7 +31,6 @@ void batch(int start, int count) {
     stats.tris += count / 3;
 }
 
-#if !defined(__APPLE__)
 static GLuint shader(GLenum kind, const char *src) {
     GLuint s = CreateShader(kind);
     ShaderSource(s, 1, &src, NULL);
@@ -76,6 +44,14 @@ static GLuint shader(GLenum kind, const char *src) {
         exit(2);
     }
     return s;
+}
+// Asking the driver for these by name costs more than setting them, and they're
+// set several times a frame. Ask once. Most programs only have some of them.
+enum { ACROSS_X, ACROSS_Y, ACROSS_Z, STAND, SLOPE, CAMERA, TURN, HAZE, LIGHT, GAIN, EARLY, LATE, SWARD, FROST, SETTINGS, PROGRAMS = 256 };
+static GLint settings[PROGRAMS][SETTINGS];
+static void set(GLuint id, int setting, float x, float y, float z, float w) {
+    if (settings[id][setting] >= 0)
+        Uniform4f(settings[id][setting], x, y, z, w);
 }
 static GLuint program(const char *vs, const char *fs) {
     GLuint a = shader(GL_VERTEX_SHADER, vs), b = shader(GL_FRAGMENT_SHADER, fs),
@@ -94,9 +70,15 @@ static GLuint program(const char *vs, const char *fs) {
     }
     DeleteShader(a);
     DeleteShader(b);
+    if (p >= PROGRAMS) {
+        fprintf(stderr, "Unexpected program name %u\n", p);
+        exit(2);
+    }
+    static const char *const names[SETTINGS] = {[ACROSS_X] = "mx", [ACROSS_Y] = "my", [ACROSS_Z] = "mz", [STAND] = "mt", [SLOPE] = "slope", [CAMERA] = "cam", [TURN] = "rot", [HAZE] = "fog", [LIGHT] = "lightScale", [GAIN] = "gain", [EARLY] = "early", [LATE] = "late", [SWARD] = "sward", [FROST] = "frost"};
+    for (int k = 0; k < SETTINGS; k++)
+        settings[p][k] = GetUniformLocation(p, names[k]);
     return p;
 }
-#endif
 static void texture(GLuint *id, int w, int h, int fmt, const void *data) {
     if (!*id)
         GenTextures(1, id);
@@ -113,6 +95,16 @@ static int depthBits;
 // tile's depth out to memory at the end, and reads the old screen back in at
 // the start. Nobody looks at either.
 static void (*forget)(GLenum target, GLsizei count, const GLenum *what);
+// On a desktop, do either of these the long way round to compare against
+static bool longWay(const char *what) {
+#ifdef TEKKO
+    (void)what;
+    return false;
+#else
+    const char *way = getenv("CROWN_LONG_WAY");
+    return way && !strcmp(way, what);
+#endif
+}
 #ifndef TEKKO
 // An offscreen NVIDIA replay has no flip to wait for. The driver retains
 // submission records for explicit flushes and depth discards even after
@@ -127,21 +119,16 @@ bool groupOffscreenFrames(void) {
 }
 #endif
 static void forgetDepth(void) {
-#if defined(__APPLE__)
-    dfMetalFinishWorld();
-#endif
     if (forget)
         forget(GL_FRAMEBUFFER, 1, (GLenum[]){GL_DEPTH_ATTACHMENT});
 }
-#if defined(__APPLE__)
-void dfDiscardTargets(void) {
-    dfMetalTrim(view,depth);
-    width=height=0;
-}
-#endif
-static void resize(int w, int h) {
-    height = h;
+static void resize(int w) {
+    int h = w * 3 / 4;
     texture(&view, w, h, GL_RGBA, NULL);
+    if (w == 640) { // One for one. Don't mix in the neighbors.
+        TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, view, 0);
     BindRenderbuffer(GL_RENDERBUFFER, depth);
@@ -156,34 +143,19 @@ static void resize(int w, int h) {
         if (CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE && !GetError())
             break;
         if (!fine) {
-#if defined(__APPLE__)
-            // A failed allocation can be retried with a smaller surface.
-            width=height=0;
-            return;
-#else
             fprintf(stderr, "Unsupported RGBA + depth16 at %d\n", w);
             exit(2);
-#endif
         }
         coarse = true;
     }
-#if defined(__APPLE__)
-    (void)offers;
-    forget = NULL; // The Metal backend does not retain attachment contents.
-#else
     if (offers && strstr(offers, "GL_EXT_discard_framebuffer"))
         forget = SDL_GL_GetProcAddress("glDiscardFramebufferEXT");
-#endif
 #ifndef TEKKO
     if (deferred) // including a change of resolution
         forget = NULL;
 #endif
-#if defined(__APPLE__)
-    if (!depthBits) fprintf(stderr, "Depth %d bits (float)\n", depthBits = 32);
-#else
     if (depthBits != (fine ? 24 : 16))
         fprintf(stderr, "Depth %d bits\n", depthBits = fine ? 24 : 16);
-#endif
     width = w;
 }
 void startLap(const char *what) {
@@ -252,29 +224,12 @@ static bool primeField(const Game *start) {
 }
 
 bool renderer(const Game *start) {
-#if defined(__APPLE__)
-#define LINK(n) n = &gl##n;
-#else
 #define LINK(n)                                                                                    \
     if (!(n = (__typeof__(n))SDL_GL_GetProcAddress("gl" #n))) {                                    \
         fprintf(stderr, "Missing gl%s\n", #n);                                                     \
         return false;                                                                              \
     }
-#endif
     API(LINK)
-#if defined(__APPLE__)
-    worldP = dfMetalProgram(K_WORLD);
-    worldSnowP = dfMetalProgram(K_WORLD_SNOW);
-    leavesP = dfMetalProgram(K_LEAVES);
-    soilP = dfMetalProgram(K_SOIL);
-    meadowP = dfMetalProgram(K_MEADOW);
-    soilSnowP = dfMetalProgram(K_SOIL_SNOW);
-    meadowSnowP = dfMetalProgram(K_MEADOW_SNOW);
-    facesP = dfMetalProgram(K_FACES);
-    quadP = dfMetalProgram(K_QUAD);
-    if (!worldP || !worldSnowP || !leavesP || !soilP || !meadowP || !soilSnowP || !meadowSnowP ||
-        !facesP || !quadP) return false;
-#else
     int max, range[2], prec;
     GetIntegerv(GL_MAX_TEXTURE_SIZE, &max);
     GetShaderPrecisionFormat(GL_FRAGMENT_SHADER, GL_MEDIUM_FLOAT, range, &prec);
@@ -289,16 +244,29 @@ bool renderer(const Game *start) {
     // outputs. They share one projection, so depths agree between passes.
     // This GPU is limited by corners, not by pixels, so whatever is the same for
     // every corner of a frame is worked out once in aim() and hazeOver().
-#define PLACE                                                                                      \
-    "attribute vec3 pos;attribute vec4 color;uniform vec4 fog,lightScale,gain,mx,my,mz,mt;"        \
-    "float place(){gl_Position=mx*pos.x+my*pos.y+mz*pos.z+mt;"                                     \
-    "float t=clamp(gl_Position.w*fog.w-.333333,0.,1.);return t*t*(3.-2.*t);}"                      \
+    // It manages two multiplications at a time. How deep a corner is follows from
+    // how far away it is, so that isn't worked out twice. Measure from the eye
+    // first. From the middle of Hearthvale a far door's rivets sink into it.
+#define SEAT                                                                                       \
+    "attribute vec3 pos;attribute vec4 color;uniform vec4 gain,mx,my,mz,mt,slope;"                 \
+    "float seat(){vec3 p=pos-mt.xyz,q=mx.xyz*p.x+my.xyz*p.y+mz.xyz*p.z;"                           \
+    "gl_Position=vec4(q.xy,q.z*slope.x+slope.y,q.z);return q.z;}"                                  \
     "vec3 lit(){return color.rgb+color.rgb*gain.rgb*step(.996,color.a);}"
+#define PLACE                                                                                      \
+    SEAT "uniform vec4 fog,lightScale;"                                                            \
+    "float place(){float t=clamp(seat()*fog.w-.333333,0.,1.);return t*t*(3.-2.*t);}"
+    const char *plain = "precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}";
     // Plain colour has nothing left to look up, so it takes its haze here.
     worldP = program(PLACE "varying lowp vec4 tint;void main(){float v=place();"
                            "tint=vec4(mix(lit(),fog.rgb,v),color.a);}",
-                     "precision mediump float;varying lowp vec4 tint;"
-                     "void main(){gl_FragColor=tint;}");
+                     plain);
+    // Most of what's in view is nearer than the haze, and at midday the light
+    // changes nothing. Then the same answer takes a third of the work.
+    nearP = program(SEAT "varying lowp vec4 tint;void main(){seat();tint=vec4(lit(),color.a);}", plain);
+    noonP = program(PLACE "varying lowp vec4 tint;void main(){float v=place();"
+                          "tint=vec4(color.rgb+(fog.rgb-color.rgb)*v,color.a);}",
+                    plain);
+    nearNoonP = program(SEAT "varying lowp vec4 tint;void main(){seat();tint=color;}", plain);
     // A white roof is a corner that says it's a roof, on a day when that matters.
     // Whatever's greener than it's anything else is a leaf, and leaves turn. The
     // yellower ones go one way and the bluer ones go another, so no two trees
@@ -310,8 +278,10 @@ bool renderer(const Game *start) {
     "return mix(c,frost.rgb*(.74+.44*lit().g),frost.a*step(color.a,.998)*step(.994,color.a));}"
     worldSnowP = program(PLACE "uniform vec4 frost;varying lowp vec4 tint;" SETTLED "void main(){float v=place();"
                                "tint=vec4(mix(settled(),fog.rgb,v),color.a);}",
-                         "precision mediump float;varying lowp vec4 tint;"
-                         "void main(){gl_FragColor=tint;}");
+                         plain);
+    nearSnowP = program(SEAT "uniform vec4 frost;varying lowp vec4 tint;" SETTLED
+                             "void main(){seat();tint=vec4(settled(),color.a);}",
+                        plain);
     // Only a handful of partially obstructing crowns use screen-door
     // coverage. Solid fragments still write depth. No alpha sorting or
     // sampling from the scene, and the ordinary world shader stays opaque.
@@ -374,6 +344,7 @@ bool renderer(const Game *start) {
         "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
         "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
 #undef PLACE
+#undef SEAT
 #undef SETTLED
     quadP = program(
         "attribute vec4 pos;attribute vec4 color;uniform float back;varying mediump vec2 uv;"
@@ -383,42 +354,21 @@ bool renderer(const Game *start) {
         "sampler2D tex;uniform vec4 mode;"
         "void main(){vec4 "
         "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
-#endif
+    // Stretching the finished picture touches the whole screen, so it does
+    // nothing but look up.
+    copyP = program("attribute vec4 pos;varying mediump vec2 uv;"
+                    "void main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;}",
+                    "precision mediump float;varying mediump vec2 uv;uniform sampler2D tex;"
+                    "void main(){gl_FragColor=vec4(texture2D(tex,uv).rgb,1.);}");
     startLap("shaders");
-#if defined(__APPLE__)
-    texture(&atlas, DF_TYPE_EDGE, DF_TYPE_EDGE, GL_ALPHA, sheet);
-    TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-#else
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
-#endif
-#if defined(__APPLE__)
-    facesTex = dfMetalPortraitSheet();
-    if (!facesTex) return false;
-#else
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
-#endif
-#if defined(__APPLE__)
-    windowTex = dfMetalStudioSheet();
-    if (!windowTex) return false;
-#else
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-#endif
-#if defined(__APPLE__)
-    worldTexture = dfMetalWorldSheet();
-    if (!worldTexture) return false;
-    nightTexture=dfMetalNightSheet();
-    if (!nightTexture) return false;
-    for (int i=0; i<DF_CHARTS; ++i) {
-        chartTextures[i] = dfMetalChartSheet(i);
-        if (!chartTextures[i]) return false;
-    }
-#else
     texture(&atlasTex, 704, PAPER_HEIGHT * 2, GL_RGB, valleyPaper);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&passTex, 352, 352, GL_RGB, valleyPaper + 704 * PAPER_HEIGHT * 2 * 3);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-#endif
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
@@ -426,12 +376,11 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     texture(&airtex, 1024, 256, GL_RGB, cirrus);
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
+    GetIntegerv(GL_DEPTH_BITS, &screenDepth);
+    fprintf(stderr, "Screen depth %d bits\n", screenDepth);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
-    resize(resolution[start->opt.res], resolution[start->opt.res] * 3 / 4);
-#if defined(__APPLE__)
-    if (!width) return false;
-#endif
+    resize(resolution[start->opt.res]);
     startLap("paint");
     if (!firstScenery(start))
         return false;
@@ -439,9 +388,7 @@ bool renderer(const Game *start) {
     EnableVertexAttribArray(0);
     EnableVertexAttribArray(1);
     // UI, weather and contact overlays must preserve the opaque surface below.
-#if !defined(__APPLE__)
     BlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-#endif
     if (!primeField(start))
         return false;
     startLap("warm-up");
@@ -535,17 +482,16 @@ static void sprite(float x, float y, float w, float h, float u, float v, float d
     }
 }
 static void flush(GLuint tex, int font) {
-    UseProgram(quadP);
+    GLuint use = tex == view ? copyP : quadP;
+    UseProgram(use);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     BindTexture(GL_TEXTURE_2D, tex);
     // The opaque scene uses zero vertex alpha as the emissive material flag.
     // Never pass that private channel on to a compositing display plane.
-#if defined(__APPLE__)
-    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, touchWidth()*.5f, tex == windowTex);
-#else
-    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
-#endif
-    Uniform1f(GetUniformLocation(quadP, "back"), behind);
+    if (use == quadP) {
+        Uniform4f(GetUniformLocation(quadP, "mode"), font, 0, 0, 0);
+        Uniform1f(GetUniformLocation(quadP, "back"), behind);
+    }
     VertexAttribPointer(0, 4, GL_FLOAT, 0, sizeof(Sprite), ui);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Sprite), &ui[0].r);
     DrawArrays(GL_TRIANGLES, 0, count);
@@ -555,9 +501,7 @@ static void flush(GLuint tex, int font) {
 // Immutable ink is linked into the executable. Keep one decoded native
 // leaf. Two alternating GLES2 textures let the previous turn finish on
 // the GPU and make flipping straight back to a page a cache hit.
-#if !defined(__APPLE__)
 extern const unsigned char fieldInk[], fieldInkEnd[];
-#endif
 static GLuint leafTex[2];
 static int leafKey[2] = {-1, -1}, leafSlot;
 
@@ -663,69 +607,30 @@ static void showLetters(void) {
         sprite(47 + i * 290, 128, LETTER_W, LETTER_H, .5f * i, 0, .5f, 1, 0xffffff, 255);
     flush(letterTex, 0);
 }
-#if defined(__APPLE__)
-void dfRoadPicture(int x,int y,int w,int h) {
-    flush(atlas,1);
-    float aspect=(float)w*DF_NIGHT_HEIGHT/(h*DF_NIGHT_WIDTH);
-    float u=fminf(1,aspect),v=fminf(1,1/aspect);
-    sprite(x,y,w,h,(1-u)*.5f,(1-v)*.5f,u,v,0xffffff,255);
-    flush(nightTexture,0);
-}
-void dfWorldPicture(int x,int y,int w,int h) {
-    flush(atlas,1);
-    sprite(x,y,w,h,0,0,1,1,0xffffff,255);
-    flush(worldTexture,0);
-}
-#endif
-
 // Clip the map, never the cursor. At either end of a long journey
 // permit a little room beyond the paper so the crosshair remains exact.
 void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
     float scale = pixels / size;
-#if defined(__APPLE__)
-    int across = pixels + appleDisplay.atlas.right-380;
-    float span = across==pixels ? size : across/scale;
-    rect(u, v, across, pixels, 0x223d47, 255);
-#else
-    float span = size;
     rect(u, v, pixels, pixels, 0x223d47, 255);
-#endif
     flush(atlas, 1);
     // Each crop stores only its own sheet. Round the screen edges, not
     // widths, to make the joins identical on both sides of every zoom.
-#if defined(__APPLE__)
-    for (int i = 0; i < DF_CHARTS; ++i) {
-        DFChartTile tile = dfChartTiles[i];
-        float west = tile.west, north = tile.north, width = tile.width, height = tile.height;
-        float gutter = DF_CHART_MARGIN;
-#else
     for (int i = 0; i < 2; ++i) {
         float west = (i ? 1 : -1) * COUNTRY_SIDE * FIELD_CELL;
         float north = HEART_Z + (i ? PASS_ROW + SOUTH_SIDE : COUNTRY_SIDE) * FIELD_CELL;
         float width = (i ? SOUTH_SIDE : 2 * COUNTRY_SIDE) * FIELD_CELL;
         float height = (i ? SOUTH_SIDE : COUNTRY_ROWS) * FIELD_CELL;
-#endif
         float x = fmaxf(left, west), z = fminf(top, north);
-        float east = fminf(west + width, left + span), south = fmaxf(north - height, top - size);
+        float east = fminf(west + width, left + size), south = fmaxf(north - height, top - size);
         if (east <= x || south >= z)
             continue;
         int a = roundf((x - left) * scale), b = roundf((top - z) * scale);
         int c = roundf((east - left) * scale), d = roundf((top - south) * scale);
         if (a == c || b == d)
             continue;
-#if defined(__APPLE__)
-        west -= gutter;
-        north += gutter;
-        width += 2*gutter;
-        height += 2*gutter;
-#endif
         sprite(u + a, v + b, c - a, d - b, (x - west) / width, (north - z) / height,
                (east - x) / width, (z - south) / height, 0xffffff, 255);
-#if defined(__APPLE__)
-        flush(chartTextures[i], 0);
-#else
         flush(i ? passTex : atlasTex, 0);
-#endif
     }
 }
 void inkFace(Point a, Point b, Point c, Color ink, int alpha) {
@@ -749,19 +654,6 @@ void cordStrip(int x, int y, int w, int rise, int h, Color c) {
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
 }
-#if defined(__APPLE__)
-// Keep smooth native corners in the existing six-vertex ink batch.
-// The shape stores signed half-extents in place of a texture rectangle.
-void touchBox(int x, int y, int w, int h, int radius, Color c, int alpha) {
-    if (w <= 0 || h <= 0) return;
-    if (!TOUCH_UI || radius <= 0) {
-        rect(x,y,w,h,c,alpha);
-        return;
-    }
-    float rx = w*.5f, ry = h*.5f + radius*DFShapeUnit;
-    sprite(x,y,w,h,-rx,-ry,2*rx,2*ry,c,alpha);
-}
-#endif
 void icon(int x, int y, int size, int id, Color tint) {
     sprite(x, y, size, size, (id % 16) * 32 / 512.f, (412 + (id / 16) * 32) / 512.f, 32 / 512.f,
            32 / 512.f, tint, 255);
@@ -771,13 +663,6 @@ int textWidth(const char *s, int size) {
     return lineWidth(s, size);
 }
 int paragraph(const char *s, int x, int y, int width, Color c) {
-#if defined(__APPLE__)
-    char touchText[1024];
-    if (TOUCH_UI) {
-        touchWording(s, touchText, sizeof touchText);
-        s = touchText;
-    }
-#endif
     while (*s) {
         int n = lineSpan(s, width);
         label(x, y, 0, c, "%.*s", n, s);
@@ -800,31 +685,16 @@ void label(int x, int y, int size, Color c, const char *fmt, ...) {
     va_start(args, fmt);
     vsnprintf(s, sizeof s, fmt, args);
     va_end(args);
-#if defined(__APPLE__)
-    if (TOUCH_UI && touchLabel(x, y, size, c, s)) return;
-#endif
-    drawText(x, y, size, c, s, 0);
-}
-
-void drawText(int x, int y, int size, Color c, const char *s, int maxWidth) {
     int n = size ? 16 : 21, k = size ? 32 : 24;
-    int width = maxWidth > 0 ? textWidth(s, size) : 0;
-    float scale = width > maxWidth ? (float)maxWidth / width : 1;
     if (x < 0)
-        x = -x - (TOUCH_UI && scale < 1 ? maxWidth : textWidth(s,size)) / 2;
-#ifdef DF_REPLAY_AUDIT
-    if (appleDisplay.trace)
-        fprintf(appleDisplay.trace,"T\t%d\t%d\t%d\t%d\t%s\n",
-                x,y,(int)ceilf(scale*textWidth(s,size)),k,s);
-#endif
-    float pos = x;
-    for (const char *t = s; *t; t++) {
+        x = -x - textWidth(s, size) / 2;
+    for (char *t = s; *t; t++) {
         int i = *t - 32;
         if ((unsigned)i >= 96)
             continue;
-        sprite((int)(pos + .5f), y, k * scale, k, (i % n * k) / 512.f, (i / n * k + 120 * size) / 512.f, k / 512.f,
+        sprite(x, y, k, k, (i % n * k) / 512.f, (i / n * k + 120 * size) / 512.f, k / 512.f,
                k / 512.f, c, 255);
-        pos += widths[96 * size + i] * scale;
+        x += widths[96 * size + i];
     }
 }
 void logo(void) {
@@ -836,39 +706,90 @@ void logo(void) {
 static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near) {
     // Each row says how much of x, y and z goes into one clip coordinate.
     const float depth[3] = {s * cp, -sp, c * cp}, side[3] = {c, 0, -s}, up[3] = {s * sp, cp, c * sp};
-    static const char *const names[] = {"mx", "my", "mz"};
-    float shiftX = 0, shiftY = 0, shiftW = 0;
-    const float at[3] = {from.x, from.y, from.z};
-#if defined(__APPLE__)
-    scale *= framing.scale;
-    shift = shift * framing.scale + framing.x;
-#endif
     for (int k = 0; k < 3; k++) {
-        float x = (1.36f * scale * side[k] + shift * depth[k]) / WORLD_WIDE, y = 1.8133f * scale * up[k];
-#if defined(__APPLE__)
-        y += framing.y * depth[k];
-#endif
-        Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
-        shiftX -= x * at[k];
-        shiftY -= y * at[k];
-        shiftW -= depth[k] * at[k];
+        float x = 1.36f * scale * side[k] + shift * depth[k], y = 1.8133f * scale * up[k];
+        set(id, ACROSS_X + k, x, y, depth[k], 0);
     }
-    Uniform4f(GetUniformLocation(id, "mt"), shiftX, shiftY, shiftW * far - near, shiftW);
-    Uniform4f(GetUniformLocation(id, "cam"), from.x, from.y, from.z, day);
-    Uniform4f(GetUniformLocation(id, "rot"), s, c, sp, cp);
+    set(id, STAND, from.x, from.y, from.z, 0);
+    set(id, SLOPE, far, -near, 0, 0);
+    set(id, CAMERA, from.x, from.y, from.z, day);
+    set(id, TURN, s, c, sp, cp);
 }
 // Haze begins a quarter of the way to where it's solid.
 static float murk; // How much closer the weather brings it
 static Color hazed;  // And its colour, for the sky behind
+static float hazeStarts; // Nothing nearer than this has any
+float airEnds(void) { return 4 * hazeStarts; } // Further off than this you see only air
 static void hazeOver(GLuint id, float r, float g, float b, float solid) {
     solid *= 1 - murk;
+    hazeStarts = .25f * solid;
     hazed = (Color)(clamp(r, 0, 1) * 255) << 16 | (Color)(clamp(g, 0, 1) * 255) << 8 | (Color)(clamp(b, 0, 1) * 255);
-    Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
+    set(id, HAZE, r, g, b, 1.f / (.75f * solid));
 }
 static Color grumbling; // The air round the Grumbling Peak, when that's where you are
 static float remembered; // How much of Um has got its color back, this frame
+// The plain world has a shorter program for things nearer than the haze. Set
+// up the usual one first, then go back and forth as often as you like.
+static struct {
+    GLuint usual, near, now;
+    int area;
+    bool ready;
+} passing;
+static void lens(GLuint id, int a);
+// What the hour and the weather do to a color
+static V sunlight(int a) {
+    bool valley = a == FIELD && lensShift == 0, room = !outside(a) && !openAir(a);
+    float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
+    float storm = (room || lensShift != 0) ? 0 : weather.cloud;
+    float cool = 1 - day;
+    float r = 1 - (valley ? .665f : .58f) * cool + .154f * amber - .271f * storm;
+    float g = 1 - (valley ? .581f : .48f) * cool - .084f * amber - .204f * storm;
+    float b = 1 - (valley ? .314f : .22f) * cool - .238f * amber - .106f * storm;
+    if (a == WARM_ROCK) { // It comes up out of the ground, so it doesn't go down with the sun
+        r += .4f * cool;
+        g += .25f * cool;
+        b += .02f * cool;
+    }
+    if (nearLight && valley) {
+        r += .218f * cool;
+        g += .177f * cool;
+        b += .08f * cool;
+    }
+    return (V){r, g, b};
+}
 void cameraUniforms(GLuint id, int a) {
+    V sun = sunlight(a);
+    const bool noon = sun.x == 1 && sun.y == 1 && sun.z == 1;
+    GLuint usual = id == worldP && noon ? noonP : id;
+    passing.near = longWay("haze") ? 0 : id == worldP ? noon ? nearNoonP : nearP : id == worldSnowP ? nearSnowP : 0;
+    passing.usual = passing.now = usual;
+    passing.area = a;
+    passing.ready = false;
+    lens(usual, a);
+}
+void throughHaze(bool haze) {
+    GLuint id = haze || !passing.near ? passing.usual : passing.near;
+    if (id == passing.now)
+        return;
+    passing.now = id;
+    if (id == passing.near && !passing.ready) {
+        passing.ready = true;
+        lens(id, passing.area);
+    } else
+        UseProgram(id);
+}
+// Whether every corner of it is on this side of the haze, if this surface cares
+bool beforeHaze(const Bounds *b) {
+    if (!passing.near)
+        return true;
+    V n = {sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch)};
+    float far = fmaxf(n.x * b->lo.x, n.x * b->hi.x) + fmaxf(n.y * b->lo.y, n.y * b->hi.y) +
+                fmaxf(n.z * b->lo.z, n.z * b->hi.z) - n.x * eye.x - n.y * eye.y - n.z * eye.z;
+    return far < hazeStarts * .998f;
+}
+static void lens(GLuint id, int a) {
     UseProgram(id);
+    hazeStarts = 0;
 
     float s = sinf(yaw), c = cosf(yaw);
     // The chase camera stays well clear of the saddle in flight. Move
@@ -887,23 +808,12 @@ void cameraUniforms(GLuint id, int a) {
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
     float storm = (room || lensShift != 0) ? 0 : weather.cloud;
     float cool = 1 - day;
-    float r = 1 - (valley ? .665f : .58f) * cool + .154f * amber - .271f * storm;
-    float g = 1 - (valley ? .581f : .48f) * cool - .084f * amber - .204f * storm;
-    float b = 1 - (valley ? .314f : .22f) * cool - .238f * amber - .106f * storm;
-    if (a == WARM_ROCK) { // It comes up out of the ground, so it doesn't go down with the sun
-        r += .4f * cool;
-        g += .25f * cool;
-        b += .02f * cool;
-    }
-    if (nearLight && valley) {
-        r += .218f * cool;
-        g += .177f * cool;
-        b += .08f * cool;
-    }
-    Uniform4f(GetUniformLocation(id, "lightScale"), r, g, b, 1);
-    Uniform4f(GetUniformLocation(id, "gain"), r - 1, g - 1, b - 1, 0);
+    V sun = sunlight(a);
+    float r = sun.x, g = sun.y, b = sun.z;
+    set(id, LIGHT, r, g, b, 1);
+    set(id, GAIN, r - 1, g - 1, b - 1, 0);
     murk = room || valley || lensShift != 0 ? 0 : fmaxf(.6f * weather.fog, .28f * weather.rain);
-    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP) {
+    if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == nearSnowP || id == leavesP) {
         // What the year does to leaves, early and late, and to the grass
         static const float turns[SEASONS][3][4] = {
             [SUMMER] = {{1, 1, 1, 0}, {1, 1, 1, 0}, {1, 1, 1, 1}},
@@ -912,10 +822,10 @@ void cameraUniforms(GLuint id, int a) {
             [SPRING] = {{1.42f, 1.04f, 1.2f, 14}, {.92f, 1.2f, .62f, 5}, {1.03f, 1.1f, .92f, 1}},
         };
         const float(*w)[4] = turns[blooming(a) ? season : SUMMER];
-        Uniform4f(GetUniformLocation(id, "early"), w[0][0], w[0][1], w[0][2], w[0][3]);
-        Uniform4f(GetUniformLocation(id, "late"), w[1][0], w[1][1], w[1][2], w[1][3]);
-        Uniform4f(GetUniformLocation(id, "sward"), w[2][0], w[2][1], w[2][2], w[2][3]);
-        Uniform4f(GetUniformLocation(id, "frost"), fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), blooming(a) ? .84f * weather.lying : 0);
+        set(id, EARLY, w[0][0], w[0][1], w[0][2], w[0][3]);
+        set(id, LATE, w[1][0], w[1][1], w[1][2], w[1][3]);
+        set(id, SWARD, w[2][0], w[2][1], w[2][2], w[2][3]);
+        set(id, FROST, fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), blooming(a) ? .84f * weather.lying : 0);
     }
     if (a == KITE_SEA) {
         hazeOver(id, .745f * f, .863f * f, .941f * f, 178);
@@ -1161,7 +1071,7 @@ void cameraUniforms(GLuint id, int a) {
         return;
     }
     if (a == CRYPT) {
-        hazeOver(id, .05f, .09f, .14f, 38);
+        hazeOver(id, .07f, .12f, .18f, 48);
         return;
     }
     if (a == CHOIR) {
@@ -1194,16 +1104,60 @@ void cameraUniforms(GLuint id, int a) {
         hazeOver(id, .073f, .168f, .243f, a==PAPER_LOCK ? 62 : 41);
         return;
     }
+    if (a == VAULT || a == HUSH || a == RILL || a == ARCHIVE) { // As long as the Ashen halls, below
+        if (a == RILL)
+            hazeOver(id, .08f, .21f, .28f, 58);
+        else if (a == ARCHIVE)
+            hazeOver(id, .22f, .13f, .24f, 56);
+        else
+            hazeOver(id, .15f, .15f, .3f, 58);
+        return;
+    }
+    if (a == UNDERGLASS) {
+        hazeOver(id, .06f, .24f, .3f, 78);
+        return;
+    }
+    // The Ashen halls are 26 to 32 m long. The plain room air at the bottom is
+    // solid at 32, so their far walls used to be black. These end past them.
+    if (inPalace(a)) {
+        if (a == PLUMB_CELLAR)
+            hazeOver(id, .22f, .16f, .22f, 52);
+        else if (a == LOWER_GEAR)
+            hazeOver(id, .29f, .17f, .2f, 62);
+        else if (a == UPPER_GEAR)
+            hazeOver(id, .19f, .23f, .33f, 62);
+        else
+            hazeOver(id, .19f, .2f, .32f, 74);
+        return;
+    }
+    if (inAudience(a)) {
+        if (a == HIGH_WALK)
+            hazeOver(id, .36f, .24f, .33f, 96);
+        else
+            hazeOver(id, .27f, .17f, .2f, 62);
+        return;
+    }
+    if (inFurnace(a)) {
+        if (a == SUNK_STORE)
+            hazeOver(id, .11f, .19f, .29f, 54);
+        else if (a == CROCUS_RUN)
+            hazeOver(id, .15f, .2f, .22f, 58);
+        else
+            hazeOver(id, .28f, .16f, .17f, 74);
+        return;
+    }
+    if (inAbbey(a) && a != KILN_YARD) {
+        hazeOver(id, .2f, .22f, .36f, 60);
+        return;
+    }
+    if (a == BELLOWS_HALL || a == BIRCH_LOFT || a == REED_VAULT) {
+        hazeOver(id, .22f, .17f, .19f, 56);
+        return;
+    }
     if (a == LEDGER) {
         hazeOver(id, .155f, .108f, .273f, 46);
         return;
     }
-#if defined(__APPLE__)
-    if (room) {
-        hazeOver(id, .12f, .11f, .2f, dfHallHorizon(a));
-        return;
-    }
-#endif
     hazeOver(id, room ? .12f : .73f * f, room ? .11f : .82f * f,
               room ? .2f : .85f * f, room ? 32 : 76);
 }
@@ -1215,7 +1169,7 @@ static void fourStars(const Game *g, float u, float v, float scale) {
     up += g->p.playtime & SEVENTH_UP && !g->play.rising;
     up += g->p.topsy & EIGHTH_UP && !g->topsy.rising;
     up += g->p.um & NINTH_UP && !g->um.rising;
-    float t = renderPose(g) * DT;
+    float t = g->poseTime * DT;
     if (g->p.skyful & DREW_US) { // Wherever you put them
         usInTheSky(&g->p, u, v, scale, t);
         return;
@@ -1235,17 +1189,12 @@ static void fourStars(const Game *g, float u, float v, float scale) {
 // Nothing at all, going a long way up, with a bit of purple round the edges.
 static void starlessSky(const Game *g) {
     float level = 240 - 500 * lensScale * tanf(pitch);
-#if defined(__APPLE__)
-    if (!dfMetalPaintSky(DFStarlessSky,level,1))
-#endif
-    {
-        for (int k = 0; k < 60; k++) {
-            float u = clamp((level + 40 - 8 * k) / 420, 0, 1); // How far above the edge of things
-            int r = 24 + 54 * (1 - u) * (1 - u), gr = 19 + 42 * (1 - u) * (1 - u), b = 58 + 72 * (1 - u) * (1 - u);
-            rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
-        }
-        flush(atlas, 1);
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((level + 40 - 8 * k) / 420, 0, 1); // How far above the edge of things
+        int r = 24 + 54 * (1 - u) * (1 - u), gr = 19 + 42 * (1 - u) * (1 - u), b = 58 + 72 * (1 - u) * (1 - u);
+        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
     }
+    flush(atlas, 1);
     if (g->p.skyful & COUNTED_TEN) { // Everybody
         const float out = 1 - g->skyful.rising / (float)RISING_TICKS;
         Enable(GL_BLEND);
@@ -1263,7 +1212,7 @@ static void starlessSky(const Game *g) {
                 continue;
             Color c = j % 5 == 0 ? 0xffeeb8 : j % 7 == 0 ? 0xffd0dc : 0xdce8ff;
             if (j % 29 == 0) { // Some of them are showing off
-                int r = 3 + (int)(2 * sinf(renderPose(g) * DT * 2 + j));
+                int r = 3 + (int)(2 * sinf(g->poseTime * DT * 2 + j));
                 rect(x - r, y, 2 * r + 1, 1, c, 200), rect(x, y - r, 1, 2 * r + 1, c, 200), rect(x - 1, y - 1, 3, 3, c, 255);
             } else
                 rect(x, y, 1 + j % 2, 1 + j % 2, c, 130 + 60 * (j % 3));
@@ -1284,9 +1233,6 @@ static void starlessSky(const Game *g) {
 static void wetSky(int a) {
     float level = 240 - 500 * lensScale * tanf(pitch);
     bool under = a == HIGH_TIDE;
-#if defined(__APPLE__)
-    if (dfMetalPaintSky(under?DFUndersea:DFSeaCeiling,level,1)) return;
-#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
         int r = under ? 74 - 52 * u : 168 - 104 * u, gr = under ? 172 - 84 * u : 206 - 82 * u, b = under ? 194 - 62 * u : 214 - 54 * u;
@@ -1297,9 +1243,6 @@ static void wetSky(int a) {
 // Mid-morning, and it's been mid-morning for a very long time.
 static void playSky(void) {
     float level = 240 - 500 * lensScale * tanf(pitch);
-#if defined(__APPLE__)
-    if (dfMetalPaintSky(DFPlaytimeSky,level,1)) return;
-#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
         int r = 232 - 118 * u, gr = 238 - 54 * u, b = 246 - 6 * u;
@@ -1310,9 +1253,6 @@ static void playSky(void) {
 // A clean sheet of paper. The blue comes back with everything else
 static void umSky(float c) {
     float level = 240 - 500 * lensScale * tanf(pitch);
-#if defined(__APPLE__)
-    if (dfMetalPaintSky(DFPaperSky,level,c)) return;
-#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 50 - 8 * k) / 430, 0, 1), was = 224 - 26 * u;
         int r = was + c * (252 - 124 * u - was), gr = was + c * (226 - 30 * u - was), b = was + 3 + c * (222 + 26 * u - was - 3);
@@ -1321,9 +1261,6 @@ static void umSky(float c) {
     flush(atlas, 1);
 }
 static void cupboardDark(void) {
-#if defined(__APPLE__)
-    if (dfMetalPaintSky(DFCupboardSky,0,1)) return;
-#endif
     for (int k = 0; k < 60; k++) {
         float u = k / 59.f;
         rect(0, 8 * k, 640, 8, (int)(26 + 22 * u) << 16 | (int)(18 + 15 * u) << 8 | (int)(24 + 14 * u), 255);
@@ -1334,17 +1271,12 @@ static void cupboardDark(void) {
 static void topsySky(bool over) {
     static const unsigned char tone[4][3] = {{255, 186, 122}, {226, 116, 122}, {110, 77, 128}, {44, 37, 82}};
     float level = 240 - 500 * lensScale * tanf(pitch);
-#if defined(__APPLE__)
-    if (!dfMetalPaintSky(over?DFInvertedDusk:DFDuskSky,level,1))
-#endif
-    {
-        for (int k = 0; k < 60; k++) {
-            float u = clamp((over ? 8 * k - level + 210 : level + 40 - 8 * k) / 420, 0, 1) * 3;
-            int i = u < 1 ? 0 : u < 2 ? 1 : 2;
-            const unsigned char *lo = tone[i], *hi = tone[i + 1];
-            u -= i;
-            rect(0, 8 * k, 640, 8, (int)(lo[0] + (hi[0] - lo[0]) * u) << 16 | (int)(lo[1] + (hi[1] - lo[1]) * u) << 8 | (int)(lo[2] + (hi[2] - lo[2]) * u), 255);
-        }
+    for (int k = 0; k < 60; k++) {
+        float u = clamp((over ? 8 * k - level + 210 : level + 40 - 8 * k) / 420, 0, 1) * 3;
+        int i = u < 1 ? 0 : u < 2 ? 1 : 2;
+        const unsigned char *lo = tone[i], *hi = tone[i + 1];
+        u -= i;
+        rect(0, 8 * k, 640, 8, (int)(lo[0] + (hi[0] - lo[0]) * u) << 16 | (int)(lo[1] + (hi[1] - lo[1]) * u) << 8 | (int)(lo[2] + (hi[2] - lo[2]) * u), 255);
     }
     for (int i = 0; i < 46; i++) { // They don't move much. They're a long way down
         float a = remainderf(i * 2.39996f - yaw, 2 * PI), high = .16f + .62f * fmodf(i * .618f, 1);
@@ -1361,18 +1293,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
     behind = true;
     DepthFunc(GL_LEQUAL);
     if (fitting) {
-#if defined(__APPLE__)
-        // The eye and the arch share the safe-area transformation. Paint
-        // the remaining brocade all the way out to the drawable edges.
-        const AppleDisplay *a = &appleDisplay;
-        float sx = 640.f / (a->hudWidth ? a->hudWidth : 640);
-        float sy = 480.f / (a->hudHeight ? a->hudHeight : 480);
-        sprite(0,0,640,480,(DF_STUDIO_LEFT-a->x*sx)/DF_STUDIO_WIDTH,-a->y*sy/DF_STUDIO_HEIGHT,
-               (a->width ? a->width : 640)*sx/DF_STUDIO_WIDTH,
-               (a->height ? a->height : 480)*sy/DF_STUDIO_HEIGHT,0xffffff,255);
-#else
         sprite(0, 0, 640, 480, 0, 0, 1, 1, 0xffffff, 255);
-#endif
         flush(windowTex, 0);
     } else if (a == KITE_SEA && g->page != MOVES) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
@@ -1391,21 +1312,11 @@ static void backdrop(const Game *g, int a, bool fitting) {
     } else if ((a == STARLESS || a == HALFWAY || a == DARK_BIT) && g->page != MOVES) {
         starlessSky(g);
     } else if (outside(a) || openAir(a) || g->page == MOVES) {
-        float halfSky = .105f * WORLD_WIDE / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
-        bool layeredSky = false;
-#if defined(__APPLE__)
-        // The authored skies, optical puzzles, rising stars and their
-        // journey-specific overlays keep their own presentation.
-        if (g->page==MOVES || (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER ||
-            a == SPINE || a == MARCH) && g->page != KEEPSAKES && g->page != ROUND_PAGE))
-            layeredSky = dfMetalDrawSky();
-#endif
-        if (!layeredSky) {
-            sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
-                   a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
-            flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
-        }
-        if (!layeredSky && a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
+        float halfSky = .105f / lensScale, top = .666f - .403f / lensScale + pitch * .60f;
+        sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
+               a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
+        flush((a == BLACKROOT || a == BELLBOUGH || a == BRIAR || a == THORNWILD) ? woodtex : skytex, 0);
+        if (a != BLACKROOT && a != BELLBOUGH && a != BRIAR && a != THORNWILD && top < .625f) {
             float px = 480 * lensScale / .806f;
             float drift = g->p.clock / (float)DAY_TICKS;
             Color tint = a == FIELD ? skyColour(weather) : shade(0xfff7df, .25f + .75f * day);
@@ -1466,21 +1377,35 @@ static void backdrop(const Game *g, int a, bool fitting) {
 // The side of the camera that a boot is on can change while a villager
 // waves or the player turns. Use bounds of the actual posed triangles,
 // preserving their order and leaving the transparent pass intact. Adjacent
-// visible blocks are still one draw. Use the open lens, with no assumptions
-// about houses, terrain or whether the rows have finished loading.
-static void crowd(int opaque) {
+// visible blocks are still one draw. What's in the haze goes last.
+static void crowd(int opaque, const Frustum *lens) {
     enum { BLOCK = 64 * 3 };
-    Frustum lens = openLens(yaw, pitch, lensScale, eye);
-    int start = 0;
+    struct {
+        int start, end;
+    } far[COUNT(verts) / BLOCK + 1];
+    int start = 0, many = 0;
+    throughHaze(false);
     for (int i = 0; i < opaque; i += BLOCK) {
         int n = opaque - i < BLOCK ? opaque - i : BLOCK;
         Bounds b = measure(verts + i, n);
-        if (!inFrustum(&lens, &b)) {
-            batch(start, i - start);
-            start = i + n;
+        const bool seen = inFrustum(lens, &b);
+        if (seen && beforeHaze(&b))
+            continue;
+        batch(start, i - start);
+        start = i + n;
+        if (!seen)
+            continue;
+        if (many && far[many - 1].end == i)
+            far[many - 1].end = i + n;
+        else {
+            far[many].start = i;
+            far[many++].end = i + n;
         }
     }
     batch(start, opaque - start);
+    throughHaze(true);
+    for (int k = 0; k < many; k++)
+        batch(far[k].start, far[k].end - far[k].start);
 }
 
 static Frustum fieldLens(void) {
@@ -1492,20 +1417,17 @@ static Frustum fieldLens(void) {
     frameRidges(&f);
     return f;
 }
+Frustum townLens(void) {
+    return lensShift ? openLens(yaw, pitch, lensScale, eye) : fieldLens();
+}
 static void drawHud(Game *g, Game *player) {
     // Every visiting portrait borrows HOME for the set only. A treat,
     // a waiting friend and a shepherd on the move all need the real area.
     hud(visiting(player) || onCover(player) ? player : g);
-    touchFinishActions();
 }
 bool timeScenes;
 SceneCosts costs;
 bool frame(Game *g) {
-#if defined(__APPLE__)
-    touchReset();
-    if (g->page!=BAND_PAGE) appleDisplay.tuneAt=appleDisplay.studying=0;
-    appleDisplay.page = g->page;
-#endif
     if (timeScenes)
         costs = (SceneCosts){0};
     if (stats.census)
@@ -1556,11 +1478,11 @@ bool frame(Game *g) {
     Game preview;
     if (g->page == SKATING) {
         preview = *g;
-        skatePoseAt(&preview, renderTravel(g->skater.timer));
+        skatePose(&preview);
         g = &preview;
     } else if (g->page == FERRY) {
         preview = *g;
-        aboardAt(&preview, renderTravel(g->crossing));
+        aboard(&preview);
         g = &preview;
     } else if (roundUp(g) && (g->p.area == DRAGON_HOUSE || g->winds.night.stage)) {
         // The bell, the round map and the old log open onto the sky
@@ -1589,50 +1511,7 @@ bool frame(Game *g) {
         preview.enemy[0].hp = 0;
         g = &preview;
     }
-    int a = g->p.area, w = resolution[g->opt.res], h = w * 3 / 4;
-#if defined(__APPLE__)
-    int qualityIndex = g->opt.res < appleDisplay.qualityCap ? g->opt.res : appleDisplay.qualityCap;
-    appleDisplay.quality = qualityIndex;
-    if (!dfMetalPrepareSky(qualityIndex)) return false;
-    if (appleDisplay.width) {
-        // Keep the original settings indices for portable saves.
-        static const float quality[] = {.60f, .80f, 1.f, 1.125f};
-        static const float budgets[] = {1600000, 2800000, 4200000, 6250000};
-        float pixels = (float)appleDisplay.width * appleDisplay.height;
-        float scale = fminf(quality[qualityIndex], sqrtf(budgets[qualityIndex]/pixels));
-        w = (int)roundf(appleDisplay.width * scale);
-        h = (int)roundf(appleDisplay.height * scale);
-        appleDisplay.sceneWidth = w;
-        appleDisplay.sceneHeight = h;
-        appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
-        bool nursery = g->page==CLASS_PAGE || g->page==NEST_PAGE ||
-                       g->page==WING_PAGE || g->page==LABEL_PAGE;
-        framing = touchProjection(fitting || g->page == LOCK_PILOT ||
-                                  g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
-                                  (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
-                                                (g->page==PLAY && a==KITE_SEA))));
-        if (TOUCH_UI && nursery) {
-            // Leave the tag's complete fall and the hatchlings' wing tips
-            // in the space between the title and the finger controls.
-            float rise=g->page==NEST_PAGE ? -.035f : g->page==LABEL_PAGE ? .282f :
-                       g->page==CLASS_PAGE ? .201f : .235f;
-            framing.y+=rise*framing.scale;
-            framing.scale*=g->page==NEST_PAGE ? .864f : g->page==LABEL_PAGE ? .74f : .791f;
-        }
-        // Keep the south edge of the lake and the skating marker above
-        // the controls even when the cover's camera inset moves the HUD.
-        // Give the seven pipe mouths a full finger width, keeping the
-        // same optical center as their HUD targets even with uneven insets.
-        if (TOUCH_UI && g->page==CABLE && g->inspected==HUSH_CAVE && !g->line.active)
-            framing.scale*=1.24f;
-        if (TOUCH_UI && g->page==SKATING) framing.y+=.018f*framing.scale;
-        if (TOUCH_UI && g->page==MOVES) {
-            // Center the platform between the header and the playback strip.
-            framing.y += framing.scale*.166f;
-            framing.scale *= .942f;
-        }
-    }
-#endif
+    int a = g->p.area, w = resolution[g->opt.res];
     stats.renderArea = a;
     stats.roomHit = stats.roomDrop = stats.roomBuilt = stats.roomBytes = 0;
     stats.roomCpuMs = stats.roomUploadMs = 0;
@@ -1647,14 +1526,10 @@ bool frame(Game *g) {
     if (g->page == FIELD_GUIDE && !g->wild.binding && g->folioView != LEAF_MODEL) {
         stats.renderArea = player->p.area;
         BindFramebuffer(GL_FRAMEBUFFER, 0);
-        hudViewport();
-#if defined(__APPLE__)
-        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-#endif
+        Viewport(0, 0, 640, 480);
         Disable(GL_DEPTH_TEST);
         Enable(GL_BLEND);
         hud(player);
-        touchFinishActions();
         flush(atlas, 1);
         return true;
     }
@@ -1668,19 +1543,14 @@ bool frame(Game *g) {
         return false;
     if (a == FIELD && !fitting && !stage && !prepareCountry(g))
         return false;
-    if (w != width || h != height)
-        resize(w, h);
-#if defined(__APPLE__)
-    if (!width) return false;
-#endif
+    // At the full 640 there's nothing to stretch. Draw where it will be seen, and
+    // save the console a pass over every pixel. The screen has to be able to tell
+    // near from far as finely as our own buffer does.
+    const bool direct = w == 640 && screenDepth >= 24 && !longWay("stretch");
+    if (!direct && w != width)
+        resize(w);
     nv = printCount = woodcutCount = 0;
     clearStills();
-#if defined(__APPLE__)
-    dfFXClear();
-    dfClothClear();
-    dfFigureClear(qualityIndex);
-    appleMannersSample(g);
-#endif
     Uint64 start = SDL_GetPerformanceCounter();
     scene(g);
     season = g->page > CREATE && !fitting && !stage ? seasonOf(&g->p) : SUMMER;
@@ -1707,50 +1577,17 @@ bool frame(Game *g) {
     }
 #endif
     weatherEffects(g, weather);
-#if defined(__APPLE__)
-    dfTracksDraw(g);
-#endif
     Uint64 built = SDL_GetPerformanceCounter();
-    BindFramebuffer(GL_FRAMEBUFFER, fbo);
-    Viewport(0, 0, w, h);
+    BindFramebuffer(GL_FRAMEBUFFER, direct ? 0 : fbo);
+    Viewport(0, 0, w, w * 3 / 4);
     Disable(GL_BLEND);
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
-    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | (direct ? GL_STENCIL_BUFFER_BIT : 0));
+    // Corners use alpha for what glows. The screen would take it for glass.
+    if (direct)
+        ColorMask(1, 1, 1, 0);
     Enable(GL_DEPTH_TEST);
-#if defined(__APPLE__)
-    // Use the same lens parameters for projection and depth reconstruction.
-    bool skyLens = a == KITE_SEA && lensShift == 0 && !stage;
-    bool valleyLens = a == FIELD && lensShift == 0 && !stage;
-    bool shelterLight = (a==HOME || a==INN) && !stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES;
-    bool cabinet=g->page==KEEPSAKES;
-    Weather beyond = cabinet ? (Weather){.sun=1} : weather;
-    if (shelterLight) {
-        const int door = a==HOME ? COTTAGE : DOOR;
-        Save street = g->p;
-        street.area = FIELD;
-        street.x = sites[door].x;
-        street.z = sites[door].z;
-        beyond = weatherAt(&street);
-    }
-    DFEnvironment environment = {
-        eye.x, eye.y, eye.z, yaw, pitch, lensScale * framing.scale,
-        lensShift * framing.scale + framing.x, WORLD_WIDE, framing.y,
-        skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
-        skyLens ? 2.8f : valleyLens ? .5605f : .56f,
-        renderPose(g) * DT, shelterLight ? beyond.sun : day,
-        g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
-        beyond.cloud, beyond.rain, weather.wind, qualityIndex,
-        g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
-        beyond.mist, beyond.fog, beyond.snow, beyond.lying,
-        cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0, shelterLight,
-        (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
-            dfInteriorInfo(a) : NULL,
-        (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
-            dfActiveRoomShade(a) : (DFRoomShade){0}
-    };
-    dfMetalBeginWorld(&environment);
-#endif
     // Nearest first. The traveler and the people around them hide walls, walls
     // hide woods, and all of them hide the painted ground, which is the
     // dearest surface to fill.
@@ -1764,11 +1601,7 @@ bool frame(Game *g) {
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), prints);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
         VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
-#if defined(__APPLE__)
-        dfSightPrints();
-#else
         batch(0, printCount);
-#endif
         DisableVertexAttribArray(2);
     }
     if (woodcutCount) {
@@ -1784,29 +1617,15 @@ bool frame(Game *g) {
     cameraUniforms(worldP, stage ? TRAINING : a);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
+    // Houses only hide things on a page that draws them
+    const bool scenery = !fitting && !stage && g->page != KEEPSAKES;
+    Frustum around = a == FIELD && scenery ? townLens() : openLens(yaw, pitch, lensScale, eye);
     if (a == FIELD && !lensShift && !stage && opaque >= 6000 * 3)
-        crowd(opaque);
+        crowd(opaque, &around);
     else
         batch(0, opaque);
-#if defined(__APPLE__)
-    int figures = dfFigureSubmit();
-    if (figures) {
-        stats.tris += figures;
-        ++stats.calls;
-    }
-    int crossing = dfSightSubmit();
-    if (crossing) {
-        stats.tris += crossing;
-        ++stats.calls;
-    }
-    int fabric = dfClothSubmit();
-    if (fabric) {
-        stats.tris += fabric;
-        ++stats.calls;
-    }
-#endif
     stats.movingTris = stats.tris - before;
-    drawStills();
+    drawStills(lensShift ? NULL : &around);
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
     if (!fitting && !stage && g->page != KEEPSAKES) {
@@ -1819,21 +1638,11 @@ bool frame(Game *g) {
             frustum = openLens(yaw, pitch, lensScale, eye);
         bool white = ((a == FIELD && weather.lying > 0) || (season && blooming(a))) && lensShift == 0;
         GLuint settledP = white ? worldSnowP : worldP;
-#if defined(__APPLE__)
-        if (a==FIELD) dfCanopyBegin(&frustum,lensShift ? 0 : qualityIndex);
-#endif
         staticGeometry(g, a, white ? soilSnowP : soilP, settledP, cull ? &frustum : NULL);
         if (a == FIELD) {
             cottageGeometry(&g->p, settledP, &frustum);
             drawCountry(white ? meadowSnowP : meadowP, settledP, &frustum);
         }
-#if defined(__APPLE__)
-        if (qualityIndex >= 2 && !lensShift && outside(a) && a != MARCH) {
-            cameraUniforms(worldSnowP,a);
-            if (a==FIELD) dfCanopyFinish();
-            dfMeadow(g,a,&frustum,qualityIndex,weather.lying);
-        }
-#endif
         finishCutaway(leavesP, white ? worldSnowP : worldP, a);
     }
     stats.townTris =
@@ -1856,78 +1665,33 @@ bool frame(Game *g) {
         DepthMask(1);
         Disable(GL_BLEND);
     }
-#if defined(__APPLE__)
-    int firstPersonVertices = 0;
-#endif
     if (g->opt.firstPerson && !g->cart.active && !g->line.active && g->page == PLAY &&
         a != KITE_SEA) {
         // One camera-local submission. The world color is retained even
         // when a wall is closer to the eye than the tip of a sword.
         nv = 0;
         firstArms(g);
-#if !defined(__APPLE__)
         if (nv) {
             Clear(GL_DEPTH_BUFFER_BIT);
-            aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
+            throughHaze(false);
+            aim(passing.now, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
             batch(0, nv);
         }
-#else
-        firstPersonVertices = nv;
-#endif
     }
     stats.movingTris += stats.tris - before;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
-    forgetDepth();
-    BindFramebuffer(GL_FRAMEBUFFER, 0);
-#if defined(__APPLE__)
-    Viewport(0, 0, appleDisplay.width ?: 640, appleDisplay.height ?: 480);
-#else
-    Viewport(0, 0, 640, 480);
-#endif
-    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-    Disable(GL_DEPTH_TEST);
-    sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
-    flush(view, 0);
-#if defined(__APPLE__)
-    dfMetalDrawEffects();
-    // The final target has a fresh depth plane. Keep the hands in front
-    // of close walls without erasing the depth used for world lighting.
-    if (firstPersonVertices) {
-        Enable(GL_DEPTH_TEST);
-        UseProgram(worldP);
-        BindBuffer(GL_ARRAY_BUFFER, 0);
-        VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
-        VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
-        aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
-        batch(0, firstPersonVertices);
-        stats.movingTris += firstPersonVertices / 3;
+    if (direct) {
+        ColorMask(1, 1, 1, 1);
         Disable(GL_DEPTH_TEST);
+    } else {
+        forgetDepth();
+        BindFramebuffer(GL_FRAMEBUFFER, 0);
+        Viewport(0, 0, 640, 480);
+        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+        Disable(GL_DEPTH_TEST);
+        sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
+        flush(view, 0);
     }
-#endif
-#if defined(__APPLE__)
-    bool waypoint = g->page==MAP && g->p.area==FIELD && !g->far.look &&
-                    g->desk.mode>=MOVE_CURSOR && g->desk.mode<=JOURNEY_MAP;
-    bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
-                     (g->peopleChart || g->desk.mode==PLACE_LIST);
-    if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
-                                    g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
-                                    g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP ||
-                                    (g->page==CASE_PAGE && (g->file.mode==FILE_PAIR ||
-                                                          g->file.mode==FILE_NOTES)) ||
-                                    (g->page==INN_BOOK && !g->lodge.review) ||
-                                    (g->page==WAYBILL && !g->deskBook.review) ||
-                                    g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||
-                                    g->page==WATER_LIGHT || g->page==BAND_PAGE || g->page==SWATCHES ||
-                                    waypoint || directory)) {
-        appleDisplay.panelWidth = appleDisplay.panelLimit;
-        if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
-    }
-#ifdef DF_REPLAY_AUDIT
-    if (appleDisplay.trace && touchWidth()>640)
-        fprintf(appleDisplay.trace,"W\t%d\n",touchWidth());
-#endif
-#endif
-    hudViewport();
     Enable(GL_BLEND);
     drawHud(g, player);
     flush(atlas, 1);
@@ -2143,48 +1907,6 @@ bool proofBook(Game *g) {
 }
 
 void capture(const char *name) {
-#if defined(__APPLE__)
-    // Same top-down BMP the desktop build writes, without SDL.
-    unsigned char *p = malloc(640 * 480 * 4), tmp[2560];
-    if (!p)
-        return;
-    ReadPixels(0, 0, 640, 480, GL_RGBA, GL_UNSIGNED_BYTE, p);
-    for (int i = 0; i < 240; i++) {
-        unsigned char *a = p + i * 2560, *b = p + (479 - i) * 2560;
-        memcpy(tmp, a, 2560);
-        memcpy(a, b, 2560);
-        memcpy(b, tmp, 2560);
-    }
-    FILE *out = fopen(name, "wb");
-    if (out) {
-        unsigned char h[54] = {'B', 'M'};
-        unsigned size = 54 + 640 * 480 * 3;
-        memcpy(h + 2, &size, 4);
-        unsigned off = 54, dib = 40;
-        memcpy(h + 10, &off, 4);
-        memcpy(h + 14, &dib, 4);
-        int w = 640, ht = 480;
-        memcpy(h + 18, &w, 4);
-        memcpy(h + 22, &ht, 4);
-        unsigned short planes = 1, bpp = 24;
-        memcpy(h + 26, &planes, 2);
-        memcpy(h + 28, &bpp, 2);
-        fwrite(h, 1, 54, out);
-        unsigned char row[640 * 3];
-        // BMP rows are stored bottom-up. p is top-down after the flip above.
-        for (int y = 479; y >= 0; y--) {
-            const unsigned char *src = p + y * 2560;
-            for (int x = 0; x < 640; x++) {
-                row[x * 3] = src[x * 4 + 2];
-                row[x * 3 + 1] = src[x * 4 + 1];
-                row[x * 3 + 2] = src[x * 4];
-            }
-            fwrite(row, 1, sizeof row, out);
-        }
-        fclose(out);
-    }
-    free(p);
-#else
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 640, 480, 32, SDL_PIXELFORMAT_RGBA32);
     if (!s)
         return;
@@ -2199,12 +1921,8 @@ void capture(const char *name) {
     if (SDL_SaveBMP(s, name))
         fprintf(stderr, "%s\n", SDL_GetError());
     SDL_FreeSurface(s);
-#endif
 }
 void shutdownGL(void) {
-#if defined(__APPLE__)
-    appleResetManners();
-#endif
     DeleteProgram(leavesP);
     DeleteProgram(worldP);
     DeleteProgram(facesP);
@@ -2216,21 +1934,17 @@ void shutdownGL(void) {
     DeleteProgram(meadowSnowP);
     DeleteProgram(worldSnowP);
     DeleteProgram(quadP);
+    DeleteProgram(copyP);
+    DeleteProgram(nearP);
+    DeleteProgram(noonP);
+    DeleteProgram(nearNoonP);
+    DeleteProgram(nearSnowP);
     freeScenery();
     DeleteTextures(1, &woodtex);
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
-#if defined(__APPLE__)
-    DeleteTextures(1, &worldTexture);
-    worldTexture = 0;
-    DeleteTextures(1,&nightTexture);
-    nightTexture=0;
-    DeleteTextures(DF_CHARTS,chartTextures);
-    memset(chartTextures,0,sizeof chartTextures);
-#else
     DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &passTex);
-#endif
     DeleteTextures(1, &letterTex);
     DeleteTextures(CARD_SLOTS, storyTex);
     DeleteTextures(1, &wallTex);
@@ -2247,15 +1961,6 @@ void shutdownGL(void) {
     DeleteTextures(1, &airtex);
     DeleteFramebuffers(1, &fbo);
     DeleteRenderbuffers(1, &depth);
-#if defined(__APPLE__)
-    // texture() creates a fresh resource only for an empty name.
-    cloudTex = letterTex = windowTex = facesTex = 0;
-    atlas = view = skytex = woodtex = airtex = depth = fbo = 0;
-    width = height = depthBits = nextPrintSlot = 0;
-    worldP = worldSnowP = soilP = meadowP = facesP = leavesP = quadP = 0;
-    soilSnowP = meadowSnowP = 0;
-    memset(&stats,0,sizeof stats);
-#endif
 }
 
 void recordFrame(void) {

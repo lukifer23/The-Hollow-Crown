@@ -77,6 +77,19 @@ const char *tellTune(Game *g, int site) {
         return NULL;
     for (int k = 0; k < TUNE_KINDS; k++)
         if (bandTunes[k].teacher == site && !tuneKnown(p, k)) {
+            // Turn and turn about with whatever else they've got to say, or
+            // nobody could finish a story with them before learning the tune.
+            // If a story sent you, that goes first.
+            if (g->band.heard == 1 + site) {
+                g->band.heard = 0;
+                return NULL;
+            }
+            const Task *t = g->pin ? NULL : questStep(g, p->tracked);
+            if (t && t->site == site && g->band.heard != -1 - site) {
+                g->band.heard = -1 - site;
+                return NULL;
+            }
+            g->band.heard = 1 + site;
             g->band.lesson = k + 1; // Once you've read it. See bandTick.
             g->sound = CHIME;
             return bandTunes[k].asks;
@@ -93,7 +106,7 @@ static const char *quaver(Game *g) {
         g->sound = CHIME;
         note(g, "A tin whistle");
         followSpot(g, bandSite(p));
-        return "I'm Quaver! I'm the conductor. I wave. I've got a stick, a bandstand and no band. You have the whistle. Eight people round here hum. Go and ask them!";
+        return "A conductor needs a stick, a bandstand and a band. I've got two of those. You have the whistle, and eight people round here hum. Would you ask them?";
     }
     if (n == TUNE_KINDS && !(p->band & BAND_PLAYED))
         return "Eight tunes! That's a CONCERT! I've been practicing. Watch. That was the start. That was the middle. Get up on the bandstand, whenever you're ready!";

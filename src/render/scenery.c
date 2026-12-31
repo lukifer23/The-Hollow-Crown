@@ -362,6 +362,9 @@ void landBatch(GLuint buffer, int start, int count) {
     }
 }
 
+#if defined(__APPLE__)
+// Fog is applied in the Metal world shader. Submit neighboring
+// visible spans together, regardless of their distance.
 static void piece(int start, int count) {
     landBatch(active->vbo, start, count);
 }
@@ -382,6 +385,61 @@ static void join(const Cell *c) {
         joined.start = c->start;
     joined.count += worthSeeing(c);
 }
+#else
+// Things in the haze wait until everything nearer has been drawn, so that the
+// program only changes once.
+static struct {
+    int start, count;
+} hazy[160];
+static int hazyCount;
+static void piece(int start, int count, bool haze) {
+    if (count <= 0)
+        return;
+    if (!haze) {
+        landBatch(active->vbo, start, count);
+        return;
+    }
+    if (hazyCount && hazy[hazyCount - 1].start + hazy[hazyCount - 1].count == start) {
+        hazy[hazyCount - 1].count += count;
+        return;
+    }
+    if (hazyCount == COUNT(hazy)) {
+        throughHaze(true);
+        landBatch(active->vbo, start, count);
+        throughHaze(false);
+        return;
+    }
+    hazy[hazyCount].start = start;
+    hazy[hazyCount++].count = count;
+}
+static void intoTheHaze(void) {
+    throughHaze(true);
+    for (int i = 0; i < hazyCount; i++)
+        landBatch(active->vbo, hazy[i].start, hazy[i].count);
+    hazyCount = 0;
+}
+
+// Next to each other goes in one piece, up to the first that's too far off to need all of itself.
+static struct {
+    int start, count;
+    bool haze;
+} joined;
+static void sendJoined(void) {
+    if (joined.count)
+        piece(joined.start, joined.count, joined.haze);
+    joined.count = 0;
+}
+static void join(const Cell *c) {
+    const bool haze = !beforeHaze(&c->bounds);
+    if (joined.count && (joined.start + joined.count != c->start || joined.haze != haze))
+        sendJoined();
+    if (!joined.count) {
+        joined.start = c->start;
+        joined.haze = haze;
+    }
+    joined.count += worthSeeing(c);
+}
+#endif
 static void drawMonuments(const Cell *all, int many, const Frustum *f) {
     for (int i = 0; i < many; i++)
         if (!f || inFrustum(f, &all[i].bounds))
@@ -1009,6 +1067,12 @@ bool cottageGeometry(const Save *p, GLuint worldP, const Frustum *f) {
     if (!cottage.made || !any)
         return cottage.made;
     cameraUniforms(worldP, FIELD);
+#if !defined(__APPLE__)
+    bool haze = false;
+    for (int k = 0; k < PARTS; k++)
+        haze |= seen[k] && !beforeHaze(&cottage.part[k].bounds);
+    throughHaze(haze);
+#endif
     BindBuffer(GL_ARRAY_BUFFER, cottage.vbo);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), (void *)12);
@@ -1038,6 +1102,7 @@ void freeScenery(void) {
 
 // Join adjacent visible ranges and split only at a skipped tree. The
 // ground and the scenery have identical chunk order but different shaders.
+#if defined(__APPLE__)
 static void submitCells(const Cell *cells, const bool *visible, const Leave *skip, int skips) {
     int i = 0, j = 0;
     while (i < CHUNKS) {
@@ -1061,6 +1126,32 @@ static void submitCells(const Cell *cells, const bool *visible, const Leave *ski
         piece(start, end - start);
     }
 }
+#else
+static void submitCells(const Cell *cells, const bool *visible, const Leave *skip, int skips) {
+    int i = 0, j = 0;
+    while (i < CHUNKS) {
+        if (!visible[i]) {
+            i++;
+            continue;
+        }
+        int start = cells[i].start;
+        int end = start;
+        const bool haze = !beforeHaze(&cells[i].bounds);
+        do {
+            end += cells[i].count;
+            i++;
+        } while (i < CHUNKS && visible[i] && beforeHaze(&cells[i].bounds) != haze);
+        while (j < skips && skip[j].start < end) {
+            if (skip[j].start >= start) {
+                piece(start, skip[j].start - start, haze);
+                start = skip[j].end;
+            }
+            j++;
+        }
+        piece(start, end - start, haze);
+    }
+}
+#endif
 
 void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Frustum *f) {
     float s = sinf(yaw), c = cosf(yaw);
@@ -1096,6 +1187,9 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
         stats.cells += visible[i] || groundVisible[i] || (field && (woods[i] || homes[i]));
     }
     cameraUniforms(worldP, a);
+#if !defined(__APPLE__)
+    throughHaze(false);
+#endif
     // Spans are in cell order. Keep every overlap even during a dive
     // through a dense canopy, with scratch space bounded by the source.
     static Leave skip[3 * CANOPY + 3 * CHUNKS];
@@ -1167,6 +1261,9 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
         submitCells(buildings, homes, NULL, 0);
         drawHomesteads(f);
     }
+#if !defined(__APPLE__)
+    intoTheHaze();
+#endif
     cameraUniforms(soilP, a);
     if (active->painted != surveyIndex(a))
         abort();
@@ -1175,5 +1272,8 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
     // along the same line at every distance.
     DepthFunc(GL_LEQUAL);
     submitCells(cells+GROUND, groundVisible, NULL, 0);
+#if !defined(__APPLE__)
+    intoTheHaze();
+#endif
     DepthFunc(GL_LESS);
 }

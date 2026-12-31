@@ -519,7 +519,7 @@ void airingRoom(void) {
     const float W = 6, D = 5;
     roomShell(&decor, W, D);
     papered(W, D, 0xcfdff6, 0xe8f1ff);
-    doorway2(W, D, 1);
+    doorway2(W, D, AIRING);
     // One enormous chest of drawers
     box3(0, 0, 4.42f, 4.8f, .22f, .5f, HONEYDARK);
     box3(0, .22f, 4.45f, 4.75f, 1.75f, .46f, HONEYED);

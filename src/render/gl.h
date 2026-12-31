@@ -14,6 +14,7 @@
 #define GL_SHADER_API(F)
 #else
 #define GL_SHADER_API(F)                                                                                     \
+    F(ColorMask)                                                                                   \
     F(CreateShader)                                                                                \
     F(ShaderSource)                                                                                \
     F(CompileShader)                                                                               \
@@ -82,9 +83,14 @@ API(DECLARE_GL)
 
 // All graphics calls belong to the SDL thread.
 void cameraUniforms(GLuint id, int area);
+#if !defined(__APPLE__)
+void throughHaze(bool haze);
+bool beforeHaze(const Bounds *b);
+#endif
 void batch(int start, int count);
 // As batch, for a range of the bound landscape. The village shares corners.
 void landBatch(GLuint buffer, int start, int count);
+void drawStills(const Frustum *f); // Every one of them without a lens
 bool firstScenery(const Game *start);
 bool firstRooms(int landscapes);
 bool prepareRoom(int area);

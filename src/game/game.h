@@ -80,7 +80,7 @@ enum {
 // the input command and do not add a field to the save or replay.
 enum {
     CHOOSE_BLADE = 1 << 15, CHOOSE_BOW = 1 << 16,
-    CHOOSE_STAFF = 1 << 17, CHOOSE_MAUL = 1 << 18,
+    CHOOSE_STAFF = 1 << 17, CHOOSE_MAUL = 1 << 18, VIEW_TRIP = 1 << 19,
     CHOOSE_WEAPON = CHOOSE_BLADE | CHOOSE_BOW | CHOOSE_STAFF | CHOOSE_MAUL
 };
 #endif
@@ -329,7 +329,7 @@ typedef struct {
     StoryPages chapters;
     uint32_t sides[SIDE_WORDS]; // One bit each
 } BoardNews;
-enum { LIST_SIDES = 54 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 55 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -339,6 +339,8 @@ typedef struct {
     bool leads, work;
     int prior;
     int slip, reply, letGo; // Work page only. The reply is the job just paid.
+    int choosing, answer;   // The three answers are up, and the one under your thumb
+    bool wrong;             // The reply is the other one
 } QuestList;
 typedef enum {
     UI = 1,
@@ -1477,7 +1479,13 @@ enum {
     TURN_GOOSE, TURN_BELL, TURN_CHALLENGE, TURN_BARROW,
     GOOSE_TABLE, KETTLE_BOX, ROADHOUSE_BOX,
     POND_LINE, // In the garden, once Talla's dug it
-    LAST_SITE = POND_LINE,
+    STOP_RICK, STOP_OAT_REST, STOP_LOGS, STOP_WASH, STOP_SKEPS, STOP_FORD_WALL, STOP_WIND_SEAT, // By the road. See milestones.h
+    STOP_HIGH_LOGS, STOP_FALL_REST, STOP_FALL_NETS, STOP_BOAT, STOP_CLAMP, STOP_RIDGE_WALL, STOP_PANS,
+    STOP_WINCH_CART, STOP_WICK_REST, STOP_GULL_NETS, STOP_SALT_WASH, STOP_OX_CART, STOP_PASS_REST, STOP_NOTCH_SEAT,
+    EAST_BARRICADE, STANDING_BLADE, // Whoever lit one lamp. See longwatch.h
+    BEST_CAP, ENSIGN_TICK, // The Captain's bout for old friends. See rival.h
+    FIRST_MILE = STOP_RICK, LAST_MILE = STOP_NOTCH_SEAT,
+    LAST_SITE = ENSIGN_TICK,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1605,6 +1613,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "hollow.h"
 #include "threads.h"
 #include "trove.h"
+#include "longwatch.h"
 #include "pets.h"
 #include "fireside.h"
 #include "money.h"
@@ -1645,8 +1654,11 @@ typedef struct {
     unsigned buttons;
     float axes[6];
 } PadState;
+enum { LOOK_AHEAD = 18 }; // Ticks
 typedef struct {
-    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen;
+    float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen, aside;
+    float was, near[LOOK_AHEAD]; // Which way it looked a tick ago, and how much room there will be
+    int now;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -1734,7 +1746,8 @@ typedef struct {
     // A transient display hint, never used to move the player or recorded in saves.
     Point bends[128], start, goal, checked;
     int count, next, area, site, pin, planned, explored;
-    bool riding, found, byRoad, tableOut;
+    float felt; // Metres of slope tried on the way to joining a path. Keep it short
+    bool riding, found, byRoad, mindful; // Mindful goes round what's been built or moved
 } GuidePath;
 enum {
     ATLAS_CLOSED,
@@ -1955,6 +1968,12 @@ typedef struct {
     BoardNews posted; // What was on the board last time anybody looked
     bool freshNotice;
     struct {
+        int back, lull, offer; // Ticks
+        int xp, gold, area;    // As they were when something last happened
+        bool menus;            // They've opened Pause or the journal
+        int ended;             // The last finished story they've been offered ideas after, plus one
+    } welcome;                 // Only for this sitting
+    struct {
         int at, from, row;
         int look; // One more than the area whose own map is open from here
         bool ring; // Standing at a waybell, with the rope in one hand
@@ -2023,6 +2042,7 @@ typedef struct {
     int battery;
     // Shown only while the just-opened conversation owns the screen.
     struct { int xp, coins; bool purseFull, listCoin; } receipt;
+    unsigned told; // What the last person said, so they don't only say that
     char msg[160], later[160]; // And one that's waiting for somebody to finish talking
 } Game;
 
@@ -2064,6 +2084,7 @@ const char *trackVisit(Game *g, int site);
 const char *juniorWord(Game *g);
 void trackInput(Game *g, Cmd c);
 bool boatsStop(const Save *p, float x, float z, float r);
+bool beyondBoats(const Save *p, float x, float z); // In the March, with a rope still to pull first
 const char *marchVisit(Game *g, int site);
 const char *choirVisit(Game *g, int site);
 void choirDoors(Game *g, Cmd c);
@@ -2213,6 +2234,31 @@ const char *tableHint(const Game *g, int quest);
 const char *tableWords(Game *g, int site); // What the city says now, or NULL
 bool hasNews(const Save *p, int site); // Something to tell you, once the bell has rung at home
 const char *tellNews(Game *g, int site); // Said once, or NULL
+int lampTrail(const Save *p);
+bool ownsLongwatch(const Save *p);
+bool longReady(const Save *p);
+bool holdsLongwatch(const Save *p);
+bool wardensPlate(const Save *p);
+bool validLamp(const Save *p);
+bool validRival(const Save *p);
+bool rivalReady(const Save *p);
+bool stoodUp(const Save *p);
+bool rivalBlocks(const Save *p, int area, float x, float z, float r);
+const char *habitWord(int kind);
+void rivalVisit(Game *g, int site);
+const char *rivalAction(const Game *g, int site);
+const char *rivalBanner(const Game *g);
+void rivalStruck(Game *g, int weapon);
+void rivalTick(Game *g);
+Cmd railCall(Game *g, Cmd c);
+int lampSite(const Save *p);
+bool lampOpen(const Save *p);
+const char *tornPage(Game *g);
+void lampVisit(Game *g, int site);
+const char *tellLamp(Game *g, int site);
+void keepBlow(Game *g);
+void keptTick(Game *g);
+int keptPower(const Game *g);
 int newsHeard(const Save *p);
 bool newsFrom(const Save *p, int site); // Has this one told you theirs?
 bool isAbout(const Save *p, int site);  // Anywhere to be found at all
@@ -3068,6 +3114,7 @@ float roadEnd(const Save *p);
 bool officeSolid(float x, float z, float r, float height);
 bool roadSolid(float x, float z, float r, float height);
 bool roadBlocks(const Save *p, int area, float x, float z, float r);
+#include "milestones.h"
 bool postSiteOpen(const Save *p, int site);
 int nextLetter(const Save *p);
 const Chapter *postChapter(const Save *p);
@@ -3092,7 +3139,6 @@ bool cinderGrown(const Save *p);
 float cinderSize(const Save *p);
 bool validHop(const Save *p);
 void hopMorning(Save *p);
-int hillLearned(const Save *p);
 bool hillSiteOpen(const Save *p, int site);
 int nextHop(const Save *p);
 const Task *hillTask(const Save *p);
@@ -3221,6 +3267,7 @@ bool wields(const Save *p, int k);
 int armOf(int weaponId);
 bool holds(const Save *p, int weaponId); // The other one of the pair
 void swapArm(Save *p, int weaponId);
+bool hasPair(const Save *p, int weaponId); // Something else to hold instead
 const char *pairName(const Save *p, int id);
 bool treasured(const Save *p, int k);
 int treasuresFound(const Save *p);
@@ -3433,7 +3480,6 @@ int tradeRate(const Save *p, int trade);
 int tradeLimit(int trade);
 int *tradeTill(Save *p, int trade);
 void buyShare(Save *p, int trade);
-int tuneNote(int at);
 const char *callsVisit(Game *g, int site);
 bool sawCall(const Save *p, int call);
 int callDoor(int call); // The sites that go with any of the sixteen
@@ -3491,7 +3537,6 @@ int ownBook(const Save *p);
 int bucketSwap(int round);
 int bucketSwaps(int round);
 float bucketPlace(const Call *c, int slot, float *toward);
-const char *knockJoke(int k);
 void parlorTick(Game *g);
 const char *parlorVisit(Game *g, int site);
 bool validTogether(const Save *p); // Walks, tricks and a circus. See together.h
@@ -3735,6 +3780,7 @@ bool onLoftShelf(const Save *p, int k);
 bool validCottage(const Save *p);
 void cottageMorning(Save *p);
 bool cottageOpen(const Save *p, int site);
+bool sunroomBlocks(const Save *p, float x, float z, float r);
 bool cottageBlocks(const Save *p, float x, float z, float r);
 const char *cottageVisit(Game *g, int site);
 int cottageRows(const Save *p);
@@ -4003,7 +4049,12 @@ void jobInput(Game *g, unsigned hit);
 void jobStatus(const Game *g, int slot, char *line, int size);
 const Task *jobTask(const Game *g, int slot);
 bool jobPoint(const Game *g, int slot, Point *to);
-void workStep(Game *g);
+void workStep(Game *g, Cmd c);
+bool otherSlip(Game *g, int slot);
+bool fullHands(const Game *g); // Something that mustn't be spilled
+float mendMark(const Game *g);
+float mendRoom(const Game *g);
+bool lostNear(const Game *g, Point *at, float *distance);
 void callPack(Game *g);
 void routWolf(Game *g, int n);
 bool deliverPortrait(Game *g, int kind);
@@ -4109,7 +4160,6 @@ int localMinute(const Save *p);
 void passTime(Save *p, int ticks);
 void updateNeighbors(Game *g, bool place);
 void bustle(Game *g, bool place);
-void openSpying(Game *g);
 bool spyInput(Game *g, unsigned hit); // False when it's time to shut the page
 Site liveSite(const Game *g, int site);
 bool couldBeIn(int site, int area); // Quick. liveSite has the last word
@@ -4172,7 +4222,8 @@ enum { PRINT_WORDS = 4, STORY_PRINTS = 135 };
 enum {
     STEP_PRINT = STORY_PRINTS + 4,
     EAR_PRINT, PAW_PRINT, LANTERN_PRINT, FOLD_PRINT,
-    ROAD_PRINTS = FOLD_PRINT - STEP_PRINT + 1
+    ROAD_PRINTS = FOLD_PRINT - STEP_PRINT + 1,
+    LIFE_PAGES = 13 // More of the same, on pictures you've already seen
 };
 // Stable woodcut IDs shared with the closing pages, jigsaws and story book.
 enum { TABLE_PLATE = 44, UP_PLATE, SHARED_PLATE, RETURNED_PLATE, ROPE_PLATE, AGAIN_PLATE, GAP_PLATE, FOUND_PLATE, POT_PLATE, LEGS_PLATE, SPOUT_PLATE, HARBOR_PLATE, QUEUE_PLATE, DING_PLATE, HELLO_PLATE, LANTERN_PLATE, UM_PLATE, FIRST_PLATE, TEN_PLATE, US_PLATE, LATE_PLATE, LAMP_PLATE, TOAST_PLATE, SMILE_PLATE, KINDS_PLATE, STILL_PLATE, ROUND_PLATE, DRAWER_PLATE, PEAK_PLATE, COUNT_PLATE, KITE_PLATE, REED_PLATE, SLATE_PLATE, KEY_PLATE, FERRY_GLASS_PLATE, SIGNED_PLATE, ONLY_KEY_PLATE, LITTLE_RIVER_PLATE, STAR_BOW_PLATE, PORTER_PLATE, YARD_PLATE, TWO_HANDLES_PLATE, BRAID_PLATE, POCKETS_PLATE, PIPE_PLATE, NOTCH_PLATE, HELMET_PLATE, LAST_SEAT_PLATE, THREE_HANDS_PLATE, CUTTINGS_PLATE };
@@ -4180,6 +4231,7 @@ int recapCount(const Save *p);
 StoryCard storyCard(const Save *p, int row);
 int homeNews(const Save *p, int index, StoryCard *card);
 int myRoad(const Save *p, int index, StoryCard *card);
+int lifePage(const Save *p, int index, StoryCard *card);
 StoryCard finaleCard(const Save *p, int page, int *extra);
 void turnStory(Game *g, unsigned hit);
 // The first shelf is visible from the opening. Later pages can be pursued
@@ -4204,6 +4256,7 @@ const char *mapAction(const Game *g);
 // travel, a pin change, a schedule change or a reload. Nothing is serialized.
 typedef struct {
     const char *source, *title, *step, *body;
+    const char *began; // The signed note that started it, once the story has moved on
     char party[112], detail[240];
     bool free;
 } TripNote;
@@ -4220,6 +4273,9 @@ bool cameraBlocked(int area, float x, float z, float height);
 #if defined(__APPLE__)
 bool appleCameraNear(int area, float x, float z, float height, float margin);
 #endif
+enum { WASHING_LINES = 10 };
+extern const float washingLines[WASHING_LINES][6];
+bool lensPost(int area, float x, float z, float height);
 bool visibleSite(const Game *g, float x, float z, int site);
 float road(float z);
 bool solid(int area, float x, float z, float r);
@@ -4242,6 +4298,8 @@ typedef struct {
     float distance, support;
 } WalkCycle;
 WalkCycle walkCycle(float speed, float effort, float side, float forward);
+float strolling(float pace); // How far into a stride somebody is at this speed
+float strollOn(float phase, float step, float pace); // Their legs, that much further along
 void travel(Game *g, Cmd c);
 void trailBlade(Game *g);
 bool canDive(const Game *g);
@@ -4311,9 +4369,14 @@ const char *ideaTitle(const Game *g, Idea it);
 const char *ideaWords(const Game *g, Idea it);
 const char *ideaGoal(const Game *g, Idea it);
 void openNext(Game *g);
+void comeBack(Game *g);
+void welcomeTick(Game *g, int page);
+bool brandNew(const Save *p);
+const char *welcomeWords(const Game *g);
 void nextInput(Game *g, unsigned h);
 void lightTheWay(Game *g);
 int wayLights(const Game *g, Point *at, int most);
+float litLength(const Game *g);
 void easyHands(Game *g, Cmd *c);
 void followSide(Game *g, int k, bool map);
 bool drawing(const Game *g);
@@ -4471,6 +4534,8 @@ int weaponCount(const Save *p);
 int damage(Game *g, int id);
 int load(int slot, Save *p);
 bool writeSave(int slot, const Save *p);
+bool writeCopy(int slot, const Save *p); // Only for scribe.c, which has its own thread
+void beforeStorage(void (*wait)(void));  // Called before anything else opens the folder
 // Setting a traveler aside, and the three things that can happen next.
 bool eraseSlot(int slot);
 bool lostTraveler(int slot, Save *p);
@@ -4502,6 +4567,8 @@ bool valid(const Save *p);
 bool recoverPosition(Save *p);
 enum { SLOT_PROTECTED = -1, SLOT_EMPTY = 0, SLOT_READY = 1, SLOT_RECOVERED = 2, SLOT_MOVED = 3 };
 void finishSave(Game *g);
+Save pageToSave(Game *g);
+void saveWritten(Game *g, const Save *page, int mode, bool ok);
 Point shapeStick(float x, float z, float dead);
 int deadPercent(int index);
 int ticks(double *acc, double dt);

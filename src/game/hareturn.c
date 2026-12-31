@@ -219,7 +219,7 @@ void walkTheLine(Game *g, bool place) {
                 w->z += dz * step / d;
             }
             w->pace += ((d > .05f ? step / DT : 0) - w->pace) * .31f;
-            w->distance = fmodf(w->distance + (d > .05f ? step : 0), 480);
+            w->phase = strollOn(w->phase, d > .05f ? step : 0, w->pace);
         }
         float dx = x - w->x, dz = z - w->z;
         float face = dist(dx, dz) > .12f ? atan2f(dx, dz) :

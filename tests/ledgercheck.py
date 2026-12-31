@@ -1,5 +1,6 @@
 """Use the native walker's own samples, or generate once for make ledger."""
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -64,7 +65,7 @@ def regressions(report):
     source = report["tables"]
     for broken, why in ((readings[:-1], "Missing story reading"),
                         (readings + readings[:1], "Stale or repeated story"),
-                        ([readings[0].split("\t")[0] + "\tWrong\tkeep\ta\tb"] +
+                        ([readings[0].split("\t")[0] + "\tWrong\tkeep\ta\tb\tkept\tc"] +
                          readings[1:], "Stale or repeated story")):
         rejects(why, ledger.read_stories, source, report["chapters"], broken)
     overlap = [dict(source["jobs"][0], name=source["stories"][0]["name"].upper()), *source["jobs"][1:]]
@@ -72,7 +73,7 @@ def regressions(report):
     for s, record in zip(source["stories"], records, strict=True):
         decision = record["review"]
         assert decision["owner"] == s["pass"] and decision["status"] == "read"
-        assert decision["decision"] in ("keep", "revise") and decision["finding"] and decision["revisit"]
+        assert decision["decision"] in ("keep", "revise") and decision["finding"] and decision["revisit"] and decision["heard"]
         assert record["first_finish"]
     work = {j["method"]: j for j in source["jobs"] if int(j["kind"]) == 4}
     for name, weapon, marks in (("den", 1, 3), ("patrol", 1, 3), ("sketch", 0, 3),
@@ -256,7 +257,7 @@ def check_doors(report):
     for pair, row in zip(pairs, source["doors"], strict=True):
         a, b = pair["outer"], pair["inner"]
         assert pair["enter"] and pair["leave"], row
-        assert rooms[b]["review"]["status"] in ("sampled", "revised") or row["kind"] == "post"
+        assert rooms[b]["review"]["status"] in ledger.LOOKED or row["kind"] == "post"
         assert int(row["id"]) in report["areas"][a]["doors"]
         assert int(row["id"]) in report["areas"][b]["exits"]
         # Hop Hill -> office -> Old Post Road is a through journey.
@@ -318,8 +319,25 @@ def check_underways(report):
     rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
     parts[1] = "0"
     rejects("Unknown or repeated chamber", ledger.underways, places, lines + ["\t".join(parts)])
+    # Nobody gets to skip who built it, what they left or what's still dangerous.
+    for column in (2, 3, 4):
+        blank = lines[0].split("\t")
+        blank[column] = " "
+        rejects("Incomplete structure review", ledger.underways, places, ["\t".join(blank)] + lines[1:])
+    words = dict(OLD_WAITING="bench", DAMP="damp", CAMP="camp", DESK="desk", TOOLS="tools", OLD_LARDER="larder", SPEARS="spears",
+                 OLD_ARMS="armor", NAMES="names", ROLLS="rolls", LOCKWORK="jammed lock", BARRICADE="barricade", NARROW_BED="bed", RANGE="range")
+    pieces = [(int(a), kind) for a, kind in
+              re.findall(r"^    \{(\d+), \w+, (\w+),", Path("src/render/leftbehind.inc").read_text(), re.M)]
+    furnished = {room for room, _ in pieces}
+    for name, group in report["underways"].items(): # What it says is there is there, and the other way about
+        there = {words[kind] for room, kind in pieces if room in group["rooms"]}
+        said = {word for word in words.values() if word in group["left_behind"].lower()}
+        if name not in ("Thorn Court", "Hushwater", "Citadel", "Bellwater accounts"): # They talk about what was there already
+            assert there == said, (name, there ^ said)
+    ruins = {room for group in report["underways"].values() for room in group["rooms"]}
+    print("Left behind in", len(furnished & ruins), "of", len(ruins), "rooms beneath the kingdom, and", sorted(furnished - ruins))
     for group in report["underways"].values():
-        assert all(places[i]["review"]["status"] in ("sampled", "revised") for i in group["rooms"])
+        assert all(places[i]["review"]["status"] in ledger.LOOKED for i in group["rooms"])
         assert set(group["checks"]) <= set(report["journeys"]), group
     # The same two interactions can serve more than one floor. A
     # different recording, or arriving by bell, cannot supply the return.

@@ -12,6 +12,7 @@
 #include "room.h"
 #include "conversations.h"
 #include "textflow.h"
+#include "progress.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
@@ -87,7 +88,11 @@ void checkGrowth(Save p) {
         FieldLeaf leaf = fieldLeaf(&p, NOTE_GROWTH, &ink);
         snprintf(line, sizeof line, "Level %d", level);
         assert(!strcmp(leaf.lines[0].name, line));
-        assert(!!strstr(ink.xp, "next level") == (p.xp < 99950));
+        // A number only when it leads to something. Then say so, once.
+        int skill, coming = nextGrowth(&p, &skill);
+        snprintf(line, sizeof line, "to level %d.", coming);
+        assert(p.xp >= 99950 || !!strstr(ink.xp, line) == !!coming);
+        assert(p.xp >= 99950 || !!coming != (strstr(ink.xp, "Every lesson") || strstr(ink.xp, "Practice")));
         assert(!!strstr(ink.xp, "limit") == (p.xp >= 99950));
         assert(strstr(ink.purse, "9999 / 9999 coins"));
         int points[] = {0, 4, 5, 14, 15, 34, 35, 59, 60, 99, 100};

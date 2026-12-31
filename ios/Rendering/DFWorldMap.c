@@ -58,7 +58,7 @@ static void badge(const Game *g,const World *m,int i,int mark) {
             icon(x+4,y-18,14,I_BELL,0xffe48c);
         }
     }
-    int side = (int)clamp(appleDisplay.minTap,46,62);
+    int side = (int)fmax(appleDisplay.minTap,46);
     DFPrompt p = m->paper;
     touchCell((int)clamp(x-side/2,p.x,p.x+p.w-side),(int)clamp(y-side/2,p.y,p.y+p.h-side),
               side,side,TOUCH_FAR,i,0);
@@ -157,18 +157,19 @@ void dfWorldPanel(const Game *g,const unsigned char badges[FAR_STOPS]) {
     m.deed = m.quest>=0 ? journeysEnd(g,m.quest,&story) : NULL;
     m.star = m.deed ? farStopOf(story) : -1;
     m.current = m.quest==p->tracked && m.quest>=0 && !completed(p,m.quest);
-    int h = (int)clamp(appleDisplay.minTap,48,62), top = 21+h, foot = 460-h;
+    int h = (int)fmax(appleDisplay.minTap,48), top = 21+h, foot = 460-h;
     dfPanelPaper(width);
     int header = 13+(h-24)/2;
-    int right = width-20;
+    int right = width-20, arrow = h>62 ? h : 62;
+    int prev = right-2*arrow-120;
     drawText(26,header-5,1,GOLD,ring ? "Ring for where?" : "The world",width-418);
     char count[48];
     snprintf(count,sizeof count,"%d visited",farFound(p));
-    drawText(right-262-textWidth(count,0),header,0,TEAL,count,122);
-    touchButton(right-244,13,62,h,"<",L);
+    drawText(prev-18-textWidth(count,0),header,0,TEAL,count,122);
+    touchButton(prev,13,arrow,h,"<",L);
     touchName("Previous place");
-    touchChoiceButton(right-176,13,108,h,"Places",TOUCH_FAR_LIST,at,0);
-    touchButton(right-62,13,62,h,">",R);
+    touchChoiceButton(prev+arrow+6,13,108,h,"Places",TOUCH_FAR_LIST,at,0);
+    touchButton(right-arrow,13,arrow,h,">",R);
     touchName("Next place");
 
     int split = width-281;

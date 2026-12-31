@@ -95,6 +95,20 @@ enum {
     TWO_SOUNDS,
     ROOK_CALL,
     YARD_CALL,
+    // Work that asks for something besides legs. The first five come from the
+    // village once its bell rings, the rest from the wardens, by rank.
+    RIGHT_BASKET,
+    FULL_JUG,
+    LOOSE_RAILS,
+    WASHING_THIEF,
+    BELL_LAMB,
+    THIN_GLASS,
+    NIGHT_BOX,
+    LOOSE_LINES,
+    WHO_WENT_BY,
+    SMALL_WHISTLE,
+    OLD_NET,
+    CAPTAINS_ROUND,
     JOB_END
 };
 typedef struct {
@@ -112,9 +126,45 @@ typedef struct {
     int goosing; // Job that owns the transient position, 0 after a reload.
     int looking, checkpoint;
     bool pack;
+    float spill;     // Careful loads. A hundred and it's on your boots.
+    float lift;      // The rail in your hands, 0 on the ground and 1 too high
+    int hoist, good; // Ticks held, and how many times it's gone in
+    Point pal;       // Somebody found, walking behind you
+    float palYaw, palPhase, palPace;
+    int palArea;
 } Labor;
+// What a job asks of you, when it isn't only going there.
+typedef enum {
+    ERRAND,
+    SORTING,   // Choose what to take before you set off
+    CAREFUL,   // Don't run, jump or ride with it
+    MENDING,   // Hold L1 and let go at the mark
+    WITNESSING, // Three looks, then say who it was
+    FINDING,   // No marker on the lost one. Listen
+    TROUBLE    // Wolves first, then whoever they were after
+} Method;
+enum { VARIANTS = 3, REPLIES = 3 };
+typedef struct {
+    Method method;
+    int rank;                 // A Nightwarden's rank, 0 for the village
+    const char *ask[VARIANTS]; // Empty when it's always asked the same way
+    const char *clue[VARIANTS][JOB_STOPS];
+    const char *answer[REPLIES];
+    int right[VARIANTS];
+    const char *wrong; // The reply when it wasn't. Half pay.
+    Point hide[VARIANTS];
+} Commission;
 
 const Job *jobAt(int id);
+const Commission *commissionAt(int id); // NULL for the first sixty-four
+Method jobMethod(int id);
+int jobVariant(const Save *p, int slot);
+const char *jobAsk(const Save *p, int slot, int id);
+int jobStage(const Save *p, int slot);
+int jobAnswer(const Save *p, int slot); // What was packed, 1 to 3
+bool goodAnswer(const Save *p, int slot, int id, int answer);
+int jobPay(const Save *p, int slot, int id, int answer);
+bool mayChooseWork(const Save *p); // A Road Warden can ask for another slip
 bool roadJob(int id);
 bool innJob(int id);
 bool emberJob(int id);
