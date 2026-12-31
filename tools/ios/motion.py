@@ -116,7 +116,23 @@ def door_crossing(frames, samples):
         raise ValueError(f"Expected one doorway, saw {entries}.")
 
 
-def read(path, samples, continuous, combat=None, flight=False, door=False):
+def city_orbit(frames, samples):
+    # forest/tide is at model tick 113. The first 65 ticks lead up to the
+    # marker, then the player turns right as the automatic reveal finishes.
+    for i, frame in enumerate(frames):
+        age = 113 - 65 + (i+1)/samples - 1
+        u = min(age/170, 1.)
+        angle = .17 + .452*u*u*(3-2*u) + .027*max(0,age-113)
+        expected = (-math.sin(angle)*14.15, 34., 26.-math.cos(angle)*14.15)
+        actual = [float(frame[k]) for k in ("eye_x","eye_y","eye_z")]
+        if (abs(float(frame["yaw"])-angle) > .00001 or abs(float(frame["pitch"])-.624) > .00001
+                or math.dist(expected,actual) > .0001):
+            raise ValueError(f"The city camera left its orbit at {frame['tick']}.")
+    # Maximum rail speed = radius times maximum manual + eased angular speed.
+    return 14.15*(.027 + .452*1.5/170)
+
+
+def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -131,6 +147,9 @@ def read(path, samples, continuous, combat=None, flight=False, door=False):
         if (int(frame["frame"])!=i or int(frame["tick"])!=start+i//samples or
                 float(frame["phase"])!=(1+i%samples)/samples):
             raise ValueError(f"Unexpected sample {i} in {path}.")
+        if activity and (frame["page"]!=frames[0]["page"] or frame["area"]!=frames[0]["area"] or
+                         float(frame["pose"])!=float(frames[0]["pose"])+i/samples):
+            raise ValueError(f"Activity cut or skipped pose at {frame['tick']} in {path}.")
         frame["raw"] = digest
         if i%samples==samples-1:
             frame["uploads"] = sum(int(f["cell_loads"]) for f in frames[i-samples+1:i+1])
@@ -151,6 +170,8 @@ def read(path, samples, continuous, combat=None, flight=False, door=False):
     if flight:
         flight_performance(frames,samples)
     limit = .64 if flight else .32
+    if activity=="city":
+        limit=city_orbit(frames,samples)
     if (continuous or flight) and (duplicates or furthest*samples>limit):
         raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
     if combat and samples==2:
@@ -158,9 +179,9 @@ def read(path, samples, continuous, combat=None, flight=False, door=False):
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False):
-    size,a = read(slow,1,continuous,flight=flight,door=door)
-    other,b = read(fast,2,continuous,combat,flight,door)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity)
+    other,b = read(fast,2,continuous,combat,flight,door,activity)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
@@ -213,10 +234,12 @@ if __name__ == "__main__":
                         help="Check flight joints, midpoints, repeats and 0.64 m/tick camera limit.")
     parser.add_argument("--door",action="store_true",
                         help="Check the room cut, first eye, shadows and motion on both sides of a door.")
+    parser.add_argument("--activity",choices=("ride","city"),
+                        help="Require continuous movement within one activity at every display sample.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

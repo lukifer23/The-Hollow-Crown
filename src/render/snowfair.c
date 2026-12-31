@@ -396,7 +396,7 @@ static void hoops(const Game *g, float t) {
         float x = HOOP_X + 1.6f * f->hoops[i][0], pw = f->hoops[i][1];
         V to = {x, hoopY(pw) + .05f, hoopZ(pw)};
         if (i == f->shots - 1 && f->flying) {
-            float u = 1 - f->flying / (float)HOOP_FLIES;
+            float u = 1 - renderRecovery(f->flying) / (float)HOOP_FLIES;
             V from = {HOOP_X + .4f * f->hoops[i][0], 1.35f, -9.7f};
             hoop((V){from.x + (to.x - from.x) * u, from.y + (to.y - from.y) * u + 1.9f * u * (1 - u), from.z + (to.z - from.z) * u}, .5f * sinf(u * 9), gay[i]);
             continue;
@@ -448,7 +448,7 @@ static void alley(const Game *g, float t) {
         return;
     float x = ALLEY_X + 2.4f * f->aim;
     if (f->flying) {
-        float u = 1 - f->flying / (float)BALL_FLIES, to = ALLEY_X + 2.4f * f->from;
+        float u = 1 - renderRecovery(f->flying) / (float)BALL_FLIES, to = ALLEY_X + 2.4f * f->from;
         ball((V){ALLEY_X + (to - ALLEY_X) * u, 1.35f + .7f * u * (1 - u), -9.8f + 5.4f * u}, .11f, SNOWLIT);
     }
     int first = nv;
@@ -466,7 +466,7 @@ static void thePole(const Game *g, float t) {
         return;
     float up = 0, ring = 0;
     if (mine && f->flying) { // Up it goes, and a look round, and down again
-        float u = 1 - f->flying / (float)PUCK_FLIES, high = f->hoops[0][0] >= .9f ? 1 : f->hoops[0][0];
+        float u = 1 - renderRecovery(f->flying) / (float)PUCK_FLIES, high = f->hoops[0][0] >= .9f ? 1 : f->hoops[0][0];
         up = high * (u < .45f ? 1 - (1 - u / .45f) * (1 - u / .45f) : 1 - (u - .45f) * (u - .45f) / .3025f);
         ring = high >= 1 && u > .4f ? 1 - (u - .4f) / .6f : 0;
     } else if (mine && f->over && f->best >= .9f)
@@ -608,7 +608,7 @@ static void guests(const Game *g, float t) {
     }
 }
 void snowfairScene(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     bool feast = feastOn(g);
     theFire(g, t);
     fairLights(t);
@@ -707,7 +707,7 @@ void shedRoom(void) {
 }
 void shedScene(const Game *g) {
     const Save *p = &g->p;
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     figure(g, bobbinLook, (V){3.4f, 0, 1.6f}, -2.2f, 5, 172);
     for (int k = FISH_LANTERN; k < TREE_LANTERNS; k++) // In the window until they're wanted
         if (hasLantern(p, k) && !lanternUp(p, k))
@@ -797,7 +797,7 @@ void laneGate(void) {
 // Wear the whole lot, from the hat to the handle, and you've got company.
 void setAlong(const Game *g, V feet, float face) {
     int k = wholeSet(&g->p);
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     if (k < 0 || g->p.riding || !inView(feet.x, feet.z, 3))
         return;
     if (k == BERRY_SET) { // A robin, who's never quite where you left him
@@ -855,6 +855,24 @@ void stallPanel(const Game *g) {
         label(-562, 18, 1, TEAL, "%d", f->score);
         label(-562, 60, 0, best ? CREAM : MUTED, best ? "Best  %d" : "So far", best);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const char *hint=k==HOOP_GAME ? "Throw when the ring lines up with a peg." :
+                         k==BELL_GAME ? "Strike as the marker reaches the top." :
+                         "Aim for the tin snowmen.";
+        touchBox(16,358,608,46,9,INK,237);
+        drawText(-320,369,0,g->notice ? GOLD : CREAM,g->notice ? g->msg : hint,584);
+        int x=TOUCH_MOVE_RIGHT ? 16 : 338, stick=TOUCH_MOVE_RIGHT ? 308 : 16;
+        if (k!=BELL_GAME) {
+            touchBox(stick,410,316,60,9,INK,235);
+            label(-stick-158,428,0,CREAM,"%s",TOUCH_MOVE_RIGHT ? "Drag on the right to aim" : "Drag on the left to aim");
+        }
+        if (!f->over && !f->flying && f->shots<most)
+            touchButton(x,410,152,60,k==BELL_GAME ? "Strike" : "Throw",A);
+        touchButton(x+158,410,128,60,"Leave",B);
+        return;
+    }
+#endif
     panel(16, 414, 608, 54);
     if (g->notice)
         label(-320, 420, 0, GOLD, "%s", g->msg);

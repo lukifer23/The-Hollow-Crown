@@ -94,6 +94,7 @@ int rillFlag(const Millrace *m);
 int mirrorCell(const Millrace *m, int i);
 int mirrorCount(const Millrace *m);
 void millBeam(const Millrace *m, Beam *b);
+int mirrorHint(const Millrace *m);
 int millHint(const Millrace *m);
 void millStart(Millrace *m);
 void millTry(Millrace *m, int h);

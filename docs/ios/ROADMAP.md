@@ -29,6 +29,9 @@ Keep all code, validation and release notes on `ios/duo`.
    Cinder and first-person clearance. Four motion replays check guard,
    dodge, aim and release against the real attack clock. Keep checking
    enemy windups, companion movement and camera clearance.
+   The new ride comparisons include the skater, ferry, Cinder, teapot,
+   leaf, winter fair and model city. Recheck the refresh transition
+   from a stopped glide to the next swipe on the physical cover.
    The sky, rain, puddles and snow now follow the game clock. The ten
    island backdrops have continuous shading with the star reveal and
    story colors tested at every quality.

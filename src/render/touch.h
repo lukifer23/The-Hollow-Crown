@@ -13,7 +13,7 @@ enum TouchTarget {
     TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE, TOUCH_BEATS,
     TOUCH_EVIDENCE, TOUCH_BELLOWS, TOUCH_WEIGHT, TOUCH_CART,
     TOUCH_TRIAL, TOUCH_GRIP, TOUCH_PLANK, TOUCH_NEST, TOUCH_FLYER, TOUCH_TAG,
-    TOUCH_PIPE, TOUCH_HOLE, TOUCH_GROWTH, TOUCH_BOUGH
+    TOUCH_PIPE, TOUCH_HOLE, TOUCH_GROWTH, TOUCH_BOUGH, TOUCH_PAN, TOUCH_SCHOOL
 };
 #if defined(__APPLE__)
 void touchYardPlanks(const Yard *y);
@@ -86,6 +86,7 @@ typedef struct {
     int vaultOpened;  // Pose clock plus one, zero when loading a solved room.
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     struct { float night, fire, loop, flap, takeoff, burst; } air;
+    struct { float age, recovery, flash; } ride;
     int qualityCap, quality;
     bool touch;
     struct { int first, rows, count, pitch; bool valid; } list;

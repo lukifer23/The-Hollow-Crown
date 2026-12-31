@@ -209,35 +209,36 @@ static void puffRing(V m, float r, bool caught, float t, int k) {
 static void sheepBody(V m, float face, float size, int legs, float trot, bool cross, Color wool);
 static void flight(const Game *g, float t) {
     const TeapotTrip *f = &g->teapot;
+    float gone = renderTravel(f->gone);
     V pot = skyAt(f->x, f->y, 0);
     pot.y -= .85f;
     flyingTeapot(pot, .62f, PI / 2, 0, t, 0);
     if (g->p.teapot & FOUND_FIFTH && !(g->p.teapot & FIFTH_UP)) // It wants to steer
         fifthStar((V){pot.x, pot.y + 2, pot.z}, .3f, PI, .3f * sinf(t * 4), 1, t);
     for (int k = POT_RINGS - 1; k >= 0; k--) {
-        float ahead = (ringTick(k) - f->gone) * PER_TICK;
+        float ahead = (ringTick(k) - gone) * PER_TICK;
         if (ahead < -5 || ahead > 62)
             continue;
         Point r = steamRing(k);
         puffRing(skyAt(r.x, r.z, ahead), 1.5f, f->through >> k & 1, t, k);
     }
     for (int k = 0; k < FLIGHT_SHEEP; k++) {
-        float ahead = (skySheepTick(k) - f->gone) * PER_TICK;
+        float ahead = (skySheepTick(k) - gone) * PER_TICK;
         if (ahead < -5 || ahead > 62)
             continue;
-        Point s = skySheep(k, f->gone);
+        Point s = skySheep(k, gone);
         V m = skyAt(s.x, s.z, ahead);
         m.y -= .6f;
         sheepBody(m, PI + .4f * sinf(t + k), 1.15f, 4, t * 9 + k, false, FLEECE);
     }
     for (int i = 0; i < 26; i++) { // Bits of cloud, to go fast past
-        float ahead = 62 * fmodf(speck(i) + 1 - fmodf(f->gone * PER_TICK / 62 * (1 + .2f * speck(i + 9)), 1), 1) - 4, side = i % 2 ? 1 : -1;
+        float ahead = 62 * fmodf(speck(i) + 1 - fmodf(gone * PER_TICK / 62 * (1 + .2f * speck(i + 9)), 1), 1) - 4, side = i % 2 ? 1 : -1;
         V m = {side * (7 + 9 * speck(i + 40)), ALOFT - 7 + 13 * speck(i + 80), ahead};
         for (int k = 0; k < 3; k++)
             ball((V){m.x + .7f * (k - 1), m.y + (k == 1 ? .2f : 0), m.z}, .5f + .22f * (k == 1), k == 1 ? 0xb9b2ea : 0x8f88cc);
     }
     // Where it's going, getting bigger
-    float ahead = (FLIGHT_LONG - f->gone) * PER_TICK + 9, r = f->to != STARLESS ? 6.5f : 4.6f;
+    float ahead = (FLIGHT_LONG - gone) * PER_TICK + 9, r = f->to != STARLESS ? 6.5f : 4.6f;
     if (ahead < 88) {
         V m = {0, ALOFT - 5.4f, ahead};
         taper(m.x, m.y - .5f, m.z, r * .96f, r, .5f, 20, ROCKMOSS);
@@ -257,7 +258,8 @@ bool teapotCamera(const Game *g) {
     static const float shot[POT_PAGES][6] = {{-5.9f, 1.5f, 1.6f, -3.9f, .9f, 5}, {-7, 1.1f, 2.2f, -3.4f, 1.2f, 5.6f}, {.4f, 2.5f, .1f, -3.5f, 1.7f, 6}, {-6.6f, 1.7f, -3.6f, -3.6f, 1.55f, 6}, {-1.9f, 1.6f, .2f, -3.5f, 1.4f, 6}};
     if (potFlying(g)) {
         const TeapotTrip *f = &g->teapot;
-        float shake = f->baa ? .1f * sinf(f->baa * .9f) * f->baa / BAA : 0;
+        float baa = renderRecovery(f->baa);
+        float shake = baa && (!TOUCH_UI || !g->opt.steady) ? .1f * sinf(baa * .9f) * baa / BAA : 0;
         eye = (V){f->x * WIDE_SKY * .72f + shake, ALOFT + f->y * HIGH_SKY * .72f + 1, -8.4f};
         yaw = .05f * f->x;
         pitch = .05f - .05f * f->y;
@@ -281,7 +283,7 @@ bool teapotCamera(const Game *g) {
     if (!potScene(g))
         return false;
     const float *s = shot[(int)clamp(g->teapot.page - 1, 0, POT_PAGES - 1)];
-    float rattle = g->teapot.page == 2 || g->teapot.page == 3 ? .015f * sinf(g->poseTime * DT * 31) : 0;
+    float rattle = g->teapot.page == 2 || g->teapot.page == 3 ? .015f * sinf(renderPose(g) * DT * 31) : 0;
     eye = (V){s[0] + rattle, s[1], s[2]};
     yaw = atan2f(s[3] - s[0], s[5] - s[2]);
     pitch = atan2f(s[1] - s[4], dist(s[3] - s[0], s[5] - s[2]));
@@ -488,7 +490,7 @@ static void rumble(const Game *g, float t) {
     stats.actors++;
 }
 void halfwayScene(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     if (potFlying(g)) {
         flight(g, t);
         return;
@@ -632,7 +634,7 @@ void teapotRoom(void) {
     taper(0, .028f, 0, .7f, .7f, .012f, 18, GILDEDGE);
 }
 void teapotScene(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     int first = nv;
     for (int i = 0; i < 3; i++) {
         float u = fmodf(t * .3f + i / 3.f, 1);

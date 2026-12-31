@@ -731,3 +731,20 @@ and reply state. Selecting one of three lamps is a single step on
 the existing selection ring. The directional readings use plain text
 so a wind report cannot generate a course-change command. The thunder
 panel selects a transient number and the game checks it on confirmation.
+
+### Activity motion
+
+The game advances at 60 ticks per second. On high refresh displays
+`DFMotion.c` blends the camera and actors between successive ticks
+of the same ride. It rejects changes to the course, boat destination,
+flight, game slot and page. A mirror of the game supplies the draw
+calls. Play, save writes, collision, scoring and sound use the original.
+
+`skatePoseAt` and `aboardAt` evaluate the original curves at the
+fractional clock. The skater's recorded tile and the ferryman's saved
+dock stay fixed until the game records the landing. Flight markers,
+the tea clouds, Cinder, leaf riders and stalls share the same presentation
+time as the camera. A change of target or a new throw takes effect on
+the original tick. The model city continues to support a smooth turn
+after the reveal. It can idle at 60 Hz between gestures. Display and
+thermal caps in `dfHostDisplayPlan` apply to every activity.

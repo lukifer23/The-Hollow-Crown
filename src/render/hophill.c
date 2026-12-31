@@ -474,7 +474,7 @@ void hillCinder(const Game *g, float t) {
     const float size = cinderSize(p);
     contact(area, h->x, h->z, size, .85f * size, (int)(120 / (1 + .35f * h->y)));
     if (h->air) {
-        drakeAloft((V){h->x, h->y, h->z}, h->yaw, t, size, h->flap ? h->flap / 30.f : 0, h->bank, clamp(-h->vy * .22f, -.5f, .4f), worn);
+        drakeAloft((V){h->x, h->y, h->z}, h->yaw, t, size, renderRecovery(h->flap) / 30.f, h->bank, clamp(-h->vy * .22f, -.5f, .4f), worn);
         return;
     }
     const Buddy b = {.active = true, .x = h->x, .z = h->z, .yaw = h->yaw, .bank = .4f * h->bank, .settled = h->settled};
@@ -494,7 +494,7 @@ void hillCinder(const Game *g, float t) {
 }
 void hillScene(const Game *g) {
     const Save *p = &g->p;
-    const float t = g->poseTime * DT;
+    const float t = renderPose(g) * DT;
     const bool flying = g->page == HILL_GLIDE;
     if (flying || (p->hop & MET_BILLOW && !canGlide(p)))
         for (int i = 0; i < HILL_CLOCKS; i++)

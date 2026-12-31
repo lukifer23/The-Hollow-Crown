@@ -1752,6 +1752,10 @@ static void walkAndSprint(void) {
 static void guardSlide(void) {
     // Equip Scout's earned staff through Gear. Try the same short move in
     // both orientations of the grip with an independent steering contact.
+    // The full menu journey saves with the bow. The field journey starts
+    // with the sword. Keep the equipped weapon across the test either way.
+    int equipped=g->p.weapon;
+    if (equipped==BOW) action(LEFT);
     assert(g->p.weapon==SWORD && rank(&g->p,SORCERY)>=2);
     assert(!dfHostPlayState().skill[DFAttack]);
     action(LEFT);
@@ -1807,6 +1811,8 @@ static void guardSlide(void) {
     }
     action(RIGHT);
     assert(g->p.weapon==SWORD);
+    if (equipped==BOW) action(RIGHT);
+    assert(g->p.weapon==equipped);
     puts("PASS both grips, moving Guard to Starweave, one release, no new parry and three cancellations");
 }
 

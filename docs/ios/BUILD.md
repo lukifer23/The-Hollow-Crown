@@ -178,6 +178,10 @@ a turning bow shot, a charged release, the approach to the hearth,
 a run through wet Brindlewick, the walk to Yara's skates and a turn
 between Izzy and the snowman. Six more pairs cover the Weather Round,
 Rime over the islands, night mail, the brass hawk, hail and a loop.
+Seven more test skating, a ferry, Cinder's first glide, the teapot,
+a leaf run, the winter hoops and the turning model of the Drowned March.
+Three doorway pairs check the first frame and the steps on either side.
+Two more clips cover the clock and the shield room.
 The wet and icy walks require both ground marks and foot particles.
 The snowman comparison uses `--crossing`
 to require ordered coverage on both meshes and portrait ink.
@@ -191,7 +195,11 @@ It compares complete source frames, the presentation state, plant and
 triangle counts, shadow triangles and total terrain uploads at every
 common tick. It also rejects a second country upload in one tick. Use `--continuous` only for uninterrupted movement. It
 rejects adjacent RGB repeats and camera steps over 0.32 m per tick
-scaled to the sample rate. The four `--combat` clips measure both wrists
+scaled to the sample rate. For rides, `--activity ride` also requires a
+continuous pose clock on one page in one area. The `forest tide 65 59`
+clip uses `--activity city`. It checks the camera against the 14.15 m
+orbit, the automatic reveal and the player's turn at each sample.
+The four `--combat` clips measure both wrists
 and the neck on each 120 Hz frame and compare all common samples.
 They also check that the character turns to the attack heading in time,
 that the counter connects and that the bow releases on the right tick.

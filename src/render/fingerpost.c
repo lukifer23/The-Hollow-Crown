@@ -149,8 +149,12 @@ void signBoard(const Game *g) {
         int id = s->hands[k].destination;
         Point d = s->hands[k].axis;
         const Destination *stop = destinations + id + 1;
-        int y = 98 + k * 52;
-        touchRegion(37, y, 566, 50, k, 0, 0);
+        int y = TOUCH_UI ? 86 + k * 60 : 98 + k * 52;
+        if (TOUCH_UI) {
+            touchRegion(37, y, 566, 60, k, 0, 0);
+            touchName(stop->name);
+            y+=7;
+        }
         bool hot = k == g->row;
         rect(53, y, 534, 45, hot ? SELECTED : 0x202e45, 255);
         if (hot)
@@ -162,13 +166,13 @@ void signBoard(const Game *g) {
         Point here = signPoint(p, id);
         label(462, y + 10, 0, hot ? GOLD : CREAM, "%.0f m", dist(p->x - here.x, p->z - here.z));
     }
-    label(60, 260, 0, MUTED, "Road direction    /    Direct distance to center");
+    label(60, TOUCH_UI ? 267 : 260, 0, MUTED, "Road direction    /    Direct distance to center");
     rect(54, 295, 531, 1, TEAL, 165);
     paragraph(chosen->clue, 62, 304, 511, CREAM);
     label(62, 361, 0, TEAL, "%s",
           selected == SIGN_BELL       ? "Return to the bell"
           : seenPlace(p, selected)    ? "Recorded in your book"
-          : visitedPlace(p, selected) ? "Visited   /   Look closer with A"
+          : visitedPlace(p, selected) ? (TOUCH_UI ? "Visited   /   Tap Road + map for details" : "Visited   /   Look closer with A")
                                       : "Added to Places    /    No visit yet");
     label(-320, 406, 0, GOLD, "%s",
           returnRun(p, g->inspected) >= 0

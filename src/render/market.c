@@ -388,6 +388,32 @@ void loomPanel(Game *g) {
     const char *what[] = {"Rug and quilt", "Banner", "Windowsills"};
     const char *which[] = {fabrics[g->loom.fabric], banners[g->loom.emblem],
                            display[g->loom.shelf - 1]};
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchBox(26,202,588,206,10,INK,242);
+        for (int i=0;i<3;++i) {
+            int y=210+65*i;
+            Color ink=i==g->row ? GOLD : CREAM;
+            if (i==g->row) touchBox(33,y,574,60,7,SELECTED,238);
+            label(45,y+18,0,ink,"%s",what[i]);
+            touchChoiceButton(245,y,63,60,"<",TOUCH_ROW,i,LEFT);
+            char name[64];
+            snprintf(name,sizeof name,"Previous %s",what[i]);
+            touchName(name);
+            drawText(-423,y+18,0,ink,which[i],209);
+            touchChoiceButton(538,y,63,60,">",TOUCH_ROW,i,RIGHT);
+            snprintf(name,sizeof name,"Next %s",what[i]);
+            touchName(name);
+        }
+        bool sails=(g->p.fleet&SHARED_LIGHT)!=0;
+        touchButton(16,414,126,60,"Arrange",R);
+        if (sails) touchButton(148,414,112,60,"Sails",X);
+        touchButton(sails?266:148,414,sails?119:182,60,"Wardrobe",Y);
+        touchButton(sails?391:336,414,sails?113:168,60,"Keep",A);
+        touchButton(510,414,114,60,"Cancel",B);
+        return;
+    }
+#endif
     panel(30, 283, 580, 180);
     for (int i = 0; i < 3; i++) {
         int y = 296 + i * 37;

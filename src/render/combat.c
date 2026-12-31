@@ -699,8 +699,15 @@ void danger(const Game *g) {
         const Patrol *t = &g->patrol;
         int n = t->covered;
         rect(199, 12, 298, 47, INK, 227);
-        label(-348, 15, 0, coverReady(g) ? TEAL : GOLD, "%s   /   Hold L1    %d of 3",
+        label(-348, 15, 0, coverReady(g) ? TEAL : GOLD,
+              TOUCH_UI ? "%s   /   Hold Guard   %d of 3" : "%s   /   Hold L1    %d of 3",
               n == 2 ? "East" : n == 1 ? "West" : "Middle", n);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchCell(199,4,298,60,TOUCH_PRESS,0,L);
+            touchName("Guard the cart");
+        }
+#endif
         int beat = STONE_BEAT + (g->opt.mode == 0 ? 30 : 0) + (n == 2 ? 46 : 0);
         rect(213, 46, 270, 6, 0x405269, 255);
         rect(213, 46, (int)(270 * (1 - clamp(t->stones / (float)beat, 0, 1))), 6, TEAL, 255);
@@ -788,7 +795,18 @@ void danger(const Game *g) {
 #endif
     {
         rect(211, top, 218, 46, INK, 222);
-        label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            char cue[160];
+            int key=touchCue(message,cue,sizeof cue);
+            drawText(-320,top+2,0,e->wind ? GOLD : CREAM,cue,208);
+            if (key) {
+                touchCell(211,top-4,218,60,TOUCH_PRESS,0,key);
+                touchName(cue);
+            }
+        } else
+#endif
+            label(-320, top + 2, 0, e->wind ? GOLD : CREAM, "%s", message);
     }
     if (id == CAPTAIN) {
         int marks = g->bout.running ? g->bout.marks : g->p.badges;
@@ -881,13 +899,10 @@ void danger(const Game *g) {
         if (does) {
             Color tint=ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff;
 #if defined(__APPLE__)
-            if (heading) dfOpponentCue(does,tint);
+            if (TOUCH_UI) dfOpponentCue(does,tint);
             else
 #endif
             {
-#if defined(__APPLE__)
-                if (TOUCH_UI) dfReserveMessage(211,top+52,218,28);
-#endif
                 rect(211, top + 52, 218, 28, INK, 210);
                 label(-320, top + 55, 0, tint, "%s", does);
             }

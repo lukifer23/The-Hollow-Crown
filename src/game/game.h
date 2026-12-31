@@ -3671,7 +3671,7 @@ Point sheepAim(float x, float z);
 bool airy(int area); // Where everything weighs about a quarter of what it should
 Point steamRing(int k);
 int ringTick(int k);
-Point skySheep(int k, int tick);
+Point skySheep(int k, float tick);
 int skySheepTick(int k);
 void wearFinery(Save *p, int id, bool on);
 bool validOsier(const Save *p); // Seven wishes and three houses. See homecoming.h
@@ -4374,6 +4374,7 @@ void crossingStep(Game *g, Cmd c);
 void startSkating(Game *g);
 void iceStep(Game *g, Cmd c);
 void skatePose(Game *preview);
+void skatePoseAt(Game *preview, float tick);
 const char *winterVisit(Game *g, int id);
 void inviteRide(Game *g);
 void skyMenu(Game *g, Cmd c);
@@ -4383,6 +4384,7 @@ void checkMail(Game *g, bool read);
 void flyHome(Game *g);
 void byTheLake(const Save *p, Point *target);
 void aboard(Game *g);
+void aboardAt(Game *preview, float tick);
 const char *workMill(Game *g, int id);
 void sluiceInput(Game *g, Cmd c);
 void unveiling(Game *g, Cmd c);

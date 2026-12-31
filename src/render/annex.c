@@ -773,36 +773,37 @@ static void cottageChoices(const Game *g) {
     const Save *p = &g->p;
     const Drawing *d = &g->drawing;
     int count = cottageRows(p);
-    int first = touchList(d->row,count,5,d->row-2);
-    label(-482,103,0,MUTED,"%d to %d of %d",first+1,first+5,count);
-    rect(363,105,5,222,0x243646,245);
-    touchBox(363,105+first*222/count,5,222*5/count,2,TEAL,240);
-    for (int i=first; i<first+5; ++i) {
-        int y = 102 + 46*(i-first);
+    int rows=appleDisplay.minTap<=46 ? 5 : 4, pitch=240/rows;
+    int first=touchList(d->row,count,rows,d->row-rows/2);
+    label(-482,103,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
+    rect(363,99,5,236,0x243646,245);
+    touchBox(363,99+first*236/count,5,236*rows/count,2,TEAL,240);
+    for (int i=first; i<first+rows; ++i) {
+        int y = 97 + pitch*(i-first), top=y+(pitch-24)/2;
         bool hot = i == d->row;
         Color ink = hot ? GOLD : CREAM;
-        touchBox(50,y,306,43,7,hot ? SELECTED : 0x193145,245);
+        touchBox(50,y+1,306,pitch-3,7,hot ? SELECTED : 0x193145,245);
         if (i < COTTAGE_WORKS) {
             const CottageWork *w = cottageWorks+i;
-            icon(59,y+10,23,built(p,i) ? I_CHECK : I_HAMMER, hot ? GOLD : TEAL);
-            label(92,y+9,0,ink,"%s",w->name);
-            if (!built(p,i)) label(294,y+9,0,p->gold >= w->price ? CREAM : MUTED,"%d",w->price);
+            icon(59,top,23,built(p,i) ? I_CHECK : I_HAMMER, hot ? GOLD : TEAL);
+            label(92,top,0,ink,"%s",w->name);
+            if (!built(p,i)) label(294,top,0,p->gold >= w->price ? CREAM : MUTED,"%d",w->price);
             if (!d->sure) {
-                touchCell(50,y,306,46,TOUCH_COTTAGE,i,0);
+                touchCell(50,y,306,pitch,TOUCH_COTTAGE,i,0);
                 touchName(w->name);
             }
         } else {
             bool wall = i == COTTAGE_WORKS;
             const char *part = wall ? "Walls" : "Roof";
             const char *color = wall ? wallNames[wallColor(p)] : roofNames[roofColor(p)];
-            label(59,y+9,0,ink,"%s",part);
-            label(-235,y+9,0,hot ? GOLD : TEAL,"%s",color);
+            label(59,top,0,ink,"%s",part);
+            drawText(-239,top,0,hot ? GOLD : TEAL,color,102);
             if (!d->sure) {
-                touchCell(50,y,81,46,TOUCH_COTTAGE,i,0);
+                touchCell(50,y,70,pitch,TOUCH_COTTAGE,i,0);
                 touchName(part);
-                touchChoiceButton(132,y,49,43,"<",TOUCH_COTTAGE,i,LEFT);
+                touchChoiceButton(121,y,62,pitch,"<",TOUCH_COTTAGE,i,LEFT);
                 touchName(wall ? "Previous wall color" : "Previous roof color");
-                touchChoiceButton(291,y,65,43,">",TOUCH_COTTAGE,i,RIGHT);
+                touchChoiceButton(294,y,62,pitch,">",TOUCH_COTTAGE,i,RIGHT);
                 touchName(wall ? "Next wall color" : "Next roof color");
             }
         }
@@ -844,7 +845,8 @@ void plansPanel(const Game *g) {
     rect(62, 340, 516, 1, GOLD, 145);
     char text[160];
     if (paint)
-        snprintf(text, sizeof text, "Left and Right to change it. It's dry before you've finished looking.");
+        snprintf(text, sizeof text, "%s", TOUCH_UI ? "Tap an arrow to change the color. The paint dries at once." :
+                 "Left and Right to change it. It's dry before you've finished looking.");
     else if (d->sure)
         snprintf(text, sizeof text, "Pay %d coins for %s? Talla starts straight away. She doesn't like being watched, so look at the ceiling.",
                  cottageWorks[d->row].price, d->row == WORK_BOXES ? "the window boxes" : d->row == WORK_PAINT ? "the paint" : d->row == WORK_LAMPS ? "the path lamps" : d->row == WORK_VANE ? "the hare" : d->row == WORK_PORCH ? "the porch" : d->row == WORK_LOFT ? "the loft" : d->row == WORK_POND ? "the pond" : "the sunroom");

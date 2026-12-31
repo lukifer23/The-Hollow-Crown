@@ -1303,3 +1303,34 @@ jump of 1. The sampled star field was empty at arrival. The High
 capture after the reveal had 2,792 bright pixels, the same count as
 the earlier capture. All four settings passed the gray and restored
 color checks for Um. [Pictures](gallery/README.md#island-skies).
+
+## Rides and the Three Schools
+
+The `check-motion.sh` run paired 29 clips, including 3,489 shared
+simulation ticks and 6,978 samples at 120 Hz. All common ticks matched
+on the Mac Metal backend, down to the uncompressed BGRA frames. The
+seven new comparisons account for 718 shared ticks. Each pose clock
+advanced at display cadence without adjacent frame repeats. The city
+model's largest camera steps were 0.4321 m at 60 Hz and 0.2161 m at
+120 Hz. All positions were within 0.1 mm of the intended orbit. This
+checks rendering cadence on recorded input. It does not measure the
+Duo's sustained refresh rate.
+
+`millrace` and `odyssey` on the compact surface solved each lesson and
+each corresponding race through the rendered cells. The tests used
+the hint, reset, mirror turns, lane picks, and an undo on each channel.
+All three school tabs, four binding choices and both technique cards
+opened and backed out without changing the equipment. The 789,034-tick
+campaign verified all 2,014 markers. The standard host journey now
+checks the Guard slide after resuming with the Ash bow and the shorter
+field journey checks it with Sunsteel. The full host checks mixed all
+141 tracks and the independent game suite passed all 334 jobs.
+
+The compact High replay with 50-point side insets sampled 129,964
+screens and 981,022 targets on 176 routes. All 417,399 action probes,
+including 8,406 checks of holding and releasing, passed. The first
+pass showed 199 appearances of Afterlight overlapping the utility row.
+Moving that button up by six design units cleared all overlaps on a
+fresh pass. The strict audit passed. The separate size report still
+identified 1,918 appearances under 44 points, down from 3,585. The
+remaining groups include Farstep, the palace and the workshop.

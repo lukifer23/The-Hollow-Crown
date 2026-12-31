@@ -34,11 +34,6 @@ void panel(int x, int y, int w, int h) {
     rect(x, y + h - 2, w, 2, 0x967957, 255);
 }
 void row(Game *g, int i, int x, int y, int w, const char *name) {
-#if defined(__APPLE__)
-    if (!g->pen.open) {
-        if (g->page == CHOICE) touchRegion(x,y,w,40,i,A,0);
-    }
-#endif
     bool hot = i == g->row;
     if (hot) {
         rect(x, y, w, 29, 0x336468, 255);
@@ -363,11 +358,17 @@ static void hudPlay(Game *g) {
         if (TOUCH_UI && g->wind.carry && q->site==GILT_KID && !strncmp(direction,"A   ",4))
             direction+=4;
 #endif
-        label(210, 18, 0, CREAM, "%s", direction);
 #if defined(__APPLE__)
-        if (TOUCH_UI)
-            snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%s",direction);
+        if (TOUCH_UI) {
+            int key=touchCue(direction,appleDisplay.objective,sizeof appleDisplay.objective);
+            drawText(210,18,0,CREAM,appleDisplay.objective,303);
+            if (key) {
+                touchCell(199,0,322,60,TOUCH_PRESS,0,key);
+                touchName(appleDisplay.objective);
+            }
+        } else
 #endif
+            label(210, 18, 0, CREAM, "%s", direction);
         Point pt;
         float d;
         int seconds = hidingSeconds(g, q);
@@ -1277,6 +1278,13 @@ void hud(Game *g) {
         label(-320, 267, 1, GOLD, "A dragon called Cinder");
         wrap("A voice like a tiny bell. 'Will you take me with you? Or shall I warm your village?'",
              82, 312, 45);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchChoiceButton(73,384,208,66,"Travel with me",TOUCH_ROW,0,A);
+            touchChoiceButton(287,384,280,66,"Watch over Brindlewick",TOUCH_ROW,1,A);
+            break;
+        }
+#endif
         row(g, 0, 79, 373, 482, "Travel with me");
         row(g, 1, 79, 415, 482, "Watch over Brindlewick");
         break;

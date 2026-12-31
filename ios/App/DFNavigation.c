@@ -273,6 +273,8 @@ static unsigned scrollCommand(Game *g) {
         }
         break;
     case COTTAGE_BOOK: n = cottageRows(&g->p); row = g->drawing.row; break;
+    case SIGNPOST: n = signs[g->inspected].count; row = g->row; break;
+    case WEAVING: n = 3; row = g->row; break;
     case MY_GUIDE: row = g->guideRow; n = GUIDE_CHOICES; break;
     case WHAT_NEXT: row = g->next.at; n = g->next.count; break;
     case MAP:
@@ -500,6 +502,21 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         if (g->leaf.door!=i) g->sound=UI;
         g->leaf.door=i;
         return 0;
+    case TOUCH_PAN:
+        if (g->page!=MILL_PAGE || g->mill.mode!=MILL_PUZZLE || g->mill.hand!=BRIGHT_HAND ||
+            (unsigned)i>=(unsigned)mirrorCount(&g->mill) || g->mill.done) return 0;
+        g->mill.row=i;
+        return A;
+    case TOUCH_SCHOOL: {
+        if (g->page!=MILL_PAGE) return 0;
+        int mode=g->mill.mode;
+        int count=mode==MILL_NOTES ? HANDS : mode==MILL_CHOICE ? 2 : mode==MILL_BENCH ? HANDS+1 : 0;
+        if ((unsigned)i>=(unsigned)count) return 0;
+        if (g->mill.row!=i) g->sound=RUSTLE;
+        g->mill.row=i;
+        g->mill.message=0;
+        return 0;
+    }
     case TOUCH_PIPE:
         if (g->page!=SLUICE || (unsigned)i>=PIPE_COUNT ||
             !canalCode(g->sluice.bank,g->sluice.bank?g->p.eastPipe:g->p.westPipe,i)) return 0;

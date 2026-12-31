@@ -114,6 +114,9 @@ int millHint(const Millrace *m) {
         int best = course(m, m->step, m->at);
         return best ? best : UP;
     }
+    return m->row == mirrorHint(m) ? A : RIGHT;
+}
+int mirrorHint(const Millrace *m) {
     int n = mirrorCount(m), nearest = n + 1, best = -1;
     // Try every mirror arrangement. Prefer the one needing the fewest
     // turns, even when there is a second, shorter path for the light.
@@ -130,9 +133,7 @@ int millHint(const Millrace *m) {
             nearest = __builtin_popcount(flip);
         }
     }
-    if (best <= 0)
-        return A;
-    return m->row == __builtin_ctz(best) ? A : RIGHT;
+    return best <= 0 ? m->row : __builtin_ctz(best);
 }
 void millTry(Millrace *m, int h) {
     if (m->done)

@@ -52,7 +52,7 @@ void iceMotion(const Game *g) {
     const Skater *s = &g->skater;
     bool playing = g->page == SKATING;
     int bits = g->p.suns | (playing ? s->lit : 0);
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     for (int i = 0; i < ICE_CELLS; i++) {
         if (!(sunAt(i) & ~bits))
             continue;

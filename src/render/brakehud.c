@@ -138,8 +138,8 @@ void cartHUD(const Game *g) {
           ceilf(cartRemaining(g)));
     stave(g, 277, 28);
     if (TOUCH_UI) {
-        touchButton(425,18,85,44,"Pause",START);
-        touchButton(516,18,100,44,"Go back",B);
+        touchButton(425,10,85,60,"Pause",START);
+        touchButton(516,10,100,60,"Go back",B);
         touchHoldButton(20,391,170,65,"Left brake",L);
         touchHoldButton(450,391,170,65,"Right brake",R);
         if (!g->opt.mode) touchHoldButton(248,391,144,65,"Assist",A);

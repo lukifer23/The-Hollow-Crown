@@ -213,7 +213,10 @@ const char *countHours(Game *g, int id) {
 // Rendering interpolates between docks. The durable character remains
 // on solid ground even if the application stops halfway across.
 void aboard(Game *g) {
-    float t = clamp(g->crossing / (float)CROSSING_TICKS, 0, 1);
+    aboardAt(g, g->crossing);
+}
+void aboardAt(Game *g, float tick) {
+    float t = clamp(tick / CROSSING_TICKS, 0, 1);
     t = t * t * (3 - 2 * t);
     float a = atan2f(g->passage.x - g->p.x, g->passage.z - g->p.z);
     g->p.x += (g->passage.x - g->p.x) * t;

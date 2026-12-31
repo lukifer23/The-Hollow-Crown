@@ -867,9 +867,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .lift = .874f + .056f * s.tuck + .028f * speed * (1 - cosf(2 * g->walk))};
     } else if (g->page == ROOT_RUN) {
         const LeafRun *r = &g->leaf;
-        float t = r->tick * DT, k = r->lean, hop = r->lift;
-        float slope = branchAt(r->door, r->tick / (float)rideLength(g->opt.mode)).slope;
-        float settle = sinf(PI * r->landing / 14);
+        float age = renderTravel(r->tick);
+        float t = age * DT, k = r->lean, hop = r->lift;
+        float slope = branchAt(r->door, age / rideLength(g->opt.mode)).slope;
+        float settle = sinf(PI * renderRecovery(r->landing) / 14);
         p = (Pose){.role = -1,
                    .surfing = true,
                    .elapsed = t,

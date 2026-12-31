@@ -103,10 +103,10 @@ static void leaveLake(Game *g, bool pause) {
     g->target = nearest(g);
     updateCamera(g, true);
 }
-static float sweep(const Skater *s) {
+static float sweep(const Skater *s, float tick) {
     if (!s->duration)
         return 1;
-    float t = (float)s->timer / s->duration;
+    float t = tick / s->duration;
     return t * t * (3 - 2 * t);
 }
 static int gap(int from, int to) {
@@ -122,7 +122,7 @@ void iceStep(Game *g, Cmd c) {
         s->pending |= c.hit & (START | SELECT | B);
         ++s->timer;
         int count = gap(s->from, s->dest);
-        int tile = s->from + (s->dest - s->from) / count * (int)(count * sweep(s) + .5f);
+        int tile = s->from + (s->dest - s->from) / count * (int)(count * sweep(s, s->timer) + .5f);
         int found = sunAt(tile) & ~(s->lit | p->suns);
         if (found) {
             s->lit |= found;
@@ -188,9 +188,12 @@ void iceStep(Game *g, Cmd c) {
     }
 }
 void skatePose(Game *view) {
+    skatePoseAt(view, view->skater.timer);
+}
+void skatePoseAt(Game *view, float tick) {
     Skater *s = &view->skater;
     Point a = iceCenter(s->from), b = iceCenter(s->dest);
-    float f = sweep(s);
+    float f = sweep(s, tick);
     view->p.x = a.x + (b.x - a.x) * f;
     view->p.z = a.z + (b.z - a.z) * f;
     view->face = s->facing;

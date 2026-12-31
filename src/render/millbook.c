@@ -2,6 +2,7 @@
 #include "interface.h"
 #include "earnings.h"
 #include <stdio.h>
+#include <string.h>
 
 // The page on the left is a working model. Instructions, and a single
 // step of help if asked for, fit along its right edge even at 480 wide.
@@ -64,17 +65,20 @@ static void arrow(int x, int y, int sign, Color c) {
 static void beamBoard(const Millrace *m) {
     Beam b;
     millBeam(m, &b);
-    int count = mirrorCount(m), chosen = mirrorCell(m, m->row);
+    int active = TOUCH_UI && m->hint ? mirrorHint(m) : m->row;
+    int count = mirrorCount(m), chosen = mirrorCell(m, active);
+    int pitch = TOUCH_UI ? 60 : 51;
+    int half = pitch / 2;
     for (int i = 0; i < GLASS_CELLS; i++) {
-        int x = 60 + i % 6 * 51, y = 112 + i / 6 * 51;
+        int x = 60 + i % 6 * pitch, y = (TOUCH_UI ? 78 : 112) + i / 6 * pitch;
         bool selected = i == chosen;
-        rect(x - 24, y - 24, 49, 49, selected ? GOLD : b.face[i] ? 0x688591 : 0x24374b, 255);
-        rect(x - 20, y - 20, 41, 41, selected ? 0x663e3a : 0x19293b, 255);
+        rect(x - half + 1, y - half + 1, 2 * half - 1, 2 * half - 1, selected ? GOLD : b.face[i] ? 0x688591 : 0x24374b, 255);
+        rect(x - half + 5, y - half + 5, 2 * half - 9, 2 * half - 9, selected ? 0x663e3a : 0x19293b, 255);
         for (int j = 0; j < 4; j++)
             if (b.show[i] & (1 << j)) {
-                int u = j == 3 ? -25 : 0, v = j == 0 ? -25 : 0;
-                rect(x + u - 3, y + v - 3, j % 2 ? 31 : 7, j % 2 ? 7 : 31, 0xf6a440, 255);
-                rect(x + u - 1, y + v - 1, j % 2 ? 28 : 3, j % 2 ? 3 : 28, 0xfff9b9, 255);
+                int u = j == 3 ? -half : 0, v = j == 0 ? -half : 0;
+                rect(x + u - 3, y + v - 3, j % 2 ? half+6 : 7, j % 2 ? 7 : half+6, 0xf6a440, 255);
+                rect(x + u - 1, y + v - 1, j % 2 ? half+3 : 3, j % 2 ? 3 : half+3, 0xfff9b9, 255);
             }
         if (b.face[i]) {
             int s = b.face[i] == 1 ? -1 : 1;
@@ -86,6 +90,26 @@ static void beamBoard(const Millrace *m) {
             rect(x + 11, y + 14 * s - 3, 7, 7, TEAL, 255);
         }
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        for (int j=0;j<count;++j) {
+            int cell=mirrorCell(m,j);
+            touchCell(30+pitch*(cell%6),48+pitch*(cell/6),pitch,pitch,TOUCH_PAN,j,A);
+            char name[32];
+            snprintf(name,sizeof name,"Turn pan %d",j+1);
+            touchName(name);
+        }
+        arrow(19,78+4*pitch,1,GOLD);
+        mark(m->race ? 404 : 300,m->race ? 78 : 30,I_SPARK,TEAL);
+        drawText(-513,53,0,GOLD,m->race ? catches[0] : exercises[BRIGHT_HAND],185);
+        label(-513,104,0,TEAL,"Pan %d of %d",active+1,count);
+        paragraph("Tap a mirror to turn it. Guide the beam from the arrow to the star.",420,150,184,CREAM);
+        if (m->hint) {
+            paragraph("Turn the gold mirror.",420,307,184,GOLD);
+        }
+        return;
+    }
+#endif
     arrow(22, 112 + 4 * 51, 1, GOLD);
     mark(m->race ? 355 : 264, m->race ? 112 : 77, I_SPARK, TEAL);
     label(376, 96, 0, GOLD, "Pan %d of %d", m->row + 1, count);
@@ -101,7 +125,7 @@ static void fiveChannels(const Millrace *m) {
     bool cold = m->hand == ICE_HAND;
     int high = n > 4 ? 37 : 55;
     int y0 = 377;
-    int x0 = 75, wide = 56;
+    int x0 = TOUCH_UI ? 67 : 75, wide = TOUCH_UI ? 60 : 56;
     for (int j = 0; j < n; j++) {
         int y = y0 - (j + 1) * high;
         int stakes = stakesAt(m, j), pool = poolAt(m, j);
@@ -153,6 +177,30 @@ static void fiveChannels(const Millrace *m) {
     rect(flag - 3, top - 4, 5, 27, GOLD, 255);
     inkFace((Point){flag + 2, top - 4}, (Point){flag + 2, top + 15}, (Point){flag + 23, top + 6},
             RUST, 255);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        label(363,88,0,GOLD,"%s  %d / %d",cold ? "Boat" : "Root",step,n);
+        paragraph(cold ? "Tap ahead to freeze the current or follow the arrow to drift." :
+                  "Tap the next row. Avoid posts and collect the drops.",363,122,242,CREAM);
+        if (step<n) {
+            const int acts[]={LEFT,A,RIGHT,X};
+            const char *names[]={"Left","Ahead","Right","Drift"};
+            for (int j=0;j<4;++j) {
+                if (cold ? j==0 || j==2 : j==3) continue;
+                int lane=rillAim(m,step,m->at,acts[j]);
+                int column=cold ? j==3 : j, width=cold ? 120 : 78;
+                int left=360+column*(width+6);
+                touchButton(left,254,width,60,names[j],acts[j]);
+                if ((unsigned)lane>=5) continue;
+                int x=x0+wide*lane, y=y0-(step+1)*high;
+                rect(x-25,y+high/2-6,51,4,rillBlock(m,step,lane) ? RUST : TEAL,255);
+                touchCell(x-30,y-30,60,60,TOUCH_ACTION,0,acts[j]);
+                touchName(names[j]);
+            }
+        }
+        return;
+    }
+#endif
     label(366, 94, 0, GOLD, "%s  %d / %d", cold ? "Boat" : "Root", step, n);
     paragraph(cold ? "Follow the arrows or go straight on ice. Reach the flag."
                    : "Bend around the posts. A drop must be caught in its own row.",
@@ -176,6 +224,15 @@ static void fiveChannels(const Millrace *m) {
 static void waterTable(const Millrace *m) {
     rect(8, 4, 624, 472, INK, 240);
     panel(15, 10, 610, 405);
+#if defined(__APPLE__)
+    if (TOUCH_UI && m->hand==BRIGHT_HAND) {
+        beamBoard(m);
+        touchButton(70,414,170,60,"Hint",Y);
+        touchButton(246,414,142,60,"Reset",R);
+        touchButton(394,414,170,60,"Leave",B);
+        return;
+    }
+#endif
     mark(57, 42, emblem[m->hand], paint[m->hand]);
     label(-320, 26, 1, GOLD, "%s",
           m->race ? catches[m->hand == BRIGHT_HAND ? 0
@@ -186,6 +243,23 @@ static void waterTable(const Millrace *m) {
         beamBoard(m);
     else
         fiveChannels(m);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const char *hint=millGuide(m);
+        if (m->message==RILL_END || (!m->message && (m->hint==UP || m->step==runLength(m))))
+            hint="Undo one move.";
+        else if (!m->message && m->hint)
+            hint=m->hint==X ? "Drift with the current." : m->hint==LEFT ? "Bend left." :
+                 m->hint==RIGHT ? "Bend right." : "Go straight ahead.";
+        touchBox(354,324,262,82,8,0x1c3b48,243);
+        paragraph(hint,365,331,241,m->message ? RUST : m->hint ? GOLD : TEAL);
+        if (m->step) touchButton(34,414,134,60,"Undo",UP);
+        touchButton(174,414,146,60,"Hint",Y);
+        touchButton(326,414,134,60,"Reset",R);
+        touchButton(466,414,140,60,"Leave",B);
+        return;
+    }
+#endif
     rect(355, 340, 251, 64, 0x1c3b48, 255);
     paragraph(millGuide(m), 366, 345, 230, m->message ? RUST : m->hint ? GOLD : TEAL);
     keys("Y   One hint      R1   Reset      B   Leave");
@@ -200,6 +274,12 @@ static void handBook(const Game *g) {
         int x = 39 + j * 191;
         if (j == h)
             rect(x, 88, 182, 43, SELECTED, 255);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchCell(x,79,182,60,TOUCH_SCHOOL,j,0);
+            touchName(handName(j));
+        }
+#endif
         mark(x + 27, 109, emblem[j], handLearned(k, j) ? paint[j] : MUTED);
         label(x + 51, 96, 0, j == h ? GOLD : CREAM, "%s", handName(j));
     }
@@ -211,12 +291,17 @@ static void handBook(const Game *g) {
                   46, 301, 546, TEAL);
     } else {
         int style = way(k, h);
-        label(44, 147, 0, paint[h], "%s    /    %s", gestures[h], ways[h][style]);
-        paragraph(fieldwork[h], 44, 188, 552, CREAM);
+        if (TOUCH_UI)
+            label(44, 147, 0, paint[h], "Technique    /    %s", ways[h][style]);
+        else
+            label(44, 147, 0, paint[h], "%s    /    %s", gestures[h], ways[h][style]);
+        paragraph(TOUCH_UI && h==ICE_HAND ?
+                  "Face a foe to chill it. Cool the hot pipe in Emberfall, then tap Use." :
+                  fieldwork[h], 44, 188, 552, CREAM);
         paragraph(choices[h][style], 44, 271, 552, TEAL);
         label(44, 370, 0, GOLD, "Guard    /    %s", handName(cuffHand(k)));
     }
-    keys("Left / Right   School        B   Back to skills");
+    keys(TOUCH_UI ? "B   Back to skills" : "Left / Right   School        B   Back to skills");
 }
 static void workbench(const Game *g) {
     const Millrace *m = &g->mill;
@@ -228,8 +313,14 @@ static void workbench(const Game *g) {
     label(380, 94, 0, CREAM, "Sky glass    %d", stock(&g->p, SKY_GLASS));
     int pick = m->row - 1;
     for (int j = -1; j < HANDS; j++) {
-        int y = 138 + 52 * (j + 1);
+        int y = TOUCH_UI ? 123 + 60 * (j + 1) : 138 + 52 * (j + 1);
         bool ready = j < 0 || handLearned(k, j);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchCell(32,y-8,212,60,TOUCH_SCHOOL,j+1,0);
+            touchName(handName(j));
+        }
+#endif
         if (j == pick)
             rect(32, y, 212, 44, SELECTED, 255);
         mark(56, y + 22,
@@ -301,13 +392,20 @@ static void wayPage(const Game *g) {
         int y = 88 + j * 143;
         if (m->row == j)
             rect(31, y, 577, 135, SELECTED, 255);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchCell(31,y,577,135,TOUCH_SCHOOL,j,0);
+            touchName(ways[h][j]);
+        }
+#endif
         label(47, y + 9, 0, j == m->row ? GOLD : CREAM, "%s", ways[h][j]);
         if (j == way(g->p.school, h))
             label(421, y + 9, 0, TEAL, "Current");
         paragraph(choices[h][j], 47, y + 46, 536, CREAM);
     }
     label(-320, 378, 0, TEAL, "Switch here for free at any time.");
-    keys(m->bench ? "Up / Down   Pick      A   Learn      B   Back"
+    keys(TOUCH_UI ? (m->bench ? "A   Learn      B   Back" : "A   Learn      B   Leave") :
+         m->bench ? "Up / Down   Pick      A   Learn      B   Back"
                   : "Up / Down   Pick      A   Learn      B   Leave");
 }
 static void chamber(const Game *g) {
@@ -326,7 +424,16 @@ static void chamber(const Game *g) {
     label(25, 17, 0, CREAM, "Teeth  %d / %d", w->hits, w->round + 1);
     for (int j = 0; j < (g->opt.mode ? 3 : 5); j++)
         mark(40 + 29 * j, 55, I_BELL, j < w->life ? GOLD : SELECTED);
-    label(220, 19, 0, live ? paint[w->hand] : CREAM, "%s", urge);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!strncmp(urge,"X   ",4)) urge="Strike to free a tooth!";
+        else if (!strncmp(urge,"Y   ",4)) urge="Glow now!";
+        else if (!strncmp(urge,"R1   ",5)) urge="Grow to hold him!";
+        else if (!strncmp(urge,"A   ",4)) urge=w->returning ? "Frost stops the next rush!" : "Frost on the turn!";
+        drawText(220,19,0,live ? paint[w->hand] : CREAM,urge,384);
+    } else
+#endif
+        label(220, 19, 0, live ? paint[w->hand] : CREAM, "%s", urge);
     rect(218, 51, 385, 7, SELECTED, 255);
     if (w->duration > 0)
         rect(218, 51, 385 * (w->duration - w->age) / w->duration, 7,

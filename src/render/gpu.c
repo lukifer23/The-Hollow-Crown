@@ -1550,11 +1550,11 @@ bool frame(Game *g) {
     Game preview;
     if (g->page == SKATING) {
         preview = *g;
-        skatePose(&preview);
+        skatePoseAt(&preview, renderTravel(g->skater.timer));
         g = &preview;
     } else if (g->page == FERRY) {
         preview = *g;
-        aboard(&preview);
+        aboardAt(&preview, renderTravel(g->crossing));
         g = &preview;
     } else if (roundUp(g) && (g->p.area == DRAGON_HOUSE || g->winds.night.stage)) {
         // The bell, the round map and the old log open onto the sky

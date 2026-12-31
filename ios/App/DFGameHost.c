@@ -447,8 +447,13 @@ DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
     return (DFDisplayPlan){hz < limit ? hz : limit, quality};
 }
 
+static bool cityModel(void) {
+    return g.page==ROOT_RUN && g.leaf.state==MAP_OF_MARCH;
+}
+
 bool dfHostFastMotion(void) {
-    return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) ||
+    if (ready && cityModel()) return g.leaf.tick<360 || previewFrames>0;
+    return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||
                      (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
 }
@@ -572,7 +577,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
             c.tilt = look.z;
         }
         int before = context();
-        float spin = g.spin;
+        float spin = g.spin, turn = g.leaf.turn;
         bool close = g.closeUp;
         if (appleDisplay.touch) dfNavApply(&g, &c);
         visitInput(&g, c);
@@ -587,7 +592,10 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         dfMotionAdvance(&g);
         dfTracksStep(&g);
         dfNavAfterStep(&g);
-        if (!fittingRoom(&g) || g.pen.open) {
+        if (cityModel()) {
+            if (turn!=g.leaf.turn) previewFrames=24;
+            else if (previewFrames>0) --previewFrames;
+        } else if (!fittingRoom(&g) || g.pen.open) {
             previewFrames = 0;
             appleDisplay.mirror.key = 0;
         } else if (g.spin!=spin || g.closeUp!=close) previewFrames = 24;

@@ -55,12 +55,18 @@ typedef float RenderAge;
 #define renderPose(g) ((g)->page==MOVES ? (g)->lesson.stageTime/3.f - appleDisplay.lessonBack : \
                        (g)->poseTime - appleDisplay.poseBack)
 #define renderTick(g) ((g)->tick - appleDisplay.tickBack)
+#define renderTravel(clock) ((clock) - appleDisplay.ride.age)
+#define renderRecovery(left) ((left) + appleDisplay.ride.recovery)
+#define renderFlash(left) ((left) + appleDisplay.ride.flash)
 #else
 typedef int RenderAge;
 #define renderStrike(g,f) (forms[f].duration - (g)->attack)
 #define renderLesson(g) ((g)->lesson.time/3)
 #define renderPose(g) ((g)->poseTime)
 #define renderTick(g) ((g)->tick)
+#define renderTravel(clock) (clock)
+#define renderRecovery(left) (left)
+#define renderFlash(left) (left)
 #endif
 extern const Color threads[THREAD_DYES];
 extern const Color coats[DYES_COAT], hairDyes[DYES_HAIR], complexions[SKIN_TONES];

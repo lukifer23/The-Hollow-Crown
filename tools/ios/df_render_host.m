@@ -1627,8 +1627,67 @@ static bool loadWeights(Game *g) {
     printf("PASS tapped stones, carts and ground, %d moves over %d boards\n",moves,boards);
     return true;
 }
+static bool schoolTested[2][HANDS],readSchool,chosenWay,triedCuffs;
+
+static bool lessonTable(Game *p) {
+    Millrace *m=&p->mill;
+    int hand=m->hand, race=m->race, steps=0;
+    dfNavCancel();
+    if (!panelTap(p,TOUCH_ACTION,0,Y) || m->hint!=millHint(m) ||
+        !panelTap(p,TOUCH_ACTION,0,R) || m->step || m->row || m->hint) return false;
+    while (p->page==MILL_PAGE && m->mode==MILL_PUZZLE) {
+        if (++steps>16 || !panelTap(p,TOUCH_ACTION,0,Y) || m->hint!=millHint(m)) return false;
+        if (hand==BRIGHT_HAND) {
+            int pan=mirrorHint(m), mask=m->mirrors^(1<<pan);
+            if (!panelTap(p,TOUCH_PAN,pan,A)) return false;
+            if (p->page==MILL_PAGE && m->mode==MILL_PUZZLE && m->mirrors!=mask) return false;
+        } else {
+            int key=m->hint, old=m->step, at=m->at;
+            int next=rillAim(m,old,at,key);
+            if (key==UP || !panelTap(p,TOUCH_ACTION,0,key)) return false;
+            if (p->page!=MILL_PAGE || m->mode!=MILL_PUZZLE) break;
+            if (m->step!=old+1 || m->at!=next || m->message) return false;
+            if (steps==1 && (!panelTap(p,TOUCH_ACTION,0,UP) || m->step!=old || m->at!=at)) return false;
+        }
+    }
+    if (!steps || !valid(&p->p) || (!race && !handLearned(p->p.school,hand))) return false;
+    printf("PASS mill %s %s, hints, reset and %d steps through the board\n",
+           race ? "race" : "lesson",handName(hand),steps);
+    return true;
+}
+
+static bool trySchools(Game *p,int rows) {
+    dfNavCancel();
+    unsigned school=p->p.school;
+    for (int i=rows-1;i>=0;--i)
+        if (!panelTap(p,TOUCH_SCHOOL,i,0) || p->mill.row!=i || p->p.school!=school) return false;
+    if (!panelTap(p,TOUCH_ACTION,0,B) || p->p.school!=school) return false;
+    printf("PASS school choices, all %d rows and back without committing changes\n",rows);
+    return true;
+}
+
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==MILL_PAGE) {
+        const Millrace *m=&g->mill;
+        if (m->mode==MILL_PUZZLE && !m->step && !m->hint && !m->done &&
+            !schoolTested[m->race][m->hand]) {
+            play=*g;
+            return schoolTested[m->race][m->hand]=lessonTable(&play);
+        }
+        if (m->mode==MILL_NOTES && !readSchool) {
+            play=*g;
+            return readSchool=trySchools(&play,HANDS);
+        }
+        if (m->mode==MILL_BENCH && !triedCuffs) {
+            play=*g;
+            return triedCuffs=trySchools(&play,HANDS+1);
+        }
+        if (m->mode==MILL_CHOICE && !chosenWay) {
+            play=*g;
+            return chosenWay=trySchools(&play,2);
+        }
+    }
     if (g->page==FISH_BOOK && !fishRead) {
         play=*g;
         return fishRead=fishList(&play);

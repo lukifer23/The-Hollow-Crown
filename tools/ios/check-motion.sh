@@ -18,6 +18,8 @@ pair() {
     local flags=(--continuous)
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
+        forest-tide) flags+=(--activity city) ;;
+        snow-skating | river-goldboat | warmrock-offTheTopStep | playtime-ringsOfSteam | forest-curl | midwinter-fiveHoops) flags+=(--activity ride) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
         adventure-vault | adventure-archive | lark-inClass) flags=(--door) ;;
         hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
@@ -48,3 +50,11 @@ pair nightpost overTheFerry 47 55
 pair nightpost snaplock 50 50
 pair peak hail 43 34
 pair wings rightOverTheTop 47 44
+# Moving cameras, measured on each side of the 60 Hz simulation tick.
+pair snow skating 20 6
+pair river goldboat 47 49
+pair warmrock offTheTopStep 73 69
+pair playtime ringsOfSteam 51 65
+pair forest curl 90 93
+pair midwinter fiveHoops 24 7
+pair forest tide 65 59

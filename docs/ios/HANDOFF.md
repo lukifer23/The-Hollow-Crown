@@ -47,6 +47,13 @@ controls, and new Warm Rock and Hop Hill panels. Use `wings` to check
 all five eggs, the three school sequences, the flyer picker and the
 four drawers. Watch the full fall after an incorrect label.
 
+Use `millrace` for the three board lessons and the binding bench.
+The `odyssey` replay reaches the three harder mill rooms. Test the
+gold hint on a mirror, a drift into a post, Undo and Reset. At the
+cottage, check the four-row compact list and both paint selectors.
+The [motion suite](BUILD.md#comparing-motion-at-60-and-120-hz) now
+includes the lake, ferry, Cinder, teapot, leaf, winter fair and city.
+
 For island lighting use the [sky checks](VALIDATION.md#island-skies).
 Check the steam rings in flight, Um before and after remembering and
 the stars before and after the last count. The cloud textures are

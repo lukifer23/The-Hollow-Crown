@@ -104,7 +104,7 @@ static void board(V root, Branch track, const LeafRun *r) {
         V tail = petal(&j, .096f * s, .132f, -1.06f);
         for (int jx = 0; jx < 7; jx++) {
             float w = 1 - jx / 7.f;
-            V back = petal(&j, s * (.183f + .124f * jx + .106f * sinf(jx + r->tick * .22f)), .087f,
+            V back = petal(&j, s * (.183f + .124f * jx + .106f * sinf(jx + renderTravel(r->tick) * .22f)), .087f,
                            -1.4f - jx * .297f);
             tri(tail, addV(tail, (V){0, .13f * w, 0}), back, jx % 2 ? 0xffcf53 : 0xc3ff94);
             tail = back;
@@ -112,7 +112,7 @@ static void board(V root, Branch track, const LeafRun *r) {
     }
 }
 static void finishFlash(const LeafRun *r, float u) {
-    float t = 1 - r->flash / 25.f;
+    float t = 1 - renderFlash(r->flash) / 25.f;
     Branch node = branchAt(r->door, u);
     float x = r->lane;
     for (int i = 0; i < 17; i++) {
@@ -130,7 +130,8 @@ void leafScene(const Game *g) {
         return;
     }
     int door = r->door;
-    float u = r->tick / (float)rideLength(g->opt.mode), t = r->tick * DT;
+    float age = renderTravel(r->tick);
+    float u = age / rideLength(g->opt.mode), t = age * DT;
     Branch track = branchAt(door, u);
     Branch ahead = branchAt(door, fminf(1, u + .043f));
     yaw = track.yaw + .515f * remainderf(ahead.yaw - track.yaw, 2 * PI);
@@ -176,7 +177,7 @@ void leafScene(const Game *g) {
         prev = edge;
     }
     V feet = side(track, r->lane, .274f + r->lift + .021f * r->lane * r->lane);
-    if (r->flash)
+    if (renderFlash(r->flash))
         finishFlash(r, u);
     board(feet, track, r);
     traveler(g, feet, track.yaw);
@@ -189,6 +190,19 @@ void leafPanel(const Game *g) {
     if (r->state == MAP_OF_MARCH) {
         panel(116, 18, 408, 56);
         label(-320, 27, 1, GOLD, "The Drowned March");
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            int side=TOUCH_MOVE_RIGHT ? 177 : 16;
+            touchBox(16,363,608,43,9,INK,236);
+            label(-320,372,0,TEAL,"%s",roadOpen(&g->p) ?
+                  "Three lamps lead from Osier to the bell." : "Four towers guard the sunken bell.");
+            touchBox(side,412,447,60,9,INK,236);
+            label(-side-224,430,0,CREAM,"%s",TOUCH_MOVE_RIGHT ?
+                  "Drag on the right to turn the city" : "Drag on the left to turn the city");
+            touchButton(TOUCH_MOVE_RIGHT ? 16 : 469,412,155,60,"Return",A);
+            return;
+        }
+#endif
         panel(47, 386, 546, 76);
         label(-320, 394, 0, TEAL, "%s", roadOpen(&g->p)
               ? "Three lamps lead from Osier to the bell."

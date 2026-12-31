@@ -5,6 +5,25 @@
 #include "DFPanels.h"
 #endif
 
+static void shadeControl(int x,int y,Color tint,const char *hint) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        char move[64];
+        int key=touchCue(hint,move,sizeof move);
+        if (key) {
+            int left=x<0 ? -x-97 : x-4;
+            int height=(int)fmax(44,appleDisplay.minTap);
+            // The compass ends at 48, the compact utility row starts at 110.
+            int top=(int)fmin(54,108-height);
+            touchButton(left,top,194,height,move,key);
+            dfReserveMessage(left,top,194,height);
+            return;
+        }
+    }
+#endif
+    label(x,y,0,tint,"%s",hint);
+}
+
 static void glyph(int x, int y, int n, Color c) {
     switch (n) {
     case RUNE_MOON:
@@ -34,12 +53,12 @@ static void skyLocks(const Game *g) {
                               (g->shade.set && atMirror(id, g->shade.foot.x, g->shade.foot.z));
                 icon(x + 8 + 30 * j, 60, 24, I_BELL, active ? TEAL : MUTED);
             }
-            label(-510, 60, 0, CREAM, "%s",
-                  p->keeper & COURT_SIGNAL ? "Signal sent"
+            const char *answer=p->keeper & COURT_SIGNAL ? "Signal sent"
                   : together               ? "Both voices"
                   : g->heron.listen        ? "Listening"
                   : g->shade.set           ? "Shadow cast"
-                                           : "R1   Afterlight");
+                                           : "R1   Afterlight";
+            shadeControl(-510,60,CREAM,answer);
             if (g->heron.listen && !together)
                 rect(406, 83, 208 * g->heron.listen / 35, 4, TEAL, 255);
         }
@@ -163,7 +182,7 @@ void lockPanel(Game *g) {
                           : p->area == ORRERY                          ? "The Hanging Sky"
                           : g->shade.set                               ? "Shadow cast"
                                                                        : "R1   Afterlight";
-        label(-498, 61, 0, g->vault.gust ? RUST : CREAM, "%s", cue);
+        shadeControl(-498,61,g->vault.gust ? RUST : CREAM,cue);
         if (g->vault.touch)
             rect(397, 85, 202 * g->vault.touch / WELL_TICKS, 4, GOLD, 255);
     } else if (inCitadel(p->area)) {
@@ -180,7 +199,7 @@ void lockPanel(Game *g) {
             help = "R1   Leave shadow";
         rect(380, 54, 247, 38, INK, 224);
         icon(393, 60, 25, held ? I_CHECK : I_MOON, held ? TEAL : GOLD);
-        label(427, 61, 0, CREAM, "%s", help);
+        shadeControl(427,61,CREAM,help);
     } else if (p->area == LEDGER) {
         rect(322, 54, 305, 38, INK, 228);
         label(340, 61, 0, GOLD, "Iron  %d", weight(p, 0));

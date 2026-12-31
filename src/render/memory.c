@@ -63,7 +63,7 @@ static float rise(float ticks, float start, float duration) {
 
 void streetMap(const Game *g) {
     const LeafRun *r = &g->leaf;
-    float tick = r->tick, time = g->poseTime * DT;
+    float tick = renderTravel(r->tick), time = renderPose(g) * DT;
     V core = {0, 24.7f, 26};
     yaw = r->turn + .17f + (g->opt.steady ? 0 : .452f * rise(tick, 0, 170));
     pitch = .624f;

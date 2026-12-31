@@ -237,6 +237,15 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
   water level. Show next move gives a hint and Hide closes it.
 * At the Eighth Window, use the two arrows beside a ring to turn it.
   Check the light tests your arrangement. Light the bird finishes it.
+* In the Three Schools, tap a mirror to turn it. Hint lights the next
+  mirror in gold. Tap a marked lane in the next row to steer a boat or
+  grow a root. The buttons alongside the board make the same moves.
+  Undo retreats one row. Reset starts the board over. At the bench
+  select a binding and compare it before paying. Tap a technique and
+  choose Learn to keep it.
+* Drag the steering side of the screen to turn the model of the Drowned
+  March. Use Return to put it away. At the winter fair, aim on that
+  same side and tap Throw. Tap Strike for the bell.
 * On Mirror Lake, swipe from anywhere on the ice or tap a direction.
   A stroke lasts until a stop. Hint marks the path. Pier brings you
   back to the start while keeping the suns. Leave also works mid-glide.

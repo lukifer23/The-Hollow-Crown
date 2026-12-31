@@ -46,7 +46,7 @@ Point steamRing(int k) {
 int ringTick(int k) {
     return RING_FIRST + k * RING_EVERY;
 }
-Point skySheep(int k, int tick) {
+Point skySheep(int k, float tick) {
     float t = tick * DT;
     return (Point){.8f * sinf(t * .7f + k * 2.3f), .45f * cosf(t * .5f + k * 1.7f)};
 }

@@ -10,6 +10,7 @@ static void clearOffsets(void) {
     appleDisplay.poseBack = appleDisplay.tickBack = appleDisplay.strikeBack = 0;
     appleDisplay.air.night=appleDisplay.air.fire=appleDisplay.air.loop=appleDisplay.air.flap=0;
     appleDisplay.air.takeoff=appleDisplay.air.burst=0;
+    appleDisplay.ride.age=appleDisplay.ride.recovery=appleDisplay.ride.flash=0;
     appleDisplay.dodgeBack = appleDisplay.landBack = appleDisplay.lessonBack = 0;
 }
 
@@ -238,12 +239,93 @@ static Game *roundFlight(const Game *a,Game *b,float t) {
     return &picture;
 }
 
+bool dfMotionActivity(const Game *g) {
+    switch (g->page) {
+        case HILL_GLIDE: return g->hill.air>0;
+        case POT_FLIGHT: return potFlying(g);
+        case FERRY: return true;
+        case SKATING: return g->skater.duration>0;
+        case ROOT_RUN: return g->leaf.state==CARVING || g->leaf.state==MAP_OF_MARCH;
+        case FAIR_GAME: return g->fair.game && !g->fair.over;
+        default: return false;
+    }
+}
+
+// Ride distance moves the whole world past the camera. A half-frame of
+// character motion alone would still leave the track and obstacles juddering.
+// Only borrow time within a continuous leg. The live event flags, counters
+// for scoring, prompts and button availability always belong to this tick.
+static Game *activity(const Game *a,Game *b,float t) {
+    if (a->page!=b->page || a->slot!=b->slot || a->p.area!=b->p.area ||
+        a->poseTime+1!=b->poseTime || !dfMotionActivity(a)) return b;
+    float back=1-t;
+#define MIX(field) picture.field=blend(a->field,b->field,t)
+#define COUNTDOWN(field) (a->field==b->field+1 ? back : 0)
+    switch (b->page) {
+        case HILL_GLIDE:
+            if (a->hill.air+1!=b->hill.air || cut(a->hill.x,a->hill.z,b->hill.x,b->hill.z) ||
+                fabsf(a->hill.y-b->hill.y)>1) return b;
+            picture=*b;
+            MIX(hill.x); MIX(hill.y); MIX(hill.z);
+            MIX(hill.bank); MIX(hill.vy); MIX(hill.tilt); MIX(hill.beat);
+            picture.hill.yaw=blendAngle(a->hill.yaw,b->hill.yaw,t);
+            appleDisplay.ride.recovery=COUNTDOWN(hill.flap);
+            break;
+        case POT_FLIGHT:
+            if (a->teapot.gone+1!=b->teapot.gone || a->teapot.to!=b->teapot.to) return b;
+            picture=*b;
+            MIX(teapot.x); MIX(teapot.y); MIX(teapot.vx); MIX(teapot.vy);
+            appleDisplay.ride.age=back;
+            appleDisplay.ride.recovery=COUNTDOWN(teapot.baa);
+            break;
+        case ROOT_RUN:
+            if (a->leaf.state!=b->leaf.state || a->leaf.door!=b->leaf.door ||
+                (a->leaf.tick+1!=b->leaf.tick && !(b->leaf.state==MAP_OF_MARCH &&
+                  a->leaf.tick==360 && b->leaf.tick==360))) return b;
+            picture=*b;
+            MIX(leaf.lane); MIX(leaf.speed); MIX(leaf.lift); MIX(leaf.vertical); MIX(leaf.lean);
+            picture.leaf.turn=blendAngle(a->leaf.turn,b->leaf.turn,t);
+            if (a->leaf.tick!=b->leaf.tick) appleDisplay.ride.age=back;
+            appleDisplay.ride.recovery=COUNTDOWN(leaf.landing);
+            appleDisplay.ride.flash=COUNTDOWN(leaf.flash);
+            break;
+        case SKATING: {
+            const Skater *u=&a->skater,*v=&b->skater;
+            if (u->from!=v->from || u->dest!=v->dest || u->duration!=v->duration ||
+                u->timer+1!=v->timer) return b;
+            picture=*b;
+            appleDisplay.ride.age=back;
+            break;
+        }
+        case FERRY:
+            if (a->crossing+1!=b->crossing || a->passage.x!=b->passage.x ||
+                a->passage.z!=b->passage.z || a->p.x!=b->p.x || a->p.z!=b->p.z) return b;
+            picture=*b;
+            appleDisplay.ride.age=back;
+            break;
+        case FAIR_GAME:
+            if (a->fair.game!=b->fair.game || a->fair.shots!=b->fair.shots ||
+                !!a->fair.flying!=!!b->fair.flying) return b;
+            picture=*b;
+            MIX(fair.aim); MIX(fair.power);
+            appleDisplay.ride.recovery=COUNTDOWN(fair.flying);
+            break;
+        default: return b;
+    }
+#undef COUNTDOWN
+#undef MIX
+    appleDisplay.poseBack=back;
+    if (a->tick+1==b->tick) appleDisplay.tickBack=back;
+    return &picture;
+}
+
 Game *dfMotionSample(Game *current, float t) {
     clearOffsets();
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
     if (b->page==ROUND_PAGE) return roundFlight(a,current,fmaxf(0,t));
+    if (dfMotionActivity(b)) return activity(a,current,fmaxf(0,t));
     if (a->page==MOVES && b->page==MOVES && a->lesson.form==b->lesson.form &&
         b->poseTime==a->poseTime+1) {
         t = fmaxf(0,t);
