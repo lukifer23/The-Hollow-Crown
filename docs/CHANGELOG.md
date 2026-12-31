@@ -6,7 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
-| **1.121 · The Long Road Home** | [The needle goes round your pond](gallery/roadhome.md), and Claude can be stroked at midnight. Fourteen made-up people lived here and we fixed what they ran into. [Notes](archive/releases/1.121.md) |
+| **1.121 · The Long Road Home** | You can always finish the first story, and see how to come down from the Kite Sea. [The needle goes round your pond](gallery/roadhome.md). Fourteen made-up people lived here and we fixed what they ran into. [Notes](archive/releases/1.121.md) |
 | **1.120 · The Finished World on the Handheld** | [The view stops leaping](gallery/longwalk.md), nobody skates and outdoor tunes take a rest. [Notes](archive/releases/1.120.md) |
 | **1.119 · Everything Together** | [Penny brings all your jars to the wagon](gallery/jarround.md), and arrows stop flying over anybody who’s standing in a dip. [Notes](archive/releases/1.119.md) |
 | **1.118 · A Life Remembered** | [My road has thirteen more pages](gallery/mylife.md), and you only get the ones you earned. In Another Dawn somebody knows your souvenir. [Notes](archive/releases/1.118.md) |

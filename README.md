@@ -20,7 +20,7 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
-**1.121 · The Long Road Home.** The needle goes round your pond, and Claude can be stroked at midnight. [Pictures](docs/gallery/roadhome.md) · [Release notes](docs/archive/releases/1.121.md)
+**1.121 · The Long Road Home.** You can always finish the first story, and the needle goes round your pond. [Pictures](docs/gallery/roadhome.md) · [Release notes](docs/archive/releases/1.121.md)
 
 **1.120 · The Finished World on the Handheld.** A steadier view and quieter valleys. [Pictures](docs/gallery/longwalk.md) · [Release notes](docs/archive/releases/1.120.md)
 

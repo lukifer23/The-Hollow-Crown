@@ -4,6 +4,8 @@ Use [the device table](TEKKO.md#what-each-unit-ran) for provenance. These are sc
 
 ## Comparable baselines
 
+[1.121](archive/releases/1.121.md#two-hours-in-one-go) · Two hours of Odyssey without a stop on the original. 394,518 frames, 53.3 Hz in play, level from start to finish. Memory from 45.9 to 73.0 MB. Compare quarters of an hour within the run.
+
 [1.119](archive/releases/1.119.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, level with 1.109 after ten passes of new rooms, clutter and stories. No play frame reached 60 ms.
 
 [1.109](archive/releases/1.109.md#handhelds) · Lamp, Adventure and Midwinter on the original and second, in line with 1.107. The longest waits were saves in the foreground.

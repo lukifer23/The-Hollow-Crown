@@ -4,6 +4,16 @@
 
 [Severity and release decisions](roadmap/forging.md#release-decisions) apply now. Fix destructive or blocking defects immediately. Keep unresolved player reports separate from related automated fixes.
 
+## A conversation that never got to the point
+
+High • reproduced in automation, [fixed in 1.121](archive/releases/1.121.md#what-they-gave-up-on). Once you’d met Quaver at the bandstand, eight people offered their tune every time you spoke to them until you could play it. For Orrin that held back the end of The Bell That Rang at Dawn, its 35 coins and the cottage key. Marn did the same with a waiting errand in three later stories. On earlier versions, learn the tune first, or ask Marn’s errand to its end. No progress was ever lost.
+
+This could explain an [open travel report](#open-travel-reports) that arriving at somebody’s side seemed not to count. We can’t tell, so that report stays open.
+
+## Coming down from the Kite Sea
+
+Medium • reproduced in automation, [fixed in 1.121](archive/releases/1.121.md#what-they-gave-up-on). Nothing on the screen said how to leave. On any version, hold **Down** for one second.
+
 ## Owlhold’s pay
 
 <a name="open-in-1105"></a>**Fixed in 1.106 · VI.f.** At 9,999 coins a finished hunt used to record the rank and lose the pay that wouldn’t fit. [Dot’s settling board](../src/game/hollow.c) lost her 40 coins the same way. [Brock now keeps both](archive/releases/1.106.md#paid-in-full). No old record separates a short payment from a full one, so earlier losses can’t be worked out. Finding the book from Money needs an unaided try.
