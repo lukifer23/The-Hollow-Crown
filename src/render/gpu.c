@@ -1857,8 +1857,10 @@ bool frame(Game *g) {
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
                                     g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP ||
+                                    (g->page==INN_BOOK && !g->lodge.review) ||
+                                    (g->page==WAYBILL && !g->deskBook.review) ||
                                     g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||
-                                    g->page==WATER_LIGHT || g->page==BAND_PAGE ||
+                                    g->page==WATER_LIGHT || g->page==BAND_PAGE || g->page==SWATCHES ||
                                     waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;

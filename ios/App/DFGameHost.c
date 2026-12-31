@@ -88,6 +88,9 @@ DFTouchLayout dfHostLayout(void) {
                     dfSteeringFlight(&g) ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
+    layout.plateStep = g.page==STAR_SCOPE && g.p.area!=HOME ? DF_PLATE_STEP*layout.scale : 0;
+    layout.plateX = g.scope.x;
+    layout.plateY = g.scope.y;
     layout.lesson = !g.pen.open && g.page==MOVES;
     layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
     layout.rotatable = !g.pen.open && (g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
@@ -297,6 +300,10 @@ void dfHostTurn(double radians) {
     dfNavTurn((float)remainder(radians,2*PI));
 }
 void dfHostPoint(float x, float z) { if (!paused) dfNavPoint(x,z); }
+void dfHostSlide(double x,double y,double span,double dx,double dy) {
+    if (ready && !paused && g.page==STAR_SCOPE && g.p.area!=HOME && span>0)
+        dfNavPoint(x+dx/span,y+dy/span);
+}
 void dfHostZoom(int steps) { if (!paused) dfNavZoom(steps); }
 void dfHostMap(void) { if (!paused) dfNavMap(); }
 void dfHostCancel(void) { dfNavCancel(); }

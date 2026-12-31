@@ -7,7 +7,7 @@
 
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
@@ -459,7 +459,12 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 c.reelSpan = span;
             } else if (c.button) c.action = Press;
             else if (!_contacts.count && dfHostScrub(c.hit,p.x)) c.action = TraceDrag;
-            else if (_layout.atlasScale && x >= 28 && x < _layout.atlasRight && y >= 61 && y < 413) {
+            else if (!_contacts.count && _layout.plateStep && !c.hit && x>=10 && x<=378 && y>=27 && y<=397) {
+                c.action=PlateDrag;
+                c.mapX=_layout.plateX;
+                c.mapZ=_layout.plateY;
+                c.mapScale=_layout.plateStep;
+            } else if (_layout.atlasScale && x >= 28 && x < _layout.atlasRight && y >= 61 && y < 413) {
                 c.action = MapCursor;
                 c.mapX = _layout.atlasX;
                 c.mapZ = _layout.atlasZ;
@@ -555,6 +560,14 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         break;
     case TraceDrag:
         dfHostScrub(c.hit,p.x);
+        break;
+    case PlateDrag:
+        // The plate sits under the finger. Keep the contact-time origin
+        // even as the game consumes one horizontal and vertical step.
+        if (distance>=3 || c.anchored) {
+            c.anchored=YES;
+            dfHostSlide(c.mapX,c.mapZ,c.mapScale,dx,dy);
+        }
         break;
     case MapCursor:
         if (distance>5) [self moveCursor:c];

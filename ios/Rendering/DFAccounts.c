@@ -385,3 +385,249 @@ void dfPantry(const Game *g) {
     dfFooterButton(width,i++,count,"Move stack",X);
     dfFooterButton(width,i,count,"Move one",A);
 }
+
+// The two ledgers share the same navigation. Tabs call the real page
+// change handler, so the row and current message reset with the tab.
+static Columns counterHead(const Game *g,bool inn) {
+    const char *tabs[2][3]={{"Ledger","Stock","Routes"},{"Ledger","Work","Looks"}};
+    _Static_assert(INN_TABS==3 && DESK_TABS==3,"Three ledger tabs");
+    int tab=inn ? g->lodge.tab : g->deskBook.tab;
+    int w=touchWidth(),split=291+(w-640)*43/100,x=split+14, start=267+(w-640)/3;
+    dfPanelPaper(w);
+    drawText(26,18,0,GOLD,inn ? innTitle(&g->p) : "The Amber Caravan",start-35);
+    icon(26,46,24,I_COIN,GOLD);
+    label(58,46,0,CREAM,"%d coins",g->p.gold);
+    for (int i=0;i<3;++i) {
+        int left=start+(w-start-14)*i/3, end=start+(w-start-14)*(i+1)/3-6;
+        const char *name=tabs[inn][i];
+        touchBox(left,16,end-left,62,12,tab==i ? 0x1b5557 : 0x223750,253);
+        drawText(-(left+end)/2,34,0,tab==i ? GOLD : CREAM,name,end-left-10);
+        if (tab==i) rect(left+14,72,end-left-28,3,GOLD,255);
+        touchCell(left,16,end-left,62,TOUCH_ACTION,0,tab==i ? 0 : (tab+1)%3==i ? R : L);
+        touchName(name);
+    }
+    dfPanelDivider(w,84);
+    dfPanelDivider(w,391);
+    appleDisplay.readingFrame=(DFPrompt){x,92,w-x-24,291};
+    return (Columns){w,split,x,w-x-26,0,0,0};
+}
+
+static void counterNote(const Game *g,Columns c,const char *normal) {
+    const char *message=g->notice ? g->msg : normal;
+    if (!message || !*message) return;
+    touchBox(c.x-3,317,c.room+8,68,10,g->notice ? 0x19414c : 0x192e45,241);
+    dfPanelWrap(c.x+6,326,c.room-9,2,message,g->notice ? GOLD : TEAL);
+    int used=(int)strlen(appleDisplay.reading);
+    snprintf(appleDisplay.reading+used,sizeof appleDisplay.reading-used," %s",message);
+}
+
+static void caravanAccounts(const Game *g,Columns c) {
+    const Save *p=&g->p;
+    int k=p->partnership,coins=p->till/DAY_TICKS,cap=tillLimit(p);
+    int left=33,wide=c.split-47;
+    char balance[196],detail[226];
+    if (!k) {
+        drawText(left,111,1,GOLD,"Iris Wain",wide);
+        dfPanelWrap(left,173,wide,6,"Dad says count the passengers. I say count the parcels. Everyone gets a seat if we can keep the wheels on.",CREAM);
+        snprintf(balance,sizeof balance,"You can help Iris start a trading line.");
+        dfPanelWrap(left,309,wide,3,balance,TEAL);
+    } else {
+        label(left,105,0,TEAL,"Stage %d of %d",k,RUNS);
+        drawText(left,141,1,GOLD,runs[k-1].project,wide);
+        label(left,193,0,CREAM,"%d coins invested",spendToDate(k));
+        snprintf(balance,sizeof balance,"%d of %d coins available. %d per day on the road.",coins,cap,freightRate(p,k));
+        dfPanelWrap(left,229,wide,3,balance,TEAL);
+        int fill=coins==cap ? wide : wide*(p->till%DAY_TICKS)/DAY_TICKS;
+        rect(left,309,wide,8,0x34445c,255);
+        if (fill) rect(left,309,fill,8,GOLD,255);
+        dfPanelWrap(left,331,wide,2,coins==cap ? "Full. Collect your share to earn more." :
+                    "Next coin from time on foot or riding.",MUTED);
+    }
+    if (k<RUNS) {
+        const Contract *n=runs+k;
+        drawText(c.x,108,0,TEAL,k ? "Next investment" : "A proposal from Iris",c.room);
+        drawText(c.x,153,1,GOLD,n->project,c.room);
+        snprintf(detail,sizeof detail,"%s    /    %d coins\n%d per day with this run.\nStock    /    %s",n->road,n->cost,
+                 freightRate(p,k+1),item(n->offer.item)->name);
+        label(c.x,204,0,CREAM,"%s    /    %d coins",n->road,n->cost);
+        label(c.x,242,0,CREAM,"%d per day with this run",freightRate(p,k+1));
+        label(c.x,280,0,TEAL,"Stock    /    %s",item(n->offer.item)->name);
+    } else {
+        int open=0,done=0;
+        for (int i=0;i<k;++i) {
+            open+=openForBusiness(p,i);
+            done+=!!delivered(p,i);
+        }
+        drawText(c.x,110,1,GOLD,"The whole route",c.room);
+        label(c.x,168,0,CREAM,"%d of %d stops visited",open,RUNS);
+        label(c.x,209,0,CREAM,"%d of %d orders filled",done,RUNS);
+        snprintf(detail,sizeof detail,"%s",done==RUNS ? "Every stop supplied. Thank you!  - Iris" :
+                 done<open ? "Supply a stop to change its terms." : "Visit a new stop to open its order.");
+        dfPanelWrap(c.x,251,c.room,2,detail,TEAL);
+    }
+    readout(k ? runs[k-1].project : "A proposal from Iris",balance,detail);
+    counterNote(g,c,k ? "Up to 8 days. Rest and cart trips pay nothing." : NULL);
+    int take=k && !g->deskBook.copy, offer=g->deskBook.copy || k<RUNS;
+    int buttons=1+take+offer;
+    dfFooterButton(c.width,0,buttons,g->deskBook.copy ? "Pack" : "Close",B);
+    if (offer) dfFooterButton(c.width,1,buttons,g->deskBook.copy ? "Find Iris" : "Read offer",X);
+    if (take) dfFooterButton(c.width,buttons-1,buttons,"Collect",A);
+}
+
+void dfCaravan(const Game *g) {
+    Columns c=counterHead(g,false);
+    if (g->deskBook.tab==ACCOUNTS) {
+        caravanAccounts(g,c);
+        return;
+    }
+    const Save *p=&g->p;
+    bool goods=g->deskBook.tab==STOCKROOM;
+    int row=g->row;
+    list(&c,row,RUNS);
+    for (int i=c.first;i<c.first+c.rows && i<RUNS;++i) {
+        const Contract *trip=runs+i;
+        int id=trip->offer.item;
+        bool funded=i<p->partnership, seat=openForBusiness(p,i);
+        char summary[96];
+        if (!funded) snprintf(summary,sizeof summary,"Stage %d",i+1);
+        else if (goods) snprintf(summary,sizeof summary,"Held %d    /    %d coins",stock(p,id),unitCost(p,i));
+        else snprintf(summary,sizeof summary,"%s    /    %d min",seat ? "Free seat" : "Visit first",trip->minutes);
+        int glyph=goods ? goodsIcon(id) : delivered(p,i) ? I_CHECK : I_COMPASS;
+        line(&c,i,i==row,TOUCH_ROW,funded ? glyph : I_LOCK,funded ? TEAL : MUTED,
+             goods ? item(id)->name : trip->road,summary,true);
+    }
+    const Contract *trip=runs+row;
+    bool known=lineVisited(p,row), funded=row<p->partnership;
+    int id=trip->offer.item,done=delivered(p,row);
+    const char *info=goods ? item(id)->detail : !known ? trip->visit :
+        done==1 ? "The pantry has supplies. One coin off this line's goods." :
+        done==2 ? "The crew has supplies. You earn an extra coin a day." :
+        "At the stop, tap the sign and choose the wagon. Take the cart home or fill an order.";
+    char detail[128];
+    if (!funded) snprintf(detail,sizeof detail,"Back stage %d with Iris for this line.",row+1);
+    else if (goods) snprintf(detail,sizeof detail,"%s    /    %d coins",item(id)->name,unitCost(p,row));
+    else snprintf(detail,sizeof detail,"%d minutes    /    %s",trip->minutes,known ? "Free seat" : "Visit first");
+    drawText(c.x,107,1,GOLD,trip->road,c.room);
+    dfPanelWrap(c.x,162,c.room,2,detail,TEAL);
+    dfPanelWrap(c.x,221,c.room,6,info,CREAM);
+    readout(trip->road,detail,info);
+    if (g->notice) counterNote(g,c,NULL);
+    bool open=!g->deskBook.copy && funded && (goods || known);
+    dfFooterButton(c.width,0,1+open,g->deskBook.copy ? "Pack" : "Back",B);
+    if (open) dfFooterButton(c.width,1,2,goods ? "Review price" : "Book seat",A);
+}
+
+static void innLedger(const Game *g,Columns c) {
+    const Save *p=&g->p;
+    int row=g->row, guests=innGuests(p),wages=innWages(p),coins=p->innTill/DAY_TICKS;
+    int nights=(p->innLarder+DAY_TICKS-1)/DAY_TICKS;
+    // Four full rows. Tapping a supply selects it, and the footer states
+    // exactly how many items will come out of the pack.
+    int n=innRows(INN_ACCOUNT);
+    int h=300/n;
+    for (int i=0;i<n;++i) {
+        int id=i ? larderGoods[i-1] : 0;
+        char amount[68];
+        if (i) snprintf(amount,sizeof amount,"Pack    /    %d",stock(p,id));
+        else snprintf(amount,sizeof amount,"%d coins",coins);
+        Columns rowLayout=c;
+        rowLayout.pitch=h;
+        line(&rowLayout,i,i==row,TOUCH_ROW,i ? goodsIcon(id) : I_COIN,
+             i ? goodsTint(id) : GOLD,i ? item(id)->name : "Empty the till",amount,true);
+    }
+    char text[300];
+    if (p->inn & INN_OPENED) {
+        const char *staff=!wages ? "No staff" : wages>WAGE ? "Bram and Fig" :
+                          p->inn&HIRED_BRAM ? "Bram" : "Fig";
+        const char *food=suppers(p) ? "Hot suppers" : p->inn&HIRED_BRAM ? "Toast" : "No cook";
+        snprintf(text,sizeof text,"%d guests tonight    +%d\n%s    +%d\n%s    -%d wages\nLarder    %d of %d nights",
+                 guests,guests,food,suppers(p) ? guests : 0,staff,wages,nights,LARDER_DAYS);
+        label(c.x,105,1,GOLD,"%d per day",innRate(p));
+    } else {
+        drawText(c.x,105,1,GOLD,"Not open yet",c.room);
+        snprintf(text,sizeof text,"%d of %d repairs. Mend any three things and the first guests will come.",mendedCount(p),OPENING);
+    }
+    dfPanelWrap(c.x,164,c.room,6,text,CREAM);
+    readout(innTitle(p),text,row ? item(larderGoods[row-1])->name : "Empty the till");
+    counterNote(g,c,!row ? "Earn while out on the road." : p->inn&HIRED_BRAM ?
+                "One item fills the larder for another night." : "Hire Bram to look after the larder.");
+    dfFooterButton(c.width,0,2,"Close",B);
+    dfFooterButton(c.width,1,2,row ? "Add one to larder" : "Collect from till",A);
+}
+
+static void innDeskWork(const Game *g,Columns c) {
+    const Save *p=&g->p;
+    int count=innRows(INN_WORK);
+    list(&c,g->row,count);
+    for (int i=c.first;i<c.first+c.rows && i<count;++i) {
+        bool hire=i>=REPAIRS, cook=i==REPAIRS;
+        bool done=hire ? (p->inn&(cook ? HIRED_BRAM : HIRED_FIG))!=0 : mended(p,i);
+        char amount[60];
+        if (done) snprintf(amount,sizeof amount,"%s",hire ? "Here to stay" : "Mended");
+        else if (hire) snprintf(amount,sizeof amount,"%d coins a night",WAGE);
+        else snprintf(amount,sizeof amount,"%d coins or supplies",repairs[i].coins);
+        const char *name=hire ? (cook ? "Hire Bram" : "Hire Fig") : repairs[i].job;
+        line(&c,i,i==g->row,TOUCH_ROW,done ? I_CHECK : hire ? I_PEOPLE : I_HAMMER,
+             done ? TEAL : GOLD,name,amount,true);
+    }
+    int i=g->row;
+    bool hire=i>=REPAIRS, cook=i==REPAIRS;
+    bool done=hire ? (p->inn&(cook ? HIRED_BRAM : HIRED_FIG))!=0 : mended(p,i);
+    const char *name=hire ? (cook ? "Bram, the cook" : "Fig, the musician") : repairs[i].job;
+    const char *why=hire ? (cook ? "Hot suppers when the larder has supplies. Each guest pays one coin more." :
+                            "Three more guests every night. They come for the slow one about the boat.") :
+                            done ? repairs[i].after : repairs[i].before;
+    drawText(c.x,108,1,GOLD,name,c.room);
+    dfPanelWrap(c.x,166,c.room,5,why,CREAM);
+    char detail[132];
+    if (hire) snprintf(detail,sizeof detail,"%d coins per night from the till.",WAGE);
+    else if (done) snprintf(detail,sizeof detail,"Mended    /    %s",repairs[i].name);
+    else snprintf(detail,sizeof detail,"%d coins or %d %s",repairs[i].coins,
+                  repairs[i].goods.count,item(repairs[i].goods.item)->name);
+    readout(name,why,detail);
+    counterNote(g,c,detail);
+    dfFooterButton(c.width,0,done ? 1 : 2,"Close",B);
+    if (!done) dfFooterButton(c.width,1,2,hire ? "Review wages" : "Review repair",A);
+}
+
+static void decorArrow(int x,int y,int row,const char *label,int key) {
+    int start=appleDisplay.count;
+    dfArrowButton(x,y,64,key,label);
+    if (start<appleDisplay.count) {
+        appleDisplay.regions[start].target=TOUCH_ROW;
+        appleDisplay.regions[start].value=row;
+    }
+}
+
+static void innDecor(const Game *g,Columns c) {
+    const Save *p=&g->p;
+    static const char *const paints[HOUSE_PAINTS]={"River blue","Barn red","Garden green","Lamp yellow"};
+    const char *labels[]={"Name on the sign","Shutters and door","Over the fireplace"};
+    const char *values[]={innTitle(p),paints[innPaint(p)],shelfName(innShelf(p))};
+    const char *prev[]={"Previous name","Previous paint","Previous keepsake"};
+    const char *next[]={"Next name","Next paint","Next keepsake"};
+    for (int i=0;i<3;++i) {
+        int y=94+79*i;
+        bool hot=g->row==i;
+        touchBox(24,y,c.width-48,73,12,hot ? SELECTED : 0x1f3146,255);
+        if (i==1) touchBox(38,y+16,40,40,10,shutterPaints[innPaint(p)],255);
+        else icon(39,y+17,38,i ? I_LAMP : I_HOME,hot ? GOLD : TEAL);
+        drawText(93,y+24,0,hot ? CREAM : MUTED,labels[i],181);
+        drawText(286,y+24,0,hot ? GOLD : TEAL,values[i],c.width-465);
+        touchRegion(25,y,c.width-199,73,i,0,0);
+        touchName(labels[i]);
+        decorArrow(c.width-165,y+4,i,prev[i],LEFT);
+        decorArrow(c.width-95,y+4,i,next[i],RIGHT);
+    }
+    const char *info="Change your mind any time. Find more keepsakes on your travels.";
+    dfPanelWrap(35,338,c.width-70,2,info,TEAL);
+    readout(labels[g->row],values[g->row],info);
+    dfFooterButton(c.width,0,1,"Done",B);
+}
+
+void dfInnLedger(const Game *g) {
+    Columns c=counterHead(g,true);
+    if (g->lodge.tab==INN_ACCOUNT) innLedger(g,c);
+    else if (g->lodge.tab==INN_WORK) innDeskWork(g,c);
+    else innDecor(g,c);
+}

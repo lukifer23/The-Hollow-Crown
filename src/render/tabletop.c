@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 #include <stdio.h>
 
 // The round table, from above. Everything here has room round it, because it's
@@ -34,7 +37,7 @@ static void heading(const char *title, const char *more, Color c) {
     label(604 - textWidth(more, 0), 30, 0, c, "%s", more);
 }
 static void foot(const Game *g, const char *keys) {
-    rect(16, 432, 608, 36, INK, 241);
+    if (!TOUCH_UI) rect(16, 432, 608, 36, INK, 241);
     if (TOUCH_UI && g->notice) {
         rect(80,65,480,35,INK,232);
         drawText(-320,70,0,GOLD,g->msg,452);
@@ -51,6 +54,16 @@ static void menu(const Game *g) {
     char more[48];
     snprintf(more, sizeof more, "%d of %d on the wall", picturesHung(p), JIGSAWS);
     heading("The round table", more, TEAL);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        int done=(picturesHung(p)==JIGSAWS)<<MENU_JIGSAW |
+                 (!!(p->games&PAIRED))<<MENU_PAIRS |
+                 (!!(p->games&(PAIRED<<1)))<<MENU_MORE_PAIRS |
+                 (!(~p->games&(7u*BEATEN)))<<MENU_APPLES;
+        dfTableChoices(g,MENU_LINES,marks,names,NULL,words[g->row],done);
+        return;
+    }
+#endif
     panel(62, 88, 516, 314);
     for (int i = 0; i < MENU_LINES; i++) {
         int y = 106 + 46 * i;
@@ -90,14 +103,14 @@ static void pictures(const Game *g) {
     for (int i = 0; i < JIGSAWS; i++)
         if (jigsawKnown(p, i))
             drawChapterAt(34 + 73 * (i % 8), 92 + 142 * (i / 8), 60, 71, jigsaws[i].plate);
-    panel(16, 388, 608, 38);
+    panel(16, TOUCH_UI ? 371 : 388, 608, 38);
     bool known = jigsawKnown(p, g->row);
-    label(-320, 396, 0, known ? GOLD : MUTED, "%s", known ? jigsaws[g->row].name : "Something that you haven't done yet");
+    label(-320, TOUCH_UI ? 378 : 396, 0, known ? GOLD : MUTED, "%s", known ? jigsaws[g->row].name : "Something that you haven't done yet");
     foot(g, "A   Tip out the pieces          B   Back");
 }
 static void jigsaw(const Game *g) {
     const TableTop *t = &g->table;
-    enum { AT = 38, TOP = 78, WIDE = 74, HIGH = 86 };
+    const int AT=TOUCH_UI ? 46 : 38, TOP=78, WIDE=TOUCH_UI ? 70 : 74, HIGH=TOUCH_UI ? 81 : 86;
     char more[48];
     snprintf(more, sizeof more, "%d of %d home", t->homes, JIGSAW_PIECES);
     heading(jigsaws[t->picture].name, t->finished ? "Finished!" : more, t->finished ? GOLD : TEAL);
@@ -123,7 +136,7 @@ static void jigsaw(const Game *g) {
                 rect(x + e * (WIDE - 5), y, 5, HIGH, c, 255);
             }
         }
-    panel(366, 74, 258, 346);
+    panel(366, 74, 258, TOUCH_UI ? 336 : 346);
     label(-495, 86, 0, CREAM, "On the lid");
     rect(424, 114, 142, 162, GOLD, 255);
     drawChapterAt(427, 117, 136, 156, jigsaws[t->picture].plate);
@@ -137,7 +150,7 @@ static void jigsaw(const Game *g) {
 static void pairs(const Game *g) {
     const TableTop *t = &g->table;
     bool few = t->cards == FEW_CARDS;
-    int wide = few ? 4 : 5, high = t->cards / wide, w = few ? 96 : 84, h = few ? 106 : 80, x0 = 320 - (wide * w) / 2, y0 = 78 + (350 - high * h) / 2;
+    int wide = few ? 4 : 5, high = t->cards / wide, w = few ? 96 : 84, h = few ? 106 : 80, x0 = 320 - (wide * w) / 2, y0 = (TOUCH_UI ? 71 : 78) + (350 - high * h) / 2;
     char more[48];
     snprintf(more, sizeof more, "%d of %d pairs", t->found / 2, t->cards / 2);
     heading(few ? "Pairs" : "More pairs", more, TEAL);
@@ -175,6 +188,13 @@ static void players(const Game *g) {
                                                      "Pip's quick, and sees nearly everything. Nearly.", "Velvet comes up from under the rug for this. Velvet has had three hundred years to practice."};
     static const char *const how[APPLE_PLAYERS] = {"Gentle", "Good", "Very good"};
     heading("Who's playing?", "Apples in a crate", TEAL);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const int icons[APPLE_PLAYERS]={I_PAW,I_HAMMER,I_LAMP};
+        dfTableChoices(g,APPLE_PLAYERS,icons,applePlayers,how,words[g->row],g->p.games/BEATEN);
+        return;
+    }
+#endif
     panel(62, 88, 516, 270);
     for (int i = 0; i < APPLE_PLAYERS; i++) {
         int y = 108 + 48 * i;
@@ -211,18 +231,18 @@ static const char *remark(const TableTop *t) {
 }
 static void apples(const Game *g) {
     const TableTop *t = &g->table;
-    enum { AT = 34, TOP = 116, CELL = 50 };
+    const int AT=TOUCH_UI ? 22 : 34, TOP=TOUCH_UI ? 103 : 116, CELL=50, col=TOUCH_UI ? 60 : 50;
     unsigned long long four = 0;
     if (t->over == YOURS || t->over == THEIRS)
         rowOfFour(t->crate, t->over, &four);
     char title[48];
     snprintf(title, sizeof title, "Apples with %s", applePlayers[t->rival]);
     heading(title, t->over == YOURS ? "You won!" : t->over == THEIRS ? "Good game" : t->over ? "Everybody wins" : t->turn == YOURS ? "Your go" : "Thinking...", t->over == YOURS ? GOLD : TEAL);
-    rect(AT - 14, TOP - 10, 7 * CELL + 28, 6 * CELL + 20, CRATEDARK, 255);
+    rect(AT - 14, TOP - 10, 7 * col + 28, 6 * CELL + 20, CRATEDARK, 255);
     for (int y = 0; y < 6; y++)
-        rect(AT - 8, TOP + CELL * y + 2, 7 * CELL + 16, CELL - 4, y % 2 ? CRATE : CRATELIT, 255);
+        rect(AT - 8, TOP + CELL * y + 2, 7 * col + 16, CELL - 4, y % 2 ? CRATE : CRATELIT, 255);
     for (int i = 0; i < APPLES_WIDE * APPLES_HIGH; i++) {
-        float x = AT + CELL * (i % 7 + .5f), y = TOP + CELL * (5 - i / 7 + .5f);
+        float x = AT + col * (i % 7 + .5f), y = TOP + CELL * (5 - i / 7 + .5f);
         if (four >> i & 1)
             round12(x, y, 24, GOLD, 255);
         round12(x, y, 20, 0x4a2c26, 255);
@@ -233,15 +253,30 @@ static void apples(const Game *g) {
         for (int i=0; i<APPLES_WIDE; i++) {
             char name[32];
             snprintf(name,sizeof name,"Column %d",i+1);
-            touchCell(AT+i*CELL,TOP-35,CELL,6*CELL+35,TOUCH_COLUMN,i,A);
+            touchCell(AT+i*col,TOP-35,col,6*CELL+35,TOUCH_COLUMN,i,A);
             touchName(name);
         }
     if (t->fall) // On its way down
-        apple(AT + CELL * (t->landed % 7 + .5f), TOP + CELL * (5 - t->landed / 7 + .5f) - 10.f * t->fall, 17, t->crate[t->landed]);
+        apple(AT + col * (t->landed % 7 + .5f), TOP + CELL * (5 - t->landed / 7 + .5f) - 10.f * t->fall, 17, t->crate[t->landed]);
     else if (!t->over && t->turn == YOURS) {
-        apple(AT + CELL * (t->column + .5f), TOP - 28 + (g->opt.steady ? 0 : 2 * sinf(g->poseTime * DT * 5)), 14, YOURS);
-        rect(AT + CELL * t->column + 8, TOP - 9, CELL - 16, 3, GOLD, 255);
+        apple(AT + col * (t->column + .5f), TOP - 28 + (g->opt.steady ? 0 : 2 * sinf(g->poseTime * DT * 5)), 14, YOURS);
+        rect(AT + col * t->column + 8, TOP - 9, col - 16, 3, GOLD, 255);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        panel(462,74,170,336);
+        for (int k=0;k<2;k++) {
+            apple(489,105+42*k,14,k ? THEIRS : YOURS);
+            drawText(514,94+42*k,0,CREAM,k ? applePlayers[t->rival] : "You",108);
+        }
+        rect(474,174,146,1,GOLD,145);
+        dfPanelWrap(474,187,146,9,remark(t),t->over ? GOLD : CREAM);
+        if (t->finished) foot(g,"A   Again!          B   Stop");
+        else if (t->fall || t->turn!=YOURS) foot(g,"B   Stop");
+        else foot(g,"A   Drop it          B   Stop");
+        return;
+    }
+#endif
     panel(412, 74, 212, 350);
     for (int k = 0; k < 2; k++) {
         apple(442, 108 + 42 * k, 14, k ? THEIRS : YOURS);
@@ -277,6 +312,12 @@ void gamesPanel(const Game *g) {
 void swatchPanel(const Game *g) {
     static const char *const words[SNUG_CHOICES] = {"The door at the front of the cottage. You can see it from the bell.", "It's on the very top of the tower, where only birds and dragons look.", "All the way round the Snug.",
                                                     "The curtains, the lamps and the rug. They like to match.", "Both of the armchairs by the fire."};
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfSwatchBook(g,words[g->row]);
+        return;
+    }
+#endif
     panel(16, 226, 608, 200);
     for (int k = 0; k < SNUG_CHOICES; k++) {
         int y = 236 + 28 * k, now = snugColor(&g->p, k);

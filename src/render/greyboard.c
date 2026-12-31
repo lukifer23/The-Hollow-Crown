@@ -92,7 +92,7 @@ static void drill(const Game *g) {
                                  "R   Learn Growing first"};
         for (int i = 0; i < 3; i++) {
             bool ready = handLearned(g->p.school, i);
-            label(32, 214 + i * 36, 0, ready ? TEAL : MUTED, "%s", ready ? hands[i] : lessons[i]);
+            label(32, 214 + i * 36, 0, ready ? TEAL : MUTED, "%s", (ready ? hands[i] : lessons[i])+(TOUCH_UI ? 4 : 0));
         }
         paragraph(g->p.bellows & PASS_FREE ? "Practice only. You keep the road either way."
                                            : "You can leave and mend the screens instead.",
@@ -107,7 +107,7 @@ static void shutterWatch(const Game *g) {
     panel(12, 8, 616, 48);
     label(31, 19, 0, h->stun ? RUST : CREAM, "Hearts   %d", h->lives);
     label(-333, 19, 0, GOLD, "Shutters   %d / 3", h->stage);
-    label(477, 19, 0, TEAL, "Start   Pause");
+    if (!TOUCH_UI) label(477, 19, 0, TEAL, "Start   Pause");
     panel(12, 379, 616, 90);
     const char *cue = packAdvice(g);
     if (h->draw)
@@ -117,6 +117,11 @@ static void shutterWatch(const Game *g) {
         cue = "Bark! The flame changed sides.";
     else if (!cue)
         cue = "L   Catch the low one      B   Dodge";
+    if (TOUCH_UI) {
+        touchDuel(g,h->draw && !strncmp(cue,"Hold",4) ? "Hold Bow until the chime." : cue,
+                  h->cool,g->p.weapon==STAFF ? 146 : 218,h->frost,h->glow,h->root);
+        return;
+    }
     label(-320, 390, 0, TEAL, "%s", cue);
     label(32, 427, 0, CREAM, g->p.weapon == BOW ? "Hold X   Bow" : "X   Strike");
     unsigned k = g->p.school;

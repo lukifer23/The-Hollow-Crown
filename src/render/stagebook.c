@@ -81,7 +81,9 @@ static void looking(const Game *g) {
         what = "Swim to the cross and match its depth";
     if (what) {
         panel(71, 367, 498, 45);
-        label(-320, 377, 0, GOLD, "%s", what);
+        if (TOUCH_UI && !strncmp(what,"A   ",4))
+            drawText(-320,377,0,GOLD,what+4,460);
+        else label(-320, 377, 0, GOLD, "%s", what);
     }
     keys(TOUCH_UI ? "Hold L1   Rise    Hold R1   Sink    Hold L2   Swift    Y   Find    A   Use    B   Surface" :
                     "L1   Rise    R1   Sink    Y   Find    A   Use    B   Surface");
@@ -97,9 +99,9 @@ static void thread(const GreenWater *u) {
             rect(x - 57, 269, 112, 85, SELECTED, 255);
         int f = lacingTurn(i) == LEFT ? -1 : 1;
         if (n == i) {
-            touchCell(x-57,269,57,85,TOUCH_ACTION,0,LEFT);
+            touchCell(x-64,269,64,85,TOUCH_ACTION,0,LEFT);
             touchName("Thread from the left");
-            touchCell(x,269,57,85,TOUCH_ACTION,0,RIGHT);
+            touchCell(x,269,64,85,TOUCH_ACTION,0,RIGHT);
             touchName("Thread from the right");
         }
         for (int k = 0; k < 7; k++) {
@@ -110,6 +112,15 @@ static void thread(const GreenWater *u) {
             rect(x - 49, 307, 98, 6, CREAM, 255);
             label(-x, 270, 0, CREAM, "In");
         }
+    }
+    if (TOUCH_UI) {
+        drawText(-320,370,0,GOLD,n==4 ? "All four eyes threaded." :
+                 u->message==2 ? "Stuck. Try the other side." :
+                 u->message==1 ? (lacingTurn(n)==LEFT ? "Start at the left." : "Start at the right.") :
+                 "Tap the wide end of the highlighted eye.",555);
+        keys(n==4 ? "A   Tie off the wire    X   Unthread    Y   Help    B   Put down" :
+                    "X   Unthread    Y   Help    B   Put down");
+        return;
     }
     label(-320, 370, 0, GOLD, "%s",
           n == 4            ? "A   Tie off the wire"

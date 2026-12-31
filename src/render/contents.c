@@ -1,5 +1,8 @@
 #include "conversations.h"
 #include "recap.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 #include "interface.h"
 
 // Reading the book is independent of the destination. Only X moves the needle.
@@ -392,7 +395,7 @@ void recapPanel(const Game *g) {
     if (g->storyNotes)
         label(-519, 33, 0, GOLD, "My notes");
     else
-        label(-519, 33, 0, MUTED, n > 1 ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
+        label(-519, 33, 0, MUTED, n > 1 && !TOUCH_UI ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
     rect(42, 72, 555, 1, GOLD, 90);
     rect(44, 92, 174, 198, GOLD, 192);
     rect(45, 93, 172, 196, INK, 255);
@@ -419,10 +422,8 @@ void recapPanel(const Game *g) {
 #if defined(__APPLE__)
     if (TOUCH_UI) {
         if (n > 1) {
-            touchCell(421, 19, 66, 47, TOUCH_ACTION, 0, LEFT);
-            touchName("Previous memory");
-            touchCell(553, 19, 62, 47, TOUCH_ACTION, 0, RIGHT);
-            touchName("Next memory");
+            dfArrowButton(400,10,61,LEFT,"Previous memory");
+            dfArrowButton(561,10,61,RIGHT,"Next memory");
         }
         label(-320,424,0,CREAM,"%sA   %s%s      B   Back",
               parts ? "Y   Next part      " : "", card.quest < 0 ? "Notes" : "Journal",

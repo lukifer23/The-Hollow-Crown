@@ -401,3 +401,14 @@ void touchContents(const Game *g,const char *kind,const char *result) {
     dfPanelDivider(width,392);
     boardActions(g,width,index,count,selected.done);
 }
+
+// A full-size target with a directional glyph and a spoken destination.
+void dfArrowButton(int x,int y,int side,int key,const char *title) {
+    int dx=(key==RIGHT || key==R)-(key==LEFT || key==L);
+    int dy=(key==DOWN)-(key==UP);
+    touchBox(x,y,side,side,16,0x7394a5,247);
+    touchBox(x+1,y+1,side-2,side-3,15,0x162e42,246);
+    directionArrow(x+side/2,y+side/2-1,dx,dy,CREAM);
+    touchCell(x,y,side,side,TOUCH_ACTION,0,key);
+    touchName(title);
+}

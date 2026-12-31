@@ -168,6 +168,13 @@ Back to map restores the original zoom and cursor.
 * When a fish bites, press the float and drag horizontally to steer.
   You can also drag the gold band. To use two hands, hold Reel and
   steer on the left. Release before choosing Return or Try again.
+* At the night glass, drag the plate to line up the points. Nudge it
+  with the arrows. Turn rotates it a quarter turn. Hint marks the goal.
+  Check the alignment, then tap Take the picture.
+* At the round table, tap a game, then start it. Tap a jigsaw piece and
+  its destination to swap them, two cards to turn a pair, or the column
+  where an apple should fall. In the color book, select the furnishing,
+  then tap a paint chip to try it.
 * On Paper Lock, tap an adjacent basin to sail. Tap the boat's own gold
   ring to turn its lift, or use Lift. A wrong move explains the gate or
   water level. Show next move gives a hint and Hide closes it.
@@ -223,6 +230,12 @@ income and costs. Details shows a statement. Tap Repairs for the inn
 and select a job to compare its price and supplies. Find this job or
 Find sale board sets a destination. A named payment button gives
 directions to whoever owes you money. Collect in person.
+
+At the inn, tap Ledger for the till and larder. Swipe through Work to
+reach the staff rows. Review the job, then choose coins or supplies for
+repairs. In Looks, use the arrows to change the sign, paint or keepsake.
+At Iris's wagon tap Stock for goods or Routes for a seat. Select a row,
+then review the price or journey. Cancel leaves your coins alone.
 
 At the cottage pantry or school cupboard, choose the direction at the
 top. Tap an item, then Move one or Move stack. The bars show both

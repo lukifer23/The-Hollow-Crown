@@ -1057,3 +1057,28 @@ Through the stroke and return to a glide, the largest tip and camera
 steps at 120 Hz were 0.3342 m and 0.1765 m. Each mount now reports
 the rider's waist and the actual outer spar joints. These are offline
 frame comparisons. The physical display cadence remains unmeasured.
+
+## 2026-12-31 — Inn, caravan and activities
+
+The High Metal run at 812 × 375, safe insets 50 / 0 / 50 / 21, passed
+`replay.sh --all` with the debug layer and `audit.py --strict`.
+It measured 176 journeys, 129,964 screens, 964,424 targets and 417,012
+action probes including 8,170 holds. No detected legends, overlaps
+between actions, bounds failures, covered prompts or failed holds.
+The separate reach check still found 19,716 appearances under 44 pt.
+The largest group came from the casebook.
+
+* Taps in the inn changed and restored all three decorations. Scrolling
+  reached the last hiring row without wrapping. The till and larder
+  remained on the same tab. Tests canceled, changed payment type and
+  paid the quoted prices at both counters, including a real stock purchase.
+* At the table, tests used 12 swaps, turned both the 12 and 20 card
+  layouts and dropped eight apples. They tried six colors on each
+  furnishing and restored the originals. All three night glass pictures
+  passed the misalignment, rotation, drag, nudge and print checks.
+* The cover capture run used 2034 × 1398, scale 3, insets 279 / 0 / 0 / 60
+  on the Metal host. It covered 3,327 screens on five journeys. It preceded
+  the extra tab probes. The compact run repeated them with those probes.
+* The 334 headless checks, host checks, documentation and action tests
+  passed. Release device signing succeeded. No physical performance result
+  is implied by the host measurements.

@@ -387,3 +387,15 @@ The race and Snaplock passes use the Mac Metal renderer at cover resolution.
 | [![Dragon and route controls](sim-duo-dragon-mail.jpg)](sim-duo-dragon-mail.jpg) | [![Selected lamp and gold links](sim-duo-linked-lamps.jpg)](sim-duo-linked-lamps.jpg) |
 | [![The other side of the first reply](sim-duo-first-delivery.jpg)](sim-duo-first-delivery.jpg) | [![The shuttle race](metal-weather-race.jpg)](metal-weather-race.jpg) |
 | [![Guarding a lamp from Snaplock](metal-flight-guard.jpg)](metal-flight-guard.jpg) | |
+
+## Shop counters and cottage activities
+
+The Metal replay runner drew these scenes at 2034 × 1398 with the Duo
+cover's leading safe inset. The images here are scaled to 1356 × 932.
+They show the real campaign state on the Mac host.
+
+| At work | After hours |
+|---|---|
+| [![Inn ledger and pantry](metal-inn-ledger.jpg)](metal-inn-ledger.jpg) | [![Room colors](metal-room-colors.jpg)](metal-room-colors.jpg) |
+| [![Caravan share](metal-caravan-ledger.jpg)](metal-caravan-ledger.jpg) | [![Night glass](metal-night-glass.jpg)](metal-night-glass.jpg) |
+| | [![Jigsaw](metal-jigsaw.jpg)](metal-jigsaw.jpg) |

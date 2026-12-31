@@ -38,6 +38,8 @@ void dfLesson(const Game *g,const char *name);
 void dfFinery(const Game *g,const char *const who[],const int marks[]);
 void dfFooterButton(int width,int index,int count,const char *text,int command);
 void dfMoney(const Game *g);
+void dfInnLedger(const Game *g);
+void dfCaravan(const Game *g);
 void dfPantry(const Game *g);
 void dfConversation(const Game *g);
 void dfAlbum(const Game *g);
@@ -52,6 +54,7 @@ bool dfLinkNumber(int *x,int *y);
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY);
 
 void directionArrow(int x,int y,int dx,int dy,Color tone);
+void dfArrowButton(int x,int y,int side,int key,const char *title);
 void dfWindPost(int post);
 void dfNightPlan(const Game *g);
 void dfNightLamps(const NightRun *n);
@@ -63,3 +66,7 @@ void dfTricks(const Game *g,int pet,const char *whose);
 void dfRoadPanel(const Game *g);
 void dfWaterLight(const Game *g);
 void dfBandPanel(const Game *g,const Color *rainbow);
+
+void dfSwatchBook(const Game *g,const char *words);
+void dfTableChoices(const Game *g,int rows,const int *icons,const char *const names[],
+                    const char *const how[],const char *words,int complete);

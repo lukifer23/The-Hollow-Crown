@@ -268,8 +268,7 @@ void touchLocation(int x, int y, enum TouchTarget target) {
 
 typedef struct { int button, width; bool hold; char name[192]; } Action;
 static struct {
-    int count, last;
-    int site;
+    int count, site;
     Action items[32];
 } toolbar;
 
@@ -314,7 +313,7 @@ static void drawActions(int x, int top, int h, Action *items, int n, bool footer
 // Measure the complete action set before laying out a shared bottom row.
 // Keep controls inside a specific card or beside artwork at their source.
 void touchBeginActions(void) {
-    toolbar.count = toolbar.last = 0;
+    toolbar.count = 0;
     toolbar.site = 0;
 }
 void touchStartPrompt(int baseline) { toolbar.site = baseline; }
@@ -363,7 +362,6 @@ static void actionLine(int x, int y, Action *items, int n) {
     if (((footer && x == -320) || (toolbar.site && y == toolbar.site) ||
          (appleDisplay.page==BOOK && y>300 && n==1 && items[0].button==Y)) &&
         toolbar.count+n <= COUNT(toolbar.items)) {
-        if (toolbar.last < y) toolbar.last = y;
         for (int i=0; i<n; i++) {
             int j = 0;
             while (j < toolbar.count && (toolbar.items[j].button != items[i].button ||
@@ -413,6 +411,49 @@ static void nearbyPlaces(void) {
         label(-center,top+79+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
     } else label(-center,top+79+rows*pitch,0,MUTED,"Tap a place to see its map card.");
 }
+// Keep the same end stops when a changing status or hint changes the
+// preceding line. Only text space is flexible after the hit width has
+// been assigned to every button.
+static void actionBar(Action *items,int count) {
+    int height=(int)clamp(appleDisplay.minTap,48,62);
+    if (appleDisplay.page==BOOK && height<61) height=61;
+    const int gap=6, columns=(608+gap)/(height+gap);
+    int rows=(count+columns-1)/columns;
+    for (;rows>0;--rows) {
+        int n=(count+rows-1)/rows;
+        int width=rowWidth(items,n,true)-gap*(n-1);
+        int span=(int)fmin(608-(n-1)*gap,width);
+        int y=476-height-(rows-1)*(height+4);
+        int excess=width-height*n;
+        int x=320-(span+gap*(n-1))/2;
+        for (int i=0;i<n;++i) {
+            int available=span-height*(n-i);
+            int add=items[i].width-height;
+            int w=i==n-1 ? span : height+(available*add+excess/2)/excess;
+            touchChoiceButton(x,y,w,height,items[i].name,
+                              items[i].hold ? TOUCH_PRESS : TOUCH_ACTION,0,items[i].button);
+            x+=w+gap;
+            span-=w;
+            excess-=add;
+        }
+        items+=n;
+        count-=n;
+    }
+}
+
+void touchOrderBar(const char *accept,const char *other,bool enabled) {
+    int span=other ? 189 : 286;
+    touchButton(30,395,span,64,"Cancel",B);
+    if (other) touchButton(226,395,188,64,other,X);
+    int x=610-span;
+    if (enabled)
+        touchChoiceButton(x,395,span,64,accept,TOUCH_ORDER,1,A);
+    else {
+        touchBox(x,395,span,64,10,0x1a283a,246);
+        drawText(-x-span/2,415,0,MUTED,accept,span-16);
+    }
+}
+
 void touchFinishActions(void) {
     if (!TOUCH_UI) return;
     if (appleDisplay.nearby.count) {
@@ -426,26 +467,7 @@ void touchFinishActions(void) {
         touchBeginActions();
         return;
     }
-    Action *items = toolbar.items;
-    int n = toolbar.count;
-    int width = rowWidth(items,n,true);
-    int y = toolbar.last-9;
-    if (y > 432) y = 432;
-    if (appleDisplay.page==BOOK && width<=755) {
-        drawActions(-320,414,61,items,n,true);
-    } else if (width <= 755 || n < 3) {
-        drawActions(-320,y,42,items,n,true);
-    } else {
-        int split = 1, left = -6, best = width;
-        for (int i=1; i<n; i++) {
-            left += items[i-1].width+6;
-            int right = width-left-6;
-            int longer = left > right ? left : right;
-            if (longer < best) split = i, best = longer;
-        }
-        drawActions(-320,395,37,items,split,true);
-        drawActions(-320,437,37,items+split,n-split,true);
-    }
+    actionBar(toolbar.items,toolbar.count);
     touchBeginActions();
 }
 
@@ -460,19 +482,19 @@ void touchDuel(const Game *g, const char *hint, int recovery, int total, int fro
     char clean[192];
     touchWording(line,clean,sizeof clean);
     drawText(-320,386,0,TEAL,clean,565);
-    touchHoldButton(19,416,81,46,"Guard",L);
-    touchButton(105,416,81,46,"Dodge",B);
+    touchHoldButton(19,414,81,61,"Guard",L);
+    touchButton(105,414,81,61,"Dodge",B);
     const int keys[] = {A,Y,R};
     const char *const names[] = {"Frost","Glow","Grow"};
     int left[] = {frost,glow,vine};
     for (int i=0; i<3; ++i) if (handLearned(g->p.school,i)) {
         int x = 191+86*i;
-        touchButton(x,416,81,46,names[i],keys[i]);
+        touchButton(x,414,81,61,names[i],keys[i]);
         if (left[i]) rect(x,416,81,3,TEAL,255);
-        if (recovery && total) rect(x,459,(int)clamp(81.f*recovery/total,1,81),3,RUST,255);
+        if (recovery && total) rect(x,470,(int)clamp(81.f*recovery/total,1,81),3,RUST,255);
     }
-    touchButton(449,416,81,46,"Pause",START);
-    touchHoldButton(535,416,86,46,g->p.weapon == BOW ? "Bow" : "Attack",X);
+    touchButton(449,414,81,61,"Pause",START);
+    touchHoldButton(535,414,86,61,g->p.weapon == BOW ? "Bow" : "Attack",X);
 }
 
 // A prompt has a reserved double-space after the key. This preserves

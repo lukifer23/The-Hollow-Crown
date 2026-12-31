@@ -8,6 +8,7 @@
 #include "thicket.h"
 #if defined(__APPLE__)
 #include "DFSight.h"
+#include "DFPanels.h"
 #endif
 #define window tallWindow
 #define hangingSign shopSign
@@ -1144,7 +1145,8 @@ static void askFirst(const Game *g) {
             else
                 label(94, y + 1, 0, CREAM, "%d coins     /     You have %d", r->coins, p->gold);
         }
-        label(62, 308, 0, MUTED, "Coins, or something from your pack. X swaps.");
+        label(62, 308, 0, MUTED, TOUCH_UI ? "Choose how to pay before you mend it." :
+                                           "Coins, or something from your pack. X swaps.");
     } else {
         bool cook = !k->repair;
         yes = "Hire";
@@ -1156,6 +1158,10 @@ static void askFirst(const Game *g) {
     }
     if (why || g->notice)
         label(-320, 347, 0, RUST, "%s", g->notice ? g->msg : why);
+    if (TOUCH_UI) {
+        touchOrderBar(yes,k->review==INN_MEND ? (k->barter ? "Pay with coins" : "Use supplies") : NULL,!why);
+        return;
+    }
     for (int i = 0; i < 2; i++) {
         int x = 61 + 262 * i;
         rect(x, 388, 247, 40, i == k->agree ? SELECTED : 0x20324a, 255);
@@ -1164,6 +1170,12 @@ static void askFirst(const Game *g) {
     label(-320, 432, 0, MUTED, "Left / Right   Choose       B  Back");
 }
 void innPanel(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI && !g->lodge.review) {
+        dfInnLedger(g);
+        return;
+    }
+#endif
     const Save *p = &g->p;
     static const char *const tabs[INN_TABS] = {"Ledger", "Work", "Looks"};
     rect(0, 0, 640, 480, INK, 124);

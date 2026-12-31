@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // The winged seal matches the sign on the cart and its stops.
 static void seal(int x, int y) {
@@ -204,31 +207,33 @@ static void slip(const Game *g) {
         inks(344, g->msg);
     else if (problem)
         label(-320, 347, 0, RUST, "%s", problem);
-    else if (extra)
+    else if (extra && (!TOUCH_UI || (mode<LOAD_MEAL && mode!=HOMEWARD)))
         label(-320, 347, 0, TEAL, "%s", extra);
+    if (TOUCH_UI) {
+        touchOrderBar(yes,mode>=LOAD_MEAL ? "Other order" :
+                          mode==HOMEWARD && extra ? "Choose an order" : NULL,!problem);
+        return;
+    }
     for (int k = 0; k < 2; k++) {
         int x = 61 + 262 * k;
         rect(x, 388, 247, 40, k == g->deskBook.agree ? SELECTED : 0x20324a, 255);
-        if (TOUCH_UI) {
-            const char *name = k ? yes : "Cancel";
-            label(-x-123,396,0,k && problem ? MUTED : k == g->deskBook.agree ? GOLD : CREAM,"%s",name);
-            if (!k || !problem) {
-                touchCell(x,388,247,40,TOUCH_ORDER,k,A);
-                touchName(name);
-            }
-            continue;
-        }
         label(-x - 123, 396, 0,
               k && problem             ? MUTED
               : k == g->deskBook.agree ? GOLD
                                        : CREAM,
               "%s  %s", k == g->deskBook.agree ? "A" : " ", k ? yes : "Cancel");
     }
-    label(-320, TOUCH_UI ? 442 : 432, 0, MUTED, "%s",
+    label(-320, 432, 0, MUTED, "%s",
           mode >= LOAD_MEAL ? "Left / Right    X  Other order    B  Back"
                             : "Left / Right   Choose       B  Back");
 }
 void waybill(const Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI && !g->deskBook.review) {
+        dfCaravan(g);
+        return;
+    }
+#endif
     bookHead(g);
     if (g->deskBook.review)
         slip(g);

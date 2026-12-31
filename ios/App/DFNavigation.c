@@ -17,6 +17,9 @@ int dfNavContext(const Game *g) {
     int mode = 0;
     switch (g->page) {
     case PLAY: mode = g->cart.active + 2*g->line.active; break;
+    case INN_BOOK: mode = g->lodge.review + 16*g->lodge.tab; break;
+    case WAYBILL: mode = g->deskBook.review + 16*g->deskBook.tab; break;
+    case GREY_PAGE: mode = g->grey.mode; break;
     case TABLE_GAMES: mode = g->table.at + 32*!!g->table.finished; break;
     case CASE_PAGE: mode = g->file.mode + 64 * !!g->file.pause; break;
     case FIELD_GUIDE: mode = g->folioView; break;
@@ -168,6 +171,7 @@ void dfNavQueue(int index, double x, double y) {
 }
 
 void dfNavPoint(float x, float z) {
+    if (!isfinite(x) || !isfinite(z)) return;
     pending.pointing = true;
     pending.point = (Point){x,z};
 }
@@ -213,6 +217,14 @@ static unsigned scrollCommand(Game *g) {
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
     case FINERY_BOX: n = FINERY_COUNT; break;
+    case INN_BOOK:
+        if (g->lodge.review) return 0;
+        n=innRows(g->lodge.tab);
+        break;
+    case WAYBILL:
+        if (g->deskBook.review || g->deskBook.tab==ACCOUNTS) return 0;
+        n=RUNS;
+        break;
     case PANTRY:
         if (g->hamper.count) {
             if (g->hamper.confirm) return 0;
@@ -336,7 +348,8 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             return i ? DOWN : UP;
         return 0;
     case TOUCH_ROW:
-        if ((g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY) &&
+        if ((g->page==SHOP || g->page==SUPPLIES || g->page==PANTRY || g->page==MONEY ||
+             g->page==WAYBILL || g->page==INN_BOOK) &&
             g->row!=i) g->notice = 0;
         if (g->page==FINERY_BOX && g->row!=i) {
             g->box.sure = false;
@@ -401,7 +414,11 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_GATE: g->lock.door = i; break;
     case TOUCH_ROPE: g->ropes.rope = i; break;
     case TOUCH_SPY: g->spying = i; break;
-    case TOUCH_ORDER: g->deskBook.agree = i; break;
+    case TOUCH_ORDER:
+        if (g->page==WAYBILL && g->deskBook.review) g->deskBook.agree=i;
+        else if (g->page==INN_BOOK && g->lodge.review) g->lodge.agree=i;
+        else return 0;
+        break;
     case TOUCH_FLAG: atlasFlag(g,i); break;
     case TOUCH_PLACE_FILTER: {
         if (g->page!=MAP || g->desk.mode!=PLACE_LIST || (unsigned)i>=PLACE_FILTERS) return 0;
@@ -507,6 +524,18 @@ void dfNavApply(Game *g, Cmd *cmd) {
         pending.turn = 0;
     }
     if (pending.pointing) {
+        if (g->page==STAR_SCOPE && g->p.area!=HOME && !pending.tapped) {
+            int x=(int)roundf(clamp(pending.point.x,-PLATE_TRAVEL,PLATE_TRAVEL));
+            int y=(int)roundf(clamp(pending.point.z,-PLATE_TRAVEL,PLATE_TRAVEL));
+            const Scope *s=&g->scope;
+            unsigned move=(x<s->x ? LEFT : x>s->x ? RIGHT : 0) |
+                          (y<s->y ? UP : y>s->y ? DOWN : 0);
+            if (move) {
+                cmd->hit|=move;
+                cmd->held|=move;
+                return;
+            }
+        }
         if (g->page == MAP) atlasPoint(g, pending.point.x, pending.point.z);
         pending.pointing = false;
     }

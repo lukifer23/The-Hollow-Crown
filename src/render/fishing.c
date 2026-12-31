@@ -294,12 +294,30 @@ void fishingHud(Game *g) {
 
 #if defined(__APPLE__)
     if (TOUCH_UI && r->mode != LANDED && r->mode != SLIPPED) {
-        touchHoldButton(521,211,99,54,"Reel",A);
+        touchHoldButton(519,200,103,68,"Reel",A);
         touchCell(132,89,376,228,TOUCH_PRESS,REEL_FLOAT,A);
         touchName("Hook and drag the float");
         if (r->mode == REEL) {
-            touchCell(83,368,474,42,TOUCH_PRESS,REEL_BAND,A);
+            // The fish still travels +/-188 units from the paper centre.
+            // Give its whole track to the finger, away from Release.
+            panel(16,303,608,171);
+            drawText(-320,311,0,CREAM,"Drag to keep the fish in the gold band",550);
+            int w=reelWidth(g)*188, x=320+188*r->cursor;
+            touchBox(45,342,550,58,14,0x203a51,255);
+            rect(64,368,512,5,0x56728c,255);
+            touchBox(x-w,346,2*w,49,9,GOLD,240);
+            icon(298+188*r->trout,348,44,I_FISH,r->aligned ? INK : TEAL);
+            touchCell(45,339,550,64,TOUCH_PRESS,REEL_BAND,A);
             touchName("Drag the gold band");
+            label(49,412,0,CREAM,"Catch   %d%%",100*r->progress/260);
+            touchBox(47,442,362,12,5,0x3f4458,255);
+            if (r->progress>0) rect(47,442,362*r->progress/260,12,TEAL,255);
+            touchButton(439,406,163,62,"Release",B);
+            if (g->opt.mode>0) {
+                int limit=g->opt.mode==1 ? 1440 : 900;
+                rect(20,303,(limit-r->time)*600/limit,4,RUST,255);
+            }
+            return;
         }
     }
 #endif
@@ -321,6 +339,21 @@ void fishingHud(Game *g) {
         }
     } else if (r->mode == LANDED && r->kind >= OLD_FISH) {
         const Fish *f = fishes + r->kind;
+        if (TOUCH_UI) {
+            panel(29,267,582,206);
+            label(-320,278,1,GOLD,"%s     %d cm",f->name,r->size);
+            drawText(-320,319,0,CREAM,f->landed,550);
+            drawText(-320,347,0,r->fresh ? GOLD : MUTED,
+                     r->fresh ? "A new one! It's gone to live in your tank." :
+                     r->record ? "The longest yet! Back it goes." : "You've met. Back it goes.",550);
+            if (g->p.fishPay)
+                label(-320,376,0,TEAL,"Fathom holds %u coin%s",g->p.fishPay,g->p.fishPay==1 ? "" : "s");
+            else if (r->fresh)
+                label(-320,376,0,TEAL,"%d of %d in the book    /    +%d coins",
+                      fishKnown(&g->p),FISH_KINDS,fishPrize(r->kind));
+            touchButton(194,404,252,62,"Return",A);
+            return;
+        }
         panel(46, 315, 548, 149);
         label(-320, 328, 1, GOLD, "%s     %d cm", f->name, r->size);
         label(-320, 368, 0, CREAM, "%s", f->landed);
@@ -342,17 +375,26 @@ void fishingHud(Game *g) {
                                         : "Ask Pollard what goes in the pot."
               : r->record ? "A new record! Vico buys trout. Try People."
                         : "Try cooking with honey at the inn.");
-        label(-320, 420, 0, TEAL, "Packed and saved       A   Return");
+        if (TOUCH_UI) {
+            drawText(82,424,0,TEAL,"Packed and saved",273);
+            touchButton(364,402,202,62,"Return",A);
+        } else label(-320, 420, 0, TEAL, "Packed and saved       A   Return");
     } else if (r->mode == SLIPPED) {
-        panel(55, 353, 530, 97);
+        if (TOUCH_UI) panel(37,340,566,136);
+        else panel(55, 353, 530, 97);
         label(-320, 366, 0, GOLD, "%s", river && r->kind == A_TROUT ? "The trout slipped away." : river ? "Off it went. What WAS that?" : bank->miss);
         label(-320, 403, 0, CREAM, "A    Try again          B    Leave");
     } else {
         bool strike = r->mode == BITE;
-        panel(55, 353, 530, 97);
+        if (TOUCH_UI) panel(37,340,566,136);
+        else panel(55, 353, 530, 97);
         label(-320, 362, 1, strike ? GOLD : CREAM, "%s",
               strike ? (TOUCH_UI ? "Tap the float or Reel!" : "A  /  E    Hook the fish!") : river || far ? "Wait for the splash..." : r->water == QUAY_WATER ? "Quiet now..." : "Something long down there...");
-        label(-320,408,0,MUTED,"%s",river && !strike && weatherAt(&g->p).rain>.4f ?
+        if (TOUCH_UI) {
+            bool rain=river && !strike && weatherAt(&g->p).rain>.4f;
+            if (rain) drawText(59,431,0,TEAL,"Trout bite sooner in rain",301);
+            touchButton(rain ? 372 : 213,408,214,62,"Put rod away",B);
+        } else label(-320,408,0,MUTED,"%s",river && !strike && weatherAt(&g->p).rain>.4f ?
               "Trout bite sooner in rain      B   Put rod away" : "B   Put rod away");
         if (strike) {
             int duration = biteTime(g->opt.mode);

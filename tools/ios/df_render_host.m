@@ -946,8 +946,266 @@ static bool steerRace(Game *play) {
     return true;
 }
 
+static bool checkedSlide[SIGHT_COUNT];
+static bool printByTouch(Game *play) {
+    dfNavCancel();
+    const int which=play->scope.image;
+    const Slide *slide=slides+which;
+    const Scope *s=&play->scope;
+    unsigned evidence=play->p.printer;
+    if (!renderTurn(play) || !activityControls("night glass")) return false;
+    if (!s->help && (!puzzleTap(play,TOUCH_ACTION,0,A) || play->page!=STAR_SCOPE ||
+                     play->p.printer!=evidence || !s->mistakes)) return false;
+    if (!s->help && (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,Y) || !s->help))
+        return false;
+    for (int turns=0;s->turn!=slide->turn;turns++) {
+        if (turns>=3 || !renderTurn(play) || !activityControls("glass hint") ||
+            !puzzleTap(play,TOUCH_ACTION,0,X)) return false;
+    }
+    // Freeze the same starting coordinates as UIKit. Send one diagonal
+    // swipe, finishing one column short. Complete it with one arrow tap.
+    DFTouchLayout start=dfHostLayout();
+    int sign=slide->x>0 ? 1 : -1, goal=slide->x-sign;
+    if (start.plateStep<=0 || start.plateX!=s->x || start.plateY!=s->y) return false;
+    dfHostSlide(start.plateX,start.plateY,start.plateStep,(goal-s->x)*start.plateStep,
+                (slide->y-s->y)*start.plateStep);
+    for (int j=0;j<PLATE_TRAVEL*2+1;++j) {
+        Cmd c={0};
+        dfNavApply(play,&c);
+        if (c.hit & ~(LEFT|RIGHT|UP|DOWN)) return false;
+        step(play,c);
+    }
+    if (s->x!=goal || s->y!=slide->y || !renderTurn(play) || !activityControls("slide") ||
+        !puzzleTap(play,TOUCH_ACTION,0,sign>0 ? RIGHT : LEFT) || !alignedSlide(s) ||
+        !renderTurn(play) || !activityControls("print") || !puzzleTap(play,TOUCH_ACTION,0,A) ||
+        play->page!=TALK || play->dialog!=WATER_SIGHT+which || !(play->p.printer&(TIDE_PRINT<<which)))
+        return false;
+    printf("PASS night glass %d, retry, turn, diagonal drag, final nudge and print\n",which);
+    dfNavCancel();
+    return true;
+}
+
+static bool innTouch[4], freightTouch[LOAD_TOOLS+1];
+static bool confirmByTouch(const Game *g,Game *play,bool inn,int review) {
+    *play=*g;
+    int gold=g->p.gold;
+    dfNavCancel();
+    if (!puzzleTap(play,TOUCH_ACTION,0,B) || play->p.gold!=gold ||
+        play->p.inn!=g->p.inn || play->p.partnership!=g->p.partnership) return false;
+    *play=*g;
+    if (inn && review==INN_MEND) {
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X) ||
+            play->lodge.barter==g->lodge.barter || play->p.gold!=gold ||
+            !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X) ||
+            play->lodge.barter!=g->lodge.barter) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ORDER,1,A) || !valid(&play->p)) return false;
+    if (inn) {
+        int id=g->lodge.repair;
+        if (review==INN_BUY && (!(play->p.inn&OWN_INN) || play->p.gold!=gold-INN_PRICE)) return false;
+        if (review==INN_MEND && (!(play->p.inn&(MENDED<<id)) ||
+            play->p.gold!=gold-(g->lodge.barter ? 0 : repairs[id].coins))) return false;
+        if (review==INN_HIRE && !(play->p.inn&(id ? HIRED_FIG : HIRED_BRAM))) return false;
+    } else {
+        int row=g->row;
+        if (review==BACK_RUN && (play->p.partnership!=g->p.partnership+1 ||
+            play->p.gold!=gold-runs[g->p.partnership].cost)) return false;
+        if (review==BUY_GOODS && (play->p.gold!=gold-unitCost(&g->p,row) ||
+            stock(&play->p,runs[row].offer.item)<=stock(&g->p,runs[row].offer.item))) return false;
+        if (review>=LOAD_MEAL && delivered(&play->p,row)!=(review==LOAD_MEAL ? 1 : 2)) return false;
+    }
+    printf("PASS touch cancel and confirm, %s review %d, gold %d to %d\n",
+           inn ? "inn" : "caravan",review,gold,play->p.gold);
+    dfNavCancel();
+    return true;
+}
+
+static bool checkedTable, checkedSwatches;
+static bool panelTap(Game *g,enum TouchTarget kind,int value,int key) {
+    return renderTurn(g) && activityControls("panel") && puzzleTap(g,kind,value,key);
+}
+
+static bool playAtTable(Game *g) {
+    dfNavCancel();
+    TableTop *t=&g->table;
+    int swaps=0;
+    for (int mode=0;mode<MENU_LINES;++mode) {
+        if (t->at!=TABLE_MENU || !panelTap(g,TOUCH_ROW,mode,0) || g->row!=mode ||
+            !panelTap(g,TOUCH_ACTION,0,A)) return false;
+        if (mode==MENU_JIGSAW) {
+            int picture=0;
+            while (picture<JIGSAWS && !jigsawKnown(&g->p,picture)) ++picture;
+            if (t->at!=TABLE_PICTURES || !panelTap(g,TOUCH_ROW,picture,0) ||
+                !panelTap(g,TOUCH_ACTION,0,A) || t->at!=TABLE_JIGSAW) return false;
+            for (int i=0;i<JIGSAW_PIECES;++i) if (t->order[i]!=i) {
+                int target=t->order[i];
+                if (!panelTap(g,TOUCH_PIECE,i,A) || t->held!=i ||
+                    !panelTap(g,TOUCH_PIECE,target,A) || t->order[target]!=target ||
+                    ++swaps>JIGSAW_PIECES) return false;
+                --i;
+            }
+            if (!t->finished || !panelTap(g,TOUCH_ACTION,0,B) || t->at!=TABLE_PICTURES) return false;
+        } else if (mode==MENU_APPLES) {
+            if (t->at!=TABLE_PLAYERS || !panelTap(g,TOUCH_ROW,PIP_PLAYS,0) ||
+                !panelTap(g,TOUCH_ACTION,0,A) || t->at!=TABLE_APPLES || t->rival!=PIP_PLAYS) return false;
+            int turns=0;
+            for (int tick=0;tick<4000 && !t->finished;++tick) {
+                if (t->turn==THEIRS || t->fall) { step(g,(Cmd){0}); continue; }
+                int col=turns++%APPLES_WIDE;
+                for (int j=0;j<APPLES_WIDE && t->crate[col+APPLES_WIDE*(APPLES_HIGH-1)];++j)
+                    col=(col+1)%APPLES_WIDE;
+                if (!panelTap(g,TOUCH_COLUMN,col,A) || t->landed%APPLES_WIDE!=col || !t->fall)
+                    return false;
+            }
+            if (!t->finished || !t->over || !panelTap(g,TOUCH_ACTION,0,B) ||
+                t->at!=TABLE_PLAYERS) return false;
+        } else {
+            if (t->at!=TABLE_PAIRS || t->cards!=(mode==MENU_PAIRS ? FEW_CARDS : MANY_CARDS))
+                return false;
+            for (int i=0;i<t->cards;++i) if (!t->faceUp[i]) {
+                int pair=i+1;
+                while (pair<t->cards && t->card[pair]!=t->card[i]) ++pair;
+                if (pair==t->cards || !panelTap(g,TOUCH_PIECE,i,A) || t->first!=i ||
+                    !panelTap(g,TOUCH_PIECE,pair,A) || !t->faceUp[i] || !t->faceUp[pair])
+                    return false;
+            }
+            if (!t->finished || t->found!=t->cards) return false;
+        }
+        if (!panelTap(g,TOUCH_ACTION,0,B) || t->at!=TABLE_MENU || !valid(&g->p)) return false;
+    }
+    printf("PASS round table, %d swaps, 12 and 20 cards, %d apple drops\n",swaps,t->line);
+    return panelTap(g,TOUCH_ACTION,0,B) && g->page==PLAY;
+}
+
+static bool colorRoom(Game *g) {
+    dfNavCancel();
+    for (int k=0;k<SNUG_CHOICES;++k) {
+        if (!panelTap(g,TOUCH_ROW,k,0) || g->row!=k) return false;
+        int old=snugColor(&g->p,k);
+        int offsets[]={3,1,5,2,4,0};
+        for (int j=0;j<SNUG_COLORS;++j) {
+            int c=(old+offsets[j])%SNUG_COLORS;
+            // Changing a color is still a sequence of legal adjustments.
+            if (!renderTurn(g) || !activityControls("color book")) return false;
+            dfNavCancel();
+            bool found=false;
+            for (int i=0;i<appleDisplay.count;++i) {
+                TouchRegion *r=&appleDisplay.regions[i];
+                if (r->target!=TOUCH_SWATCH || r->value!=k*SNUG_COLORS+c) continue;
+                DFMenuItem item;
+                found=dfHostMenuItem(i,&item) && dfHostTap(item.x+.5*item.w,item.y+.5*item.h);
+                break;
+            }
+            if (!found) return false;
+            for (int i=0;i<3;++i) {
+                Cmd cmd={0};
+                dfNavApply(g,&cmd);
+                if (cmd.hit&~(LEFT|RIGHT)) return false;
+                step(g,cmd);
+            }
+            if (snugColor(&g->p,k)!=c || !valid(&g->p)) return false;
+        }
+    }
+    puts("PASS room colors, six swatches per furnishing and five original colors restored");
+    return panelTap(g,TOUCH_ACTION,0,B) && g->page==PLAY;
+}
+
+static bool innTabs, caravanTabs;
+static bool readInnLedger(Game *play) {
+    const unsigned inn=play->p.inn;
+    const int gold=play->p.gold;
+    dfNavCancel();
+    for (int i=0;i<3;++i) {
+        if (!panelTap(play,TOUCH_ROW,i,RIGHT) || play->row!=i ||
+            (i<2 && play->p.inn==inn) || !panelTap(play,TOUCH_ROW,i,LEFT) ||
+            play->p.inn!=inn) return false;
+    }
+    if (!panelTap(play,TOUCH_ACTION,0,L) || play->lodge.tab!=INN_WORK || play->row) return false;
+    // A long swipe stops at the end instead of wrapping to the top.
+    dfNavScroll(0,10);
+    for (int i=0;i<10;++i) {
+        Cmd cmd={0};
+        dfNavApply(play,&cmd);
+        step(play,cmd);
+    }
+    if (play->row!=REPAIRS+1 || !panelTap(play,TOUCH_ROW,REPAIRS,0) || play->row!=REPAIRS ||
+        !panelTap(play,TOUCH_ACTION,0,L) || play->lodge.tab!=INN_ACCOUNT || play->row ||
+        !panelTap(play,TOUCH_ROW,LARDER_GOODS,0) || play->row!=LARDER_GOODS ||
+        !panelTap(play,TOUCH_ROW,0,0) || play->row || !panelTap(play,TOUCH_ACTION,0,L) ||
+        play->lodge.tab!=INN_LOOKS || !panelTap(play,TOUCH_ACTION,0,R) ||
+        play->lodge.tab!=INN_ACCOUNT || !panelTap(play,TOUCH_ACTION,0,B) || play->page!=PLAY ||
+        play->p.gold!=gold || play->p.inn!=inn || !valid(&play->p)) return false;
+    printf("PASS inn tabs, three reversible decorations, bounded hiring scroll, larder and till\n");
+    return true;
+}
+static bool readCaravanLedger(Game *play) {
+    static Game order;
+    dfNavCancel();
+    if (!panelTap(play,TOUCH_ACTION,0,L) || play->deskBook.tab!=COACHES ||
+        !panelTap(play,TOUCH_ROW,RUNS-1,0) || play->row!=RUNS-1 ||
+        !panelTap(play,TOUCH_ROW,0,0) || play->row ||
+        !panelTap(play,TOUCH_ACTION,0,R) || play->deskBook.tab!=ACCOUNTS ||
+        !panelTap(play,TOUCH_ACTION,0,R) || play->deskBook.tab!=STOCKROOM ||
+        !panelTap(play,TOUCH_ROW,0,0) || play->row || !panelTap(play,TOUCH_ACTION,0,A) ||
+        play->deskBook.review!=BUY_GOODS || !renderTurn(play) || !activityControls("price") ||
+        !confirmByTouch(play,&order,false,BUY_GOODS)) return false;
+    printf("PASS caravan tabs, select the last route, buy one good at the quoted price\n");
+    return true;
+}
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==TABLE_GAMES) {
+        if (!activityControls("round table")) return false;
+        if (!checkedTable && g->table.at==TABLE_MENU && jigsawsKnown(&g->p)) {
+            play=*g;
+            checkedTable=playAtTable(&play);
+            return checkedTable;
+        }
+    }
+    if (g->page==SWATCHES) {
+        if (!activityControls("room colors")) return false;
+        if (!checkedSwatches) {
+            play=*g;
+            checkedSwatches=colorRoom(&play);
+            return checkedSwatches;
+        }
+    }
+    if (g->page==STAR_SCOPE) {
+        if (!activityControls("night glass")) return false;
+        int n=g->scope.image;
+        if (g->p.area!=HOME && !checkedSlide[n] && !g->scope.mistakes &&
+            !g->scope.x && !g->scope.y && !g->scope.turn && !alignedSlide(&g->scope)) {
+            play=*g;
+            checkedSlide[n]=printByTouch(&play);
+            return checkedSlide[n];
+        }
+    }
+    if (g->page==INN_BOOK && !g->lodge.review) {
+        if (!activityControls("inn desk")) return false;
+        if (!innTabs && g->lodge.tab==INN_LOOKS) {
+            play=*g;
+            return innTabs=readInnLedger(&play);
+        }
+    }
+    if (g->page==WAYBILL && !g->deskBook.review) {
+        if (!activityControls("caravan desk")) return false;
+        if (!caravanTabs && g->deskBook.tab==ACCOUNTS && !g->row && !freightProblem(g,BUY_GOODS)) {
+            play=*g;
+            return caravanTabs=readCaravanLedger(&play);
+        }
+    }
+    if (g->page==INN_BOOK && g->lodge.review) {
+        int review=g->lodge.review;
+        if (!activityControls("inn review")) return false;
+        if (!innTouch[review] && !innProblem(g,review))
+            return innTouch[review]=confirmByTouch(g,&play,true,review);
+    }
+    if (g->page==WAYBILL && g->deskBook.review) {
+        int review=g->deskBook.review;
+        if (!activityControls("caravan review")) return false;
+        if (review!=OUTBOUND && review!=HOMEWARD && !freightTouch[review] && !freightProblem(g,review))
+            return freightTouch[review]=confirmByTouch(g,&play,false,review);
+    }
     if (g->page==ROUND_PAGE) {
         const NightRun *n=&g->winds.night;
         if ((n->stage!=NIGHT_PERCH || n->help) && !activityControls("flight")) return false;
@@ -1593,6 +1851,10 @@ static int journey(char **args) {
 // A green full sweep also means the pilots actually visited the screens
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
+    if (!innTabs || !caravanTabs || !checkedTable || !checkedSwatches ||
+        !freightTouch[BACK_RUN] || !freightTouch[LOAD_MEAL] || !freightTouch[LOAD_TOOLS]) return false;
+    for (int i=INN_BUY;i<=INN_HIRE;++i) if (!innTouch[i]) return false;
+    for (int i=0;i<3;++i) if (!checkedSlide[i]) return false;
     for (int i=0;i<TUNE_KINDS;++i) if (!checkedSong[i]) return false;
     if (!checkedSteering || !checkedMail || !checkedThunder) return false;
     if (!checkedKeys || !readWall || !checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||

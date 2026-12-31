@@ -4,11 +4,7 @@
 // Flight controls share the pilot's grip. Keep their columns below
 // the clocks, landmarks and storm warnings even while racing.
 static void skyArrow(int x,int y,int key,const char *name) {
-    touchBox(x,y,60,60,17,0x7394a5,247);
-    touchBox(x+1,y+1,58,57,16,0x162e42,246);
-    directionArrow(x+30,y+29,key==RIGHT || key==R ? 1 : -1,0,CREAM);
-    touchCell(x,y,60,60,TOUCH_ACTION,0,key);
-    touchName(name);
+    dfArrowButton(x,y,60,key,name);
 }
 static void flightMeter(int x,int y,int w,int value,int total) {
     if (value<=0) return;

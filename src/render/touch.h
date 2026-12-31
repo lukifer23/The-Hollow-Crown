@@ -13,7 +13,7 @@ enum TouchTarget {
     TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE, TOUCH_BEATS
 };
 #if defined(__APPLE__)
-enum { REEL_FLOAT = 1, REEL_BAND = 2 };
+enum { REEL_FLOAT = 1, REEL_BAND = 2, DF_PLATE_STEP = 10 };
 static inline int touchLessonEnd(const Game *g) {
     int form = g->lesson.form==FORMS ? SWEEP_OUT : g->lesson.form;
     return (forms[form].duration + 33)*3 - 1;
@@ -138,6 +138,7 @@ static inline int touchNearbyRows(void) {
     int limit = appleDisplay.minTap ? 360/appleDisplay.minTap : NEARBY_ROWS;
     return limit>=NEARBY_ROWS ? NEARBY_ROWS : limit>=3 ? limit : 3;
 }
+void touchOrderBar(const char *accept,const char *other,bool enabled);
 void touchDuel(const Game *g, const char *hint, int recovery, int total, int frost, int glow, int vine);
 void touchMapCell(int x,int y,enum TouchTarget target,int row);
 void touchLocation(int x, int y, enum TouchTarget target);
@@ -188,6 +189,7 @@ void touchWording(const char *source, char *out, size_t capacity);
 #define touchRegion(...) ((void)0)
 #define touchName(...) ((void)0)
 #define touchList(row,count,rows,initial) (initial)
+#define touchOrderBar(...) ((void)0)
 #define touchDuel(...) ((void)0)
 #define touchMapCell(...) ((void)0)
 #define touchLocation(...) ((void)0)

@@ -498,3 +498,61 @@ void dfBandPanel(const Game *g,const Color *rainbow) {
     drawText(-(prev+next)/2,435,0,TEAL,text,available);
     touchButton(side,401,166,h,"Put it away",START);
 }
+
+// Keep most of the cottage visible. Each tab retains its own sample.
+// The lower row changes only the selected furnishing.
+void dfSwatchBook(const Game *g,const char *words) {
+    int w=touchWidth(), row=g->row, selected=snugColor(&g->p,row);
+    card(12,211,w-24,259);
+    int span=w-46;
+    for (int i=0;i<SNUG_CHOICES;++i) {
+        int x=26+i*span/SNUG_CHOICES, wide=span*(i+1)/SNUG_CHOICES-span*i/SNUG_CHOICES-6;
+        bool hot=row==i;
+        touchBox(x,222,wide,64,12,hot ? 0x19605d : 0x223850,255);
+        touchBox(x+8,229,wide-16,13,6,choiceInk(i,snugColor(&g->p,i)),255);
+        drawText(-x-wide/2,250,0,hot ? GOLD : CREAM,choiceNames[i],wide-9);
+        touchRegion(x,222,wide,64,i,0,0);
+        touchName(choiceNames[i]);
+    }
+    for (int i=0;i<SNUG_COLORS;++i) {
+        int x=26+i*span/SNUG_COLORS, wide=span*(i+1)/SNUG_COLORS-span*i/SNUG_COLORS-6;
+        bool hot=selected==i;
+        touchBox(x,298,wide,88,12,hot ? GOLD : 0x384861,255);
+        touchBox(x+3,301,wide-6,82,10,0x18243a,255);
+        touchBox(x+6,304,wide-12,46,8,choiceInk(row,i),255);
+        if (hot) {
+            touchBox(x+wide/2-16,311,32,32,16,INK,211);
+            icon(x+wide/2-11,316,22,I_CHECK,GOLD);
+        }
+        const char *name=choiceColors[row][i];
+        drawText(-x-wide/2,355,0,hot ? GOLD : CREAM,name,wide-10);
+        touchCell(x,298,wide,88,TOUCH_SWATCH,row*SNUG_COLORS+i,0);
+        touchName(name);
+    }
+    dfPanelWrap(30,401,w-237,2,words,TEAL);
+    touchButton(w-188,396,160,63,"Done",B);
+}
+
+void dfTableChoices(const Game *g,int rows,const int *icons,const char *const names[],
+                    const char *const how[],const char *words,int complete) {
+    int gap=rows==4 ? 77 : 93, top=rows==4 ? 86 : 99;
+    card(14,74,303,326);
+    card(326,74,300,326);
+    for (int i=0;i<rows;++i) {
+        int y=top+gap*i;
+        bool hot=g->row==i;
+        touchBox(24,y,283,gap-7,13,hot ? 0x19605d : 0x1e324a,255);
+        icon(36,y+(gap-39)/2,32,icons[i],hot ? GOLD : TEAL);
+        drawText(80,y+(how ? 14 : (gap-35)/2),1,hot ? GOLD : CREAM,names[i],181);
+        if (how) drawText(80,y+50,0,TEAL,how[i],180);
+        if (complete&(1<<i)) icon(271,y+(gap-29)/2,22,I_CHECK,TEAL);
+        touchRegion(24,y,283,gap-7,i,0,0);
+        touchName(names[i]);
+    }
+    int k=g->row;
+    icon(448,96,56,icons[k],TEAL);
+    drawText(-476,164,1,GOLD,names[k],266);
+    dfPanelWrap(349,214,257,7,words,CREAM);
+    touchButton(20,407,225,62,how ? "Back" : "Get up",B);
+    touchButton(252,407,368,62,how ? "Sit down" : "Play",A);
+}

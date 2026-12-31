@@ -1,5 +1,8 @@
 #include "interface.h"
 #include "room.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // Joined points copied from the children's punched ribbons. Five drawings
 // share one alphabet at the eyepiece, on the ceiling and on the cards.
@@ -166,6 +169,12 @@ static void cottageSky(const Game *g, float t) {
     for (int k = 0; k < 3; k++)
         dial(pivot, 176 - k * 9, 1.1f, 72, q->tone, 39);
     for (int j = -1; j <= 1; j += 2) {
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            dfArrowButton(288+235*j,185,64,j<0 ? LEFT : RIGHT,j<0 ? "Previous picture" : "Next picture");
+            continue;
+        }
+#endif
         Point h = {320 + j * 235, 217};
         dial(h, 27, 2, 24, GOLD, 200);
         Point r = {h.x + 6 * j, 217};
@@ -203,6 +212,9 @@ void printPanel(const Game *g) {
     bool ready = alignedSlide(s);
     Point c = {194, 211};
     const float pitch = 10;
+#if defined(__APPLE__)
+    _Static_assert(DF_PLATE_STEP==10,"Drag and optical spacing agree");
+#endif
     Frame goal = {{c.x + d->x * pitch, c.z + d->y * pitch}, 1.15f, 0};
     Frame f = {{c.x + s->x * pitch, c.z + s->y * pitch}, 1.15f, (4 + s->turn - d->turn) % 4};
     rect(0, 0, 640, 480, 0x151a34, 248);
@@ -231,7 +243,7 @@ void printPanel(const Game *g) {
     registerMarks(q, goal, false, ready);
     registerMarks(q, f, true, ready);
     label(-194, 3, 0, GOLD, "THE NIGHT GLASS");
-    label(-194, 396, 0, ready ? TEAL : CREAM, "%s",
+    if (!TOUCH_UI) label(-194, 396, 0, ready ? TEAL : CREAM, "%s",
           ready ? "A   Take the picture" : "D-pad   Slide     X   Turn");
     int x = 388;
     rect(x, 40, 237, 345, 0x1c2542, 253);
@@ -249,14 +261,28 @@ void printPanel(const Game *g) {
     } else if (s->help) {
         int dx = d->x - s->x, dy = d->y - s->y, r = (4 + d->turn - s->turn) % 4;
         label(402, 219, 0, GOLD, "Try this");
-        label(402, 257, 0, r ? TEAL : MUTED, "X   Turn     %d", r);
-        label(402, 291, 0, dx ? TEAL : MUTED, "%s    %d", dx < 0 ? "Left" : "Right",
+        label(402, 257, 0, r ? TEAL : MUTED, TOUCH_UI ? "Turns     %d" : "X   Turn     %d", r);
+        label(402, TOUCH_UI ? 283 : 291, 0, dx ? TEAL : MUTED, TOUCH_UI ? "%s %d" : "%s    %d", dx < 0 ? "Left" : "Right",
               dx < 0 ? -dx : dx);
-        label(402, 325, 0, dy ? TEAL : MUTED, "%s    %d", dy < 0 ? "Up" : "Down",
+        label(402, TOUCH_UI ? 309 : 325, 0, dy ? TEAL : MUTED, TOUCH_UI ? "%s %d" : "%s    %d", dy < 0 ? "Up" : "Down",
               dy < 0 ? -dy : dy);
     } else {
         icon(491, 196, 31, I_SPARK, GOLD);
         paragraph(d->clue, 401, 239, 212, q->tone);
+    }
+    if (TOUCH_UI) {
+#if defined(__APPLE__)
+        label(-509,8,0,MUTED,"%d   /   3   kept",picturesMade(&g->p));
+        const int keys[]={LEFT,UP,DOWN,RIGHT};
+        const char *const names[]={"Slide left","Slide up","Slide down","Slide right"};
+        for (int i=0;i<4;++i) dfArrowButton(374+i*64,348,60,keys[i],names[i]);
+#endif
+        if (!ready) drawText(-194,389,0,TEAL,"Drag to slide the glass",338);
+        touchButton(19,415,125,61,"Back",B);
+        touchButton(150,415,147,61,s->help ? "Hide hint" : "Hint",Y);
+        if (!ready) touchButton(303,415,126,61,"Turn",X);
+        touchButton(ready ? 303 : 435,415,ready ? 318 : 186,61,ready ? "Take the picture" : "Check",A);
+        return;
     }
     label(-509, 396, 0, MUTED, "%d   /   3   kept", picturesMade(&g->p));
     rect(0, 429, 640, 51, INK, 248);

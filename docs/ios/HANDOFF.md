@@ -146,6 +146,13 @@ then Repairs and The stable. Try the same screen on the `dinah` journey,
 which also shows owned repairs. `odyssey` covers both payment sources
 at Iris's basket. The return to Scout never depends on this later save.
 
+The `innkeys` and `merchant` replays exercise the inn and caravan in
+person. Try the last staff member after a long swipe. In Looks, check
+that each pair of arrows affects just that row. At the wagon, cancel a
+price and then pay it. Check the inventory and purse. `eveningin` covers
+the cottage games and paint book. `nightprint` covers dragging the plate
+and turning all three pictures. See the [cover gallery](gallery/README.md).
+
 ## Touch combat
 
 Leave Hillside cottage with Scout. Outside, drag up from Run, then sideways

@@ -44,6 +44,7 @@ typedef struct {
     // Full bounds for controls that can use the space beside a corner camera.
     double screenWidth, screenHeight;
     double atlasX, atlasZ, atlasScale, atlasRight, rowPitch;
+    double plateX, plateY, plateStep;
 } DFTouchLayout;
 DFTouchLayout dfHostLayout(void);
 // Named centers are in safe UIKit points. The view and the host checks
@@ -102,6 +103,7 @@ int dfHostReelStart(int hit, double x, double *cursor, double *span);
 void dfHostScroll(int horizontal, int steps);
 void dfHostZoom(int steps);
 void dfHostPoint(float x, float z);
+void dfHostSlide(double x,double y,double span,double dx,double dy);
 void dfHostTurn(double radians);
 void dfHostMap(void);
 void dfHostCancel(void);
