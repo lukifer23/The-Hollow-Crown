@@ -154,17 +154,10 @@
     {153, SOUTH_WALL, ROLLS, -5.25f, 0xd9a04a},
     {153, SOUTH_WALL, CAMP, 5.25f, 0xa84444},
     // The lower regulator
-    {154, EAST_WALL, SPEARS, -10.75f, 0xa84444},
-    {154, EAST_WALL, BARRICADE, -5.25f, 0xa84444},
+    {154, EAST_WALL, OLD_ARMS, -10.75f, 0xa84444},
     {154, WEST_WALL, OLD_WAITING, -10.75f, 0x466a9a},
-    {154, WEST_WALL, OLD_LARDER, -5.25f, 0xd9a04a},
-    {154, NORTH_WALL, DAMP, 7.75f, 0x3f8f8f},
     // The upper regulator
-    {155, EAST_WALL, OLD_ARMS, -10.75f, 0xa84444},
-    {155, EAST_WALL, BARRICADE, -5.25f, 0xa84444},
     {155, WEST_WALL, NARROW_BED, -10.75f, 0x466a9a},
-    {155, WEST_WALL, OLD_WAITING, -5.25f, 0xd9a04a},
-    {155, SOUTH_WALL, NAMES, -7.75f, 0x466a9a},
     // The House of Winter
     {156, EAST_WALL, OLD_ARMS, -13.75f, 0xa84444},
     {156, EAST_WALL, NAMES, 5.25f, 0xd9a04a},
