@@ -67,13 +67,21 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
+On the Duo cover, **Gear sits above Attack**. With the default left
+stick, slide left from Gear for Sword, right for Bow or up for Staff.
+The Bell maul appears above Sword once earned. Swap sides
+and the horizontal directions reverse. A short screen fits the weapons
+in one row. Guide, Map and Book share the movement side. Pause stays
+at the outer corner above the actions. A custom arrangement keeps its
+saved positions. Use Reset and Done to try the current defaults.
+
 To switch in one gesture, **drag from Gear to a weapon and lift**. You
 can also tap Gear, then tap Sword, Bow or Staff. The Bell maul appears
 after you earn it. The selected weapon has a check mark and a gold
 border. The weapons stay in their own positions as you switch. Lifting
 in empty space leaves Gear open without changing your weapon. Tap Hide
 to close it. These gestures work while steering with your other thumb.
-[See both weapon sets](gallery/README.md#choosing-a-weapon).
+[See both grips](gallery/README.md#changing-weapons-while-steering).
 
 To cancel a drawn arrow while moving, leave your steering thumb on the
 stick. Slide your aiming thumb onto Dodge. **Lift to roll** spends the

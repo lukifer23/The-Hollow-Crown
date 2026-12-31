@@ -1,5 +1,6 @@
 #include "DFPanels.h"
 #include "DFTouchInput.h"
+#include "textflow.h"
 #include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "warning.h"
@@ -317,6 +318,49 @@ void dfGustWarning(const char *message,Color tint,int ticks,int duration) {
     messageReadout(b,message,NULL);
 }
 
+// Measure whole words on both lines. A place name and its direction
+// have an authored divider. Prefer that break over a stranded last word.
+typedef struct {
+    char first[256];
+    const char *second;
+    int width;
+} NoticeLines;
+
+static NoticeLines breakNotice(const char *text,int width,int room) {
+    NoticeLines lines={0};
+    int left=0, best=INT_MAX, end=0;
+    if (strlen(text)>=sizeof lines.first || strchr(text,'\n')) return lines;
+    for (int i=0;text[i];) {
+        if (text[i]!=' ') {
+            left+=advance((unsigned char)text[i++],0);
+            continue;
+        }
+        int j=i;
+        while (text[j]==' ') j++;
+        bool divider=j-i>=2 && text[j]=='/' && text[j+1]==' ';
+        if (divider) {
+            j++;
+            while (text[j]==' ') j++;
+        }
+        int before=left;
+        for (int k=i;k<j;k++) left+=advance((unsigned char)text[k],0);
+        int right=width-left;
+        if (before && right) {
+            int span=before>right ? before : right;
+            int score=divider && span<=room ? 0 : span;
+            if (score<best) {
+                best=score;
+                end=i;
+                lines.second=text+j;
+                lines.width=span;
+            }
+        }
+        i=j;
+    }
+    if (end) memcpy(lines.first,text,end);
+    return lines;
+}
+
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY) {
     DFPlayOverlay *o=&appleDisplay.overlay;
     int lead=symbol<0 ? 13 : 42;
@@ -329,7 +373,6 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
     int height=two || wrap ? 51 : 34;
     DFPrompt b=compact ? (DFPrompt){o->header,54,(int)fmin(available,desired),height} :
                            messageSpace(desired,two ? 60 : 34,preferredY);
-    if (compact) o->header+=b.w+6;
     if (!compact && !two && width>1.08f*(b.w-lead-13)) {
         DFPrompt wide=messageSpace((width+1)/2+lead+51,60,preferredY);
         if (wide.w-lead-13>.65f*(b.w-lead-13)) {
@@ -338,6 +381,23 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
         }
     }
     if (!b.w) return;
+    NoticeLines lines={0};
+    bool nearSight=preferredY<150 && b.y+b.h>174 && b.y<295 && !two;
+    if (wrap || nearSight) {
+        lines=breakNotice(text,width,b.w-lead-13);
+        if (nearSight && lines.width) {
+            DFPrompt above=messageSpace(lines.width+lead+13,60,preferredY);
+            if (above.y+above.h<=174 && above.w-lead-13>=.8f*lines.width) {
+                b=above;
+                wrap=true;
+            }
+        }
+    }
+    if (compact) {
+        if (wrap && lines.width && lines.width+lead+13<b.w)
+            b.w=lines.width+lead+13;
+        o->header+=b.w+6;
+    }
     dfReserveMessage(b.x,b.y,b.w,b.h);
     messageReadout(b,text,detail);
     if (b.w<lead+80) lead=13;
@@ -345,7 +405,10 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
     if (lead>13) icon(b.x+9,b.y+(b.h-26)/2,26,symbol,tint);
     int x=b.x+lead,room=b.w-lead-13;
     int y=b.y+(b.h==51 ? 1 : 5);
-    if (wrap) dfPanelWrap(x,y,room,2,text,tint);
+    if (wrap && lines.width && lines.width<=room*1.25f) {
+        drawText(x,y,0,tint,lines.first,room);
+        drawText(x,y+25,0,tint,lines.second,room);
+    } else if (wrap) dfPanelWrap(x,y,room,2,text,tint);
     else {
         drawText(x,y,0,tint,text,room);
         if (two) drawText(x,y+25,0,tint==GOLD ? TEAL : CREAM,detail,room);

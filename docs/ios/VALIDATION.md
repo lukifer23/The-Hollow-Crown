@@ -1724,3 +1724,21 @@ Repeat in a new directory with `REVIEW_QUALITY=3` and `--quality 3`
 for Ultra. The [paired views](gallery/README.md#palace-walls-and-stained-glass)
 show the first approach. Also look down through the council ring
 and check the moving valves and the inscriptions after solving the nave.
+
+## Gear on the action side
+
+On the Duo cover simulator all 18 Release tests passed. Tapping and
+flicking worked in both grips. The Bell maul test opened the stone and
+read the clue. The stick reached 4.40 m/s walking and 7.30 m/s sprinting,
+then stopped on release. Sliding Draw to Dodge rolled in one simulation
+tick without firing. All five feedback checks passed. The audio queue
+advanced across 23 traces including seven resumptions.
+
+The host field check also equips weapons in motion. It keeps the stick
+extended and verifies that the player continues sprinting during a
+switch. The reach check covers 137,016 layouts and 2,320 additional
+cutout cases. It checks distance from Attack as well as target size.
+The compact High, Duo Ultra and mirrored Duo High route audits each
+covered 176 journeys, 129,964 screens, 417,553 action probes and 8,482
+hold and release tests. The new [cover examples](gallery/README.md#changing-weapons-while-steering)
+show the two arrangements. Physical thumb comfort still needs a play test.

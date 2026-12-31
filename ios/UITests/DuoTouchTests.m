@@ -98,6 +98,22 @@
         XCTAssertFalse(CGRectIntersectsRect(frame,guide),@"%@ obscures the objective",button.label);
     }
 }
+- (void)checkGearReach:(BOOL)rightStick {
+    CGRect gear=[self button:@"Hide"].frame;
+    CGRect attack=[self button:@"Attack"].frame;
+    CGFloat middle=CGRectGetMidX(self.game.frame);
+    XCTAssertEqual(CGRectGetMidX(gear)<middle,rightStick);
+    CGFloat reach=hypot(CGRectGetMidX(gear)-CGRectGetMidX(attack),CGRectGetMidY(gear)-CGRectGetMidY(attack));
+    XCTAssertLessThan(reach,3.5*[self button:@"Guard"].frame.size.width);
+    for (NSString *name in @[@"Sword",@"Bow",@"Staff",@"Maul"]) {
+        XCUIElement *button=self.game.buttons[[@"crown." stringByAppendingString:name]];
+        if (!button.exists && [name isEqual:@"Maul"]) continue;
+        CGRect target=button.frame;
+        XCTAssertEqual(CGRectGetMidX(target)<middle,rightStick,@"%@ crosses the stick",name);
+        XCTAssertLessThanOrEqual(hypot(CGRectGetMidX(target)-CGRectGetMidX(gear),
+                                       CGRectGetMidY(target)-CGRectGetMidY(gear)),2*(gear.size.width+7)+1);
+    }
+}
 - (void)verifyPanelWithChoices:(NSUInteger)expected {
     CGRect screen = self.game.frame;
     NSUInteger count = 0;
@@ -214,6 +230,7 @@
     // This traveler has no tracked objective. Check every control
     // against the status bars and the nearby rock in both states.
     [self checkPlayControlsWithObjective:NO];
+    [self checkGearReach:NO];
     [self verifySite:@"A rock that says COLD"];
     XCUIElement *maul=[self button:@"Maul"];
     XCTAssertTrue(maul.selected);
@@ -748,8 +765,17 @@
     [self checkPlayControls];
     [self verifySite:@"Hillside cottage"];
     XCTAssertGreaterThan(CGRectGetMidX([self button:@"Sword"].frame),CGRectGetMidX([self button:@"Bow"].frame));
+    [self checkGearReach:YES];
     [self capture:@"Right stick equipment"];
-    [self tap:@"Sword"];
+    CGRect sword=[self button:@"Sword"].frame;
+    [self tap:@"Staff"];
+    [self expectWeapon:@"Spark staff"];
+    XCUIElement *menu=[self button:@"Gear"];
+    CGRect origin=menu.frame;
+    XCUICoordinate *switcher=[menu coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *blade=[switcher coordinateWithOffset:
+        CGVectorMake(CGRectGetMidX(sword)-CGRectGetMidX(origin),CGRectGetMidY(sword)-CGRectGetMidY(origin))];
+    [switcher pressForDuration:.04 thenDragToCoordinate:blade withVelocity:660 thenHoldForDuration:0];
     [self expectWeapon:@"Sunsteel"];
     [self rollFromDraw:YES];
     XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
@@ -831,6 +857,7 @@
     [self button:@"Staff"];
     [self checkPlayControls];
     [self verifySite:@"Hillside cottage"];
+    [self checkGearReach:NO];
     [self capture:@"Field equipment"];
     [self button:@"Shoot"];
     [self button:@"Cast"];

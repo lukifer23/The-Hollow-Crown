@@ -141,6 +141,12 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 
 ## Interior checks
 
+Look up at the [palace walls and stained glass](gallery/README.md#palace-walls-and-stained-glass).
+Follow each panel to the edge of the vault or the court, then compare
+the well at noon and at night. Check the brass mullions and the stone
+around the window as the camera turns. Run the same path on High and
+Ultra. Compare the walls behind the upper landings on Low and Balanced.
+
 Compare the [lamp shadows](gallery/README.md#shadows-from-room-lights)
 in the Low Crypt, Hushwater and the Treasure Cellar on High. Walk
 sideways with your eye on the edge of the light. The fixed occluder
@@ -279,6 +285,11 @@ work both hoist positions and complete all three birthday activities.
 Run the touch reach audit with `--page CASE_PAGE --reach` to check them.
 
 ## Touch combat
+
+Start with the default grip. Keep the stick beyond the gold sprint
+threshold. Gear should be above Attack on the same side. On the cover
+drag up from Gear for Staff. Check for the same positions after
+resuming and mirror the horizontal slides with the other grip.
 
 Tap Gear. Scout should have Sword, Bow and Staff. Tap one to equip it,
 then drag from Gear to another to switch with one gesture. Check that

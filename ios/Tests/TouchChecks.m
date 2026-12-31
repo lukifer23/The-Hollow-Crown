@@ -1490,6 +1490,19 @@ static void verifyMeadow(void) {
     printf("PASS anchored meadow across %d pages and five upland areas, %d grasses, %d ferns, %d daisies and stable eviction\n",
            pages,all[DFGrass],all[DFFern],all[DFDaisy]);
 }
+static void gearReach(DFControlSpace space, DFControlPlan plan) {
+    const DFControlFrame *at=plan.controls;
+    double center=space.left+space.width*.5;
+    DFControlFrame gear=at[DFGear], attack=at[DFAttack];
+    assert((gear.x<center)==plan.movementRight);
+    assert(gear.y<attack.y);
+    assert(hypot(gear.x-attack.x,gear.y-attack.y)<3.5*at[DFRun].size);
+    for (int i=0;i<DFControlCount;i++) if (dfControlWeapon(i)) {
+        DFControlFrame b=at[i];
+        if (space.width>=568) assert((b.x<center)==plan.movementRight);
+        assert(hypot(gear.x-b.x,gear.y-b.y)<=2*(gear.size+7)+.001);
+    }
+}
 static void layoutChecks(void) {
     int plans = 0;
     // Previous profiles let people park any two controls where the new
@@ -1539,6 +1552,7 @@ static void layoutChecks(void) {
             assert(dfControlValid(space,&plan));
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==!grip);
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==grip);
+            gearReach(space,plan);
             assert(plan.promptWidth>=245);
             assert((plan.controls[DFRun].x<339)==grip && (plan.controls[DFGuard].x<339)==grip);
             double stick=plan.controls[DFJoystick].x,attack=plan.controls[DFAttack].x;
@@ -1566,6 +1580,7 @@ static void layoutChecks(void) {
                 fprintf(stderr,"Control placement rejected at %d x %d\n",w,h);
                 abort();
             }
+            gearReach(space,all);
             DFControlPlan collision=all;
             collision.controls[DFJump]=all.controls[DFDodge];
             assert(!dfControlValid(space,&collision));
@@ -2151,9 +2166,23 @@ static void gearInMotion(void) {
         assert(g->p.weapon==expected[i] && !g->attack && !g->dodge);
         assert(g->gait.speed>3.f && g->page==PLAY);
     }
+    assert(dist(g->p.x-x,g->p.z-z)>.35f);
+    // The same held steering contact may cross the sprint threshold
+    // while the action thumb is sliding across the equipment buttons.
+    dfTouchSetHeld(DF_BIT_SPRINT);
+    for (int i=0;i<15;++i) draw();
+    x=g->p.x;
+    z=g->p.z;
+    for (int i=0;i<COUNT(pick);i++) {
+        dfTouchTap(pick[i]);
+        draw();
+        assert(g->p.weapon==expected[i] && !g->attack && !g->dodge);
+        assert(g->gait.speed>6.8f && g->page==PLAY);
+    }
+    assert(dist(g->p.x-x,g->p.z-z)>.66f);
+    dfTouchSetHeld(0);
     dfTouchSetMove(0,0);
     draw();
-    assert(dist(g->p.x-x,g->p.z-z)>.35f);
     // Simultaneous Pause wins before equipment. A guarded tap must
     // neither pass through to gameplay nor reappear upon returning.
     dfTouchTap(DF_BIT_START|DF_BIT_STAFF);
@@ -2162,7 +2191,7 @@ static void gearInMotion(void) {
     dfTouchTap(DF_BIT_B);
     draw(); draw();
     assert(g->page==PLAY && g->p.weapon==SWORD);
-    puts("PASS direct weapon changes on the next step while walking, locked maul, conflicting taps and pause");
+    puts("PASS direct weapon changes while walking and sprinting, locked maul, conflicting taps and pause");
 }
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);

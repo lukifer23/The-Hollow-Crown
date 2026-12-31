@@ -761,6 +761,9 @@ static NSString *feedbackKey(void) {
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
     if (c.action==GearChoice) {
+        // A fast flick can end before UIKit's next layout pass. The
+        // newly exposed slots must participate in that final hit test.
+        [self layoutIfNeeded];
         int slot=dfControlHit(&_plan,p.x,p.y);
         int choice=_expanded && dfControlWeapon(slot) ? slot : -1;
         if (choice!=c.hit) {

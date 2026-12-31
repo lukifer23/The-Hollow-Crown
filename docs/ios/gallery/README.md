@@ -389,7 +389,7 @@ to keep the traveler clear of the combat buttons.
 
 | Open Gear | After releasing the arrow |
 |---|---|
-| [![Gear on the right](sim-duo-right-stick-equipment.jpg)](sim-duo-right-stick-equipment.jpg) | [![Bow on the left](sim-duo-right-stick-bow.jpg)](sim-duo-right-stick-bow.jpg) |
+| [![Gear on the left](sim-duo-right-stick-equipment.jpg)](sim-duo-right-stick-equipment.jpg) | [![Bow on the left](sim-duo-right-stick-bow.jpg)](sim-duo-right-stick-bow.jpg) |
 
 ## The high road
 
@@ -643,9 +643,20 @@ the press shows the weave continuing from the flat run onto the ramp.
 | **The Night Printer** | **The Tide Caves** |
 | [![Woven runner](metal-press-ribbon.jpg)](metal-press-ribbon.jpg) | [![Reflections on slate](metal-tide-floor.jpg)](metal-tide-floor.jpg) |
 
+## Changing weapons while steering
+
+On a Duo cover you can keep your thumb on the stick while switching
+weapons with the other hand. Drag from Gear or tap it once and choose.
+The right-stick example uses icons. The left-stick example has labels
+and a traveler who earned the Bell maul.
+
+| Left stick, four weapons | Right stick, three weapons |
+|---|---|
+| [![Gear above Attack](sim-duo-four-earned-weapons.jpg)](sim-duo-four-earned-weapons.jpg) | [![Gear above the left thumb](sim-duo-right-stick-equipment.jpg)](sim-duo-right-stick-equipment.jpg) |
+
 ## Choosing a weapon
 
-These compact simulator captures show Scout's three weapons and the
+These earlier compact simulator captures show Scout's three weapons and the
 set earned on the treasure journey. Gear can be tapped or held and
 dragged to a weapon. The selected item has a check mark.
 

@@ -90,36 +90,6 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     if (!(scale>0)) return plan;
     double left=space.left, right=left+space.width, top=space.top, bottom=top+space.height;
     double d=bounded(fmin(space.height/8.55,space.width/11.5),44,62);
-    double nav=fmin(55,d), pitch=nav+7, pad=fmin(16,.205*nav);
-    double l=left+pad+.5*nav, r=right-pad-.5*nav;
-    double high=top+pad+.5*nav;
-    double status=hud.y+105*scale+.5*nav+4;
-    double menuRoom=movementRight ? right-hud.x-640*scale : hud.x-left;
-    double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
-    double guide=menuRoom>=4*pitch ? high : fmax(high,status);
-    // Keep the second line of the objective clear for dungeon locks,
-    // race splits and enemy windup indicators, including when Gear is open.
-    double book=bookRoom>=3*pitch ? high : fmax(high,status);
-    double row=fmax(guide+pitch,status);
-    at[DFGuide]=(DFControlFrame){l,guide,nav};
-    at[DFGear]=(DFControlFrame){l+pitch,guide,nav};
-    at[DFPauseButton]=(DFControlFrame){r,book,nav};
-    at[DFBook]=(DFControlFrame){r-pitch,book,nav};
-    at[DFMapButton]=(DFControlFrame){r-2*pitch,book,nav};
-    at[DFFace]=(DFControlFrame){l,row,nav};
-    at[DFItem]=(DFControlFrame){l+pitch,row,nav};
-    // The four earned weapons form a square next to Gear. The lower
-    // pair inherits the original two shortcut positions on saved grips.
-    at[DFBladeSlot]=(DFControlFrame){l+2*pitch,row,nav};
-    at[DFBowSlot]=(DFControlFrame){l+3*pitch,row,nav};
-    at[DFStaffSlot]=(DFControlFrame){l+2*pitch,guide,nav};
-    at[DFMaulSlot]=(DFControlFrame){l+3*pitch,guide,nav};
-
-    if (movementRight) {
-        for (int i=0;i<DFControlCount;++i)
-            if (at[i].size) at[i].x=left+right-at[i].x;
-    }
-
     double reach=bounded((space.height-320)*.12,0,31);
     double side=bounded((space.width-450)*.024,0,15);
     double margin=cornerMargin(space);
@@ -149,6 +119,56 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     at[DFCast]=(DFControlFrame){tx+.19*step,ty-1.53*d,d};
     at[DFDraw]=(DFControlFrame){tx-.94*step,ty-1.33*d,d};
     at[DFShoot]=(DFControlFrame){tx-2.05*step,ty-1.02*d,d};
+
+    // Weapon changes belong to the free thumb, including while the
+    // movement thumb is already steering. Keep Gear above the action
+    // arc with a short slide to Sword, Bow, Staff or the earned Maul.
+    double nav=fmin(55,d), pitch=nav+7, pad=.205*nav;
+    double status=hud.y+105*scale+.5*nav+4;
+    double gearY=ty-2.68*d;
+    bool compact=gearY-pitch<status;
+    if (compact) {
+        // Fit the three menu shortcuts and six action-side controls
+        // even in the narrowest 426-point viewport.
+        pitch=fmin(pitch,nav+(space.width-9*nav-6)/8);
+        // Keep the far weapon under the action thumb on older 568 pt
+        // phones too. The pause target still has at least three points
+        // of separation from its neighbour.
+        pitch=fmin(pitch,fmax(nav+5,(space.width*.5-pad-.5*nav-1)/5));
+        pad=fmin(pad,(space.width-8*pitch-nav)*.5);
+    }
+    double l=left+pad+.5*nav, r=right-pad-.5*nav;
+    double high=top+pad+.5*nav;
+    double menuRoom=movementRight ? right-hud.x-640*scale : hud.x-left;
+    double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
+    double guide=menuRoom>=3*pitch ? high : fmax(high,status);
+    double pause=bookRoom>=pitch ? high : fmax(high,status);
+    at[DFGuide]=(DFControlFrame){l,guide,nav};
+    at[DFMapButton]=(DFControlFrame){l+pitch,guide,nav};
+    at[DFBook]=(DFControlFrame){l+2*pitch,guide,nav};
+    at[DFPauseButton]=(DFControlFrame){r,pause,nav};
+    if (compact) {
+        at[DFGear]=(DFControlFrame){r-3*pitch,gearY,nav};
+        at[DFBladeSlot]=(DFControlFrame){r-4*pitch,gearY,nav};
+        at[DFBowSlot]=(DFControlFrame){r-2*pitch,gearY,nav};
+        at[DFStaffSlot]=(DFControlFrame){r-pitch,gearY,nav};
+        at[DFMaulSlot]=(DFControlFrame){r-5*pitch,gearY,nav};
+        double row=fmax(guide+pitch,status);
+        at[DFFace]=(DFControlFrame){l,row,nav};
+        at[DFItem]=(DFControlFrame){l+pitch,row,nav};
+    } else {
+        at[DFGear]=(DFControlFrame){r-pitch,gearY,nav};
+        at[DFBladeSlot]=(DFControlFrame){r-2*pitch,gearY,nav};
+        at[DFBowSlot]=(DFControlFrame){r,gearY,nav};
+        at[DFStaffSlot]=(DFControlFrame){r-pitch,gearY-pitch,nav};
+        at[DFMaulSlot]=(DFControlFrame){r-2*pitch,gearY-pitch,nav};
+        at[DFFace]=(DFControlFrame){r-3*pitch,gearY-pitch,nav};
+        at[DFItem]=(DFControlFrame){r-3*pitch,gearY,nav};
+    }
+    if (movementRight) {
+        for (int i=0;i<DFControlCount;++i)
+            if (dfControlSquare(i)) at[i].x=left+right-at[i].x;
+    }
 
     // Reserve one stationary strip even when a weapon is put away. The HUD
     // and accessibility hit frames must agree before the first drawn frame.

@@ -20,7 +20,8 @@ Keep all code, validation and release notes on `ios/duo`.
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
-   ground cover. The new fir and leaf meshes use the actual tree
+   ground cover. Check the [Abbey and palace](gallery/README.md#palace-walls-and-stained-glass)
+   from both directions under sun and moonlight. The new fir and leaf meshes use the actual tree
    branches in Hearthvale. Check near-camera cutaways with the stick
    reversed and the raised cedar beside the inn at night. Nearby people and several animal rigs now use curved
    faces in one Metal batch. The seven haircuts have front and back
@@ -32,9 +33,9 @@ Keep all code, validation and release notes on `ios/duo`.
    Check that the haptic cue when the stick enters sprint is distinct
    from a fully held arrow. Try the maul at both refresh rates. Confirm
    that turning Haptics off also silences the layout editor.
-   Gear supports direct weapon taps and slide selection. Check the reach
-   from Gear to Staff on both grips and verify the fourth weapon stays
-   hidden until earned. The river test now opens a rock with the maul.
+   Gear is on the action side for both grips, with a single row on
+   shorter screens. Check a quick upward slide while steering on the
+   physical cover. The fourth weapon stays hidden until earned. The river test now opens a rock with the maul.
    Run and Guard moved beside Attack. The stick alone now covers
    walking and sprinting. The larger center control takes over a duplicate
    quick shot or cast. Use sits on the upper arc within 1.75 button widths
