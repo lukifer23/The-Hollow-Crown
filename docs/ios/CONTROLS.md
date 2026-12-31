@@ -190,9 +190,11 @@ progress. An erased traveler can be restored from that slot until replaced
 or permanently forgotten.
 
 In Book, tap Journal, Pack, Skills, Outfits or Friends at the top.
-In Pack, tap a weapon to see the change in damage, then Equip or Swap.
-Drag the model to examine the weapon. Swipe vertically over the list
-to see more equipment. Tapping an outfit previews it before you choose
+In Pack, tap a row to inspect the weapon and compare damage. Tap Equip
+to use it. If you earned another version, tap its name below the description
+to equip it directly. Longwatch, Bodkin and Sunsteel can all be available
+at once. Drag the model to inspect the weapon. Swipe vertically over
+the list to see more equipment. Tapping an outfit previews it before you choose
 Wear or Track quest. Select Pretty things in the last row and tap Open.
 Swipe through the accessories. Drag on the model to turn it. At Vico's
 stall, tap Buy, check the price and tap Yes to pay. Tapping **No, wait** or choosing

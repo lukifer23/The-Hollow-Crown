@@ -100,6 +100,16 @@ Include `--no-gaps` to fail on an active refill interval beyond the queue
 duration. Each resume needs another half second of queued samples and
 new nonzero PCM. The report also lists returns during pause.
 
+### Three swords and a cold launch
+
+`tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testAllWeapons`
+runs the treasure journey, visits the Low Crypt and completes the lamp
+story in the same playthrough. The native pilot checks both campaign
+end states. The visitor replays that recording to a quiet point in
+Owlhold. The simulator test equips the named weapons, exits and
+reopens to check that Bodkin and both alternatives are still available.
+The script uses disposable storage separate from the player and Scout.
+
 ## Replaying journeys through Metal
 
 Run these from the repository root after setup. The first command generates

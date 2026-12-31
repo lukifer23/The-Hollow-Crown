@@ -1823,3 +1823,27 @@ accepted Guard, Spark, Arrow and Cut in order, took one feather
 and emitted four confirmation requests. The trace had 642 frames at
 the rail. Gear and Draw went away and returned after the bout.
 The simulator does not establish how the feedback feels in a hand.
+
+## Choosing earned weapons directly
+
+After the 2.0 merge the mirrored High layout passed all 181 Metal
+routes and the strict reach audit with the camera inset on the right.
+It recorded 132,956 screen samples and 1,021,489 touch targets. This
+was before adding named weapon choices.
+
+The next field check put a finger on the loom, backed up until the
+cottage door was in range and tried releasing on the reused action
+slot. The traveler stayed home. A fresh tap opened the door. The
+345 native checks passed with absolute weapon selection enabled.
+In Release on the cover simulator, testComingBack passed in 35.810 s
+and testScoutJournalAndNotices in 103.871 s. The return prompt sat
+below the traveler's legs. Switching from a bow to a stowed Longwatch
+through its named button worked.
+
+The [combined journey](BUILD.md#three-swords-and-a-cold-launch)
+finished at Owlhold with 7 stories, 1,401 XP, 728 gold and 61 health.
+The case earned Longwatch and all four treasure weapons through
+play. The [simulator test](gallery/README.md#all-nine-weapons)
+took 53.225 s. Each original and alternate was equipped in the test,
+including Longwatch directly to Bodkin. Bodkin stayed ready and both
+other swords were available after a cold launch.

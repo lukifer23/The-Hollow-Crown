@@ -302,6 +302,25 @@ static bool localPoint(double *x, double *y) {
 int dfHostHit(double x, double y) {
     return localPoint(&x, &y) ? dfNavHit(x,y)+1 : 0;
 }
+DFTapTarget dfHostTapTarget(int hit) {
+    if (!ready || paused || hit<=0 || hit>appleDisplay.count) return (DFTapTarget){0};
+    const TouchRegion *r=&appleDisplay.regions[hit-1];
+    DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? g.target : -1,
+                        .kind=r->target, .value=r->value, .button=r->button};
+    _Static_assert(sizeof target.name==sizeof r->name, "A tap keeps the whole action name");
+    memcpy(target.name,r->name,sizeof target.name);
+    return target;
+}
+
+bool dfHostLift(DFTapTarget start,double x,double y) {
+    if (!start.hit || dfHostHit(x,y)!=start.hit) return false;
+    DFTapTarget end=dfHostTapTarget(start.hit);
+    if (end.context!=start.context || end.kind!=start.kind || end.site!=start.site ||
+        end.value!=start.value || end.button!=start.button || strcmp(end.name,start.name))
+        return false;
+    return dfHostTap(x,y);
+}
+
 int dfHostReadingTap(double x,double y) {
     if (!localPoint(&x,&y) || g.page!=TALK || !appleDisplay.tapReading) return 0;
     DFPrompt f=appleDisplay.readingFrame;

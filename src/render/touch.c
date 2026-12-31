@@ -341,6 +341,14 @@ void touchBeginActions(void) {
 }
 void touchStartPrompt(int baseline) { toolbar.site = baseline; }
 
+// The return offer and a nearby site are mutually exclusive. Give
+// them the same bottom strip so neither hides the traveler's feet.
+void touchSuggestion(const char *name, int button) {
+    if (toolbar.count || toolbar.site) return;
+    touchStartPrompt(434);
+    toolbar.items[toolbar.count++] = commandName(button,name,false);
+}
+
 // Fit both a site and its optional second action between the UIKit
 // controls. Keep the printed names and hit rectangles together.
 static void siteActions(void) {
@@ -367,7 +375,8 @@ static void siteActions(void) {
         touchBox(x+2,p.y+2,w-4,p.h-4,radius-2,primary ? 0x14464d : INK,249);
         int left = 14;
         if (w >= textWidth(a->name,0)+45) {
-            int symbol = primary ? I_PIN : a->button == (L|A) ? I_BOOK : I_SPARK;
+            int symbol = primary ? I_PIN : a->button == (L|A) ? I_BOOK :
+                         a->button & VIEW_TRIP ? I_MOON : a->button == WONDER ? I_COMPASS : I_SPARK;
             icon(x+12,p.y+(p.h-22)/2,22,symbol,primary ? GOLD : TEAL);
             left = 39;
         }

@@ -33,6 +33,12 @@ build/ios-host/stereo: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/bank-readback: $(IOS_CORE) build/ios-host/ios/Tests/BankReadback.o
 	$(CC) $(OPT) $^ -o $@
+# Reuse the pilot's combat and nest helpers without its command-line entry point.
+build/ios-host/pilot-adventure.o: tests/adventure.c tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(CFLAGS) -Dmain=dfAdventureMain -MMD -MP -c "$<" -o "$@"
+build/ios-host/loadout: $(filter-out build/native/tests/adventure.o,$(native_test)) $(call native,tests/observe.c) build/ios-host/pilot-adventure.o build/ios-host/ios/Tests/Loadout.o
+	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/journey: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Tests/Journey.o

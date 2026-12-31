@@ -915,3 +915,19 @@ steel and cut stones share the equipment finishes. The portrait shader
 fades occlusion near each map boundary to keep a clamped edge from
 shadowing the wider shelf. The game clock and the traveler's weather
 resume when the tray closes.
+
+## Moving interactions and weapon choices
+
+For a tap that activates on release, UIKit keeps a value copy of the
+original region identity. `dfHostLift` checks the original context,
+site, action, value, command and name before it queues a tap. A list
+or door can reuse a region index during a drag. A hold still starts
+on contact and goes through the existing release and cancel path.
+
+The two or three alternatives in a Pack row use the same earned
+membership and rotation as the shared inventory. The iOS buttons
+carry an absolute request for the original, treasure version or
+Longwatch. The journal tries the available alternatives on a local
+copy and commits a matching choice and one save request. Switching
+a weapon class using Gear retains that choice. No item identifier or
+bank field changed.

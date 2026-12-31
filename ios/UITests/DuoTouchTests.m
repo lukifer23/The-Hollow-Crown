@@ -21,6 +21,7 @@
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testCallForTick) ||
                  self.invocation.selector==@selector(testComingBack) ||
+                 self.invocation.selector==@selector(testAllWeapons) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
                  self.invocation.selector==@selector(testRiverCompass) ||
@@ -363,6 +364,48 @@
     }
     return [self button:verb];
 }
+- (void)testAllWeapons {
+    [self tap:@"Continue"];
+    [self tap:@"Book"];
+    [self tap:@"Pack"];
+    [self button:@"Equip Bodkin"];
+    [self button:@"Equip Sunsteel"];
+    [self verifyPanel];
+    [self capture:@"All three swords"];
+    // From Longwatch the first weapon in rotation would be Sunsteel.
+    [self tap:@"Equip Bodkin"];
+    [self button:@"Bodkin"];
+    [self capture:@"Dame Pipkin's sword"];
+    [self tap:@"Equip Sunsteel"];
+    [self button:@"Sunsteel"];
+    [self tap:@"Hopscotch"];
+    [self tap:@"Equip Ash bow"];
+    [self tap:@"Equip Hopscotch"];
+    [self tap:@"Come-Back"];
+    [self tap:@"Equip Spark staff"];
+    [self tap:@"Equip Come-Back"];
+    if (!self.game.buttons[@"crown.Number Nine"].exists)
+        [[self button:@"Come-Back"] swipeUp];
+    [self tap:@"Number Nine"];
+    [self capture:@"Number Nine"];
+    [self tap:@"Equip Bell maul"];
+    [self tap:@"Equip Number Nine"];
+    if (!self.game.buttons[@"crown.Sunsteel"].exists)
+        [[self button:@"Come-Back"] swipeDown];
+    [self tap:@"Sunsteel"];
+    [self tap:@"Equip Longwatch"];
+    [self tap:@"Equip Bodkin"];
+    [self tap:@"Close"];
+    [self expectWeapon:@"Bodkin"];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self expectWeapon:@"Bodkin"];
+    [self tap:@"Book"];
+    [self tap:@"Pack"];
+    [self button:@"Equip Sunsteel"];
+    [self button:@"Equip Longwatch"];
+}
 - (void)testComingBack {
     [self tap:@"Continue"];
     [self button:@"What was I doing?"];
@@ -381,6 +424,13 @@
     [self button:@"Longwatch"];
     [self verifyPanel];
     [self capture:@"Carrying Longwatch"];
+    [self tap:@"Equip Sunsteel"];
+    [self button:@"Sunsteel"];
+    [self tap:@"Ash bow"];
+    [self tap:@"Equip"];
+    [self tap:@"Sunsteel"];
+    [self tap:@"Equip Longwatch"];
+    [self button:@"Longwatch"];
     [self tap:@"Close"];
     [self expectWeapon:@"Longwatch"];
 }

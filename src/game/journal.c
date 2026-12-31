@@ -1648,6 +1648,25 @@ void journalInput(Game *g, Cmd c) {
         g->notice = 0;
     } else if (g->bookTab == PACK && (h & A) && g->p.weapon) {
         int id = gear[g->row].id;
+#if defined(__APPLE__)
+        // The named choices are absolute. Walk the same earned set as
+        // the original pack and commit just the selected weapon once.
+        unsigned choice = h & PACK_VARIANT;
+        if (choice) {
+            Save next = g->p;
+            for (int i = 0; i < 2 && equipArm(&next, id, true); ++i) {
+                unsigned option = id == SWORD && longReady(&next) ? PACK_LONGWATCH :
+                                  holds(&next, id) ? PACK_TREASURE : PACK_ORIGINAL;
+                if (option == choice && next.arms != g->p.arms) {
+                    g->p = next;
+                    g->save = 1;
+                    g->sound = STEEL;
+                    return;
+                }
+            }
+            return;
+        }
+#endif
         bool again = g->p.weapon == id;
         if (equipArm(&g->p, id, again) && again)
             g->save = 1;

@@ -480,11 +480,7 @@ void dfWelcome(const Game *g) {
     }
     bool back=!first && g->welcome.back;
     const char *text=back ? "What was I doing?" : "What next?";
-    int h=(int)fmax(50,appleDisplay.minTap);
-    DFPrompt b=messageSpace(textWidth(text,0)+48,h,409);
-    if (b.w<appleDisplay.minTap) return;
-    touchChoiceButton(b.x,b.y,b.w,b.h,text,TOUCH_PRESS,0,back ? START|VIEW_TRIP : WONDER);
-    dfReserveMessage(b.x,b.y,b.w,b.h);
+    touchSuggestion(text,back ? START|VIEW_TRIP : WONDER);
 }
 
 // The Captain spends feathers and the pupil spends breaths. Keep the

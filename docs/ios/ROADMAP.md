@@ -16,9 +16,9 @@ Keep all code, validation and release notes on `ios/duo`.
 
 ## Next iterations
 
-1. Test the new routes with touch. Follow a returning traveler's recap,
-   accept and finish a village job, find Longwatch, and take both roles
-   in the Captain's bout. Check that no advice mentions a physical key.
+1. Keep the touch tests for the recap, the nine named weapon choices
+   and the Captain's rail passing. Accept and finish a new village job
+   and play the Captain's bout on foot. Check that no advice mentions a physical key.
    Keep one thumb free to steer during combat and allow one-finger play at
    the rail. Check both grips and the smallest supported landscape height.
 2. The visual pass covers native text, terrain, lighting, shadows, higher

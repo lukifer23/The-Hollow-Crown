@@ -2204,12 +2204,30 @@ static void gearInMotion(void) {
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    draw();
+    DFTapTarget original={0};
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target==TOUCH_ACTION && r->button==A)
+            original=dfHostTapTarget(i+1);
+    }
+    assert(original.hit && original.site!=LEAVE);
     dfTouchSetMove(0,-1);
     for (int tick=0; tick<145 && g->target != LEAVE; ++tick) draw();
     dfTouchSetMove(0,0);
     draw();
     assert(g->target == LEAVE);
-    activate(A);
+    // Back away while holding a finger over the loom. The door has
+    // reused the same button slot, but only a fresh touch may leave.
+    DFMenuItem door;
+    assert(dfHostMenuItem(original.hit-1,&door));
+    double x=door.x+.5*door.w, y=door.y+.5*door.h;
+    int hit=dfHostHit(x,y);
+    assert(hit==original.hit && !dfHostLift(original,x,y));
+    draw();
+    assert(g->p.area==HOME && dfHostLift(dfHostTapTarget(hit),x,y));
+    puts("PASS a moving finger cannot activate the next interaction");
+    draw();
     for (int i=0; i<24; ++i) draw();
     assert(g->p.area == FIELD && g->target == COTTAGE);
     walkAndSprint();

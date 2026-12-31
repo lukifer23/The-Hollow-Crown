@@ -72,61 +72,113 @@ static void wardrobeItem(int y,int pitch,int index,bool hot,int glyph,const char
     touchName(name);
 }
 
-void dfEquipment(Game *g,const char *tip) {
-    const Save *p = &g->p;
-    const Weapon *w = gear+g->row;
-    int count = weaponCount(p), id = w->id;
-    int power = damage(g,id), diff = power-damage(g,p->weapon);
-    bool pair = hasPair(p,id), other = holds(p,id), ready = id==p->weapon;
-    int rows = dfPanelRows(184,4), pitch = 184/rows;
-    int first = touchList(g->row,count,rows,g->row-rows/2);
-    appleDisplay.list.pitch = pitch;
-    icon(286,81,23,I_CROWN,GOLD);
-    label(317,81,0,CREAM,"Lv %d    %d XP",travelerLevel(p),p->xp);
-    icon(498,81,23,I_COIN,GOLD);
-    label(530,81,0,CREAM,"%d",p->gold);
-    for (int i=first; i<count && i<first+rows; ++i) {
-        int tool = gear[i].id;
-        bool used = tool==p->weapon, upgraded = improved(p,tool);
-        const char *note = used ? upgraded ? "Ready +" : "Ready" : upgraded ? "+" : "";
-        wardrobeItem(109+pitch*(i-first),pitch,i,i==g->row,discipline(tool),gearName(p,tool),
+// The active member of each earned set has a row of its own. The other
+// members are named actions, so reaching the third sword takes a single tap.
+static void otherArms(const Save *p,int id,int y,int h) {
+    Save option=*p;
+    int count=1+(id==SWORD && ownsLongwatch(p) && ownsArm(p,BODKIN));
+    for (int i=0;i<count;++i) {
+        swapArm(&option,id);
+        int choice=id==SWORD && longReady(&option) ? PACK_LONGWATCH :
+                   holds(&option,id) ? PACK_TREASURE : PACK_ORIGINAL;
+        int left=277+i*338/count,w=338/count-5;
+        char label[80];
+        snprintf(label,sizeof label,"Equip %s",gearName(&option,id));
+        touchButton(left,y,w,h,label,A|choice);
+    }
+}
+
+static void weaponHelp(const Save *p,int id,char *text,size_t capacity) {
+    if (id==SWORD && longReady(p)) {
+        snprintf(text,capacity,"Guard stores up to %d blows. Your next cut adds %d per blow.",KEPT_MOST,KEPT_BLOW);
+    } else if (holds(p,id)) {
+        if (id==MAUL)
+            snprintf(text,capacity,"Stun small foes and bat shots back. Cook outside in Supplies.");
+        else
+            touchWording(armTrails[armOf(id)].trick,text,capacity);
+    } else if (id==SWORD && (p->trials&FITTING_PAID)) {
+        int fit=swordGrip(p);
+        snprintf(text,capacity,"%s at Owlhold. Recovery %d. Guard %d.",gripName(fit),yardDelay(fit),yardParry(fit));
+    } else if (id==SWORD) {
+        snprintf(text,capacity,"%s",rank(p,BLADES)>=2 ? "Slide from Guard to Sunwheel and lift. Uses 32 stamina." :
+                 mirrorShield(p) ? "A perfect Guard reflects shots." :
+                 "Hold Attack for three hits. Guard before impact, then tap Attack to counter.");
+    } else if (id==BOW && (p->hammer&(PAID_LIMBS|ARROW_GLASS))) {
+        int limb=bowLimb(p);
+        snprintf(text,capacity,"%s. %s. Hold Draw for %.2f sec to reach %.0f steps.",
+                 limbName(limb),fireflyBow(p) ? "Firefly" : "No binding",
+                 (NOCKED+pullTime(limb))*DT,weapon(id)->reach+stringExtra(limb));
+    } else if (id==BOW) {
+        snprintf(text,capacity,"%s",rank(p,ARCHERY)>=2 ?
+                 "Hold Draw, drag to aim and lift. A full draw pierces two foes." :
+                 "Hold Draw for a stronger shot. Drag to aim and lift to fire.");
+    } else if (id==STAFF) {
+        if (rank(p,SORCERY)>=2)
+            snprintf(text,capacity,"Cast uses %d mana. Slide from Guard to Starweave to link three foes for %d.",
+                     spellCost(p),spellCost(p)+WEAVE_EXTRA);
+        else
+            snprintf(text,capacity,"A spark uses %d mana. Wait for mana to recharge.",spellCost(p));
+    } else {
+        snprintf(text,capacity,"Hold Attack for a 24 stamina slam. Lift on the chime for a clear note.");
+    }
+}
+
+void dfEquipment(Game *g) {
+    const Save *p=&g->p;
+    int count=weaponCount(p),id=gear[g->row].id;
+    int power=damage(g,id),diff=power-damage(g,p->weapon);
+    bool pair=hasPair(p,id),ready=id==p->weapon;
+    int bar=(int)fmax(61,appleDisplay.minTap),bottom=475-bar;
+    int top=pair ? 80 : 109,options=pair ? bottom-bar-5 : bottom-5;
+    int span=(int)fmin(184,options-top-81);
+    int rows=(int)clamp(span/fmax(44,appleDisplay.minTap),1,4),pitch=span/rows;
+    int first=touchList(g->row,count,rows,g->row-rows/2);
+    appleDisplay.list.pitch=pitch;
+    if (pair) {
+        touchBox(21,366,233,37,12,INK,238);
+        icon(28,373,23,I_CROWN,GOLD);
+        label(56,373,0,CREAM,"Lv %d",travelerLevel(p));
+        icon(132,373,23,I_COIN,GOLD);
+        label(160,373,0,CREAM,"%d",p->gold);
+    } else {
+        icon(286,81,23,I_CROWN,GOLD);
+        label(317,81,0,CREAM,"Lv %d    %d XP",travelerLevel(p),p->xp);
+        icon(498,81,23,I_COIN,GOLD);
+        label(530,81,0,CREAM,"%d",p->gold);
+    }
+    for (int i=first;i<count && i<first+rows;++i) {
+        int tool=gear[i].id;
+        bool used=tool==p->weapon,upgraded=improved(p,tool);
+        const char *note=used ? upgraded ? "Ready +" : "Ready" : upgraded ? "+" : "";
+        wardrobeItem(top+pitch*(i-first),pitch,i,i==g->row,discipline(tool),gearName(p,tool),
                      note,used ? TEAL : GOLD);
     }
-    dfPanelTrack(616,109,pitch*rows,first,count,rows);
-    int y = 113+pitch*(count<rows ? count : rows);
-    float reach = weaponReach(p,id);
-    char damageText[96], reachText[64], detail[512];
+    dfPanelTrack(616,top,pitch*rows,first,count,rows);
+    int y=top+4+pitch*(count<rows ? count : rows);
+    float reach=weaponReach(p,id);
+    char damageText[96],reachText[64],detail[256];
     snprintf(damageText,sizeof damageText,ready ? "%d damage" : "%d damage (%+d)",power,diff);
     snprintf(reachText,sizeof reachText,reach==(int)reach ? "%.0f m reach" : "%.1f m reach",reach);
     drawText(283,y,0,ready ? GOLD : diff<0 ? RUST : TEAL,damageText,183);
     drawText(475,y,0,CREAM,reachText,139);
-    if (id==SWORD && !other && !longReady(p) && (p->trials & FITTING_PAID)) {
-        int fit = swordGrip(p);
-        snprintf(detail,sizeof detail,"%s at Owlhold. Recovery %d. Guard %d.",
-                 gripName(fit),yardDelay(fit),yardParry(fit));
-    } else if (id==BOW && !other && (p->hammer & (PAID_LIMBS|ARROW_GLASS))) {
-        int limb = bowLimb(p);
-        snprintf(detail,sizeof detail,"%s. %s. A full Draw takes %d ticks and reaches %.0f steps.",
-                 limbName(limb),fireflyBow(p) ? "Firefly" : "No binding",NOCKED+pullTime(limb),
-                 w->reach+stringExtra(limb));
-    } else touchWording(tip,detail,sizeof detail);
-    if (pair) {
-        char partner[128];
-        snprintf(partner,sizeof partner,ready ? "Swap for %s" : "Paired with %s",pairName(p,id));
-        drawText(283,y+25,0,TEAL,partner,329);
-    }
-    dfPanelWrap(283,y+(pair ? 49 : 26),327,pair ? 2 : 3,detail,CREAM);
+    weaponHelp(p,id,detail,sizeof detail);
+    dfPanelWrap(283,y+26,327,(options-y-26)/25,detail,CREAM);
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s. %s",
              gearName(p,id),damageText,reachText,detail);
-    appleDisplay.readingFrame = (DFPrompt){281,y,331,405-y};
-    bool ledger = p->amber & AMBER_RETURN;
-    int pitchX = ledger ? 103 : 124;
-    touchButton(12,414,pitchX-5,61,pair && ready ? "Swap" : "Equip",A);
-    touchButton(12+pitchX,414,pitchX-5,61,"Moves",X);
-    touchButton(12+pitchX*2,414,pitchX-5,61,"Supplies",Y);
-    touchButton(12+pitchX*3,414,pitchX-5,61,"Money",SPRINT);
-    if (ledger) touchButton(12+pitchX*4,414,pitchX-5,61,"Ledger",SHOT);
-    touchButton(12+pitchX*(ledger ? 5 : 4),414,pitchX-5,61,"Close",B);
+    appleDisplay.readingFrame=(DFPrompt){281,y,331,options-y};
+    if (pair) otherArms(p,id,options,bar);
+    bool ledger=p->amber&AMBER_RETURN;
+    int pitchX=ledger ? 103 : 124;
+    if (!ready) touchButton(12,bottom,pitchX-5,bar,"Equip",A);
+    else {
+        icon(15,bottom+(bar-22)/2,22,I_CHECK,TEAL);
+        drawText(41,bottom+(bar-24)/2,0,TEAL,"Ready",pitchX-37);
+    }
+    touchButton(12+pitchX,bottom,pitchX-5,bar,"Moves",X);
+    touchButton(12+pitchX*2,bottom,pitchX-5,bar,"Supplies",Y);
+    touchButton(12+pitchX*3,bottom,pitchX-5,bar,"Money",SPRINT);
+    if (ledger) touchButton(12+pitchX*4,bottom,pitchX-5,bar,"Ledger",SHOT);
+    touchButton(12+pitchX*(ledger ? 5 : 4),bottom,pitchX-5,bar,"Close",B);
 }
 
 void dfOutfits(const Game *g) {

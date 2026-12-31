@@ -16,6 +16,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property DFRunDrag runDrag;
 @property NSTimeInterval pressedAt;
 @property int hit, button;
+@property DFTapTarget tapTarget;
 @property BOOL horizontal, steering, aiming, anchored, sprinting;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
@@ -721,7 +722,10 @@ static NSString *feedbackKey(void) {
             } else if (!c.hit && _layout.lesson) c.action = Rotate;
             else if (!c.hit && _layout.rotatable && x < 260)
                 c.action = _layout.preview ? Rotate : Look;
-            else c.action = MenuTap;
+            else {
+                c.action = MenuTap;
+                c.tapTarget = dfHostTapTarget(c.hit);
+            }
             for (DFContact *old in _contacts.objectEnumerator) {
                 if (_layout.zoom && _contacts.count == 1 && c.action != Press) {
                     old.action = c.action = Pinch;
@@ -984,7 +988,7 @@ static NSString *feedbackKey(void) {
         else if (c.action == OpenMap) dfHostMap();
         else if (c.action == MapCursor) [self moveCursor:c];
         else if (c.action == MenuTap) {
-            if (c.hit && dfHostHit(p.x,p.y)==c.hit) dfHostTap(p.x,p.y);
+            if (c.hit) dfHostLift(c.tapTarget,p.x,p.y);
             else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))
                 dfTouchTap(DF_BIT_A);
         }

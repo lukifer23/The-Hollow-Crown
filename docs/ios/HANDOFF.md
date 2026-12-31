@@ -123,8 +123,14 @@ Use [the new simulator journeys](VALIDATION.md#definitive-edition)
 for Tick's rail and Longwatch at Owlhold. They start by replaying the
 ordinary stories to the relevant place. The rail trace distinguishes
 actual calls from taps while Tick is still moving. Verify feedback on
-the physical cover. The extra-short landscape stress case and the
-position of the returning traveler prompt still need work.
+the physical cover. Returning players use the same bottom strip as
+nearby sites. Hold on the Loom and walk to the cottage exit. Lifting
+your finger should leave you in the cottage until you tap the door.
+
+The [seven-story traveler](BUILD.md#three-swords-and-a-cold-launch)
+has all nine weapon choices. Test each named option in Pack, try a
+quick change through Gear, then reopen Pack to check which sword is
+still ready. The extra-short landscape stress case still needs work.
 
 ## Evidence and next work
 

@@ -223,7 +223,7 @@ void armory(Game *g) {
     _Static_assert(COUNT(tips) == COUNT(gear), "one tip per tool");
 #if defined(__APPLE__)
     if (TOUCH_UI) {
-        dfEquipment(g,other ? armTrails[armOf(w->id)].trick : tips[g->row]);
+        dfEquipment(g);
         return;
     }
 #endif

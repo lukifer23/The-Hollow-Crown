@@ -705,3 +705,19 @@ The twelve High entry views together drew 252,707 triangles, up from
 median and 5.048 ms p95 over the same count. Peak Metal allocations
 were 131.9 and 143.5 MiB. The Mac also ran other validation during
 these samples. Use an on-device trace to assess the frame budget.
+
+## Definitive Edition before the Brass keeper detail pass
+
+The 2.0 Release measurement on the Duo simulator ran 5,340 game
+ticks in 89.09 s at 2,034 × 1,398. There were 5,271 callbacks, 879
+playable vault samples and 411 facing the keeper. Peak fight geometry
+was 34,531 scene triangles. Peak resident memory was 274.8 MiB.
+The audio queue reported 1,960,192 samples and zero errors.
+
+| Frame population | Interval p95 | Simulation p95 | Draw p95 | GPU p95 | Drawable wait p95 |
+|---|---|---|---|---|---|
+| Vault | 16.667 ms | 0.195 ms | 1.286 ms | 0.517 ms | 0.070 ms |
+| Brass keeper | 16.667 ms | 0.220 ms | 1.360 ms | 0.516 ms | 0.073 ms |
+
+The simulator's 60 Hz callbacks do not measure the physical display.
+Use the same recorded campaign for the next pair.

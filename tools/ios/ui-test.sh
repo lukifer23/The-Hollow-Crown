@@ -26,7 +26,7 @@ container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
 [[ -d "$container" && "$container" == */CoreSimulator/Devices/* ]] || exit 2
 dir="$container/Library/Application Support/Dawnforge/UI-Tests"
 mkdir -p "$(dirname "$dir")"
-"$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/traveler build/ios-host/visit
+"$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/traveler build/ios-host/visit build/ios-host/loadout
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-journey.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 build/adventure "$testdir" homestead
@@ -40,6 +40,7 @@ while read -r method; do
         testBellMaul)       visit=forge; routes=(treasures) ;;
         testCallForTick)    visit=tick; routes=(oldfriend) ;;
         testComingBack)     visit=lamp; routes=(onelamp) ;;
+        testAllWeapons)     visit=loadout; routes=() ;;
         testCradleHall)     visit=vault; routes=(start finish) ;;
         testMirrorLake)     visit=lake; routes=(playtime) ;;
         testTucksMirrors)   visit=mirrors; routes=(millrace) ;;
@@ -53,10 +54,15 @@ while read -r method; do
         continue
     fi
     journey="$testdir/journey-$visit"
-    mkdir "$journey"
-    for route in "${routes[@]}"; do
-        build/adventure "$journey" "$route" route
-    done
+    if [[ $visit == loadout ]]; then
+        build/ios-host/loadout "$journey"
+        visit=lamp
+    else
+        mkdir "$journey"
+        for route in "${routes[@]}"; do
+            build/adventure "$journey" "$route" route
+        done
+    fi
     build/ios-host/visit "$visit" "$journey/route" "$testdir/check-$visit" "$testdir/cases/$method"
 done < <(sed -nE 's/^- \(void\)(test[a-zA-Z0-9]+) *\{.*/\1/p' ios/UITests/DuoTouchTests.m)
 test -d "$testdir/cases/testWeaponsOutsideCottage"

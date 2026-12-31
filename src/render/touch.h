@@ -178,6 +178,7 @@ void touchLocation(int x, int y, enum TouchTarget target);
 void touchFlight(const Game *g,const char *name,int metres);
 void touchBeginActions(void);
 void touchStartPrompt(int baseline);
+void touchSuggestion(const char *name, int button);
 void touchFinishActions(void);
 static inline void touchReset(void) {
     touchBeginActions();

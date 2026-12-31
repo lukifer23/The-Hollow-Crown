@@ -132,6 +132,14 @@ typedef struct { double x, y, w, h; const char *name,*status; bool selected; } D
 int dfHostMenuItem(int index, DFMenuItem *item);
 enum { DFVitals, DFObjective, DFReading, DFChart, DFAlert, DFReadoutCount=DFAlert+8 };
 int dfHostReadout(int kind, DFMenuItem *item);
+// Region slots can be reused while a finger is down. Keep a copy of the
+// interaction, including the current site, without keeping a pointer into a frame.
+typedef struct {
+    int hit, context, site, kind, value, button;
+    char name[96];
+} DFTapTarget;
+DFTapTarget dfHostTapTarget(int hit);
+bool dfHostLift(DFTapTarget target, double x, double y);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostReadingTap(double x, double y);

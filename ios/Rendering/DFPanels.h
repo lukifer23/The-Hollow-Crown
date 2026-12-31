@@ -25,7 +25,7 @@ void dfNamePanel(const Game *g);
 void dfMirrorPose(const Game *g,float *angle,float *zoom);
 void dfBookTabs(const Game *g,const char *const names[],const int icons[]);
 void dfChapters(Game *g,int slot,int count);
-void dfEquipment(Game *g,const char *tip);
+void dfEquipment(Game *g);
 void dfOutfits(const Game *g);
 void dfFriendPages(const Game *g);
 void dfFriendTitle(const char *name,const char *kind);

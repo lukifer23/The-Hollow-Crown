@@ -726,3 +726,14 @@ the field prompt to read the recap and opened Pack by touch.
 | Back in Owlhold | The recap | Pack |
 |---|---|---|
 | [![Owlhold with Longwatch](sim-duo-returning-to-owlhold.jpg)](sim-duo-returning-to-owlhold.jpg) | [![Recent progress](sim-duo-the-journey-so-far.jpg)](sim-duo-the-journey-so-far.jpg) | [![The Warden's plate](sim-duo-carrying-longwatch.jpg)](sim-duo-carrying-longwatch.jpg) |
+
+## All nine weapons
+
+One simulator traveler earned all four treasure weapons and Longwatch
+on the same journey. Tap either named alternative on the right.
+The character in the mirror carries the selected weapon. Heavier
+equipment can be inspected by turning the model with a finger.
+
+| Three swords | Bodkin | Number Nine |
+|---|---|---|
+| [![Two direct choices](sim-duo-all-three-swords.jpg)](sim-duo-all-three-swords.jpg) | [![Dame Pipkin's blade](sim-duo-bodkin.jpg)](sim-duo-bodkin.jpg) | [![Number Nine maul](sim-duo-number-nine.jpg)](sim-duo-number-nine.jpg) |
