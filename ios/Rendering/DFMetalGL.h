@@ -12,6 +12,9 @@ int dfGLInit(void);
 void dfGLShutdown(void);
 const char *dfGLLastError(void);
 const char *dfGLRendererName(void);
+// The actual MTLDevice owned by the backend. The CAMetalLayer must use this
+// same object before any drawable is acquired; call after dfGLInit succeeds.
+void *dfGLDevice(void);
 // Matches the presentation surface to the logical render surface. Width and
 // height are drawable pixels. Not needed for offscreen host tests.
 int dfGLPresent(void *metalLayer, int drawableWidth, int drawableHeight);

@@ -1,6 +1,7 @@
 #import "DFViewController.h"
 #import "DFMetalView.h"
 #include "DFGameHost.h"
+#include "DFMetalGL.h"
 #include <string.h>
 
 @implementation DFViewController {
@@ -13,6 +14,8 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    fprintf(stderr, "[HollowCrown] viewDidLoad\n");
+    fflush(stderr);
     self.view.backgroundColor = [UIColor blackColor];
     _metalView = [[DFMetalView alloc] initWithFrame:self.view.bounds];
     _metalView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
@@ -52,13 +55,31 @@
     if (_started)
         return;
     NSString *support = [self supportDirectory];
-    NSString *res = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"Resources"];
+    NSString *res = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"DawnforgeData"];
     if (!support || !dfHostStart(support.UTF8String, res.UTF8String)) {
+        fprintf(stderr, "[HollowCrown] start failed: %s (support=%s res=%s)\n",
+                dfHostError(), support ? "ok" : "nil", res ? res.UTF8String : "nil");
+        fflush(stderr);
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not start:\n%s",
                             dfHostError()];
         _errorLabel.hidden = NO;
         return;
     }
+    fprintf(stderr, "[HollowCrown] host started, renderer=%s\n", dfGLRendererName());
+    fflush(stderr);
+    // One Metal device for both the renderer and its presentation layer.
+    id<MTLDevice> metalDevice = (__bridge id<MTLDevice>)dfGLDevice();
+    if (!metalDevice) {
+        _errorLabel.text = @"The Hollow Crown could not start:\nno Metal device";
+        _errorLabel.hidden = NO;
+        return;
+    }
+    _metalView.metalLayer.device = metalDevice;
+    _metalView.metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
+    _metalView.metalLayer.framebufferOnly = YES;
+    _metalView.metalLayer.contentsScale = [UIScreen mainScreen].scale;
+    _metalView.metalLayer.drawableSize = CGSizeMake(_metalView.bounds.size.width * _metalView.metalLayer.contentsScale,
+                                                    _metalView.bounds.size.height * _metalView.metalLayer.contentsScale);
     _started = YES;
     _last = CACurrentMediaTime();
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayTick:)];
@@ -78,6 +99,8 @@
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
+    fprintf(stderr, "[HollowCrown] viewDidAppear\n");
+    fflush(stderr);
     [self startIfNeeded];
 }
 - (void)viewDidLayoutSubviews {
@@ -95,7 +118,19 @@
     }
     CAMetalLayer *layer = _metalView.metalLayer;
     CGSize ds = layer.drawableSize;
+    if (ds.width < 1 || ds.height < 1 || !layer.device) {
+        _errorLabel.text = @"The Hollow Crown is waiting for a valid Metal drawable.";
+        _errorLabel.hidden = NO;
+        return;
+    }
     dfHostFrame(dt, (__bridge void *)layer, (int)ds.width, (int)ds.height);
+    const char *err = dfHostError();
+    if (err && *err) {
+        _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not continue:\n%s", err];
+        _errorLabel.hidden = NO;
+    } else if (!_errorLabel.hidden) {
+        _errorLabel.hidden = YES;
+    }
 }
 - (void)willResign:(NSNotification *)n {
     (void)n;

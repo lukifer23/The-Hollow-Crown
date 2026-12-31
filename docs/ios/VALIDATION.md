@@ -64,8 +64,8 @@ Commands:
 ```sh
 ./tools/ios/gen-assets.sh
 # host compile/link commands are recorded in build/ios-render-host.log
-build/df_render_host title build/ios-captures "$PWD/ios/Generated/Resources" 8
-build/df_render_host world build/ios-captures "$PWD/ios/Generated/Resources" 10
+build/df_render_host title build/ios-captures "$PWD/ios/Generated/DawnforgeData" 8
+build/df_render_host world build/ios-captures "$PWD/ios/Generated/DawnforgeData" 10
 ```
 
 Result: **passed**. Real title screen and Hearthvale village rendered with
@@ -95,3 +95,26 @@ the device artifact is a compile check, not an installable signed build.
   rejected the (valid) bundle as `Missing bundle ID`. No app launch yet.
 * Physical device: no USB device seen by macOS/Xcode; no install, launch,
   input, audio, save or performance test.
+
+## 2026-12-31 — Physical iPhone Duo launch
+
+Device: Luke's iPhone (iPhone19,4), iOS 27.3.1, Apple A20 Pro GPU. Signed
+development build `com.lukifer23.thehollowcrown.dev`, Personal Team, installed
+with `devicectl`.
+
+Fixes required before launch:
+* Added `UISceneDelegate` (`DFSceneDelegate`) and `UIApplicationSceneManifest`;
+  iOS 27 traps the legacy app-delegate window lifecycle (crash log showed
+  `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`).
+* Assigned the renderer's actual `MTLDevice` to `CAMetalLayer.device`.
+* Retained/released command buffers and render encoders across run-loop
+  autorelease pools (first launch crashed in `startEncoder` on a dangling
+  encoder pointer).
+* Renamed the bundled generated resource folder from `Resources` to
+  `DawnforgeData`; `codesign` rejected the nested `Resources` directory.
+
+Result: **signed build installed, launched and stayed running.** Device log:
+`Metal (Apple A20 Pro GPU) | Metal`, Hearthvale geometry/horizon warmed up, and
+`docs/ios/gallery/device-iphone-duo-title.jpg` is the actual phone display
+showing the original title screen (initial 4:3 letterbox). No input, audio,
+save or performance validation on device yet.

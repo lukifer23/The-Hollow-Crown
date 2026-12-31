@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generate every asset/header the Apple targets need, then stage the read-only
-# art blobs and a manifest under ios/Generated/Resources. One producer at a time.
+# art blobs and a manifest under ios/Generated/DawnforgeData. One producer at a time.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$IOS_ROOT"
@@ -55,6 +55,6 @@ for name in $blobs; do
     hash=$(shasum -a 256 "$staging/$name.bin" | awk '{print $1}')
     printf '%s %s %s\n' "$name" "$size" "$hash" >> "$manifest"
 done
-rm -rf ios/Generated/Resources
-mv "$staging" ios/Generated/Resources
-echo "Staged $(wc -l < ios/Generated/Resources/manifest.txt | tr -d ' ') resource blobs in ios/Generated/Resources"
+rm -rf ios/Generated/DawnforgeData
+mv "$staging" ios/Generated/DawnforgeData
+echo "Staged $(wc -l < ios/Generated/DawnforgeData/manifest.txt | tr -d ' ') resource blobs in ios/Generated/DawnforgeData"

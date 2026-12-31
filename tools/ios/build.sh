@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the iOS app. Targets: simulator (default), device (unsigned compile),
-# device-signed (uses the configured team/bundle id).
+# device-signed (uses the configured team/bundle id and Xcode signing account).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
@@ -24,12 +24,18 @@ device)
         -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
     ;;
 device-signed)
-    extra=()
-    [[ -n "${DEVELOPMENT_TEAM:-}" ]] && extra+=(DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM")
-    [[ -n "${ IOS_BUNDLE_ID:-}" ]] && extra+=(PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID")
-    xcodebuild -project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown \
-        -configuration "$configuration" -sdk iphoneos -destination 'generic/platform=iOS' \
-        -derivedDataPath "$derived" -allowProvisioningUpdates build "${extra[@]}"
+    team=${DEVELOPMENT_TEAM:-}
+    bundle=${IOS_BUNDLE_ID:-}
+    device=${DEVICE_UDID:-}
+    dest='generic/platform=iOS'
+    if [[ -n "$device" ]]; then dest="platform=iOS,id=$device"; fi
+    args=(-project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown
+          -configuration "$configuration" -sdk iphoneos
+          -destination "$dest" -derivedDataPath "$derived"
+          -allowProvisioningUpdates -allowProvisioningDeviceRegistration)
+    if [[ -n "$team" ]]; then args+=(DEVELOPMENT_TEAM="$team"); fi
+    if [[ -n "$bundle" ]]; then args+=(PRODUCT_BUNDLE_IDENTIFIER="$bundle"); fi
+    xcodebuild "${args[@]}" build
     ;;
 *)
     echo "Usage: $0 [simulator|device|device-signed]" >&2

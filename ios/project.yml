@@ -65,7 +65,7 @@ targets:
     sources:
       - path: App
       - path: Resources
-      - path: Generated/Resources
+      - path: Generated/DawnforgeData
         type: folder
         buildPhase: resources
     dependencies:

@@ -13,6 +13,15 @@
   (The Engineer's Review work: full-width start, snow/terrain draw changes,
   timing investigation). Not merged into the initial port baseline.
 
+## Observed progression — 2026-12-31
+
+* `origin/main` advanced to `ef0533e972a4eb6eaed1e7475c1cff86b56011ac`
+  (**game 1.107 — The Engineer's Review**). `origin/work/1.108` also exists
+  (`c4759cab`).
+* 1.107 is **not yet integrated** into `ios/duo`; the working port baseline
+  remains 1.106 plus the iOS changes. Integration will follow once the first
+  interactive phone build is stable, per [HANDOFF.md](HANDOFF.md).
+
 ## Rules carried into this branch
 
 * Saved site/tune/person/story/quest/equipment identifiers and enum values stay

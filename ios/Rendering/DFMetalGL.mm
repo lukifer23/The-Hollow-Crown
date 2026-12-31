@@ -223,6 +223,7 @@ static void fail(const char *fmt, ...) {
 }
 const char *dfGLLastError(void) { return lastError; }
 const char *dfGLRendererName(void) { return rendererName; }
+void *dfGLDevice(void) { return (void *)dev; }
 
 // ---------------------------------------------------------------------------
 // Objects
@@ -321,24 +322,27 @@ static id<MTLDepthStencilState> makeDepth(id<MTLDevice> d, MTLCompareFunction cm
 
 static void endEncoder(void) {
     if (enc) {
-        [enc endEncoding];
+        id<MTLRenderCommandEncoder> e = enc;
         enc = nil;
+        [e endEncoding];
+        [e release];
     }
 }
 static void commitWait(void) {
     endEncoder();
     if (cmd) {
         id<MTLCommandBuffer> c = cmd;
+        cmd = nil;
         [c commit];
         [c waitUntilCompleted];
         if (c.status == MTLCommandBufferStatusError)
             fail("command buffer error: %s", [[c.error localizedDescription] UTF8String]);
-        cmd = nil;
+        [c release];
     }
 }
 static id<MTLCommandBuffer> command(void) {
     if (!cmd)
-        cmd = [queue commandBuffer];
+        cmd = [[queue commandBuffer] retain]; // held across run-loop pools
     return cmd;
 }
 
@@ -1133,7 +1137,7 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
         rp.depthAttachment.storeAction = MTLStoreActionStore;
         rp.depthAttachment.clearDepth = 1.0;
     }
-    enc = [command() renderCommandEncoderWithDescriptor:rp];
+    enc = [[command() renderCommandEncoderWithDescriptor:rp] retain];
     [enc setViewport:(MTLViewport){(double)gVpX, (double)gVpY, (double)gVpW, (double)gVpH, 0.0, 1.0}];
     [enc setCullMode:MTLCullModeNone];
     if (!enc)

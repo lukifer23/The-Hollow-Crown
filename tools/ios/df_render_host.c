@@ -15,7 +15,7 @@ void crownPicked(Game *g, int site) { (void)g; (void)site; }
 int main(int argc, char **argv) {
     const char *scenario = argc > 1 ? argv[1] : "title";
     const char *outdir = argc > 2 ? argv[2] : "build/ios-captures";
-    const char *resdir = argc > 3 ? argv[3] : "ios/Generated/Resources";
+    const char *resdir = argc > 3 ? argv[3] : "ios/Generated/DawnforgeData";
     int frames = argc > 4 ? atoi(argv[4]) : 16;
     char data[] = "/tmp/crown-host-XXXXXX";
     if (!mkdtemp(data) || chdir(data) || !storage(".")) {

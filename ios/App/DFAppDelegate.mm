@@ -4,10 +4,12 @@
 @implementation DFAppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     (void)application; (void)launchOptions;
-    self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-    self.window.rootViewController = [[DFViewController alloc] init];
-    self.window.backgroundColor = [UIColor blackColor];
-    [self.window makeKeyAndVisible];
+    fprintf(stderr, "[HollowCrown] didFinishLaunching (scene lifecycle)\n");
+    fflush(stderr);
     return YES;
+}
+- (void)applicationWillTerminate:(UIApplication *)application {
+    fprintf(stderr, "[HollowCrown] applicationWillTerminate\n");
+    fflush(stderr);
 }
 @end
