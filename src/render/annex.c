@@ -768,6 +768,47 @@ static void elevation(const Save *p, int hot, float pulse) {
 #undef INKED
 #undef SHOW
 }
+#if defined(__APPLE__)
+static void cottageChoices(const Game *g) {
+    const Save *p = &g->p;
+    const Drawing *d = &g->drawing;
+    int count = cottageRows(p);
+    int first = touchList(d->row,count,5,d->row-2);
+    label(-482,103,0,MUTED,"%d to %d of %d",first+1,first+5,count);
+    rect(363,105,5,222,0x243646,245);
+    touchBox(363,105+first*222/count,5,222*5/count,2,TEAL,240);
+    for (int i=first; i<first+5; ++i) {
+        int y = 102 + 46*(i-first);
+        bool hot = i == d->row;
+        Color ink = hot ? GOLD : CREAM;
+        touchBox(50,y,306,43,7,hot ? SELECTED : 0x193145,245);
+        if (i < COTTAGE_WORKS) {
+            const CottageWork *w = cottageWorks+i;
+            icon(59,y+10,23,built(p,i) ? I_CHECK : I_HAMMER, hot ? GOLD : TEAL);
+            label(92,y+9,0,ink,"%s",w->name);
+            if (!built(p,i)) label(294,y+9,0,p->gold >= w->price ? CREAM : MUTED,"%d",w->price);
+            if (!d->sure) {
+                touchCell(50,y,306,46,TOUCH_COTTAGE,i,0);
+                touchName(w->name);
+            }
+        } else {
+            bool wall = i == COTTAGE_WORKS;
+            const char *part = wall ? "Walls" : "Roof";
+            const char *color = wall ? wallNames[wallColor(p)] : roofNames[roofColor(p)];
+            label(59,y+9,0,ink,"%s",part);
+            label(-235,y+9,0,hot ? GOLD : TEAL,"%s",color);
+            if (!d->sure) {
+                touchCell(50,y,81,46,TOUCH_COTTAGE,i,0);
+                touchName(part);
+                touchChoiceButton(132,y,49,43,"<",TOUCH_COTTAGE,i,LEFT);
+                touchName(wall ? "Previous wall color" : "Previous roof color");
+                touchChoiceButton(291,y,65,43,">",TOUCH_COTTAGE,i,RIGHT);
+                touchName(wall ? "Next wall color" : "Next roof color");
+            }
+        }
+    }
+}
+#endif
 void plansPanel(const Game *g) {
     const Save *p = &g->p;
     const Drawing *d = &g->drawing;
@@ -778,6 +819,11 @@ void plansPanel(const Game *g) {
     icon(478, 43, 25, I_COIN, GOLD);
     label(511, 46, 0, CREAM, "%d", p->gold);
     panel(40, 96, 560, 322);
+#if defined(__APPLE__)
+    if (TOUCH_UI)
+        cottageChoices(g);
+    else
+#endif
     for (int i = 0; i < cottageRows(p); i++) {
         int y = 101 + 23 * i; // Ten lines, once there's paint
         bool hot = d->row == i;

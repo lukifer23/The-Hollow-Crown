@@ -148,11 +148,12 @@ runner records the actual rendered text and targets. It also checks control
 centers with the point-to-HUD transform and exercises tap events or the
 press, sustained and release ticks for action controls. Those probes stop
 before executing a second simulation step. Additional checks branch from
-the real game at the start of each puzzle or catch. Those branches exercise
-taps through successful delivery, window lighting or landing a fish.
+the real game as the pilot reaches selected puzzles, purchases and catches.
+The full replay checks that every required branch ran. They exercise taps,
+previously earned resources, cancellations and actual outcome flags.
 They use a copy of the game, run real ticks and never write a card.
-Only the recorded pilot commands advance the original journey. Simulator UI tests separately verify UIKit gestures,
-app lifecycle and persisted choices.
+Only the recorded pilot commands advance the original journey. Simulator UI
+tests separately verify UIKit gestures, app lifecycle and persisted choices.
 
 ## Flame, smoke and local illumination
 
@@ -193,3 +194,20 @@ sun occlusion, rain and daylight. Equipment needs no extra render pass.
 The display sample also interpolates arrows, staff shots and returning
 crescents. Launches, bounces and reflections begin new flight segments.
 Heights on straight shots account for the changing terrain below.
+
+## Close camera and interactions
+
+A short outdoor camera arm leaves very little space between the cloak and
+the wall. The Apple renderer sweeps an offset from the existing eye, then
+checks the line back to the traveler. If space permits, the view moves
+above one shoulder. The effect eases out by 3.6 meters and during aim.
+Steady camera keeps its lens and height. First person, mounts, carts,
+cutscenes and special cameras retain their original view. The adjustments
+affect rendering and projected markers. The movement and aiming simulation
+still uses the original camera.
+
+The site strip and UIKit travel controls share a layout calculation in
+`dfPlayLayout`. A single clear horizontal interval fits both the main
+action and an optional Stories control. It uses the expanded weapon set
+for its bounds so opening Gear does not move the target. The Metal quad
+shader smooths the rounded edges at drawable resolution.

@@ -662,6 +662,19 @@ void cordStrip(int x, int y, int w, int rise, int h, Color c) {
 void rect(int x, int y, int w, int h, Color c, int a) {
     sprite(x, y, w, h, .003, .996, 0, 0, c, a);
 }
+#if defined(__APPLE__)
+// Keep smooth native corners in the existing six-vertex ink batch.
+// The shape stores signed half-extents in place of a texture rectangle.
+void touchBox(int x, int y, int w, int h, int radius, Color c, int alpha) {
+    if (w <= 0 || h <= 0) return;
+    if (!TOUCH_UI || radius <= 0) {
+        rect(x,y,w,h,c,alpha);
+        return;
+    }
+    float rx = w*.5f, ry = h*.5f + radius*DFShapeUnit;
+    sprite(x,y,w,h,-rx,-ry,2*rx,2*ry,c,alpha);
+}
+#endif
 void icon(int x, int y, int size, int id, Color tint) {
     sprite(x, y, size, size, (id % 16) * 32 / 512.f, (412 + (id / 16) * 32) / 512.f, 32 / 512.f,
            32 / 512.f, tint, 255);

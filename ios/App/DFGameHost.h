@@ -50,7 +50,11 @@ enum DFControl {
     DFFace, DFItem, DFPrevious, DFNext, DFJoystick, DFControlCount
 };
 typedef struct { double x, y, size; } DFControlFrame;
-typedef struct { DFControlFrame controls[DFControlCount]; } DFControlPlan;
+typedef struct {
+    DFControlFrame controls[DFControlCount];
+    // Lower context actions use game coordinates inside the HUD.
+    int promptX, promptY, promptWidth, promptHeight;
+} DFControlPlan;
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
                            double height, bool expanded);
 

@@ -44,6 +44,15 @@ static void board(const Game *g) {
         Point p = AT(i);
         int x = p.x, y = p.z;
         bool den = r->dens & (1 << i), lamp = t->lamps & (1 << i), bright = lit & (1 << i);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            char caption[80];
+            snprintf(caption, sizeof caption, "%s %d, %s%s", den ? "Den" : "Post", i+1,
+                     lamp ? "remove lamp" : "place lamp", bright ? ", lit" : ", dark");
+            touchCell(x-26, y-26, 52, 52, TOUCH_LAMP, i, A);
+            touchName(caption);
+        }
+#endif
         disc(x, y, 24, i == t->post ? 0xffffff : i == tip ? RUST : 0x6b4338);
         disc(x, y, 20, bright ? 0xffd66e : SHADOW);
         if (den)
@@ -88,8 +97,12 @@ static void chooseBlink(const Game *g) {
     label(-320, 200, 0, GOLD, "What will you say to the road?");
     rect(103, 256 + 56 * row, 434, 44, SELECTED, 255);
     rect(103, 256 + 56 * row, 6, 44, GOLD, 255);
-    label(-320, 266, 0, row ? CREAM : GOLD, "Goodnight, whoever's out there.");
-    label(-320, 322, 0, row ? GOLD : CREAM, "All clear! The road is safe.");
+    for (int i=0; i<2; ++i) {
+        const char *reply = i ? "All clear! The road is safe." : "Goodnight, whoever's out there.";
+        label(-320, 266 + i*56, 0, row == i ? GOLD : CREAM, "%s", reply);
+        touchCell(103, 250 + i*56, 434, 56, TOUCH_BLINK, i, 0);
+        touchName(reply);
+    }
     label(-320, 424, 0, TEAL, "Up / Down   Choose      A   Blink      B   Back");
 }
 void roadPanel(const Game *g) {

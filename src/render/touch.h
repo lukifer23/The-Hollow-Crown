@@ -7,10 +7,13 @@ enum TouchTarget {
     TOUCH_IDEA, TOUCH_IDEA_TAB, TOUCH_HOLD, TOUCH_MARK, TOUCH_FLAG, TOUCH_STOP, TOUCH_FAR,
     TOUCH_REGION, TOUCH_STORY, TOUCH_GUIDE, TOUCH_PRESS, TOUCH_ORDER, TOUCH_SPY, TOUCH_SHEET,
     TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH,
-    TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE
+    TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
+    TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
+typedef struct { int x, y, w, h; } DFPrompt;
+void touchBox(int x, int y, int w, int h, int radius, Color color, int alpha);
 typedef struct {
     int x, y, w, h;
     enum TouchTarget target;
@@ -27,6 +30,7 @@ typedef struct {
     char vitals[144], objective[164];
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;
+    DFPrompt prompt;
     float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
     int qualityCap, quality;
     bool touch;
@@ -93,6 +97,7 @@ void touchDuel(const Game *g, const char *hint, int recovery, int total, int fro
 void touchLocation(int x, int y, enum TouchTarget target);
 void touchFlight(const Game *g);
 void touchBeginActions(void);
+void touchStartPrompt(int baseline);
 void touchFinishActions(void);
 static inline void touchReset(void) {
     touchBeginActions();
@@ -105,10 +110,17 @@ void touchPause(const Game *g, const char *journey);
 void touchSettings(const Game *g);
 void touchHelp(const Game *g);
 void touchButton(int x, int y, int w, int h, const char *name, int button);
-static inline void touchHoldButton(int x, int y, int w, int h, const char *name, int button) {
+static inline void touchChoiceButton(int x, int y, int w, int h, const char *name,
+                                     enum TouchTarget target, int value, int button) {
     int before = appleDisplay.count;
     touchButton(x,y,w,h,name,button);
-    if (before < appleDisplay.count) appleDisplay.regions[before].target = TOUCH_PRESS;
+    if (before < appleDisplay.count) {
+        appleDisplay.regions[before].target = target;
+        appleDisplay.regions[before].value = value;
+    }
+}
+static inline void touchHoldButton(int x, int y, int w, int h, const char *name, int button) {
+    touchChoiceButton(x,y,w,h,name,TOUCH_PRESS,0,button);
 }
 bool touchLabel(int x, int y, int size, Color color, char *line);
 void touchWording(const char *source, char *out, size_t capacity);
@@ -127,6 +139,8 @@ void touchWording(const char *source, char *out, size_t capacity);
 #define touchFlight(...) ((void)0)
 #define touchReset() ((void)0)
 #define touchFinishActions() ((void)0)
+#define touchStartPrompt(...) ((void)0)
 #define touchButton(...) ((void)0)
+#define touchBox(x,y,w,h,r,c,a) rect(x,y,w,h,c,a)
 #define touchHoldButton(...) ((void)0)
 #endif

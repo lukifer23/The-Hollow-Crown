@@ -39,6 +39,96 @@ static const Key *prefix(const char *s) {
 // paragraphs, so translated instructions still wrap within their panel.
 void touchWording(const char *source, char *out, size_t capacity) {
     static const struct { const char *from, *to; } terms[] = {
+        // Quest directions need the verb for the activity. A letter in a
+        // conversation can open a station, a return trip, or a cooking page.
+        {"Tap Left or Right to ready Sunsteel","Use Gear to equip Sunsteel"},
+        {"Tap Left or Right.","Tap Gear, then Prev or Next."},
+        {"Left and Right change the grip","Gear lets you switch weapons"},
+        {"Hold Up to call","Hold Face in Gear to call"},
+        {"Hold Up in open country","Hold Face in Gear in open country"},
+        {"Hold Down to come","Hold Home to come"},
+        {"Hold L1, tap Up","Hold Guard and tap Face in Gear"},
+        {"Hold L1 and tap Up","Hold Guard and tap Face in Gear"},
+        {"Hold L1 and press A for Stories","Tap Stories"},
+        {"Hold L1, press A, then R1 for Questions","Tap Stories, then Questions"},
+        {"Hold L1 and R2","Hold Guard and Shoot"},
+        {"tap Left or Right","use Gear"},
+        {"Map   Select, A","Open Map"},
+        {"Check the name beside A, then press A once.","Tap the name above the controls."},
+        {"the name appears beside A","the name appears above the controls"},
+        {"the name beside A","the name above the controls"},
+        {"A then Y under the sun","Use the stair under the sun"},
+        {"A then Y at the sky wheel","Use the sky wheel"},
+        {"A then Y at the split wheel","Use the split wheel"},
+        {"A then Y by the boots","Climb down by the boots"},
+        {"A then Y to return","Choose the return trip"},
+        {"A at the sign, then Y for the wagon","Choose the wagon at the sign"},
+        {"A at the sign, then Y to come home","Choose the ride home at the sign"},
+        {"press A at the sign then Y","choose the wagon at the sign"},
+        {"Press A at the seal, then Y","Use the seal"},
+        {"A at the red gate for the gap","Use the red gate for the gap"},
+        {"A at the wagon","Use the wagon"},
+        {"A at the bench","Use the bench"},
+        {"A at each crate","Use each crate"},
+        {"A at the lamp","Use the lamp"},
+        {"A at the wheel. A second time","Use the wheel. Tap again"},
+        {"A at the stall","A tap at the stall"},
+        {"A then X to ride home","Choose the ride home"},
+        {"Press A then Y","Choose the activity"},
+        {"Press A, then Y","Choose the activity"},
+        {"press A then Y","choose the activity"},
+        {"press A, then Y","choose the activity"},
+        {"press A and then Y","choose the activity"},
+        {"Press A then X","Choose the activity"},
+        {"Press A, then X","Choose the activity"},
+        {"press A then X","choose the activity"},
+        {"press A, then X","choose the activity"},
+        {"A then Y","Choose the activity"},
+        {"Wait for A at each pair","Tap Go at each pair"},
+        {"Lined up. A to go.","Lined up. Tap Go."},
+        {"Tap left or right to steer.","Tap Port or Starboard to steer."},
+        {"with Left or Right. A waits in place.","by tapping a nearby berth. Wait stays put."},
+        {"A waits one stroke.","Tap Wait to skip one stroke."},
+        {"Choose Left, Right or A","Choose a berth or Wait"},
+        {"Wait here. Press A.","Tap Wait here."},
+        {"stay by me with A","tap Wait here"},
+        {"Each press is one stroke","Each tap is one stroke"},
+        {"Press Y before you start.","Tap Try the clock before you start."},
+        {"B stops the clock.","Tap Stop clock to stop."},
+        {"X takes a stroke back.","Tap Undo."},
+        {"X to undo or Y to start over.","Tap Undo or Start over."},
+        {"Y again for fresh food.","Tap Start over again for fresh food."},
+        {"A on a lamp takes it back.","Tap a lamp to take it back."},
+        {"Y shows a good place for a lamp.","Hint shows a good place for a lamp."},
+        {"Left or Right picks an eye. Down moves its crossing.","Tap the top or bottom of an eye to turn it."},
+        {"All four match. Try A.","All four match. Tap Test."},
+        {"Try Up or Down. L shows a turn.","Tap above or below. Hint shows a turn."},
+        {"Up or Down changes hands.","Tap either hand."},
+        {"Use Up or Down for a second passenger.","Tap the guest card for a second mouse."},
+        {"Left or Right slides the spool.","Use the spool buttons."},
+        {"Press A when level.","Tap Sail when level."},
+        {"Press A when the boat is level.","Tap Sail when the boat is level."},
+        {"Left and Right to change it.","Tap the arrows to change it."},
+        {"Left and Right on the two rows below.","the arrows on the two rows below."},
+        {"Use Up or Down to choose","Tap to choose"},
+        {"Use Up or Down to reach the quilt. A reads a story","Scroll to the quilt. Tap to read a story"},
+        {"A pins a note.","Tap to pin a note."},
+        {"A on a second one","Tapping a second one"},
+        {"A on another","Tapping another"},
+        {"A on a blank","Tapping a blank"},
+        {"A on one note","Tap one note"},
+        {"A on the arrows","Frost on the arrows"},
+        {"Y on the dry side","Glow on the dry side"},
+        {"R1 before a leap","Grow before a leap"},
+        {"X inside the ring","Strike inside the ring"},
+        {"try A on Reed's","tap Reed's"},
+        {"Try A at","Tap Action at"}, {"Try A by","Tap Action by"},
+        {"Use A on","Tap Action on"}, {"Use A for","Tap Action for"},
+        {"Use A beside","Tap Action beside"}, {"use A","tap Action"},
+        {"All the beats match. Press X.","All the beats match. Tap Test."},
+        {"X tests the turn.","Tap Test to check."},
+        {"press Y for Supplies. Press Y again to cook.","tap Supplies, then Cook."},
+        {"Press X for Ideas","Tap Ideas"}, {"press X for Ideas","tap Ideas"},
         {"L1 Guard","Guard"}, {"L Guard now!","Guard now!"},
         {"Press Y to compare","Tap Details to compare"}, {"Press Y for the list","Tap Details for the list"},
         {"Press R1.", "Tap Questions."}, {"press R1.", "tap Questions."},
@@ -52,7 +142,6 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Iron cool   /   A   Reach in","Iron cool   /   Tap Action to reach in"},
         {"Steer with the stick or Left / Right","Drag on the left to steer"},
         {"Move with the stick or arrows","Drag on the left to move"},
-        {"Choose Left, Right or A","Choose left, right or center"},
         {"A takes a step", "Tap Step to cross"}, {"X moves", "Low moves"},
         {"Y moves", "High moves"}, {"Y backs", "High backs"},
         {"R2 then Y for a path home to the bell.", "Open Waypoints for a path home."},
@@ -85,7 +174,7 @@ void touchWording(const char *source, char *out, size_t capacity) {
     for (const char *p = source; *p && n + 1 < capacity;) {
         const char *replacement = NULL;
         if ((p == source || !isalnum((unsigned char)p[-1])) &&
-            strchr("APCHLRXYBSDUTFIMachloprtw", *p)) {
+            isalpha((unsigned char)*p)) {
             for (int i = 0; i < COUNT(terms); ++i) {
                 if (*p != terms[i].from[0] || !begins(p, terms[i].from)) continue;
                 size_t len = strlen(terms[i].from);
@@ -106,8 +195,9 @@ void touchButton(int x, int y, int w, int h, const char *name, int button) {
     int length = textWidth(name, 0);
     int inset = length + 12 <= w ? (w - length) / 2 : 6;
     bool primary = button == A;
-    rect(x, y, w, h, primary ? 0x245d59 : 0x293f56, 247);
-    rect(x, y+h-2, w, 2, primary ? TEAL : 0x52718a, 221);
+    int r = h >= 38 ? 9 : 6;
+    touchBox(x,y,w,h,r,primary ? 0x67cbbd : 0x486780,240);
+    touchBox(x+1,y+1,w-2,h-3,r-1,primary ? 0x174d50 : 0x20364b,253);
     drawText(x+inset, y+(h-24)/2, 0, primary ? GOLD : CREAM, name, w-12);
     touchCell(x, y, w, h, TOUCH_ACTION, 0, button);
     touchName(name);
@@ -148,6 +238,7 @@ void touchLocation(int x, int y, enum TouchTarget target) {
 typedef struct { int button, width; bool hold; char name[192]; } Action;
 static struct {
     int count, last;
+    int site;
     Action items[32];
 } toolbar;
 
@@ -191,10 +282,55 @@ static void drawActions(int x, int top, int h, Action *items, int n, bool footer
 // Some puzzle panels used three text baselines just 22 pixels apart.
 // Measure the complete action set before laying out a shared bottom row.
 // Keep controls inside a specific card or beside artwork at their source.
-void touchBeginActions(void) { toolbar.count = toolbar.last = 0; }
+void touchBeginActions(void) {
+    toolbar.count = toolbar.last = 0;
+    toolbar.site = 0;
+}
+void touchStartPrompt(int baseline) { toolbar.site = baseline; }
+
+// Fit both a site and its optional second action between the UIKit
+// controls. Keep the printed names and hit rectangles together.
+static void siteActions(void) {
+    DFPrompt p = appleDisplay.prompt;
+    int n = toolbar.count, gap = 8;
+    int span = p.w - (n-1)*gap, total = 0;
+    if (span <= 0 || p.h <= 0 || !n) return;
+    int minimum = (int)fmin(84,span/n);
+    for (int i=0; i<n; ++i) {
+        Action *a = &toolbar.items[i];
+        a->width = (int)fmax(minimum,textWidth(a->name,0)+52);
+        total += a->width;
+    }
+    int available = (int)fmin(total,span);
+    int x = p.x + (span-available)/2;
+    for (int i=0; i<n; ++i) {
+        Action *a = &toolbar.items[i];
+        int w = i+1 == n ? available :
+                minimum+(int)((available-minimum*(n-i))*(a->width-minimum)/
+                              fmax(1,total-minimum*(n-i)));
+        bool primary = a->button == A;
+        int radius = p.h/2;
+        touchBox(x,p.y,w,p.h,radius,primary ? GOLD : TEAL,246);
+        touchBox(x+2,p.y+2,w-4,p.h-4,radius-2,primary ? 0x14464d : INK,249);
+        int left = 14;
+        if (w >= textWidth(a->name,0)+45) {
+            int symbol = primary ? I_PIN : a->button == (L|A) ? I_BOOK : I_SPARK;
+            icon(x+12,p.y+(p.h-22)/2,22,symbol,primary ? GOLD : TEAL);
+            left = 39;
+        }
+        int len = textWidth(a->name,0), room = w-left-13;
+        drawText(x+left+(room>len ? (room-len)/2 : 0),p.y+(p.h-24)/2,0,CREAM,a->name,room);
+        touchCell(x,p.y,w,p.h,a->hold ? TOUCH_PRESS : TOUCH_ACTION,0,a->button);
+        touchName(a->name);
+        available -= w;
+        total -= a->width;
+        x += w+gap;
+    }
+}
 static void actionLine(int x, int y, Action *items, int n) {
     bool footer = y >= 372 && x < 0 && appleDisplay.page != PLAY;
-    if (footer && x == -320 && toolbar.count+n <= COUNT(toolbar.items)) {
+    if (((footer && x == -320) || (toolbar.site && y == toolbar.site)) &&
+        toolbar.count+n <= COUNT(toolbar.items)) {
         if (toolbar.last < y) toolbar.last = y;
         for (int i=0; i<n; i++) {
             int j = 0;
@@ -244,6 +380,11 @@ void touchFinishActions(void) {
         return;
     }
     if (!toolbar.count) return;
+    if (toolbar.site) {
+        siteActions();
+        touchBeginActions();
+        return;
+    }
     Action *items = toolbar.items;
     int n = toolbar.count;
     int width = rowWidth(items,n,true);
@@ -390,6 +531,14 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
 
     char clean[512];
     touchWording(line, clean, sizeof clean);
+    if (toolbar.site && y == toolbar.site) {
+        DFPrompt p = appleDisplay.prompt;
+        int width = (int)fmin(p.w,textWidth(clean,0)+32);
+        int center = p.x+p.w/2;
+        touchBox(center-width/2,p.y,width,p.h,p.h/2,INK,226);
+        drawText(-center,p.y+(p.h-24)/2,0,color,clean,width-20);
+        return true;
+    }
     if (!strcmp(clean, line)) return false;
     int width = x < 0 ? 2 * (-x < 320 ? -x : 640+x) - 20 : 632-x;
     if (x < 0 && textWidth(clean, size) > width) x = -x-width/2;

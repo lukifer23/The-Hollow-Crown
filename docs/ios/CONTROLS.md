@@ -11,14 +11,15 @@
 | Guard | Hold to defend, sketch or ask for a story with Action. Available before finding a weapon. |
 | Attack, Cast, Shoot | Use equipped weapons and magic. Keep holding where the action requires it. |
 | Room | Open home furnishings inside the cottage. |
-| Gear | Reveal facing, quick item and weapon controls. |
+| Gear | Tap Prev or Next for a weapon, Face to turn and Item for your quick item. Hold Face to call Rowan in open country. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
 On narrow displays Map can sit below Pause. The objective strip and
 health bars stay clear of the travel controls. VoiceOver can read the
 status bars and the current goal, including distance and turn direction
-when the guide is visible.
+when the guide is visible. Tap the named destination above the bottom edge
+to use a door. When Stories appears beside a name, tap it to ask for a story.
 
 ## Panels
 
@@ -70,6 +71,21 @@ Back to map restores the original zoom and cursor.
 * At the cottage table, tap the jigsaw pieces to swap, the face-down cards
   to turn them over or a column to drop an apple. Tap a swatch to choose
   a room color.
+* At the warden's table, tap a post to place a lantern or take it back.
+  Test lights the road when the puzzle is solved. At the great lamp,
+  choose your reply and then tap Blink.
+* At a sewing frame tap the upper or lower half of a column to turn it.
+  The lock marks the fixed column. Brass columns turn together. In the
+  flooded theater tap the wide end of each highlighted eye to lace the wire.
+* At Sundrift tap the arrows beside either clock hand. At the water clock
+  select a tall or short glass, then Fill, Empty or Pour across. Tap a level
+  for a hint and Catch level to open it. Preview the garden before confirming.
+* Tap either neighboring berth or the arrows to row the supper boat.
+  Wait here skips a stroke. On the button boat tap a guest card, balance
+  the boat with Spool left or Spool right, then tap Sail.
+* In Room to grow, scroll to a project and tap it to see the cost and
+  preview. Pay opens the confirmation. Wall and roof color arrows are
+  available after buying paint.
 * The workshop lets you draw and release an arrow, hold the tread brake,
   or guard while moving. Swipe between pages and tap the listed actions.
 

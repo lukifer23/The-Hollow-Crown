@@ -19,6 +19,11 @@ static int callingOn(const Game *g) {
     return goal(g)->site == callOut(call) ? host : -1;
 }
 
+static void sitePanel(int x, int width) {
+    if (TOUCH_UI) touchStartPrompt(411);
+    else panel(x,401,width,44);
+}
+
 void panel(int x, int y, int w, int h) {
     rect(x + 3, y + 4, w, h, 0x0a1023, 110);
     rect(x, y, w, h, INK, 230);
@@ -162,23 +167,23 @@ static void hudPlay(Game *g) {
         return;
     }
     Save p = g->p;
-    rect(13, 12, 171, 64, INK, 207);
+    touchBox(13,12,171,64,10,INK,207);
     icon(16, 15, 21, I_HEART, 0xf47563);
     icon(16, 35, 19, I_LEAF, 0xb8e478);
     icon(16, 53, 19, I_SPARK, 0x67e2fa);
     for (int j = 0; j < 3; j++)
-        rect(42, 20 + 18 * j, 131, 10, 0x435168, 220);
+        touchBox(42,20+18*j,131,10,5,0x435168,220);
     // Leave a short, pale tail behind the bar. The loss remains visible
     // with the sound off and the steady camera on.
     if (g->fight.hitTicks && g->fight.beforeHit > p.hp)
         rect(42, 22, g->fight.beforeHit * 1.31, 6, CREAM, 244);
-    rect(42, 20, p.hp * 1.31, 10, 0xf47563, 255);
-    rect(42, 38, g->energy * 1.31, 10, g->fight.broken ? RUST : 0xb8e478, 255);
+    touchBox(42,20,p.hp*1.31,10,5,0xf47563,255);
+    touchBox(42,38,g->energy*1.31,10,5,g->fight.broken ? RUST : 0xb8e478,255);
     if (!p.riding && p.weapon == MAUL)
         rect(42 + TOLL_COST * 1.31, 36, 2, 14, g->energy >= TOLL_COST ? CREAM : RUST, 255);
     if (!p.riding && p.weapon == SWORD && rank(&p, BLADES) >= 2)
         rect(42 + WHEEL_COST * 1.31, 36, 2, 14, g->energy >= WHEEL_COST ? CREAM : RUST, 255);
-    rect(42, 56, g->mana * 1.31, 10, 0x67e2fa, 255);
+    touchBox(42,56,g->mana*1.31,10,5,0x67e2fa,255);
     if (!p.riding && p.weapon == STAFF && rank(&p, SORCERY) >= 2) {
         int cost = spellCost(&p) + WEAVE_EXTRA;
         rect(42 + cost * 1.31f, 54, 2, 14, g->mana >= cost ? CREAM : RUST, 255);
@@ -197,12 +202,15 @@ static void hudPlay(Game *g) {
 #endif
     if (p.area == HOME || p.area == INN) {
         int minute = localMinute(&p);
-        rect(13, 76, 96, 29, INK, 207);
+        touchBox(13,76,96,29,7,INK,207);
         icon(17, 79, 21, minute < 360 || minute >= 1140 ? I_MOON : I_SUN, GOLD);
         label(43, 78, 0, CREAM, "%02d:%02d", minute / 60, minute % 60);
     } else {
-        label(15, 81, 0, INK, "%s%s", equipment, plus);
-        label(14, 80, 0, CREAM, "%s%s", equipment, plus);
+        if (TOUCH_UI)
+            touchBox(13,76,textWidth(equipment,0)+textWidth(plus,0)+14,29,7,INK,202);
+        else
+            label(15, 81, 0, INK, "%s%s", equipment, plus);
+        label(TOUCH_UI ? 20 : 14, 80, 0, CREAM, "%s%s", equipment, plus);
     }
     // Name the contact in the notice strip. Offer the buttons only
     // during their live openings, in the same space as the guard.
@@ -304,7 +312,7 @@ static void hudPlay(Game *g) {
     if (g->parade.active)
         paradeHUD(g);
     else if (storyGuide(g) && (p.area == HOME || p.area == INN) && !g->pin && !g->arrived && g->p.guideChoice < GUIDE_PATHFINDER) {
-        rect(199, 12, 428, 36, INK, 211);
+        touchBox(199,12,428,36,10,INK,211);
 #if defined(__APPLE__)
         if (TOUCH_UI)
             snprintf(appleDisplay.objective,sizeof appleDisplay.objective,"%s",
@@ -315,7 +323,7 @@ static void hudPlay(Game *g) {
                             : TOUCH_UI ? "Room decor   /   Use the loom for rugs"
                                        : "R1   Decorate       Loom   Rugs and colors");
     } else if (host >= 0) {
-        rect(199, 12, 428, 36, INK, 211);
+        touchBox(199,12,428,36,10,INK,211);
         label(210, 18, 0, TEAL, "Visiting");
         label(305, 18, 0, CREAM, "%s", sites[host].name);
 #if defined(__APPLE__)
@@ -326,7 +334,7 @@ static void hudPlay(Game *g) {
                (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
-        rect(199, 12, 428, 36, INK, 211);
+        touchBox(199,12,428,36,10,INK,211);
         int visit = visitingSite(g);
         const char *where = visit >= 0 && q->site == visit ? stationName(g, visit) : NULL;
         char visitLine[80];
@@ -378,7 +386,7 @@ static void hudPlay(Game *g) {
     }
     if (p.area==FIELD && p.garland==WAKING_WOOD &&
         dist(p.x-waymarks[LONELY_BEECH].x,p.z-waymarks[LONELY_BEECH].z)<17) {
-        rect(199, 53, 428, 36, INK, 211);
+        touchBox(199,53,428,36,10,INK,211);
         for(int i=0;i<SPRIGS;++i) {
             bool open=p.wreath&(1<<i);
             icon(210+i*23,60,20,open?I_BLOOM:I_SUN,open?TEAL:0xc08936);
@@ -386,7 +394,7 @@ static void hudPlay(Game *g) {
         label(-552,59,0,GOLD,"%d / 12",sprigCount(&p));
     }
     if (runningCourse(p.riding)) {
-        rect(199, 53, 428, 36, INK, 211);
+        touchBox(199,53,428,36,10,INK,211);
         label(210, 59, 0, GOLD, "Gate %d / %d", p.riding - 1, GATES);
         if (!g->timed)
             label(357, 59, 0, TEAL, "Resumed   /   No clock");
@@ -445,7 +453,7 @@ static void hudPlay(Game *g) {
     reticle(g, id);
     if (g->target >= 0) {
         bool friend = memoryIndex(g->target) >= 0;
-        panel(friend ? 68 : 124, 401, friend ? 504 : 392, 44);
+        sitePanel(friend ? 68 : 124, friend ? 504 : 392);
         const char *action = g->target == ROWAN && p.sunhart & FED_ROWAN ? "Ride the post road"
                              : g->target == SNUG_GUEST ? snugName(&p)
                                                        : liveSite(g, g->target).name;
@@ -501,46 +509,51 @@ static void hudPlay(Game *g) {
             label(-320, 411, 0, GOLD, g->tern.call ? "%s" : "A   %s", action);
     } else if (nearbyPlace(g)>=0) {
         const Waymark *m=waymarks+nearbyPlace(g);
-        panel(100,401,440,44);
+        sitePanel(100,440);
         label(-320,411,0,GOLD,"A    %s",arrivedPlace(g) >= 0 ? "Look closer" : m->name);
     } else if (g->y<.3f && !g->gait.gliding && canTradeOutside(&p)) {
-        panel(100,401,440,44);
+        sitePanel(100,440);
         label(-320,411,0,GOLD,"A    Trade with Tippet");
     } else if (callRange(g)) {
         int mask=callRange(g);
         const char *name = mask&(mask-1) ? "the flock" : gannetEwes[__builtin_ctz((unsigned)mask)].name;
-        panel(74,401,492,44);
+        sitePanel(74,492);
         if (mask & ~p.fold)
             label(-320,411,0,GOLD,"A    Whistle for %s",name);
         else
             label(-320,411,0,TEAL,"Lead %s to the barn flags",name);
     } else if (nearbySign(g) >= 0) {
-        panel(86, 401, 468, 44);
+        sitePanel(86,468);
         label(-320, 411, 0, GOLD, "A    Road signs   /   %s", signs[nearbySign(g)].name);
     } else if (storyGuide(g) && !g->y && onLily(&p)) {
-        panel(79, 401, 482, 44);
+        sitePanel(79,482);
         label(-320, 411, 0, GOLD, "%s",
               g->opt.assist ? "Up   Line up      Hold forward and Y"
                             : "Face downhill    Hold forward and Y");
     } else if (storyGuide(g) && !g->y && p.area == FIELD && railBlocks(p.x, p.z, 1.39f, 0) &&
                !g->notice) {
-        panel(72,401,496,44);
+        sitePanel(72,496);
         label(-320,411,0,TEAL,"%s",p.riding ? "Ride straight at the rail to jump"
                                               : "Y   Jump      L2   Run over the rail");
     } else if (p.riding || g->whistle) {
-        rect(144, 428, 352, 36, INK, 211);
+        if (TOUCH_UI) touchStartPrompt(434);
+        else rect(144, 428, 352, 36, INK, 211);
         label(-320, 434, 0, CREAM, "%s",
               p.riding ? "L2   Gallop        B   Dismount" : "Hold Up to call Rowan");
     } else if (g->fight.ring && g->fight.newBow && !g->notice) {
-        rect(84, 428, 472, 36, INK, 225);
+        if (TOUCH_UI) touchStartPrompt(434);
+        else rect(84, 428, 472, 36, INK, 225);
         label(-320, 434, 0, TEAL, "Kingfisher   /   Full draws can hit two foes!");
     } else if (p.area == FIELD && !(p.flags & WOOD) && p.weapon && !p.riding &&
                storyGuide(g) && !g->notice && frameOpponent(g) == ROAD_HOUND &&
                !g->fight.action.counter && !drawing(g) && !g->fight.broken) {
-        rect(118, 428, 404, 36, INK, 220);
-        label(-320, 434, 0, CREAM, "X   Attack       L1   Guard       B   Dodge");
+        if (!TOUCH_UI) {
+            rect(118, 428, 404, 36, INK, 220);
+            label(-320, 434, 0, CREAM, "X   Attack       L1   Guard       B   Dodge");
+        }
     } else if (storyGuide(g) && onDisk(&p) && !g->notice && !g->fight.ring && !g->attack) {
-        rect(54, 428, 532, 36, INK, 211);
+        if (TOUCH_UI) touchStartPrompt(434);
+        else rect(54, 428, 532, 36, INK, 211);
         const char *help = !p.weapon ? "Find Talla at the forge for a bow"
                            : g->opt.assist && !signalAim(g)
                                ? "Hold L1, tap Up to face the brass bird"
@@ -550,7 +563,7 @@ static void hudPlay(Game *g) {
                p.travels[LEDGER_WALKED] < 48 && g->tick < 840) {
 #if defined(__APPLE__)
         if (appleDisplay.touch) {
-            rect(190, 430, 260, 35, INK, 211);
+            touchStartPrompt(436);
             label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8 ?
                   "Drag left side to walk" : "Drag right side to look");
         } else

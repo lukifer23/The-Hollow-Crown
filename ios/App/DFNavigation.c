@@ -26,6 +26,14 @@ int dfNavContext(const Game *g) {
     case TITLE: mode = g->shelf.mode + 8 * g->visit.showTime; break;
     case CREATE: case DRESSING: mode = g->trims; break;
     case TALK: mode = g->stories.mode + 32 * !!(teaChoice(g) || tableChoice(g)); break;
+    case COTTAGE_BOOK: mode = !!g->drawing.sure; break;
+    case SAND_PAGE: mode = g->sand.mode; break;
+    case GREEN_PAGE: mode = g->green.mode; break;
+    case MILL_PAGE: mode = g->mill.mode; break;
+    case LAMP_TABLE: mode = g->road.mode + 2 * g->road.road; break;
+    case SLEEVE_PAGE: mode = g->hem.mode + 32 * g->hem.frame.frame; break;
+    case SUPPER_PAGE: mode = g->meal.mode + 16 * !!g->meal.boat.clock; break;
+    case BUTTON_PAGE: mode = g->tub.mode; break;
     case LOCK_PILOT: mode = g->p.skiff % POOLS; break;
     case ANGLING: mode = (g->rod.mode == SLIPPED || g->rod.mode == LANDED) ? g->rod.mode : 0; break;
     case BOOK: mode = g->bookTab; break;
@@ -147,7 +155,7 @@ static unsigned scrollCommand(Game *g) {
         if (max > 0) appleDisplay.nearby.first = (int)clamp(appleDisplay.nearby.first+dir,0,max);
         return 0;
     }
-    if (g->pen.open || g->page == PLAY) return 0;
+    if (g->pen.open || g->page == PLAY || (g->page == COTTAGE_BOOK && g->drawing.sure)) return 0;
     if (g->page == HELP || g->page == FAR_MAP) return dir < 0 ? L : R;
     if (g->page == MAP && g->desk.mode == TRACE_PATH) return dir < 0 ? LEFT : RIGHT;
     if (pending.horizontal) {
@@ -173,6 +181,7 @@ static unsigned scrollCommand(Game *g) {
             for (row = 0; row < n && list[row] != g->row; row++) {}
         }
         break;
+    case COTTAGE_BOOK: n = cottageRows(&g->p); row = g->drawing.row; break;
     case MY_GUIDE: row = g->guideRow; n = GUIDE_CHOICES; break;
     case WHAT_NEXT: row = g->next.at; n = g->next.count; break;
     case MAP:
@@ -268,6 +277,47 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_MEMORY: g->stories.question = i; break;
     case TOUCH_STAMP: g->stories.stamp = i; break;
     case TOUCH_RING: g->school.ring = i; break;
+    case TOUCH_LAMP:
+        if (g->page != LAMP_TABLE || g->road.mode != HANG_LAMPS ||
+            (unsigned)g->road.road >= ROADS || (unsigned)i >= (unsigned)nightRoads[g->road.road].posts) return 0;
+        g->road.post = i;
+        break;
+    case TOUCH_BLINK:
+        if (g->page != LAMP_TABLE || g->road.mode != CHOOSE_BLINK || (unsigned)i > 1) return 0;
+        g->road.goodnight = !i;
+        break;
+    case TOUCH_DIAL:
+        if (g->page != SAND_PAGE || g->sand.mode != SAND_DIAL || (unsigned)i > 1 ||
+            (g->p.sundrift & (WEST_SHADE << g->sand.station))) return 0;
+        g->sand.pick = i;
+        g->sand.note = SAND_CLEAR;
+        break;
+    case TOUCH_GLASS:
+        if (g->page != SAND_PAGE || g->sand.mode != SAND_POUR || (unsigned)i > 1) return 0;
+        g->sand.pick = i;
+        g->sand.note = SAND_CLEAR;
+        break;
+    case TOUCH_COTTAGE:
+        if (g->page != COTTAGE_BOOK || g->drawing.sure ||
+            (unsigned)i >= (unsigned)cottageRows(&g->p)) return 0;
+        g->drawing.row = i;
+        g->notice = 0;
+        break;
+    case TOUCH_GARDEN:
+        if (g->page != SAND_PAGE || g->sand.mode != SAND_CHOOSE || (unsigned)i > 1) return 0;
+        g->sand.pick = i;
+        break;
+    case TOUCH_LATCH:
+        if (g->page != SAND_PAGE || g->sand.mode != SAND_POUR || (unsigned)i > 2) return 0;
+        g->sand.station = i;
+        g->sand.clue = true;
+        g->sand.note = SAND_CLEAR;
+        break;
+    case TOUCH_EYE:
+        if (g->page != SLEEVE_PAGE || g->hem.mode != HEM_TURN ||
+            (unsigned)i >= (unsigned)g->hem.frame.count) return 0;
+        g->hem.frame.cursor = i;
+        break;
     }
     return r.button;
 }

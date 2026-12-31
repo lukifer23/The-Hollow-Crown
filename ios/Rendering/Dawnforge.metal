@@ -17,7 +17,12 @@ struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float2
 struct SnowEarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
 struct LOut { float4 position [[position]]; float4 tint; float2 cover; float4 coord; };
 struct FOut { float4 position [[position]]; float2 printed; float3 light; float3 skin; float4 haze; };
-struct QOut { float4 position [[position]]; float2 uv; float4 tint; };
+struct QOut {
+    float4 position [[position]];
+    float2 uv;
+    float4 tint;
+    float3 box [[flat]];
+};
 
 // Meadow blades carry bend weights in three otherwise unused material
 // codes. Everything else, including emissive and snow-capped surfaces,
@@ -280,10 +285,24 @@ vertex QOut quadV(QIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     if (u.fb.z > 0.5) o.position.y = -o.position.y;
     o.uv = in.pos.zw;
     o.tint = in.color;
+    o.box = 0;
+    if (u.mode.x > .5 && abs(o.uv.y) >= DFShapeUnit) {
+        float radius = floor(abs(o.uv.y)/DFShapeUnit);
+        o.uv.y -= sign(o.uv.y)*radius*DFShapeUnit;
+        float2 halfSize = abs(o.uv);
+        o.box = float3(halfSize,min(radius,min(halfSize.x,halfSize.y)));
+    }
     return o;
 }
 fragment float4 quadF(QOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                       sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
+    if (in.box.z > 0) {
+        float2 d = abs(in.uv)-in.box.xy+in.box.z;
+        float edge = length(max(d,0.f))+min(max(d.x,d.y),0.f)-in.box.z;
+        float coverage = saturate(.5-edge/max(.001f,fwidth(edge)));
+        float highlight = 1-.064*in.uv.y/in.box.y;
+        return float4(in.tint.rgb*highlight,in.tint.a*coverage);
+    }
     float4 t = tex.sample(smp, in.uv);
     float3 rgb = mix(t.rgb, float3(1.0), u.mode.x);
     float coverage = mix(t.a, t.r, u.mode.x);

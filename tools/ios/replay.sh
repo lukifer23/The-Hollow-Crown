@@ -12,6 +12,7 @@ height=${REVIEW_HEIGHT:-880}
 quality=${REVIEW_QUALITY:--1}
 if [[ ${1:-} == --capture ]]; then mode=as; shift; fi
 if [[ ${1:-} == --all ]]; then
+    mode+=r
     shift
     set -- adventure
     while IFS= read -r name; do set -- "$@" "$name"; done <tests/routes.txt

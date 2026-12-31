@@ -58,7 +58,10 @@ Metal. Use the last two profile columns to see light and particle counts.
 High and Ultra now draw the detailed gear on the road. The expression
 sheet, face contours and flying projectiles use the same game state.
 The fourth simulator test leaves home and cycles all three weapons.
-The site banner can crowd the action controls. Improve its placement,
-review directional wording and side activities and retest frame pacing. When the Duo returns, protect the
-existing slots and verify audio, comfort, folding and sustained frame
+The site button now fits between the movement and combat controls. A short
+outdoor camera arm shifts the view over one shoulder. See [touch controls](CONTROLS.md)
+for the new activities and [the gallery](gallery/README.md#touch-activities)
+for examples. The full replay must finish the touch checks on live game
+states. Continue with graphics, motion and frame pacing. When the Duo returns,
+protect the existing slots and verify audio, comfort, folding and sustained frame
 delivery with the same Release revision.

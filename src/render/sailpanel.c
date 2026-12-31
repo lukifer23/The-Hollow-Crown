@@ -32,7 +32,7 @@ static void weightTag(const ButtonBoat *b, int i, int x) {
     rect(x, 14, 6, 64, i == MICE ? 0xbebea6 : passengers[i].scarf, 255);
     if (i == MICE) {
         label(x + 19, 20, 0, CREAM, "No second mouse");
-        label(x + 19, 46, 0, GOLD, "Up / Down   Invite");
+        label(x + 19, 46, 0, GOLD, "%s", TOUCH_UI ? "Tap to invite" : "Up / Down   Invite");
         return;
     }
     label(x + 18, 20, 0, CREAM, "%s", passengers[i].name);
@@ -61,12 +61,25 @@ static void weighingIn(const Game *g) {
         label(-320, 420, 0, GOLD, "B   Back to shore");
         return;
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!last) {
+            touchCell(339,14,287,64,TOUCH_ACTION,0,DOWN);
+            touchName("Next guest");
+            touchButton(339,85,140,44,"Prev guest",UP);
+            touchButton(486,85,140,44,"Next guest",DOWN);
+        }
+        touchButton(14,307,143,47,"Spool left",LEFT);
+        touchButton(483,307,143,47,"Spool right",RIGHT);
+    }
+#endif
     const char *cue = lean == 0 ? "Level!" : lean > 0 ? "Right side low" : "Left side low";
     bool cup = b->wet && (b->pilot == TEACAKE || b->guest == TEACAKE);
     label(-320, 370, 0, GOLD, "%s%s", cue, cup ? "    /    Rain adds one pack to the cup" : "");
     if (lean && (b->hint || b->lean || g->p.guideChoice == GUIDE_HAND)) {
         int steps = lean > 0 ? lean : -lean;
-        label(-320, 401, 0, CREAM, "Press %s   /   %d %s", lean > 0 ? "Left" : "Right", steps,
+        label(-320, 401, 0, CREAM, TOUCH_UI ? "Tap %s   /   %d %s" : "Press %s   /   %d %s",
+              TOUCH_UI ? (lean > 0 ? "Spool left" : "Spool right") : (lean > 0 ? "Left" : "Right"), steps,
               steps == 1 ? "notch" : "notches");
     } else if (b->hint)
         label(-320, 401, 0, CREAM, "One pack weighs one notch.");

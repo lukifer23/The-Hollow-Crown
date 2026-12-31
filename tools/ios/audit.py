@@ -13,7 +13,10 @@ pages = [p.strip() for p in re.sub("//.*", "", sections).split(",") if p.strip()
 assert pages[:3] == ["TITLE", "CREATE", "PLAY"] and pages[-1] == "BUTTON_PAGE"
 pattern = re.compile(r"^A$|\b(?:[LR][123]|[BXYLR]|START|SELECT|D-?pad|D-Pad|left stick|right stick)\b"
                      r"|\b(?:hold|Hold|[pP]ress|[tT]ap|with|and|or) A(?:\W|$)"
-                     r"|\bA(?::| (?:turns|pulls|takes)\b|\s*[/+]\s*|\s{2,}|\s+to\b)")
+                     r"|\b(?:[Tt]ap|[Pp]ress|[Hh]old) (?:Up|Down|Left|Right)\b"
+                     r"|\b(?:Left (?:or|and) Right|Up (?:or|and) Down|Up/down|Left/right)\b"
+                     r"|\b(?:[Uu]se|beside|then|[Tt]ry|for) A(?:\W|$)"
+                     r"|\bA(?::| (?:turns|pulls|takes|waits|at|on|by|then|pins|reads)\b|\s*[/+]\s*|\s{2,}|\s+to\b)")
 # These screens have UIKit controls or can consist only of an animation.
 overlays = {"PLAY", "CREATE", "DRESSING", "TALK"}
 

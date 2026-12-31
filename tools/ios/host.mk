@@ -21,8 +21,8 @@ build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFL
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@
-build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o build/ios-host/tests/mesh.o | build/ios-host/default.metallib
-	$(CXX) $(OPT) $^ $(IOS_LIBS) -o $@
+build/ios-host/check: $(IOS_CORE) $(IOS_RENDER) build/ios-host/ios/Tests/Touch.o build/ios-host/tests/mesh.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
+	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
 build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFArt.o ios/Tests/AudioBank.o tests/audio.o)
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o

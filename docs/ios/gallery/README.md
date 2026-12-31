@@ -95,3 +95,17 @@ lights the nearby grass, blade and shield.
 the curved face panels in conversation. Compare the [equipped traveler](metal-night-kit.jpg)
 with the [earlier night view](metal-lamps.jpg) for the changes to the
 hair, tunic, cuffs, boots and sword. These are High Mac Metal captures.
+
+## Touch activities
+
+High Metal frames at 2034 × 1398, reduced to 1050 pixels wide. Inspect
+[the pinned crossing](metal-crossings.jpg), [the button boat](metal-quay.jpg),
+[the water clock](metal-water-clock.jpg) and [wall and roof colors](metal-room-to-grow.jpg).
+The replay checks both the coordinates and the results of the taps.
+
+## Doorway framing
+
+Release on the Duo simulator. Walk to the [cottage exit](sim-duo-cottage-exit.jpg),
+open [Gear outside](sim-duo-field-equipment.jpg) and see the
+[staff impact](sim-duo-after-casting.jpg). The prompt remains below the
+action, clear of the movement pad and the expanded controls.

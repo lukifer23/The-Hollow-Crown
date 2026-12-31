@@ -74,10 +74,25 @@ static void dial(const Game *g) {
         bool hold = (i == s->pick && !lit);
         int y = 119 + 42 * i, h = s->hand[i];
         Color c = hold ? GOLD : CREAM;
-        if (hold)
-            rect(322, y - 4, 273, 34, SELECTED, 255);
-        label(338, y, 0, c, "%s %s", hold ? ">" : " ", i ? "Short" : "Long");
-        label(-555, y, 0, c, "%d", h ? h : 12);
+#if defined(__APPLE__)
+        if (TOUCH_UI && !lit) {
+            int top = 107 + 49*i;
+            touchChoiceButton(319,top,63,45,"Left",TOUCH_DIAL,i,LEFT);
+            touchName(i ? "Short hand left" : "Long hand left");
+            touchChoiceButton(536,top,65,45,"Right",TOUCH_DIAL,i,RIGHT);
+            touchName(i ? "Short hand right" : "Long hand right");
+            touchBox(386,top,146,45,7,hold ? SELECTED : LEDGER_INK,248);
+            label(-459,top+10,0,c,"%s    %d",i ? "Short" : "Long",h ? h : 12);
+            touchCell(386,top,146,45,TOUCH_DIAL,i,0);
+            touchName(i ? "Select short hand" : "Select long hand");
+        } else
+#endif
+        {
+            if (hold)
+                rect(322, y - 4, 273, 34, SELECTED, 255);
+            label(338, y, 0, c, "%s %s", hold ? ">" : " ", i ? "Short" : "Long");
+            label(-555, y, 0, c, "%d", h ? h : 12);
+        }
         gild(h, i, c);
     }
     rosette(12, hub, 11, 10, OLD_BRASS);
@@ -93,7 +108,8 @@ static void dial(const Game *g) {
     }
     if (s->step) {
         label(333, 215, 0, TEAL, "Glow   %ds", (s->step + 59) / 60);
-        paragraph("Dots show one turn right. R to end.", 333, 248, 258, CREAM);
+        paragraph(TOUCH_UI ? "Dots show one turn right." : "Dots show one turn right. R to end.", 333, 248, 258, CREAM);
+        touchButton(333,288,156,40,"End preview",R);
     } else {
         paragraph(knot & FAST_KNOT   ? "Mooring knot holds the other hand still."
                   : knot & SLIP_KNOT ? "Slip knot pulls the follower backwards."
@@ -113,9 +129,9 @@ static void dial(const Game *g) {
             label(-320, 349, 0, TEAL, "Turn the %s hand %s by %d.", pick ? "short" : "long",
                   d < 0 ? "left" : "right", d < 0 ? -d : d);
         else
-            label(-320, 349, 0, TEAL, "Now try A.");
+            label(-320, 349, 0, TEAL, TOUCH_UI ? "Now tap Test shadow." : "Now try A.");
     } else
-        label(-320, 349, 0, GOLD, "Up/down   Pick hand      Left/right   Turn");
+        label(-320, 349, 0, GOLD, TOUCH_UI ? "Turn each hand to the star." : "Up/down   Pick hand      Left/right   Turn");
     label(-320, 378, 0, CREAM, "A   Test shadow     X   Reset");
     bottom("Y   Hint       B   Step away");
 }
@@ -123,6 +139,8 @@ static void dial(const Game *g) {
 static void glass(int x, const Sandbook *s, int i) {
     int cap = i ? 3 : 5, y = 279 - 28 * cap;
     bool chosen = i == s->pick;
+    touchCell(x-66,76,132,241,TOUCH_GLASS,i,0);
+    touchName(i ? "Select short glass" : "Select tall glass");
     Color edge = chosen ? GOLD : MUTED;
     int height = 28 * s->glass[i] + 28 * (s->from[i] - s->glass[i]) * s->step / 20;
     if (chosen)
@@ -166,6 +184,8 @@ static void water(const Game *g) {
     for (int i = 0; i < 3; i++) {
         int y = 125 + 40 * i;
         bool open = k & latch[i], ready = locks & latch[i];
+        touchCell(321,y-8,285,40,TOUCH_LATCH,i,0);
+        touchName(name[i]);
         if (s->station == i)
             rect(321, y - 5, 285, 35, SELECTED, 255);
         label(330, y, 0, ready ? GOLD : CREAM, "%s", name[i]);
@@ -202,9 +222,9 @@ static void water(const Game *g) {
     } else if (s->note == WRONG_LEVEL)
         label(-320, 341, 0, RUST, "No catch here. Match one of the levels.");
     else
-        label(-320, 341, 0, GOLD, "Left/right   Pick glass    Up fill    Down empty");
-    label(-320, 375, 0, CREAM, "A   Pour across      X   Catch level");
-    bottom("Y   Hint       B   Leave water here");
+        label(-320, 341, 0, GOLD, TOUCH_UI ? "Tap a glass to select it or a level for a hint." : "Left/right   Pick glass    Up fill    Down empty");
+    label(-320, 375, 0, CREAM, TOUCH_UI ? "Up   Fill    Down   Empty    A   Pour across    X   Catch level" : "A   Pour across      X   Catch level");
+    bottom(TOUCH_UI ? "Y   Hint     B   Leave" : "Y   Hint       B   Leave water here");
 }
 
 static void readClock(const Game *g) {
@@ -240,6 +260,8 @@ static void gardenChoice(const Sandbook *s) {
         int y = 205 + 47 * i;
         if (s->pick == i)
             rect(46, y - 4, 548, 37, SELECTED, 255);
+        touchCell(46,y-10,548,47,TOUCH_GARDEN,i,0);
+        touchName(i ? "Under the lamps" : "In the market");
         icon(69, y, 24, i ? I_LAMP : I_SUN, s->pick == i ? GOLD : MUTED);
         label(112, y, 0, s->pick == i ? GOLD : CREAM, "%s",
               i ? "Under the lamps" : "In the market");
@@ -249,7 +271,7 @@ static void gardenChoice(const Sandbook *s) {
                    : "Let the flowers grow among the stalls. People coming off the night shift can "
                      "sit in the morning sun.",
               51, 309, 534, CREAM);
-    bottom("Up/down   Choose      A   Look      B   Later");
+    bottom(TOUCH_UI ? "A   Look      B   Later" : "Up/down   Choose      A   Look      B   Later");
 }
 void sandPanel(const Game *g) {
     const Sandbook *s = &g->sand;

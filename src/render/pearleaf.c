@@ -207,10 +207,24 @@ static void soupRun(const Game *g) {
         label(-(i ? 363 : 277), 129, 0, CREAM, "%s", i ? "Right" : "Left");
         oar(i ? 363 : 277, 172, x, y, i ? TEAL : GOLD);
         oar((bx[next] + bx[at]) / 2, (by[next] + by[at]) / 2, x, y, i ? TEAL : GOLD);
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            int key = i ? RIGHT : LEFT;
+            touchCell((i ? 363 : 277)-40, 131, 80, 63, TOUCH_ACTION, 0, key);
+            touchName(i ? "Row right" : "Row left");
+            int half = by[next] == 101 ? 29 : 36;
+            touchCell(bx[next]-36, by[next]-half, 72, 2*half, TOUCH_ACTION, next+1, key);
+            touchName(i ? "Right berth" : "Left berth");
+        }
+#endif
     }
     if (!b->clock) {
-        label(-320, 202, 0, CREAM, "A    Wait here");
-        label(-320, 232, 0, MUTED, "L    One hint");
+        if (TOUCH_UI) {
+            touchButton(251,201,138,44,"Wait here",A);
+        } else {
+            label(-320, 202, 0, CREAM, "A    Wait here");
+            label(-320, 232, 0, MUTED, "L    One hint");
+        }
     } else {
         label(-320, 199, 0, CREAM, "%s next", b->order > 0 ? "Left" : b->order ? "Right" : "Wait");
         rect(240, 238, 160, 10, SELECTED, 255);
@@ -229,7 +243,7 @@ static void soupRun(const Game *g) {
                        : b->steps ? "Be at the lid when it opens. A waits one stroke."
                                   : "Move one berth. A lid with 1 opens next stroke.";
     label(-320, 351, 0, GOLD, "%s", line);
-    label(-320, 392, 0, CREAM, "Left / Right   Row      A   Wait      X   Undo      L   Hint");
+    label(-320, 392, 0, CREAM, TOUCH_UI && !b->clock ? "X   Undo     L   Hint" : "Left / Right   Row      A   Wait      X   Undo      L   Hint");
     label(-320, 429, 0, TEAL, "Y   %s           B   %s",
           b->steps || b->beat ? "Start over"
           : b->clock          ? "Stop clock"

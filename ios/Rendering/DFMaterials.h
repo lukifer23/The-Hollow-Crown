@@ -1,5 +1,8 @@
 #pragma once
 
+// The ink vertex stream packs a corner radius and a logical half-height.
+enum { DFShapeUnit = 1024 };
+
 // RGB in the opaque scene holds the game's own paint. The last byte
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.

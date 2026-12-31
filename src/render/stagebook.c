@@ -96,6 +96,12 @@ static void thread(const GreenWater *u) {
         if (n == i)
             rect(x - 57, 269, 112, 85, SELECTED, 255);
         int f = lacingTurn(i) == LEFT ? -1 : 1;
+        if (n == i) {
+            touchCell(x-57,269,57,85,TOUCH_ACTION,0,LEFT);
+            touchName("Thread from the left");
+            touchCell(x,269,57,85,TOUCH_ACTION,0,RIGHT);
+            touchName("Thread from the right");
+        }
         for (int k = 0; k < 7; k++) {
             int w = 7 - k;
             rect(x + f * (30 - k * 10) - 4, 310 - w * 4, 9, w * 8, i < n ? GOLD : TEAL, 255);
@@ -110,6 +116,7 @@ static void thread(const GreenWater *u) {
           : u->message == 2 ? "Stuck. Try the other side."
           : u->message == 1
               ? lacingTurn(n) == LEFT ? "Left   /   Start here" : "Right   /   Start here"
+              : TOUCH_UI ? "Tap the wide end of the highlighted eye."
               : "Left or Right   /   Start at the wide end");
     keys("X   Unthread     Y   Help     B   Put down");
 }

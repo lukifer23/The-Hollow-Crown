@@ -8,6 +8,58 @@ void showScene(const Game *g);
 #include "sceneclock.h"
 #include "visibility.h"
 #include "sight.h"
+#if defined(__APPLE__)
+#include "standing.h"
+
+// A short boom at a gate or a wall can leave the player's head over the
+// entire path. Use the space above one shoulder, then give that space
+// back as the original boom extends. All aiming marks use this same eye.
+static bool shoulderClear(const Game *g, V at) {
+    const Save *p = &g->p;
+    float h = at.y-surface(p->area,at.x,at.z);
+    return h >= .45f && !cameraBlocked(p->area,at.x,at.z,h) &&
+           !otherOccupants(g,p->area,at.x,at.z,.23f) &&
+           !(p->area == FIELD && h<6.1f && roostBlock(p,at.x,at.z,.27f));
+}
+static void nearShoulder(const Game *g) {
+    const Save *p = &g->p;
+    float arm = g->view.arm;
+    if (g->page != PLAY || !outside(p->area) || p->riding || g->opt.firstPerson ||
+        g->cart.active || g->line.active || arm >= 3.6f || arm < .1f) return;
+    float close = clamp((3.6f-arm)/2.16f,0,1);
+    close *= close*(3-2*close);
+    // Avoid zoom changes in Steady camera. Let the game's authored combat
+    // or bow lens take over during a draw or a close encounter.
+    float weight = close*(1-g->view.aim)*(1-g->view.widen);
+    if (!g->opt.steady) lensScale *= 1-.202f*weight;
+    if (weight <= .001f) return;
+    float shoulder = .45f*weight*clamp(arm/1.4f,0,1);
+    float rise = .59f*weight*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
+    if (g->opt.steady) rise = 0;
+    float dx = shoulder*cosf(yaw), dz = -shoulder*sinf(yaw);
+    // Check the sweep across the wall and the line back to the player.
+    // Keep the last clear position if a post or overhang is in the way.
+    V origin = eye;
+    for (int j=1; j<=6; ++j) {
+        float t = j/6.f;
+        V test = {origin.x+dx*t,origin.y+rise*t,origin.z+dz*t};
+        if (!shoulderClear(g,test)) break;
+        eye = test;
+    }
+    if (eye.x == origin.x && eye.z == origin.z) return;
+    V base = {p->x,origin.y-arm*tanf(pitch),p->z};
+    int steps = (int)ceilf(arm/.23f);
+    for (int i=1; i<steps; ++i) {
+        float t = (float)i/steps;
+        V at = {base.x+(eye.x-base.x)*t,base.y+(eye.y-base.y)*t,base.z+(eye.z-base.z)*t};
+        if (!shoulderClear(g,at)) {
+            eye = origin;
+            return;
+        }
+    }
+    pitch += (eye.y-origin.y)*.167f;
+}
+#endif
 static float viewSin, viewCos;
 void setSightline(void) {
     viewSin = sinf(yaw);
@@ -574,6 +626,9 @@ void scene(Game *g) {
         portrait = true;
         wingCamera(g);
     }
+#if defined(__APPLE__)
+    if (!portrait) nearShoulder(g);
+#endif
     setSightline();
     if (a == BELLBOUGH || a == UNDERDEEP || (a == FIELD && eye.z < -500))
         partnerWindows(g);

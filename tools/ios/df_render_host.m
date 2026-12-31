@@ -102,6 +102,9 @@ static bool checkPlaces(const Game *g) {
 // pilot. Finish each on a second Game using hit tests and ordinary game
 // ticks. Never write out this branch or consume the pilot's next command.
 static bool checkedLock, checkedGlass, checkedFish[WATERS];
+static bool checkedPost[ROADS], checkedBlink, checkedSleeve[FRAMES_TO_SEW];
+static bool checkedSupper[2], checkedButton[2];
+static bool checkedDial[2], checkedWater, checkedGarden, checkedWire, checkedPaint, checkedPlans;
 static bool renderTurn(Game *play) {
     if (!dfGLBeginFrame(width,height,NULL) || !frame(play)) return false;
     dfGLDrain();
@@ -207,6 +210,180 @@ static bool hookAndLand(Game *play) {
     printf("PASS fishing water %d, hooked, released, dragged, landed and exited\n",water);
     return true;
 }
+static bool lightPosts(Game *play) {
+    int index = play->road.road;
+    const NightRoad *r = nightRoads+index;
+    int answer = roadAnswer(r), taps = 0;
+    // Take down any misplaced lamps before reaching for the next one.
+    for (int put=0; put<2; ++put) {
+        for (int i=0; i<r->posts; ++i) {
+            int bit = 1<<i;
+            if (!(bit & (answer ^ play->road.lamps)) || !!(answer&bit) != put) continue;
+            int before = play->road.lamps;
+            if (!renderTurn(play) || !puzzleTap(play,TOUCH_LAMP,i,A) ||
+                play->road.lamps != (before^bit)) return false;
+            ++taps;
+        }
+    }
+    if (!roadReady(r,play->road.lamps) || !renderTurn(play) ||
+        !puzzleTap(play,TOUCH_ACTION,0,X) || play->page == LAMP_TABLE ||
+        !(play->p.hold & (NEAR_LIT << index))) return false;
+    printf("PASS night road %d, %d post taps and light the road\n",index,taps);
+    return true;
+}
+static bool blinkRoad(Game *play) {
+    unsigned before = play->p.hold;
+    for (int row=1; row>=0; --row) {
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_BLINK,row,0) ||
+            play->road.goodnight != !row || play->page != LAMP_TABLE ||
+            play->p.hold != before) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || play->page == LAMP_TABLE ||
+        !(play->p.hold & SENT_GOODNIGHT)) return false;
+    puts("PASS both great lamp replies and a separate Blink");
+    return true;
+}
+static bool sewFrame(Game *play) {
+    Sleeve *s = &play->hem.frame;
+    int index = s->frame, hint = 0, turns = 0;
+    while (sleeveMoves(s,&hint)) {
+        int before = s->turns;
+        if (!hint || ++turns > 2*PILOT_EYES || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_EYE,abs(hint)-1,hint<0 ? UP : DOWN) ||
+            s->turns != before+1) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) ||
+        play->hem.mode == HEM_TURN || !(play->p.sleeve & (HOME_SLEEVE << index))) return false;
+    printf("PASS sleeve %d, %d eye taps and test\n",index,turns);
+    return true;
+}
+static bool serveBoat(Game *play) {
+    DishBoat *b = &play->meal.boat;
+    unsigned goal = b->want == BREAD_PORTS ? BREAD_ASHORE : STEW_ASHORE;
+    int taps = 0;
+    while (play->meal.mode == ABOARD_FERRY) {
+        int length, direction = boatWay(b,&length);
+        int key = direction > 0 ? LEFT : direction ? RIGHT : A;
+        int next = (b->place[b->steps]+direction+BERTHS)%BERTHS;
+        // Exercise both the arrows and the artwork on the canal.
+        int target = direction && (taps&1) ? next+1 : 0;
+        if (length < 0 || ++taps > COURSE_CAP || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_ACTION,target,key)) return false;
+    }
+    if (play->meal.mode != SERVED || !(play->p.pearYard & goal)) return false;
+    printf("PASS %s boat, %d taps to serve\n",goal == BREAD_ASHORE ? "bread" : "stew",taps);
+    return true;
+}
+static bool sailButton(Game *play) {
+    ButtonBoat *b = &play->tub;
+    int before = seatsTaken(buttonLog(play));
+    if (before < MICE-1) {
+        // Change guests in both directions and take a second passenger.
+        int initial = b->guest;
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,DOWN) || b->guest == initial ||
+            !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,UP) || b->guest != initial)
+            return false;
+        if (b->guest == MICE && (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,DOWN)))
+            return false;
+    }
+    int count = b->guest == MICE ? 1 : 2, taps = 0;
+    while (listToRight(b)) {
+        int key = listToRight(b)>0 ? LEFT : RIGHT;
+        if (++taps>6 || !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,key)) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || b->mode != CAST_OFF) return false;
+    for (int t=0; t<ALL_ASHORE && b->mode == CAST_OFF; ++t) step(play,(Cmd){0});
+    if (b->mode != AT_FAR_BANK || seatsTaken(buttonLog(play)) != before+count) return false;
+    printf("PASS %s button boat, %d passengers ashore after %d spool taps\n",
+           b->wet ? "wet" : "dry",count,taps);
+    return true;
+}
+static bool turnDial(Game *play) {
+    Sandbook *s = &play->sand;
+    int hand, d, taps = 0;
+    while ((d = shadeHint(s->hand,s->station,play->p.tallrain,&hand))) {
+        if (++taps > 2*SHADE_HOURS || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_DIAL,hand,d<0 ? LEFT : RIGHT) || s->pick != hand) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) ||
+        !(play->p.sundrift & (WEST_SHADE << s->station))) return false;
+    printf("PASS Sundrift clock %d, %d turns and Test shadow\n",s->station,taps);
+    return true;
+}
+static bool pourGlasses(Game *play) {
+    Sandbook *s = &play->sand;
+    int taps = 0;
+    const unsigned locks[] = {LATCH_FOUR,LATCH_TWO,LATCH_ONE};
+    const int keys[] = {UP,DOWN,A};
+    for (int i=0; i<3; ++i) {
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_LATCH,i,0) || !s->clue || s->station != i)
+            return false;
+        int move;
+        while ((move = glassHint(s->glass,locks[i])) >= 0) {
+            if (++taps > 48 || !renderTurn(play) || !puzzleTap(play,TOUCH_GLASS,move/GLASS_MOVES,0) ||
+                s->pick != move/GLASS_MOVES || !renderTurn(play) ||
+                !puzzleTap(play,TOUCH_ACTION,0,keys[move%GLASS_MOVES])) return false;
+        }
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,X) ||
+            !(play->p.sundrift & locks[i])) return false;
+    }
+    printf("PASS water clock, %d moves and all three latches\n",taps);
+    return true;
+}
+static bool chooseGarden(Game *play) {
+    for (int i=0; i<2; ++i) {
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_GARDEN,i,0) || play->sand.pick != i ||
+            !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || play->sand.mode != SAND_CHECK ||
+            (play->p.sundrift & GARDEN_FLOW) || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_ACTION,0,i ? A : B)) return false;
+    }
+    if (!(play->p.sundrift & LAMP_GARDEN) || play->sand.mode != SAND_WOKEN) return false;
+    puts("PASS both garden previews, choose again, and send the water");
+    return true;
+}
+static bool threadWire(Game *play) {
+    while (play->green.turn < 4) {
+        int turn = play->green.turn;
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,lacingTurn(turn)) ||
+            play->green.turn != turn+1) return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || !(play->p.curtain & LIFELINE))
+        return false;
+    puts("PASS all four wire eyes and the lifeline");
+    return true;
+}
+static bool cottagePlans(Game *play) {
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_COTTAGE,WORK_PAINT,0)) return false;
+    int cost = cottageWorks[WORK_PAINT].price, before = play->p.gold;
+    if (play->drawing.row != WORK_PAINT || play->drawing.sure ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A) || !play->drawing.sure ||
+        !renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,B) || play->drawing.sure ||
+        play->p.gold != before || built(&play->p,WORK_PAINT)) return false;
+    for (int i=0; i<2; ++i) if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,A)) return false;
+    if (!built(&play->p,WORK_PAINT) || play->p.gold != before-cost) return false;
+    puts("PASS cottage plans, decline then buy paint at the quoted price");
+    return true;
+}
+static bool paintHouse(Game *play) {
+    int gold = play->p.gold;
+    for (int i=0; i<cottageRows(&play->p); ++i) {
+        if (!renderTurn(play)) return false;
+        dfHostScroll(0,1);
+        Cmd swipe = {0};
+        dfNavApply(play,&swipe);
+        step(play,swipe);
+    }
+    if (play->drawing.row != COTTAGE_WORKS+1) return false;
+    for (int i=0; i<2; ++i) {
+        unsigned paint = play->p.cottage;
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_COTTAGE,COTTAGE_WORKS+i,LEFT) ||
+            paint == play->p.cottage || !renderTurn(play) ||
+            !puzzleTap(play,TOUCH_COTTAGE,COTTAGE_WORKS+i,RIGHT) ||
+            play->p.cottage != paint || play->p.gold != gold) return false;
+    }
+    puts("PASS scroll to wall and roof paint and change both ways");
+    return true;
+}
 static bool checkPuzzles(const Game *g) {
     static Game play;
     if (!checkedLock && g->page == LOCK_PILOT && !g->p.skiff) {
@@ -217,6 +394,55 @@ static bool checkPuzzles(const Game *g) {
         play = *g;
         if (!lightWindow(&play)) return false;
         checkedGlass = true;
+    } else if (g->page == COTTAGE_BOOK && !g->drawing.sure &&
+               !built(&g->p,WORK_PAINT) && g->p.gold >= cottageWorks[WORK_PAINT].price &&
+               !checkedPlans && g->drawing.row < 3) {
+        play = *g;
+        if (!cottagePlans(&play) || !paintHouse(&play)) return false;
+        checkedPlans = checkedPaint = true;
+    } else if (g->page == COTTAGE_BOOK && !g->drawing.sure &&
+               built(&g->p,WORK_PAINT) && !checkedPaint) {
+        play = *g;
+        if (!paintHouse(&play)) return false;
+        checkedPaint = true;
+    } else if (g->page == GREEN_PAGE && g->green.mode == THREAD_LINE && !checkedWire) {
+        play = *g;
+        if (!threadWire(&play)) return false;
+        checkedWire = true;
+    } else if (g->page == SAND_PAGE && g->sand.mode == SAND_DIAL &&
+               !(g->p.sundrift & (WEST_SHADE<<g->sand.station)) && !checkedDial[g->sand.station]) {
+        play = *g;
+        if (!turnDial(&play)) return false;
+        checkedDial[g->sand.station] = true;
+    } else if (g->page == SAND_PAGE && g->sand.mode == SAND_POUR && !checkedWater) {
+        play = *g;
+        if (!pourGlasses(&play)) return false;
+        checkedWater = true;
+    } else if (g->page == SAND_PAGE && g->sand.mode == SAND_CHOOSE && !checkedGarden) {
+        play = *g;
+        if (!chooseGarden(&play)) return false;
+        checkedGarden = true;
+    } else if (g->page == LAMP_TABLE && g->road.mode == HANG_LAMPS && !checkedPost[g->road.road]) {
+        play = *g;
+        if (!lightPosts(&play)) return false;
+        checkedPost[g->road.road] = true;
+    } else if (g->page == LAMP_TABLE && g->road.mode == CHOOSE_BLINK && !checkedBlink) {
+        play = *g;
+        if (!blinkRoad(&play)) return false;
+        checkedBlink = true;
+    } else if (g->page == SLEEVE_PAGE && g->hem.mode == HEM_TURN && !checkedSleeve[g->hem.frame.frame]) {
+        play = *g;
+        if (!sewFrame(&play)) return false;
+        checkedSleeve[g->hem.frame.frame] = true;
+    } else if (g->page == SUPPER_PAGE && g->meal.mode == ABOARD_FERRY && !g->meal.boat.clock &&
+               !g->meal.boat.steps && !checkedSupper[g->meal.boat.want == STEW_PORTS]) {
+        play = *g;
+        if (!serveBoat(&play)) return false;
+        checkedSupper[g->meal.boat.want == STEW_PORTS] = true;
+    } else if (g->page == BUTTON_PAGE && g->tub.mode == AT_THE_QUAY && !checkedButton[g->tub.wet]) {
+        play = *g;
+        if (!sailButton(&play)) return false;
+        checkedButton[g->tub.wet] = true;
     } else if (g->page == ANGLING && g->rod.mode == BITE && !checkedFish[g->rod.water]) {
         play = *g;
         if (!hookAndLand(&play)) return false;
@@ -425,6 +651,18 @@ static int journey(char **args) {
     return rc;
 }
 
+// A green full sweep also means the pilots actually visited the screens
+// where the extra hands-on checks ran. Partial review sets stay independent.
+static bool completedTouchChecks(void) {
+    if (!checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
+        !checkedWater || !checkedWire || !checkedPlans || !checkedPaint) return false;
+    for (int i=0; i<ROADS; ++i) if (!checkedPost[i]) return false;
+    for (int i=0; i<FRAMES_TO_SEW; ++i) if (!checkedSleeve[i]) return false;
+    for (int i=0; i<2; ++i) if (!checkedDial[i] || !checkedSupper[i] || !checkedButton[i]) return false;
+    for (int i=RIVER; i<=BELL_WATER; ++i) if (!checkedFish[i]) return false;
+    return true;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc < 11 || (argc-5)%6) return 2;
@@ -442,6 +680,12 @@ int main(int argc, char **argv) {
         int rc = 0;
         for (int i=5; i<argc && !rc; i+=6) @autoreleasepool {
             rc = journey(argv+i);
+        }
+        if (!rc && strchr(argv[4],'r')) {
+            if (!completedTouchChecks()) {
+                fprintf(stderr,"Full replay missed one or more required touch journeys\n");
+                rc = 7;
+            } else puts("PASS all required touch journeys");
         }
         dfHostStop();
         free(pixels);

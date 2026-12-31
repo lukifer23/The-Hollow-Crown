@@ -95,6 +95,16 @@
     [self button:@"Follow + map"];
     [self capture:@"Notices after drag"];
 }
+- (void)verifySite:(NSString *)name {
+    XCUIElement *choice = [self button:name];
+    CGRect frame = choice.frame;
+    XCTAssertGreaterThanOrEqual(frame.size.height,43.9);
+    for (XCUIElement *other in self.game.buttons.allElementsBoundByIndex) {
+        if (![other.identifier hasPrefix:@"crown."] || [other.identifier isEqualToString:choice.identifier])
+            continue;
+        XCTAssertFalse(CGRectIntersectsRect(frame,other.frame),@"%@ overlaps %@",name,other.label);
+    }
+}
 - (void)testWeaponsOutsideCottage {
     [self button:@"Slot 3, Scout"];
     [self tap:@"Continue"];
@@ -103,6 +113,7 @@
     XCUICoordinate *back = [self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.78)];
     [start pressForDuration:.08 thenDragToCoordinate:back withVelocity:XCUIGestureVelocitySlow
            thenHoldForDuration:1.8];
+    [self verifySite:@"Back to Brindlewick"];
     [self capture:@"Cottage exit"];
     [self tap:@"Back to Brindlewick"];
     [self button:@"Attack"];
@@ -112,6 +123,7 @@
     [self tap:@"Gear"];
     [self button:@"Next"];
     [self checkPlayControls];
+    [self verifySite:@"Hillside cottage"];
     [self capture:@"Field equipment"];
     // Start with whatever Scout had equipped at the last autosave. The
     // field controls should reach each of the three earned weapons.

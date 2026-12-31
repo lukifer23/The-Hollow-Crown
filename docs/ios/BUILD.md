@@ -77,6 +77,10 @@ keeps one renderer alive across the run. Each trace includes rendered strings,
 hit boxes, the selected action at a box's center, scene dimensions, draws,
 triangles, uploads and shadows. A failed run leaves any previous published
 traces alone. Check the exit status before using a directory again.
+A full sweep also requires the live touch branches to finish, including
+both dry and rainy ferry crossings, all three sewing frames, the night
+roads and the two garden previews. Individual capture lists run only
+the checks reached by their pilots.
 
 For a host timing comparison, set `REVIEW_BENCH=40` alongside
 `--capture`. This records 40 samples per named checkpoint after ten warm-up

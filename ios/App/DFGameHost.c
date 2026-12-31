@@ -146,6 +146,29 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
         }
     }
     at[DFJoystick] = (DFControlFrame){l+step,low-step*.6,step*1.66};
+
+    // Reserve the largest centered span between the resting thumbstick
+    // and the right-hand buttons, including any upper row it touches.
+    double scale = hud.scale;
+    if (scale > 0) {
+        int h = (int)ceil(fmax(44/scale,42));
+        int y = (int)fmin(475-h,floor((low-hud.y)/scale-h*.5));
+        int x = 10, end = 630;
+        for (int i=0; i<DFControlCount; ++i) {
+            DFControlFrame b = at[i];
+            double r = .5*b.size+5;
+            if (!b.size || b.y+r <= hud.y+scale*y || b.y-r >= hud.y+scale*(y+h))
+                continue;
+            if (b.x < left+width*.5)
+                x = (int)fmax(x,ceil((b.x+r-hud.x)/scale));
+            else
+                end = (int)fmin(end,floor((b.x-r-hud.x)/scale));
+        }
+        result.promptX = x;
+        result.promptY = y;
+        result.promptWidth = end-x;
+        result.promptHeight = h;
+    }
     return result;
 }
 
@@ -352,6 +375,12 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     appleDisplay.y = (int)round(layout.y * surfaceH / pointH);
     appleDisplay.hudWidth = (int)round(640 * layout.scale * surfaceW / pointW);
     appleDisplay.hudHeight = (int)round(480 * layout.scale * surfaceH / pointH);
+    // Use the complete button set to avoid jumping when a weapon unfolds.
+    DFTouchLayout full = layout;
+    full.home = 0;
+    full.armed = 1;
+    DFControlPlan plan = dfPlayLayout(full,safeLeft,safeTop,w,h,true);
+    appleDisplay.prompt = (DFPrompt){plan.promptX,plan.promptY,plan.promptWidth,plan.promptHeight};
 }
 void dfHostPause(void) {
     if (paused) return;

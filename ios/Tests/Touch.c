@@ -16,6 +16,7 @@
 #include "art.h"
 
 void meshChecks(void);
+bool writeFrame(const char *directory, const char *name, unsigned char *pixels, int width, int height);
 
 static Game *g;
 static const char *gallery;
@@ -29,7 +30,14 @@ static void draw(void) { frameAt(1./60.); }
 static void saveFrame(const char *name) {
     char path[1024];
     snprintf(path, sizeof path, "%s/%s.bmp", gallery, name);
-    capture(path);
+    if (appleDisplay.width == 640 && appleDisplay.height == 480)
+        capture(path);
+    else {
+        int w = appleDisplay.width, h = appleDisplay.height;
+        unsigned char *pixels = malloc((size_t)w*h*4);
+        assert(pixels && writeFrame(gallery,name,pixels,w,h));
+        free(pixels);
+    }
     printf("%s page %d, %d targets, %d triangles, %d calls\n",
            name, g->page, appleDisplay.count, stats.tris, stats.calls);
     fflush(stdout);
@@ -490,9 +498,16 @@ static void layoutChecks(void) {
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
                 assert(!!a[DFNext].size == (hud.armed && (mode&1)));
+                assert(plan.promptWidth >= 245 && plan.promptX >= 0 && plan.promptY >= 0);
+                assert(plan.promptHeight*scale >= 44-.0001 && plan.promptY+plan.promptHeight <= 480);
+                assert(plan.promptX+plan.promptWidth <= 640);
                 for (int i=0; i<DFControlCount; ++i) if (a[i].size) {
                     double x=a[i].x, y=a[i].y, r=a[i].size*.5;
                     assert(r>=22 && x-r>=left && x+r<=left+w && y-r>=top && y+r<=top+h);
+                    assert(x+r+4 <= hud.x+plan.promptX*scale ||
+                           x-r-4 >= hud.x+(plan.promptX+plan.promptWidth)*scale ||
+                           y+r+4 <= hud.y+plan.promptY*scale ||
+                           y-r-4 >= hud.y+(plan.promptY+plan.promptHeight)*scale);
                     // Leave the vitals, current weapon, quest and distance visible.
                     assert(x-r>=hud.x+184*scale || x+r<=hud.x+13*scale ||
                            y-r>=hud.y+105*scale || y+r<=hud.y+12*scale);
@@ -518,6 +533,40 @@ static void checkUnlocked(const char *dir) {
     assert(close(fd) == 0);
 }
 
+static void cottageDoor(void) {
+    assert(g->page == PLAY && g->p.area == HOME);
+    dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    dfTouchSetMove(0,-1);
+    for (int tick=0; tick<145 && g->target != LEAVE; ++tick) draw();
+    dfTouchSetMove(0,0);
+    draw();
+    assert(g->target == LEAVE);
+    activate(A);
+    for (int i=0; i<24; ++i) draw();
+    assert(g->p.area == FIELD && g->target == COTTAGE);
+    printf("Porch traveler %.2f %.2f yaw %.2f arm %.3f, eye %.2f %.2f %.2f, pitch %.3f, scale %.3f\n",
+           g->p.x,g->p.z,g->p.yaw,g->view.arm,eye.x,eye.y,eye.z,pitch,lensScale);
+    assert(g->view.arm < 2 && !g->opt.firstPerson && !g->opt.steady);
+    assert(eye.y-g->view.y > .4f && lensScale < .90f);
+    assert(!cameraBlocked(FIELD,eye.x,eye.z,eye.y-surface(FIELD,eye.x,eye.z)));
+    // The traveler's head should clear the direction and message area.
+    float along = (g->p.x-eye.x)*sinf(yaw)+(g->p.z-eye.z)*cosf(yaw);
+    float above = surface(FIELD,g->p.x,g->p.z)+2.07f-eye.y;
+    float z = along*cosf(pitch)-above*sinf(pitch);
+    float headY = .5f-.90665f*lensScale*(along*sinf(pitch)+above*cosf(pitch))/z;
+    assert(headY>.30f && headY<.62f);
+    saveFrame("porch");
+    dfTouchSetMove(0,1);
+    for (int i=0; i<55; ++i) {
+        draw();
+        if (i==13) saveFrame("garden");
+    }
+    dfTouchSetMove(0,0);
+    draw();
+    assert(g->view.arm >= 3.6f && fabsf(eye.y-g->view.y) < .001f);
+    saveFrame("outside");
+    puts("PASS cottage exit, clear view over the shoulder and return to open-field framing");
+}
 static void restart(const char *dir) {
     assert(!dfHostReady() && !sheet && !artBankBytes());
     checkUnlocked(dir);
@@ -534,6 +583,7 @@ static void restart(const char *dir) {
         DFMenuItem vitals;
         assert(dfHostReadout(DFVitals,&vitals) && strstr(vitals.name,"Health"));
         if (pass == 0) saveFrame("reloaded");
+        else cottageDoor();
         dfHostStop();
         dfHostStop();
         checkUnlocked(dir);

@@ -6,7 +6,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Work | Progress | Exit evidence |
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
-| Touch and menus | Simulator, hold checks and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
+| Touch and menus | Journeys, holds, direct puzzle input and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Mixing and queuing | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Matched views and an eight-minute simulator run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
@@ -19,14 +19,14 @@ Keep all code, validation and release notes on `ios/duo`.
    refresh rates, weather-driven clothing, gravel, meadow relief, animated
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
-   weapon finishes and detailed facial expressions. Continue with motion,
+   weapon finishes, detailed faces and a clearer view near walls. Continue with motion,
    vegetation and shadow stability. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
-   job transactions. Use the Metal campaigns to check optional activities
-   after touch changes. The host also completes two puzzles and lands fish
-   through converted touches. Extend UIKit testing to more field mechanics
-   and more side activities. The compact phone and iPad now check control
+   job transactions. Keep the four simulator journeys passing. The full Metal
+   sweep requires successful touch play in the lock, window, night roads,
+   Sundrift, loom, wire, both boats, fishing and home improvement screens.
+   Test more activities with UIKit. The compact phone and iPad check control
    placement against the status and objective. The tablet also checks
    the route inspector. Keep the migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing

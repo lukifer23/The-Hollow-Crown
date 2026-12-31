@@ -323,3 +323,38 @@ earlier pending simulator checks.
   read the equipment names through the live vitals. The captures exposed
   the wide site prompt crowding Shoot and the movement pad, and hints
   still mentioning directional buttons. Both need a touch layout pass.
+
+## 2026-12-31 UTC · shoulder view, activities and purchasing
+
+* The host walks Scout to the cottage exit at the Duo's safe-area settings.
+  At the wall the camera arm was 1.648 meters. The raised view moved
+  the projected head below the message area. The test checks clearance,
+  then walks away and checks the return to the original eye position.
+  PNG captures at 2034 × 1398 use the real offscreen drawable.
+* Tested all 62,586 travel layouts with the site action clearance checks.
+  The site action is at least 44 points high. The game and UIKit share
+  the same position, including when Gear is expanded.
+* Added required offscreen branches to the campaign replay. These solved
+  the three night roads in two, three and four taps plus confirmation and
+  tried both lamp replies before sending one. They sewed three frames,
+  threaded four eyes, served bread and stew, ferried passengers in rain
+  and in dry weather, and turned the two Sundrift clocks. They opened
+  all three water latches in 13 moves and previewed both gardens before
+  sending water. In Room to grow they declined a purchase, confirmed at
+  the quoted price, scrolled and changed the roof and wall colors back.
+* All 334 host journeys and checks passed again, including migration.
+  The full audio pass mixed 13,776.91 seconds of the game's own bank.
+* The full Metal pass at 800 × 550 with API validation on completed
+  176 routes, 7,062,930 ticks and 16,410 markers. The first pass caught
+  overlapping supper boat arrows at the top berth. After adjusting the
+  hit areas, the repeat passed the stricter legend and geometry checks
+  on 129,815 screens, 130 pages, 1,417,590 strings and 809,666 targets
+  with 424,218 action probes, of which 8,079 exercised holds. Peak
+  reported allocation was 103.4 MiB. Advisory counts were 1,479 pilot
+  shortcut differences, 45 frames without a target and ten fresh touches
+  required after reeling. These counts are separate from the direct play
+  checks. The sweep does not establish full UIKit coverage.
+* The Release Duo simulator passed all four UIKit journeys in 220.177
+  seconds. The field test took 49.210 seconds and checked alignment and
+  size of both site actions against UIKit's reported button rectangles.
+  See the [doorway captures](gallery/README.md#doorway-framing).

@@ -79,6 +79,17 @@ static void sample(const Sleeve *s, int age) {
         bool tied = s->frame == SHIP_FRAME && (i == 1 || i == 4);
         bool hot = i == s->cursor;
         Color rim = hot ? GOLD : pin || tied ? 0xe4a266 : MUTED;
+#if defined(__APPLE__)
+        if (TOUCH_UI && !pin) {
+            for (int down=0; down<2; ++down) {
+                char name[48];
+                snprintf(name, sizeof name, "Turn %seye %d %s", tied ? "brass " : "",
+                         i+1, down ? "down" : "up");
+                touchCell(left, 86+down*121, step, 121, TOUCH_EYE, i, down ? DOWN : UP);
+                touchName(name);
+            }
+        }
+#endif
         if (hot) {
             rect(left, top - 24, step, 204, GOLD, 255);
             rect(left + 3, top - 20, step - 6, 197, 0x2e535f, 255);
@@ -126,6 +137,18 @@ static void sample(const Sleeve *s, int age) {
                 }
             }
     }
+#if defined(__APPLE__)
+    // Each column is a rocker. Keep the arrows beside the strands.
+    if (TOUCH_UI) for (int i=0; i<s->count; ++i) {
+        if (s->frame == TIDE_FRAME && i == 2) continue;
+        int u = x + step*i + step/2;
+        for (int sign=-1; sign<=1; sign+=2) {
+            int y = sign<0 ? 104 : 288;
+            inkFace((Point){u-8,y-3*sign}, (Point){u+8,y-3*sign}, (Point){u,y+4*sign},
+                    i == s->cursor ? GOLD : CREAM, 245);
+        }
+    }
+#endif
     for (int j = 0; j < PILOT_ENDS; j++) {
         int y = top + j * pitch;
         rect(59, y - 5, 33, 11, silk[j], 255);
@@ -159,6 +182,7 @@ static void weaving(const Game *g) {
         label(-320, 337, 0, TEAL, "%s",
               s->frame == SHIP_FRAME   ? "The two brass eyes turn together."
               : s->frame == TIDE_FRAME ? "The middle eye is pinned. Work round it."
+              : TOUCH_UI               ? "Tap the top or bottom of an eye to turn it."
                                        : "Join matching patches. Follow each cord.");
     rule(372);
     label(-320, 388, 0, CREAM, "Left / Right  Pick      Up / Down  Turn      A  Test");
