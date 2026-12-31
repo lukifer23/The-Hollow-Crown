@@ -100,9 +100,18 @@ static void leave(void) {
 }
 // Put it down, and pick it up another day. What comes back is what went in.
 static const char *folder;
+static bool canRefuse(void) {
+#ifdef HANDOVER // On a Tekko's card there's no such thing as a folder you can't write to
+    bool shut = !chmod(folder, 0500) && access(folder, W_OK);
+    chmod(folder, 0700);
+    return shut;
+#else
+    return true;
+#endif
+}
 static void sitDown(void) {
     leave();
-    if (log_.sittings % 3 == 1) { // The card won't take it this time. Nothing may be lost over that
+    if (log_.sittings % 3 == 1 && canRefuse()) { // The card won't take it this time. Nothing may be lost over that
         if (chmod(folder, 0500))
             fail("cannot close the folder");
         g.save = 1; // Without this there's nothing to refuse
