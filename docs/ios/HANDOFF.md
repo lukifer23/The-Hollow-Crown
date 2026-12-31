@@ -130,6 +130,12 @@ See [VALIDATION.md](VALIDATION.md), [performance](PERFORMANCE.md),
 
 ## Interior checks
 
+Look through the Drowned Choir toward the glass, then turn across the
+galley stairs. Check that the specks only catch the light crossing the
+window beams. Check the dark room again near midnight. Use the
+`--dust` flag on the sunlight inspection to check all six rooms and
+use `--pixels dust` with a matched reference from before the effect.
+
 Use the [gallery](gallery/README.md#interiors) and the
 [room sweep](VALIDATION.md#interior-coverage) as references. Check the
 view immediately on entering Willowwood School, the Airing Cupboard,

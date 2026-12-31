@@ -1569,3 +1569,28 @@ The physical session includes the field and Bellwater.
   once at each Metal display-link latency. The one-frame setting also
   passed rotation and six background audio resumes. See
   [the comparison](PERFORMANCE.md#display-scheduling-comparison).
+
+## December 31 · Dust in the window light
+
+The High run covered 122 arrival views at 2034 × 1398 and 24 alternate
+lighting captures. Only 31 arrivals changed against the previous build.
+All rooms without a window projection matched exactly. Across the six
+dedicated reviews every 09, 12 and 16 hour capture had visible changes.
+The 23 hour images matched their references pixel for pixel. The
+corresponding draws submitted no window particles at night.
+
+The Ultra repeat test covered the same 122 arrivals. All 732 repeated
+images were identical to their settled reference at the same game tick.
+All six rooms also passed the four-hour checks on Ultra.
+
+```sh
+export REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_SCALE=3
+export REVIEW_INSETS=279,0,0,60 REVIEW_SUNLIGHT=1 MTL_DEBUG_LAYER=1
+export REVIEW_QUALITY=3 REVIEW_STABILITY=1 REVIEW_DIR=build/window-air REVIEW_BENCH=36
+tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py "$REVIEW_DIR" --all --quality 3 --fields --dust
+```
+
+For a matched comparison against a run without window dust, include
+`--reference path/to/earlier --pixels dust`. Use the same preset,
+resolution, insets and sunlight flag in both runs.

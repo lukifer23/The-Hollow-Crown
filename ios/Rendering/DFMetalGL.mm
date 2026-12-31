@@ -693,16 +693,12 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
     frameLight.local = {0,float(studio),float(room),day};
-    effectBatch = &dfFXPrepare(frameLight);
-    metrics.localLights = (unsigned)frameLight.local.x;
 
     if (!cast) {
         if (env->quality < 2 && shadowLayers) releaseShadowMaps();
-        return;
-    }
-    if (!prepareShadowMaps(resolution)) {
+    } else if (!prepareShadowMaps(resolution)) {
         frameLight.sun.w = 0;
-        return;
+        cast = false;
     }
     // Two 16-bit orthographic maps have the same storage as the former
     // single 32-bit texture. A 96 m span resolves about 1.47 mm of depth.
@@ -710,7 +706,7 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     // light through the window. Keep both anchored to the dais when
     // zooming. The same casters, texture and pipeline serve both lights.
     const float range = studio ? 8.f : 96.f;
-    for (int i=0; i<DFShadowLevels; ++i) {
+    for (int i=0; cast && i<DFShadowLevels; ++i) {
         if (hall) {
             auto &v=frameLight.shadow[i];
             v.motion={env->seconds,0,0,0};
@@ -756,6 +752,9 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
         view.scale = {float(resolution),1.f/resolution,radius,metres};
         view.motion = {env->seconds,env->wind,range,0};
     }
+    // Dust needs the current room's projected glass and shadow axes.
+    effectBatch = &dfFXPrepare(frameLight,hall);
+    metrics.localLights = (unsigned)frameLight.local.x;
 }
 
 void dfMetalFinishWorld(void) {
@@ -862,6 +861,7 @@ void dfMetalDrawEffects(void) {
     ++metrics.draws;
     metrics.triangles += 2*count;
     metrics.particles += count;
+    metrics.windowDust += effectBatch->windowDust;
     metrics.precipitation += effectBatch->precipitation;
 }
 void dfGLDrain(void) {

@@ -25,7 +25,7 @@ void dfMetalDrawEffects(void);
 struct DFEffectBatch {
     DFParticle sprites[DFEffectCapacity+DFWeatherCapacity];
     DFImpression impressions[DFPrintCapacity];
-    unsigned count, precipitation, prints, scuffs;
+    unsigned count, precipitation, prints, scuffs, windowDust;
 };
-const DFEffectBatch &dfFXPrepare(DFLighting &lighting);
+const DFEffectBatch &dfFXPrepare(DFLighting &lighting, const DFInterior *hall);
 #endif

@@ -242,6 +242,50 @@ void motes(const DFLighting &frame) {
                DFDust,hit>0 ? 1.f : 0.f);
     }
 }
+
+// Sample a fixed volume at each window. The grains keep their room
+// positions as the sun turns. Projecting them back onto the glass
+// rejects grains outside the shaft before they reach the GPU.
+void hallMotes(const DFLighting &s, const DFInterior &hall) {
+    if (camera.quality<2 || s.chamber.z<1 || s.chamber.w<=.19f) return;
+    const DFShadowView &w=s.shadow[1];
+    const P inward={hall.tx,0,hall.tz}, side={-hall.tz,0,hall.tx};
+    const float t=s.eye.w;
+    const float sun=unit((s.chamber.w-.19f)/.26f)*s.chamber.w;
+    const unsigned perWindow=(camera.quality>2 ? 248u : 156u)/hall.windows;
+    for (int k=0; k<hall.windows; ++k) {
+        const unsigned limit=std::min(capacity,batch.count+perWindow);
+        const DFArch &a=hall.glass[k];
+        const float top=a.base+a.height+a.radius*std::max(0.f,a.arch);
+        const float reach=std::min(7.8f,top*1.78f);
+        // The afternoon shaft can shift by almost half a metre
+        // across the wall for every metre of travel into the room.
+        const P wall={a.x,0,a.z};
+        const int n=camera.quality>2 ? 300 : 180;
+        for (int i=0; i<n && batch.count<limit; ++i) {
+            uint32_t h=weatherSeed(i,k+17*hall.area,23);
+            float speed=(h>>24)*(1.f/255.f);
+            float d=.15f+(reach-.15f)*float((h>>12)&4095)*(1.f/4095.f);
+            float phase=float(h&4095)*(1.f/4096.f);
+            float age=t*(.011f+.013f*speed)+i*.618034f;
+            float y=top*(1.f-(age-floorf(age)));
+            // Reject above the window before the trigonometry.
+            if (y+.37f*d>top) continue;
+            float drift=phase*6.2831853f+t*(.48f+.38f*speed);
+            float u=(2*phase-1)*(a.radius+.49f*d)+.132f*sinf(drift);
+            P p=wall+inward*d+side*u;
+            p.y=y;
+            float x=(simd_dot(p,w.x.xyz)+w.x.w)*w.scale.z-s.arch[k].x;
+            float v=(simd_dot(p,w.y.xyz)+w.y.w)*w.scale.z-s.arch[k].y;
+            if (fabsf(x)>=a.radius || v<0 || v>top-a.base) continue;
+            float floor=dfFloorHeight(hall.grade,p.x,p.z);
+            float fade=unit((y-floor)*3.f)*unit((top-y)*5.f)*unit((reach-d)*.93f);
+            float shine=.48f+.27f*sinf(phase*12.74f+t*1.93f);
+            sprite(p,.010f+.012f*speed,P{1,1,1},sun*fade*shine,DFWindowDust,float(k));
+        }
+    }
+}
+
 // A column's three impact coordinates are fixed by its integer address.
 // Cache heights across camera motion. The 40 m window covers the largest
 // storm diameter. Positions are checked in full even across area changes.
@@ -382,7 +426,7 @@ void dfFXImpact(float x,float y,float z,float power,unsigned color,float life) {
     sources.append({{x,y,z},power,rgb(color),age,DFImpact});
     dfFXLight(x,y,z,power*2.47f,color,1.34f*unit(life)*unit(life));
 }
-const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
+const DFEffectBatch &dfFXPrepare(DFLighting &frame, const DFInterior *hall) {
     P x = frame.right.xyz, y = frame.up.xyz;
     camera = {frame.eye.xyz,simd_normalize(simd_cross(x,y)),
               x/simd_length_squared(x),y/simd_length_squared(y),frame.forward.xyz,
@@ -399,7 +443,7 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
         case DFHalo: sprite(e.center,e.size,e.tint,e.t,DFHalo); break;
         case DFImpact: impact(e); break;
         case DFGrain: case DFClod: case DFFlake:
-        case DFDust: case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
+        case DFDust: case DFWindowDust: case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
         }
     }
     motes(frame);
@@ -407,6 +451,9 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
     unsigned before = batch.count;
     for (unsigned i=0; i<steps.count; ++i) tread(steps.data[i],frame);
     batch.scuffs = batch.count-before;
+    before = batch.count;
+    if (hall) hallMotes(frame,*hall);
+    batch.windowDust = batch.count-before;
     unsigned start = batch.count;
     capacity = start+DFWeatherCapacity;
     precipitation(frame);

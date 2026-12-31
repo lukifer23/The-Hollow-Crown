@@ -1158,6 +1158,8 @@ vertex ParticleOut particleV(const device DFParticle *sprites [[buffer(0)]],
     float2 ndc = p.frame.xy + (p.axis.xy*corner.x + p.axis.zw*corner.y)*p.frame.zw;
     return {float4(ndc,0,1),corner,.5+.5*ndc,half4(p.tint),p.shape};
 }
+static inline float archMask(float2 p, float4 aperture, float soft, float rise);
+static inline float3 paneLight(float2 q, float soft, int pane, constant DFLighting &s);
 fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[buffer(1)]],
                          depth2d<float> depth [[texture(1)]],
                          depth2d<float> west [[texture(2)]], depth2d<float> east [[texture(4)]],
@@ -1197,6 +1199,20 @@ fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[b
         mask = 1.-smoothstep(.45,.96,facet);
         tint *= half(.94+.22*p.x-.23*p.y);
         if (kind==DFFlake) mask = .76*mask+.24*saturate(1.-r2);
+    } else if (kind == DFWindowDust) {
+        // The second layer sees the inside of the glass. The camera
+        // depth above masks the foreground independently of sunlight.
+        float3 at=s.eye.xyz+viewRay(in.screen,s)*z;
+        float3 q=lightPosition(at,s.shadow[1]);
+        float2 uv=q.xy*float2(.5,-.5)+.5;
+        float2 glass=q.xy*s.shadow[1].scale.z;
+        int pane=int(phase);
+        float open=archMask(glass,s.arch[pane],.071,s.shaft.w);
+        float lit=east.sample_compare(shadowCompare,uv,q.z,level(0));
+        float3 dye=paneLight(glass,.043,pane,s);
+        float3 hue=dye/max(.15,max(dye.x,max(dye.y,dye.z)));
+        tint=half3(.19+.81*hue);
+        mask=open*lit*saturate(dot(dye,float3(1.36)))*saturate(1.-r2)*saturate(1.-r2);
     } else if (kind == DFDust) {
         float3 at = s.eye.xyz+viewRay(in.screen,s)*z;
         float3 q = lightPosition(at,s.shadow[int(phase)]);

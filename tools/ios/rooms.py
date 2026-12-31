@@ -65,6 +65,15 @@ def compare_pixels(directory, reference, rows, mode):
         peak = max(peak, strongest.getextrema()[1])
         if mode == "exact" and count:
             problems.append(f"{file} changed {count} pixels")
+        if mode == "dust":
+            if not row["windows"] and count:
+                problems.append(f"{file} changed {count} pixels without a window projection")
+            for hour, particles in row.get("windowDust", {}).items():
+                shot = file.with_name(f"glass{area:03d}-{hour:02d}.png")
+                with Image.open(directory/shot) as a, Image.open(reference/shot) as b:
+                    change = ImageChops.difference(a.convert("RGB"), b.convert("RGB"))
+                if bool(change.getbbox()) != (hour != 23):
+                    problems.append(f"{shot} unexpected change with {particles} particles")
         if mode == "floor":
             # First arrivals face horizontally. This protects the health
             # bars and objective from an accidental full-frame change.
@@ -80,13 +89,18 @@ def compare_pixels(directory, reference, rows, mode):
         raise ValueError("\n".join(problems))
 
 
-def sunlight(directory, rows):
+def sunlight(directory, rows, check_dust=False):
     # The six rooms share no screenshot fixture. Compare the actual
     # renderer at different times in the same pose. The upper part of
     # the West Window includes the changing painted sky, so only count
     # sunlight reaching the writing desk and floor below that skyline.
     for area in (34, 115, 122, 124, 128, 130):
         room = rows[area]
+        if check_dust:
+            counts = room.get("windowDust", {})
+            if set(counts) != {9,12,16,23} or counts[23] or min(counts[h] for h in (9,12,16)) <= 0:
+                raise ValueError(f"Check sunlit dust in room {area}, saw {counts}")
+            print(f"Room {area} window particles by hour {counts}.")
         views = {}
         for hour in (9, 12, 16, 23):
             path = directory / room["route"] / f"glass{area:03d}-{hour:02d}.png"
@@ -164,16 +178,17 @@ if __name__ == "__main__":
     p.add_argument("--all",action="store_true")
     p.add_argument("--quality",type=int,choices=range(4))
     p.add_argument("--reference",type=Path)
-    p.add_argument("--pixels",choices=("floor","exact"),help="Check the floor pass or require identical RGB in matched arrivals.")
+    p.add_argument("--pixels",choices=("floor","dust","exact"),help="Check floor reflections, isolate window dust or compare exact RGB.")
     p.add_argument("--fields",action="store_true",help="Require a validated geometry visibility field for every interior.")
     p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
+    p.add_argument("--dust",action="store_true",help="Require daylight particles and a dark night in the six window checks.")
     args=p.parse_args()
     if args.pixels and not args.reference:
         p.error("--pixels needs a --reference directory")
     data=measure(args.dir)
     check(data,args.quality,args.all,args.fields)
-    if args.sunlight:
-        sunlight(args.dir, data)
+    if args.sunlight or args.dust or args.pixels=="dust":
+        sunlight(args.dir, data, args.dust or args.pixels=="dust")
     if args.reference:
         before=measure(args.reference)
         if data.keys()!=before.keys() or any((v["route"],v["tick"],v["metrics"][:2])!=

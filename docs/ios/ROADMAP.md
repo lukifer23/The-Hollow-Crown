@@ -56,6 +56,8 @@ Keep all code, validation and release notes on `ios/duo`.
    The clock now drives reflected light as well as the shadow projection
    in glazed halls. Compare the sky behind the West Window and light
    beneath the galley portholes on the cover after the next install.
+   Check the drifting dust against a moving character in the beam.
+   At night the effect should disappear without dimming the lamps.
    Keep the cottage and inn weather projection, the
    schoolroom entry after a menu and the vault and archive doors in
    regression tests. The cover simulator now solves the last stone,

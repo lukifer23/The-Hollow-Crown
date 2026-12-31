@@ -587,6 +587,16 @@ the apertures dims at night at every quality. Lanterns, stoves and
 emissive puzzle cues retain their own behavior. The cottage and inn keep their
 dedicated paired window path. Open areas keep the exterior lighting.
 
+High and Ultra seed drifting dust in a stationary volume at each projected
+opening. The chamber axes reject particles outside the moving beam and
+the ramp height fades them near the floor. The fragment shader reuses
+the existing arch and stained-glass functions for the color at each
+grain. The window depth masks furniture and people between the grain
+and the light. Scene depth independently masks the view to the player.
+The batch has room for up to 156 of these particles on High or 248 on
+Ultra, divided among the panes after reserving other active effects.
+No new depth texture or simulation state is needed.
+
 `dfMotionStep` also guards a change of area that leaves the old camera
 in place on a modal return. The first playable frame gets the new
 room's camera. A normal turn or a scripted eye change retains its motion.

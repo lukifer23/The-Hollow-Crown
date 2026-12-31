@@ -2476,6 +2476,15 @@ static bool windowReview(const Game *g) {
         dfGLDrain();
         if (*dfGLLastError() || !dfMetalReadBGRA(pixels,width,height)) return false;
         char name[40];
+        DFMetalMetrics frameStats=dfMetalMetrics();
+        unsigned count=frameStats.windowDust;
+        if (count>frameStats.particles || count>DFEffectCapacity ||
+            ((hours[i]==23 || appleDisplay.quality<2) && count)) {
+            fprintf(stderr,"Unexpected window dust in room %d, hour %d, quality %d, %u particles\n",
+                    room.p.area,hours[i],appleDisplay.quality,count);
+            return false;
+        }
+        fprintf(report,"DUST\t%d\t%u\n",hours[i],count);
         snprintf(name,sizeof name,"glass%03d-%02d",room.p.area,hours[i]);
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
@@ -2603,7 +2612,15 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     }
     if (m.islandSky)
         fprintf(report,"K\t%u\t%u\t%d\n",m.islandSky,m.skyTextures,appleDisplay.quality);
-    if (m.impressions>DFPrintCapacity || m.scuffs>DFEffectCapacity || m.scuffs+m.precipitation>m.particles ||
+    // A room can remain visible behind dialogue or a pause page.
+    const DFInterior *activeHall = (unsigned)g->p.area<AREAS ? dfInteriorInfo(g->p.area) : NULL;
+    if (m.windowDust && (!activeHall || !activeHall->windows || appleDisplay.quality<2 ||
+                         m.windowDust>(appleDisplay.quality>2 ? 248u : 156u))) {
+        fprintf(stderr,"Window dust outside a glazed hall at %s tick %d, area %d page %d quality %d count %u\n",
+                name,tick,g->p.area,g->page,appleDisplay.quality,m.windowDust);
+        return false;
+    }
+    if (m.impressions>DFPrintCapacity || m.scuffs>DFEffectCapacity || m.scuffs+m.precipitation+m.windowDust>m.particles ||
         ((!rich || (g->page!=PLAY && g->page!=ANGLING)) && (m.impressions || m.scuffs))) {
         fprintf(stderr,"Unexpected ground effects at %s tick %d, cap %d, %u marks, %u particles\n",
                 name,tick,appleDisplay.quality,m.impressions,m.scuffs);

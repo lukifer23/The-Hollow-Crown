@@ -45,6 +45,12 @@ def frames(path):
             elif values[0] == "M":
                 row["metrics"] = tuple(map(int, values[1:]))
                 assert row["metrics"][-1] == len(row["hits"])
+            elif values[0] == "DUST":
+                hour, particles = map(int, values[1:])
+                counts = row.setdefault("windowDust", {})
+                if hour in counts:
+                    raise ValueError(f"Duplicate window capture in {path} at {hour}")
+                counts[hour] = particles
             elif values[0] == "D":
                 row["textures"], row["windows"], row["lamps"] = map(int,values[1:4])
                 row["roof"], row["extent"] = map(float,values[4:])

@@ -605,3 +605,19 @@ run with 4,880 warm frames, including GPU readbacks, reported a
 976 warm frames, used 2.321 ms median, 2.869 ms p95 and peaked at
 142.4 MiB. These are host timings. A sustained physical cover sample
 is still needed for the new lighting.
+
+## Dust in projected light
+
+At 2034 × 1398 the Mac replay captured 122 arrivals with the Metal debug
+layer. The High run used 2,196 warm frames. CPU submission median was
+0.161 ms, GPU median 1.806 ms, GPU p95 2.086 ms and peak Metal storage
+130.8 MiB. The corresponding earlier run used 130.8 MiB. Its GPU median
+was 1.845 ms. Other workloads differed between runs, so the difference
+does not establish a speed change. Ultra used 4,392 frames and reached
+a 2.328 ms GPU median and 2.876 ms p95 with 142.4 MiB peak.
+
+The six dedicated daylight views submitted 3–119 window particles at
+High and 8–193 at Ultra. The shader then applied frame, scene and
+shadow occlusion. Only a subset of the submitted points can be visible.
+The [comparison](VALIDATION.md#december-31--dust-in-the-window-light)
+also checks the rendered pixels.
