@@ -14,6 +14,12 @@ The [Makefile](../../Makefile) compiles original host-generated assets and [asse
 
 When a villager leaves the ordinary Hearthvale walking view, [keep the pose](../../src/render/people.c) current through the skeleton step. Skip the body only when its conservative bounds clear the unshifted lens. Contact, weather and markers are separate. Recheck [tool reach](../../tests/poses.c) after changing outfits or work. The later opaque pass checks blocks of 64 triangles at 6,000 triangles or more. The [full-view reference](../../tests/fullview.c) bypasses both tests. Pail’s market turn catches lost pose history. [Matched trials](../archive/releases/1.74.md#turning-into-the-market).
 
+## The short way to the screen
+
+At 640 wide the world is drawn straight onto the screen. Narrower settings draw into a buffer first and stretch it. [gpu.c](../../src/render/gpu.c) picks near and hazy versions of the same shader for each piece, because the handheld spends most of its time on corners. The snowy, sunny and hazy versions must agree wherever both could be used. After adding anything a shader needs, set it for the near version too. A missed one took the snow off the nearest trees.
+
+Set `CROWN_LONG_WAY=haze` or `CROWN_LONG_WAY=stretch` on a desktop to draw the long way round. [The comparison](../../tests/fullwidth.py) does both. Near things go first, so faces that touch exactly can swap over by a pixel.
+
 ## What reaches the speakers
 
 [Instruments](../../tools/instruments.py) and [score](../../tools/score.py) generate samples and note lists. [mixer.h](../../src/audio/mixer.h) defines 14 music voices and ten additional voices at 22,050 Hz. [The SDL bridge](../../src/platform/audio.c) protects shared state during callbacks. Keep file access out of the callback. [Sky and tune discovery](../../src/game/skies.c) have their own lifetime IDs.

@@ -2,7 +2,7 @@
 
 [Back to the gallery](../GALLERY.md) · [1.107 release notes](../archive/releases/1.107.md) · [Settings](../guide/controls.md)
 
-Every pixel of the Tekko’s screen now gets its own piece of Hearthvale. Look at the freckles, the window frames and the sign over the bakery. These pictures were drawn on a desktop from the same recorded steps.
+Every pixel of the Tekko’s screen now gets its own piece of Hearthvale. Look at the freckles, the window frames and the sign across the square. These pictures were drawn on a desktop from the same recorded steps.
 
 | Until 1.106 | Now |
 |---|---|

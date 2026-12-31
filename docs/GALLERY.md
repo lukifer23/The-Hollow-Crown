@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [The Engineer’s Review](gallery/steady.md) | The market cross at full width, and what Iris hung up in her wagon. |
 | [A Life Well Lived](gallery/pond.md) | A pond with a duck, a trout for lunch and a basket from Iris. |
 | [Treasures Worth Finding](gallery/number-nine.md) | A giant’s frying pan, a jar of star jam, four pairs of weapons and one more point of Defense. |
 | [Steel and Sorcery](gallery/steel.md) | Two sparks in the passage. Watch the last beat of a chilled swing, a counter and the end of the fight at four health. |

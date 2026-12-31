@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.107 · The Engineer’s Review.** Same village, sharper and smoother. Stand at the market cross and count the window bars across the square. [Before and after](docs/gallery/steady.md) · [What we measured](docs/archive/releases/1.107.md)
+
 **1.106 · A Life Well Lived.** Talla will dig you a pond. The duck was already in it. [Fish at home](docs/gallery/pond.md) · [Send to Iris](docs/guide/caravan.md#iriss-basket) · [Release checks](docs/archive/releases/1.106.md)
 
 **1.105 · Treasures Worth Finding.** Eight pans went sailing towards the moon. Gran Tottle kept the one that rang. [Make supper on the road](docs/guide/seasons.md#supper-on-the-road) · [Open the Pack](docs/gallery/number-nine.md) · [Release checks](docs/archive/releases/1.105.md)
@@ -164,7 +166,7 @@ Save format 29 reads earlier profiles. Before changing builds, back up the entir
 
 ## Engineering
 
-Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Linux, on ARMv7 and in headless controller tests. The Tekko renders the world at 480×360 by default with a 640×480 interface. [Measured performance](docs/PERFORMANCE.md) · [Earlier timings](docs/SPEED.md)
+Dawnforge is the game’s C11 engine. The same fixed 60 Hz simulation runs on Linux, on ARMv7 and in headless controller tests. The Tekko draws the world at its full 640×480. Narrower widths are under **3D width** in Settings. [Measured performance](docs/PERFORMANCE.md) · [Earlier timings](docs/SPEED.md)
 
 | I want to | Start here |
 |---|---|

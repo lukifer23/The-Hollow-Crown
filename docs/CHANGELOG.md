@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.107 · The Engineer’s Review** | [A sharper picture](gallery/steady.md) and far fewer late frames in towns and snow. Iris has hung a cloth in her wagon. [Measurements](archive/releases/1.107.md) |
 | **1.106 · A Life Well Lived** | [Have a pond dug](gallery/pond.md) and fish at home. Send to Iris for the shopping. Owlhold keeps what won’t fit in your purse. [Checks](archive/releases/1.106.md) |
 | **1.105 · Treasures Worth Finding** | [Make a meal with Number Nine](guide/seasons.md#supper-on-the-road). Check a sword’s reach, find the closest rank after level 100 and see when a new piece of furniture earns a rank. [Pictures](gallery/number-nine.md) · [Checks](archive/releases/1.105.md) |
 | **1.104 · Steel and Sorcery** | [Wait for the ice step](guide/fieldcraft.md#four-ways-to-meet-a-blow). Read a shot on the floor, brace for a counter and keep the victory after Undertow surrenders. [Three films](gallery/steel.md) · [Checks](archive/releases/1.104.md) |
