@@ -11,7 +11,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @interface DFContact : NSObject
 @property NSInteger action;
 @property int hit, button;
-@property BOOL horizontal, steering, aiming, anchored;
+@property BOOL horizontal, steering, aiming, anchored, sprinting;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
@@ -47,7 +47,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @implementation DFTouchView {
     NSMapTable<UITouch *, DFContact *> *_contacts;
     NSMutableArray<DFActionButton *> *_buttons;
-    UIView *_ring, *_thumb;
+    DFStickDial *_ring, *_thumb;
     // UIAccessibility holds weak references to the elements it discovers.
     // Preserve their identities while the rendered rows remain the same.
     NSArray<DFMenuElement *> *_elements;
@@ -175,6 +175,18 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         };
         [items addObject:element];
     }
+    if (_layout.screen==DFPlay && _radius>0) {
+        DFMenuElement *stick=[[DFMenuElement alloc] initWithAccessibilityContainer:self];
+        stick.accessibilityLabel=@"Movement stick";
+        stick.accessibilityIdentifier=@"crown.Movement";
+        stick.accessibilityTraits=UIAccessibilityTraitAllowsDirectInteraction;
+        stick.accessibilityHint=_state.stickRun ?
+            @"Drag to walk. Push beyond the rim to sprint. Pull back to walk or lift to stop." :
+            @"Drag to move. Lift to stop.";
+        stick.accessibilityFrameInContainerSpace=CGRectMake(_rest.x-_radius,_rest.y-_radius,
+                                                              _radius*2,_radius*2);
+        [items addObject:stick];
+    }
     _elements = [items copy];
     return _elements;
 }
@@ -296,7 +308,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
     if (changed || state.tool!=_state.tool || state.walkButton!=_state.walkButton ||
-        state.toggleRun!=_state.toggleRun || now.target != _layout.target ||
+        state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
         now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
@@ -316,7 +328,9 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     if (slot==DFShoot) b.accessibilityHint=@"Quick shot. Keep holding to repeat or drag to aim.";
     if (slot==DFGuard) b.accessibilityHint=@"Hold to guard. Drag to move under guard.";
     if (slot==DFRun) b.accessibilityHint=_state.walkButton ? @"Hold and drag to walk." :
-        _state.toggleRun ? @"Tap to toggle running. Drag to steer." : @"Hold and drag to run.";
+        _state.toggleRun ? @"Tap to toggle running. Drag to steer." :
+        _state.stickRun ? @"Hold while steering, or drag the stick past the rim to run." :
+                          @"Hold while steering, or drag to run.";
     [b show:_state.meter[slot]];
     [self addSubview:b];
     [_buttons addObject:b];
@@ -331,6 +345,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 }
 
 - (void)parkStick {
+    _ring.sprinting=_thumb.sprinting=NO;
     if (_layout.screen!=DFPlay) {
         _ring.hidden = _thumb.hidden = YES;
         return;
@@ -389,7 +404,10 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 
 - (void)updateStick:(DFContact *)c {
     CGPoint d = CGPointMake((c.last.x-c.origin.x)/_radius,(c.last.y-c.origin.y)/_radius);
-    CGFloat m = MAX(1.,hypot(d.x,d.y));
+    CGFloat span=hypot(d.x,d.y);
+    c.sprinting=c.action==Move && _layout.screen==DFPlay && _state.stickRun &&
+        dfControlSprint(span*_radius,_radius,c.sprinting);
+    CGFloat m=MAX(1.,span);
     d.x /= m; d.y /= m;
     dfTouchSetMove((float)d.x,(float)-d.y);
     // Dragging a held Guard or Run steers the resting stick. Moving the
@@ -406,13 +424,18 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 
 - (void)updateButtons {
     unsigned held = 0;
-    for (DFContact *c in _contacts.objectEnumerator)
+    for (DFContact *c in _contacts.objectEnumerator) {
         if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
+        if (c.sprinting && _state.stickRun) held |= DF_BIT_SPRINT;
+    }
     dfTouchSetHeld(held);
+    BOOL running=_layout.screen==DFPlay && _state.stickRun &&
+                 (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
+    _ring.sprinting=_thumb.sprinting=running;
     BOOL animated=!_state.steady && !UIAccessibilityIsReduceMotionEnabled();
     for (DFActionButton *b in _buttons) {
-        BOOL down=NO;
+        BOOL down=running && b.control==DFRun;
         for (DFContact *c in _contacts.objectEnumerator)
             if (c.action==b.tag) { down=YES; break; }
         [b press:down animated:animated];
@@ -492,6 +515,11 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 } else if (old.action == Press && c.action == Press && old.button != c.button) {
                     // Two distinct notes or a held guard and a second action.
                     continue;
+                } else if (c.action==Move && old.steering && _layout.screen==DFPlay &&
+                           (old.action==DF_BIT_SPRINT || old.action==DF_BIT_L)) {
+                    // A steering thumb can join even after the other thumb has
+                    // wandered on a hold. Transfer direction, keep the hold.
+                    old.steering=NO;
                 } else if (old.action == c.action || (c.action==Move && old.steering) ||
                            (_layout.screen != DFPlay && !_layout.analog))
                     c.action = Ignored;
@@ -645,7 +673,11 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     for (UITouch *touch in touches) {
         DFContact *c = [_contacts objectForKey:touch];
-        if (c) [self moveContact:c withTouch:touch];
+        if (c) {
+            BOOL wasRunning=c.sprinting;
+            [self moveContact:c withTouch:touch];
+            if (wasRunning!=c.sprinting) [self updateButtons];
+        }
     }
 }
 

@@ -1398,6 +1398,14 @@ static void verifyMeadow(void) {
 }
 static void layoutChecks(void) {
     int plans = 0;
+    for (double r=35;r<=76;r+=.5) {
+        assert(!dfControlSprint(r+4,r,false));
+        assert(dfControlSprint(r+18,r,false));
+        assert(dfControlSprint(r,r,true));
+        assert(!dfControlSprint(.91*r,r,true));
+        assert(!dfControlSprint(0,r,true));
+        assert(!dfControlSprint(INFINITY,r,true));
+    }
     // Physical cover bounds in both landscape orientations. In addition
     // to the camera keep the enlarged four-point hit slop in the clear.
     for (int side=0;side<2;++side) for (int edge=77;edge<=96;++edge)
@@ -1411,6 +1419,7 @@ static void layoutChecks(void) {
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==!grip);
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==grip);
             assert(plan.promptWidth>=245);
+            assert((plan.controls[DFRun].x<339)==grip && (plan.controls[DFGuard].x<339)==grip);
             double stick=plan.controls[DFJoystick].x,attack=plan.controls[DFAttack].x;
             assert((grip ? 678-stick : stick)<(grip && side ? 145 : 102));
             assert((grip ? attack : 678-attack)<170);
@@ -1451,6 +1460,8 @@ static void layoutChecks(void) {
                 assert(plan.movementRight==grip);
                 const DFControlFrame *a = plan.controls;
                 assert(a[DFMapButton].size && a[DFRun].size && a[DFUse].size);
+                assert((a[DFJoystick].x>left+w*.5)==grip && (a[DFRun].x<left+w*.5)==grip &&
+                       (a[DFGuard].x<left+w*.5)==grip);
                 if (a[DFNext].size) assert(a[DFPrevious].x<a[DFNext].x);
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
@@ -1692,6 +1703,52 @@ static void restoreView(void) {
     free(before);
     free(after);
 }
+static void walkAndSprint(void) {
+    // Use Scout at the cottage gate. Exercise a joined hold, a one-thumb
+    // extension, two-finger direction changes and both release orders.
+    static Game travel;
+    assert(dfHostPlayState().stickRun);
+    for (int i=0;i<2;++i) {
+        travel=*g;
+        dfTouchSetMove(0,1);
+        for (int j=0;j<22;++j) step(&travel,dfInputBuild(&travel,1));
+        assert(travel.gait.speed>4.2f && travel.gait.speed<4.9f);
+        float energy=travel.energy;
+        bool run=dfControlSprint(65,44,false);
+        dfTouchSetHeld(i ? SPRINT : run ? DF_BIT_SPRINT : 0);
+        for (int j=0;j<23;++j) {
+            if (j==11) dfTouchSetMove(.4f,.93f);
+            Cmd c=dfInputBuild(&travel,1);
+            assert(c.z>.8f && (c.held&SPRINT) && !!(c.hit&SPRINT)==(j==0));
+            if (j>=11) assert(c.x>.3f);
+            step(&travel,c);
+        }
+        assert(travel.gait.speed>7 && travel.energy<energy);
+        if (i) {
+            dfTouchSetMove(0,0);
+            Cmd stop=dfInputBuild(&travel,1);
+            assert(!stop.z && !stop.x && (stop.held&SPRINT) && !stop.hit);
+            step(&travel,stop);
+        } else {
+            run=dfControlSprint(44,44,run);
+            assert(run);
+            run=dfControlSprint(38,44,run);
+            assert(!run);
+            dfTouchSetHeld(0);
+            // Turn back up the path before the garden fence.
+            dfTouchSetMove(-.4f,-.93f);
+            for (int j=0;j<20;++j) step(&travel,dfInputBuild(&travel,1));
+            assert(travel.gait.speed>4 && travel.gait.speed<5);
+        }
+        dfTouchSetMove(0,0);
+        dfTouchSetHeld(0);
+        Cmd rest=dfInputBuild(&travel,1);
+        assert(!rest.hit && !rest.held && !rest.x && !rest.z);
+        for (int j=0;j<24;++j) step(&travel,rest);
+        assert(travel.gait.speed<.08f);
+    }
+    puts("PASS held sprint with steering, stick extension and retreat, stamina and both release orders");
+}
 static void cottageDoor(void) {
     assert(g->page == PLAY && g->p.area == HOME);
     dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
@@ -1703,6 +1760,7 @@ static void cottageDoor(void) {
     activate(A);
     for (int i=0; i<24; ++i) draw();
     assert(g->p.area == FIELD && g->target == COTTAGE);
+    walkAndSprint();
     printf("Porch traveler %.2f %.2f yaw %.2f arm %.3f, eye %.2f %.2f %.2f, pitch %.3f, scale %.3f\n",
            g->p.x,g->p.z,g->p.yaw,g->view.arm,eye.x,eye.y,eye.z,pitch,lensScale);
     assert(g->view.arm < 2 && !g->opt.firstPerson && !g->opt.steady);

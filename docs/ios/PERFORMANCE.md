@@ -1,5 +1,33 @@
 # Measuring the iOS renderer
 
+## Physical Duo cover on December 31
+
+Signed Release with the two-thumb action layout. The 2034 × 1398
+drawable and world used the same dimensions. The first 45.55 seconds
+of the launch included a 60 Hz title and two areas of 120 Hz play.
+This table uses actual Metal drawable timestamps, matched to the original
+frame. Intervals that cross between areas or pages are excluded.
+
+| Area | Time in sample | Displayed frames/s | p95 interval | p99 interval | GPU p95 |
+|---|---:|---:|---:|---:|---:|
+| Hillside cottage | 20.95 s | 118.63 | 8.33 ms | 12.50 ms | 5.58 ms |
+| Field | 8.52 s | 118.82 | 8.33 ms | 8.33 ms | 5.90 ms |
+
+A later read of the same session recorded 10,777 field intervals
+over 92.82 seconds, or 116.11 displayed frames/s. One 1.408 s gap
+coincided with a new audio queue run. Including that gap in the overall
+measurement and splitting the active segments at the restart gives
+10,776 active intervals over 91.41 s, or 117.89 frames/s. Active field
+p95 was 8.33 ms, p99 16.67 ms and GPU p95 5.80 ms. This sample preceded
+the wider interior lighting work.
+
+Both areas used two 1024² shadow maps. The app peaked at 172.5 MiB
+RSS and reported 153.8 MiB of Metal allocations in the first read and 156.2 MiB later. These measures can
+overlap. In the first read the mixer queued 1,002,240 samples with zero reported queue
+errors or intervals over the queue duration. The trace cannot establish
+speaker balance or sustained thermal behavior. Reproduce with
+`tools/ios/profile.py` on a profiled physical launch.
+
 ## Release simulator, initial comparison
 
 Duo simulator, iOS 27.3, 2034 × 1398 drawable, 1729 × 1188 world,

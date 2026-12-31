@@ -662,6 +662,16 @@ void touchHelp(const Game *g) {
     bool intro = g->page == PAD_CHECK;
     FieldInk ink;
     FieldLeaf leaf = touchNotes(&g->p, intro ? NOTE_FEET : g->row, &ink);
+    if (intro || g->row==NOTE_FEET) {
+        if (g->opt.running==RUN_ALWAYS) {
+            leaf.lines[3].name="Walk";
+            leaf.lines[3].use="Hold while steering to slow down.";
+        } else if (g->opt.running==RUN_PRESSED) {
+            leaf.lines[3].use="Tap once to run. Tap again to walk.";
+        } else {
+            leaf.lines[3].use="Hold or push past the stick rim.";
+        }
+    }
     panel(17,16,606,448);
     icon(40,38,32,I_BOOK,GOLD);
     label(86,29,1,GOLD,"%s",intro ? "Touch controls" : leaf.title);

@@ -340,6 +340,14 @@ journey in first person with the camera turned back toward the cottage.
 
 ## Duo cover control placement
 
+Run and Guard travel with the action cluster. The free stick on the
+other side can trigger a sprint on its own. Both captures come from
+the Release Duo simulator at the end of an extended drag.
+
+| Left stick | Right stick |
+|---|---|
+| [![Left stick](sim-duo-stick-travel.jpg)](sim-duo-stick-travel.jpg) | [![Right stick](sim-duo-right-stick-travel.jpg)](sim-duo-right-stick-travel.jpg) |
+
 [Arrange controls](sim-duo-arrange-controls.jpg) and
 [the adjusted layout](sim-duo-adjusted-controls.jpg) were captured
 in the Release app on the Duo simulator. The second view shows the

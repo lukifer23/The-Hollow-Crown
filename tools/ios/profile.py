@@ -3,6 +3,7 @@
 import argparse
 import csv
 import math
+from itertools import groupby
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -61,6 +62,34 @@ def display_summary(frames):
               f"Submission to display p95 {percentile(latency,.95):.2f} ms.")
 
 
+def displayed_play(frames):
+    # A title frame can target 60 Hz while walking targets 120 Hz. Never
+    # charge a room for a menu or the load of another scene. Keep missed
+    # presentations inside the interval between two actual drawables.
+    def group(r):
+        # Preserve the gap in the overall rate. An audio queue restart
+        # marks a new active interval even when the page did not change.
+        return (tuple(int(r[k]) for k in ("page", "area", "hz", "width", "height")),
+                int(r.get("audio_starts", 0)))
+
+    by_area = defaultdict(list)
+    for (key, _), visit in groupby(frames, key=group):
+        if key[0] != 2:
+            continue
+        times = sorted(r["shown_at"] for r in visit if r.get("shown_at", 0) > 0)
+        if len(times) > 1:
+            by_area[key].extend((b-a)*1000 for a, b in zip(times, times[1:]))
+    for (_, area, hz, w, h), intervals in by_area.items():
+        length = sum(intervals)/1000
+        if length <= 0:
+            continue
+        misses = sum(gap > 1500/max(hz, 1) for gap in intervals)
+        print(f"Shown between restarts in area {area}, {w}x{h} at {hz} Hz. {len(intervals)} intervals, "
+              f"{length:.2f}s, {len(intervals)/length:.2f}/s, "
+              f"p95 {percentile(intervals,.95):.2f} ms, p99 {percentile(intervals,.99):.2f} ms, "
+              f"{misses} intervals above 1.5x target.")
+
+
 def play_summary(frames, require_play):
     play = [row for row in frames if int(row["page"]) == 2]
     if not play and not require_play:
@@ -115,6 +144,7 @@ def summarize(path, warmup, require_play=0):
           f"peak RSS {max(f['rss_kib'] for f in frames)/1024:.1f} MiB")
     if matched:
         display_summary(frames)
+        displayed_play(frames)
     audio_summary(frames, require_play)
     play_summary(frames, require_play)
     if "actor_triangles" in frames[0]:

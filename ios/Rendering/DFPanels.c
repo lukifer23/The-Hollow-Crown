@@ -82,7 +82,7 @@ void touchSettings(const Game *g) {
                            "Master volume", "Music", "Effects", "World detail", "Performance",
                            "Movement dead zone", "Steady camera", "View", "Running", "Auto turn"};
     const char *mode[] = {"Story", "Adventure", "Legend"};
-    const char *running[] = {"Hold Run", "Tap Run", "Always"};
+    const char *running[] = {"Rim or hold", "Tap Run", "Always"};
     const char *detail[] = {"Low", "Balanced", "High", "Ultra"};
     const char *values[] = {mode[s->mode], s->guide && s->trail ? "With lights" : NULL,
                             NULL,NULL,NULL,NULL,NULL,NULL,detail[s->res],NULL,NULL,

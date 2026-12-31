@@ -61,7 +61,7 @@ typedef struct { int signal; float progress; } DFActionMeter;
 typedef struct {
     DFActionMeter meter[DFControlCount];
     int tool;
-    bool walkButton, toggleRun, steady;
+    bool walkButton, toggleRun, stickRun, steady;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
 typedef struct {
@@ -77,6 +77,8 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
 // reserved HUD rectangles and touch boundaries. Edit the fully armed plan,
 // then hide unused controls without moving the remaining buttons.
 typedef struct { DFTouchLayout hud; double left, top, width, height; } DFControlSpace;
+// Use the unclamped travel in points to distinguish a full walk from a run.
+bool dfControlSprint(double distance,double radius,bool wasRunning);
 DFControlPlan dfControlDefaults(DFControlSpace space);
 DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);

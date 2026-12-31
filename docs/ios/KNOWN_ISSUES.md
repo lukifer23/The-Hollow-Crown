@@ -3,7 +3,9 @@
 * A signed Release with the updated renderer, navigation and audio launched
   on the Duo. The simulator cannot prove the phone's frame delivery, battery
   cost, speaker output, folds, lock behavior or controller comfort. The Duo
-  simulator on this Mac reports 60 Hz. High-refresh timing tests are offscreen.
+  simulator on this Mac reports 60 Hz. See [physical results](PERFORMANCE.md)
+  for the first 120 Hz cover sample. Longer sessions and the open display
+  require separate measurements.
 * The replay audit uses scripted gameplay commands, recognizes known
   controller labels and probes control dispatch. Some original shortcuts
   have touch equivalents or are ignored in a given state. Verify physical

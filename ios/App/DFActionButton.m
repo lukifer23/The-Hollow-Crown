@@ -294,6 +294,11 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 @implementation DFStickDial {
     BOOL _thumb;
 }
+- (void)setSprinting:(BOOL)active {
+    if (_sprinting==active) return;
+    _sprinting=active;
+    [self setNeedsDisplay];
+}
 - (instancetype)initWithThumb:(BOOL)thumb {
     self=[super initWithFrame:CGRectZero];
     if (self) {
@@ -315,12 +320,24 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     wash(c,self.bounds,paint(_thumb ? 0x98edcf : 0x162e3d,solid ? 1 : _thumb ? .93 : .34),
                        paint(_thumb ? 0x156763 : 0x11192c,solid ? 1 : _thumb ? .97 : .63));
     CGContextRestoreGState(c);
-    [paint(0xffe5a7,.96) setStroke];
-    disc.lineWidth=_thumb ? 1.6 : 1.24;
+    [paint(_sprinting ? 0xffcf64 : 0xffe5a7,.96) setStroke];
+    disc.lineWidth=_sprinting ? 2.4 : _thumb ? 1.6 : 1.24;
     [disc stroke];
     CGContextTranslateCTM(c,r,r);
     [paint(0xffefbe,.88) setFill];
-    if (_thumb) {
+    if (_thumb && _sprinting) {
+        [paint(0xffefbc,1) setStroke];
+        CGContextSetLineCap(c,kCGLineCapRound);
+        CGContextSetLineJoin(c,kCGLineJoinRound);
+        CGContextSetLineWidth(c,MAX(2,r*.15));
+        for (int i=0;i<2;++i) {
+            CGFloat y=r*(i*.4-.1);
+            CGContextMoveToPoint(c,-.38*r,y);
+            CGContextAddLineToPoint(c,0,y-.27*r);
+            CGContextAddLineToPoint(c,.38*r,y);
+            CGContextStrokePath(c);
+        }
+    } else if (_thumb) {
         gem(c,0,0,r*.31,r*.44);
         [paint(0x297872,1) setFill];
         gem(c,0,0,r*.15,r*.235);

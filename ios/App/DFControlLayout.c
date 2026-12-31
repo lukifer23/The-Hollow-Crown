@@ -5,6 +5,13 @@ static double bounded(double x, double a, double b) {
     return fmin(b, fmax(a,x));
 }
 
+bool dfControlSprint(double distance,double radius,bool wasRunning) {
+    if (!isfinite(distance) || !isfinite(radius) || radius<=0) return false;
+    // Leave the whole disc and its four-point tap slop available for walking.
+    // Continue across small wobbles at the rim until the thumb comes inside.
+    return distance>=(wasRunning ? .92*radius : radius+bounded(.30*radius,12,18));
+}
+
 bool dfControlSquare(int slot) {
     switch (slot) {
     case DFGuide: case DFGear: case DFBook: case DFPauseButton: case DFMapButton:
@@ -28,8 +35,9 @@ static double cornerMargin(DFControlSpace s) {
     return l>r ? inset-20 : -(inset-32);
 }
 
-// UIKit points. One ring around the thumb's resting attack position keeps
-// all six other actions equally close, with room to drag aim toward center.
+// Keep the movement half free of holds. The right thumb rests on Attack.
+// Run, Guard, Jump and Dodge stay put whether a weapon is out or not.
+// The upper arc groups the ranged tools outside the movement thumb.
 DFControlPlan dfControlDefaults(DFControlSpace space) {
     return dfControlPreset(space,false);
 }
@@ -80,10 +88,7 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     double ys=bottom-1.37*d-reach;
     double direction=movementRight ? -1 : 1;
     if (movementRight && margin<0) xs=right-.9*d-1;
-    double shoulder=fmax(row+pitch,ys-1.62*d);
     at[DFJoystick]=(DFControlFrame){xs,ys,1.80*d};
-    at[DFGuard]=(DFControlFrame){xs-direction*.69*d,shoulder,d};
-    at[DFRun]=(DFControlFrame){xs+direction*.69*d,shoulder,d};
 
     double radius=1.37*d, dy=radius*sqrt(.75);
     double tx=movementRight ? fromLeft+.75*d+radius+side : fromRight-.75*d-radius-side;
@@ -91,10 +96,12 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     if (!movementRight && margin<0) ty=fmin(ty,hud.screenHeight-104-.5*d);
     radius*=direction;
     at[DFAttack]=(DFControlFrame){tx,ty,1.4*d};
-    at[DFUse]=(DFControlFrame){tx+radius,ty,d};
+    at[DFRun]=(DFControlFrame){tx+radius,ty,d};
+    at[DFGuard]=(DFControlFrame){tx-radius,ty,d};
+    at[DFUse]=(DFControlFrame){tx+1.06*radius,ty-2.04*d,d};
     at[DFJump]=(DFControlFrame){tx+.5*radius,ty+dy,d};
     at[DFDodge]=(DFControlFrame){tx-.5*radius,ty+dy,d};
-    at[DFShoot]=(DFControlFrame){tx-radius,ty,d};
+    at[DFShoot]=(DFControlFrame){tx-1.37*radius,ty-dy,d};
     at[DFDraw]=(DFControlFrame){tx-.5*radius,ty-dy,d};
     at[DFCast]=(DFControlFrame){tx+.5*radius,ty-dy,d};
 

@@ -44,11 +44,12 @@ ferry. The motion suite also checks the rider and both wingtips.
 
 ## Evidence and next work
 
-The signed companion build ran on the Duo after the trust step. The
-cover build with both grips was installed over it on December 31.
-All four banks matched the fresh backup after installation. The game
-has since run with the cover active at 1398 × 2034. This launch did
-not collect a device trace. The app container was
+The December 31 signed Release with the new sprint grip and the first
+six casebook panels was installed over the existing Duo companion app.
+All four banks matched the fresh backup after installation. The first
+profiled launch confirmed 2034 × 1398 on the cover, 120 Hz in play and
+7.3 m/s on foot. See [performance](PERFORMANCE.md) for actual delivery
+and sample lengths. The app container was
 empty before seeding Scout. Both slot-three banks matched the host files
 on readback. The traveler in slot one now has two banks as well. Keep all
 of them when updating the app. Do not reinstall by deleting the app.
@@ -155,8 +156,11 @@ and turning all three pictures. See the [cover gallery](gallery/README.md).
 
 ## Touch combat
 
-Leave Hillside cottage with Scout. Outside, drag up from Run, then sideways
-from Guard. Hold Draw and drag across the view. Wait for the gold ring and
+Leave Hillside cottage with Scout. Outside, hold Run and turn the stick
+with the other thumb. Try starting those contacts in both orders. Push
+just past the rim with the stick alone, back inside and lift. Repeat with
+the other grip. An existing custom profile can retain old positions. Reset
+then Done loads the new defaults. Try dragging sideways from Guard. Hold Draw and drag across the view. Wait for the gold ring and
 lift to fire. Check Shoot and Cast separately, then switch weapons in Gear
 and check the Attack symbol. Both the hold and the drag begin on the
 button. The simulator suite checks the resulting movement and arrow flight

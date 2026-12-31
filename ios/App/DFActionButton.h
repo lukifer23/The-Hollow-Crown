@@ -14,5 +14,6 @@
 @end
 
 @interface DFStickDial : UIView
+@property(nonatomic) BOOL sprinting;
 - (instancetype)initWithThumb:(BOOL)thumb;
 @end

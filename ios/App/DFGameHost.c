@@ -123,6 +123,8 @@ DFPlayState dfHostPlayState(void) {
              g.p.weapon==BOW ? DFBowTool : g.p.weapon==SWORD ? DFBladeTool : DFNoTool;
     s.walkButton=g.opt.running==RUN_ALWAYS;
     s.toggleRun=g.opt.running==RUN_PRESSED;
+    s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&
+               g.p.area!=KITE_SEA && g.p.area!=HOME;
     s.steady=g.opt.steady;
     const Fight *f=&g.fight;
     const Sequence *a=&f->action;

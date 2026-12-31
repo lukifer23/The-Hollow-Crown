@@ -1082,3 +1082,23 @@ The largest group came from the casebook.
 * The 334 headless checks, host checks, documentation and action tests
   passed. Release device signing succeeded. No physical performance result
   is implied by the host measurements.
+
+## 2026-12-31 — Two-thumb sprint and physical cover
+
+* Installed the signed Release on the unlocked Duo after confirming that
+  the game was closed. All four bank files matched the preinstall copy
+  byte for byte. Launched with `DF_PROFILE` and Scout selected. The device
+  delivered [120 Hz gameplay samples](PERFORMANCE.md) in the cottage
+  and field. On-foot speed reached 7.3 m/s.
+* The host tested 137,016 general layouts and 2,320 cover geometries.
+  Run and Guard must be opposite the movement thumb with Gear open
+  and closed. The field test walked, held Run while steering, extended
+  and retracted the stick, checked stamina and released both ways.
+* Release Duo simulator passed SwitchedSides, ThumbLayout, TravelOrientation
+  and WeaponsOutsideCottage. The stick alone reached 4.40 m/s, stopped,
+  reached 7.30 m/s and stopped again in both grips. The speed check now
+  uses the stop to separate a sustained walk from acceleration through
+  walking speed. Both traces passed after that correction. The bow
+  reached full draw for 1.97 s in both grips. Six audio traces passed.
+  These are single-contact XCTest gestures. The joined holds also have
+  an input and gameplay check on the Metal host.

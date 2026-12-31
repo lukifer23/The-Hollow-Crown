@@ -9,7 +9,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Touch and menus | Two grip layouts, movable controls, holds, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Directional effects, exact mono fold-down and repeated foreground recovery on simulator | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
-| Performance | Matched views and an eight-minute simulator run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
+| Performance | Matched views, eight-minute simulator run and short physical 120 Hz cover run | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
 | Save integrity | Original banks retained | Migration and failure suite, progress readback, relaunch and physical device backup |
 | Release | Open | Full game, device, battery, accessibility and distribution review |
 
@@ -22,13 +22,19 @@ Keep all code, validation and release notes on `ios/duo`.
    weapon finishes, detailed faces, a clearer view near walls and moving
    ground cover. Nearby people and several animal rigs now use curved
    faces in one Metal batch. Draw now aims on drag and fires on lift.
-   Run and Guard accept steering drags. The cottage orbit checks Reed,
+   Run and Guard moved beside Attack. The stick alone now covers
+   walking and sprinting. The cover delivered about 119 frames/s
+   in the first short travel sample at full resolution. Recheck the
+   busy streets and dungeons over longer sessions. The cottage orbit checks Reed,
    Cinder and first-person clearance. Four motion replays check guard,
    dodge, aim and release against the real attack clock. Keep checking
    enemy windups, companion movement and camera clearance.
    The sky, rain, puddles and snow now follow the game clock.
    The cottage and the Copper Kettle use their real window geometry,
-   clock and weather for indoor lighting. Keep the road, parry, rainy
+   clock and weather for indoor lighting. Audit the full indoor list,
+   including towers, houses, shops, caves, mines and dungeon rooms.
+   Use the actual architecture for material detail, light and occlusion.
+   Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.
    Keep the wet and snowy walks to test boot contact and plant movement.
    The pass between Izzy and the snowman also checks camera travel and

@@ -464,6 +464,7 @@
     XCUICoordinate *look=[self.game coordinateWithNormalizedOffset:CGVectorMake(.36,.52)];
     [look pressForDuration:.10 thenDragToCoordinate:[look coordinateWithOffset:CGVectorMake(95,0)]
           withVelocity:344 thenHoldForDuration:.22];
+    [self verifySteering:YES];
     [self openLayout];
     [self assertPlace:@"Adjust Stick" at:stick];
     [self tap:@"Reset"];
@@ -491,6 +492,30 @@
     [self button:@"Room"];
 }
 
+- (XCUIElement *)movementStick {
+    XCUIElement *stick=[self.game descendantsMatchingType:XCUIElementTypeAny][@"crown.Movement"].firstMatch;
+    XCTAssertTrue([stick waitForExistenceWithTimeout:5]);
+    return stick;
+}
+- (void)verifySteering:(BOOL)right {
+    XCUIElement *stick=[self movementStick];
+    CGFloat middle=CGRectGetMidX(self.game.frame);
+    XCTAssertEqual(CGRectGetMidX(stick.frame)>middle,right);
+    for (NSString *item in @[@"Run",@"Guard",@"Attack",@"Jump",@"Dodge"]) {
+        CGRect frame=[self button:item].frame;
+        XCTAssertEqual(CGRectGetMidX(frame)<middle,right,@"%@ shares the steering side",item);
+        XCTAssertGreaterThanOrEqual(CGRectGetWidth(frame),43.9);
+    }
+    // Exercise both speeds on the actual resting stick, with no other
+    // contact. The trace checks the resulting gait and release.
+    CGFloat radius=stick.frame.size.width*.5;
+    XCUICoordinate *base=[stick coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [base pressForDuration:.08 thenDragToCoordinate:[base coordinateWithOffset:CGVectorMake(0,-radius)]
+         withVelocity:356 thenHoldForDuration:.55];
+    [base pressForDuration:.12 thenDragToCoordinate:[base coordinateWithOffset:CGVectorMake(0,-1.74*radius)]
+         withVelocity:520 thenHoldForDuration:.80];
+    [self capture:right ? @"Right stick travel" : @"Stick travel"];
+}
 - (void)testWeaponsOutsideCottage {
     [self button:@"Slot 3, Scout"];
     [self tap:@"Continue"];
@@ -552,6 +577,7 @@
     [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(-133,-28)]
          withVelocity:233 thenHoldForDuration:1.55];
     [self capture:@"Aimed release"];
+    [self verifySteering:NO];
     [self tap:@"Dodge"];
     [self button:@"Pause"];
     [self checkPlayControls];
@@ -662,7 +688,9 @@
     [self button:@"Map"];
     // The starting lane runs straight north from the village entrance.
     XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.58)];
-    XCUICoordinate *road=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.39)];
+    // Stay at a normal walk on the floating stick, including on tablets.
+    CGFloat travel=.525*[self movementStick].frame.size.width;
+    XCUICoordinate *road=[start coordinateWithOffset:CGVectorMake(0,-travel)];
     [start pressForDuration:.06 thenDragToCoordinate:road withVelocity:650 thenHoldForDuration:5.42];
     [self checkMessages:@"Exploration"];
     [self capture:@"Approach to the bell"];

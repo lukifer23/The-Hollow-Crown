@@ -30,7 +30,11 @@ in place.
 ## Travel
 
 The table describes the default left stick. Switching sides reverses
-the drag areas for movement and looking.
+the drag areas for movement and looking. Run and Guard are beside Attack
+so your movement thumb can stay on the stick. Outside the cottage, push
+past the rim to sprint with just that thumb. Gold edging and twin arrows
+on the stick show the extra push. Bring the thumb back inside to walk,
+or lift to stop. A short drag lets you creep. This applies to Hold mode.
 
 | Gesture or control | Result |
 |---|---|
@@ -38,7 +42,7 @@ the drag areas for movement and looking.
 | Drag on the right | Turn and tilt the camera. |
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
-| Run | Hold and drag to sprint with one thumb. In tap mode it toggles running. In automatic mode it becomes Walk. |
+| Run | Hold while steering with the other thumb, or drag directly from Run. In tap mode it toggles running. In automatic mode it becomes Walk. |
 | Guard | Hold to defend, sketch or ask for a story with Action. Drag while guarding to move. |
 | Attack | Use the equipped weapon. The icon changes with the weapon. Keep holding to repeat a sequence. |
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |

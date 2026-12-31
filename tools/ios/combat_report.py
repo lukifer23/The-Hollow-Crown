@@ -31,6 +31,23 @@ def verify(path, right=False):
     flight = [r for r in rows if r["charged_arrows"]]
     require(flight and flight[0]["frame"] > after["frame"], "charged shot after lift")
     require(max(r["charged_arrows"] for r in flight) == 1, "one charged arrow")
+    # Both journeys use only the stick after firing. Check the ordered
+    # walk, pause, extension and release before the dodge or layout change.
+    travel = [r for r in rows if r["frame"] > flight[0]["frame"] and not r["dodge"]]
+    dash = [r for r in travel if r["speed"] > 6.2]
+    require(seconds(dash) >= .40, "sprint from the stick rim")
+    before_dash = [r for r in travel if r["frame"] < dash[0]["frame"]]
+    # A sprint crosses walking speed for a frame or two. Measure the walk
+    # only up to the last full stop, leaving those acceleration frames out.
+    stop = max((r["frame"] for r in before_dash if r["speed"] < .2), default=-1)
+    walk = [r for r in before_dash if r["frame"] < stop and 4 <= r["speed"] < 5]
+    require(seconds(walk) >= .30, "full-speed walk before extension")
+    pause = [r for r in before_dash if r["frame"] > walk[-1]["frame"] and r["speed"] < .2]
+    require(seconds(pause) >= .10, "stop between stick contacts")
+    require(any(r["frame"] > dash[-1]["frame"] and r["speed"] < .2 for r in travel),
+            "release after sprint")
+    print(f"PASS stick walk {max(r['speed'] for r in walk):.2f} m/s, "
+          f"release, sprint {max(r['speed'] for r in dash):.2f} m/s and stop")
     if right:
         require(heading > 6 and all(r["right_stick"] for r in aiming), "right stick and left aim area")
         fastest = max(r["speed"] for r in rows)
@@ -38,7 +55,7 @@ def verify(path, right=False):
         final = rows[-1]
         look = math.degrees(math.remainder(final["heading"]-after["heading"], 2*math.pi))
         require(look > 6, "free camera drag on the left")
-        print(f"PASS right stick, {fastest:.2f} m/s walk, {seconds(ready):.2f} s full draw, "
+        print(f"PASS right stick, {fastest:.2f} m/s peak, {seconds(ready):.2f} s full draw, "
               f"aim {heading:+.1f}°, charged release and free look {look:+.1f}°")
         return True
     require(any(r["quick_arrows"] for r in rows), "quick shot")
