@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [For Old Friends](gallery/oldfriend.md) | The Captain’s best cap, and a very small owl. |
 | [Who Lit One Lamp?](gallery/longwatch.md) | A sword in a floor, and a very good owl. |
 | [Work for Your Hands and Your Head](gallery/handswork.md) | A jug that’s too full, and a lineman up a post. |
 | [Life Between the Roads](gallery/roadside.md) | A hat on a hayrick, and a cart short of a wheel. |
