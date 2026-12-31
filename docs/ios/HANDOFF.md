@@ -53,13 +53,20 @@ turn the traveler to see how the embroidery follows the folds. On the
 road with the bow equipped, look for the leather arrow case. A short press on the
 erase prompt cannot substitute for the required two-second hold.
 
+From Pack, open Moves and drag the time bar to a contact. Turn the
+traveler with a drag, tap Play, then Slow motion. The test journey also
+checks that the paused image stays still while game input continues.
+Supplies now uses tap and scroll. Try a quick item and check Gear on
+returning to the world. At a market, selecting a different row clears
+the last receipt. Confirm the price with Buy one or Sell one.
+
 ## Repeat before release
 
 1. Run the host checks, including restart and card locks, and all 334 host
    journeys and checks. [Replay all 176 routes](BUILD.md#replaying-journeys-through-metal)
    through the persistent Metal renderer and run the strict touch audit.
    Touch branches must finish their activities on real campaign states.
-2. Keep the four Release simulator journeys passing on Duo, compact and
+2. Keep the five Release simulator journeys passing on Duo, compact and
    tablet layouts. They cover new and progressed saves, movement, gear,
    casting, settings, job and flag transactions, relaunch and recovery.
    Use `DF_SESSION_SECONDS` for sustained frame sampling.

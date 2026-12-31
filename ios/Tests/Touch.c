@@ -122,9 +122,16 @@ static void checkPanel(const char *name) {
                     assert(dfHostMenuItem(i,&slider));
                     assert(dfHostScrub(i+1,slider.x+slider.w*.5));
                     draw();
-                    assert(dfHostTracePercent(i+1)==50);
+                    assert(dfHostSliderPercent(i+1)==50);
                 }
             }
+        }
+        if (g->page==SHOP || g->page==SUPPLIES) {
+            DFMenuItem description;
+            assert(dfHostReadout(DFReading,&description) && strlen(description.name)>20);
+            assert(description.w>145 && description.h>75 && description.x+.001>=p[2]);
+            assert(description.x+description.w<=p[0]-p[3]+.001);
+            assert(description.y+description.h<=p[1]-p[5]+.001);
         }
         if (g->page==CONTENTS) {
             DFMenuItem card;
@@ -200,16 +207,20 @@ static void checkWardrobe(void) {
     activate(Y);
     for (int i=0; i<noutfits; ++i) {
         if (i) dfHostScroll(0,1);
-        for (int preset=0; preset<=2; ++preset) {
-            dfHostConfigureDisplay(60,preset);
-            draw();
-            assert(appleDisplay.quality==preset);
-        }
-        assert(g->page==BOOK && g->bookTab==OUTFITS && g->row==i);
-        int low = stats.movingTris;
-        if (high<low) high = low;
-        dfHostConfigureDisplay(60,3);
+        dfHostConfigureDisplay(60,0);
         draw();
+        assert(g->page==BOOK && g->bookTab==OUTFITS && g->row==i && !appleDisplay.quality);
+        // Keep identical joints, blinking, camera and contact shadows
+        // when comparing triangle counts across the four presets.
+        int low = 0;
+        for (int preset=1; preset<=3; ++preset) {
+            dfHostConfigureDisplay(60,preset);
+            assert(dfGLBeginFrame(2034,1398,NULL) && dfMotionDraw(g,g));
+            dfGLDrain();
+            assert(!*dfGLLastError() && appleDisplay.quality==preset);
+            if (preset==2) low = stats.movingTris;
+        }
+        if (high<low) high = low;
         assert(stats.movingTris>=low);
         if (peak<stats.movingTris) peak = stats.movingTris;
         char name[64];
@@ -220,8 +231,8 @@ static void checkWardrobe(void) {
     printf("PASS %d original outfits at four presets, High and Ultra cloth peaks %d and %d triangles\n",
            noutfits,high,peak);
     // The journal counts time spent reading. Account for exactly one
-    // turn and four presentation ticks per outfit, including the remainder.
-    double ms = (1+4*noutfits)*1000./60.;
+    // turn and one tick per outfit, including the remainder.
+    double ms = (1+noutfits)*1000./60.;
     unsigned tenths = g->p.here-before.here;
     assert(fabs(tenths*100.+g->visit.remainder-remainder-ms)<1.e-6);
     before.here += tenths;
@@ -232,6 +243,117 @@ static void checkWardrobe(void) {
     g->opt.steady = steady;
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
+}
+
+static int seekLesson(float t) {
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = appleDisplay.regions+i;
+        if (r->target!=TOUCH_TRACE) continue;
+        DFMenuItem bar;
+        assert(dfHostMenuItem(i,&bar));
+        float inset = r->value*bar.w/r->w;
+        assert(dfHostScrub(i+1,bar.x+inset+t*(bar.w-inset*2)));
+        return i+1;
+    }
+    abort();
+}
+static void lessonChecks(void) {
+    Save before = g->p;
+    int attack = g->attack, weapon = g->p.weapon;
+    float mana = g->mana, energy = g->energy;
+    activate(X);
+    assert(g->page==MOVES && dfHostLayout().lesson && dfHostFastMotion());
+    int first = g->lesson.form;
+    checkPanel("moves");
+    dfHostTurn(.72);
+    draw();
+    assert(fabsf(g->spin-.72f)<.001f);
+    dfHostTurn(-.72);
+    activate(A);
+    assert(!g->lesson.time && fabsf(g->spin)<.001f);
+    dfHostConfigureDisplay(120,3);
+    for (int slow=0; slow<=1; ++slow) {
+        if (g->lesson.slow!=slow) activate(Y);
+        activate(A);
+        float prev = 0, step = (slow ? 1/6.f : .5f);
+        int samples = 0;
+        for (int k=0; k<36; ++k) {
+            frameAt(1./120.);
+            float value = renderLesson(g);
+            if (k>1) assert(fabsf(value-prev-step)<.001f);
+            if (appleDisplay.lessonBack>0) samples++;
+            prev = value;
+        }
+        assert(samples>=17);
+    }
+    dfHostConfigureDisplay(60,3);
+    activate(Y);
+    for (int i=0; i<=FORMS; i++) {
+        int f = (first+i)%(FORMS+1);
+        assert(g->lesson.form==f && dfHostFastMotion());
+        int end = touchLessonEnd(g);
+        int contact = 3*forms[f==FORMS ? SWEEP_OUT : f].contact;
+        seekLesson(1);
+        int slider = seekLesson((float)contact/end);
+        draw();
+        assert(g->lesson.paused && g->lesson.time==contact && !dfHostFastMotion());
+        assert(dfHostSliderPercent(slider)==(int)lround(100.*contact/end));
+        assert(appleDisplay.reading[0] && !strstr(appleDisplay.reading,"L1"));
+        dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+        draw();
+        assert(g->lesson.time==contact);
+        char name[32];
+        snprintf(name,sizeof name,"lesson-%02d",f);
+        saveFrame(name);
+        dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+        draw();
+        dfHostAdjustSlider(slider,1);
+        draw();
+        assert(g->lesson.time==contact+3);
+        static unsigned char hold[2][640*480*4];
+        assert(dfMetalReadBGRA(hold[0],640,480));
+        int stage = g->lesson.stageTime;
+        draw(); draw();
+        assert(g->lesson.stageTime==stage && g->lesson.time==contact+3);
+        assert(dfMetalReadBGRA(hold[1],640,480));
+        if (memcmp(hold[0],hold[1],sizeof hold[0])) {
+            int n=0, minX=640, minY=480, maxX=0, maxY=0, delta=0;
+            for (int j=0; j<640*480*4; ++j) if (hold[0][j]!=hold[1][j]) {
+                int x=j/4%640, y=j/4/640;
+                if (x<minX) minX=x;
+                if (x>maxX) maxX=x;
+                if (y<minY) minY=y;
+                if (y>maxY) maxY=y;
+                ++n;
+                int d=abs(hold[0][j]-hold[1][j]);
+                if (delta<d) delta=d;
+            }
+            fprintf(stderr,"Move %d changed while paused at %d, %d values within (%d, %d) to (%d, %d), peak delta %d\n",
+                    f,g->lesson.time,n,minX,minY,maxX,maxY,delta);
+            abort();
+        }
+        dfHostAdjustSlider(slider,-1);
+        draw();
+        assert(g->lesson.time==contact);
+        chooseRow(TOUCH_PLAYBACK,0,0);
+        assert(!g->lesson.paused && g->lesson.time>contact);
+        activate(RIGHT);
+        assert(!g->lesson.time);
+    }
+    assert(g->lesson.form==first);
+    activate(LEFT);
+    assert(g->lesson.form==(first+FORMS)%(FORMS+1));
+    chooseRow(TOUCH_PLAYBACK,0,0);
+    checkPanel("paused-move");
+    activate(A);
+    assert(!g->lesson.time && !g->lesson.paused);
+    activate(B);
+    assert(g->page==BOOK && g->bookTab==PACK && g->p.weapon==weapon);
+    assert(g->attack==attack && g->mana==mana && g->energy==energy);
+    before.here = g->p.here;
+    before.active = g->p.active;
+    assert(!memcmp(&before,&g->p,sizeof before));
+    puts("PASS move rotation, 18 contacts, normal and slow fractional time, seeking and replay");
 }
 
 static void navigation(void) {
@@ -306,6 +428,24 @@ static void navigation(void) {
     assert(g->p.weapon == BOW);
     if (g->page == PLAY) { action(SELECT); chooseRow(TOUCH_TAB,PACK,0); }
     assert(g->page == BOOK && g->bookTab == PACK);
+    lessonChecks();
+    activate(Y);
+    assert(g->page==SUPPLIES);
+    int quick = quickItem(&g->p);
+    chooseRow(TOUCH_ROW,1,0);
+    assert(quickItem(&g->p)==quick && g->row==1);
+    checkPanel("supplies");
+    activate(X);
+    assert(quickItem(&g->p)==NECTAR && g->notice && !strstr(appleDisplay.reading,"Down"));
+    chooseRow(TOUCH_ROW,0,0);
+    assert(!g->notice);
+    if (quick==SUN_TEA) activate(X);
+    dfHostScroll(0,12);
+    for (int i=0; i<12; ++i) draw();
+    assert(g->row==bagRows(&g->p)-1 && !g->notice);
+    checkPanel("supplies-end");
+    activate(B);
+    assert(g->page == BOOK && g->bookTab == PACK);
     dfHostScroll(1, 1);
     draw();
     assert(g->bookTab == SKILLS);
@@ -356,11 +496,70 @@ static void navigation(void) {
     checkPanel("quilt");
     action(B);
     assert(g->page == PLAY);
+    openShop(g, BUY);
+    draw();
+    saveFrame("shop");
+    int purse = g->p.gold;
+    tap(227,160);
+    assert(g->row == 1 && g->p.gold == purse);
+    dfHostScroll(0,1);
+    draw();
+    assert(g->row==2 && g->p.gold == purse);
+    checkPanel("buy");
+    int held = stock(&g->p,COMB);
+    activate(A);
+    assert(stock(&g->p,COMB)==held+1 && g->p.gold==purse-5);
+    assert(g->notice);
+    chooseRow(TOUCH_ROW,0,0);
+    assert(!g->notice);
+    activate(RIGHT);
+    assert(g->shop==SELL && g->row==0);
+    chooseRow(TOUCH_ROW,2,0);
+    checkPanel("sell");
+    assert(g->p.gold==purse-5);
+    activate(A);
+    assert(g->p.gold==purse-3 && stock(&g->p,COMB)==held);
+    dfHostScroll(0,10);
+    for (int i=0; i<10; ++i) draw();
+    assert(g->row==stallRows(&g->p,SELL)-1);
+    activate(LEFT);
+    assert(g->shop==BUY && !g->row);
+    activate(B);
+    assert(g->page == PLAY);
+    openShop(g,ANVIL);
+    draw();
+    chooseRow(TOUCH_ROW,3,0);
+    assert(g->row==3 && !g->p.maul);
+    checkPanel("smith");
+    activate(X);
+    assert(g->shopNeeds);
+    chooseRow(TOUCH_INGREDIENT,0,0);
+    assert(g->shopNeeds==1);
+    checkPanel("materials");
+    chooseRow(TOUCH_INGREDIENT,1,0);
+    assert(g->shopNeeds==2 && g->row==3 && !g->p.maul);
+    dfHostScroll(0,-2);
+    draw(); draw();
+    assert(g->shopNeeds==1 && !g->p.maul && g->p.gold==purse-3);
+    activate(B);
+    assert(g->page==SHOP && !g->shopNeeds && g->row==3);
+    activate(B);
+    openShop(g,KITCHEN);
+    draw();
+    chooseRow(TOUCH_ROW,2,0);
+    checkPanel("kitchen");
+    activate(X);
+    chooseRow(TOUCH_INGREDIENT,0,0);
+    checkPanel("trout");
+    activate(B);
+    activate(B);
+    assert(g->page==PLAY && g->p.gold==purse-3);
     action(START);
     tap(119,418);
     assert(g->page == TITLE);
     Save p;
     assert(load(2,&p) > 0 && valid(&p) && p.weapon == BOW);
+    assert(p.gold==purse-3 && stock(&p,COMB)==held);
 }
 static void mirrorMotion(void) {
     int steady = g->opt.steady;
@@ -544,7 +743,7 @@ static void village(void) {
     assert(dfHostScrub(slider,track.x+track.w*.5));
     draw();
     assert(fabsf(g->desk.stop/g->desk.lastStop-.5f)<.001f);
-    assert(dfHostTracePercent(slider)==50);
+    assert(dfHostSliderPercent(slider)==50);
     saveFrame("trace");
     Point mid = tracePoint(g,g->desk.stop);
     activate(DOWN);
@@ -647,15 +846,13 @@ static void village(void) {
     assert(g->page == PLAY);
     openShop(g, BUY);
     draw();
-    saveFrame("shop");
-    int purse = g->p.gold;
-    tap(227,160);
-    assert(g->row == 1 && g->p.gold == purse);
-    dfHostScroll(0,1);
-    draw();
-    assert(g->p.gold == purse);
+    chooseRow(TOUCH_ROW,2,0);
+    assert(!g->p.gold && !stock(&g->p,COMB));
+    activate(A);
+    assert(!g->p.gold && !stock(&g->p,COMB) && g->notice);
+    checkPanel("out-of-coins");
     activate(B);
-    assert(g->page == PLAY);
+    assert(g->page==PLAY);
 }
 static void cadence(void) {
     assert(dfHostFastMotion());

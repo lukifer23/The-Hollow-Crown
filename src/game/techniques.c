@@ -554,6 +554,10 @@ void moveGuide(Game *g, Cmd c) {
     g->spin = remainderf(g->spin + rotation, 2 * PI);
     if (h & (B | SELECT | START)) {
         g->spin = 0;
+#if defined(__APPLE__)
+        g->lesson.paused = false;
+        g->lesson.stageTime = 0;
+#endif
         g->page = h & (SELECT | START) ? PLAY : BOOK;
         g->sound = UI;
         return;
@@ -566,9 +570,16 @@ void moveGuide(Game *g, Cmd c) {
     if (d || (h & (A | X))) {
         g->lesson.form = (g->lesson.form + d + n) % n;
         g->lesson.time = 0;
+#if defined(__APPLE__)
+        g->lesson.paused = false;
+#endif
         g->sound = UI;
         return;
     }
+#if defined(__APPLE__)
+    if (g->lesson.paused) return;
+    g->lesson.stageTime = (g->lesson.stageTime + (g->lesson.slow ? 1 : 3)) % (3*5184000);
+#endif
     int form = g->lesson.form;
     const Technique *move = forms + (form == FORMS ? SWEEP_OUT : form);
     int old = g->lesson.time / 3;

@@ -81,6 +81,7 @@ DFTouchLayout dfHostLayout(void) {
                                               g.winds.night.stage == NIGHT_FIGHT)) ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
+    layout.lesson = !g.pen.open && g.page==MOVES;
     layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g));
     layout.rotatable = !g.pen.open && (g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
     layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
@@ -219,14 +220,26 @@ int dfHostHit(double x, double y) {
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
 }
-int dfHostTracePercent(int hit) {
-    if (!ready || paused || g.page != MAP || g.desk.mode != TRACE_PATH || g.desk.lastStop < 1 ||
-        hit <= 0 || hit > appleDisplay.count || !layout.scale || !appleDisplay.touch ||
-        appleDisplay.regions[hit-1].target != TOUCH_TRACE) return -1;
+int dfHostSliderPercent(int hit) {
+    if (!ready || paused || hit<=0 || hit>appleDisplay.count || !layout.scale || !appleDisplay.touch ||
+        appleDisplay.regions[hit-1].target!=TOUCH_TRACE) return -1;
+    if (g.page==MOVES) return (int)lround(100.*g.lesson.time/touchLessonEnd(&g));
+    if (g.page!=MAP || g.desk.mode!=TRACE_PATH || g.desk.lastStop<1) return -1;
     return (int)lround(100.*g.desk.stop/g.desk.lastStop);
 }
+void dfHostAdjustSlider(int hit,int direction) {
+    if (dfHostSliderPercent(hit)<0 || !direction) return;
+    if (g.page==MAP) {
+        dfHostScroll(1,direction);
+        return;
+    }
+    const TouchRegion *r = appleDisplay.regions+hit-1;
+    int end = touchLessonEnd(&g);
+    double t = clamp(g.lesson.time+(direction>0 ? 3 : -3),0,end)/end;
+    dfNavQueue(hit-1,r->x+r->value+t*(r->w-2*r->value),0);
+}
 int dfHostScrub(int hit, double x) {
-    if (dfHostTracePercent(hit) < 0 || !isfinite(x)) return 0;
+    if (dfHostSliderPercent(hit) < 0 || !isfinite(x)) return 0;
     dfNavQueue(hit-1,(x-paperLeft())/layout.scale,0);
     return 1;
 }
@@ -249,10 +262,10 @@ int dfHostTap(double x, double y) {
 }
 void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }
 void dfHostTurn(double radians) {
-    if (!ready || paused || !appleDisplay.touch || !fittingRoom(&g) || g.pen.open ||
+    if (!ready || paused || !appleDisplay.touch || (!fittingRoom(&g) && g.page!=MOVES) || g.pen.open ||
         !isfinite(radians) || !radians) return;
     DFMirrorState *m = &appleDisplay.mirror;
-    if (m->key && m->offset) {
+    if (g.page!=MOVES && m->key && m->offset) {
         // Grab the angle currently visible, even midway through a button turn.
         // Discard the old target before the next interpolation snapshot.
         g.spin = m->target = remainderf(m->angle,2*PI);
@@ -281,6 +294,7 @@ void dfHostSetController(int active, unsigned buttons, float lx, float ly, float
                          float lt, float rt) {
     if (paused) return;
     if (active != dfInputControllerActive()) {
+        if (active && g.page==MOVES) g.lesson.paused = false;
         dfInputFocusLost();
         dfControllerSetActive(active);
         dfNavCancel();
@@ -372,7 +386,7 @@ DFDisplayPlan dfHostDisplayPlan(int maxHz, int thermal, bool lowPower) {
 }
 
 bool dfHostFastMotion(void) {
-    return ready && (g.page==PLAY || g.page==ANGLING ||
+    return ready && (g.page==PLAY || g.page==ANGLING || (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
 }
 

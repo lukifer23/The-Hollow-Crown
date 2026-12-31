@@ -1,5 +1,8 @@
 #include "interface.h"
 #include "rig.h"
+#if defined(__APPLE__)
+#include "DFCloth.h"
+#endif
 
 // The same brass practice circle appears at two scales. On the High Watch
 // its outer edge is exactly the minimum shooting distance for the bow.
@@ -13,6 +16,9 @@ static void inlay(float radius, float z) {
     const float cuts[] = {1, .991f, .96f, .93f, .869f, .851f};
     for (int i = 0; i < 48; i++) {
         float a = i * PI / 24, b = (i + 1) * PI / 24;
+#if defined(__APPLE__)
+        int trim = nv;
+#endif
         for (int j = 0; j < COUNT(border); j++) {
             float r = radius * cuts[j], l = radius * cuts[j + 1];
             quad(spoke(a, l, .003, z), spoke(a, r, .003, z), spoke(b, r, .003, z),
@@ -23,8 +29,21 @@ static void inlay(float radius, float z) {
             quad(spoke(a, radius * .897f, .014, z), spoke(mid, radius * .857f, .014, z),
                  spoke(b, radius * .897f, .014, z), spoke(mid, radius * .921f, .014, z), 0xd79a4a);
         }
+#if defined(__APPLE__)
+        appleMaterial(trim,DFBrass);
+        int floor = nv;
+#endif
         float r = radius * .851f;
         tri(spoke(a, r, .003, z), spoke(b, r, .003, z), (V){0, .003, z}, boards[(i / 2) % 5]);
+#if defined(__APPLE__)
+        appleMaterial(floor,DFFloor);
+        if (radius<3 && appleDisplay.quality>=2) {
+            V pin = spoke((a+b)*.5f,radius*.804f,.004f,z);
+            int head = nv;
+            taper(pin.x,pin.y,pin.z,.021f,.015f,.006f,6,i%2 ? 0xda9045 : 0xfab445);
+            appleMaterial(head,DFBrass);
+        }
+#endif
         if (i % 3 == 0) {
             float d = i % 6 ? .411f : .674f;
             V left = spoke(a - .147f, radius * .219f, .013, z),
@@ -44,9 +63,23 @@ static void parapet(float r, int n, bool half) {
         V p = spoke(a, r, .617f, 0), q = spoke(b, r, .617f, 0);
         if (half && p.z < -1.4f)
             continue;
+#if defined(__APPLE__)
+        int rail = nv;
+#endif
         limb(p, q, .096, .094, 5, 0x665068);
         taper(p.x, -.037, p.z, .202, .14, .757, 6, 0x50455b);
+#if defined(__APPLE__)
+        appleMaterial(rail,DFPost);
+        int cap = nv;
+        if (half && appleDisplay.quality>=2) {
+            taper(p.x,.151f,p.z,.194f,.207f,.053f,8,0xb37447);
+            taper(p.x,.664f,p.z,.162f,.173f,.062f,8,0xf7bb5e);
+        }
+#endif
         taper(p.x, .72, p.z, .166, .109, .115, 6, 0xc48a48);
+#if defined(__APPLE__)
+        appleMaterial(cap,DFBrass);
+#endif
         if (!half) {
             limb(spoke(a, r, .18f, 0), spoke(b, r, .18f, 0), .216, .216, 5, 0x564c61);
             if (i % 4 == 0) {
@@ -91,6 +124,9 @@ void trainingGround(bool small) {
     float radius = small ? 4.82f : 10.93f;
     taper(0, -.46, 0, radius - .12f, radius, .435, 32, 0x423745);
     int n = small ? 24 : 32;
+#if defined(__APPLE__)
+    int tile = nv;
+#endif
     for (int i = 0; i < n; i++) {
         float a = (i + .009f) * 2 * PI / n, b = (i + .991f) * 2 * PI / n;
         Color stone[] = {0x6a6070, 0x736876, 0x655969, 0x665d6c, 0x726572};
@@ -102,6 +138,9 @@ void trainingGround(bool small) {
                 spoke(b, 9.38f, -.003, 0), 0x89737b);
         }
     }
+#if defined(__APPLE__)
+    appleMaterial(tile,DFStonePath);
+#endif
     parapet(small ? 4.19f : 10.45f, n, small);
     inlay(small ? 2.88f : BOW_RING, small ? 0 : encounters[CAPTAIN].z);
     if (small)
@@ -241,9 +280,12 @@ static void paradeDrum(const Game *g, float t) {
     }
 }
 void trainingMotion(const Game *g) {
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     for (int s = -1; s <= 1; s += 2) {
         if (g->page == MOVES) {
+#if defined(__APPLE__)
+            if (dfPracticeBanner(s*3.51f,1.98f,s,t)) continue;
+#endif
             banner(s * 3.51f, 0, 1.98f, s, t);
             continue;
         }

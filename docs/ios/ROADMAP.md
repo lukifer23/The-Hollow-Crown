@@ -26,13 +26,15 @@ Keep all code, validation and release notes on `ios/duo`.
    The higher-density chart and fitting room use compressed Metal textures.
    Character creation and the five book tabs have 44-point touch checks.
    High and Ultra now animate cloth and preserve the earned markings on
-   all 20 outfits. Continue with trading, supplies and combat guides.
+   all 20 outfits. The move guide now supports rotation and scrubbing.
+   Supplies, recipes, weapons and market listings have separate inspection
+   and action controls. Continue with business accounts, accessories and storage.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against
    the [current results](PERFORMANCE.md).
 2. The simulator covers fresh, progressed and recovery journeys, flags and
-   job transactions. Keep the four simulator journeys passing. The full Metal
+   job transactions. Keep the five simulator journeys passing. The full Metal
    sweep requires successful touch play in the lock, window, night roads,
    Sundrift, loom, wire, both boats, fishing and home improvement screens.
    Test more activities with UIKit. The compact phone and iPad check control

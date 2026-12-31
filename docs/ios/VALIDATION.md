@@ -555,3 +555,27 @@ correctness test, independent of the time it takes the phone to draw them.
   on all 542 shared ticks. All 1,626 frames advanced without adjacent
   RGB repeats. The Release build launched on the Duo simulator with Scout
   selected. The generic unsigned device Release build also compiled.
+
+## 2026-12-31 UTC · move guide, supplies and markets
+
+* The host tried 18 lessons with the normal and slow clocks. It sought
+  each contact, paused, stepped the VoiceOver control, resumed and replayed
+  the lesson. Two draws two game steps apart matched every byte at 640 × 480
+  while paused. This caught an independent blink clock in the staff lesson.
+  The 60 and 120 Hz comparison passed all 542 common ticks and all 1,626
+  frames advanced visually. There were no adjacent RGB repeats.
+* Scout's 71 coins became 66 after buying Honeycomb and 68 after selling
+  it back. Picking a row left the balance alone. The test also checked a
+  refused purchase, a quick item change, the anvil, both ingredients of
+  the Bell maul and a kitchen recipe. The [gallery](gallery/README.md)
+  shows the guide and the forge. The full host mixer test passed.
+* High at 928 × 480 with Metal validation completed 176 routes, 7,062,930
+  ticks and 16,410 verified markers. The strict audit covered 129,824
+  screens, 817,703 touch regions and 415,536 action probes, including
+  8,079 holds. No tracked legend, clipping, overlap, cover or hold errors.
+  There were 1,482 input advisories, 45 timed screens without targets and
+  ten fishing releases. The separate migration and adventure suite passed
+  all 334 checks. The unsigned Release device build compiled.
+* The Duo simulator passed all five Release journeys in 338.096 s. The
+  guide test turned the paused bow lesson, sought along the timeline,
+  changed speed, returned to the bag and scrolled to stored Sky glass.

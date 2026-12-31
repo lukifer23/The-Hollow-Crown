@@ -17,5 +17,6 @@ V dfClothPoint(const DFDrape *cloth, V world, float x, float y);
 void dfDrawCloth(const Rig *rig, const Model *model, DFDrape *cloth);
 void dfSewDiamond(const DFDrape *cloth,float x,float y,float half,Color top,Color bottom);
 void dfArrowCase(const Joint *holder,const Pose *pose,bool forged);
+bool dfPracticeBanner(float x,float z,int side,float seconds);
 void dfClothClear(void);
 int dfClothSubmit(void);

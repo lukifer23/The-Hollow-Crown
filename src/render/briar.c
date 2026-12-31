@@ -592,8 +592,8 @@ void chillMark(const Enemy *e, float radius, V pos) {
     aglow(first);
 }
 // Frost runs out along the ground in a fan and stands up in points.
-void frostFan(int area, V feet, float bearing, int age) {
-    int t = age - FROST_CONTACT;
+void frostFan(int area, V feet, float bearing, RenderAge age) {
+    RenderAge t = age - FROST_CONTACT;
     if (t < 0 || t > 21)
         return;
     float front = fminf(1, (t + 2) / 9.f), melt = clamp((21 - t) / 7.f, 0, 1);
@@ -654,7 +654,7 @@ void frostScene(const Game *g) {
     int area = p->area;
     float t = g->poseTime * DT;
     if (g->attack && g->fight.action.form == FROST_FAN)
-        frostFan(area, (V){p->x, surface(area, p->x, p->z), p->z}, g->face, forms[FROST_FAN].duration - g->attack);
+        frostFan(area, (V){p->x, surface(area, p->x, p->z), p->z}, g->face, renderStrike(g,FROST_FAN));
     iceRows(g, t);
     if (area == BELLBOUGH && inView(RAIN_TUB_X, RAIN_TUB_Z, 2)) {
         float x = RAIN_TUB_X, z = RAIN_TUB_Z, y = surface(area, x, z) - .05f;

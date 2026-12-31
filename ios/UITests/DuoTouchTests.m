@@ -71,6 +71,57 @@
 - (void)verifyPanel {
     [self verifyPanelWithChoices:0];
 }
+- (void)testCombatGuideAndSupplies {
+    [self tap:@"Continue"];
+    [self tap:@"Book"];
+    [self tap:@"Pack"];
+    [self tap:@"Ash bow"];
+    [self tap:@"Moves"];
+    [self verifyPanel];
+    XCUIElement *caption = self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([caption waitForExistenceWithTimeout:4]);
+    XCTAssertTrue([caption.label hasPrefix:@"Draw, move"]);
+    [self tap:@"Slow motion"];
+    [self tap:@"Pause"];
+    [self button:@"Play"];
+    [self tap:@"Normal speed"];
+    [self tap:@"Next"];
+    XCTAssertTrue([caption.label hasPrefix:@"Kindle, move"]);
+    [self tap:@"Previous"];
+    [self tap:@"Replay"];
+    XCUIElement *timeline = [self.game descendantsMatchingType:XCUIElementTypeAny][@"crown.Move timeline"].firstMatch;
+    XCTAssertTrue([timeline waitForExistenceWithTimeout:6]);
+    XCTAssertGreaterThanOrEqual(timeline.frame.size.height,43.9);
+    [[timeline coordinateWithNormalizedOffset:CGVectorMake(.11,.6)]
+        pressForDuration:.08 thenDragToCoordinate:[timeline coordinateWithNormalizedOffset:CGVectorMake(.29,.6)]];
+    [self button:@"Play"];
+    NSInteger stop = [timeline.value intValue];
+    XCTAssertGreaterThan(stop,15);
+    XCTAssertLessThan(stop,40);
+    [self capture:@"Draw timing"];
+    [[self.game coordinateWithNormalizedOffset:CGVectorMake(.55,.43)]
+        pressForDuration:.08 thenDragToCoordinate:[self.game coordinateWithNormalizedOffset:CGVectorMake(.34,.45)]];
+    XCTAssertEqual([timeline.value intValue],stop);
+    [self capture:@"Draw angle"];
+    [self tap:@"Play"];
+    [self tap:@"Back"];
+    [self tap:@"Supplies"];
+    [self verifyPanel];
+    [self tap:@"Honey cordial"];
+    [self capture:@"Supplies"];
+    [self tap:@"Set quick item"];
+    XCTAssertTrue([caption.label containsString:@"Gear"]);
+    [self tap:@"Sun tea"];
+    [self tap:@"Set quick item"];
+    XCUIElement *trout = [self button:@"Trout supper"];
+    [[trout coordinateWithNormalizedOffset:CGVectorMake(.52,.74)]
+        pressForDuration:.075 thenDragToCoordinate:[trout coordinateWithNormalizedOffset:CGVectorMake(.52,-2.1)]];
+    [self tap:@"Sky glass"];
+    XCTAssertTrue([caption.label hasPrefix:@"Sky glass."]);
+    [self capture:@"Supply storage"];
+    [self tap:@"Pack"];
+    [self button:@"Moves"];
+}
 - (void)testScoutJournalAndNotices {
     [self button:@"Slot 3, Scout"];
     [self capture:@"Scout title"];

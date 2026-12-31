@@ -425,6 +425,7 @@
 		A41ABF4A327D3F3A3C129C11 /* DFSceneDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 1F3D8170B30CE69DF20806A2 /* DFSceneDelegate.mm */; };
 		A427FC34ED886715EC1088F9 /* tabletop.c in Sources */ = {isa = PBXBuildFile; fileRef = 9896C8DB558FA94367F9A027 /* tabletop.c */; };
 		A4C1BD88E791C1668276F317 /* rattlefin.c in Sources */ = {isa = PBXBuildFile; fileRef = BD2F0CBE9559CEF452CE548A /* rattlefin.c */; };
+		A4FBDEDEE359418960326F9E /* DFMarket.c in Sources */ = {isa = PBXBuildFile; fileRef = F3642CBF93BD82B9D160F7CC /* DFMarket.c */; };
 		A56CFBA33CF9CA44D750BF2E /* brasskeeper.c in Sources */ = {isa = PBXBuildFile; fileRef = 9256E171FC3C2A8CE16B3BC1 /* brasskeeper.c */; };
 		A5913D29FB4C4721B9BE34BC /* skyplate.c in Sources */ = {isa = PBXBuildFile; fileRef = 623C7B0979B440CA21329FF1 /* skyplate.c */; };
 		A59A5818145F5C09E611AC3D /* combat.c in Sources */ = {isa = PBXBuildFile; fileRef = 06B10452034BFCE471D39336 /* combat.c */; };
@@ -1289,6 +1290,7 @@
 		F1D9B7765CC519DF2BC22C5C /* DFMetalGL.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = DFMetalGL.mm; sourceTree = "<group>"; };
 		F2058C64B714ADDFDB3147DC /* troveplan.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = troveplan.c; sourceTree = "<group>"; };
 		F21EFB8E3A5C3FCC6777BDB7 /* together.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = together.c; sourceTree = "<group>"; };
+		F3642CBF93BD82B9D160F7CC /* DFMarket.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFMarket.c; sourceTree = "<group>"; };
 		F3BD881A9DE614E34DFD3203 /* staging.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = staging.c; sourceTree = "<group>"; };
 		F3C5FE07A8D2AE7518C648A2 /* ashpanel.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ashpanel.c; sourceTree = "<group>"; };
 		F40E1B8C412221002B8395BA /* chimes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = chimes.c; sourceTree = "<group>"; };
@@ -1750,6 +1752,7 @@
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
 				49E87B075353762C2667D77A /* DFMapPanels.c */,
+				F3642CBF93BD82B9D160F7CC /* DFMarket.c */,
 				902F1C7996A175D432EAF75C /* DFMeadow.c */,
 				F1D9B7765CC519DF2BC22C5C /* DFMetalGL.mm */,
 				B8E4E37295983216CDA21801 /* DFPanels.c */,
@@ -2272,6 +2275,7 @@
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,
 				63BDC7BEA742A5A2DFF38121 /* DFMapPanels.c in Sources */,
+				A4FBDEDEE359418960326F9E /* DFMarket.c in Sources */,
 				2D70686E1FCAA49B7A06683F /* DFMeadow.c in Sources */,
 				4932C315093DDF6C77975668 /* DFMetalGL.mm in Sources */,
 				8FC4A6FB98BE741885F550A6 /* DFPanels.c in Sources */,

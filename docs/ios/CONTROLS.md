@@ -48,6 +48,22 @@ Wear or Track quest. The last row opens Pretty things.
 In Friends, tap a companion or Quilt. Tap Nickname to edit a pet's
 name. Back discards edits. Keep saves a name up to six letters long.
 
+In Pack, open Moves. Tap Previous or Next to see all 18 demonstrations.
+Drag across the character to turn. The bar shows the move, the teal
+contact window and the recovery. Drag it to pause on a particular pose.
+Use Play to continue, Slow motion to run at one third speed or Replay
+to start over. A VoiceOver adjustment moves the playhead one combat
+tick. The blue segment on Great Toll marks the strong release window.
+
+In Supplies, tap a row to read its effect. Use consumes an item when
+it can help. Set quick item changes the shortcut under Gear, then Item.
+At the market, tap Buy or Sell to switch lists. Tap a listing to check
+the price and your balance, then Buy one or Sell one. At a kitchen or
+forge, Supplies opens the recipe. Tap an ingredient to compare your
+pack and storage. Pin source, Pin Vico, Pin pantry or Pin school appears
+when something is missing and a destination is available. Back returns
+to the recipe without spending anything.
+
 Open Map, then People to browse villagers by name, station and distance.
 A tap selects a row. Find sets the destination. In Places, tap Nearest,
 Road signs, Look closer or Read to filter your discoveries. Follow returns

@@ -6,7 +6,7 @@ static bool available;
 
 static void clearOffsets(void) {
     appleDisplay.poseBack = appleDisplay.tickBack = appleDisplay.strikeBack = 0;
-    appleDisplay.dodgeBack = appleDisplay.landBack = 0;
+    appleDisplay.dodgeBack = appleDisplay.landBack = appleDisplay.lessonBack = 0;
 }
 
 void dfMotionReset(void) {
@@ -37,6 +37,19 @@ Game *dfMotionSample(Game *current, float t) {
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    if (a->page==MOVES && b->page==MOVES && a->lesson.form==b->lesson.form &&
+        b->poseTime==a->poseTime+1) {
+        t = fmaxf(0,t);
+        picture = *b;
+        appleDisplay.poseBack = 1-t;
+        picture.spin = blendAngle(a->spin,b->spin,t);
+        // Replays, manual seeks and loop boundaries are cuts. Measure
+        // the actual advance so the same rule handles either speed.
+        int ticks = b->lesson.time-a->lesson.time;
+        if (!b->lesson.paused && ticks==(b->lesson.slow ? 1 : 3))
+            appleDisplay.lessonBack = (1-t)*ticks/3;
+        return &picture;
+    }
     if (b->page==a->page && fittingRoom(a) && fittingRoom(b) &&
         a->bookTab==b->bookTab && a->slot==b->slot && b->poseTime==a->poseTime+1) {
         t = fmaxf(0,t);

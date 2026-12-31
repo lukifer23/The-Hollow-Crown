@@ -351,3 +351,25 @@ the slopes to blend the three projections. A covering edge no longer
 needs another lane's texture coordinate. Clear and snow-covered ground
 share these fragment functions. The grayscale road grain uses one R8
 channel and its authored mip levels.
+
+## Demonstrations and supplies
+
+`DFMarket.c` draws directly from the bag, stalls, recipe costs, pantry
+and trade checks. Inspecting an ingredient routes to the existing recipe
+reader. Only the associated action button can pin a source. The wallet,
+stock and upgrades continue through the same transaction code as the game.
+
+The move viewer shares the adjustable control with route inspection.
+Dragging the track selects an exact third of a tick on the live teaching
+clock. A separate transient stage clock advances at the same speed and
+continues across the replay loop. Pausing stops both clocks, including
+blinks and pennants. No lesson clock is part of a saved traveler.
+The viewer samples the strike, jump, projectile flight, impact effects
+and trail at presentation time. Contact sounds run on simulation ticks.
+The temporary preview actor and the player's combat state stay separate.
+
+The 3D platform uses the camera cutout in its projection, a constant
+afternoon sun, two ranges of shadow on High and Ultra and the actual
+posed cloth stream for its waving pennants. In play, charged staffs,
+weaves, blade tips, diving strikes and the maul send their light and
+particles to the existing bounded effect batch.

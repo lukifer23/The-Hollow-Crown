@@ -1331,8 +1331,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
 #if defined(__APPLE__)
         // The authored skies, optical puzzles, rising stars and their
         // journey-specific overlays keep their own presentation.
-        if (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER || a == SPINE || a == MARCH) &&
-            g->page != MOVES && g->page != KEEPSAKES && g->page != ROUND_PAGE)
+        if (g->page==MOVES || (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER ||
+            a == SPINE || a == MARCH) && g->page != KEEPSAKES && g->page != ROUND_PAGE))
             layeredSky = dfMetalDrawSky();
 #endif
         if (!layeredSky) {
@@ -1540,7 +1540,13 @@ bool frame(Game *g) {
         appleDisplay.sceneHeight = h;
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
         framing = touchProjection(fitting || g->page == LOCK_PILOT ||
-                                  g->page == ROSE_WINDOW || g->page == SURVEY_GLASS);
+                                  g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
+                                  (TOUCH_UI && g->page==MOVES));
+        if (TOUCH_UI && g->page==MOVES) {
+            // Center the platform between the header and the playback strip.
+            framing.y += framing.scale*.166f;
+            framing.scale *= .942f;
+        }
     }
 #endif
     stats.renderArea = a;
@@ -1631,9 +1637,9 @@ bool frame(Game *g) {
         skyLens ? 1.0135f : valleyLens ? 1.0018f : 1.007f,
         skyLens ? 2.8f : valleyLens ? .5605f : .56f,
         renderPose(g) * DT, day,
-        g->page == TITLE ? 395.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
+        g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
         weather.cloud, weather.rain, weather.wind, qualityIndex,
-        !fitting && !stage && (outside(a) || openAir(a)) && g->page != KEEPSAKES,
+        g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
         weather.mist, weather.fog, weather.snow, weather.lying
     };
     dfMetalBeginWorld(&environment);
@@ -1778,7 +1784,8 @@ bool frame(Game *g) {
                     g->desk.mode>=MOVE_CURSOR && g->desk.mode<=JOURNEY_MAP;
     bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
-    if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS || waypoint || directory)) {
+    if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
+                                    g->page==SUPPLIES || g->page==SHOP || g->page==MOVES || waypoint || directory)) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }

@@ -237,6 +237,20 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     float t = p->elapsed, energy = p->arms.charge;
     rotateJoint(crystal, h, (V){0}, 0, t * 2.8f + energy * 2.1f, 0);
     crystal->pos = glassPoint(h, p);
+#if defined(__APPLE__)
+    // The crystal and its orbiting chips use the same socket in the
+    // lesson and in combat. Reduce the light as the weapon folds away.
+    if (p->attacking && !p->firstPerson && !p->other && p->fold<1) {
+        Color glow = p->form==MEND ? 0x76ff90 : p->form==FROST_FAN ? 0x8edbff :
+                     p->form==GLOW_RING ? 0xffdf72 : p->form==LULL_SONG ? 0xffafd9 :
+                     p->form==STARWEAVE ? 0xe177ee : 0x49ffe8;
+        float light = clamp(.12f+.76f*energy+.42f*clamp(1-fabsf(p->age-forms[p->form].contact)*.19f,0,1),0,1);
+        float power = light*(1-p->fold);
+        V v = crystal->pos;
+        dfFXLight(v.x,v.y,v.z,1.24f+1.15f*power,glow,1.22f*power);
+        dfFXFlare(v.x,v.y,v.z,.41f+.46f*power,glow,power*.64f);
+    }
+#endif
     if (p->attacking && p->form == STARWEAVE) {
         pigment(r, GEMSTONE, 0xd56afa);
         pigment(r, WATER, 0xffb3ec);
@@ -306,13 +320,21 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
     if (p->form == KESTREL)
         bright = p->dive.crest ? 0x61e6ff : 0xff9154;
     V inner = {0}, rim = {0}, outer = {0}, streak = {0};
-    for (int j = 0; j <= 9; j++) {
-        float u = j / 9.f, age = start + (end - start) * u;
+    int slices = 9;
+#if defined(__APPLE__)
+    if (appleDisplay.quality>=2) slices = appleDisplay.quality==3 ? 28 : 18;
+#endif
+    for (int j = 0; j <= slices; j++) {
+        float u = j / (float)slices, age = start + (end - start) * u;
         GuardPose a = sampleStrike(p->form, age);
         bool wheel = p->form == SUNWHEEL;
         if (p->firstPerson) {
             Pose view = *p;
+#if defined(__APPLE__)
+            view.age = age;
+#else
             view.age = (int)(age + .5f);
+#endif
             a = closeGrip(&view, a);
         } else if (p->form == KESTREL) {
             // The last part of the wind-up was above the current grip.
@@ -342,12 +364,12 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
         next = addV(next, offset);
         edge = addV(edge, scaleV(offset, .342f));
         V fine = addV(top, scaleV(offset, -.41f));
-        if (j == 9 && p->age <= move->through)
+        if (j == slices && p->age <= move->through)
             next = edge = top = transform(blade, (V){0, 0, 1.27f});
         if (j) {
             quad(inner, rim, edge, next, bright);
             quad(rim, outer, top, edge, 0xfff8d7);
-            if (!p->firstPerson && j < 8 && j > 1) {
+            if (!p->firstPerson && j*9 < 8*slices && j*9 > slices) {
                 V d = scaleV(offset, .109f);
                 quad(streak, fine, addV(fine, d), addV(streak, d), bright);
             }
@@ -357,6 +379,12 @@ static void trail(const Joint *root, const Joint *blade, const Pose *p, bool sha
         rim = edge;
         outer = top;
     }
+#if defined(__APPLE__)
+    if (!p->firstPerson && (p->form==SUNWHEEL || p->form==SUNFALL || p->form==KESTREL || sharp)) {
+        dfFXLight(outer.x,outer.y,outer.z,1.31f,bright,.65f*strength);
+        dfFXFlare(outer.x,outer.y,outer.z,.29f,bright,.54f*strength);
+    }
+#endif
 }
 
 // A ring of eight bright rivets charges over the bell's crown.
@@ -378,6 +406,14 @@ static void ringMaul(Rig *r, const Rig *body, const Pose *p) {
         return;
     if (toll && p->age > RAISE_MAUL && p->age < 32) {
         float t = clamp((p->age - RAISE_MAUL) * .115f, 0, 1) * clamp((32 - p->age) * .35f, 0, 1);
+#if defined(__APPLE__)
+        if (!p->firstPerson) {
+            V bell = transform(h,(V){0,.19f,.88f});
+            Color glint = azure ? 0x86ffff : 0xffc448;
+            dfFXLight(bell.x,bell.y,bell.z,2.1f,glint,t*.94f);
+            dfFXFlare(bell.x,bell.y,bell.z,.72f,glint,.43f*t);
+        }
+#endif
         for (int i = 0; i < 8; i++) {
             float a = i * .25f * PI + p->age * .113f;
             float x = cosf(a), z = sinf(a);

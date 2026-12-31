@@ -1867,6 +1867,10 @@ typedef struct {
     struct {
         int form, time;
         bool slow;
+#if defined(__APPLE__)
+        bool paused; // The move viewer can hold a pose for inspection.
+        int stageTime; // Thirds of a tick, continuous across repetitions.
+#endif
     } lesson;
     float spin;
     int poseTime, tile, hatching, speaking, wake; // poseTime starts again now and then. See enter

@@ -287,7 +287,7 @@ static void burst(int area, const Impact *p) {
 }
 // A half swing pushes a bright crescent out beyond the steel shoe.
 // The head follows this same bearing through the entire contact window.
-void halfSwing(int area, V root, float facing, int age) {
+void halfSwing(int area, V root, float facing, RenderAge age) {
     const Technique *s = forms + SWING_BELL;
     if (age < s->contact || age > s->through + 4)
         return;
@@ -322,13 +322,21 @@ void halfSwing(int area, V root, float facing, int age) {
     }
 }
 
-void bellWave(int area, Point center, int age, bool perfect) {
+void bellWave(int area, Point center, RenderAge age, bool perfect) {
     if (age < forms[GREAT_TOLL].contact || age > forms[GREAT_TOLL].through)
         return;
     Enemy source = {.x = center.x, .z = center.z};
-    float radius = tollRadius(age, perfect);
+    float radius = tollRadius((int)age, perfect);
+#if defined(__APPLE__)
+    radius += (tollRadius((int)age+1,perfect)-radius)*(age-(int)age);
+#endif
     Color light = perfect ? 0x6cffee : 0xffc449;
     dangerArc(area, &source, radius, PI, light, .095f);
+#if defined(__APPLE__)
+    float height = area==TRAINING ? .03f : surface(area,center.x,center.z);
+    float life = clamp(1-(age-forms[GREAT_TOLL].contact)/12.f,0,1);
+    dfFXImpact(center.x,height+.14f,center.z,perfect ? 1.44f : .96f,light,life);
+#endif
     // Eight shards of the glass bell lift from the advancing wave.
     float rise = .39f * sinf(PI * (age - forms[GREAT_TOLL].contact) / 12.f);
     for (int i = 0; i < 8; i++) {
@@ -344,12 +352,12 @@ void bellWave(int area, Point center, int age, bool perfect) {
 }
 void foes(Game *g) {
     if (g->attack && g->fight.action.form == GREAT_TOLL)
-        bellWave(g->p.area, g->fight.action.bell, forms[GREAT_TOLL].duration - g->attack,
+        bellWave(g->p.area, g->fight.action.bell, renderStrike(g,GREAT_TOLL),
                  g->fight.action.clearNote);
     int a = g->p.area;
     if (g->attack && g->fight.action.form == SWING_BELL)
         halfSwing(a, (V){g->p.x, surface(a, g->p.x, g->p.z) + g->y, g->p.z}, g->face,
-                  forms[SWING_BELL].duration - g->attack);
+                  renderStrike(g,SWING_BELL));
     if (g->page <= CREATE)
         return;
     for (FoeList local = foesIn(a); local.at != local.end; ++local.at) {

@@ -49,9 +49,16 @@ extern float yaw, pitch, day, lensScale;
 // Fractional time is for presentation only. Gameplay events and discrete
 // animation selectors continue to use the integer counters.
 #if defined(__APPLE__)
-#define renderPose(g) ((g)->poseTime - appleDisplay.poseBack)
+typedef float RenderAge;
+#define renderStrike(g,f) (forms[f].duration - (g)->attack - appleDisplay.strikeBack)
+#define renderLesson(g) ((g)->lesson.time/3.f - appleDisplay.lessonBack)
+#define renderPose(g) ((g)->page==MOVES ? (g)->lesson.stageTime/3.f - appleDisplay.lessonBack : \
+                       (g)->poseTime - appleDisplay.poseBack)
 #define renderTick(g) ((g)->tick - appleDisplay.tickBack)
 #else
+typedef int RenderAge;
+#define renderStrike(g,f) (forms[f].duration - (g)->attack)
+#define renderLesson(g) ((g)->lesson.time/3)
 #define renderPose(g) ((g)->poseTime)
 #define renderTick(g) ((g)->tick)
 #endif
@@ -119,7 +126,7 @@ void emberGate(void);
 void emberGateGlow(const Game *g);
 void innYard(const Game *g);
 void chillMark(const Enemy *e, float radius, V pos);
-void frostFan(int area, V feet, float bearing, int age);
+void frostFan(int area, V feet, float bearing, RenderAge age);
 void osierLanding(const Game *g, float t);
 void osierSteps(const Game *g, float t);
 void roadLens(const Game *g);
@@ -129,7 +136,7 @@ void scene(Game *g);
 Color gemTint(int mark);
 void firstArms(const Game *g);
 V visorGlass(const Game *g);
-void lightThreads(V source, const StarPath *stars, int age);
+void lightThreads(V source, const StarPath *stars, RenderAge age);
 static inline bool packView(const Game *g) {
     return g->page == BOOK && g->bookTab == PACK && g->p.weapon;
 }
@@ -138,9 +145,9 @@ void trainingGround(bool small);
 void modelAct(const Game *g);
 void trainingMotion(const Game *g);
 void demonstration(const Game *g);
-void divePlume(int area,V root,float bearing,int age,bool crest);
-void halfSwing(int area, V root, float yaw, int age);
-void bellWave(int area, Point center, int age, bool perfect);
+void divePlume(int area,V root,float bearing,RenderAge age,bool crest);
+void halfSwing(int area, V root, float yaw, RenderAge age);
+void bellWave(int area, Point center, RenderAge age, bool perfect);
 void broadhead(V tail, V tip, float scale, Color plume);
 void projectile(const Game *g, float ground, const Missile *b);
 static inline bool outfitView(const Game *g) {

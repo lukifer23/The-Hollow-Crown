@@ -37,7 +37,7 @@ int dfHostPage(void);
 enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel };
 typedef struct {
     int screen, context, row, target;
-    int armed, home, titleSettings, zoom, analog, rotatable, preview, scrollable;
+    int armed, home, titleSettings, zoom, analog, rotatable, preview, lesson, scrollable;
     double x, y, scale;
     double atlasX, atlasZ, atlasScale, atlasRight, rowPitch;
 } DFTouchLayout;
@@ -66,7 +66,8 @@ int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);
 int dfHostPress(double x, double y);
 int dfHostScrub(int hit, double x);
-int dfHostTracePercent(int hit);
+int dfHostSliderPercent(int hit);
+void dfHostAdjustSlider(int hit, int direction);
 int dfHostReelStart(int hit, double x, double *cursor, double *span);
 void dfHostScroll(int horizontal, int steps);
 void dfHostZoom(int steps);

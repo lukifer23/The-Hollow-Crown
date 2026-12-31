@@ -26,3 +26,5 @@ void dfPetCommands(const Game *g,const char *beforeTreat);
 void dfLodgerCommands(const Game *g,int pet);
 void dfPetNotes(const Game *g,int current,int next);
 void dfFriendLead(const Game *g,const char *name);
+void dfMarket(const Game *g,const char *(*foundNear)(int));
+void dfLesson(const Game *g,const char *name);

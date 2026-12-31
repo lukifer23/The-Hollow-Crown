@@ -2,6 +2,9 @@
 #include "interface.h"
 #include "conversations.h"
 #include "room.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 int goodsIcon(int id) {
     switch (id) {
@@ -274,6 +277,12 @@ static void station(const Game *g) {
 }
 
 void drawShop(Game *g) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfMarket(g,foundNear);
+        return;
+    }
+#endif
     panel(25, 19, 590, 443);
     if (g->page == SUPPLIES)
         bag(g);

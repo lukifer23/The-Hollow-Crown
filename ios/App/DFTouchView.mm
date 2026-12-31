@@ -25,18 +25,18 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 - (BOOL)accessibilityActivate { return self.activate ? self.activate() : NO; }
 @end
 
-@interface DFRouteElement : DFMenuElement
+@interface DFSliderElement : DFMenuElement
 @end
-@implementation DFRouteElement
+@implementation DFSliderElement
 - (NSString *)accessibilityValue {
-    int percent = dfHostTracePercent(self.menuIndex+1);
+    int percent = dfHostSliderPercent(self.menuIndex+1);
     return percent >= 0 ? [NSString stringWithFormat:@"%d%%",percent] : nil;
 }
 - (void)accessibilityIncrement {
-    if (dfHostTracePercent(self.menuIndex+1) >= 0) dfHostScroll(1,1);
+    dfHostAdjustSlider(self.menuIndex+1,1);
 }
 - (void)accessibilityDecrement {
-    if (dfHostTracePercent(self.menuIndex+1) >= 0) dfHostScroll(1,-1);
+    dfHostAdjustSlider(self.menuIndex+1,-1);
 }
 @end
 
@@ -132,16 +132,16 @@ static UIColor *mint(void) {
     int context = _layout.context;
     for (int i=0; dfHostMenuItem(i, &item); ++i) {
         if (!*item.name) continue;
-        BOOL route = dfHostTracePercent(i+1)>=0;
-        DFMenuElement *element = route ? [[DFRouteElement alloc] initWithAccessibilityContainer:self] :
+        BOOL slider = dfHostSliderPercent(i+1)>=0;
+        DFMenuElement *element = slider ? [[DFSliderElement alloc] initWithAccessibilityContainer:self] :
                                         [[DFMenuElement alloc] initWithAccessibilityContainer:self];
         element.menuIndex = i;
         NSString *name = [NSString stringWithUTF8String:item.name];
         element.accessibilityLabel = name;
         element.accessibilityIdentifier = [@"crown." stringByAppendingString:name];
-        element.accessibilityTraits = route ? UIAccessibilityTraitAdjustable : UIAccessibilityTraitButton;
+        element.accessibilityTraits = slider ? UIAccessibilityTraitAdjustable : UIAccessibilityTraitButton;
         element.accessibilityFrameInContainerSpace = CGRectMake(item.x,item.y,item.w,item.h);
-        if (route) {
+        if (slider) {
             [items addObject:element];
             continue;
         }
@@ -433,7 +433,8 @@ static UIColor *mint(void) {
                 c.mapRight = _layout.atlasRight;
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
                 c.action = p.x < CGRectGetMidX(self.bounds) ? Move : Look;
-            } else if (!c.hit && _layout.rotatable && x < 260)
+            } else if (!c.hit && _layout.lesson) c.action = Rotate;
+            else if (!c.hit && _layout.rotatable && x < 260)
                 c.action = _layout.preview ? Rotate : Look;
             else c.action = MenuTap;
             for (DFContact *old in _contacts.objectEnumerator) {

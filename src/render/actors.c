@@ -744,7 +744,7 @@ void scene(Game *g) {
         setAlong(g, (V){p.x, gy + g->y, p.z}, facing);
     }
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
-        divePlume(a, (V){p.x, gy + g->y, p.z}, facing, forms[KESTREL].duration - g->attack,
+        divePlume(a, (V){p.x, gy + g->y, p.z}, facing, renderStrike(g,KESTREL),
                   g->fight.action.dive.crest);
     stats.actors += showPlayer ? 1 + mounted : 0;
     if (p.school || a == OSIER_TOWN || a == UNDERDEEP || a == EMBERFALL || a == BELLBOUGH)

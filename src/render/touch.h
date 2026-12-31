@@ -9,10 +9,14 @@ enum TouchTarget {
     TOUCH_GATE, TOUCH_ROPE, TOUCH_CHOICE, TOUCH_DISMISS, TOUCH_PIECE, TOUCH_COLUMN, TOUCH_SWATCH,
     TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
     TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
-    TOUCH_PLACE_FILTER
+    TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
+static inline int touchLessonEnd(const Game *g) {
+    int form = g->lesson.form==FORMS ? SWEEP_OUT : g->lesson.form;
+    return (forms[form].duration + 33)*3 - 1;
+}
 typedef struct { int x, y, w, h; } DFPrompt;
 void touchBox(int x, int y, int w, int h, int radius, Color color, int alpha);
 typedef struct {
@@ -41,7 +45,7 @@ typedef struct {
     int sceneWidth, sceneHeight;
     int panelLimit, panelWidth, minTap;
     DFPrompt prompt;
-    float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack;
+    float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     int qualityCap, quality;
     bool touch;
     struct { int first, rows, count, pitch; bool valid; } list;

@@ -20,7 +20,7 @@ static V unit(V a) {
 // Braided silk, spun around the line of flight. Only two ribbons with
 // ten sections each, regardless of distance. The gold center catches
 // light at the start of each note. No screen tint or additive pass.
-static void thread(V a, V b, int age, int link) {
+static void thread(V a, V b, RenderAge age, int link) {
     V delta = addV(b, scaleV(a, -1));
     float length = sqrtf(square(delta));
     if (length < .047f || age < 0 || age > 18)
@@ -34,8 +34,19 @@ static void thread(V a, V b, int age, int link) {
     right = unit(right);
     V up = unit(cross(right, axis));
     float strength = clamp((18 - age) * .097f, 0, 1);
+#if defined(__APPLE__)
+    float pulse = clamp(1-age/12.f,0,1);
+    if (pulse>0) {
+        Color glint = link==1 ? 0x91eaff : 0xff94d7;
+        dfFXFlare(b.x,b.y,b.z,.57f,glint,.83f*pulse);
+        dfFXLight(b.x,b.y,b.z,1.38f,glint,.84f*pulse);
+    }
+#endif
     float width = (.057f + .004f * link) * strength * clamp(.244f * length, .43f, 1);
     V low[2] = {0}, high[2] = {0};
+#if defined(__APPLE__)
+    V prior = a;
+#endif
     float step = clamp(.168f * length, .279f, .84f);
     float turnC = cosf(step), turnS = sinf(step);
     float roll = .332f * age + link * .759f;
@@ -51,7 +62,7 @@ static void thread(V a, V b, int age, int link) {
             V center = addV(pt, scaleV(bias, z ? 1 : -1));
             V lo = addV(center, scaleV(edge, -1)), hi = addV(center, edge);
             if (k) {
-                Color silk = z ? (k == age % 10 + 1 ? 0xffffad : 0xffb859)
+                Color silk = z ? (k == (int)age % 10 + 1 ? 0xffffad : 0xffb859)
                                : (k > age - 3 && k <= age + 2 ? 0xfffeee : 0x9b9cff);
                 quad(low[z], high[z], hi, lo, silk);
             }
@@ -60,8 +71,15 @@ static void thread(V a, V b, int age, int link) {
         }
         // A small four-pointed glint travels down the braid on each
         // downbeat, giving it a direction even when seen side on.
+#if defined(__APPLE__)
+        V knot = addV(pt,bias);
+        if (age>0 && age<=9 && age>k-1 && age<=k) {
+            float f = k-age;
+            V flare = addV(scaleV(prior,f),scaleV(knot,1-f));
+#else
         if (age > 0 && age <= 9 && age == k) {
             V flare = addV(pt, bias);
+#endif
             V across = scaleV(right, width * 1.87f);
             V highPoint = scaleV(up, width * 2.82f);
             V ray = scaleV(axis, width * 2.14f);
@@ -71,12 +89,15 @@ static void thread(V a, V b, int age, int link) {
             quad(addV(flare, across), addV(flare, ray), addV(flare, scaleV(across, -1)),
                  addV(flare, scaleV(ray, -1)), 0xffea9d);
         }
+#if defined(__APPLE__)
+        prior = knot;
+#endif
         float old = c;
         c = old * turnC - s * turnS;
         s = old * turnS + s * turnC;
     }
 }
-void lightThreads(V source, const StarPath *stars, int age) {
+void lightThreads(V source, const StarPath *stars, RenderAge age) {
     if (!stars)
         return;
     for (int i = 0; i < stars->count; ++i) {

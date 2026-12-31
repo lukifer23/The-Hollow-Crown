@@ -161,6 +161,19 @@ static int trimEdge(const Stitch *src,int n,int k,Stitch *out) {
     return count;
 }
 
+// The intersection of two triangles has at most six corners.
+static int trimHalf(const Stitch base[3],int side,Stitch out[6]) {
+    Stitch a[6];
+    for (int j=0; j<3; ++j) {
+        a[j] = base[j];
+        a[j].v *= side;
+    }
+    int n = trimEdge(a,3,0,out);
+    if (n<3) return 0;
+    n = trimEdge(out,n,1,a);
+    return n<3 ? 0 : trimEdge(a,n,2,out);
+}
+
 // Cut each half of a story patch at every crease and bone boundary.
 // A single flat diamond can intersect the middle of a folded panel even
 // when all four corners are on its surface.
@@ -180,17 +193,8 @@ void dfSewDiamond(const DFDrape *c,float x,float y,float half,Color top,Color bo
                                anchored(c->rig,p)};
         }
         for (int side=1; side>=-1; side-=2) {
-            // The intersection of two triangles has at most six corners.
-            Stitch a[6],b[6];
-            for (int j=0; j<3; ++j) {
-                a[j] = base[j];
-                a[j].v *= side;
-            }
-            int n = trimEdge(a,3,0,b);
-            if (n<3) continue;
-            n = trimEdge(b,n,1,a);
-            if (n<3) continue;
-            n = trimEdge(a,n,2,b);
+            Stitch b[6];
+            int n = trimHalf(base,side,b);
             if (n<3) continue;
             V at[6];
             for (int j=0; j<n; ++j)
@@ -341,4 +345,75 @@ void dfArrowCase(const Joint *q,const Pose *p,bool forged) {
             fitting(a,b,c,d,p->fisher ? 0x278bbf : k%2 ? 0xda5141 : 0xffe4ae,DFCloth);
         }
     }
+}
+
+static void pennantMark(PointOnCape a,PointOnCape b,PointOnCape c,float light) {
+    const PointOnCape pts[] = {a,b,c};
+    Stitch mark[3];
+    for (int i=0; i<3; ++i) {
+        V v = pts[i].posed;
+        v.z -= .005f;
+        mark[i] = (Stitch){pts[i].x/.257f,(.96f-pts[i].y)/.41f,v};
+    }
+    for (int s=-1; s<=1; s+=2) {
+        Stitch edge[6];
+        int n = trimHalf(mark,s,edge);
+        Color shadeAtFold = shade(s>0 ? 0xffed9e : 0xf6bb55,.42f+.58f*light);
+        for (int j=2; j<n; ++j)
+            tri(edge[0].anchor,edge[j-1].anchor,edge[j].anchor,shadeAtFold);
+    }
+}
+
+static PointOnCape pennant(float x,float z,int side,float along,float down,float time) {
+    // The two brass loops stay on the crossbar. Draw the pointed tip
+    // as a continuation of the same warp, with no gap along the hem.
+    float cut = clamp((down-1.88f)/.51f,0,1);
+    float u = (along-.5f)*(1.f-cut);
+    float d = down/2.39f;
+    float wave = sinf(.51f*x-2.07f*time+4.17f*down+1.11f*u);
+    float crease = sinf(9.7f*u+.67f*wave);
+    float height = 3.28f-down+d*d*(.064f+.054f*wave);
+    float drift = d*(.105f*side*sinf(1.82f*time-2.38f*down)-.08f);
+    float fold = z+d*(.26f*wave+.069f*crease+.16f*side);
+    return (PointOnCape){.x=.86f*u,.y=down,
+        .posed={x+side*(.57f+.86f*u)+drift,height,fold}};
+}
+bool dfPracticeBanner(float x,float z,int side,float seconds) {
+    enum { Wide=10, Long=24 };
+    if (appleDisplay.quality<2 || count+Wide*Long*6>ThreadCapacity) return false;
+    int first = nv;
+    taper(x,-.15f,z,.129f,.065f,3.88f,10,0x533844);
+    appleMaterial(first,DFPost);
+    first = nv;
+    for (int i=0; i<3; ++i)
+        taper(x,i ? 3.20f+i*.14f : .66f,z,i ? .108f : .16f,i ? .116f : .15f,.061f,12,0xcf8941);
+    taper(x,3.59f,z,.111f,.181f,.157f,10,0xf9c460);
+    taper(x,3.747f,z,.181f,.007f,.294f,10,0xffdb7e);
+    limb((V){x-side*.09f,3.33f,z},(V){x+side*1.09f,3.33f,z},.046f,.042f,8,0xe1a14f);
+    for (int i=0; i<3; ++i)
+        taper(x+side*(.18f+i*.39f),3.203f,z,.061f,.061f,.168f,8,0xb76a3c);
+    appleMaterial(first,DFBrass);
+    PointOnCape last[Wide+1];
+    for (int j=0; j<=Long; ++j) {
+        float down = j<=20 ? 1.88f*j/20.f : 1.88f+.51f*(j-20)/4.f;
+        PointOnCape a = {0}, b = {0};
+        for (int i=0; i<=Wide; ++i) {
+            float u = i/(float)Wide;
+            PointOnCape here = pennant(x,z,side,u,down,seconds);
+            if (i && j) {
+                bool edge = i==1 || i==Wide || j==2 || j==4 || j==18 || j>=20;
+                Color dye = edge ? 0xf2ac51 : j<4 ? 0x91253b : 0xc33746;
+                float slope = (here.posed.z-b.posed.z)/.086f;
+                float facing = (.916f-.33f*slope*side)/sqrtf(1.f+slope*slope);
+                fitting(a,last[i],here,b,shade(dye,.36f+.68f*facing),DFCloth);
+                if (j>=6 && j<=15 && i>=3 && i<=8) {
+                    pennantMark(a,last[i],here,facing);
+                    pennantMark(here,b,a,facing);
+                }
+            }
+            if (j) a = last[i];
+            last[i] = b = here;
+        }
+    }
+    return true;
 }

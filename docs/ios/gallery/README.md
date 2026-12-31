@@ -192,3 +192,26 @@ diamonds on Patchwork. Both are offscreen Metal captures on the Mac.
 | West road | Fitting room |
 |---|---|
 | [![Ash bow and quiver](metal-ash-quiver.jpg)](metal-ash-quiver.jpg) | [![Patchwork](metal-patchwork.jpg)](metal-patchwork.jpg) |
+
+## Combat lessons and crafting
+
+Pause during contact, scrub through the strike, or drag the fighter to
+turn the scene. These Metal views show the staff's light, the hammer's
+impact trail and Talla's live list of requirements in the Scout save.
+
+| Kindle | Great Toll |
+|---|---|
+| [![Staff](metal-kindle.jpg)](metal-kindle.jpg) | [![Hammer](metal-great-toll.jpg)](metal-great-toll.jpg) |
+
+| Talla's forge | Supplies for a Bell maul |
+|---|---|
+| [![Smith](metal-smith.jpg)](metal-smith.jpg) | [![Recipe](metal-recipe.jpg)](metal-recipe.jpg) |
+
+The Release build on the Duo simulator shows the same paused bow pose
+from two angles. Scout can also set a quick item or scroll to see how
+many crafting materials are in storage.
+
+| Release on Duo | After a drag |
+|---|---|
+| [![Timing](sim-duo-draw-timing.jpg)](sim-duo-draw-timing.jpg) | [![Angle](sim-duo-draw-angle.jpg)](sim-duo-draw-angle.jpg) |
+| [![Bag](sim-duo-supplies.jpg)](sim-duo-supplies.jpg) | [![Storage](sim-duo-supply-storage.jpg)](sim-duo-supply-storage.jpg) |

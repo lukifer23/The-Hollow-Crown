@@ -42,7 +42,7 @@ int dfNavContext(const Game *g) {
     case CONTENTS: mode = g->index.leads + 2 * g->index.work + 4 * g->index.letGo +
                           8 * !!g->index.reply + 16 * g->index.filter; break;
     case WHAT_NEXT: mode = g->next.tab; break;
-    case SHOP: mode = g->shop; break;
+    case SHOP: mode = g->shop + 16*!!g->shopNeeds; break;
     }
     if (onActionFloor(g)) mode |= 128;
     return g->page + 256 * (mode + 256 * (g->pen.open + 2 * g->p.area));
@@ -171,6 +171,15 @@ static unsigned scrollCommand(Game *g) {
     switch (g->page) {
     case TITLE: if (!g->shelf.mode) n = TRAVELERS+1; break;
     case PAUSE: n = 7; break;
+    case SUPPLIES: n = bagRows(&g->p); break;
+    case SHOP:
+        n = stallRows(&g->p,g->shop);
+        if (g->shopNeeds) {
+            if ((unsigned)row >= (unsigned)n) return 0;
+            n = stalls[g->shop].deals[row].needs[1].count ? 2 : 1;
+            row = g->shopNeeds-1;
+        }
+        break;
     case OPTIONS: n = 15; break;
     case CONTENTS:
         n = g->index.work ? JOB_SLOTS : g->index.count;
@@ -236,7 +245,14 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_HOLD:
         g->row = i;
         return 0; // first tap selects, a fresh press must cover the whole hold
+    case TOUCH_INGREDIENT:
+        if (g->page==SHOP && g->shopNeeds && (unsigned)i<2 &&
+            (unsigned)g->row<(unsigned)stallRows(&g->p,g->shop) &&
+            stalls[g->shop].deals[g->row].needs[i].count && g->shopNeeds!=i+1)
+            return i ? DOWN : UP;
+        return 0;
     case TOUCH_ROW:
+        if ((g->page==SHOP || g->page==SUPPLIES) && g->row!=i) g->notice = 0;
         if (g->page == TITLE && g->shelf.mode == SHELF_SLOTS && (unsigned)i < TRAVELERS &&
             i != g->row && (g->slotState[i] || g->shelf.lost[i])) r.button = 0;
         if (g->page == BOOK && g->row != i) {
@@ -305,7 +321,15 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         return scrollCommand(g);
     }
     case TOUCH_STOP: g->desk.stops.row = i; break;
+    case TOUCH_PLAYBACK:
+        if (g->page==MOVES) g->lesson.paused = !g->lesson.paused;
+        return 0;
     case TOUCH_TRACE:
+        if (g->page==MOVES) {
+            g->lesson.time = (int)lroundf(i*(touchLessonEnd(g)/65536.f));
+            g->lesson.paused = true;
+            return 0;
+        }
         if (g->page == MAP && g->desk.mode == TRACE_PATH)
             g->desk.stop = (i/65536.f)*g->desk.lastStop;
         break;
@@ -369,7 +393,7 @@ void dfNavApply(Game *g, Cmd *cmd) {
         return;
     }
     if (pending.turn) {
-        if (fittingRoom(g) && !g->pen.open) {
+        if ((fittingRoom(g) || g->page==MOVES) && !g->pen.open) {
             g->spin = remainderf(g->spin+pending.turn,2*PI);
             appleDisplay.mirror.dragTick = g->poseTime+1;
         }

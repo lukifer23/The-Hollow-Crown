@@ -32,7 +32,12 @@ void demonstration(const Game *g) {
     trainingGround(true);
     trainingMotion(g);
     Game actor = *g;
-    int f = g->lesson.form, age = g->lesson.time / 3;
+#if defined(__APPLE__)
+    // Discrete face frames, including blinks, stop with the timeline.
+    actor.poseTime = (int)renderPose(g);
+#endif
+    int f = g->lesson.form;
+    RenderAge age = renderLesson(g);
     bool parry = f == FORMS;
     if (parry)
         f = SWEEP_OUT;
@@ -71,7 +76,7 @@ void demonstration(const Game *g) {
     if (f == SUNSTRING)
         actor.fight.action.tension = (int)clamp(age - NOCKED, 0, STRING_POWER);
     actor.fight.action.clearNote = f == GREAT_TOLL && age >= NOTE_OPEN;
-    actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - age);
+    actor.attack = parry ? 0 : (int)fmaxf(0, forms[f].duration - (int)age);
     V feet = {0, .025f, 0};
     if (f == KESTREL) {
         Dive d = {1, .47f, true};
@@ -167,6 +172,12 @@ bool proofArmory(void) {
 void lessonPanel(const Game *g) {
     int f = g->lesson.form;
     const char *name = f == FORMS ? mirrorShield(&g->p) ? "Mirror shield" : "Guard" : forms[f].name;
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfLesson(g,name);
+        return;
+    }
+#endif
     panel(16, 14, 608, 53);
     label(38, 28, 0, MUTED, "<   Move   %d / %d   >", f + 1, FORMS + 1);
     label(-325, 23, 1, GOLD, "%s", name);

@@ -257,3 +257,65 @@ void dfPetCommands(const Game *g,const char *first) {
     if (grown) touchButton(x+pitch,345,pitch-6,61,cinderGrown(p) ? "Be little" : "Be big",SHOT);
     companionLinks(g);
 }
+
+static const char *moveTip(int form) {
+    static const char *const words[] = {
+        [SWEEP_OUT] = "Equip Sunsteel and tap Attack to sweep your path.",
+        [SWEEP_BACK] = "Tap Attack as the first swing ends, or hold Attack.",
+        [SUNFALL] = "Chain three swings to stun a small foe.",
+        [RIPOSTE] = "Tap Guard before the hit. Tap Attack to counter.",
+        [DRAW_BOW] = "Face a foe. Tap Shoot or use Attack with the bow.",
+        [KINDLE] = "Tap Cast or use Attack with the staff. Mana refills.",
+        [SLIPCUT] = "Wear Slipcut. Dodge, then tap Attack with Sunsteel.",
+        [MEND] = "Wear Hearthfire. Hold Guard and tap Cast to heal.",
+        [SWING_BELL] = "Forge a maul with Talla. Tap Attack to swing.",
+        [GREAT_TOLL] = "Hold Attack. Release in blue for a stronger wave.",
+        [SUNSTRING] = "Hold Guard and Shoot. Release Shoot or tap Dodge.",
+        [SUNWHEEL] = "Blades 2. Hold Guard and tap Attack with Sunsteel.",
+        [STARWEAVE] = "Magic 2. Hold Guard and tap Attack with the staff.",
+        [KESTREL] = "Sunsteel. Jump and tap Attack at the top.",
+        [FROST_FAN] = "Joss's Frost. Hold Guard and tap Action to slow foes.",
+        [GLOW_RING] = "Tuck's Glow. Hold Guard and tap Jump to light shadows.",
+        [LULL_SONG] = "Dot's Lull. Tire a foe, then hold Guard and tap Action.",
+        [FORMS] = "Hold Guard to block. Watch your stamina."
+    };
+    _Static_assert(COUNT(words)==FORMS+1,"Move explanations");
+    return words[form];
+}
+
+void dfLesson(const Game *g,const char *name) {
+    int w = touchWidth(), f = g->lesson.form;
+    bool still = g->lesson.paused;
+    touchBox(9,7,w-18,73,15,INK,238);
+    touchButton(15,12,110,62,"Previous",LEFT);
+    touchButton(w-125,12,110,62,"Next",RIGHT);
+    drawText(-w/2,9,1,GOLD,name,w-264);
+    label(-w/2,45,0,CREAM,"%d / %d     Drag to turn",f+1,FORMS+1);
+    touchBox(9,335,w-18,140,15,INK,246);
+    const char *tip = moveTip(f);
+    drawText(-w/2,341,0,CREAM,tip,w-54);
+    // Scrubbing stops on an exact third of a combat tick. The unlit
+    // tail of the track lets the viewer follow the shot after release.
+    int left = 38, span = w-76;
+    float per = span*3.f/touchLessonEnd(g);
+    const Technique *t = forms+(f==FORMS ? SWEEP_OUT : f);
+    touchBox(left,380,span,9,4,0x334862,255);
+    touchBox(left,380,(int)(t->duration*per),9,4,0x69829b,255);
+    if (f==SUNSTRING) rect(left+per*(float)NOCKED,380,per*(float)STRING_POWER,9,GOLD,255);
+    if (f==GREAT_TOLL) rect(left+per*(float)NOTE_OPEN,380,per*(NOTE_CLOSE-NOTE_OPEN+1),9,0x5dbbff,255);
+    if (f!=FORMS) rect(left+per*t->contact,380,per*(t->through-t->contact+1),9,TEAL,255);
+    int mark = left+(int)roundf(renderLesson(g)*per);
+    touchBox(mark-10,371,20,27,8,INK,255);
+    touchBox(mark-8,373,16,23,7,still ? CREAM : GOLD,255);
+    touchCell(20,340,w-40,62,TOUCH_TRACE,18,0);
+    touchName("Move timeline");
+    int stride = (w-24)/4;
+    touchButton(15,405,stride-6,62,"Back",B);
+    touchButton(15+stride,405,stride-6,62,"Replay",A);
+    touchButton(15+stride*2,405,stride-6,62,g->lesson.slow ? "Normal speed" : "Slow motion",Y);
+    touchChoiceButton(15+stride*3,405,stride-6,62,still ? "Play" : "Pause",TOUCH_PLAYBACK,0,0);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,
+             "%s, move %d of %d. %s Drag the character to turn. Drag the timeline to pause.",
+             name,f+1,FORMS+1,tip);
+    appleDisplay.readingFrame = (DFPrompt){130,12,w-260,62};
+}

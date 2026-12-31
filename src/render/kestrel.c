@@ -8,12 +8,15 @@ static V plumePoint(int area, V root, float a, float r, float h) {
     return p;
 }
 
-void divePlume(int area, V root, float bearing, int age, bool crest) {
-    int after = age - DIVE_LAND;
+void divePlume(int area, V root, float bearing, RenderAge age, bool crest) {
+    RenderAge after = age - DIVE_LAND;
     if (after < 0 || after > 16)
         return;
     Color inner = crest ? 0xc2ffff : 0xffdf9c, tip = crest ? 0x4fbfe7 : 0xf77639;
     int count = crest ? 6 : 4;
+#if defined(__APPLE__)
+    dfFXImpact(root.x,root.y+.11f,root.z,crest ? .91f : .75f,tip,1-after/16.f);
+#endif
     for (int i = -1; i <= 1; i += 2) {
         for (int j = 0; j < count; j++) {
             float t = clamp((after + .79f - .61f * j) / (12.f + .34f * j), 0, 1);

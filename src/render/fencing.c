@@ -280,10 +280,15 @@ void carryWeapon(Pose *p, const Game *g) {
     p->age = forms[p->form].duration - g->attack;
 #if defined(__APPLE__)
     if (g->page == PLAY && g->attack) p->age -= appleDisplay.strikeBack;
+    if (g->page == MOVES && g->attack) p->age = renderLesson(g);
 #endif
     p->tension = p->form == SUNSTRING && g->attack
                      ? a->tension / (float)STRING_POWER * clamp((TAUT + 4 - p->age) / 3.f, 0, 1)
                      : 0;
+#if defined(__APPLE__)
+    if (g->page==MOVES && g->attack && p->form==SUNSTRING)
+        p->tension = clamp((p->age-NOCKED)/(float)STRING_POWER,0,1)*clamp((TAUT+4-p->age)/3.f,0,1);
+#endif
     p->weapon = g->attack ? g->attackId : g->p.weapon;
     p->brace = ease((float)g->fight.brace / BRACE_TICKS);
     p->guard = p->brace > 0;
