@@ -15,11 +15,17 @@ pair() {
     local -x REVIEW_DIR="$root"
     ./tools/ios/motion.sh "$@" 60
     ./tools/ios/motion.sh "$@" 120
-    python3 ./tools/ios/motion.py --continuous "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
+    local flags=(--continuous)
+    case "$1-$2" in
+        livingday-noon | snow-ice) flags+=(--footsteps) ;;
+    esac
+    python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
-# Stress a cold arrival before the three continuous, warmed runs.
+# Start with a cold arrival, then compare continuous stretches at both rates.
 REVIEW_WARMUP=0 pair trail goldroad 100 10
 pair trail goldroad 100 80
 pair weatherbook inTheRain 47 85
 pair hunt parry 61 59
 pair village kettle 0 48
+pair livingday noon 0 184
+pair snow ice 92 50

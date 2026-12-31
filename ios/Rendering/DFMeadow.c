@@ -1,4 +1,5 @@
 #include "DFMeadow.h"
+#include "DFTracks.h"
 #include "../../src/render/roads.h"
 #include "hillside.h"
 #include <stdlib.h>
@@ -246,6 +247,15 @@ void dfMeadow(const Game *g, int area, const Frustum *lens, int quality, float s
             if (area == g->p.area && fabsf(g->y)<.54f) {
                 float a = x-g->p.x, b = z-g->p.z;
                 float contact = fmaxf(0,1-2.1f*(a*a+b*b));
+                // The plant stays bent for a short time after a boot
+                // has passed. Use the same displaced stem in shadow maps.
+                if (a*a+b*b<16.f) {
+                    float dx,dz;
+                    float load = dfTreadPressure(x,z,&dx,&dz);
+                    if (load>contact) {
+                        a = dx; b = dz; contact = load;
+                    }
+                }
                 plant.pose.z = a*contact*.81f*plant.root.w;
                 plant.pose.w = b*contact*.81f*plant.root.w;
                 plant.root.w *= 1-.73f*contact;

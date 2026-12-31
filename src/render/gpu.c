@@ -4,6 +4,7 @@
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
 #include "DFMeadow.h"
+#include "DFTracks.h"
 #include "DFCloth.h"
 #include "DFCharts.h"
 #include "manners.h"
@@ -1619,6 +1620,9 @@ bool frame(Game *g) {
     }
 #endif
     weatherEffects(g, weather);
+#if defined(__APPLE__)
+    dfTracksDraw(g);
+#endif
     Uint64 built = SDL_GetPerformanceCounter();
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
     Viewport(0, 0, w, h);

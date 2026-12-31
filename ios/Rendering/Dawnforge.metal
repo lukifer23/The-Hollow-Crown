@@ -270,7 +270,7 @@ static inline float4 groundColor(float3 paint, float4 haze, Footprint area, floa
     float wet = saturate(u.mode.z);
     value *= 1.0-.18*wet;
     float3 variation = value * mix(float3(1.05,.97,.82),float3(.98,1.06,.68),turf);
-    float code = 1.;
+    float code = u.mode.w>=2 ? float(DFEarthSurface)/255. : 1.;
     if (u.mode.w >= 2 && wet > .01 && snow < .08) {
         // Gravel darkens as its pores fill. Only the low-lying parts of
         // exposed ground can then carry a glossy reflection.
@@ -746,6 +746,78 @@ static inline float3 waterLight(float3 base, float2 uv, float3 p, float3 view, f
     return surface;
 }
 
+// Screen rectangles come from a short list of real ground contacts.
+// Reconstruct the visible position from depth. Working in ground metres
+// lets a moving camera, slope or cutout change without sliding a print.
+struct ImprintOut {
+    float4 position [[position]];
+    float2 screen;
+    float4 point [[flat]], slope [[flat]], form [[flat]];
+};
+vertex ImprintOut impressionV(const device DFImpression *marks [[buffer(0)]],
+                              uint corner [[vertex_id]],uint i [[instance_id]]) {
+    DFImpression m = marks[i];
+    float2 cornerXY = float2(corner&1,(corner>>1)&1)*2.-1.;
+    float2 ndc = m.frame.xy + cornerXY*m.frame.zw;
+    return {float4(ndc,0,1),ndc*.5+.5,m.point,m.slope,m.form};
+}
+static inline float treadShape(float2 q) {
+    // A wider toe, a narrow arch and a separate rounded heel.
+    float2 toe = (q-float2(.005,.059))*float2(1, .72);
+    float sole = length(toe)-.079;
+    float2 heel = abs(q-float2(0,-.098))-float2(.039,.025);
+    float base = length(max(heel,0.))+min(max(heel.x,heel.y),0.)-.028;
+    return min(sole,base);
+}
+fragment half4 impressionF(ImprintOut in [[stage_in]], constant DFLighting &s [[buffer(1)]],
+                           texture2d<float> scene [[texture(0)]], depth2d<float> depth [[texture(1)]]) {
+    float2 size = float2(depth.get_width(),depth.get_height());
+    float2 uv = (floor(in.screen*size)+.5)/size;
+    float z = cameraDepth(depth.sample(depthPoint,uv,level(0)),s);
+    float3 delta = s.eye.xyz-in.point.xyz+viewRay(uv,s)*z;
+    float height = abs(delta.y-dot(delta.xz,in.slope.zw));
+    float visibility = 1.-smoothstep(.018,.076,height);
+    if (visibility<=0) discard_fragment();
+    float2 q = float2(dot(delta.xz,float2(in.slope.y,-in.slope.x)),dot(delta.xz,in.slope.xy));
+    float px = max(.0016,z*length(s.up.xyz)*2.52/size.y);
+    float4 ground = scene.sample(depthPoint,uv,level(0));
+    int tag = int(ground.a*255.+.5);
+    float gain = visibility*in.point.w;
+    float day = .52+.48*s.ambience.x;
+    if (int(in.form.x)==DFWetStep) {
+        if (tag!=DFWetRoad && tag!=DFWaterSurface) discard_fragment();
+        // Two crests behind a splash. The leading lip catches the sky.
+        float t = in.form.y;
+        float radius = length(q);
+        float wave = radius-(in.form.w-.054);
+        float band = .012+.012*t+px;
+        float edge = 1.-smoothstep(.0,band,abs(wave));
+        float echo = 1.-smoothstep(.0,band,abs(wave+.092));
+        float arc = saturate(.71+.38*sin(atan2(q.y,q.x)*3.4+t*2.17));
+        float bright = smoothstep(-band*.38,band*.24,wave);
+        float3 sky = mix(float3(.113,.194,.237),float3(.804,.901,1.),bright);
+        return half4(half3(sky*day),half(gain*arc*(.814*edge+.34*echo)*(1.-t)*saturate(t*14.)));
+    }
+    if (tag!=DFEarthSurface) discard_fragment();
+    q.x *= in.form.z;
+    float d = treadShape(q);
+    float fill = 1.-smoothstep(-px,px,d);
+    float rim = 1.-smoothstep(px,.014+px,abs(d-.006));
+    float toes = q.y-.46*abs(q.x);
+    float grip = .5+.5*cos(toes*137.);
+    float relief = smoothstep(.28,.8,grip)*(1.-smoothstep(.004,.017,px));
+    float light = smoothstep(-.013,.009,d-treadShape(q+float2(.008,.009)));
+    float3 snow = mix(float3(.316,.436,.645),float3(.494,.638,.833),relief);
+    snow = mix(snow,mix(float3(.322,.475,.646),float3(1.,.995,.932),light),rim);
+    // The snow pass has exposed ochre tracks. Use the visible paint
+    // under every tread so a mark can cross the edge of a snow bank.
+    float powder = smoothstep(-.115,.046,ground.b-ground.r);
+    float3 gravel = ground.rgb*mix(.57,.723,relief)+.041*light*rim;
+    float3 color = mix(gravel,snow*day,powder);
+    float alpha = max((.34+.46*powder)*rim,.648*fill);
+    return half4(half3(color),half(gain*alpha));
+}
+
 // Particle coverage is resolved by the fixed-function blend unit
 // over the lit scene. Keep the depth test soft at a plume's intersection
 // with a chimney, roof, hand or branch.
@@ -796,6 +868,12 @@ fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[b
         float ring = length(float2(p.x,(p.y+.38)*3));
         float ripple = 1.-smoothstep(.04,.21,abs(ring-.21-.66*phase));
         mask = max(ripple,spray);
+    } else if (kind==DFGrain || kind==DFClod || kind==DFFlake) {
+        float facet = max(abs(p.x)+.32*abs(p.y),abs(p.y)+.27*abs(p.x));
+        if (kind==DFClod) facet = abs(p.x+.31*p.y*p.y)+.83*abs(p.y);
+        mask = 1.-smoothstep(.45,.96,facet);
+        tint *= half(.94+.22*p.x-.23*p.y);
+        if (kind==DFFlake) mask = .76*mask+.24*saturate(1.-r2);
     } else if (kind == DFDust) {
         float3 at = s.eye.xyz+viewRay(in.screen,s)*z;
         float3 q = lightPosition(at,s.shadow[int(phase)]);
@@ -1168,7 +1246,8 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             float3 air = mix(float3(.217,.242,.38),float3(.739,.796,.841),s.ambience.x);
             graded = mix(graded,air,.43*veil);
         }
-        color = mix(color,half3(graded),half(visibility)*source.a);
+        half opacity = abs(material-float(DFEarthSurface))<.45 ? 1.h : source.a;
+        color = mix(color,half3(graded),half(visibility)*opacity);
     }
     return half4(color,1.0h);
 }

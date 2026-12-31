@@ -9,13 +9,13 @@ typedef float4 DFLightVector;
 typedef simd_float4 DFLightVector;
 #endif
 
-enum { DFLightLimit = 6, DFEffectCapacity = 384, DFWeatherCapacity = 768, DFShadowLevels = 2 };
+enum { DFLightLimit = 6, DFEffectCapacity = 384, DFWeatherCapacity = 768, DFPrintCapacity = 48, DFShadowLevels = 2 };
 typedef struct {
     DFLightVector x, y, z;  // orthographic light basis, snapped in the XY plane
     DFLightVector scale;    // map width, reciprocal width, radius, metres per texel
     DFLightVector motion;   // time and wind for shared motion, z depth range, w oblique projection cosine
 } DFShadowView;
-enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact, DFRain, DFSnow, DFSplash, DFDust };
+enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact, DFRain, DFSnow, DFSplash, DFDust, DFGrain, DFClod, DFFlake };
 typedef struct {
     DFLightVector center; // xyz centre in metres, w inverse squared range
     DFLightVector tint;   // rgb radiance, w camera depth
@@ -26,6 +26,13 @@ typedef struct {
     DFLightVector shape; // positive view depth, radius, animation phase, kind
     DFLightVector axis;  // oriented local axes
 } DFParticle;
+
+typedef struct {
+    DFLightVector frame;   // projected screen bounds, like DFParticle
+    DFLightVector point;   // ground position and strength
+    DFLightVector slope;   // facing sine, cosine and ground gradient
+    DFLightVector form;    // material, phase, left or right, radius
+} DFImpression;
 
 // An instanced plant occupies 48 bytes. Rotate, scale and bend around a
 // world-space anchor. Both visible and shadow shaders read this stream.

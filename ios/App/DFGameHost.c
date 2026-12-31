@@ -7,6 +7,7 @@
 #include "DFInput.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
+#include "DFTracks.h"
 #include "glapple.h"
 #include <mach/mach.h>
 #include "DFAudio.h"
@@ -352,6 +353,7 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
     }
     dfInputInit();
     dfMotionReset();
+    dfTracksReset();
     fastFrames = previewFrames = 0;
     dfNavCancel();
     appleDisplay.touch = true;
@@ -486,6 +488,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
         if (appleDisplay.touch) dfNavApply(&g, &c);
         visitInput(&g, c);
         step(&g, c);
+        dfTracksStep(&g);
         dfNavAfterStep(&g);
         if (!fittingRoom(&g) || g.pen.open) {
             previewFrames = 0;

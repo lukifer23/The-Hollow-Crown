@@ -255,3 +255,13 @@ These frames use High at 2034 × 1398 before scaling for the gallery.
 | Scout at 16:00 | Scout at 23:00 |
 |---|---|
 | [![Afternoon](metal-glass.jpg)](metal-glass.jpg) | [![Night](metal-late.jpg)](metal-late.jpg) |
+
+## Footsteps
+
+Frames from the lossless Metal motion recordings at 1080 × 742.
+In Brindlewick the heel throws up drops and a pair of rings. In the
+snow behind Izzy, the surface keeps the tread of each boot.
+
+| Run through the rain | Snow at the weather station |
+|---|---|
+| [![Rain splash](metal-splashes.jpg)](metal-splashes.jpg) | [![Boot prints](metal-bootprints.jpg)](metal-bootprints.jpg) |

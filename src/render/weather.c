@@ -287,7 +287,12 @@ void weatherEffects(const Game *g, Weather w) {
         flecks(g, clamp((w.wind - .3f) * 2.2f, 0, 1));
     if (w.rain > .03f)
         puddles(g, w.rain);
-    footprints(g);
+#if defined(__APPLE__)
+    // On the detailed presets the marks are clipped to the actual depth
+    // of the ground after the scene has been drawn.
+    if (appleDisplay.quality<2)
+#endif
+        footprints(g);
 #if defined(__APPLE__)
     if (appleDisplay.quality >= 2 && outside(g->p.area)) return;
 #endif

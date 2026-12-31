@@ -2,12 +2,13 @@
 
 // The ink vertex stream packs a corner radius and a logical half-height.
 enum { DFShapeUnit = 1024 };
+enum { DFBootPrint, DFWetStep, DFGravel, DFGrassStep, DFPowder };
 
 // RGB in the opaque scene holds the game's own paint. The last byte
 // identifies the surface. Codes 249..255 already carry lit panes,
 // foliage bend weights, snow and plain geometry respectively.
 enum {
-    DFTapestry = 223, DFGlaze = 224, DFLeadedGlass = 225,
+    DFEarthSurface = 222, DFTapestry = 223, DFGlaze = 224, DFLeadedGlass = 225,
     DFWetRoad = 226,
     DFCloth = 227, DFHide = 228, DFHair = 229,
     DFSteel = 230, DFBrass = 231, DFJewel = 232,

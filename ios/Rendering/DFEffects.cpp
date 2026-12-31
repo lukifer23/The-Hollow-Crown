@@ -33,6 +33,7 @@ struct Frame {
 
 Frame<Source,192> sources;
 Frame<Light,192> lights;
+Frame<DFStepSource,DFPrintCapacity> steps;
 DFEffectBatch batch;
 unsigned capacity;
 struct Shower {
@@ -141,6 +142,74 @@ uint32_t weatherSeed(int x, int z, int layer) {
     a = (a ^ (a>>13))*1274126177u;
     return a ^ (a>>16);
 }
+// Project a small screen rectangle at a mark's world position. Depth
+// clips it around a blocking leg, the terrain and the edge of a bridge.
+void impression(const DFStepSource &step,float phase,float radius) {
+    P center = {step.x,step.y,step.z};
+    P view = center-camera.eye;
+    float z = simd_dot(view,camera.ahead);
+    if (z<=.16f || z>=16.4f || step.strength<.01f) return;
+    P q = view/z-camera.forward;
+    float x=simd_dot(q,camera.x), y=simd_dot(q,camera.y);
+    float pad = radius*1.29f/std::max(.18f,z-radius);
+    float w=pad*camera.scaleX, h=pad*camera.scaleY;
+    if (fabsf(x)>1+w || fabsf(y)>1+h) return;
+    batch.impressions[batch.prints++] = {
+        {x,y,w,h},simd_make_float4(center,step.strength),
+        {sinf(step.yaw),cosf(step.yaw),step.gx,step.gz},
+        {float(step.material),phase,(step.seed&1) ? 1.f : -1.f,radius}
+    };
+}
+
+// Scatter only when the supporting foot changes or a jump lands. Compute
+// each trajectory in metres and use the local grade for its landing.
+void tread(const DFStepSource &step,const DFLighting &frame) {
+    if (step.material==DFBootPrint) {
+        impression(step,0,.247f);
+        return;
+    }
+    float t=step.age, energy=step.strength;
+    bool wet = step.material==DFWetStep, snow = step.material==DFPowder;
+    bool grass = step.material==DFGrassStep;
+    if (wet && t<.46f) {
+        float f=t/.46f;
+        impression(step,f,.103f+.348f*f);
+    }
+    if (t>=.43f) return;
+    P back={-sinf(step.heading),0,-cosf(step.heading)};
+    P start={step.x,step.y+.034f,step.z};
+    float day=.63f+.37f*frame.ambience.x;
+    P tint = wet ? P{.71f,.89f,1} : snow ? P{.95f,.986f,1} :
+             grass ? P{.588f,.731f,.249f} : P{.843f,.617f,.377f};
+    tint *= day;
+    int n = (camera.quality>2 ? 13 : 8) + (grass ? -3 : snow ? 4 : 0);
+    for (int i=0;i<n;i++) {
+        uint32_t rand = weatherSeed(int(step.seed),i,9);
+        float u=(rand&1023)/1023.f, side=((rand>>10)&1023)/1023.f, v=(rand>>20)/4095.f;
+        float age = t-v*.058f;
+        float speed = (.59f+u*1.19f+energy*.28f)*(grass?.77f:1.f);
+        if (age<0 || 4.905f*age>=speed) continue;
+        float high = age*(speed-4.905f*age);
+        float yaw = side*6.2831853f;
+        P d = (back*(.22f+.68f*v)+P{sinf(yaw),0,cosf(yaw)}*(.414f+.612f*u))*age;
+        d.y = high+step.gx*d.x+step.gz*d.z;
+        float scale = (.013f+.018f*v)*(snow?1.09f:grass?.688f:.86f);
+        float alpha = (.274f+.621f*energy)*unit(high*31.f);
+        sprite(start+d,scale,tint*(.82f+.25f*v),alpha,grass ? DFClod : snow ? DFFlake : DFGrain,
+               age,grass?2.25f:wet?1.514f:1.f,yaw+age*(7.f+v*13.f));
+    }
+    if (grass || wet) return;
+    for (int i=0;i<2;i++) {
+        float age = t*(i ? 2.85f : 2.38f);
+        if (age>=1.f) continue;
+        float a = (step.seed&1 ? 1.f : -1.f)*(i ? 1.f : -1.f);
+        P d = (back*(.14f+age*.18f) + P{back.z,0,-back.x}*(a*.094f))*age;
+        d.y = .014f+age*.133f+step.gx*d.x+step.gz*d.z;
+        float opacity = unit(age*7.f)*(1-age)*energy*(snow?.47f:.325f);
+        sprite(start+d,.056f+age*.264f,tint,opacity,DFSmoke,age+a,1.22f,age*a);
+    }
+}
+
 // Motes drift in room coordinates, never in the observer's screen or
 // the moving pool of sunlight. Fade them against each actual aperture.
 // The particle fragment checks the window depth for indoor occluders.
@@ -287,9 +356,10 @@ void gather(DFLighting &frame) {
 } // namespace
 
 void dfFXClear(void) {
-    sources.count = lights.count = batch.count = batch.precipitation = 0;
+    sources.count = lights.count = steps.count = batch.count = batch.precipitation = 0;
     shower = {};
 }
+void dfFXFoot(DFStepSource step) { steps.append(step); }
 void dfFXWeather(int area, int fishing, DFRainFloor floorHeight) {
     shower = {area,fishing != 0,floorHeight};
 }
@@ -328,10 +398,15 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame) {
         case DFFire: flame(e,frame); break;
         case DFHalo: sprite(e.center,e.size,e.tint,e.t,DFHalo); break;
         case DFImpact: impact(e); break;
+        case DFGrain: case DFClod: case DFFlake:
         case DFDust: case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
         }
     }
     motes(frame);
+    batch.prints = 0;
+    unsigned before = batch.count;
+    for (unsigned i=0; i<steps.count; ++i) tread(steps.data[i],frame);
+    batch.scuffs = batch.count-before;
     unsigned start = batch.count;
     capacity = start+DFWeatherCapacity;
     precipitation(frame);

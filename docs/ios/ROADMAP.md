@@ -24,6 +24,7 @@ Keep all code, validation and release notes on `ios/duo`.
    The cottage and the Copper Kettle use their real window geometry,
    clock and weather for indoor lighting. Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.
+   Keep the wet and snowy walks to test boot contact and plant movement.
    Pause, settings, notice boards and charts now adapt to the safe width.
    The higher-density chart and fitting room use compressed Metal textures.
    Character creation and the five book tabs have 44-point touch checks.

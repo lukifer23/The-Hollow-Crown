@@ -661,3 +661,19 @@ correctness test, independent of the time it takes the phone to draw them.
   before the app was cold-launched. There were no recorded queue errors
   or gaps longer than the queue. The generic device Release build passed
   after the final furniture and fire changes.
+
+## 2026-12-31 · Ground contacts
+
+* The preceding room build passed 176 routes, 7,062,930 ticks, 16,410
+  checkpoints and the strict audit on High at 832 × 572. The 129,855
+  screens had 819,318 targets and 415,655 action probes. The advisory
+  counts stayed at 1,482 inputs, 45 timed screens and ten releases.
+* With the contact effects enabled, the seven 60/120 Hz pairs matched
+  on all 916 shared ticks under Metal validation. The run compared
+  pixels, player and camera positions, terrain uploads, plants, shadow
+  triangles and counts for the new ground effects. None of the 2,748
+  frames repeated its immediate neighbor. The host tests passed.
+* A separate 267-tick clip at the weather station matched at both
+  rates but included a sudden camera contraction by the forecaster.
+  The weathered road, snow, gravel and return after a thaw were
+  checked in stills from the same routes.

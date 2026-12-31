@@ -6,6 +6,11 @@
 extern "C" {
 #endif
 void dfFXClear(void);
+typedef struct {
+    float x,y,z,yaw,gx,gz,heading,age,strength;
+    unsigned material,seed;
+} DFStepSource;
+void dfFXFoot(DFStepSource step);
 typedef float (*DFRainFloor)(int area, float x, float z);
 void dfFXWeather(int area, int fishing, DFRainFloor floorHeight);
 void dfFXSmoke(float x, float y, float z, float size, float time, unsigned color);
@@ -19,7 +24,8 @@ void dfMetalDrawEffects(void);
 #include "DFLighting.h"
 struct DFEffectBatch {
     DFParticle sprites[DFEffectCapacity+DFWeatherCapacity];
-    unsigned count, precipitation;
+    DFImpression impressions[DFPrintCapacity];
+    unsigned count, precipitation, prints, scuffs;
 };
 const DFEffectBatch &dfFXPrepare(DFLighting &lighting);
 #endif

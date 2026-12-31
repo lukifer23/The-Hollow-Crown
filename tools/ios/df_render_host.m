@@ -8,6 +8,7 @@
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
+#include "DFTracks.h"
 #include "DFInput.h"
 #include "DFTouchInput.h"
 #include <limits.h>
@@ -603,6 +604,12 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     }
     DFMetalMetrics m = dfMetalMetrics();
     bool rich = appleDisplay.quality >= 2;
+    if (m.impressions>DFPrintCapacity || m.scuffs>DFEffectCapacity || m.scuffs+m.precipitation>m.particles ||
+        ((!rich || (g->page!=PLAY && g->page!=ANGLING)) && (m.impressions || m.scuffs))) {
+        fprintf(stderr,"Unexpected ground effects at %s tick %d, cap %d, %u marks, %u particles\n",
+                name,tick,appleDisplay.quality,m.impressions,m.scuffs);
+        return false;
+    }
     if (m.precipitation > DFWeatherCapacity || m.precipitation > m.particles ||
         (!rich && (m.plants || m.skyTextures || m.skyDraws || m.precipitation)) ||
         (m.precipitation && g->page != PLAY && g->page != ANGLING)) {
@@ -622,6 +629,8 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             m.triangles,m.draws,m.uploadBytes,m.residentDraws,m.passes,
             m.shadowSize,m.shadowTriangles,m.shadowDraws,m.localLights,m.particles,
             m.plants,m.plantDraws,m.precipitation,tested,holds,appleDisplay.count);
+    if (m.impressions || m.scuffs)
+        fprintf(report,"G\t%u\t%u\n",m.impressions,m.scuffs);
     if (save) {
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
@@ -702,7 +711,7 @@ static bool beginMotion(FILE *index) {
     for (int k=0; k<2; ++k)
         motion.picture[k] = malloc((size_t)width*height*4);
     if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
-    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles\n");
+    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs\n");
     return true;
 }
 
@@ -731,11 +740,11 @@ static bool captureMotion(Game *g, int tick) {
                 sum += d;
             }
         }
-        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u\n",
+        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u,%u,%u\n",
                 motion.written,tick,phase,view.page,view.p.area,(double)renderPose(&view),view.p.x,view.p.z,
                 eye.x,eye.y,eye.z,yaw,pitch,m.triangles,m.plants,m.precipitation,m.gpuMs,pixelsChanged,sum/(3.*size),
                 stats.movingTris,stats.townTris,stats.closeTris,stats.horizonTris,stats.actors,m.particles,
-                stats.stillBytes,stats.cellLoads,m.shadowTriangles);
+                stats.stillBytes,stats.cellLoads,m.shadowTriangles,m.impressions,m.scuffs);
         motion.written++;
     }
     return true;
@@ -759,6 +768,7 @@ static bool endMotion(void) {
 
 static int replay(const char *route, FILE *commands, FILE *index) {
     if (!beginMotion(index)) return 2;
+    dfTracksReset();
     Marker mark;
     int pending = nextMarker(index,&mark);
     int tick = 0, milestones = 0, lastDraw = -1;
@@ -794,6 +804,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
         if (clip) dfMotionBeforeStep(g);
         step(g,c);
+        dfTracksStep(g);
         if (g->save) finishSave(g);
         tick++;
         if (clip && !captureMotion(g,tick)) return 3;

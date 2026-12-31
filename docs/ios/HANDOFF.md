@@ -61,6 +61,10 @@ Supplies now uses tap and scroll. Try a quick item and check Gear on
 returning to the world. At a market, selecting a different row clears
 the last receipt. Confirm the price with Buy one or Sell one.
 
+Run through Brindlewick in rain. The rings and drops follow the feet.
+On the White Spine, walk toward the rope maker and watch the trail change
+as it crosses the road. See the [footsteps](gallery/README.md#footsteps).
+
 Look at the windows in Hillside cottage and the Copper Kettle. On
 High and Ultra, furnishings cast shadows across shafts of sunlight.
 Try a morning visit and an evening visit. The [indoor captures](gallery/README.md#through-the-mill-windows)

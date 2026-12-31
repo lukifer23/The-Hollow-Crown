@@ -37,7 +37,7 @@ typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
     unsigned localLights, particles, shadowLevels, plants, plantDraws, precipitation;
-    unsigned skyDraws, skyTextures;
+    unsigned skyDraws, skyTextures, impressions, scuffs;
     double gpuMs, displaySeconds, displayDelayMs;
     int presented, gpuFrame, displayFrame;
 } DFMetalMetrics;

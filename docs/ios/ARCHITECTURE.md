@@ -441,3 +441,21 @@ The window projection and beam sampling add no work to the field shader.
 linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
+
+## Boots, snow and wet paths
+
+`DFTracks.c` observes the same footfall phase as the walking cue. It
+records at most 12 recent contacts from the fixed simulation, including
+a two-foot landing. Extra display frames only sample the resulting
+arcs. A short pressure curve lets grass move back after a step. Snow
+marks keep the original 36-entry history. A depth projection rejects
+surfaces above and below each print and reads the visible terrain to
+choose the tint. A mark crossing onto gravel picks up the color of the
+stones. Bare terrain after a thaw loses the snowy tracks.
+
+High and Ultra project the visible impressions and splash rings in
+one draw. Wet crests are limited to wet road and water materials. Each
+step record has its own seed so the effects cannot change gameplay
+randomness. The other presets use the original snow geometry. The
+host and replay recorder both advance contacts after each simulation
+tick and clear them when the traveler changes, travels or leaves play.
