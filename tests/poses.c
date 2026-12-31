@@ -777,7 +777,7 @@ static void aLetterForQuill(void) {
         assert(!speakingFrom(&t, (V){desk->x, 0, desk->z}));
     }
     assert(hailed);
-    strcpy(t.msg, "Forty-one of these I stamped. I thought HE read them.");
+    strcpy(t.msg, "Forty-one of these I stamped. I thought he read them.");
     t.speaking = 47;
     Pose worried = {0}, relieved = {0};
     assert(quillTroubled(&t));

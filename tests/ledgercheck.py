@@ -65,7 +65,7 @@ def regressions(report):
     source = report["tables"]
     for broken, why in ((readings[:-1], "Missing story reading"),
                         (readings + readings[:1], "Stale or repeated story"),
-                        ([readings[0].split("\t")[0] + "\tWrong\tkeep\ta\tb"] +
+                        ([readings[0].split("\t")[0] + "\tWrong\tkeep\ta\tb\tkept\tc"] +
                          readings[1:], "Stale or repeated story")):
         rejects(why, ledger.read_stories, source, report["chapters"], broken)
     overlap = [dict(source["jobs"][0], name=source["stories"][0]["name"].upper()), *source["jobs"][1:]]
@@ -73,7 +73,7 @@ def regressions(report):
     for s, record in zip(source["stories"], records, strict=True):
         decision = record["review"]
         assert decision["owner"] == s["pass"] and decision["status"] == "read"
-        assert decision["decision"] in ("keep", "revise") and decision["finding"] and decision["revisit"]
+        assert decision["decision"] in ("keep", "revise") and decision["finding"] and decision["revisit"] and decision["heard"]
         assert record["first_finish"]
     work = {j["method"]: j for j in source["jobs"] if int(j["kind"]) == 4}
     for name, weapon, marks in (("den", 1, 3), ("patrol", 1, 3), ("sketch", 0, 3),

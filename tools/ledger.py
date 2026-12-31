@@ -656,14 +656,15 @@ def read_stories(book, chapters, lines):
     by_id = {}
     known = {s["id"]: s for s in book["stories"]}
     for line in lines:
-        key, title, decision, why, revisit = line.split("\t")
+        key, title, decision, why, revisit, voice, heard = line.split("\t")
         require(key in known and key not in by_id and known[key]["name"] == title,
                 "Stale or repeated story", key, title)
         owner = known[key]["pass"]
         require(owner in ("III.c", "IV.d") and decision in ("keep", "revise") and
-                why.strip() and revisit.strip(), "Missing story decision", key)
+                why.strip() and revisit.strip() and voice in ("kept", "changed") and heard.strip(),
+                "Missing story decision", key)
         by_id[key] = dict(owner=owner, status="read", decision=decision, finding=why,
-                          revisit=revisit)
+                          revisit=revisit, voice=voice, heard=heard)
     require(len(by_id) == len(known), "Missing story reading", sorted(set(known) - set(by_id)))
     for story, record in zip(book["stories"], chapters["records"], strict=True):
         record["review"] = by_id[story["id"]]

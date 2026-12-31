@@ -187,7 +187,7 @@ const char *windVisit(Game *g, int site) {
             t->hello |= 1;
             g->sound = GUEST_CALL;
             if (!(p->winds & EVERY_HOOK))
-                return "Wipe your feet, dear, if you've got any. I'm Flannel. It's the Airing Cupboard. All the weather goes through here, and there's not a LABEL on it.";
+                return "Wipe your feet, dear, if you've got any. This is the Airing Cupboard. All the weather goes through here, and there's not a label on any of it.";
         }
         if ((p->winds & EVERY_HOOK) != EVERY_HOOK)
             return windLabels(p) < WIND_LABELS ? "Some of the labels are still out there, dear. Hang what you've got. It's warm in here, and nothing's going anywhere."

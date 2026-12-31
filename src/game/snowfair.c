@@ -478,14 +478,14 @@ static const char *bobbin(Game *g) {
 }
 static const char *quoits(Game *g) {
     static const char *const words[] = {"Quoits! That's me, and that's the game, and I've never found out which came first.",
-                                        "Left and right to aim. The arrow goes in and out by itself. Press A when it's on a peg. That's all I know, and I've been here forty years.",
+                                        "Left and right to aim. The arrow goes in and out by itself. Press A when it's on a peg. That's all there is to know. I've checked.",
                                         "The goat's not a peg. People think she's a peg."};
     g->sound = CHIME;
     return REMARK(g->fair.line.quoits, words);
 }
 static const char *bodge(Game *g) {
     static const char *const words[] = {"I'm Bodge. I built this myself! You hit the pad, the puck goes up, and the bell goes DING. In that order, mostly.",
-                                        "You don't have to be strong. You have to be on time. When the marker's right at the top, hit it. My gran does it with a spoon.",
+                                        "You don't have to be strong. You have to be on time. When the marker's right at the top, hit it. I know somebody who does it with a spoon.",
                                         "That's a bandage, yes. It's a very big hammer, and I've got a very average thumb."};
     g->sound = CHIME;
     return REMARK(g->fair.line.bodge, words);

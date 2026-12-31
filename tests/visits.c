@@ -152,7 +152,7 @@ static void emberDoors(void) {
     assert((g.p.visits & TOAST_GOLDEN) && g.p.gold == gold + 20);
     leaveBy(TOAST_WORKS);
     comeIn(CHIMNEY_HATS, "hatDoor", "chimneyHats");
-    at(PURL, "END of my wool", "purl");
+    at(PURL, "end of my wool", "purl");
     at(WOOL_STOP + 2, "There's only tea", NULL);
     at(WOOL_STOP, "tall clock", NULL);
     at(WOOL_STOP + 1, "ten past wool", NULL);
@@ -163,7 +163,7 @@ static void emberDoors(void) {
     at(VISIT_AGAIN + 1, "down to your knees", NULL);
     leaveBy(CHIMNEY_HATS);
     comeIn(BUBBLE_HOUSE, "bubbleDoor", "bubbleHouse");
-    at(SUDS, "Pop all seven", "suds");
+    at(SUDS, "Walk into all seven", "suds");
     does(VISIT_AGAIN + 2);
     popAll("bubbles");
     assert(g.page == TALK && strstr(g.msg, "soapy salute") && (g.p.visits & BUBBLES_DONE));
@@ -220,7 +220,7 @@ static void visitWorker(int trade) {
     int before = g.p.gold;
     if (trade == QUIET_TRADE) {
         assert(!shopWork(&g.p, trade));
-        localWord(site, "ONE EYE", NULL);
+        localWord(site, "opens an eye", NULL);
         tuckIn();
     } else if (trade == BAKERY_TRADE) {
         assert(!shopWork(&g.p, trade));
@@ -442,7 +442,7 @@ static void hushDoors(void) {
     at(VISIT_AGAIN + 3, "without a sound", NULL);
     leaveBy(QUIET_KITCHEN);
     comeIn(NEWT_NURSERY, "newtDoor", "newtNursery");
-    at(LULL, "ONE EYE", NULL);
+    at(LULL, "opens an eye", NULL);
     tuckIn();
     leaveBy(NEWT_NURSERY);
     comeIn(BOOK_HOUSE, "bookDoor", "whisperLibrary");

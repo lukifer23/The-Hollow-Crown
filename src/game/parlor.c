@@ -112,7 +112,7 @@ static const char *tumble(Game *g) {
     g->sound = CHIME;
     if (has(g, SOCKS_PAIRED))
         return "Three whole pairs! I've written to tell my sister. Want another go? Spin the wheel. It'll muddle them up for you. It loves that.";
-    return "I'm Tumble. The river turns the wheel, and the wheel washes the socks. All the village's! Look in TWO drums at a time, and find me the pairs.";
+    return "WHAT? Oh, hello! It's the wheel! It washes all the village's socks! Look in two drums at a time and find me the pairs! WHAT?";
 }
 static const char *drum(Game *g, int k) {
     static const char *const sock[DRUMS / 2] = {"A stripy one", "A spotty one", "A starry one"};
@@ -167,7 +167,7 @@ static const char *crumb(Game *g) {
     g->sound = CHIME;
     if (has(g, BITER_FOUND))
         return "It was the moth! She only wanted the light bit in the middle. I bake her one with no edges now. Wick still tests all the others.";
-    return "I'm Crumb. Wick tests my mooncakes. One bite each. He has a big round bite. But today, ONE of the bites isn't his! Go along and look. Which is it?";
+    return "Wick tests my mooncakes. One bite each, big and round. I don't like to say anything, but one of those bites isn't his. Go along and look. Which is it?";
 }
 static const char *mooncake(Game *g, int k) {
     static const char *const his[CAKES] = {"A big round bite, with a gap in it. That's where Wick's wobbly tooth is. This one's been tested.",
@@ -214,7 +214,7 @@ static const char *fret(Game *g) {
     g->sound = CHIME;
     if (has(g, PEG_FOUND))
         return "She's in tune at last! These lutes haven't got any strings. The wood just remembers. It remembers you now. Listen. That's your walk.";
-    return "I'm Fret. I've dropped a peg, and I can't find it. The lutes can! Walk about. When you're cold they hum LOW, and when you're warm they hum HIGH.";
+    return "Don't move! No, do move. I've dropped a peg, and the lutes know where it is. They hum low when you're cold and high when you're warm. Please hurry.";
 }
 static const char *bigLute(Game *g) {
     static const char *const words[] = {"You stroke the big lute. It plays the last thing anybody hummed in here. It was Fret, looking for a peg. Fret has hidden it again, for you.",
@@ -270,7 +270,7 @@ static const char *galosh(Game *g) {
     g->sound = CHIME;
     if (has(g, COATS_DYED) && g->call.step == 0 && !g->call.filed)
         return "Look at them go! They've been standing in puddles all day, on purpose. You can make three more, if you like. I've endless frogs.";
-    snprintf(line, sizeof line, "I'm Galosh. I've red, yellow and blue, and nobody ever wants red, yellow or blue. %s Dip the coat in TWO.", who[g->call.step % 3]);
+    snprintf(line, sizeof line, "Red, yellow, blue. That's all they sent me. Does anybody ever want red, yellow or blue? No. %s So it has to be dipped in two.", who[g->call.step % 3]);
     return line;
 }
 static const char *vat(Game *g, int k) {
@@ -338,7 +338,7 @@ static const char *vellum(Game *g) {
     g->sound = CHIME;
     if (has(g, STORY_BOUND))
         return bookLine(line, sizeof line, ownBook(&g->p), "Yours is my favorite. ", " I cried.");
-    return "I'm Vellum. I've bound a thousand books, and I've never had one by YOU. Choose WHO, choose WHERE, choose THE END, and bring them to the press.";
+    return "A thousand books on these shelves, and not one of them yours. That won't do. Choose who, choose where, choose the end, and bring them to the press.";
 }
 static const char *shelf(Game *g, int k) {
     static const char *const *const parts[BOOK_PARTS] = {storyWho, storyWhere, storyEnd};
@@ -492,7 +492,7 @@ static const char *titter(Game *g) {
         return "You've heard all eight! I've lived here for years, and I STILL don't know who's behind it. I put a biscuit under it at bedtime. It's always gone.";
     if (g->call.step)
         return "Hee hee! There are eight. I've counted. Knock again! I'm not telling you which one's best, because it's the cow.";
-    return "I'm Titter. That door was here when I moved in. It doesn't go anywhere. But if you knock on it, it knocks BACK. Go on. Ask it who's there!";
+    return "That door was here before me. It doesn't go anywhere. I knocked on it once, to be polite, and it knocked back. Go on. Ask it who's there.";
 }
 static const char *jokeChair(Game *g) {
     static const char *const words[] = {"You sit down on the big soft chair. PFFFFT. It wasn't you. It was the cushion. Titter falls off the stool.",

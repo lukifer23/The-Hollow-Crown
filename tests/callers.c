@@ -127,7 +127,7 @@ void saltDoorsWalk(void) {
     leaveBy(RIGHT_SHELL);
     // Four o'clock. In here.
     comeIn(DRY_ROOM, "dryDoor", "dryRoom");
-    at(-2.6f, .3f, EBB, "The tide comes in at four", "ebb");
+    at(-2.6f, .3f, EBB, "the tide comes in at four", "ebb");
     at(0, 1.9f, TIDE_LIFT + 2, "without a cushion", NULL);
     at(2.6f, .9f, TIDE_LIFT + 1, "slides off", NULL);
     go(.6f, 1);

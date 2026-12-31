@@ -670,7 +670,7 @@
             "ORRIN_TALLY"
           ],
           "ask": "Orrin thinks an old stamp can do it.",
-          "reply": "A stamp only knows one word. But it copied YOUR three knocks. So something in there is still listening. Keep the receipt.",
+          "reply": "A stamp only knows one word. But it copied your three knocks. So something in there is still listening. Keep the receipt.",
           "again": "You're right, a pipe can do that much. I'd give a great deal to hear it change its mind.",
           "later": {
             "when": "DAWN_HOME",
@@ -1102,7 +1102,7 @@
           "when": "KNOWS_EMBER",
           "after": [],
           "ask": "Did you know about the warm crack?",
-          "reply": "So THAT'S where my washing dries so fast! I hung a scarf by that rock all winter. I thought it was just a very nice rock.",
+          "reply": "So that's where my washing dries so fast! I hung a scarf by that rock all winter. I thought it was just a very nice rock.",
           "again": "It is a very nice rock. It's got a town in it. That's a bonus."
         },
         {
@@ -1991,7 +1991,7 @@
           "when": "HEDGE_SAT",
           "after": [],
           "ask": "Old Hedge has sat down.",
-          "reply": "Roses? On HIM? Then he wasn't wicked, he was tired. Somebody had cut a crown on that thorn, though. Hedges don't cut crowns.",
+          "reply": "Roses? On him? Then he wasn't wicked, he was tired. Somebody had cut a crown on that thorn, though. Hedges don't cut crowns.",
           "again": "I water him on Tuesdays now. He rustles. I think that's thank you."
         },
         {

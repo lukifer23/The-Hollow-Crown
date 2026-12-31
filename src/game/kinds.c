@@ -22,7 +22,7 @@ static const struct {
     {"Wick's got lamps to do, so I said, 'Allow ME, dear.' That letter asked for a light, and I'm only three hundred years behind. Sit down. Tail in.",
      "A Coalsnout never feels the cold, so we've got to be good at noticing who does. Wick's got my scarf. It's only the one end. I've got the other.",
      {"Four lamps before breakfast! I sneezed, and it was six.", "Nobody here had a tail. I've marked them all present anyway."}},
-    {"Shh. I'm Bluebell. I'd love to go visiting, but I've got five of them on. Una's written BACK, about the one that hums! Sit there. It's warm.",
+    {"Shh. I'm Bluebell. I'd love to go visiting, but I've got five of them on. Una's written back, about the one that hums! Sit there. It's warm.",
      "Eggshells fluff up so that nobody's on the outside. I had eleven under here once. One was a hedgehog. It didn't say anything, so neither did I.",
      {"Not yet. There's no hurry. I say that to them, too.", "Una's sent a bigger basket. It took three hundred years, and it's PERFECT."}},
     {"Is it about the pears? It isn't? Oh, GOOD. I'm Rusty. Ama says I can have any that are on the ground. They do keep falling off when I lean.",
@@ -156,7 +156,7 @@ const char *kindAsk(Game *g, int site) {
         return NULL;
     g->wild.ivi = IVI_DRAGONS;
     note(g, "A new story   /   Six Kinds of Dragon");
-    return learn(g, KINDS_ASKED, 25, GUEST_CALL, "I've done everybody in my book, and then I got to six pages that only say DRAGON. There are six KINDS! Would you go and sit very still for me?");
+    return learn(g, KINDS_ASKED, 25, GUEST_CALL, "I've done everybody in my book, and then I got to six pages that only say DRAGON. There are six kinds! Would you go and sit very still for me?");
 }
 int kindAct(int clock) { // What they're up to, or -1 for only sitting
     return clock % KIND_TURN < KIND_REST ? -1 : clock / KIND_TURN % KIND_NOTES;

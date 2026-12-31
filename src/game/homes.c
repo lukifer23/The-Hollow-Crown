@@ -286,7 +286,7 @@ static const char *windClock(Game *g, int k) {
         p->homes |= CLOCKS_DONE;
         reward(g, 20, 25);
         g->sound = BELL;
-        return "BONG. DING. CUCKOO. All together! Cobb takes off their hat. 'Forty years,' they say. 'I'd stopped hoping.' You get 20 coins, and tea.";
+        return "BONG. DING. CUCKOO. All together! Cobb takes off their hat. 'At last,' they say. 'I'd stopped hoping.' You get 20 coins, and tea.";
     }
     char line[64];
     snprintf(line, sizeof line, "%s   /   %d o'clock%s", names[k], h->hour[k], h->hour[k] == TEA_TIME ? "   Yes!" : "");
@@ -297,7 +297,7 @@ static const char *cobb(Game *g) {
     g->sound = CHIME;
     if (g->p.homes & CLOCKS_DONE)
         return "Shh. Listen. Tick. Tick. Tick. They're all saying the same thing! I've brought a chair in, just to sit in the middle of it.";
-    return "I'm Cobb. I make clocks. They won't agree! I only want three o'clock. The tall one goes on, the round one goes BACK, and the cuckoo skips one.";
+    return "Three clocks and three opinions. All I ask for is three o'clock. The tall one goes on, the round one goes back, and the cuckoo skips one.";
 }
 
 // Who a thing belongs to is somewhere on the thing.

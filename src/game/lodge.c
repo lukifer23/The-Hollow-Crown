@@ -504,7 +504,7 @@ static const char *fig(Game *g) {
     Save *p = &g->p;
     g->sound = TONE_MIDDLE;
     if (!(p->inn & HIRED_FIG))
-        return "I'm Fig. I play this. It's got four strings and one of them's string. Two coins a night and I'll stop when people ask.";
+        return "Four strings, and one of them's string. Two coins a night and I'll stop when people ask.";
     if (p->court & SENT_WORD)
         return "Somebody told me about the king who could stop. I've put it in a song. It has a very long rest in the middle. That's the best part.";
     return p->sunrises & 1 ? "Tonight it's the slow one about a boat. Then the fast one about the same boat."

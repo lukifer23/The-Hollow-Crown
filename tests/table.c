@@ -94,7 +94,7 @@ void meetingWalk(bool share) {
     int xp = g.p.xp, gold = g.p.gold;
     takeLead();
     backToTheCity();
-    sayYes(QUILL, "Where will they SIT", ASKED_CHAIRS, "whereWillTheySit");
+    sayYes(QUILL, "Where will they sit", ASKED_CHAIRS, "whereWillTheySit");
     travelTo(ROUND_DOOR);
     assert(goal(&g)->site == ROUND_DOOR);
     lookAt(-8.6f, 18, "doorByTheCurtain");
@@ -377,7 +377,7 @@ void tableOpens(void) {
     takeLead();
     backToTheCity();
     travelTo(QUILL);
-    signSays(QUILL, "Where will they SIT", NULL);
+    signSays(QUILL, "Where will they sit", NULL);
     resumeTrip();
     assert(g.p.table == ASKED_CHAIRS && g.p.city == old.city && g.p.deep == old.deep && g.p.ember == old.ember && g.p.gold == old.gold &&
            g.p.xp == old.xp && g.p.inn == old.inn && g.p.court == old.court && g.p.choir == old.choir && g.p.outfit == old.outfit &&

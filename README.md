@@ -20,6 +20,8 @@ Follow **93 stories** and meet **156 people and friends**. Ring 35 waybells, cat
 
 ## What's new
 
+**1.114 · Every Voice Has a Home.** Cobb has three clocks and three opinions. Everybody sounds a bit more like themselves. [Release notes](docs/archive/releases/1.114.md)
+
 **1.113 · The Life Between the Roads.** Somebody’s left a hat on a hayrick. There’s more to stop for now, and somewhere to sit when it rains. [Pictures](docs/gallery/roadside.md) · [Release notes](docs/archive/releases/1.113.md)
 
 **1.112 · Stones That Remember.** Whose bed is that, under the palace? The old halls have things in them now, and you can see to the end. [Pictures](docs/gallery/stones.md) · [Release notes](docs/archive/releases/1.112.md)

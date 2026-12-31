@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.114 · Every Voice Has a Home** | [Twenty shopkeepers have their own first words](archive/releases/1.114.md), and calm people stopped shouting. All 93 stories reread for who is speaking. |
 | **1.113 · The Life Between the Roads** | [Twenty-one places to stop](gallery/roadside.md) on the emptiest roads, with washing, nets, salt pans and four shelters. Some get finished while you’re away. [Notes](archive/releases/1.113.md) |
 | **1.112 · Stones That Remember** | [Beds, tools, names and camps](gallery/stones.md) left in 43 old rooms. Long halls no longer fade to black, and the palace has the bottom half of its walls. [Notes](archive/releases/1.112.md) |
 | **1.111 · A Place Someone Lives** | [Forty rooms have their owner’s own things by the door](gallery/lived-in.md). Purl’s chimney hats and Brim’s bread boats are on show. [Notes](archive/releases/1.111.md) |

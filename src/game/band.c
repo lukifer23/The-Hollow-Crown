@@ -93,7 +93,7 @@ static const char *quaver(Game *g) {
         g->sound = CHIME;
         note(g, "A tin whistle");
         followSpot(g, bandSite(p));
-        return "I'm Quaver! I'm the conductor. I wave. I've got a stick, a bandstand and no band. You have the whistle. Eight people round here hum. Go and ask them!";
+        return "A conductor needs a stick, a bandstand and a band. I've got two of those. You have the whistle, and eight people round here hum. Would you ask them?";
     }
     if (n == TUNE_KINDS && !(p->band & BAND_PLAYED))
         return "Eight tunes! That's a CONCERT! I've been practicing. Watch. That was the start. That was the middle. Get up on the bandstand, whenever you're ready!";

@@ -253,7 +253,7 @@ const char *tableWords(Game *g, int site) {
     bool dawn = k & DAWN_CAME, home = k & RANG_HOME, odd = p->sunrises & 1;
     if (site == QUILL && (p->city & TOLD_QUILL) && !(k & ASKED_CHAIRS))
         return learn(g, ASKED_CHAIRS, GUEST_CALL,
-                     "They've said yes! All five! The dragon post is QUICK. They'll be here in a minute. Where will they SIT? There's a little door I've never tried. Would you?");
+                     "They've said yes! All five! The dragon post is quick. They'll be here in a minute. Where will they sit? There's a little door I've never tried. Would you?");
     if (!(k & ASKED_CHAIRS))
         return NULL;
     switch (site) {
@@ -311,7 +311,7 @@ const char *homeWords(const Save *p, int site) {
     bool one = shares(p), odd = p->sunrises & 1;
     switch (site) {
     case KEEPER:
-        return odd ? "That was YOU on the rope? I was halfway up to the bell in one sock. I sat down on the squeaky step, and I stayed there till she stopped."
+        return odd ? "That was you on the rope? I was halfway up to the bell in one sock. I sat down on the squeaky step, and I stayed there till she stopped."
                    : "I told the bell all about it. King's Rest, the little chair, the lot. She already knew. She was there, in a way. She rang.";
     case INNKEEPER:
         return odd ? "I always kept a chair by the window for nobody. Turns out that's what it was for. Sit in it, then. You're somebody."
@@ -434,7 +434,7 @@ const DawnVote dawnVotes[TABLE_VOTES] = {
     [HAMMER_SEAT] = {false, "Ondra", "I'll teach them to build stoves.",
                      "'Give it back,' says Ondra. 'I'll teach them stoves. Good stoves. No splinters.'"},
     [BAKER_VOTE] = {true, "Bettany", "Warm bread for everyone in winter.",
-                    "'Share it. Everybody warm, every winter. It costs, mind. Every road kept open, for ever, by all of us. And nobody EVER misses the spring meeting.'"},
+                    "'Share it. Everybody warm, every winter. It costs, mind. Every road kept open, for ever, by all of us. And nobody ever misses the spring meeting.'"},
 };
 
 static const char *bettanySays(Game *g) {

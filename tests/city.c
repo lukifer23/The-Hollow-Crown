@@ -72,7 +72,7 @@ void cityWalk(void) {
     look(-12, -5.4f, .1f);
     signSays(WARM_PIPE, "a hammer", "warmPipe");
     resumeTrip();
-    hears(BETTANY, "IN the oven", "bettany");
+    hears(BETTANY, "freeze in the oven", "bettany");
     hears(CITY_CLOCK, "five to midnight", "cityClock");
     hears(YEAR_NOTICE, "very large balloon", NULL);
     travelTo(PALACE_DOOR);
@@ -89,7 +89,7 @@ void cityWalk(void) {
     resumeTrip();
     assert(goal(&g)->site == QUILL);
     travelTo(QUILL);
-    signSays(QUILL, "giving it to ME", "readForty");
+    signSays(QUILL, "giving it to me", "readForty");
     resumeTrip();
     hears(LETTER_HOLES, "none of them opened", NULL);
     // The same words, and the same cough.
@@ -509,7 +509,7 @@ static void beforeTheStamp(void) {
         assert(strstr(bun, "lean on the pipe") && strstr(bun, "dough") && !strstr(bun, "nearly six"));
         assert(!!strstr(bun, "midnight") == read && !(t.p.city & MET_BETTANY));
         assert(strstr(cityVisit(&t, WARM_PIPE), "a hammer"));
-        assert(strstr(cityVisit(&t, BETTANY), "IN the oven"));
+        assert(strstr(cityVisit(&t, BETTANY), "freeze in the oven"));
         p = t.p;
         p.area = LONG_HALL;
         p.z = -14;
@@ -527,7 +527,7 @@ static void beforeTheStamp(void) {
         assert(valid(&t.p));
         p = t.p;
         stand(p);
-        assert(!strstr(cityVisit(&t, QUILL), "giving it to ME") && t.p.city == p.city);
+        assert(!strstr(cityVisit(&t, QUILL), "giving it to me") && t.p.city == p.city);
         assert(strstr(cityVisit(&t, VOICE_HORN), "send word"));
         assert(strstr(cityVisit(&t, VOICE_HORN), "drill in Emberfall"));
         assert((t.p.city & SAME_COUGH) && valid(&t.p));

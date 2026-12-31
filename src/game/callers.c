@@ -348,7 +348,7 @@ static const char *nettle(Game *g) {
         return work->neighbor;
     if (g->p.calls & KNOT_DONE)
         return "The crab's called Knot. It lives in the button tin now. It's better at mending than I am, but it only does one side.";
-    return "I'm Nettle. I mend nets. This one's beaten me. Three ropes, and each one's lying on another. Pull whichever's on TOP. It keeps waving at me.";
+    return "I've mended nets all my life, and this one's winning. Each rope's lying on another. Pull whichever's on top. And it waves at me. Nets shouldn't wave.";
 }
 
 // The Right Shell. A lid for the shy one, a view for the nosy one, two rooms for the twins.
@@ -390,7 +390,7 @@ static const char *ebb(Game *g) {
     g->sound = CHIME;
     if (g->p.calls & TIDE_DONE)
         return "Look at that. Dry cat! First time in nine years. I sit on the stairs now, and we watch the tide come in together. She has opinions.";
-    return "I'm Ebb. The tide comes in at four. In HERE. Chair on the table, cushion on the chair, cat on the cushion! In that order. The cat's very firm.";
+    return "In here, the tide comes in at four. Chair on the table, cushion on the chair, cat on the cushion. In that order. I don't decide these things. The cat does.";
 }
 static const char *lift(Game *g, int k) {
     static const char *const early[LIFTS] = {"", "You put the cushion on the table. It slides off. It needs something to sit on, same as anybody.",
@@ -458,7 +458,7 @@ static const char *hark(Game *g) {
     g->sound = CHIME;
     if (g->p.calls & ECHOES_DONE)
         return "Nobody's lost an echo all day. All day. All day. Oh, stop it. It gets lonely, so it copies me. Copies me.";
-    return "Shh. I'm Hark. This is where echoes come when nobody waits for them. Listen to a jar, then find the hole it belongs in. They do so want to go home.";
+    return "Shh. This is where echoes come when nobody waits for them. Listen to a jar, then find the hole it belongs in. They do so want to go home.";
 }
 
 // Twill's Ropes. Four small bells, and a tune with five notes in it.
@@ -483,7 +483,7 @@ static const char *twill(Game *g) {
         return work->neighbor;
     if (g->p.calls & TUNE_DONE)
         return "They all come up when you play it now! Even the one with the bad knee. Play what you like. The ropes don't mind.";
-    return "I'm Twill. I sell ropes, and every rope needs a bell on it. Play my tune and the whole tree comes for supper! Red, gold, green, gold, blue.";
+    return "Every rope I sell has a bell on the far end. You'd be amazed who turns up. Play this one and it's supper. Red, gold, green, gold, blue.";
 }
 static const char *smallBell(Game *g, int k) {
     static const char *const names[SMALL_BELLS] = {"Red", "Gold", "Green", "Blue"};

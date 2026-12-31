@@ -243,7 +243,7 @@ static void sendUp(Game *g, int k) {
 static void broughtBack(Game *g) {
     static const char *const got[HILL_FINDS] = {
         "A kite! It's been up that tree so long that it's got a nest in it. Nobody's home. It's a very NICE nest, though.",
-        "Auntie Billow's reading glasses. The scarecrow's been wearing them. It's read the same page of the sky for forty years.",
+        "Auntie Billow's reading glasses. The scarecrow's been wearing them. It's read the same page of the sky since spring.",
         "A left boot, from the middle of the pond. There's a frog in it. The frog's coming too, and there's no use arguing.",
         "A pair of very big bloomers, from the top of the flagpole. They'd been flying there all along. People used to SALUTE them.",
         "The lid of the teapot, off the roof of the birdhouse. The birds have been using it for a hat stand."};
