@@ -16,10 +16,21 @@ static void board(const Game *g, bool log) {
     label(47,85,0,CREAM,"%s",log?"One name each side of a line, all the way down.":
           "A bridge or a bout on each line. Both earn a stamp.");
     for(int i=0;i<YARD_ROUNDS;i++) {
-        int y=135+53*i;
+        int y=TOUCH_UI && !log ? 136+64*i : 135+53*i;
         bool locked=i>n;
         bool chosen=!log && i==g->yard.round;
-        rect(41,y-10,558,46,chosen?SELECTED:INK,255);
+#if defined(__APPLE__)
+        if (TOUCH_UI && !log) {
+            touchBox(41,y-18,558,60,9,chosen?SELECTED:INK,255);
+            if (!locked) {
+                char name[76];
+                snprintf(name,sizeof name,"%s, %s%s",yardName(i),seals(k,i),chosen?", selected":"");
+                touchCell(41,y-18,558,60,TOUCH_TRIAL,i,0);
+                touchName(name);
+            }
+        } else
+#endif
+            rect(41,y-10,558,46,chosen?SELECTED:INK,255);
         icon(53,y-2,28,locked?I_LOCK:chosen?I_COMPASS:I_LAMP,locked?MUTED:chosen?GOLD:TEAL);
         label(89,y,0,locked?MUTED:chosen?GOLD:CREAM,"%s",yardName(i));
         label(334,y,0,i<n?TEAL:MUTED,"%s",locked?"Later":seals(k,i));
@@ -32,9 +43,10 @@ static void board(const Game *g, bool log) {
             "Brock and Dot. The letters have worn smooth under people's thumbs. Two blank spaces below the last pair.",
             48,303,535,TEAL);
     else {
-        label(48,307,0,TEAL,"%s",n==3?k & HALL_SIGNED?"Come back for any missing marks.":"All three! Take the bell at the far end.":
+        label(48,TOUCH_UI?319:307,0,TEAL,"%s",n==3?k & HALL_SIGNED?"Come back for any missing marks.":"All three! Take the bell at the far end.":
               "The bridges have no time limit.");
-        label(48,350,0,MUTED,"<  >   Choose       Select   Pause on the floor");
+        label(48,TOUCH_UI?358:350,0,MUTED,TOUCH_UI?"Choose a trial. Tap Rest to pause on the floor.":
+              "<  >   Choose       Select   Pause on the floor");
     }
     controls(log?"A   Put it back":"A   Take the bridge       X   Bout       B   Leave");
 }
@@ -63,25 +75,30 @@ static void lesson(const Yard *y) {
     if (y->lit) {
         label(46,96,0,TEAL,"%s",y->bout ? "Guard the wick   /   Three tries" : "Carry the flame   /   No clock");
         paragraph(y->bout ?
-                  "After a touch, step into the lamp ring. Y frees the next mask. Stay in the ring. Wait for Dot to call Guard!" :
+                  (TOUCH_UI?"After a touch, step into the lamp ring. Tap Dot to free the next mask. Stay in the ring. Wait for Dot to call Guard!":
+                  "After a touch, step into the lamp ring. Y frees the next mask. Stay in the ring. Wait for Dot to call Guard!") :
                   "You're holding one end each. Take up to two steps. Then move the other walker or ask Dot to brace for one more.",
                   46,144,543,CREAM);
         label(46,277,0,TEAL,"%s",y->bout ? "The Hare pretends to go early." : "Put one walker on each white diamond.");
-        label(46,313,0,CREAM,"%s",y->bout ? "L   Guard on the call     X   Counter" : "Y   Swap    A   Brace    X   Restart");
+        label(46,313,0,CREAM,"%s",TOUCH_UI ?
+              (y->bout ? "Guard on the call, then tap Strike." : "Tap the gold corners or switch walkers.") :
+              y->bout ? "L   Guard on the call     X   Counter" : "Y   Swap    A   Brace    X   Restart");
         label(46,350,0,CREAM,"Same stamp either way.");
         controls("A   Begin lit       Y   Put it out       B   List");
         return;
     }
     label(46,96,0,TEAL,"%s",y->bout?"Padded blades   /   Three misses end the bout":"Put one walker on each white diamond.");
-    paragraph(y->bout?bouts[y->round]:bridges[y->round],46,144,543,CREAM);
+    paragraph(TOUCH_UI && y->bout && y->round==2 ?
+              "Dot can hold one mask. After each touch, tap Dot to swap. Watch who comes free. Two touches on each mask." :
+              y->bout?bouts[y->round]:bridges[y->round],46,144,543,CREAM);
     if (y->bout) {
         label(46,277,0,TEAL,"Move freely. You face the active mask.");
-        label(46,313,0,CREAM,"L   Guard just before a hit      B   Dodge");
-        label(46,350,0,CREAM,"X   Strike up close when the mask rests");
+        label(46,313,0,CREAM,TOUCH_UI?"Guard just before a hit or Dodge to evade.":"L   Guard just before a hit      B   Dodge");
+        label(46,350,0,CREAM,TOUCH_UI?"Strike up close when the mask rests.":"X   Strike up close when the mask rests");
     } else {
         label(46,278,0,TEAL,"Take as long as you like.");
-        label(46,314,0,CREAM,"One press moves one square.");
-        label(46,350,0,CREAM,"Y   Switch walkers          X   Start over");
+        label(46,314,0,CREAM,TOUCH_UI?"Tap a plank with gold corners to step onto it.":"One press moves one square.");
+        label(46,350,0,CREAM,TOUCH_UI?"Tap Switch to move your partner.":"Y   Switch walkers          X   Start over");
     }
     controls(y->sample?"A   Practise free      B   Back to bench":
              y->round==2?"A   Begin         Y   Light the lamp         B   List":
@@ -92,9 +109,27 @@ static void gripPanel(const Game *g) {
     int fit=g->yard.fit, worn=(p->trials/FITTING)&3;
     bool owned=p->trials & FITTING_PAID;
     bool asking=g->yard.mode==YARD_BUY;
-    panel(16,13,608,60);
-    label(36,27,1,GOLD,"%s",gripName(fit));
-    label(323,33,0,CREAM,"On now    %s",gripName(worn));
+#if defined(__APPLE__)
+    if (TOUCH_UI && !asking) {
+        for (int i=0;i<FITTINGS;++i) {
+            int x=16+i*205;
+            const char *title=gripName(i);
+            char name[80];
+            snprintf(name,sizeof name,"%s%s%s",title,i==worn?", equipped":"",fit==i?", selected":"");
+            touchBox(x,12,198,60,9,fit==i?GOLD:0x486780,252);
+            touchBox(x+2,14,194,56,8,fit==i?SELECTED:INK,248);
+            label(-x-99,i==worn?18:30,0,fit==i?GOLD:CREAM,"%s",title);
+            if (i==worn) label(-x-99,41,0,TEAL,"On now");
+            touchCell(x,12,198,60,TOUCH_GRIP,i,0);
+            touchName(name);
+        }
+    } else
+#endif
+    {
+        panel(16,13,608,60);
+        label(36,27,1,GOLD,"%s",gripName(fit));
+        label(323,33,0,CREAM,"On now    %s",gripName(worn));
+    }
     panel(15,261,610,153);
     // Show the same timings used by the sword and the practice blade.
     label(31,276,0,TEAL,"Recovery    %d  >  %d",yardDelay(worn),yardDelay(fit));
@@ -113,6 +148,8 @@ static void gripPanel(const Game *g) {
         label(31,378,0,MUTED,"Times in ticks. Sunsteel only. Keeps the ribbon.");
     if (asking)
         controls(owned?"A   Change for free       B   Cancel":"A   Pay and fit       B   Cancel");
+    else if (TOUCH_UI)
+        controls(worn==fit || !(p->flags & ARMED)?"X   Try it     B   Leave":"X   Try     A   Fit     B   Leave");
     else
         controls(worn==fit || !(p->flags & ARMED)?"<  >   Choose     X   Try it     B   Leave":"<  >   Choose     X   Try     A   Fit     B   Leave");
 }
@@ -123,11 +160,11 @@ static const char *maskCall(const Yard *y, const YardRival *r) {
         if (!coversLamp(y))
             return "Back to ring!";
         if (catchTheWick(y))
-            return y->guard ? "Covered!" : "L   Guard!";
+            return y->guard ? "Covered!" : TOUCH_UI ? "Guard!" : "L   Guard!";
         return y->active==HARE_MASK && r->mode==LIFT_SHIELD && r->age>=21 ? "Wait for Dot" : "Wait";
     }
     if (y->traded)
-        return "Y   Swap with Dot";
+        return TOUCH_UI ? "Swap with Dot" : "Y   Swap with Dot";
     switch (r->mode) {
     case FOLLOW_STEP: return y->guard?"Guard up":"Watch";
     case LIFT_SHIELD:
@@ -141,9 +178,18 @@ static const char *maskCall(const Yard *y, const YardRival *r) {
     case YARD_RUSH: return y->active==STAG_MASK?"Charge!":"Cut!";
     case CATCH_BREATH:
     case PINNED_STEP:
-        return dist(y->x-r->x,y->z-r->z)>2.12f?"Step closer":"X   Touch!";
+        return dist(y->x-r->x,y->z-r->z)>2.12f?"Step closer":TOUCH_UI?"Strike!":"X   Touch!";
     }
     return "Give ground";
+}
+static const char *floorMessage(int message) {
+    switch (message) {
+    case SAY_TOGETHER: return "One walker per plank. Tap Switch.";
+    case SAY_OTHER: return "Tap Dot to trade places.";
+    case SAY_WEIGHT: return "Switch walkers or ask Dot to brace.";
+    case SAY_BRIGHT: return "Still alight! Strike the mask.";
+    default: return yardMessage(message);
+    }
 }
 static void matPanel(const Yard *y) {
     const YardRival *r=y->rival+y->active;
@@ -163,7 +209,7 @@ static void matPanel(const Yard *y) {
     if (TOUCH_UI) {
         if (y->protect || y->timeout || y->traded) {
             const char *cue = y->protect && catchTheWick(y) ? "Guard, then close in and strike" :
-                              y->timeout ? yardMessage(y->message) :
+                              y->timeout ? floorMessage(y->message) :
                               y->traded ? "Stay in the ring" : "Guard the light";
             rect(90,354,460,41,INK,213);
             label(-320,363,0,TEAL,"%s",cue);
@@ -197,6 +243,24 @@ static void bridgePanel(const Yard *y) {
     } else
         label(-320,20,0,CREAM,"%s",yardName(y->round));
     label(470,20,0,GOLD,"%d %s",y->turns,y->turns==1?"step":"steps");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchYardPlanks(y);
+        bool brace=needsHand(y);
+        const char *hint=y->timeout ? floorMessage(y->message) : brace ? "Switch or ask Dot to brace" :
+                         y->lit && (y->active ? -y->load : y->load)>=3 ? "Switch walkers" :
+                         y->turns ? NULL : "Tap a plank with gold corners";
+        if (hint) {
+            touchBox(58,60,524,34,8,INK,238);
+            drawText(320-(textWidth(hint,0)<504 ? textWidth(hint,0) : 504)/2,65,0,TEAL,hint,504);
+        }
+        touchButton(32,406,brace?144:282,60,"Switch",Y);
+        if (brace) touchButton(182,406,132,60,"Brace",A);
+        touchButton(324,406,140,60,"Restart",X);
+        touchButton(470,406,138,60,"Rest",B);
+        return;
+    }
+#endif
     controls(needsHand(y) && (!y->timeout || y->message==SAY_WEIGHT) ? "Y   Move the other end    A   Ask Dot to brace" :
              y->timeout?yardMessage(y->message):"Move    Y   Switch    X   Restart    B   Rest");
 }

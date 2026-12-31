@@ -466,3 +466,14 @@ icons on either side of the screen.
 | ![Starweave in the field](sim-duo-guard-skill.jpg) | ![Right stick in Brindlewick](sim-icons-right-stick-travel.jpg) |
 
 [Arrange controls with names off](sim-icons-adjusted-controls.jpg)
+
+## Gold corners and Emberfall
+
+Metal replays at the Duo cover size. Direct taps follow the reachable
+planks and the moving carts. These views show the earned state from
+`yard` and `hammer`.
+
+| Dot holds the lamp | Grip preview |
+|---|---|
+| ![One more step after Brace](metal-bridge-brace.jpg) | ![Reed grip above Sunsteel](metal-blade-grip.jpg) |
+| ![Selecting a stone](metal-ember-carts.jpg) | ![Working the bellows](metal-ember-forge.jpg) |

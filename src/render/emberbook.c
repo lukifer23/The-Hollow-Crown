@@ -10,6 +10,19 @@ static Color warmth(int h) {
 static void help(const char *thing, bool on) {
     label(-320, 430, 0, TEAL, "Y   %s      B   Leave the %s", on ? "Hide hint" : "Hint", thing);
 }
+#if defined(__APPLE__)
+static void workshopButtons(bool hints, int place) {
+    int left=44, width=178;
+    if (place!=ON_GROUND && place>=0) {
+        touchChoiceButton(left,393,134,60,"To ground",TOUCH_CART,ON_GROUND,touchCartKey(place,ON_GROUND));
+        left+=140;
+        width=132;
+    }
+    touchButton(left,393,width,60,"Reset",X);
+    touchButton(left+width+6,393,width,60,hints ? "Hide hint" : "Hint",Y);
+    touchButton(left+2*width+12,393,596-(left+2*width+12),60,"Leave",B);
+}
+#endif
 static void heatPage(const Game *g) {
     enum { LEFT_EDGE = 86, CELL = 36, BAR = 128 };
     static const char *const jobs[] = {"A hinge", "A ladle", "The lift's own tap"}, *const levers[] = {"Small bellows", "Big bellows", "Open the flue"};
@@ -40,6 +53,14 @@ static void heatPage(const Game *g) {
         }
         label(-(x + 86), 245, 0, on ? CREAM : MUTED, "%s", levers[i]);
         label(-(x + 86), 271, 1, stuck ? MUTED : d > 0 ? GOLD : 0x9fd4ec, d > 0 ? "+%d" : "%d", d);
+#if defined(__APPLE__)
+        if (TOUCH_UI && !t->wait) {
+            char action[64];
+            snprintf(action,sizeof action,"%s, %+d",levers[i],d);
+            touchCell(x,238,172,84,TOUCH_BELLOWS,i,A);
+            touchName(action);
+        }
+#endif
         if (i == tip)
             icon(x + 142, 282, 22, I_SPARK, RUST);
     }
@@ -49,6 +70,15 @@ static void heatPage(const Game *g) {
         label(-320, 340, 0, GOLD, "Star   /   %s next.", levers[tip]);
     else
         label(-320, 340, 0, MUTED, "Job %d of %d.   It won't go under 0 or over %d.", t->round + 1, HEAT_BOARDS, HEAT_TOP);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!t->wait) {
+            label(-320, 365, 0, CREAM, "Tap the bellows or flue to change the heat.");
+            workshopButtons(t->help,-1);
+        }
+        return;
+    }
+#endif
     label(-320, 374, 0, CREAM, "Left / Right   Choose      A   Pull");
     label(-320, 402, 0, CREAM, "X   Start again");
     help("bellows", t->help);
@@ -74,6 +104,19 @@ static void cartPage(const Game *g) {
     inkFace((Point){170, left - 13}, (Point){470, right - 8}, (Point){170, left - 8}, OAK, 255);
     for (int s = 0; s < 2; s++) {
         int x = s ? 470 : 170, y = s ? right : left, n = 0, side = s ? RIGHT_CART : LEFT_CART;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            int from=cartPlace(t->state,t->stone);
+            touchBox(x-112,y+8,224,76,7,from==side ? SELECTED : BOXBG,250);
+            if (!t->wait && from!=side) {
+                char action[80];
+                snprintf(action,sizeof action,"Put %d in %s cart, weighs %d",
+                         b->weight[t->stone],s ? "right" : "left",cartWeight(b,t->state,side));
+                touchCell(x-112,y+8,224,100,TOUCH_CART,side,touchCartKey(from,side));
+                touchName(action);
+            }
+        }
+#endif
         rect(x - 1, y - 10, 3, 18, CREAM, 255);
         rect(x - 112, y + 8, 224, 4, IRON, 255);
         rect(x - 112, y + 8, 4, 72, IRON, 255);
@@ -86,7 +129,8 @@ static void cartPage(const Game *g) {
         for (int i = 0; i < b->stones; i++)
             if (cartPlace(t->state, i) == side)
                 stone(x - 86 + 43 * n++, y + 52, b->weight[i], i == t->stone);
-        label(-x, y + 88, 0, t->wait ? TEAL : CREAM, "%s   %d", s ? "Right" : "Left", cartWeight(b, t->state, side));
+        label(-x, y + 88, 0, t->wait ? TEAL : CREAM, TOUCH_UI ? "%s cart · %d" : "%s   %d",
+              s ? "Right" : "Left", cartWeight(b, t->state, side));
     }
     rect(48, 250, 544, 72, BOXBG, 255);
     for (int i = 0; i < b->stones; i++) {
@@ -102,6 +146,14 @@ static void cartPage(const Game *g) {
         else
             label(-x, 262, 1, MUTED, "%d", b->weight[i]);
         label(-x, 298, 0, place ? TEAL : MUTED, "%s", where[place]);
+#if defined(__APPLE__)
+        if (TOUCH_UI && !t->wait) {
+            char action[64];
+            snprintf(action,sizeof action,"%d, %s%s",b->weight[i],where[place],i==t->stone ? ", selected" : "");
+            touchCell(x-48,250,96,72,TOUCH_WEIGHT,i,0);
+            touchName(action);
+        }
+#endif
         if (i == tip)
             icon(x + 24, 252, 22, I_SPARK, RUST);
     }
@@ -111,6 +163,15 @@ static void cartPage(const Game *g) {
         label(-320, 340, 0, GOLD, "Star   /   Put the %d in the %s cart.", b->weight[tip], to == LEFT_CART ? "left" : "right");
     else
         label(-320, 340, 0, MUTED, "Rope %d of %d.   Heavier goes down.", t->round + 1, CART_BOARDS);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (!t->wait) {
+            label(-320,365,0,CREAM,"Tap a stone, then a cart.");
+            workshopButtons(t->help,cartPlace(t->state,t->stone));
+        }
+        return;
+    }
+#endif
     label(-320, 374, 0, CREAM, "Left / Right   Stone      A   Move it to the next place");
     label(-320, 402, 0, CREAM, "X   Start again");
     help("carts", t->help);

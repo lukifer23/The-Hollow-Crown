@@ -197,6 +197,21 @@ Back to map restores the original zoom and cursor.
 
 ## Activities
 
+### Dot’s trials and Emberfall
+
+Tap a trial, then choose a bridge or a bout. The next reachable planks
+have gold corners. Tap one to step there or drag on the movement side.
+Tap **Switch** to move the other walker. **Brace** lets Dot take the
+weight for one more step when you share a lamp. Restart and Rest stay
+available during a hint. At the bench, select a grip above the blade.
+Try it for free. **Fit** lets you review the cost before paying.
+
+At the forge tap a bellows or the flue. To balance the carts, select
+a stone in the bottom tray, then tap the cart that should take it.
+**To ground** lifts the selected stone out again. Tap Hint if you
+want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall).
+
+
 * When a fish bites, press the float and drag horizontally to steer.
   You can also drag the gold band. To use two hands, hold Reel and
   steer on the left. Release before choosing Return or Try again.

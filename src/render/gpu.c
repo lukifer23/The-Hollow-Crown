@@ -1579,7 +1579,7 @@ bool frame(Game *g) {
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
         framing = touchProjection(fitting || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
-                                  (TOUCH_UI && (g->page==MOVES || g->page==ROUND_PAGE ||
+                                  (TOUCH_UI && (g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (g->page==PLAY && a==KITE_SEA))));
         if (TOUCH_UI && g->page==MOVES) {
             // Center the platform between the header and the playback strip.

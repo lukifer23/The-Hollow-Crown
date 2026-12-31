@@ -492,6 +492,33 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         if (g->page != LAMP_TABLE || g->road.mode != CHOOSE_BLINK || (unsigned)i > 1) return 0;
         g->road.goodnight = !i;
         break;
+    case TOUCH_TRIAL:
+        if (g->page!=YARD_PAGE || g->yard.mode!=YARD_BOARD || (unsigned)i>=YARD_ROUNDS ||
+            i>yardRound(g->p.trials)) return 0;
+        if (g->yard.round!=i) g->sound=UI;
+        g->yard.round=i;
+        return 0;
+    case TOUCH_GRIP:
+        if (g->page!=YARD_PAGE || g->yard.mode!=YARD_BENCH || (unsigned)i>=FITTINGS) return 0;
+        if (g->yard.fit!=i) g->sound=UI;
+        g->yard.fit=i;
+        g->yard.message=SAY_NONE;
+        return 0;
+    case TOUCH_PLANK:
+        return g->page==YARD_PAGE && touchPlankKey(&g->yard,i)==r.button ? r.button : 0;
+    case TOUCH_BELLOWS:
+        if (g->page!=FORGE_HEAT || g->heat.wait || (unsigned)i>=HEAT_LEVERS) return 0;
+        g->heat.lever=i;
+        return A;
+    case TOUCH_WEIGHT:
+        if (g->page!=CART_SCALES || g->carts.wait ||
+            (unsigned)i>=(unsigned)cartBoards[g->carts.round].stones) return 0;
+        if (g->carts.stone!=i) g->sound=UI;
+        g->carts.stone=i;
+        return 0;
+    case TOUCH_CART:
+        if (g->page!=CART_SCALES || g->carts.wait || (unsigned)i>RIGHT_CART) return 0;
+        return touchCartKey(cartPlace(g->carts.state,g->carts.stone),i);
     case TOUCH_DIAL:
         if (g->page != SAND_PAGE || g->sand.mode != SAND_DIAL || (unsigned)i > 1 ||
             (g->p.sundrift & (WEST_SHADE << g->sand.station))) return 0;

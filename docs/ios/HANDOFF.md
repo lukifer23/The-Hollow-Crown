@@ -32,6 +32,11 @@ real saves. Never copy a test directory over it.
   skill messages. Open Gear in both orientations and check the view while
   holding a weapon. The complete control reference is in [CONTROLS.md](CONTROLS.md).
 
+Run the `yard` and `hammer` replays to check direct taps on the
+planks, grip previews, bellows and carts. At the trial board, look for
+the gold inlays on the next reachable planks. The camera and taps share
+the same projection on both sides of the cover.
+
 At the warden's table tap the posts, then test the road. In the drowned
 choir the lamp, tide and angle have their own paired buttons. At home,
 tap the pet's trick and all three signs. At the bandstand try a swipe

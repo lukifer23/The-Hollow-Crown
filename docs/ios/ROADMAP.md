@@ -66,7 +66,9 @@ Keep all code, validation and release notes on `ios/duo`.
    ledger tabs, scrollable rows and separate price confirmations. The
    night glass, fishing, room colors and table games have larger targets.
    All six casebooks now support direct pinning, scrolling and theory
-   choices. Continue with workstations and smaller activities.
+   choices. All three trial bridges, the lamp crossing and each
+   Emberfall board now have direct selection and touch replays.
+   Continue with smaller activities, lists and the compact footer.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.
    High and Ultra use two shadow ranges with tighter detail

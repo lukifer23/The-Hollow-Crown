@@ -11,9 +11,24 @@ enum TouchTarget {
     TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
     TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK, TOUCH_REPAIR, TOUCH_DELIVERY, TOUCH_QUANTITY,
     TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE, TOUCH_BEATS,
-    TOUCH_EVIDENCE
+    TOUCH_EVIDENCE, TOUCH_BELLOWS, TOUCH_WEIGHT, TOUCH_CART,
+    TOUCH_TRIAL, TOUCH_GRIP, TOUCH_PLANK
 };
 #if defined(__APPLE__)
+void touchYardPlanks(const Yard *y);
+static inline int touchPlankKey(const Yard *y,int tile) {
+    if (y->mode!=YARD_FLOOR || y->bout || y->stepping || (unsigned)tile>=GRID_CELLS) return 0;
+    if (needsHand(y) || (y->lit && (y->active ? -y->load : y->load)>=3)) return 0;
+    int from=y->tile[y->active], d=tile-from;
+    if (yardStep(y->round,from,y->tile[1-y->active],d)!=tile) return 0;
+    return d==5 ? UP : d==-5 ? DOWN : d==1 ? RIGHT : LEFT;
+}
+// The puzzle cycles through three places. Direct taps on a destination
+// still take one normal forward or backward move.
+static inline int touchCartKey(int from, int to) {
+    if (from==to) return 0;
+    return (from+1)%3==to ? A : DOWN;
+}
 enum { REEL_FLOAT = 1, REEL_BAND = 2, DF_PLATE_STEP = 10 };
 static inline int touchLessonEnd(const Game *g) {
     int form = g->lesson.form==FORMS ? SWEEP_OUT : g->lesson.form;

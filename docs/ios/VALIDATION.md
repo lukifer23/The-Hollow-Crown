@@ -1201,3 +1201,27 @@ journeys exercised Aa, larger icons, VoiceOver names, Undo, Cancel,
 Reset, reloading and switching sides. The weapon run reached 7.30 m/s
 and included a 1.97 s full draw and 0.85 s of moving guard.
 [See the captures](gallery/README.md#one-thumb-for-guard-and-skills).
+
+The compact phone repeated the four control journeys after the
+counter timing change. All four passed. The trace measured 1.98 s
+at full draw and 0.87 s of moving guard, with 7.30 m/s peak sprint.
+
+### Emberfall and the Warden's Trials
+
+The Metal runs of `hammer` and `yard` passed at 812 × 375 and 678 × 466
+points. The smaller layout also passed `shortstraw`. The replay taps
+actual hit centers and checks their safe bounds, separation and
+44-point minimum. Three forge jobs took 11 pulls. Three cart boards
+took 12 moves after trying both carts and returning a weight to the
+ground. Both completion flags and the resulting save passed validation.
+
+Each bridge started at the trial board. The replay rested, resumed
+and restarted, then followed the paths from `tests/yard.c` through the
+projected planks. The crossings took 12, 16 and 18 steps. The lamp
+crossing took 20 steps, 11 switches and three braces. Both walkers
+finished on goal diamonds. A separate run previewed all three grips,
+entered practice and returned to the bench without spending gold.
+The reach audit passed for CART_SCALES, FORGE_HEAT and YARD_PAGE.
+Its input notes include equivalent actions such as exiting the log
+with Put it back and pausing with Rest.
+[View the boards](gallery/README.md#gold-corners-and-emberfall).

@@ -1264,8 +1264,138 @@ static bool celebrate(Game *play) {
     puts("PASS all three birthdays, pencil marks, wind, both boat weights and gifts");
     return true;
 }
+static bool checkedGrips,checkedBridge[YARD_ROUNDS],carriedLamp;
+static bool previewGrips(Game *g) {
+    dfNavCancel();
+    unsigned trials=g->p.trials;
+    int gold=g->p.gold;
+    for (int i=0;i<FITTINGS;++i) {
+        if (!panelTap(g,TOUCH_GRIP,i,0) || g->yard.fit!=i || g->yard.mode!=YARD_BENCH ||
+            g->p.gold!=gold || g->p.trials!=trials) return false;
+    }
+    if (!panelTap(g,TOUCH_ACTION,0,X) || !g->yard.sample || !g->yard.bout ||
+        g->yard.mode!=YARD_BRIEF || !panelTap(g,TOUCH_ACTION,0,B) || g->yard.mode!=YARD_BENCH)
+        return false;
+    puts("PASS selected all grips, tried a fitting and returned without payment");
+    return true;
+}
+static bool crossOnGlass(Game *g,int round,bool lit) {
+    // The same routes as tests/yard.c, starting from a real trial board.
+    // Here every step must hit a projected 3D plank through the iOS menu.
+    static const char *const routes[]={"UYULUURYRUUULYU","ULYUUURYRRRUUULLYLU","YRYUULYLUULLUULYRRRUUYR"};
+    dfNavCancel();
+    Yard *y=&g->yard;
+    if (!panelTap(g,TOUCH_TRIAL,0,0) || y->round ||
+        !panelTap(g,TOUCH_TRIAL,round,0) || y->round!=round ||
+        !panelTap(g,TOUCH_ACTION,0,A) || y->mode!=YARD_BRIEF) return false;
+    if (lit && (!panelTap(g,TOUCH_ACTION,0,Y) || !y->lit)) return false;
+    if (!panelTap(g,TOUCH_ACTION,0,A) || y->mode!=YARD_FLOOR ||
+        !panelTap(g,TOUCH_ACTION,0,B) || y->mode!=YARD_PAUSE ||
+        !panelTap(g,TOUCH_ACTION,0,A) || y->mode!=YARD_FLOOR ||
+        !panelTap(g,TOUCH_ACTION,0,X) || y->turns) return false;
+    int switches=0,assists=0;
+    const char *path=lit ? "YRYUUALYLUYRRYURYRUAUYLYLLALYUYRYU" : routes[round];
+    for (;*path;++path) {
+        int who=y->active,turn=y->turns;
+        if (*path=='Y') {
+            if (!panelTap(g,TOUCH_ACTION,0,Y) || who==y->active || turn!=y->turns) return false;
+            ++switches;
+        } else if (*path=='A') {
+            if (!needsHand(y) || !panelTap(g,TOUCH_ACTION,0,A) || !y->brace || turn!=y->turns) return false;
+            ++assists;
+        } else {
+            int key=*path=='L' ? LEFT : *path=='R' ? RIGHT : UP;
+            int tile=y->tile[who]+(key==LEFT ? -1 : key==RIGHT ? 1 : 5);
+            if (!panelTap(g,TOUCH_PLANK,tile,key) || turn+1!=y->turns ||
+                y->tile[who]!=tile || !y->stepping) return false;
+        }
+        for (int i=0;i<11;++i) step(g,(Cmd){0});
+    }
+    if (y->mode!=YARD_RESULT || !y->won || y->helped!=lit ||
+        !(g->p.trials&(BRIDGE_MARK<<round)) || !valid(&g->p)) return false;
+    printf("PASS bridge %d, %d planks, %d switches, %d braces, both walkers home\n",
+           round+1,y->turns,switches,assists);
+    return true;
+}
+static bool checkedFurnace,checkedCarts;
+static bool workBellows(Game *g) {
+    dfNavCancel();
+    HeatPanel *s=&g->heat;
+    if (!panelTap(g,TOUCH_ACTION,0,X) || s->heat!=heatBoards[s->round].start ||
+        !panelTap(g,TOUCH_ACTION,0,Y)) return false;
+    int pulls=0, boards=0;
+    while (g->page==FORGE_HEAT) {
+        int lever=-1;
+        const HeatBoard *b=heatBoards+s->round;
+        if (s->wait) {
+            if (s->heat!=b->want || ++boards>HEAT_BOARDS) return false;
+            while (s->wait) step(g,(Cmd){0});
+            continue;
+        }
+        if (++pulls>40 || heatHint(b,s->heat,&lever)<=0) return false;
+        int next=heatPull(b,s->heat,lever);
+        if (!panelTap(g,TOUCH_BELLOWS,lever,A) || s->lever!=lever || s->heat!=next) return false;
+    }
+    if (g->page!=TALK || !(g->p.ember&LIT_FORGE) || !valid(&g->p)) return false;
+    printf("PASS tapped bellows and flue, %d pulls over %d jobs\n",pulls,boards);
+    return true;
+}
+static bool loadStone(Game *g,int stone,int to) {
+    CartPanel *s=&g->carts;
+    int from=cartPlace(s->state,stone);
+    int next=cartMove(cartBoards+s->round,s->state,stone,to),moves=s->moves;
+    return panelTap(g,TOUCH_WEIGHT,stone,0) && s->stone==stone && s->moves==moves &&
+           panelTap(g,TOUCH_CART,to,touchCartKey(from,to)) && s->state==next && s->moves==moves+1;
+}
+static bool loadWeights(Game *g) {
+    dfNavCancel();
+    CartPanel *s=&g->carts;
+    if (!panelTap(g,TOUCH_ACTION,0,X) || s->state || !panelTap(g,TOUCH_ACTION,0,Y) ||
+        !loadStone(g,1,RIGHT_CART) || !loadStone(g,1,LEFT_CART) ||
+        !loadStone(g,1,ON_GROUND) || s->state) return false;
+    int moves=0, boards=0;
+    while (g->page==CART_SCALES) {
+        const CartBoard *b=cartBoards+s->round;
+        if (s->wait) {
+            if (!cartLevel(b,s->state) || ++boards>CART_BOARDS) return false;
+            while (s->wait) step(g,(Cmd){0});
+            continue;
+        }
+        int stone=-1,to=-1;
+        if (++moves>60 || cartHint(b,s->state,&stone,&to)<=0 ||
+            !loadStone(g,stone,to)) return false;
+    }
+    if (g->page!=TALK || !(g->p.ember&SET_CARTS) || !valid(&g->p)) return false;
+    printf("PASS tapped stones, carts and ground, %d moves over %d boards\n",moves,boards);
+    return true;
+}
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==YARD_PAGE) {
+        if (g->yard.mode==YARD_BENCH && !checkedGrips) {
+            play=*g;
+            return checkedGrips=previewGrips(&play);
+        }
+        if (g->yard.mode==YARD_BOARD) {
+            int n=yardRound(g->p.trials);
+            for (int i=0;i<=n && i<YARD_ROUNDS;++i) if (!checkedBridge[i]) {
+                play=*g;
+                if (!(checkedBridge[i]=crossOnGlass(&play,i,false))) return false;
+            }
+            if (n>=2 && !carriedLamp) {
+                play=*g;
+                return carriedLamp=crossOnGlass(&play,2,true);
+            }
+        }
+    }
+    if (!checkedFurnace && g->page==FORGE_HEAT && !g->heat.wait) {
+        play=*g;
+        return checkedFurnace=workBellows(&play);
+    }
+    if (!checkedCarts && g->page==CART_SCALES && !g->carts.wait) {
+        play=*g;
+        return checkedCarts=loadWeights(&play);
+    }
     if (g->page==CASE_PAGE) {
         int mode=g->file.mode,k=g->file.kind;
         if (!activityControls("casebook")) return false;
@@ -2007,6 +2137,8 @@ static int journey(char **args) {
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
     for (int i=0;i<CASE_KINDS;++i) if (!compared[i] || !choseTheory[i]) return false;
+    if (!checkedFurnace || !checkedCarts || !checkedGrips || !carriedLamp) return false;
+    for (int i=0;i<YARD_ROUNDS;++i) if (!checkedBridge[i]) return false;
     if (!allBirthdays || !liftMaud || !clockHands) return false;
     if (!innTabs || !caravanTabs || !checkedTable || !checkedSwatches ||
         !freightTouch[BACK_RUN] || !freightTouch[LOAD_MEAL] || !freightTouch[LOAD_TOOLS]) return false;

@@ -246,6 +246,30 @@ static void challenge(const Yard *y) {
 static V tileAt(int t) {
     return (V){(t%5-2)*1.768f,.323f,(t/5-2)*1.467f};
 }
+#if defined(__APPLE__)
+void touchYardPlanks(const Yard *y) {
+    // The bridge camera faces along +Z. Its projection is aligned to
+    // the safe panel in gpu.c. Use the same centers as the wood below.
+    float sp=sinf(pitch), cp=cosf(pitch);
+    for (int i=0;i<GRID_CELLS;++i) {
+        int key=touchPlankKey(y,i);
+        if (!key) continue;
+        V p=tileAt(i);
+        float up=(p.z-eye.z)*sp+(p.y-eye.y)*cp;
+        float depth=(p.z-eye.z)*cp-(p.y-eye.y)*sp;
+        int x=lroundf(320+320*1.36f*lensScale*(p.x-eye.x)/depth);
+        int v=lroundf(240-240*1.8133f*lensScale*up/depth);
+        char label[80];
+        char cell=yardTile(y->round,i);
+        const char *at=cell=='m' ? "moon" : cell=='s' ? "sun" : cell=='o' ? "diamond" :
+                       cell=='M' ? "moon bridge" : cell=='S' ? "sun bridge" : "plank";
+        snprintf(label,sizeof label,"%s %s to %s",y->active ? "Dot" : "Step",
+                 key==UP ? "up" : key==DOWN ? "down" : key==RIGHT ? "right" : "left",at);
+        touchCell(x-30,v-30,60,60,TOUCH_PLANK,i,key);
+        touchName(label);
+    }
+}
+#endif
 static void bridgeSymbol(V p,char token,Color ink) {
     float x=p.x,z=p.z, y=p.y+.012f;
     if (token=='o') {
@@ -290,6 +314,15 @@ static void paths(const Yard *y) {
         for(int j=-1;j<=1;j++)
             box3(x,at.y-.026f,z+j*.403f,.763f,.026f,.191f,shade(oak,1+.103f*j));
         bridgeSymbol(at,tile,edge);
+#if defined(__APPLE__)
+        if (TOUCH_UI && touchPlankKey(y,i)) {
+            // Brass corner inlays leave the moon, sun and goal legible.
+            for (int sx=-1;sx<=1;sx+=2) for (int sz=-1;sz<=1;sz+=2) {
+                box3(x+sx*.531f,at.y+.014f,z+sz*.538f,.178f,.012f,.036f,0xffda72);
+                box3(x+sx*.675f,at.y+.014f,z+sz*.422f,.034f,.012f,.140f,0xffda72);
+            }
+        }
+#endif
         if (gate)
             for(int k=-1;k<=1;k+=2) {
                 box3(x+.711f*k,at.y+.004f,z,.058f,down?.417f:.062f,.546f,edge);
