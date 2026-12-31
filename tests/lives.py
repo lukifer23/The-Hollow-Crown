@@ -14,7 +14,8 @@ import tempfile
 
 from fresh import fresh
 
-fresh("build/lives")
+# Nothing in it draws, so make rightly leaves it alone after a change to the pictures
+fresh("build/lives", folders=("src/game", "src/platform", "src/audio"))
 seed, hours, minutes = (list(map(int, sys.argv[1:])) + [2, 2, 5][len(sys.argv) - 1:])[:3]
 games = sorted(map(str, Path("tests/fixtures").glob("*.hex")))
 assert len(games) >= 107
