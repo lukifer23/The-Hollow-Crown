@@ -60,4 +60,6 @@
 * **You're lost?** Ring a golden bell on a post. It takes you to anywhere you've already been.
 * **Before you turn it off,** press **Start**, then **Save now**. Wait until it says **Saved**.
 
+**Got a printer?** There’s [a little booklet](manual/hollow-crown.pdf), six pages, with a map at the back.
+
 *Want to know a secret? There are lots in the [big guide](TRAVELERS_GUIDE.md).*
