@@ -92,7 +92,7 @@ void saltDoorsWalk(void) {
     assert(spotPin(&g) == BRIM);
     // Pull whichever's on top
     comeIn(TANGLE, "tangleDoor", "tangle");
-    at(2.4f, .1f, NETTLE, "Three ropes", "nettle");
+    at(2.4f, .1f, NETTLE, "Each rope", "nettle");
     at(-1.7f, 1.2f, NET_ROPE, "green one is lying", NULL);
     at(0, 1.2f, NET_ROPE + 1, "red one is sitting", NULL);
     at(1.7f, 1.2f, NET_ROPE + 2, "Swoosh", "greenRope");

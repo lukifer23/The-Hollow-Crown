@@ -403,7 +403,7 @@ void parlorWalk(void) {
     assert(g.page == PLAY && g.p.tracked == followed);
     toDoor(3, NULL);
     mark("luteMaker");
-    says(FRET, "HIGH", NULL);
+    says(FRET, "high when", NULL);
     Point at = pegPlace(g.call.jar - 1);
     bool hummed = false;
     for (int n = 0; n < 900 && g.page == PLAY; n++) {

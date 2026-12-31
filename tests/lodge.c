@@ -197,7 +197,7 @@ void roadhouseWalk(void) {
     travelTo(BRAM);
     say(BRAM, "soup in a pie", "bram");
     travelTo(FIG);
-    say(FIG, "four strings", NULL);
+    say(FIG, "Four strings", NULL);
     travelTo(INN_DESK);
     look(4.6f, -5.9f, .1f);
     press(A);
