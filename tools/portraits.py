@@ -55,7 +55,9 @@ class Panel:
 # Eight looks by eight expressions. Reserve the bottom 96 rows for mouths.
 # A skin wash, the eye itself and the lash are separate layers. Blending a
 # shadow into the iris before flattening keeps the iris opaque on every skin.
-def eye(style, mood, *, supersampled=False):
+def eye(style, mood, *, supersampled=False, closure=None):
+    if closure is not None and (not supersampled or not 0 <= closure <= 1):
+        raise ValueError("Lid positions use the supersampled portrait path")
     gaze = -1 if mood == 5 else 1 if mood == 6 else 0
     smile, blink, firm, sad = mood == 7, mood == 4, mood == 2, mood == 1
     rim, iris, sky, brow, arch, lid = STYLES[style]
@@ -95,6 +97,12 @@ def eye(style, mood, *, supersampled=False):
         paint(brow, [(12,base),(40,peak+1),(51,peak+3),(38,peak+thick),(17,base+thick)])
         paint((250,196,145,94), curve((20,base+1), ((33,peak),(46,peak),(56,peak+4)),
                                                ((41,peak+2),(34,peak+3),(20,base+1))))
+    def marks():
+        if style in (0, 2, 5):
+            for x,y,rad in ((28,73,1.6), (37,77,1.5), (52,70,1.8), (66,73,1.35), (60,77,1)):
+                oval((122, 47, 32, 168), x,y,rad,rad)
+        if style==4:
+            oval((78,27,39,180),57,70,2,1.9)
     if blink:
         paint((98, 29, 42, 86),curve((14,47), ((31,37),(54,44),(63,51)),
                                         ((50,45),(31,42),(14,47))))
@@ -109,10 +117,23 @@ def eye(style, mood, *, supersampled=False):
     lower = curve((63,tip), ((outer,bottom+4), (32,bottom+7), (12,inner)))
     if smile:
         lower = curve((63,tip),((55,bottom+3),(29,bottom-7),(12,inner)))
+    if closure:
+        top += (51 - top) * closure
     paint((118,46,48,107),curve((12,inner-3),((arch_x-10,top-8),(41,top-14),(62,tip-5)),
                                              ((43,top-8),(22,top-5),(12,inner-3))))
+    if closure:
+        # Only move the two lid curves. The iris and glints stay put
+        # underneath the mask as the upper lid descends to the lash.
+        shut = curve((12,52),((28,59),(51,59),(67,48)))
+        def approach_lash(points, target):
+            return [(x + closure*(u-x), y + closure*(v-y))
+                    for (x,y),(u,v) in zip(points,target)]
+        upper = approach_lash(upper,shut)
+        lower = approach_lash(lower,reversed(shut))
+        tip = upper[-1][1]
     sclera = upper+lower
-    paint("#efd6bb", sclera)
+    if closure != 1:
+        paint("#efd6bb", sclera)
     # Clip the paint to the eyelid first. This also keeps large pupils
     # from painting outside the eye on a sideways glance.
     mask=Panel(84,86)
@@ -137,18 +158,15 @@ def eye(style, mood, *, supersampled=False):
     jewel.im.alpha_composite(shadow.im)
     jewel.round("#fffeef", x-5.8,y-4.7,4.45,4.2)
     jewel.round("#ffffda", x+6,y+6,1.9,2)
-    ink.im.paste(jewel.im,mask=mask.im.getchannel("A"))
+    if closure != 1:
+        ink.im.paste(jewel.im,mask=mask.im.getchannel("A"))
     paint((93,33,39,140),lower+[(x,y+1.8*sin(i*.1745)) for i,(x,y) in enumerate(reversed(lower))])
     paint(INK,upper+[(68,tip-5),(60,tip-5)]+[(x,y-2-3.3*sin(i*.1745)) for i,(x,y) in enumerate(reversed(upper))])
     paint(INK,[(61,tip-4),(70,tip-5),(61,tip+4),(57,tip+7)])
     if style in (0,2,4):
         paint(INK,[(56,tip-6),(67,tip-11),(61,tip-2),(58,tip+2)])
         paint(INK,[(60,tip),(68,tip+1),(59,tip+5)])
-    if style in (0, 2, 5):
-        for x,y,rad in ((28,73,1.6), (37,77,1.5), (52,70,1.8), (66,73,1.35), (60,77,1)):
-            oval((122, 47, 32, 168), x,y,rad,rad)
-    if style==4:
-        oval((78,27,39,180),57,70,2,1.9)
+    marks()
     return ink.im if supersampled else ink.finish()
 
 

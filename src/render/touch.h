@@ -71,6 +71,7 @@ typedef struct {
 #ifdef DF_REPLAY_AUDIT
     FILE *trace;
     DFPoseTrace pose;
+    int eyelid;
     struct { V seat, wing[2]; int type; } flight;
 #endif
     TouchRegion regions[192];

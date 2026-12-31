@@ -872,6 +872,41 @@ static void styleReview(void) {
     printf("PASS %d hairstyle pairs, real style taps, posed meshes and shadows\n",HAIRCUTS);
 }
 
+static void blinkReview(void) {
+    assert(g->page==CREATE && g->closeUp);
+    Save before=g->p;
+    int beat=g->poseTime%463;
+    int target=beat<122?126:beat<366?370:463+126;
+    for (int i=beat;i<target-4;++i) draw();
+    assert(g->poseTime%463==(target-4)%463);
+    dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    dfHostConfigureDisplay(120,2);
+    unsigned seen=0;
+    int prev=0;
+    float angle=g->spin;
+    for (int k=0;k<36;++k) {
+        // Keep the preview in direct manipulation at the fast rate.
+        dfHostTurn(k&1?-.002:.002);
+        frameAt(1./120.);
+        int lid=appleDisplay.eyelid;
+        assert(lid>=0 && lid<=8 && abs(lid-prev)<=2);
+        if (!(seen&(1u<<lid))) {
+            char file[32];
+            snprintf(file,sizeof file,"blink-%d",lid);
+            saveFrame(file);
+        }
+        assert((seen&256)?lid<=prev:lid>=prev);
+        prev=lid;
+        seen|=1u<<lid;
+    }
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    dfHostConfigureDisplay(60,3);
+    draw();
+    assert(seen==511 && !prev && fabsf(g->spin-angle)<.001f);
+    assert(!memcmp(&before,&g->p,sizeof before));
+    puts("PASS all nine lid positions in a continuous 120 Hz preview blink");
+}
+
 static void mirrorMotion(void) {
     int steady = g->opt.steady;
     g->opt.steady = 0;
@@ -898,6 +933,7 @@ static void mirrorMotion(void) {
     assert(last==1.f);
     saveFrame("close-preview");
     styleReview();
+    blinkReview();
     activate(X);
     for (int i=0; i<12; ++i) draw();
     assert(!appleDisplay.mirror.zoom);

@@ -1,6 +1,7 @@
 """Render all facial expressions at 3x from the original bind-space curves.
 
-The eye and mouth rectangles retain their exact normalized positions.
+The first 512 rows keep the original eye and mouth coordinates.
+Six extra rows hold intermediate lid positions for each face.
 Filter the original supersampled panels with premultiplied coverage to keep
 fine lashes, freckles and speech strokes free of dark seams at distance.
 """
@@ -19,7 +20,7 @@ import portraits
 
 def build():
     scale = 3
-    paper = Image.new("RGBa", (512 * scale, 512 * scale))
+    paper = Image.new("RGBa", (512 * scale, 832 * scale))
 
     def place(panel, x, y, width, height):
         size = (width * scale, height * scale)
@@ -30,7 +31,14 @@ def build():
 
     for i in range(8):
         for j in range(8):
-            place(portraits.eye(i, j, supersampled=True), 64 * i, 52 * j, 64, 52)
+            if j in (3, 4):
+                panel = portraits.eye(i, 0, supersampled=True, closure=.5 if j == 3 else 1)
+            else:
+                panel = portraits.eye(i, j, supersampled=True)
+            place(panel, 64 * i, 52 * j, 64, 52)
+        for j, step in enumerate((1, 2, 3, 5, 6, 7)):
+            panel = portraits.eye(i, 0, supersampled=True, closure=step/8)
+            place(panel, 64 * i, 512 + 52 * j, 64, 52)
     for i in range(12):
         place(portraits.mouth(i, supersampled=True), 128 * (i % 4), 420 + 30 * (i // 4), 128, 30)
     return paper

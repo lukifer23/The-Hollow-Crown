@@ -1492,3 +1492,13 @@ pixels. Across the seven loose-hair pairs every adjacent sample
 moved relative to the head at both rates. The largest step was
 44.6 mm at 60 Hz and 22.9 mm at 120 Hz. The three hood pairs recorded
 no tip movement. Use `tools/ios/check-motion.sh` to repeat these checks.
+
+## 2026-12-31 — Portrait motion
+
+The signed Release build and Metal host passed. During a continuous
+120 Hz rotation of the High appearance preview at cover resolution, the
+test visited all nine lid positions, reached full closure and reopened.
+It verifies direction, maximum step, camera angle and save bytes. The
+atlas now has 5,091,840 bytes including four mip levels. Rebuilding the
+console sheet gave the same SHA-256 before and after the iOS change
+(`c3b4a5de39b6fd55dd8caab44b7ee8f1a68ca7409bd4a4f2ec0bd4e9914b7e37`).

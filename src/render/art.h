@@ -3,7 +3,8 @@
 // Apple builds map the same bytes from bundle resources through DFArt.c.
 #include <stddef.h>
 #if defined(__APPLE__)
-enum { DF_TYPE_EDGE = 512 * 4, DF_PORTRAIT_EDGE = 512 * 3, DF_GROUND_EDGE = 1024 };
+enum { DF_TYPE_EDGE = 512 * 4, DF_PORTRAIT_WIDTH = 512 * 3,
+       DF_PORTRAIT_HEIGHT = 832 * 3, DF_GROUND_EDGE = 1024 };
 enum { DF_STUDIO_SCALE = 3, DF_STUDIO_WIDTH = 288, DF_STUDIO_HEIGHT = 480, DF_STUDIO_LEFT = 8 };
 enum { DF_WORLD_WIDTH = 2560, DF_WORLD_HEIGHT = 1200, DF_NIGHT_WIDTH = 2048, DF_NIGHT_HEIGHT = 960 };
 enum { DF_RIDGE_WIDTH = 4096, DF_RIDGE_HEIGHT = 512, DF_CLOUD_EDGE = 512, DF_YARN_EDGE = 512 };

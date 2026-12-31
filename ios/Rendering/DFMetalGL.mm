@@ -1106,7 +1106,7 @@ unsigned dfMetalChartSheet(int index) {
 // Four levels keep the thinnest iris strokes legible without sampling
 // the next expression. Ink is premultiplied before constructing the mips.
 unsigned dfMetalPortraitSheet(void) {
-    return paintedTexture(pigments,@"Expressions and speech",DF_PORTRAIT_EDGE,DF_PORTRAIT_EDGE,4,4);
+    return paintedTexture(pigments,@"Expressions and speech",DF_PORTRAIT_WIDTH,DF_PORTRAIT_HEIGHT,4,4);
 }
 unsigned dfMetalStudioSheet(void) {
     return paintedTexture(windowView,@"The pass at dawn",DF_STUDIO_WIDTH*DF_STUDIO_SCALE,

@@ -272,5 +272,7 @@ first-person and companion tests with a temporary earned save.
 Compare Talla at the forge, the hound winding up for a lunge and the traveler
 on the gold road at each quality. At High and Ultra, check facial marks,
 fur, the bow case and the outline of the hair in motion. Try the same
-views after a cold launch. The frame log reports rigs, subdivided actor
+views after a cold launch. In the appearance close-up, watch the eyelashes
+as the eyes close and reopen. Check a speaking resident for uninterrupted
+jaw movement during a blink. The frame log reports rigs, subdivided actor
 triangles, mesh storage and the bytes sent per frame for poses and batches.

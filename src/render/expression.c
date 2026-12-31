@@ -1,4 +1,7 @@
 #include "expression.h"
+#if defined(__APPLE__)
+#include "art.h"
+#endif
 #include "dungeon.h"
 #include "humanoid.h"
 #include "furnace.h"
@@ -65,6 +68,14 @@ static PrintVertex vertex(const Joint *head, Color skin, int side, int r, int k,
         u = style * 64 + 1 + 62 * uu[k];
         v = mood * 52 + 1 + 50 * clamp((1.761f - b->y) / .211f, 0, 1);
     }
+#if defined(__APPLE__)
+    // The iOS sheet keeps the original mouths at y=420 and adds the
+    // six intermediate lid positions beneath them. UVs are normalized
+    // in the packed vertex format, with 128 units per original texel.
+    if (!bottom && mood >= 8)
+        v += 512 - 8 * 52;
+    v *= DF_PORTRAIT_WIDTH / (float)DF_PORTRAIT_HEIGHT;
+#endif
     float sun = 1 - .093f * side * p.x / .219f;
     // Shadows cast by the hairline, warm reflected light on the cheeks.
     float light = r == 6 ? .81f : r == 7 ? .736f : r == 4 && k == 0 ? 1.06f : 1;
@@ -217,11 +228,31 @@ void expression(const Game *g, const Joint *head, Color skin, int who, int style
     }
     // A short blink at unequal intervals. Never blink on entering a greeting.
     int beat = clock % 463;
+#if defined(__APPLE__)
+    // Four ticks to close, one resting shut, five to open. Sample at
+    // presentation time so a faster display can see the full stroke.
+    float age = beat - (beat < 300 ? 126 : 370) - appleDisplay.poseBack;
+    int lid = 0;
+    if ((!talking || g->speaking > 35) && age > 0 && age < 10) {
+        float t = fminf(1, fminf(age * .25f, (10 - age) * .2f));
+        lid = (int)floorf(.5f + 8 * (t + .56f * t * (1 - t) * (2 * t - 1)));
+    }
+    if (lid) {
+        static const int eyes[] = {0, 8, 9, 10, 3, 11, 12, 13, 4};
+        mood = eyes[lid];
+        glance = 0;
+    }
+#ifdef DF_REPLAY_AUDIT
+    if (player || talking)
+        appleDisplay.eyelid = lid;
+#endif
+#else
     if ((!talking || g->speaking > 35) &&
         ((beat >= 126 && beat <= 135) || (beat >= 370 && beat <= 379)))
         mood = (beat >= 128 && beat <= 133) || (beat >= 372 && beat <= 377) ? 4 : 3;
     if (mood == 3 || mood == 4)
         glance = 0;
+#endif
     _Static_assert(FEATURES == 6, "face sheet layout");
     assert(style >= 0 && style < FEATURES);
     if (who == KEEPER || who == JORY)

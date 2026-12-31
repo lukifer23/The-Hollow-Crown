@@ -270,10 +270,12 @@ moving scenes independently of submission time.
 
 At the nearest 128 m zoom the chart has 768 source texels vertically,
 up from 176. It fills in actual paths, bridge planks, rooftops and groves.
-The map and expression payloads together went from 12,782,592 to
-13,319,552 bytes in the bundle. These include the new mip chains.
+The first map and expression pass took the two payloads from
+12,782,592 to 13,319,552 bytes in the bundle including the mip chains.
+The later eyelid pass adds 1,958,400 bytes. The total is now
+15,277,952 bytes with the same four mip levels in the face sheet.
 
-| Image | Previous storage in the bundle | Current ASTC bytes |
+| Image | Previous storage in the bundle | First ASTC pass |
 |---|---:|---:|
 | Map | 3,345,408 | 10,186,112 |
 | Eye and mouth atlas | 9,437,184 | 3,133,440 |

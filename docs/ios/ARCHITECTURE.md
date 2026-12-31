@@ -188,12 +188,22 @@ active light count and the number of submitted sprites.
 
 ## Character rendering
 
-The face sheet draws 64 eye expressions and 12 mouths from the same source
-curves at 1536 × 1536. Sampling the large drawings directly keeps freckles
+The face sheet draws 112 eye panels and 12 mouths from the original
+curves at 1536 × 2496. Sampling the large drawings directly keeps freckles
 and eyelids sharp in conversation. The Apple resource uses premultiplied
 ink with a four-level private Metal texture. The original generator still
 produces the same 512 × 512 sheet by default. Curved face panels and
 caps select matching contours by camera distance and active quality.
+
+The blink follows the original unequal intervals. Each face now has
+nine lid positions. The upper and lower curves move over the iris,
+pupil and glints while the lash follows the outer corner. At 60 game
+ticks per second the eye closes over four ticks, rests for one and
+opens over five. The renderer samples the same motion between ticks on
+fast displays. The head, speech clock and jaw continue independently.
+The first eight rows of eyes and the three rows of mouths keep their
+addresses. Six more rows start at y = 512 in the original coordinates.
+The vertex builder rescales the vertical component before packing it.
 
 High and Ultra use the detailed travel outfit, hairstyle, wrist, hands
 and weapon meshes near the camera. Pose, grip and foot placement are

@@ -112,7 +112,7 @@ int artLoad(const char *dir) {
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
             (b->slot == &windowView && want != dfASTCBytes(DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
                                                           DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4)) ||
-            (b->slot == &pigments && want != dfASTCBytes(DF_PORTRAIT_EDGE,DF_PORTRAIT_EDGE,4,4)) ||
+            (b->slot == &pigments && want != dfASTCBytes(DF_PORTRAIT_WIDTH,DF_PORTRAIT_HEIGHT,4,4)) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);
             close(fd);

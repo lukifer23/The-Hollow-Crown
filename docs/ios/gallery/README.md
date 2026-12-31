@@ -615,3 +615,12 @@ High, uses Zoom, cycles through the seven styles and turns each one.
 
 [Scout leaving Hillside with the Ash bow](metal-ribbon-field.jpg) shows
 the hair, ribbon and quiver together with both companions.
+
+## Eyelids in motion
+
+Three frames from the same fitting room blink, sampled on the Metal
+host at 120 Hz. The host checks all nine positions.
+
+| Open | Halfway | Closed |
+|---|---|---|
+| [![Open](metal-blink-open.jpg)](metal-blink-open.jpg) | [![Halfway](metal-blink-mid.jpg)](metal-blink-mid.jpg) | [![Closed](metal-blink-shut.jpg)](metal-blink-shut.jpg) |
