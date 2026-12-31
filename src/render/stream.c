@@ -687,12 +687,15 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     selectCountryPages(f);
     cameraUniforms(world, FIELD);
     int first = stats.tris;
-    for (int k = 0; k < SLOTS; k++) {
-        Patch *p = cache + k;
-        if (!p->visible[1])
-            continue;
-        linkBuffer(p->buffer);
-        closeTrees(p, f, s, c);
+    for (int haze = 0; haze < 2; haze++) {
+        throughHaze(haze);
+        for (int k = 0; k < SLOTS; k++) {
+            Patch *p = cache + k;
+            if (!p->visible[1] || beforeHaze(&p->mesh.bounds[1]) == haze)
+                continue;
+            linkBuffer(p->buffer);
+            closeTrees(p, f, s, c);
+        }
     }
     stats.closeTris += stats.tris - first;
     first = stats.tris;

@@ -1,4 +1,5 @@
 #include "dungeon.h"
+#include "visibility.h"
 
 // A rounded, two-tone wagon. Decorations stay on the cloth and the
 // pulley that came loose on the road is still caught in the near wheel.
@@ -202,6 +203,16 @@ static void cart(const Save *p, float x, float y, float z, bool far) {
                 s > 0 ? 0x5e373d : 0xa84829);
         }
     }
+    // A cloth down the middle, so the goods stand out against something. It
+    // hides the wood on the far side too. See visibility.c.
+    box3(x, y + 1.4f, z, 1.99f, 1.3f, .012f, 0x3d2433);
+    for (int i = 0; !far && i < 7; i++) { // Two rows of stitched diamonds
+        float u = x + .56f * (i - 3), v = y + 1.98f + (i & 1 ? .07f : 0);
+        for (int s = -1; s <= 1; s += 2) {
+            V a = {u - .085f, v, z + .015f * s}, b = {u, v + .115f, a.z}, c = {u + .085f, v, a.z}, d = {u, v - .115f, a.z};
+            quad(a, b, c, d, i & 1 ? OCHRE : TAFFY);
+        }
+    }
     for (int s = -1; s <= 1; s += 2) {
         float u = x + 2.05f * s;
         box3(u, y + 1.28f, z, .081f, 1.15f, 1.02f, PLUM);
@@ -252,7 +263,7 @@ void amberCart(const Game *g) {
     const Save *p = &g->p;
     if (p->partnership)
         stopColours(p);
-    float x = -10, z = -19.4f, y = ground(x, z);
+    float x = WAGON_X, z = WAGON_Z, y = ground(x, z);
     float d = dist(eye.x - x, eye.z - z);
     if (d > 53.f || !inView(x, z, 3.38f))
         return;

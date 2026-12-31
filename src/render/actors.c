@@ -658,7 +658,7 @@ void scene(Game *g) {
     bool street = a == FIELD && g->page == PLAY && !portrait;
     Frustum streetView;
     if (street)
-        streetView = openLens(yaw, pitch, lensScale, eye);
+        streetView = townLens(); // Somebody round the back of a house needn't be posed
     const uint16_t *visible = sceneSites(a, p.x, p.z, &candidates);
     for (int j = 0; j < candidates; j++) {
         int i = visible[j];

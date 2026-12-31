@@ -47,6 +47,7 @@
     F(FramebufferRenderbuffer)                                                                     \
     F(CheckFramebufferStatus)                                                                      \
     F(DepthFunc)                                                                                   \
+    F(ColorMask)                                                                                   \
     F(DepthMask)                                                                                   \
     F(Viewport)                                                                                    \
     F(ClearColor)                                                                                  \
@@ -72,9 +73,12 @@ API(DECLARE_GL)
 
 // All graphics calls belong to the SDL thread.
 void cameraUniforms(GLuint id, int area);
+void throughHaze(bool haze);
+bool beforeHaze(const Bounds *b);
 void batch(int start, int count);
 // As batch, for a range of the bound landscape. The village shares corners.
 void landBatch(GLuint buffer, int start, int count);
+void drawStills(const Frustum *f); // Every one of them without a lens
 bool firstScenery(const Game *start);
 bool firstRooms(int landscapes);
 bool prepareRoom(int area);

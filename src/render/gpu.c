@@ -21,7 +21,8 @@ static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
-static int width;
+static int width, screenDepth;
+static GLuint copyP, nearP, noonP, nearNoonP, nearSnowP;
 void batch(int start, int count) {
     if (count <= 0)
         return;
@@ -44,6 +45,14 @@ static GLuint shader(GLenum kind, const char *src) {
     }
     return s;
 }
+// Asking the driver for these by name costs more than setting them, and they're
+// set several times a frame. Ask once. Most programs only have some of them.
+enum { ACROSS_X, ACROSS_Y, ACROSS_Z, STAND, SLOPE, CAMERA, TURN, HAZE, LIGHT, GAIN, EARLY, LATE, SWARD, FROST, SETTINGS, PROGRAMS = 256 };
+static GLint settings[PROGRAMS][SETTINGS];
+static void set(GLuint id, int setting, float x, float y, float z, float w) {
+    if (settings[id][setting] >= 0)
+        Uniform4f(settings[id][setting], x, y, z, w);
+}
 static GLuint program(const char *vs, const char *fs) {
     GLuint a = shader(GL_VERTEX_SHADER, vs), b = shader(GL_FRAGMENT_SHADER, fs),
            p = CreateProgram();
@@ -61,6 +70,13 @@ static GLuint program(const char *vs, const char *fs) {
     }
     DeleteShader(a);
     DeleteShader(b);
+    if (p >= PROGRAMS) {
+        fprintf(stderr, "Unexpected program name %u\n", p);
+        exit(2);
+    }
+    static const char *const names[SETTINGS] = {[ACROSS_X] = "mx", [ACROSS_Y] = "my", [ACROSS_Z] = "mz", [STAND] = "mt", [SLOPE] = "slope", [CAMERA] = "cam", [TURN] = "rot", [HAZE] = "fog", [LIGHT] = "lightScale", [GAIN] = "gain", [EARLY] = "early", [LATE] = "late", [SWARD] = "sward", [FROST] = "frost"};
+    for (int k = 0; k < SETTINGS; k++)
+        settings[p][k] = GetUniformLocation(p, names[k]);
     return p;
 }
 static void texture(GLuint *id, int w, int h, int fmt, const void *data) {
@@ -214,16 +230,28 @@ bool renderer(const Game *start) {
     // outputs. They share one projection, so depths agree between passes.
     // This GPU is limited by corners, not by pixels, so whatever is the same for
     // every corner of a frame is worked out once in aim() and hazeOver().
-#define PLACE                                                                                      \
-    "attribute vec3 pos;attribute vec4 color;uniform vec4 fog,lightScale,gain,mx,my,mz,mt;"        \
-    "float place(){gl_Position=mx*pos.x+my*pos.y+mz*pos.z+mt;"                                     \
-    "float t=clamp(gl_Position.w*fog.w-.333333,0.,1.);return t*t*(3.-2.*t);}"                      \
+    // It manages two multiplications at a time. How deep a corner is follows from
+    // how far away it is, so that isn't worked out twice.
+#define SEAT                                                                                       \
+    "attribute vec3 pos;attribute vec4 color;uniform vec4 gain,mx,my,mz,mt,slope;"                 \
+    "float seat(){vec3 q=mx.xyz*pos.x+my.xyz*pos.y+mz.xyz*pos.z+mt.xyz;"                           \
+    "gl_Position=vec4(q.xy,q.z*slope.x+slope.y,q.z);return q.z;}"                                  \
     "vec3 lit(){return color.rgb+color.rgb*gain.rgb*step(.996,color.a);}"
+#define PLACE                                                                                      \
+    SEAT "uniform vec4 fog,lightScale;"                                                            \
+    "float place(){float t=clamp(seat()*fog.w-.333333,0.,1.);return t*t*(3.-2.*t);}"
+    const char *plain = "precision mediump float;varying lowp vec4 tint;void main(){gl_FragColor=tint;}";
     // Plain colour has nothing left to look up, so it takes its haze here.
     worldP = program(PLACE "varying lowp vec4 tint;void main(){float v=place();"
                            "tint=vec4(mix(lit(),fog.rgb,v),color.a);}",
-                     "precision mediump float;varying lowp vec4 tint;"
-                     "void main(){gl_FragColor=tint;}");
+                     plain);
+    // Most of what's in view is nearer than the haze, and at midday the light
+    // changes nothing. Then the same answer takes a third of the work.
+    nearP = program(SEAT "varying lowp vec4 tint;void main(){seat();tint=vec4(lit(),color.a);}", plain);
+    noonP = program(PLACE "varying lowp vec4 tint;void main(){float v=place();"
+                          "tint=vec4(color.rgb+(fog.rgb-color.rgb)*v,color.a);}",
+                    plain);
+    nearNoonP = program(SEAT "varying lowp vec4 tint;void main(){seat();tint=color;}", plain);
     // A white roof is a corner that says it's a roof, on a day when that matters.
     // Whatever's greener than it's anything else is a leaf, and leaves turn. The
     // yellower ones go one way and the bluer ones go another, so no two trees
@@ -235,8 +263,10 @@ bool renderer(const Game *start) {
     "return mix(c,frost.rgb*(.74+.44*lit().g),frost.a*step(color.a,.998)*step(.994,color.a));}"
     worldSnowP = program(PLACE "uniform vec4 frost;varying lowp vec4 tint;" SETTLED "void main(){float v=place();"
                                "tint=vec4(mix(settled(),fog.rgb,v),color.a);}",
-                         "precision mediump float;varying lowp vec4 tint;"
-                         "void main(){gl_FragColor=tint;}");
+                         plain);
+    nearSnowP = program(SEAT "uniform vec4 frost;varying lowp vec4 tint;" SETTLED
+                             "void main(){seat();tint=vec4(settled(),color.a);}",
+                        plain);
     // Only a handful of partially obstructing crowns use screen-door
     // coverage. Solid fragments still write depth. No alpha sorting or
     // sampling from the scene, and the ordinary world shader stays opaque.
@@ -299,6 +329,7 @@ bool renderer(const Game *start) {
         "lowp vec3 c=mix(skin,t.rgb,t.a)*light;"
         "gl_FragColor=vec4(mix(c,haze.rgb,haze.a),1.);}");
 #undef PLACE
+#undef SEAT
 #undef SETTLED
     quadP = program(
         "attribute vec4 pos;attribute vec4 color;uniform float back;varying mediump vec2 uv;"
@@ -308,6 +339,12 @@ bool renderer(const Game *start) {
         "sampler2D tex;uniform vec4 mode;"
         "void main(){vec4 "
         "t=texture2D(tex,uv);gl_FragColor=tint*vec4(mix(t.rgb,vec3(1.),mode.x),max(t.a,mode.y));}");
+    // Stretching the finished picture touches the whole screen, so it does
+    // nothing but look up.
+    copyP = program("attribute vec4 pos;varying mediump vec2 uv;"
+                    "void main(){gl_Position=vec4(pos.x/320.-1.,1.-pos.y/240.,0.,1.);uv=pos.zw;}",
+                    "precision mediump float;varying mediump vec2 uv;uniform sampler2D tex;"
+                    "void main(){gl_FragColor=vec4(texture2D(tex,uv).rgb,1.);}");
     startLap("shaders");
     texture(&atlas, 512, 512, GL_ALPHA, sheet);
     texture(&facesTex, 512, 512, GL_RGBA, pigments);
@@ -324,6 +361,7 @@ bool renderer(const Game *start) {
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     texture(&airtex, 1024, 256, GL_RGB, cirrus);
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
+    GetIntegerv(GL_DEPTH_BITS, &screenDepth);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
     resize(resolution[start->opt.res]);
@@ -428,13 +466,16 @@ static void sprite(float x, float y, float w, float h, float u, float v, float d
     }
 }
 static void flush(GLuint tex, int font) {
-    UseProgram(quadP);
+    GLuint use = tex == view ? copyP : quadP;
+    UseProgram(use);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     BindTexture(GL_TEXTURE_2D, tex);
     // The opaque scene uses zero vertex alpha as the emissive material flag.
     // Never pass that private channel on to a compositing display plane.
-    Uniform4f(GetUniformLocation(quadP, "mode"), font, tex == view, 0, 0);
-    Uniform1f(GetUniformLocation(quadP, "back"), behind);
+    if (use == quadP) {
+        Uniform4f(GetUniformLocation(quadP, "mode"), font, 0, 0, 0);
+        Uniform1f(GetUniformLocation(quadP, "back"), behind);
+    }
     VertexAttribPointer(0, 4, GL_FLOAT, 0, sizeof(Sprite), ui);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Sprite), &ui[0].r);
     DrawArrays(GL_TRIANGLES, 0, count);
@@ -649,32 +690,94 @@ void logo(void) {
 static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near) {
     // Each row says how much of x, y and z goes into one clip coordinate.
     const float depth[3] = {s * cp, -sp, c * cp}, side[3] = {c, 0, -s}, up[3] = {s * sp, cp, c * sp};
-    static const char *const names[] = {"mx", "my", "mz"};
     float shiftX = 0, shiftY = 0, shiftW = 0;
     const float at[3] = {from.x, from.y, from.z};
     for (int k = 0; k < 3; k++) {
         float x = 1.36f * scale * side[k] + shift * depth[k], y = 1.8133f * scale * up[k];
-        Uniform4f(GetUniformLocation(id, names[k]), x, y, depth[k] * far, depth[k]);
+        set(id, ACROSS_X + k, x, y, depth[k], 0);
         shiftX -= x * at[k];
         shiftY -= y * at[k];
         shiftW -= depth[k] * at[k];
     }
-    Uniform4f(GetUniformLocation(id, "mt"), shiftX, shiftY, shiftW * far - near, shiftW);
-    Uniform4f(GetUniformLocation(id, "cam"), from.x, from.y, from.z, day);
-    Uniform4f(GetUniformLocation(id, "rot"), s, c, sp, cp);
+    set(id, STAND, shiftX, shiftY, shiftW, 0);
+    set(id, SLOPE, far, -near, 0, 0);
+    set(id, CAMERA, from.x, from.y, from.z, day);
+    set(id, TURN, s, c, sp, cp);
 }
 // Haze begins a quarter of the way to where it's solid.
 static float murk; // How much closer the weather brings it
 static Color hazed;  // And its colour, for the sky behind
+static float hazeStarts; // Nothing nearer than this has any
 static void hazeOver(GLuint id, float r, float g, float b, float solid) {
     solid *= 1 - murk;
+    hazeStarts = .25f * solid;
     hazed = (Color)(clamp(r, 0, 1) * 255) << 16 | (Color)(clamp(g, 0, 1) * 255) << 8 | (Color)(clamp(b, 0, 1) * 255);
-    Uniform4f(GetUniformLocation(id, "fog"), r, g, b, 1.f / (.75f * solid));
+    set(id, HAZE, r, g, b, 1.f / (.75f * solid));
 }
 static Color grumbling; // The air round the Grumbling Peak, when that's where you are
 static float remembered; // How much of Um has got its color back, this frame
+// The plain world has a shorter program for things nearer than the haze. Set
+// up the usual one first, then go back and forth as often as you like.
+static struct {
+    GLuint usual, near, now;
+    int area;
+    bool ready;
+} passing;
+static void lens(GLuint id, int a);
+// What the hour and the weather do to a color
+static V sunlight(int a) {
+    bool valley = a == FIELD && lensShift == 0, room = !outside(a) && !openAir(a);
+    float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
+    float storm = (room || lensShift != 0) ? 0 : weather.cloud;
+    float cool = 1 - day;
+    float r = 1 - (valley ? .665f : .58f) * cool + .154f * amber - .271f * storm;
+    float g = 1 - (valley ? .581f : .48f) * cool - .084f * amber - .204f * storm;
+    float b = 1 - (valley ? .314f : .22f) * cool - .238f * amber - .106f * storm;
+    if (a == WARM_ROCK) { // It comes up out of the ground, so it doesn't go down with the sun
+        r += .4f * cool;
+        g += .25f * cool;
+        b += .02f * cool;
+    }
+    if (nearLight && valley) {
+        r += .218f * cool;
+        g += .177f * cool;
+        b += .08f * cool;
+    }
+    return (V){r, g, b};
+}
 void cameraUniforms(GLuint id, int a) {
+    V sun = sunlight(a);
+    const bool noon = sun.x == 1 && sun.y == 1 && sun.z == 1;
+    GLuint usual = id == worldP && noon ? noonP : id;
+    passing.near = id == worldP ? noon ? nearNoonP : nearP : id == worldSnowP ? nearSnowP : 0;
+    passing.usual = passing.now = usual;
+    passing.area = a;
+    passing.ready = false;
+    lens(usual, a);
+}
+void throughHaze(bool haze) {
+    GLuint id = haze || !passing.near ? passing.usual : passing.near;
+    if (id == passing.now)
+        return;
+    passing.now = id;
+    if (id == passing.near && !passing.ready) {
+        passing.ready = true;
+        lens(id, passing.area);
+    } else
+        UseProgram(id);
+}
+// Whether every corner of it is on this side of the haze, if this surface cares
+bool beforeHaze(const Bounds *b) {
+    if (!passing.near)
+        return true;
+    V n = {sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch)};
+    float far = fmaxf(n.x * b->lo.x, n.x * b->hi.x) + fmaxf(n.y * b->lo.y, n.y * b->hi.y) +
+                fmaxf(n.z * b->lo.z, n.z * b->hi.z) - n.x * eye.x - n.y * eye.y - n.z * eye.z;
+    return far < hazeStarts * .998f;
+}
+static void lens(GLuint id, int a) {
     UseProgram(id);
+    hazeStarts = 0;
 
     float s = sinf(yaw), c = cosf(yaw);
     // The chase camera stays well clear of the saddle in flight. Move
@@ -693,21 +796,10 @@ void cameraUniforms(GLuint id, int a) {
     float amber = valley ? 4 * day * (1 - day) * (1 - weather.cloud) : 0;
     float storm = (room || lensShift != 0) ? 0 : weather.cloud;
     float cool = 1 - day;
-    float r = 1 - (valley ? .665f : .58f) * cool + .154f * amber - .271f * storm;
-    float g = 1 - (valley ? .581f : .48f) * cool - .084f * amber - .204f * storm;
-    float b = 1 - (valley ? .314f : .22f) * cool - .238f * amber - .106f * storm;
-    if (a == WARM_ROCK) { // It comes up out of the ground, so it doesn't go down with the sun
-        r += .4f * cool;
-        g += .25f * cool;
-        b += .02f * cool;
-    }
-    if (nearLight && valley) {
-        r += .218f * cool;
-        g += .177f * cool;
-        b += .08f * cool;
-    }
-    Uniform4f(GetUniformLocation(id, "lightScale"), r, g, b, 1);
-    Uniform4f(GetUniformLocation(id, "gain"), r - 1, g - 1, b - 1, 0);
+    V sun = sunlight(a);
+    float r = sun.x, g = sun.y, b = sun.z;
+    set(id, LIGHT, r, g, b, 1);
+    set(id, GAIN, r - 1, g - 1, b - 1, 0);
     murk = room || valley || lensShift != 0 ? 0 : fmaxf(.6f * weather.fog, .28f * weather.rain);
     if (id == soilSnowP || id == meadowSnowP || id == worldSnowP || id == leavesP) {
         // What the year does to leaves, early and late, and to the grass
@@ -718,10 +810,10 @@ void cameraUniforms(GLuint id, int a) {
             [SPRING] = {{1.42f, 1.04f, 1.2f, 14}, {.92f, 1.2f, .62f, 5}, {1.03f, 1.1f, .92f, 1}},
         };
         const float(*w)[4] = turns[blooming(a) ? season : SUMMER];
-        Uniform4f(GetUniformLocation(id, "early"), w[0][0], w[0][1], w[0][2], w[0][3]);
-        Uniform4f(GetUniformLocation(id, "late"), w[1][0], w[1][1], w[1][2], w[1][3]);
-        Uniform4f(GetUniformLocation(id, "sward"), w[2][0], w[2][1], w[2][2], w[2][3]);
-        Uniform4f(GetUniformLocation(id, "frost"), fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), blooming(a) ? .84f * weather.lying : 0);
+        set(id, EARLY, w[0][0], w[0][1], w[0][2], w[0][3]);
+        set(id, LATE, w[1][0], w[1][1], w[1][2], w[1][3]);
+        set(id, SWARD, w[2][0], w[2][1], w[2][2], w[2][3]);
+        set(id, FROST, fminf(1, .98f * r), fminf(1, g), fminf(1, 1.05f * b), blooming(a) ? .84f * weather.lying : 0);
     }
     if (a == KITE_SEA) {
         hazeOver(id, .745f * f, .863f * f, .941f * f, 178);
@@ -1223,21 +1315,35 @@ static void backdrop(const Game *g, int a, bool fitting) {
 // The side of the camera that a boot is on can change while a villager
 // waves or the player turns. Use bounds of the actual posed triangles,
 // preserving their order and leaving the transparent pass intact. Adjacent
-// visible blocks are still one draw. Use the open lens, with no assumptions
-// about houses, terrain or whether the rows have finished loading.
-static void crowd(int opaque) {
+// visible blocks are still one draw. What's in the haze goes last.
+static void crowd(int opaque, const Frustum *lens) {
     enum { BLOCK = 64 * 3 };
-    Frustum lens = openLens(yaw, pitch, lensScale, eye);
-    int start = 0;
+    struct {
+        int start, end;
+    } far[COUNT(verts) / BLOCK + 1];
+    int start = 0, many = 0;
+    throughHaze(false);
     for (int i = 0; i < opaque; i += BLOCK) {
         int n = opaque - i < BLOCK ? opaque - i : BLOCK;
         Bounds b = measure(verts + i, n);
-        if (!inFrustum(&lens, &b)) {
-            batch(start, i - start);
-            start = i + n;
+        const bool seen = inFrustum(lens, &b);
+        if (seen && beforeHaze(&b))
+            continue;
+        batch(start, i - start);
+        start = i + n;
+        if (!seen)
+            continue;
+        if (many && far[many - 1].end == i)
+            far[many - 1].end = i + n;
+        else {
+            far[many].start = i;
+            far[many++].end = i + n;
         }
     }
     batch(start, opaque - start);
+    throughHaze(true);
+    for (int k = 0; k < many; k++)
+        batch(far[k].start, far[k].end - far[k].start);
 }
 
 static Frustum fieldLens(void) {
@@ -1248,6 +1354,9 @@ static Frustum fieldLens(void) {
         f.walls = 0;
     frameRidges(&f);
     return f;
+}
+Frustum townLens(void) {
+    return lensShift ? openLens(yaw, pitch, lensScale, eye) : fieldLens();
 }
 static void drawHud(Game *g, Game *player) {
     // Every visiting portrait borrows HOME for the set only. A treat,
@@ -1372,7 +1481,11 @@ bool frame(Game *g) {
         return false;
     if (a == FIELD && !fitting && !stage && !prepareCountry(g))
         return false;
-    if (w != width)
+    // At the full 640 there's nothing to stretch. Draw where it will be seen, and
+    // save the console a pass over every pixel. The screen has to be able to tell
+    // near from far as finely as our own buffer does.
+    const bool direct = w == 640 && screenDepth >= 24;
+    if (!direct && w != width)
         resize(w);
     nv = printCount = woodcutCount = 0;
     clearStills();
@@ -1403,12 +1516,15 @@ bool frame(Game *g) {
 #endif
     weatherEffects(g, weather);
     Uint64 built = SDL_GetPerformanceCounter();
-    BindFramebuffer(GL_FRAMEBUFFER, fbo);
+    BindFramebuffer(GL_FRAMEBUFFER, direct ? 0 : fbo);
     Viewport(0, 0, w, w * 3 / 4);
     Disable(GL_BLEND);
     Disable(GL_DEPTH_TEST);
     ClearColor(.09, .085, .16, 1);
-    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | (direct ? GL_STENCIL_BUFFER_BIT : 0));
+    // Corners use alpha for what glows. The screen would take it for glass.
+    if (direct)
+        ColorMask(1, 1, 1, 0);
     Enable(GL_DEPTH_TEST);
     // Nearest first. The traveler and the people around them hide walls, walls
     // hide woods, and all of them hide the painted ground, which is the
@@ -1439,12 +1555,15 @@ bool frame(Game *g) {
     cameraUniforms(worldP, stage ? TRAINING : a);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), verts);
     VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &verts[0].r);
+    // Houses only hide things on a page that draws them
+    const bool scenery = !fitting && !stage && g->page != KEEPSAKES;
+    Frustum around = a == FIELD && scenery ? townLens() : openLens(yaw, pitch, lensScale, eye);
     if (a == FIELD && !lensShift && !stage && opaque >= 6000 * 3)
-        crowd(opaque);
+        crowd(opaque, &around);
     else
         batch(0, opaque);
     stats.movingTris = stats.tris - before;
-    drawStills();
+    drawStills(lensShift ? NULL : &around);
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();
     if (!fitting && !stage && g->page != KEEPSAKES) {
@@ -1492,19 +1611,25 @@ bool frame(Game *g) {
         firstArms(g);
         if (nv) {
             Clear(GL_DEPTH_BUFFER_BIT);
-            aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
+            throughHaze(false);
+            aim(passing.now, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f);
             batch(0, nv);
         }
     }
     stats.movingTris += stats.tris - before;
     Uint64 actorsDone = SDL_GetPerformanceCounter();
-    forgetDepth();
-    BindFramebuffer(GL_FRAMEBUFFER, 0);
-    Viewport(0, 0, 640, 480);
-    Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-    Disable(GL_DEPTH_TEST);
-    sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
-    flush(view, 0);
+    if (direct) {
+        ColorMask(1, 1, 1, 1);
+        Disable(GL_DEPTH_TEST);
+    } else {
+        forgetDepth();
+        BindFramebuffer(GL_FRAMEBUFFER, 0);
+        Viewport(0, 0, 640, 480);
+        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+        Disable(GL_DEPTH_TEST);
+        sprite(0, 0, 640, 480, 0, 1, 1, -1, 0xffffff, 255);
+        flush(view, 0);
+    }
     Enable(GL_BLEND);
     drawHud(g, player);
     flush(atlas, 1);
@@ -1747,6 +1872,11 @@ void shutdownGL(void) {
     DeleteProgram(meadowSnowP);
     DeleteProgram(worldSnowP);
     DeleteProgram(quadP);
+    DeleteProgram(copyP);
+    DeleteProgram(nearP);
+    DeleteProgram(noonP);
+    DeleteProgram(nearNoonP);
+    DeleteProgram(nearSnowP);
     freeScenery();
     DeleteTextures(1, &woodtex);
     DeleteTextures(1, &atlas);

@@ -369,11 +369,11 @@ Color shade(Color c, float k);
 typedef struct {
     int start, count, room, from;
     unsigned look, shelf;
+    V lo, hi;
 } Still;
 bool stillAgain(Still *s, unsigned look);
 void stillKeep(Still *s);
 void clearStills(void);
-void drawStills(void);
 void freeStills(void);
 
 void recordFrame(void);
