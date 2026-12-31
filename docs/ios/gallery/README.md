@@ -599,3 +599,19 @@ shows each room at 23:00, with the same furniture, gear and camera.
 | [![Sun across the writing table](metal-west-light.jpg)](metal-west-light.jpg) | [![The skyline after dark](metal-west-evening.jpg)](metal-west-evening.jpg) |
 | [![Light through the nursery ribs](metal-willow-light.jpg)](metal-willow-light.jpg) | [![Cool light between the beds](metal-willow-evening.jpg)](metal-willow-evening.jpg) |
 | [![Portholes and copper pot](metal-galley-light.jpg)](metal-galley-light.jpg) | [![Below deck under the lanterns](metal-galley-evening.jpg)](metal-galley-evening.jpg) |
+
+## Hair and equipment
+
+The Metal host opens the actual appearance panel at the cover size on
+High, uses Zoom, cycles through the seven styles and turns each one.
+
+| Knot | Waves |
+|---|---|
+| [![Knot seen from the back](metal-ribbon-knot.jpg)](metal-ribbon-knot.jpg) | [![The locks below the crown](metal-travel-waves.jpg)](metal-travel-waves.jpg) |
+
+| Plaits | Curls |
+|---|---|
+| [![Plaits and gold bands](metal-travel-plaits.jpg)](metal-travel-plaits.jpg) | [![Rounded curls](metal-travel-curls.jpg)](metal-travel-curls.jpg) |
+
+[Scout leaving Hillside with the Ash bow](metal-ribbon-field.jpg) shows
+the hair, ribbon and quiver together with both companions.

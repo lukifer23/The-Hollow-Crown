@@ -637,6 +637,7 @@ struct FigureVertex {
     float2 uv;
     float material;
     uint textureKind;
+    float3 normal, across;
 };
 struct FigureOut {
     float4 position [[position]];
@@ -651,7 +652,19 @@ struct FigureFrag {
     uint2 kind [[flat]];
 };
 
-static inline float3 figureAxis(const device DFFigureBone &frame,float3 p) {
+static inline DFFigureBone figureJoint(DFFigurePoint a,const device DFFigurePose &pose,uint shape) {
+    DFFigureBone joint=pose.bones[a.joint];
+    if (shape==DFHaircut && a.light>15) {
+        const device DFFigureBone &end=pose.bones[DFHairEnd+(a.joint-DFHairRoot)];
+        float weight=float(a.light>>4)*(1.f/15.f)*pose.detail;
+        joint.origin=mix(float3(joint.origin),float3(end.origin),weight);
+        joint.x=mix(float3(joint.x),float3(end.x),weight);
+        joint.y=mix(float3(joint.y),float3(end.y),weight);
+        joint.z=mix(float3(joint.z),float3(end.z),weight);
+    }
+    return joint;
+}
+static inline float3 figureAxis(thread const DFFigureBone &frame,float3 p) {
     return float3(frame.x)*p.x+float3(frame.y)*p.y+float3(frame.z)*p.z;
 }
 static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
@@ -664,17 +677,19 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
     uint corner=sequence[v%DFVerticesPerFace];
     uint base=block.first+triangle*3;
     DFFigurePoint a=points[base+corner%3];
-    const device DFFigureBone &bone=pose.bones[a.joint];
+    DFFigureBone bone=figureJoint(a,pose,block.shape);
     float3 bind=float3(a.position)*(1.f/1024.f);
     float3 n=float3(a.normal)*(1.f/127.f);
     float3 p=float3(bone.origin)+figureAxis(bone,bind);
     float3 normal=figureAxis(bone,n);
     float detail=pose.detail;
-    float ink=block.shape==DFPortrait ? 0 : block.shape==DFCarved ? .37f :
-              block.shape==DFPerson ? .48f : .81f;
+    float streak=float(a.strand);
+    float ink=a.strand ? .97f : block.shape==DFPortrait ? 0 : block.shape==DFCarved ? .37f :
+              (block.shape==DFPerson || block.shape==DFHaircut) ? .48f : .81f;
     if (corner>=3) {
         DFFigurePoint b=points[base+(corner+1)%3];
-        const device DFFigureBone &other=pose.bones[b.joint];
+        DFFigureBone other=figureJoint(b,pose,block.shape);
+        streak=.5f*(streak+float(b.strand));
         float3 adjacent=float3(b.position)*(1.f/1024.f);
         float3 n2=float3(b.normal)*(1.f/127.f);
         float3 curve=float3(a.bend)*(detail*ink/4096.f);
@@ -688,9 +703,17 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
     n*=rsqrt(max(.00001f,dot(n,n)));
     normal*=rsqrt(max(.00001f,dot(normal,normal)));
     float4 paint=float4(pose.colors[a.pigment])*(1.f/255.f);
-    float baked=.63f+float(a.light)*(1.f/22.f);
+    float baked=.63f+float(a.light&15)*(1.f/22.f);
     float sky=.83f+.16f*n.y+.26f*saturate(dot(n,float3(-.60,.70,.39)))+.05f*n.z;
-    float light=mix(baked,sky,.68f*detail);
+    float light=mix(baked,sky,(a.strand ? .96f : .68f)*detail);
+    if (a.strand) {
+        float3 root=float3(pose.colors[DFHairUndercoat].rgb)*(1.f/255.f);
+        float3 glint=float3(pose.colors[DFHairHighlight].rgb)*(1.f/255.f);
+        float3 dark=float3(pose.colors[DFHairShade].rgb)*(1.f/255.f);
+        float3 lock=root+(glint-root)*saturate((streak-65.f)*(1.f/190.f))
+                        +(dark-root)*saturate((65.f-streak)*(1.f/64.f));
+        paint.rgb=mix(paint.rgb,lock,.94f*detail);
+    }
     float rim=saturate(dot(normal,float3(.61f,.62f,-.46f)));
     light+=detail*(.034f*rim*rim+.031f*(normal.y-n.y));
     int tag=int(paint.a*255.f+.5f);
@@ -702,7 +725,8 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
     else if (dye==4) uv=float2(bind.x*.91f+bind.y*.76f,bind.z-bind.y*.56f)*2.46f;
     else if (dye==5) uv*=1.56f;
     else uv*=2.9f;
-    return {p,paint.rgb*light,uv,paint.a,dye};
+    return {p,paint.rgb*light,uv,paint.a,dye,normal,
+            figureAxis(bone,float3(1.f,0.f,.57f))};
 }
 
 vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
@@ -715,6 +739,27 @@ vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
     FigureVertex v=figurePoint(id,block,points,rig);
     float fog;
     float4 position=dfPlace(v.position,u,fog);
+    if (v.textureKind==3u) {
+        // The first texture coordinate crosses the strands. Intersect
+        // its constant planes with the lock to get a direction along
+        // each fiber. The highlight then moves around a turning head.
+        float3 tangent=cross(v.normal,v.across);
+        float len=dot(tangent,tangent);
+        tangent*=rsqrt(max(.001f,len));
+        float3 sight=u.cam.xyz-v.position;
+        float3 eye=sight*rsqrt(max(.0001f,dot(sight,sight)));
+        float3 halfVec=eye+u.mode.xyz;
+        halfVec*=rsqrt(max(.001f,dot(halfVec,halfVec)));
+        float facing=saturate(dot(v.normal,halfVec));
+        float h=dot(halfVec,tangent);
+        float band=saturate(1.f-h*h);
+        band*=band;
+        band*=band;
+        band*=band;
+        float width=band*band;
+        float glint=width*(.54f+.46f*width*width)*facing*rig.detail*saturate(12.f*len);
+        v.tint+=glint*(float3(.061f,.046f,.054f)+.085f*v.tint);
+    }
     float3 tint=mix(dfLit(float4(v.tint,v.material),u),u.fog.rgb,fog);
     // An extended wing can reach the lens while its owner is still
     // beside the traveler. Interpolate depth over the actual bent wing.

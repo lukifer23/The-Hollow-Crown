@@ -1474,3 +1474,21 @@ all six selected journeys covering Cradle Hall, Guard skills, switching
 hands, the layout editor, orientation and the weapons outside Hillside.
 The UI gestures test each drag independently. The host exercises the
 combined input.
+
+## 2026-12-31 — Hair and hoods
+
+The High fitting room test selects each of the seven hairstyles by
+touch and inspects the near mesh at two angles. Knot, waves and plaits
+keep their roots pinned and move the ends. The other four styles
+have no tip movement. Cycling the styles and turning for the captures
+returns to the same save bytes.
+
+The full motion suite passed 34 paired runs and 4,017 shared ticks.
+The initial hair measurement followed a guest when the traveler
+shared the frame. Restricting the probe to the traveler's own batch
+left the nursery render hashes unchanged. With the corrected probe,
+ten pairs matched at all 1,434 common ticks in state, camera and raw
+pixels. Across the seven loose-hair pairs every adjacent sample
+moved relative to the head at both rates. The largest step was
+44.6 mm at 60 Hz and 22.9 mm at 120 Hz. The three hood pairs recorded
+no tip movement. Use `tools/ios/check-motion.sh` to repeat these checks.

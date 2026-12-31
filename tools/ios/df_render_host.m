@@ -7,6 +7,7 @@
 #include "conversations.h"
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
+#include "DFFigures.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2736,7 +2737,8 @@ static bool beginMotion(FILE *index) {
             "character,tool,form,attack,strike,guard,fold,tension,recover,dodge,"
             "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through,"
             "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
-            "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal\n");
+            "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal,"
+            "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak\n");
     return true;
 }
 
@@ -2797,12 +2799,16 @@ static bool captureMotion(Game *g, int tick) {
         WindTrip *w=&view.winds;
         V root=mount==2 ? (V){view.p.x,view.flight.altitude,view.p.z} : (V){w->x,w->y,w->z};
         fprintf(motion.measure,"%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
-                "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f,%.7f,%d,%d\n",mount,
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f,%.7f,%d,%d,",mount,
                 seat.x,seat.y,seat.z,port.x,port.y,port.z,star.x,star.y,star.z,
                 root.x,root.y,root.z,mount==2 ? view.flight.bank : w->bank,
                 mount==2 ? view.flight.angle : w->dive,w->flap+appleDisplay.air.flap,
                 w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night,
                 view.spin,view.page==KEEPSAKES ? view.row : -1,view.page==KEEPSAKES && view.hint);
+        DFHairTrace hair=dfReadHair();
+        fprintf(motion.measure,"%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f\n",
+                view.p.style,hair.corners,hair.pinned,hair.tips,
+                hair.excursion.x,hair.excursion.y,hair.excursion.z,hair.peak);
         motion.written++;
     }
     return true;

@@ -428,6 +428,12 @@ static struct {
 // Mesh data never changes once published. Appending to this buffer
 // cannot race an earlier frame. Command buffers retain the old store
 // across a growth, just like the resident terrain buffers.
+#ifdef DF_REPLAY_AUDIT
+const DFFigurePoint *dfStoredFigure(unsigned first,unsigned count) {
+    if (!figureStore || first>storedPoints || count>storedPoints-first) return nullptr;
+    return (const DFFigurePoint *)figureStore.contents+first;
+}
+#endif
 int dfMetalStoreFigure(const DFFigurePoint *points,unsigned n) {
     if (!dev || !n) return -1;
     size_t needed=(storedPoints+n)*sizeof *points;
@@ -2034,6 +2040,9 @@ void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigur
     figures={buffer,offset+poseBytes,offset,count};
     U u=gProg[gUseProg].u;
     u.fb[2]=gCurFbo!=0;
+    u.cam[0]=frameLight.eye.x;
+    u.cam[1]=frameLight.eye.y;
+    u.cam[2]=frameLight.eye.z;
     u.mode[0]=frameLight.sun.x;
     u.mode[1]=frameLight.sun.y;
     u.mode[2]=frameLight.sun.z;

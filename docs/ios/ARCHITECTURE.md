@@ -381,7 +381,7 @@ then uses the original joint mesh. There is no cloth state in the save.
 `DFFigures.c` reads the original joint meshes once. It finds the faces
 that meet at each edge and rounds a shared midpoint on the tangent planes
 of both endpoints. Open seams, edges shared by more than two faces and
-creases of 60 degrees or more keep their original outlines. The face under
+creases of 60 degrees or more keep their original outlines on hard surfaces. The face under
 the expression sheet stays flat against that sheet. A character's skin,
 hair and clothes share a joint palette. Cape panels keep their separate
 deformation pass.
@@ -394,6 +394,22 @@ sample the original positions, so the texture moves with the surface.
 High fades in the curvature within 8.5 m at the normal focal length,
 Ultra within 12 m. A longer lens extends this range. Two cheaper presets
 and distant actors use the original geometry.
+
+The near hairstyles use a separate crease rule. Most of the original
+locks are five-sided, with 72-degree edges. Weighting the adjacent
+normals by their corner angles smooths the join across the two
+triangles of a side. A one-time pass identifies small detached brush
+strokes. It blends their light and dark dyes into the locks on the same
+joint. Connected details and hard ornaments keep their outlines.
+The last byte of a corner holds the dye weight. A highlight follows
+the strand direction and the view as the head turns.
+
+The existing human palette has space for four more joints. The knot,
+long hair and two braids use them to let the tips follow the stride,
+turn, wind and landing at a delay. The four spare bits above each
+corner's light level blend the original and tip joints. Both color and
+shadow vertices use this transform. It reads the sampled pose once,
+without simulation state or another save field.
 
 The batched path covers the traveler and residents, drake and hare,
 hounds, the den mother, the brass frame, mill imp, glasswing, hart and

@@ -30,6 +30,10 @@ pair() {
         hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
         wings-* | kite-* | nightpost-* | crosswinds-* | peak-*) flags+=(--flight) ;;
     esac
+    case "$1-$2" in
+        keeper-choirFirst | hammer-glassInTheMorning | longtable-withAKitchen | weatherbook-inTheRain | hunt-*) flags+=(--hair loose) ;;
+        trail-goldroad | trail-eaststring) flags+=(--hair hood) ;;
+    esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
 # Test the three shared shadow projections as the camera moves through

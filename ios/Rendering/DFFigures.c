@@ -1,4 +1,8 @@
 #include "DFFigures.h"
+#include "DFMaterials.h"
+#ifdef DF_REPLAY_AUDIT
+#include "dungeon.h"
+#endif
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
@@ -15,7 +19,8 @@ _Static_assert(sizeof(DFFigurePoint)==16 && sizeof(DFFigurePose)==1680 &&
 typedef struct {
     const JointPoint *points;
     const Facet *faces;
-    int vertices,triangles,offset;
+    int vertices,triangles,offset,drawn;
+    bool hairstyle,cut;
 } Cached;
 static Cached cache[ModelLimit];
 static int cached;
@@ -25,6 +30,10 @@ static int cached;
 // would stretch its outline and change the silhouette at a fixed pose.
 static struct {
     V positions[PointLimit], normals[FaceLimit];
+    V strand[PointLimit];
+    uint8_t hair[FaceLimit], accent[PointLimit];
+    bool stroke[FaceLimit];
+    float high[PointLimit], low[PointLimit];
     int head[PointLimit], next[FaceLimit*3], vertex[FaceLimit*3];
     DFFigurePoint points[FaceLimit*3];
 } scratch;
@@ -52,6 +61,81 @@ static V smooth(int point,V face) {
     }
     return normalized(sum);
 }
+// The free-standing strokes in plaits.py are tapered strips of two
+// through five triangles, with a single paint and an open boundary.
+// The curls have dark centers joined to their rings. The crest has
+// a solid dark ridge. Neither belongs in the stroke pass.
+static bool paintedStrip(const Model *m,int face) {
+    int dye=m->faces[face].paint;
+    if (dye!=DFHairHighlight && dye!=DFHairShade) return false;
+    int queue[5]={face},count=1;
+    for (int i=0;i<count;++i) for (int k=0;k<3;++k) {
+        int point=scratch.vertex[queue[i]*3+k];
+        for (int j=scratch.head[point];j>=0;j=scratch.next[j]) {
+            int adj=j/3;
+            if (m->faces[adj].paint!=dye) return false;
+            int next=0;
+            while (next<count && queue[next]!=adj) ++next;
+            if (next==count) {
+                if (count==5) return false;
+                queue[count++]=adj;
+            }
+        }
+    }
+    return count>=2;
+}
+
+// Transfer each patch to the nearby locks on its own joint. A smooth
+// falloff prevents a disconnected strip from poking through as the new
+// surface bends. The cached mesh and both shadow maps use the result.
+static void comb(const Model *m) {
+    memset(scratch.high,0,m->count*sizeof(float));
+    memset(scratch.low,0,m->count*sizeof(float));
+    for (int i=0;i<m->triangles;++i) {
+        if (!scratch.stroke[i]) continue;
+        const Facet *f=m->faces+i;
+        int joint=m->points[f->a].joint;
+        V a=scratch.positions[f->a],b=scratch.positions[f->b],c=scratch.positions[f->c];
+        V center=scaleV(addV(addV(a,b),c),1.f/3.f);
+        float *tone=f->paint==DFHairHighlight ? scratch.high : scratch.low;
+        for (int j=0;j<m->count;++j) {
+            if (m->points[j].joint!=joint) continue;
+            V d=minus(center,scratch.positions[j]);
+            float r=inner(d,d);
+            if (r>=.0121f) continue;
+            float weight=1-r/.0121f;
+            tone[j]=fmaxf(tone[j],weight*weight);
+        }
+    }
+}
+
+// Most locks are five-sided tapered tubes. The 72-degree join around
+// each one is curvature. Average by corner angle so splitting one side
+// into triangles introduces no bright diagonal. Keep the artist's pale
+// streaks on the strands, including strokes made entirely from one dye.
+static void groom(const Model *m) {
+    for (int i=0;i<m->count;++i) {
+        float weight=0,lit=0;
+        V normal={0};
+        for (int j=scratch.head[i];j>=0;j=scratch.next[j]) {
+            int f=j/3;
+            if (!scratch.hair[f]) continue;
+            int a=scratch.vertex[3*f+(j+1)%3], b=scratch.vertex[3*f+(j+2)%3];
+            V e=normalized(minus(scratch.positions[a],scratch.positions[i]));
+            V d=normalized(minus(scratch.positions[b],scratch.positions[i]));
+            float angle=acosf(clamp(inner(e,d),-1,1));
+            normal=addV(normal,scaleV(scratch.normals[f],angle));
+            weight+=angle;
+            if (m->faces[f].paint==DFHairHighlight) lit+=angle;
+        }
+        scratch.strand[i]=normalized(normal);
+        if (weight>0) {
+            float dye=lit/weight+.60f*scratch.high[i]-.56f*scratch.low[i];
+            scratch.accent[i]=65+(int)lrintf(clamp(dye,-1,1)*(dye>0 ? 190 : 64));
+        } else scratch.accent[i]=0;
+    }
+}
+
 static V edge(int a,int b,int face) {
     int neighbor=-1;
     for (int j=scratch.head[a];j>=0;j=scratch.next[j]) {
@@ -64,22 +148,41 @@ static V edge(int a,int b,int face) {
     if (neighbor<0) return (V){0};
     V p=scratch.normals[face], q=scratch.normals[neighbor];
     float same=inner(p,q);
-    if (same<.5f) return (V){0};
+    bool soft=scratch.hair[face] && scratch.hair[neighbor];
+    if (scratch.hair[face]!=scratch.hair[neighbor] || same<(soft ? -.52f : .5f))
+        return (V){0};
     // Project the edge onto both tangent planes. Their cubic Hermite
     // midpoint has the same offset regardless of the winding.
     V axis=normalized(addV(p,q)), ab=minus(scratch.positions[b],scratch.positions[a]);
-    V na=smooth(a,axis), nb=smooth(b,axis);
+    V na=soft ? scratch.strand[a] : smooth(a,axis);
+    V nb=soft ? scratch.strand[b] : smooth(b,axis);
     V delta=scaleV(minus(scaleV(nb,inner(ab,nb)),scaleV(na,inner(ab,na))),.125f);
-    float strength=fminf(1,(same-.50f)*6);
-    float limit=inner(ab,ab)*.0081f, square=inner(delta,delta);
+    float strength=fminf(1,soft ? (same+.52f)*2.6f : (same-.50f)*6);
+    float limit=inner(ab,ab)*(soft ? .026f : .0081f), square=inner(delta,delta);
     if (square>limit) strength*=sqrtf(limit/square);
     return scaleV(delta,strength);
 }
-static int prepare(const Model *m) {
+_Static_assert((int)PLUME==DFHairRoot && BRAID_R==DFHairRoot+DFHairJoints-1 &&
+               (int)HUMAN_JOINTS<=DFHairEnd && DFHairEnd+DFHairJoints<=DFFigureBones,
+               "hair joint range");
+
+// Coordinates refer to the rest pose in tools/plaits.py. Ribbons and
+// metalwork on the plaits need exactly the same weights as the hair.
+static unsigned tipWeight(int joint,float height) {
+    float t=joint==PLUME ? (1.81f-height)/.38f :
+            joint==MANE ? (1.64f-height)/.52f : (1.63f-height)/.655f;
+    t=clamp(t,0,1);
+    return (unsigned)lrintf(15*t*t*(3-2*t));
+}
+
+static int prepare(const Model *m,bool hairstyle,bool cut,int *drawn) {
     for (int i=0;i<cached;++i) {
         const Cached *c=cache+i;
         if (c->points==m->points && c->faces==m->faces && c->vertices==m->count &&
-            c->triangles==m->triangles) return c->offset;
+            c->triangles==m->triangles && c->hairstyle==hairstyle && c->cut==cut) {
+            *drawn=c->drawn;
+            return c->offset;
+        }
     }
     if (cached>=ModelLimit || m->count>PointLimit || m->triangles>FaceLimit) return -1;
     for (int i=0;i<m->count;++i) {
@@ -87,8 +190,11 @@ static int prepare(const Model *m) {
         scratch.positions[i]=(V){p->x/1024.f,p->y/1024.f,p->z/1024.f};
         scratch.head[i]=-1;
     }
+    bool strands=false;
     for (int i=0;i<m->triangles;++i) {
         const Facet *f=m->faces+i;
+        scratch.hair[i]=hairstyle && (f->paint==DFHairUndercoat || f->paint==DFHairHighlight);
+        strands|=scratch.hair[i];
         assert(f->a<m->count && f->b<m->count && f->c<m->count && f->paint<MAX_PAINTS);
         V p=scratch.positions[f->a];
         V a=minus(scratch.positions[f->b],p), b=minus(scratch.positions[f->c],p);
@@ -100,18 +206,35 @@ static int prepare(const Model *m) {
             scratch.head[point]=j;
         }
     }
+    if (strands) {
+        for (int i=0;i<m->triangles;++i)
+            scratch.stroke[i]=cut && paintedStrip(m,i);
+        comb(m);
+        groom(m);
+    }
+    int written=0;
     for (int i=0;i<m->triangles;++i) for (int k=0;k<3;++k) {
+        if (strands && scratch.stroke[i]) continue;
         int j=i*3+k, point=scratch.vertex[j];
         const Facet *f=m->faces+i;
         const JointPoint *p=m->points+point;
         assert(p->joint<MAX_JOINTS);
-        DFFigurePoint *out=scratch.points+j;
+        DFFigurePoint *out=scratch.points+written++;
         *out=(DFFigurePoint){{p->x,p->y,p->z},p->joint,f->paint,{0},f->light&15,{0},0};
-        pack(out->normal,smooth(point,scratch.normals[i]),127);
+        if (hairstyle && p->joint>=PLUME && p->joint<=BRAID_R)
+            out->light|=tipWeight(p->joint,scratch.positions[point].y)<<4;
+        V n=scratch.normals[i];
+        if (scratch.hair[i]) {
+            out->strand=scratch.accent[point];
+            if (inner(scratch.strand[point],n)>.04f) n=scratch.strand[point];
+        } else n=smooth(point,n);
+        pack(out->normal,n,127);
         pack(out->bend,edge(point,scratch.vertex[i*3+(k+1)%3],i),4096);
     }
-    int offset=dfMetalStoreFigure(scratch.points,m->triangles*3);
-    if (offset>=0) cache[cached++]=(Cached){m->points,m->faces,m->count,m->triangles,offset};
+    *drawn=written/3;
+    int offset=dfMetalStoreFigure(scratch.points,written);
+    if (offset>=0)
+        cache[cached++]=(Cached){m->points,m->faces,m->count,m->triangles,offset,*drawn,hairstyle,cut};
     return offset;
 }
 
@@ -121,7 +244,46 @@ static int quality,rigs,used,triangles;
 static const Rig *active;
 static unsigned shape;
 
+#ifdef DF_REPLAY_AUDIT
+static int cutRig, cutStart, cutCorners, patches;
+
+// Read the joint palette and actual joint points just submitted to
+// Metal. Report displacement relative to the original moving joint so
+// that a camera pan or a nod cannot count as secondary motion.
+DFHairTrace dfReadHair(void) {
+    if (!cutCorners) return (DFHairTrace){0};
+    const DFFigurePoint *points=dfStoredFigure(cutStart,cutCorners);
+    assert(points);
+    DFHairTrace trace={.corners=cutCorners,.painted=patches};
+    const DFFigurePose *pose=poses+cutRig;
+    float lowest=INFINITY;
+    for (int i=0;i<cutCorners;++i) {
+        const DFFigurePoint *a=points+i;
+        int joint=a->joint;
+        if (joint<PLUME || joint>BRAID_R) continue;
+        V point={a->position[0]/1024.f,a->position[1]/1024.f,a->position[2]/1024.f};
+        unsigned weight=a->light>>4;
+        assert(weight==tipWeight(joint,point.y));
+        if (!weight) ++trace.pinned;
+        if (weight>=8) ++trace.tips;
+        Joint root,end;
+        memcpy(&root,pose->bones[joint],sizeof root);
+        memcpy(&end,pose->bones[DFHairEnd+joint-DFHairRoot],sizeof end);
+        V delta=scaleV(minus(transform(&end,point),transform(&root,point)),weight*pose->detail/15.f);
+        trace.peak=fmaxf(trace.peak,sqrtf(inner(delta,delta)));
+        if (point.y<lowest) {
+            lowest=point.y;
+            trace.excursion=delta;
+        }
+    }
+    return trace;
+}
+#endif
+
 void dfFigureClear(int q) {
+#ifdef DF_REPLAY_AUDIT
+    cutCorners=0;
+#endif
     active=NULL;
     used=rigs=triangles=0;
     quality=q;
@@ -161,17 +323,55 @@ void dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
 void dfFigureShape(unsigned kind) { shape=kind; }
 void dfFigureEnd(void) { active=NULL; }
 
+void dfFigureHair(const Rig *r,const Pose *p) {
+    if (active!=r) return;
+    shape=DFHaircut;
+    DFFigurePose *rig=poses+rigs-1;
+    // A delayed step and crosswind act on the loose ends. Derive the
+    // displacement from the sampled pose so that replays, rotation and
+    // the second shadow pass never integrate the motion a second time.
+    float follow=clamp(.21f*p->turnSpeed-.093f*p->drape.x,-.245f,.245f);
+    float wind=p->crosswind*.063f*sinf(5.4f*p->elapsed-.77f);
+    float stride=p->stride;
+    float sway=wind+follow-.109f*stride*sinf(p->phase-.89f)+.031f*p->breath;
+    float lift=.12f*stride+.065f*stride*sinf(2*p->phase-1.23f)
+              +.103f*p->land+.052f*p->drape.z+.039f*sinf(2.96f*p->elapsed-1.08f);
+    Joint tip[DFHairJoints];
+    rotateJoint(tip,r->pose+PLUME,(V){.043f,1.795f,-.414f},lift,.6f*sway,-sway);
+    rotateJoint(tip+1,r->pose+MANE,(V){0,1.60f,0},.28f*lift,.32f*sway,-.31f*sway);
+    for (int k=0;k<2;++k) {
+        float s=k ? 1 : -1;
+        float sweep=.098f*s*stride*sinf(p->phase-.95f)+.39f*lift;
+        rotateJoint(tip+2+k,r->pose+BRAID_L+k,(V){.26f*s,1.57f,0},
+                    sweep,.32f*sway,-.53f*sway+.044f*s*stride);
+    }
+    memcpy(rig->bones+DFHairEnd,tip,sizeof tip);
+}
+
 bool dfFigureModel(const Rig *r,const Model *m) {
     if (active!=r || shape==DFUnbatched || m->triangles<=0) return false;
     int size=(m->triangles+DFBlockSize-1)/DFBlockSize;
     if (used+size>BlockLimit) return false;
-    int base=prepare(m);
+    bool hair=(shape==DFPerson || shape==DFHaircut) && r->finish &&
+              r->finish[DFHairUndercoat]==DFHair &&
+              r->finish[DFHairHighlight]==DFHair;
+    int count=0;
+    int base=prepare(m,hair,shape==DFHaircut,&count);
     if (base<0) return false;
-    for (int i=0;i<m->triangles;i+=DFBlockSize) {
-        int n=m->triangles-i;
+    for (int i=0;i<count;i+=DFBlockSize) {
+        int n=count-i;
         blocks[used++]=(DFFigureBlock){base+3*i,rigs-1,n<DFBlockSize?n:DFBlockSize,shape};
     }
-    triangles+=m->triangles*4;
+#ifdef DF_REPLAY_AUDIT
+    // Guest figures can follow the traveler in the same batch.
+    if (shape==DFHaircut && !guestManners) {
+        cutStart=base;
+        cutCorners=count*3;
+        cutRig=rigs-1;
+        patches=m->triangles-count;
+    }
+#endif
+    triangles+=count*4;
     return true;
 }
 int dfFigureCheckpoint(void) { return rigs; }

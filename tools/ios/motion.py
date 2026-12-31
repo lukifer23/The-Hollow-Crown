@@ -132,7 +132,31 @@ def city_orbit(frames, samples):
     return 14.15*(.027 + .452*1.5/170)
 
 
-def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False, lit_room=None):
+def hair_motion(frames, samples, expected):
+    def tip(f):
+        return tuple(float(f["hair_"+axis]) for axis in "xyz")
+    if "hair_corners" not in frames[0]:
+        raise ValueError("Regenerate the recording with hair tracking.")
+    if any(int(f["hair_corners"])<=0 for f in frames):
+        raise ValueError("Lost the traveler's hairstyle in the Metal batch.")
+    if expected=="hood":
+        if any(int(f["hair_style"])!=2 or int(f["hair_tips"]) or float(f["hair_peak"]) for f in frames):
+            raise ValueError("The fixed hood picked up hair motion.")
+        return
+    if any(min(int(f["hair_fixed"]), int(f["hair_tips"])) < 1 for f in frames):
+        raise ValueError("Lost the traveler's pinned roots or moving tips.")
+    peak = max(float(f["hair_peak"]) for f in frames)
+    step = [math.dist(tip(a),tip(b)) for a,b in zip(frames,frames[1:])]
+    moving = sum(s>1e-6 for s in step)
+    print(f"Hair {moving} of {len(step)} steps changed, peak {peak:.4f} m, "
+          f"largest step {max(step):.4f} m at {60*samples} Hz.")
+    if (not .001 < peak < .25 or any(not math.isfinite(s) for s in step) or
+            max(step)*samples > .06 or moving < len(step)*.95):
+        raise ValueError("Hair motion stopped or jumped relative to the head.")
+
+
+def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False,
+         lit_room=None, hair=False):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -197,16 +221,23 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
         raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
     if combat and samples==2:
         combat_performance(frames,combat)
+    if hair:
+        hair_motion(frames,samples,hair)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None):
-    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room)
-    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair)
+    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    if "hair_peak" in a[0] or "hair_peak" in b[0]:
+        keys = ("hair_style","hair_corners","hair_fixed","hair_tips","hair_x","hair_y","hair_z","hair_peak")
+        if any(k not in a[0] or k not in b[0] for k in keys):
+            raise ValueError("Incomplete hair trace. Regenerate both recordings.")
+        checks += keys
     if activity in ("keepsake","engraving"):
         checks += ("spin","keepsake","reveal")
     if flight:
@@ -259,12 +290,13 @@ if __name__ == "__main__":
                         help="Check the room cut, first eye, shadows and motion on both sides of a door.")
     parser.add_argument("--activity",choices=("ride","city","keepsake","engraving"),
                         help="Require continuous movement within one activity at every display sample.")
+    parser.add_argument("--hair",choices=("loose","hood"),help="Check the traveler’s motion within the head rig.")
     parser.add_argument("--lit-room",type=int,
                         help="Require the expected room and active casters on every display sample.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

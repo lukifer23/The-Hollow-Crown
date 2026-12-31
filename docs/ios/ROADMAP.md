@@ -21,7 +21,9 @@ Keep all code, validation and release notes on `ios/duo`.
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
    ground cover. Nearby people and several animal rigs now use curved
-   faces in one Metal batch. Draw now aims on drag and fires on lift.
+   faces in one Metal batch. The seven haircuts have front and back
+   checks. Test the motion of loose ends while sprinting and turning
+   on the physical cover. Draw aims on drag and fires on lift.
    Run and Guard moved beside Attack. The stick alone now covers
    walking and sprinting. The larger center control takes over a duplicate
    quick shot or cast. Use sits on the upper arc within 1.75 button widths

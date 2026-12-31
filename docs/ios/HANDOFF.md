@@ -252,7 +252,10 @@ Drag Run sideways a little and hold. Keep moving as the view turns.
 Return Run to center and check the horizon. Lifting the stick first
 should stop movement and leave the camera available until Run lifts. Push
 just past the rim with the stick alone, back inside and lift. Repeat with
-the other grip. An existing custom profile can retain old positions. Reset
+the other grip. In the [appearance preview](gallery/README.md#hair-and-equipment),
+turn the knot, waves and plaits. Watch their tips through a change of
+pace and check the ribbon over the quiver after a weapon switch.
+An existing custom profile can retain old positions. Reset
 then Done loads the new defaults. Try dragging sideways from Guard. Hold Draw and drag across the view. Wait for the gold ring and
 lift to fire. Switch weapons in Gear and check both layouts. With Gear
 closed, the equipped bow moves Shoot to the large button. Cast does the

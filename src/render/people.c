@@ -271,6 +271,7 @@ static void dyes(Rig *r, const Look *a, Color coat, const Pattern *s) {
     }
     paintRig(r, colors, s ? DYES : GILT);
 #if defined(__APPLE__)
+    _Static_assert(HAIR==DFHairUndercoat && HAIRLIGHT==DFHairHighlight && BROW==DFHairShade, "hair dyes");
     static const uint8_t finish[MAX_PAINTS] = {
         [WOOL] = DFCloth, [DEEP] = DFCloth, [COLLAR] = DFCloth, [TROUSERS] = DFCloth,
         [LINING] = DFCloth, [PIPING] = DFCloth, [FABRIC] = DFCloth, [SCARLET] = DFCloth,
@@ -1299,7 +1300,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
 #if defined(__APPLE__)
-    dfFigureShape(DFPerson);
+    if (guestFar < 2) dfFigureHair(&r,&p);
 #endif
     if (guestFar < 2)
         drawModel(&r, detailed ? cuts[g->p.style] : fieldCuts[g->p.style]);

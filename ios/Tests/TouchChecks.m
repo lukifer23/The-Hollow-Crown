@@ -2,6 +2,7 @@
 // A caller supplies a NEW disposable Scout directory, never a device path.
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
+#include "DFFigures.h"
 #include "DFLighting.h"
 #include "DFMeadow.h"
 #include "DFCloth.h"
@@ -828,6 +829,49 @@ static void navigation(void) {
     assert(load(2,&p) > 0 && valid(&p) && p.weapon == BOW);
     assert(p.gold==purse-23 && stock(&p,COMB)==held && finerOn(&p,HAT_PLACE)==RED_BOW);
 }
+static void styleReview(void) {
+    // Select all seven actual cuts from the appearance panel. A half
+    // turn exposes seams under the crown and above the coat collar.
+    assert(g->page==CREATE && g->closeUp);
+    Save before=g->p;
+    unsigned seen=0;
+    dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    dfHostConfigureDisplay(60,2);
+    draw();
+    for (int k=0;k<HAIRCUTS;++k) {
+        int style=g->p.style;
+        assert(style>=0 && style<HAIRCUTS && !(seen&(1u<<style)));
+        seen|=1u<<style;
+        for (int side=0;side<2;++side) {
+            if (side) dfHostTurn(2.87);
+            draw();
+            DFMetalMetrics m=dfMetalMetrics();
+            assert(m.figureRigs && m.figureTriangles && m.figureTriangles%4==0 &&
+                   m.shadowTriangles && m.figureStoreKiB<=16384);
+            DFHairTrace trace=dfReadHair();
+            bool trailing=style==0 || style==3 || style==4;
+            assert(trace.corners>0 && trace.peak<.20f && !!trace.tips==trailing);
+            if (style==2 || style==5) assert(!trace.painted);
+            else assert(trace.painted>0);
+            if (trailing) assert(trace.pinned && trace.peak>.00001f);
+            if (!side)
+                printf("Style %d pinned %d, tips %d, transfer %d, maximum %.5f m\n",
+                       style,trace.pinned,trace.tips,trace.painted,trace.peak);
+            char name[40];
+            snprintf(name,sizeof name,"style-%d-%s",style,side ? "back" : "front");
+            saveFrame(name);
+            if (side) dfHostTurn(-2.87);
+            draw();
+        }
+        chooseRow(TOUCH_ROW,1,RIGHT);
+    }
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    dfHostConfigureDisplay(60,3);
+    draw();
+    assert(seen==(1u<<HAIRCUTS)-1 && !memcmp(&before,&g->p,sizeof before));
+    printf("PASS %d hairstyle pairs, real style taps, posed meshes and shadows\n",HAIRCUTS);
+}
+
 static void mirrorMotion(void) {
     int steady = g->opt.steady;
     g->opt.steady = 0;
@@ -853,6 +897,7 @@ static void mirrorMotion(void) {
     }
     assert(last==1.f);
     saveFrame("close-preview");
+    styleReview();
     activate(X);
     for (int i=0; i<12; ++i) draw();
     assert(!appleDisplay.mirror.zoom);

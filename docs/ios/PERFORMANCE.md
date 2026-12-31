@@ -511,3 +511,15 @@ The separate Ultra run used 1536² maps and eight measurements per
 room. All 122 entries passed. The host reported median GPU time of
 1.924 ms, GPU p95 of 2.396 ms and 140.4 MiB peak Metal allocation.
 Its additional 24 time-of-day pictures also passed.
+
+## Near hairstyles
+
+The Metal figure cache keeps the existing 16 bytes per corner and
+1,680 bytes per pose. The knot transfers the color of 32 detached
+triangles to the hair before upload. After subdivision this removes
+128 triangles per near knot mesh
+from both the visible and shadow geometry. The four tip transforms
+use existing palette space, with no additional draw call or texture.
+The fitting room records head-relative tip displacement for each
+style. In the still previews the three loose styles moved about
+10–14 mm and the other four stayed fixed.
