@@ -1606,6 +1606,8 @@ int main(int argc, char **argv) {
         stylesTable();
     } else if (argc == 3 && !strcmp(argv[2], "livings")) {
         livingsTable();
+    } else if (argc == 3 && !strcmp(argv[2], "archery")) {
+        archeryTable();
     } else if (argc == 3 && !strcmp(argv[2], "fence")) {
         if (!startRecording("fence.txt"))
             return 2;

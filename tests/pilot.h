@@ -272,6 +272,7 @@ void rivalChecks(void);
 void raceHer(void);
 void stylesTable(void);
 void livingsTable(void);
+void archeryTable(void);
 void oldFriendWalk(void);
 void housemateWalk(void);
 void housemateChecks(void);

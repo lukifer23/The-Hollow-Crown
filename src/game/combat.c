@@ -10,6 +10,25 @@ void impact(Game *g, float x, float z, float height, Color color, int strength) 
     f->spark = (f->spark + 1) % IMPACTS;
 }
 
+// Whoever's straight ahead, for a shot over open country. The turning help
+// has already lined them up. Without this the arrow sloped to the ground at
+// the end of its reach, and somebody standing in a dip was never hit.
+static const Enemy *aheadOf(const Game *g, const Missile *b) {
+    const Enemy *best = NULL;
+    float nearest = b->left;
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
+        int j = *local.at;
+        const Enemy *e = g->enemy + j;
+        float x = e->x - b->x, z = e->z - b->z, along = x * b->dx + z * b->dz;
+        if (!hostile(g, j) || along <= .5f || along > nearest ||
+            fabsf(x * b->dz - z * b->dx) > species[encounters[j].kind].radius + .268f)
+            continue;
+        nearest = along;
+        best = e;
+    }
+    return best;
+}
+
 void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach, int power) {
     for (int i = 0; i < PROJECTILES; i++) {
         Missile *b = &g->fight.shots[i];
@@ -46,6 +65,10 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
             b->freeFlight=true;
             b->gradient=g->fight.action.form==SUNSTRING ? -tanf(g->view.pitch)
                                                          : clamp(grade,-.91f,.91f);
+            const Enemy *e = g->opt.assist && !signalAim(g) ? aheadOf(g, b) : NULL;
+            if (e)
+                b->gradient = clamp((surface(FIELD, e->x, e->z) - surface(FIELD, x, z) - b->rise) /
+                                    dist(e->x - x, e->z - z), -.91f, .91f);
         }
         if (weaponId == BOW && n < 0 && g->attack && g->fight.action.form == SUNSTRING &&
             g->fight.action.tension == STRING_POWER) {

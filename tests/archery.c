@@ -115,6 +115,77 @@ static void sunShots(void) {
     }
     puts("PASS all 288 sun shots twice, outside, off line and short draws");
 }
+// Over open country, on whatever slope there is. One wolf, one arrow, and a
+// clear line from the bow to its chest. Nobody should have to guess the hill.
+static void slopeShots(void) {
+    static Game r;
+    int tried = 0, steep = 0, high = 0;
+    for (int i = 0; i < 4000; i++) {
+        float a = i * 2.39996f, far = 59 + 4.7f * (i % 37), x = far * sinf(a), z = 24 + far * cosf(a);
+        float turn = i * 1.7f, away = 5 + i % 9;
+        Point from = {x, z}, to = {x + away * sinf(turn), z + away * cosf(turn)};
+        if (!inCountry(x, z, 2) || !inCountry(to.x, to.z, 2) || dist(to.x, to.z - 24) < 60 || !clear(FIELD, x, z, to.x, to.z) ||
+            !missileLine(FIELD, x, z, to.x, to.z) ||
+            !sweptShot(FIELD, from, surface(FIELD, x, z) + 1.23f, to, surface(FIELD, to.x, to.z) + 1.23f))
+            continue;
+        for (int draw = 0; draw < 2; draw++) {
+            memset(&r, 0, sizeof r);
+            r.opt.assist = 1;
+            resume(&r, (Save){.area = FIELD, .flags = ARMED, .weapon = BOW, .hp = 100, .x = x, .z = z, .yaw = turn});
+            for (int k = 0; k < COUNT(r.enemy); k++)
+                r.enemy[k].hp = 0;
+            r.p.jobs[HUNT] = OAT_WOLVES;
+            Enemy *e = r.enemy + ASH_WOLVES;
+            *e = (Enemy){.x = to.x, .z = to.z, .hp = 46, .stun = 200};
+            if (!hostile(&r, ASH_WOLVES))
+                break;
+            r.fight.action.form = draw ? SUNSTRING : DRAW_BOW;
+            fire(&r, -1, BOW, x, z, turn, 16, 14);
+            const Missile *b = r.fight.shots;
+            if (!b->freeFlight)
+                break;
+            float rise = surface(FIELD, to.x, to.z) - surface(FIELD, x, z);
+            if (fabsf(rise) > .85f * away) // A cliff. No arrow tilts that far
+                break;
+            float old = clamp((surface(FIELD, x + 16 * sinf(turn), z + 16 * cosf(turn)) - surface(FIELD, x, z)) / 16, -.91f, .91f);
+            if (!draw && old * away - rise > .754f)
+                high++;
+            float over = b->rise + b->gradient * away - rise; // Above its chest when it gets there
+            assert(fabsf(over) < .3f);
+            tried++;
+            steep += fabsf(rise) > away * .2f;
+        }
+    }
+    assert(tried > 200 && steep > 20 && high > 0);
+    printf("PASS %d shots over open country, %d of them steep. The old slope would have flown over %d\n", tried, steep, high);
+}
+// The same wolf at home, on the side of its hill, from all the way round.
+static void hillWolf(void) {
+    static Game r;
+    int hit = 0;
+    for (int i = 0; i < 360; i++) {
+        float a = i * PI / 36, away = 5 + i % 9;
+        Point to = {48, -32}, from = {to.x + away * sinf(a), to.z + away * cosf(a)};
+        if (dist(from.x, from.z - 24) < 60 || !clear(FIELD, from.x, from.z, to.x, to.z) || !missileLine(FIELD, from.x, from.z, to.x, to.z) ||
+            !sweptShot(FIELD, from, surface(FIELD, from.x, from.z) + 1.23f, to, surface(FIELD, to.x, to.z) + 1.23f))
+            continue;
+        memset(&r, 0, sizeof r);
+        r.opt.assist = 1;
+        resume(&r, (Save){.area = FIELD, .flags = ARMED, .weapon = BOW, .hp = 100, .x = from.x, .z = from.z, .yaw = a + PI});
+        r.p.jobs[HUNT] = OAT_WOLVES;
+        r.page = PLAY;
+        Enemy *e = r.enemy + ASH_WOLVES;
+        *e = (Enemy){.x = to.x, .z = to.z, .hp = 46, .stun = 200};
+        assert(hostile(&r, ASH_WOLVES));
+        step(&r, (Cmd){.held = SHOT, .hit = SHOT});
+        for (int k = 0; k < 90 && e->hp == 46; k++)
+            step(&r, (Cmd){0});
+        assert(e->hp < 46);
+        hit++;
+    }
+    assert(hit > 60);
+    printf("PASS one wolf on a hill, hit by %d quick shots out of %d\n", hit, hit);
+}
 static Game magicLane(void) {
     Game q = rangeLane(15);
     q.p.magic = 15;
@@ -287,6 +358,8 @@ void stringChecks(void) {
     threadChecks();
     signalChecks();
     sunShots();
+    slopeShots();
+    hillWolf();
     for (int ticks = 1; ticks <= 89; ++ticks) {
         Game r = rangeLane(0);
         int tension = hold(&r, ticks);
