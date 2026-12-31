@@ -149,13 +149,22 @@ static void checkJobs(void) {
         const unsigned goal = jobGoal(id);
         assert(goal < 1024);
         Save p = {0};
-        p.jobs[j->kind] = (unsigned)id | goal << 8 | (JOB_TURNS - 1u) << 19;
+        // A sorting job keeps which answer you gave above its two step bits.
+        const unsigned answer = jobMethod(id) == SORTING ? 1u << 2 : 0, full = goal | answer;
+        assert(full < 1024);
+        p.jobs[j->kind] = (unsigned)id | full << 8 | (JOB_TURNS - 1u) << 19;
         assert(validSlips(&p) && heldJob(&p, j->kind) == id);
-        assert(jobProgress(&p, j->kind) == (int)goal);
+        assert(jobProgress(&p, j->kind) == (int)full);
         p.jobs[j->kind] |= 1u << 18; // Only allowed on disk, as the needle.
         assert(!validSlips(&p));
-        p.jobs[j->kind] = (unsigned)id | (goal + 1) << 8;
+        p.jobs[j->kind] = (unsigned)id | (jobMethod(id) == SORTING ? (goal + 1) | answer : goal + 1) << 8;
         assert(!validSlips(&p));
+        if (answer) { // Nobody finishes without an answer, or with one that isn't there
+            p.jobs[j->kind] = (unsigned)id | goal << 8;
+            assert(!validSlips(&p));
+            p.jobs[j->kind] = (unsigned)id | (goal | (REPLIES + 1u) << 2) << 8;
+            assert(!validSlips(&p));
+        }
         p.jobs[j->kind] = (unsigned)id | (unsigned)JOB_TURNS << 19;
         assert(!validSlips(&p));
     }
