@@ -90,6 +90,63 @@ static bool play(const char *path, const char *room, const Save *whole, int *tri
     fclose(in);
     return true;
 }
+// Press A on every single thing there is, at three times of day. Something has
+// to happen. Where it's a door, a boat or a teapot, go through, and see that
+// every place there is has a way back to the valley in the end.
+static void everythingAnswers(const Save *p) {
+    static const int hours[] = {30000, 12000, 48000};
+    static bool edge[AREAS][AREAS], stood[AREAS];
+    static Game x, before;
+    int things = 0, silent = 0, stuck = 0, places_ = 0;
+    for (int i = 0; i <= LAST_SITE; i++) {
+        bool answer = false, there = false;
+        for (int h = 0; h < COUNT(hours) && !answer; h++) {
+            Save q = *p;
+            q.riding = q.altitude = 0;
+            q.clock = p->clock / DAY_TICKS * DAY_TICKS + hours[h] % DAY_TICKS;
+            q.area = sites[i].area;
+            x = g;
+            resume(&x, q);
+            Site s = liveSite(&x, i);
+            x.p.area = s.area;
+            if (!siteStands(&x, i))
+                continue;
+            there = true;
+            x.p.x = s.x + .5f, x.p.z = s.z, x.target = i;
+            x.page = PLAY, x.pin = x.notice = x.sound = x.save = 0, x.msg[0] = 0;
+            int from = x.p.area;
+            interact(&x, i);
+            answer = x.page != PLAY || x.p.area != from || x.msg[0] || x.sound || x.save || x.notice || x.cart.active || x.line.active;
+            stood[from] = true;
+            before = x;
+            static const unsigned ways[] = {A, Y, X, DOWN};
+            for (int w = 0; w < COUNT(ways) && x.p.area == from && (before.page != PLAY || before.cart.active || before.line.active || before.gait.over); w++) {
+                x = before;
+                for (int t = 0; t < 2400 && x.p.area == from; t++)
+                    step(&x, (Cmd){.hit = t % 40 != 5 ? 0 : t == 5 ? ways[w] : A});
+            }
+            if (x.p.area != from)
+                edge[from][x.p.area] = true;
+        }
+        things += there;
+        if (there && !answer)
+            silent++, printf("silent\t%s\t%s\n", sites[i].name, places[sites[i].area].name);
+    }
+    bool home[AREAS] = {[FIELD] = true, [KITE_SEA] = true}; // Up there you hold Down
+    for (bool more = true; more;) {
+        more = false;
+        for (int a = 0; a < AREAS; a++)
+            for (int b = 0; b < AREAS && !home[a]; b++)
+                if (edge[a][b] && home[b])
+                    home[a] = more = true;
+    }
+    for (int a = 0; a < AREAS; a++) {
+        places_ += stood[a];
+        if (stood[a] && !home[a])
+            stuck++, printf("noway\t%s\n", places[a].name);
+    }
+    printf("%d things, %d silent, %d places, %d with no way home\n", things, silent, places_, stuck);
+}
 int main(int argc, char **argv) {
     if (argc < 3)
         return 2;
@@ -106,6 +163,7 @@ int main(int argc, char **argv) {
             if (!pass && done > most)
                 most = done, best = g.p;
         }
+    everythingAnswers(&best);
     printf("%d finished stories underneath, %d steps tried\n", most, tried);
     return 0;
 }
