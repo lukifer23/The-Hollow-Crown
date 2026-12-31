@@ -8,7 +8,7 @@ CHECK_SEED ?= 2
 # even start until the two replay workers finish.
 release_checks := emulate check-pictures check-flashes package check-faces check-package \
                   check-arm-capacity check-battered check-nosy check-arm-audio check-sanitized \
-                  check-mash check-lives check-lastfirst check-fullwidth check-scribe check-core check-geometry check-map check-lens
+                  check-mash check-lives check-lastfirst check-peace check-fullwidth check-scribe check-core check-geometry check-map check-lens
 .PHONY: check-release check-reading check-pictures check-core check-native check-sanitized
 # Optional inspection of the other handheld graphics settings. The mandatory
 # run below always uses 480, where small things are hardest to see. Since 1.107
@@ -107,7 +107,7 @@ ifneq ($(filter check-release,$(MAKECMDGOALS)),)
 # repaired. Get every early result before tying up the long replays.
 # .WAIT orders them but -k alone still runs after a failed prerequisite.
 release_screen := check-words check-folio check-board check-native check-reading
-emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash check-lives check-lastfirst: | $(release_screen)
+emulate check-pictures check-flashes check-sanitized check-nosy check-battered check-mash check-lives check-lastfirst check-peace: | $(release_screen)
 # Standalone check-package still inspects an existing archive.
 check-package: package
 # Let make own the pool. Bound the few scripts which have pools of their

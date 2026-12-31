@@ -10,6 +10,7 @@ What has to be true before we call this 2.0, and what shows that it is. A row st
 |---|---|---|
 | Every story can be finished, even if it’s the last thing you do | [Every story, left until last](../tests/lastfirst.py) | Open |
 | Fourteen kinds of people can live here without getting lost | [Lives](../tests/lives.c) | Open |
+| After two fights in the first story, the main story never needs anybody beaten | [Who has to fight](../tests/peace.py) | Open |
 | Another Dawn leaves the first traveler alone | [Again](../tests/again.c), [old games](../tests/migration.py) | Open |
 | Old travelers open, and damaged ones are refused | [Migration](../tests/migration.py), [save failures](../tests/failures.c) | Open |
 | You can update, go back, and update again | [Handing a traveler over](../tests/handover.py), here and on both Tekkos | Open |

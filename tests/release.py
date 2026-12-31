@@ -167,7 +167,7 @@ def run():
         raise ValueError("Release tests require Python assertions")
     os.environ.update(CHECK_SEED=str(seed), PYTHONUNBUFFERED="1", LP_NUM_THREADS="1", LOOK="60")
     separate = plan("desktop", "test", "emulate", "check-map", "check-presentation", "check-jerks",
-                    "check-flashes", "check-nosy", "check-mash", "check-lives", "check-lastfirst", "check-battered", "package", "check-package")
+                    "check-flashes", "check-nosy", "check-mash", "check-lives", "check-lastfirst", "check-peace", "check-battered", "package", "check-package")
     scheduled = plan("check-release")
     compare(separate, scheduled, seed)
     check_runners(scheduled)

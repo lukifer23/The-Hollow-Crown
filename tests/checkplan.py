@@ -370,7 +370,7 @@ def test_queue():
         for line in result.stdout.splitlines():
             target, mark, rest = line.partition(":")
             if mark and target in ("check-release", "check-package", "check-arm-capacity", "matrix-inputs", "emulate", "check-arm-audio",
-                                   "check-sanitized", "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst",
+                                   "check-sanitized", "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst", "check-peace",
                                    "package", "check-native", "check-reading", "check-flashes", "check-pictures", "check-words", "check-folio",
                                    "check-faces", "check-board", "check-geometry", "check-fullwidth", "check-scribe", "check-core") and "=" not in rest:
                 found[target] = rest.split()
@@ -399,7 +399,7 @@ def test_queue():
     # All expensive consumers wait for the *same* early results, even
     # when make keeps going after an error. Direct checks stay independent.
     consumers = ("emulate", "check-pictures", "check-flashes", "check-sanitized",
-                 "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst")
+                 "check-nosy", "check-battered", "check-mash", "check-lives", "check-lastfirst", "check-peace")
     for item in consumers:
         boundary = group[item].index("|")
         assert group[item][boundary + 1:] == screen
@@ -445,7 +445,7 @@ def test_queue():
 .DEFAULT_GOAL := tekko
 include release.mk
 .DEFAULT: ; @:
-trace emulate check-flashes check-nosy check-battered check-mash check-lives check-lastfirst check-package package: ; @:
+trace emulate check-flashes check-nosy check-battered check-mash check-lives check-lastfirst check-peace check-package package: ; @:
 """)
         (folder / "fake.py").write_text("""import os, sys
 target = sys.argv[1]

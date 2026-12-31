@@ -123,7 +123,7 @@ def book():
 <tr><td>It says there’s a card problem</td><td>Leave the handheld on. Try Save now again. Your last good save is still there.</td></tr></table>
 <h2 style="margin-top:9mm">For whoever’s helping</h2>
 <p>Three people can each have a traveler of their own. The game saves by itself about every half a minute, and keeps two copies.</p>
-<p>The main stories have peaceful ways through, and it can be put down in the middle of almost anything. There’s no internet, no account and nothing to buy.</p>
+<p>The first story has two fights in it. After that, the main story can be finished without beating anybody. It can be put down in the middle of almost anything. There’s no internet, no account and nothing to buy.</p>
 <p class="small">All the solutions are in the guide that comes with the project. The story, pictures and music were made for this game. The lettering is Liberation Sans and Serif, under the SIL Open Font License, and it runs on SDL2.</p></section>
 <section><h2>Everywhere</h2>{chart}
 <p class="small" style="margin-top:3mm"><b>Red</b> places are dangerous, and you never have to go in. The Far Shore and the dragon roads aren’t on here, because they aren’t on the map in the game either.</p>
