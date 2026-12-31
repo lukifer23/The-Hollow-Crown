@@ -907,8 +907,53 @@ static unsigned score(int theme, FILE *track) {
     assert(a.position == 512);
     return end;
 }
+// Twice through and then a rest, whatever the size of the callback. The birds
+// carry on, a fight never waits, and nothing indoors stops at all.
+static void restChecks(void) {
+    static int16_t a[4096], b[4096];
+    static Mixer once, bits;
+    Game field = {.page = PLAY, .p = {.area = FIELD, .hp = 100}, .opt = {.volume = 10, .music = 10, .effects = 10}};
+    field.p.clock = 9000;
+    int song = listenTo(&field).theme, rests = 0;
+    assert(restful(song) && !restful(M_CHASE) && !restful(M_BOSS) && !restful(M_HEARTH) && !restful(M_TITLE));
+    for (int i = 0; i < THEMES; i++)
+        rests += restful(i);
+    assert(rests == 18);
+    mixInit(&once);
+    mixGame(&once, &field);
+    unsigned length = songLength(song), quiet = REST_SECONDS * MIX_HZ, at = 0;
+    bits = once;
+    while (at < 2 * length + quiet + MIX_HZ) {
+        mixFrames(&once, a, 4096);
+        for (int i = 0, n = 0; i < 4096; i += n) {
+            n = i + 367 > 4096 ? 4096 - i : 367;
+            mixFrames(&bits, b + i, n);
+        }
+        assert(!memcmp(a, b, sizeof a) && once.rest == bits.rest && once.position == bits.position);
+        at += 4096;
+        if (at <= 2 * length)
+            assert(!once.rest && once.position == at % length);
+        else if (at < 2 * length + quiet) {
+            assert(once.rest == 2 * length + quiet - at && !once.position);
+            assert(energy(a, 4096) > 0); // It's quiet, not switched off
+            if (at > 2 * length + 5 * MIX_HZ) {
+                for (int i = 0; i < MUSIC_VOICES; i++)
+                    assert(!once.voices[i].samples || !once.voices[i].left);
+                Mixer fight = once;
+                Game trouble = field;
+                trouble.fight.conflict = 1;
+                mixGame(&fight, &trouble);
+                mixFrames(&fight, a, 1);
+                assert(fight.playing == M_CHASE && fight.position == 1 && !fight.rest);
+            }
+        } else
+            assert(!once.rest && once.position == at - 2 * length - quiet);
+    }
+    puts("PASS 18 outdoor tunes rest for 25 s after two rounds, in any callback size, and never in a fight");
+}
 int main(int argc, char **argv) {
     fadeChecks();
+    restChecks();
     ferrySounds();
     twoMills();
     borderSongs();

@@ -378,8 +378,8 @@ static void walkOn(Together *n, float x, float z, float pace) {
     pace = fminf(pace, far);
     n->x += pace * dx / far;
     n->z += pace * dz / far;
-    n->gone += pace;
     n->pace += (pace * 60 - n->pace) * .3f;
+    n->phase = strollOn(n->phase, pace, n->pace);
     n->moving = true;
 }
 // Behind you and to the right, because a dog walks on the left. If there's no

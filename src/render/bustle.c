@@ -15,8 +15,9 @@ enum { HAY = 0xe8c05a, HAY_DARK = 0xc99a3c, FLEECE = 0xf6eee0, DUN = 0x9a8478, T
 static Stand standing(V at, float yaw, float size) {
     return (Stand){at, sinf(yaw), cosf(yaw), size, 1};
 }
-// As far into a stride as they're going fast, so that nobody stops dead
-void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
+// Legs that belong to the speed they're really going, so that nobody skates.
+// Whoever's small takes more steps to get there.
+void afoot(const Game *g, Guest who, V at, float yaw, float phase, float pace, int seed) {
     static Game other;
     if (!inView(at.x, at.z, 1.6f))
         return;
@@ -26,8 +27,10 @@ void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace
     other.poseTime = g->poseTime + 61 * seed;
     other.tick = g->tick + 61 * seed;
     other.opt = g->opt;
-    other.stride = clamp(pace / .8f, 0, 1);
-    other.walk = fmodf(gone / strideDistance(fmaxf(pace, .6f)) * 2 * PI, 2 * PI);
+    other.gait.speed = pace;
+    other.gait.heading = other.face = yaw;
+    other.stride = strolling(pace);
+    other.walk = phase;
     contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
@@ -36,6 +39,11 @@ void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace
     guestFar = 0;
     guestHeight = 1;
     stats.actors++;
+}
+// At one speed, all the way
+void keepingUp(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
+    float size = who.outfit & STILL_SMALL ? .74f : 1;
+    afoot(g, who, at, yaw, strollOn(0, gone / size, pace / size), pace / size, seed);
 }
 static void walker(const Game *g, Guest who, V at, float yaw, float gone, float pace, int seed) {
     keepingUp(g, who, at, yaw, gone, pace, seed);
@@ -205,6 +213,10 @@ static void balloon(V at, float t) {
         limb((V){at.x + sway + .55f * sinf(a), at.y + .72f, at.z + .55f * cosf(a)}, (V){at.x + .5f * sinf(a), at.y + 2.25f, at.z + .5f * cosf(a)}, .03f, .03f, 3, TIMBER);
     }
 }
+// Out and back again, always the same way for a pair of feet or a wheel
+static float covered(const Whereabouts *w) {
+    return w->returning ? 2 * w->whole - w->gone : w->gone;
+}
 static const Guest people[OUTINGS][2] = {
     [HAY_CART] = {{2, 1, 3, 4, 2, 0}},
     [HAT_CHASE] = {{6, 2, 1, 1, 3, 0}},
@@ -235,7 +247,7 @@ void bustleScene(const Game *g) {
         if (dist(at.x - eye.x, at.z - eye.z) > (o->high > 0 ? 150 : 46) || !inView(at.x, at.z, o->high > 0 ? 6 : 5))
             continue;
         const Guest *who = people[k];
-        float yaw = w.yaw, gone = w.returning ? 2 * w.whole - w.gone : w.gone;
+        float yaw = w.yaw, gone = covered(&w);
         switch (k) {
         case HAY_CART:
             contact(o->area, at.x, at.z, 1, 1.4f, 140);
@@ -288,7 +300,7 @@ void bustleScene(const Game *g) {
         case LANTERN_WALK:
             for (int i = 0; i < 4; i++)
                 if (follower(g, k, 1.3f * i, &at, &w)) {
-                    walker(g, who[i & 1], at, w.yaw, w.gone, o->pace, 207 + i);
+                    walker(g, who[i & 1], at, w.yaw, covered(&w), o->pace, 207 + i);
                     V lamp = beside(at, w.yaw, .3f, .62f, .3f);
                     int first = nv;
                     taper(lamp.x, lamp.y, lamp.z, .09f, .12f, .2f, 6, i & 1 ? 0xffb85c : 0x8fe0d0);
@@ -310,7 +322,7 @@ void bustleScene(const Game *g) {
             contact(o->area, at.x, at.z, .4f, .5f, 130);
             flockSheep(at, yaw, t, gone * 6);
             if (follower(g, k, 4, &at, &w))
-                walker(g, who[0], at, w.yaw, w.gone, o->pace, 213);
+                walker(g, who[0], at, w.yaw, covered(&w), o->pace, 213);
             break;
         case BALLOON:
             balloon(at, t);

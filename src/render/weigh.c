@@ -354,7 +354,7 @@ void weighScene(const Game *g) {
         if (page != FILE_RETURN && page != FILE_DAY && page != FILE_TABLE && page != FILE_MEASURE &&
             page != FILE_END && page != FILE_HELP && page != FILE_GIFT) {
             const Neighbor *m = &g->maud;
-            keepingUp(g, weigher, (V){m->at.x, 0, m->at.z}, m->facing, m->walk, m->stride, 129);
+            afoot(g, weigher, (V){m->at.x, 0, m->at.z}, m->facing, m->walk, m->speed, 129);
         }
         bool pose = page == FILE_HELP || page == FILE_GIFT;
         if (page == FILE_MEASURE || page == FILE_END || (pose && !g->file.point)) {

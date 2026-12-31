@@ -468,7 +468,7 @@ void turnScene(const Game *g) {
             continue;
         const MapWalker *w = g->surveyors + i;
         if (dist(w->x - p->x, w->z - p->z) > .63f && dist(w->x - eye.x, w->z - eye.z) > .95f)
-            keepingUp(g, i ? corin : olwen, (V){w->x, 0, w->z}, w->yaw, w->distance, w->pace, 815 + i);
+            afoot(g, i ? corin : olwen, (V){w->x, 0, w->z}, w->yaw, w->phase, w->pace, 815 + i);
     }
     if (t->anchor) {
         const Enemy *e = g->enemy + t->anchor;

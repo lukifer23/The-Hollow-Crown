@@ -1645,8 +1645,11 @@ typedef struct {
     unsigned buttons;
     float axes[6];
 } PadState;
+enum { LOOK_AHEAD = 18 }; // Ticks
 typedef struct {
     float x, y, z, arm, lift, pitch, orbit, rise, bias, aim, crowd, widen, aside;
+    float was, near[LOOK_AHEAD]; // Which way it looked a tick ago, and how much room there will be
+    int now;
 } Camera;
 enum FishingMode { CASTING, WAITING, BITE, REEL, LANDED, SLIPPED };
 typedef struct {
@@ -4261,6 +4264,8 @@ typedef struct {
     float distance, support;
 } WalkCycle;
 WalkCycle walkCycle(float speed, float effort, float side, float forward);
+float strolling(float pace); // How far into a stride somebody is at this speed
+float strollOn(float phase, float step, float pace); // Their legs, that much further along
 void travel(Game *g, Cmd c);
 void trailBlade(Game *g);
 bool canDive(const Game *g);

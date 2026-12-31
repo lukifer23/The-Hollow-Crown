@@ -422,6 +422,54 @@ static float roomBeside(int area, float x, float z, float u, float v, float eye,
     }
     return room;
 }
+// Something here that a lens can't be in, `up` from the ground at a height of y
+static bool lensStopped(const Save *p, float x, float z, float up, float y, bool room) {
+    return cameraBlocked(p->area, x, z, up) ||
+           (room && lensPost(p->area, x, z, up)) ||
+           (p->area == FIELD && up < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, up))) ||
+           (p->area == FIELD && up < 3.2f && sunroomBlocks(p, x, z, .4f)) ||
+           (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
+           (!outside(p->area) && p->area != TRAINING &&
+             y > ((inSkyworks(p->area) || p->area == NIGHT_ROOM) ? vaultRoof(p->area) - .67f
+                  : places[p->area].underground                  ? 7.7f
+                                                                 : 4.82f));
+}
+// How far back the lens can go from here before it meets something. `limit`
+// comes back shorter close to Vico's awning. Every obstacle is half a meter
+// wide to a lens, so a glance ahead can take bigger steps than the real thing.
+static float boom(const Save *p, float px, float pz, float dx, float dz, float wanted, float focus, float slope, int grain, float *limit) {
+    float target = 0, horizon = -INFINITY;
+    bool market = p->area == FIELD && fabsf(px - FRUIT_X) < 11 && fabsf(pz - FRUIT_Z) < 11;
+    *limit = wanted;
+    // A pillar found by tools/lens.py shortens the boom, but never so far that
+    // the traveler fades out. That would hide them just as well as the pillar.
+    const float nearest = 1.2f;
+    for (int i = 1; i <= grain; i++) {
+        float d = wanted * i / grain;
+        float x = px + dx * d, z = pz + dz * d;
+        float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
+        // Start easing in before a corner of Vico's awning crosses
+        // the boom. At contact keep the last clear sample as for a wall.
+        if (market)
+            *limit = fminf(*limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
+        if (lensStopped(p, x, z, y - h, y, d > nearest + wanted / grain))
+            break;
+        if (h > focus + slope * d + .15f)
+            break;
+        // Test the actual lens (including the lift above sloping ground)
+        // against the steepest ray from the cloak to a nearer ridge. A
+        // rising hillside behind the camera can support the full boom.
+        if (p->area == FIELD) {
+            float cloak = focus - .94f;
+            if (y - cloak < horizon * d)
+                break;
+            horizon = fmaxf(horizon, (h + .45f - cloak) / d);
+        }
+        target = d;
+    }
+    // Only real contact should force the eye right up to the traveler.
+    return market ? fminf(target, fmaxf(1.55f, *limit)) : target;
+}
 void updateCamera(Game *g, bool snap) {
     const Save *p = &g->p;
     Camera *view = &g->view;
@@ -691,47 +739,44 @@ void updateCamera(Game *g, bool snap) {
                 wanted = tangentArm(x + RUFUS_SEAT, z, .61f, dx, dz, wanted);
         }
     }
-    float target = 0, bottom = baseY - .98f;
-    float horizon = -INFINITY;
-    bool market = p->area == FIELD && fabsf(p->x - FRUIT_X) < 11 && fabsf(p->z - FRUIT_Z) < 11;
-    float limit = wanted;
-    // A pillar found by tools/lens.py shortens the boom, but never so far that
-    // the traveler fades out. That would hide them just as well as the pillar.
-    const float nearest = 1.2f;
-    for (int i = 1; i <= 27; i++) {
-        float d = wanted * i / 27;
-        float x = p->x + dx * d, z = p->z + dz * d;
-        float h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
-        // Start easing in before a corner of Vico's awning crosses
-        // the boom. At contact keep the last clear sample as for a wall.
-        if (market)
-            limit = fminf(limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
-        if (cameraBlocked(p->area, x, z, y - h) ||
-            (d > nearest + wanted / 27 && lensPost(p->area, x, z, y - h)) ||
-            (p->area == FIELD && y - h < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, y - h))) ||
-            (p->area == FIELD && y - h < 3.2f && sunroomBlocks(p, x, z, .4f)) ||
-            (p->area == DRAGON_HOUSE && y < 1.2f && besideSeat(p, x, z, .18f)) ||
-            (!outside(p->area) && p->area != TRAINING &&
-             y > ((inSkyworks(p->area) || p->area == NIGHT_ROOM) ? vaultRoof(p->area) - .67f
-                  : places[p->area].underground                  ? 7.7f
-                                                                 : 4.82f)))
-            break;
-        if (h > focus + slope * d + .15f)
-            break;
-        // Test the actual lens (including the lift above sloping ground)
-        // against the steepest ray from the cloak to a nearer ridge. A
-        // rising hillside behind the camera can support the full boom.
-        if (p->area == FIELD) {
-            float cloak = focus - .94f;
-            if (y - cloak < horizon * d)
-                break;
-            horizon = fmaxf(horizon, (h + .45f - cloak) / d);
+    float bottom = baseY - .98f, limit;
+    float target = boom(p, p->x, p->z, dx, dz, wanted, focus, slope, 27, &limit);
+    // Look where this walk is going and start coming in before a wall gets
+    // here. Once a long way ahead, and again closer to, in case they've turned.
+    // Only a surprise is ever sudden.
+    const float step = .19f;
+    float turning = snap ? 0 : clamp(remainderf(oblique - view->was, 2 * PI), -.06f, .06f);
+    view->was = oblique;
+    view->now = (view->now + 1) % LOOK_AHEAD;
+    view->near[view->now] = INFINITY;
+    for (int i = 0; i < LOOK_AHEAD && snap; i++)
+        view->near[i] = INFINITY;
+    if (!snap && (g->gait.speed > .3f || fabsf(turning) > .002f))
+        for (int ahead = LOOK_AHEAD - 1; ahead > 0; ahead -= 10) {
+            float far = g->gait.speed * DT * ahead, bend = oblique + turning * ahead, close;
+            float s2 = sinf(bend), c2 = cosf(bend);
+            float x = p->x + sinf(g->gait.heading) * far, z = p->z + cosf(g->gait.heading) * far;
+            float climb = surface(p->area, x, z) - surface(p->area, p->x, p->z); // Up the hill with them
+            view->near[(view->now + ahead) % LOOK_AHEAD] =
+                boom(p, x, z, -s2 + shoulder * c2, -c2 - shoulder * s2, wanted, focus + climb, slope, 14, &close);
         }
-        target = d;
+    for (int i = 1; i < LOOK_AHEAD; i++)
+        target = fminf(target, fmaxf(view->near[(view->now + i) % LOOK_AHEAD], 1.2f) + step * i);
+    // Brushing past a post or the corner of a wall takes a tick or two. Hurry in
+    // instead of leaping, and never stop inside it. Anything broader is a wall.
+    if (!snap && target < view->arm - .4f) {
+        float at = view->arm - .4f, thick = 0;
+        for (float d = target + .1f; d < view->arm && thick < 1; d += .1f) {
+            float x = p->x + dx * d, z = p->z + dz * d, h = surface(p->area, x, z), y = fmaxf(focus + slope * d, h + .45f);
+            if (lensStopped(p, x, z, y - h, y, true)) {
+                thick += .1f;
+                if (d > at - .15f)
+                    at = target;
+            }
+        }
+        if (thick > 0 && thick < .85f)
+            target = at;
     }
-    // Only real contact should force the eye right up to the traveler.
-    if (market)
-        target = fminf(target, fmaxf(1.55f, limit));
     if (!snap && target > view->arm)
         target = fminf(target, view->arm + clamp((target - view->arm) * .115f, .045f, .16f));
     view->arm = target;

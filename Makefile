@@ -212,6 +212,8 @@ build/bellview: $(native_game) tests/bellview.c tests/everywhere.h tests/catalog
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame,--wrap=traveler,--wrap=waybell -o $@
 build/sights: $(native_game) tests/sights.c tests/tells.h tests/callview.h src/game/warning.h tests/longnames.h tests/catalogues.h tests/charge.h tests/pilot.h
 	$(CC) $(OPT) $(WARN) $(SDL_CFLAGS) $(filter-out %.h,$^) $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
+build/steady: $(native_game) tests/steady.c
+	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 build/jerks: $(native_game) tests/jerks.c
 	$(CC) $(OPT) -no-pie $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm -Wl,--wrap=frame -Wl,--wrap=scene -Wl,--wrap=drawModel -o $@
 check-mash: build/mash trace

@@ -88,8 +88,10 @@ check-scribe: desktop trace build/scribe build/scribe-threads
 	python3 tests/scribe.py
 # Stand in every place on a seed the table never learned from. Pillars must
 # not hide the traveler, and the cure must not be a lens too close to see them.
-check-lens: build/lens
+# And while you're walking about, does it jump? Do people's feet stay put?
+check-lens: build/lens build/steady trace
 	python3 tools/lens.py build/lens $(CHECK_SEED) 30 --check
+	python3 tests/steady.py
 check-pictures: desktop build/fullview build/jerks trace
 	python3 tests/graphics.py --tekko
 check-reading: trace

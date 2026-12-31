@@ -530,6 +530,12 @@ static bool country(int theme) {
            theme == M_WILD || theme == M_SALT || theme == M_RAIN || theme == M_SNOWDAY ||
            theme == M_NIGHT || theme == M_ORCHARD || theme == M_FALLS || theme == M_PASS;
 }
+// Anywhere under the sky, where the birds or the water can hold it for a while.
+// Never in a fight or a puzzle, and never in a room with nothing else to hear.
+bool restful(int theme) {
+    return country(theme) || theme == M_EXCHANGE || theme == M_MARCH || theme == M_WICK || theme == M_CITY ||
+           theme == M_COAST || theme == M_OSIER || theme == M_ISLES;
+}
 // A dry pawl on the windmill. Bellwater already has a wet wheel.
 // Remember only the last tooth heard nearby. Entering, leaving and
 // pausing must not play all the missed beats.
@@ -740,25 +746,33 @@ static void playSong(Mixer *m, int16_t *out, unsigned frames, int song) {
         for (int i = 0; i < MUSIC_VOICES; i++)
             release(&m->voices[i], MIX_HZ / 3);
         m->playing = song;
-        m->position = m->event = 0;
+        m->position = m->event = m->rounds = m->rest = 0;
     }
     while (frames) {
-        if (m->position == p->length)
+        if (m->position == p->length) {
             m->event = m->position = 0;
+            if (restful(song) && ++m->rounds == REST_ROUNDS) {
+                m->rounds = 0;
+                m->rest = REST_SECONDS * MIX_HZ;
+            }
+        }
         const ScoreNote *score = notes + p->start;
-        while (m->event < p->count && score[m->event].at == m->position) {
+        while (!m->rest && m->event < p->count && score[m->event].at == m->position) {
             const ScoreNote *e = &score[m->event++];
             cue(m, 0, e->sample, e->key, e->duration, e->gain / 255.f);
         }
         surroundings(m);
         unsigned next = m->event == p->count ? p->length : score[m->event].at;
-        unsigned count = minimum(minimum(BLOCK, frames), next - m->position);
+        unsigned count = minimum(minimum(BLOCK, frames), m->rest ? m->rest : next - m->position);
         count = minimum(count, minimum(m->timber, m->nature));
         count = minimum(count, minimum(m->spark, m->drip));
         count = minimum(count, m->gate);
         blend(m, out, count);
         frames -= count;
-        m->position += count;
+        if (m->rest)
+            m->rest -= count;
+        else
+            m->position += count;
         m->timber -= count;
         m->nature -= count;
         m->spark -= count;
