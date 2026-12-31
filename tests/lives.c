@@ -10,6 +10,7 @@
 // anything in any order leaves somebody lost, stuck or unable to save.
 #define main mashing
 #include "mash.c"
+#include "level.h"
 #undef main
 
 typedef struct {
@@ -44,7 +45,34 @@ static bool been[AREAS], asked[LAST_SITE + 1];
 static int lostAt[LAST_SITE + 1];
 
 static void walls(void);
+// FIRSTS=1 prints when each new kind of thing first happened
+static void firsts(void) {
+    static Save was;
+    static unsigned seen;
+    static int began_ = -1;
+    if (began_ != began)
+        began_ = began, seen = 0, was = g.p;
+    const Save *p = &g.p;
+    int done = pageCount(finishedStories(p)), open = pageCount(bookPages(p));
+    static int doneThen, openThen;
+    if (!seen)
+        doneThen = done, openThen = open;
+    const struct { const char *what; bool now; } list[] = {
+        {"spoke to somebody", g.page == TALK}, {"a story to follow", open > openThen}, {"earned something", p->xp > was.xp},
+        {"coins", p->gold > was.gold}, {"spent some", p->gold < was.gold}, {"a fight", g.fight.conflict},
+        {"went indoors", !outside(p->area)}, {"a story finished", done > doneThen}, {"left the valley", outside(p->area) && p->area != FIELD},
+        {"a level", levelFromXP(p->xp) > levelFromXP(was.xp)}};
+    for (int i = 0; i < COUNT(list); i++)
+        if (list[i].now && !(seen & 1u << (i + 1))) {
+            seen |= 1u << (i + 1);
+            printf("first\t%s\t%d\n", list[i].what, tick_ / 60);
+        }
+    seen |= 1;
+    was = *p;
+}
 static void live1(Cmd c) {
+    if (getenv("FIRSTS"))
+        firsts();
     press(c);
     walls();
 }
