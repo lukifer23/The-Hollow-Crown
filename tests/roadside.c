@@ -559,7 +559,7 @@ static void readyRoad(Game *v, int slot) {
         if (now < j->count)
             assert(changeStock(&v->p, j->item, j->count - now));
     } else
-        v->p.jobs[slot] |= (uint32_t)jobGoal(id) << 8;
+        v->p.jobs[slot] |= (uint32_t)(jobGoal(id) | (jobMethod(id) == SORTING ? 1 << 2 : 0)) << 8;
     assert(jobReady(&v->p, slot) && valid(&v->p));
 }
 static void wardenJobs(void) {
@@ -591,7 +591,8 @@ static void wardenJobs(void) {
                 assert(eastward(&v.p) && boardSite(&v.p) == WARDEN_BOARD && atBellBoard(&v));
                 int id = offeredJob(&v.p, slot);
                 assert(roadJob(id) && jobAt(id)->kind == slot && jobOpen(&v.p, id));
-                seen |= 1u << (id - LONG_NIGHT_TEA);
+                if (!commissionAt(id))
+                    seen |= 1u << (id - LONG_NIGHT_TEA);
                 assert(acceptJob(&v, slot) && heldJob(&v.p, slot) == id && valid(&v.p));
                 Save shot = safeProfile(&v), disk;
                 assert(writeSave(2, &shot) && load(2, &disk) == 1 && !memcmp(disk.jobs, shot.jobs, sizeof disk.jobs));
@@ -642,7 +643,7 @@ static void wardenJobs(void) {
             Point pal = v.labor.goosing ? v.labor.goose : at;
             v.p.x = pal.x + .8f;
             v.p.z = pal.z + .8f;
-            workStep(&v);
+            workStep(&v, (Cmd){0});
             assert(!solid(p.area, v.labor.goose.x, v.labor.goose.z, .3f));
         }
         assert(jobReady(&v.p, ESCORT));

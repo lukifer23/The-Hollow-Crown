@@ -45,7 +45,7 @@ static void setProgress(Game *v, int slot) {
         if (now < j->count)
             assert(giveGoods(&v->p, j->item, j->count - now));
     } else
-        v->p.jobs[slot] |= (uint32_t)jobGoal(id) << 8;
+        v->p.jobs[slot] |= (uint32_t)(jobGoal(id) | (jobMethod(id) == SORTING ? 1 << 2 : 0)) << 8;
     assert(jobReady(&v->p, slot) && validSlips(&v->p));
 }
 
@@ -57,7 +57,8 @@ static void ready(Game *v, int slot) {
 static void tables(void) {
     for (int id = 1; id < JOB_END; id++) {
         const Job *j = jobAt(id);
-        int kind = id >= SOFT_PRINTS ? HUNT
+        const Commission *c = commissionAt(id);
+        int kind = c ? j->kind : id >= SOFT_PRINTS ? HUNT
                    : id < LONG_NIGHT_TEA ? (id - 1) / JOB_POOL
                    : id < SNAIL_SUPPER ? (id - LONG_NIGHT_TEA) / ROAD_POOL
                    : id < HEDGE_FLOWERS ? id - SNAIL_SUPPER
@@ -65,7 +66,7 @@ static void tables(void) {
         for (int q = 0; q < QUEST_COUNT; q++)
             assert(strcmp(questTitle(q), j->title));
         assert(j && j->kind == kind && j->title && j->client && j->ask &&
-               j->thanks && j->pay >= 6 && j->pay <= 14);
+               j->thanks && j->pay >= 6 && j->pay <= (c ? 18 + 5 * c->rank : 14) && (!c || j->pay > 14));
         int site = id == ROOK_CALL ? WATCH_DOOR : id == YARD_CALL ? YARD_POST : JOB_TARGET;
         assert(j->step[0].goal && j->step[0].site == site);
         if (j->kind == GATHER) {
@@ -88,7 +89,7 @@ static void tables(void) {
                 if (solid(area, at.x, at.z, .5f))
                     fprintf(stderr, "Slip %d stands in something at %.1f %.1f, area %d\n", id, at.x, at.z, area);
                 assert(j->step[k].goal && j->done[k] && !solid(area, at.x, at.z, .5f));
-                assert(riverJob(id) ? area == FIELD || area == BELLWATER : clubJob(id) ? area == FIELD : innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : tableJob(id) ? area == KINGS_REST || area == EMBERFALL || area == FIELD : cityJob(id) ? area == KINGS_REST || area == LONG_HALL || area == UNDERDEEP || area == FIELD : coastJob(id) ? area == GLASS_COAST || area == UNDERDEEP || area == FIELD : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
+                assert(c ? c->rank ? area == BELLBOUGH || (area == OWLHOLD && !k) : area == FIELD : riverJob(id) ? area == FIELD || area == BELLWATER : clubJob(id) ? area == FIELD : innJob(id) ? area == ROADHOUSE || area == BELLWATER || !k : tableJob(id) ? area == KINGS_REST || area == EMBERFALL || area == FIELD : cityJob(id) ? area == KINGS_REST || area == LONG_HALL || area == UNDERDEEP || area == FIELD : coastJob(id) ? area == GLASS_COAST || area == UNDERDEEP || area == FIELD : deepJob(id) ? area == UNDERDEEP || area == PILLOW || k || area == FIELD : emberJob(id) ? area == EMBERFALL || area == LISTENING_MINE || k : roadJob(id) ? area != FIELD : area == FIELD);
                 // A stop never sits on a story's evidence.
                 for (int s = 0; s < SITES; s++)
                     if (area == FIELD && sites[s].area == FIELD && memoryIndex(s) < 0 && s != CART_LOW)
@@ -110,6 +111,30 @@ static void tables(void) {
         }
         if (j->kind == HUNT && id != YARD_CALL)
             assert(j->step[1].goal);
+        assert(!c == (jobMethod(id) == ERRAND));
+        if (!c)
+            continue;
+        // A question has three different answers, and each of them is right once.
+        if (c->method == SORTING || c->method == WITNESSING) {
+            unsigned right = 0;
+            for (int v = 0; v < VARIANTS; v++) {
+                right |= 1u << c->right[v];
+                assert(c->answer[v] && (c->method == SORTING ? !!c->ask[v] : c->clue[v][0] && c->clue[v][1] && c->clue[v][2]));
+            }
+            assert(right == 7 && c->wrong);
+        }
+        // Somebody lost can be walked up to, and isn't stood on anything you'd talk to.
+        for (int v = 0; v < VARIANTS && c->method == FINDING; v++) {
+            Point at = c->hide[v];
+            int area = j->where[0];
+            if (solid(area, at.x, at.z, .6f) || dist(at.x - j->stop[0].x, at.z - j->stop[0].z) > 40)
+                fprintf(stderr, "%s hides in something at %.1f %.1f\n", j->title, at.x, at.z);
+            assert(!solid(area, at.x, at.z, .6f) && !(area == FIELD && openWater(&fresh, at.x, at.z, .5f)));
+            for (int s = 0; s < SITES; s++)
+                assert(sites[s].area != area || dist(sites[s].x - at.x, sites[s].z - at.z) > 2);
+        }
+        if (c->method == TROUBLE)
+            assert(!solid(j->where[0], j->stop[0].x, j->stop[0].z, .5f));
     }
     assert(!jobAt(0) && !jobAt(JOB_END) && !jobAt(-1));
 }
@@ -321,7 +346,7 @@ static void gooseKeepsPace(void) {
                 v.p.x = goose.x;
                 v.p.z = goose.z + 14;
                 int hold = jobProgress(&v.p, ESCORT);
-                workStep(&v);
+                workStep(&v, (Cmd){0});
                 assert(jobProgress(&v.p, ESCORT) == hold && jobTask(&v, ESCORT)->goal ==
                        jobAt(id)->step[2].goal);
                 Point to;
@@ -335,14 +360,14 @@ static void gooseKeepsPace(void) {
                 shot.z = at.z + 1.6f;
                 resume(&v, shot);
                 assert(!v.labor.goosing && jobProgress(&v.p, ESCORT) == was);
-                workStep(&v);
+                workStep(&v, (Cmd){0});
                 assert(dist(v.labor.goose.x - goose.x, v.labor.goose.z - goose.z) < .12f);
                 continue;
             }
             v.p.x = goose.x + 1.2f;
             v.p.z = goose.z + 1.2f;
             v.save = 0;
-            workStep(&v);
+            workStep(&v, (Cmd){0});
             saves += v.save;
             Point now = v.labor.goose;
             float step = dist(now.x - goose.x, now.z - goose.z);
@@ -357,6 +382,10 @@ static void gooseKeepsPace(void) {
 
 // Stand at every stop of every slip and let the game itself notice. Calling
 // workStep straight from here once hid twelve slips nobody could finish.
+// As the board would sign it. Some of them have something packed.
+static uint32_t signedSlip(int id) {
+    return (uint32_t)(id | (jobMethod(id) == SORTING ? 1 << 10 : 0));
+}
 static void checkSlip(const Game *v, int id);
 static void everyStop(void) {
     int slips = 0, stops = 0;
@@ -367,23 +396,28 @@ static void everyStop(void) {
         if (slot != DELIVER && slot != LOOKOUT)
             continue;
         Save p = fresh;
-        p.jobs[slot] = id;
+        p.jobs[slot] = signedSlip(id);
         for (int stop = 0; stop < j->count; stop++, stops++) {
             Game v = {0};
             p.area = j->where[stop];
             p.x = j->stop[stop].x;
             p.z = j->stop[stop].z;
+            bool lost = jobMethod(id) == FINDING && !stop, mend = jobMethod(id) == MENDING;
+            if (lost) { // She isn't where the needle points
+                p.x = commissionAt(id)->hide[0].x + 1;
+                p.z = commissionAt(id)->hide[0].z;
+            }
             resume(&v, p);
             v.page = PLAY;
             pinDirection(&v, WORK_PIN - slot);
             checkSlip(&v, id);
-            for (int i = 0; i < LOOK_TICKS + 2 && jobProgress(&v.p, slot) == stop; i++) {
-                step(&v, (Cmd){0});
+            for (int i = 0; i < (mend ? 400 : LOOK_TICKS + 2) && jobStage(&v.p, slot) == stop; i++) {
+                step(&v, (Cmd){.held = mend && v.labor.lift < mendMark(&v) ? L : 0});
                 v.save = 0;
             }
-            if (jobProgress(&v.p, slot) != stop + 1)
+            if (jobStage(&v.p, slot) != stop + 1)
                 printf("Slip %d, stop %d in area %d\n", id, stop, p.area);
-            assert(jobProgress(&v.p, slot) == stop + 1);
+            assert(jobStage(&v.p, slot) == stop + 1);
             checkSlip(&v, id);
             p.jobs[slot] = v.p.jobs[slot];
             seen |= 1ull << j->where[stop];
@@ -437,11 +471,11 @@ static void wolves(void) {
         v.p.x = encounters[first].x;
         v.p.z = encounters[first].z;
         assert(acceptJob(&v, HUNT));
-        workStep(&v);
+        workStep(&v, (Cmd){0});
         assert(!hostile(&v, first) && jobTask(&v, HUNT)->goal == jobAt(id)->step[1].goal);
         v.p.x = 0;
         v.p.z = -5;
-        workStep(&v);
+        workStep(&v, (Cmd){0});
         assert(hostile(&v, first) && jobTask(&v, HUNT)->goal == jobAt(id)->step[0].goal);
         dropJob(&v, HUNT);
         assert(!hostile(&v, first) && !hostile(&v, first + 1));
@@ -469,7 +503,7 @@ static void everySlip(void) {
         const Job *j = jobAt(id);
         Game v = {.p = fresh};
         char line[80];
-        v.p.jobs[j->kind] = id;
+        v.p.jobs[j->kind] = signedSlip(id);
         pinDirection(&v, WORK_PIN - j->kind);
         checkSlip(&v, id);
         int to = workArea(&v, j->kind);
@@ -512,7 +546,7 @@ static void everySlip(void) {
         setProgress(&v, j->kind);
         checkSlip(&v, id);
         for (int empty = 0; empty < 2; empty++) {
-            v.p.jobs[j->kind] = empty ? 0 : (uint32_t)id;
+            v.p.jobs[j->kind] = empty ? 0 : signedSlip(id);
             *line = 0;
             jobStatus(&v, j->kind, line, sizeof line);
             assert(*line && strlen(line) < 60 && !strstr(line, "null"));
@@ -599,6 +633,269 @@ static void fourthSlip(Save p, int id) {
     Save paid = safeProfile(&v);
     assert(writeSave(2, &paid) && load(2, &disk) == 1 && !heldJob(&disk, HUNT) && disk.gold == MAX_COINS);
 }
+// One traveler at the village board and one at the wardens', each as far on as
+// they need to be for everything on it.
+static Save settled(void) {
+    Save p = fresh;
+    p.flags |= PAID * 2 - 1;
+    p.puzzle = 3;
+    p.weapon = SWORD;
+    return p;
+}
+static Save ranked(int rank) {
+    Save p = settled();
+    p.area = OWLHOLD;
+    p.hold = HOLD_BITS;
+    if (rank >= 2)
+        p.wild |= PAID_QUARRY;
+    for (int i = 0; i < QUARRIES && rank >= 3; i++)
+        p.wild |= PAID_QUARRY << i;
+    if (rank >= 4)
+        p.court |= PAID_KING;
+    assert(wardenRank(&p) == rank);
+    return p;
+}
+static Game holdingJob(int id, int turns) {
+    const Job *j = jobAt(id);
+    Game v = {.p = commissionAt(id)->rank ? ranked(commissionAt(id)->rank) : settled(), .page = PLAY};
+    v.p.jobs[j->kind] = (uint32_t)(id | (jobMethod(id) == SORTING ? 1 << 10 : 0) | turns << 19);
+    assert(validJobs(&v.p) && heldJob(&v.p, j->kind) == id && jobVariant(&v.p, j->kind) == turns % VARIANTS);
+    return v;
+}
+static void stand(Game *v, Point at, int area) {
+    v->p.area = area;
+    v->p.x = at.x;
+    v->p.z = at.z;
+    v->y = 0;
+    v->gait.speed = 0;
+}
+static void steps(Game *v, int n, unsigned held) {
+    while (n--)
+        workStep(v, (Cmd){.held = held});
+}
+static void tryThem(int id, int turns) {
+    Game v = holdingJob(id, turns);
+    const Job *j = jobAt(id);
+    const Commission *c = commissionAt(id);
+    int slot = j->kind;
+    char line[96];
+    switch (c->method) {
+    case CAREFUL:
+        stand(&v, j->stop[0], j->where[0]);
+        steps(&v, 1, 0);
+        assert(jobStage(&v.p, slot) == 1);
+        stand(&v, (Point){j->stop[0].x + 5, j->stop[0].z}, j->where[0]);
+        v.gait.speed = 4.75f; // The quickest anybody walks
+        steps(&v, 3000, 0);
+        assert(!v.labor.spill && jobStage(&v.p, slot) == 1);
+        v.gait.speed = 7.3f;
+        steps(&v, 60, 0); // A second of hurry is forgiven
+        assert(v.labor.spill > 10 && jobStage(&v.p, slot) == 1);
+        v.gait.speed = 4;
+        steps(&v, 900, 0);
+        assert(!v.labor.spill);
+        v.gait.speed = 7.3f;
+        steps(&v, 400, 0);
+        assert(!jobStage(&v.p, slot) && !jobReady(&v.p, slot)); // On your boots
+        stand(&v, j->stop[0], j->where[0]);
+        steps(&v, 1, 0);
+        stand(&v, j->stop[1], j->where[1]);
+        steps(&v, 1, 0);
+        break;
+    case MENDING:
+        for (int k = 0; k < j->count; k++) {
+            stand(&v, j->stop[k], j->where[k]);
+            steps(&v, 30, 0);
+            assert(jobStage(&v.p, slot) == k); // Standing there isn't mending
+            steps(&v, 14, L);
+            steps(&v, 1, 0);
+            assert(jobStage(&v.p, slot) == k && !v.labor.good && strstr(v.msg, "Too soon"));
+            for (int end = 0; end < 2; end++) {
+                int n = 0;
+                while (v.labor.lift < mendMark(&v) && n++ < 400)
+                    steps(&v, 1, L);
+                steps(&v, 1, 0);
+            }
+            assert(jobStage(&v.p, slot) == k + 1);
+        }
+        break;
+    case FINDING: {
+        Point at = c->hide[turns % VARIANTS];
+        stand(&v, j->stop[0], j->where[0]);
+        steps(&v, 200, 0);
+        assert(!jobStage(&v.p, slot)); // The needle doesn't know
+        stand(&v, (Point){at.x + 1, at.z}, j->where[0]);
+        steps(&v, 1, 0);
+        assert(jobStage(&v.p, slot) == 1);
+        stand(&v, (Point){at.x + 12, at.z}, j->where[0]);
+        steps(&v, 300, 0);
+        assert(dist(v.labor.pal.x - v.p.x, v.labor.pal.z - v.p.z) < 2.5f);
+        stand(&v, j->stop[1], j->where[1]);
+        v.labor.pal = (Point){j->stop[1].x + 20, j->stop[1].z};
+        steps(&v, 1, 0);
+        assert(!jobReady(&v.p, slot)); // Both of you
+        steps(&v, 400, 0);
+        break;
+    }
+    case TROUBLE:
+        for (int den = 0; den < (j->count >= 0 ? 2 : 1); den++) {
+            int first = ASH_WOLVES + (den ? j->count : j->item) * WOLVES;
+            stand(&v, (Point){0, 60}, j->where[0]);
+            steps(&v, 1, 0);
+            assert(v.labor.pack && v.enemy[first].hp && v.enemy[first + 1].hp);
+            stand(&v, j->stop[0], j->where[0]);
+            steps(&v, 1, 0);
+            assert(!jobReady(&v.p, slot)); // Not while they're about
+            routWolf(&v, first + 1);
+            routWolf(&v, first + 1);
+            assert(validJobs(&v.p));
+            jobStatus(&v, slot, line, sizeof line);
+            assert(strstr(line, "wolves gone"));
+            routWolf(&v, first);
+            assert(validJobs(&v.p) && !jobReady(&v.p, slot));
+        }
+        assert(!strcmp(jobTask(&v, slot)->goal, j->step[2].goal));
+        steps(&v, 1, 0);
+        break;
+    default:
+        for (int k = 0; k < j->count; k++) {
+            stand(&v, j->stop[k], j->where[k]);
+            steps(&v, LOOK_TICKS, 0);
+            assert(jobStage(&v.p, slot) == k + 1);
+            if (c->method == WITNESSING)
+                assert(!strcmp(v.msg, c->clue[turns % VARIANTS][k]));
+        }
+    }
+    assert(jobReady(&v.p, slot) && validJobs(&v.p));
+    // Through both banks, then paid once, and only for what was done.
+    Save disk, begin = v.p;
+    int answer = c->right[turns % VARIANTS] + 1;
+    for (int good = 0; good < 2; good++) {
+        v.p = begin;
+        int told = good ? answer : answer % REPLIES + 1;
+        bool asked = c->method == SORTING || c->method == WITNESSING;
+        if (c->method == SORTING)
+            v.p.jobs[slot] = (v.p.jobs[slot] & ~(12u << 8)) | (uint32_t)told << 10;
+        const Site *board = sites + boardSite(&v.p);
+        stand(&v, board->area == FIELD ? (Point){-.07f, 1} : (Point){board->x, board->z}, board->area);
+        v.index = (QuestList){.work = true, .slip = slot};
+        int before = v.p.gold;
+        assert(validJobs(&v.p));
+        if (!c->rank) {
+            assert(valid(&v.p) && writeSave(2, &v.p) && load(2, &disk) == 1);
+            assert(!memcmp(disk.jobs, v.p.jobs, sizeof disk.jobs));
+        }
+        jobInput(&v, A);
+        if (c->method == WITNESSING) {
+            assert(v.index.choosing && heldJob(&v.p, slot) == id && v.p.gold == before);
+            jobInput(&v, B);
+            assert(!v.index.choosing && heldJob(&v.p, slot) == id);
+            jobInput(&v, A);
+            for (int k = 1; k < told; k++)
+                jobInput(&v, RIGHT);
+            jobInput(&v, A);
+        }
+        assert(!heldJob(&v.p, slot) && v.index.reply == id && v.index.wrong == (asked && !good));
+        assert(v.p.gold - before == (asked && !good ? j->pay / 2 : j->pay));
+        jobInput(&v, A);
+        assert(!v.index.reply && !v.index.choosing);
+    }
+}
+static void newWork(void) {
+    for (int id = RIGHT_BASKET; id < JOB_END; id++)
+        for (int turns = 0; turns < VARIANTS; turns++)
+            tryThem(id, turns);
+    // What you take is chosen before the slip is signed.
+    Game v = {.p = settled(), .page = PLAY};
+    for (int day = 0; offeredJob(&v.p, DELIVER) != RIGHT_BASKET; day++) {
+        assert(day < 60);
+        v.p.sunrises = day;
+    }
+    v.index = (QuestList){.work = true, .slip = DELIVER};
+    assert(!acceptJob(&v, DELIVER));
+    jobInput(&v, A);
+    assert(v.index.choosing && !heldJob(&v.p, DELIVER));
+    jobInput(&v, LEFT);
+    jobInput(&v, A);
+    assert(heldJob(&v.p, DELIVER) == RIGHT_BASKET && jobAnswer(&v.p, DELIVER) == REPLIES && !v.index.choosing);
+    assert(valid(&v.p));
+    // Slips no board ever wrote.
+    static const struct { int id, progress; } odd[] = {{RIGHT_BASKET, 0}, {RIGHT_BASKET, 7}, {RIGHT_BASKET, 16}, {WASHING_THIEF, 4},
+        {BELL_LAMB, 3}, {OLD_NET, 16}, {OLD_NET, 4}, {CAPTAINS_ROUND, 4}, {CAPTAINS_ROUND, 19}, {CAPTAINS_ROUND, 32}};
+    for (int i = 0; i < COUNT(odd); i++) {
+        Save p = ranked(4);
+        p.jobs[jobAt(odd[i].id)->kind] = (uint32_t)(odd[i].id | odd[i].progress << 8);
+        assert(!validSlips(&p));
+    }
+    // A rank opens the harder slips, and lets you ask for another one.
+    for (int rank = 1; rank <= 4; rank++) {
+        Game w = {.p = ranked(rank), .page = PLAY};
+        for (int id = RIGHT_BASKET; id < JOB_END; id++)
+            assert(jobOpen(&w.p, id) == (commissionAt(id)->rank <= rank));
+        int was = offeredJob(&w.p, LOOKOUT);
+        assert(otherSlip(&w, LOOKOUT) == (rank >= 2) && (offeredJob(&w.p, LOOKOUT) != was) == (rank >= 2));
+        if (rank < 2)
+            continue;
+        unsigned seen = 0;
+        for (int i = 0; i < 60; i++) {
+            otherSlip(&w, HUNT);
+            seen |= offeredJob(&w.p, HUNT) == OLD_NET ? 1 : offeredJob(&w.p, HUNT) == CAPTAINS_ROUND ? 2 : 0;
+        }
+        assert(seen == (rank == 4 ? 3u : rank == 3 ? 1u : 0u));
+        for (int i = 0; offeredJob(&w.p, HUNT) != OLD_NET && rank > 2; i++)
+            assert(i < 60 && otherSlip(&w, HUNT));
+        assert(acceptJob(&w, HUNT) && !otherSlip(&w, HUNT));
+    }
+}
+// What the hands do, for three travelers over sixty mornings.
+static void whatHandsDo(void) {
+    // Nobody's old work goes missing behind the new.
+    Save full = ranked(4);
+    full.march = MARCH_BITS;
+    full.tracks = JUNIOR * 2 - 1;
+    full.choir = MET_WARDEN * 2 - 1;
+    full.briar = BRIAR_BITS;
+    full.wild |= ENTERED_WILD;
+    full.trials = HALL_SIGNED;
+    full.crypt = CRYPT_BITS;
+    bool up[JOB_END] = {0};
+    for (int day = 0; day < 120; day++)
+        for (int slot = 0; slot < JOB_SLOTS; slot++) {
+            full.sunrises = day;
+            up[offeredJob(&full, slot)] = true;
+        }
+    for (int id = LONG_NIGHT_TEA; id < PIES_TONIGHT; id++)
+        assert(up[id]);
+    for (int id = RIGHT_BASKET; id < JOB_END; id++)
+        assert(up[id] == !!commissionAt(id)->rank);
+    assert(up[TWO_SOUNDS] && up[YARD_CALL]);
+    static const char *const names[] = {"beginner", "after the bell", "captain at Owlhold"};
+    static const char *const does[] = {"gather", "carry", "look", "goose", "wolves", "own"};
+    for (int who = 0; who < 3; who++) {
+        Save p = who == 2 ? ranked(4) : who ? settled() : fresh;
+        int plain[6] = {0}, asks = 0, met = 0;
+        bool seen[JOB_END] = {0};
+        for (int day = 0; day < 60; day++)
+            for (int slot = 0; slot < JOB_SLOTS; slot++) {
+                p.sunrises = day;
+                int id = offeredJob(&p, slot);
+                met += !seen[id];
+                seen[id] = true;
+                if (jobMethod(id))
+                    asks++;
+                else
+                    plain[id >= SOFT_PRINTS ? 5 : slot]++;
+            }
+        fprintf(stderr, "%s, 300 slips, %d different, %d ask for something new", names[who], met, asks);
+        for (int k = 0; k < 6; k++)
+            fprintf(stderr, ", %d %s", plain[k], does[k]);
+        fputc('\n', stderr);
+        for (int id = RIGHT_BASKET; id < JOB_END; id++)
+            if (who && jobMethod(id) && !!commissionAt(id)->rank == (who == 2))
+                assert(seen[id]);
+        assert(who ? asks >= 35 : !asks);
+    }
+}
 static void veteranWork(void) {
     // Compare this week's notices with the six original dens, including
     // somebody who's already finished the book or crossed the brass line.
@@ -655,9 +952,11 @@ static void veteranWork(void) {
     }
 }
 void jobChecks(void) {
+    tables();
+    newWork();
+    whatHandsDo();
     veteranWork();
     everySlip();
-    tables();
     rotation();
     holding();
     givingBack();
@@ -679,7 +978,7 @@ void jobChecks(void) {
     assert(samePages(finishedStories(&v.p), none) && !anyPages(v.p.leads) && !v.p.xp &&
            journalCount(&v.p) == Q_VANISHED && valid(&v.p));
     puts("PASS fifteen jobs, daily rotation, held slips, one payment, full purse, giving back, bad "
-         "records, three geese and three dens");
+         "records, three geese and three dens, and twelve that ask for something besides legs");
 }
 
 static void toBell(void) {

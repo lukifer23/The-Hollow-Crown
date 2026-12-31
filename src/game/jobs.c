@@ -416,7 +416,113 @@ static const Job jobs[JOB_END] = {
     [YARD_CALL] = {HUNT, 11, "The short straw", "Dot",
                    "It's my turn to show the new ones. Join me in the west yard? Win Two at once, bridge or bout. I'll do the talking.",
                    "They wanted to know how you knew when I'd move. I told them about the eyes. Then I showed them my feet.",
-                   .step = {{0, YARD_POST, "Two at once / Bridge or bout"}}, .where = {DRILL_YARD}}};
+                   .step = {{0, YARD_POST, "Two at once / Bridge or bout"}}, .where = {DRILL_YARD}},
+    [RIGHT_BASKET] = {DELIVER, 16, "Which basket?", "Marn",
+                      "The haymakers at the windmill want lunch. There's no shade, and nobody can sit down. Nothing that melts, and nothing that needs a spoon.",
+                      "The basket came back empty, and somebody had washed it. That's how you know.", 0, 2,
+                      {{2.5f, 16.5f}, {80, -63.5f}},
+                      {GO("Pick up the basket at the inn"), GO("Take lunch to the windmill")},
+                      {"Basket packed   /   Windmill", "They've put a cloth down"}, .where = {FIELD}},
+    [FULL_JUG] = {DELIVER, 17, "A very full jug", "Ivi",
+                  "Somebody on the farm road has a cough. I filled the jug right to the top, which was silly of me. Don't run, jump or ride with it, or you'll be wearing it.",
+                  "Full to the brim! How did you open the gates? No, don't tell me. I'd only try it.", 0, 2,
+                  {{5, 3.5f}, {22, -51.5f}},
+                  {GO("Pick up the jug by the forge"), GO("Carry it gently to the farm road")},
+                  {"It's very full   /   Walk", "Not a drop on the step"}, .where = {FIELD}},
+    [LOOSE_RAILS] = {DELIVER, 17, "Three loose rails", "Len",
+                     "There are three loose rails, and one of my sheep has told the others. Hold L1 to lift each rail. Let go when it's level. No rush.",
+                     "All solid. She leaned on every one of them, and then she gave me a look.", 0, 3,
+                     {{28, -31.5f}, {54, -55}, {80, -63.5f}},
+                     {GO("Mend the rail by the garden"), GO("Mend the rail on the farm road"), GO("Mend the rail by the mill")},
+                     {"One level rail", "Two. A sheep is watching", "Three. She's gone to tell the others"}, .where = {FIELD}},
+    [WASHING_THIEF] = {LOOKOUT, 17, "Who had the washing?", "Fen",
+                       "Three socks gone, off three different lines. Somebody's been past. Look in all three places, then come back and tell me who.",
+                       "I thought so. I've put up a sign. I don't suppose they'll read it.", 0, 3,
+                       {{-1, -37}, {16, -6}, {12, 18}},
+                       {GO("Look behind the north lane"), GO("Look by the east cottages"), GO("Look near the inn")},
+                       {"", "", ""}, .where = {FIELD}},
+    [BELL_LAMB] = {LOOKOUT, 18, "One short", "Len",
+                   "I counted them twice, fell asleep twice, and there's still one short. She's off the farm road somewhere. You'll hear her bell before you see her.",
+                   "There you are. Did you have a nice time? She did. She's got a flower behind her ear.", 0, 2,
+                   {{54, -55}, {22, -51.5f}},
+                   {GO("Listen for a bell off the farm road"), GO("Walk her back along the farm road")},
+                   {"There she is   /   She'll follow you", "She's gone in on her own"}, .where = {FIELD}},
+    [THIN_GLASS] = {DELIVER, 19, "Thin glass", "Brock",
+                    "This is new glass for the lamp past the long bridge. It's so thin it hums. Don't run, jump or ride. I've two spares, and I'd like to keep them.",
+                    "Lit, and not a chip in it. I'll put the spares back in their socks.", 0, 2,
+                    {{-7.4f, -1.6f}, {-.4f, 39.5f}},
+                    {GO("Pick up the glass by the stove"), GO("Carry the glass past the bridge")},
+                    {"It's humming   /   Walk", "The lamp's lit"}, {OWLHOLD, BELLBOUGH}},
+    [NIGHT_BOX] = {DELIVER, 21, "One box for the night", "Dot",
+                   "Two linemen are out by the copper trees till morning. You can carry ONE box. It's a dry night, very dark, and they've got blankets and pie.",
+                   "They sent the box back with a note in it. 'Whoever packed this can come again.'", 0, 2,
+                   {{7.9f, -2.2f}, {-28, 14}},
+                   {GO("Pick up the box by Dot"), GO("Take the box to the copper trees")},
+                   {"Box packed   /   Copper trees", "Two linemen, both waving"}, {OWLHOLD, BELLBOUGH}},
+    [LOOSE_LINES] = {DELIVER, 21, "Three slack lines", "Tansy",
+                     "Three lines have gone slack, and everybody's messages are arriving in the ferns. Hold L1 to wind each one up. Let go at the mark. Past that, it snaps.",
+                     "Listen to that. All three, clear as anything. Somebody's asking about soup.", 0, 3,
+                     {{34.8f, 16.6f}, {4, 3}, {-.4f, 39.5f}},
+                     {GO("Wind the line on the east road"), GO("Wind the line below Tansy's"), GO("Wind the line past the bridge")},
+                     {"One line singing", "Two. They're in tune", "Three. That's a chord"}, .where = {BELLBOUGH, BELLBOUGH, BELLBOUGH}},
+    [WHO_WENT_BY] = {LOOKOUT, 21, "Somebody went by", "Dot",
+                     "Somebody crossed Bellbough last night and didn't say hello. Follow it from the east road. Don't guess until you've seen all three. I guessed once.",
+                     "That's what I've written down. In ink. I'm very pleased with both of us.", 0, 3,
+                     {{44.7f, 14.8f}, {34.8f, 16.6f}, {-13.5f, -4.1f}},
+                     {GO("Look at the mud by Owlhold"), GO("Look further down the road"), GO("Look by the landing")},
+                     {"", "", ""}, .where = {BELLBOUGH, BELLBOUGH, BELLBOUGH}},
+    [SMALL_WHISTLE] = {LOOKOUT, 20, "A very small whistle", "Joss",
+                       "There's a cub whistling in the trees, and I can't find her. I've one good ear, and it's facing the wrong way. Bring her down to the landing.",
+                       "Her mum was under the boat the whole time. She pretended she hadn't been worried.", 0, 2,
+                       {{4, 3}, {-13.5f, -4.1f}},
+                       {GO("Listen for a whistle in the trees"), GO("Walk the cub to the landing")},
+                       {"There you are   /   She'll follow you", "Splash. She's home"}, .where = {BELLBOUGH, BELLBOUGH}},
+    [OLD_NET] = {HUNT, 26, "Caught in the old net", "Brock",
+                 "There's a cub stuck in the old net on the east bank, and two ash wolves know it. See them off before you touch the net. You'll need both hands.",
+                 "Dot's got the cub in a towel. It bit Dot. Dot says that's a good sign.", 4, -1,
+                 .stop = {{29.5f, 41}},
+                 .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding."), GO("Untangle the cub")},
+                 .where = {BELLBOUGH}},
+    [CAPTAINS_ROUND] = {HUNT, 32, "The captain's round", "Brock",
+                        "Two dens in one night, east bank and then the copper trees. There's a lineman up a post who can't come down until they've gone. I'd go. My knee won't.",
+                        "All home. I counted them in myself. Sit down, Captain. That's an order. I know I can't.", 4, 3,
+                        .stop = {{-30, 11}},
+                        .step = {GO("Scare off the ash wolves"), GO("Step back. They're hiding."), GO("Help the lineman down")},
+                        .where = {BELLBOUGH}}};
+static const Commission commissions[] = {
+    [RIGHT_BASKET - RIGHT_BASKET] = {SORTING, 0,
+        .ask = {"The haymakers at the windmill want lunch. There's no shade, and nobody can sit down. Nothing that melts, and nothing that needs a spoon.",
+                "It's blowing hard up at the windmill, and they're all shivering. They've got spoons. What they haven't got is anything hot.",
+                "Somebody's seven today, up at the windmill. They don't like cheese, and they don't like onions. They've been very clear."},
+        .answer = {"Cheese and apples", "Cold custard", "Onion soup"}, .right = {0, 2, 1},
+        .wrong = "They were very polite about it. The geese weren't. The geese had seconds."},
+    [FULL_JUG - RIGHT_BASKET] = {CAREFUL, 0},
+    [LOOSE_RAILS - RIGHT_BASKET] = {MENDING, 0},
+    [WASHING_THIEF - RIGHT_BASKET] = {WITNESSING, 0,
+        .clue = {{"No footprints. Not one.", "One sock, right at the top of a tree.", "All the dust has piled up on one side of the wall."},
+                 {"Footprints, so it wasn't the wind.", "The prints go down to the water and straight in.", "A sock, chewed by somebody with no teeth."},
+                 {"Footprints, so it wasn't the wind.", "The prints get to the water and go round.", "A sock, buried, and patted down flat."}},
+        .answer = {"The geese", "A fox", "The wind"}, .right = {2, 0, 1},
+        .wrong = "I had a word with them. They were asleep at the time, all of them. I feel awful."},
+    [BELL_LAMB - RIGHT_BASKET] = {FINDING, 0, .hide = {{40, -70}, {66, -42}, {36, -40}}},
+    [THIN_GLASS - RIGHT_BASKET] = {CAREFUL, 1},
+    [NIGHT_BOX - RIGHT_BASKET] = {SORTING, 2,
+        .ask = {"Two linemen are out by the copper trees till morning. You can carry ONE box. It's a dry night, very dark, and they've got blankets and pie.",
+                "Two linemen are out by the copper trees till morning. You can carry ONE box. It's pouring. They've got lamps and pie, and they've stepped in the river.",
+                "Two linemen are out by the copper trees till morning. You can carry ONE box. There's a good moon, their feet are dry, and they missed supper."},
+        .answer = {"Lamp oil", "Dry socks", "Hot soup"}, .right = {0, 1, 2},
+        .wrong = "They wrote to say 'Thank you?' It's got a question mark. I've never seen one there before."},
+    [LOOSE_LINES - RIGHT_BASKET] = {MENDING, 2},
+    [WHO_WENT_BY - RIGHT_BASKET] = {WITNESSING, 2,
+        .clue = {{"Wet prints, going west.", "Far apart now. Whoever it was, they were running.", "Gray hairs on the rope, as high as my knee."},
+                 {"Wet prints, going west.", "They stop at the bank, and there's one long groove.", "Fish bones, in a tidy heap."},
+                 {"Wet prints, going west.", "Far apart now. Whoever it was, they were running.", "A button, and half a biscuit. A good biscuit."}},
+        .answer = {"A person", "An otter", "A wolf"}, .right = {2, 1, 0},
+        .wrong = "I wrote it in ink. Now I've had to stick a bit of paper over it. It's all right. I guessed once, too."},
+    [SMALL_WHISTLE - RIGHT_BASKET] = {FINDING, 1, .hide = {{-24, 24}, {16.6f, -15.5f}, {13.1f, 30.5f}}},
+    [OLD_NET - RIGHT_BASKET] = {TROUBLE, 3},
+    [CAPTAINS_ROUND - RIGHT_BASKET] = {TROUBLE, 4}};
+_Static_assert(COUNT(commissions) == JOB_END - RIGHT_BASKET, "One for each new kind of job");
 static const Task toBoard = GO("Collect your pay at the bell"), vico = GO("Vico has some to sell");
 static const Task toWardens = GO("Collect your pay at Owlhold");
 
@@ -435,7 +541,7 @@ static const Lane gooseLanes[] = {{4, {{98, -32}, {91, -54}, {80, -68}, {70, -67
                              {5, {{-58, -43}, {-38, -51}, {-18, -45}, {0, -36}, {0, -27}}}};
 _Static_assert(COUNT(gooseLanes) == GOOSE_PROFESSOR - GOOSE_BISCUIT + 2, "One lane for each goose");
 _Static_assert(COUNT(roadLanes) == ROAD_POOL && BUTTON_HOME == KEVIN_HOME + 1, "One lane each");
-_Static_assert(HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
+_Static_assert(RIGHT_BASKET == YARD_CALL + 1 && HUNT + 1 == JOB_SLOTS && LONG_NIGHT_TEA == 1 + JOB_SLOTS * JOB_POOL &&
                    SNAIL_SUPPER == LONG_NIGHT_TEA + JOB_SLOTS * ROAD_POOL &&
                    HEDGE_FLOWERS == SNAIL_SUPPER + JOB_SLOTS && HICCUP_HONEY == HEDGE_FLOWERS + ESCORT &&
                    PIES_TONIGHT == HICCUP_HONEY + ESCORT && TWO_LENSES == PIES_TONIGHT + ESCORT &&
@@ -450,6 +556,13 @@ const Job *jobAt(int id) {
     return id > NO_JOB && id < JOB_END ? jobs + id : NULL;
 }
 
+const Commission *commissionAt(int id) {
+    return id >= RIGHT_BASKET && id < JOB_END ? commissions + id - RIGHT_BASKET : NULL;
+}
+Method jobMethod(int id) {
+    const Commission *c = commissionAt(id);
+    return c ? c->method : ERRAND;
+}
 // The word is job, progress and finished turns. Bit 18 is the saved needle
 // and is only set while writing. See JOBS_BASE in the save file.
 static uint32_t packed(int id, int progress, int turns) {
@@ -467,6 +580,31 @@ int heldJob(const Save *p, int slot) {
 int jobProgress(const Save *p, int slot) {
     return wordAt(p, slot) >> 8 & 1023;
 }
+// A job asked again isn't the same job. The finished turns choose which, so
+// it stays put while it's held and there's nothing more to save.
+int jobVariant(const Save *p, int slot) {
+    return turnsAt(p, slot) % VARIANTS;
+}
+const char *jobAsk(const Save *p, int slot, int id) {
+    const Commission *c = commissionAt(id);
+    const char *ask = c ? c->ask[jobVariant(p, slot)] : NULL;
+    return ask ? ask : jobs[id].ask;
+}
+// Two bits for the stop you're on, two for what you packed.
+int jobStage(const Save *p, int slot) {
+    return slot == DELIVER || slot == LOOKOUT ? jobProgress(p, slot) & 3 : 0;
+}
+int jobAnswer(const Save *p, int slot) {
+    return jobMethod(heldJob(p, slot)) == SORTING ? jobProgress(p, slot) >> 2 : 0;
+}
+bool goodAnswer(const Save *p, int slot, int id, int answer) {
+    const Commission *c = commissionAt(id);
+    return !c || !c->answer[0] || answer == c->right[jobVariant(p, slot)] + 1;
+}
+int jobPay(const Save *p, int slot, int id, int answer) {
+    int pay = jobs[id].pay;
+    return goodAnswer(p, slot, id, answer) ? pay : pay / 2;
+}
 static void setProgress(Save *p, int slot, int progress) {
     p->jobs[slot] = packed(heldJob(p, slot), progress, turnsAt(p, slot));
 }
@@ -481,7 +619,8 @@ static int villageOffer(const Save *p, int slot, int turns) {
 // The second board. A slip only goes up when its road is open, so the shown
 // one is always work that can be started now.
 bool roadJob(int id) {
-    return id >= LONG_NIGHT_TEA && id < PIES_TONIGHT;
+    const Commission *c = commissionAt(id);
+    return c ? c->rank > 0 : id >= LONG_NIGHT_TEA && id < PIES_TONIGHT;
 }
 bool innJob(int id) {
     return id >= PIES_TONIGHT && id < TWO_LENSES;
@@ -518,6 +657,9 @@ bool giveGoods(Save *p, int good, int amount) {
     return changeCrop(p, good - CROP_GOODS, amount);
 }
 bool jobOpen(const Save *p, int id) {
+    const Commission *c = commissionAt(id);
+    if (c)
+        return c->rank ? wardenRank(p) >= c->rank : (p->flags & PAID) != 0;
     if (id == ROOK_CALL)
         return mirrorShield(p);
     if (id == YARD_CALL)
@@ -583,21 +725,30 @@ int boardSite(const Save *p) {
 }
 // The newest places send their work first. One slip in three comes from the
 // latest chapter, one from the chapters before it and one from the village.
+static int commissionOffer(const Save *p, int slot, int k) {
+    int open[JOB_END - RIGHT_BASKET], n = 0;
+    bool east = eastward(p);
+    for (int id = RIGHT_BASKET; id < JOB_END; id++)
+        if (jobs[id].kind == slot && !!commissionAt(id)->rank == east && jobOpen(p, id))
+            open[n++] = id;
+    return n ? open[k % n] : NO_JOB;
+}
 static int laterOffer(const Save *p, int slot, int turns) {
     static const int sets[] = {CAT_SUPPER, FUNNY_GOURDS, PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
     int open[COUNT(sets)], n = 0, day = p->sunrises + turns, round = day / 3;
     for (int i = 0; i < COUNT(sets); i++)
         if (jobOpen(p, sets[i] + slot))
             open[n++] = sets[i] + slot;
+    int asks = commissionOffer(p, slot, round);
     if (!n)
-        return NO_JOB;
+        return day % 3 == 2 ? asks : NO_JOB;
     switch ((day + slot) % 3) {
     case 0:
         return open[n - 1];
     case 1:
         return open[(round + slot) % n];
-    default:
-        return 1 + slot * JOB_POOL + round % JOB_POOL;
+    default: // The village's own. Three in four of them ask for something new.
+        return asks && round % 4 != 3 ? asks : 1 + slot * JOB_POOL + round % JOB_POOL;
     }
 }
 static int offerAfter(const Save *p, int slot, int turns) {
@@ -606,7 +757,10 @@ static int offerAfter(const Save *p, int slot, int turns) {
     // even turn free. Giving a job back never rerolls it.
     if (slot == HUNT) {
         bool east = eastward(p);
-        int k = (p->sunrises + turns) % 4;
+        int day = p->sunrises + turns, k = day % 4;
+        int hard = !k && day / 4 % 2 ? commissionOffer(p, slot, day / 8) : NO_JOB;
+        if (hard)
+            return hard;
         int extra = east && !jobOpen(p, DOCK_WOLVES) ? 2 : 1;
         int id = k == 3 ? (east ? TWO_SOUNDS : SOFT_PRINTS)
                         : k == extra ? (east ? YARD_CALL : ROOK_CALL) : NO_JOB;
@@ -618,6 +772,9 @@ static int offerAfter(const Save *p, int slot, int turns) {
         return later;
     if (!eastward(p))
         return villageOffer(p, slot, turns);
+    int day = p->sunrises + turns, asks = slot < ESCORT && day % 4 == 0 ? commissionOffer(p, slot, day / 4) : NO_JOB;
+    if (asks)
+        return asks;
     // One more for anyone who has already been to the lamp post on their own.
     if (slot < ESCORT && jobOpen(p, HEDGE_FLOWERS + slot) && (p->sunrises + turns) % 4 == 3)
         return HEDGE_FLOWERS + slot;
@@ -642,6 +799,20 @@ int shownJob(const Save *p, int slot) {
     return id ? id : offeredJob(p, slot);
 }
 
+// Two bits for each den, then one for whoever was in trouble.
+enum { OUT_OF_TROUBLE = 16 };
+static bool goodProgress(const Save *p, int slot) {
+    int id = heldJob(p, slot), got = jobProgress(p, slot), goal = jobGoal(id);
+    switch (jobMethod(id)) {
+    case SORTING:
+        return (got & 3) <= jobs[id].count && got >> 2 >= 1 && got >> 2 <= REPLIES;
+    case TROUBLE:
+        return !(got & ~goal) && (!(got & 12) || (got & 3) == 3) &&
+               (!(got & OUT_OF_TROUBLE) || got == goal);
+    default:
+        return got <= goal;
+    }
+}
 int jobGoal(int id) {
     const Job *j = jobAt(id);
     if (!j || j->kind == GATHER)
@@ -650,6 +821,8 @@ int jobGoal(int id) {
         return 3; // One bit for each subject. Either can come first.
     if (id == ROOK_CALL || id == YARD_CALL)
         return 1;
+    if (jobMethod(id) == TROUBLE)
+        return OUT_OF_TROUBLE | 3 | (j->count >= 0 ? 12 : 0);
     return j->kind == ESCORT ? LANE_END : j->kind == HUNT ? (1 << WOLVES) - 1 : j->count;
 }
 bool jobReady(const Save *p, int slot) {
@@ -657,16 +830,17 @@ bool jobReady(const Save *p, int slot) {
     if (!j)
         return false;
     return j->kind == GATHER ? jobGoods(p, j->item) >= j->count
+           : j->kind == DELIVER || j->kind == LOOKOUT ? jobStage(p, slot) == j->count
                              : jobProgress(p, slot) == jobGoal(heldJob(p, slot));
 }
 
 // The kind is written in the table and never worked out from the number.
 bool validSlips(const Save *p) {
     for (int i = 0; i < JOB_SLOTS; i++) {
-        int id = heldJob(p, i), progress = jobProgress(p, i);
+        int id = heldJob(p, i);
         if ((p->jobs[i] & ~0x7fbffffu) || turnsAt(p, i) >= JOB_TURNS)
             return false;
-        if (id ? id >= JOB_END || jobs[id].kind != i || progress > jobGoal(id) : progress != 0)
+        if (id ? id >= JOB_END || jobs[id].kind != i || !goodProgress(p, i) : jobProgress(p, i) != 0)
             return false;
     }
     if (!p->followWork)
@@ -701,10 +875,23 @@ bool needsWeapon(int id) {
 }
 static bool wolfJob(int id) {
     return (id >= OAT_WOLVES && id <= FOLD_WOLVES) || id == PATH_WOLVES ||
-           id == FERN_WOLVES || id == DOCK_WOLVES;
+           id == FERN_WOLVES || id == DOCK_WOLVES || jobMethod(id) == TROUBLE;
 }
-static int firstWolf(int id) {
-    return ASH_WOLVES + jobs[id].item * WOLVES;
+// A captain's round goes on to a second den once the first is empty.
+static bool secondDen(const Save *p) {
+    int id = heldJob(p, HUNT);
+    return jobMethod(id) == TROUBLE && jobs[id].count >= 0 && (jobProgress(p, HUNT) & 3) == 3;
+}
+static int wolvesGone(const Save *p) {
+    return jobProgress(p, HUNT) >> (secondDen(p) ? 2 : 0) & 3;
+}
+static bool caught(const Save *p) {
+    int id = heldJob(p, HUNT);
+    return jobMethod(id) == TROUBLE && jobProgress(p, HUNT) == (jobGoal(id) & ~OUT_OF_TROUBLE);
+}
+static int firstWolf(const Save *p) {
+    const Job *j = jobs + heldJob(p, HUNT);
+    return ASH_WOLVES + (secondDen(p) ? j->count : j->item) * WOLVES;
 }
 static void hidePack(Game *g) {
     g->labor.pack = false;
@@ -714,9 +901,9 @@ static void hidePack(Game *g) {
 void callPack(Game *g) {
     hidePack(g);
     int id = heldJob(&g->p, HUNT);
-    if (!wolfJob(id) || jobReady(&g->p, HUNT))
+    if (!wolfJob(id) || jobReady(&g->p, HUNT) || caught(&g->p))
         return;
-    int n = firstWolf(id), gone = jobProgress(&g->p, HUNT);
+    int n = firstWolf(&g->p), gone = wolvesGone(&g->p);
     for (int k = 0; k < WOLVES; k++)
         if (!(gone & (1 << k))) {
             g->enemy[n + k].hp = encounters[n + k].hp;
@@ -728,11 +915,14 @@ void callPack(Game *g) {
 // The defeat only opens the way home. There is no body and no bounty here.
 void routWolf(Game *g, int n) {
     int slot = HUNT, id = heldJob(&g->p, slot);
-    if (!wolfJob(id) || n < firstWolf(id) || n >= firstWolf(id) + WOLVES)
+    if (!wolfJob(id) || caught(&g->p) || n < firstWolf(&g->p) || n >= firstWolf(&g->p) + WOLVES)
         return;
-    setProgress(&g->p, slot, jobProgress(&g->p, slot) | 1 << (n - firstWolf(id)));
-    bool done = jobReady(&g->p, slot);
-    note(g, done ? "Both wolves ran for the hills!" : "It ran for the hills   /   One more");
+    bool first = !secondDen(&g->p);
+    setProgress(&g->p, slot, jobProgress(&g->p, slot) | 1 << (n - firstWolf(&g->p) + (first ? 0 : 2)));
+    bool done = jobReady(&g->p, slot) || caught(&g->p) || (first && secondDen(&g->p));
+    if (first && secondDen(&g->p))
+        g->labor.pack = false; // The other den wakes when you're nowhere near it.
+    note(g, first && secondDen(&g->p) ? "One den empty   /   Now the copper trees" : done ? "Both wolves ran for the hills!" : "It ran for the hills   /   One more");
     g->sound = done ? CHIME : RUSTLE;
     g->save = 1;
 }
@@ -811,10 +1001,32 @@ void followJob(Game *g, int slot) {
     if (heldJob(&g->p, slot))
         pinDirection(g, WORK_PIN - slot);
 }
+bool mayChooseWork(const Save *p) {
+    return wardenRank(p) >= 2;
+}
+// Nobody hands a Road Warden a slip and walks off. The next one goes up, and
+// the finished turns already remember which.
+bool otherSlip(Game *g, int slot) {
+    if ((unsigned)slot >= JOB_SLOTS || heldJob(&g->p, slot) || !mayChooseWork(&g->p))
+        return false;
+    int was = offeredJob(&g->p, slot), turns = turnsAt(&g->p, slot);
+    for (int i = 0; i < JOB_POOL * 2 && offeredJob(&g->p, slot) == was; i++) {
+        turns = (turns + 1) % JOB_TURNS;
+        g->p.jobs[slot] = packed(NO_JOB, 0, turns);
+    }
+    g->save = 1;
+    return offeredJob(&g->p, slot) != was;
+}
 bool acceptJob(Game *g, int slot) {
     if ((unsigned)slot >= JOB_SLOTS || heldJob(&g->p, slot) || jobProblem(g, slot))
         return false;
-    g->p.jobs[slot] = packed(offeredJob(&g->p, slot), 0, turnsAt(&g->p, slot));
+    int id = offeredJob(&g->p, slot), chosen = g->index.answer;
+    bool sorts = jobMethod(id) == SORTING;
+    if (sorts && (chosen < 1 || chosen > REPLIES))
+        return false;
+    g->p.jobs[slot] = packed(id, sorts ? chosen << 2 : 0, turnsAt(&g->p, slot));
+    if (slot == DELIVER)
+        g->labor.spill = g->labor.good = g->labor.hoist = 0;
     if (slot == HUNT)
         hidePack(g);
     if (slot == ESCORT)
@@ -850,10 +1062,13 @@ bool finishJob(Game *g, int slot) {
     if (!id || jobProblem(g, slot))
         return false;
     const Job *j = jobs + id;
+    int answer = jobMethod(id) == SORTING ? jobAnswer(&g->p, slot) : g->index.answer;
+    if (jobMethod(id) == WITNESSING && (answer < 1 || answer > REPLIES))
+        return false;
     Save next = g->p;
     if (j->kind == GATHER && !giveGoods(&next, j->item, -j->count))
         return false;
-    next.gold += j->pay;
+    next.gold += jobPay(&g->p, slot, id, answer);
     int turns = turnsAt(&next, slot), tries = 0;
     // Another slip goes up. When only one road is open the same one can return.
     do
@@ -932,10 +1147,12 @@ const Task *jobTask(const Game *g, int slot) {
         return eastward(p) ? &toWardens : &toBoard;
     const Job *j = jobs + id;
     int progress = jobProgress(p, slot), step = 0;
+    if (caught(p) && slot == HUNT)
+        return j->step + 2;
     if (j->kind == GATHER && nearestSource(p, j->item) < 0)
         return &vico;
     if (j->kind == DELIVER || j->kind == LOOKOUT)
-        step = progress;
+        step = jobStage(p, slot);
     else if (j->kind == ESCORT)
         step = strayed(g, id) ? progress ? 2 : 0 : 1;
     else if (id == SOFT_PRINTS || id == TWO_SOUNDS) {
@@ -966,7 +1183,7 @@ int workArea(const Game *g, int slot) {
     const Job *j = jobs + id;
     if (j->kind == GATHER)
         return j->item == STAIR_EEL ? MARCH : FIELD;
-    return j->where[j->kind == DELIVER || j->kind == LOOKOUT ? jobProgress(p, slot) : 0];
+    return j->where[j->kind == DELIVER || j->kind == LOOKOUT ? jobStage(p, slot) : 0];
 }
 bool jobPoint(const Game *g, int slot, Point *to) {
     const Save *p = &g->p;
@@ -996,11 +1213,13 @@ bool jobPoint(const Game *g, int slot, Point *to) {
     } else if (id == ROOK_CALL || id == YARD_CALL) {
         const Site *s = sites + jobTask(g, slot)->site;
         *to = (Point){s->x, s->z};
+    } else if (j->kind == HUNT && caught(p)) {
+        *to = j->stop[0];
     } else if (j->kind == HUNT) {
-        int n = firstWolf(id) + (progress & 1);
+        int n = firstWolf(p) + (wolvesGone(p) & 1);
         *to = (Point){g->enemy[n].x, g->enemy[n].z};
     } else
-        *to = j->stop[progress];
+        *to = j->stop[jobStage(p, slot)];
     return true;
 }
 
@@ -1067,13 +1286,15 @@ static void reachStop(Game *g, int slot) {
     if (!id || jobReady(p, slot))
         return;
     const Job *j = jobs + id;
-    int progress = jobProgress(p, slot);
-    if (j->where[progress] != p->area)
+    int progress = jobProgress(p, slot), stage = jobStage(p, slot), method = jobMethod(id);
+    if (j->where[stage] != p->area || method == MENDING || (method == FINDING && !stage))
         return;
-    Point at = j->stop[progress];
+    Point at = j->stop[stage];
+    if (method == FINDING && dist(g->labor.pal.x - at.x, g->labor.pal.z - at.z) > 5)
+        return; // Both of you
     bool here = dist(p->x - at.x, p->z - at.z) < (slot == LOOKOUT ? 3 : 2.3f) && g->y < .4f &&
                 !g->gait.gliding && !g->gait.over;
-    if (slot == LOOKOUT) {
+    if (slot == LOOKOUT && method != FINDING) {
         g->labor.looking = here ? g->labor.looking + 1 : 0;
         if (g->labor.looking < LOOK_TICKS)
             return;
@@ -1081,12 +1302,148 @@ static void reachStop(Game *g, int slot) {
     } else if (!here)
         return;
     setProgress(p, slot, progress + 1);
-    note(g, j->done[progress]);
+    if (slot == DELIVER)
+        g->labor.spill = 0;
+    note(g, method == WITNESSING ? commissionAt(id)->clue[jobVariant(p, slot)][stage] : j->done[stage]);
     g->sound = CHIME;
     g->save = 1;
 }
 
-void workStep(Game *g) {
+// Walk and it's fine. A few running steps are fine too, if you walk after.
+static void carryStep(Game *g) {
+    Save *p = &g->p;
+    Labor *w = &g->labor;
+    if (jobMethod(heldJob(p, DELIVER)) != CAREFUL || jobStage(p, DELIVER) != 1) {
+        w->spill = 0;
+        return;
+    }
+    float hurry = g->gait.gliding || g->gait.over || g->y > .4f ? 1.1f
+                  : g->dodge ? 1.6f : .22f * fmaxf(0, g->gait.speed - 5);
+    w->spill = clamp(w->spill + (hurry > 0 ? hurry : -.1f), 0, 100);
+    if (w->spill < 100)
+        return;
+    w->spill = 0;
+    setProgress(p, DELIVER, 0);
+    note(g, "Oh dear   /   Go back for another");
+    g->sound = SPLASH;
+    g->save = 1;
+}
+float mendMark(const Game *g) {
+    static const float marks[] = {.7f, .52f, .84f};
+    return marks[(jobStage(&g->p, DELIVER) + jobVariant(&g->p, DELIVER)) % COUNT(marks)];
+}
+float mendRoom(const Game *g) {
+    return g->opt.assist ? .17f : .11f;
+}
+// Hold L1 to lift. It goes up, and if nobody lets go it comes down again.
+static void mendStep(Game *g, Cmd c) {
+    Save *p = &g->p;
+    Labor *w = &g->labor;
+    int id = heldJob(p, DELIVER), stage = jobStage(p, DELIVER);
+    const Job *j = jobAt(id);
+    if (jobMethod(id) != MENDING || jobReady(p, DELIVER) || j->where[stage] != p->area ||
+        dist(p->x - j->stop[stage].x, p->z - j->stop[stage].z) > 2.3f || g->y > .4f ||
+        g->gait.gliding || p->riding || g->fight.conflict) {
+        w->hoist = w->good = 0;
+        w->lift = 0;
+        return;
+    }
+    if (c.held & L) {
+        int round = 210 - 20 * stage;
+        w->hoist++;
+        w->lift = .5f - .5f * cosf(w->hoist * 2 * PI / round);
+        return;
+    }
+    if (!w->hoist)
+        return;
+    bool level = w->hoist > 12 && fabsf(w->lift - mendMark(g)) < mendRoom(g);
+    bool low = w->lift < mendMark(g);
+    w->hoist = 0;
+    w->lift = 0;
+    if (!level) {
+        note(g, low ? "Too soon   /   A bit higher" : "Too high   /   Let go sooner");
+        g->sound = WOOD_LOW;
+        return;
+    }
+    if (++w->good < 2) {
+        note(g, "One end's in   /   Now the other");
+        g->sound = WOOD_HIGH;
+        return;
+    }
+    w->good = 0;
+    setProgress(p, DELIVER, stage + 1);
+    note(g, j->done[stage]);
+    g->sound = CHIME;
+    g->save = 1;
+}
+bool lostNear(const Game *g, Point *at, float *distance) {
+    const Save *p = &g->p;
+    int id = heldJob(p, LOOKOUT);
+    if (jobMethod(id) != FINDING || jobStage(p, LOOKOUT) || jobs[id].where[0] != p->area)
+        return false;
+    *at = commissionAt(id)->hide[jobVariant(p, LOOKOUT)];
+    *distance = dist(p->x - at->x, p->z - at->z);
+    return *distance < 46;
+}
+static void findStep(Game *g) {
+    Save *p = &g->p;
+    Labor *w = &g->labor;
+    int id = heldJob(p, LOOKOUT);
+    if (jobMethod(id) != FINDING || jobReady(p, LOOKOUT))
+        return;
+    Point at;
+    float d;
+    if (!jobStage(p, LOOKOUT)) {
+        if (!lostNear(g, &at, &d))
+            return;
+        // Quicker as you get closer, for anybody who'd rather not look.
+        if (g->tick % (24 + (int)(d * 3.2f)) == 0 && !g->sound)
+            g->sound = id == BELL_LAMB ? TONE_TOP : TONE_HIGH;
+        w->pal = at;
+        w->palArea = p->area;
+        w->palYaw = atan2f(p->x - at.x, p->z - at.z);
+        w->palPace = 0;
+        if (d > 2.6f || g->y > .4f || g->gait.gliding || g->gait.over)
+            return;
+        setProgress(p, LOOKOUT, 1);
+        note(g, jobs[id].done[0]);
+        g->sound = CHIME;
+        g->save = 1;
+        return;
+    }
+    // A place you've only just walked into, or a reload.
+    if (w->palArea != p->area || dist(p->x - w->pal.x, p->z - w->pal.z) > 26) {
+        w->palArea = p->area;
+        w->pal = (Point){p->x, p->z};
+    }
+    float dx = p->x - w->pal.x, dz = p->z - w->pal.z, gap = dist(dx, dz);
+    float speed = gap > 1.9f ? clamp((gap - 1.4f) * 2.2f, 0, 9) : 0;
+    if (gap > .2f)
+        w->palYaw = remainderf(w->palYaw + clamp(remainderf(atan2f(dx, dz) - w->palYaw, 2 * PI), -.12f, .12f), 2 * PI);
+    if (speed > 0) {
+        w->pal.x += dx / gap * speed * DT;
+        w->pal.z += dz / gap * speed * DT;
+        w->palPhase = fmodf(w->palPhase + 5.4f * speed * DT, 2 * PI);
+    }
+    w->palPace += .15f * (clamp(speed / 3.2f, 0, 1) - w->palPace);
+}
+static void helpStep(Game *g) {
+    Save *p = &g->p;
+    int id = heldJob(p, HUNT);
+    if (!caught(p) || p->area != jobs[id].where[0] || g->fight.conflict || g->y > .4f || g->gait.gliding ||
+        dist(p->x - jobs[id].stop[0].x, p->z - jobs[id].stop[0].z) > 2.3f)
+        return;
+    setProgress(p, HUNT, jobGoal(id));
+    note(g, id == OLD_NET ? "She's out   /   She's going to Dot" : "He's down   /   He's shaking your hand");
+    g->sound = CHIME;
+    g->save = 1;
+}
+
+void workStep(Game *g, Cmd c) {
+    carryStep(g);
+    mendStep(g, c);
+    findStep(g);
+    helpStep(g);
     // Every stop knows which place it's in, so these two work anywhere.
     reachStop(g, DELIVER);
     reachStop(g, LOOKOUT);
@@ -1095,8 +1452,8 @@ void workStep(Game *g) {
     walkGoose(g);
     // A pack never appears around somebody already standing in its den.
     int id = heldJob(&g->p, HUNT);
-    if (wolfJob(id) && !g->labor.pack && !jobReady(&g->p, HUNT)) {
-        const Encounter *den = encounters + firstWolf(id);
+    if (wolfJob(id) && !g->labor.pack && !jobReady(&g->p, HUNT) && !caught(&g->p)) {
+        const Encounter *den = encounters + firstWolf(&g->p);
         if (den->area != g->p.area || dist(g->p.x - den->x, g->p.z - den->z) > 26)
             callPack(g);
     }
@@ -1105,8 +1462,17 @@ void workStep(Game *g) {
 void jobStatus(const Game *g, int slot, char *line, int size) {
     const Save *p = &g->p;
     int id = heldJob(p, slot), progress = jobProgress(p, slot);
+    static const char *const kinds[] = {[SORTING] = "Choose what to take", [CAREFUL] = "Careful carrying",
+        [MENDING] = "Mending   /   Hold L1", [WITNESSING] = "Look, then say who", [FINDING] = "Somebody's lost",
+        [TROUBLE] = "Danger   /   Bring a weapon"};
     if (!id) {
         int offer = shownJob(p, slot);
+        const Commission *c = commissionAt(offer);
+        if (c) {
+            static const char *const ranks[] = {"", "Lamp Warden", "Road Warden", "Thorn Warden", "Captain"};
+            snprintf(line, size, c->rank ? "%s   /   %s" : "%s%s", c->rank ? ranks[c->rank] : "", kinds[c->method]);
+            return;
+        }
         snprintf(line, size, "%s", offer == ROOK_CALL ? "Veteran   /   Tin Parade"
                                    : offer == YARD_CALL ? "Bridge or bout   /   West yard"
                                    : offer == TWO_SOUNDS ? "Danger   /   Low Crypt"
@@ -1116,7 +1482,7 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
     }
     const Job *j = jobs + id;
     if (jobReady(p, slot))
-        snprintf(line, size, atBellBoard(g) ? "Ready to pay" : eastward(p) ? "Done   /   Pay is at Owlhold"
+        snprintf(line, size, atBellBoard(g) ? jobMethod(id) == WITNESSING ? "Who was it?" : "Ready to pay" : eastward(p) ? "Done   /   Pay is at Owlhold"
                                                               : "Done   /   Pay is at the bell");
     else if (j->kind == GATHER)
         snprintf(line, size, "%s   %d / %d", j->item > CROP_GOODS ? crops[j->item - CROP_GOODS].name : item(j->item)->name,
@@ -1128,16 +1494,54 @@ void jobStatus(const Game *g, int slot, char *line, int size) {
         snprintf(line, size, "%s", id == ROOK_CALL ? "Choose the Grand Rook at the drum" : "Choose Two at once at the post");
     else if (id == SOFT_PRINTS || id == TWO_SOUNDS)
         snprintf(line, size, "%d / 2 %s", __builtin_popcount(progress), id == SOFT_PRINTS ? "pictures for Ivi" : "on patrol");
+    else if (caught(p) && slot == HUNT)
+        snprintf(line, size, "The wolves have gone");
     else if (j->kind == HUNT)
-        snprintf(line, size, "%d / %d wolves gone", __builtin_popcount(progress), WOLVES);
+        snprintf(line, size, "%d / %d wolves gone", __builtin_popcount(progress), jobMethod(id) == TROUBLE && j->count >= 0 ? 4 : WOLVES);
+    else if (jobMethod(id) == SORTING)
+        snprintf(line, size, "You're taking   %s", commissionAt(id)->answer[jobAnswer(p, slot) - 1]);
+    else if (jobMethod(id) && jobMethod(id) != MENDING && jobMethod(id) != WITNESSING)
+        snprintf(line, size, "%s", kinds[jobMethod(id)]);
     else
-        snprintf(line, size, "Stop   %d / %d", progress, j->count);
+        snprintf(line, size, "Stop   %d / %d", jobStage(p, slot), j->count);
 }
 
 void jobInput(Game *g, unsigned h) {
     QuestList *list = &g->index;
     Save *p = &g->p;
     int slot = list->slip;
+    if (list->choosing) {
+        if (h & (UP | DOWN | L | R | LEFT | RIGHT)) {
+            list->answer = 1 + (list->answer - 1 + (h & (UP | L | LEFT) ? REPLIES - 1 : 1)) % REPLIES;
+            g->sound = RUSTLE;
+            return;
+        }
+        if (h & (B | X | Y)) {
+            list->choosing = list->answer = 0;
+            g->sound = RUSTLE;
+            return;
+        }
+        if (!(h & A))
+            return;
+        int id = heldJob(p, slot), chosen = list->answer;
+        const char *why = jobProblem(g, slot);
+        if (why)
+            note(g, why);
+        else if (!id && acceptJob(g, slot)) {
+            note(g, "The needle knows the way");
+            g->sound = CHIME;
+        } else if (id) {
+            bool good = goodAnswer(p, slot, id, chosen);
+            if (finishJob(g, slot)) {
+                list->reply = id;
+                list->wrong = !good;
+                g->notice = 0;
+                g->sound = good ? CHIME : RUSTLE;
+            }
+        }
+        list->choosing = list->answer = 0;
+        return;
+    }
     if (h & Y) {
         list->work = false;
         list->reply = list->letGo = 0;
@@ -1167,6 +1571,11 @@ void jobInput(Game *g, unsigned h) {
         g->sound = RUSTLE;
         return;
     }
+    if ((h & X) && !list->reply && otherSlip(g, slot)) {
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
     if (!(h & A))
         return;
     list->letGo = 0;
@@ -1174,6 +1583,13 @@ void jobInput(Game *g, unsigned h) {
     if (list->reply) {
         // Show the next offer before allowing A to sign for it.
         list->reply = 0;
+        g->notice = 0;
+        g->sound = RUSTLE;
+        return;
+    }
+    if (!jobProblem(g, slot) && (id ? jobMethod(id) == WITNESSING && jobReady(p, slot)
+                                    : jobMethod(offeredJob(p, slot)) == SORTING)) {
+        list->choosing = list->answer = 1;
         g->notice = 0;
         g->sound = RUSTLE;
         return;
@@ -1190,8 +1606,12 @@ void jobInput(Game *g, unsigned h) {
         const char *why = jobProblem(g, slot);
         if (why)
             note(g, why);
-        else if (finishJob(g, slot)) {
+        else {
+            bool good = goodAnswer(p, slot, id, jobAnswer(p, slot));
+            if (!finishJob(g, slot))
+                return;
             list->reply = id;
+            list->wrong = !good;
             g->notice = 0;
             g->sound = CHIME;
         }

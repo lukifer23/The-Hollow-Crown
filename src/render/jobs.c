@@ -38,9 +38,30 @@ void workPanel(const Game *g) {
     bool held = heldJob(p, q->slip), pay = jobReady(p, q->slip) && atBellBoard(g);
     rect(41, 237, 555, 92, 0xf8e0b0, 255);
     rect(41, 237, 5, 92, q->reply ? 0x2a936d : 0xc97b47, 255);
-    paragraph(q->reply ? j->thanks : j->ask, 55, 245, 524, 0x362738);
+    int id = q->reply ? q->reply : shownJob(p, q->slip);
+    bool question = !q->reply && pay && jobMethod(id) == WITNESSING;
+    if (question) {
+        // Your own notes, while you make up your mind.
+        for (int k = 0; k < j->count; k++)
+            label(55, 247 + 26 * k, 0, 0x362738, "%s", commissionAt(id)->clue[jobVariant(p, q->slip)][k]);
+    } else
+        paragraph(!q->reply ? jobAsk(p, q->slip, id) : q->wrong ? commissionAt(id)->wrong : j->thanks,
+                  55, 245, 524, 0x362738);
+    if (q->choosing) {
+        for (int k = 0; k < REPLIES; k++) {
+            bool hot = q->answer == k + 1;
+            const char *word = commissionAt(id)->answer[k];
+            rect(41 + 187 * k, 338, 181, 40, hot ? SELECTED : 0x1a273e, 255);
+            if (hot)
+                rect(41 + 187 * k, 374, 181, 4, GOLD, 255);
+            label(41 + 187 * k + (181 - textWidth(word, 0)) / 2, 345, 0, hot ? GOLD : CREAM, "%s", word);
+        }
+        label(-320, 397, 0, MUTED, "Left / Right   Choose");
+        label(-320, 425, 0, CREAM, held ? "A   That's my answer          B   Not yet" : "A   Take this one          B   Not yet");
+        return;
+    }
     if (q->reply)
-        label(48, 336, 0, GOLD, "%s   /   Paid %d coins", j->client, j->pay);
+        label(48, 336, 0, GOLD, "%s   /   Paid %d coins", j->client, q->wrong ? j->pay / 2 : j->pay);
     else if (held)
         label(48, 336, 0, GOLD, "%s", jobTask(g, q->slip)->goal);
     else
@@ -60,7 +81,8 @@ void workPanel(const Game *g) {
     label(-320, 425, 0, CREAM,
           q->reply ? "A   Read next slip          B   Back"
           : q->letGo ? "X   Yes, give it back          B   Back"
-          : !held  ? "A   Accept + follow          B   Back"
+          : !held  ? mayChooseWork(p) ? "A   Accept + follow        X   Another slip        B   Back" : "A   Accept + follow          B   Back"
+          : question ? "A   Say who it was        X   Give back        B   Back"
           : pay    ? "A   Collect pay        X   Give back        B   Back"
                    : "A   Show the way        X   Give back        B   Back");
 }
@@ -81,6 +103,59 @@ static void parcel(V at) {
     box3(at.x, at.y, at.z, .48f, .42f, .08f, 0xffe8b3);
 }
 
+// Two posts and a rail, with one end down. It comes up with your hands.
+static void looseRail(V at, float lift, bool line) {
+    for (int k = -1; k < 2; k += 2) {
+        taper(at.x + .82f * k, at.y - .1f, at.z + .8f, .1f, .075f, 1.24f, 6, 0x764a43);
+        taper(at.x + .82f * k, at.y + 1.12f, at.z + .8f, .11f, .02f, .12f, 6, 0xa8714f);
+    }
+    V fixed = {at.x - .86f, at.y + .82f, at.z + .8f}, loose = {at.x + .86f, at.y + .16f + .94f * lift, at.z + .72f};
+    if (!line) {
+        limb(fixed, loose, .075f, .065f, 5, 0xb97a4b);
+        limb((V){fixed.x, fixed.y - .42f, fixed.z}, (V){loose.x, at.y + .4f, at.z + .8f}, .06f, .06f, 5, 0x9a6242);
+        return;
+    }
+    V last = fixed;
+    for (int i = 1; i <= 6; i++) {
+        float t = i / 6.f;
+        V next = {fixed.x + 1.72f * t, fixed.y - .5f * (1 - lift) * sinf(PI * t), fixed.z};
+        limb(last, next, .03f, .03f, 4, 0x7fe0e8);
+        last = next;
+    }
+    taper(at.x + .82f, at.y + .62f, at.z + .62f, .17f, .17f, .16f, 8, 0xd9a05c);
+}
+// Knotted cord over a hoop, with somebody's ears showing.
+static void oldNet(V at, float t) {
+    for (int i = 0; i < 6; i++) {
+        float a = i * PI / 3, b = a + PI / 3;
+        V low = {at.x + .62f * sinf(a), at.y + .04f, at.z + .62f * cosf(a)}, top = {at.x + .1f * sinf(a), at.y + .72f + .02f * sinf(t * 5), at.z + .1f * cosf(a)};
+        V next = {at.x + .62f * sinf(b), at.y + .04f, at.z + .62f * cosf(b)};
+        V mid = {(low.x + top.x) / 2 * 1.f + .12f * sinf(a), (low.y + top.y) / 2 + .1f, (low.z + top.z) / 2 + .12f * cosf(a)};
+        limb(low, mid, .025f, .025f, 4, 0xc9b27a);
+        limb(mid, top, .025f, .025f, 4, 0xc9b27a);
+        limb(low, next, .03f, .03f, 4, 0xa58d58);
+    }
+}
+static void linePost(V at) {
+    taper(at.x, at.y - .1f, at.z, .15f, .1f, 3.1f, 7, 0x8a5a45);
+    for (int k = 0; k < 4; k++)
+        limb((V){at.x - .32f, at.y + .6f + .55f * k, at.z}, (V){at.x + .32f, at.y + .6f + .55f * k, at.z}, .035f, .035f, 4, 0xd9a05c);
+    limb((V){at.x - .7f, at.y + 2.8f, at.z}, (V){at.x + .7f, at.y + 2.8f, at.z}, .06f, .06f, 5, 0xb97a4b);
+}
+static void lostOne(const Game *g, int id, float t) {
+    const Labor *w = &g->labor;
+    float x = w->pal.x, z = w->pal.z, d = dist(eye.x - x, eye.z - z);
+    if (d > 42 || d < .81f || !inView(x, z, 1.2f))
+        return;
+    float y = surface(g->p.area, x, z);
+    contact(g->p.area, x, z, .5f, .46f, 149);
+    if (id == BELL_LAMB)
+        valleyAnimal(FOLD_LAMB, (V){x, y, z}, w->palYaw, t, w->palPhase, w->palPace, .8f, footing(g->p.area, x, z, w->palYaw, .8f), 0, 0);
+    else
+        otterCub((V){x, y, z}, w->palYaw, t, w->palPhase, w->palPace);
+    ++stats.actors;
+}
+
 // Only the current stop exists. An idle board adds nothing to a frame.
 void workScene(const Game *g) {
     const Save *p = &g->p;
@@ -90,18 +165,39 @@ void workScene(const Game *g) {
     float t = g->poseTime * DT;
     for (int slot = DELIVER; slot <= LOOKOUT; slot++) {
         Point at;
+        Method method = jobMethod(heldJob(p, slot));
+        if (method == FINDING && !jobReady(p, slot) && g->labor.palArea == area)
+            lostOne(g, heldJob(p, slot), t);
+        if (method == FINDING && !jobStage(p, slot))
+            continue;
         if (!heldJob(p, slot) || jobReady(p, slot) || workArea(g, slot) != area || !jobPoint(g, slot, &at))
             continue;
         float d = dist(eye.x - at.x, eye.z - at.z);
         if (d > 46 || d < .8f || !inView(at.x, at.z, 1.6f))
             continue;
         V foot = {at.x, surface(area, at.x, at.z), at.z};
-        if (slot == DELIVER && !jobProgress(p, slot))
+        if (method == MENDING)
+            looseRail(foot, g->labor.lift, heldJob(p, slot) == LOOSE_LINES);
+        else if (slot == DELIVER && !jobStage(p, slot))
             parcel(foot);
         else
             stake(foot, t, slot == DELIVER ? 0xe85a46 : 0x32b9ec);
         if (showNeedle(g) && workSlot(g) == slot)
             goalMarker(foot.x, foot.y + 2.2f + .1f * sinf(t * 3), foot.z, 0xffce38);
+    }
+    int hunt = heldJob(p, HUNT);
+    if (jobMethod(hunt) == TROUBLE && !jobReady(p, HUNT) && jobAt(hunt)->where[0] == area) {
+        Point at = jobAt(hunt)->stop[0];
+        float d = dist(eye.x - at.x, eye.z - at.z);
+        if (d < 46 && d > .8f && inView(at.x, at.z, 1.8f)) {
+            V foot = {at.x, surface(area, at.x, at.z), at.z};
+            contact(area, at.x, at.z, .8f, .8f, 149);
+            if (hunt == OLD_NET) {
+                otterCub(foot, .6f, t, 0, 0);
+                oldNet(foot, t);
+            } else
+                linePost(foot);
+        }
     }
     const Labor *w = &g->labor;
     int pal = heldJob(p, ESCORT);
@@ -128,7 +224,36 @@ void workScene(const Game *g) {
 
 void lookMeter(const Game *g) {
     int n = g->labor.looking;
-    if (n < 6 || g->fight.conflict)
+    if (g->fight.conflict)
+        return;
+    const Labor *w = &g->labor;
+    Point lost;
+    float far;
+    if (w->hoist) {
+        float mark = mendMark(g), room = mendRoom(g);
+        rect(170, 350, 300, 42, INK, 214);
+        label(-320, 355, 0, CREAM, "Let go at the mark");
+        rect(189, 380, 262, 7, 0x536075, 255);
+        rect(189 + (int)(262 * (mark - room)), 378, (int)(524 * room), 11, 0x2a936d, 255);
+        rect(187 + (int)(262 * w->lift), 375, 5, 17, GOLD, 255);
+        return;
+    }
+    if (w->spill > 2) {
+        rect(170, 350, 300, 42, INK, 214);
+        label(-320, 355, 0, w->spill > 60 ? RUST : CREAM, w->spill > 60 ? "Walk! It's going over!" : "Careful");
+        rect(189, 382, 262, 5, 0x536075, 255);
+        rect(189, 382, (int)(2.62f * w->spill), 5, w->spill > 60 ? RUST : GOLD, 255);
+        return;
+    }
+    if (n < 6 && lostNear(g, &lost, &far)) {
+        int bars = 1 + (far < 34) + (far < 22) + (far < 12) + (far < 6);
+        rect(170, 350, 300, 42, INK, 214);
+        label(-320, 355, 0, CREAM, far < 12 ? "Very close" : far < 26 ? "Closer" : "Somewhere about");
+        for (int k = 0; k < 5; k++)
+            rect(189 + 54 * k, 382, 46, 5, k < bars ? GOLD : 0x536075, 255);
+        return;
+    }
+    if (n < 6)
         return;
     rect(170, 350, 300, 42, INK, 214);
     label(-320, 355, 0, CREAM, "Take a good look");
@@ -146,6 +271,24 @@ bool proofWork(void) {
                 fprintf(stderr, "Job %d overflows its slip: %s\n", id, words[k]);
                 return false;
             }
+        const Commission *c = commissionAt(id);
+        for (int v = 0; c && v < VARIANTS; v++) {
+            const char *more[] = {c->ask[v], c->wrong};
+            for (int k = 0; k < 2; k++)
+                if (more[k] && proofParagraph(more[k], 55, 245, 524, 0x362738) > 245 + 3 * 25) {
+                    fprintf(stderr, "Job %d overflows its slip: %s\n", id, more[k]);
+                    return false;
+                }
+            for (int k = 0; k < JOB_STOPS; k++)
+                if (c->clue[v][k] && textWidth(c->clue[v][k], 0) > 524) {
+                    fprintf(stderr, "Job %d clue is too wide: %s\n", id, c->clue[v][k]);
+                    return false;
+                }
+            if (c->answer[v] && textWidth(c->answer[v], 0) > 171) {
+                fprintf(stderr, "Job %d answer is too wide: %s\n", id, c->answer[v]);
+                return false;
+            }
+        }
         // The column stops short of the needle, the client short of the pay.
         if (textWidth(j->title, 0) > 376 - 87 || textWidth(j->client, 0) > 536 - 407) {
             fprintf(stderr, "Job %d is too wide: %s / %s\n", id, j->title, j->client);

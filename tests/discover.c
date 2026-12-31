@@ -1106,26 +1106,27 @@ void lateWorkChecks(void) {
     static const int sets[] = {CAT_SUPPER, FUNNY_GOURDS, PIES_TONIGHT, TWO_LENSES, SOFT_FEET, FLASK_SOUP, CORNER_BUNS, TABLE_FLOWERS};
     Save p = everywhere;
     bool seen[JOB_END] = {0};
-    int late = 0, newest = 0, village = 0;
+    int late = 0, newest = 0, village = 0, asks = 0;
     for (int day = 0; day < 60; day++) {
         p.sunrises = day;
         for (int slot = 0; slot < ESCORT; slot++) {
             int id = offeredJob(&p, slot);
             assert(id && jobOpen(&p, id));
             seen[id] = true;
-            late += id >= PIES_TONIGHT;
-            newest += id >= TABLE_FLOWERS;
+            asks += !!commissionAt(id);
+            late += id >= PIES_TONIGHT && !commissionAt(id);
+            newest += id >= TABLE_FLOWERS && !commissionAt(id);
             village += id < PIES_TONIGHT;
         }
     }
     // Two slips in three are from the new places, and everybody's turn comes.
-    assert(late == 120 && village == 60 && newest >= 60);
+    assert(late == 120 && village + asks == 60 && asks == 30 && newest >= 60);
     for (int i = 0; i < COUNT(sets); i++)
         for (int slot = 0; slot < ESCORT; slot++)
             assert(seen[sets[i] + slot]);
     for (int id = 1; id <= ESCORT * JOB_POOL; id++)
         assert(seen[id]);
-    printf("PASS late work, %d slips from new places and %d from the village in 60 days\n", late, village);
+    printf("PASS late work, %d slips from new places, %d from the village and %d that ask for more in 60 days\n", late, village, asks);
 }
 
 void fineryChecks(void) {

@@ -330,6 +330,8 @@ typedef struct {
     bool leads, work;
     int prior;
     int slip, reply, letGo; // Work page only. The reply is the job just paid.
+    int choosing, answer;   // The three answers are up, and the one under your thumb
+    bool wrong;             // The reply is the other one
 } QuestList;
 typedef enum {
     UI = 1,
@@ -3990,7 +3992,11 @@ void jobInput(Game *g, unsigned hit);
 void jobStatus(const Game *g, int slot, char *line, int size);
 const Task *jobTask(const Game *g, int slot);
 bool jobPoint(const Game *g, int slot, Point *to);
-void workStep(Game *g);
+void workStep(Game *g, Cmd c);
+bool otherSlip(Game *g, int slot);
+float mendMark(const Game *g);
+float mendRoom(const Game *g);
+bool lostNear(const Game *g, Point *at, float *distance);
 void callPack(Game *g);
 void routWolf(Game *g, int n);
 bool deliverPortrait(Game *g, int kind);

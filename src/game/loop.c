@@ -1231,7 +1231,7 @@ static void playTick(Game *g, Cmd c) {
     walkHart(g, false);
     tendFlock(g,false);
     tendTern(g, false);
-    workStep(g);
+    workStep(g, c);
     if (p->area == FIELD || g->wind.carry)
         windWalk(g, c);
     reachFlag(g);

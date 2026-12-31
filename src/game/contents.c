@@ -103,7 +103,7 @@ void tripNote(const Game *g, bool clue, TripNote *note) {
         note->source = "Work";
         note->title = job->title;
         if (clue && !jobReady(p, slot))
-            note->body = job->ask;
+            note->body = jobAsk(p, slot, heldJob(p, slot));
         else {
             char status[96];
             jobStatus(g, slot, status, sizeof status);
@@ -481,9 +481,11 @@ static void turnNotices(Game *g, unsigned h) {
 void browseContents(Game *g, Cmd c) {
     QuestList *list = &g->index;
     unsigned h = c.hit;
+    if (h & (START | SELECT))
+        list->choosing = list->answer = 0;
     if (list->work && !(h & (START | SELECT))) {
         // The way out is the same one the leads use.
-        if (h & (B | SPRINT | SHOT))
+        if ((h & (B | SPRINT | SHOT)) && !list->choosing)
             list->work = false;
         else {
             jobInput(g, h);
