@@ -61,7 +61,8 @@ Keep all code, validation and release notes on `ios/duo`.
    the cover during a race or a storm. The inn and caravan now use
    ledger tabs, scrollable rows and separate price confirmations. The
    night glass, fishing, room colors and table games have larger targets.
-   Continue with the casebooks, workstations and smaller activities.
+   All six casebooks now support direct pinning, scrolling and theory
+   choices. Continue with workstations and smaller activities.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.
    High and Ultra use two shadow ranges with tighter detail

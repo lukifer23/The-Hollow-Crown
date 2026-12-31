@@ -1102,3 +1102,17 @@ The largest group came from the casebook.
   reached full draw for 1.97 s in both grips. Six audio traces passed.
   These are single-contact XCTest gestures. The joined holds also have
   an input and gameplay check on the Metal host.
+
+## 2026-12-31 — Investigations and compact controls
+
+* The five investigation journeys reached 673 casebook screens on
+  both cover and compact. All casebook targets passed the 44-point
+  checks. On the cover 4,193 targets and 2,140 action probes were
+  recorded. The pilot still uses 10 menu or back commands while
+  the answers and footers offer direct taps.
+* Branches from actual case states checked each of the six matching
+  rules, end scrolling, pinning, unpinning, changing an answer twice
+  and submitting. They also moved both clock hands and opened the
+  clock, reset and solved the hoist and finished all three birthdays.
+* The compact simulator passed both grips, both orientations, layout
+  editing and combat in four tests. Six audio traces passed.

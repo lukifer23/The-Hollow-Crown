@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // All the important marks on the real machinery have a printed counterpart.
 // Keep the middle clear for the people, and repeat the position as a number.
@@ -11,6 +14,12 @@ static void heading(const char *title) {
     label(-320, 25, 1, GOLD, "%s", title);
 }
 static void choose(const FileView *f, const char *const choices[], int count) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfCaseChoices(choices,count,f->row,338);
+        return;
+    }
+#endif
     int w = 576 / count;
     for (int i = 0; i < count; i++) {
         bool here = f->row == i;
@@ -35,6 +44,12 @@ static void hoist(const Game *g) {
         }
         label(-(x + 70), 235, 0, target == load ? TEAL : CREAM, "%d  /  %d", load, target);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfPanControls(g,hint);
+        return;
+    }
+#endif
     panel(19, 280, 602, 132);
     label(-320, 291, 0, CREAM, "Left    Both up one       Right    Up one and two");
     label(-320, 324, 0, TEAL, "After 3 comes 0. Bring both blocks to the pins.");
@@ -54,11 +69,24 @@ static void birthdays(const Game *g) {
     for (int i = 0; i < CELEBRANTS; i++) {
         bool here = i == f->row, done = g->p.thirdCup & (BESS_DAY << i);
         int x = 37 + 191 * i;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            touchCell(x,321,181,71,TOUCH_EVIDENCE,i,0);
+            touchName(birthdayName(i));
+        }
+#endif
         rect(x, 321, 181, 71, here ? SELECTED : INK, 255);
         icon(x + 15, 331, 25, done ? I_CHECK : I_PEOPLE, done ? TEAL : GOLD);
         label(-(x + 99), 328, 0, here ? GOLD : CREAM, "%s", birthdayName(i));
         label(-(x + 90), 358, 0, done ? TEAL : CREAM, "%s", done ? "Again" : "An invitation");
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        touchButton(22,410,295,62,"Another day",B);
+        touchButton(323,410,295,62,"Invite",A);
+        return;
+    }
+#endif
     legend("<  >   Choose       A   Invite       B   Another day");
 }
 static void help(const Game *g) {
@@ -67,6 +95,12 @@ static void help(const Game *g) {
     heading(f->point == 0   ? "Up on the box"
             : f->point == 1 ? "The fish takes flight"
                             : "Maud's morning off");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfBirthday(g,next);
+        return;
+    }
+#endif
     panel(19, 280, 602, 132);
     if (!f->point) {
         bool across = g->p.thirdCup & OLD_ABOVE;
@@ -153,6 +187,13 @@ void cupPanel(const Game *g) {
                (const char *[]){birthdayPick(f->point, 0), birthdayPick(f->point, 1),
                                 birthdayPick(f->point, 2)},
                3);
+#if defined(__APPLE__)
+    if (TOUCH_UI && pick) {
+        touchButton(22,411,295,62,mode==FILE_MEASURE ? "Later" : "Back",B);
+        touchButton(323,411,295,62,mode==FILE_MEASURE ? "Hang it" : "Try it",A);
+        return;
+    }
+#endif
     legend(mode == FILE_MEASURE ? "<  >   Choose       A   Hang it       B   Later"
            : pick               ? "<  >   Choose          A   Try it          B   Back"
            : mode == FILE_MEET  ? "A   Sit together        B   Come back later"

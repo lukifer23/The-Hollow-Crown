@@ -154,6 +154,11 @@ price and then pay it. Check the inventory and purse. `eveningin` covers
 the cottage games and paint book. `nightprint` covers dragging the plate
 and turning all three pictures. See the [cover gallery](gallery/README.md).
 
+The `casebook`, `midnight`, `thirdcup`, `trestle` and `warmbrick`
+routes test each notebook, confirm a theory, open the shadow clock,
+work both hoist positions and complete all three birthday activities.
+Run the touch reach audit with `--page CASE_PAGE --reach` to check them.
+
 ## Touch combat
 
 Leave Hillside cottage with Scout. Outside, hold Run and turn the stick

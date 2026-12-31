@@ -172,6 +172,14 @@ Back to map restores the original zoom and cursor.
 * When a fish bites, press the float and drag horizontally to steer.
   You can also drag the gold band. To use two hands, hold Reel and
   steer on the left. Release before choosing Return or Try again.
+* Open a casebook and tap a clue to read it. Scroll to see the full
+  list on smaller screens. Follow clue sets a destination. To compare
+  two collected notes, tap Pin note, tap a different row and use Compare.
+  Unpin returns to the first note. A highlighted answer takes effect
+  only when you confirm it.
+* In the west room, adjust either clock hand with its own arrows.
+  At the weigh house, use the two ropes and Catch. Birthday invitations
+  open controls for marking the door, steering the fish or loading a boat.
 * At the night glass, drag the plate to line up the points. Nudge it
   with the arrows. Turn rotates it a quarter turn. Hint marks the goal.
   Check the alignment, then tap Take the picture.

@@ -214,6 +214,12 @@ static unsigned scrollCommand(Game *g) {
         if (!g->band.lesson && !appleDisplay.studying)
             appleDisplay.tuneAt=(int)clamp(appleDisplay.tuneAt+dir,0,TUNE_KINDS-1);
         return 0;
+    case CASE_PAGE:
+        if (g->file.mode==FILE_PAIR || g->file.mode==FILE_NOTES) {
+            n=RIVER_NOTES;
+            row=g->file.row;
+        }
+        break;
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
     case FINERY_BOX: n = FINERY_COUNT; break;
@@ -303,6 +309,20 @@ static unsigned scrollCommand(Game *g) {
 static unsigned selectTarget(Game *g, TouchRegion r) {
     int i = r.value;
     switch (r.target) {
+    case TOUCH_EVIDENCE: {
+        if (g->page!=CASE_PAGE) return 0;
+        FileView *f=&g->file;
+        // Theory answers use point. The table reuses it for the person
+        // whose birthday this is, and the clock for the hour hand.
+        int *focus=f->mode==FILE_NAME && (f->kind==BEARING_FILE || f->kind==SLIP_FILE ||
+                    f->kind==DEBT_FILE) ? &f->point : &f->row;
+        if (*focus!=i) {
+            *focus=i;
+            if (f->mode==FILE_WHERE || f->mode==FILE_TABLE || f->mode==FILE_DAY) f->text=0;
+            g->sound=RUSTLE;
+        }
+        break;
+    }
     case TOUCH_TUNE:
         if (g->page==BAND_PAGE && !g->band.lesson) {
             if (i==0) appleDisplay.studying=0;

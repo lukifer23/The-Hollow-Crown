@@ -1857,6 +1857,8 @@ bool frame(Game *g) {
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
                                     g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP ||
+                                    (g->page==CASE_PAGE && (g->file.mode==FILE_PAIR ||
+                                                          g->file.mode==FILE_NOTES)) ||
                                     (g->page==INN_BOOK && !g->lodge.review) ||
                                     (g->page==WAYBILL && !g->deskBook.review) ||
                                     g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||

@@ -70,3 +70,10 @@ void dfBandPanel(const Game *g,const Color *rainbow);
 void dfSwatchBook(const Game *g,const char *words);
 void dfTableChoices(const Game *g,int rows,const int *icons,const char *const names[],
                     const char *const how[],const char *words,int complete);
+void dfCaseNotes(const Game *g,unsigned bits,const char *title,const int symbols[],
+                 const char *const links[],const char *action);
+void dfCaseChoices(const char *const names[],int n,int row,int y);
+void dfCaseRoom(const FileView *f,const char *shade,const char *cloth);
+void dfCaseClock(const FileView *f,int hour,int minute,const char *hint);
+void dfPanControls(const Game *g,int hint);
+void dfBirthday(const Game *g,int next);

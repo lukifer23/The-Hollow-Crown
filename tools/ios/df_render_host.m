@@ -1152,8 +1152,141 @@ static bool readCaravanLedger(Game *play) {
     printf("PASS caravan tabs, select the last route, buy one good at the quoted price\n");
     return true;
 }
+static bool compared[CASE_KINDS], choseTheory[CASE_KINDS], clockHands, liftMaud, allBirthdays;
+static unsigned casePages(const Game *g) {
+    const unsigned pages[]={g->p.riverCase,g->p.minuteCase,g->p.thirdCup,
+        g->p.passage,g->p.quay,g->p.debt};
+    _Static_assert(COUNT(pages)==CASE_KINDS,"Each file owns its evidence");
+    return pages[g->file.kind];
+}
+static bool selectEvidence(Game *play,int row) {
+    int delta=row-play->file.row;
+    if (!renderTurn(play)) return false;
+    if (row<appleDisplay.list.first || row>=appleDisplay.list.first+appleDisplay.list.rows) {
+        dfNavScroll(0,delta);
+        for (int i=0;i<abs(delta);++i) {
+            Cmd swipe={0};
+            dfNavApply(play,&swipe);
+            step(play,swipe);
+        }
+    }
+    return panelTap(play,TOUCH_EVIDENCE,row,0) && play->file.row==row;
+}
+static bool compareEvidence(const Game *g,Game *play) {
+    static int (*const match[])(int,int)={riverMatch,minuteMatch,cupMatch,bearingMatch,quayMatch,debtMatch};
+    int k=g->file.kind;
+    unsigned bits=casePages(g);
+    for (int i=0;i<RIVER_NOTES;++i) if (bits&(CASE_NOTE<<i))
+        for (int j=i+1;j<RIVER_NOTES;++j) if (bits&(CASE_NOTE<<j)) {
+            int proof=match[k](i,j);
+            if (!proof || (bits&proof)) continue;
+            *play=*g;
+            dfNavCancel();
+            if (!selectEvidence(play,RIVER_NOTES-1) || !selectEvidence(play,0) ||
+                !selectEvidence(play,i) || !panelTap(play,TOUCH_ACTION,0,A) ||
+                play->file.mode!=FILE_PAIR || play->file.first!=i ||
+                !panelTap(play,TOUCH_ACTION,0,B) || play->file.row!=i ||
+                play->file.mode!=FILE_NOTES || !panelTap(play,TOUCH_ACTION,0,A) ||
+                !selectEvidence(play,j) || casePages(play)!=bits ||
+                !panelTap(play,TOUCH_ACTION,0,A) || play->file.mode!=FILE_PROOF ||
+                casePages(play)!=(bits|proof) || !valid(&play->p)) return false;
+            printf("PASS casebook %d, scroll ends, pin, unpin, match %d with %d, proof %d\n",k,i,j,proof);
+            compared[k]=true;
+            return true;
+        }
+    return true;
+}
+static bool chooseTheory(Game *play) {
+    FileView *f=&play->file;
+    int k=f->kind;
+    static const int answer[CASE_KINDS]={2,1,1,1,2,1};
+    bool point=k==BEARING_FILE || k==SLIP_FILE || k==DEBT_FILE;
+    int original=point ? f->row : f->point;
+    unsigned prior=casePages(play);
+    dfNavCancel();
+    for (int i=0;i<3;++i) {
+        int choice=(answer[k]+i+1)%3;
+        if (!panelTap(play,TOUCH_EVIDENCE,choice,0) || prior!=casePages(play) ||
+            (point ? f->point : f->row)!=choice || (point ? f->row : f->point)!=original)
+            return false;
+    }
+    if (!panelTap(play,TOUCH_ACTION,0,A) || !valid(&play->p) ||
+        (f->mode==FILE_NAME || f->mode==FILE_WHERE) || prior==casePages(play)) return false;
+    printf("PASS casebook %d, changed answer twice, confirmed theory %d\n",k,answer[k]);
+    return true;
+}
+static bool setClock(Game *play) {
+    FileView *f=&play->file;
+    dfNavCancel();
+    if (!panelTap(play,TOUCH_ACTION,0,Y) || f->text!=2) return false;
+    for (int i=1;i>=0;--i) {
+        int *hand=i ? &f->step : &f->point;
+        int before=*hand;
+        if (!panelTap(play,TOUCH_EVIDENCE,i,RIGHT) || *hand!=(before+1)%12 || f->row!=i)
+            return false;
+        while (*hand!=11) {
+            int was=*hand;
+            if (!panelTap(play,TOUCH_EVIDENCE,i,LEFT) || *hand!=(was+11)%12) return false;
+        }
+    }
+    if (!panelTap(play,TOUCH_ACTION,0,A) || !(play->p.minuteCase&(CASE_NOTE<<BRASS_STAR)) ||
+        f->mode!=FILE_SHOW || !valid(&play->p)) return false;
+    puts("PASS shadow clock, both hands, hint, winding key and brass star");
+    return true;
+}
+static bool tryHoist(Game *play) {
+    dfNavCancel();
+    if (!panelTap(play,TOUCH_ACTION,0,LEFT) || !panelTap(play,TOUCH_ACTION,0,X) ||
+        !panelTap(play,TOUCH_ACTION,0,Y) || play->file.text!=1) return false;
+    int taps=0;
+    while (play->file.mode==FILE_PANS) {
+        int key=hoistHint(play->p.thirdCup);
+        if (++taps>16 || !panelTap(play,TOUCH_ACTION,0,key)) return false;
+    }
+    if (!(play->p.thirdCup&MAUD_SAFE) || !valid(&play->p)) return false;
+    printf("PASS hoist, reset, hint, both ropes, safety pin and floor in %d moves\n",taps);
+    return true;
+}
+static bool celebrate(Game *play) {
+    dfNavCancel();
+    for (int i=0;i<CELEBRANTS;++i) {
+        FileView *f=&play->file;
+        if (!panelTap(play,TOUCH_EVIDENCE,i,0) || !panelTap(play,TOUCH_ACTION,0,A) ||
+            f->mode!=FILE_DAY || f->point!=i ||
+            !panelTap(play,TOUCH_EVIDENCE,birthdayAnswer(i),0) || !panelTap(play,TOUCH_ACTION,0,A) ||
+            f->mode!=FILE_HELP || !panelTap(play,TOUCH_ACTION,0,Y) || !f->text ||
+            !panelTap(play,TOUCH_ACTION,0,X)) return false;
+        for (int j=0;f->mode==FILE_HELP;++j)
+            if (j>15 || !panelTap(play,TOUCH_ACTION,0,birthdayHint(play))) return false;
+        if (f->mode!=FILE_GIFT || !(play->p.thirdCup&(BESS_DAY<<i)) ||
+            !valid(&play->p) || !panelTap(play,TOUCH_ACTION,0,A) || f->mode!=FILE_TABLE) return false;
+    }
+    puts("PASS all three birthdays, pencil marks, wind, both boat weights and gifts");
+    return true;
+}
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==CASE_PAGE) {
+        int mode=g->file.mode,k=g->file.kind;
+        if (!activityControls("casebook")) return false;
+        if (mode==FILE_NOTES && !compared[k]) return compareEvidence(g,&play);
+        if ((mode==FILE_NAME || mode==FILE_WHERE) && !choseTheory[k]) {
+            play=*g;
+            return choseTheory[k]=chooseTheory(&play);
+        }
+        if (mode==FILE_DIAL && !clockHands && !(g->p.minuteCase&(CASE_NOTE<<BRASS_STAR))) {
+            play=*g;
+            return clockHands=setClock(&play);
+        }
+        if (mode==FILE_PANS && !liftMaud && !(g->p.thirdCup&LOWER_PIN)) {
+            play=*g;
+            return liftMaud=tryHoist(&play);
+        }
+        if (mode==FILE_TABLE && !allBirthdays) {
+            play=*g;
+            return allBirthdays=celebrate(&play);
+        }
+    }
     if (g->page==TABLE_GAMES) {
         if (!activityControls("round table")) return false;
         if (!checkedTable && g->table.at==TABLE_MENU && jigsawsKnown(&g->p)) {
@@ -1851,6 +1984,8 @@ static int journey(char **args) {
 // A green full sweep also means the pilots actually visited the screens
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
+    for (int i=0;i<CASE_KINDS;++i) if (!compared[i] || !choseTheory[i]) return false;
+    if (!allBirthdays || !liftMaud || !clockHands) return false;
     if (!innTabs || !caravanTabs || !checkedTable || !checkedSwatches ||
         !freightTouch[BACK_RUN] || !freightTouch[LOAD_MEAL] || !freightTouch[LOAD_TOOLS]) return false;
     for (int i=INN_BUY;i<=INN_HIRE;++i) if (!innTouch[i]) return false;

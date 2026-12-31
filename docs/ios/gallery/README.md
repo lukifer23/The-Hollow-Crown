@@ -407,3 +407,13 @@ They show the real campaign state on the Mac host.
 | [![Inn ledger and pantry](metal-inn-ledger.jpg)](metal-inn-ledger.jpg) | [![Room colors](metal-room-colors.jpg)](metal-room-colors.jpg) |
 | [![Caravan share](metal-caravan-ledger.jpg)](metal-caravan-ledger.jpg) | [![Night glass](metal-night-glass.jpg)](metal-night-glass.jpg) |
 | | [![Jigsaw](metal-jigsaw.jpg)](metal-jigsaw.jpg) |
+
+## Investigations
+
+The Metal host rendered these three campaign moments with the Duo
+cover geometry at 2034 × 1398. The gallery uses 1356 × 932 copies.
+
+| Comparing notes | Adjusting a hand |
+|---|---|
+| [![Pin and compare](metal-pinned-evidence.jpg)](metal-pinned-evidence.jpg) | [![Adjust the clock](metal-clock-hands.jpg)](metal-clock-hands.jpg) |
+| [![The second boat](metal-weigh-boat.jpg)](metal-weigh-boat.jpg) | |
