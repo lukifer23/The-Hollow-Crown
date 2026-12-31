@@ -245,10 +245,11 @@ bool renderer(const Game *start) {
     // This GPU is limited by corners, not by pixels, so whatever is the same for
     // every corner of a frame is worked out once in aim() and hazeOver().
     // It manages two multiplications at a time. How deep a corner is follows from
-    // how far away it is, so that isn't worked out twice.
+    // how far away it is, so that isn't worked out twice. Measure from the eye
+    // first. From the middle of Hearthvale a far door's rivets sink into it.
 #define SEAT                                                                                       \
     "attribute vec3 pos;attribute vec4 color;uniform vec4 gain,mx,my,mz,mt,slope;"                 \
-    "float seat(){vec3 q=mx.xyz*pos.x+my.xyz*pos.y+mz.xyz*pos.z+mt.xyz;"                           \
+    "float seat(){vec3 p=pos-mt.xyz,q=mx.xyz*p.x+my.xyz*p.y+mz.xyz*p.z;"                           \
     "gl_Position=vec4(q.xy,q.z*slope.x+slope.y,q.z);return q.z;}"                                  \
     "vec3 lit(){return color.rgb+color.rgb*gain.rgb*step(.996,color.a);}"
 #define PLACE                                                                                      \
@@ -705,16 +706,11 @@ void logo(void) {
 static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near) {
     // Each row says how much of x, y and z goes into one clip coordinate.
     const float depth[3] = {s * cp, -sp, c * cp}, side[3] = {c, 0, -s}, up[3] = {s * sp, cp, c * sp};
-    float shiftX = 0, shiftY = 0, shiftW = 0;
-    const float at[3] = {from.x, from.y, from.z};
     for (int k = 0; k < 3; k++) {
         float x = 1.36f * scale * side[k] + shift * depth[k], y = 1.8133f * scale * up[k];
         set(id, ACROSS_X + k, x, y, depth[k], 0);
-        shiftX -= x * at[k];
-        shiftY -= y * at[k];
-        shiftW -= depth[k] * at[k];
     }
-    set(id, STAND, shiftX, shiftY, shiftW, 0);
+    set(id, STAND, from.x, from.y, from.z, 0);
     set(id, SLOPE, far, -near, 0, 0);
     set(id, CAMERA, from.x, from.y, from.z, day);
     set(id, TURN, s, c, sp, cp);
