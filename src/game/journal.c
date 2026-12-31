@@ -411,6 +411,9 @@ static const Task *openGate(const Save *p, const Task *task) {
     if (p->area == HARES_TURN && !(p->turn & PUBLIC_WAY) &&
         (task->site == TURN_HOME || task->site == TURN_FALLS))
         return postRoadBack(p);
+    // Over boats that haven't come down. What brings them down is the next thing to do there.
+    if (p->area == MARCH && (p->march & ENTERED_MARCH) && task->site >= 0 && sites[task->site].area == MARCH && beyondBoats(p, sites[task->site].x, sites[task->site].z))
+        return &marchChapter(p)->task;
     return task;
 }
 

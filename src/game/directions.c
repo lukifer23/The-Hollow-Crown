@@ -116,7 +116,8 @@ static float berth(const Save *p) { // Outdoors everything's wide enough for Row
     return p->riding || p->area == FIELD ? .53f : .36f;
 }
 static bool barred(const Game *g, Point a, float r) {
-    return otherOccupants(g, g->p.area, a.x, a.z, r);
+    // Out of doors people are on their way somewhere. passResident() sees to them.
+    return (outside(g->p.area) ? otherOccupants : occupied)(g, g->p.area, a.x, a.z, r);
 }
 // Stride over open ground, and only feel the way beside something
 static bool openLine(const Game *g, Point a, Point b, float r) {
@@ -550,6 +551,17 @@ static bool linkLeg(const Game *g, GuidePath *t, Point from, int x, int z, int u
 void previewTrail(const Game *g, GuidePath *trail, Point to) {
     trail->found = plan(g, trail, (Point){g->p.x, g->p.z}, to);
 }
+// Somebody's stopped on the very corner we're making for
+static bool taken(const Game *g, Point a) {
+    unsigned locals = outside(g->p.area) ? roster(g->p.area)->neighbors : 0;
+    while (locals) {
+        int i = takeFirst(&locals);
+        Point pos;
+        if (actorSite(i) != g->guide.site && residentAtSite(g, g->p.area, i, &pos) && gap(pos, a) < (g->p.riding ? .82f : .65f) + .1f)
+            return true;
+    }
+    return false;
+}
 // The road graph knows stone and wood. A resident can stop in the
 // corridor for a conversation, especially by the foot of the bell.
 // Check only the next few strides, and offer the shortest clear side of
@@ -730,7 +742,7 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         return true;
     }
     while (t->next + 1 < t->count && gap(at, t->bends[t->next]) < (windy ? .62f : 1.4f) &&
-           (!t->mindful || openUpTo(g, at, t->bends[t->next + 1], berth(p) - .04f)) &&
+           (!t->mindful || gap(at, t->bends[t->next]) < .2f || openUpTo(g, at, t->bends[t->next + 1], berth(p) - .06f)) &&
            // A galloping rider can step a fraction beyond a sharp turn.
            // Accept a downhill join instead of pointing back at their feet.
            gradeLine(p->area, at, t->bends[t->next + 1], p->riding ? .54f : .404f,
@@ -746,6 +758,8 @@ bool guideTurn(Game *g, Point *next, float *remaining) {
         *next = to;
         *remaining = gap(at, to);
     }
+    if (t->next + 1 < t->count && gap(at, *next) < 2.4f && taken(g, *next))
+        *next = t->bends[t->next + 1]; // On to the one after, past them
     passResident(g,at,next,remaining);
     return true;
 }

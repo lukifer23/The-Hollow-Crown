@@ -2060,6 +2060,7 @@ const char *trackVisit(Game *g, int site);
 const char *juniorWord(Game *g);
 void trackInput(Game *g, Cmd c);
 bool boatsStop(const Save *p, float x, float z, float r);
+bool beyondBoats(const Save *p, float x, float z); // In the March, with a rope still to pull first
 const char *marchVisit(Game *g, int site);
 const char *choirVisit(Game *g, int site);
 void choirDoors(Game *g, Cmd c);
@@ -4241,6 +4242,8 @@ void growthFromXP(Game *g, int before);
 float ground(float x, float z);
 float surface(int area, float x, float z);
 bool cameraBlocked(int area, float x, float z, float height);
+enum { WASHING_LINES = 10 };
+extern const float washingLines[WASHING_LINES][6];
 bool lensPost(int area, float x, float z, float height);
 bool visibleSite(const Game *g, float x, float z, int site);
 float road(float z);

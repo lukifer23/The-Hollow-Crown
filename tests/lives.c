@@ -37,20 +37,19 @@ static const Habit habits[] = {
     {"N no needle at all", 0, 96, 3, 40, BLADE, 30}};
 static const Habit *me;
 static struct {
-    int walks, arrived, lost, falls, sittings, fights, rides, refused, changes, stuck;
+    int walks, arrived, lost, falls, sittings, fights, rides, refused, changes;
     float walked;
 } log_;
 static bool been[AREAS], asked[LAST_SITE + 1];
 static int lostAt[LAST_SITE + 1];
 
-static void trace(const char *why) {
-    if (getenv("TRACE") && tick_ < atoi(getenv("TRACE")))
-        printf("  %s tick %d page %d at %.1f %.1f over %d nearest %d story %d inspected %d\n", why, tick_, g.page, g.p.x, g.p.z, g.gait.over, playing() ? nearest(&g) : -1, g.p.tracked, g.inspected);
+static void walls(void);
+static void live1(Cmd c) {
+    press(c);
+    walls();
 }
+#define press live1 // For everything from here on
 static void tap(unsigned hit) {
-    char why[24];
-    snprintf(why, sizeof why, "tap %x", hit);
-    trace(why);
     press((Cmd){.hit = hit, .held = hit});
     for (int i = 0; i < 8; i++)
         press((Cmd){0});
@@ -120,9 +119,29 @@ static Enemy *trouble(float reach) {
             best = g.enemy + i, reach = dist(best->x - g.p.x, best->z - g.p.z);
     return best;
 }
+// In Vico's cart, or up on the wire. The cart waits at each bend for the brake
+// it's showing. Most people hold it, and some have had enough.
+static bool riding(void) {
+    return g.cart.active || g.line.active;
+}
 static void towards(float x, float z, bool away, unsigned hit, unsigned held) {
     float a = atan2f(x - g.p.x, z - g.p.z) - g.p.yaw + (away ? PI : 0);
-    press((Cmd){.x = sinf(a), .z = cosf(a), .hit = hit, .held = held | hit});
+    // Looking where they're going, more or less. Nothing answers to somebody's back
+    float look = away ? 0 : remainderf(a, 2 * PI);
+    press((Cmd){.x = sinf(a), .z = cosf(a), .turn = fabsf(look) > .2f ? clamp(look, -.8f, .8f) : 0, .hit = hit, .held = held | hit});
+}
+// Inside a wall, or something as good as one. Being next to it doesn't count
+static void walls(void) {
+    static int in, since;
+    static Point from;
+    static int area;
+    bool bad = playing() && !riding() && g.y <= 0 && !g.gait.over && solid(g.p.area, g.p.x, g.p.z, .28f);
+    if (!bad)
+        in = 0, since = tick_, from = (Point){g.p.x, g.p.z}, area = g.p.area;
+    else if (++in == 20) {
+        printf("%s came from %s at %.2f %.2f, tick %d\n", me->name, places[area].name, from.x, from.z, since);
+        fail("inside a wall");
+    }
 }
 static bool willing(float reach) {
     return me->arms && g.p.weapon && tick_ > enough && trouble(reach);
@@ -150,11 +169,6 @@ static void seeWhatHappens(void) {
         tap(roll(100) < me->curious ? face[roll(COUNT(face))] : A);
     leave();
 }
-// In Vico's cart, or up on the wire. The cart waits at each bend for the brake
-// it's showing. Most people hold it, and some have had enough.
-static bool riding(void) {
-    return g.cart.active || g.line.active;
-}
 static void ride(void) {
     bool nerve = roll(4);
     log_.rides++;
@@ -167,6 +181,27 @@ static void ride(void) {
     if (!playing())
         seeWhatHappens();
 }
+// What's round about, for whoever has to find out why: walls, things, people and foes
+static void picture(void) {
+    Point to;
+    float left;
+    bool way = guideTurn(&g, &to, &left);
+    printf("  way %d, next %.2f %.2f of %d, mindful %d\n", way, to.x, to.z, g.guide.count, g.guide.mindful);
+    for (float z = g.p.z - 4; z <= g.p.z + 4; z += .4f) {
+        for (float x = g.p.x - 8; x <= g.p.x + 8; x += .25f) {
+            char c = solid(g.p.area, x, z, .32f)                      ? '#'
+                     : otherOccupants(&g, g.p.area, x, z, .32f)       ? 'o'
+                     : occupied(&g, g.p.area, x, z, .32f)             ? 'r'
+                     : boatsStop(&g.p, x, z, 0)                       ? 'b'
+                                                                      : '.';
+            for (int i = 0; i < ENCOUNTERS; i++)
+                if (g.enemy[i].hp > 0 && encounters[i].area == g.p.area && dist(g.enemy[i].x - x, g.enemy[i].z - z) < .3f)
+                    c = 'E';
+            putchar(way && dist(to.x - x, to.z - z) < .2f ? '*' : dist(g.p.x - x, g.p.z - z) < .2f ? '@' : c);
+        }
+        putchar('\n');
+    }
+}
 // Go where the needle says. True if they got there
 static bool followIt(void) {
     const Task *t = goal(&g);
@@ -175,6 +210,8 @@ static bool followIt(void) {
     log_.walks++;
     for (int i = 0; i < 9000 && playing(); i++) {
         t = goal(&g);
+        if (riding())
+            return true;
         if (!t || t->site != want || g.p.area != area)
             return true; // The story's moved on, or they've gone through a door
         if (want >= 0 && nearest(&g) == want) {
@@ -192,8 +229,6 @@ static bool followIt(void) {
         float d = 0;
         if (!guideTurn(&g, &to, &d))
             break;
-        if (getenv("WATCH") && i > 8900 && i % 4 == 0)
-            printf("  at %.2f %.2f to %.2f %.2f left %.1f bend %d/%d\n", g.p.x, g.p.z, to.x, to.z, d, g.guide.next, g.guide.count);
         towards(to.x, to.z, false, e && !(i % 40) ? B : 0, SPRINT);
         float gone = dist(g.p.x - last.x, g.p.z - last.z);
         if (gone > .28f) {
@@ -216,7 +251,9 @@ static bool followIt(void) {
     if (t && t->site == want && want >= 0 && g.p.area == area) {
         log_.lost++;
         if (!lostAt[want]++)
-            printf("lost %s: %s in %s, from %.1f %.1f, %s, clock %d, story %d, tick %d, route %d %d/%d, riding %d, y %.2f, page %d, tries %d\n", me->name, sites[want].name, places[area].name, g.p.x, g.p.z, t->goal, g.p.clock, g.p.tracked, tick_, g.guide.found, g.guide.next, g.guide.count, g.p.riding, g.y, g.page, tries);
+            printf("lost %s: %s in %s, from %.1f %.1f, %s, clock %d, story %d, tick %d, route %d %d/%d, riding %d, y %.2f, over %d gliding %d cart %d line %d, tries %d\n", me->name, sites[want].name, places[area].name, g.p.x, g.p.z, t->goal, g.p.clock, g.p.tracked, tick_, g.guide.found, g.guide.next, g.guide.count, g.p.riding, g.y, g.gait.over, g.gait.gliding, g.cart.active, g.line.active, tries);
+        if (lostAt[want] == 1 && getenv("PICTURE"))
+            picture();
     }
     return false;
 }
@@ -281,7 +318,7 @@ static void live(int ticks) {
     while (tick_ < end) {
         if (!playing())
             seeWhatHappens();
-        if (riding())
+        while (riding() && tick_ < end)
             ride();
         if (g.p.hp <= 0)
             log_.falls++;

@@ -105,10 +105,11 @@ bool validMarch(const Save *p) {
         return true;
     // Nobody can be standing where their boats haven't reached.
     int gap = gapAt(p->x, p->z, 0);
-    float floor = marchFloor(p->x, p->z);
-    return gap >= 0 ? (k & (ROW_SET << gap)) != 0
-                    : !((floor > 4 && !(k & STREET_SET)) || (floor > 3 && !(k & MARKET_SET)) ||
-                        (floor > 1 && !(k & ROW_SET)));
+    return gap >= 0 ? (k & (ROW_SET << gap)) != 0 : !beyondBoats(p, p->x, p->z);
+}
+bool beyondBoats(const Save *p, float x, float z) {
+    float floor = marchFloor(x, z);
+    return (floor > 4 && !(p->march & STREET_SET)) || (floor > 3 && !(p->march & MARKET_SET)) || (floor > 1 && !(p->march & ROW_SET));
 }
 bool boatsStop(const Save *p, float x, float z, float r) {
     if (sideDoor(p, x, z, r) || seaStops(p, x, z, r))

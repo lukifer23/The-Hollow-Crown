@@ -710,7 +710,7 @@ static const Fixture fixtures[] = {
     {ASHBANK, BREAD_OVEN, -7.24f, 4.94f, 1.16f, 1.41f, 2.53f},
     {ASHBANK, COPPER_JIG, -7.02f, -4.44f, .55f, .93f, 1.27f},
     {ASHBANK, ASH_WATCH, 3.84f, -6.81f, 1.09f, .38f, .96f},
-    {CINDER_CUT, -1, -11.26f, 1.4f, 1.75f, 11.94f, 5.31f},
+    {CINDER_CUT, -1, -11.26f, 1.7f, 1.75f, 12.24f, 5.31f}, // Right to the end. There was a crack behind it
     {GREY_MILE, PELLEN, 1, -14.13f, .38f, 0, 1.71f},
     {GREY_MILE, LOW_SCREEN, -5.56f, -10.16f, 1.87f, .25f, 1.9f},
     {GREY_MILE, HIGH_SCREEN, -5.56f, 5.84f, 1.87f, .25f, 1.9f},
@@ -1298,6 +1298,13 @@ bool cameraBlocked(int area, float x, float z, float height) {
         return true;
     return blocked(area, x, z, .25f, height, CAMERA_RAY);
 }
+// Across the Drowned March, post to post. The lens keeps clear of the posts.
+const float washingLines[WASHING_LINES][6] = {
+    {-44, 4.1f, 25, -41, 4.3f, 25.6f},   {-35.4f, 4.4f, 25.4f, -32, 4.3f, 28},
+    {-26.4f, 4.5f, 28.6f, -22, 4.7f, 29}, {-16.4f, 4.4f, 37, -13.2f, 4.6f, 36.6f},
+    {4.4f, 5.4f, 31, 9.6f, 5.6f, 30.6f},  {-15.5f, 4.2f, 3.6f, -14.2f, 4.2f, 2.6f},
+    {19.7f, 6.7f, 38, 21.9f, 6.8f, 37.4f}, {28, 6.8f, 37.6f, 30.4f, 6.8f, 37.4f},
+    {35.4f, 6.2f, 20.6f, 38, 6.2f, 16.2f}, {36.4f, 6.4f, 52, 33.6f, 6.4f, 53}};
 // Pillars, trunks and curtains that nobody can bump into still hide the traveler
 // when the lens goes behind them. tools/lens.py finds these half-metre squares.
 typedef struct {
@@ -1308,6 +1315,11 @@ static const LensPost posts[] = {
 #include "lensposts.h"
     {0, 0, 255, 0}};
 bool lensPost(int area, float x, float z, float height) {
+    if (area == MARCH && height < 2.8f)
+        for (int i = 0; i < WASHING_LINES; i++)
+            for (int k = 0; k < 6; k += 3)
+                if (dist(x - washingLines[i][k], z - washingLines[i][k + 2]) < .42f)
+                    return true;
     static short first[AREAS + 1];
     static bool ready;
     if (!ready) {

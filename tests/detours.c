@@ -13,8 +13,11 @@ static float between(float a, float b) {
     luck = luck * 1664525u + 1013904223u;
     return a + (b - a) * (float)((luck >> 9) & 0xffff) / 65536;
 }
+static bool blockedAt(const Game *g, Point p, float r) { // People too, where they stay put
+    return (outside(g->p.area) ? otherOccupants : occupied)(g, g->p.area, p.x, p.z, r);
+}
 static bool empty(const Game *g, Point p, float r) {
-    return !solid(g->p.area, p.x, p.z, r) && !otherOccupants(g, g->p.area, p.x, p.z, r);
+    return !solid(g->p.area, p.x, p.z, r) && !blockedAt(g, p, r);
 }
 static bool somewhere(const Game *g, const float *box, Point *p) {
     for (int i = 0; i < 200; i++) {
@@ -48,7 +51,7 @@ static void tryOut(const char *name, Game *g, const float *box, int pairs) {
             float d = dist(t.bends[k].x - at.x, t.bends[k].z - at.z);
             for (float s = 0; s < d && !hit; s += .1f) {
                 Point p = {at.x + (t.bends[k].x - at.x) * s / d, at.z + (t.bends[k].z - at.z) * s / d};
-                hit = otherOccupants(g, g->p.area, p.x, p.z, g->p.riding ? .47f : .3f);
+                hit = blockedAt(g, p, g->p.riding ? .47f : .3f);
                 if (hit && getenv("DETOURS"))
                     printf("  %s: %.1f %.1f to %.1f %.1f, through something at %.2f %.2f\n", name, from.x, from.z, to.x, to.z, p.x, p.z);
             }
@@ -87,6 +90,34 @@ void detourChecks(void) {
         resume(&g, p);
         tryOut("The dragon house", &g, den, 300);
     }
+    // And every other room there is, with its people in it
+    static const char *names[AREAS];
+    for (int area = 1; area < AREAS; area++) {
+        float box[4] = {99, -99, 99, -99};
+        for (int i = 0; i <= LAST_SITE; i++)
+            if (sites[i].area == area)
+                box[0] = fminf(box[0], sites[i].x - 2), box[1] = fmaxf(box[1], sites[i].x + 2), box[2] = fminf(box[2], sites[i].z - 2), box[3] = fmaxf(box[3], sites[i].z + 2);
+        if (box[0] > box[1] || area == TOOTH_GAP || area == DRAGON_HOUSE)
+            continue;
+        names[area] = places[area].name;
+        Save p = full;
+        p.area = area, p.riding = 0;
+        p.x = (box[0] + box[1]) / 2, p.z = (box[2] + box[3]) / 2;
+        resume(&g, p);
+        tryOut(names[area], &g, box, 60);
+    }
+    // The end of the ravine wall used to leave room to slide in behind the rock
+    assert(solid(CINDER_CUT, -10.35f, 13.67f, .28f) && !solid(CINDER_CUT, -8, 12.6f, .32f));
+    // Nobody's sent across boats that are still down on the water
+    Save early = {.hp = 100, .flags = HEARD | ARMED, .weapon = SWORD, .area = MARCH, .x = -40, .z = 17, .march = ENTERED_MARCH};
+    early.hold = full.hold;
+    resume(&g, early);
+    g.p = early;
+    assert(beyondBoats(&g.p, sites[POLLARD].x, sites[POLLARD].z) && !beyondBoats(&g.p, sites[ROW_ROPES].x, sites[ROW_ROPES].z));
+    followSpot(&g, POLLARD);
+    assert(goal(&g)->site == ROW_ROPES);
+    g.p.march |= ROW_SET;
+    assert(goal(&g)->site == POLLARD);
     printf("%d planned, %d through something, %d with no way, %d looked at most\n", planned, through, unplanned, worst);
     assert(!through && planned > 5000);
     puts("PASS detours");
