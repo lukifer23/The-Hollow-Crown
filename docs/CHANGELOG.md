@@ -6,6 +6,7 @@ Newest first. Older versions than these are described in [the measurements](VALI
 
 | Version | What changed |
 |---|---|
+| **1.123 · Release Candidate One** | [A booklet to print](manual/hollow-crown.pdf). A fresh copy of the project didn’t build, and now it does. [Notes](archive/releases/1.123.md) |
 | **1.122 · The Player’s Perspective** | [You stay in the picture](gallery/perspective.md) when somebody’s right behind you, and ideas come sooner when a story ends. Everything in the game answers, and twelve questions are left for people. [Notes](archive/releases/1.122.md) |
 | **1.121 · The Long Road Home** | You can always finish the first story, and see how to come down from the Kite Sea. [The needle goes round your pond](gallery/roadhome.md). Fourteen made-up people lived here and we fixed what they ran into. [Notes](archive/releases/1.121.md) |
 | **1.120 · The Finished World on the Handheld** | [The view stops leaping](gallery/longwalk.md), nobody skates and outdoor tunes take a rest. [Notes](archive/releases/1.120.md) |
