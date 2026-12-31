@@ -92,11 +92,29 @@ int freightRate(const Save *p, int tier) {
 int tillLimit(const Save *p) {
     return freightRate(p, p->partnership) * RESERVE_DAYS;
 }
+// Everything you own except the wagon, and what's in the jars there
+int otherJars(const Save *p, int *coins) {
+    int n = 0, sum = 0;
+    for (int k = 0; k < BUSINESSES; k++)
+        if (k != WAGON_TRADE && business(p, k).owned) {
+            n++;
+            sum += business(p, k).waiting;
+        }
+    if (coins)
+        *coins = sum;
+    return n;
+}
+// Only once every line is yours. Before that the coins are better in a wheel.
+bool roundOffered(const Save *p) {
+    return p->partnership == RUNS && !(p->dispatch & PENNY_ROUND) && otherJars(p, NULL) >= ROUND_JARS;
+}
 bool validFreight(const Save *p) {
     unsigned d = p->dispatch, w = p->amber;
     if ((unsigned)p->partnership > RUNS || (d & ~DISPATCH_MASK))
         return false;
     if (p->partnership && !(w & AMBER_RETURN))
+        return false;
+    if ((d & PENNY_ROUND) && p->partnership != RUNS)
         return false;
     if ((unsigned)p->till > (unsigned)(tillLimit(p) * DAY_TICKS))
         return false;
@@ -262,6 +280,8 @@ const char *freightProblem(const Game *g, int action) {
             return "All routes funded";
         return p->gold < runs[k].cost ? "Need more coins" : NULL;
     }
+    if (action == HIRE_ROUND)
+        return !roundOffered(p) ? "Penny's already on it" : p->gold < ROUND_PRICE ? "Need more coins" : NULL;
     if ((unsigned)row >= RUNS || row >= k)
         return "Fund this run at the wagon";
     if (action == BUY_GOODS) {
@@ -290,8 +310,33 @@ static void paid(Game *g, const char *message) {
     g->sound = CHIME;
     g->save = 1;
 }
+// The wagon's own till first, then each jar in the order Money lists them.
+// What won't fit in the purse stays in the jar it came from.
+static void collectRound(Game *g) {
+    Save *p = &g->p;
+    int got = 0, left = 0;
+    for (int k = 0; k < BUSINESSES; k++) {
+        int waiting = business(p, k).waiting, n = canCollect(p, waiting);
+        int *till = k == WAGON_TRADE ? &p->till : k == INN_TRADE ? &p->innTill : tradeTill(p, k - FIRST_SHOP);
+        *till -= n * DAY_TICKS;
+        p->gold += n;
+        got += n;
+        left += waiting - n;
+    }
+    if (!got) {
+        note(g, left ? "Purse full. Penny will hang on to it." : "No whole coins to collect yet");
+        return;
+    }
+    char text[96];
+    snprintf(text, sizeof text, left ? "Penny brought %d   /   %d still here" : "Penny brought %d. Not one bite mark.", got, left);
+    paid(g, text);
+}
 static void collectShare(Game *g) {
     Save *p = &g->p;
+    if (p->dispatch & PENNY_ROUND) {
+        collectRound(g);
+        return;
+    }
     int n = p->till / DAY_TICKS;
     if (!n) {
         note(g, "No whole coins to collect yet");
@@ -320,6 +365,10 @@ static void confirm(Game *g, int action) {
         p->gold -= runs[p->partnership].cost;
         ++p->partnership;
         paid(g, "The new run is yours. Try Stock and Routes.");
+    } else if (action == HIRE_ROUND) {
+        p->gold -= ROUND_PRICE;
+        p->dispatch |= PENNY_ROUND;
+        paid(g, "Penny has her own basket. She's off!");
     } else if (action == BUY_GOODS) {
         const char *issue = buyCargo(p, i);
         if (issue)
@@ -403,6 +452,8 @@ void freightInput(Game *g, unsigned h) {
         if (!g->deskBook.copy) {
             if ((h & X) && k < RUNS)
                 review(g, BACK_RUN);
+            else if ((h & X) && roundOffered(&g->p))
+                review(g, HIRE_ROUND);
             else if ((h & A) && k)
                 collectShare(g);
         }
