@@ -11,6 +11,15 @@
 #include <unistd.h>
 static int dir = -1;
 static CardIssue issue;
+// Someone may still be writing. See scribe.c
+static void (*settle)(void);
+void beforeStorage(void (*wait)(void)) {
+    settle = wait;
+}
+static void clearDesk(void) {
+    if (settle)
+        settle();
+}
 static CardIssue fileProblem(int e) {
     switch (e) {
     case EROFS:
@@ -71,6 +80,7 @@ static int diskFailure(int error) {
     return failed(state == CARD_OK ? fileProblem(error) : state);
 }
 bool storage(const char *path) {
+    clearDesk();
     if (dir >= 0)
         close(dir);
     dir = -1;
@@ -2766,6 +2776,7 @@ static int accessSlot(int slot, Record *val, bool putIt) {
     return 1;
 }
 int load(int slot, Save *p) {
+    clearDesk();
     if ((unsigned)slot >= 3)
         return -1;
     Record r = {0};
@@ -2776,16 +2787,21 @@ int load(int slot, Save *p) {
 }
 // Every write of a slot adds one. Autosaves make it a rough clock.
 unsigned timesSaved(int slot) {
+    clearDesk();
     Record r = {0};
     return (unsigned)slot < 3 && accessSlot(slot, &r, false) > 0 ? r.rev : 0;
 }
-bool writeSave(int slot, const Save *p) {
+bool writeCopy(int slot, const Save *p) {
     Record r = {.p = *p};
     if ((unsigned)slot >= 3) {
         issue = CARD_STATE;
         return false;
     }
     return accessSlot(slot, &r, true) > 0;
+}
+bool writeSave(int slot, const Save *p) {
+    clearDesk();
+    return writeCopy(slot, p);
 }
 // An erased traveler is set aside under another name. Nothing on the title
 // page reads it as a live slot, and nothing deletes it until the player
@@ -2818,6 +2834,7 @@ static bool openSlot(int slot, Record a[2], const char *kind) {
     return true;
 }
 bool forgetSlot(int slot) {
+    clearDesk();
     issue = CARD_OK;
     if (dir < 0 || (unsigned)slot >= 3)
         return refused(CARD_IO);
@@ -2830,6 +2847,7 @@ bool forgetSlot(int slot) {
     return !fsync(dir) || lostCard(errno);
 }
 bool eraseSlot(int slot) {
+    clearDesk();
     Record a[2];
     // A bank from a newer game stays protected, here as everywhere else.
     if (!openSlot(slot, a, "save"))
@@ -2844,6 +2862,7 @@ bool eraseSlot(int slot) {
            renameBank(slot, best, "save", "erased") && (!fsync(dir) || lostCard(errno));
 }
 bool lostTraveler(int slot, Save *p) {
+    clearDesk();
     Record a[2];
     if (!openSlot(slot, a, "erased"))
         return false;
@@ -2854,6 +2873,7 @@ bool lostTraveler(int slot, Save *p) {
     return true;
 }
 bool restoreSlot(int slot) {
+    clearDesk();
     Record a[2];
     if (!openSlot(slot, a, "save"))
         return false;
@@ -2868,6 +2888,7 @@ bool restoreSlot(int slot) {
            (!fsync(dir) || lostCard(errno));
 }
 bool options(Settings *s, bool putIt) {
+    clearDesk();
     // Until 1.107 everybody began at 480, and most never touched it. Full width is
     // now the quicker one. Only leave 480 alone if it was asked for since. Nothing
     // else writes the mark, so an older game can still read everybody else's.

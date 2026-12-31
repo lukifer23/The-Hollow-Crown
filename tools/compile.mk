@@ -20,7 +20,7 @@ build/cross/art.o: src/render/assets.S $(ART) tools/embedded.py $(compile_inputs
 	  $(ARM) -DDAWNFORGE_ART_ID=art_$$key -c $< -o $@
 
 # Make compiler dependencies private to each target configuration.
-$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/fullview.c tests/flicker.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
+$(call native,$(filter-out $(CORE),$(ALL)) tests/pad.c tests/scribe.c tests/fullview.c tests/flicker.c) $(call debugobj,tests/poses.c tests/footwork.c tests/mesh.c) $(call debugobj,$(filter-out $(CORE),$(ALL))): EXTRA = $(SDL_CFLAGS)
 build/native/%.o: %.c $(compile_inputs)
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) $(EXTRA) -MMD -MP -c "$<" -o "$@"

@@ -130,14 +130,22 @@ void init(Game *g) {
     g->page = TITLE;
     refreshSlots(g);
 }
+// What goes on the card. From here on it's a copy, and the game can carry on.
+Save pageToSave(Game *g) {
+    g->save = 0;
+    indexBook(g, false);
+    return safeProfile(g);
+}
 void finishSave(Game *g) {
     if (!g->save)
         return;
     int mode = g->save;
-    g->save = 0;
-    indexBook(g, false);
-    Save snapshot = safeProfile(g);
-    if (writeSave(g->slot, &snapshot)) {
+    Save snapshot = pageToSave(g);
+    saveWritten(g, &snapshot, mode, writeSave(g->slot, &snapshot));
+}
+void saveWritten(Game *g, const Save *page, int mode, bool ok) {
+    if (ok) {
+        const Save snapshot = *page;
         g->card = CARD_OK;
         if (g->shelf.fresh)
             g->shelf.fresh = !forgetSlot(g->slot);

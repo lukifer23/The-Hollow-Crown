@@ -4437,6 +4437,8 @@ int weaponCount(const Save *p);
 int damage(Game *g, int id);
 int load(int slot, Save *p);
 bool writeSave(int slot, const Save *p);
+bool writeCopy(int slot, const Save *p); // Only for scribe.c, which has its own thread
+void beforeStorage(void (*wait)(void));  // Called before anything else opens the folder
 // Setting a traveler aside, and the three things that can happen next.
 bool eraseSlot(int slot);
 bool lostTraveler(int slot, Save *p);
@@ -4465,6 +4467,8 @@ bool valid(const Save *p);
 bool recoverPosition(Save *p);
 enum { SLOT_PROTECTED = -1, SLOT_EMPTY = 0, SLOT_READY = 1, SLOT_RECOVERED = 2, SLOT_MOVED = 3 };
 void finishSave(Game *g);
+Save pageToSave(Game *g);
+void saveWritten(Game *g, const Save *page, int mode, bool ok);
 Point shapeStick(float x, float z, float dead);
 int deadPercent(int index);
 int ticks(double *acc, double dt);

@@ -263,6 +263,12 @@ build/nosy: $(call native,$(CORE) tests/mash.c)
 	$(CC) $(OPT) $^ -lm -o $@
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
+scribe_wraps := -Wl,--wrap=writeCopy,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=openat
+build/scribe: $(call native,$(CORE) src/platform/scribe.c tests/scribe.c)
+	$(CC) $(OPT) $^ $(SDL_LIBS) -lm $(scribe_wraps) -o $@
+# Two threads and one folder. Watch every access both of them make.
+build/scribe-threads: $(CORE) src/platform/scribe.c tests/scribe.c | build/scribe
+	$(CC) -O1 -g -fsanitize=thread $(WARN) $(SDL_CFLAGS) $^ $(SDL_LIBS) -lm $(scribe_wraps) -o $@
 build/shelf: $(call native,$(CORE) tests/shelf.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=renameat,--wrap=unlinkat,--wrap=fsync,--wrap=fstatvfs -o $@
 build/pages: tests/pages.c src/game/storypages.h
