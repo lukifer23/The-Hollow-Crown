@@ -6,6 +6,9 @@
 #include "manners.h"
 #include "rig.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFSight.h"
+#endif
 #define window tallWindow
 #define hangingSign shopSign
 #include "masonry.h"
@@ -138,6 +141,9 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     noteFace(g, seed, at, who.outfit & STILL_SMALL);
     if (!inView(at.x, at.z, 1.6f) || behindHouse(g->p.area, at, 1, 2.5f))
         return;
+#if defined(__APPLE__)
+    DFSight sight=dfSightBegin(g,(V){at.x,at.y+(who.outfit & STILL_SMALL ? 1.54f : 2.08f),at.z},.47f);
+#endif
     bool close = dist(g->p.x - at.x, g->p.z - at.z) < reach;
     float to = atan2f(g->p.x - at.x, g->p.z - at.z);
     if (dist(eye.x - at.x, eye.z - at.z) < .5f && eye.y < at.y + 2) // All you'd see is the inside of their hair
@@ -200,6 +206,9 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     guestTalking = false;
     if (away < 24 && showery(g) && !other.sitting)
         neighborUmbrella(g, seed, at, face, guestHeight);
+#if defined(__APPLE__)
+    dfSightEnd(sight);
+#endif
     guestFar = 0;
     guestHeight = 1;
     stats.actors++;

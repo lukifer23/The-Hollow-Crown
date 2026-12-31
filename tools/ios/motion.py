@@ -41,7 +41,7 @@ def read(path, samples, continuous):
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False):
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False):
     size,a = read(slow,1,continuous)
     other,b = read(fast,2,continuous)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
@@ -55,6 +55,16 @@ def compare(slow,fast,continuous=False,footsteps=False):
             checks += (key,)
         if footsteps and sum(int(row[key])>0 for row in a)<10:
             raise ValueError(f"Too few frames with {key} to check walking effects.")
+    for key in ("crossing_triangles","crossing_faces"):
+        if key in a[0] or key in b[0] or crossing:
+            if key not in a[0] or key not in b[0]:
+                raise ValueError(f"No {key} counts. Regenerate both recordings.")
+            checks += (key,)
+        if crossing and sum(int(row[key])>0 for row in a)<10:
+            raise ValueError(f"Too few frames with {key} to check the foreground mask.")
+    if "crossing_faces" in checks and any(
+            int(row["crossing_faces"]) and not int(row["crossing_triangles"]) for row in a+b):
+        raise ValueError("A face uses an ordered mask without a matching body.")
     differences = 0
     for left,right in zip(a,b):
         fields = [f for f in checks if left[f]!=right[f]]
@@ -72,10 +82,12 @@ if __name__ == "__main__":
     parser.add_argument("hz120",type=Path)
     parser.add_argument("--footsteps",action="store_true",
                         help="Require active foot particles and projected ground marks at both rates.")
+    parser.add_argument("--crossing",action="store_true",
+                        help="Require both faces and geometry to cross the camera sightline.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

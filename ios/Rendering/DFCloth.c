@@ -1,4 +1,7 @@
 #include "DFCloth.h"
+#include "DFSight.h"
+#include "expression.h"
+#include "gl.h"
 #include "DFMetalGL.h"
 #include <assert.h>
 
@@ -8,7 +11,84 @@ enum { ThreadCapacity = 8192*3 };
 static Vertex garment[ThreadCapacity];
 static int16_t pattern[ThreadCapacity][2];
 static int count;
-void dfClothClear(void) { count = 0; }
+// Screen coverage only changes when an object crosses the sightline from
+// the moving lens to the traveler. Keep all of its triangles for the sun.
+// Both ordinary vertices and sewn panels use the same pixel test, so
+// back faces and a coat under a cloak never fill one another's gaps.
+static Vertex crossing[3*12288];
+typedef struct { int first, last, level; } ScreenFace;
+static ScreenFace faces[COUNT(prints)/FIELD_FACE_POINTS];
+static int screenVertices, faceRanges;
+void dfClothClear(void) { count = screenVertices = faceRanges = 0; }
+
+DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
+    DFSight s = {nv,count,printCount,16};
+    if (!dfSightEnabled(g)) return s;
+    float x=top.x-eye.x, z=top.z-eye.z;
+    if (x*x+z*z>49) return s;
+    float dx=g->p.x-eye.x, dz=g->p.z-eye.z;
+    float reach=dist(dx,dz);
+    if (reach<.34f) return s;
+    float along=(dx*x+dz*z)/reach;
+    if (along>reach || along<-.65f) return s;
+    float side=fabsf(dx*z-dz*x)/reach;
+    if (side>halfWidth+.77f) return s;
+    float t=clamp(along/reach,0,1);
+    float chest=surface(g->p.area,g->p.x,g->p.z)+g->y+1.12f;
+    float line=eye.y+(chest-eye.y)*t;
+    float near=clamp((along+.65f)/.6f,0,1)*clamp((reach-along)/.5f,0,1);
+    float high=clamp((top.y+.42f-line)/.39f,0,1);
+    // A coat near the traveler should remain solid until its edge
+    // overlaps the shoulders. Allow more room beside the lens.
+    float center=clamp((halfWidth+.67f-.46f*t-side)/.38f,0,1);
+    float cover=near*high*center;
+    s.level=(int)(16.5f-16*cover*cover*(3-2*cover));
+    return s;
+}
+static void screen(Vertex *source,int n,int level) {
+    for (int i=0;i<n;++i) {
+        Vertex v=source[i];
+        unsigned fabric=v.a>=DFCloth && v.a<=DFJewel ? v.a-DFCloth+1 : 0;
+        // Four bits of ordered coverage and three bits of surface.
+        v.a=(unsigned char)((level<<3)|fabric);
+        crossing[screenVertices++]=v;
+    }
+}
+void dfSightEnd(DFSight s) {
+    if (s.level>=16) return;
+    int rigid=nv-s.first, cloth=count-s.panel;
+    assert(rigid>=0 && cloth>=0 && !(rigid%3) && !(cloth%3));
+    if (screenVertices+rigid+cloth<=COUNT(crossing)) {
+        screen(verts+s.first,rigid,s.level);
+        screen(garment+s.panel,cloth,s.level);
+    } else if (s.level>=8) return;
+    nv=s.first;
+    count=s.panel;
+    if (s.face<printCount) {
+        assert(faceRanges<COUNT(faces));
+        faces[faceRanges++]=(ScreenFace){s.face,printCount,s.level};
+    }
+}
+// Face ink has its own vertex format and atlas. Keep adjacent full
+// faces in one draw, including the common case of no crossings.
+void dfSightPrints(void) {
+    int start=0;
+    for (int i=0;i<faceRanges;i++) {
+        ScreenFace f=faces[i];
+        batch(start,f.first-start);
+        if (f.level) {
+            dfMetalPrintCoverage(f.level);
+            batch(f.first,f.last-f.first);
+            dfMetalPrintCoverage(16);
+        }
+        start=f.last;
+    }
+    batch(start,printCount-start);
+}
+int dfSightSubmit(void) {
+    if (screenVertices) dfMetalDrawCrossing(crossing,screenVertices);
+    return screenVertices/3;
+}
 
 int dfClothSubmit(void) {
     _Static_assert(sizeof(Vertex)==16 && sizeof pattern[0]==4,"Metal garment layout");

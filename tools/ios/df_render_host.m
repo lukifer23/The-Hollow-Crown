@@ -711,7 +711,7 @@ static bool beginMotion(FILE *index) {
     for (int k=0; k<2; ++k)
         motion.picture[k] = malloc((size_t)width*height*4);
     if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
-    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs\n");
+    fprintf(motion.measure,"frame,tick,phase,page,area,pose,x,z,eye_x,eye_y,eye_z,yaw,pitch,triangles,plants,precipitation,gpu_ms,changed_pixels,mean_rgb_delta,moving,town,close,horizon,actors,particles,still_bytes,cell_loads,shadow_triangles,impressions,scuffs,crossing_triangles,crossing_faces\n");
     return true;
 }
 
@@ -740,11 +740,12 @@ static bool captureMotion(Game *g, int tick) {
                 sum += d;
             }
         }
-        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u,%u,%u\n",
+        fprintf(motion.measure,"%d,%d,%.2f,%d,%d,%.2f,%.5f,%.5f,%.5f,%.5f,%.5f,%.6f,%.6f,%u,%u,%u,%.4f,%zu,%.6f,%d,%d,%d,%d,%d,%u,%d,%d,%u,%u,%u,%u,%u\n",
                 motion.written,tick,phase,view.page,view.p.area,(double)renderPose(&view),view.p.x,view.p.z,
                 eye.x,eye.y,eye.z,yaw,pitch,m.triangles,m.plants,m.precipitation,m.gpuMs,pixelsChanged,sum/(3.*size),
                 stats.movingTris,stats.townTris,stats.closeTris,stats.horizonTris,stats.actors,m.particles,
-                stats.stillBytes,stats.cellLoads,m.shadowTriangles,m.impressions,m.scuffs);
+                stats.stillBytes,stats.cellLoads,m.shadowTriangles,m.impressions,m.scuffs,
+                m.crossingTriangles,m.crossingFaces);
         motion.written++;
     }
     return true;

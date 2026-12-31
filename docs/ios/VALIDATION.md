@@ -677,3 +677,19 @@ correctness test, independent of the time it takes the phone to draw them.
   rates but included a sudden camera contraction by the forecaster.
   The weathered road, snow, gravel and return after a thaw were
   checked in stills from the same routes.
+
+## 2026-12-31 · Weather station camera
+
+* At tick 14644 in `weatherbook`, the earlier walking camera moved
+  about 3.03 m in one tick. Over the 267-tick pass from 14551 to 14817
+  the new maximum is 0.2851 m at 60 Hz and 0.1446 m at 120 Hz. The
+  camera remains above low obstacles. A foreground hat, coat and printed
+  face recede together. The [gallery](gallery/README.md#passing-the-weather-station)
+  shows the turn and the return.
+* Eight pairs at 864 × 594 under Metal validation passed 1,183 shared
+  ticks and 3,549 frame checks. The last pair requires both body and
+  face coverage. The host checks, 334 journeys and migration checks
+  and unsigned Release build for the iPhone SDK passed.
+* After narrowing the fade on the far side of the camera, the same
+  267 ticks matched again at 1080 × 742 and 2034 × 1398. No recurring
+  adjacent frames or out-of-range camera steps occurred.

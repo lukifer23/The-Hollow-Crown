@@ -214,13 +214,27 @@ checks the line back to the traveler. If space permits, the view moves
 above one shoulder. The effect eases out by 3.6 meters and during aim.
 On approach, the renderer probes wider margins along the existing camera
 arm. This brings the lens forward gradually when orbiting past a post.
-The presentation arm can only shorten. Hard collision stays in the game.
-When an obstruction takes a large part of that arm in one tick the
+The ordinary obstruction check shortens the view. On foot, a low round
+fixture may instead let the eye pass over it. The renderer measures
+clearance from the fixture table or the current snowman's height, then
+sweeps the raised ray in 28 steps. It checks the terrain horizon, other
+occupants, walls and the roof at each sample before accepting the eye.
+Hard collision stays in the game. When a wall takes a large part of
+the arm in one tick the
 intermediate presentation uses the shortened radius and checks the eye
 against the terrain and solids. Steady camera keeps its lens and height. First person, mounts, carts,
 cutscenes and special cameras retain their original view. The adjustments
 affect rendering and projected markers. The movement and aiming simulation
 still uses the original camera.
+
+When someone passes between the eye and the traveler, the body, sewn
+panels, props and face ink use the same screen coverage. The crossing
+draw packs four bits of coverage and three bits of material into the
+paint byte. A four-by-four ordered pattern leaves holes through all layers
+at once. Opaque depth still works at the other pixels and both sun maps
+keep the full silhouette. The atlas stays in its own pass. Only overlapping
+faces need separate ranges. The regular world pipeline has no new discard
+test. This also applies to the rollable snowman outside the weather station.
 
 The site strip and UIKit travel controls share a layout calculation in
 `dfPlayLayout`. A single clear horizontal interval fits both the main

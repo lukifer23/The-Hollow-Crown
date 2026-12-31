@@ -6,6 +6,7 @@
 #include "DFMeadow.h"
 #include "DFTracks.h"
 #include "DFCloth.h"
+#include "DFSight.h"
 #include "DFCharts.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
@@ -1671,7 +1672,11 @@ bool frame(Game *g) {
         VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(PrintVertex), prints);
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(PrintVertex), &prints[0].r);
         VertexAttribPointer(2, 2, GL_UNSIGNED_SHORT, 1, sizeof(PrintVertex), &prints[0].u);
+#if defined(__APPLE__)
+        dfSightPrints();
+#else
         batch(0, printCount);
+#endif
         DisableVertexAttribArray(2);
     }
     if (woodcutCount) {
@@ -1692,6 +1697,11 @@ bool frame(Game *g) {
     else
         batch(0, opaque);
 #if defined(__APPLE__)
+    int crossing = dfSightSubmit();
+    if (crossing) {
+        stats.tris += crossing;
+        ++stats.calls;
+    }
     int fabric = dfClothSubmit();
     if (fabric) {
         stats.tris += fabric;

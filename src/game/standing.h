@@ -11,3 +11,8 @@ static inline bool closeTo(float x, float z, float a, float b, float radius) {
 bool residentAtSite(const Game *g, int area, int index, Point *at);
 
 bool otherOccupants(const Game *g, int area, float x, float z, float radius);
+
+#if defined(__APPLE__)
+float appleFixtureLift(const Save *p,float dx,float dz,float focus,
+                       float slope,float reach,float snowHeight,float *amount);
+#endif

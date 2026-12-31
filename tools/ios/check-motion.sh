@@ -18,6 +18,7 @@ pair() {
     local flags=(--continuous)
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
+        weatherbook-snowman) flags+=(--crossing) ;;
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
@@ -29,3 +30,4 @@ pair hunt parry 61 59
 pair village kettle 0 48
 pair livingday noon 0 184
 pair snow ice 92 50
+pair weatherbook snowman 259 8

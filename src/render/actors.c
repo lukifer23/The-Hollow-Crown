@@ -11,6 +11,7 @@ void showScene(const Game *g);
 #if defined(__APPLE__)
 #include "standing.h"
 #include "DFPanels.h"
+#include "DFSight.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
 // entire path. Use the space above one shoulder, then give that space
@@ -19,14 +20,15 @@ static bool shoulderClear(const Game *g, V at) {
     const Save *p = &g->p;
     float h = at.y-surface(p->area,at.x,at.z);
     return h >= .45f && !cameraBlocked(p->area,at.x,at.z,h) &&
-           !otherOccupants(g,p->area,at.x,at.z,.23f) &&
+           (!otherOccupants(g,p->area,at.x,at.z,.23f) ||
+            (snowmanBlocks(p,p->area,at.x,at.z,.23f) && h>dfSnowHeight(p)+.03f)) &&
            !(p->area == FIELD && h<6.1f && roostBlock(p,at.x,at.z,.27f));
 }
 // Anticipate the edge of a post, rock or building as it enters the
 // camera's orbit. A wider probe at the far end gives a similar ease-in
 // angle for near and distant obstacles. The result depends only on this
 // pose, never on the number of display samples since the last tick.
-static float easeBoom(const Game *g, float arm) {
+static float easeBoom(const Game *g, float arm, float rise) {
     const Save *p = &g->p;
     if (arm<=1.72f || g->opt.steady || g->view.aim>=.999f) return arm;
     float dx = (eye.x-p->x)/arm, dz = (eye.z-p->z)/arm;
@@ -36,7 +38,9 @@ static float easeBoom(const Game *g, float arm) {
     float reach = fmaxf(arm,4.45f);
     for (float d=1.9f; d<limit+.18f; d+=.22f) {
         float x = p->x+dx*d, z = p->z+dz*d;
-        float h = focus+slope*d-surface(p->area,x,z);
+        // Cancel the soft vertical margin for the low object we just
+        // rose over. The solid sweep always uses the true height.
+        float h = focus+slope*d+fminf(.55f,rise*2.2f)-surface(p->area,x,z);
         float width = fminf(.53f*d,reach-d+.65f);
         float lo = 0, hi = width;
         if (!appleCameraNear(p->area,x,z,h,hi)) continue;
@@ -59,12 +63,46 @@ static float easeBoom(const Game *g, float arm) {
     }
     return arm;
 }
+// Keep the apparent walking distance when a low object can be seen
+// over. Check the entire raised line for solid walls and the horizon.
+// Only the render eye changes. Targeting and camera saves keep the
+// original collision result.
+static float overLowFixtures(const Game *g,float arm,float *lifted) {
+    const Save *p = &g->p;
+    *lifted = 0;
+    if (g->opt.steady || g->view.aim>0 || g->fight.conflict || g->view.widen>.01f ||
+        g->gait.spread>0 || g->y>0 || arm>4.46f || pitch<-.28f || pitch>.54f) return arm;
+    float dx=(eye.x-p->x)/arm, dz=(eye.z-p->z)/arm;
+    float slope=tanf(pitch), focus=eye.y-slope*arm;
+    float amount;
+    float rise=appleFixtureLift(p,dx,dz,focus,slope,4.45f,dfSnowHeight(p),&amount);
+    if (rise<.001f) return arm;
+    float seek=arm+amount*(4.45f-arm), length=0;
+    float steepest=-INFINITY;
+    float cloak=focus-.94f;
+    for (int i=1;i<=28;i++) {
+        float d=seek*i/28.f, x=p->x+dx*d, z=p->z+dz*d;
+        float floor=surface(p->area,x,z), y=focus+rise+slope*d;
+        if (y-cloak<steepest*d || !shoulderClear(g,(V){x,y,z})) break;
+        steepest=fmaxf(steepest,(floor+.45f-cloak)/d);
+        length=d;
+    }
+    if (length<.1f) return arm;
+    V at={p->x+dx*length,focus+rise+slope*length,p->z+dz*length};
+    if (!shoulderClear(g,at)) return arm;
+    *lifted=rise;
+    eye=at;
+    return length;
+}
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
     if (g->page != PLAY || !outside(p->area) || p->riding || g->opt.firstPerson ||
         g->cart.active || g->line.active || arm < .1f) return;
-    arm = easeBoom(g,arm);
+    float lift;
+    arm = overLowFixtures(g,arm,&lift);
+    arm = easeBoom(g,arm,lift);
+    if (lift>0) pitch = atanf(tanf(pitch)+lift/fmaxf(arm,1.7f));
     if (arm >= 3.6f) return;
     float close = clamp((3.6f-arm)/2.16f,0,1);
     close *= close*(3-2*close);
@@ -137,6 +175,10 @@ bool blocksView(const Game *g, V top, float halfWidth) {
 }
 
 static bool inTheWay(const Game *g, int id, float h) {
+#if defined(__APPLE__)
+    // Let the ordered transition keep a full silhouette in the sun.
+    if (dfSightEnabled(g)) return false;
+#endif
     Site s=liveSite(g,id);
     return blocksView(g,(V){s.x,h+2.08f*actorHeight(id),s.z},.45f);
 }
@@ -916,9 +958,15 @@ void scene(Game *g) {
                 Bounds person = workingBounds(i, feet, d);
                 draw = inFrustum(&streetView, &person);
             }
+#if defined(__APPLE__)
+            DFSight sight=dfSightBegin(g,(V){x,y+2.08f*actorHeight(i),z},.45f);
+#endif
             passingVillager(g, i, feet, facing, d, draw);
             if (d < 24 && showery(g))
                 neighborUmbrella(g, i, (V){x, y, z}, facing, actorHeight(i));
+#if defined(__APPLE__)
+            dfSightEnd(sight);
+#endif
             stats.actors++;
             if (!portrait && showNeedle(g) && goal(g)->site == i)
                 diamond(x, y + 2.4 + .14 * sinf(t * 3), z, 0xffce38);

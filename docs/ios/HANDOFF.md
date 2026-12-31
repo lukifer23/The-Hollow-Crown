@@ -65,6 +65,11 @@ Run through Brindlewick in rain. The rings and drops follow the feet.
 On the White Spine, walk toward the rope maker and watch the trail change
 as it crosses the road. See the [footsteps](gallery/README.md#footsteps).
 
+On a snowy day, walk between Izzy and the snowman and turn back toward
+the weather station. The eye should stay above the low obstacles, with
+a clear view of the traveler. Faces, umbrellas and coats should recede
+together. Try talking to each character. The original close-ups remain.
+
 Look at the windows in Hillside cottage and the Copper Kettle. On
 High and Ultra, furnishings cast shadows across shafts of sunlight.
 Try a morning visit and an evening visit. The [indoor captures](gallery/README.md#through-the-mill-windows)

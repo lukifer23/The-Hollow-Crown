@@ -2,6 +2,9 @@
 #include "dungeon.h"
 #include "rig.h"
 #include "thicket.h"
+#if defined(__APPLE__)
+#include "DFSight.h"
+#endif
 
 // Izzy's weather station, a snowman, everybody's umbrellas, footprints in the
 // snow, and a musical box with five dancers on it.
@@ -227,7 +230,14 @@ void weatherStation(const Game *g) {
     float t = renderPose(g) * DT;
     Weather w = weatherAt(&g->p);
     station(g, t, &w);
+#if defined(__APPLE__)
+    const Site *pile=sites+SNOW_HEAP;
+    DFSight sight=dfSightBegin(g,up(pile->x,dfSnowHeight(&g->p),pile->z),.56f);
+#endif
     snowman(g, t, w.lying);
+#if defined(__APPLE__)
+    dfSightEnd(sight);
+#endif
 }
 
 // A box with a key in the side. A dancer comes out for every ten tunes.

@@ -220,6 +220,29 @@ static inline float pairP(float2 p) {
     float2 b = fmod(floor(p), 2.0);
     return abs(b.x - b.y) * 2.0 + b.y;
 }
+// Residents and rollable scenery remain opaque in both shadow maps.
+// Reuse the foliage's screen lattice while they pass across the lens.
+struct Crossing {
+    float4 position [[position]];
+    float4 tint;
+    uint level [[flat]];
+};
+vertex Crossing crossingV(WIn in [[stage_in]],constant U &u [[buffer(1)]]) {
+    Crossing o;
+    float fog;
+    o.position=dfPlace(in.pos,u,fog);
+    uint token=uint(in.color.a*255+.5);
+    o.level=token>>3;
+    uint surface=token&7;
+    float4 c=float4(in.color.rgb,surface ? (surface+DFCloth-1)*(1.f/255.f) : 1.f);
+    o.tint=float4(mix(dfLit(c,u),u.fog.rgb,fog),c.a);
+    return o;
+}
+fragment float4 crossingF(Crossing in [[stage_in]]) {
+    float2 p=in.position.xy;
+    if (float(in.level)<pairP(p)*4+pairP(p*.5)+.5) discard_fragment();
+    return in.tint;
+}
 fragment float4 leavesF(LeafFrag in [[stage_in]], constant U &u [[buffer(0)]],
                         texture2d<half> craft [[texture(3)]], sampler tile [[sampler(3)]]) {
     float2 f = float2(in.position.x, u.fb.y - in.position.y);
@@ -321,6 +344,8 @@ vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {
 fragment float4 facesF(FOut in [[stage_in]], texture2d<float> tex [[texture(0)]],
                        sampler smp [[sampler(0)]], constant U &u [[buffer(0)]]) {
     float4 t = tex.sample(smp, in.printed);
+    float2 p=in.position.xy;
+    if (u.mode.w>0 && 16-u.mode.w<pairP(p)*4+pairP(p*.5)+.5) discard_fragment();
     // Premultiplied portrait ink or an opaque RGB wall print.
     float3 c = (in.skin*(1-t.a)+t.rgb) * in.light;
     return float4(mix(c, in.haze.rgb, in.haze.a), 1.0);

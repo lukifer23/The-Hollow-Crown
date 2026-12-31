@@ -1,5 +1,8 @@
 #include "fieldmagic.h"
 #include "awning.h"
+#if defined(__APPLE__)
+#include "standing.h"
+#endif
 const House houses[] = {
     {-9, -10, 3, 3, 4, 0xb74f3c}, {10, -12, 3.6, 3, 3.5, 0x315769}, {-12, 5, 4, 3, 4.8, 0x9c4145},
     {12, 6, 3.3, 3, 3, 0xc76c36}, {-7, 16, 3, 2.8, 3.1, 0x37677a},  {17, 17, 3, 3, 4, 0x90425a},
@@ -1256,6 +1259,53 @@ bool flightClear(int area,float x,float z,float elevation){
     return !blocked(area,x,z,.32f,elevation,-2);
 }
 #if defined(__APPLE__)
+// A standing resident or a low sign can pass very close to the line
+// from the shoulder. Measure the headroom over nearby round fixtures
+// before the normal ray touches them. Leave tall posts, walls and trees
+// to the ordinary collision sweep. No change to physical occupancy.
+float appleFixtureLift(const Save *p,float dx,float dz,float focus,
+                       float slope,float reach,float snowHeight,float *amount) {
+    int area=p->area;
+    float x=p->x,z=p->z;
+    const Site *s=sites+SNOW_HEAP;
+    Fixture snow={FIELD,SNOW_HEAP,s->x,s->z,.5f,0,snowHeight};
+    float length2 = dx*dx+dz*dz;
+    float lift = 0;
+    *amount = 0;
+    if (length2<.04f) return 0;
+    // Compact the immutable collision table once. The hot loop only
+    // visits low, round outdoor objects and the live snow pile.
+    static short lowFixture[COUNT(fixtures)];
+    static int n=-1;
+    if (n<0) {
+        n=0;
+        for (int i=0;i<COUNT(fixtures);i++) {
+            const Fixture *f=&fixtures[i];
+            if (outside(f->area) && !f->d && f->h>=.89f && f->h<=2.15f && f->w<=.7f)
+                lowFixture[n++]=i;
+        }
+    }
+    for (int i=-1;i<n;i++) {
+        const Fixture *f = i<0 ? &snow : &fixtures[lowFixture[i]];
+        if (f->area!=area || !f->h) continue;
+        float u=f->x-x, v=f->z-z;
+        if (u*u+v*v>81) continue;
+        float d = clamp((u*dx+v*dz)/length2,0,reach);
+        float radius = f->w+.25f;
+        float away = dist(u-dx*d,v-dz*d)-radius;
+        if (away>=2.82f) continue;
+        float h = surface(area,f->x,f->z)+f->h+.13f;
+        float near = clamp(d-(slope>0 ? radius : -radius),0,reach);
+        float low = h-focus-slope*near;
+        if (low<=0 || low>=1.09f) continue;
+        float k = clamp(1-away/2.82f,0,1)*
+                  clamp(low*7,0,1)*clamp((1.09f-low)*3,0,1);
+        k *= k*(3-2*k);
+        lift = fmaxf(lift,k*low);
+        *amount = fmaxf(*amount,k);
+    }
+    return lift;
+}
 // Probe the same solids as the outdoor boom with widening clearance.
 // This is a render query only. Movement, aiming and the saved rig use
 // the ordinary hard collision boundary.

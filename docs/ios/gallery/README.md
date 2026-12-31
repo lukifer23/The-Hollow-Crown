@@ -265,3 +265,13 @@ snow behind Izzy, the surface keeps the tread of each boot.
 | Run through the rain | Snow at the weather station |
 |---|---|
 | [![Rain splash](metal-splashes.jpg)](metal-splashes.jpg) | [![Boot prints](metal-bootprints.jpg)](metal-bootprints.jpg) |
+
+## Passing the weather station
+
+The weather station walk uses the full 2034 × 1398 target. The screen
+pattern reduces foreground coverage only where Izzy moves into the line
+of sight. The shadow stays on the snow as the traveler turns back.
+
+| Turning past Izzy | Looking back |
+|---|---|
+| [![Near the lens](metal-passing.jpg)](metal-passing.jpg) | [![Clear of the camera](metal-station.jpg)](metal-station.jpg) |

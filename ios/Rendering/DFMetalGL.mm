@@ -422,7 +422,7 @@ static DFLighting frameLight;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
 static bool layeredShadows;
-static id<MTLRenderPipelineState> shadowPipe, compositePipe, shelterPipe, particlePipe, impressionPipe, studioPipe, fabricPipe;
+static id<MTLRenderPipelineState> shadowPipe, compositePipe, shelterPipe, particlePipe, impressionPipe, studioPipe, fabricPipe, crossingPipe;
 static const DFEffectBatch *effectBatch;
 
 static void releaseShadowMaps() {
@@ -1219,14 +1219,16 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass;
-    const char *vn = pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
+    const char *vn = pass == CrossingPass ? "crossingV" :
+                     pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ImpressionPass ? "impressionV" : pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
-    const char *fn = pass == FabricPass ? "garmentF" : pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
+    const char *fn = pass == CrossingPass ? "crossingF" :
+                     pass == FabricPass ? "garmentF" : pass == SkyPass ? "skyF" : pass == MeadowPass ? "sprigF" :
                      pass == ImpressionPass ? "impressionF" : pass == ParticlePass ? "particleF" : pass == StudioPass ? "studioF" :
                      pass == ShelterPass ? "shelterF" : pass == CompositePass ? "compositeF" : depthOnly ? "shadow depth" : fsNameOf(kind);
     id<MTLFunction> vf = [library newFunctionWithName:[NSString stringWithUTF8String:vn]];
@@ -1596,7 +1598,7 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
 }
 
 static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCount,
-                         id<MTLBuffer> ib, size_t io, size_t icount, bool fabric = false) {
+                         id<MTLBuffer> ib, size_t io, size_t icount, PipelinePass pass = SurfacePass) {
     if (!enc)
         startEncoder(NO, NO, YES);
     if (!enc)
@@ -1604,12 +1606,15 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     Prog *p = &gProg[gUseProg];
     bool composite = compositePending && !gCurFbo && kind == K_QUAD && p->u.mode[1] > .5f;
     bool studio = kind==K_QUAD && p->u.mode[3]>.5f;
-    id<MTLRenderPipelineState> ps = fabric ? fabricPipe : composite ? (frameLight.local.z ? shelterPipe : compositePipe) :
+    bool fabric = pass == FabricPass;
+    id<MTLRenderPipelineState> ps = pass == CrossingPass ? crossingPipe : fabric ? fabricPipe : composite ? (frameLight.local.z ? shelterPipe : compositePipe) :
                                        studio ? studioPipe : p->pipes[gBlend != 0];
     if (!ps)
         return;
     metrics.draws++;
     metrics.triangles += (unsigned)(icount ? icount : vertexCount) / 3;
+    if (pass==CrossingPass) metrics.crossingTriangles+=(unsigned)vertexCount/3;
+    if (kind==K_FACES && p->u.mode[3]>0) metrics.crossingFaces+=(unsigned)vertexCount/3;
     if (lightingWorld && frameLight.sun.w > 0 && gDepthTest && gDepthWrite && !gBlend &&
         kind != K_QUAD && kind != K_FACES) {
         casters.push_back({vb,ib,vo,vertexCount,io,icount});
@@ -1751,6 +1756,27 @@ static void drawRange(int kind, uint32_t firstVertex, uint32_t vertexCount, cons
     }
     drawPrepared(kind, vb, vo, vertexCount, ib, io, indexCount);
 }
+void dfMetalPrintCoverage(unsigned level) {
+    if (!gUseProg || gProg[gUseProg].kind!=K_FACES || level>16) {
+        fail("Invalid face coverage");
+        return;
+    }
+    gProg[gUseProg].u.mode[3]=16-level;
+}
+
+void dfMetalDrawCrossing(const void *corners,unsigned count) {
+    if (!count) return;
+    if (!gUseProg || gProg[gUseProg].kind!=K_WORLD || gBlend || count%3) {
+        fail("Crossing must be submitted with opaque world geometry");
+        return;
+    }
+    size_t offset, bytes=(size_t)count*16;
+    id<MTLBuffer> vb=reserveBytes(bytes,&offset);
+    if (!vb) return;
+    memcpy((uint8_t *)vb.contents+offset,corners,bytes);
+    drawPrepared(K_WORLD,vb,offset,count,nil,0,0,CrossingPass);
+}
+
 void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count) {
     if (!count) return;
     if (!gUseProg || gProg[gUseProg].kind!=K_WORLD || gBlend || count%3) {
@@ -1764,7 +1790,7 @@ void dfMetalDrawCloth(const void *corners,const void *pattern,unsigned count) {
     uint8_t *out = (uint8_t *)vb.contents+offset;
     memcpy(out,corners,points);
     memcpy(out+points,pattern,coords);
-    drawPrepared(K_WORLD,vb,offset,count,nil,0,0,true);
+    drawPrepared(K_WORLD,vb,offset,count,nil,0,0,FabricPass);
 }
 
 void glDrawArrays(GLenum mode, GLint first, GLsizei count) {
@@ -1917,11 +1943,12 @@ int dfGLInit(void) {
     particlePipe = makePipeline(K_QUAD, 1, ParticlePass);
     impressionPipe = makePipeline(K_QUAD,1,ImpressionPass);
     studioPipe = makePipeline(K_QUAD,0,StudioPass);
+    crossingPipe = makePipeline(K_WORLD,0,CrossingPass);
     fabricPipe = makePipeline(K_WORLD,0,FabricPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
-    if (!shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !meadowPipe ||
+    if (!shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !crossingPipe || !meadowPipe ||
         !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
@@ -1986,6 +2013,7 @@ void dfGLShutdown(void) {
     [particlePipe release]; particlePipe = nil;
     [impressionPipe release]; impressionPipe = nil;
     [studioPipe release]; studioPipe = nil;
+    [crossingPipe release]; crossingPipe = nil;
     [fabricPipe release]; fabricPipe = nil;
     [skyPipe release]; skyPipe = nil;
     [meadowPipe release]; meadowPipe = nil;

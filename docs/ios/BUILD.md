@@ -137,10 +137,13 @@ The arguments are route, unique marker, ticks before, ticks starting
 at the marker and frames per game second. The game runs at 60 ticks
 per second. Each directory in `build/motion` contains a silent MP4,
 a measurement CSV, hashes of the original BGRA frames and a replay log.
-The comparison suite pairs a cold road arrival with six continuous
+The comparison suite pairs a cold road arrival with seven continuous
 clips covering a walk, rain, a parry, the approach to the hearth,
-a run through wet Brindlewick and the walk to Yara's skates. The last
-two comparisons require both ground marks and foot particles. The host normally renders 30 preceding ticks where available to
+a run through wet Brindlewick, the walk to Yara's skates and a turn
+between Izzy and the snowman. The wet and icy walks require both
+ground marks and foot particles. The last comparison uses `--crossing`
+to require ordered coverage on both meshes and portrait ink.
+The host normally renders 30 preceding ticks where available to
 let streamed cells settle. Set `REVIEW_WARMUP=0` to inspect a cold jump, or
 `REVIEW_LOSSLESS=1` to encode RGB losslessly for image analysis.
 The script checks decoded length and requires the whole journey to finish.

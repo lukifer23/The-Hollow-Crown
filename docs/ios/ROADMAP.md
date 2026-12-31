@@ -25,6 +25,8 @@ Keep all code, validation and release notes on `ios/duo`.
    clock and weather for indoor lighting. Keep the road, parry, rainy
    camera turn and approach to the hearth in the motion comparison.
    Keep the wet and snowy walks to test boot contact and plant movement.
+   The pass between Izzy and the snowman also checks camera travel and
+   fading objects in the foreground. Review other crowded areas at speed.
    Pause, settings, notice boards and charts now adapt to the safe width.
    The higher-density chart and fitting room use compressed Metal textures.
    Character creation and the five book tabs have 44-point touch checks.
