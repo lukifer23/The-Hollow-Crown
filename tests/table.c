@@ -1212,7 +1212,7 @@ static void greenChecks(void) {
             stand(home);
             GuidePath trail = {0};
             previewTrail(&t, &trail, end[length][1 - back]);
-            assert(trail.found && trail.tableOut && trail.count);
+            assert(trail.found && trail.mindful && trail.count);
             for (int b = 0; b < trail.count; ++b) {
                 Point next = trail.bends[b];
                 int n = 1 + (int)(dist(next.x - at.x, next.z - at.z) * 10);

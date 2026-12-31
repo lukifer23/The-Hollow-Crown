@@ -363,6 +363,7 @@ void outlying4(void);
 void outlying5(void);
 void outlying6(void);
 void outlying7(void);
+void detourChecks(void);
 static void letterChecks(void) {
     postChecks(false);
 }
@@ -524,6 +525,7 @@ static void (*const checks[])(void) = {
     voiceChecks,
     oneLampChecks,
     rivalChecks,
+    detourChecks,
 };
 enum { PARTS = 8 };
 static void runCheck(int n) {

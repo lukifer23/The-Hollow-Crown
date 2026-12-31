@@ -1737,7 +1737,7 @@ typedef struct {
     // A transient display hint, never used to move the player or recorded in saves.
     Point bends[128], start, goal, checked;
     int count, next, area, site, pin, planned, explored;
-    bool riding, found, byRoad, tableOut;
+    bool riding, found, byRoad, mindful; // Mindful goes round what's been built or moved
 } GuidePath;
 enum {
     ATLAS_CLOSED,

@@ -1,7 +1,7 @@
 # Adding a journey relinks the three test drivers without invalidating
 # every object built with the compiler settings in tools/compile.mk.
 CHECKS := src/platform/replay.c tests/adventure.c tests/itinerary.c tests/region.c tests/return.c \
-    tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c \
+    tests/movement.c tests/journal.c tests/continuity.c tests/reach.c tests/signposts.c tests/detours.c \
     tests/pilot.c tests/village.c tests/market.c tests/hush.c tests/friends.c tests/hunt.c \
     tests/fencing.c tests/feel.c tests/archery.c tests/recital.c tests/roads.c tests/ride.c \
     tests/wild.c tests/fieldbook.c tests/listener.c tests/river.c tests/snow.c tests/spar.c \

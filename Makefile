@@ -266,6 +266,9 @@ build/battered: $(call debugobj,$(CORE) tests/battered.c)
 	$(CC) $(SAN) $^ -lm -o $@
 build/nosy: $(call native,$(CORE) tests/mash.c)
 	$(CC) $(OPT) $^ -lm -o $@
+build/lives: $(call native,$(CORE) tests/lives.c)
+	$(CC) $(OPT) $^ -lm -o $@
+build/native/tests/lives.o: tests/mash.c
 build/failures: $(call native,$(CORE) tests/failures.c)
 	$(CC) $(OPT) $^ -lm -Wl,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=fstatvfs -o $@
 scribe_wraps := -Wl,--wrap=writeCopy,--wrap=write,--wrap=fsync,--wrap=renameat,--wrap=openat
