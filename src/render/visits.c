@@ -548,6 +548,38 @@ static void newtRoom(void) {
         for (int i = 0; i <= k; i++)
             facing(&north, -x - .1f * k + .2f * i, 2.08f, .07f, .06f, .14f, LINEN);
     }
+    // Somebody's great grandmother, along the wall, keeping an eye on them
+    const Color skin = 0x4f9a86, belly = 0xffa65a;
+    V was = upon(&north, 4.9f, 2.95f, .1f);
+    for (int i = 1; i <= 14; i++) {
+        const float t = i / 14.f, r = .05f + .21f * sinf(fminf(t * 1.25f, 1.15f) * PI / 2);
+        V to = upon(&north, 4.9f - 6.6f * t, 3 + .24f * sinf(t * 9), .1f);
+        limb(was, to, i > 1 ? .05f + .21f * sinf(fminf((t - 1 / 14.f) * 1.25f, 1.15f) * PI / 2) : .03f, r, 9, skin);
+        if (i > 3 && i % 2)
+            ball((V){to.x, to.y + r * .5f, to.z - r * .8f}, .06f, belly); // Spots
+        if (i == 6 || i == 12)
+            for (int k = -1; k <= 1; k += 2) {
+                V knee = upon(&north, 4.9f - 6.6f * t + .16f * k, to.y - .4f, .16f), foot = upon(&north, 4.9f - 6.6f * t + .3f * k, to.y - .5f, .16f);
+                limb(to, knee, .1f, .06f, 6, skin);
+                for (int j = -1; j <= 1; j++)
+                    limb(knee, (V){foot.x, foot.y + .07f * j, foot.z}, .035f, .02f, 4, skin);
+            }
+        was = to;
+    }
+    V head = upon(&north, -2.05f, was.y + .05f, .14f);
+    limb(was, head, .25f, .3f, 9, skin);
+    ball(head, .33f, skin);
+    for (int k = 0; k < 2; k++) // Nearly asleep
+        limb((V){head.x - .16f + .2f * k, head.y + .06f, head.z - .3f}, (V){head.x - .04f + .2f * k, head.y + .06f, head.z - .31f}, .018f, .018f, 4, INKY);
+    limb((V){head.x + .02f, head.y + .24f, head.z}, (V){head.x + .3f, head.y + .62f, head.z - .02f}, .27f, .05f, 9, 0x8f7fc0);
+    ball((V){head.x + .33f, head.y + .62f, head.z - .02f}, .09f, LINEN);
+    ledge(&north, -4.2f, 1.75f, .85f, OAK); // Warm milk, in order of who shouts
+    for (int i = 0; i < 5; i++) {
+        V m = upon(&north, -4.85f + .32f * i, 1.8f, .17f);
+        taper(m.x, m.y, m.z, .085f, .085f, .22f, 8, LINEN);
+        taper(m.x, m.y + .22f, m.z, .085f, .04f, .06f, 8, 0xe8dcc0);
+        taper(m.x, m.y + .28f, m.z, .04f, .02f, .07f, 6, gay[i]);
+    }
     // The basket
     taper(-4.6f, 0, -2.6f, .45f, .58f, .42f, 13, 0xd9b67a);
     taper(-4.6f, .16f, -2.6f, .53f, .555f, .07f, 13, 0xb8905a);
@@ -781,6 +813,36 @@ static void paintRoom(void) {
     oval(&east, -3.6f, 2.15f, .105f, .26f, .26f, 0x4f7fd0); // The sun. People weren't sure.
     for (int i = 0; i < 8; i++)
         limb(upon(&east, -3.6f + .32f * sinf(i * PI / 4), 2.15f + .32f * cosf(i * PI / 4), .11f), upon(&east, -3.6f + .42f * sinf(i * PI / 4), 2.15f + .42f * cosf(i * PI / 4), .11f), .018f, .01f, 4, 0x4f7fd0);
+    // One pear, four times. Drawn, blocked in, finished, and then it was lunch
+    Face north = inside(NORTH_WALL, W, D);
+    for (int i = 0; i < 4; i++) {
+        const float u = -2 - 1.1f * i;
+        framed(&north, u, 1.85f, .44f, .72f, i == 2 ? BRASSY : OAK, i ? dusk[i - 1] : 0xf6ecd2);
+        if (i == 0) {
+            for (int k = 0; k < 9; k++) {
+                const float a = k * 2 * PI / 9, b = a + 2 * PI / 9;
+#define SKETCH(a) upon(&north, u + (.13f + .05f * (cosf(a) < 0)) * sinf(a), 2.2f + .2f * cosf(a), .11f)
+                limb(SKETCH(a), SKETCH(b), .012f, .012f, 3, 0x4a5488);
+#undef SKETCH
+            }
+        } else if (i < 3) {
+            if (i == 2)
+                facing(&north, u, 1.94f, .1f, .43f, .16f, shade(dusk[1], .7f));
+            pear(&north, u, 2.06f, .15f, .7f, i == 1 ? 0xa8b84a : 0xd8dc68);
+        } else {
+            facing(&north, u, 1.94f, .1f, .43f, .16f, shade(dusk[2], .7f));
+            limb(upon(&north, u, 2.06f, .11f), upon(&north, u, 2.2f, .11f), .1f, .035f, 7, 0xf0e8b8);
+            limb(upon(&north, u, 2.2f, .11f), upon(&north, u, 2.34f, .11f), .035f, .075f, 7, 0xf0e8b8);
+            limb(upon(&north, u, 2.34f, .11f), upon(&north, u + .05f, 2.45f, .11f), .014f, .01f, 4, OAKDARK);
+        }
+    }
+    for (int i = 0; i < 4; i++) { // Facing the wall. Dab says they know what they did
+        const float u = -1.15f - .1f * i, z = .1f + .1f * i, high = 1.15f - .14f * i;
+        quad(upon(&north, u - .42f, .01f, z + .22f), upon(&north, u + .42f, .01f, z + .22f), upon(&north, u + .42f, high, z), upon(&north, u - .42f, high, z), shade(0xe6d9b8, 1 - .05f * i));
+        for (int k = -1; k <= 1; k += 2)
+            limb(upon(&north, u + .4f * k, .02f, z + .24f), upon(&north, u + .4f * k, high, z + .02f), .025f, .025f, 4, HONEYPINE);
+        limb(upon(&north, u - .4f, high, z + .02f), upon(&north, u + .4f, high, z + .02f), .025f, .025f, 4, HONEYPINE);
+    }
     box3(3.4f, 0, 4.3f, 1.05f, .8f, .42f, OAK); // The pears themselves
     box3(3.4f, .8f, 4.3f, 1.1f, .06f, .48f, HONEYPINE);
     bowl(3.4f, .86f, 4.25f, .42f, 0x59b6a6, 0x3f8f8c);

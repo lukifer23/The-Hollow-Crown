@@ -801,6 +801,15 @@ static void boatRoom(void) {
         box3(-2.2f, .02f, .7f + .46f * i, 1.25f, .035f, .13f, i % 2 ? PLANKDIM : PLANKY);
     for (int k = -1; k <= 1; k += 2)
         box3(-2.2f + 1.2f * k, .02f, 2.5f, .07f, .09f, 2.2f, OAKDARK);
+    // The last one, on the rack. It's sold. They keep forgetting to come for it
+    rowBoat((V){-2.75f, 1.95f, 4.2f}, PI / 2, 0, 0x59b6a6, true);
+    for (int k = -1; k <= 1; k += 2) {
+        const float x = -2.75f + .95f * k;
+        box3(x, 1.2f, 4.93f, .07f, 1.15f, .05f, OAKDARK);
+        limb((V){x, 1.9f, 4.95f}, (V){x, 1.93f, 3.75f}, .055f, .05f, 6, OAK);
+        limb((V){x, 1.25f, 4.92f}, (V){x, 1.88f, 4.1f}, .04f, .04f, 5, OAKDARK);
+        limb((V){x, 1.93f, 3.78f}, (V){x, 2.2f, 3.7f}, .045f, .04f, 5, OAK);
+    }
     ledge(&east, 1.7f, 1.05f, 1.5f, OAK);
     for (int k = 0; k < HULL_COLORS; k++) { // Eight pots of paint
         V m = upon(&east, .46f + .355f * k, 1.1f, .17f);
