@@ -665,3 +665,11 @@ in the Low Crypt and beneath the workbench in the Boat House.
 |---|---|
 | [![Low Crypt before](metal-lamps-low-crypt-before.jpg)](metal-lamps-low-crypt-before.jpg) | [![Low Crypt after](metal-lamps-low-crypt-after.jpg)](metal-lamps-low-crypt-after.jpg) |
 | [![Boat House before](metal-lamps-boat-house-before.jpg)](metal-lamps-boat-house-before.jpg) | [![Boat House after](metal-lamps-boat-house-after.jpg)](metal-lamps-boat-house-after.jpg) |
+
+## Touch feedback
+
+The Duo Release simulator captured the [haptics switch](sim-duo-touch-feedback-off.jpg)
+after turning it off. The [paired grips](#switching-sides) and
+[doorway views](#leaving-hillside) now show the direct weapon tray
+and new tree detail. See [the gesture tests](../VALIDATION.md#haptics-cover-and-preserved-saves)
+for timing.

@@ -1668,3 +1668,27 @@ views matched exactly. For the Ultra stability run use a fresh
 directory, `REVIEW_QUALITY=3 REVIEW_STABILITY=1` and `--quality 3`
 without the baseline arguments. The [lamp comparisons](gallery/README.md#shadows-from-room-lights)
 show the Low Crypt and Boat House at the same tick.
+
+## Haptics, cover and preserved saves
+
+Release on the Duo simulator passed all 18 journeys after the tree
+update. The Cradle Hall check covered 1,248 playable frames with two
+1024² maps. The keeper appeared in 390 of them. The audio check found
+seven resumed sessions across 23 traces.
+
+With the lamp shadows and haptics enabled, the cover then passed the
+maul, Guard skills, switched sides, layout and cottage weapon tests.
+The two stick tests walked at 4.40 m/s and sprinted at 7.30 m/s.
+Both canceled the charged arrow into a roll in 16.7 ms. The original
+grip also guarded while moving for 0.83 seconds. The new
+`tools/ios/feedback_report.py` checked all seven launches by journey.
+Each grip requested two full draw taps, one cancel tick and one sprint
+tick. Great Toll requested one tap, inside its timing window. Skill
+and Gear slides generated selection ticks. The Haptics switch stayed
+off through a cold launch and requested one tick when re-enabled.
+
+At 21:56 UTC on December 31, the signed build with these changes
+launched on the physical cover with Scout selected. All four save
+files matched the backup from just before the in-place update. Test
+the strength and timing by hand. A request in the trace cannot prove
+that the system delivered it.

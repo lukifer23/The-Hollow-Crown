@@ -31,6 +31,17 @@ size and safe area keeps its own arrangement on this device. Finish edits
 before rotating or folding. Starting another journey leaves these preferences
 in place.
 
+### Haptics
+
+In **Pause → Touch controls**, tap **Haptics on** to silence the
+cues, or **Haptics off** to restore them. The choice applies to the
+layout editor and to every traveler and grip on this device. On
+phones that support haptics, a light tick marks the stick's sprint
+threshold, a highlighted skill or weapon during a slide, or the point
+where releasing Draw would put the arrow away. A stronger tap marks
+full draw or the opening of the Bell maul's timing window. Watch the
+rings for the same timing with haptics off.
+
 ## Travel
 
 The table describes the default left stick. Switching sides reverses

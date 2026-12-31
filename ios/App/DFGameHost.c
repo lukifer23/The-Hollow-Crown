@@ -25,6 +25,8 @@ static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
 // Measure from delivery of the oldest UIKit contact since the last
 // simulation tick. At 120 Hz one display callback may draw without a tick.
 static double touchReceived;
+static unsigned touchCues;
+void dfHostNoteCue(enum DFTouchCue cue) { if (profile) touchCues|=cue; }
 void dfHostNoteTouch(bool active) {
     if (!active) touchReceived=0;
     else if (profile && !touchReceived) touchReceived=nowMs();
@@ -34,6 +36,7 @@ int dfHostProfile(const char *path) {
     profile = path ? fopen(path, "w") : NULL;
     dfMetalResetProfile(profile!=NULL);
     touchReceived=0;
+    touchCues=0;
     dfAudioProfile(profile!=NULL);
     samples = 0;
     if (!profile) return 0;
@@ -46,7 +49,7 @@ int dfHostProfile(const char *path) {
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
           "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
-          "metal_link,budget_ms,touch_to_step_ms\n",profile);
+          "metal_link,budget_ms,touch_to_step_ms,touch_cues\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -194,6 +197,9 @@ DFPlayState dfHostPlayState(void) {
             active=age+1<NOTE_OPEN ? (DFActionMeter){DFCharge,(age+1)/(float)NOTE_OPEN} :
                     (DFActionMeter){DFTimingWindow,(NOTE_CLOSE-age)/(float)(NOTE_CLOSE-NOTE_OPEN+1)};
         }
+        if (key==DFDraw && active.signal==DFCharged) s.chargeCue=DFBowReady;
+        if (a->form==GREAT_TOLL && !a->released && age+1>=NOTE_OPEN && age<NOTE_CLOSE)
+            s.chargeCue=DFMaulReady;
         if (key!=DFDraw && g.attackId==g.p.weapon && !(strikeControl&(SHOT|R))) key=DFAttack;
         m[key]=active;
     }
@@ -316,12 +322,18 @@ int dfHostTap(double x, double y) {
     int hit = dfNavHit(x, y);
     if (hit < 0) return 0;
     if (appleDisplay.regions[hit].target==TOUCH_ADJUST) {
-        wantsLayout=g.page==PAD_CHECK;
-        return wantsLayout;
+        if (g.page!=PAD_CHECK) return 0;
+        if (appleDisplay.regions[hit].value==TOUCH_FEEDBACK)
+            dfHostSetFeedback(!dfHostFeedback());
+        else
+            wantsLayout=true;
+        return 1;
     }
     dfNavQueue(hit, x, y);
     return 1;
 }
+bool dfHostFeedback(void) { return !appleDisplay.quietFeedback; }
+void dfHostSetFeedback(bool on) { appleDisplay.quietFeedback=!on; }
 bool dfHostTakeLayoutRequest(void) {
     bool show=wantsLayout && ready && !paused && g.page==PAD_CHECK;
     wantsLayout=false;
@@ -676,7 +688,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         int opponent=g.page==PLAY ? frameOpponent(&g) : -1;
         const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -695,7 +707,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 g.p.hp, g.attack ? g.fight.action.form : -1, g.attack, opponent,
                 target ? target->hp : 0, target ? target->wind : 0,
                 target ? dist(target->x-g.p.x,target->z-g.p.z) : 0,
-                m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep);
+                m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep, touchCues);
+        touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

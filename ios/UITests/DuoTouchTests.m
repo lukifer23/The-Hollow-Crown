@@ -237,7 +237,8 @@
     [gear pressForDuration:.18 thenDragToCoordinate:end withVelocity:310 thenHoldForDuration:.13];
     [self expectWeapon:@"Bell maul"];
     [self capture:@"Maul at the river"];
-    [self tap:@"Attack"];
+    // Raise the earned maul through its first timing cue.
+    [[self button:@"Attack"] pressForDuration:.36];
     [self tap:@"A rock that says COLD"];
     [self button:@"OK"];
     XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
@@ -632,7 +633,15 @@
 }
 - (void)testThumbLayout {
     [self tap:@"Continue"];
-    [self openLayout];
+    [self tap:@"Pause"];
+    [self tap:@"Touch controls"];
+    // An interrupted run may have left this test device quiet.
+    if (![self.game.buttons[@"crown.Haptics off"] waitForExistenceWithTimeout:.35])
+        [self tap:@"Haptics on"];
+    [self button:@"Haptics off"];
+    [self capture:@"Touch feedback off"];
+    [self tap:@"Arrange controls"];
+    [self button:@"Adjust Stick"];
     [self tap:@"Reset"];
     [self capture:@"Arrange controls"];
     CGRect jump=[self button:@"Adjust Jump"].frame, roll=[self button:@"Adjust Dodge"].frame;
@@ -669,7 +678,12 @@
     [self.game launch];
     [self tap:@"Continue"];
     [self assertPlace:@"Jump" at:roll];
-    [self openLayout];
+    [self tap:@"Pause"];
+    [self tap:@"Touch controls"];
+    [self tap:@"Haptics off"];
+    [self button:@"Haptics on"];
+    [self tap:@"Arrange controls"];
+    [self button:@"Adjust Stick"];
     [self assertPlace:@"Adjust Stick" at:stick];
     XCTAssertEqualObjects([self button:@"Visibility"].value,@"80%");
     XCTAssertEqualObjects([self button:@"Button names"].value,@"Hidden");

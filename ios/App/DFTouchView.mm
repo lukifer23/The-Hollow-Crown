@@ -80,6 +80,10 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     DFControlEditor *_editor;
     CGPoint _rest;
     BOOL _expanded, _usingPad, _waitForRest, _iconsOnly;
+    BOOL _feedbackLoaded, _feedbackOn;
+    UISelectionFeedbackGenerator *_selection;
+    UIImpactFeedbackGenerator *_readyCue;
+    CFTimeInterval _lastSelection;
     unsigned _lastButtons;
     __weak GCController *_controller;
     __weak DFContact *_guardFinger;
@@ -324,7 +328,52 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification,_editor);
 }
 
+// This switch belongs to the device. The player can change grip, fold
+// the display or change travelers without losing it. Simulator journeys
+// already use separate settings domains for their layout checks.
+static NSString *feedbackKey(void) {
+#if TARGET_OS_SIMULATOR
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"])
+        return [@"UITestQuietFeedback." stringByAppendingString:NSProcessInfo.processInfo.environment[@"DF_UI_CASE"] ?: @""];
+#endif
+    return @"Touch.QuietFeedback";
+}
+
+- (void)selectionCue:(DFTouchCue)cue {
+    if (!_selection || _usingPad) return;
+    CFTimeInterval now=CACurrentMediaTime();
+    if (now-_lastSelection<.075) return;
+    _lastSelection=now;
+    [_selection selectionChanged];
+    dfHostNoteCue(cue);
+}
+
+- (void)refreshFeedback {
+    if (!_feedbackLoaded) {
+        if (!dfHostReady()) return;
+        _feedbackOn=![NSUserDefaults.standardUserDefaults boolForKey:feedbackKey()];
+        dfHostSetFeedback(_feedbackOn);
+    } else {
+        if (_feedbackOn==dfHostFeedback()) return;
+        _feedbackOn=dfHostFeedback();
+        [NSUserDefaults.standardUserDefaults setBool:!_feedbackOn forKey:feedbackKey()];
+    }
+    if (!_feedbackOn) {
+        _selection=nil;
+        _readyCue=nil;
+    } else if (@available(iOS 17.5,*)) {
+        _selection=[UISelectionFeedbackGenerator feedbackGeneratorForView:self];
+        _readyCue=[UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleMedium forView:self];
+    } else {
+        _selection=[UISelectionFeedbackGenerator new];
+        _readyCue=[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+    }
+    if (_feedbackLoaded && _feedbackOn) [self selectionCue:DFEnableCue];
+    _feedbackLoaded=YES;
+}
+
 - (void)refreshControls {
+    [self refreshFeedback];
     _checkRows = YES;
     DFTouchLayout now = dfHostLayout();
     if (_editor) {
@@ -357,6 +406,19 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
+    if (_readyCue && !changed && !_usingPad && state.chargeCue && state.chargeCue!=_state.chargeCue) {
+        // An attack in the save or an interrupted touch must never buzz.
+        for (DFContact *c in _contacts.objectEnumerator) {
+            BOOL bow=state.chargeCue==DFBowReady && c.action==DF_DRAW_CHORD && !c.bowDrop;
+            BOOL maul=state.chargeCue==DFMaulReady && c.action==DF_BIT_X;
+            if (bow || maul) {
+                [_readyCue impactOccurred];
+                dfHostNoteCue(bow ? DFDrawCue : DFTollCue);
+                _lastSelection=CACurrentMediaTime();
+                break;
+            }
+        }
+    }
     BOOL skillsChanged=memcmp(_state.skill,state.skill,sizeof state.skill)!=0;
     BOOL bowChanged=state.bowDrop!=_state.bowDrop;
     if (skillsChanged) _elements=nil;
@@ -486,8 +548,11 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 - (void)updateStick:(DFContact *)c {
     CGPoint d = CGPointMake((c.last.x-c.origin.x)/_radius,(c.last.y-c.origin.y)/_radius);
     CGFloat span=hypot(d.x,d.y);
+    BOOL running=c.sprinting;
     c.sprinting=c.action==Move && _layout.screen==DFPlay && _state.stickRun &&
         dfControlSprint(span*_radius,_radius,c.sprinting);
+    if (!running && c.sprinting && !_guardFinger && _state.meter[DFRun].signal!=DFBlocked)
+        [self selectionCue:DFStickCue];
     CGFloat m=MAX(1.,span);
     d.x /= m; d.y /= m;
     dfTouchSetMove((float)d.x,(float)-d.y);
@@ -670,6 +735,10 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
                 [self updateStick:c];
             }
         }
+        if (c.action==DF_DRAW_CHORD || (c.action==DF_BIT_X && _state.tool==DFMaulTool))
+            [_readyCue prepare];
+        if (c.action==GearChoice || c.action==DF_BIT_L || (c.action==Move && _state.stickRun))
+            [_selection prepare];
         [_contacts setObject:c forKey:touch];
     }
     [self updateButtons];
@@ -695,6 +764,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         int slot=dfControlHit(&_plan,p.x,p.y);
         int choice=_expanded && dfControlWeapon(slot) ? slot : -1;
         if (choice!=c.hit) {
+            if (choice>=0) [self selectionCue:DFGearCue];
             c.hit=choice;
             [self updateButtons];
         }
@@ -714,7 +784,10 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             if (c==_guardFinger && ([self offerGuardSkills:c] || c.choosing)) {
                 DFGuardAim previous=c.guardAim;
                 c.guardAim=dfGuardAim(&_plan,&_state,previous,p.x,p.y);
-                if (previous.skill!=c.guardAim.skill) [self updateButtons];
+                if (previous.skill!=c.guardAim.skill) {
+                    if (c.guardAim.skill) [self selectionCue:DFSkillCue];
+                    [self updateButtons];
+                }
                 return;
             }
             if (!c.steering && distance>=8) {
@@ -728,6 +801,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             if (c.action==DF_DRAW_CHORD) {
                 int drop=dfBowTarget(&_plan,&_state,c.bowDrop,p.x,p.y);
                 if (drop!=c.bowDrop) {
+                    if (drop) [self selectionCue:DFLowerCue];
                     c.bowDrop=drop;
                     [self updateButtons];
                 }

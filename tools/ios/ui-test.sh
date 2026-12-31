@@ -91,6 +91,7 @@ container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
 traces=$(mktemp -d "$IOS_ROOT/build/ios-frames.XXXXXX")
 find "$container/Library/Application Support/Dawnforge/UI-Tests" -maxdepth 2 -type f -name 'trace-*.csv' -exec cp '{}' "$traces/" \;
 echo "Frame traces in $traces"
+python3 tools/ios/feedback_report.py "$traces"
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testCradleHall"* ]]; then
     python3 tools/ios/vault_report.py "$traces"
 fi

@@ -639,8 +639,20 @@ static void navigation(void) {
     activate(B);
     assert(g->page == PAUSE);
     chooseRow(TOUCH_ROW,5,A);
-    assert(g->page == PAD_CHECK);
+    assert(g->page == PAD_CHECK && dfHostFeedback());
+    checkPanel("touch-feedback");
     saveFrame("controls");
+    for (int i=0;i<2;i++) {
+        int at=0;
+        while (at<appleDisplay.count && strcmp(appleDisplay.regions[at].name,i ? "Haptics off" : "Haptics on"))
+            ++at;
+        assert(at<appleDisplay.count);
+        TouchRegion r=appleDisplay.regions[at];
+        assert(r.target==TOUCH_ADJUST && r.value==TOUCH_FEEDBACK);
+        tap(r.x+r.w/2,r.y+r.h/2);
+        assert(!dfHostTakeLayoutRequest() && dfHostFeedback()==(i!=0) && g->page==PAD_CHECK);
+    }
+    puts("PASS haptics switch stays in Touch controls and never opens the layout editor");
     activate(B);
     chooseRow(TOUCH_ROW,2,A);
     assert(g->page == HELP);
@@ -1753,6 +1765,7 @@ static void bowAndShield(void) {
         s=dfHostPlayState();
         DFActionMeter m=s.meter[DFDraw];
         assert(m.signal==DFCharge || m.signal==DFCharged);
+        assert(s.chargeCue==(m.signal==DFCharged ? DFBowReady : DFNoChargeCue));
         assert(m.progress>=last && m.progress<=1);
         last=m.progress;
         if (m.signal==DFCharged) {
@@ -1763,7 +1776,7 @@ static void bowAndShield(void) {
     assert(charged>=5 && fabsf(sinf(g->p.yaw-yawAtStart))>.04f);
     dfTouchSetHeld(0);
     draw();
-    assert(!drawing(g) && dfHostPlayState().meter[DFDraw].signal==DFTimingWindow);
+    assert(!drawing(g) && !dfHostPlayState().chargeCue && dfHostPlayState().meter[DFDraw].signal==DFTimingWindow);
     int shots=0;
     for (int i=0;i<PROJECTILES;++i) {
         const Missile *b=g->fight.shots+i;

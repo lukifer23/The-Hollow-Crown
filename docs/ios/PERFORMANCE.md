@@ -667,3 +667,14 @@ used 4,392 warmed draws and took 1.985 ms median and 2.965 ms p95.
 Peak Metal allocation increased from 131.8 to 132.0 MiB. Ultra used
 2.617 ms median, 4.111 ms p95 and 143.6 MiB. The Mac also ran simulator
 journeys. Long physical sessions in these rooms remain to be measured.
+
+### Haptic requests in the frame trace
+
+`touch_cues` records the UIKit requests since the previous frame as
+a bit mask. The bits are 1 for stick sprint, 2 for a Guard skill,
+4 for a weapon, 8 for lowering the bow, 16 for draw strength, 32 for
+the Bell maul and 64 for switching haptics back on. Menu preferences
+start enabled. A selection tick suppresses other selection ticks for
+75 ms. The stronger draw and maul cues follow the simulation's rising
+edge while that control is down. Simulator traces verify requests.
+The phone and its system settings determine the physical response.

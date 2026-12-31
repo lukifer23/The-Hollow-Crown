@@ -2,6 +2,7 @@
 // Hit regions are emitted alongside the art that owns their coordinates.
 // Values are menu identities, never pointers into a transient draw list.
 void drawText(int x, int y, int size, Color color, const char *text, int maxWidth);
+enum TouchAdjustment { TOUCH_PLACE_BUTTONS, TOUCH_FEEDBACK };
 enum TouchTarget {
     TOUCH_ACTION, TOUCH_ROW, TOUCH_LETTER, TOUCH_TAB, TOUCH_FILTER, TOUCH_NOTICE, TOUCH_JOB,
     TOUCH_IDEA, TOUCH_IDEA_TAB, TOUCH_HOLD, TOUCH_MARK, TOUCH_FLAG, TOUCH_STOP, TOUCH_FAR,
@@ -94,7 +95,7 @@ typedef struct {
     struct { float night, fire, loop, flap, takeoff, burst; } air;
     struct { float age, recovery, flash; } ride;
     int qualityCap, quality;
-    bool touch;
+    bool touch, quietFeedback;
     struct { int first, rows, count, pitch; bool valid; } list;
     struct { float left, top, scale; int right; } atlas;
 } AppleDisplay;

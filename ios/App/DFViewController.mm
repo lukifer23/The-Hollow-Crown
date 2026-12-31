@@ -118,7 +118,7 @@
         NSString *capture = [NSTemporaryDirectory() stringByAppendingPathComponent:@"Dawnforge-frames.csv"];
 #if TARGET_OS_SIMULATOR
         if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"]) {
-            NSString *record = [NSString stringWithFormat:@"trace-%@.csv",NSUUID.UUID.UUIDString];
+            NSString *record = [NSString stringWithFormat:@"trace-%@-%@.csv",support.lastPathComponent,NSUUID.UUID.UUIDString];
             capture = [support stringByAppendingPathComponent:record];
         }
 #endif

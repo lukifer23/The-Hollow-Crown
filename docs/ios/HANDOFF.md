@@ -112,11 +112,14 @@ See [matched views](gallery/README.md#timber-stone-and-the-orchard).
 
 ## Evidence and next work
 
-The December 31 signed Release installed at 21:18 UTC includes the
+The December 31 signed Release launched at 21:56 UTC includes the
 two-thumb sprint and camera grip, adaptive combat arc, Guard skills,
 Draw to Dodge, animated hair and eyelids, enclosed-room lighting,
-polished floors, raised landings, window dust and direct weapon choices.
-Scout was selected on launch.
+polished floors, raised landings, window dust, updated tree branches,
+direct weapon choices and shadows behind room fittings. Scout was
+selected on launch. Try the new [haptics](CONTROLS.md#haptics)
+while extending the stick and holding Draw. Switch them off in Pause
+→ Touch controls and repeat. Only a physical phone can confirm the feel.
 All four banks matched a fresh backup on readback after the update.
 The optional frame trace now measures the layer request, streaming
 buffer waits and first UIKit touch delivery to the next game step.

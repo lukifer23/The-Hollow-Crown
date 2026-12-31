@@ -29,6 +29,9 @@ Keep all code, validation and release notes on `ios/duo`.
    on the physical cover. Draw aims on drag and fires on lift.
    Dragging it onto Dodge lets one thumb cancel a shot while the other
    thumb steers. Test both tired and rested releases in a crowded fight.
+   Check that the haptic cue when the stick enters sprint is distinct
+   from a fully held arrow. Try the maul at both refresh rates. Confirm
+   that turning Haptics off also silences the layout editor.
    Gear supports direct weapon taps and slide selection. Check the reach
    from Gear to Staff on both grips and verify the fourth weapon stays
    hidden until earned. The river test now opens a rock with the maul.

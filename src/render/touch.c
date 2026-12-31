@@ -651,7 +651,7 @@ static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
             {TOUCH_MOVE_RIGHT ? "Drag on the left" : "Drag on the right", "Turn and look around."},
             {"Action", "Talk or use the nearest object."}, {"Run", "Move faster while walking."},
             {"Jump", p->secondFire ? "Hold to glide." : "Leap over obstacles."},
-            {"Gear", "Face ahead or use an item."}, {"Book", "Open your journal."},
+            {"Gear", p->weapon ? "Pick a weapon, Face or Item." : "Face ahead or use an item."}, {"Book", "Open your journal."},
             {"Pause", "Save, change settings or rest."}}};
     case NOTE_ROUTE:
         return (FieldLeaf){"Pick up a trail", {
@@ -740,8 +740,10 @@ void touchHelp(const Game *g) {
     }
     int height=appleDisplay.minTap>55 ? appleDisplay.minTap : 55;
     if (intro) {
-        touchChoiceButton(38,458-height,337,height,"Arrange controls",TOUCH_ADJUST,0,0);
-        touchButton(387,458-height,215,height,"Back",B);
+        touchChoiceButton(38,458-height,235,height,"Arrange controls",TOUCH_ADJUST,TOUCH_PLACE_BUTTONS,0);
+        touchChoiceButton(283,458-height,179,height,appleDisplay.quietFeedback ? "Haptics off" : "Haptics on",
+                          TOUCH_ADJUST,TOUCH_FEEDBACK,0);
+        touchButton(472,458-height,130,height,"Back",B);
     } else {
         touchButton(38,458-height,174,height,"Previous",L);
         touchButton(227,458-height,184,height,"Back",B);

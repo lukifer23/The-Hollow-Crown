@@ -15,6 +15,12 @@ void dfHostStop(void);
 // offline frame runs). dt is seconds since the previous presentation.
 void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs);
 void dfHostNoteTouch(bool active);
+// Requests made to UIKit since the previous frame, for profile runs.
+enum DFTouchCue {
+    DFStickCue=1, DFSkillCue=2, DFGearCue=4, DFLowerCue=8,
+    DFDrawCue=16, DFTollCue=32, DFEnableCue=64
+};
+void dfHostNoteCue(enum DFTouchCue cue);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
 // pending input; resume resets timing so no backlog is simulated.
 int dfHostStartAudio(void);
@@ -58,6 +64,7 @@ enum DFControl {
 };
 typedef struct { double x, y, size; } DFControlFrame;
 enum DFHandTool { DFNoTool, DFBladeTool, DFBowTool, DFStaffTool, DFMaulTool };
+enum DFChargeCue { DFNoChargeCue, DFBowReady, DFMaulReady };
 enum DFSignal { DFUnlit, DFCharge, DFCharged, DFTimingWindow, DFRecover, DFBlocked };
 typedef struct { int signal; float progress; } DFActionMeter;
 enum DFGuardSkill {
@@ -67,7 +74,7 @@ enum DFGuardSkill {
 typedef struct {
     DFActionMeter meter[DFControlCount];
     int skill[DFControlCount];
-    int tool, bowDrop;
+    int tool, bowDrop, chargeCue;
     bool walkButton, toggleRun, stickRun, steady, maul;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
@@ -104,6 +111,8 @@ void dfControlEquipment(DFControlPlan *plan, const DFPlayState *state, bool expa
 bool dfControlValid(DFControlSpace space, const DFControlPlan *plan);
 bool dfControlSquare(int slot);
 bool dfHostTakeLayoutRequest(void);
+bool dfHostFeedback(void);
+void dfHostSetFeedback(bool on);
 void dfHostSetControlFrames(const DFControlPlan *visible);
 int dfControlHit(const DFControlPlan *plan, double x, double y);
 // Slide destinations follow the active grip, including swapped buttons.

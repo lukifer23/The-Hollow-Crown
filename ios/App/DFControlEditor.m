@@ -187,7 +187,10 @@ static BOOL different(DFControlProfile a, DFControlProfile b) {
     _selected=DFAttack;
     _drag=_swap=-1;
     _history=[NSMutableArray array];
-    _feedback=[UISelectionFeedbackGenerator new];
+    if (dfHostFeedback()) {
+        if (@available(iOS 17.5,*)) _feedback=[UISelectionFeedbackGenerator feedbackGeneratorForView:self];
+        else _feedback=[UISelectionFeedbackGenerator new];
+    }
     self.backgroundColor=ink(0x0d1b2d,1);
     self.accessibilityViewIsModal=YES;
     self.accessibilityIdentifier=@"crown.ControlEditor";
