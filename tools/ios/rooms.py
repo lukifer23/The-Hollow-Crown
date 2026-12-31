@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 from math import ceil
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 from audit import frames
 
 
@@ -37,6 +37,31 @@ def measure(directory):
     if not rows:
         raise ValueError(f"No rooms in {directory}")
     return rows
+
+
+def sunlight(directory, rows):
+    # The six rooms share no screenshot fixture. Compare the actual
+    # renderer at different times in the same pose. The upper part of
+    # the West Window includes the changing painted sky, so only count
+    # sunlight reaching the writing desk and floor below that skyline.
+    for area in (34, 115, 122, 124, 128, 130):
+        room = rows[area]
+        views = {}
+        for hour in (9, 12, 16, 23):
+            path = directory / room["route"] / f"glass{area:03d}-{hour:02d}.png"
+            with Image.open(path) as image:
+                views[hour] = image.convert("L")
+        w, h = views[12].size
+        y = h * (4 if area == 124 else 2) // 10
+        region = (0, y, w, h)
+        sweep = ImageChops.difference(views[9], views[16]).crop(region)
+        count = sum(sweep.histogram()[12:])
+        day, night = (ImageStat.Stat(views[t].crop(region)).mean[0] for t in (12, 23))
+        print(f"Room {area} moved light on {count} pixels. Noon {day:.1f}, night {night:.1f}.")
+        if count < (h-y)*w*.001:
+            raise ValueError(f"Sunlight does not travel across room {area}")
+        if night < 25 or night >= day-4:
+            raise ValueError(f"Check daytime and night visibility in room {area}")
 
 
 def performance(rows):
@@ -99,9 +124,12 @@ if __name__ == "__main__":
     p.add_argument("--quality",type=int,choices=range(4))
     p.add_argument("--reference",type=Path)
     p.add_argument("--fields",action="store_true",help="Require a validated geometry visibility field for every interior.")
+    p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
     args=p.parse_args()
     data=measure(args.dir)
     check(data,args.quality,args.all,args.fields)
+    if args.sunlight:
+        sunlight(args.dir, data)
     if args.reference:
         before=measure(args.reference)
         if data.keys()!=before.keys() or any((v["route"],v["tick"],v["metrics"][:2])!=

@@ -1,4 +1,5 @@
 #pragma once
+#include "DFInterior.h"
 
 // Shared CPU/Metal layout. All axes are in the game's metre-based coordinates.
 // The world attachment stores the original scene upside down until composition.
@@ -57,8 +58,10 @@ typedef struct {
     DFLightVector chamber;      // warmth, haze (zero outdoors), glazed arches, window intensity
     DFLightVector floorField;   // inverse floor spans, field strength, reserved
     DFLightVector air;          // room air tint
+    DFLightVector skyFill;      // RGB reflected daylight, w twilight warmth
     DFLightVector shaft;        // toward the wall, w window head height / radius
-    DFLightVector glass;        // transmitted daylight tint
-    DFLightVector arch[2];      // projected u, sill, radius, spring height (negative for pointed)
+    DFLightVector glass[DFPaneLimit];     // daylight tint, w horizontal orientation of a stained panel
+    DFLightVector dyes[DFPaneLimit][3];   // RGB per glass color in a Drowned Choir panel
+    DFLightVector arch[DFPaneLimit];      // projected u, sill, radius, spring height (negative for pointed)
     DFLocalLight lights[DFLightLimit];
 } DFLighting;

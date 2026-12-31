@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "dungeon.h"
 #define window tallWindow
 #include "masonry.h"
@@ -57,6 +60,9 @@ static void window(int side, float z, int kind) {
                                       {0xe08a62, 0xf2c56a, 0x7fb6d8},
                                       {0xa98ad6, 0x76c7c0, 0xf0a9a0}};
     float x = 13.93f * side, w = 1.25f, low = 2.3f, high = 6.1f;
+#if defined(__APPLE__)
+    dfChoirGlass(x-.083f*side,low,z,-side,w,3.85f,glass[kind]);
+#endif
     for (int i = 0; i < 2; i++) {
         float at = z + (i ? 1 : -1) * (w + .16f);
         limb((V){x, low - .2f, at}, (V){x, high, at}, .16f, .15f, 6, RIB);

@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include <stdlib.h>
 #include "dungeon.h"
 #include "joinery.h"
@@ -26,6 +29,14 @@ static void glassPanel(bool end, int s, float u, float w, int i) {
     // Each piece has its own sky gradient, edged by the ribs.
     float v = u + w;
     Color deep = i % 2 ? 0x46859c : 0x438c97, lit = i % 3 ? 0xa1dfcc : 0xc5e9bc;
+#if defined(__APPLE__)
+    // Project through the broad side panes over the nursery beds. Use the glass
+    // plane behind the veins so the actual framework shapes the light.
+    if (!end && (i==2 || i==5 || i==8 || i==10)) {
+        V center=glassPoint(false,s,u+.5f*w,1.03f,.02f);
+        dfInteriorWindow(center.x,center.y,center.z,-s,0,w*.47f,6.72f,DFRectangular,lit);
+    }
+#endif
     quad3(glassPoint(end, s, u, .9f, 0), glassPoint(end, s, v, .9f, 0),
           glassPoint(end, s, v, 7.85f, 0), glassPoint(end, s, u, 7.85f, 0), deep, deep, lit, lit);
     for (int j = 0; j < 3; j++) {

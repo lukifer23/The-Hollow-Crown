@@ -1422,6 +1422,36 @@ See [captures](gallery/README.md#cooking-glass-and-the-river-compass).
 ### Full motion comparison with keepsakes
 
 The Metal validation run of `tools/ios/check-motion.sh` passed all
-31 pairs at 60 and 120 Hz. The 3,581 shared ticks matched game state,
-camera coordinates and uncompressed BGRA. Run this again following
-changes to the close-range camera or window projections.
+34 pairs at 60 and 120 Hz, including the three glazed rooms below.
+The 4,017 shared ticks matched game state, camera coordinates and
+uncompressed BGRA with the closer camera and window projections.
+
+### Window projections
+
+Use the cover surface and a fresh review directory to compare the same
+first playable pose at 09:00, 12:00, 16:00 and 23:00.
+
+```sh
+MTL_DEBUG_LAYER=1 REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 \
+  REVIEW_SCALE=3 REVIEW_INSETS=279,0,0,60 REVIEW_QUALITY=2 \
+  REVIEW_DIR=build/glass REVIEW_SUNLIGHT=1 REVIEW_BENCH=2 \
+  tools/ios/replay.sh --interiors odyssey
+.venv-ios/bin/python tools/ios/rooms.py build/glass --quality 2 --fields --sunlight
+```
+
+The pilot completes all 789,034 ticks. The replay advances a copy with
+`passTime` and keeps the view, furnishing choices and gear unchanged.
+The comparison checks for light moving between morning and afternoon
+and tests whether evening leaves the scene readable. In the West
+Window it excludes the painted skyline. The source check separately
+requires three colored choir pictures, three round galley portholes,
+four nursery panels, paired Reed Loft arches, the West Window and
+the door crack in the Back of the Cupboard. The Sorting Office, the
+Airing Cupboard and the Bookbinder must register their fixtures.
+
+High and Ultra each passed all 24 images. On High, average luma
+ranged from 101 to 146 at noon and 82 to 120 at night on the 0–255
+scale. The choir, nursery and galley motion runs add 436 common
+ticks. Each pair had identical BGRA samples at the shared ticks and
+distinct intermediate frames at 120 Hz. Each displayed frame also
+had shadow casters in the correct area. Compare the [gallery](gallery/README.md#light-through-the-glass).

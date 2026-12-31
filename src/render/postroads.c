@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "callroom.h"
 #include "dungeon.h"
 #include "expression.h"
@@ -84,6 +87,9 @@ void officeRoom(void) {
     taper(-4.9f, 0, -4.7f, .5f, .46f, .8f, 12, IRONY);
     limb((V){-4.9f, .8f, -5}, (V){-4.9f, high, -5.2f}, .12f, .12f, 8, IRONY);
     box3(-4.9f, .24f, -4.21f, .2f, .26f, .03f, 0xff9a3c);
+#if defined(__APPLE__)
+    dfInteriorFixture(-4.9f,.38f,-4.11f,3.78f,0xff9a3c,1.03f,.42f);
+#endif
     // Everywhere the post ever went, in frames
     for (int i = 0; i < 4; i++) {
         const float x = -4.4f + 1.5f * i + (i > 1 ? 1.6f : 0);

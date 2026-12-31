@@ -1450,6 +1450,10 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
 
 static inline float archMask(float2 p, float4 aperture, float soft, float rise) {
     float2 offset=p-aperture.xy;
+    if (rise<0.) {
+        float radius=aperture.z;
+        return 1.-smoothstep(-soft,soft,length(offset-float2(0.,radius))-radius);
+    }
     float h=max(0.,offset.y-abs(aperture.w));
     float x=abs(offset.x);
     // The straight sided opening continues into a circular or a lancet head.
@@ -1466,7 +1470,7 @@ static inline float archDust(float3 origin, float3 ray, float3 inv,
     constant DFShadowView &w=s.shadow[1];
     float2 base=f.xy/w.scale.z;
     float side=(f.z+.035)/w.scale.z;
-    float height=(abs(f.w)+f.z*s.shaft.w)/w.scale.z;
+    float height=(abs(f.w)+f.z*max(0.,s.shaft.w))/w.scale.z;
     float3 a=(float3(base-float2(side,0.),0.)-origin)*inv;
     float3 b=(float3(base+float2(side,height),.79)-origin)*inv;
     float3 enter=min(a,b), leave=max(a,b);
@@ -1485,6 +1489,25 @@ static inline float archDust(float3 origin, float3 ray, float3 inv,
     return sum*dt;
 }
 
+// Match the colored panes and lead strips in the choir. The local
+// horizontal axis reverses on the opposite wall. A soft edge on either
+// side of each strip keeps its silhouette stable as the light rotates.
+static inline float3 paneLight(float2 q, float soft, int pane, constant DFLighting &s) {
+    float4 glass=s.glass[pane];
+    if (glass.w==0.) return glass.rgb;
+    float4 opening=s.arch[pane];
+    float2 size=float2(2.*opening.z/3.,opening.w/5.);
+    float2 uv=(q-opening.xy)*float2(glass.w,1.)+float2(opening.z,0.);
+    float2 tile=clamp(uv/size,float2(0.),float2(2.99999,4.99999));
+    int column=int(tile.x),row=int(tile.y);
+    int color=(row*2+column+row*column)%3;
+    float2 edge=(.5-abs(fract(tile)-.5))*size;
+    float strip=max(.035,soft);
+    float lead=smoothstep(strip-soft,strip+soft,min(edge.x,edge.y));
+    float3 transmission=s.dyes[pane][color].rgb;
+    return mix(.19*glass.rgb,1.48*transmission,lead);
+}
+
 static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view, float distance,
                                   float material, float shadow, depth2d<float> wall,
                                   constant DFLighting &s) {
@@ -1496,6 +1519,7 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
     // Retain cool indirect light under a table or a raised arm. A
     // ceiling-facing floor receives more fill than the underside of a beam.
     float3 fill=float3(.823,.839,.907)+.042*n.y-.047*shadow;
+    fill+=s.skyFill.rgb*(.76+.24*facing);
     color*=fill+key*(.133+.134*glow);
     float3 reflection=reflect(-toEye,n);
     float rim=1.-saturate(dot(toEye,n));
@@ -1510,13 +1534,17 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
         constant DFShadowView &w=s.shadow[1];
         float3 pos=lightPosition(p,w);
         float nl=dot(n,s.shaft.xyz);
-        float3 transmitted=s.glass.rgb*s.chamber.w;
         if (nl>.0 && pos.z>.0 && pos.z<1.) {
             float2 q=pos.xy*w.scale.z;
             float soft=.013+.077*pos.z;
-            float amount=archMask(q,s.arch[0],soft,s.shaft.w);
-            if (s.chamber.z>1.) amount=max(amount,archMask(q,s.arch[1],soft,s.shaft.w));
+            float amount=0.;
+            int pane=0;
+            for (int i=0;i<int(s.chamber.z);++i) {
+                float pass=archMask(q,s.arch[i],soft,s.shaft.w);
+                if (pass>amount) { pane=i; amount=pass; }
+            }
             if (amount>.0) {
+                float3 transmitted=paneLight(q,soft,pane,s)*s.chamber.w;
                 float open=1.-shadowTent(pos,n,nl,wall,w);
                 float gloss=powr(saturate(dot(reflection,s.shaft.xyz)),21.);
                 color+=transmitted*amount*open*(nl*(.126+.39*color)+.185*gloss);
@@ -1526,9 +1554,16 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
             float3 origin=lightPosition(s.eye.xyz,w);
             float3 ray=pos-origin;
             float3 inv=1./select(float3(.000001),ray,abs(ray)>.000001);
-            float dust=archDust(origin,ray,inv,s.arch[0],wall,s);
-            if (s.chamber.z>1.) dust+=archDust(origin,ray,inv,s.arch[1],wall,s);
-            color+=transmitted*min(.132,dust*length(view)*.033);
+            float total=0.;
+            float3 dust=0.;
+            for (int i=0;i<int(s.chamber.z);++i) {
+                float d=archDust(origin,ray,inv,s.arch[i],wall,s);
+                total+=d;
+                dust+=s.glass[i].rgb*d;
+            }
+            // Limit total scatter before tinting to retain the hue in long shafts.
+            float scatter=s.chamber.w*smoothstep(.19,.37,s.chamber.w);
+            color+=scatter*dust*min(.132/max(.00001,total),length(view)*.033);
         }
     }
     float mist=smoothstep(4.,25.,distance)*s.chamber.y;

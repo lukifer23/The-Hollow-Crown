@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "city.h"
 #include "dungeon.h"
 #include "joinery.h"
@@ -83,6 +86,10 @@ static void kitchen(void) {
 }
 static void highWindow(void) {
     float z=6.83f;
+#if defined(__APPLE__)
+    // Between the sky panel and the distant roofs in cityLights.
+    dfInteriorWindow(0,1.26f,z-.124f,0,-1,2.08f,2.72f,DFRectangular,0x97bee5);
+#endif
     box3(0,1.24f,z,2.227f,2.736f,.059f,NIGHT_BLUE);
     for(int k=-1;k<=1;k+=2) {
         box3(k*2.21f,1.205f,z-.19f,.126f,2.88f,.135f,OAKDARK);

@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "animal.h"
 #include "dungeon.h"
 #include "interface.h"
@@ -558,6 +561,9 @@ void airingRoom(void) {
         }
     }
     // A boiler, which is just some of the sunshine in a tin
+#if defined(__APPLE__)
+    dfInteriorFixture(-4.51f,.39f,-3.26f,4.06f,0xffb25a,.96f,0);
+#endif
     limb((V){-5, 0, -3.7f}, (V){-5, 1.55f, -3.7f}, .62f, .62f, 12, 0xd98a4a);
     limb((V){-5, 1.55f, -3.7f}, (V){-5, 1.95f, -3.7f}, .62f, .16f, 12, 0xe8a25c);
     limb((V){-5, 1.9f, -3.7f}, (V){-5, 3.2f, -3.7f}, .1f, .1f, 7, 0xb06a38);

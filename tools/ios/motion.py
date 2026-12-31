@@ -132,7 +132,7 @@ def city_orbit(frames, samples):
     return 14.15*(.027 + .452*1.5/170)
 
 
-def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False):
+def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False, lit_room=None):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -150,6 +150,8 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
         if activity and (frame["page"]!=frames[0]["page"] or frame["area"]!=frames[0]["area"] or
                          float(frame["pose"])!=float(frames[0]["pose"])+i/samples):
             raise ValueError(f"Activity cut or skipped pose at {frame['tick']} in {path}.")
+        if lit_room is not None and (int(frame["area"])!=lit_room or not int(frame["shadow_triangles"])):
+            raise ValueError(f"Missing shadow geometry in room {lit_room} at {frame['tick']}.")
         frame["raw"] = digest
         if i%samples==samples-1:
             frame["uploads"] = sum(int(f["cell_loads"]) for f in frames[i-samples+1:i+1])
@@ -198,9 +200,9 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False):
-    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity)
-    other,b = read(fast,2,continuous,combat,flight,door,activity)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room)
+    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
@@ -257,10 +259,12 @@ if __name__ == "__main__":
                         help="Check the room cut, first eye, shadows and motion on both sides of a door.")
     parser.add_argument("--activity",choices=("ride","city","keepsake","engraving"),
                         help="Require continuous movement within one activity at every display sample.")
+    parser.add_argument("--lit-room",type=int,
+                        help="Require the expected room and active casters on every display sample.")
     parser.add_argument("--continuous",action="store_true",
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

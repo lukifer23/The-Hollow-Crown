@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "callroom.h"
 #include "millfront.h"
 
@@ -489,6 +492,11 @@ static void spine(V m, float w, float h, Color c) {
 static void bindingRoom(void) {
     Face north = inside(NORTH_WALL, W, D);
     treeRibs(0x7a5440);
+#if defined(__APPLE__)
+    // Two reading lamps above the end of the bookcases.
+    for (int side=-1;side<=1;side+=2)
+        dfInteriorSconce(side*(W-.13f),2.68f,.12f,side,0xffcf86);
+#endif
     // Three shelves: who on the left, where at the back, the end on the right
     for (int k = -1; k <= 1; k += 2) {
         box3(5.55f * k, 0, 1.2f, .32f, 2.6f, 1.4f, OAK);

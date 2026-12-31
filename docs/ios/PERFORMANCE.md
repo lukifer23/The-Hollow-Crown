@@ -494,3 +494,20 @@ walk back into the orchard had a maximum camera step of 0.0733 m, a
 maximum tilt change of 0.0121 radians and a maximum lens scale change of
 0.0158 per tick. The render eye matched the game camera again at 4.45 m.
 See [both weapons at the door](gallery/README.md#leaving-hillside).
+
+## Glazed rooms
+
+The next High run on the Mac used the same 122 arrivals and 24
+measured draws per arrival as the floor shading run. The two maps
+remained 1024². Window projections increased from 74 to 80 rooms
+and fixed light sources from 108 to 117. The Mac host reported
+0.146 ms median CPU submission, 1.499 ms median GPU, 1.769 ms GPU
+p95 and 128.8 MiB peak Metal allocation. This includes the closer
+camera work since the floor shading measurement. Treat the comparison
+as a cost for that group of changes. Check physical frame delivery
+with a long visit below deck and in the choir.
+
+The separate Ultra run used 1536² maps and eight measurements per
+room. All 122 entries passed. The host reported median GPU time of
+1.924 ms, GPU p95 of 2.396 ms and 140.4 MiB peak Metal allocation.
+Its additional 24 time-of-day pictures also passed.

@@ -24,11 +24,19 @@ pair() {
         snow-skating | river-goldboat | warmrock-offTheTopStep | playtime-ringsOfSteam | forest-curl | midwinter-fiveHoops) flags+=(--activity ride) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
         adventure-vault | adventure-archive | lark-inClass) flags=(--door) ;;
+        keeper-choirFirst) flags+=(--lit-room 34) ;;
+        hammer-glassInTheMorning) flags+=(--lit-room 128) ;;
+        longtable-withAKitchen) flags+=(--lit-room 130) ;;
         hunt-parry | hunt-lunge | hunt-arrow | trail-eaststring) flags+=(--combat "$2") ;;
         wings-* | kite-* | nightpost-* | crosswinds-* | peak-*) flags+=(--flight) ;;
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
+# Test the three shared shadow projections as the camera moves through
+# the choir, the willow beds and the galley staircase.
+pair keeper choirFirst 18 131
+pair hammer glassInTheMorning 9 65
+pair longtable withAKitchen 126 87
 # Start with a cold arrival, then compare continuous stretches at both rates.
 REVIEW_WARMUP=0 pair trail goldroad 100 10
 pair trail goldroad 100 80

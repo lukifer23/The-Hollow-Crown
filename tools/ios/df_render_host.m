@@ -2427,6 +2427,61 @@ static bool checkPuzzles(const Game *g) {
     return true;
 }
 
+// Check the actual apertures picked from the room mesh. Generic warm
+// fixtures or a nearby corridor's arch cannot stand in for these openings.
+static bool checkApertures(int area,const DFInterior *h) {
+    switch (area) {
+        case SORTING_ROOM: case AIRING: return h && h->lamps>0;
+        case BINDING_ROOM: return h && h->lamps>=2;
+        case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
+            if (!h || h->windows!=(area==REED_LOFT ? 2 : area==NURSERY ? 4 : 3)) return false;
+            break;
+        case WEST_ROOM: case BACK_CUPBOARD:
+            if (!h || h->windows!=1) return false;
+            break;
+        default: return true;
+    }
+    for (int i=0;i<h->windows;++i) {
+        const DFArch *w=h->glass+i;
+        if (!(w->radius>0 && w->height>0 && w->color[0])) return false;
+        if (area==CHOIR) {
+            if (!w->color[1] || !w->color[2] || w->color[1]==w->color[0] ||
+                w->color[2]==w->color[0] || w->color[2]==w->color[1]) return false;
+        } else if (w->color[1] || w->color[2]) return false;
+        if (area==GALLEY) {
+            if (w->arch>=0 || fabsf(2*w->radius-w->height)>.001f) return false;
+        } else if (w->arch!=(area==REED_LOFT ? 1.f : 0.f)) return false;
+    }
+    return true;
+}
+
+// Exercise the existing save's day cycle at the exact entry pose. A
+// second room copy keeps the pilot and all of its milestones untouched.
+static bool windowReview(const Game *g) {
+    switch (g->p.area) {
+        case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
+        case WEST_ROOM: case BACK_CUPBOARD: break;
+        default: return true;
+    }
+    static Game room;
+    const int hours[]={9,12,16,23};
+    for (int i=0;i<COUNT(hours);++i) @autoreleasepool {
+        room=*g;
+        if (quality>=0) room.opt.res=quality;
+        int time=(hours[i]-6)*60*MINUTE_TICKS;
+        passTime(&room.p,(time+DAY_TICKS-room.p.clock)%DAY_TICKS);
+        if (localMinute(&room.p)!=hours[i]*60 || !dfGLBeginFrame(width,height,NULL) ||
+            !frame(&room)) return false;
+        dfGLDrain();
+        if (*dfGLLastError() || !dfMetalReadBGRA(pixels,width,height)) return false;
+        char name[40];
+        snprintf(name,sizeof name,"glass%03d-%02d",room.p.area,hours[i]);
+        if (!writeFrame(directory,name,pixels,width,height)) return false;
+        snapped++;
+    }
+    return true;
+}
+
 static bool show(Game *g, int tick, const char *name, bool save) {
     static Game view;
     view = *g;
@@ -2574,6 +2629,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             m.plants,m.plantDraws,m.precipitation,tested,holds,appleDisplay.count);
     if (interiors && !strncmp(name,"room",4)) {
         const DFInterior *h=dfInteriorInfo(g->p.area);
+        if (!checkApertures(g->p.area,h)) {
+            fprintf(stderr,"Room %d lost a window or light fixture\n",g->p.area);
+            return false;
+        }
         fprintf(report,"D\t%d\t%d\t%d\t%.3f\t%.3f\n",
                 h ? h->textured : 0,h ? h->windows : 0,h ? h->lamps : 0,
                 h ? h->roof : 0,h ? h->extent : 0);
@@ -2820,6 +2879,10 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                 char id[32];
                 snprintf(id,sizeof id,"room%03d",a);
                 if (!show(g,tick,id,true)) return 3;
+                if (getenv("REVIEW_SUNLIGHT") && !windowReview(g)) {
+                    fprintf(stderr,"Daylight review failed for room %d\n",a);
+                    return 3;
+                }
                 visitedRoom[a]=true;
                 printf("INTERIOR %d %s at %s %d from %.2f %.2f %.2f arm %.2f to %.2f %.2f yaw %.2f\n",
                        a,places[a].name,route,tick,g->view.x,g->view.y,g->view.z,

@@ -11,6 +11,7 @@ typedef struct {
     float x,y,z,radius,energy;
     unsigned color;
     float halo;
+    bool window;
 } Lamp;
 typedef struct {
     DFInterior plan;
@@ -19,7 +20,6 @@ typedef struct {
 typedef struct {
     float nx,nz;
     DFArch glass;
-    unsigned color;
 } Opening;
 static Hall halls[AREAS], *work;
 static Opening openings[WindowLimit];
@@ -78,7 +78,7 @@ void dfInteriorBegin(int a) {
     openingCount=0;
     work=halls+a;
     DFInterior *p=&work->plan;
-    *p=(DFInterior){.active=1,.extent=fmaxf(places[a].width,places[a].depth)};
+    *p=(DFInterior){.active=1,.area=a,.extent=fmaxf(places[a].width,places[a].depth)};
     // A high, diffuse key from the open side of a vault. The window
     // registration below supplies its direction when a wall is glazed.
     static const struct { float x,z,warmth,haze; unsigned air; } tones[] = {
@@ -99,11 +99,26 @@ void dfInteriorBegin(int a) {
     p->roof=style==Joinery ? 4.84f : 7.68f;
 }
 
+static void fixture(float x,float y,float z,float range,unsigned color,float power,float halo,bool window);
+
 void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color) {
     if (!work || y<.3f || x*nx+z*nz>=-.5f || height<=0) return;
-    dfInteriorFixture(x+nx*.22f,y+.49f*height,z+nz*.22f,clamp(4.2f+height,5.5f,8.f),color,.87f,0);
+    fixture(x+nx*.22f,y+.49f*height,z+nz*.22f,clamp(4.2f+height,5.5f,8.f),color,.87f,0,true);
+    float rise=arch==DFCircular ? -1.f : arch==DFRectangular ? 0.f : arch==DFPointed ? 1.3f : 1.f;
     if (openingCount<WindowLimit)
-        openings[openingCount++]=(Opening){nx,nz,{x,z,y,radius,height,arch<0 ? 0.f : arch ? 1.3f : 1.f},color};
+        openings[openingCount++]=(Opening){nx,nz,{x,z,y,radius,height,rise,{color,0,0}}};
+}
+
+// Each picture in the Drowned Choir uses three glass colors in five
+// rows. Keep the actual swatches together through shadow selection.
+void dfChoirGlass(float x,float y,float z,float nx,float radius,float height,const unsigned colors[3]) {
+    int start=openingCount;
+    dfInteriorWindow(x,y,z,nx,0,radius,height,DFRectangular,colors[0]);
+    if (openingCount>start) {
+        DFArch *f=&openings[start].glass;
+        f->color[1]=colors[1];
+        f->color[2]=colors[2];
+    }
 }
 
 static void panes(DFInterior *p) {
@@ -119,27 +134,40 @@ static void panes(DFInterior *p) {
     const Opening *chosen=openings+best;
     p->tx=chosen->nx;
     p->tz=chosen->nz;
-    p->glassColor=chosen->color;
     p->glass[0]=chosen->glass;
     p->windows=1;
     p->keyX=-.82f*p->tx+.29f*p->tz;
     p->keyZ=-.82f*p->tz-.29f*p->tx;
-    float most=0;
-    for (int i=0;i<openingCount;++i) {
+    // The brass bars, glass and lanterns can all request a window.
+    // Keep one aperture per location, ordered along the wall, and
+    // bound the shared shadow footprint even on a long gallery.
+    float at[DFPaneLimit]={0};
+    for (int i=0;i<openingCount && p->windows<DFPaneLimit;++i) {
         if (i==best) continue;
         const Opening *w=openings+i;
         float x=w->glass.x-chosen->glass.x,z=w->glass.z-chosen->glass.z;
-        if (w->nx!=p->tx || w->nz!=p->tz || w->glass.arch!=chosen->glass.arch || fabsf(p->tx*x+p->tz*z)>.004f) continue;
-        float d=x*x+z*z;
-        if (d>most && d<160.f) {
-            most=d;
-            p->glass[1]=w->glass;
-            p->windows=2;
+        if (w->nx!=p->tx || w->nz!=p->tz || w->glass.arch!=chosen->glass.arch ||
+            fabsf(p->tx*x+p->tz*z)>.004f) continue;
+        float t=p->tx*z-p->tz*x;
+        if (fmaxf(at[p->windows-1],t)-fminf(at[0],t)>24.f) continue;
+        int k=0;
+        while (k<p->windows && at[k]<t-.01f) ++k;
+        if (k<p->windows && fabsf(at[k]-t)<.01f) continue;
+        for (int j=p->windows;j>k;--j) {
+            at[j]=at[j-1];
+            p->glass[j]=p->glass[j-1];
         }
+        at[k]=t;
+        p->glass[k]=w->glass;
+        ++p->windows;
     }
 }
 
 void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float power,float halo) {
+    fixture(x,y,z,range,color,power,halo,false);
+}
+
+static void fixture(float x,float y,float z,float range,unsigned color,float power,float halo,bool window) {
     if (!work) return;
     DFInterior *plan=&work->plan;
     Lamp *list=work->lights;
@@ -147,14 +175,14 @@ void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float 
     for (int i=0;i<plan->lamps;++i) {
         float dx=x-list[i].x,dy=y-list[i].y,dz=z-list[i].z;
         if (dx*dx+dy*dy+dz*dz<.64f) {
-            if (list[i].radius<range) list[i]=(Lamp){x,y,z,range,power,color,halo};
+            if (list[i].radius<range) list[i]=(Lamp){x,y,z,range,power,color,halo,window};
             return;
         }
         if (list[i].radius<list[weak].radius) weak=i;
     }
     if (plan->lamps<LampLimit) weak=plan->lamps++;
     else if (list[weak].radius>=range) return;
-    list[weak]=(Lamp){x,y,z,range,power,color,halo};
+    list[weak]=(Lamp){x,y,z,range,power,color,halo,window};
 }
 
 // A lantern can be many triangles. Accumulate a connected patch of
@@ -246,20 +274,16 @@ const DFInterior *dfInteriorInfo(int a) {
     return halls[a].plan.active ? &halls[a].plan : NULL;
 }
 
-const DFInterior *dfInteriorLight(int a,float seconds) {
-    const DFInterior *p=dfInteriorInfo(a);
-    if (!p) return NULL;
+void dfInteriorLamps(const DFInterior *p,float seconds,float sky) {
     for (int i=0;i<p->lamps;++i) {
-        const Lamp *s=halls[a].lights+i;
-        float glow=s->energy;
+        const Lamp *s=halls[p->area].lights+i;
+        float glow=s->energy*(s->window ? .16f+.84f*sky : 1.f);
         if ((s->halo>0 || s->radius<4.5f) && (s->color>>16)>(s->color&255)+50)
             glow*=1.f+.046f*sinf(7.49f*seconds+s->x)+.027f*sinf(12.16f*seconds-s->z);
         dfFXLight(s->x,s->y,s->z,s->radius,s->color,glow);
         if (s->halo>0) dfFXFlare(s->x,s->y,s->z,s->halo,s->color,.29f*glow);
     }
-    return p;
 }
-
 
 // Wrought brackets and a six-rib cage around a cut glass body. A real
 // opening below the foot lets light land on the floor close to the wall.

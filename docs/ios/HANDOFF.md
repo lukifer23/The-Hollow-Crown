@@ -199,6 +199,11 @@ Look at the windows in Hillside cottage and the Copper Kettle. On
 High and Ultra, furnishings cast shadows across shafts of sunlight.
 Try a morning visit and an evening visit. The [indoor captures](gallery/README.md#through-the-mill-windows)
 compare both rooms and the view through Scout's windows after dark.
+Check the [West Window, nursery and galley](gallery/README.md#light-through-the-glass)
+with the cover in both orientations. Look for a moving shadow from
+the skyline on the writing table, round pools under the portholes,
+and cool fill after dark. In the Drowned Choir the pane colors should
+follow the floor as you move past the water doors.
 
 In the Copper Kettle, stand beside the fire and turn the camera. Crackling
 follows the fireplace. UI signals and music stay centered. The simulator

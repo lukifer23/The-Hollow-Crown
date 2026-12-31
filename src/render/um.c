@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "callroom.h"
 #include "dungeon.h"
 #include "expression.h"
@@ -489,6 +492,9 @@ void cupboardRoom(void) {
     block(0, 8.9f, 6, 2 * w, .3f, .3f, STEELY); // The rail
     int first = nv;
     block(0, 4.4f, -d + .05f, .9f, 8.8f, .1f, 0xffedb8);
+#if defined(__APPLE__)
+    dfInteriorWindow(0,.31f,-d+.13f,0,1,.45f,8.49f,DFRectangular,0xffedb8);
+#endif
     quad((V){-.45f, .03f, -d + .2f}, (V){.45f, .03f, -d + .2f}, (V){1.9f, .03f, -9.6f}, (V){-1.9f, .03f, -9.6f}, 0x9a7a52);
     aglow(first);
     static const Color coat[] = {0x4a6a9a, 0x8a4a5c, 0x5a7a5a, 0xa8804a, 0x6a5a8a};

@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "rig.h"
 #include <stdlib.h>
 #include "longtable.h"
@@ -217,6 +220,9 @@ static void cupboard(void) {
         float x = 3.17f * j, z = 3.11f;
         limb((V){x, CEILING_AT, z}, (V){x, 3.39f, z}, .029f, .024f, 5, TAR_LINE);
         lamp((V){x, 2.747f, z}, 1.39f);
+#if defined(__APPLE__)
+        dfInteriorFixture(x,3.04f,z,5.72f,0xffd58c,1.07f,.53f);
+#endif
     }
     // A woven mat lies flat on the floor. It points the way to the stove.
     for (int i = 0; i < 12; i++) {
@@ -241,6 +247,9 @@ static void forecastle(void) {
         for (int n = -1; n <= 1; n++) {
             float x = s * 4.942f, z = 6.21f * n + .71f;
             V c = {x, 2.31f, z};
+#if defined(__APPLE__)
+            dfInteriorWindow(x-.243f*s,c.y-.57f,z,-s,0,.57f,1.14f,DFCircular,0x86e6ec);
+#endif
             limb(c, (V){x - .147f * s, 2.31f, z}, .811f, .761f, 14, END_GRAIN);
             limb((V){x - .153f * s, 2.31f, z}, (V){x - .206f * s, 2.31f, z}, .721f, .704f, 14,
                  OCHRE);
@@ -305,6 +314,9 @@ static void forecastle(void) {
     box3(.12f, .713f, 6.65f, 1.529f, .172f, .862f, TAR_LINE);
     box3(.12f, .137f, 5.807f, .65f, .451f, .047f, TAR_LINE);
     box3(.12f, .19f, 5.747f, .53f, .371f, .023f, LIFE_RING);
+#if defined(__APPLE__)
+    dfInteriorFixture(.12f,.39f,5.58f,3.66f,0xff924c,1.04f,.56f);
+#endif
     for (int i = -2; i <= 2; i++)
         box3(.12f + .22f * i, .126f, 5.702f, .037f, .47f, .032f, END_GRAIN);
     taper(.12f, .882f, 6.5f, .448f, .716f, .302f, 13, COPPER);

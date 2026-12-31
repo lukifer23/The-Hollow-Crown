@@ -586,3 +586,16 @@ settles as Scout reaches the orchard.
 | Blade | Staff |
 |---|---|
 | [![Blade at the cottage](sim-duo-porch-blade-controls.jpg)](sim-duo-porch-blade-controls.jpg) | [![Staff at the cottage](sim-duo-porch-staff-controls.jpg)](sim-duo-porch-staff-controls.jpg) |
+
+## Light through the glass
+
+Matching views at the first step through each door in Odyssey. The Metal
+host used the cover dimensions at High. The left column shows the West
+Window at 09:00, the willow nursery and galley at 16:00. The right column
+shows each room at 23:00, with the same furniture, gear and camera.
+
+| Sunlight | Night |
+|---|---|
+| [![Sun across the writing table](metal-west-light.jpg)](metal-west-light.jpg) | [![The skyline after dark](metal-west-evening.jpg)](metal-west-evening.jpg) |
+| [![Light through the nursery ribs](metal-willow-light.jpg)](metal-willow-light.jpg) | [![Cool light between the beds](metal-willow-evening.jpg)](metal-willow-evening.jpg) |
+| [![Portholes and copper pot](metal-galley-light.jpg)](metal-galley-light.jpg) | [![Below deck under the lanterns](metal-galley-evening.jpg)](metal-galley-evening.jpg) |

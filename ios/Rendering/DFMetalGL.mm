@@ -541,9 +541,24 @@ static void archProjection(const DFInterior &h, DFShadowView &v,
         const DFArch &f=h.glass[i];
         float center=simd_dot(along,simd_float3{f.x,f.base,f.z}-mid);
         float y=f.base-mid.y;
+        auto rgb=[](unsigned c) {
+            return simd_float3{float(c>>16),float((c>>8)&255),float(c&255)}/255.f;
+        };
+        bool stained=f.color[1]!=0;
+        simd_float3 tint=rgb(f.color[0]);
+        if (stained) {
+            tint=(tint+rgb(f.color[1])+rgb(f.color[2]))/3.f;
+            for (int j=0;j<3;++j) {
+                simd_float3 c=rgb(f.color[j]);
+                frameLight.dyes[i][j]=axisWithOffset(c*c,0);
+            }
+        }
+        float transmission=.73f-.33f*frameLight.skyFill.w;
+        frameLight.glass[i]=axisWithOffset(simd_mix(simd_float3{1,.853f,.65f},tint,transmission),
+                                            stained ? h.tx : 0.f);
         frameLight.arch[i]={center,y,f.radius,f.arch>1.f ? -f.height : f.height};
         radius=std::max(radius,.16f+std::max(std::abs(center)+f.radius,
-                     std::max(-y,y+f.height+f.radius*f.arch)));
+                     std::max(-y,y+f.height+f.radius*std::max(0.f,f.arch))));
     }
     const simd_float3 x=along-shear*inward, y=up+drop*inward;
     float span=std::max(12.f,2.f*h.extent);
@@ -554,9 +569,6 @@ static void archProjection(const DFInterior &h, DFShadowView &v,
     v.motion.z=span;
     v.motion.w=simd_dot(dir,inward);
     frameLight.shaft=axisWithOffset(dir,one.arch);
-    unsigned color=h.glassColor;
-    simd_float3 tint=simd_float3{float(color>>16),float((color>>8)&255),float(color&255)}/255.f;
-    frameLight.glass=axisWithOffset(simd_mix(simd_float3{1,.853f,.65f},tint,.73f),0);
     frameLight.chamber.z=float(h.windows);
     frameLight.chamber.w=daylight;
 }
@@ -626,8 +638,22 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     float beam = day*std::max(0.f,1.f-.87f*cloud-.48f*env->fog-.36f*env->rain);
     if (room) key = {.91f*cosf(phase),.30f+.427f*sunHeight,1.f};
     const DFInterior *hall=env->interior;
-    frameLight.chamber=frameLight.air=frameLight.shaft=simd_float4{};
+    frameLight.chamber=frameLight.air=frameLight.shaft=frameLight.skyFill=simd_float4{};
     if (hall) {
+        // Reflected skylight remains at the lower qualities. Only the
+        // projection itself needs the second shadow map. Warm fixtures
+        // keep their independent power when the sun drops below the sill.
+        float h=sinf(phase);
+        float sky=std::clamp((h+.17365f)/.605f,0.f,1.f);
+        sky=sky*sky*(3.f-2.f*sky);
+        float dusk=4.f*sky*(1.f-sky);
+        dfInteriorLamps(hall,env->seconds,sky);
+        if (hall->windows) {
+            simd_float3 fill=simd_mix(simd_float3{-.302f,-.216f,-.096f},
+                                       simd_float3{.012f,.018f,.023f},sky);
+            fill+=simd_float3{.153f,.052f,-.031f}*dusk;
+            frameLight.skyFill=axisWithOffset(fill,dusk);
+        }
         key={hall->keyX,1.f,hall->keyZ};
         frameLight.chamber={hall->temperature,hall->haze,0,0};
         unsigned ink=hall->air;

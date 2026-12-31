@@ -1,3 +1,6 @@
+#if defined(__APPLE__)
+#include "DFInterior.h"
+#endif
 #include "animal.h"
 #include "dungeon.h"
 #include "interface.h"
@@ -266,6 +269,9 @@ void reedRoom(void) {
         // Two high windows and an end wall of scalloped cloud.
         const float x = 4.25f*k;
         brassArch(x, 7.89f, 1.38f, 2.27f, BRASSY);
+#if defined(__APPLE__)
+        dfInteriorWindow(x,1.32f,7.88f,0,-1,1.22f,1.13f,DFRoundHead,0xffd9a8);
+#endif
         box3(x, 1.32f, 7.93f, 1.29f, 1.18f, .04f, 0xffd19d);
         box3(x, 1.17f, 7.81f, 1.5f, .15f, .16f, FLUTE);
         for (int j = -2; j <= 2; j++) {

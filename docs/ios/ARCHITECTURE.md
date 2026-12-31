@@ -532,9 +532,15 @@ as a moving spell. The puzzle code supplies the current position of
 moving lamps. Quality limits the final list to zero, two, four or six.
 The High and Ultra shadow pass clips the room key below the ceiling.
 In a windowless vault it also draws a wider range. In a glazed room
-the other layer projects through one or two openings in a common wall.
-The glass shape, tint, time and occluder depth govern the light on
-surfaces and in the intervening air. The cottage and inn keep their
+the other layer projects through up to four openings on one wall.
+The shared layer spans at most 24 m between pane centers. The renderer
+keeps the tint of each opening, follows round portholes and clips
+against the actual frames, furniture and moving figures. For the
+Drowned Choir the three dyes come from the glass mesh. The same
+five-row pattern controls transmission, including the lead strips.
+Daylight scattered into the room changes color at dusk. Light from
+the apertures dims at night at every quality. Lanterns, stoves and
+emissive puzzle cues retain their own behavior. The cottage and inn keep their
 dedicated paired window path. Open areas keep the exterior lighting.
 
 `dfMotionStep` also guards a change of area that leaves the old camera

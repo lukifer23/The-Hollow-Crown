@@ -1739,7 +1739,7 @@ bool frame(Game *g) {
         beyond.mist, beyond.fog, beyond.snow, beyond.lying,
         cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0, shelterLight,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
-            dfInteriorLight(a,renderPose(g)*DT) : NULL,
+            dfInteriorInfo(a) : NULL,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
             dfActiveRoomShade(a) : (DFRoomShade){0}
     };
