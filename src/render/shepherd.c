@@ -243,7 +243,13 @@ void herdPanel(const Game *g) {
                   : w->voyage == SKY_UP ? "Above the Laurel Stair"
                                         : "Down to the birches");
         }
-        if (w->tick < 90 || w->glance || w->tilt) {
+        if (TOUCH_UI) {
+            if (w->tick < 100) {
+                rect(146,365,348,38,INK,192);
+                label(-320,373,0,TEAL,"Drag on the right to look around");
+            }
+            label(-320,432,0,CREAM,"Up   Center     B   Land");
+        } else if (w->tick < 90 || w->glance || w->tilt) {
             rect(114, 425, 412, 38, INK, 192);
             label(-320, 432, 0, CREAM, "Look around    Up   Center    B   Land");
         }

@@ -341,6 +341,13 @@ void showPortrait(const Game *g) {
         action = q->detail ? "A   Back" : "Up / Down   Pick    A   Read";
         break;
     }
+    if (TOUCH_UI && !q->confirm) {
+        label(-320,414,0,GOLD,"%s",action);
+        if (g->p.spare) label(-320,414,0,TEAL,q->spare ? "Y   Close spare" : "Y   See spare");
+        label(-320,441,0,MUTED,q->tab == PORTRAIT_GEAR ?
+              "L2   Hit and styles    X   Spare roll    B   Back" : "X   Spare roll    B   Back");
+        return;
+    }
     if (!q->confirm) {
         if (g->p.spare) {
             label(29, 414, 0, q->spare ? GOLD : TEAL, "%s", q->spare ? "Y   Close spare" : "Y   See spare");

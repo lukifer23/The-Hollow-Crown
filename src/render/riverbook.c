@@ -275,7 +275,8 @@ static void onTheFloor(const Game *g) {
           : d->glow                                                ? "Pad lit"
           : g->p.tallrain & SHOES_ON                               ? "Grip on"
                                                                    : "Dry boards");
-    label(548, 23, 0, MUTED, "Start");
+    if (TOUCH_UI) touchButton(536,14,82,44,"Pause",START);
+    else label(548, 23, 0, MUTED, "Start");
     int left = d->length - d->beat;
     int span = echoWindow(g);
     const char *call = "";
@@ -310,7 +311,15 @@ static void onTheFloor(const Game *g) {
         break;
     }
     panel(13, 385, 614, 87);
-    label(-320, 391, 0, d->step == DRUM_ECHO && left <= span ? TEAL : GOLD, "%s", call);
+    if (TOUCH_UI) {
+        if (d->text) call = drumMessage(d);
+        else if (d->step == DRUM_ECHO) call = left <= span ? "Guard now!" : "Release Guard. Wait for the teal bar.";
+        if (call[0] && call[1] == ' ' && call[2] == ' ') {
+            call += 2;
+            while (*call == ' ') ++call;
+        }
+        label(-320,391,0,d->step == DRUM_ECHO && left <= span ? TEAL : GOLD,"%s",call);
+    } else label(-320, 391, 0, d->step == DRUM_ECHO && left <= span ? TEAL : GOLD, "%s", call);
     rect(114, 420, w + 2, 10, SELECTED, 255);
     rect(115, 422, w * d->beat / d->length, 6, CREAM, 255);
     if (d->step == DRUM_ECHO) {
@@ -318,6 +327,14 @@ static void onTheFloor(const Game *g) {
         rect(x, 418, 525 - x, 14, TEAL, 210);
         rect(x - 2, 415, 5, 20, GOLD, 255);
         rect(114 + w * d->beat / d->length, 418, 5, 15, INK, 255);
+    }
+    if (TOUCH_UI) {
+        label(-320,444,0,CREAM,"B   Dodge   Hold L1   Guard   Hold X   %s%s%s%s",
+              bow ? "Draw" : "Strike",
+              handLearned(g->p.school, ICE_HAND) ? "   A   Frost" : "",
+              handLearned(g->p.school, BRIGHT_HAND) ? "   Y   Glow" : "",
+              handLearned(g->p.school, GREEN_HAND) ? "   R   Grow" : "");
+        return;
     }
     if (d->text)
         label(-320, 436, 0, CREAM, "%s", drumMessage(d));

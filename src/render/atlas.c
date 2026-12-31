@@ -303,7 +303,10 @@ static void choices(const Game *g) {
     const MapDesk *d = &g->desk;
     for (int i = 0; i < MAP_FLAGS; ++i) {
         int y = 177 + i * 39;
-        if (d->moving < 0) touchCell(390, y-5, 217, 39, TOUCH_FLAG, i, 0);
+        if (d->moving < 0) {
+            touchCell(390,y-5,217,39,TOUCH_FLAG,i,0);
+            touchName(flagName(i));
+        }
         bool chosen = d->slot == i;
         if (chosen)
             rect(390, y - 4, 217, 33, SELECTED, 252);
@@ -380,8 +383,13 @@ static void help(const Game *g, Point at, Point here, bool dots) {
             else
                 label(391, 193, 0, MUTED, "White    You");
         }
-        label(391, 254, 0, CREAM, "Stick    Move");
-        label(391, 282, 0, CREAM, "D-pad    Nudge");
+        if (TOUCH_UI) {
+            label(391,254,0,MUTED,"Tap or drag to place");
+            label(391,282,0,MUTED,"Pinch to zoom");
+        } else {
+            label(391,254,0,CREAM,"Stick    Move");
+            label(391,282,0,CREAM,"D-pad    Nudge");
+        }
         label(391, 310, 0, CREAM, "X    Find me");
         if (d->moving < 0) {
             label(391, 343, 0, GOLD, "Y    Back to the bell");

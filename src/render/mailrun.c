@@ -102,7 +102,8 @@ static void steering(const WindTrip *w) {
     int x = cx-clamp(dx*4,-56,56), y = cy+clamp(dy*4,-56,56);
     rect(x-10,y-2,21,5,through ? TEAL : CREAM,255);
     rect(x-3,y-6,7,12,through ? TEAL : CREAM,255);
-    lower("Pull back  Slow       Y  Rise       B  Dive       L  Back");
+    lower(TOUCH_UI ? "Hold Y   Rise    Hold B   Dive    Hold L2   Boost    L   Back    SELECT   Help" :
+          "Pull back  Slow       Y  Rise       B  Dive       L  Back");
 }
 static void defending(const WindTrip *w) {
     const NightRun *n = &w->night;
@@ -142,8 +143,9 @@ static void defending(const WindTrip *w) {
             !open ? "You can have another go" :
             n->fire ? "Winding back" : "X   Ring the spring!";
     panel(16,397,608,71);
-    label(-320,405,0,GOLD,"%s",tip);
-    label(-320,435,0,CREAM,"Y  Up    B  Down    A  Guard    X  Strike    L  Back");
+    label(-320,405,0,GOLD,"%s",TOUCH_UI && (tip[0]=='A' || tip[0]=='X') && tip[1]==' ' ? tip+4 : tip);
+    label(-320,435,0,CREAM,TOUCH_UI ? "Hold Y  Rise    Hold B  Dive    A  Guard    X  Strike    L  Back" :
+                                      "Y  Up    B  Down    A  Guard    X  Strike    L  Back");
 }
 static void reply(const Game *g) {
     const NightRun *n = &g->winds.night;

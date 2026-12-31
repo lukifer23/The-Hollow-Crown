@@ -299,10 +299,12 @@ static UIColor *mint(void) {
             BUTTON(B,"Dodge","wind",r-gap,low);
             BUTTON(Y,"Jump","arrow.up",r-gap,base-gap*1.05);
             BUTTON(SPRINT,"Run","figure.run",l+gap,base-gap*1.05);
+            // Sketching and asking for stories are available before the
+            // first weapon. They both use the focus hold.
+            BUTTON(L,"Guard","shield.fill",l,base-gap*1.05);
             if (_layout.home) {
                 BUTTON(R,"Room","house.fill",r-1.28*gap,base);
             } else if (_layout.armed) {
-                BUTTON(L,"Guard","shield.fill",l,base-gap*1.05);
                 BUTTON(X,"Attack","burst.fill",r-1.34*gap,base);
                 BUTTON(R,"Cast","sparkles",r-2.06*gap,base-gap*1.05);
                 BUTTON(SHOT,"Shoot","arrow.up.right",r-2.42*gap,base);
@@ -409,13 +411,16 @@ static UIColor *mint(void) {
                 c.mapScale = _layout.atlasScale;
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
                 c.action = p.x < CGRectGetMidX(self.bounds) ? Move : Look;
-            } else if ((_layout.screen == DFCreate || _layout.screen == DFDress) && x < 260)
+            } else if (!c.hit && _layout.rotatable && x < 260)
                 c.action = Look;
             else c.action = MenuTap;
             for (DFContact *old in _contacts.objectEnumerator) {
                 if (_layout.zoom && _contacts.count == 1 && c.action != Press) {
                     old.action = c.action = Pinch;
                     _pinchDistance = MAX(1,hypot(old.last.x-p.x,old.last.y-p.y));
+                } else if (old.action == Press && c.action == Press && old.button != c.button) {
+                    // Two distinct notes or a held guard and a second action.
+                    continue;
                 } else if (old.action == c.action || (_layout.screen != DFPlay && !_layout.analog))
                     c.action = Ignored;
             }

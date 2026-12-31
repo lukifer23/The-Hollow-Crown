@@ -180,7 +180,7 @@ void friendPanel(Game *g) {
     bool notes = friendKnown(&g->p, k);
     panel(24, 403, 257, 51);
     const char *caption = notes ? (g->hint ? "Start  Back" : "Start  Notes") : "Up / Down";
-    label(-152, 416, 0, CREAM, "%s%s", caption, g->p.braid ? "   L2 Finders" : notes ? "" : "    Pets & quilt");
+    label(-152, 416, 0, CREAM, "%s%s", caption, g->p.braid ? (TOUCH_UI ? "   L2  Finders" : "   L2 Finders") : notes ? "" : "    Pets & quilt");
     if (k >= FIRST_LODGER) {
         lodgerPanel(g, k - FIRST_LODGER);
         return;

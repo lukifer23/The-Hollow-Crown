@@ -241,6 +241,8 @@ void leafPanel(const Game *g) {
         label(-320, 188, 1, GOLD, "Leaf ride paused");
         label(-320, 247, 0, CREAM, "A   Resume       B   Return to the tree");
     } else {
+        touchButton(270,20,100,48,"Pause",START);
+        touchButton(514,350,109,58,"Jump",Y);
         panel(16, 15, 237, 63);
         label(33, 22, 0, CREAM, "%s", name);
         rect(33, 54, 202, 9, 0x364c5a, 255);
@@ -278,8 +280,8 @@ void leafPanel(const Game *g) {
                 bool now = high && pipT(next) * length - r->tick < 34;
                 rect(126, 422, 388, 40, INK, 218);
                 label(-320, 430, 0, now ? TEAL : CREAM, "%s",
-                      !high ? "Steer with the stick or Left / Right"
-                      : now ? "Y    Jump now!"
+                      !high ? (TOUCH_UI ? "Drag on the left to steer" : "Steer with the stick or Left / Right")
+                      : now ? (TOUCH_UI ? "Jump now!" : "Y    Jump now!")
                             : "Blue spark ahead    /    Get ready");
             }
         }

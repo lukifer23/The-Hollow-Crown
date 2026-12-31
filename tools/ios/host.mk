@@ -1,7 +1,7 @@
 # Use the same generated headers, game, render code, Metal shaders and mixer
 # as the app. Build host targets separately from Xcode's signed products.
 include Makefile
-IOS_FLAGS := -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
+IOS_FLAGS := -DDF_REPLAY_AUDIT -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
 IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framework AudioToolbox
 IOS_CORE := $(call native,$(CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(wildcard src/render/*.c) \
@@ -26,3 +26,9 @@ build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
 .PHONY: ios-host
 ios-host: build/ios-host/check build/ios-host/audio build/ios-host/traveler headless
+
+build/ios-host/replay.o: tools/ios/df_render_host.m tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
+build/ios-host/replay: $(IOS_CORE) $(IOS_RENDER) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
+	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@

@@ -32,3 +32,10 @@ Rio's test includes [travel and jump](sim-travel.jpg), [camera rotation and
 Gear](sim-camera-and-gear.jpg), [the hold confirmation](sim-hold-confirmation.jpg)
 and [slot recovery](sim-recovery.jpg). The title cards show only travelers
 from the simulator test directory.
+
+## Flags and the job board
+
+The map test selects [Blue shell](sim-flag-choice.jpg), saves and follows
+the flag, opens the flag list and chooses [Keep it](sim-keep-a-flag.jpg)
+before testing removal. Scout accepts [A pot of blue](sim-accepted-job.jpg)
+and returns the job to the board using the confirmation.

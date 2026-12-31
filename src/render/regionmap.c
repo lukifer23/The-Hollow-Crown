@@ -181,7 +181,7 @@ void regionMap(Game *g) {
             }
         }
         rect(x - 2, y - 2, 5, 5, INK, 255);
-        touchCell(x-13, y-13, 26, 26, TOUCH_REGION, 0, 0);
+        touchLocation(x,y,TOUCH_REGION);
     }
     if (selected >= 0) {
         const Waymark *m = waymarks + selected;
@@ -216,7 +216,14 @@ void regionMap(Game *g) {
         if (off) {
             int dest = surveyAt(blockX(to.x), blockZ(to.z));
             int steps = (dest + SURVEY_COUNT - sheet) % SURVEY_COUNT;
-            label(391, 132, 0, TEAL, "%s   %s",
+            if (TOUCH_UI) {
+                char jump[52];
+                snprintf(jump,sizeof jump,"See %s",sheets[dest]);
+                rect(391,120,214,38,0x274558,245);
+                label(404,127,0,TEAL,"%s",jump);
+                touchCell(391,120,214,38,TOUCH_SHEET,dest,0);
+                touchName(jump);
+            } else label(391, 132, 0, TEAL, "%s   %s",
                   steps == 3   ? "L"
                   : steps == 2 ? "R R"
                   : steps      ? "R"

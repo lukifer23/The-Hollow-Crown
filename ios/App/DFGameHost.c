@@ -65,9 +65,20 @@ DFTouchLayout dfHostLayout(void) {
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
     layout.zoom = g.page == MAP && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
-    layout.analog = g.page == SKATING || g.page == ROOT_RUN ||
-                    g.page == LOCK_PILOT || g.page == SURVEY_GLASS || g.page == STAR_SCOPE;
-    layout.scrollable = appleDisplay.list.count > appleDisplay.list.rows;
+    bool riding = g.page == PLAY && (g.cart.active || g.line.active || g.p.area == KITE_SEA);
+    bool crossing = g.page == CASE_PAGE && !g.file.pause &&
+                    (g.file.mode == FILE_DUEL || g.file.mode == FILE_CHASE);
+    layout.analog = onActionFloor(&g) || crossing || riding ||
+                    (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || g.page == SKATING || g.page == ANGLING ||
+                    (g.page == ROOT_RUN && (g.leaf.state == CARVING || g.leaf.state == MAP_OF_MARCH)) ||
+                    g.page == SKY_LIFT || g.page == HILL_GLIDE || g.page == POT_FLIGHT ||
+                    (g.page == ROUND_PAGE && (!g.winds.night.stage || g.winds.night.stage == NIGHT_FLY ||
+                                              g.winds.night.stage == NIGHT_FIGHT)) ||
+                    g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
+                    g.page == STAR_SCOPE;
+    layout.rotatable = g.page == KEEPSAKES || g.page == MOVES || g.page == PORTRAIT_PAGE ||
+                       g.page == CREATE || g.page == DRESSING;
+    layout.scrollable = appleDisplay.nearby.count > NEARBY_ROWS || appleDisplay.list.count > appleDisplay.list.rows;
     layout.atlasX = appleDisplay.atlas.left;
     layout.atlasZ = appleDisplay.atlas.top;
     layout.atlasScale = appleDisplay.atlas.scale;
@@ -75,7 +86,7 @@ DFTouchLayout dfHostLayout(void) {
     if (!g.pen.open) switch (g.page) {
         case CREATE: layout.screen = DFCreate; break;
         case DRESSING: layout.screen = DFDress; break;
-        case PLAY: layout.screen = DFPlay; break;
+        case PLAY: if (!riding) layout.screen = DFPlay; break;
         case ANGLING: layout.screen = DFReel; break;
         case TALK: if (!g.stories.mode) layout.screen = DFTalk; break;
         case PAUSE: layout.screen = DFPause; break;
@@ -109,7 +120,7 @@ int dfHostTap(double x, double y) {
     if (!localPoint(&x, &y)) return 0;
     int hit = dfNavHit(x, y);
     if (hit < 0) return 0;
-    dfNavQueue(hit, x);
+    dfNavQueue(hit, x, y);
     return 1;
 }
 void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }

@@ -34,6 +34,11 @@ sharper text, shadowed landscapes, richer terrain, touch menus, draggable maps
 and the equipped traveler. All 334 host journeys and checks now pass.
 High-refresh sampling and heat limits are wired up. A third simulator journey
 walks, jumps, turns, switches apps and recovers Rio from an erased slot.
-Next, inspect additional routes, improve close surfaces and check frame pacing. When the Duo returns, protect
-its existing slots and verify audio, touch comfort, folding and sustained frame
+The Duo UI tests also set and remove a flag and accept and return a job.
+[Replay all 176 routes](BUILD.md#replaying-journeys-through-metal) to check
+the campaign through Metal. A single session traverses the renderer caches
+with fresh pilot and player directories for each route.
+
+Next, compare close surfaces and effects using identical views and check
+frame pacing. When the Duo returns, protect its existing slots and verify audio, touch comfort, folding and sustained frame
 delivery with the same Release revision.

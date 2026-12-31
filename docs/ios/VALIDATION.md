@@ -182,3 +182,31 @@ earlier pending simulator checks.
   erased the disposable slot and restored it. Scout remained in slot 3.
   The initial simulated Home press left the scene active. Activating a second
   app produced a verified background state before resuming.
+
+## 2026-12-31 UTC · full Metal replay and touch dispatch
+
+* `MTL_DEBUG_LAYER=1 REVIEW_WIDTH=800 REVIEW_HEIGHT=550 ./tools/ios/replay.sh --all`
+  verified 176 command journeys, 7,062,930 fixed ticks and 16,410 named
+  checkpoints. Each route had its own writable card. Keeping Metal alive
+  across all 176 journeys produced a peak of 81,536 KiB allocated by Metal.
+  Earlier sweeps launching a new validation process per route twice failed
+  with a command buffer memory error at startup on different routes. Each
+  route passed on its own. The shared session completed.
+* `tools/ios/audit.py` in strict mode passed on 129,330 screen samples across
+  130 game pages. The trace contains 1,439,182 rendered strings and 774,382
+  targets. No checked controller legend, obscured target center, sustained
+  input gap, action overlap or out-of-bounds text or hit area was reported.
+  The runner checked 419,596 action dispatches, including 6,315 two-tick
+  holds with releases. It also opened, scrolled and chose from clustered map
+  lists of 24 and 16 places.
+* Review diagnostics still include 1,478 command differences and 45 samples
+  without a visible target. For example, a tap on Resume is equivalent to
+  the pause shortcut and several timed interludes advance without input.
+  These are separate from the strict checks. Scripted journey completion
+  measures command parity. Real UIKit coverage is narrower.
+* Release simulator tests passed all three journeys in 146.6 seconds. The map
+  test placed the Blue shell flag, canceled removal and removed it. Scout
+  accepted and returned A pot of blue. The travel test recovered Rio and
+  retained Scout. The session activation warnings seen before moving audio
+  session work off the main thread were absent. The host terrain, mixer
+  and menu checks passed. The generic unsigned device Release build passed.

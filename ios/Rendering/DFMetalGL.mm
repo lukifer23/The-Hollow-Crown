@@ -153,6 +153,7 @@ static void endEncoder(void) {
         [e release];
     }
 }
+static DFMetalMetrics metrics;
 static void commitWait(void) {
     endEncoder();
     if (cmd) {
@@ -160,6 +161,9 @@ static void commitWait(void) {
         cmd = nil;
         [c commit];
         [c waitUntilCompleted];
+#ifdef DF_REPLAY_AUDIT
+        if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
+#endif
         if (c.status == MTLCommandBufferStatusError)
             fail("command buffer error: %s", [[c.error localizedDescription] UTF8String]);
         [c release];
@@ -192,8 +196,11 @@ struct Stream {
 };
 static Stream streams[3];
 static unsigned current;
-static DFMetalMetrics metrics;
-DFMetalMetrics dfMetalMetrics(void) { return metrics; }
+DFMetalMetrics dfMetalMetrics(void) {
+    DFMetalMetrics m = metrics;
+    m.allocatedKiB = (unsigned)(dev.currentAllocatedSize/1024);
+    return m;
+}
 static bool waitFor(Stream &s) {
     if (!s.fence) return true;
     if (s.fence.status < MTLCommandBufferStatusCompleted) [s.fence waitUntilCompleted];
@@ -1324,6 +1331,18 @@ void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices
 }
 
 // Readback and frame ---------------------------------------------------------
+#ifdef DF_REPLAY_AUDIT
+int dfMetalReadBGRA(void *out, int w, int h) {
+    if (!out || displayLayer || !defaultColor || w <= 0 || h <= 0 ||
+        defaultColor.width != (NSUInteger)w || defaultColor.height != (NSUInteger)h)
+        return 0;
+    dfGLDrain();
+    if (*lastError) return 0;
+    [defaultColor getBytes:out bytesPerRow:(NSUInteger)w*4
+               fromRegion:MTLRegionMake2D(0,0,w,h) mipmapLevel:0];
+    return 1;
+}
+#endif
 void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, void *data) {
     if (format != GL_RGBA || type != GL_UNSIGNED_BYTE || !data)
         return;

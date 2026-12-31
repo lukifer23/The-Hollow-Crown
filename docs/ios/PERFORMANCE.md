@@ -54,3 +54,11 @@ passes. Indoor views skip the sun pass. The composite and HUD share the
 drawable, removing the extra presentation copy. These are short test routes
 with screenshot pauses. Compare like-for-like pages before attributing changes
 to the renderer. Sustained hardware performance remains unmeasured.
+
+## Warm campaign renderer
+
+In the 800 × 550 Metal validation sweep the same renderer passed 176
+journeys and 129,330 screen samples. Peak Metal allocation was 79.6 MiB.
+This measures GPU resources on the host at the stated dimensions. It
+excludes the rest of the process. Use the [benchmark commands](BUILD.md)
+for matched, full-resolution comparisons.

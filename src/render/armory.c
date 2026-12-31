@@ -254,6 +254,13 @@ void armory(Game *g) {
     } else
         paragraph(other ? armTrails[armOf(w->id)].trick : tips[g->row], 285, 346, 309, other ? CREAM : MUTED);
     rect(18, 428, 604, 38, INK, 242);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        label(-320,435,0,CREAM,"A  %s   X  Moves   Y  Supplies   L2  Money%s   B  Close",
+              pair && ready ? "Swap" : "Equip", g->p.amber & AMBER_RETURN ? "   R2  Ledger" : "");
+        return;
+    }
+#endif
     label(-320, 435, 0, CREAM, "%s",
           g->p.amber & AMBER_RETURN ? (pair && ready ? "A Swap  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close" : "A Equip  X Moves  Y Supplies  L2 Money  R2 Ledger  B Close")
           : pair && ready           ? "A  Swap   X  Moves   Y  Supplies   L2  Money   B  Close"

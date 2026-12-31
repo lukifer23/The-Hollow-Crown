@@ -37,7 +37,7 @@ int dfHostPage(void);
 enum DFScreen { DFMenu, DFCreate, DFDress, DFPlay, DFTalk, DFPause, DFOptions, DFReel };
 typedef struct {
     int screen, context, row, target, trims, closeUp;
-    int armed, home, titleSettings, zoom, analog, scrollable;
+    int armed, home, titleSettings, zoom, analog, rotatable, scrollable;
     double x, y, scale;
     double atlasX, atlasZ, atlasScale;
 } DFTouchLayout;

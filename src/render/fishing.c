@@ -188,7 +188,8 @@ void fishingHud(Game *g) {
         icon(303 + 188 * r->trout, 373, 34, I_FISH, r->aligned ? INK : TEAL);
         rect(49, 414, 542, 11, 0x3f4458, 255);
         rect(49, 414, 542 * r->progress / 260, 11, TEAL, 255);
-        label(-320, 433, 0, MUTED, "Stick or arrows    Steer                  B    Release");
+        label(-320, 433, 0, MUTED, TOUCH_UI ? "Drag on the left to steer      B    Release" :
+                                             "Stick or arrows    Steer                  B    Release");
         if (g->opt.mode > 0) {
             int limit = g->opt.mode == 1 ? 1440 : 900;
             rect(20, 326, (limit - r->time) * 600 / limit, 4, RUST, 255);

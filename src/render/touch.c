@@ -1,16 +1,19 @@
 #include "interface.h"
 #if defined(__APPLE__)
 #include <ctype.h>
+#include <stdlib.h>
 
 // The original interface stores many action names in localized-looking
 // strings, including conditional actions on one-off pages. Reuse the name
 // and enabled state at draw time. Never infer a row from its printed text.
 typedef struct { const char *word; int button; } Key;
 static const Key keys[] = {
+    {"L1 + stick click", L|WONDER}, {"Hold A", A}, {"Hold Y", Y}, {"Hold X", X},
+    {"Hold B", B}, {"Hold R1", R}, {"Hold L1", L}, {"Hold L2", SPRINT}, {"Hold R2", SHOT},
     {"L1 + A", L|A}, {"L1 + X", L|X}, {"L1 + Y", L|Y}, {"L1 + B", L|B},
     {"L1 + R1", L|R}, {"L1 + R2", L|SHOT}, {"L1 + L2", L|SPRINT},
-    {"A or B", A}, {"B or A", B}, {"A / B", A},
-    {"Up / Down", 0}, {"Left / Right", 0}, {"L1 / R1", 0}, {"L / R", 0},
+    {"A or R2", A}, {"A or B", A}, {"B or A", B}, {"A / B", A},
+    {"Up / Down", 0}, {"Left / Right", 0}, {"Left/Right", 0}, {"Left Right", 0}, {"Up/Down", 0}, {"L1 / R1", 0}, {"L / R", 0},
     {"L2 / R2", 0}, {"D-pad", 0}, {"Stick", 0}, {"Arrows", 0},
     {"START", START}, {"SELECT", SELECT}, {"Start", START}, {"Select", SELECT},
     {"L1", L}, {"R1", R}, {"L2", SPRINT}, {"R2", SHOT},
@@ -36,7 +39,29 @@ static const Key *prefix(const char *s) {
 // paragraphs, so translated instructions still wrap within their panel.
 void touchWording(const char *source, char *out, size_t capacity) {
     static const struct { const char *from, *to; } terms[] = {
+        {"L1 Guard","Guard"}, {"L Guard now!","Guard now!"},
+        {"Press Y to compare","Tap Details to compare"}, {"Press Y for the list","Tap Details for the list"},
+        {"Press R1.", "Tap Questions."}, {"press R1.", "tap Questions."},
+        {"B to dismount","Tap Dodge to dismount"}, {"Press Y to swap","Tap Swap"},
+        {"Swim with the stick", "Drag on the left to swim"},
+        {"A pulls the sled", "Tap Pull to move the sled"}, {"A turns", "Tap to turn"},
+        {"L points to", "Hint points to"}, {"L shows one", "Hint shows one"},
+        {"Press R at the frame", "Tap Test at the frame"}, {"R for roots", "Grow for roots"},
+        {"Jump with Y", "Tap Jump"}, {"R thaw", "Tap to thaw"},
+        {"Footprints!   /   A   Read","Footprints!   /   Tap Action to read"},
+        {"Iron cool   /   A   Reach in","Iron cool   /   Tap Action to reach in"},
+        {"Steer with the stick or Left / Right","Drag on the left to steer"},
+        {"Move with the stick or arrows","Drag on the left to move"},
+        {"Choose Left, Right or A","Choose left, right or center"},
+        {"A takes a step", "Tap Step to cross"}, {"X moves", "Low moves"},
+        {"Y moves", "High moves"}, {"Y backs", "High backs"},
         {"R2 then Y for a path home to the bell.", "Open Waypoints for a path home."},
+        {"press X for stories", "tap Stories"}, {"Press R1 for Questions", "Tap Questions"},
+        {"Press R1 to ask", "Tap Questions to ask"}, {"Press R1 for", "Tap Questions for"},
+        {"with A", "with Action"}, {"and A", "and Action"}, {"or A", "or Action"},
+        {"Dodge with B", "Tap Dodge"}, {"Press Y to jump", "Tap Jump"},
+        {"Hold forward and Y", "Move forward and hold Jump"},
+        {"B on the roots", "Dodge on the roots"}, {"L1 + stick click", "Grow"},
         {"Hold A to", "Hold to"}, {"Hold A", "Hold Action"}, {"hold A", "hold Action"},
         {"Press Start", "Tap Pause"}, {"press Start", "tap Pause"},
         {"Click a stick", "Tap Guide"}, {"click a stick", "tap Guide"},
@@ -54,13 +79,13 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"L1", "Guard"}, {"R1", "Cast"}, {"L2", "Run"}, {"R2", "Shoot"},
         {"left stick", "movement pad"}, {"right stick", "camera drag"},
         {"D-pad", "Swipe"}, {"Select", "Book"}, {"START", "Pause"}, {"SELECT", "Book"},
-        {"X", "Attack"}, {"Y", "Jump"}, {"B", "Dodge"}
+        {"X", "Attack"}, {"Y", "Jump"}, {"B", "Dodge"}, {"L","Guard"}, {"R","Cast"}
     };
     size_t n = 0;
     for (const char *p = source; *p && n + 1 < capacity;) {
         const char *replacement = NULL;
         if ((p == source || !isalnum((unsigned char)p[-1])) &&
-            strchr("APCHLRXYBSDUTchplrt", *p)) {
+            strchr("APCHLRXYBSDUTFIMachloprtw", *p)) {
             for (int i = 0; i < COUNT(terms); ++i) {
                 if (*p != terms[i].from[0] || !begins(p, terms[i].from)) continue;
                 size_t len = strlen(terms[i].from);
@@ -88,32 +113,206 @@ void touchButton(int x, int y, int w, int h, const char *name, int button) {
     touchName(name);
 }
 
-typedef struct { int button; char *name; int width; } Action;
+// At a stop the player and its pin can project to the same pixel. Keep
+// the pin in place and give the player an adjacent, connected label.
+static bool nearPin(int x, int y, int w, int h) {
+    for (int i=0; i<appleDisplay.count; ++i) {
+        const TouchRegion *r = appleDisplay.regions+i;
+        if ((r->target == TOUCH_MARK || r->target == TOUCH_REGION) &&
+            abs(r->x+r->w/2-x) < w && abs(r->y+r->h/2-y) < h) return true;
+    }
+    return false;
+}
+void touchLocation(int x, int y, enum TouchTarget target) {
+    if (!TOUCH_UI) return;
+    if (nearPin(x,y,12,12)) {
+        static const int dx[] = {0,1,-1,1,-1,1,-1,0};
+        static const int dy[] = {-1,-1,-1,0,0,1,1,1};
+        for (int j=1; j<=3; j++) for (int i=0; i<COUNT(dx); ++i) {
+            int u = x+54*j*dx[i], v = y+48*j*dy[i];
+            if (u < 72 || u > 331 || v < 101 || v > 378 || nearPin(u,v,42,32)) continue;
+            for (int k=7; k<=48*j; k++)
+                rect(x+54*dx[i]*k/48-1,y+dy[i]*k-1,2,2,CREAM,218);
+            rect(u-28,v-19,56,38,0x245d59,247);
+            rect(u-28,v+17,56,2,TEAL,225);
+            drawText(u-16,v-11,0,CREAM,"You",42);
+            touchCell(u-28,v-19,56,38,target,0,0);
+            touchName("Your position");
+            return;
+        }
+    }
+    touchCell(x-17,y-17,34,34,target,0,0);
+    touchName("Your position");
+}
+
+typedef struct { int button, width; bool hold; char name[192]; } Action;
+static struct {
+    int count, last;
+    Action items[32];
+} toolbar;
+
 static void stripSpaces(char *s) {
     char *end = s + strlen(s);
     while (end != s && end[-1] == ' ') *--end = 0;
 }
 
-static void actionLine(int x, int y, Action *items, int n) {
+static Action commandName(int button, const char *name, bool hold) {
+    Action item = {.button = button, .hold = hold};
+    touchWording(name, item.name, sizeof item.name);
+    return item;
+}
+static int rowWidth(Action *items, int n, bool footer) {
     int width = -6;
-    bool footer = y >= 380 && x < 0 && appleDisplay.page != PLAY;
-    for (int i = 0; i < n; ++i) {
-        int w = textWidth(items[i].name, 0) + (footer ? 28 : 16);
+    for (int i=0; i<n; ++i) {
+        int w = textWidth(items[i].name, 0) + (footer ? 24 : 16);
         items[i].width = w < 64 ? 64 : w;
         width += items[i].width + 6;
     }
+    return width;
+}
+static void drawActions(int x, int top, int h, Action *items, int n, bool footer) {
+    int width = rowWidth(items, n, footer);
     int center = x < 0 ? -x : 0;
-    int limit = x < 0 ? (center < 320 ? center : 640-center)*2 - 46 : 616 - x;
+    int limit = x < 0 ? (center < 320 ? center : 640-center)*2 - 36 : 625 - x;
     if (limit < 40) limit = 40;
-    float fit = width > limit ? (float)limit/width : 1.f;
+    float fit = width > limit ? (float)limit / width : 1.f;
     if (x < 0) x = center - (int)(width*fit)/2;
-    int h = footer ? 38 : 27;
-    int top = y - (h-24)/2;
-    for (int i = 0; i < n; ++i) {
+    for (int i=0; i<n; ++i) {
         int w = (int)((items[i].width+6)*fit)-6;
-        if (w >= 20) touchButton(x, top, w, h, items[i].name, items[i].button);
-        x += w+6;
+        if (w >= 20) {
+            touchButton(x,top,w,h,items[i].name,items[i].button);
+            if (items[i].hold && appleDisplay.count)
+                appleDisplay.regions[appleDisplay.count-1].target = TOUCH_PRESS;
+        }
+        x += w + 6;
     }
+}
+
+// Some puzzle panels used three text baselines just 22 pixels apart.
+// Measure the complete action set before laying out a shared bottom row.
+// Keep controls inside a specific card or beside artwork at their source.
+void touchBeginActions(void) { toolbar.count = toolbar.last = 0; }
+static void actionLine(int x, int y, Action *items, int n) {
+    bool footer = y >= 372 && x < 0 && appleDisplay.page != PLAY;
+    if (footer && x == -320 && toolbar.count+n <= COUNT(toolbar.items)) {
+        if (toolbar.last < y) toolbar.last = y;
+        for (int i=0; i<n; i++) {
+            int j = 0;
+            while (j < toolbar.count && (toolbar.items[j].button != items[i].button ||
+                   strcmp(toolbar.items[j].name, items[i].name))) ++j;
+            if (j == toolbar.count) toolbar.items[toolbar.count++] = items[i];
+        }
+        return;
+    }
+    int h = footer ? 38 : 27;
+    drawActions(x,y-(h-24)/2,h,items,n,footer);
+}
+
+static void nearbyPlaces(void) {
+    // Only the modal remains hittable. Choosing a name focuses its normal
+    // map card, so following and setting a pin still need confirmation.
+    appleDisplay.count = 0;
+    int count = appleDisplay.nearby.count, first = appleDisplay.nearby.first;
+    int rows = count < NEARBY_ROWS ? count : NEARBY_ROWS;
+    int top = (480-98-rows*46)/2;
+    rect(0,0,640,480,INK,158);
+    panel(66,top,508,98+rows*46);
+    label(89,top+15,1,GOLD,"Nearby places");
+    touchButton(456,top+10,98,44,"Close",0);
+    appleDisplay.regions[appleDisplay.count-1].target = TOUCH_DISMISS;
+    for (int i=0; i<rows; i++) {
+        int y = top+62+i*46;
+        const TouchRegion *p = &appleDisplay.nearby.points[first+i];
+        rect(85,y,456,43,i ? 0x1d2f48 : SELECTED,250);
+        icon(101,y+10,23,p->value ? I_PIN : I_PEOPLE,i ? TEAL : GOLD);
+        drawText(137,y+10,0,CREAM,p->name,388);
+        touchCell(85,y,456,43,TOUCH_CHOICE,first+i,0);
+        touchName(p->name);
+    }
+    if (count > rows) {
+        int track = rows*46, thumb = track*rows/count;
+        rect(550,top+62,4,track,INK,255);
+        rect(550,top+62+first*(track-thumb)/(count-rows),4,thumb,TEAL,255);
+        label(-320,top+62+track,0,MUTED,"%d to %d of %d",first+1,first+rows,count);
+    } else label(-320,top+62+rows*46,0,MUTED,"Tap a place to see its map card.");
+}
+void touchFinishActions(void) {
+    if (!TOUCH_UI) return;
+    if (appleDisplay.nearby.count) {
+        touchBeginActions();
+        nearbyPlaces();
+        return;
+    }
+    if (!toolbar.count) return;
+    Action *items = toolbar.items;
+    int n = toolbar.count;
+    int width = rowWidth(items,n,true);
+    int y = toolbar.last-9;
+    if (y > 432) y = 432;
+    if (width <= 755 || n < 3) {
+        drawActions(-320,y,42,items,n,true);
+    } else {
+        int split = 1, left = -6, best = width;
+        for (int i=1; i<n; i++) {
+            left += items[i-1].width+6;
+            int right = width-left-6;
+            int longer = left > right ? left : right;
+            if (longer < best) split = i, best = longer;
+        }
+        drawActions(-320,395,37,items,split,true);
+        drawActions(-320,437,37,items+split,n-split,true);
+    }
+    touchBeginActions();
+}
+
+// Leave the same room for the player, guard and spells throughout a fight.
+// Context text can change every tick, but a held target must stay put.
+void touchDuel(const Game *g, const char *hint, int recovery, int total, int frost, int glow, int vine) {
+    if (!TOUCH_UI) return;
+    const char *line = hint ? hint : "";
+    if (begins(line,"L   ")) line = "Guard as the blow lands or dodge.";
+    else if (begins(line,"Y   ") || begins(line,"X   ") || begins(line,"A   ")) line += 4;
+    else if (begins(line,"Bare! X")) line = "Bare! Attack to take off one catch.";
+    char clean[192];
+    touchWording(line,clean,sizeof clean);
+    drawText(-320,386,0,TEAL,clean,565);
+    touchHoldButton(19,416,81,46,"Guard",L);
+    touchButton(105,416,81,46,"Dodge",B);
+    const int keys[] = {A,Y,R};
+    const char *const names[] = {"Frost","Glow","Grow"};
+    int left[] = {frost,glow,vine};
+    for (int i=0; i<3; ++i) if (handLearned(g->p.school,i)) {
+        int x = 191+86*i;
+        touchButton(x,416,81,46,names[i],keys[i]);
+        if (left[i]) rect(x,416,81,3,TEAL,255);
+        if (recovery && total) rect(x,459,(int)clamp(81.f*recovery/total,1,81),3,RUST,255);
+    }
+    touchButton(449,416,81,46,"Pause",START);
+    touchHoldButton(535,416,86,46,g->p.weapon == BOW ? "Bow" : "Attack",X);
+}
+
+// Flight needs simultaneous steering, elevation and an action. Keep the
+// center of the sky clear for the dragon, incoming weather and the target.
+void touchFlight(const Game *g) {
+    const WindTrip *w = &g->winds;
+    bool peak = w->peak.here;
+    bool kite = !peak && w->near == GO_KITE + 1;
+    touchCell(16,12,133,42,TOUCH_ACTION,0,LEFT);
+    touchName("Previous destination");
+    touchCell(149,12,176,42,TOUCH_ACTION,0,RIGHT);
+    touchName("Next destination");
+    touchButton(16,54,86,44,"Land",START);
+    touchButton(16,104,86,45,"Guide",UP);
+    touchHoldButton(16,157,86,45,"Home",DOWN);
+    touchHoldButton(16,352,86,49,"Boost",SPRINT);
+    touchHoldButton(530,184,94,49,"Rise",Y);
+    touchHoldButton(530,241,94,49,"Dive",B);
+    touchButton(530,298,94,49,"Loop",X);
+    touchButton(512,355,112,52,peak ? "Breathe" : kite ? "Catch" : "Flap",A);
+    if (w->racing) touchButton(16,210,119,44,"Practice",L);
+    if (w->racing || w->done) touchButton(16,262,119,44,w->racing ? "Restart" : "Again",R);
+    else if (!peak && w->goal == GO_LOFT && carryingFurl(&g->p) && w->lee < 2)
+        touchButton(16,210,128,44,w->direct ? "White flags" : "Fly direct",R);
 }
 
 // A prompt has a reserved double-space after the key. This preserves
@@ -170,12 +369,14 @@ bool touchLabel(int x, int y, int size, Color color, char *line) {
             if (p != name) {
                 stripSpaces(name);
                 if (key->button && *name) {
-                    items[count++] = (Action){key->button, name, 0};
+                    items[count++] = commandName(key->button, name, begins(key->word,"Hold "));
                 } else if (begins(name, "Zoom")) {
-                    items[count++] = (Action){L, "Zoom -", 0};
-                    items[count++] = (Action){R, "Zoom +", 0};
+                    items[count++] = commandName(L,"Zoom -",false);
+                    items[count++] = commandName(R,"Zoom +",false);
                 } else if (!strcmp(name, "Places") && appleDisplay.page == MAP) {
-                    items[count++] = (Action){RIGHT, "Places", 0};
+                    items[count++] = commandName(RIGHT,"Places",false);
+                } else if (!strcmp(name,"Index") && appleDisplay.page == FIELD_GUIDE) {
+                    items[count++] = commandName(DOWN,"Index",false);
                 } else if (isdigit((unsigned char)*name)) {
                     drawText(x,y,0,color,name,0);
                 }

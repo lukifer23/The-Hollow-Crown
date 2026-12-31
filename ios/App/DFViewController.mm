@@ -15,7 +15,9 @@
     CADisplayLink *_link;
     CFTimeInterval _last;
     UILabel *_errorLabel;
-    BOOL _started, _interrupted, _fast;
+    BOOL _started, _interrupted, _fast, _audioWanted;
+    dispatch_queue_t _audioSessionQueue;
+    NSUInteger _audioGeneration;
     int _targetHz;
 }
 
@@ -101,6 +103,9 @@
             NSLog(@"Unable to open frame profile");
     }
     _started = YES;
+    _audioSessionQueue = dispatch_queue_create("com.dawnforge.audio.session", DISPATCH_QUEUE_SERIAL);
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(audioRouteChanged:)
+                                              name:AVAudioSessionRouteChangeNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(audioInterrupted:)
                                                  name:AVAudioSessionInterruptionNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(audioReset:)
@@ -141,25 +146,82 @@
         _link.preferredFrameRateRange = CAFrameRateRangeMake(MIN(60,plan.hz),plan.hz,plan.hz);
     }
 }
+// AVAudioSession can block during a Bluetooth or speaker route change.
+// Serialize its state changes away from UIKit. Only the main thread may
+// snapshot the game, start the mixer or resume a paused output queue.
 - (void)activateAudio {
-    if (!_started || _interrupted || UIApplication.sharedApplication.applicationState != UIApplicationStateActive)
-        return;
-    AVAudioSession *session = AVAudioSession.sharedInstance;
-    NSError *error = nil;
-    if (![session setCategory:AVAudioSessionCategoryAmbient error:&error] || ![session setActive:YES error:&error]) {
-        NSLog(@"Audio session unavailable %@", error.localizedDescription);
-        return;
-    }
-    if (!dfAudioResume() && !dfHostStartAudio()) NSLog(@"Could not start Dawnforge audio");
+    if (!_started || _interrupted || _audioWanted ||
+        UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+    _audioWanted = YES;
+    NSUInteger generation = ++_audioGeneration;
+    __weak DFViewController *owner = self;
+    dispatch_async(_audioSessionQueue, ^{
+        AVAudioSession *session = AVAudioSession.sharedInstance;
+        NSError *error = nil;
+        BOOL ready = ([session.category isEqualToString:AVAudioSessionCategoryAmbient] ||
+                      [session setCategory:AVAudioSessionCategoryAmbient error:&error]) &&
+                     [session setActive:YES error:&error];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            DFViewController *view = owner;
+            if (!view || generation != view->_audioGeneration || !view->_started) return;
+            if (!ready) {
+                view->_audioWanted = NO;
+                NSLog(@"Audio session unavailable %@",error.localizedDescription);
+            } else if (!dfAudioResume() && !dfHostStartAudio()) {
+                view->_audioWanted = NO;
+                NSLog(@"Could not start Dawnforge audio");
+            }
+        });
+    });
+}
+- (void)deactivateAudio {
+    if (!_audioWanted) return;
+    _audioWanted = NO;
+    ++_audioGeneration;
+    dispatch_async(_audioSessionQueue, ^{
+        NSError *error = nil;
+        if (![AVAudioSession.sharedInstance setActive:NO error:&error])
+            NSLog(@"Could not release audio session %@",error.localizedDescription);
+    });
 }
 - (void)audioInterrupted:(NSNotification *)note {
-    _interrupted = [note.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan;
-    if (_interrupted) dfAudioPause();
-    else [self activateAudio];
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self audioInterrupted:note]; });
+        return;
+    }
+    if (!_started) return;
+    _interrupted = [note.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] ==
+                   AVAudioSessionInterruptionTypeBegan;
+    if (_interrupted) {
+        ++_audioGeneration;
+        _audioWanted = NO;
+        dfAudioPause();
+    } else [self activateAudio];
+}
+- (void)audioRouteChanged:(NSNotification *)note {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self audioRouteChanged:note]; });
+        return;
+    }
+    if (!_started) return;
+    NSUInteger reason = [note.userInfo[AVAudioSessionRouteChangeReasonKey] unsignedIntegerValue];
+    if (reason != AVAudioSessionRouteChangeReasonNewDeviceAvailable &&
+        reason != AVAudioSessionRouteChangeReasonOldDeviceUnavailable &&
+        reason != AVAudioSessionRouteChangeReasonRouteConfigurationChange) return;
+    dfAudioPause();
+    _audioWanted = NO;
+    ++_audioGeneration;
+    [self activateAudio];
 }
 - (void)audioReset:(NSNotification *)note {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self audioReset:note]; });
+        return;
+    }
+    if (!_started) return;
+    ++_audioGeneration;
+    _audioWanted = _interrupted = NO;
     dfAudioClose();
-    _interrupted = NO;
     [self activateAudio];
 }
 - (void)viewDidAppear:(BOOL)animated {
@@ -217,6 +279,7 @@
     _link.paused = YES;
     [_controls cancelInput];
     if (_started) dfHostPause();
+    [self deactivateAudio];
 }
 - (void)didBecome:(NSNotification *)n {
     (void)n;
@@ -230,6 +293,7 @@
     _link.paused = YES;
     [_controls cancelInput];
     if (_started) dfHostPause();
+    [self deactivateAudio];
 }
 - (void)enterForeground:(NSNotification *)n {
     (void)n;
@@ -239,5 +303,6 @@
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_link invalidate];
     if (_started) dfHostStop();
+    [self deactivateAudio];
 }
 @end

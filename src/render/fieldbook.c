@@ -73,12 +73,15 @@ static void leafIndex(const Save *p, int k, const int *list, int n) {
     while (at < n - 1 && list[at] != k)
         at++;
     int top = clamp(at - INDEX_ROWS / 2, 0, n > INDEX_ROWS ? n - INDEX_ROWS : 0);
+    top = touchList(at,n,INDEX_ROWS,top);
     if (n > INDEX_ROWS) // Where you are in a long one
         rect(613, 104 + 268 * top / n, 3, 268 * INDEX_ROWS / n, SEA, 255);
     for (int j = 0; j < n - top && j < INDEX_ROWS; j++) {
         int y = 104 + 34 * j, i = list[top + j], level = research(p, i);
         char buffer[8];
         bool active = i == k;
+        touchRegion(320,y-4,292,33,i,A,0);
+        touchName(plateName(p,i,buffer));
         if (active)
             rect(320, y - 3, 292, 31, SEA, 255);
         if (i >= LEAF_FOLK && !level) { // Whereabouts, until there's a name to go with it
@@ -121,6 +124,10 @@ static void allSections(const Save *p, int k) {
             have += research(p, list[j]) >= PICTURE;
         int left = s < 10 ? 30 : 320, y = s < 10 ? 72 + 31 * s : 72 + 31 * (s - 10);
         bool active = folio[k].group == s;
+        if (n) {
+            touchRegion(left,y-4,s < 10 ? 250 : 292,31,list[0],A,0);
+            touchName(divisions[s]);
+        }
         if (active)
             rect(left, y - 3, s < 10 ? 250 : 292, 29, SEA, 255);
         label(left + 8, y, 0, active ? CREAM : n ? INK : RULE, "%s", n ? divisions[s] : "?");
@@ -148,6 +155,8 @@ static void spyPage(const Game *g) {
     for (int i = 0; i < OUTINGS; i++) {
         int y = 73 + 25 * i;
         bool seen = p->spied >> i & 1, active = i == k;
+        touchCell(30,y-2,250,25,TOUCH_SPY,i,0);
+        touchName(seen ? spied[i].name : canSpy(p,outings[i].area) ? places[outings[i].area].name : "Somewhere new");
         if (active)
             rect(30, y - 2, 250, 25, SEA, 255);
         label(38, y, 0, active ? CREAM : seen ? INK : 0x96704e, "%s", seen ? spied[i].name : canSpy(p, outings[i].area) ? places[outings[i].area].name : "Somewhere new");
@@ -187,7 +196,19 @@ void fieldBookPanel(const Game *g) {
         return;
     }
     plateSide(p, k, stage);
-    label(-TITLE_X, 25, 0, PRESS, "L1   %s   %d / %d   R1", divisions[q->group], pos + 1, n);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        char title[96];
+        snprintf(title,sizeof title,"%s   %d / %d",divisions[q->group],pos+1,n);
+        int width = textWidth(title,0);
+        drawText(width > 202 ? 365 : TITLE_X-width/2,25,0,PRESS,title,202);
+        touchButton(320,17,41,40,"<",L);
+        touchName("Previous section");
+        touchButton(572,17,41,40,">",R);
+        touchName("Next section");
+    } else
+#endif
+        label(-TITLE_X, 25, 0, PRESS, "L1   %s   %d / %d   R1", divisions[q->group], pos + 1, n);
     if (g->folioView == LEAF_INDEX) {
         leafIndex(p, k, list, n);
         return;

@@ -47,6 +47,8 @@ static void doorsBoard(const Game *g) {
             rect(x - 34, 327, 80, 3, GOLD, 255);
         }
         label(-(x + 6), 303, 0, on ? CREAM : MUTED, "%s", open ? "Open" : "Shut");
+        touchCell(x-42,88,96,245,TOUCH_GATE,i,A);
+        touchName(open ? "Shut door" : "Open door");
         if (i == tip)
             icon(x + 30, 288, 22, I_SPARK, RUST);
     }
@@ -113,6 +115,8 @@ static void ropesBoard(const Game *g) {
             }
             rect(at - 3, 311, 6, 6, on ? CREAM : MUTED, 255);
         }
+        touchCell(x,264,136,62,TOUCH_ROPE,r,A);
+        touchName("Pull rope");
         if (r == tip)
             icon(x + 108, 268, 22, I_SPARK, RUST);
     }
@@ -199,6 +203,17 @@ static void lightBoard(const Game *g) {
     else
         label(-320, 322, 0, MUTED, "Turn %d of %d.   %s", t->round + 1, GLIMMER_BOARDS,
               line > 0 ? "The light is on the wall." : "The light is missing the wall.");
+    if (TOUCH_UI) {
+        // Lamp travel, water level and tilt are independent axes.
+        const int keys[] = {LEFT, RIGHT, DOWN, UP, L, R};
+        const char *const names[] = {"Lamp left", "Lamp right", "Lower", "Raise", "Flatter", "Steeper"};
+        for (int i=0; i<6; ++i)
+            touchButton(36+95*i + 6*(i/2),356,90,46,names[i],keys[i]);
+        touchButton(92,410,148,44,"Start again",X);
+        touchButton(246,410,148,44,t->help ? "Hide hint" : "Hint",Y);
+        touchButton(400,410,148,44,"Leave",B);
+        return;
+    }
     label(-320, 352, 0, CREAM, "Left / Right   Lamp        Up / Down   Water");
     label(-320, 378, 0, CREAM, "L1 / R1   Tilt the light        X   Start again");
     label(-320, 422, 0, TEAL, "Y   %s      B   Leave the lamp", t->help ? "Hide hint" : "Hint");
@@ -219,6 +234,8 @@ static void choicePage(const Game *g) {
         icon(76, y + 25, 52, i ? I_BELL : I_HOME, on ? GOLD : MUTED);
         label(162, y + 12, 0, on ? GOLD : CREAM, "%s", title[i]);
         paragraph(why[i], 162, y + 40, 415, on ? CREAM : MUTED);
+        touchCell(46,y,548,104,TOUCH_ROPE,i,0);
+        touchName(title[i]);
     }
     label(-320, 374, 0, TEAL, "Both are kind. Pick the one you like.");
     label(-320, 422, 0, CREAM, "Up / Down   Choose      A   Tell them      B   Think about it");
@@ -238,11 +255,18 @@ static void boutPage(const Game *g) {
     if (b->land)
         label(-320, 388, 0, b->blocked ? TEAL : GOLD, "%s",
               b->blocked ? "Tok! Beautifully met." : "Bop. Soft as a pillow. Same one again.");
-    else if (!g->opt.mode || b->missed)
-        label(-320, 388, 0, CREAM, "%s", from[oarSide(b->turn) + 1]);
+    else if (!g->opt.mode || b->missed) {
+        const char *const tips[] = {"Meet the oar on the left.", "Meet the oar above.", "Meet the oar on the right."};
+        label(-320, 388, 0, CREAM, "%s", (TOUCH_UI ? tips : from)[oarSide(b->turn) + 1]);
+    }
     else
         label(-320, 388, 0, CREAM, "Watch the oar. Meet it on the same side.");
-    label(-320, 429, 0, MUTED, "Left / Up / Right   Meet it      B   Put it back");
+    if (TOUCH_UI) {
+        touchButton(75,416,112,44,"Left",LEFT);
+        touchButton(193,416,112,44,"Above",UP);
+        touchButton(311,416,112,44,"Right",RIGHT);
+        touchButton(429,416,136,44,"Put it back",B);
+    } else label(-320, 429, 0, MUTED, "Left / Up / Right   Meet it      B   Put it back");
 }
 void choirPanel(const Game *g) {
     if (g->page == OAR_BOUT) {

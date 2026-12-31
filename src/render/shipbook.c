@@ -193,6 +193,12 @@ static void wheelPanel(const Game *g) {
     if (t->step)
         rect(35, 403, t->step * 570 / SEA_PACE, 5, GOLD, 255);
     char s[100];
+    if (TOUCH_UI) {
+        snprintf(s,sizeof s,"Left   Port     Right   Starboard     %s%s     B   Pause",
+                 t->slow ? "A   Go     X   Sail" : "X   Wait", g->p.pets & WALKIES ? "     Y   Sasha" : "");
+        hands(s);
+        return;
+    }
     snprintf(s, sizeof s, "Steer L / R   %s%s   B  Pause", t->slow ? "A  Go   X  Sail" : "X  Wait",
              g->p.pets & WALKIES ? "   Y  Sasha" : "");
     hands(s);

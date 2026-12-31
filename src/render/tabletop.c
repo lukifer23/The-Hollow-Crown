@@ -35,7 +35,11 @@ static void heading(const char *title, const char *more, Color c) {
 }
 static void foot(const Game *g, const char *keys) {
     rect(16, 432, 608, 36, INK, 241);
-    label(-320, 438, 0, g->notice ? GOLD : CREAM, "%s", g->notice ? g->msg : keys);
+    if (TOUCH_UI && g->notice) {
+        rect(80,65,480,35,INK,232);
+        drawText(-320,70,0,GOLD,g->msg,452);
+    }
+    label(-320,438,0,g->notice ? GOLD : CREAM,"%s",g->notice && !TOUCH_UI ? g->msg : keys);
 }
 static void menu(const Game *g) {
     static const char *const names[MENU_LINES] = {"A jigsaw", "Pairs", "More pairs", "Apples"};
@@ -55,6 +59,8 @@ static void menu(const Game *g) {
             rect(76, y - 5, 488, 40, SELECTED, 255);
         icon(90, y, 28, marks[i], hot ? GOLD : CREAM);
         label(136, y + 3, 1, hot ? GOLD : CREAM, "%s", names[i]);
+        touchRegion(76,y-5,488,44,i,0,0);
+        touchName(names[i]);
         if (done)
             icon(526, y + 2, 24, I_CHECK, TEAL);
     }
@@ -76,6 +82,8 @@ static void pictures(const Game *g) {
             rect(x, y, 60, 71, 0x223a4c, 255);
             icon(x + 17, y + 22, 26, I_LOCK, MUTED);
         }
+        touchRegion(x-3,y-3,66,77,i,0,0);
+        touchName(known ? jigsaws[i].name : "Locked picture");
         if (pictureHung(p, i))
             icon(x + 18, y + 82, 24, I_CHECK, TEAL);
     }
@@ -96,6 +104,13 @@ static void jigsaw(const Game *g) {
     rect(AT - 10, TOP - 8, 4 * WIDE + 20, 4 * HIGH + 16, 0x4a2f30, 255);
     rect(AT - 5, TOP - 4, 4 * WIDE + 10, 4 * HIGH + 8, FELT, 255);
     jigsawSheet(AT, TOP, WIDE, HIGH, jigsaws[t->picture].plate, JIGSAW_SIDE, t->order, 3);
+    if (TOUCH_UI && !t->finished)
+        for (int i=0; i<JIGSAW_PIECES; i++) {
+            char name[32];
+            snprintf(name,sizeof name,"Piece %d",i+1);
+            touchCell(AT+i%4*WIDE,TOP+i/4*HIGH,WIDE,HIGH,TOUCH_PIECE,i,A);
+            touchName(name);
+        }
     if (!t->finished)
         for (int k = 0; k < 2; k++) {
             int i = k ? t->spot : t->held;
@@ -130,6 +145,12 @@ static void pairs(const Game *g) {
     rect(24, 82, 592, 334, FELT, 255);
     for (int i = 0; i < t->cards; i++) {
         int x = x0 + i % wide * w + 6, y = y0 + i / wide * h + 5, cw = w - 12, ch = h - 10;
+        if (TOUCH_UI && !t->finished && !t->faceUp[i]) {
+            char name[32];
+            snprintf(name,sizeof name,"Card %d",i+1);
+            touchCell(x-5,y-4,cw+10,ch+8,TOUCH_PIECE,i,A);
+            touchName(name);
+        }
         if (i == t->spot && !t->finished)
             rect(x - 5, y - 5, cw + 10, ch + 10, GOLD, 255);
         if (!t->faceUp[i]) { // The backs all match. That's rather the point
@@ -162,6 +183,8 @@ static void players(const Game *g) {
         icon(90, y, 28, i == CLAUDE_PLAYS ? I_PAW : i == PIP_PLAYS ? I_HAMMER : I_LAMP, g->row == i ? GOLD : CREAM);
         label(136, y + 3, 1, g->row == i ? GOLD : CREAM, "%s", applePlayers[i]);
         label(370, y + 8, 0, MUTED, "%s", how[i]);
+        touchRegion(76,y-6,488,44,i,0,0);
+        touchName(applePlayers[i]);
         if (g->p.games & (unsigned)BEATEN << i)
             icon(526, y + 2, 24, I_CHECK, TEAL);
     }
@@ -206,6 +229,13 @@ static void apples(const Game *g) {
         if (t->crate[i] && !(i == t->landed && t->fall))
             apple(x, y, 17, t->crate[i]);
     }
+    if (TOUCH_UI && !t->over && !t->fall && t->turn == YOURS)
+        for (int i=0; i<APPLES_WIDE; i++) {
+            char name[32];
+            snprintf(name,sizeof name,"Column %d",i+1);
+            touchCell(AT+i*CELL,TOP-35,CELL,6*CELL+35,TOUCH_COLUMN,i,A);
+            touchName(name);
+        }
     if (t->fall) // On its way down
         apple(AT + CELL * (t->landed % 7 + .5f), TOP + CELL * (5 - t->landed / 7 + .5f) - 10.f * t->fall, 17, t->crate[t->landed]);
     else if (!t->over && t->turn == YOURS) {
@@ -254,7 +284,11 @@ void swatchPanel(const Game *g) {
         if (hot)
             rect(26, y - 1, 588, 27, SELECTED, 255);
         label(42, y + 2, 0, hot ? GOLD : CREAM, "%s", choiceNames[k]);
+        touchRegion(26,y-1,150,28,k,0,0);
+        touchName(choiceNames[k]);
         for (int c = 0; c < SNUG_COLORS; c++) {
+            touchCell(180+38*c,y-1,38,28,TOUCH_SWATCH,k*SNUG_COLORS+c,0);
+            touchName(choiceColors[k][c]);
             if (c == now)
                 rect(186 + 38 * c - 3, y + 1, 32, 23, hot ? GOLD : CREAM, 255);
             rect(186 + 38 * c, y + 4, 26, 17, choiceInk(k, c), 255);

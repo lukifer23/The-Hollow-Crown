@@ -311,7 +311,10 @@ static void oarBanner(const Game *g) {
         label(-320, 382, 0, ready ? GOLD : MUTED, "%s   /   %s", cartLessons[skill].name,
               ready ? "Y   Now" : e->spent & (1u << skill) ? "Used" : "Watch for Y");
     }
-    watchPad(skill < 0 ? "Left / Right    L1   Guard     X   Answer     Start   Pause" :
+    if (TOUCH_UI)
+        watchPad(skill < 0 ? "Hold L1   Guard     X   Answer     Start   Pause" :
+                 "Hold L1   Guard     X   Hit     R1   Boat     Y   Use     Start   Pause");
+    else watchPad(skill < 0 ? "Left / Right    L1   Guard     X   Answer     Start   Pause" :
              "Left/Right   L1 Guard   X Hit   R1 Boat   Y Use   Start Pause");
 }
 static void reliefBanner(const Game *g) {
@@ -340,7 +343,7 @@ static void reliefBanner(const Game *g) {
             hint = e->armed ? "Hold L1 to brace the load" : "Press A to pass the cart";
         label(-320, 381, 0, TEAL, "%s", hint);
     }
-    watchPad(e->armed ? "Left / Right    L1   Brace     Start   Pause" :
+    watchPad(e->armed ? (TOUCH_UI ? "Hold L1   Brace     Start   Pause" : "Left / Right    L1   Brace     Start   Pause") :
              "Left / Right    A   Pass     B   Undo     Start   Pause");
 }
 void escortPanel(const Game *g) {

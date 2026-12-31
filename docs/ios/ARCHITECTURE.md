@@ -93,3 +93,16 @@ play at 60 Hz and High. Serious heat or Low Power Mode caps it at 60 Hz and
 the second preset. Critical heat requests at most 30 Hz and the lowest preset.
 The UI always uses the full drawable. Test these policies under real heat and
 display-rate changes before choosing a final phone default.
+
+## Touch checks on the host
+
+`tools/ios/replay.sh` uses the real campaign pilot and the app's C host with
+readable macOS Metal surfaces. `DF_REPLAY_AUDIT` adds the trace and image
+readback only to this host build. Each journey starts at the title after
+opening a new card directory. At each named frame and panel transition the
+runner records the actual rendered text and targets. It also checks control
+centers with the point-to-HUD transform and exercises tap events or the
+press, sustained and release ticks for action controls. Those probes stop
+before executing a second simulation step. Only the recorded pilot commands
+advance the journey. Simulator UI tests separately verify UIKit gestures,
+app lifecycle and persisted choices.

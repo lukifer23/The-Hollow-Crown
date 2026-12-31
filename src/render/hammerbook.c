@@ -119,7 +119,8 @@ static void sample(const Game *g) {
         label(-320, 307, 0, full ? GOLD : TEAL, "%s",
               full ? "Full pull. Release R2." : "Hold R2 until the bell.");
     label(-320, 357, 0, MUTED, "In the field hold L1 and R2. Let R2 go.");
-    keys("R2    Try a shot        B    Back without paying");
+    keys(TOUCH_UI ? "Hold R2    Shoot      B    Back without paying" :
+                    "R2    Try a shot        B    Back without paying");
 }
 static const char *limbWords(int limb) {
     return limb == HORN_BOW     ? "Longest shot. Needs room to pull."
@@ -427,6 +428,39 @@ static void floorHud(const Game *g) {
                         : "The spring");
         label(432, 21, 0, CREAM, "Start   Pause");
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        // Keep the press targets stationary as the pin changes phase.
+        const char *line = guide(g);
+        if (b->fighting) {
+            if (b->stop) line = "Frozen! Attack the pin or take a full shot.";
+            else if (b->phase == TREAD_OPEN) line = "Pin open! Attack up close or take a full shot.";
+            else if (b->phase == TREAD_FALL && !b->blank) line = "Guard as it lands or dodge.";
+            touchHoldButton(24,408,100,52,"Guard",L);
+            if (g->p.school & TUB_LESSON)
+                touchButton(133,408,106,52,"Freeze",L|A);
+            touchButton(300,408,100,52,"Dodge",B);
+            touchButton(409,408,100,52,"Attack",X);
+            touchHoldButton(518,408,100,52,"Shoot",SHOT);
+        } else if (!b->brake) {
+            line = b->until && b->note == WORK_LOW ? "Keep holding until the board drops." :
+                   "Hold Brake at the foot of the middle tread.";
+            touchHoldButton(460,408,158,50,"Brake",A);
+            if (g->p.pets & WALKIES) touchButton(285,408,158,50,"Call Sasha",Y);
+        } else {
+            if (line[0] == 'A' && line[1] == ' ') {
+                ++line;
+                while (*line == ' ') ++line;
+            }
+            touchButton(460,408,158,50,"Turn",A);
+        }
+        char hint[192];
+        touchWording(line,hint,sizeof hint);
+        rect(57,362,526,35,INK,225);
+        drawText(-320,367,0,CREAM,hint,514);
+        return;
+    }
+#endif
     keys(guide(g));
 }
 static void floorEnd(const Game *g) {

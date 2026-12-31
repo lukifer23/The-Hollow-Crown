@@ -33,9 +33,11 @@ void skyHUD(const Game *g) {
         icon(289, 18, 26, postIcon(f->goal), to->paint);
         label(323, 19, 0, CREAM, "%s", to->name);
         label(-564, 19, 0, GOLD, "%s %.0fm", turn, d);
-        if (post < 0 && d < 13)
+        if (TOUCH_UI && post < 0 && d < 13)
+            label(-538,58,0,INK,"Dive to land");
+        else if (!TOUCH_UI && post < 0 && d < 13)
             label(-553, 58, 0, INK, "B   Dive");
-        else if (post < 0 && !f->steer && d > 13) {
+        else if (!TOUCH_UI && post < 0 && !f->steer && d > 13) {
             rect(449, 53, 179, 31, INK, 194);
             label(-538, 57, 0, CREAM, "Up   Line up");
         }
@@ -45,6 +47,22 @@ void skyHUD(const Game *g) {
     if (g->saved) {
         rect(505, 379, 123, 35, INK, 214);
         label(-565, 385, 0, TEAL, "Saved");
+    }
+    if (TOUCH_UI) {
+        touchButton(207,12,64,44,"Pause",START);
+        touchButton(15,97,98,45,"Book",SELECT);
+        touchButton(15,150,98,45,"Guide",WONDER);
+        touchButton(15,206,48,45,"<",LEFT);
+        touchName("Previous perch");
+        touchButton(68,206,48,45,">",RIGHT);
+        touchName("Next perch");
+        touchButton(15,262,101,45,"Line up",UP);
+        touchHoldButton(15,345,101,50,"Swift",SPRINT);
+        touchHoldButton(15,405,101,50,"Home",DOWN);
+        touchHoldButton(523,164,102,51,"Climb",Y);
+        touchHoldButton(523,225,102,51,"Dive",B);
+        touchButton(523,286,102,51,"Letters",X);
+        if (post < 0) touchButton(523,405,102,50,"Check",A);
     }
     if (f->recall > 0) {
         panel(130, 405, 380, 61);
@@ -58,8 +76,19 @@ void skyHUD(const Game *g) {
                                                                         : "Inspect"
                            : done(p, post)      ? "Listen"
                                                 : "Deliver";
-        panel(101, 421, 438, 44);
-        label(-320, 431, 0, GOLD, "A   %s    /    %s", verb, perches[post].name);
+        if (TOUCH_UI) {
+            char name[96];
+            snprintf(name,sizeof name,"%s   /   %s",verb,perches[post].name);
+            touchButton(130,405,380,50,name,A);
+        } else {
+            panel(101,421,438,44);
+            label(-320,431,0,GOLD,"A   %s    /    %s",verb,perches[post].name);
+        }
+    } else if (TOUCH_UI && storyGuide(g)) {
+        const char *hint = dist(p->x,p->z)>92 ? "Edge of the wind. Tap Line up." :
+                           f->steer ? "Drag forward to fly to the pin." : "Drag on the left to steer.";
+        rect(122,413,394,39,INK,213);
+        label(-319,421,0,CREAM,"%s",hint);
     } else if (storyGuide(g)) {
         rect(58, 427, 524, 38, INK, 213);
         if (dist(p->x, p->z) > 92)

@@ -915,6 +915,11 @@ void finalePanel(const Game *g) {
     if (row >= FINALE_PAGES) {
         int n = row - first + 1;
         label(-320, 374, 0, GOLD, "%s    %d of %d", personal ? "My road" : "More news", n, count);
+        if (TOUCH_UI) {
+            label(-320,424,0,CREAM,"Left   Back     %sB   %s     X   Story so far",
+                  n < count ? "A   Next     " : "", personal ? "Ending" : "Meanwhile");
+            return;
+        }
         if (personal) {
             label(-320, 424, 0, CREAM, n == count ? "Left   Back     A   Ending     X   Story so far"
                                                   : "A Next    Left Back    B Ending    X Story so far");

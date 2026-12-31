@@ -342,6 +342,10 @@ void tricksPanel(const Game *g) {
             rect(26, y - 3, 228, 29, SELECTED, 255);
         icon(32, y, 22, knowsTrick(&g->p, pet * TRICKS_EACH + i) ? I_CHECK : I_PAW, knowsTrick(&g->p, pet * TRICKS_EACH + i) ? TEAL : MUTED);
         label(64, y, 0, i == n->row ? GOLD : CREAM, "%s", petTricks[pet * TRICKS_EACH + i].name);
+        // Three tricks, so every other page is exactly one step away.
+        touchCell(26,y-4,228,32,TOUCH_ACTION,0,
+                  i == n->row ? 0 : i == (n->row+1)%TRICKS_EACH ? R : L);
+        touchName(petTricks[pet * TRICKS_EACH + i].name);
     }
     for (int i = 0; i < HAND_SIGNS; i++) { // What your hands do
         int x = 456 + 58 * i;
@@ -349,9 +353,16 @@ void tricksPanel(const Game *g) {
         if (i == n->at)
             for (int e = 0; e < 4; e++)
                 rect(e & 1 ? (e & 2 ? x + 21 : x - 23) : x - 23, e & 1 ? 27 : (e & 2 ? 71 : 27), e & 1 ? 2 : 46, e & 1 ? 46 : 2, GOLD, 255);
-        arrow(x, 50, petTricks[k].signal[i], i < n->at ? TEAL : CREAM);
+        unsigned direction = petTricks[k].signal[i];
+        arrow(x, 50, direction, i < n->at ? TEAL : CREAM);
+        touchCell(x-23,27,46,46,TOUCH_ACTION,0,direction);
+        touchName(direction == LEFT ? "Point left" : direction == RIGHT ? "Point right" :
+                  direction == UP ? "Point up" : "Point down");
     }
     panel(16, 330, 608, 134);
     paragraph(g->msg, 36, 344, 568, CREAM);
-    label(-320, 434, 0, MUTED, "L1 / R1  Trick     Arrows  Show them     B  Finish");
+    if (TOUCH_UI) {
+        label(36,418,0,TEAL,"Pick a trick. Tap the signs in order.");
+        touchButton(477,409,124,44,"Finish",B);
+    } else label(-320, 434, 0, MUTED, "L1 / R1  Trick     Arrows  Show them     B  Finish");
 }

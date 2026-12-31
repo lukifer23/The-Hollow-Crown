@@ -103,6 +103,7 @@ static void cartPage(const Game *g) {
         label(40, 389, 0, TEAL, "Brake before a stop to keep the note.");
     else if (drive)
         label(40, 389, 0, TEAL, "%s",
+              TOUCH_UI ? (!g->opt.mode ? "Hold a brake or use Assist." : "Hold the brake on the marked side.") :
               !g->opt.mode ? "L1 / R1    Brake     or hold A for help"
                            : "L1    Left brake       R1    Right brake");
     else
@@ -136,6 +137,30 @@ void cartHUD(const Game *g) {
     label(30, 28, 0, CREAM, "%s   /   %.0f m", l->second ? "Gannet Farm" : "Birches",
           ceilf(cartRemaining(g)));
     stave(g, 277, 28);
+    if (TOUCH_UI) {
+        touchButton(425,18,85,44,"Pause",START);
+        touchButton(516,18,100,44,"Go back",B);
+        touchHoldButton(20,391,170,65,"Left brake",L);
+        touchHoldButton(450,391,170,65,"Right brake",R);
+        if (!g->opt.mode) touchHoldButton(248,391,144,65,"Assist",A);
+        if (key) {
+            int x = key == L ? 20 : 450;
+            Color c = ready ? TEAL : l->stalled ? RUST : GOLD;
+            panel(x,313,170,74);
+            arrow(x + 27,344,key == L ? -1 : 1,c);
+            if (cue) {
+                label(x+49,330,0,c,"%s",ready ? "Release" : l->stalled ? "Restart" : "Hold");
+                rect(x+12,367,146,6,0x293b52,255);
+                rect(x+12,367,146*l->pressure/cartHold(g),6,c,255);
+            } else label(x+49,330,0,CREAM,"%.0f m",ceilf(delta));
+        }
+        if (l->flash && l->turn > 0) {
+            bool sang = l->ringing & (1 << (l->turn-1));
+            panel(219,78,202,41);
+            label(-320,86,0,sang ? GOLD : TEAL,sang ? "Clear note!" : "Rolling again");
+        }
+        return;
+    }
     label(489, 28, 0, TEAL, "B   Go back");
     if (cue) {
         int side = key == L ? -1 : 1;

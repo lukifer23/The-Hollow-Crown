@@ -34,8 +34,8 @@ static void looking(const Game *g) {
     panel(13, 9, 406, 72);
     label(27, 18, 0, GOLD, "%s   /   %d m", t->name, (int)t->depth);
     label(27, 46, 0, CREAM, "Here   %.1f m     %s", u->depth,
-          u->depth > t->depth + .91f   ? "L1   Rise"
-          : u->depth < t->depth - .91f ? "R1   Sink"
+          u->depth > t->depth + .91f   ? (TOUCH_UI ? "Rise" : "L1   Rise")
+          : u->depth < t->depth - .91f ? (TOUCH_UI ? "Sink" : "R1   Sink")
                                        : "Level");
     // Scale and direction never depend on camera distance or tint.
     panel(449, 10, 178, 146);
@@ -83,7 +83,8 @@ static void looking(const Game *g) {
         panel(71, 367, 498, 45);
         label(-320, 377, 0, GOLD, "%s", what);
     }
-    keys("L1   Rise    R1   Sink    Y   Find    A   Use    B   Surface");
+    keys(TOUCH_UI ? "Hold L1   Rise    Hold R1   Sink    Hold L2   Swift    Y   Find    A   Use    B   Surface" :
+                    "L1   Rise    R1   Sink    Y   Find    A   Use    B   Surface");
 }
 static void thread(const GreenWater *u) {
     caption("A line through the green");
@@ -197,7 +198,8 @@ static void live(const Game *g) {
         rect(502, 392, 108, 14, SELECTED, 255);
         rect(505, 395, s->grit, 8, s->grit > 22 ? TEAL : RUST, 255);
     }
-    keys("X   Cut     L1   Brace     B   Dodge     Start   Pause");
+    keys(TOUCH_UI ? "X   Cut     Hold L1   Brace     B   Dodge     Start   Pause" :
+                    "X   Cut     L1   Brace     B   Dodge     Start   Pause");
 }
 void greenPanel(const Game *g) {
     const GreenWater *u = &g->green;

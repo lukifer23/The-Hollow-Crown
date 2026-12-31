@@ -76,7 +76,12 @@ void farMapPanel(const Game *g) {
     rect(0, 0, 640, 480, INK, 190);
     panel(12, 6, 616, 466);
     label(34, 14, 1, GOLD, "%s", g->far.ring ? "Ring for where?" : "The world");
-    label(-320, 20, 0, CREAM, "L1 / R1   Places");
+    if (TOUCH_UI) {
+        touchButton(276,9,48,41,"<",L);
+        touchName("Previous place");
+        touchButton(331,9,48,41,">",R);
+        touchName("Next place");
+    } else label(-320, 20, 0, CREAM, "L1 / R1   Places");
     char count[40];
     int found = farFound(p);
     snprintf(count, sizeof count, "%d %s found", found, found == 1 ? "place" : "places");
@@ -94,6 +99,7 @@ void farMapPanel(const Game *g) {
             continue;
         bool hot = g->far.at == i;
         touchCell(s->x-21, s->y-21, 42, 42, TOUCH_FAR, i, 0);
+        touchName(i == MAP_INN ? (p->inn & OWN_INN ? innTitle(p) : "The old inn") : places[s->area].name);
         int r = s->danger ? 11 : 14;
         if (hot) {
             rect(s->x - r - 5, s->y - r - 5, 2 * r + 10, 2 * r + 10, INK, 255);

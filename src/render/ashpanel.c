@@ -175,6 +175,11 @@ static void standGuard(const Game *g) {
         memo = dist(u->x - u->dogX, u->z - u->dogZ) > turnReach(&g->p)
                    ? "A bare catch! Move closer."
                    : "Bare! X   Take off one catch";
+    if (TOUCH_UI) {
+        touchDuel(g,memo ? memo : "Guard the rush or dodge.",u->cool,
+                  g->p.weapon == STAFF ? 143 : 218,u->frost,u->glow,u->vine);
+        return;
+    }
     if (!memo)
         memo = "L   Catch      B   Dodge      Start   Pause";
     label(-320, 390, 0, TEAL, "%s", memo);

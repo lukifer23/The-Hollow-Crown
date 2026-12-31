@@ -180,7 +180,8 @@ static void yard(const Game *g) {
     rect(50, 345, 540, 5, 0x344258, 255);
     rect(50, 345, 540 * (r->span - r->tick) / r->span, 5, caught ? TEAL : GOLD, 255);
     label(-320, 367, 0, CREAM, "%s", hoopCue(r));
-    keys("Left / Right   Step     L1   Guard     X   Hit     Start   Rest");
+    keys(TOUCH_UI ? "Left   Left    Right   Right    Hold L1   Guard    B   Dodge    X   Hit    Start   Rest" :
+                    "Left / Right   Step     L1   Guard     X   Hit     Start   Rest");
 }
 
 static void plans(const Haul *w, bool musical) {

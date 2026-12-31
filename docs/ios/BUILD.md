@@ -48,6 +48,41 @@ The normal app reads `Dawnforge/HollowCrown` under Application Support.
 `SIMCTL_CHILD_DF_AUDIO_SILENT=1` silences simulator output while the mixer
 and output queue keep running. Use [PERFORMANCE.md](PERFORMANCE.md) for capture.
 
+## Replaying journeys through Metal
+
+Run these from the repository root after setup. The first command generates
+the real pilot commands, starts an offscreen Metal session and replays every
+route. The measurements go into ignored paths under `build/`.
+
+```sh
+MTL_DEBUG_LAYER=1 REVIEW_WIDTH=800 REVIEW_HEIGHT=550 ./tools/ios/replay.sh --all
+python3 tools/ios/audit.py build/ios-reviews --examples build/review.tsv --strict
+```
+
+For a frame comparison, select named checkpoints and keep each experiment
+in its own directory. Omit `REVIEW_MARKS` for all pictures in the named
+journeys. The default quality follows the save. Set `REVIEW_QUALITY` to
+0, 1, 2 or 3 for a forced preset.
+
+```sh
+REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_DIR=build/village \
+REVIEW_MARKS=bellkeeper,fall ./tools/ios/replay.sh --capture village
+```
+
+The tool validates the route name, gives each pilot and replay separate new
+card directories and checks positions, areas, pages and final results. It
+keeps one renderer alive across the run. Each trace includes rendered strings,
+hit boxes, the selected action at a box's center, scene dimensions, draws,
+triangles, uploads and shadows. A failed run leaves any previous published
+traces alone. Check the exit status before using a directory again.
+
+For a host timing comparison, set `REVIEW_BENCH=40` alongside
+`--capture`. This records 40 samples per named checkpoint after ten warm-up
+frames. Run `python3 tools/ios/benchmark.py build/village` or add
+`--reference build/previous` to compare the same routes, ticks and sizes.
+Keep other GPU work idle when comparing timings. CPU submission, GPU
+timestamps and synchronous wall time refer to the Mac.
+
 ## Device build
 
 ```sh

@@ -160,6 +160,19 @@ static void matPanel(const Yard *y) {
         panel(12,69,137,37);
         label(24,74,0,TEAL,"%s   %d / 2",y->active==STAG_MASK?"Hare":"Stag",y->rival[y->active^1].hits);
     }
+    if (TOUCH_UI) {
+        if (y->protect || y->timeout || y->traded) {
+            const char *cue = y->protect && catchTheWick(y) ? "Guard, then close in and strike" :
+                              y->timeout ? yardMessage(y->message) :
+                              y->traded ? "Stay in the ring" : "Guard the light";
+            rect(90,354,460,41,INK,213);
+            label(-320,363,0,TEAL,"%s",cue);
+        }
+        controls(y->traded ?
+                 "Hold L1   Guard     X   Strike     B   Dodge     Y   Dot     Start   Rest" :
+                 "Hold L1   Guard     X   Strike     B   Dodge     Start   Rest");
+        return;
+    }
     if (y->lit && y->traded) {
         controls(coversLamp(y) ? "Y   Ready, Dot!    Stay in the ring" : "Stand in the ring by the lamp.");
         return;

@@ -12,6 +12,17 @@ static struct {
 int dfNavContext(const Game *g) {
     int mode = 0;
     switch (g->page) {
+    case PLAY: mode = g->cart.active + 2*g->line.active; break;
+    case TABLE_GAMES: mode = g->table.at + 32*!!g->table.finished; break;
+    case CASE_PAGE: mode = g->file.mode + 64 * !!g->file.pause; break;
+    case FIELD_GUIDE: mode = g->folioView; break;
+    case ROOT_RUN: mode = g->leaf.state; break;
+    case YARD_PAGE: mode = g->yard.mode; break;
+    case ESCORT_PAGE: mode = g->escort.mode; break;
+    case ROUND_PAGE: mode = g->winds.night.stage + 32*!!g->winds.peak.here; break;
+    case FARSTEP_PAGE: mode = g->foot.mode; break;
+    case PORTRAIT_PAGE: mode = g->portrait.tab; break;
+    case PALACE_PAGE: mode = g->palace.mode; break;
     case TITLE: mode = g->shelf.mode + 8 * g->visit.showTime; break;
     case CREATE: case DRESSING: mode = g->trims; break;
     case TALK: mode = g->stories.mode; break;
@@ -22,11 +33,13 @@ int dfNavContext(const Game *g) {
     case WHAT_NEXT: mode = g->next.tab; break;
     case SHOP: mode = g->shop; break;
     }
+    if (onActionFloor(g)) mode |= 128;
     return g->page + 256 * (mode + 256 * (g->pen.open + 2 * g->p.area));
 }
 void dfNavCancel(void) {
     memset(&pending, 0, sizeof pending);
     appleDisplay.list.valid = false;
+    appleDisplay.nearby.count = appleDisplay.nearby.first = 0;
 }
 
 int dfNavHit(double x, double y) {
@@ -52,15 +65,52 @@ int dfNavPress(const Game *g, double x, double y) {
     int i = dfNavHit(x, y);
     if (i < 0) return 0;
     TouchRegion r = appleDisplay.regions[i];
+    if (r.target == TOUCH_PRESS) return r.button;
     if (r.target == TOUCH_HOLD && r.value == g->row && g->shelf.armed)
         return r.button;
     return 0;
 }
-void dfNavQueue(int index, double x) {
+// Sort candidates by distance, nearest first. Very dense road maps can
+// project a whole village into a circle smaller than a fingertip.
+static bool chooseNearby(TouchRegion point, double x, double y) {
+    if (point.target != TOUCH_MARK && point.target != TOUCH_REGION && point.target != TOUCH_FAR)
+        return false;
+    double distance[COUNT(appleDisplay.nearby.points)];
+    int n = 0;
+    for (int i=0; i<appleDisplay.count; ++i) {
+        TouchRegion r = appleDisplay.regions[i];
+        if (r.target != point.target || x < r.x || x >= r.x+r.w || y < r.y || y >= r.y+r.h)
+            continue;
+        double dx = x-r.x-.5*r.w, dy = y-r.y-.5*r.h;
+        double d = dx*dx+dy*dy;
+        int j = n++;
+        while (j && distance[j-1] > d) {
+            appleDisplay.nearby.points[j] = appleDisplay.nearby.points[j-1];
+            distance[j] = distance[j-1];
+            --j;
+        }
+        appleDisplay.nearby.points[j] = r;
+        distance[j] = d;
+    }
+    if (n < 2) return false;
+    appleDisplay.nearby.count = n;
+    appleDisplay.nearby.first = 0;
+    return true;
+}
+void dfNavQueue(int index, double x, double y) {
     if (index < 0 || index >= appleDisplay.count || pending.tapped) return;
     TouchRegion r = appleDisplay.regions[index];
-    if (r.split) r.button = x < r.split ? LEFT : RIGHT;
     pending.steps = 0;
+    if (r.target == TOUCH_DISMISS) {
+        appleDisplay.nearby.count = 0;
+        return;
+    }
+    if (r.target == TOUCH_CHOICE) {
+        if ((unsigned)r.value >= (unsigned)appleDisplay.nearby.count) return;
+        r = appleDisplay.nearby.points[r.value];
+        appleDisplay.nearby.count = 0;
+    } else if (chooseNearby(r,x,y)) return;
+    if (r.split) r.button = x < r.split ? LEFT : RIGHT;
     pending.region = r;
     pending.tapped = true;
 }
@@ -83,10 +133,17 @@ static unsigned scrollCommand(Game *g) {
     int dir = pending.steps < 0 ? -1 : 1;
     pending.steps -= dir;
     int n = 0, row = g->row;
+    if (appleDisplay.nearby.count) {
+        int max = appleDisplay.nearby.count-NEARBY_ROWS;
+        if (max > 0) appleDisplay.nearby.first = (int)clamp(appleDisplay.nearby.first+dir,0,max);
+        return 0;
+    }
     if (g->pen.open || g->page == PLAY) return 0;
     if (g->page == HELP || g->page == FAR_MAP) return dir < 0 ? L : R;
     if (g->page == MAP && g->desk.mode == TRACE_PATH) return dir < 0 ? LEFT : RIGHT;
     if (pending.horizontal) {
+        if (g->page == PORTRAIT_PAGE || g->page == READING || g->page == KEEPSAKES ||
+            g->page == BAND_PAGE) return dir < 0 ? L : R;
         if (g->page == WHAT_NEXT || (g->page == MAP && g->regionChart && !g->desk.mode))
             return dir < 0 ? L : R;
         if (g->page == OPTIONS || g->page == CREATE || g->page == DRESSING) dir = -dir;
@@ -99,6 +156,13 @@ static unsigned scrollCommand(Game *g) {
     case CONTENTS:
         n = g->index.work ? JOB_SLOTS : g->index.count;
         row = g->index.work ? g->index.slip : g->index.cursor;
+        break;
+    case FIELD_GUIDE:
+        if (g->folioView == LEAF_INDEX) {
+            int list[PLATE_COUNT];
+            n = leafNumbers(&g->p,folio[g->row].group,list);
+            for (row = 0; row < n && list[row] != g->row; row++) {}
+        }
         break;
     case MY_GUIDE: row = g->guideRow; n = GUIDE_CHOICES; break;
     case WHAT_NEXT: row = g->next.at; n = g->next.count; break;
@@ -131,7 +195,8 @@ static unsigned scrollCommand(Game *g) {
 static unsigned selectTarget(Game *g, TouchRegion r) {
     int i = r.value;
     switch (r.target) {
-    case TOUCH_ACTION: break;
+    case TOUCH_ACTION: case TOUCH_PRESS: break;
+    case TOUCH_CHOICE: case TOUCH_DISMISS: return 0;
     case TOUCH_HOLD:
         g->row = i;
         return 0; // first tap selects, a fresh press must cover the whole hold
@@ -159,6 +224,29 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         break;
     case TOUCH_MARK: g->row = i; break;
     case TOUCH_REGION: g->row = i; g->chartPan = 0; break;
+    case TOUCH_SHEET:
+        if (g->page == MAP && g->regionChart && i >= 0 && i < SURVEY_COUNT) {
+            g->chartPan = i ? i : -1;
+            g->row = 0;
+        }
+        break;
+    case TOUCH_PIECE: g->table.spot = i; break;
+    case TOUCH_COLUMN: g->table.column = i; break;
+    case TOUCH_SWATCH: {
+        g->row = i/SNUG_COLORS;
+        int delta = i%SNUG_COLORS-snugColor(&g->p,g->row);
+        if (!delta) return 0;
+        if (delta > SNUG_COLORS/2) delta -= SNUG_COLORS;
+        else if (delta < -SNUG_COLORS/2) delta += SNUG_COLORS;
+        // Even a direct swatch tap uses the game's existing color changes.
+        pending.steps = delta;
+        pending.horizontal = true;
+        return scrollCommand(g);
+    }
+    case TOUCH_GATE: g->lock.door = i; break;
+    case TOUCH_ROPE: g->ropes.rope = i; break;
+    case TOUCH_SPY: g->spying = i; break;
+    case TOUCH_ORDER: g->deskBook.agree = i; break;
     case TOUCH_FLAG: atlasFlag(g,i); break;
     case TOUCH_STOP: g->desk.stops.row = i; break;
     case TOUCH_FAR: g->far.at = i; break;
@@ -193,7 +281,9 @@ void dfNavApply(Game *g, Cmd *cmd) {
     } else if (pending.steps) {
         action = scrollCommand(g);
     } else return;
-    *cmd = (Cmd){.hit = action, .held = action};
+    // A tapped action must not release a steering finger or a held guard.
+    cmd->hit |= action;
+    cmd->held |= action;
 }
 void dfNavAfterStep(Game *g) {
     // Enter through the book so the game's existing camera, weapon and

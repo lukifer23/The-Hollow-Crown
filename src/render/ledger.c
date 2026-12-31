@@ -209,13 +209,22 @@ static void slip(const Game *g) {
     for (int k = 0; k < 2; k++) {
         int x = 61 + 262 * k;
         rect(x, 388, 247, 40, k == g->deskBook.agree ? SELECTED : 0x20324a, 255);
+        if (TOUCH_UI) {
+            const char *name = k ? yes : "Cancel";
+            label(-x-123,396,0,k && problem ? MUTED : k == g->deskBook.agree ? GOLD : CREAM,"%s",name);
+            if (!k || !problem) {
+                touchCell(x,388,247,40,TOUCH_ORDER,k,A);
+                touchName(name);
+            }
+            continue;
+        }
         label(-x - 123, 396, 0,
               k && problem             ? MUTED
               : k == g->deskBook.agree ? GOLD
                                        : CREAM,
               "%s  %s", k == g->deskBook.agree ? "A" : " ", k ? yes : "Cancel");
     }
-    label(-320, 432, 0, MUTED, "%s",
+    label(-320, TOUCH_UI ? 442 : 432, 0, MUTED, "%s",
           mode >= LOAD_MEAL ? "Left / Right    X  Other order    B  Back"
                             : "Left / Right   Choose       B  Back");
 }

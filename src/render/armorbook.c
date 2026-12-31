@@ -12,7 +12,7 @@ static void warning(const Game *g) {
         rect(448, 20, heat, 21, heat > 115 ? RUST : GOLD, 255);
     label(376, 19, 0, CREAM, "%s", r->steam ? "Hot!" : "Heat");
     if (r->steam)
-        label(-526, 18, 0, CREAM, "Let go of L");
+        label(-526, 18, 0, CREAM, TOUCH_UI ? "Release guard" : "Let go of L");
     static const char *const side[] = {"Left", "Middle", "Right"};
     bool drop = r->stage == DROP_GLOVE;
     int to = w->target;
@@ -30,10 +30,15 @@ static void warning(const Game *g) {
                                  ? (to == 1 ? "Down to the ring" : "Up to the ring")
                              : w->mirror && r->flare    ? "Glow will turn the blow"
                              : planted                  ? "Roots will take the blow"
-                             : drop && overGrate(g, to) ? (r->guard ? "Hold L" : "L   Guard now!")
+                             : drop && overGrate(g, to) ? (r->guard ? (TOUCH_UI ? "Hold Guard" : "Hold L") : (TOUCH_UI ? "Guard now!" : "L   Guard now!"))
                              : overGrate(g, to)         ? "Watch the hand"
                                                         : "Move into the ring";
         label(-320, 396, 0, drop ? GOLD : CREAM, "%s valve   /   %s", side[to], action);
+    }
+    if (TOUCH_UI) {
+        label(-320,438,0,TEAL,"Hold L1   Guard     B   Roll     Hold X   %s     A   Frost     Y   Glow     R   Grow     Start   Pause",
+              g->p.weapon == BOW ? "Draw" : "Strike");
+        return;
     }
     const char *call = gloveCue(g);
     if (w->opening && r->draw)

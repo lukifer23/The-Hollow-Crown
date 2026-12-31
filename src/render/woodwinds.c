@@ -52,7 +52,11 @@ static void crossingKeys(const Game *g) {
         for (int call = 0; call < 2; call++) {
             int x = 48 + call * 541;
             panel(x - 32, 167, 64, 118);
-            label(-x, 179, 0, GOLD, "%c", call ? 'Y' : 'X');
+            if (TOUCH_UI) {
+                label(-x,179,0,GOLD,"%s",call ? "High" : "Low");
+                touchCell(x-32,167,64,118,TOUCH_ACTION,0,call ? Y : X);
+                touchName(call ? "High whistle" : "Low whistle");
+            } else label(-x, 179, 0, GOLD, "%c", call ? 'Y' : 'X');
             for (int j = 0; j < 2; j++)
                 label(-x, 244 - j * 31, 0, j ? TEAL : GOLD, "%d",
                       1 + rootTrack(nextTrack(f->leg, j, call, f->beat[j])));
@@ -68,6 +72,19 @@ static void crossingKeys(const Game *g) {
                        : f->leg == 0           ? "X   Near root       Y   Far root"
                        : f->leg == 1           ? "X   Both roots       Y   Far root"
                                                : "X   Both      Y   Near back one, far on two";
+    if (TOUCH_UI) {
+        const char *detail = f->tip == 10 ? "Across now" :
+                             f->tip == 11 ? "Try the low whistle" :
+                             f->tip == 12 ? "Try the high whistle" :
+                             meet && !f->move ? "The boards meet. Step across." :
+                             f->tip == NEW_BANK || f->tip == FROM_LEDGE || f->tip == CANNOT_STEP ? hint :
+                             f->leg == 0 ? "Low moves the near root. High moves the far one." :
+                             f->leg == 1 ? "Low moves both. High moves the far root." :
+                             "Low moves both. High moves near back and far on twice.";
+        label(-320,386,0,meet ? TEAL : GOLD,"%s",detail);
+        label(-320,427,0,CREAM,"X   Low whistle     Y   High whistle     A   Step     B   Reset     L   Hint");
+        return;
+    }
     label(-320, 386, 0, meet ? TEAL : GOLD, "%s", hint);
     label(-320, 427, 0, CREAM, "X / Y   Call     A   Step     B   Reset     L   Hint");
 }
@@ -110,6 +127,10 @@ static void twoKeepers(const Game *g) {
         else
             line = magic ? "L   Guard late     B   Dodge     Start   Pause"
                          : "Watch the lines. Catch the blow as it lands.";
+    }
+    if (TOUCH_UI) {
+        touchDuel(g,line,d->cool,g->p.weapon == STAFF ? 152 : 248,d->frost,d->glow,d->vine);
+        return;
     }
     label(-320, 389, 0, TEAL, "%s", line);
     label(32, 427, 0, CREAM, g->p.weapon == BOW ? "Hold X   Bow" : "X   Strike");
@@ -252,7 +273,8 @@ void farstepPanel(const Game *g) {
                 : "X moves both roots. Y backs the near one up one step and moves the far one "
                   "ahead twice.",
             54, 200, 532, GOLD);
-        label(54, 347, 0, TEAL, "L   Hint     B on the roots   Reset this span");
+        label(54, 347, 0, TEAL, TOUCH_UI ? "Use Hint or Reset while on the roots." :
+                                            "L   Hint     B on the roots   Reset this span");
         legend("A   Carry on     B   Back to the posts");
         break;
     case STEP_RULES:

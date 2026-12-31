@@ -102,9 +102,18 @@ static void panes(const Game *g) {
 void lineHud(const Game *g) {
     const Cable *l = &g->line;
     if (l->active) {
-        rect(21, 419, 598, 44, INK, 218);
-        label(-320, 430, 0, TEAL, "Hold A   Brake      B   Reverse%s",
-              g->p.secondFire && g->y > 6 ? "      Hold Y   Glide" : "");
+        if (TOUCH_UI) {
+            touchButton(18,16,116,46,"Face line",UP);
+            touchButton(508,16,114,46,"Pause",START);
+            touchHoldButton(18,397,152,58,"Brake",A);
+            touchButton(470,397,152,58,"Reverse",B);
+            if (g->p.secondFire && g->y > 6)
+                touchHoldButton(244,397,152,58,"Glide",Y);
+        } else {
+            rect(21,419,598,44,INK,218);
+            label(-320,430,0,TEAL,"Hold A   Brake      B   Reverse%s",
+                  g->p.secondFire && g->y > 6 ? "      Hold Y   Glide" : "");
+        }
         rect(225, 20, 190, 7, INK, 200);
         rect(228, 22, 184, 3, CREAM, 220);
         rect(222 + 184 * l->distance, 16, 11, 15, l->braking ? GOLD : TEAL, 255);

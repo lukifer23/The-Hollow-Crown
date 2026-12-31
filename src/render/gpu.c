@@ -705,7 +705,12 @@ void drawText(int x, int y, int size, Color c, const char *s, int maxWidth) {
     int width = maxWidth > 0 ? textWidth(s, size) : 0;
     float scale = width > maxWidth ? (float)maxWidth / width : 1;
     if (x < 0)
-        x = -x - textWidth(s, size) / 2;
+        x = -x - (TOUCH_UI && scale < 1 ? maxWidth : textWidth(s,size)) / 2;
+#ifdef DF_REPLAY_AUDIT
+    if (appleDisplay.trace)
+        fprintf(appleDisplay.trace,"T\t%d\t%d\t%d\t%d\t%s\n",
+                x,y,(int)ceilf(scale*textWidth(s,size)),k,s);
+#endif
     float pos = x;
     for (const char *t = s; *t; t++) {
         int i = *t - 32;
@@ -1329,6 +1334,7 @@ static void drawHud(Game *g, Game *player) {
     // Every visiting portrait borrows HOME for the set only. A treat,
     // a waiting friend and a shepherd on the move all need the real area.
     hud(visiting(player) || onCover(player) ? player : g);
+    touchFinishActions();
 }
 bool timeScenes;
 SceneCosts costs;
@@ -1457,6 +1463,7 @@ bool frame(Game *g) {
         Disable(GL_DEPTH_TEST);
         Enable(GL_BLEND);
         hud(player);
+        touchFinishActions();
         flush(atlas, 1);
         return true;
     }

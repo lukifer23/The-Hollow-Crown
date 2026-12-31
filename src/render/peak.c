@@ -561,7 +561,9 @@ void peakPanel(const Game *g) {
                                                         ? shelter[k->goal]
                       : w->steer                        ? "Your dragon knows the way"
                       : p->peak & BOOM_CALM             ? "You can see all the way to Hearthvale"
-                                                        : "A: breathe   X: loop   Or go close, and hold steady";
+                                                        : TOUCH_UI ? "Breathe or loop. Get close and hold steady." :
+                                                          "A: breathe   X: loop   Or go close, and hold steady";
+    if (TOUCH_UI) touchFlight(g);
     panel(16, 426, 608, 42);
     label(-320, 438, 0, w->near || k->ouch || w->home > 6 || (boomUp && k->act != BOOM_REST) ? GOLD : CREAM, "%s", say);
     if (w->hold) {

@@ -6,7 +6,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Work | Progress | Exit evidence |
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
-| Touch and menus | Core paths pass | Every interactive screen reachable, cancelable and legible without controller legends |
+| Touch and menus | Simulator, hold checks and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Mixing and queuing | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Initial counters recorded | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
@@ -18,9 +18,10 @@ Keep all code, validation and release notes on `ios/duo`.
 1. The visual pass covers native text, terrain, lighting, shadows, higher
    refresh rates, weather-driven clothing and fractional animation. Improve
    close materials and effects. Measure the cost against the [current results](PERFORMANCE.md).
-2. Fresh, progressed and recovery journeys now run on the simulator. Extend
-   the touch audit to story branches and optional activities.
-   Keep the full journey and migration suite passing.
+2. The simulator covers fresh, progressed and recovery journeys, flags and
+   job transactions. Use the Metal campaigns to check optional activities
+   after touch changes. Extend real UIKit testing to more field mechanics
+   and the smaller landscape layouts. Keep the migration suite passing.
 3. Repeat the checks at multiple aspect ratios. Protect the player's existing
    saves on reconnection. Verify the exact Release build on the Duo before
    making device-specific quality or frame-rate claims.

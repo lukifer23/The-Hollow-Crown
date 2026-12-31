@@ -8,7 +8,8 @@
 | Drag on the right | Turn and tilt the camera. |
 | Action or Use | Interact with the nearby object or person. Context prompts are also tappable. |
 | Jump, Dodge, Run | Jump, evade or use the selected running mode. |
-| Guard, Attack, Cast, Shoot | Combat controls when armed. Keep holding where the action requires it. |
+| Guard | Hold to defend, sketch or ask for a story with Action. Available before finding a weapon. |
+| Attack, Cast, Shoot | Use equipped weapons and magic. Keep holding where the action requires it. |
 | Room | Open home furnishings inside the cottage. |
 | Gear | Reveal facing, quick item and weapon controls. |
 | Guide | Open the next-step guide. |
@@ -28,7 +29,28 @@ or permanently forgotten.
 
 Drag on the Waypoints chart to position the cursor. Pinch for zoom or tap the
 zoom controls. A drag keeps the scale and origin from contact time so chart
-recentering cannot compound the finger motion. Use Map and Journal to go back.
+recentering cannot compound the finger motion. Tap a flag to choose its
+color. Save and follow returns to the field. Use My flags to move or remove
+one. A tap on overlapping places opens a scrollable list sorted by distance
+from the finger. Select the name to view its normal card. Use Map and Journal
+to go back.
+
+## Activities
+
+* During a flight, drag on the left to steer and on the right to look.
+  Hold the elevation or speed controls. Use the destination arrows, then
+  Line up. On the mail route hold Home to return to the White Spine.
+* On the hill cart hold the highlighted brake until prompted to release.
+  The copper line has separate Brake, Reverse and Face line controls.
+* In the drowned choir, tap doors and ropes directly. The lamp puzzle has
+  separate lamp, water and tilt controls. Choose the bell's fate and confirm it.
+* Tap a pet trick and then tap the hand signs in order. On a musical page,
+  press the colored notes. Lift your fingers between repeated notes.
+* At the cottage table, tap the jigsaw pieces to swap, the face-down cards
+  to turn them over or a column to drop an apple. Tap a swatch to choose
+  a room color.
+* The workshop lets you draw and release an arrow, hold the tread brake,
+  or guard while moving. Swipe between pages and tap the listed actions.
 
 Touch mode uses action words. A connected controller takes over after deliberate
 input and returns to the original controller prompts. Touch once to return to

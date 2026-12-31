@@ -343,7 +343,8 @@ static void chamber(const Game *g) {
         mark(610, 421, emblem[hand], w->rune ? MUTED : paint[hand]);
         rect(483, 428, (CUFF_DELAY - w->rune) * 109 / CUFF_DELAY, 4, paint[hand], 255);
     }
-    label(-320, 439, 0, CREAM, "B   Dodge     L1   Guard     X   Strike     Start   Rest");
+    label(-320,439,0,CREAM,"%s",TOUCH_UI ? "B   Dodge     Hold L1   Guard     X   Strike     Start   Rest" :
+                                            "B   Dodge     L1   Guard     X   Strike     Start   Rest");
 }
 static void receipt(const Millrace *m, const char *title, const char *description,
                     const char *keys_) {

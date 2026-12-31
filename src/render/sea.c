@@ -527,7 +527,10 @@ void potChoicePanel(const Game *g) {
     int top = 226 - 22 * n;
     panel(170, top, 300, 78 + 44 * n);
     label(-320, top + 14, 1, GOLD, "Where to?");
+    touchButton(267,top+72+44*n,106,44,"Cancel",B);
     for (int i = 0; i < n; i++) {
+        touchRegion(186, top+48+44*i,268,43,i,A,0);
+        touchName(potPlaceName(area[i]));
         bool on = i == g->row % n;
         if (on)
             rect(186, top + 50 + 44 * i, 268, 38, 0x4a3f78, 235);

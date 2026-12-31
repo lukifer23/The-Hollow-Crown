@@ -175,7 +175,7 @@ static void water(const Game *g) {
     }
     if (handLearned(g->p.school, ICE_HAND))
         label(325, 246, 0, s->cooled ? TEAL : GOLD,
-              s->cooled ? "Ice on     R thaw" : "R   Frost one cup");
+              s->cooled ? (TOUCH_UI ? "R   Thaw" : "Ice on     R thaw") : "R   Frost one cup");
     if (k & SHORT_POUR)
         label(325, 286, 0, TEAL, "Six moves   Won!");
     else if (s->turns < 99)

@@ -125,7 +125,8 @@ static void workJig(const Game *g) {
           : w->answer   ? (w->prev < 0 ? "Too far left. Try inside the frame."
                                        : "Too far right. Try inside the frame.")
                         : "Strike inside the gold frame.");
-    keysFire(frost ? "A   Strike    X   Slow    Y   Frost    B   Leave"
+    keysFire(frost && TOUCH_UI ? "A   Strike    Hold X   Slow    Y   Frost    B   Leave" :
+             frost ? "A   Strike    X   Slow    Y   Frost    B   Leave"
                    : "A   Strike    Hold X   Slow    B   Leave");
 }
 static void signFire(const Game *g) {
@@ -171,6 +172,11 @@ static void ramWatch(const Game *g) {
     const char *line = hammerCue(g);
     if (r->draw)
         line = r->draw >= pullTime(bowLimb(&g->p)) ? "Release on the pin." : "Draw to the chime.";
+    if (TOUCH_UI) {
+        touchDuel(g,line ? line : r->steam ? "Grate shut. Keep clear." : "Blue grate cools the wheel.",
+                  r->recover,g->p.weapon == STAFF ? 143 : 230,r->chill,r->flare,r->vine);
+        return;
+    }
     label(-320, 393, 0, GOLD, "%s",
           line       ? line
           : r->steam ? "Grate shut. Keep clear."

@@ -9,6 +9,10 @@ enum { DECK = 0xc58a56, UPRIGHT = 0xfff0d4, BRASSY = 0xf0b83c, WOODY = 0x9a5a36,
 static const Color rainbow[NOTE_KEYS] = {0xe0573f, 0xf08a3a, 0xf2c83a, 0x8fce58, 0x4fb8a0, 0x5f9ae0, 0x9a7ad8, 0xe07ab8};
 static const Color flags[] = {0xffd25a, 0x5fb4e0, 0xe0705a, 0x8fce78, 0xd99cf0};
 static const char *const glyphs[NOTE_KEYS] = {"<", "v", ">", "^", "Y", "B", "A", "X"};
+static const char *keyLabel(int i) {
+    static const char *const notes[NOTE_KEYS] = {"1","2","3","4","5","6","7","8"};
+    return TOUCH_UI ? notes[i] : glyphs[i];
+}
 static const Guest conductor = {3, 3, 3, 2, 2, STILL_SMALL};
 
 static V onGrass(float x, float y, float z) {
@@ -235,7 +239,7 @@ static void key(int x, int y, int size, int k, bool lit, int alpha) {
     if (lit)
         rect(x - 3, y - 3, size + 6, size + 6, CREAM, 255);
     rect(x, y, size, size, rainbow[k], alpha);
-    label(x + size / 2 - 5, y + size / 2 - 9, 0, alpha > 160 ? 0x2a1c34 : CREAM, "%s", glyphs[k]);
+    label(x + size / 2 - 5, y + size / 2 - 9, 0, alpha > 160 ? 0x2a1c34 : CREAM, "%s", keyLabel(k));
 }
 void bandPanel(const Game *g) {
     const Save *p = &g->p;
@@ -259,7 +263,7 @@ void bandPanel(const Game *g) {
             label(32, y, 0, has ? b->dance && b->tune == k + 1 ? GOLD : CREAM : MUTED, "%s", has ? bandTunes[k].name : "? ? ?");
             for (int i = 0; has && i < bandTunes[k].length; i++) {
                 rect(32 + 25 * i, y + 20, 22, 15, rainbow[bandTunes[k].note[i]], 255);
-                label(38 + 25 * i, y + 17, 0, 0x2a1c34, "%s", glyphs[bandTunes[k].note[i]]);
+                label(38 + 25 * i, y + 17, 0, 0x2a1c34, "%s", keyLabel(bandTunes[k].note[i]));
             }
         }
     }
@@ -267,6 +271,21 @@ void bandPanel(const Game *g) {
     label(32, 376, 0, GOLD, "%s", instrumentNames[instrumentNow(p)]);
     if (n < INSTRUMENTS)
         label(32, 400, 0, MUTED, "%d of %d", n, INSTRUMENTS);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        const unsigned buttons[] = {LEFT, DOWN, RIGHT, UP, Y, B, A, X};
+        for (int k=0; k<NOTE_KEYS; k++) {
+            key(200+51*k,377,44,k,b->ring && b->note == k,255);
+            touchCell(198+51*k,374,49,50,TOUCH_PRESS,0,buttons[k]);
+            char name[32];
+            snprintf(name,sizeof name,"Note %d",k+1);
+            touchName(name);
+        }
+        label(-320,442,0,CREAM,"%sSTART  Put it away",
+              n > 1 ? "L1  Previous instrument      R1  Next instrument     " : "");
+        return;
+    }
+#endif
     for (int k = 0; k < NOTE_KEYS; k++)
         key(206 + 50 * k, 386, 34, k, b->ring && b->note == k, 255);
     label(-320, 440, 0, CREAM, n > 1 ? "L1 / R1  Change instrument     START  Put it away" : "START  Put it away");

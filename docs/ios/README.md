@@ -5,8 +5,8 @@ native Apple-platform edition of The Hollow Crown (Avarra) alongside the
 existing Tekko One / Linux edition.
 
 The canonical game still lives in `src/`. The iOS work adds an Apple platform
-layer, build definition, resources and tests; it does not fork gameplay,
-content or save format.
+layer, build definition, resources and tests. Gameplay, content and save
+format remain shared.
 
 ## Start here
 
@@ -26,4 +26,4 @@ content or save format.
 
 The initial port keeps the existing title, opening, story, art and save
 identity. It is offline, account-free, ad-free and purchase-free. The game's
-version and the iOS port's version are separate: see [UPSTREAM.md](UPSTREAM.md).
+version and the iOS port's version are recorded in [UPSTREAM.md](UPSTREAM.md).

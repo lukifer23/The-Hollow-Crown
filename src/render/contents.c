@@ -229,8 +229,10 @@ void contentsPanel(const Game *g) {
                              : 0x8290a2,
               "%s  %d", names[i], q->totals[i]);
     }
-    touchCell(13, 67, 30, 46, TOUCH_ACTION, 0, LEFT);
-    touchCell(600, 67, 30, 46, TOUCH_ACTION, 0, RIGHT);
+    touchCell(2, 67, 41, 46, TOUCH_ACTION, 0, LEFT);
+    touchName("Previous filter");
+    touchCell(598, 67, 41, 46, TOUCH_ACTION, 0, RIGHT);
+    touchName("Next filter");
     label(24, 78, 0, GOLD, "<");
     label(599, 78, 0, GOLD, ">");
 
@@ -404,6 +406,21 @@ void recapPanel(const Game *g) {
         icon(47, 378, 27, done ? I_CHECK : I_COMPASS, done ? TEAL : GOLD);
         label(86, 380, 0, GOLD, "%s", done ? questTitle(card.quest) : questStep(g, card.quest)->goal);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (n > 1) {
+            touchCell(421, 19, 66, 47, TOUCH_ACTION, 0, LEFT);
+            touchName("Previous memory");
+            touchCell(553, 19, 62, 47, TOUCH_ACTION, 0, RIGHT);
+            touchName("Next memory");
+        }
+        label(-320,424,0,CREAM,"%sA   %s%s      B   Back",
+              parts ? "Y   Next part      " : "", card.quest < 0 ? "Notes" : "Journal",
+              myRoad(p,0,NULL) ? "      X   Ending & My road" :
+              p->table & RANG_HOME ? "      X   Ending" : "");
+        return;
+    }
+#endif
     label(-320, 424, 0, CREAM,
           myRoad(p, 0, NULL) ? "Left/Right  Y Part  A %s  X Ending & My road  B Back" :
           p->table & RANG_HOME ? "Left/Right Turn   Y Part   A %s   X Ending   B Back" :

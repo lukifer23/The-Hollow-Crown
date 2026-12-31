@@ -976,8 +976,10 @@ static void valleyMap(Game *g) {
             Site here = liveSite(g, site);
             int x = ox ? roadX(here.x) : ward ? wardX(here.x) : pass ? ledgeX(here.x) : mx(here.x);
             int y = ox ? roadY(here.z) : ward ? wardY(here.z) : pass ? ledgeY(here.z) : my(here.z);
-            if (x >= 37 && x < 365 && y >= 76 && y < 404)
-                touchCell(x-19, y-19, 38, 38, TOUCH_MARK, row, 0);
+            if (x >= 37 && x < 365 && y >= 76 && y < 404) {
+                touchCell(x-19,y-19,38,38,TOUCH_MARK,row,0);
+                touchName(landmark >= 0 ? landmarks[landmark].name : here.name);
+            }
         }
     }
     if (!look && outside(p->area) &&
@@ -997,7 +999,7 @@ static void valleyMap(Game *g) {
             rect(x - 1 + sinf(p->yaw) * i, y - 1 - cosf(p->yaw) * i, 3, 3, CREAM, 255);
         rect(x - 5, y - 5, 11, 11, INK, 255);
         rect(x - 3, y - 3, 7, 7, 0xffffff, 255);
-        if (!look) touchCell(x-13, y-13, 26, 26, TOUCH_MARK, 0, 0);
+        if (!look) touchLocation(x,y,TOUCH_MARK);
     }
     if (spot >= 0) {
         Site s = liveSite(g, spot);

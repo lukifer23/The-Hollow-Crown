@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Inspect the text and hit regions actually submitted by iOS journey replays."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import argparse
+import re
+import sys
+
+root = Path(__file__).resolve().parents[2]
+game = (root / "src/game/game.h").read_text()
+sections = game[game.index("\n    TITLE,\n"):].split("};", 1)[0]
+pages = [p.strip() for p in re.sub("//.*", "", sections).split(",") if p.strip()]
+assert pages[:3] == ["TITLE", "CREATE", "PLAY"] and pages[-1] == "BUTTON_PAGE"
+pattern = re.compile(r"\b(?:[LR][123]|[BXYLR]|START|SELECT|D-?pad|D-Pad|left stick|right stick)\b"
+                     r"|\b(?:hold|Hold|[pP]ress|[tT]ap|with|and|or) A(?:\W|$)"
+                     r"|\bA(?::| (?:turns|pulls|takes)\b|\s*[/+]\s*|\s{2,}|\s+to\b)")
+# These screens have UIKit controls or can consist only of an animation.
+overlays = {"PLAY", "CREATE", "DRESSING", "ANGLING", "TALK"}
+
+
+def frames(path):
+    row = None
+    with path.open() as f:
+        for line in f:
+            values = line.rstrip("\n").split("\t")
+            if values[0] == "F":
+                if row is not None:
+                    assert "metrics" in row
+                    yield row
+                _, tick, page, area, focus, context, label = values
+                row = dict(tick=int(tick), page=pages[int(page)], area=int(area),
+                           focus=int(focus), context=int(context), label=label,
+                           texts=[], hits=[], covered=[], samples=[], route=path.parent.name)
+            elif values[0] == "M":
+                row["metrics"] = tuple(map(int, values[1:]))
+                assert row["metrics"][-1] == len(row["hits"])
+            elif values[0] == "P":
+                row["samples"].append(tuple(map(float,values[2:])))
+            elif values[0] == "O":
+                row["covered"].append(tuple(map(int, values[1:])))
+            elif values[0] == "I":
+                row["command"] = tuple(map(int,values[1:]))
+            else:
+                values = line.rstrip("\n").split("\t", 5 if values[0] == "T" else 8)
+                key = {"T": "texts", "H": "hits"}[values[0]]
+                row[key].append((*map(int, values[1:-1]), values[-1]))
+    if row is not None:
+        if "metrics" not in row:
+            raise ValueError(f"truncated trace {path}")
+        yield row
+
+
+def inspect(frame):
+    page = frame["page"]
+    texts, hits = frame["texts"], frame["hits"]
+    if not hits and page not in overlays:
+        yield "no-target", " ".join(t[-1] for t in texts[:2])
+    if "command" in frame and (page not in overlays or page == "PLAY"):
+        hit, held, moving, looking, analog, *extra = frame["command"]
+        sustained, rotate = extra or (0, 0)
+        if rotate and not moving:
+            looking = False
+        if sustained:
+            if analog:
+                sustained &= ~(15 << 8)
+            if rotate:
+                sustained &= ~(3 << 4)
+            for r in hits:
+                if r[4] in {9,17}:
+                    sustained &= ~r[6]
+            if sustained:
+                yield "hold", str(sustained)
+        if (moving or looking) and not analog and page not in {"MAP","BOOK","OPTIONS","MOVES","PORTRAIT_PAGE"}:
+            yield "analog", "move" if moving else "look"
+        # A directional swipe or row choice can replace an arrow press. Other
+        # differences need review, as some screens have direct shortcuts.
+        inputs = ["accept","back","secondary","alternate","previous","next",
+                  "left-trigger","right-trigger","up","down","left","right",
+                  "menu","book","guide"]
+        available = 15 << 8
+        for *_, key, title in hits:
+            available |= key
+        missing = (hit|held) & ~available
+        if missing:
+            yield "input", " ".join(s for k,s in enumerate(inputs) if missing & 1<<k)
+    for x, y, w, h, s in texts:
+        value = s.strip()
+        if not value:
+            continue
+        # Single letters on the name keyboard are literal input.
+        if pattern.search(value) and not (len(value) == 1 and page in {"CREATE", "NAMING", "DRESSING"}):
+            yield "legend", value
+        if x < -1 or y < -1 or x+w > 641 or y+h > 484:
+            yield "text-bounds", f"{x},{y} {w}x{h} {value}"
+    for origin, winner in frame["covered"]:
+        x, y, w, h, kind, _, _, s = hits[origin]
+        dest = hits[winner] if winner >= 0 else None
+        yield "covered", f"{kind} {s!r} at {x},{y} covered by {dest[4] if dest else '-'} {dest[-1] if dest else '-'}"
+    for i, (x, y, w, h, kind, index, key, s) in enumerate(hits):
+        if x < 0 or y < 0 or x+w > 640 or y+h > 480:
+            yield "target-bounds", f"{x},{y} {w}x{h} {s}"
+        if kind in (0,17):
+            for u, v, a, b, other, _, _, title in hits[i+1:]:
+                if other in (0,17) and min(x+w,u+a)-max(x,u) > 3 and min(y+h,v+b)-max(y,v) > 3:
+                    yield "actions-overlap", f"{s!r} {title!r} at {x},{y} and {u},{v}"
+            if w < 34 or h < 22:
+                yield "small-action", f"{w}x{h} {s}"
+
+
+def run(args):
+    issues = defaultdict(Counter)
+    examples = {}
+    visited = Counter()
+    metrics = Counter()
+    paths = sorted(args.directory.glob("*/frames.tsv"))
+    if not paths:
+        raise ValueError(f"missing per-route traces in {args.directory}")
+    for path in paths:
+        for row in frames(path):
+            page = row["page"]
+            if args.page and page != args.page:
+                continue
+            visited[page] += 1
+            if len(row['metrics']) == 13:
+                metrics['probes'] += row['metrics'][-3]
+                metrics['holds'] += row['metrics'][-2]
+            metrics["strings"] += len(row["texts"])
+            metrics["targets"] += len(row["hits"])
+            for kind, problem in inspect(row):
+                issues[kind][page] += 1
+                key = kind, page, re.sub(r"\d+", "#", problem)
+                if key not in examples:
+                    examples[key] = f"{kind}\t{page}\t{row['route']}\t{row['tick']}\t{row['label']}\t{problem}"
+    print(f"{len(paths)} routes, {sum(visited.values())} screens, {len(visited)} pages, "
+          f"{metrics['strings']} strings, {metrics['targets']} targets")
+    print(f"{metrics['probes']} action probes, including {metrics['holds']} hold and release tests")
+    for kind, counts in sorted(issues.items()):
+        print(f"{kind} {sum(counts.values())}: " + ", ".join(f"{k} {v}" for k,v in counts.most_common()))
+    if args.examples:
+        args.examples.write_text("\n".join(sorted(examples.values()))+"\n")
+    if args.strict:
+        missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
+        if missing:
+            print(f"Missing routes {sorted(missing)}", file=sys.stderr)
+        if missing or any(issues[k] for k in ("legend", "actions-overlap", "target-bounds", "covered", "hold", "text-bounds")):
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("directory", type=Path)
+    cli.add_argument("--page")
+    cli.add_argument("--examples", type=Path)
+    cli.add_argument("--strict", action="store_true")
+    sys.exit(run(cli.parse_args()))

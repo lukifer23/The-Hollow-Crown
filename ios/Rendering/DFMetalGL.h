@@ -25,12 +25,16 @@ void dfGLShutdown(void);
 int dfGLBeginFrame(int width, int height, void *metalLayer);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
-    unsigned shadowDraws, shadowTriangles, shadowSize;
+    unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
     double gpuMs;
     int presented;
 } DFMetalMetrics;
 DFMetalMetrics dfMetalMetrics(void);
 void dfGLDrain(void);
+#ifdef DF_REPLAY_AUDIT
+// Only the offscreen host owns a readable surface at drawable resolution.
+int dfMetalReadBGRA(void *out, int width, int height);
+#endif
 const char *dfGLLastError(void);
 const char *dfGLRendererName(void);
 // The actual MTLDevice owned by the backend. The CAMetalLayer must use this

@@ -767,7 +767,8 @@ void roundPanel(const Game *g) {
                           : w->drift * sinf(w->yaw + w->orbit) < 0 ? "Headwind" : "Tailwind";
         const float climb = q.y - w->y;
         panel(408, timing ? 54 : 12, 216, 38);
-        label(418, timing ? 64 : 22, 0, CREAM, "%s    %s", air, climb > 3 ? "Y  Up" : climb < -3 ? "B  Down" : "Level");
+        label(418, timing ? 64 : 22, 0, CREAM, "%s    %s", air, climb > 3 ? (TOUCH_UI ? "Rise" : "Y  Up") :
+              climb < -3 ? (TOUCH_UI ? "Dive" : "B  Down") : "Level");
     }
     const char *say = w->home > 6                                  ? "Keep holding, and you'll fly home"
                       : w->boing                                   ? "Boing!"
@@ -788,6 +789,15 @@ void roundPanel(const Game *g) {
                       : w->steer                                   ? "They know the way. Sit back"
                       : w->taken < 420                             ? "Stick: steer    Y: up    B: down    A: flap"
                                                                    : "Left / right: take me there    X: loop    Hold down: home";
+    if (TOUCH_UI) {
+        touchFlight(g);
+        if (w->home > 6) say = "Keep holding Home to fly back";
+        else if (w->near == GO_KITE+1) say = w->hold >= STEADY_FOR ? "Tap Catch for the string" : "Slow down by the tail. Guide helps you hover.";
+        else if (w->missed && w->racing) say = "Missed! Try Practice from the last gate";
+        else if (w->racing) say = "Tap Guide for help, or Practice from the last gate";
+        else if (w->done) say = "Tap a destination arrow to choose another flight";
+        else if (!w->near && !w->boing && !w->steer) say = "Drag left to steer. Pull back to slow. Hold Home to land.";
+    }
     panel(16, 426, 608, 42);
     label(-320, 438, 0, w->near || w->boing || w->home > 6 ? GOLD : CREAM, "%s", say);
     if (w->hold) {
