@@ -2,14 +2,15 @@
 
 **Active.** The owner restarted development on 30 December 2026 and handed it to Claude Code with standing authority to build, commit and push each release in turn. [How to work here](../CLAUDE.md).
 
-**Released** [1.118 · A Life Remembered](archive/releases/1.118.md). Long-Road-1.118.tar.gz. 93 stories, 76 jobs.
+**Released** [1.119 · Everything Together](archive/releases/1.119.md). Long-Road-1.119.tar.gz. 93 stories, 76 jobs.
 
-**Next** [1.119 · Everything Together](ROADMAP.md#the-final-forging), XI.e.
+**Next** [1.120 · The Finished World on the Handheld](ROADMAP.md#the-final-forging), XI.c.
 
 **Finish line** [The Final Forging II](roadmap/kingdom.md) finishes the existing game. [The Master’s Touch](roadmap/kingdom.md#what-moved) adds ten passes, 1.110 to 1.119, before the physical trials. Every earlier obligation keeps its ID. Reserve 2.0 for an accepted standalone release. [Other expansions](archive/deferred-expansions/README.md) are deferred indefinitely. Maintenance only after release.
 
 **Across the remaining passes** [Revised order](ROADMAP.md#the-final-forging) · [Open obligations and owners](roadmap/forging.md#mastery-meaning-prosperity-and-durability). Carry forward the five Compass passes, both votes, the new pay directions and the matched save comparisons.
 
+* **From 1.119** XI.e closed, and [every open row has an owner](archive/releases/1.119.md#every-open-row). `build/adventure DIR livings` prints ten livelihoods and `archery` prints 405 fights with three bows. Penny’s round is `PENNY_ROUND` in `dispatch`. An arrow over open country slopes to whoever `aheadOf` finds, only with aim assistance on.
 * **From 1.118** III.f closed. The new pages are a table in `lifePage` in [recap.c](../src/game/recap.c), after the first five. A page needs a fact in the save, an existing print and under 145 characters. Nothing new is saved.
 * **From 1.117** V.m closed. The Captain’s second bout is [rival.c](../src/game/rival.c) and one save field, `rival`. `build/adventure DIR styles` prints 810 veteran fights on five grounds. `iceHolds` keeps an early Glasswalker roll waiting, and nobody else’s.
 * **From 1.116** V.l closed. The trail is three bits in `arms`, and [longwatch.c](../src/game/longwatch.c) holds all of it. A third sword isn’t in `ARMS`, so ask `hasPair` and `longReady`, never `ownsArm` alone. A coat that isn’t in the trunk list breaks Another Dawn if you’re wearing it.
@@ -18,16 +19,11 @@
 * **From 1.113** IX.e closed. The 21 places are a table in [milestones.c](../src/game/milestones.c), and nothing about them is saved. `build/adventure DIR roadside` prints how empty each road is and how often leaving it pays. New sites in the open need a line in `reachByGuide`.
 * **From 1.112** V.k closed. [leftbehind.c](../src/render/leftbehind.c) holds what stands by the walls below ground, and [underways.tsv](../tools/underways.tsv) says who left it. The two are checked against each other. A room longer than 32 m needs its own `hazeOver`, or check-lens fails. `box3` takes the bottom and the full height.
 * **From 1.111** IV.e closed. [porch.c](../src/render/porch.c) holds what’s by each door. A new room with `doorway2` needs a row there, or its wall stays bare. Stock that changes with the hour is drawn in a room’s scene, not its shell.
-
 * **From 1.110** I.f closed. [Every place has a disposition](../tools/rooms.tsv). Indoors the camera steps aside when a wall is behind it. After moving scenery run `make build/lens` and `python3 tools/lens.py build/lens SEED 60`, and read both counts. [Why both](archive/releases/1.110.md#how-often-you-lose-sight-of-yourself).
-
 * **From 1.109** VIII.e closed for first words, returning, who asked and quiet spells. [welcome.c](../src/game/welcome.c) holds the lines. A quiet spell is measured by experience, coins and place. The half-minute autosave isn’t progress. Unaided people remain under VIII.d and XI.d.
-
 * **From 1.108** X.b closed. Autosaves are written on a second thread. [Read the rules](architecture/storage.md#while-the-ink-dries) before adding a function that opens the save folder. A rule that compiles C straight into a program has to name its headers, and [stale.py](../tests/stale.py) checks.
-
 * **From 1.107** X.e closed for drawing, pacing, memory and sound cost. The game now starts at 640 wide. [What to watch when changing a shader](architecture/presentation.md#the-short-way-to-the-screen). The wagon’s remaining late frames go to XI.c.
-
-* **From 1.106** VI.f closed for payments, deliveries, the pond and the grips. The compared livelihoods and whole production chains in VI.c and VI.d are still open and belong to XI. The [paused draft](https://github.com/lukifer23/The-Hollow-Crown/commit/85c1a0a94153164e238298727c097833081d04ff) is included. Keep its branch, private evidence and rollback pairs.
+* **From 1.106** VI.f closed for payments, deliveries, the pond and the grips. The compared livelihoods and resale in VI.c and VI.d closed in 1.119. The [paused draft](https://github.com/lukifer23/The-Hollow-Crown/commit/85c1a0a94153164e238298727c097833081d04ff) is included. Keep its branch, private evidence and rollback pairs.
 
 * **Carry forward** [Two watches and the last slip](KNOWN_ISSUES.md#returning-to-familiar-work) · [Current comparison](archive/releases/1.107.md#before-and-after) · [Engineering follow-up](roadmap/forging.md#mastery-meaning-prosperity-and-durability)
 * **Build** with ./build.sh desktop. Use ./build.sh check-release for the full suite and archive. [All checks](VALIDATION.md#how-to-check-a-release) · [Toolchain](BUILD.md)

@@ -139,7 +139,47 @@ static int allThereIs(void) {
     return sum;
 }
 
+// The cheapest anybody can ever get one of each thing for coins, however they
+// go about it. Then what's paid for it. A chain that ends in a profit could be
+// walked round forever.
+void noCoinMill(void) {
+    enum { DEAR = 9999, THINGS = 64 };
+    int cost[THINGS];
+    for (int i = 0; i < THINGS; ++i)
+        cost[i] = DEAR;
+    for (int i = 0; i < stalls[BUY].count; ++i)
+        cost[stalls[BUY].deals[i].item] = -stalls[BUY].deals[i].coins;
+    for (int k = 0; k < RUNS; ++k) { // With the order filled, so a coin off
+        int good = runs[k].offer.item, price = -runs[k].offer.coins - 1;
+        assert(good > 0 && good < THINGS);
+        cost[good] = price < cost[good] ? price : cost[good];
+    }
+    const Deal *made[24] = {&rackTrade};
+    int n = 1;
+    for (int i = 0; i < stalls[KITCHEN].count; ++i)
+        made[n++] = stalls[KITCHEN].deals + i;
+    assert(n < COUNT(made));
+    for (int again = 0; again < n; ++again)
+        for (int i = 0; i < n; ++i) {
+            int sum = -made[i]->coins;
+            for (int k = 0; k < COUNT(made[i]->needs); ++k)
+                if (made[i]->needs[k].count)
+                    sum += cost[made[i]->needs[k].item] * made[i]->needs[k].count;
+            if (made[i]->item && sum < cost[made[i]->item])
+                cost[made[i]->item] = sum;
+        }
+    int sold = 0;
+    for (int i = 0; i < stalls[SELL].count; ++i) {
+        const Deal *d = stalls[SELL].deals + i;
+        if (cost[d->item] < DEAR)
+            printf("%s costs %d at the very least and sells for %d\n", item(d->item)->name, cost[d->item], d->coins), ++sold;
+        assert(cost[d->item] > d->coins);
+    }
+    printf("PASS %d things that can be bought or made, and no way round at a profit\n", sold);
+}
+
 void livingsTable(void) {
+    noCoinMill();
     int total = allThereIs(), kept[LIVINGS], missed[LIVINGS];
     puts("living,days,work,shops,spent,missed,purse,waiting,rate");
     for (int who = 0; who < LIVINGS; ++who) {

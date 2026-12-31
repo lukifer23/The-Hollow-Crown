@@ -6,6 +6,7 @@
 
 | Where | What to look for |
 |---|---|
+| [Everything Together](gallery/jarround.md) | Penny has a job. |
 | [A Life Remembered](gallery/mylife.md) | The book has been paying attention. |
 | [For Old Friends](gallery/oldfriend.md) | The Captain’s best cap, and a very small owl. |
 | [Who Lit One Lamp?](gallery/longwatch.md) | A sword in a floor, and a very good owl. |
