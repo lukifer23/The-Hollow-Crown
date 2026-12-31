@@ -452,8 +452,13 @@ static float boom(const Save *p, float px, float pz, float dx, float dz, float w
         // the boom. At contact keep the last clear sample as for a wall.
         if (market)
             *limit = fminf(*limit, target + 3 * fmaxf(awningGap(x, z, y - h), 0));
-        if (lensStopped(p, x, z, y - h, y, d > nearest + wanted / grain))
+        if (lensStopped(p, x, z, y - h, y, d > nearest + wanted / grain)) {
+            // Somebody at your back is no reason to climb into your head. Go
+            // over them, and anything as low, if there's room on the far side.
+            if (d < 2.4f && target < .8f && !lensStopped(p, x, z, fmaxf(y - h, 1.95f), fmaxf(y, h + 1.95f), false))
+                continue;
             break;
+        }
         if (h > focus + slope * d + .15f)
             break;
         // Test the actual lens (including the lift above sloping ground)

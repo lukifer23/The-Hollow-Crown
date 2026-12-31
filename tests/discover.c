@@ -1008,6 +1008,42 @@ static bool says(const Game *g, const char *part) {
     const char *words = welcomeWords(g);
     return words && strstr(words, part);
 }
+// With their back to somebody who never moves, like Fathom, or to anything as
+// low, a traveler used to vanish. The lens stopped at
+// whatever it was, right inside the traveler's own head.
+static void backToBack(void) {
+    static Game g;
+    init(&g);
+    int stood = 0, inside = 0;
+    for (int i = 0; i < SITES; i++) {
+        if (!outside(sites[i].area))
+            continue;
+        resume(&g, (Save){.hp = 100, .area = sites[i].area, .flags = ARMED, .clock = 30000 % DAY_TICKS});
+        Site s = liveSite(&g, i);
+        if (s.area != g.p.area || !siteStands(&g, i))
+            continue;
+        for (int side = 0; side < 8; side++) {
+            float a = side * PI / 4, d = .2f;
+            while (d < 1.3f && solid(s.area, s.x + sinf(a) * d, s.z + cosf(a) * d, .32f))
+                d += .02f; // Right up against them
+            float x = s.x + sinf(a) * d, z = s.z + cosf(a) * d;
+            // Only somebody. A wall or a roof behind them is a different matter
+            bool open = d < 1.3f;
+            for (float k = 0; k < 4.6f && open; k += .2f)
+                open = !cameraBlocked(s.area, x - sinf(a) * k, z - cosf(a) * k, 1.96f) && !cameraBlocked(s.area, x - sinf(a) * k, z - cosf(a) * k, 2.4f) &&
+                       fabsf(surface(s.area, x - sinf(a) * k, z - cosf(a) * k) - surface(s.area, x, z)) < .4f;
+            if (!open)
+                continue;
+            g.p.x = x, g.p.z = z, g.p.yaw = a;
+            updateCamera(&g, true);
+            stood++;
+            if (g.view.arm < 1.2f)
+                inside++, fprintf(stderr, "%s: %.2f from the lens at %.2f %.2f\n", sites[i].name, g.view.arm, x, z);
+        }
+    }
+    assert(stood > 100 && !inside);
+    printf("PASS back to back with whoever or whatever is there in %d places, and the traveler's always in the picture\n", stood);
+}
 static void firstWords(void) {
     static Game g;
     init(&g);
@@ -1099,6 +1135,7 @@ static void whoAsked(void) {
 }
 void asideChecks(void) {
     firstWords();
+    backToBack();
     whoAsked();
     Save p = everywhere;
     p.company = 0;
