@@ -319,3 +319,49 @@ void dfLesson(const Game *g,const char *name) {
              name,f+1,FORMS+1,tip);
     appleDisplay.readingFrame = (DFPrompt){130,12,w-260,62};
 }
+
+void dfFinery(const Game *g,const char *const who[],const int marks[]) {
+    const Save *p = &g->p;
+    int id = g->row, rows = dfPanelRows(244,5), pitch = 244/rows;
+    int first = touchList(id,FINERY_COUNT,rows,id-rows/2);
+    appleDisplay.list.pitch = pitch;
+    touchBox(269,9,359,397,12,INK,249);
+    drawText(283,16,1,GOLD,"Pretty things",208);
+    icon(502,20,25,I_COIN,GOLD);
+    char coins[20];
+    snprintf(coins,sizeof coins,"%d",p->gold);
+    drawText(536,21,0,CREAM,coins,78);
+    for (int i=first; i<first+rows; ++i) {
+        const Finery *f = finery+i;
+        bool own = ownsFinery(p,i), worn = finerOn(p,f->place)==i;
+        const char *source = i==STARRY_CAP ? "Counting" : i==PROPELLER_CAP ? "Cards" :
+                             i==HEAD_BOOT ? "Supper" : i==PAPER_CROWN ? "Folding" :
+                             i==BROLLY_HAT ? "Mending" : i==COZY_HAT ? "Knitting" : "By hand";
+        char price[24];
+        snprintf(price,sizeof price,"%d coins",f->price);
+        const char *state = worn ? "On" : own ? "Yours" : f->price ? price : source;
+        wardrobeItem(51+(i-first)*pitch,pitch,i,i==id,marks[f->place],f->name,state,
+                     worn ? TEAL : own ? GOLD : f->price>p->gold ? RUST : MUTED);
+    }
+    dfPanelTrack(616,51,pitch*rows,first,FINERY_COUNT,rows);
+    const Finery *f = finery+id;
+    bool own = ownsFinery(p,id), worn = finerOn(p,f->place)==id;
+    const char *why = own ? NULL : nobodyToWear(p,id);
+    const char *title = g->box.sure ? "Buy and put on?" : who[f->place];
+    const char *text = g->notice ? g->msg : g->box.sure ? f->name : why ? why : f->words;
+    drawText(284,301,0,TEAL,title,213);
+    label(-556,301,0,MUTED,"%d/%d owned",fineryOwned(p),FINERY_COUNT);
+    dfPanelWrap(284,327,327,3,text,g->notice || g->box.sure ? GOLD : why ? RUST : CREAM);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s. %d coins.",
+             f->name,title,text,p->gold);
+    appleDisplay.readingFrame = (DFPrompt){281,298,337,106};
+    char pay[32];
+    snprintf(pay,sizeof pay,"Yes, pay %d",f->price);
+    const char *action = own ? worn ? "Take off" : "Put on" : !f->price ? "Show the way" :
+                         g->box.sure ? pay : g->box.stall ? "Buy" : "Where to buy";
+    bool close = g->closeUp != (f->place==HAT_PLACE || f->place==ANTLER_PLACE);
+    touchButton(12,414,188,61,action,A);
+    touchButton(206,414,148,61,close ? "Full view" : "Zoom",X);
+    touchButton(360,414,128,61,"Turn",Y);
+    touchButton(494,414,134,61,g->box.sure ? "No, wait" : "Back",B);
+}

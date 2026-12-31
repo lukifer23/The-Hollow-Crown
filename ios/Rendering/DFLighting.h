@@ -13,7 +13,7 @@ enum { DFLightLimit = 6, DFEffectCapacity = 384, DFWeatherCapacity = 768, DFShad
 typedef struct {
     DFLightVector x, y, z;  // orthographic light basis, snapped in the XY plane
     DFLightVector scale;    // map width, reciprocal width, radius, metres per texel
-    DFLightVector motion;   // time and wind, shared with the visible pass
+    DFLightVector motion;   // time and wind for shared motion, z depth range
 } DFShadowView;
 enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact, DFRain, DFSnow, DFSplash };
 typedef struct {
@@ -46,6 +46,6 @@ typedef struct {
     DFLightVector sky;          // solar direction, w sky pass active
     DFLightVector weather;      // morning mist, fog, snowfall, settled snow
     DFLightVector detail;       // quality, inverse shadow size, AO scale, daylight warmth
-    DFLightVector local;        // x number of active local lights
+    DFLightVector local;        // x number of local lights, y two-light fitting room
     DFLocalLight lights[DFLightLimit];
 } DFLighting;

@@ -417,3 +417,124 @@ bool dfPracticeBanner(float x,float z,int side,float seconds) {
     }
     return true;
 }
+
+// Dress each covered hat with continuous rings fitted to the same neck
+// joint as the hair. A strip carries the cloth grain around the back,
+// with a narrow rolled edge wherever the underside is exposed.
+typedef struct { float rise, radius; Color dye; int surface; } HatBand;
+static const HatBand strawBands[] = {
+    {1.881f,.313f,0xab7242,DFHide},{1.87f,.556f,0xc58b43,DFCloth},
+    {1.88f,.587f,0x925035,DFCloth},{1.893f,.602f,0xdf9b48,DFCloth},
+    {1.911f,.598f,0xffdd8c,DFCloth},{1.921f,.582f,0xf7c769,DFCloth},
+    {1.941f,.483f,0xe0a349,DFCloth},{1.947f,.473f,0xf7cd78,DFCloth},
+    {1.97f,.389f,0xa43238,DFCloth},{1.99f,.389f,0xe45355,DFCloth},
+    {2.035f,.378f,0xff7766,DFCloth},{2.041f,.369f,0xf7c268,DFCloth},
+    {2.151f,.324f,0xffd480,DFCloth},{2.189f,.262f,0xeab059,DFCloth},
+    {2.202f,.196f,0xf9cf7b,DFCloth},{2.207f,.001f,0,0}
+};
+static const HatBand forestBands[] = {
+    {1.895f,.33f,0x194941,DFCloth},{1.896f,.390f,0x217051,DFCloth},
+    {1.915f,.399f,0x165847,DFCloth},{1.967f,.393f,0xe59b45,DFCloth},
+    {1.979f,.390f,0x185444,DFCloth},{1.997f,.384f,0x27825e,DFCloth},
+    {2.08f,.350f,0x32996a,DFCloth},{2.16f,.268f,0x43a476,DFCloth},
+    {2.206f,.17f,0x4ab37e,DFCloth},{2.225f,.001f,0,0}
+};
+static const HatBand mushroomBands[] = {
+    {1.836f,.299f,0xddbb8b,DFCloth},{1.86f,.364f,0xfef1dd,DFCloth},
+    {1.896f,.385f,0xe6bb92,DFCloth},{1.907f,.536f,0xf6dfbd,DFCloth},
+    {1.93f,.588f,0xeeccb1,DFCloth},{1.96f,.6f,0xb22c36,DFHide},
+    {2.01f,.555f,0xe23b3a,DFHide},{2.1f,.47f,0xe23b3a,DFHide},
+    {2.22f,.25f,0xf04c46,DFHide},{2.25f,.14f,0xfc5843,DFHide},
+    {2.26f,.001f,0,0}
+};
+static const HatBand knitBands[] = {
+    {1.845f,.344f,0xa03c48,DFCloth},{1.856f,.4f,0xbf463f,DFCloth},
+    {1.876f,.404f,0xe86153,DFCloth},{1.926f,.404f,0xb64842,DFCloth},
+    {1.95f,.40f,0xffebc7,DFCloth},{2.04f,.37f,0x4f8fc4,DFCloth},
+    {2.13f,.29f,0xf4c04a,DFCloth},{2.22f,.185f,0xdb5246,DFCloth},
+    {2.278f,.092f,0xaf383d,DFCloth},{2.307f,.001f,0,0}
+};
+static const HatBand windmillBands[] = {
+    {1.875f,.32f,0x88313d,DFCloth},{1.883f,.395f,0xc52d3f,DFCloth},
+    {1.90f,.4f,0xec4739,DFCloth},{1.967f,.399f,0x982e32,DFCloth},
+    {1.978f,.390f,0xf9c747,DFCloth},{2.061f,.374f,0xf4b72b,DFCloth},
+    {2.077f,.361f,0x3f78c8,DFCloth},{2.147f,.289f,0x4a8ade,DFCloth},
+    {2.168f,.234f,0x4f9f62,DFCloth},{2.21f,.085f,0xffb72e,DFBrass},
+    {2.237f,.064f,0xffd542,DFBrass},{2.244f,.001f,0,0}
+};
+static const HatBand umbrellaBands[] = {
+    {2.20f,.62f,0xffbf30,DFCloth},{2.28f,.562f,0xffd23f,DFCloth},
+    {2.34f,.5f,0xffd846,DFCloth},{2.40f,.41f,0xffda4c,DFCloth},
+    {2.452f,.3f,0xffe05b,DFCloth},{2.491f,.173f,0xfedb5d,DFCloth},
+    {2.511f,.043f,0xea8a2e,DFBrass},{2.536f,.017f,0,0}
+};
+
+// A bent, flattened bill. Join the underside and upper panel along
+// the leading edge with a rolled lip. The rim is clear of the eyes.
+static void capPeak(const Joint *j,int sides) {
+    PointOnCape prev[5];
+    for (int i=0; i<=sides; ++i) {
+        float arc = (2.f*i/sides-1)*1.014f, s = sinf(arc), c = cosf(arc);
+        float edge = 1-s*s*1.29f, high = 1.924f-.018f*s*s;
+        PointOnCape last = {0}, below = {0};
+        for (int k=0; k<5; ++k) {
+            static const float reach[] = {.0f,.231f,.249f,.232f,.0f};
+            static const float lift[] = {-.018f,-.044f,-.034f,-.023f,.019f};
+            static const Color shade[] = {0xbb5f19,0xd98322,0xffc733,0xffdb52};
+            V local = {.376f*s*(1+.38f*reach[k]),high+lift[k],-.02f+.374f*c+edge*reach[k]};
+            PointOnCape pt = {.posed=transform(j,local),.x=local.x,.y=local.z};
+            if (i && k) fitting(below,prev[k],pt,last,shade[k-1],DFCloth);
+            if (i) below = prev[k];
+            prev[k] = last = pt;
+        }
+    }
+}
+
+bool dfHatShell(const Joint *j,int id) {
+    const HatBand *bands;
+    int rows;
+    switch (id) {
+    case STRAW_HAT: bands = strawBands; rows = COUNT(strawBands); break;
+    case FEATHER_CAP: bands = forestBands; rows = COUNT(forestBands); break;
+    case TOADSTOOL_HAT: bands = mushroomBands; rows = COUNT(mushroomBands); break;
+    case COZY_HAT: bands = knitBands; rows = COUNT(knitBands); break;
+    case PROPELLER_CAP: bands = windmillBands; rows = COUNT(windmillBands); break;
+    case BROLLY_HAT: bands = umbrellaBands; rows = COUNT(umbrellaBands); break;
+    default: return false;
+    }
+    V head = transform(j,(V){0,1.92f,0});
+    int quality = dist(eye.x-head.x,eye.z-head.z)<7.5f ? appleDisplay.quality : 0;
+    if (quality<2 && id!=PROPELLER_CAP) return false;
+    bool canopy = id==BROLLY_HAT;
+    int sides = canopy ? (quality>=2 ? 42 : 21) : quality>=3 ? 36 : quality>=2 ? 24 : 12;
+    int panels = (rows-1)*sides + (id==PROPELLER_CAP ? 2*sides : 0);
+    if (count+panels*6>ThreadCapacity) return false;
+    PointOnCape previous[42+1];
+    for (int k=0; k<rows; ++k) {
+        PointOnCape last = {0}, below = {0};
+        for (int i=0; i<=sides; ++i) {
+            float arc = i*(2*PI/sides);
+            float x = sinf(arc), z = cosf(arc);
+            float r = bands[k].radius, h = bands[k].rise;
+            float fold = 0;
+            if (canopy) {
+                float seam = arc*7;
+                fold = .5f-.5f*cosf(seam);
+                h += .067f*fold*r;
+                r *= 1-.052f*fold;
+            }
+            V pos = {r*x,h,-.02f+r*z};
+            PointOnCape pt = {.posed=transform(j,pos),.x=.331f*arc,.y=h-.27f*r};
+            if (k && i) {
+                float light = .892f+.093f*z-.143f*x+.086f*k/(rows-1);
+                if (canopy) light -= .115f*fold;
+                if (id==TOADSTOOL_HAT && k==3 && i%2) light *= .85f;
+                fitting(below,previous[i],pt,last,shade(bands[k-1].dye,light),bands[k-1].surface);
+            }
+            if (k) below = previous[i];
+            previous[i] = last = pt;
+        }
+    }
+    if (id==PROPELLER_CAP) capPeak(j,sides/2);
+    return true;
+}

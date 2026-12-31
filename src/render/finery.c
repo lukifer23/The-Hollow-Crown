@@ -3,6 +3,10 @@
 #include "thicket.h"
 #include "interface.h"
 #include <stdio.h>
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#include "DFCloth.h"
+#endif
 
 // Hats, ribbons and one very small top hat. Each is drawn in the space of the
 // bone it's fixed to, so it nods, turns and sleeps along with whoever has it on.
@@ -11,7 +15,13 @@ static float girth(const Joint *j) {
 }
 static void rod(const Joint *j, V a, V b, float r, float s, int n, Color c) {
     float k = girth(j);
+#if defined(__APPLE__)
+    // Show the faces of petals, jewels, spots and ribbon ends, including
+    // when the camera turns to look right down the axis of the detail.
+    limb(transform(j, a), transform(j, b), r * k, s * k, n, c);
+#else
     linkBeam(transform(j, a), transform(j, b), r * k, s * k, n, c);
+#endif
 }
 static void sheet(const Joint *j, V a, V b, V c, V d, Color col) { // Cloth, seen from both sides
     V p = transform(j, a), q = transform(j, b), r = transform(j, c), s = transform(j, d);
@@ -83,6 +93,11 @@ void drawHat(const Joint *neck, int id, int style, float t) {
     worn.z = scaleV(neck->z, k);
     const float back = -.02f; // The middle of the head sits a little behind the neck
     const Joint *j = &worn;
+#if defined(__APPLE__)
+    bool fitted = dfHatShell(j, id);
+#else
+    const bool fitted = false;
+#endif
     if (id == RED_BOW)
         bow(j, (V){.13f, 2.06f, .08f}, .8f, 1, .02f * sinf(t * 2.1f), 0xe9384f, 0xb3243f);
     if (id == DAISY_CROWN) {
@@ -94,11 +109,13 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         }
     }
     if (id == STRAW_HAT) {
-        ring(j, 1.9f, back, .6f, .4f, .06f, 14, 0xf2cf79);
-        ring(j, 1.885f, back, .57f, .6f, .016f, 14, 0xc89a48);
-        ring(j, 1.95f, back, .372f, .365f, .075f, 12, 0xe2516a);
-        ring(j, 2.02f, back, .362f, .29f, .15f, 12, 0xf2cf79);
-        ring(j, 2.17f, back, .29f, .12f, .04f, 12, 0xdfb65f);
+        if (!fitted) {
+            ring(j, 1.9f, back, .6f, .4f, .06f, 14, 0xf2cf79);
+            ring(j, 1.885f, back, .57f, .6f, .016f, 14, 0xc89a48);
+            ring(j, 1.95f, back, .372f, .365f, .075f, 12, 0xe2516a);
+            ring(j, 2.02f, back, .362f, .29f, .15f, 12, 0xf2cf79);
+            ring(j, 2.17f, back, .29f, .12f, .04f, 12, 0xdfb65f);
+        }
         blossom(j, (V){.27f, 1.99f, .25f}, (V){.7f, .1f, .7f}, .1f, 0xffffff, 0xffc83a);
         blossom(j, (V){.36f, 1.98f, .1f}, (V){.96f, .1f, .27f}, .075f, 0x8fb8ff, 0xffe28a);
     }
@@ -119,9 +136,11 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         }
     }
     if (id == FEATHER_CAP) {
-        ring(j, 1.9f, back, .39f, .37f, .09f, 12, 0x1f6b52);
-        ring(j, 1.99f, back, .37f, .2f, .18f, 12, 0x2f8f68);
-        ring(j, 2.17f, back, .2f, .05f, .05f, 12, 0x2f8f68);
+        if (!fitted) {
+            ring(j, 1.9f, back, .39f, .37f, .09f, 12, 0x1f6b52);
+            ring(j, 1.99f, back, .37f, .2f, .18f, 12, 0x2f8f68);
+            ring(j, 2.17f, back, .2f, .05f, .05f, 12, 0x2f8f68);
+        }
         for (int k = -1; k <= 1; k += 2) // The peak, folded down the middle
             sheet(j, (V){0, 1.94f, .3f}, (V){.35f * k, 1.9f, .1f}, (V){.17f * k, 1.89f, .46f}, (V){0, 1.92f, .66f}, k < 0 ? 0x1f6b52 : 0x26795c);
         rod(j, (V){.35f, 1.97f, .1f}, (V){.36f, 2.0f, .1f}, .055f, .04f, 6, 0xffc84a);
@@ -131,11 +150,13 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         rod(j, b, c, .075f, .01f, 5, 0xffa53c);
     }
     if (id == TOADSTOOL_HAT) {
-        ring(j, 1.86f, back, .36f, .36f, .06f, 12, 0xfff0d6);
-        ring(j, 1.9f, back, .57f, .6f, .05f, 14, 0xffe3c0);
-        ring(j, 1.95f, back, .6f, .47f, .15f, 14, 0xe23b3a);
-        ring(j, 2.1f, back, .47f, .25f, .12f, 14, 0xe23b3a);
-        ring(j, 2.22f, back, .25f, .04f, .04f, 14, 0xf04c46);
+        if (!fitted) {
+            ring(j, 1.86f, back, .36f, .36f, .06f, 12, 0xfff0d6);
+            ring(j, 1.9f, back, .57f, .6f, .05f, 14, 0xffe3c0);
+            ring(j, 1.95f, back, .6f, .47f, .15f, 14, 0xe23b3a);
+            ring(j, 2.1f, back, .47f, .25f, .12f, 14, 0xe23b3a);
+            ring(j, 2.22f, back, .25f, .04f, .04f, 14, 0xf04c46);
+        }
         for (int i = 0; i < 9; i++) {
             float a = 2 * PI * i / 6 + (i > 5 ? .5f : .12f), r = i > 5 ? .35f : .535f, y = i > 5 ? 2.17f : 2.02f;
             if (i > 5)
@@ -173,10 +194,12 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         }
     }
     if (id == COZY_HAT) { // Knitted for a teapot. It's got holes for the handle and the spout
-        static const Color stripe[] = {0xd9574a, 0xfaeed2, 0x4f8fc4, 0xf4c04a, 0xd9574a};
-        static const float round[] = {.39f, .4f, .36f, .28f, .17f, .05f};
-        for (int i = 0; i < 5; i++)
-            ring(j, 1.86f + .09f * i, back, round[i], round[i + 1], .09f, 14, stripe[i]);
+        if (!fitted) {
+            static const Color stripe[] = {0xd9574a, 0xfaeed2, 0x4f8fc4, 0xf4c04a, 0xd9574a};
+            static const float round[] = {.39f, .4f, .36f, .28f, .17f, .05f};
+            for (int i = 0; i < 5; i++)
+                ring(j, 1.86f + .09f * i, back, round[i], round[i + 1], .09f, 14, stripe[i]);
+        }
         for (int i = 0; i < 6; i++)
             rod(j, around(i * 1.05f, .05f, 2.32f, back), around(i * 1.05f, .1f, 2.42f, back), .06f, .05f, 5, i % 2 ? 0x6fa9d8 : 0x4f8fc4);
     }
@@ -191,9 +214,11 @@ void drawHat(const Joint *neck, int id, int style, float t) {
             rod(j, around(i * .8f, .335f - .05f * (i % 2), 1.93f + .13f * (i % 2), back), around(i * .8f, .36f - .05f * (i % 2), 1.935f + .13f * (i % 2), back), .036f, .012f, 5, 0xffe38a);
     }
     if (id == PROPELLER_CAP) { // Four slices, and a propeller
-        for (int i = 0; i < 4; i++)
-            ring(j, 1.8f + .1f * i, back, .36f - .03f * i - .02f * i * i, .33f - .045f * i - .02f * i * i, .105f, 14, (Color[]){0xd9483f, 0xffc53d, 0x3f78c8, 0x4f9f62}[i]);
-        rod(j, (V){0, 1.82f, back + .26f}, (V){0, 1.8f, back + .56f}, .2f, .14f, 9, 0xffc53d);
+        if (!fitted) {
+            for (int i = 0; i < 4; i++)
+                ring(j, 1.8f + .1f * i, back, .36f - .03f * i - .02f * i * i, .33f - .045f * i - .02f * i * i, .105f, 14, (Color[]){0xd9483f, 0xffc53d, 0x3f78c8, 0x4f9f62}[i]);
+            rod(j, (V){0, 1.82f, back + .26f}, (V){0, 1.8f, back + .56f}, .2f, .14f, 9, 0xffc53d);
+        }
         rod(j, (V){0, 2.18f, back}, (V){0, 2.4f, back}, .025f, .02f, 5, 0x8c95a8);
         for (int s = -1; s <= 1; s += 2)
             rod(j, (V){0, 2.38f, back}, (V){.42f * s * cosf(t * 5), 2.4f, back + .42f * s * sinf(t * 5)}, .03f, .075f, 5, s > 0 ? 0xd9483f : 0x3f78c8);
@@ -222,8 +247,10 @@ void drawHat(const Joint *neck, int id, int style, float t) {
         static const float wide[] = {.62f, .5f, .3f, .04f}, high[] = {2.2f, 2.34f, 2.45f, 2.51f};
         ring(j, 1.87f, back, .37f, .37f, .06f, 14, 0xe0614f);
         rod(j, (V){0, 2, back}, (V){0, 2.6f, back}, .02f, .014f, 5, 0x8a6248);
-        for (int i = 0; i < 3; i++)
-            ring(j, high[i], back, wide[i], wide[i + 1], high[i + 1] - high[i], 14, i % 2 ? 0xffdc62 : 0xffd23f);
+        if (!fitted) {
+            for (int i = 0; i < 3; i++)
+                ring(j, high[i], back, wide[i], wide[i + 1], high[i + 1] - high[i], 14, i % 2 ? 0xffdc62 : 0xffd23f);
+        }
         for (int i = 0; i < 7; i++)
             rod(j, around(i * 2 * PI / 7, .6f, 2.2f, back), around(i * 2 * PI / 7, .63f, 2.13f, back), .022f, .012f, 4, 0xfff1d4);
     }
@@ -345,30 +372,61 @@ int rowansPost(const Save *p, int blanket, int antlers) {
     return post | (antlers + 1) << POST_FINERY | (rowanSock(p, 0, 0) ? SOCKED : 0);
 }
 void fittingScene(const Game *g) {
-    float t = g->poseTime * DT, angle = PI - .52f + g->spin;
+#if defined(__APPLE__)
+    float spin, zoom;
+    dfMirrorPose(g, &spin, &zoom);
+    float t = renderPose(g) * DT;
+#else
+    float t = g->poseTime * DT, spin = g->spin;
+#endif
+    float angle = PI - .52f + spin;
     int place = finery[g->row].place;
     yaw = 0;
     day = 1;
     stats.actors = 1;
     if (place == HAT_PLACE) {
+#if defined(__APPLE__)
+        // Keep the antennae, the rotor and the umbrella visible at every yaw.
+        // A single frame for all hats also keeps repeated swipes steady.
+        eye = (V){0, 1.976f - .432f * zoom, -2.087f - 1.214f * zoom};
+        pitch = .094f + .039f * zoom;
+#else
         eye = g->closeUp ? (V){0, 1.472f, -2.85f} : (V){0, 1.63f, -1.75f};
         pitch = g->closeUp ? .145f : .1f;
-        traveler(g, (V){0}, PI - .445f + g->spin);
+#endif
+        traveler(g, (V){0}, PI - .445f + spin);
     } else if (place == RABBIT_PLACE) {
+#if defined(__APPLE__)
+        eye = (V){.09f * sinf(angle), .814f - .12f * zoom, -1.59f + .39f * zoom + .09f * cosf(angle)};
+#else
         eye = g->closeUp ? (V){0, .5f, -1.05f} : (V){0, .8f, -1.6f};
+#endif
         pitch = .19f;
         Buddy b = {.active = true, .yaw = angle};
         trailHare(&b, HOME, 0, t, g->row);
     } else if (place == BELLWING_PLACE) {
+#if defined(__APPLE__)
+        float lead = .278f + .242f * zoom;
+        eye = (V){lead * sinf(angle), 1.39f + .015f * zoom, -3.32f + 1.34f * zoom + lead * cosf(angle)};
+#else
         eye = g->closeUp ? (V){0, 1.32f, -2.1f} : (V){0, 1.36f, -3.1f};
+#endif
         pitch = .15f;
         drake((V){0, .12f, 0}, angle, t, .72f, .3f, .1f, g->row);
     } else {
         // Stand Rowan so that whichever end is being dressed is in the window.
+#if defined(__APPLE__)
+        bool roses = place == ANTLER_PLACE;
+        float detail = roses ? 1 - zoom : zoom;
+        eye = (V){0, 2.3f + (roses ? .32f : -.59f) * detail, -5.24f + (roses ? 2.52f : 1.72f) * detail};
+        pitch = .137f - .043f * detail;
+        float side = roses ? angle : angle - .75f, along = .21f + (roses ? .63f : -.19f) * detail;
+#else
         bool roses = place == ANTLER_PLACE, whole = roses == g->closeUp;
         eye = whole ? (V){0, 2.4f, -5.3f} : roses ? (V){0, 2.5f, -3.4f} : (V){0, 1.6f, -3.2f};
         pitch = whole ? .13f : .09f;
         float side = roses ? angle : angle - .75f, along = roses ? .8f : whole ? .2f : -.4f;
+#endif
         sunhart((V){-along * sinf(side), 0, -along * cosf(side)}, side, t, 0, 0, 1, rowansPost(&g->p, showing(g, BLANKET_PLACE), showing(g, ANTLER_PLACE)), 0,
                 (Point){0}, (HartSpring){0});
     }
@@ -377,6 +435,12 @@ void fittingScene(const Game *g) {
 void fineryPanel(const Game *g) {
     static const char *const who[] = {"For you", "For Rowan", "For Rowan", "For a rabbit", "For a bellwing"};
     static const int marks[] = {I_CROWN, I_LEAF, I_LEAF, I_PAW, I_PAW};
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfFinery(g, who, marks);
+        return;
+    }
+#endif
     const Finery *f = finery + g->row;
     bool mine = ownsFinery(&g->p, g->row), on = finerOn(&g->p, f->place) == g->row;
     const char *why = mine ? NULL : nobodyToWear(&g->p, g->row);

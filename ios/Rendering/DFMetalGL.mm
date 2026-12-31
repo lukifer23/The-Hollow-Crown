@@ -488,9 +488,11 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     bool exterior = env->exterior;
     simd_float3 key = exterior ? simd_float3{cosf(phase), .49f + .94f*sunHeight, -.45f}
                                : simd_float3{-.58f, .82f, -.61f};
+    bool studio = env->studio && env->quality>=2;
+    if (studio) key = {-.68f,.71f,-1.f};
     simd_float3 sun = simd_normalize(key);
-    bool cast = exterior && env->quality >= 2;
-    float strength = cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
+    bool cast = (exterior || studio) && env->quality>=2;
+    float strength = studio ? .22f : cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
     frameLight.sun = axisWithOffset(sun, strength);
     frameLight.ambience = {day, cloud, env->rain, exterior ? 1.f : 0.f};
     const simd_float3 solar = {cosf(phase),.16f+1.32f*sinf(phase),-.45f};
@@ -500,6 +502,7 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
     effectBatch = &dfFXPrepare(frameLight);
     metrics.localLights = (unsigned)frameLight.local.x;
+    frameLight.local.y = studio;
 
     if (!cast) {
         if (env->quality < 2 && shadowLayers) releaseShadowMaps();
@@ -511,11 +514,17 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     }
     // Two 16-bit orthographic maps have the same storage as the former
     // single 32-bit texture. A 96 m span resolves about 1.47 mm of depth.
-    const simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},sun));
-    const simd_float3 v = simd_cross(sun,u);
+    // The fitting room is small enough to use the second layer for
+    // light through the window. Keep both anchored to the dais when
+    // zooming. The same casters, texture and pipeline serve both lights.
+    const float range = studio ? 8.f : 96.f;
     for (int i=0; i<DFShadowLevels; ++i) {
-        const float radius = i == 0 ? 6.6f : 22.f;
-        const simd_float3 center = eye + ahead * (i == 0 ? 4.25f : 10.5f);
+        simd_float3 dir = studio && i ? simd_normalize(simd_float3{.75f,.58f,.82f}) : sun;
+        const simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},dir));
+        const simd_float3 v = simd_cross(dir,u);
+        const float radius = studio ? 2.07f : i == 0 ? 6.6f : 22.f;
+        const simd_float3 center = studio ? simd_float3{0,1.32f,0} :
+                                   eye + ahead * (i == 0 ? 4.25f : 10.5f);
         const float metres = 2.f*radius/resolution;
         auto axis = [&](simd_float3 a) {
             float offset = -roundf(simd_dot(a,center)/metres) * metres;
@@ -524,9 +533,9 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
         auto &view = frameLight.shadow[i];
         view.x = axis(u);
         view.y = axis(v);
-        view.z = axisWithOffset(-sun / 96.f,.5f + simd_dot(center,sun)/96.f);
+        view.z = axisWithOffset(-dir / range,.5f + simd_dot(center,dir)/range);
         view.scale = {float(resolution),1.f/resolution,radius,metres};
-        view.motion = {env->seconds,env->wind,0,0};
+        view.motion = {env->seconds,env->wind,range,0};
     }
 }
 

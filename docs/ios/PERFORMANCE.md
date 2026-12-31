@@ -287,3 +287,14 @@ median GPU time changed from 1.478 to 1.512 ms. Both presets add
 640 KiB of tracked Metal allocation at peak. The bounded CPU scratch
 arrays hold another 480 KiB. Measure sustained device power and motion
 before considering Ultra as a default.
+
+## Accessory preview
+
+After warmup, 90 High draws of each view on the Mac at 2034 × 1398
+gave a median GPU time of 0.398 ms for `adventure/wardrobe` and 0.402 ms
+for `muddyshow/thinkingItOver`. The 95th percentiles were 0.414 and
+0.412 ms. At Ultra, 2288 × 1573, the respective medians were 0.476
+and 0.488 ms and the 95th percentiles were 0.497 and 0.494 ms. Both
+hardware paths produced identical High PNG files. The two-light setup
+reuses the outdoor allocation. These times measure offscreen work on
+the Mac. They do not establish a frame budget for the physical Duo.

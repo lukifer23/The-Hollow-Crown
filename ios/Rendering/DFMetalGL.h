@@ -19,6 +19,7 @@ typedef struct {
     float seconds, day, minute, cloud, rain, wind;
     int quality, exterior;
     float mist, fog, snow, lying;
+    int studio;
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);

@@ -43,6 +43,7 @@ int dfNavContext(const Game *g) {
                           8 * !!g->index.reply + 16 * g->index.filter; break;
     case WHAT_NEXT: mode = g->next.tab; break;
     case SHOP: mode = g->shop + 16*!!g->shopNeeds; break;
+    case FINERY_BOX: mode = g->box.stall + 2*g->box.sure; break;
     }
     if (onActionFloor(g)) mode |= 128;
     return g->page + 256 * (mode + 256 * (g->pen.open + 2 * g->p.area));
@@ -172,6 +173,7 @@ static unsigned scrollCommand(Game *g) {
     case TITLE: if (!g->shelf.mode) n = TRAVELERS+1; break;
     case PAUSE: n = 7; break;
     case SUPPLIES: n = bagRows(&g->p); break;
+    case FINERY_BOX: n = FINERY_COUNT; break;
     case SHOP:
         n = stallRows(&g->p,g->shop);
         if (g->shopNeeds) {
@@ -253,6 +255,10 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         return 0;
     case TOUCH_ROW:
         if ((g->page==SHOP || g->page==SUPPLIES) && g->row!=i) g->notice = 0;
+        if (g->page==FINERY_BOX && g->row!=i) {
+            g->box.sure = false;
+            g->notice = 0;
+        }
         if (g->page == TITLE && g->shelf.mode == SHELF_SLOTS && (unsigned)i < TRAVELERS &&
             i != g->row && (g->slotState[i] || g->shelf.lost[i])) r.button = 0;
         if (g->page == BOOK && g->row != i) {

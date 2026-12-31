@@ -579,3 +579,21 @@ correctness test, independent of the time it takes the phone to draw them.
 * The Duo simulator passed all five Release journeys in 338.096 s. The
   guide test turned the paused bow lesson, sought along the timeline,
   changed speed, returned to the bag and scrolled to stored Sky glass.
+
+## 2026-12-31 UTC · accessories and fitting room
+
+* The Compact Release simulator passed the expanded book and notices
+  journey in 93.834 seconds. A real swipe reaches Pretty things and a
+  tap previews Daisy crown. Full view, Turn, Where to buy and Back
+  returned to the correct row in Outfits.
+* The offscreen Metal host checked all 25 accessories on six layouts,
+  including the five wearer and camera combinations at both distances.
+  A full browse changed only the two elapsed-time counters. At Vico's
+  counter the test changed rows during a quote, canceled a second quote,
+  scrolled away from a third, bought the Red bow for 20 coins and took
+  it off and put it back on. Save readback retained the bow and 48 coins.
+  The disposable test does not change the 71-coin Scout installation.
+* The highest triangle count among the 25 Duo views was 3,371 for the
+  Straw hat on High. The host checked both light layers in all 20 outfit
+  previews and that the lower settings skip the shadows. The generic
+  device Release compiled. See the [comparison](PERFORMANCE.md).

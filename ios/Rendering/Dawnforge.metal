@@ -562,7 +562,7 @@ static inline float shadowTent(float3 light, float3 normal, float nl,
     float2 f = fract(uv*s.scale.x-.5);
     float2 lo = 3.-2.*f, hi = 1.+2.*f;
     float2 start = -1.+(2.-f)/lo-f, end = 1.+f/hi-f;
-    float step = s.scale.w / 96.;
+    float step = s.scale.w / s.motion.z;
     float2 slope = float2(dot(normal,s.x.xyz),-dot(normal,s.y.xyz))*s.scale.z;
     slope *= step*nl/max(.12,nl*nl);
     float ref = light.z - step*mix(.86,.23,abs(nl));
@@ -578,6 +578,8 @@ static inline float occluded(float3 p, float3 normal, depth2d<float> focus,
                               depth2d<float> landscape, constant DFLighting &s) {
     float nl = clamp(dot(normal,s.sun.xyz),-1.,1.);
     float3 close = lightPosition(p,s.shadow[0]);
+    if (s.local.y > .5)
+        return shadowTent(close,normal,nl,focus,s.shadow[0]);
     float blend = smoothstep(.72,.98,max(abs(close.x),abs(close.y)));
     float detail = 0;
     if (blend < 1. && close.z > 0. && close.z < 1.)
@@ -985,6 +987,20 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             float3 h = normalize(s.sun.xyz-normalize(view));
             float gloss = powr(saturate(dot(n,h)),38.f) * saturate(n.y);
             graded += (.12 * s.ambience.z * gloss * (1.0-blocked)) * float3(.84,.92,1.0);
+        }
+        if (s.local.y > .5 && s.sun.w > 0) {
+            // The warm arch glances off hair, hems and exposed metal.
+            // A hat brim or raised collar masks the light on the wearer.
+            constant DFShadowView &window = s.shadow[1];
+            float3 back = -normalize(window.z.xyz);
+            float facing = dot(back,n);
+            float rim = saturate(1. + dot(n,normalize(view)));
+            if (facing > .01) {
+                float shade = shadowTent(lightPosition(p,window),n,facing,landscape,window);
+                float glow = facing*(1.-shade)*(.24 + .76*rim);
+                graded += float3(.49,.308,.128)*glow*(1.-.52*saturate(graded));
+            }
+            graded += (.044*ndl*(1.-blocked))*float3(.65,.8,1.);
         }
         if (s.local.x > 0)
             graded = bounce(graded,p,n,pixelCenter,distance,depth,s);

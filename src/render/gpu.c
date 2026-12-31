@@ -1640,7 +1640,7 @@ bool frame(Game *g) {
         g->page == TITLE ? 395.f : g->page == MOVES ? 915.f : localMinute(&g->p) + (g->p.clock % MINUTE_TICKS) / (float)MINUTE_TICKS,
         weather.cloud, weather.rain, weather.wind, qualityIndex,
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
-        weather.mist, weather.fog, weather.snow, weather.lying
+        weather.mist, weather.fog, weather.snow, weather.lying, fittingRoom(g)
     };
     dfMetalBeginWorld(&environment);
 #endif

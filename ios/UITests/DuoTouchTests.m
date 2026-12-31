@@ -151,6 +151,22 @@
     [rack pressForDuration:.08 thenDragToCoordinate:
           [self.game coordinateWithNormalizedOffset:CGVectorMake(.65,.18)]];
     [self capture:@"Outfits after drag"];
+    XCUIElement *lid = self.game.buttons[@"crown.Pretty things"];
+    for (int i=0; i<9 && !lid.exists; ++i) {
+        [rack pressForDuration:.08 thenDragToCoordinate:
+              [self.game coordinateWithNormalizedOffset:CGVectorMake(.65,.13)]];
+    }
+    [self tap:@"Pretty things"];
+    [self tap:@"Open"];
+    [self verifyPanel];
+    [self tap:@"Red bow"];
+    [self tap:@"Daisy crown"];
+    [self capture:@"Daisy crown"];
+    [self tap:@"Full view"];
+    [self tap:@"Turn"];
+    [self tap:@"Where to buy"];
+    [self capture:@"Daisy turn"];
+    [self tap:@"Back"];
     [self tap:@"Friends"];
     [self tap:@"Cinder"];
     [self verifyPanel];

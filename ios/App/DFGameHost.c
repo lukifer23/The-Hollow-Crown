@@ -82,7 +82,7 @@ DFTouchLayout dfHostLayout(void) {
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
     layout.lesson = !g.pen.open && g.page==MOVES;
-    layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g));
+    layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
     layout.rotatable = !g.pen.open && (g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
     layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
     layout.rowPitch = appleDisplay.list.pitch*layout.scale;

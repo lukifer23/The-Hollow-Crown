@@ -45,7 +45,8 @@ Zoom in on Brindlewick to see the new map artwork. The east and south
 sheet joins have automated checks at the 128 m zoom. In Work,
 tap a slip to read it and use Keep job to cancel a return. The book keeps all five
 tabs on the screen even while previewing gear. Try Pack, Ash bow, Equip,
-then Outfits, drag through the list, and tap Friends. Nickname edits
+then Outfits and scroll to Pretty things. Open it and try the Daisy crown.
+Back returns to Outfits. Tap Friends to meet Scout's companions. Nickname edits
 in the simulator tests affect only the disposable copy of Scout.
 Start a new slot to see the arched fitting room. Drag to turn, tap Zoom,
 then use Details to see the back of the cloak. Preview Patchwork and

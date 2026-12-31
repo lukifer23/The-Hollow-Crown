@@ -20,3 +20,4 @@ void dfArrowCase(const Joint *holder,const Pose *pose,bool forged);
 bool dfPracticeBanner(float x,float z,int side,float seconds);
 void dfClothClear(void);
 int dfClothSubmit(void);
+bool dfHatShell(const Joint *j,int id);

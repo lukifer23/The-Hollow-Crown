@@ -126,7 +126,7 @@ static void checkPanel(const char *name) {
                 }
             }
         }
-        if (g->page==SHOP || g->page==SUPPLIES) {
+        if (g->page==SHOP || g->page==SUPPLIES || g->page==FINERY_BOX) {
             DFMenuItem description;
             assert(dfHostReadout(DFReading,&description) && strlen(description.name)>20);
             assert(description.w>145 && description.h>75 && description.x+.001>=p[2]);
@@ -218,6 +218,9 @@ static void checkWardrobe(void) {
             assert(dfGLBeginFrame(2034,1398,NULL) && dfMotionDraw(g,g));
             dfGLDrain();
             assert(!*dfGLLastError() && appleDisplay.quality==preset);
+            DFMetalMetrics frame = dfMetalMetrics();
+            assert(frame.shadowLevels==(preset>=2 ? 2 : 0));
+            assert((frame.shadowDraws>0)==(preset>=2));
             if (preset==2) low = stats.movingTris;
         }
         if (high<low) high = low;
@@ -356,6 +359,88 @@ static void lessonChecks(void) {
     puts("PASS move rotation, 18 contacts, normal and slow fractional time, seeking and replay");
 }
 
+static void fineryChecks(void) {
+    activate(A);
+    assert(g->page==FINERY_BOX && !g->box.stall && !g->box.sure && !g->row);
+    Save before = g->p;
+    assert(dfHostLayout().preview && dfHostLayout().scrollable);
+    checkPanel("red-bow");
+    chooseRow(TOUCH_ROW,DAISY_CROWN,0);
+    activate(A);
+    assert(g->notice && strstr(appleDisplay.reading,"Vico"));
+    chooseRow(TOUCH_ROW,STRAW_HAT,0);
+    assert(!g->notice);
+    chooseRow(TOUCH_ROW,RED_BOW,0);
+    dfHostScroll(0,-1);
+    draw();
+    assert(!g->row);
+    for (int i=0; i<FINERY_COUNT; ++i) {
+        if (i) { dfHostScroll(0,1); draw(); }
+        assert(g->page==FINERY_BOX && g->row==i && !g->box.sure);
+        char name[40];
+        snprintf(name,sizeof name,"finery-%02d",i);
+        checkPanel(name);
+        assert(strstr(appleDisplay.reading,finery[i].name));
+        if (i==DAISY_CROWN || i==CLOUD_BLANKET || i==ANTLER_RIBBONS ||
+            i==RABBIT_HAT || i==BELLWING_CROWN) {
+            activate(X);
+            float initial = appleDisplay.mirror.zoom;
+            assert(initial>0 && initial<.1f && dfHostFastMotion());
+            for (int n=0; n<13; ++n) draw();
+            assert(appleDisplay.mirror.zoom==1);
+            snprintf(name,sizeof name,"lens-%02d",i);
+            checkPanel(name);
+            dfHostTurn(-.42);
+            draw();
+            assert(fabsf(g->spin+.42f)<.001f);
+            dfHostTurn(.42);
+            activate(X);
+            for (int n=0; n<13; ++n) draw();
+            assert(appleDisplay.mirror.zoom==0 && fabsf(g->spin)<.001f);
+        }
+    }
+    dfHostScroll(0,1);
+    draw();
+    assert(g->row==FINERY_COUNT-1);
+    activate(B);
+    assert(g->page==BOOK && g->bookTab==OUTFITS && g->row==noutfits);
+    assert(before.here<g->p.here && g->p.here-before.here==g->p.active-before.active);
+    before.here = g->p.here;
+    before.active = g->p.active;
+    assert(!memcmp(&before,&g->p,sizeof before));
+    puts("PASS all accessories, five fitting views and return without purchase");
+}
+
+static void stallChecks(void) {
+    int purse = g->p.gold, old = g->row;
+    activate(Y);
+    assert(g->page==FINERY_BOX && g->box.stall && !g->row && !g->box.sure);
+    activate(A);
+    assert(g->box.sure && !ownsFinery(&g->p,RED_BOW) && g->p.gold==purse);
+    checkPanel("confirm-bow");
+    chooseRow(TOUCH_ROW,DAISY_CROWN,0);
+    assert(!g->box.sure && g->row==DAISY_CROWN);
+    activate(A);
+    assert(g->box.sure && !ownsFinery(&g->p,DAISY_CROWN) && g->p.gold==purse);
+    activate(B);
+    assert(!g->box.sure && g->page==FINERY_BOX && g->p.gold==purse);
+    activate(A);
+    dfHostScroll(0,-1);
+    draw();
+    assert(!g->box.sure && g->row==RED_BOW && g->p.gold==purse);
+    activate(A);
+    activate(A);
+    assert(!g->box.sure && ownsFinery(&g->p,RED_BOW) && g->p.gold==purse-20);
+    assert(finerOn(&g->p,HAT_PLACE)==RED_BOW);
+    activate(A);
+    assert(finerOn(&g->p,HAT_PLACE)==-1 && g->p.gold==purse-20);
+    activate(A);
+    assert(finerOn(&g->p,HAT_PLACE)==RED_BOW && g->p.gold==purse-20);
+    checkPanel("worn-bow");
+    activate(B);
+    assert(g->page==SHOP && g->shop==BUY && g->row==old && validFinery(&g->p));
+}
+
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -464,6 +549,7 @@ static void navigation(void) {
     }
     assert(g->row==noutfits);
     checkPanel("pretty-things");
+    fineryChecks();
     chooseRow(TOUCH_TAB,FRIENDS,0);
     assert(g->bookTab==FRIENDS);
     checkPanel("friends");
@@ -554,12 +640,17 @@ static void navigation(void) {
     activate(B);
     activate(B);
     assert(g->page==PLAY && g->p.gold==purse-3);
+    openShop(g,BUY);
+    draw();
+    chooseRow(TOUCH_ROW,2,0);
+    stallChecks();
+    activate(B);
     action(START);
     tap(119,418);
     assert(g->page == TITLE);
     Save p;
     assert(load(2,&p) > 0 && valid(&p) && p.weapon == BOW);
-    assert(p.gold==purse-3 && stock(&p,COMB)==held);
+    assert(p.gold==purse-23 && stock(&p,COMB)==held && finerOn(&p,HAT_PLACE)==RED_BOW);
 }
 static void mirrorMotion(void) {
     int steady = g->opt.steady;

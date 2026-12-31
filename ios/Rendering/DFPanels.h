@@ -28,3 +28,4 @@ void dfPetNotes(const Game *g,int current,int next);
 void dfFriendLead(const Game *g,const char *name);
 void dfMarket(const Game *g,const char *(*foundNear)(int));
 void dfLesson(const Game *g,const char *name);
+void dfFinery(const Game *g,const char *const who[],const int marks[]);

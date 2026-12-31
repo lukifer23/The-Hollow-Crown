@@ -215,3 +215,14 @@ many crafting materials are in storage.
 |---|---|
 | [![Timing](sim-duo-draw-timing.jpg)](sim-duo-draw-timing.jpg) | [![Angle](sim-duo-draw-angle.jpg)](sim-duo-draw-angle.jpg) |
 | [![Bag](sim-duo-supplies.jpg)](sim-duo-supplies.jpg) | [![Storage](sim-duo-supply-storage.jpg)](sim-duo-supply-storage.jpg) |
+
+## Pretty things
+
+The fitting room uses the live traveler and companion models. Turn them
+to see the light across the straw brim, the spinning blade above the cap
+and the way the antler ribbons move. These are High Metal captures.
+
+| Traveler | Friends |
+|---|---|
+| [![Straw hat](metal-straw.jpg)](metal-straw.jpg) | [![Rowan](metal-antlers.jpg)](metal-antlers.jpg) |
+| [![Propeller](metal-propeller.jpg)](metal-propeller.jpg) | [![Crown](metal-bellwing.jpg)](metal-bellwing.jpg) |

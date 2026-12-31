@@ -44,7 +44,11 @@ In Book, tap Journal, Pack, Skills, Outfits or Friends at the top.
 In Pack, tap a weapon to see the change in damage, then Equip or Swap.
 Drag the model to examine the weapon. Swipe vertically over the list
 to see more equipment. Tapping an outfit previews it before you choose
-Wear or Track quest. The last row opens Pretty things.
+Wear or Track quest. Select Pretty things in the last row and tap Open.
+Swipe through the accessories. Drag on the model to turn it. At Vico's
+stall, tap Buy, check the price and tap Yes to pay. Tapping **No, wait** or choosing
+a different item cancels the quote. You can put on or take off pieces
+that you already own.
 In Friends, tap a companion or Quilt. Tap Nickname to edit a pet's
 name. Back discards edits. Keep saves a name up to six letters long.
 

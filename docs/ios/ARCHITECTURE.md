@@ -373,3 +373,21 @@ afternoon sun, two ranges of shadow on High and Ultra and the actual
 posed cloth stream for its waving pennants. In play, charged staffs,
 weaves, blade tips, diving strikes and the maul send their light and
 particles to the existing bounded effect batch.
+
+## Fitting room lighting and accessories
+
+In High and Ultra, the fitting room uses the two existing 16-bit shadow
+layers as separate lights. A front key casts the hat's shadow on the
+face. A warmer fill from the arch catches the silhouette and is masked
+by the same cloth and hair. Both views cover 4.14 m across and 8 m in
+depth. The receiver offset follows the actual depth range. Exterior
+ranges keep their 96 m span. The two lights share the existing array,
+geometry and draw pass on devices with layered rendering.
+
+`dfHatShell` fits shaped fabric around the same joints as the hair.
+Close views use 24 or 36 sections, or 42 for the seven umbrella panels.
+The curved peak on the propeller cap also has a 12-section version at
+lower quality and distance. `dfMirrorPose` eases lens changes for the
+traveler, Rowan, the rabbit and the bellwing. The code still uses
+`fineryInput` to check ownership, quote a price and authorize a purchase.
+The touch context distinguishes the quote from the preview.
