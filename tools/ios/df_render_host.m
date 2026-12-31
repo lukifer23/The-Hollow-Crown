@@ -12,6 +12,7 @@
 #include "DFNavigation.h"
 #include "DFMotion.h"
 #include "DFTracks.h"
+#include "DFMeadow.h"
 #include "DFInput.h"
 #include "DFTouchInput.h"
 #include <limits.h>
@@ -2624,6 +2625,13 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         ((!rich || (g->page!=PLAY && g->page!=ANGLING)) && (m.impressions || m.scuffs))) {
         fprintf(stderr,"Unexpected ground effects at %s tick %d, cap %d, %u marks, %u particles\n",
                 name,tick,appleDisplay.quality,m.impressions,m.scuffs);
+        return false;
+    }
+    if (m.boughs > (DFPlantForms-DFMeadowForms)*DFPlantBatch ||
+        m.boughTriangles<36*m.boughs || m.boughTriangles>56*m.boughs ||
+        (m.boughs && (!rich || g->p.area!=FIELD))) {
+        fprintf(stderr,"Unexpected tree detail at %s tick %d, cap %d, %u sprays, %u triangles\n",
+                name,tick,appleDisplay.quality,m.boughs,m.boughTriangles);
         return false;
     }
     if (m.precipitation > DFWeatherCapacity || m.precipitation > m.particles ||

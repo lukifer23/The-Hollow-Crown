@@ -1,5 +1,8 @@
 #include "render.h"
 #include "roads.h"
+#if defined(__APPLE__)
+#include "DFMeadow.h"
+#endif
 #include "wildflowers.h"
 #include <stdlib.h>
 
@@ -44,6 +47,9 @@ void foliage(float x, float y, float z, float r, float h, int n, Color c) {
     for (int k = 0; k < n; k++) {
         int m = (k + 1) % n;
         float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * side[k];
+#if defined(__APPLE__)
+        dfTreeTip(mid[k],shade(c,light));
+#endif
         quad(low[k], low[m], mid[m], mid[k], shade(c, .66f * light));
         tri(mid[k], mid[m], high[k], shade(c, .98f * light));
         tri(mid[m], high[m], high[k], shade(c, .87f * light));
@@ -112,8 +118,20 @@ void canopy(Tree b, float y, int area) {
         taper(x, y - .71f, z, .33f * h, .102f * h, 6.93f * h, 6, 0x4e3d4c);
         for (int j = firstBough(b, area); j < 5; j++) {
             float k = 1 - j * .132f;
+#if defined(__APPLE__)
+            int first = nv;
+#endif
             taper(x, y + h * (1.59f + j * 1.27f), z, k * 2.33f * h, 0, h * 3.49f, 7,
                   shade(0x1e5d62, 1.f + .16f * j));
+#if defined(__APPLE__)
+            if (area == FIELD) {
+                // The corner cedar at the inn omits the lower skirts.
+                // Use the actual rim so its sign remains clear.
+                appleMaterial(first,DFFir);
+                for (int i=first;i<nv;i+=3)
+                    dfTreeTip((V){verts[i].x,verts[i].y,verts[i].z},shade(0x1e5d62,1.f+.16f*j));
+            }
+#endif
         }
         return;
     }

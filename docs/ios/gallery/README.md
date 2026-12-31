@@ -68,6 +68,12 @@ These High captures use the same Mac runner, resolution and JPEG scale.
 | [Orrin at the bell](metal-valley.jpg) | Slate courses, ridge caps and chimney behind Orrin |
 | [West road in leaf](metal-crowns.jpg) | Branches, tree roots, fir sprays and ground detail |
 
+The same [west road before](metal-west-road-before.jpg) and
+[after](metal-west-road-after.jpg) show the new fir branches at the
+right. In [Scout’s garden](metal-scout-orchard.jpg), follow the reticle
+up to the folded leaves. All three use the cover size on the Mac Metal
+host at High. The travel buttons are drawn separately by UIKit.
+
 ## Compact phone
 
 iPhone 13 mini simulator on iOS 27.3. [Travel](sim-compact-brindlewick.jpg)

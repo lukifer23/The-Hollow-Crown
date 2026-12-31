@@ -214,6 +214,24 @@ to 180,525 triangles before visibility selection. Welded vertices grew
 from 4,955 to 6,656 KiB. The forge view submits 51,089 triangles.
 The second swatch adds about 5.3 MiB including its mip chain.
 
+### Nearby tree geometry
+
+The Hearthvale pass on High and Ultra uses two shared meshes. One
+adds 36 triangles per fir tip, the other 56 per leafy tip. The trunk
+and the parent crown still own the distance and camera tests. The
+sprays shrink during the last 4.55 metres of a 13.5 or 17 metre reach.
+Two instanced draws at most submit the color pass. The same instances
+cast into both existing shadow maps. The lower presets skip these draws.
+The village and 36-page cache reserve about 1.2 MiB of CPU memory
+for packed tip positions and colors.
+
+The High cottage porch grew from 64,718 to 75,050 triangles, 51 to
+53 calls. In 18 matched Mac views at 2034 × 1398, 38 warmed samples
+before and 48 after, the largest increase in median GPU time was
+0.030 ms on the west road. The rain and parry checks each added
+0.025 ms. Simulator tests ran concurrently. These comparisons
+measure the host. Check sustained frame delivery separately on the phone.
+
 ## Lamps, smoke, fire and impact light
 
 Median GPU milliseconds for 90 warmed samples on the same Mac and views.

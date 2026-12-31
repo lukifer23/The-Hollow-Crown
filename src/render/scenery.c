@@ -1,5 +1,8 @@
 #include "gl.h"
 #include "art.h"
+#if defined(__APPLE__)
+#include "DFMeadow.h"
+#endif
 #include <stdlib.h>
 
 #if defined(__APPLE__)
@@ -176,6 +179,9 @@ void endLandmark(void) {
 }
 
 void plantRange(int i, int start, int full) {
+#if defined(__APPLE__)
+    dfTreeEnd();
+#endif
     if (writing->spanCount >= CANOPY)
         abort();
     writing->spans[writing->spanCount++] = (Span){i, offset + start, offset + nv, offset + full};
@@ -1139,6 +1145,10 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
                 skip[skips++] = (Leave){start, spans[i].end};
             else if (trimTree(active->vbo, start, spans[i].end, t, d, fabsf(x * c - z * s)))
                 skip[skips++] = (Leave){start, spans[i].end};
+#if defined(__APPLE__)
+            else if (field)
+                dfCanopyVillage(spans[i].id,t);
+#endif
         }
         if (!passed)
             skip[skips++] = (Leave){near, near + m.far};

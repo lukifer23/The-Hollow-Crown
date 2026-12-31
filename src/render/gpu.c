@@ -1813,6 +1813,9 @@ bool frame(Game *g) {
             frustum = openLens(yaw, pitch, lensScale, eye);
         bool white = ((a == FIELD && weather.lying > 0) || (season && blooming(a))) && lensShift == 0;
         GLuint settledP = white ? worldSnowP : worldP;
+#if defined(__APPLE__)
+        if (a==FIELD) dfCanopyBegin(&frustum,lensShift ? 0 : qualityIndex);
+#endif
         staticGeometry(g, a, white ? soilSnowP : soilP, settledP, cull ? &frustum : NULL);
         if (a == FIELD) {
             cottageGeometry(&g->p, settledP, &frustum);
@@ -1821,6 +1824,7 @@ bool frame(Game *g) {
 #if defined(__APPLE__)
         if (qualityIndex >= 2 && !lensShift && outside(a) && a != MARCH) {
             cameraUniforms(worldSnowP,a);
+            if (a==FIELD) dfCanopyFinish();
             dfMeadow(g,a,&frustum,qualityIndex,weather.lying);
         }
 #endif

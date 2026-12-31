@@ -1,4 +1,9 @@
 #include "gl.h"
+#if defined(__APPLE__)
+#include "DFMeadow.h"
+static float clearance;
+float dfTreeClearance(void) { return clearance; }
+#endif
 
 // An opaque tree and a tree between the eye and the traveler use the
 // same vertices. The latter gets a narrow depth transition. At chest
@@ -78,6 +83,9 @@ void beginCutaway(const Game *g) {
 // Return true when the opaque range must be split. Spans remain in
 // buffer order so that crossing a page adds at most one buffer binding.
 bool trimTree(GLuint buffer, int start, int end, Tree t, float depth, float side) {
+#if defined(__APPLE__)
+    clearance = 1;
+#endif
     if (!cut.enabled || t.kind == TREE_BOULDER)
         return false;
     float radius = 2.47f * t.size;
@@ -91,8 +99,12 @@ bool trimTree(GLuint buffer, int start, int end, Tree t, float depth, float side
     float along = clamp(depth, 0, cut.end);
     float margin = fmaxf(depth - cut.end - .61f * radius,
                          fabsf(x - along * cut.offset) - .865f * radius - .43f);
-    if (margin >= .39f)
+    if (margin >= .39f) {
+#if defined(__APPLE__)
+        clearance = clamp((margin - .39f) * 1.35f, 0, 1);
+#endif
         return false;
+    }
     if (margin < -.39f || depth + radius < cut.start - 2.f)
         return true;
     if (cut.count == COUNT(cut.trees)) {

@@ -1,7 +1,9 @@
 #include "DFMeadow.h"
 #include "DFTracks.h"
+#include "DFMaterials.h"
 #include "../../src/render/roads.h"
 #include "hillside.h"
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -93,9 +95,80 @@ static void daisy(DFPlantMesh *m) {
         face(m,ring[i],pollen,ring[(i+1)%6]);
     }
 }
+// One hanging spray. The central crease stays high and catches snow.
+// Offset the two edges and fan the younger shoots out from that crease
+// so they keep their silhouette from below and from the side.
+static void needles(DFPlantMesh *m, V start, V end, float width, float light) {
+    V v={end.x-start.x,end.y-start.y,end.z-start.z};
+    float inv=width/hypotf(v.x,v.z);
+    float dx=-v.z*inv, dz=v.x*inv;
+    float x=start.x+.52f*v.x, y=start.y+.52f*v.y, z=start.z+.52f*v.z;
+    int a=point(m,start.x,start.y,start.z,shade(0x747474,light),.3f);
+    int left=point(m,x+dx,y-width*.41f,z+dz,shade(0x959595,light),.36f);
+    int right=point(m,x-dx,y-width*.61f,z-dz,shade(0x727272,light),.18f);
+    int ridge=point(m,x,y+width*.34f,z,shade(0xbebebe,light),.88f);
+    int tip=point(m,end.x,end.y,end.z,shade(0xcecece,light),.54f);
+    face(m,a,left,ridge); face(m,ridge,left,tip);
+    face(m,a,ridge,right); face(m,ridge,tip,right);
+}
+
+static void firBough(DFPlantMesh *m) {
+    // Local x runs toward the outer point of a five-lobed tier.
+    // Inward ends overlap the opaque cone along the full growth range.
+    needles(m,(V){-.27f,.71f,0},(V){.56f,-1.45f,0},.184f,1.f);
+    for (int i=0;i<4;i++) for (int side=-1;side<=1;side+=2) {
+        float step=i+.16f*side;
+        float x=-.214f+step*.156f, y=.47f-step*.445f;
+        float span=.338f-step*.055f;
+        V from={x,y,0}, to={x+.38f,y-.927f+.04f*side,side*span};
+        needles(m,from,to,.116f-.0135f*i,.93f+.035f*i+.052f*side);
+    }
+}
+
+// The broad leaves have full shoulders around a raised vein and a
+// narrow tip. Twist the two sides in opposite directions as the vein
+// descends, with the brightest color along the new growth.
+static void leaf(DFPlantMesh *m, V a, V b, float width, float light) {
+    V v={b.x-a.x,b.y-a.y,b.z-a.z};
+    float inv=width/hypotf(v.x,v.z);
+    float dx=-v.z*inv, dz=v.x*inv;
+    int vein=point(m,a.x,a.y,a.z,shade(0x858585,light),.31f);
+    int left=vein,right=vein;
+    for (int i=0;i<2;i++) {
+        float t=i ? .701f : .328f, w=i ? .91f : 1;
+        float x=a.x+t*v.x, y=a.y+t*v.y, z=a.z+t*v.z;
+        int l=point(m,x+dx*w,y-width*(.32f-.21f*i),z+dz*w,shade(0x999999,light),.36f);
+        int r=point(m,x-dx*w,y-width*(.11f+.33f*i),z-dz*w,shade(0x808080,light),.21f);
+        int mid=point(m,x,y+width*.34f,z,shade(0xc6c6c6,light),.89f);
+        if (i) {
+            face(m,vein,left,l);
+            face(m,vein,r,right);
+        }
+        face(m,vein,l,mid);
+        face(m,vein,mid,r);
+        left=l; right=r; vein=mid;
+    }
+    int tip=point(m,b.x,b.y,b.z,shade(0xbfbfbf,light),.46f);
+    face(m,vein,left,tip);
+    face(m,vein,tip,right);
+}
+
+static void leafSpray(DFPlantMesh *m) {
+    leaf(m,(V){-.26f,.13f,0},(V){.515f,-.21f,0},.168f,1.f);
+    for (int i=0;i<3;i++) for (int side=-1;side<=1;side+=2) {
+        float step=i+.21f*side;
+        float x=-.17f+.172f*step, y=.098f-.078f*step;
+        float span=.357f-.053f*step;
+        V from={x,y,0}, to={x+.188f+step*.046f,y-.194f+.088f*side,side*span};
+        leaf(m,from,to,.126f-.0115f*i,.96f+.046f*i+.046f*side);
+    }
+}
+
 void dfMeadowMesh(unsigned form, DFPlantMesh *mesh) {
     memset(mesh,0,sizeof *mesh);
-    if (form == DFFern) fern(mesh);
+    if (form == DFFirSpray) firBough(mesh);
+    else if (form == DFLeafSpray) leafSpray(mesh);
+    else if (form == DFFern) fern(mesh);
     else if (form == DFDaisy) daisy(mesh);
     else {
         for (int j=0; j<8; ++j) {
@@ -103,6 +176,144 @@ void dfMeadowMesh(unsigned form, DFPlantMesh *mesh) {
             blade(mesh,2.4f*j,.063f+.205f*t,.323f-.187f*t+.048f*sinf(17*t),.026f+.011f*t,
                   j % 3 == 0 ? 0xa6bf55 : j&1 ? 0x699a43 : 0x81b04c);
         }
+    }
+}
+
+// A crown's mesh keeps its own tips. Capture them once, while building
+// the resident village or a terrain page. The same selection then follows
+// the parent through page eviction, frustum culling and camera cutaways.
+static DFTreeTips village[CANOPY];
+static struct {
+    DFTreeTips *out;
+    Tree tree;
+} recording;
+#if defined(DF_REPLAY_AUDIT)
+static int firstCorner;
+static bool verifyTrees;
+static unsigned checked;
+unsigned dfCheckTreeTips(bool checking) {
+    verifyTrees=checking;
+    if (checking) checked=0;
+    return checked;
+}
+#endif
+
+void dfTreeBegin(DFTreeTips *tips, Tree tree, float y) {
+#if defined(DF_REPLAY_AUDIT)
+    assert(!recording.out);
+    firstCorner=nv;
+#endif
+    recording.out=tips;
+    recording.tree=tree;
+    tips->ground=y;
+    tips->count=0;
+}
+void dfVillageBegin(int id, Tree t, float y) {
+    dfTreeBegin(&village[id],t,y);
+}
+void dfTreeEnd(void) {
+#if defined(DF_REPLAY_AUDIT)
+    if (verifyTrees && recording.out) {
+        const DFTreeTips *set=recording.out;
+        Tree t=recording.tree;
+        if (t.kind<=TREE_PLUM && t.kind!=TREE_BOULDER) assert(set->count);
+        for (unsigned i=0;i<set->count;i++) {
+            DFTreeTip tip=set->tip[i];
+            int j=firstCorner;
+            for (;j<nv;j++) {
+                Vertex v=verts[j];
+                if (fabsf(v.x-t.x-tip.x/1024.f)<.0005f &&
+                    fabsf(v.y-set->ground-tip.y/1024.f)<.0005f &&
+                    fabsf(v.z-t.z-tip.z/1024.f)<.0005f) break;
+            }
+            assert(j<nv);
+            ++checked;
+        }
+    }
+#endif
+    recording.out=NULL;
+}
+
+void dfTreeTip(V p, Color c) {
+    DFTreeTips *tips=recording.out;
+    if (!tips) return;
+    Tree t=recording.tree;
+    float dx=p.x-t.x, dz=p.z-t.z;
+    float r=dx*dx+dz*dz;
+    // Skip branches that turn back into the trunk. Offsets from the
+    // trunk keep even the outermost page accurate to a millimetre.
+    if (r<.25f*t.size*t.size) return;
+    if (tips->count>=COUNT(tips->tip)) abort();
+    tips->tip[tips->count++]=(DFTreeTip){
+        .x=roundf(dx*1024),.y=roundf((p.y-tips->ground)*1024),.z=roundf(dz*1024),
+        .r=c>>16,.g=c>>8,.b=c
+    };
+}
+
+enum { CrownKinds=DFPlantForms-DFMeadowForms };
+static struct {
+    const Frustum *lens;
+    float reach;
+    unsigned count[CrownKinds];
+    DFGroundPlant sprays[CrownKinds][DFPlantBatch];
+} crowns;
+
+void dfCanopyBegin(const Frustum *lens, int quality) {
+    crowns.lens=quality>=2 ? lens : NULL;
+    // The farthest corner is 22.63 m from the page center. Finish
+    // shrinking before the field switches to its 40 m middle tier.
+    crowns.reach=quality>=3 ? 17.f : 13.5f;
+    memset(crowns.count,0,sizeof crowns.count);
+}
+
+void dfCanopyTree(Tree t, const DFTreeTips *tips) {
+    const Frustum *lens=crowns.lens;
+    if (!lens || !tips->count) return;
+    float dx=t.x-lens->eye.x, dz=t.z-lens->eye.z;
+    float d2=dx*dx+dz*dz;
+    if (d2>=crowns.reach*crowns.reach) return;
+    float fade=fminf(dfTreeClearance(),clamp((crowns.reach-sqrtf(d2))*.22f,0,1));
+    fade=fade*fade*(3-2*fade);
+    if (fade<.01f) return;
+    bool pine=t.kind<2 || t.kind==TREE_CEDAR;
+    int form=(pine ? DFFirSpray : DFLeafSpray)-DFMeadowForms;
+    float h=t.size;
+    for (unsigned i=0;i<tips->count && crowns.count[form]<DFPlantBatch;i++) {
+        DFTreeTip p=tips->tip[i];
+        float u=p.x/1024.f, v=p.z/1024.f, y=tips->ground+p.y/1024.f;
+        // Place the taper well within the branch at the smallest scale.
+        // The fir template follows the side of the cone to its hem.
+        float x=t.x+u*(pine ? .55f : .935f), z=t.z+v*(pine ? .55f : .935f);
+        if (pine) y+=1.24f*h;
+        // A fringe keeps nearby casters just outside the camera.
+        int j=0;
+        float margin=(pine ? 2.33f : 1.07f)*h+1.15f;
+        for (;j<6;j++) {
+            Halfspace p=lens->side[j];
+            if (p.normal.x*x+p.normal.y*y+p.normal.z*z+p.offset < -margin) break;
+        }
+        if (j!=6) continue;
+        float vary=.987f+.066f*sinf(i*2.38f+t.x*.31f+t.z*.69f);
+        float scale=fade*vary*(pine ? 1.f : h/sqrtf(u*u+v*v));
+        float value=1.f/(pine ? 158.f : 166.f);
+        crowns.sprays[form][crowns.count[form]++]=(DFGroundPlant){
+            .root={x,y,z,h*fade},
+            .pose={scale*u,scale*v,0,0},
+            .tint={p.r*value,p.g*value,p.b*value,pine ? -DFFir : -DFLeaves}
+        };
+    }
+}
+void dfCanopyVillage(int id, Tree tree) { dfCanopyTree(tree,&village[id]); }
+
+void dfCanopyFinish(void) {
+    crowns.lens=NULL;
+    for (int k=0;k<CrownKinds;k++) {
+        if (!crowns.count[k]) continue;
+        unsigned triangles=dfMetalDrawMeadow(DFMeadowForms+k,crowns.sprays[k],crowns.count[k]);
+        stats.tris+=(int)triangles;
+        stats.closeTris+=(int)triangles;
+        if (triangles) ++stats.calls;
+        crowns.count[k]=0;
     }
 }
 

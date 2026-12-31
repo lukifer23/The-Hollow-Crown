@@ -40,7 +40,7 @@ typedef struct {
 typedef struct {
     DFLightVector root;  // xyz anchor, w height multiplier
     DFLightVector pose;  // scaled cosine/sine, horizontal pressure
-    DFLightVector tint;  // leaf variation and wind response
+    DFLightVector tint;  // RGB variation, w wind response or negative tree material
 } DFGroundPlant;
 
 typedef struct {

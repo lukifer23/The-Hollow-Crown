@@ -812,7 +812,29 @@ vertex ShadowOut figureLayersV(uint id [[vertex_id]],uint i [[instance_id]],
 // Points in the shared mesh are local to the stem. Rotate before
 // wind and contact displacement so the root is stationary. The exact
 // same function projects each member of the batch into the light.
+static inline float3 boughRest(float3 p, const device DFGroundPlant &plant) {
+    float2 lateral = p.x*plant.pose.xy + p.z*float2(-plant.pose.y,plant.pose.x);
+    return plant.root.xyz+float3(lateral.x,p.y*plant.root.w,lateral.y);
+}
+// Match the rest coordinates and bark-side wind of the parent tree.
+// Creases carry the snow. The pattern stays fixed while the tree bends.
+vertex WOut boughV(WIn in [[stage_in]], uint i [[instance_id]],
+                   constant U &u [[buffer(1)]], const device DFGroundPlant *plants [[buffer(2)]]) {
+    WOut o; float v;
+    float3 rest=boughRest(in.pos,plants[i]);
+    float tag=-plants[i].tint.w/255.;
+    o.position=dfPlace(dfBend(rest,tag,u.fb.w,u.gain.w),u,v);
+    o.coord=craftUV(rest,tag,o.position.w,u);
+    float3 color=in.color.rgb*plants[i].tint.rgb;
+    float3 lit=dfSettled(float4(color,tag),u);
+    float frost=u.frost.w*smoothstep(.38,.86,in.color.a);
+    o.coord.w*=1.-frost*.76;
+    lit=mix(lit,u.frost.rgb*(.74+.44*lit.g),frost);
+    o.tint=float4(mix(lit,u.fog.rgb,v),tag);
+    return o;
+}
 static inline float3 sprig(WIn in, const device DFGroundPlant &plant, float t, float wind) {
+    if (plant.tint.w<0.) return dfBend(boughRest(in.pos,plant),-plant.tint.w/255.,t,wind);
     float4 pose = plant.pose;
     float2 lateral = in.pos.x*pose.xy + in.pos.z*float2(-pose.y,pose.x);
     float2 root = plant.root.xz;

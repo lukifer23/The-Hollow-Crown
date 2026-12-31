@@ -48,6 +48,7 @@ void dfGLUseDrawable(void *drawable);
 typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB, floorBytes;
+    unsigned boughs, boughTriangles;
     unsigned localLights, particles, windowDust, shadowLevels, plants, plantDraws, precipitation;
     unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;
     unsigned figureRigs, figureTriangles, figureStoreKiB, figureUploadBytes;

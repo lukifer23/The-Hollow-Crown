@@ -103,6 +103,13 @@ trees. The view should settle back to its ordinary distance. Repeat with
 Steady camera and check the bow reticle during a draw. The first-person
 and Steady views keep their previous lens and tilt.
 
+In Hearthvale, walk past the two firs in Scout’s garden on High.
+Draw the bow facing the orchard. The small leaves and needles move
+with their parent trees, including their shadows. Turn near the inn
+to check that the raised cedar clears the sign and that the road
+stays legible when the tree enters the camera cutaway.
+See [matched views](gallery/README.md#timber-stone-and-the-orchard).
+
 ## Evidence and next work
 
 The December 31 signed Release installed at 21:18 UTC includes the

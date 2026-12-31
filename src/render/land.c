@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #if defined(__APPLE__)
+#include "DFMeadow.h"
 // Mark the geometry itself. Fishing gear, mist, bridge planks and
 // floating debris keep their own materials even when touching a sheet.
 void appleWater(int first) {
@@ -94,6 +95,7 @@ static void pineSpray(float x, float y, float z, float r, float h, float seed, C
     for (int k=0;k<sides;++k) {
         int j=(k+1)%sides;
         float light = .94f + .105f*(rim[k].x-x)/r + (k & 1 ? .07f : -.04f);
+        if (!(k&1)) dfTreeTip(rim[k],shade(col,light));
         tri(rim[k],rim[j],(V){x,y+.15f*h,z},shade(col, .62f*light));
         quad(rim[k],crown[k],crown[j],rim[j],shade(col,light));
         tri(crown[k],top,crown[j],shade(col,light*1.13f));
@@ -142,6 +144,8 @@ static void broadCrown(Tree b, float y, Color col) {
     for (int k=0; k<N; ++k) {
         int m=(k+1)%N;
         float light = .99f + .071f*sinf(turn+k*(2.f*PI/N));
+        dfTreeTip(layers[1][k],shade(col,light*.89f));
+        dfTreeTip(layers[2][k],shade(col,light*1.04f));
         tri(bottom,layers[0][k],layers[0][m],shade(col,light*.56f));
         for (int j=0; j<3; ++j) {
             V *lower=layers[j], *upper=layers[j+1];
@@ -520,6 +524,9 @@ void terrain(int area, int X, int Z, bool middle) {
                 farApples(b, y);
         }
         const int full = nv;
+#if defined(__APPLE__)
+        if (area == FIELD) dfVillageBegin(i,b,y);
+#endif
         if (b.kind > TREE_BOULDER) {
             if (b.kind == TREE_APPLE_TREE)
                 farApples(b, y);

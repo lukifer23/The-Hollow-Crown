@@ -20,7 +20,9 @@ Keep all code, validation and release notes on `ios/duo`.
    water, fishing, architecture, foliage, bark, animated smoke and fire,
    local lighting, combat particles, flying projectiles, character meshes,
    weapon finishes, detailed faces, a clearer view near walls and moving
-   ground cover. Nearby people and several animal rigs now use curved
+   ground cover. The new fir and leaf meshes use the actual tree
+   branches in Hearthvale. Check near-camera cutaways with the stick
+   reversed and the raised cedar beside the inn at night. Nearby people and several animal rigs now use curved
    faces in one Metal batch. The seven haircuts have front and back
    checks. The fitting room now exercises all nine lid positions during
    a blink. Test the motion of loose ends while sprinting and turning

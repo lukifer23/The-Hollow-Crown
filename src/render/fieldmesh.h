@@ -1,5 +1,8 @@
 #pragma once
 #include "visibility.h"
+#if defined(__APPLE__)
+#include "DFMeadow.h"
+#endif
 
 enum { MAX_PAGE = 8000 * 3 };
 typedef struct {
@@ -16,6 +19,9 @@ typedef struct {
     int land, detail, nearTrees;
     int crowns;
     Crown spans[64];
+#if defined(__APPLE__)
+    DFTreeTips branches[64];
+#endif
     Bounds bounds[2];
     int soilCount, plots;
     Plot plot[32];

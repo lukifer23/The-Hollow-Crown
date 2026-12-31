@@ -1621,3 +1621,20 @@ and sizes, and the added slots found open space. Invalid layouts were
 rejected. All 334 journey and migration jobs passed. The signed Release
 installed and launched on the physical Duo
 at 21:18 UTC with all four save files byte-identical on readback.
+
+## Hearthvale tree attachments and compact campaign
+
+On December 31 the Metal host verified 98,470 tip attachments, including
+rebuilds, against exact vertices from the same tree. Each axis differed
+by less than half a millimetre. The 448 terrain pages remained within
+their 8,000-triangle page limit, peaking at 7,945. Both branch meshes
+passed the index and nonzero-area checks. The porch, bow and return
+to the normal travel lens passed on the cover layout.
+
+The iPhone 13 mini Release run with direct weapon selection passed
+all 18 touch tests before the tree change. Both grips walked at
+4.40 m/s and sprinted at 7.30 m/s on the stick alone. Both aimed
+rolls started in 16.7 ms and spent no arrow. The Brass keeper test
+recorded 1,224 playable frames with two 1024² maps and local lights.
+The audio report found continued playback in seven resumed sessions
+across 23 simulator traces.

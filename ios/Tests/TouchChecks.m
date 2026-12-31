@@ -1020,7 +1020,7 @@ static void village(void) {
         DFMetalMetrics m = dfMetalMetrics();
         if (caps[i]<2) {
             assert(!m.shadowLevels && !m.shadowSize && !m.shadowTriangles && !m.shadowDraws);
-            assert(!m.plants && !m.plantDraws);
+            assert(!m.plants && !m.plantDraws && !m.boughs && !m.boughTriangles);
             assert(!m.skyTextures && !m.skyDraws);
         } else {
             assert(m.shadowLevels==2 && m.shadowSize==(caps[i]==3 ? 1536 : 1024));
@@ -1424,7 +1424,7 @@ static void verifyMaterials(void) {
 }
 
 static void verifyMeadow(void) {
-    for (int k=0; k<DFMeadowForms; ++k) {
+    for (int k=0; k<DFPlantForms; ++k) {
         DFPlantMesh m;
         dfMeadowMesh(k,&m);
         assert(m.points && m.indices && m.indices%3 == 0);
@@ -1434,7 +1434,7 @@ static void verifyMeadow(void) {
                 assert(m.index[i+j] < m.points);
                 DFPlantPoint q = m.point[m.index[i+j]];
                 p[j] = (simd_float3){q.x,q.y,q.z};
-                if (q.y<0) assert(!q.bend);
+                if (q.y<0 && k<DFMeadowForms) assert(!q.bend);
             }
             assert(simd_length(simd_cross(p[1]-p[0],p[2]-p[0])) > .000001f);
         }
@@ -2174,6 +2174,9 @@ static void cottageDoor(void) {
     printf("Porch head %.3f feet %.3f height %.3f\n",headY,travelerLine(0),travelerLine(0)-headY);
     assert(headY>.34f && headY<.52f);
     assert(travelerLine(0)<=.96f && travelerLine(0)-headY<=.60f);
+    DFMetalMetrics trees=dfMetalMetrics();
+    assert(trees.boughs && trees.boughTriangles && trees.boughTriangles<12000);
+    printf("Porch %u sprays, %u extra triangles\n",trees.boughs,trees.boughTriangles);
     saveFrame("porch");
     DFControlSpace space={dfHostLayout(),93,0,585,446};
     DFControlPlan opposite=dfControlPreset(space,true);
@@ -2244,6 +2247,7 @@ static int runChecks(int argc, char **argv) {
     gallery = argv[2];
     layoutChecks();
     checkMarkers();
+    dfCheckTreeTips(true);
     if (!dfHostStart(argv[1],"ios/Generated/DawnforgeData")) {
         fprintf(stderr, "Cannot initialize test host %s\n", dfHostError());
         return 3;
@@ -2270,6 +2274,9 @@ static int runChecks(int argc, char **argv) {
     restart(argv[1]);
     appleDisplay.wide = 1.f;
     meshChecks();
+    unsigned tips=dfCheckTreeTips(false);
+    assert(tips>10000);
+    printf("PASS %u tree tips within half a millimetre per axis of a parent corner\n",tips);
     verifyMaterials();
     verifyMeadow();
     puts("PASS touch navigation, inventory, map, notice board, settings, audio settings and save round trip");

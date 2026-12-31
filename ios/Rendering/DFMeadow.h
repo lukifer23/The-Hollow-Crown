@@ -2,7 +2,7 @@
 #include "DFLighting.h"
 #include <stdint.h>
 
-enum { DFGrass, DFFern, DFDaisy, DFMeadowForms, DFPlantBatch = 1024 };
+enum { DFGrass, DFFern, DFDaisy, DFMeadowForms, DFFirSpray=DFMeadowForms, DFLeafSpray, DFPlantForms, DFPlantBatch = 1024 };
 typedef struct {
     float x, y, z;
     uint8_t r, g, b, bend;
@@ -30,5 +30,28 @@ typedef struct {
 } DFPlantPatch;
 // Borrowed until the slot is reused. Cached coordinates are in 8 m cells.
 const DFPlantPatch *dfMeadowPatch(int area, int i, int j);
+// The broad crown has two rings of eleven, three groups of four
+// and two groups of five. A mature cedar has five skirts of seven.
+typedef struct {
+    int16_t x, y, z;
+    uint8_t r, g, b;
+} DFTreeTip;
+typedef struct {
+    float ground;
+    unsigned count;
+    DFTreeTip tip[2*11+3*4+2*5];
+} DFTreeTips;
+void dfTreeBegin(DFTreeTips *tips, Tree tree, float ground);
+void dfVillageBegin(int id, Tree tree, float ground);
+void dfTreeTip(V p, Color color);
+void dfTreeEnd(void);
+#if defined(DF_REPLAY_AUDIT)
+unsigned dfCheckTreeTips(bool checking);
+#endif
+float dfTreeClearance(void);
+void dfCanopyBegin(const Frustum *lens, int quality);
+void dfCanopyVillage(int id, Tree tree);
+void dfCanopyTree(Tree tree, const DFTreeTips *tips);
+void dfCanopyFinish(void);
 void dfMeadow(const Game *g, int area, const Frustum *lens, int quality, float snow);
 #endif

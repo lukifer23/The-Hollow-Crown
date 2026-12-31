@@ -137,6 +137,9 @@ static void hillPine(Tree t, float y) {
             float l = k % 2 ? .724f : 1.f;
             float drop = (k % 2 ? .23f : -.117f) + .084f * u;
             V rim = k == 10 ? first : (V){x + l * r * u, y + lift + drop * h, z + l * r * v};
+#if defined(__APPLE__)
+            if (k < 10 && !(k&1)) dfTreeTip(rim,shade(green,1.05f+.137f*v+.047f*u));
+#endif
             if (k == 0)
                 first = rim;
             else {
@@ -231,7 +234,13 @@ bool fieldMesh(FieldMesh *p, int i, int j) {
     for (int k = 0; k < count; ++k) {
         Tree t = trees[k];
         int at = nv;
+#if defined(__APPLE__)
+        dfTreeBegin(&p->branches[p->crowns],t,ground(t.x,t.z));
+#endif
         youngTree(t);
+#if defined(__APPLE__)
+        dfTreeEnd();
+#endif
         if (t.kind != TREE_BOULDER)
             p->spans[p->crowns++] = (Crown){at, nv, t};
     }

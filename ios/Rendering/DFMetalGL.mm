@@ -419,9 +419,9 @@ struct MeadowRange {
     size_t offset;
     unsigned form, count;
 };
-static MeadowForm meadow[DFMeadowForms];
+static MeadowForm meadow[DFPlantForms];
 static std::vector<MeadowRange> plantRanges;
-static id<MTLRenderPipelineState> meadowPipe, meadowShadowPipe, skyPipe;
+static id<MTLRenderPipelineState> meadowPipe, boughPipe, meadowShadowPipe, skyPipe;
 static id<MTLRenderPipelineState> figurePipe, figureShadowPipe;
 static id<MTLBuffer> figureStore;
 static size_t storedPoints;
@@ -468,7 +468,7 @@ static void issueFigures(id<MTLRenderCommandEncoder> encoder,unsigned layers) {
                 vertexCount:DFBlockSize*DFVerticesPerFace instanceCount:figures.instances*layers];
 }
 static bool loadMeadow() {
-    for (unsigned k=0;k<DFMeadowForms;++k) {
+    for (unsigned k=0;k<DFPlantForms;++k) {
         DFPlantMesh mesh;
         dfMeadowMesh(k,&mesh);
         auto &form = meadow[k];
@@ -1457,13 +1457,14 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass, FigurePass, FigureShadowPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, BoughPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass, FigurePass, FigureShadowPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass || pass == FigureShadowPass;
     const char *vn = pass == FigurePass ? "figureV" :
                      pass == FigureShadowPass ? (layeredShadows ? "figureLayersV" : "figureDepthV") :
                      pass == CrossingPass ? "crossingV" :
                      pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
+                     pass == BoughPass ? "boughV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ImpressionPass ? "impressionV" : pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
@@ -1835,7 +1836,7 @@ int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount) {
 }
 
 unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned count) {
-    if (!lightingWorld || frameLight.detail.x < 2 || form >= DFMeadowForms || !count) return 0;
+    if (!lightingWorld || frameLight.detail.x < 2 || form >= DFPlantForms || !count) return 0;
     if (!enc) startEncoder(NO,NO,YES);
     if (!enc) return 0;
     size_t bytes = count*sizeof *plants, offset = 0;
@@ -1846,16 +1847,28 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
     u.fb[2] = 1;
     u.fb[3] = frameLight.eye.w;
     u.gain[3] = frameLight.forward.w;
-    [enc setRenderPipelineState:meadowPipe];
+    if (form>=DFMeadowForms) {
+        u.mode[3]=frameLight.detail.x;
+        [enc setFragmentTexture:craft atIndex:3];
+        [enc setFragmentSamplerState:materialSampler atIndex:3];
+        [enc setRenderPipelineState:boughPipe];
+    } else {
+        [enc setRenderPipelineState:meadowPipe];
+    }
     [enc setDepthStencilState:dsLessW];
     [enc setVertexBytes:&u length:sizeof u atIndex:1];
     MeadowRange range = {instances,offset,form,count};
     drawPlants(enc,range,1);
     if (frameLight.sun.w > 0) plantRanges.push_back(range);
-    metrics.plants += count;
-    metrics.plantDraws++;
-    metrics.draws++;
     const unsigned triangles = meadow[form].count*count/3;
+    if (form>=DFMeadowForms) {
+        metrics.boughs += count;
+        metrics.boughTriangles += triangles;
+    } else {
+        metrics.plants += count;
+        metrics.plantDraws++;
+    }
+    metrics.draws++;
     metrics.triangles += triangles;
     return triangles;
 }
@@ -2259,10 +2272,11 @@ int dfGLInit(void) {
     figurePipe = makePipeline(K_WORLD,0,FigurePass);
     figureShadowPipe = makePipeline(K_WORLD,0,FigureShadowPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
+    boughPipe = makePipeline(K_WORLD, 0, BoughPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
     if (!figurePipe || !figureShadowPipe || !shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !crossingPipe || !meadowPipe ||
-        !meadowShadowPipe || !skyPipe || !loadMeadow()) {
+        !boughPipe || !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
     }
@@ -2371,6 +2385,7 @@ void dfGLShutdown(void) {
     [figurePipe release]; figurePipe=nil;
     [figureShadowPipe release]; figureShadowPipe=nil;
     [meadowPipe release]; meadowPipe = nil;
+    [boughPipe release]; boughPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;
     plantRanges.clear();
     for (auto &form : meadow) {
