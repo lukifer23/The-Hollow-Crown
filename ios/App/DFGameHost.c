@@ -36,7 +36,7 @@ int dfHostProfile(const char *path) {
           "rigs,actor_triangles,mesh_kib,rig_bytes,speed,heading,aim_pitch,guard,parry,dodge,"
           "draw_percent,charged_arrows,quick_arrows,staff_shots,"
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
-          "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us\n",profile);
+          "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -432,7 +432,10 @@ void dfHostSetControlFrames(const DFControlPlan *visible) {
     _Static_assert(DFControlCount+10<=COUNT(o->occupied),"Control and message capacity");
     _Static_assert(DFReadoutCount-DFAlert==COUNT(o->messages),"Message readouts");
     o->controls=0;
+    o->movementRight=visible->movementRight;
     if (layout.scale<=0) return;
+    appleDisplay.prompt=(DFPrompt){visible->promptX,visible->promptY,
+                                  visible->promptWidth,visible->promptHeight};
     for (int i=0;i<DFControlCount;++i) {
         DFControlFrame b=visible->controls[i];
         if (!b.size) continue;
@@ -475,7 +478,6 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     full.home = 0;
     full.armed = 1;
     DFControlPlan plan = dfPlayLayout(full,safeLeft,safeTop,w,h,true);
-    appleDisplay.prompt = (DFPrompt){plan.promptX,plan.promptY,plan.promptWidth,plan.promptHeight};
     dfHostSetControlFrames(&plan);
 }
 void dfHostPause(void) {
@@ -598,7 +600,7 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
             }
         }
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -612,7 +614,8 @@ void dfHostFrame(double dt, void *metalLayer, int drawableWidth, int drawableHei
                 g.gait.speed,g.p.yaw,g.view.pitch,g.shield,g.fight.parry,g.dodge,
                 drawing(&g) ? 100*g.fight.action.tension/STRING_POWER : -1,charged,quick,spells,
                 audio.queueUS,audio.firstUS,audio.peakRun,audio.peakCall,audio.peakPhase,
-                audio.inactiveCalls,audio.inactiveGaps,audio.inactiveMaxUS,audio.deviceIO);
+                audio.inactiveCalls,audio.inactiveGaps,audio.inactiveMaxUS,audio.deviceIO,
+                appleDisplay.overlay.movementRight);
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
         if (samples == 36000-1) dfHostProfile(NULL);

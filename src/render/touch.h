@@ -24,6 +24,7 @@ typedef struct {
     // to paint the HUD. Dynamic messages share space with those controls.
     DFPrompt occupied[34];
     int controls, count, displayed, header;
+    bool movementRight;
     struct { DFPrompt frame; char text[356]; } messages[8];
 } DFPlayOverlay;
 void touchBox(int x, int y, int w, int h, int radius, Color color, int alpha);

@@ -355,6 +355,11 @@ static void hudPlay(Game *g) {
             snprintf(visitLine, sizeof visitLine, "Exit for %s", questTitle(p.tracked));
             direction = textWidth(visitLine, 0) <= 303 ? visitLine : "Exit for your quest";
         }
+#if defined(__APPLE__)
+        // The snare prompt itself belongs at the kid, not on the compass.
+        if (TOUCH_UI && g->wind.carry && q->site==GILT_KID && !strncmp(direction,"A   ",4))
+            direction+=4;
+#endif
         label(210, 18, 0, CREAM, "%s", direction);
 #if defined(__APPLE__)
         if (TOUCH_UI)

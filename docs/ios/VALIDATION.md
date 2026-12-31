@@ -960,3 +960,30 @@ The compact 176-route sweep passed strict review with 129,855 screens,
 962,379 targets, 415,744 action probes and 8,133 hold/release checks.
 All 31 additional screens without targets on the water wall were the
 automatic 80-tick reveal. The game ignores commands during this interval.
+
+## Two grips on the cover
+
+* The host checked 137,016 layout and equipment combinations, plus
+  2,320 cover cases spanning camera positions, both grips and bottom
+  insets. Each cover case switched sides and back. The cottage exit
+  tested both shoulder directions and an unobstructed path to the lens.
+* The first simulator pass (71.652 s) found that combat on the left
+  obscured the traveler. After changing the view, the Release pass
+  (74.105 s) checked moving controls, undo, cold relaunch, the cottage
+  prompt, open Gear, Prev before Next, the bow, free look and reset.
+  The trace recorded a 4.40 m/s walk, 1.97 s at full draw, a positive
+  11.2° change in heading during the drag and one charged arrow on
+  release. The drag on open glass then turned the camera 29.4°.
+* The signed Release installed over the previous development build on
+  the physical Duo after its game process had closed. All four banks
+  in slots one and three matched the pre-install backup byte for byte.
+  The phone was locked during installation.
+* A replay with the stick on the right exposed the falling-wing warning
+  behind a control during the rescue. It now appears below the objective.
+  With that fix, both cover orientations passed strict replay review at
+  1017 × 699, scale 1.5, with a 140-pixel side inset and 30 at the bottom.
+  Each run checked 176 routes, 129,855 screens and 969,433 targets,
+  including 8,130 hold and release tests. Neither run found an obscured
+  travel message or an overlapping action. The phone subsequently ran
+  the installed build with the cover active. That build predates the
+  warning fix. The manual launch had no frame trace.

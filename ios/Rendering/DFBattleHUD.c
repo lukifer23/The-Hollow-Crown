@@ -139,7 +139,7 @@ void dfBeginMessages(const Game *g) {
     if (!places[s->area].underground && !g->cart.active && !g->line.active &&
         s->area!=KITE_SEA && s->area!=TRAINING && !g->parade.active &&
         !runningCourse(s->riding) && !(s->area==FIELD && s->garland==WAKING_WOOD) &&
-        !g->fight.conflict && frameOpponent(g)<0 && !combatBanner(g))
+        !g->wind.carry && !g->fight.conflict && frameOpponent(g)<0 && !combatBanner(g))
         o->header=199;
     DFPrompt p=appleDisplay.prompt;
     dfReserveMessage(p.x,p.y,p.w,p.h);
@@ -200,6 +200,18 @@ static void messageReadout(DFPrompt b,const char *text,const char *detail) {
     o->messages[i].frame=b;
     snprintf(o->messages[i].text,sizeof o->messages[i].text,"%s%s%s",text,
              detail && *detail ? ". " : "",detail ? detail : "");
+}
+
+void dfGustWarning(const char *message,Color tint,int ticks,int duration) {
+    DFPrompt b={199,54,428,43};
+    touchBox(b.x,b.y,b.w,b.h,10,INK,231);
+    drawText(212,59,0,tint,message,402);
+    if (duration>0) {
+        touchBox(211,86,404,5,2,0x516779,255);
+        int filled=(int)(404*clamp((float)ticks/duration,0,1));
+        if (filled>2) touchBox(211,86,filled,5,2,tint,255);
+    }
+    messageReadout(b,message,NULL);
 }
 
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY) {

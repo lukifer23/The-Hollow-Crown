@@ -95,11 +95,50 @@ static float overLowFixtures(const Game *g,float arm,float *lifted) {
     eye=at;
     return length;
 }
+// The camera in the game state keeps its original aim and collision
+// history. With combat on the left, shift the presentation eye across
+// the traveler's back. Keep authored orbits and street clearances.
+static void crossShoulder(const Game *g,float arm) {
+    const Save *p=&g->p;
+    float c=cosf(yaw),s=sinf(yaw);
+    float side=(eye.x-p->x)*c-(eye.z-p->z)*s;
+    float shift=1.8f*clamp(side,0,arm*.37f);
+    if (shift<.005f) return;
+    V from=eye, base={p->x,eye.y-arm*tanf(pitch),p->z};
+    int across=(int)ceilf(shift/.14f),steps=(int)ceilf(arm/.19f);
+    for (int j=1;j<=across;++j) {
+        float t=shift*j/across;
+        V at={from.x-t*c,from.y,from.z+t*s};
+        if (!shoulderClear(g,at)) break;
+        eye=at;
+    }
+    // When the end sits in open air but the line back clips a post,
+    // approach the closest clear offset from the original shoulder.
+    V delta=addV(eye,scaleV(from,-1));
+    float lo=0,hi=1;
+    for (int attempt=0;attempt<6;++attempt) {
+        float u=attempt ? (lo+hi)*.5f : 1;
+        V trial=addV(from,scaleV(delta,u)), ray=addV(trial,scaleV(base,-1));
+        bool clear=true;
+        for (int i=1;i<=steps;++i)
+            if (!shoulderClear(g,addV(base,scaleV(ray,(float)i/steps)))) {
+                clear=false;
+                break;
+            }
+        if (clear) {
+            lo=u;
+            if (u==1) return;
+        } else hi=u;
+    }
+    eye=addV(from,scaleV(delta,lo));
+}
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
     if (g->page != PLAY || !outside(p->area) || p->riding || g->opt.firstPerson ||
         g->cart.active || g->line.active || arm < .1f) return;
+    bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
+    if (switchSide) crossShoulder(g,arm);
     float lift;
     arm = overLowFixtures(g,arm,&lift);
     arm = easeBoom(g,arm,lift);
@@ -127,7 +166,7 @@ static void nearShoulder(const Game *g) {
     float weight = close*(1-g->view.aim)*(1-g->view.widen);
     if (!g->opt.steady) lensScale *= 1-.202f*weight;
     if (weight <= .001f) return;
-    float shoulder = .45f*weight*clamp(arm/1.4f,0,1);
+    float shoulder = (switchSide ? -.45f : .45f)*weight*clamp(arm/1.4f,0,1);
     float rise = .59f*weight*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
     if (g->opt.steady) rise = 0;
     float dx = shoulder*cosf(yaw), dz = -shoulder*sinf(yaw);

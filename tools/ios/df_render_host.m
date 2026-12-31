@@ -1344,6 +1344,18 @@ static int journey(char **args) {
         bottomEdge=(height-bottom)/scale;
         dfHostSetSurfaceSize(width/scale,height/scale,width,height,scale,
                              leftEdge,right/scale,topEdge,bottom/scale);
+        if (getenv("REVIEW_RIGHT_STICK")) {
+            DFTouchLayout h=dfHostLayout();
+            h.x=(leftEdge+rightEdge-h.scale*640)*.5;
+            DFControlSpace space={h,leftEdge,topEdge,rightEdge-leftEdge,bottomEdge-topEdge};
+            DFControlPlan plan=dfControlPreset(space,true);
+            if (!dfControlValid(space,&plan)) {
+                fprintf(stderr,"Invalid right stick arrangement\n");
+                return 2;
+            }
+            // Reserve all actions, including weapons and the open Gear tray.
+            dfHostSetControlFrames(&plan);
+        }
     } else {
         if (!storage(args[3])) {
             fprintf(stderr,"Cannot open new pilot card %s\n",args[3]);

@@ -366,3 +366,13 @@ earned instruments and tunes.
 |---|---|
 | [![Four lamps on the road](metal-long-road.jpg)](metal-long-road.jpg) | [![Water and tilt controls](metal-water-wall.jpg)](metal-water-wall.jpg) |
 | [![Sasha rolling over](metal-roll-over.jpg)](metal-roll-over.jpg) | [![Bandstand keys](metal-keys.jpg)](metal-keys.jpg) |
+
+## Switching sides
+
+The Duo simulator saved this [right-stick layout](sim-duo-right-stick-arrangement.jpg),
+relaunched and walked outside. The field view looks over the other shoulder
+to keep the traveler clear of the combat buttons.
+
+| Open Gear | After releasing the arrow |
+|---|---|
+| [![Gear on the right](sim-duo-right-stick-equipment.jpg)](sim-duo-right-stick-equipment.jpg) | [![Bow on the left](sim-duo-right-stick-bow.jpg)](sim-duo-right-stick-bow.jpg) |

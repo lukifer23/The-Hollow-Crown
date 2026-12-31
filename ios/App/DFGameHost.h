@@ -65,6 +65,7 @@ typedef struct {
     DFControlFrame controls[DFControlCount];
     // Lower context actions use game coordinates inside the HUD.
     int promptX, promptY, promptWidth, promptHeight;
+    bool movementRight;
 } DFControlPlan;
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,
                            double height, bool expanded);
@@ -74,6 +75,8 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
 // then hide unused controls without moving the remaining buttons.
 typedef struct { DFTouchLayout hud; double left, top, width, height; } DFControlSpace;
 DFControlPlan dfControlDefaults(DFControlSpace space);
+DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
+bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);
 DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded);
 bool dfControlValid(DFControlSpace space, const DFControlPlan *plan);
 bool dfControlSquare(int slot);

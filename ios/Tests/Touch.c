@@ -1393,16 +1393,19 @@ static void layoutChecks(void) {
     // Physical cover bounds in both landscape orientations. In addition
     // to the camera keep the enlarged four-point hit slop in the clear.
     for (int side=0;side<2;++side) for (int edge=77;edge<=96;++edge)
-        for (int home=0;home<=28;++home) {
+        for (int home=0;home<=28;++home) for (int grip=0;grip<2;++grip) {
             double w=678-edge,h=466-home,l=side ? 0 : edge,s=fmin(w/640,h/480);
             DFTouchLayout hud={.x=l+(w-640*s)*.5,.y=(h-480*s)*.5,.scale=s,
                               .screenWidth=678,.screenHeight=466,.armed=1};
             DFControlSpace space={hud,l,0,w,h};
-            DFControlPlan plan=dfControlDefaults(space);
+            DFControlPlan plan=dfControlPreset(space,grip);
             assert(dfControlValid(space,&plan));
+            assert(dfControlSwitchSides(space,&plan) && plan.movementRight==!grip);
+            assert(dfControlSwitchSides(space,&plan) && plan.movementRight==grip);
             assert(plan.promptWidth>=245);
-            assert(plan.controls[DFJoystick].x<102);
-            assert(678-plan.controls[DFAttack].x<170);
+            double stick=plan.controls[DFJoystick].x,attack=plan.controls[DFAttack].x;
+            assert((grip ? 678-stick : stick)<(grip && side ? 145 : 102));
+            assert((grip ? attack : 678-attack)<170);
             for (int i=0;i<DFControlCount;i++) {
                 DFControlFrame b=plan.controls[i];
                 if (!b.size) continue;
@@ -1415,12 +1418,12 @@ static void layoutChecks(void) {
     // Sweep the transitions between one-, two- and three-column margins,
     // including the 13 mini, Duo, standard ratio and tablet proportions.
     for (int h=320; h<=920; h+=5) {
-        for (int w=(int)fmax(426,h*1.24); w<=h*23/10; w+=7) {
+        for (int w=(int)fmax(426,h*1.24); w<=h*23/10; w+=7) for (int grip=0;grip<2;++grip) {
             double left = w%2 ? 0 : 59, top = h%4 ? 0 : 8;
             double scale = fmin(w/640.,h/480.);
             DFTouchLayout hud = {.x=left+(w-640*scale)*.5, .y=top+(h-480*scale)*.5, .scale=scale};
             DFControlSpace space={hud,left,top,w,h};
-            DFControlPlan all=dfControlDefaults(space);
+            DFControlPlan all=dfControlPreset(space,grip);
             if (!dfControlValid(space,&all)) {
                 fprintf(stderr,"Control placement rejected at %d x %d\n",w,h);
                 abort();
@@ -1436,9 +1439,11 @@ static void layoutChecks(void) {
             for (int mode=0; mode<6; ++mode) {
                 hud.armed = mode>1;
                 hud.home = mode>=4;
-                DFControlPlan plan = dfPlayLayout(hud,left,top,w,h,mode&1);
+                DFControlPlan plan = grip ? dfControlVisible(all,hud,mode&1) : dfPlayLayout(hud,left,top,w,h,mode&1);
+                assert(plan.movementRight==grip);
                 const DFControlFrame *a = plan.controls;
                 assert(a[DFMapButton].size && a[DFRun].size && a[DFUse].size);
+                if (a[DFNext].size) assert(a[DFPrevious].x<a[DFNext].x);
                 assert(!!a[DFRoom].size == !!hud.home);
                 assert(!!a[DFAttack].size == (hud.armed && !hud.home));
                 assert(!!a[DFDraw].size == !!a[DFAttack].size);
@@ -1658,6 +1663,18 @@ static void cottageDoor(void) {
     float headY = .5f-.90665f*lensScale*(along*sinf(pitch)+above*cosf(pitch))/z;
     assert(headY>.30f && headY<.62f);
     saveFrame("porch");
+    DFControlSpace space={dfHostLayout(),93,0,585,446};
+    DFControlPlan opposite=dfControlPreset(space,true);
+    dfHostSetControlFrames(&opposite);
+    draw();
+    float right=(g->p.x-eye.x)*cosf(yaw)-(g->p.z-eye.z)*sinf(yaw);
+    assert(right>.28f && fabsf(eye.y-g->view.y)>.4f);
+    assert(!cameraBlocked(FIELD,eye.x,eye.z,eye.y-surface(FIELD,eye.x,eye.z)));
+    saveFrame("porch-right");
+    DFControlPlan regular=dfControlDefaults(space);
+    dfHostSetControlFrames(&regular);
+    draw();
+    assert((eye.x-g->p.x)*cosf(yaw)-(eye.z-g->p.z)*sinf(yaw)>.28f);
     dfTouchSetMove(0,1);
     for (int i=0; i<55; ++i) {
         draw();

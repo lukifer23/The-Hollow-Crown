@@ -31,7 +31,11 @@ static double cornerMargin(DFControlSpace s) {
 // UIKit points. One ring around the thumb's resting attack position keeps
 // all six other actions equally close, with room to drag aim toward center.
 DFControlPlan dfControlDefaults(DFControlSpace space) {
-    DFControlPlan plan = {0};
+    return dfControlPreset(space,false);
+}
+
+DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
+    DFControlPlan plan = {.movementRight=movementRight};
     DFControlFrame *at = plan.controls;
     DFTouchLayout hud = space.hud;
     double scale=hud.scale;
@@ -42,10 +46,12 @@ DFControlPlan dfControlDefaults(DFControlSpace space) {
     double l=left+pad+.5*nav, r=right-pad-.5*nav;
     double high=top+pad+.5*nav;
     double status=hud.y+105*scale+.5*nav+4;
-    double guide=hud.x-left>=2*pitch ? high : fmax(high,status);
+    double menuRoom=movementRight ? right-hud.x-640*scale : hud.x-left;
+    double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
+    double guide=menuRoom>=2*pitch ? high : fmax(high,status);
     // Keep the second line of the objective clear for dungeon locks,
     // race splits and enemy windup indicators, including when Gear is open.
-    double book=right-(hud.x+640*scale)>=3*pitch ? high : fmax(high,status);
+    double book=bookRoom>=3*pitch ? high : fmax(high,status);
     double row=fmax(guide+pitch,status);
     at[DFGuide]=(DFControlFrame){l,guide,nav};
     at[DFGear]=(DFControlFrame){l+pitch,guide,nav};
@@ -57,18 +63,33 @@ DFControlPlan dfControlDefaults(DFControlSpace space) {
     at[DFPrevious]=(DFControlFrame){l+2*pitch,row,nav};
     at[DFNext]=(DFControlFrame){l+3*pitch,row,nav};
 
+    if (movementRight) {
+        for (int i=0;i<DFControlCount;++i)
+            if (at[i].size) at[i].x=left+right-at[i].x;
+        // Readers still expect previous to the left of next.
+        DFControlFrame prev=at[DFPrevious];
+        at[DFPrevious]=at[DFNext];
+        at[DFNext]=prev;
+    }
+
     double reach=bounded((space.height-320)*.12,0,31);
     double side=bounded((space.width-450)*.024,0,15);
     double margin=cornerMargin(space);
-    double xs=left+1.34*d+side-fmax(0,margin), ys=bottom-1.37*d-reach;
+    double fromLeft=left-fmax(0,margin), fromRight=right+fmin(.90*d,fmax(0,-margin));
+    double xs=movementRight ? fromRight-1.34*d-side : fromLeft+1.34*d+side;
+    double ys=bottom-1.37*d-reach;
+    double direction=movementRight ? -1 : 1;
+    if (movementRight && margin<0) xs=right-.9*d-1;
     double shoulder=fmax(row+pitch,ys-1.62*d);
     at[DFJoystick]=(DFControlFrame){xs,ys,1.80*d};
-    at[DFGuard]=(DFControlFrame){xs-.69*d,shoulder,d};
-    at[DFRun]=(DFControlFrame){xs+.69*d,shoulder,d};
+    at[DFGuard]=(DFControlFrame){xs-direction*.69*d,shoulder,d};
+    at[DFRun]=(DFControlFrame){xs+direction*.69*d,shoulder,d};
 
     double radius=1.37*d, dy=radius*sqrt(.75);
-    double tx=right-.75*d-radius-side+fmin(.90*d,fmax(0,-margin)), ty=bottom-.75*d-dy-reach;
-    if (margin<0) ty=fmin(ty,hud.screenHeight-104-.5*d);
+    double tx=movementRight ? fromLeft+.75*d+radius+side : fromRight-.75*d-radius-side;
+    double ty=bottom-.75*d-dy-reach;
+    if (!movementRight && margin<0) ty=fmin(ty,hud.screenHeight-104-.5*d);
+    radius*=direction;
     at[DFAttack]=(DFControlFrame){tx,ty,1.4*d};
     at[DFUse]=(DFControlFrame){tx+radius,ty,d};
     at[DFJump]=(DFControlFrame){tx+.5*radius,ty+dy,d};
@@ -96,6 +117,23 @@ DFControlPlan dfControlDefaults(DFControlSpace space) {
     plan.promptWidth=end-x;
     plan.promptHeight=h;
     return plan;
+}
+
+// Apply edits relative to each grip's own reference positions. The camera
+// cutout stays put when switching sides, so reflecting absolute x would
+// put a control over it. Preserve adjustments relative to the new grip.
+bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan) {
+    DFControlPlan before=dfControlPreset(space,plan->movementRight);
+    DFControlPlan after=dfControlPreset(space,!plan->movementRight);
+    for (int i=0;i<DFControlCount;++i) {
+        DFControlFrame f=plan->controls[i];
+        after.controls[i].x-=f.x-before.controls[i].x;
+        after.controls[i].y+=f.y-before.controls[i].y;
+        after.controls[i].size=f.size;
+    }
+    if (!dfControlValid(space,&after)) return false;
+    *plan=after;
+    return true;
 }
 
 DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded) {

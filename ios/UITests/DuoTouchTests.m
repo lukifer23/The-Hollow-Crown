@@ -370,6 +370,59 @@
     [self assertPlace:@"Jump" at:jump];
     [self assertPlace:@"Room" at:center];
 }
+- (void)testSwitchedSides {
+    [self tap:@"Continue"];
+    [self openLayout];
+    [self tap:@"Reset"];
+    CGRect first=[self button:@"Adjust Stick"].frame;
+    [self tap:@"Switch sides"];
+    CGRect stick=[self button:@"Adjust Stick"].frame, attack=[self button:@"Adjust Attack"].frame;
+    CGFloat center=CGRectGetMidX(self.game.frame);
+    XCTAssertTrue(CGRectGetMidX(first)<center && CGRectGetMidX(stick)>center);
+    XCTAssertLessThan(CGRectGetMidX(attack),center);
+    [self verifyPanel];
+    [self capture:@"Right stick arrangement"];
+    [self tap:@"Undo"];
+    [self assertPlace:@"Adjust Stick" at:first];
+    [self tap:@"Switch sides"];
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    [self assertPlace:@"Room" at:attack];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self assertPlace:@"Room" at:attack];
+    [self checkPlayControls];
+    [self capture:@"Right stick at home"];
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.66,.45)];
+    XCUICoordinate *back=[self.game coordinateWithNormalizedOffset:CGVectorMake(.66,.78)];
+    [start pressForDuration:.08 thenDragToCoordinate:back withVelocity:XCUIGestureVelocitySlow
+           thenHoldForDuration:1.8];
+    [self verifySite:@"Back to Brindlewick"];
+    [self tap:@"Back to Brindlewick"];
+    [self assertPlace:@"Attack" at:attack];
+    [self tap:@"Gear"];
+    [self checkPlayControls];
+    [self verifySite:@"Hillside cottage"];
+    XCTAssertLessThan(CGRectGetMidX([self button:@"Prev"].frame),CGRectGetMidX([self button:@"Next"].frame));
+    [self capture:@"Right stick equipment"];
+    [self tap:@"Hide"];
+    XCUICoordinate *bow=[[self button:@"Draw"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [bow pressForDuration:.42 thenDragToCoordinate:[bow coordinateWithOffset:CGVectorMake(133,-28)]
+         withVelocity:233 thenHoldForDuration:1.55];
+    [self capture:@"Right stick bow"];
+    XCUICoordinate *look=[self.game coordinateWithNormalizedOffset:CGVectorMake(.36,.52)];
+    [look pressForDuration:.10 thenDragToCoordinate:[look coordinateWithOffset:CGVectorMake(95,0)]
+          withVelocity:344 thenHoldForDuration:.22];
+    [self openLayout];
+    [self assertPlace:@"Adjust Stick" at:stick];
+    [self tap:@"Reset"];
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    XCTAssertGreaterThan(CGRectGetMidX([self button:@"Attack"].frame),center);
+}
 - (void)testTravelOrientation {
     [self tap:@"Continue"];
     [self button:@"Room"];

@@ -1,6 +1,9 @@
 #include "rig.h"
 #include "interface.h"
 #include "animal.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static SkyPose nest(int perch, float t) {
     const Site *s = sites + perch;
@@ -219,6 +222,17 @@ void herdPanel(const Game *g) {
         bool autoHold = !g->opt.mode || w->missed >= 2;
         bool alert = ticks > 0 && ticks <= SWEEP_TICKS;
         Color col = w->pulse || w->brace || autoHold ? TEAL : alert ? RUST : GOLD;
+#if defined(__APPLE__)
+        if (TOUCH_UI) {
+            const char *message=w->pulse ? "You kept the loop!" :
+                                g->target==GILT_KID ? "Undo it before the next gust" :
+                                autoHold ? "Stay on the rope. Grip is steady." :
+                                !alert ? "Hold Guard to brace for the gust" :
+                                w->brace ? "Keep holding Guard!" : "Wings falling! Hold Guard!";
+            dfGustWarning(message,col,w->race,autoHold ? 0 : VEER_TICKS);
+            return;
+        }
+#endif
         int top = alert || w->pulse ? 313 : 54;
         rect(199, top, 428, 38, INK, 222);
         const char *msg = w->pulse                ? "You kept the loop!"

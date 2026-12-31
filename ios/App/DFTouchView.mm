@@ -445,7 +445,8 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
                 c.mapScale = _layout.atlasScale;
                 c.mapRight = _layout.atlasRight;
             } else if (!c.hit && (_layout.screen == DFPlay || _layout.analog)) {
-                c.action = slot==DFJoystick || p.x < CGRectGetMidX(self.bounds) ? Move : Look;
+                BOOL onRight=p.x>=CGRectGetMidX(self.bounds);
+                c.action = slot==DFJoystick || onRight==_plan.movementRight ? Move : Look;
                 if (slot==DFJoystick && _layout.screen==DFPlay) {
                     // Touching the rim moves immediately. A new contact
                     // elsewhere on the left still creates a floating stick.

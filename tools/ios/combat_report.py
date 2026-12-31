@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Verify the game actions behind the simulator's field control gestures."""
+import argparse
 import csv
 import math
 from pathlib import Path
-import sys
 
 
-def verify(path):
+def verify(path, right=False):
     with path.open(newline="") as f:
         rows = [{k: float(v) for k, v in row.items()}
                 for row in csv.DictReader(f) if all(row.values()) and row["page"] == "2"]
     aiming = [r for r in rows if r["draw_percent"] >= 0]
-    if not aiming:
+    if not aiming or bool(aiming[0].get('right_stick')) != right:
         return False
 
     def require(check, detail):
@@ -31,6 +31,16 @@ def verify(path):
     flight = [r for r in rows if r["charged_arrows"]]
     require(flight and flight[0]["frame"] > after["frame"], "charged shot after lift")
     require(max(r["charged_arrows"] for r in flight) == 1, "one charged arrow")
+    if right:
+        require(heading > 6 and all(r["right_stick"] for r in aiming), "right stick and left aim area")
+        fastest = max(r["speed"] for r in rows)
+        require(fastest > 3, "walk from right half")
+        final = rows[-1]
+        look = math.degrees(math.remainder(final["heading"]-after["heading"], 2*math.pi))
+        require(look > 6, "free camera drag on the left")
+        print(f"PASS right stick, {fastest:.2f} m/s walk, {seconds(ready):.2f} s full draw, "
+              f"aim {heading:+.1f}°, charged release and free look {look:+.1f}°")
+        return True
     require(any(r["quick_arrows"] for r in rows), "quick shot")
     require(any(r["staff_shots"] for r in rows), "staff shot")
     require(any(r["dodge"] for r in rows if r["frame"] > after["frame"]), "evade")
@@ -46,5 +56,9 @@ def verify(path):
 
 
 if __name__ == "__main__":
-    if not any(verify(p) for p in sorted(Path(sys.argv[1]).glob("trace-*.csv"))):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--right-stick", action="store_true")
+    args = parser.parse_args()
+    if not any(verify(p, args.right_stick) for p in sorted(args.directory.glob("trace-*.csv"))):
         raise SystemExit("No aimed shot found in simulator traces")

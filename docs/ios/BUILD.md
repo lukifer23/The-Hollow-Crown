@@ -90,7 +90,8 @@ an asymmetric safe area. Values are left, top, right and bottom in
 pixels at the specified drawable size. Set `REVIEW_SCALE` to the number of
 drawable pixels per point when checking touch sizes. It defaults to one.
 For example, `REVIEW_SCALE=3` with that inset and a 2034 × 1398 image
-reproduces the open Duo point layout. The `quilt`, `social` and `buttonline`
+reproduces the Duo cover layout. Set `REVIEW_RIGHT_STICK=1` to reserve
+the alternate grip. The `quilt`, `social` and `buttonline`
 pilots exercise story cards, questions and both design choices.
 
 ```sh

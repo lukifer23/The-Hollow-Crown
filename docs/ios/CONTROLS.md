@@ -15,6 +15,12 @@ up when pressed or when a move needs timing. Reduce Transparency keeps
 the controls at full visibility. In VoiceOver, use a control’s Actions
 menu to move it in four-point steps.
 
+Use the **two arrows** to switch sides. With the stick on the right,
+drag on the left to look. The action buttons, Gear and the view over
+your shoulder move with the grip. Most adjustments carry across. If a
+moved button would collide with the camera or another control, the
+layout stays where it is. Undo the move or reset before switching.
+
 **Undo** steps back through recent changes. **Reset** restores the default
 layout. **Done** applies your changes. **Cancel** discards them. Each display
 size and safe area keeps its own arrangement on this device. Finish edits
@@ -22,6 +28,9 @@ before rotating or folding. Starting another journey leaves these preferences
 in place.
 
 ## Travel
+
+The table describes the default left stick. Switching sides reverses
+the drag areas for movement and looking.
 
 | Gesture or control | Result |
 |---|---|

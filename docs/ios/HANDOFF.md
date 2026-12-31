@@ -20,7 +20,8 @@ real saves. Never copy a test directory over it.
   No game rules, unlock checks or save checks are bypassed.
 * Use Book for equipment, Map for the chart, and Pause for settings and quests.
 * Pause → Touch controls → Arrange controls changes the positions, sizes and
-  visibility of the live controls. Use Done to keep an arrangement for the
+  visibility of the live controls. The two-arrow button switches the
+  stick, camera drag area and action buttons. Use Done to keep an arrangement for the
   current display and safe area. Reset then Done restores the defaults.
   The space below the objective also carries combat warnings and new
   skill messages. Open Gear in both orientations and check the view while
@@ -33,8 +34,11 @@ across the keyboard and choose a learned tune from the list.
 
 ## Evidence and next work
 
-The physical Duo reconnected. The signed Release from the companion pass
-ran on the phone after the developer trust step. The app container was
+The signed companion build ran on the Duo after the trust step. The
+cover build with both grips was installed over it on December 31.
+All four banks matched the fresh backup after installation. The game
+has since run with the cover active at 1398 × 2034. This launch did
+not collect a device trace. The app container was
 empty before seeding Scout. Both slot-three banks matched the host files
 on readback. The traveler in slot one now has two banks as well. Keep all
 of them when updating the app. Do not reinstall by deleting the app.

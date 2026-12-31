@@ -580,6 +580,19 @@ camera in one corner. A bounded portion of the clear edge is available to
 the lower controls. Both landscape directions keep the camera corner
 clear. Other bounds or inset combinations use UIKit's safe rectangle.
 
+The two grip presets have their own button anchors and reserved prompt
+strip. A side change reflects edits about the new anchors and checks
+the result for collisions. A right stick beside a lower camera stays
+inside the safe margin. The menu groups trade sides while Prev stays
+left of Next. Previous profiles remain readable and default to a left
+stick. Free movement and free look use opposite halves of the glass.
+
+With combat on the left in third-person travel, the presentation eye
+crosses the traveler's back. It checks the arc and the line to the
+traveler for obstructions. The sight marks use that same eye. The
+canonical game camera, weapon aim and first-person view keep their
+original state.
+
 The adjustment page is a modal UIKit view over the paused game. Its
 controls and button faces come from the same definitions as live play.
 The full plan must pass validation after any move or size change, including
