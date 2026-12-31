@@ -47,6 +47,11 @@ controls, and new Warm Rock and Hop Hill panels. Use `wings` to check
 all five eggs, the three school sequences, the flyer picker and the
 four drawers. Watch the full fall after an incorrect label.
 
+For island lighting use the [sky checks](VALIDATION.md#island-skies).
+Check the steam rings in flight, Um before and after remembering and
+the stars before and after the last count. The cloud textures are
+released below High. The quest triggers remain in the campaign code.
+
 The lake check loads a separate earned save with eight stories and
 three weapons. Run `testMirrorLake` with the same simulator script as
 Cradle Hall. The glide from the pier, the bottom row, and the route

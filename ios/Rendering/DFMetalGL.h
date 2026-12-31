@@ -1,5 +1,6 @@
 #pragma once
 #include "DFInterior.h"
+#include "DFSky.h"
 // Host-facing entry points for the Metal implementation of the engine's fixed
 // GLES2 subset (DFMetalGL.mm). The renderer itself uses the gl* functions in
 // src/render/glapple.h; these functions manage the device, default surface and
@@ -29,6 +30,7 @@ void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
 int dfMetalPrepareSky(int quality);
 int dfMetalDrawSky(void);
+int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount);
 void dfMetalPrintCoverage(unsigned level);
 void dfMetalDrawCrossing(const void *corners,unsigned count);
 // Standard 16-byte positions and paint, followed on the GPU by signed
@@ -43,7 +45,7 @@ typedef struct {
     unsigned draws, triangles, uploadBytes, residentDraws, passes;
     unsigned shadowDraws, shadowTriangles, shadowSize, allocatedKiB;
     unsigned localLights, particles, shadowLevels, plants, plantDraws, precipitation;
-    unsigned skyDraws, skyTextures, impressions, scuffs, crossingTriangles, crossingFaces;
+    unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;
     unsigned figureRigs, figureTriangles, figureStoreKiB, figureUploadBytes;
     double gpuMs, displaySeconds, displayDelayMs;
     int presented, gpuFrame, displayFrame;

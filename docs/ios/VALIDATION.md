@@ -1277,3 +1277,29 @@ the wind dragon objective after saving and reloading in 36.980 s. Guard
 skills, changing sides and the layout editor also passed. Total time
 was 225.567 s for four tests. See the
 [cover captures](gallery/README.md#skating-travel-and-the-river).
+
+## Island skies
+
+Run each quality at the same cover size. Use the Python environment
+from the build guide for the final command.
+
+```sh
+for level in 0 1 2 3
+do
+    MTL_DEBUG_LAYER=1 REVIEW_SCALE=3 REVIEW_INSETS=279,0,0,60 \
+        REVIEW_WIDTH=2034 REVIEW_HEIGHT=1398 REVIEW_QUALITY="$level" \
+        REVIEW_MARKS=ringsOfSteam,starlessIsle,everythingThereIs,um,allOfIt \
+        REVIEW_DIR="build/sky-$level" tools/ios/replay.sh --capture hereicome
+done
+.venv-ios/bin/python tools/ios/skies.py build/sky-{0,1,2,3}
+```
+
+On December 31, each of the four runs saw 434 sky frames across ten
+areas and eight palettes. The check samples the clear left edge of
+the teapot flight. The previous gradient used 31 luminance values and
+jumped by up to 2 levels between adjacent rows on High. The updated
+shader produced 41, 41, 42 and 43 levels respectively with a maximum
+jump of 1. The sampled star field was empty at arrival. The High
+capture after the reveal had 2,792 bright pixels, the same count as
+the earlier capture. All four settings passed the gray and restored
+color checks for Um. [Pictures](gallery/README.md#island-skies).

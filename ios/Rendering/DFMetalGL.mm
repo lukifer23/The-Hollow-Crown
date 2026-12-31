@@ -1718,21 +1718,39 @@ static void packVertex(uint8_t *dst, int kind, uint32_t vertex) {
 
 // Fill only the remaining clear depth. The interface and story overlays
 // are drawn separately and never inherit the weather or sky projection.
-int dfMetalDrawSky(void) {
-    if (!lightingWorld || frameLight.detail.x < 2 || frameLight.ambience.w < .5f) return 0;
+static int skyPass(const DFLighting &light) {
     if (!enc) startEncoder(NO,NO,YES);
     if (!enc) return 0;
-    metrics.skyDraws++;
-    frameLight.sky.w = 1;
     [enc setRenderPipelineState:skyPipe];
     [enc setDepthStencilState:dsLequalNoW];
-    [enc setFragmentBytes:&frameLight length:sizeof frameLight atIndex:1];
-    [enc setFragmentTexture:ridges atIndex:0];
-    [enc setFragmentTexture:cloudbanks atIndex:1];
+    [enc setFragmentBytes:&light length:sizeof light atIndex:1];
+    // Lower settings do not sample either texture. Reuse an already
+    // resident binding to keep the shader interface valid on every GPU.
+    [enc setFragmentTexture:ridges ? ridges : ground atIndex:0];
+    [enc setFragmentTexture:cloudbanks ? cloudbanks : ground atIndex:1];
     [enc setFragmentSamplerState:materialSampler atIndex:0];
     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
     metrics.draws++;
     metrics.triangles++;
+    return 1;
+}
+
+int dfMetalDrawSky(void) {
+    if (!lightingWorld || frameLight.detail.x < 2 || frameLight.ambience.w < .5f) return 0;
+    frameLight.sky.w=1;
+    if (!skyPass(frameLight)) return 0;
+    metrics.skyDraws++;
+    return 1;
+}
+
+int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount) {
+    if (!lightingWorld) return 0;
+    // A local copy keeps the solar direction used by scene lighting
+    // untouched. Painted skies do not switch on the valley cloud shadows.
+    DFLighting palette=frameLight;
+    palette.sky={level,amount,0,float(kind)};
+    if (!skyPass(palette)) return 0;
+    metrics.islandSky=kind;
     return 1;
 }
 

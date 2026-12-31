@@ -29,7 +29,9 @@ Keep all code, validation and release notes on `ios/duo`.
    Cinder and first-person clearance. Four motion replays check guard,
    dodge, aim and release against the real attack clock. Keep checking
    enemy windups, companion movement and camera clearance.
-   The sky, rain, puddles and snow now follow the game clock.
+   The sky, rain, puddles and snow now follow the game clock. The ten
+   island backdrops have continuous shading with the star reveal and
+   story colors tested at every quality.
    Lighting and material coverage now includes every enclosed area in
    the 176 journeys. The interior check captures 122 distinct first
    playable views. Keep the cottage and inn weather projection, the

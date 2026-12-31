@@ -27,6 +27,14 @@ typedef struct {
 
 static int width, height, reviewed, snapped, quality = -1;
 static const char *directory, *selection;
+// Keep the story palette independent of quality and daytime weather.
+static const unsigned islandSkies[AREAS]={
+    [STARLESS]=DFStarlessSky, [HALFWAY]=DFStarlessSky, [DARK_BIT]=DFStarlessSky,
+    [DRIP_END]=DFSeaCeiling, [HIGH_TIDE]=DFUndersea, [DAWDLE]=DFPlaytimeSky,
+    [UM]=DFPaperSky, [BACK_CUPBOARD]=DFCupboardSky, [TOPSY]=DFDuskSky,
+    [TOPSIDE]=DFInvertedDusk
+};
+static bool sawIsland[AREAS];
 static FILE *report;
 static bool shots, audit, checkedPlaces, interiors, visitedRoom[AREAS];
 static size_t peakMetal;
@@ -2065,6 +2073,17 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     }
     DFMetalMetrics m = dfMetalMetrics();
     bool rich = appleDisplay.quality >= 2;
+    if (g->page==PLAY || g->page==POT_FLIGHT) {
+        int a=stats.renderArea;
+        if ((unsigned)a>=AREAS || m.islandSky!=islandSkies[a] ||
+            (m.islandSky && (m.skyDraws || m.skyTextures!=(rich?2:0)))) {
+            fprintf(stderr,"Sky mismatch at %s tick %d area %d sky %u\n",name,tick,a,m.islandSky);
+            return false;
+        }
+        if (m.islandSky) sawIsland[a]=true;
+    }
+    if (m.islandSky)
+        fprintf(report,"K\t%u\t%u\t%d\n",m.islandSky,m.skyTextures,appleDisplay.quality);
     if (m.impressions>DFPrintCapacity || m.scuffs>DFEffectCapacity || m.scuffs+m.precipitation>m.particles ||
         ((!rich || (g->page!=PLAY && g->page!=ANGLING)) && (m.impressions || m.scuffs))) {
         fprintf(stderr,"Unexpected ground effects at %s tick %d, cap %d, %u marks, %u particles\n",
@@ -2438,6 +2457,10 @@ static int journey(char **args) {
 // A green full sweep also means the pilots actually visited the screens
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
+    for (int a=0;a<AREAS;++a) if (islandSkies[a] && !sawIsland[a]) {
+        fprintf(stderr,"No playable sky at %s\n",places[a].name);
+        return false;
+    }
     for (int i=0;i<CASE_KINDS;++i) if (!compared[i] || !choseTheory[i]) return false;
     if (!fishRead || !guideRead || !redecorated || !leafRides || !giftPreview) return false;
     if (!flowed[0] || !flowed[1] || !skated || !sortedPost || !sizedCinder) return false;

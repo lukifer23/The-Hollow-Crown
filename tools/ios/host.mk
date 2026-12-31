@@ -20,7 +20,7 @@ build/ios-host/DFEffects.o: ios/Rendering/DFEffects.cpp ios/Rendering/DFLighting
 build/ios-host/DFMetalGL.o: ios/Rendering/DFMetalGL.mm ios/Rendering/DFLighting.h ios/Rendering/DFMetalGL.h ios/Rendering/DFCharts.h tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CXX) -std=c++17 -fno-objc-arc -Isrc/render $(IOS_FLAGS) $(OPT) -MMD -MP -c $< -o $@
-build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFLighting.h ios/Rendering/DFMaterials.h ios/Rendering/DFFigureData.h
+build/ios-host/default.metallib: ios/Rendering/Dawnforge.metal ios/Rendering/DFSky.h ios/Rendering/DFLighting.h ios/Rendering/DFMaterials.h ios/Rendering/DFFigureData.h
 	@mkdir -p $(@D)
 	xcrun --sdk macosx metal -c $< -o build/ios-host/Dawnforge.air
 	xcrun --sdk macosx metallib build/ios-host/Dawnforge.air -o $@

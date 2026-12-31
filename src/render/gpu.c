@@ -1229,12 +1229,17 @@ static void fourStars(const Game *g, float u, float v, float scale) {
 // Nothing at all, going a long way up, with a bit of purple round the edges.
 static void starlessSky(const Game *g) {
     float level = 240 - 500 * lensScale * tanf(pitch);
-    for (int k = 0; k < 60; k++) {
-        float u = clamp((level + 40 - 8 * k) / 420, 0, 1); // How far above the edge of things
-        int r = 24 + 54 * (1 - u) * (1 - u), gr = 19 + 42 * (1 - u) * (1 - u), b = 58 + 72 * (1 - u) * (1 - u);
-        rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+#if defined(__APPLE__)
+    if (!dfMetalPaintSky(DFStarlessSky,level,1))
+#endif
+    {
+        for (int k = 0; k < 60; k++) {
+            float u = clamp((level + 40 - 8 * k) / 420, 0, 1); // How far above the edge of things
+            int r = 24 + 54 * (1 - u) * (1 - u), gr = 19 + 42 * (1 - u) * (1 - u), b = 58 + 72 * (1 - u) * (1 - u);
+            rect(0, 8 * k, 640, 8, r << 16 | gr << 8 | b, 255);
+        }
+        flush(atlas, 1);
     }
-    flush(atlas, 1);
     if (g->p.skyful & COUNTED_TEN) { // Everybody
         const float out = 1 - g->skyful.rising / (float)RISING_TICKS;
         Enable(GL_BLEND);
@@ -1273,6 +1278,9 @@ static void starlessSky(const Game *g) {
 static void wetSky(int a) {
     float level = 240 - 500 * lensScale * tanf(pitch);
     bool under = a == HIGH_TIDE;
+#if defined(__APPLE__)
+    if (dfMetalPaintSky(under?DFUndersea:DFSeaCeiling,level,1)) return;
+#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
         int r = under ? 74 - 52 * u : 168 - 104 * u, gr = under ? 172 - 84 * u : 206 - 82 * u, b = under ? 194 - 62 * u : 214 - 54 * u;
@@ -1283,6 +1291,9 @@ static void wetSky(int a) {
 // Mid-morning, and it's been mid-morning for a very long time.
 static void playSky(void) {
     float level = 240 - 500 * lensScale * tanf(pitch);
+#if defined(__APPLE__)
+    if (dfMetalPaintSky(DFPlaytimeSky,level,1)) return;
+#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 60 - 8 * k) / 440, 0, 1);
         int r = 232 - 118 * u, gr = 238 - 54 * u, b = 246 - 6 * u;
@@ -1293,6 +1304,9 @@ static void playSky(void) {
 // A clean sheet of paper. The blue comes back with everything else
 static void umSky(float c) {
     float level = 240 - 500 * lensScale * tanf(pitch);
+#if defined(__APPLE__)
+    if (dfMetalPaintSky(DFPaperSky,level,c)) return;
+#endif
     for (int k = 0; k < 60; k++) {
         float u = clamp((level + 50 - 8 * k) / 430, 0, 1), was = 224 - 26 * u;
         int r = was + c * (252 - 124 * u - was), gr = was + c * (226 - 30 * u - was), b = was + 3 + c * (222 + 26 * u - was - 3);
@@ -1301,6 +1315,9 @@ static void umSky(float c) {
     flush(atlas, 1);
 }
 static void cupboardDark(void) {
+#if defined(__APPLE__)
+    if (dfMetalPaintSky(DFCupboardSky,0,1)) return;
+#endif
     for (int k = 0; k < 60; k++) {
         float u = k / 59.f;
         rect(0, 8 * k, 640, 8, (int)(26 + 22 * u) << 16 | (int)(18 + 15 * u) << 8 | (int)(24 + 14 * u), 255);
@@ -1311,12 +1328,17 @@ static void cupboardDark(void) {
 static void topsySky(bool over) {
     static const unsigned char tone[4][3] = {{255, 186, 122}, {226, 116, 122}, {110, 77, 128}, {44, 37, 82}};
     float level = 240 - 500 * lensScale * tanf(pitch);
-    for (int k = 0; k < 60; k++) {
-        float u = clamp((over ? 8 * k - level + 210 : level + 40 - 8 * k) / 420, 0, 1) * 3;
-        int i = u < 1 ? 0 : u < 2 ? 1 : 2;
-        const unsigned char *lo = tone[i], *hi = tone[i + 1];
-        u -= i;
-        rect(0, 8 * k, 640, 8, (int)(lo[0] + (hi[0] - lo[0]) * u) << 16 | (int)(lo[1] + (hi[1] - lo[1]) * u) << 8 | (int)(lo[2] + (hi[2] - lo[2]) * u), 255);
+#if defined(__APPLE__)
+    if (!dfMetalPaintSky(over?DFInvertedDusk:DFDuskSky,level,1))
+#endif
+    {
+        for (int k = 0; k < 60; k++) {
+            float u = clamp((over ? 8 * k - level + 210 : level + 40 - 8 * k) / 420, 0, 1) * 3;
+            int i = u < 1 ? 0 : u < 2 ? 1 : 2;
+            const unsigned char *lo = tone[i], *hi = tone[i + 1];
+            u -= i;
+            rect(0, 8 * k, 640, 8, (int)(lo[0] + (hi[0] - lo[0]) * u) << 16 | (int)(lo[1] + (hi[1] - lo[1]) * u) << 8 | (int)(lo[2] + (hi[2] - lo[2]) * u), 255);
+        }
     }
     for (int i = 0; i < 46; i++) { // They don't move much. They're a long way down
         float a = remainderf(i * 2.39996f - yaw, 2 * PI), high = .16f + .62f * fmodf(i * .618f, 1);

@@ -452,3 +452,18 @@ limit. With the earlier nest and per-frame lining the same view took
 0.962 ms median and 1.012 ms p95. Submission for the new mesh took
 0.193 ms median. Keep `DF_REPORT_ROOMS=1` on a replay to see build,
 upload and byte counts when the cache loads a room.
+
+## Island sky rendering
+
+A single far-plane triangle replaces 120 triangles from 60 horizontal
+strips on the ten island backgrounds. The star and puzzle layers still
+draw independently. On High the matched flight frame submitted 119
+fewer triangles and about 7 KiB less vertex data. The lower two tiers
+use the same gradient without either panorama texture.
+
+December 31 Metal host, 2034 × 1398 output. Across 33 checkpoints of
+`hereicome`, the median whole-frame GPU times for Low, Balanced, High
+and Ultra were 0.181, 0.463, 0.936 and 1.204 ms. Each view had eight
+measured frames, ten for High. The figures cover the complete scenes
+in that sample. They do not measure phone presentation or battery use.
+See [sky checks](VALIDATION.md#island-skies).

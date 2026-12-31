@@ -501,3 +501,13 @@ setting. The last two pictures use a compact Metal replay.
 | ![A hint points up the lake](sim-cover-first-glide.jpg) | ![Three suns collected](sim-cover-three-suns.jpg) |
 | ![Guard and Starweave](sim-cover-guard-starweave.jpg) | ![Stick on the right, icons enlarged](sim-cover-right-stick-travel.jpg) |
 | ![West cistern before the first turn](metal-cistern.jpg) | ![All six pigeonholes](metal-sorting.jpg) |
+
+## Island skies
+
+The same `hereicome` journey on the Metal host at 2034 × 1398, High.
+The stars in the second view appear only after the story reveal.
+
+| Teapot flight | The returned stars |
+|---|---|
+| ![Steam rings above Halfway Rock](metal-steam-sky.jpg) | ![Stars around the kettle](metal-isle-stars.jpg) |
+| ![Topsy at sunset](metal-traveler-sunset.jpg) | ![Diving at High Tide](metal-undersea.jpg) |

@@ -1,6 +1,7 @@
 #include <metal_stdlib>
 using namespace metal;
 #include "DFLighting.h"
+#include "DFSky.h"
 #include "DFMaterials.h"
 #include "DFFigureData.h"
 struct U {
@@ -445,6 +446,73 @@ vertex SkyOut skyV(uint id [[vertex_id]]) {
     return {float4(v*2.-1.,1.,1.),float2(v.x,1.-v.y)};
 }
 
+// Story palettes use the original 480-unit horizon so the silhouettes,
+// steam rings, constellations and explicitly placed stars stay registered.
+// The field is evaluated per pixel. Wind and cloud relief follow the view
+// ray, keeping the atmosphere steady on camera turns.
+static inline half4 islandSky(SkyOut in, float3 ray, constant DFLighting &s,
+                              texture2d<half> clouds, sampler tile) {
+    uint kind=uint(s.sky.w);
+    float level=s.sky.x;
+    float y=(1.-in.coord.y)*480.;
+    float along=saturate((level+60.-y)/440.);
+    float restored=saturate(s.sky.y);
+    float3 paint;
+    if (kind==DFStarlessSky) {
+        float fade=1.-saturate((level+40.-y)/420.);
+        paint=float3(24,19,58)+float3(54,42,72)*fade*fade;
+    } else if (kind==DFSeaCeiling) {
+        paint=float3(168,206,214)-float3(104,82,54)*along;
+    } else if (kind==DFUndersea) {
+        paint=float3(74,172,194)-float3(52,84,62)*along;
+    } else if (kind==DFPlaytimeSky) {
+        paint=float3(232,238,246)-float3(118,54,6)*along;
+    } else if (kind==DFPaperSky) {
+        float h=saturate((level+50.-y)/430.);
+        float wash=224.-26.*h;
+        paint=mix(float3(wash,wash,wash+3.),float3(252,226,222)+float3(-124,-30,26)*h,restored);
+    } else if (kind==DFCupboardSky) {
+        paint=float3(26,18,24)+float3(22,15,14)*saturate(y/480.);
+    } else {
+        float high=kind==DFInvertedDusk ? y-level+210. : level+40.-y;
+        along=saturate(high/420.);
+        float h=3.*along;
+        // The inverted sky sees the same colour stops below the player.
+        paint=mix(float3(255,186,122),float3(226,116,122),saturate(h));
+        paint=mix(paint,float3(110,77,128),saturate(h-1.));
+        paint=mix(paint,float3(44,37,82),saturate(h-2.));
+    }
+    if (s.detail.x>=2. && kind!=DFCupboardSky) {
+        float2 wind=s.eye.w*float2(.0029,.00115);
+        float2 sheet=ray.xz/(.56+abs(ray.y));
+        float2 p=sheet*float2(.42,.33)-wind;
+        float2 a=float2(clouds.sample(tile,p).rg);
+        float2 b=float2(clouds.sample(tile,p*float2(1.73,2.61)+wind*1.7).rg);
+        float haze=.68*a.r+.2*b.g+.12*a.g;
+        if (kind==DFStarlessSky) {
+            // No point lights or artificial stars before the story reveal.
+            float dust=smoothstep(.41,.73,haze)*(.35+.65*b.r);
+            paint+=float3(14,6,23)*(dust-.21)+float3(1,3,6)*(a.g-.5);
+        } else if (kind==DFUndersea) {
+            float shafts=smoothstep(.35,.69,a.g*.6+b.r*.4);
+            paint+=float3(12,28,24)*(shafts-.36)*(.24+.76*along);
+        } else {
+            float sunward=saturate(.5+.5*dot(ray,float3(.75,.19,-.63)));
+            float cloud=smoothstep(.49,.69,haze)*(.65+.35*b.r);
+            float rim=smoothstep(.445,.53,haze)*(1.-smoothstep(.53,.668,haze));
+            bool evening=kind==DFDuskSky || kind==DFInvertedDusk;
+            float3 tint=evening ? mix(float3(216,126,137),float3(90,67,126),along) :
+                        kind==DFSeaCeiling ? float3(191,222,225) : float3(255,249,238);
+            float fade=kind==DFPaperSky ? restored : 1.;
+            paint=mix(paint,tint,cloud*(.12+.35*along)*fade);
+            paint+=(evening ? float3(28,13,9):float3(23,21,17))*rim*sunward*fade;
+        }
+    }
+    // Static sub-LSB dithering survives 8-bit conversion without shimmer.
+    float dither=fract(52.982*fract(dot(in.position.xy,float2(.06711056,.00583715))))-.5;
+    return half4(half3(saturate((paint+dither)/255.)),1);
+}
+
 // The panorama wraps around the world. Only its silhouette and folded
 // relief are baked. Day, cloud fronts, mist and snowfall drive the colour.
 // Pass analytic gradients across the azimuth seam to avoid a blurred line.
@@ -452,6 +520,7 @@ fragment half4 skyF(SkyOut in [[stage_in]], constant DFLighting &s [[buffer(1)]]
                     texture2d<half> ridges [[texture(0)]],
                     texture2d<half> clouds [[texture(1)]], sampler tile [[sampler(0)]]) {
     float3 ray = normalize(viewRay(in.coord,s));
+    if (s.sky.w>=2.) return islandSky(in,ray,s,clouds,tile);
     float3 sun = s.sky.xyz;
     float day = s.ambience.x, storm = s.ambience.y, clear = 1.-storm;
     float twilight = 4.*day*(1.-day);
