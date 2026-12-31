@@ -166,7 +166,8 @@ static void rooftop(const Face *f, float from, float to, int pots, int first) {
         const int n = (int)(half * 2 / .34f);
         for (int i = 0; i < n; i++) {
             const float u = from + (i + .5f) * half * 2 / n, w = half / n - .012f;
-            V a = upon(f, u - w, y, out), b = upon(f, u + w, y, out), c = upon(f, u + w, y + .17f, out - .17f), d = upon(f, u - w, y + .17f, out - .17f);
+            // Each row's lower edge sits proud of the one it covers.
+            V a = upon(f, u - w, y + .018f, out + .018f), b = upon(f, u + w, y + .018f, out + .018f), c = upon(f, u + w, y + .17f, out - .17f), d = upon(f, u - w, y + .17f, out - .17f);
             quad(a, b, c, d, shade(0x6a6f98, .84f + .07f * ((i * 3 + row * 2) % 5)));
             slab(f, u, y - .02f, out - .06f, w, .03f, .06f, 0x4a4660);
         }

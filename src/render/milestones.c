@@ -86,15 +86,17 @@ static void woodpile(int k, bool night, bool done) {
         crate4(-.95f, .72f + .1f * i, .33f, .22f - .04f * i, .025f, .006f, CLOTH_CREAM);
 }
 static void cloth(float u, float top, float half, float drop, float t, int seed, Color c) {
-    V last[2];
+    V last[2], back[2];
     for (int j = 0; j <= 3; j++) {
         float swing = .055f * j * sinf(t * 1.7f + seed * 1.3f - .7f * j) + .05f * j;
         V a = o(u - half, top - drop * j / 3, swing), b = o(u + half, top - drop * j / 3, swing);
+        V p = o(u - half, top - drop * j / 3, swing - .014f), q = o(u + half, top - drop * j / 3, swing - .014f);
         if (j) {
             quad(last[0], last[1], b, a, shade(c, 1.05f - .06f * j));
-            quad(last[1], last[0], a, b, shade(c, .8f));
+            // The far side hangs a finger behind, or the two of them shimmer.
+            quad(back[1], back[0], p, q, shade(c, .8f));
         }
-        last[0] = a, last[1] = b;
+        last[0] = a, last[1] = b, back[0] = p, back[1] = q;
     }
 }
 static void washing(int k, bool night, float t) {
