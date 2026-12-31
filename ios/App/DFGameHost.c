@@ -85,8 +85,7 @@ DFTouchLayout dfHostLayout(void) {
                     (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || g.page == SKATING || fishing ||
                     (g.page == ROOT_RUN && (g.leaf.state == CARVING || g.leaf.state == MAP_OF_MARCH)) ||
                     g.page == SKY_LIFT || g.page == HILL_GLIDE || g.page == POT_FLIGHT ||
-                    (g.page == ROUND_PAGE && (!g.winds.night.stage || g.winds.night.stage == NIGHT_FLY ||
-                                              g.winds.night.stage == NIGHT_FIGHT)) ||
+                    dfSteeringFlight(&g) ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
     layout.lesson = !g.pen.open && g.page==MOVES;

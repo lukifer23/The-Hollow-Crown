@@ -26,6 +26,13 @@ void dfInputKey(unsigned bit);
 void dfInputAddLook(float turn, float tilt);
 void dfInputSetControllerActive(int active);
 void dfInputSetAutoRepeat(int enabled);
+// The same page also contains planning, lamp and letter menus. Steer
+// only during flight. An explicit destination button still works then.
+static inline bool dfSteeringFlight(const Game *g) {
+    const NightRun *n=&g->winds.night;
+    return g->page==ROUND_PAGE && !n->help &&
+           (n->stage==NIGHT_OFF || n->stage==NIGHT_FLY || n->stage==NIGHT_FIGHT);
+}
 
 // Each simulation tick consumes one bounded portion of camera motion.
 // Latched hits are consumed only once, even during catch-up.

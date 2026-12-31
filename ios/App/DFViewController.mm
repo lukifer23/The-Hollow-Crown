@@ -54,8 +54,17 @@
     NSString *base = dirs.firstObject;
     NSString *dir = [base stringByAppendingPathComponent:@"Dawnforge/HollowCrown"];
 #if TARGET_OS_SIMULATOR
-    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"])
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"]) {
         dir = [base stringByAppendingPathComponent:@"Dawnforge/UI-Tests"];
+        // Keep autosaves across a cold relaunch, never across unrelated journeys.
+        NSString *test = NSProcessInfo.processInfo.environment[@"DF_UI_CASE"];
+        if (test.length) {
+            if (![test hasPrefix:@"test"] || [test rangeOfCharacterFromSet:
+                NSCharacterSet.alphanumericCharacterSet.invertedSet].location != NSNotFound)
+                return nil;
+            dir = [dir stringByAppendingPathComponent:test];
+        }
+    }
 #endif
     NSFileManager *fm = [NSFileManager defaultManager];
     NSError *err = nil;

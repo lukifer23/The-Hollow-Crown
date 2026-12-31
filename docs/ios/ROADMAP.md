@@ -48,7 +48,9 @@ Keep all code, validation and release notes on `ios/duo`.
    navigation actions. All 26 quilt patches and their two story sides
    have direct controls. The night roads, reflected lamp puzzle, nine
    companion tricks and eight instrument lessons have larger targets
-   and end-to-end input checks. Continue with personal ledgers,
+   and end-to-end input checks. Dragon flights now separate steering from
+   destination changes. The night mail test flies all six relays with
+   guard duty and checks every reply. Continue with personal ledgers,
    workstations and smaller activities.
    Repeat sustained playback after the graphics changes. Verify the new
    frame release and temporary limits under memory pressure on the Duo.

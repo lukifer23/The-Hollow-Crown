@@ -16,8 +16,10 @@
     // the game's landscape scene has rotated. Align real swipe events.
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
-    self.game.launchArguments = @[@"--df-ui-test", @"--df-scout"];
-    self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1"};
+    self.game.launchArguments = self.invocation.selector==@selector(testNightPost)
+        ? @[@"--df-ui-test"] : @[@"--df-ui-test", @"--df-scout"];
+    self.game.launchEnvironment = @{@"DF_AUDIO_SILENT":@"1", @"DF_PROFILE":@"1",
+                                    @"DF_UI_CASE":NSStringFromSelector(self.invocation.selector)};
     [self.game launch];
 }
 - (void)tearDown {
@@ -99,6 +101,53 @@
 }
 - (void)verifyPanel {
     [self verifyPanelWithChoices:0];
+}
+- (void)testNightPost {
+    [self tap:@"Continue"];
+    [self tap:@"Take the night run"];
+    [self button:@"Next dragon"];
+    [self verifyPanel];
+    [self tap:@"Next dragon"];
+    [self tap:@"Previous dragon"];
+    [self tap:@"Guard duty off"];
+    [self tap:@"Guard duty on"];
+    [self tap:@"Relay"];
+    [self button:@"Fly"];
+    [self capture:@"Dragon mail"];
+    [self tap:@"Set out"];
+    [self tap:@"Help"];
+    [self tap:@"Carry on"];
+    [self button:@"Turn lamp 1, Level"];
+    [self verifyPanel];
+    [self tap:@"Turn lamp 1, Level"];
+    [self tap:@"Turn up"];
+    [self button:@"Turn lamp 1, Low"];
+    [self tap:@"Select lamp 2, Level"];
+    [self capture:@"Linked lamps"];
+    [self tap:@"Turn lamp 2, Level"];
+    [self button:@"Low"];
+    [self capture:@"Three lights"];
+    [self tap:@"Low"];
+    [self tap:@"High"];
+    [self tap:@"Level"];
+    [self tap:@"Turn over"];
+    [self tap:@"Read again"];
+    [self tap:@"Turn over"];
+    [self tap:@"Next stop"];
+    [self tap:@"Replies"];
+    [self tap:@"Turn over"];
+    [self capture:@"First delivery"];
+    [self tap:@"Back"];
+    [self tap:@"Leave"];
+    [self button:@"Take the night run"];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self tap:@"Take the night run"];
+    [self tap:@"Replies"];
+    [self button:@"Next reply"];
+    [self tap:@"Back"];
+    [self tap:@"Leave"];
 }
 - (void)testCombatGuideAndSupplies {
     [self tap:@"Continue"];

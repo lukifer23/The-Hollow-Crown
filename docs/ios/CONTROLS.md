@@ -231,3 +231,30 @@ wagon run. Tap the goods, the number you need and your payment source.
 Review shows the total including delivery and the balance after payment.
 Go back to edit or tap the price to pay. Music box still opens the
 parade when you've earned it.
+
+## Flying and night deliveries
+
+Steer on the same side you chose for walking. The stick appears under
+your finger as you steer. Hold Boost or Swift and drag to turn with one
+thumb. The other thumb can still hold Rise or Dive. On the weather
+round, the arrows beside the destination change course and leave a
+race. Steering alone stays in the race. Guide heads for the selected
+spot. Land returns immediately. Hold Home to see the return timer.
+
+In the Sorting Office, tap Take the night run. Change dragons with
+the arrows, pick Fly or Relay and turn guard duty on or off. Set out
+starts the leg. Pull back to hover in flight. Keep your wings in the
+circle and adjust for wind.
+
+In Relay, tap a lamp to select it. The gold bars show which lamps turn
+together. Tap that lamp again or use Turn up to change its position.
+When the three lamps are lit, read their numbers from left to right
+and tap the matching heights. On guard duty, tap Guard as the line
+reaches the teal block and Strike when the spring opens.
+
+Tap Turn over for the other side of a letter. Read again returns to
+the front. Replies on the planning screen opens delivered mail. Sign
+commits the selected sentence in the riders' log.
+
+On the Grumbling Peak, count the beats between the flash and the thunder.
+Tap a number to select it. Say it submits the answer.

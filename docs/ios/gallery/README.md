@@ -376,3 +376,14 @@ to keep the traveler clear of the combat buttons.
 | Open Gear | After releasing the arrow |
 |---|---|
 | [![Gear on the right](sim-duo-right-stick-equipment.jpg)](sim-duo-right-stick-equipment.jpg) | [![Bow on the left](sim-duo-right-stick-bow.jpg)](sim-duo-right-stick-bow.jpg) |
+
+## The high road
+
+The first three images are from the same delivery on the Duo simulator.
+The race and Snaplock passes use the Mac Metal renderer at cover resolution.
+
+| Choosing a dragon | Aiming the lamps |
+|---|---|
+| [![Dragon and route controls](sim-duo-dragon-mail.jpg)](sim-duo-dragon-mail.jpg) | [![Selected lamp and gold links](sim-duo-linked-lamps.jpg)](sim-duo-linked-lamps.jpg) |
+| [![The other side of the first reply](sim-duo-first-delivery.jpg)](sim-duo-first-delivery.jpg) | [![The shuttle race](metal-weather-race.jpg)](metal-weather-race.jpg) |
+| [![Guarding a lamp from Snaplock](metal-flight-guard.jpg)](metal-flight-guard.jpg) | |

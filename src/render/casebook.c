@@ -96,9 +96,9 @@ static void fencing(const Game *g) {
         panel(33, 66, 574, 316);
         label(58, 90, 1, GOLD, "%s", f->pause ? "Rest on the bank" : run ? "Catch the painter" : "Padded swords");
         paragraph(run ?
-            (TOUCH_UI ? "Drag on the left to follow Dace. Let go for the middle. Tap Catch when she plants her heel. Catch up nine times." :
+            (TOUCH_UI ? "Drag to follow Dace. Let go for the middle. Tap Catch when she plants her heel. Catch up nine times." :
             "Chase Dace along the painted boards. Hold left or right to follow. Let go for the middle. Tap A when she plants her heel. Catch up nine times.") :
-            TOUCH_UI ? "Drag on the left. Let go for the middle. Tap Guard as Dace strikes. Then step across and tap Strike. Watch for a second blow." :
+            TOUCH_UI ? "Drag to move. Let go for the middle. Tap Guard as Dace strikes. Then step across and tap Strike. Watch for a second blow." :
             "Hold the marked side or let go for the middle. Tap Y as Dace strikes. Then step across and press X to answer. Watch for a feint and a second blow.",
             58, 149, 524, CREAM);
         label(58, 306, 0, TEAL, "Three misses end the lesson. Nobody gets hurt.");

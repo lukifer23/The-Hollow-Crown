@@ -280,7 +280,7 @@ void leafPanel(const Game *g) {
                 bool now = high && pipT(next) * length - r->tick < 34;
                 rect(126, 422, 388, 40, INK, 218);
                 label(-320, 430, 0, now ? TEAL : CREAM, "%s",
-                      !high ? (TOUCH_UI ? "Drag on the left to steer" : "Steer with the stick or Left / Right")
+                      !high ? (TOUCH_UI ? (TOUCH_MOVE_RIGHT ? "Drag on the right to steer" : "Drag on the left to steer") : "Steer with the stick or Left / Right")
                       : now ? (TOUCH_UI ? "Jump now!" : "Y    Jump now!")
                             : "Blue spark ahead    /    Get ready");
             }

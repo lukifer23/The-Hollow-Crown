@@ -1008,3 +1008,34 @@ automatic 80-tick reveal. The game ignores commands during this interval.
   returns while pausing or paused exceeded that, peaking at 42.82 ms.
   This exercise covers background release and resume. Neither a physical
   iOS memory warning nor GPU allocation failure was forced.
+
+## Flight and night mail
+
+* The initial steering probe reproduced a destination change from 0 to 1
+  and race cancellation on the first full stick input. Repeating the test
+  after separating steering from navigation kept the race active until a
+  deliberate arrow tap. Next and previous then changed and restored the
+  selected destination. Checked both on the normal side and with the
+  movement stick on the right.
+* The three routes `nightpost`, `crosswinds` and `kite` checked the
+  cover at 2034 × 1398 and scale 3. The 433 weather and mail screens
+  contained 3,273 actions including 1,137 hold and release probes. All
+  met 44 points. The thunder puzzle checked 75 regions over 12 screens.
+  Seven automatic perch animations had no buttons. The help pilot used
+  Back, equivalent to tapping Carry on.
+* Starting at the first night map, the Metal runner changed dragons,
+  switched routes, solved 18 lamp positions, repeated six signals,
+  and used touch input to defend every delivery. It turned each reply
+  over twice and read it again. Three flames remained after each escort.
+  The thunder challenge allowed choosing all six answers before a
+  separate confirmation.
+* The first Release Duo simulator run delivered a reply through UIKit
+  and reloaded it after quitting (60.709 s). Xcode moved the container
+  between installs. Reacquired the data path, checked both traces,
+  then corrected the script to use the refreshed path for collection.
+* Running Switch sides immediately before Weapons uncovered a shared
+  autosave. Scout crossed the cottage door and the next test loaded
+  outdoors. Gave each journey an independent pair of banks and control
+  settings. The Release Duo simulator passed night mail, Switch sides
+  and field weapons in sequence in 191.569 s. Both archery checks and
+  all five audio traces passed, including the two cold launches.

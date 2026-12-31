@@ -1,6 +1,9 @@
 #include "animal.h"
 #include "dungeon.h"
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 #include "rig.h"
 #include <stdlib.h>
 #include "joinery.h"
@@ -509,9 +512,13 @@ void peakPanel(const Game *g) {
     const PeakTrip *k = &w->peak;
     const Save *p = &g->p;
     const WindSpot q = goalSpot(g);
-    panel(16, 12, 330, 46);
-    label(30, 22, 0, w->steer ? TEAL : GOLD, "<  %s  >", names[k->goal]);
-    label(-312, 22, 0, CREAM, "%dm", (int)dist(dist(q.x - w->x, q.z - w->z), q.y - w->y));
+    int metres=(int)dist(dist(q.x - w->x, q.z - w->z), q.y - w->y);
+    if (TOUCH_UI) touchFlight(g,names[k->goal],metres);
+    else {
+        panel(16, 12, 330, 46);
+        label(30, 22, 0, w->steer ? TEAL : GOLD, "<  %s  >", names[k->goal]);
+        label(-312, 22, 0, CREAM, "%dm", metres);
+    }
     panel(436, 12, 188, 46);
     for (int i = 0; i < PATIENCE; i++) // How much more of this your dragon can take
         icon(450 + 33 * i, 21, 28, I_PAW, i < k->pips ? k->ouch && i == k->pips - 1 ? CREAM : GOLD : 0x4a5274);
@@ -538,8 +545,9 @@ void peakPanel(const Game *g) {
         if (k->aim[i].ticks && (incoming < 0 || k->aim[i].ticks < k->aim[incoming].ticks))
             incoming = i;
     if (k->riled && !(p->peak & BOOM_CALM)) {
-        panel(16, 65, 306, 38);
-        label(28, 75, 0, CREAM, "Rest %ds to listen again", (k->riled+59)/60);
+        int top=TOUCH_UI ? 76 : 65;
+        panel(16, top, 306, 38);
+        label(28, top+10, 0, CREAM, "Rest %ds to listen again", (k->riled+59)/60);
     }
     if (w->gust && !w->near) {
         const float side = w->drift*cosf(w->yaw+w->orbit);
@@ -563,7 +571,6 @@ void peakPanel(const Game *g) {
                       : p->peak & BOOM_CALM             ? "You can see all the way to Hearthvale"
                                                         : TOUCH_UI ? "Breathe or loop. Get close and hold steady." :
                                                           "A: breathe   X: loop   Or go close, and hold steady";
-    if (TOUCH_UI) touchFlight(g);
     panel(16, 426, 608, 42);
     label(-320, 438, 0, w->near || k->ouch || w->home > 6 || (boomUp && k->act != BOOM_REST) ? GOLD : CREAM, "%s", say);
     if (w->hold) {
@@ -580,6 +587,9 @@ void countPanel(const Game *g) {
     panel(520, 12, 104, 46);
     for (int i = 0; i < COUNTS; i++)
         icon(532 + 28 * i, 22, 26, I_SPARK, i < k->go || (i == k->go && k->right) ? GOLD : 0x4a5274);
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfThunder(k,asking,thunder); return; }
+#endif
     if (asking) {
         panel(130, 340, 380, 76);
         for (int i = 1; i <= COUNT_MOST; i++) {

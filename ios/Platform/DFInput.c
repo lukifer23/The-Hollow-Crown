@@ -226,7 +226,8 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
         if (g->page == MAP && g->desk.mode == MOVE_CURSOR) {
             waitForCenter = 1;
             navDirection = 0;
-        } else if (g->page != PLAY && g->page != ANGLING && g->page != PAD_CHECK) {
+        } else if (g->page != PLAY && g->page != ANGLING && g->page != PAD_CHECK &&
+                   !dfSteeringFlight(g)) {
             c.hit |= navigate(g, l);
         } else {
             // Leaving menus: the next menu entry starts fresh, not mid-repeat.

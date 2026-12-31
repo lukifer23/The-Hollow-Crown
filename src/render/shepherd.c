@@ -260,7 +260,8 @@ void herdPanel(const Game *g) {
         if (TOUCH_UI) {
             if (w->tick < 100) {
                 rect(146,365,348,38,INK,192);
-                label(-320,373,0,TEAL,"Drag on the right to look around");
+                label(-320,373,0,TEAL,"%s",TOUCH_MOVE_RIGHT ? "Drag on the left to look around" :
+                                                      "Drag on the right to look around");
             }
             label(-320,432,0,CREAM,"Up   Center     B   Land");
         } else if (w->tick < 90 || w->glance || w->tilt) {

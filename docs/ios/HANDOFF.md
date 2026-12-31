@@ -32,6 +32,11 @@ choir the lamp, tide and angle have their own paired buttons. At home,
 tap the pet's trick and all three signs. At the bandstand try a swipe
 across the keyboard and choose a learned tune from the list.
 
+For flight, steer hard on the movement side during a race. The destination
+must remain selected. Tap a destination arrow to change it. In the Sorting
+Office, test lamp selection and replies in either orientation. The
+simulator uses a separate campaign save for this trip.
+
 ## Evidence and next work
 
 The signed companion build ran on the Duo after the trust step. The

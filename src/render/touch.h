@@ -10,7 +10,7 @@ enum TouchTarget {
     TOUCH_MEMORY, TOUCH_STAMP, TOUCH_RING, TOUCH_TRACE,
     TOUCH_LAMP, TOUCH_BLINK, TOUCH_EYE, TOUCH_DIAL, TOUCH_GLASS, TOUCH_LATCH, TOUCH_GARDEN, TOUCH_COTTAGE,
     TOUCH_PLACE_FILTER, TOUCH_INGREDIENT, TOUCH_PLAYBACK, TOUCH_REPAIR, TOUCH_DELIVERY, TOUCH_QUANTITY,
-    TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE
+    TOUCH_FAR_LIST, TOUCH_SITE_LIST, TOUCH_PATCH, TOUCH_ADJUST, TOUCH_TUNE, TOUCH_BEATS
 };
 #if defined(__APPLE__)
 enum { REEL_FLOAT = 1, REEL_BAND = 2 };
@@ -139,7 +139,7 @@ static inline int touchNearbyRows(void) {
 void touchDuel(const Game *g, const char *hint, int recovery, int total, int frost, int glow, int vine);
 void touchMapCell(int x,int y,enum TouchTarget target,int row);
 void touchLocation(int x, int y, enum TouchTarget target);
-void touchFlight(const Game *g);
+void touchFlight(const Game *g,const char *name,int metres);
 void touchBeginActions(void);
 void touchStartPrompt(int baseline);
 void touchFinishActions(void);
@@ -175,9 +175,11 @@ static inline void touchHoldButton(int x, int y, int w, int h, const char *name,
 bool touchLabel(int x, int y, int size, Color color, char *line);
 void touchWording(const char *source, char *out, size_t capacity);
 #define TOUCH_UI (appleDisplay.touch)
+#define TOUCH_MOVE_RIGHT (appleDisplay.overlay.movementRight)
 #define WORLD_WIDE appleDisplay.wide
 #else
 #define TOUCH_UI false
+#define TOUCH_MOVE_RIGHT false
 #define WORLD_WIDE 1.f
 #define touchAimPoint(...) ((void)0)
 #define touchCell(...) ((void)0)

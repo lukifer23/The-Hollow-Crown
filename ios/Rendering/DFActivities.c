@@ -9,7 +9,7 @@ static void card(int x,int y,int w,int h) {
     touchBox(x+1,y+1,w-2,h-2,16,0x0f1a2d,241);
 }
 
-static void directionArrow(int x,int y,int dx,int dy,Color tone) {
+void directionArrow(int x,int y,int dx,int dy,Color tone) {
     Point p[7];
     const int shape[][2]={{17,0},{0,-16},{-4,-12},{5,-3},{-15,-3},{-15,3},{5,3}};
     for (int i=0;i<7;++i)

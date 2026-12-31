@@ -7,7 +7,7 @@ static NSString *displayKey(DFControlSpace s) {
     NSString *domain=@"Touch";
 #if TARGET_OS_SIMULATOR
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"])
-        domain=@"UITestTouch";
+        domain=[@"UITestTouch" stringByAppendingString:NSProcessInfo.processInfo.environment[@"DF_UI_CASE"] ?: @""];
 #endif
     return [NSString stringWithFormat:@"%@.2.%.0fx%.0f.%.0f.%.0f.%.0f.%.0f",
             domain,s.hud.screenWidth,s.hud.screenHeight,s.left,s.top,s.width,s.height];

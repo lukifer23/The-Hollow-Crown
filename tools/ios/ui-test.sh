@@ -26,14 +26,26 @@ container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
 [[ -d "$container" && "$container" == */CoreSimulator/Devices/* ]] || exit 2
 dir="$container/Library/Application Support/Dawnforge/UI-Tests"
 mkdir -p "$(dirname "$dir")"
-"$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/traveler
+"$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/traveler build/ios-host/visit
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-journey.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 build/adventure "$testdir" homestead
 build/ios-host/traveler "$testdir" "$testdir/scout"
+# Give each method independent copies. Changing location can autosave the
+# same Scout slot that the next method expects to find inside the cottage.
+mkdir "$testdir/cases"
+while read -r method; do
+    [[ $method == testNightPost ]] || cp -R "$testdir/scout" "$testdir/cases/$method"
+done < <(sed -nE 's/^- \(void\)(test[a-zA-Z0-9]+) *\{.*/\1/p' ios/UITests/DuoTouchTests.m)
+test -d "$testdir/cases/testWeaponsOutsideCottage"
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testNightPost"* ]]; then
+    mkdir "$testdir/post"
+    build/adventure "$testdir/post" nightpost route
+    build/ios-host/visit nightpost "$testdir/post/route" "$testdir/trip" "$testdir/cases/testNightPost"
+fi
 # Move only test-owned data after the new journey has been verified.
 if [[ -d "$dir" ]]; then mv "$dir" "$testdir/previous"; fi
-mv "$testdir/scout" "$dir"
+mv "$testdir/cases" "$dir"
 # Xcode can inject a separately installed Swift snapshot into the test
 # runner even when the project uses XcodeDefault. Keep the simulator's ABI.
 products="$IOS_ROOT/build/DerivedData/Build/Products"
@@ -58,7 +70,7 @@ xcodebuild -xctestrun "$run" -destination "platform=iOS Simulator,id=$sim" \
 # background intervals alongside it for audio continuity checks.
 container=$(xcrun simctl get_app_container "$sim" "$bundle" data)
 traces=$(mktemp -d "$IOS_ROOT/build/ios-frames.XXXXXX")
-cp "$container/Library/Application Support/Dawnforge/UI-Tests"/trace-*.csv "$traces/"
+find "$container/Library/Application Support/Dawnforge/UI-Tests" -maxdepth 2 -type f -name 'trace-*.csv' -exec cp '{}' "$traces/" \;
 echo "Frame traces in $traces"
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testThumbLayout"* ]]; then
     python3 tools/ios/layout_report.py "$traces"

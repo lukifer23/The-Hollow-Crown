@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 static void heading(const char *text, int number, int total) {
     panel(16,12,608,47);
@@ -14,6 +17,9 @@ static void briefing(const Game *g) {
     const NightRun *n = &w->night;
     const MailLeg *leg = mailLegs + n->stop;
     heading(n->replay ? "The old run again" : "Six replies",n->stop+1,MAIL_STOPS);
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfNightPlan(g); return; }
+#endif
     panel(16,68,283,190);
     label(32,79,0,MUTED,"For  %s",flyers[leg->dragon].name);
     label(32,110,0,GOLD,"%s",leg->place);
@@ -45,6 +51,9 @@ static void lightPanel(const NightRun *n) {
     for (int i = 0; !signal && i < MAIL_LAMPS; ++i)
         count += litForMail(n,i);
     heading(signal ? "Echo the three lights" : "Light all three",count,MAIL_LAMPS);
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfNightLamps(n); return; }
+#endif
     const int x[3] = {145,320,495};
     const int turn = signal ? 0 : leg->link[n->lamp];
     for (int i = 0; i < MAIL_LAMPS; ++i) {
@@ -84,13 +93,19 @@ static void steering(const WindTrip *w) {
     panel(16,12,608,43);
     label(29,21,0,GOLD,"Lamp  %d / %d      %dm",n->span+1,MAIL_SPANS,(int)ceilf(to.z-w->z));
     label(-320,21,0,MUTED,"%s",wind < -.5f ? "Wind  <" : wind > .5f ? "Wind  >" : "Still");
-    label(-511,21,0,through ? TEAL : CREAM,"%s%s",through ? "On course" :
-          fabsf(dx) < 1.7f ? "" : dx < 0 ? "<  Left  " : "Right  >  ",
-          through || fabsf(dy) < 1.7f ? "" : dy < 0 ? "B  Dive" : "Y  Up");
+    if (TOUCH_UI) {
+        char course[80];
+        snprintf(course,sizeof course,"%s%s",through ? "On course" :
+                 fabsf(dx)<1.7f ? "" : dx<0 ? "Go left   " : "Go right   ",
+                 through || fabsf(dy)<1.7f ? "" : dy<0 ? "Dive" : "Rise");
+        drawText(-511,21,0,through ? TEAL : CREAM,course,203);
+    } else label(-511,21,0,through ? TEAL : CREAM,"%s%s",through ? "On course" :
+                 fabsf(dx) < 1.7f ? "" : dx < 0 ? "<  Left  " : "Right  >  ",
+                 through || fabsf(dy) < 1.7f ? "" : dy < 0 ? "B  Dive" : "Y  Up");
     // A view straight down the line of flight. The dot follows the
     // dragon, so steering right on the stick moves it right even when
     // the rider banks or the far post leaves the view.
-    const int cx = 548, cy = 351;
+    const int cx = TOUCH_UI && TOUCH_MOVE_RIGHT ? 92 : 548, cy = TOUCH_UI ? 156 : 351;
     rect(cx-65,cy-65,130,130,INK,204);
     int r = nightWidth(n)*4;
     rect(cx-58,cy,116,1,CREAM,118);
@@ -102,8 +117,13 @@ static void steering(const WindTrip *w) {
     int x = cx-clamp(dx*4,-56,56), y = cy+clamp(dy*4,-56,56);
     rect(x-10,y-2,21,5,through ? TEAL : CREAM,255);
     rect(x-3,y-6,7,12,through ? TEAL : CREAM,255);
-    lower(TOUCH_UI ? "Hold Y   Rise    Hold B   Dive    Hold L2   Boost    L   Back    SELECT   Help" :
-          "Pull back  Slow       Y  Rise       B  Dive       L  Back");
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfNightControls(n,"Drag to steer. Pull back to hover between the lamps.");
+        return;
+    }
+#endif
+    lower("Pull back  Slow       Y  Rise       B  Dive       L  Back");
 }
 static void defending(const WindTrip *w) {
     const NightRun *n = &w->night;
@@ -118,7 +138,10 @@ static void defending(const WindTrip *w) {
     panel(16,12,608,71);
     label(32,21,0,GOLD,"Snaplock     %d / %d",n->passed,nightMoves(n));
     label(32,49,0,n->hurt ? RUST : CREAM,"Flame    %d / 3",n->flame);
-    label(-405,21,0,CREAM,"%s",attacks[move]);
+    if (TOUCH_UI) drawText(-405,21,0,CREAM,
+            move==LOW_SWEEP ? "Sweep    Dive beneath" : move==BRASS_FEINT ? "False dive    Rise" :
+            attacks[move],364);
+    else label(-405,21,0,CREAM,"%s",attacks[move]);
     if (before > 0) {
         const int width = 343, x = 234;
         rect(x,56,width,9,MUTED,116);
@@ -142,10 +165,18 @@ static void defending(const WindTrip *w) {
             -before < HAWK_LIFT ? "Wait for him to rise" :
             !open ? "You can have another go" :
             n->fire ? "Winding back" : "X   Ring the spring!";
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        if (before>DEFLECT_TICKS && guard && !n->guard) tip="Tap Guard as the line enters the teal block.";
+        else if (tip[0]=='A' && tip[1]==' ') tip="Tap Guard now!";
+        else if (tip[0]=='X' && tip[1]==' ') tip="Tap Strike to ring the spring!";
+        dfNightControls(n,tip);
+        return;
+    }
+#endif
     panel(16,397,608,71);
-    label(-320,405,0,GOLD,"%s",TOUCH_UI && (tip[0]=='A' || tip[0]=='X') && tip[1]==' ' ? tip+4 : tip);
-    label(-320,435,0,CREAM,TOUCH_UI ? "Hold Y  Rise    Hold B  Dive    A  Guard    X  Strike    L  Back" :
-                                      "Y  Up    B  Down    A  Guard    X  Strike    L  Back");
+    label(-320,405,0,GOLD,"%s",tip);
+    label(-320,435,0,CREAM,"Y  Up    B  Down    A  Guard    X  Strike    L  Back");
 }
 static void reply(const Game *g) {
     const NightRun *n = &g->winds.night;
@@ -167,6 +198,9 @@ static void reply(const Game *g) {
         int y = paragraph(l->received,32,295,574,GOLD);
         paragraph(l->trace,32,y+6,574,CREAM);
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfReplyControls(n); return; }
+#endif
     if (reading)
         lower("<  >   Choose reply        A   Turn over        B   Back");
     else if (!n->page)
@@ -188,18 +222,26 @@ static void logBook(const Game *g) {
     if (n->stage == NIGHT_LOG) {
         label(32,312,0,GOLD,"The first evening    /    %d of 4",n->page+1);
         paragraph(entry[n->page],32,344,572,CREAM);
-        label(-320,431,0,TEAL,"%s",n->page ? "<   Previous        A   Next        B   Close" :
+        if (TOUCH_UI && n->page) touchButton(55,411,155,62,"Previous",LEFT);
+        if (TOUCH_UI) {
+            touchButton(217,411,191,62,"Next",A);
+            touchButton(415,411,159,62,"Close",B);
+        } else label(-320,431,0,TEAL,"%s",n->page ? "<   Previous        A   Next        B   Close" :
                                                   "A   Next                 B   Close");
     } else if (n->stage == NIGHT_SIGN) {
         label(32,312,0,GOLD,"One line left");
         paragraph("The ink has been dry for three hundred years. You've got all six replies. What would you like to put?",32,343,570,CREAM);
+#if defined(__APPLE__)
+        if (TOUCH_UI) { dfSignChoice(n->found); return; }
+#endif
         label(32,421,1,TEAL,"<  %s  >",n->found ? "They found us." : "We found them.");
         label(409,426,0,CREAM,"A  Sign     B  Wait");
     } else {
         label(32,312,1,GOLD,"All the Post Delivered");
         paragraph(n->found ? "They found us.   /   Signed this morning" : "We found them.   /   Signed this morning",32,358,572,CREAM);
         label(32,392,0,CREAM,"Across the valley there's a light in every window.");
-        label(-320,432,0,TEAL,"A   Close the book");
+        if (TOUCH_UI) touchButton(174,417,292,60,"Close the book",A);
+        else label(-320,432,0,TEAL,"A   Close the book");
     }
 }
 static void instructions(const NightRun *n) {
@@ -212,6 +254,15 @@ static void instructions(const NightRun *n) {
         relay ?
         "Under each lamp is the way its handle points, then the way it needs to point. A turns from low to level to high and back to low.\n\nWatch the bars. One handle may turn two lamps. Light all three.\n\nNow read the numbers from left to right. Call out where each of those lamps points. Your dragon will do the rest." :
         "Fly for the circle between the two lamps. Keep your wings in the little circle on the right. Pull back to hover. Mind the wind!\n\nOr use the relay. Either way you can take guard duty and try the riders' brass hawk.\n\nEach reply you deliver stays delivered. Come back after signing the book to try guarding all six without losing a flame.";
+    if (TOUCH_UI) {
+        if (fight) body="Snaplock tries to put out the lamp. You get three flames.\n\nDive below a sweep. Steer away from a hook. Rise on a false dive.\n\nOn either dive, tap Guard as the line reaches the teal block. Wait for the hawk to rise. Tap Strike when you see a circle around him.";
+        else if (relay) body="Tap a lamp to select it, then tap Turn up. Low turns to level, then high and back to low.\n\nThe gold bars show which lamps turn together. Light all three.\n\nRead the numbers in order. Tap Low, Level or High to match each lamp. Your dragon does the rest.";
+        else body="Fly between the lamps. Keep your wings in the little circle. Pull back to hover. Mind the wind!\n\nYou can also use the relay. Either way, try guard duty against the riders' brass hawk.\n\nEach reply you deliver stays delivered. After signing the book, try guarding all six without losing a flame.";
+        paragraph(body,50,97,536,CREAM);
+        touchButton(52,380,252,62,"Leave the run",START);
+        touchButton(311,380,277,62,"Carry on",A);
+        return;
+    }
     paragraph(body,50,101,536,CREAM);
     label(-320,402,0,TEAL,"A   Carry on             Start   Leave the run");
 }
@@ -238,10 +289,14 @@ void mailRunPanel(const Game *g) {
         panel(16,309,608,159);
         label(32,319,1,GOLD,"%s",n->fault == LIGHT_OUT ? "The lamp went out" : "Missed the light");
         paragraph(n->fault == LIGHT_OUT ?
-                  "Snaplock will start this guard again. Or go back to the map and use Y to turn off guard duty." :
+                  (TOUCH_UI ? "Try the guard again, or open the map and turn off guard duty." :
+             "Snaplock will start this guard again. Or go back to the map and use Y to turn off guard duty.") :
                   "Go back just one light. Pull back to slow down. You can also change over to the relay at the map.",
                   32,360,571,CREAM);
-        label(-320,431,0,TEAL,"A   Try again           B   Map");
+        if (TOUCH_UI) {
+            touchButton(61,415,231,60,"Map",B);
+            touchButton(300,415,279,60,"Try again",A);
+        } else label(-320,431,0,TEAL,"A   Try again           B   Map");
         break;
     case NIGHT_OFF: break;
     }

@@ -771,8 +771,158 @@ static bool tryBandstand(Game *play) {
     return true;
 }
 
+static bool checkedMail, checkedThunder;
+static bool skyTap(Game *play,int key) {
+    return renderTurn(play) && activityControls("sky") && puzzleTap(play,TOUCH_ACTION,0,key);
+}
+static bool countStorm(Game *play) {
+    PeakTrip *k=&play->winds.peak;
+    for (int i=1;i<=COUNT_MOST;++i)
+        if (!renderTurn(play) || !puzzleTap(play,TOUCH_BEATS,i,0) || k->say!=i || k->right) return false;
+    int number=countFor(k->go);
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_BEATS,number,0) ||
+        !skyTap(play,A) || !k->right) return false;
+    puts("PASS thunder, choose all six numbers before committing an answer");
+    return true;
+}
+
+// Try the actual plate linkages. Each hood has three positions. A tap
+// on the indicated lamp selects it. Tapping the lit selection turns it.
+static bool turnNightLamps(Game *play) {
+    const NightRun *n=&play->winds.night;
+    const MailLeg *leg=&mailLegs[n->stop];
+    int turns=0;
+    for (;turns<27;++turns) {
+        int state[]={n->hood[0],n->hood[1],n->hood[2]};
+        int taps=turns;
+        for (int i=0;i<MAIL_LAMPS;++i,taps/=3)
+            for (int j=0;j<MAIL_LAMPS;++j)
+                if (leg->link[i] & 1<<j) state[j]=(state[j]+taps%3)%3;
+        if (!memcmp(state,leg->hood,sizeof state)) break;
+    }
+    if (turns>=27) return false;
+    for (int i=0;i<MAIL_LAMPS && n->stage==NIGHT_RELAY;++i,turns/=3) {
+        if (i!=n->lamp && (!skyTap(play,RIGHT) || n->lamp!=i)) return false;
+        for (int t=turns%3;t>0 && n->stage==NIGHT_RELAY;--t)
+            if (!skyTap(play,A)) return false;
+    }
+    if (n->stage!=NIGHT_SIGNAL) return false;
+    for (int i=0;i<MAIL_LAMPS;++i)
+        if (n->seen!=i || !skyTap(play,(int[]){B,A,Y}[nightSignal(n,i)])) return false;
+    return n->stage==NIGHT_PERCH;
+}
+
+static bool checkEscort(Game *play) {
+    const NightRun *n=&play->winds.night;
+    if (!renderTurn(play) || n->stage!=NIGHT_FIGHT) return false;
+    unsigned climb=0,dive=0;
+    for (int i=0;i<appleDisplay.count;++i) {
+        DFMenuItem b;
+        if (!dfHostMenuItem(i,&b)) return false;
+        unsigned held=dfHostPress(b.x+b.w*.5,b.y+b.h*.5);
+        if (held==Y) climb=held;
+        if (held==B) dive=held;
+    }
+    if (!climb || !dive) return false;
+    for (int i=0;i<1600 && n->stage==NIGHT_FIGHT;++i) {
+        int action=nightAttack(n), left=nightWarning(n)-n->age;
+        bool block=action==LANTERN_DIVE || action==BRASS_FEINT;
+        dfTouchSetMove(left>0 ? (action==HOOK_LEFT)-(action==HOOK_RIGHT) : 0,0);
+        dfTouchSetHeld(left<=0 ? 0 : action==LOW_SWEEP ? dive : action==BRASS_FEINT ? climb : 0);
+        if (block && left==17) {
+            if (!skyTap(play,A) || !n->guard) return false;
+        } else if (left==-(HAWK_LIFT+11)) {
+            if (!skyTap(play,X) || !n->fire) return false;
+        } else {
+            Cmd c=dfInputBuild(play,1);
+            if (c.hit&(LEFT|RIGHT|UP|DOWN)) return false;
+            step(play,c);
+        }
+    }
+    dfTouchCancel();
+    return n->stage==NIGHT_LETTER && n->flame==3;
+}
+
+static bool nightRelay(Game *play) {
+    const WindTrip *w=&play->winds;
+    const NightRun *n=&w->night;
+    int first=w->pick;
+    if (!skyTap(play,R) || w->pick==first || w->pick==mailLegs[0].dragon ||
+        !skyTap(play,L) || w->pick!=first || !skyTap(play,SELECT) || !n->help ||
+        !skyTap(play,A) || n->help || !skyTap(play,RIGHT) || !n->relay ||
+        !skyTap(play,LEFT) || n->relay || !skyTap(play,RIGHT) || !skyTap(play,Y) || !n->defend) return false;
+    for (int i=0;i<MAIL_STOPS;++i) {
+        if (n->stage!=NIGHT_PLAN || n->stop!=i || !skyTap(play,A) ||
+            n->stage!=NIGHT_RELAY || !turnNightLamps(play)) {
+            fprintf(stderr,"Failed relay %d, stage %d lamp %d seen %d\n",i,n->stage,n->lamp,n->seen);
+            return false;
+        }
+        for (int j=0;j<=50 && n->stage==NIGHT_PERCH;++j) step(play,dfInputBuild(play,1));
+        if (!checkEscort(play) || mailCount(&play->p)!=i+1 ||
+            !skyTap(play,A) || !n->page || !skyTap(play,LEFT) || n->page ||
+            !skyTap(play,A) || !skyTap(play,A)) {
+            fprintf(stderr,"Failed escort %d, stage %d passes %d flame %d age %d\n",
+                    i,n->stage,n->passed,n->flame,n->age);
+            return false;
+        }
+    }
+    dfNavCancel();
+    if (play->page!=PLAY || !(play->p.night&MAIL_CLEAR)) return false;
+    printf("PASS %d night relays and escorts, dragon selection, route switch, guard, strikes, all flames, reread and leave\n",MAIL_STOPS);
+    return true;
+}
+
+static bool checkedSteering;
+static bool steerRace(Game *play) {
+    dfNavCancel();
+    dfTouchCancel();
+    dfInputContextChanged();
+    dfInputBuild(play,1);
+    int route=play->winds.goal, race=play->winds.racing;
+    dfTouchSetMove(1,0);
+    Cmd c=dfInputBuild(play,1);
+    step(play,c);
+    dfTouchSetMove(0,0);
+    if (c.x<=.8f || c.hit || play->winds.goal!=route || play->winds.racing!=race) {
+        fprintf(stderr,"Steering %.2f fired 0x%x, goal %d->%d race %d->%d\n",
+                c.x,c.hit,route,play->winds.goal,race,play->winds.racing);
+        return false;
+    }
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,RIGHT) ||
+        play->winds.racing || play->winds.goal==route || !play->winds.steer) return false;
+    if (!renderTurn(play) || !puzzleTap(play,TOUCH_ACTION,0,LEFT) || play->winds.goal!=route) return false;
+    dfTouchCancel();
+    dfNavCancel();
+    puts("PASS full steering during a race, then deliberate next and previous destination taps");
+    return true;
+}
+
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    if (g->page==ROUND_PAGE) {
+        const NightRun *n=&g->winds.night;
+        if ((n->stage!=NIGHT_PERCH || n->help) && !activityControls("flight")) return false;
+        if (!checkedMail && n->stage==NIGHT_PLAN && !n->replay && !n->stop &&
+            !n->help && !n->relay && !n->defend) {
+            play=*g;
+            checkedMail=nightRelay(&play);
+            return checkedMail;
+        }
+        if (!checkedSteering && g->winds.racing) {
+            play=*g;
+            checkedSteering=steerRace(&play);
+            return checkedSteering;
+        }
+    }
+    if (g->page==COUNT_PAGE) {
+        const PeakTrip *k=&g->winds.peak;
+        if (!activityControls("thunder")) return false;
+        if (!checkedThunder && !k->right && k->beat>=countLasts(k->go)) {
+            play=*g;
+            checkedThunder=countStorm(&play);
+            return checkedThunder;
+        }
+    }
     if (g->page==BAND_PAGE) {
         int tune=g->band.lesson-1;
         if (!activityControls("bandstand")) return false;
@@ -1019,6 +1169,8 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             fprintf(report,"B\t%d\t%d\t%d\t%d\n",p.x,p.y,p.w,p.h);
         }
     }
+    // This is the same point conversion used by the UIKit overlay.
+    fprintf(report,"U\t%d\n",appleDisplay.minTap);
     int tested = 0, holds = 0;
     for (int k=0; k<appleDisplay.count; k++) {
         TouchRegion *r = &appleDisplay.regions[k];
@@ -1377,6 +1529,7 @@ static int journey(char **args) {
 // where the extra hands-on checks ran. Partial review sets stay independent.
 static bool completedTouchChecks(void) {
     for (int i=0;i<TUNE_KINDS;++i) if (!checkedSong[i]) return false;
+    if (!checkedSteering || !checkedMail || !checkedThunder) return false;
     if (!checkedKeys || !readWall || !checkedLock || !checkedGlass || !checkedBlink || !checkedGarden ||
         !checkedWater || !checkedWire || !checkedPlans || !checkedPaint ||
         !rangBell || !readWorld || !checkedTransfer || !checkedRepairs || !asked || !stitched || !stamped || !painted) return false;

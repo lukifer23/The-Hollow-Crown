@@ -672,3 +672,20 @@ A memory warning or a GPU memory failure also limits the next minute to
 60 Hz and Balanced quality, then Low if it happens again within that minute.
 A lower player or thermal setting still wins. The temporary limits never
 change the stored options.
+
+## Flight input
+
+`dfSteeringFlight` distinguishes free flight, night flight and guard
+duty from the letter and lamp menus on the same game page. Steering
+consumes the analog axes. It suppresses automatic menu repeats so
+full stick deflection cannot change the destination or abandon a race.
+The arrow buttons and explicit controller directions still reach the
+original route logic. Help changes the input context to clear held
+movement and altitude. The pilot's side determines the gesture areas,
+camera offset in the weather round and altitude button positions.
+
+`DFFlight.c` uses the current dragon, wind, lamp links, attack timing
+and reply state. Selecting one of three lamps is a single step on
+the existing selection ring. The directional readings use plain text
+so a wind report cannot generate a course-change command. The thunder
+panel selects a transient number and the game checks it on confirmation.

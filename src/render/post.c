@@ -48,30 +48,20 @@ void skyHUD(const Game *g) {
     rect(12, 55, 139, 31, INK, 184);
     label(20, 58, 0, CREAM, "Height  %dm", (int)f->altitude);
     if (g->saved) {
-        rect(505, 379, 123, 35, INK, 214);
-        label(-565, 385, 0, TEAL, "Saved");
+        int sx=TOUCH_UI ? 390 : 505;
+        rect(sx, 379, 123, 35, INK, 214);
+        label(-sx-60, 385, 0, TEAL, "Saved");
     }
-    if (TOUCH_UI) {
-        touchButton(207,12,64,44,"Pause",START);
-        touchButton(15,97,98,45,"Book",SELECT);
-        touchButton(15,150,98,45,"Guide",WONDER);
-        touchButton(15,206,48,45,"<",LEFT);
-        touchName("Previous perch");
-        touchButton(68,206,48,45,">",RIGHT);
-        touchName("Next perch");
-        touchButton(15,262,101,45,"Line up",UP);
-        touchHoldButton(15,345,101,50,"Swift",SPRINT);
-        touchHoldButton(15,405,101,50,"Home",DOWN);
-        touchHoldButton(523,164,102,51,"Climb",Y);
-        touchHoldButton(523,225,102,51,"Dive",B);
-        touchButton(523,286,102,51,"Letters",X);
-        if (post < 0) touchButton(523,405,102,50,"Check",A);
-    }
+#if defined(__APPLE__)
+    if (TOUCH_UI) dfWindPost(post);
+#endif
     if (f->recall > 0) {
-        panel(130, 405, 380, 61);
+        int margin=TOUCH_UI ? 147 : 130;
+        panel(margin, 405, 640-2*margin, 61);
         label(-320, 411, 0, GOLD, "Return to the White Spine");
-        rect(143, 445, 354, 9, 0x525075, 255);
-        rect(143, 445, 354 * f->recall / CALL_HOME, 9, TEAL, 255);
+        int track=614-2*margin;
+        rect(margin+13, 445, track, 9, 0x525075, 255);
+        rect(margin+13, 445, track * f->recall / CALL_HOME, 9, TEAL, 255);
     } else if (post >= 0) {
         const char *verb = post == WIND_DOOR    ? "Land"
                            : post == SKY_HEARTH ? p->firstFire          ? "Listen"
@@ -82,16 +72,17 @@ void skyHUD(const Game *g) {
         if (TOUCH_UI) {
             char name[96];
             snprintf(name,sizeof name,"%s   /   %s",verb,perches[post].name);
-            touchButton(130,405,380,50,name,A);
+            touchButton(147,410,346,64,name,A);
         } else {
             panel(101,421,438,44);
             label(-320,431,0,GOLD,"A   %s    /    %s",verb,perches[post].name);
         }
     } else if (TOUCH_UI && storyGuide(g)) {
         const char *hint = dist(p->x,p->z)>92 ? "Edge of the wind. Tap Line up." :
-                           f->steer ? "Drag forward to fly to the pin." : "Drag on the left to steer.";
-        rect(122,413,394,39,INK,213);
-        label(-319,421,0,CREAM,"%s",hint);
+                           f->steer ? "Drag forward to fly to the pin." :
+                           TOUCH_MOVE_RIGHT ? "Drag on the right to steer." : "Drag on the left to steer.";
+        rect(147,421,346,47,INK,213);
+        drawText(-320,432,0,CREAM,hint,328);
     } else if (storyGuide(g)) {
         rect(58, 427, 524, 38, INK, 213);
         if (dist(p->x, p->z) > 92)

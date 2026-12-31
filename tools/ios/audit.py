@@ -34,6 +34,9 @@ def frames(path):
                 row = dict(tick=int(tick), page=pages[int(page)], area=int(area),
                            focus=int(focus), context=int(context), label=label,
                            texts=[], hits=[], covered=[], controls=[], samples=[], route=path.parent.name)
+            elif values[0] == "U":
+                row["minTap"] = int(values[1])
+                assert row["minTap"] > 0
             elif values[0] == "W":
                 row["width"] = int(values[1])
                 assert 640 <= row["width"] <= 920
@@ -129,6 +132,9 @@ def inspect(frame):
     for i, (x, y, w, h, kind, index, key, s) in enumerate(hits):
         if x < 0 or y < 0 or x+w > width or y+h > 480:
             yield "target-bounds", f"{x},{y} {w}x{h} {s}"
+        minimum = frame.get("minTap",0)
+        if min(w,h) < minimum:
+            yield "under-44pt", f"{w}x{h} needs {minimum} for {s}"
         if kind in (0,17):
             for u, v, a, b, other, _, _, title in hits[i+1:]:
                 if other in (0,17) and min(x+w,u+a)-max(x,u) > 3 and min(y+h,v+b)-max(y,v) > 3:
@@ -151,6 +157,7 @@ def run(args):
             if args.page and page != args.page:
                 continue
             visited[page] += 1
+            metrics["measured"] += "minTap" in row
             if len(row['metrics']) in (13,15,17,18):
                 metrics['probes'] += row['metrics'][-3]
                 metrics['holds'] += row['metrics'][-2]
@@ -168,6 +175,12 @@ def run(args):
         print(f"{kind} {sum(counts.values())}: " + ", ".join(f"{k} {v}" for k,v in counts.most_common()))
     if args.examples:
         args.examples.write_text("\n".join(sorted(examples.values()))+"\n")
+    if args.reach:
+        if not visited or metrics['measured'] != sum(visited.values()):
+            print("Replay with point measurements before checking reach.", file=sys.stderr)
+            return 1
+        if issues["under-44pt"]:
+            return 1
     if args.strict:
         missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
         if missing:
@@ -182,5 +195,7 @@ if __name__ == "__main__":
     cli.add_argument("directory", type=Path)
     cli.add_argument("--page")
     cli.add_argument("--examples", type=Path)
+    cli.add_argument("--reach", action="store_true",
+                     help="Require every recorded target to be at least 44 points on each side")
     cli.add_argument("--strict", action="store_true")
     sys.exit(run(cli.parse_args()))

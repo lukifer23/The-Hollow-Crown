@@ -51,6 +51,14 @@ void dfStudyMeter(const char *name,const char *status,int ticks,int duration,Col
 bool dfLinkNumber(int *x,int *y);
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY);
 
+void directionArrow(int x,int y,int dx,int dy,Color tone);
+void dfWindPost(int post);
+void dfNightPlan(const Game *g);
+void dfNightLamps(const NightRun *n);
+void dfNightControls(const NightRun *n,const char *message);
+void dfReplyControls(const NightRun *n);
+void dfSignChoice(bool found);
+void dfThunder(const PeakTrip *k,bool asking,int thunder);
 void dfTricks(const Game *g,int pet,const char *whose);
 void dfRoadPanel(const Game *g);
 void dfWaterLight(const Game *g);

@@ -288,7 +288,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         [self arrange];
         return;
     }
-    BOOL changed = now.context != _layout.context || now.screen != _layout.screen;
+    BOOL changed = now.context != _layout.context || now.screen != _layout.screen || now.analog != _layout.analog;
     if (changed) {
         [_contacts removeAllObjects];
         dfTouchCancel();
@@ -322,7 +322,19 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     [_buttons addObject:b];
 }
 
+- (void)setStickRadius:(CGFloat)size {
+    _radius=size;
+    _ring.bounds=CGRectMake(0,0,2*size,2*size);
+    _ring.layer.cornerRadius=size;
+    _thumb.bounds=CGRectMake(0,0,size*.83,size*.83);
+    _thumb.layer.cornerRadius=size*.415;
+}
+
 - (void)parkStick {
+    if (_layout.screen!=DFPlay) {
+        _ring.hidden = _thumb.hidden = YES;
+        return;
+    }
     _ring.center=_thumb.center=_rest;
     _ring.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .49*_visibility;
     _thumb.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .73*_visibility;
@@ -351,11 +363,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             static_assert(sizeof actions/sizeof actions[0]==DFJoystick,"Missing touch action");
             for (int slot=0;slot<DFJoystick;++slot)
                 if (at[slot].size) [self add:slot bit:actions[slot] frame:at[slot]];
-            _radius = at[DFJoystick].size*.5;
-            _ring.bounds = CGRectMake(0,0,2*_radius,2*_radius);
-            _ring.layer.cornerRadius = _radius;
-            _thumb.bounds = CGRectMake(0,0,_radius*.83,_radius*.83);
-            _thumb.layer.cornerRadius = _radius*.415;
+            [self setStickRadius:at[DFJoystick].size*.5];
             _rest=CGPointMake(at[DFJoystick].x,at[DFJoystick].y);
             _ring.hidden = _thumb.hidden = NO;
             [self parkStick];
@@ -364,7 +372,16 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             break;
         }
         default:
-            // The renderer paints and hit-tests the controls in each panel.
+            // The renderer paints the activity buttons. Only steering and
+            // looking use the grip. Hidden travel buttons cannot take a tap.
+            if (_layout.analog) {
+                DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
+                _plan.movementRight=profile.plan.movementRight;
+                dfHostSetControlFrames(&profile.plan);
+                [self setStickRadius:profile.plan.controls[DFJoystick].size*.5];
+                for (DFContact *c in _contacts.objectEnumerator)
+                    if (c.steering) [self updateStick:c];
+            }
             break;
     }
     [self updateButtons];
@@ -380,7 +397,11 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
     CGPoint base=c.anchored || c.action>0 ? _rest : c.origin;
     _ring.center = base;
     _thumb.center = CGPointMake(base.x+d.x*_radius*.76,base.y+d.y*_radius*.76);
-    _ring.alpha = _thumb.alpha = 1;
+    if (_layout.analog) {
+        _ring.hidden=_thumb.hidden=(_layout.screen==DFReel || c.action==Press);
+        _ring.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .56;
+        _thumb.alpha=1;
+    } else _ring.alpha = _thumb.alpha = 1;
 }
 
 - (void)updateButtons {
@@ -474,9 +495,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
             if (c.action == ReelDrag) dfTouchSetReel(1,c.reelStart);
             if (c.action == Move) {
                 c.steering=YES;
-                if (_layout.analog) _radius = 48;
                 [self updateStick:c];
-                if (_layout.analog) _ring.hidden = _thumb.hidden = YES;
             }
         }
         [_contacts setObject:c forKey:touch];
@@ -557,6 +576,17 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
         c.hit = dfHostKey(c.hit,p.x,p.y);
         break;
     case Press:
+        // A thumb dragging off Boost or Swift can keep steering while
+        // the other thumb holds altitude, just like Run on foot.
+        if (_layout.analog && c.button==DF_BIT_SPRINT && (c.steering || distance>=8)) {
+            if (!c.steering) {
+                for (DFContact *other in _contacts.objectEnumerator)
+                    if (other!=c && other.steering) return;
+                c.steering=YES;
+            }
+            [self updateStick:c];
+            break;
+        }
         if (dfHostPress(p.x,p.y) != c.button || distance > 18) {
             c.action = Ignored;
             [self updateButtons];

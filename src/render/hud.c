@@ -601,7 +601,8 @@ static void hudPlay(Game *g) {
         if (appleDisplay.touch) {
             touchStartPrompt(436);
             label(-320, 436, 0, CREAM, "%s", p.travels[LEDGER_WALKED] < 8 ?
-                  "Drag left side to walk" : "Drag right side to look");
+                  (TOUCH_MOVE_RIGHT ? "Drag right side to walk" : "Drag left side to walk") :
+                  (TOUCH_MOVE_RIGHT ? "Drag left side to look" : "Drag right side to look"));
         } else
 #endif
         {

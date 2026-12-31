@@ -152,15 +152,15 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Press Y to compare","Tap Details to compare"}, {"Press Y for the list","Tap Details for the list"},
         {"Press R1.", "Tap Questions."}, {"press R1.", "tap Questions."},
         {"B to dismount","Tap Dodge to dismount"}, {"Press Y to swap","Tap Swap"},
-        {"Swim with the stick", "Drag on the left to swim"},
+        {"Swim with the stick", "Drag to swim"},
         {"A pulls the sled", "Tap Pull to move the sled"}, {"A turns", "Tap to turn"},
         {"L points to", "Hint points to"}, {"L shows one", "Hint shows one"},
         {"Press R at the frame", "Tap Test at the frame"}, {"R for roots", "Grow for roots"},
         {"Jump with Y", "Tap Jump"}, {"R thaw", "Tap to thaw"},
         {"Footprints!   /   A   Read","Footprints!   /   Tap Action to read"},
         {"Iron cool   /   A   Reach in","Iron cool   /   Tap Action to reach in"},
-        {"Steer with the stick or Left / Right","Drag on the left to steer"},
-        {"Move with the stick or arrows","Drag on the left to move"},
+        {"Steer with the stick or Left / Right","Drag to steer"},
+        {"Move with the stick or arrows","Drag to move"},
         {"A takes a step", "Tap Step to cross"}, {"X moves", "Low moves"},
         {"Y moves", "High moves"}, {"Y backs", "High backs"},
         {"R2 then Y for a path home to the bell.", "Open Waypoints for a path home."},
@@ -475,30 +475,6 @@ void touchDuel(const Game *g, const char *hint, int recovery, int total, int fro
     touchHoldButton(535,416,86,46,g->p.weapon == BOW ? "Bow" : "Attack",X);
 }
 
-// Flight needs simultaneous steering, elevation and an action. Keep the
-// center of the sky clear for the dragon, incoming weather and the target.
-void touchFlight(const Game *g) {
-    const WindTrip *w = &g->winds;
-    bool peak = w->peak.here;
-    bool kite = !peak && w->near == GO_KITE + 1;
-    touchCell(16,12,133,42,TOUCH_ACTION,0,LEFT);
-    touchName("Previous destination");
-    touchCell(149,12,176,42,TOUCH_ACTION,0,RIGHT);
-    touchName("Next destination");
-    touchButton(16,54,86,44,"Land",START);
-    touchButton(16,104,86,45,"Guide",UP);
-    touchHoldButton(16,157,86,45,"Home",DOWN);
-    touchHoldButton(16,352,86,49,"Boost",SPRINT);
-    touchHoldButton(530,184,94,49,"Rise",Y);
-    touchHoldButton(530,241,94,49,"Dive",B);
-    touchButton(530,298,94,49,"Loop",X);
-    touchButton(512,355,112,52,peak ? "Breathe" : kite ? "Catch" : "Flap",A);
-    if (w->racing) touchButton(16,210,119,44,"Practice",L);
-    if (w->racing || w->done) touchButton(16,262,119,44,w->racing ? "Restart" : "Again",R);
-    else if (!peak && w->goal == GO_LOFT && carryingFurl(&g->p) && w->lee < 2)
-        touchButton(16,210,128,44,w->direct ? "White flags" : "Fly direct",R);
-}
-
 // A prompt has a reserved double-space after the key. This preserves
 // articles ("A new friend"), initials, single letters in the name editor,
 // and normal prose that happens to contain an action word.
@@ -596,7 +572,8 @@ static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
     switch (page) {
     case NOTE_FEET:
         return (FieldLeaf){"On foot", {
-            {"Drag on the left", "Walk in any direction."}, {"Drag on the right", "Turn and look around."},
+            {TOUCH_MOVE_RIGHT ? "Drag on the right" : "Drag on the left", "Walk in any direction."},
+            {TOUCH_MOVE_RIGHT ? "Drag on the left" : "Drag on the right", "Turn and look around."},
             {"Action", "Talk or use the nearest object."}, {"Run", "Move faster while walking."},
             {"Jump", p->secondFire ? "Hold to glide." : "Leap over obstacles."},
             {"Gear", "Face ahead or use an item."}, {"Book", "Open your journal."},

@@ -23,7 +23,7 @@ int dfNavContext(const Game *g) {
     case ROOT_RUN: mode = g->leaf.state; break;
     case YARD_PAGE: mode = g->yard.mode; break;
     case ESCORT_PAGE: mode = g->escort.mode; break;
-    case ROUND_PAGE: mode = g->winds.night.stage + 32*!!g->winds.peak.here; break;
+    case ROUND_PAGE: mode = g->winds.night.stage + 16*g->winds.night.help + 32*!!g->winds.peak.here; break;
     case FARSTEP_PAGE: mode = g->foot.mode; break;
     case PORTRAIT_PAGE: mode = g->portrait.tab; break;
     case PALACE_PAGE: mode = g->palace.mode; break;
@@ -441,6 +441,10 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         return 0;
     case TOUCH_MEMORY: g->stories.question = i; break;
     case TOUCH_STAMP: g->stories.stamp = i; break;
+    case TOUCH_BEATS:
+        if (g->page==COUNT_PAGE && !g->winds.peak.right && i>=1 && i<=COUNT_MOST &&
+            g->winds.peak.beat>=countLasts(g->winds.peak.go)) g->winds.peak.say=i;
+        return 0;
     case TOUCH_RING: g->school.ring = i; break;
     case TOUCH_LAMP:
         if (g->page != LAMP_TABLE || g->road.mode != HANG_LAMPS ||
