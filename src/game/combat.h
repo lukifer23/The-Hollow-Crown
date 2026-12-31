@@ -290,6 +290,7 @@ typedef struct {
     unsigned char beforeHit;
     int glow;      // Ticks of light left. It goes where you go.
     int lapse;  // Ticks before the shield can catch a blow again. It still blocks.
+    int kept, keptFor; // Blows in Longwatch, and how long it holds on to them
     int broken; // Ticks until the shield arm recovers from a broken guard.
 } Fight;
 enum { STEADY = 240, LAPSE = 20 };

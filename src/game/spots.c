@@ -13,6 +13,8 @@ bool routed(int area) {
 }
 // What stands there today, whether or not anybody is near it.
 bool siteStands(const Game *g, int i) {
+    if (i == EAST_BARRICADE || i == STANDING_BLADE)
+        return true;
     if (i >= FIRST_MILE)
         return !rowing(g);
     if (i == POND_LINE)

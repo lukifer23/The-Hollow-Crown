@@ -133,7 +133,7 @@ static void arrive(Game *t, int k, int hour) {
 void milestoneChecks(void) {
     static Game t;
     int wet = 0;
-    assert(milestoneCount() == LAST_MILE - FIRST_MILE + 1 && LAST_SITE == LAST_MILE);
+    assert(milestoneCount() == LAST_MILE - FIRST_MILE + 1 && LAST_SITE > LAST_MILE);
     for (int k = 0; k < milestoneCount(); k++) {
         const Milestone *m = mileposts + k;
         const Site *at = sites + FIRST_MILE + k;

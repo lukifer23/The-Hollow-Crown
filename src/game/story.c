@@ -236,6 +236,10 @@ void interact(Game *g, int i) {
     }
     if (p->riding)
         dismount(g);
+    if (i == EAST_BARRICADE || i == STANDING_BLADE) {
+        lampVisit(g, i);
+        return;
+    }
     if (i >= FIRST_MILE) {
         milestoneVisit(g, i);
         return;
@@ -250,6 +254,8 @@ void interact(Game *g, int i) {
     const char *latest = NULL;
     for (int id = Q_POST; id < QUEST_COUNT && !latest; id++) // The post first. It's waited three hundred years
         latest = laterStory(id)->ask(g, i);
+    if (!latest)
+        latest = tellLamp(g, i);
     if (!latest)
         latest = tellThread(g, i);
     if (!latest)

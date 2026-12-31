@@ -549,7 +549,9 @@ static const SideNotice sides[SIDE_NOTICES] = {
     [SIDE_ORDERS] = {"A first consignment", "My press can read again! Bring sky glass from the mine or a trout for Hettie. I'll pay on the spot.   - Talla",
                      "Send a load at the press west of Talla's forge."},
     [SIDE_LESSONS] = {"Flying lessons, free", "Do you know anybody small, with wings? Three lessons. Up, Fetch, and Mind the Curtains. Bring a cushion.   - Auntie Billow",
-                      "Over the stile, on the west side of your back yard"}};
+                      "Over the stile, on the west side of your back yard"},
+    [SIDE_LAMP] = {"Whoever lit one lamp", "I keep going back to that page in the log. One lamp, for a cart of children. There's no name, and I don't know what came of them.   - Brock",
+                   "Read the old log at Owlhold again."}};
 const SideNotice *sideNotice(int k) {
     return (unsigned)k < SIDE_NOTICES ? sides + k : NULL;
 }
@@ -613,6 +615,8 @@ bool sideDone(const Save *p, int k) {
         return supperHad(p);
     case SIDE_ORDERS:
         return (p->parcels & (RETURN_BOUGHT - TRADE_SENT)) != 0;
+    case SIDE_LAMP:
+        return lampTrail(p) == OWL_CARVED;
     case SIDE_LESSONS:
         return p->hop & STOOD_TALL;
     case SIDE_BOOK:
@@ -699,6 +703,8 @@ bool sideOpen(const Save *p, int k) {
         return skyNamed(p);
     case SIDE_ORDERS:
         return completed(p, Q_ADDRESS);
+    case SIDE_LAMP:
+        return lampOpen(p);
     case SIDE_LESSONS:
         return hillOpen(p);
     case SIDE_LIGHTS:
@@ -787,7 +793,7 @@ int sideArea(const Save *p, int k) {
                                             LOOKING_ROOMS, ARMORY, BAD_WINTER, FIELD, CAT_HOTEL, FIELD, FIELD, FIELD, FIELD};
     if (k == SIDE_ORDERS || k == SIDE_LESSONS || k == SIDE_FAIR || k == SIDE_MAKING || k == SIDE_CALLS || k == SIDE_VISITS || k == SIDE_FRIENDS || k == SIDE_SAGE || k == SIDE_MONEY || k == SIDE_POT || k == SIDE_FISH || k == SIDE_SHOW || k == SIDE_SNUG || k == SIDE_SECOND || k == SIDE_THREADS || k == SIDE_YEAR || k == SIDE_BAND || k == SIDE_PARLORS || k == SIDE_WALKS || k == SIDE_TRICKS || k == SIDE_OSIER)
         return mateArea(p, sideSite(p, k));
-    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING ||
+    if (k == SIDE_NEWS || k == SIDE_CHAIRS || k == SIDE_HEARD || k == SIDE_OUTING || k == SIDE_LAMP ||
         k == SIDE_BOOK || k == SIDE_SPY || (k >= SIDE_BODKIN && k <= SIDE_KEEPING)) {
         int site = sideSite(p, k);
         return site < 0 ? FIELD : mateArea(p, site);
@@ -951,6 +957,8 @@ int sideSite(const Save *p, int k) {
         return nextOut(p);
     case SIDE_ORDERS:
         return PRESS_CASE;
+    case SIDE_LAMP:
+        return lampSite(p);
     case SIDE_LESSONS:
         return nextHop(p) < 0 ? BILLOW : nextHop(p);
     case SIDE_BOOK:

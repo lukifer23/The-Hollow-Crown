@@ -387,6 +387,7 @@ void hurt(Game *g, int n, bool wave) {
         impact(g, g->p.x, g->p.z, 1.06, 0x8ffff6, 2);
         g->invul = 28;
         g->fight.parry = 0;
+        keepBlow(g);
         bool spring = (g->p.watchfire & FORGE_CLEAR) && ovenRing(&g->p,g->p.weapon) &&
                       g->p.area != TRAINING;
         if (spring)
@@ -417,7 +418,8 @@ void hurt(Game *g, int n, bool wave) {
     }
     if (g->shield) {
         loss /= 4;
-        g->energy = fmaxf(0, g->energy - guardCost(&g->p) * (heavyBlow(g, n) ? 3 : 1));
+        g->energy = fmaxf(0, g->energy - guardCost(&g->p) * (heavyBlow(g, n) && !wardensPlate(&g->p) ? 3 : 1));
+        keepBlow(g);
         g->sound = STEEL;
         if (n != CAPTAIN)
             train(g, DEFENSE, 4);
@@ -771,6 +773,7 @@ bool combat(Game *g, Cmd c) {
         f->lapse = LAPSE; // Nothing came. Tapping away at the shield isn't timing.
     if (f->broken)
         --f->broken;
+    keptTick(g);
     g->shield = (c.held & L) && !g->labor.hoist && !f->broken && g->energy >= guardCost(p) && !g->attack && !g->dodge;
     if (g->shield && (c.hit & L) && !f->lapse)
         f->parry = parryWindow(g);

@@ -176,3 +176,4 @@ shortstraw
 wayside
 goodhands
 captainsround
+onelamp

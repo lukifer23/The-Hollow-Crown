@@ -449,6 +449,7 @@ static void dryShoes(const Save *p) {
     }
 }
 void cryptScene(const Game *g) {
+    standingBlade(g);
     dryShoes(&g->p);
     unsigned k = g->p.crypt;
     float t = g->poseTime * DT;

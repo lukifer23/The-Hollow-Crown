@@ -320,7 +320,7 @@ typedef struct {
     StoryPages chapters;
     uint32_t sides[SIDE_WORDS]; // One bit each
 } BoardNews;
-enum { LIST_SIDES = 54 }; // Notices after the stories, numbered from QUEST_COUNT
+enum { LIST_SIDES = 55 }; // Notices after the stories, numbered from QUEST_COUNT
 enum { LIST_ALL, LIST_OPEN, LIST_HERE, LIST_ASIDE, LIST_DONE, LIST_FILTERS };
 typedef struct {
     // Snapshot of the visible pages while the simulation is paused.
@@ -1473,8 +1473,9 @@ enum {
     STOP_RICK, STOP_OAT_REST, STOP_LOGS, STOP_WASH, STOP_SKEPS, STOP_FORD_WALL, STOP_WIND_SEAT, // By the road. See milestones.h
     STOP_HIGH_LOGS, STOP_FALL_REST, STOP_FALL_NETS, STOP_BOAT, STOP_CLAMP, STOP_RIDGE_WALL, STOP_PANS,
     STOP_WINCH_CART, STOP_WICK_REST, STOP_GULL_NETS, STOP_SALT_WASH, STOP_OX_CART, STOP_PASS_REST, STOP_NOTCH_SEAT,
+    EAST_BARRICADE, STANDING_BLADE, // Whoever lit one lamp. See longwatch.h
     FIRST_MILE = STOP_RICK, LAST_MILE = STOP_NOTCH_SEAT,
-    LAST_SITE = LAST_MILE,
+    LAST_SITE = STANDING_BLADE,
     SITES
 };
 // A failed commit is never a successful exit. No status belongs in the
@@ -1602,6 +1603,7 @@ int nearbyDistrict(const Save *p, float radius);
 #include "hollow.h"
 #include "threads.h"
 #include "trove.h"
+#include "longwatch.h"
 #include "pets.h"
 #include "fireside.h"
 #include "money.h"
@@ -2203,6 +2205,20 @@ const char *tableHint(const Game *g, int quest);
 const char *tableWords(Game *g, int site); // What the city says now, or NULL
 bool hasNews(const Save *p, int site); // Something to tell you, once the bell has rung at home
 const char *tellNews(Game *g, int site); // Said once, or NULL
+int lampTrail(const Save *p);
+bool ownsLongwatch(const Save *p);
+bool longReady(const Save *p);
+bool holdsLongwatch(const Save *p);
+bool wardensPlate(const Save *p);
+bool validLamp(const Save *p);
+int lampSite(const Save *p);
+bool lampOpen(const Save *p);
+const char *tornPage(Game *g);
+void lampVisit(Game *g, int site);
+const char *tellLamp(Game *g, int site);
+void keepBlow(Game *g);
+void keptTick(Game *g);
+int keptPower(const Game *g);
 int newsHeard(const Save *p);
 bool newsFrom(const Save *p, int site); // Has this one told you theirs?
 bool isAbout(const Save *p, int site);  // Anywhere to be found at all
@@ -3211,6 +3227,7 @@ bool wields(const Save *p, int k);
 int armOf(int weaponId);
 bool holds(const Save *p, int weaponId); // The other one of the pair
 void swapArm(Save *p, int weaponId);
+bool hasPair(const Save *p, int weaponId); // Something else to hold instead
 const char *pairName(const Save *p, int id);
 bool treasured(const Save *p, int k);
 int treasuresFound(const Save *p);

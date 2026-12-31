@@ -217,7 +217,7 @@ void armory(Game *g) {
     // The thin blade reaches 3.6 m. Don't promise a fourth metre.
     float reach = weaponReach(p, w->id);
     label(451, 277, 0, CREAM, reach == (int)reach ? "%.0f m reach" : "%.1f m reach", reach);
-    bool pair = ownsArm(p, armOf(w->id)), other = holds(p, w->id);
+    bool pair = hasPair(p, w->id), other = holds(p, w->id);
     if (pair) {
         rect(281, 304, 322, 28, INK, 170);
         icon(289, 307, 21, I_CROWN, GOLD);

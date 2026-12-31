@@ -77,7 +77,7 @@ const char *gripName(int fit) {
     return names[fit];
 }
 int swordGrip(const Save *p) {
-    return holds(p, SWORD) ? ORIGINAL_GRIP : (p->trials / FITTING) & 3;
+    return holds(p, SWORD) || longReady(p) ? ORIGINAL_GRIP : (p->trials / FITTING) & 3;
 }
 // Crosscut lasts 22 ticks, Return cut 19. Even the quickest fitting
 // leaves room for their full motion (Return cut comes four ticks sooner).
@@ -189,7 +189,7 @@ static void fitGuard(Game *g) {
         g->save = 1;
     }
     leave(g);
-    note(g, holds(p, SWORD) ? "Fitted to Sunsteel   /   Bodkin is still ready" : gripName(fit));
+    note(g, longReady(p) ? "Fitted to Sunsteel   /   Longwatch is still ready" : holds(p, SWORD) ? "Fitted to Sunsteel   /   Bodkin is still ready" : gripName(fit));
     g->sound = TONGS;
 }
 void yardResult(Game *g, bool won) {

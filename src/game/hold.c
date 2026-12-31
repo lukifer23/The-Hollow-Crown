@@ -314,6 +314,9 @@ const char *holdVisit(Game *g, int site) {
                    "a bell as big as a house.' A brass handle is tied to the page!";
             break;
         }
+        line = tornPage(g);
+        if (line)
+            break;
         p->hold |= TURNED_PAGE;
         g->sound = RUSTLE;
         line = "'Then a cart came the other way. Seven children in socks. I lit one lamp so the "

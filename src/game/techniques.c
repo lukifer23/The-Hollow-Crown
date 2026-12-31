@@ -138,6 +138,8 @@ static void sweep(Game *g, int age) {
     int id = g->attackId;
     float radius = weaponReach(p, id);
     bool other = holds(p, id);
+    bool first = !a->struck; // One cut spends everything the blade kept
+    int kept = id == SWORD ? keptPower(g) : 0;
     float extent = a->form == SUNWHEEL  ? .318f
                    : a->form == SUNFALL ? .84f
                    : a->form == RIPOSTE ? .67f
@@ -158,7 +160,9 @@ static void sweep(Game *g, int age) {
         bool firstCut = a->form == SLIPCUT && !a->struck;
         a->struck |= foe(i);
         bool crest = a->form == KESTREL && a->dive.crest;
-        strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0));
+        strike(g, i, id, damage(g, id) + move->bonus + (crest ? CREST_BONUS : 0) + kept);
+        if (kept && e->hp > 0 && g->fight.kept == KEPT_MOST && i != CAPTAIN && i != ROOK && i != VESPER && !bigFoe(i))
+            staggered(g, i, 46);
         // Pay once at most, even if a sweep catches the whole group.
         if (firstCut && e->hp < before) {
             float back = fminf(.5f * a->rollPaid, slipReturn(wornDepth(p, BLADES)));
@@ -181,6 +185,11 @@ static void sweep(Game *g, int age) {
         if (e->hp > 0 && a->form == SWING_BELL && i != CAPTAIN && i != ROOK && i != VESPER && !bigFoe(i) && encounters[i].kind != WARDEN &&
             !is(encounters[i].kind, ROOTED) && staggered(g, i, other ? 34 : 20) && other && !g->notice)
             note(g, "Dong!");
+    }
+    if (kept && first && a->struck) {
+        g->fight.kept = g->fight.keptFor = 0;
+        impact(g, p->x + 1.4f * side, p->z + 1.4f * forward, 1.1f, 0xffc870, 3);
+        g->sound = BELL;
     }
 }
 

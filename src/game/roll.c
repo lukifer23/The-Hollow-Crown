@@ -29,7 +29,8 @@ unsigned tieRoll(const Save *p) {
         return 0;
     return w | (((p->arms / ARM_READY) & 15) << 3) | (sun << 7) | (moon << 10) |
            (((p->trials / FITTING) & 3) << 13) | ((p->hammer & LIMB_MASK) << 15) |
-           (!!(p->hammer & ARROW_LIGHT) << 17) | ((p->school & ROLL_HANDS) / LONG_FROST << 18);
+           (!!(p->hammer & ARROW_LIGHT) << 17) | ((p->school & ROLL_HANDS) / LONG_FROST << 18) |
+           (longReady(p) ? LONG_ROLL : 0);
 }
 
 static bool permit(const Save *p) {
@@ -47,13 +48,13 @@ bool layOut(const Save *p, Save *next) {
         return false;
     Save copy = *p;
     copy.weapon = tools[w];
-    copy.arms = (p->arms & ~(15u * ARM_READY)) | ((k >> 3) & 15) * ARM_READY;
+    copy.arms = (p->arms & ~(15u * ARM_READY | LONG_READY)) | ((k >> 3) & 15) * ARM_READY | (k & LONG_ROLL ? LONG_READY : 0);
     copy.sunMark = pins[sun];
     copy.moonMark = pins[moon];
     copy.trials = (p->trials & ~(3u * FITTING)) | ((k >> 13) & 3) * FITTING;
     copy.hammer = (p->hammer & ~(LIMB_MASK | ARROW_LIGHT)) | ((k >> 15) & LIMB_MASK) |
                   (((k >> 17) & 1) * ARROW_LIGHT);
-    copy.school = (p->school & ~ROLL_HANDS) | ((k >> 18) * LONG_FROST);
+    copy.school = (p->school & ~ROLL_HANDS) | ((k >> 18 & 31) * LONG_FROST);
     if ((copy.weapon == MAUL && !copy.maul) || !permit(&copy) || !validMarks(&copy) ||
         !validSchool(&copy) || !validTrove(&copy) || !validYard(&copy))
         return false;

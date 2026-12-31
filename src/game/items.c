@@ -196,7 +196,7 @@ static int plainDelay(const Save *p, int id) {
 }
 
 int weaponDelay(const Save *p, int id) {
-    return plainDelay(p,id) + (ovenRing(p,id) ? 7 : 0);
+    return plainDelay(p,id) + (ovenRing(p,id) ? 7 : 0) + (id == SWORD && longReady(p) ? 6 : 0);
 }
 
 // A positive price is paid to the traveler. A zero is a recipe.

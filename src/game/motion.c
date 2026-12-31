@@ -880,6 +880,8 @@ float rollStamina(const Game *g) {
     float rollCost = p->outfit == STORMWEAVE ? 18.f : 25.f;
     if (keepsake(p, RATTLEBRIAR))
         rollCost *= 2 / 3.f;
+    if (wardensPlate(p))
+        rollCost += 7;
     rollCost *= dodgeEase(p) * (fedOn(p, HUSH_PIE) ? .67f : 1);
     if (g->fight.glide && styleReady(p, GLASS_WALKER) && !p->riding)
         rollCost = 0;

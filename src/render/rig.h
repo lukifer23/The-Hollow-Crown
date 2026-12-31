@@ -87,6 +87,7 @@ void drawAntlers(const Joint *skull, int id, float t, float speed);
 void drawBlanket(const Joint *body, int id, float t);
 void drawRabbit(const Joint *pose, int id, float t);
 void drawBellwing(const Joint *pose, int id, float t);
+void wardenArmor(const Rig *r, float t); // See longwatch.c
 void hillSheep(V at, float angle, float t, float phase, float pace, float size, Point grade, int id,
                float pink, float forage);
 Joint sunhart(V origin, float angle, float t, float phase, float speed, float size, int post,

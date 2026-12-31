@@ -693,7 +693,7 @@ void danger(const Game *g) {
                           : watchFoe(id) && screened(g, id)                 ? "Go round the shield"
                           : e->pulse && (e->wave || e->wind)               ? def->kind == GLOAMCAP ? "Jump the puff!" : def->kind == BIG_CAP ? "Jump!   Then again!" : def->kind == HARP ? "Jump the notes!" : "Y   Jump the wave!"
                           : (e->wind || e->drive) && windGust(def->kind, e) ? "Shield or step aside!"
-                          : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? "Heavy!   Step back!"
+                          : (e->drive || e->wind) && heavyBlow(g, id) && !e->move ? wardensPlate(&g->p) ? "Heavy!   Shield up!" : "Heavy!   Step back!"
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
                           : throwsBlots(def->kind) && e->wind && e->move == BLOTS ? "Stand in a gap!"

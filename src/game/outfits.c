@@ -56,7 +56,10 @@ const Outfit outfits[] = {
      "Make it at the Midwinter Fair shed."},
     {MOTH_COAT, BY_HAND, "Moonmoth coat",
      "Pale lilac, with a soft gray hem. Made by hand. No tricks. It just floats a bit.",
-     "Make it at the Midwinter Fair shed."}};
+     "Make it at the Midwinter Fair shed."},
+    {WARDEN_PLATE, FROM_BROCK, "Warden's plate",
+     "A shield can hold a heavy blow. Dodging takes 7 more stamina. It's heavier than it looks.",
+     "Find out who lit one lamp."}};
 const int noutfits = COUNT(outfits);
 int outfitRow(int id) {
     for (int i = 0; i < noutfits; i++)
@@ -72,6 +75,8 @@ bool canWear(const Save *p, int id) {
         return true;
     if (outfits[i].quest == SECOND_ONLY)
         return p->again & SAT_DOWN;
+    if (outfits[i].quest == FROM_BROCK)
+        return lampTrail(p) == OWL_CARVED;
     if (outfits[i].quest == BY_HAND)
         for (int k = 0; k < HAND_SETS; k++)
             if (id == setCoats[k])

@@ -240,6 +240,9 @@ bool verifyRun(const Game *g, const char *name) {
                s.jobs[DELIVER] >> 19 >= 3 && s.jobs[LOOKOUT] >> 19 >= 2 && !s.followWork && valid(p);
     if (!strcmp(name, "captainsround"))
         return s.area == OWLHOLD && wardenRank(&s) == 4 && !heldJob(&s, HUNT) && s.jobs[HUNT] >> 19 && !s.followWork && valid(p);
+    if (!strcmp(name, "onelamp"))
+        return s.area == OWLHOLD && s.outfit == WARDEN_PLATE && longReady(&s) && lampTrail(&s) == OWL_CARVED && s.crypt == CRYPT_BITS &&
+               completed(&s, Q_KEEPER) && s.xp == 386 && s.gold == 97 && valid(p);
     if (!strcmp(name, "wayside")) // A walk, and nothing to show for it but a rest
         return s.area == FIELD && !s.xp && !s.gold && !s.flags && s.hp == 100 && valid(p) &&
                dist(s.x - sites[STOP_WIND_SEAT].x, s.z - sites[STOP_WIND_SEAT].z) < TALK_RANGE;

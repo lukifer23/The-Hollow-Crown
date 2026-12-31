@@ -140,7 +140,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.views and len(args.routes) != 1:
         parser.error("name a single route before --views")
-    for route in args.routes or ("inscribe", "weave", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "friends", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell", "knocker", "cushion", "innkeys", "wayside", "goodhands", "captainsround"):
+    for route in args.routes or ("inscribe", "weave", "warmbrick", "pail", "duckling", "whistle", "hurdle", "portrait", "friends", "pennant", "scull", "beeline", "hinges", "plimsoll", "cloudcup", "shutters", "gatewatch", "lampglass", "nightride", "dinah", "turnglass", "turnbell", "knocker", "cushion", "innkeys", "wayside", "goodhands", "captainsround", "onelamp"):
         points = pictures(route, args.views)
         check(route, points)
         check_probes(route, points)

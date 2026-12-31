@@ -267,6 +267,7 @@ float roadsideSurvey(void);
 void askEverybody(FILE *out);
 void milestoneChecks(void);
 void voiceChecks(void);
+void oneLampChecks(void);
 void housemateWalk(void);
 void housemateChecks(void);
 void tradesWalk(void);

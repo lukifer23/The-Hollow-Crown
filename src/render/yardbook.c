@@ -106,7 +106,7 @@ static void gripPanel(const Game *g) {
                      "Both fittings cost 6 coins and 1 sky glass once.";
     label(31,344,0,GOLD,"%s",cost);
     if (asking)
-        label(31,378,0,CREAM,"%s",holds(p,SWORD)?"Fit Sunsteel? Bodkin stays in your hand.":"Fit this to Sunsteel? You can undo it here.");
+        label(31,378,0,CREAM,"%s",longReady(p)?"Fit Sunsteel? Longwatch stays in your hand.":holds(p,SWORD)?"Fit Sunsteel? Bodkin stays in your hand.":"Fit this to Sunsteel? You can undo it here.");
     else if (!owned && (p->flags & ARMED))
         label(31,378,0,MUTED,"You have %d coins and %d sky glass.",p->gold,stock(p,SKY_GLASS));
     else

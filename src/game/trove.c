@@ -76,8 +76,21 @@ bool holds(const Save *p, int weaponId) {
     int k = armOf(weaponId);
     return k >= 0 && wields(p, k);
 }
+bool hasPair(const Save *p, int weaponId) {
+    int k = armOf(weaponId);
+    return (k >= 0 && ownsArm(p, k)) || (weaponId == SWORD && ownsLongwatch(p));
+}
 void swapArm(Save *p, int weaponId) {
     int k = armOf(weaponId);
+    if (weaponId == SWORD && ownsLongwatch(p)) { // Three swords go round in a ring
+        bool thin = wields(p, BODKIN), tall = longReady(p);
+        p->arms &= ~((unsigned)ARM_READY << BODKIN | LONG_READY);
+        if (!thin && !tall && ownsArm(p, BODKIN))
+            p->arms |= (unsigned)ARM_READY << BODKIN;
+        else if (!tall)
+            p->arms |= LONG_READY;
+        return;
+    }
     if (k >= 0 && ownsArm(p, k))
         p->arms ^= (unsigned)ARM_READY << k;
 }
@@ -86,7 +99,7 @@ void swapArm(Save *p, int weaponId) {
 bool equipArm(Save *p, int id, bool other) {
     if (!p->weapon || !weapon(id) || (id == MAUL && !p->maul))
         return false;
-    if (other && ownsArm(p, armOf(id)))
+    if (other && hasPair(p, id))
         swapArm(p, id);
     else if (other || p->weapon == id)
         return false;
@@ -112,6 +125,8 @@ bool validTrove(const Save *p) {
     if (p->ferryWalk > FERRY_WALK || (p->ferryWalk && !treasured(p, HALF_TICKET)))
         return false;
     if (p->arms & ~(unsigned)ARMS_BITS || p->oddities & ~(unsigned)ODD_BITS || p->keeping & ~(unsigned)SET_BITS)
+        return false;
+    if (!validLamp(p))
         return false;
     for (int k = 0; k < ARMS; k++)
         if (wields(p, k) && !ownsArm(p, k))
@@ -471,11 +486,15 @@ float dodgeEase(const Save *p) {
 }
 int troveDamage(const Save *p, int id) {
     int bonus = id == BOW ? 2 * treasured(p, SPARE_EAR) : id == STAFF ? 2 * treasured(p, BOTTLED_SNEEZE) : id == MAUL ? 3 * treasured(p, PROUD_PEBBLE) : 0;
+    if (id == SWORD && longReady(p)) // Steady, and not quick
+        return bonus - 2;
     if (holds(p, id)) // Lighter blows, and more of them, one way or another
         bonus -= id == SWORD ? 4 : id == BOW ? 3 : id == STAFF ? 8 : 4;
     return bonus;
 }
 float weaponReach(const Save *p, int id) {
+    if (id == SWORD && longReady(p))
+        return 3.4f;
     return holds(p, id) ? id == SWORD ? 3.6f : id == STAFF ? 9 : weapon(id)->reach : weapon(id)->reach;
 }
 void troveMorning(Save *p) {
