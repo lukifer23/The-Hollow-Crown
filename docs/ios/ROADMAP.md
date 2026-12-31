@@ -23,7 +23,8 @@ Keep all code, validation and release notes on `ios/duo`.
    ground cover. The sky, rain, puddles and snow now follow the game clock.
    Keep the road, parry and rainy camera turn in the motion comparison.
    Pause, settings, notice boards and charts now adapt to the safe width.
-   Improve close chart detail, character movement and equipment screens.
+   The higher-density chart uses compressed Metal textures. Continue with
+   character movement, equipment screens and appearance controls.
    Repeat sustained playback after the graphics changes.
    High and Ultra use two shadow ranges with tighter detail
    around the traveler. Measure the cost against

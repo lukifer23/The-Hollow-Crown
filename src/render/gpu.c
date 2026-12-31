@@ -4,6 +4,7 @@
 #if defined(__APPLE__)
 #include "DFMetalGL.h"
 #include "DFMeadow.h"
+#include "DFCharts.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
 #endif
@@ -28,7 +29,12 @@ static float lensShift;
 static Weather weather;
 static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
-static GLuint cloudTex, atlasTex, passTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
+#if defined(__APPLE__)
+static GLuint chartTextures[DF_CHARTS];
+#else
+static GLuint atlasTex, passTex;
+#endif
+static GLuint cloudTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
     soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
 static int width, height;
 #if defined(__APPLE__)
@@ -377,10 +383,17 @@ bool renderer(const Game *start) {
 #endif
     texture(&windowTex, 640, 480, GL_RGB, windowView);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+#if defined(__APPLE__)
+    for (int i=0; i<DF_CHARTS; ++i) {
+        chartTextures[i] = dfMetalChartSheet(i);
+        if (!chartTextures[i]) return false;
+    }
+#else
     texture(&atlasTex, 704, PAPER_HEIGHT * 2, GL_RGB, valleyPaper);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&passTex, 352, 352, GL_RGB, valleyPaper + 704 * PAPER_HEIGHT * 2 * 3);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+#endif
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);
@@ -637,11 +650,18 @@ void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
     flush(atlas, 1);
     // Each crop stores only its own sheet. Round the screen edges, not
     // widths, to make the joins identical on both sides of every zoom.
+#if defined(__APPLE__)
+    for (int i = 0; i < DF_CHARTS; ++i) {
+        DFChartTile tile = dfChartTiles[i];
+        float west = tile.west, north = tile.north, width = tile.width, height = tile.height;
+        float gutter = DF_CHART_MARGIN;
+#else
     for (int i = 0; i < 2; ++i) {
         float west = (i ? 1 : -1) * COUNTRY_SIDE * FIELD_CELL;
         float north = HEART_Z + (i ? PASS_ROW + SOUTH_SIDE : COUNTRY_SIDE) * FIELD_CELL;
         float width = (i ? SOUTH_SIDE : 2 * COUNTRY_SIDE) * FIELD_CELL;
         float height = (i ? SOUTH_SIDE : COUNTRY_ROWS) * FIELD_CELL;
+#endif
         float x = fmaxf(left, west), z = fminf(top, north);
         float east = fminf(west + width, left + span), south = fmaxf(north - height, top - size);
         if (east <= x || south >= z)
@@ -650,9 +670,19 @@ void atlasWindow(int u, int v, int pixels, float left, float top, float size) {
         int c = roundf((east - left) * scale), d = roundf((top - south) * scale);
         if (a == c || b == d)
             continue;
+#if defined(__APPLE__)
+        west -= gutter;
+        north += gutter;
+        width += 2*gutter;
+        height += 2*gutter;
+#endif
         sprite(u + a, v + b, c - a, d - b, (x - west) / width, (north - z) / height,
                (east - x) / width, (z - south) / height, 0xffffff, 255);
+#if defined(__APPLE__)
+        flush(chartTextures[i], 0);
+#else
         flush(i ? passTex : atlasTex, 0);
+#endif
     }
 }
 void inkFace(Point a, Point b, Point c, Color ink, int alpha) {
@@ -2025,8 +2055,13 @@ void shutdownGL(void) {
     DeleteTextures(1, &woodtex);
     DeleteTextures(1, &atlas);
     DeleteTextures(1, &view);
+#if defined(__APPLE__)
+    DeleteTextures(DF_CHARTS,chartTextures);
+    memset(chartTextures,0,sizeof chartTextures);
+#else
     DeleteTextures(1, &atlasTex);
     DeleteTextures(1, &passTex);
+#endif
     DeleteTextures(1, &letterTex);
     DeleteTextures(CARD_SLOTS, storyTex);
     DeleteTextures(1, &wallTex);
@@ -2045,7 +2080,7 @@ void shutdownGL(void) {
     DeleteRenderbuffers(1, &depth);
 #if defined(__APPLE__)
     // texture() creates a fresh resource only for an empty name.
-    cloudTex = atlasTex = passTex = letterTex = windowTex = facesTex = 0;
+    cloudTex = letterTex = windowTex = facesTex = 0;
     atlas = view = skytex = woodtex = airtex = depth = fbo = 0;
     width = height = depthBits = nextPrintSlot = 0;
     worldP = worldSnowP = soilP = meadowP = facesP = leavesP = quadP = 0;

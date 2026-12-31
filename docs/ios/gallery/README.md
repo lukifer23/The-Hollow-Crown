@@ -145,3 +145,15 @@ filters reflect only the player's current discoveries.
 | [![Pause](sim-compact-pause-menu.jpg)](sim-compact-pause-menu.jpg) | [![Work](sim-compact-work.jpg)](sim-compact-work.jpg) |
 | [![Settings](sim-compact-game-settings.jpg)](sim-compact-game-settings.jpg) | [![People after a scroll](sim-compact-people.jpg)](sim-compact-people.jpg) |
 | [![Quests](sim-compact-quest-filters.jpg)](sim-compact-quest-filters.jpg) | [![Places](sim-compact-places.jpg)](sim-compact-places.jpg) |
+
+## Survey and route detail
+
+Release on the iPhone Duo simulator. The village and regional views show the
+same ground at different scales. On this safe area the nearest Waypoints
+view covers 132 metres horizontally and 128 metres vertically.
+
+| Chart | Touch interaction |
+|---|---|
+| [![Village](sim-duo-village.jpg)](sim-duo-village.jpg) | [![Closest zoom](sim-duo-brindlewick-close.jpg)](sim-duo-brindlewick-close.jpg) |
+| [![Regions](sim-duo-regions.jpg)](sim-duo-regions.jpg) | [![Route inspection](sim-duo-route-inspection.jpg)](sim-duo-route-inspection.jpg) |
+| [![Flag choice](sim-duo-flag-choice.jpg)](sim-duo-flag-choice.jpg) | [![Signed notice](sim-duo-notices-after-drag.jpg)](sim-duo-notices-after-drag.jpg) |

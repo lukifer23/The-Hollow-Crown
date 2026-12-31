@@ -40,7 +40,9 @@ For rain, a parry and a walk, run the [motion comparison](BUILD.md#comparing-mot
 The compact phone now runs all four UIKit journeys with adaptive pause,
 settings, board and map controls. From the village, open People and scroll,
 then Map, Places and Look closer. Back returns without changing the route.
-Waypoints supports pinch, drag, trace inspection and flag editing. In Work,
+Waypoints supports pinch, drag, trace inspection and flag editing.
+Zoom in on Brindlewick to see the new map artwork. The east and south
+sheet joins have automated checks at the 128 m zoom. In Work,
 tap a slip to read it and use Keep job to cancel a return. The book and
 uncommon activities still need checks on small screens.
 

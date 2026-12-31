@@ -10,6 +10,7 @@
 #include "DFLighting.h"
 #include "DFEffects.h"
 #include "DFMeadow.h"
+#include "DFCharts.h"
 extern "C" {
 #include "art.h"
 }
@@ -784,6 +785,73 @@ void glGenTextures(GLsizei n, GLuint *ids) {
         ids[k] = id;
     }
 }
+// ASTC blocks and their filtered levels are produced once during the
+// asset build. Copy full mip rectangles, including partial edge blocks.
+static bool loadBlockTexture(id<MTLTexture> &texture,const unsigned char *data,NSString *name,
+                             int width,int height,int block,int levels) {
+    if (!data || (block!=6 && block!=4)) {
+        fail("Invalid block data for %s",name.UTF8String);
+        return false;
+    }
+    MTLPixelFormat format = block==6 ? MTLPixelFormatASTC_6x6_LDR : MTLPixelFormatASTC_4x4_LDR;
+    if (!levels) levels = levelsFor(width,height);
+    MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
+        width:width height:height mipmapped:YES];
+    d.storageMode = MTLStorageModePrivate;
+    d.usage = MTLTextureUsageShaderRead;
+    d.mipmapLevelCount = levels;
+    texture = [dev newTextureWithDescriptor:d];
+    texture.label = name;
+    NSUInteger bytes = dfASTCBytes(width,height,block,levels);
+    id<MTLBuffer> staging = [dev newBufferWithBytes:data length:bytes options:MTLResourceStorageModeShared];
+    if (!texture || !staging) {
+        [staging release];
+        fail("Could not allocate %s",name.UTF8String);
+        return false;
+    }
+    id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+    if (!blit) {
+        [staging release];
+        fail("No blit encoder for %s",name.UTF8String);
+        return false;
+    }
+    NSUInteger offset = 0;
+    for (int i=0; i<levels; ++i) {
+        NSUInteger row = 16*((width+block-1)/block);
+        NSUInteger image = row*((height+block-1)/block);
+        [blit copyFromBuffer:staging sourceOffset:offset sourceBytesPerRow:row
+         sourceBytesPerImage:image sourceSize:MTLSizeMake(width,height,1) toTexture:texture
+           destinationSlice:0 destinationLevel:i destinationOrigin:MTLOriginMake(0,0,0)];
+        offset += image;
+        width = std::max(1,width/2);
+        height = std::max(1,height/2);
+    }
+    [blit endEncoding];
+    [staging release];
+    return true;
+}
+unsigned dfMetalChartSheet(int index) {
+    if ((unsigned)index>=DF_CHARTS || !valleyPaper) return 0;
+    GLuint name;
+    glGenTextures(1,&name);
+    if (!name) {
+        fail("No texture slot for the map");
+        return 0;
+    }
+    DFChartTile tile = dfChartTiles[index];
+    Tex &page = gTex[name];
+    page.w = dfChartPixels(tile.width);
+    page.h = dfChartPixels(tile.height);
+    page.fmt = GL_RGB;
+    page.minFilter = GL_LINEAR_MIPMAP_LINEAR;
+    NSString *label = index==0 ? @"Hearthvale" : index==1 ? @"Bellcut and Saltwake" : @"The pass";
+    if (!loadBlockTexture(page.tex,valleyPaper+dfChartBytes(index),label,page.w,page.h,6,0)) {
+        glDeleteTextures(1,&name);
+        return 0;
+    }
+    return name;
+}
+
 // The sheet is premultiplied before building mips. Four levels keep the
 // thinnest iris strokes legible without sampling the next expression.
 unsigned dfMetalPortraitSheet(void) {
@@ -797,7 +865,7 @@ unsigned dfMetalPortraitSheet(void) {
     face.w = face.h = DF_PORTRAIT_EDGE;
     face.fmt = GL_RGBA;
     face.minFilter = GL_LINEAR_MIPMAP_LINEAR;
-    if (!loadMaterial(face.tex,pigments,@"Expressions and speech",DF_PORTRAIT_EDGE,4)) {
+    if (!loadBlockTexture(face.tex,pigments,@"Expressions and speech",face.w,face.h,4,4)) {
         glDeleteTextures(1,&name);
         return 0;
     }

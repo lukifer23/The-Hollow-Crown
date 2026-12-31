@@ -158,6 +158,36 @@ static void chooseRow(enum TouchTarget kind,int value,int key) {
     fprintf(stderr,"Missing row type %d index %d action %d on page %d\n",kind,value,key,g->page);
     abort();
 }
+// Center the 128 m window near each physical texture join. Along these
+// two corridors the country continues on both sides of the seam. An
+// omitted tile, wrong origin or one-pixel gap shows the sea-colored paper.
+static void chartJoin(bool east) {
+    dfHostPoint(east ? 232 : 0,east ? -55 : -208);
+    draw();
+    DFTouchLayout hud = dfHostLayout();
+    assert(hud.atlasScale==352./128.);
+    DFMenuItem chart;
+    assert(dfHostReadout(DFChart,&chart));
+    int w = appleDisplay.width, h = appleDisplay.height;
+    unsigned char *image = malloc((size_t)w*h*4);
+    assert(image && dfMetalReadBGRA(image,w,h));
+    const double scale = hud.scale*3*hud.atlasScale;
+    double u = chart.x*3+((east ? 256 : 0)-hud.atlasX)*scale;
+    double v = chart.y*3+(hud.atlasZ-(east ? -55 : -232))*scale;
+    int span = (int)(18*scale);
+    for (int j=-8; j<=8; ++j) {
+        int ink = 0;
+        for (int i=-span; i<=span; ++i) {
+            int x = (int)round(u)+(east ? j : i), y = (int)round(v)+(east ? i : j);
+            assert(x>0 && y>0 && x<w && y<h);
+            unsigned char *bgr = image+(y*w+x)*4;
+            if (bgr[2]>75 || bgr[1]>100) ++ink;
+        }
+        assert(ink>span*1.85);
+    }
+    free(image);
+    saveFrame(east ? "east-join" : "south-join");
+}
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -387,6 +417,20 @@ static void village(void) {
     draw();
     assert(g->desk.zoom != old);
     saveFrame("atlas-zoom");
+    while (g->desk.zoom<3) {
+        int start = g->desk.zoom;
+        activate(R);
+        assert(g->desk.zoom==start+1);
+    }
+    dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+    draw();
+    saveFrame("chart-detail");
+    chartJoin(true);
+    chartJoin(false);
+    assert(g->pin==destinationPin && g->p.x==x && g->p.z==z);
+    puts("PASS high-resolution village, east and south chart joins at native scale");
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    draw();
     activate(B);
     assert(g->desk.mode == ATLAS_CLOSED);
     activate(B);

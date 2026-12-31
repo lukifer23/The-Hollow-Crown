@@ -471,3 +471,21 @@ changing region sheets, canceling and confirming a job return, saving and
 keeping or removing a flag. A visual review spotted a story signature
 being expanded as a command. The host now checks Burdock's signed notice
 against the actual story text. See the [compact captures](gallery/README.md#compact-touch-panels).
+
+## 2026-12-31 UTC · native map and texture compression
+
+* The Release Duo simulator completed four journeys in 252.779 seconds,
+  including the new close zoom and a [signed notice](gallery/README.md#survey-and-route-detail).
+  Those captures use the ASTC chart and the previous face texture.
+* Metal validation and an unsigned Release build against the phone SDK
+  passed with both ASTC sheets enabled. The host points at actual field
+  locations, zooms to 128 m, reads back the 2034 × 1398 Metal target and
+  scans 17 lines across the joins at world x = 256 and z = −232.
+  Moving the map cursor must preserve both the player and the pin.
+* Two independent map generations produced identical block bytes. See
+  [texture memory and the matched comparison](PERFORMANCE.md#map-art-and-facial-ink)
+  for the expression checks and the allocation change.
+* High at 928 × 480 passed all 176 routes, 16,410 markers and the strict
+  audit on 129,815 screens. It checked 1,382,496 strings, 810,104 targets
+  and 423,848 action probes. All required touch branches passed. The
+  tablet simulator also completed the new journey and chart test.

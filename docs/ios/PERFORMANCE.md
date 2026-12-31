@@ -237,3 +237,29 @@ fell from 0.216 to 0.185 ms at noon, 0.195 to 0.152 ms by the river and
 0.132 to 0.096 ms during fishing. These are warm static camera samples.
 The [motion check](BUILD.md#comparing-motion-at-60-and-120-hz) tests
 moving scenes independently of submission time.
+
+## Map art and facial ink
+
+At the nearest 128 m zoom the chart has 768 source texels vertically,
+up from 176. It fills in actual paths, bridge planks, rooftops and groves.
+The map and expression payloads together went from 12,782,592 to
+13,319,552 bytes in the bundle. These include the new mip chains.
+
+| Image | Previous storage in the bundle | Current ASTC bytes |
+|---|---:|---:|
+| Map | 3,345,408 | 10,186,112 |
+| Eye and mouth atlas | 9,437,184 | 3,133,440 |
+
+With the new chart held constant, compressing the face sheet reduced
+peak tracked Metal allocation from 153,760 to 144,368 KiB on the six
+matched character routes at 2034 × 1398. Across 24 matched captures,
+81,509 of 68,244,768 pixels differed. The largest channel difference was
+57 at the edge of an expression. In the Pip close-up, 13 pixels differed
+by 20 or more. The changes are lossy. Inspect the eye glints, lashes and
+the lip line during dialogue on the phone.
+
+At the same wide 928 × 480 High profile, peak tracked Metal allocation for
+all 176 routes was 110,672 KiB with the two compressed textures. The previous
+wide run used 112,192 KiB. The new charts leave about 1.5 MiB more headroom
+in this workload despite the increase in source resolution. Other changes
+between the runs included larger People and Places rows.

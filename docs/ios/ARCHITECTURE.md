@@ -282,3 +282,20 @@ a UIKit readout. Selecting a job or a place affects focus only. Confirmation
 buttons dispatch the game's normal actions. Dense locations share a picker.
 The map drag snapshots both the projection and visible right edge at touch
 down, so the cursor stays under the finger as the chart recenters.
+
+## Map resolution and texture memory
+
+The iOS map samples the same 448 relief pages, vegetation roots, village
+survey, waterways, roads and foundations as the world. It draws six texels
+per metre. Discovery indicators and quest destinations stay live. The main,
+southern and eastern rectangles share four metres of surrounding paint
+at each join. `DFCharts.h` defines the world rectangles and the byte counts
+used by the resource loader. The same rectangles supply the viewport
+projection for the three Metal draws.
+
+`tools/ios/block_texture.py` uses Xcode to produce complete mip levels.
+Map art uses 6 × 6 ASTC blocks. Eyes and mouths use 4 × 4 blocks and a
+four-level chain with premultiplied ink. The asset build checks every KTX
+header and size, then writes just the blocks. Metal blits them into private
+textures once per renderer start. The game draws these with its existing
+pipelines and trilinear sampling. No map processing runs in a game tick.

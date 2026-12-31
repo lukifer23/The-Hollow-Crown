@@ -47,17 +47,23 @@ if [[ ! -s build/craft.bin || tools/ios/craft.py -nt build/craft.bin ||
       tools/ios/surface.py -nt build/craft.bin ]]; then
     "$IOS_PY" tools/ios/craft.py build/craft.bin
 fi
-if [[ ! -s build/portraits3x.bin || tools/ios/face_sheet.py -nt build/portraits3x.bin ||
-      tools/portraits.py -nt build/portraits3x.bin ]]; then
-    "$IOS_PY" tools/ios/face_sheet.py build/portraits3x.bin
+if [[ ! -s build/expressions.bin || tools/ios/face_sheet.py -nt build/expressions.bin ||
+      tools/ios/block_texture.py -nt build/expressions.bin ||
+      tools/portraits.py -nt build/expressions.bin ]]; then
+    "$IOS_PY" tools/ios/face_sheet.py build/expressions.bin
 fi
 if [[ ! -s build/skyline.bin || ! -s build/cloudbanks.bin ||
       tools/ios/horizon.py -nt build/skyline.bin || tools/ios/horizon.py -nt build/cloudbanks.bin ]]; then
     "$IOS_PY" tools/ios/horizon.py build/skyline.bin build/cloudbanks.bin
 fi
+if [[ ! -s build/charts.bin || tools/ios/cartography.py -nt build/charts.bin ||
+      tools/ios/block_texture.py -nt build/charts.bin ||
+      build/chart.bin -nt build/charts.bin || build/geography.inc -nt build/charts.bin ]]; then
+    "$IOS_PY" tools/ios/cartography.py build/charts.bin
+fi
 # Stage the Apple resource table in DFArt.c.
 staging=$(mktemp -d "$IOS_ROOT/ios/Generated/.resources.XXXXXX")
-blobs="ground craft skyline cloudbanks type4x fieldink atelier portraits3x cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch chart grain bank"
+blobs="ground craft skyline cloudbanks type4x fieldink atelier expressions cirrus postcards chapters gloam sky cloud valley windmere falls winter march bellbough blackroot fields bellcut reach watch charts grain bank"
 manifest="$staging/manifest.txt"
 : > "$manifest"
 for name in $blobs; do

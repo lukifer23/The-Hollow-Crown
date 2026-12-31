@@ -3,6 +3,7 @@
 // bundled resources, checked against manifest names and sizes,
 // and mapped privately for the lifetime of the app.
 #include "art.h"
+#include "DFCharts.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -30,12 +31,12 @@ typedef struct {
 static Blob blobs[] = {
 #define B(file, sym) {#file, #sym, &sym, NULL, 0, 0}
     B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
-    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(portraits3x, pigments),
+    B(ground, groundSurface), B(craft, craftSurface), B(type4x, sheet), B(fieldink, fieldInk), B(atelier, windowView), B(expressions, pigments),
     B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
     B(blackroot, tile_blackroot), B(fields, tile_fields), B(bellcut, tile_bellcut),
-    B(reach, tile_reach), B(watch, tile_watch), B(chart, valleyPaper), B(grain, grain),
+    B(reach, tile_reach), B(watch, tile_watch), B(charts, valleyPaper), B(grain, grain),
     B(bank, recordings),
 #undef B
 };
@@ -101,9 +102,10 @@ int artLoad(const char *dir) {
         if (fstat(fd, &st) || st.st_size <= 0 || (unsigned long long)st.st_size != want ||
             ((b->slot == &groundSurface || b->slot == &craftSurface) &&
              want != DF_GROUND_EDGE * DF_GROUND_EDGE * 4) ||
+            (b->slot == &valleyPaper && want != dfChartBytes(DF_CHARTS)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
-            (b->slot == &pigments && want != DF_PORTRAIT_EDGE * DF_PORTRAIT_EDGE * 4) ||
+            (b->slot == &pigments && want != dfASTCBytes(DF_PORTRAIT_EDGE,DF_PORTRAIT_EDGE,4,4)) ||
             (b->slot == &sheet && want != DF_TYPE_EDGE * DF_TYPE_EDGE)) {
             snprintf(failure, sizeof failure, "resource size mismatch: %s", name);
             close(fd);

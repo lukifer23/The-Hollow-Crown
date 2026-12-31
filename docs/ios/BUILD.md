@@ -18,7 +18,10 @@ tools/ios/bootstrap.sh
 tools/ios/check.sh
 ```
 
-The asset build runs generators with the macOS SDK. It serializes concurrent
+The asset build runs generators with the macOS SDK. Xcode's
+`xcrun textureconverter` builds the ASTC mip levels for map art and
+portrait ink. The build checks format, dimensions and level sizes before
+staging. Use Apple Silicon for the offscreen Metal tests. The build serializes concurrent
 Xcode launches using a file lock and stages the manifest and resource bytes
 in the ignored `ios/Generated/DawnforgeData` folder. Regenerate after changes
 to target membership, build flags or frameworks with

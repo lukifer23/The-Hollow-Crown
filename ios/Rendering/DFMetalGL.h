@@ -11,6 +11,7 @@ enum DFMetalSurface {
 };
 unsigned dfMetalProgram(enum DFMetalSurface surface);
 unsigned dfMetalPortraitSheet(void);
+unsigned dfMetalChartSheet(int index);
 typedef struct {
     float x, y, z, yaw, pitch, lens, shift, wide, verticalShift;
     float clipScale, clipOffset;

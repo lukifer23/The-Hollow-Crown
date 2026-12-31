@@ -358,6 +358,9 @@
     [self tap:@"Zoom +"];
     [self capture:@"Waypoint after drag"];
     [self tap:@"Find me"];
+    [self tap:@"Zoom +"];
+    [self tap:@"Zoom +"];
+    [self capture:@"Brindlewick close"];
     [self tap:@"Place a flag"];
     [self tap:@"Blue shell"];
     [self verifyPanel];
