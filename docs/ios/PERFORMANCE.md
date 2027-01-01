@@ -1712,3 +1712,22 @@ falls to zero at 2.91 m and leaves more shade in the room.
 Peak reported Metal allocations in the entire run rose from
 113.20 to 113.25 MiB. The worst return had 39,647 triangles.
 These are offscreen measurements. Device cost is outstanding.
+
+## Pots in three rooms
+
+January 1 UTC. Mac Metal, High, 1152 × 792, diagnostics and stability
+checks. 42 warmed samples per view. Compared the artwork at `92e32f36`
+with the new [planters](gallery/README.md#something-green-by-the-door).
+All 24 cameras matched. Only the six staged pictures and three returns
+where the pots are visible changed.
+
+| Set | Median triangles before → after | GPU median, ms | GPU p95, ms |
+|---|---:|---:|---:|
+| Three close views | 15,017 → 15,704 | .684 → .685 | .863 → 1.002 |
+| Three high views | 24,275 → 24,805 | .755 → .747 | 1.067 → .817 |
+| Leaving the Sugar Mouse | 39,647 → 40,334 | .768 → .766 | .803 → .802 |
+
+Peak Metal allocation rose from 112.80 to 112.86 MiB. Street timings
+varied despite identical output. The close p95 increase needs checking
+in motion. No device speedup inferred. Most of the plants belong to
+room meshes. The Snug adds one with its optional furnishings at runtime.

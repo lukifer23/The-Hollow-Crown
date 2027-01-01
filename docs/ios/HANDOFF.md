@@ -73,9 +73,11 @@ The [six household returns](gallery/README.md#the-view-from-inside)
 now match their doors. [All presets](VALIDATION.md#the-view-from-inside)
 and the simulator taps ran again. Signed `f5a6011a19b024c3` passed local
 checks only. [Low daylight](VALIDATION.md#after-dark-on-low) now
-uses the existing vertex pass. All 122 Low entries passed. Signed
-`078d0577c101adfc` is local only. Review the plants by the door and the angular
-fingers in the first-person weapon view. Keep [buffer space](PERFORMANCE.md#all-nine-entrances)
+uses the existing vertex pass. All 122 Low entries passed.
+[The first three plantings](gallery/README.md#something-green-by-the-door)
+passed a High entry sweep. Signed `284f052975c36936` is local only. Next
+check the angular fingers in the first-person weapon view and the maul
+with both hands on the shaft. Keep [buffer space](PERFORMANCE.md#all-nine-entrances)
 in mind before changing roofs.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.

@@ -318,6 +318,15 @@ scale the scene before adding the HUD. The hour changes run on isolated copies. 
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 
+### Plants by the door
+
+For a matched review add `REVIEW_FLOWERS=1` to the six-house
+`--capture opendoors` command above, with `REVIEW_HOUSES=1` and
+`REVIEW_SCENE_ONLY=1`. Two staged views each in rooms 58, 60 and 61
+look across and down into the pot. Check the full doorway in the
+ordinary return as well. All six extra views use the current time and
+outfit from a copy of the tick before leaving.
+
 ## From bell to bridge
 
 `stride` starts with the ordinary wolfpack route through the reload and

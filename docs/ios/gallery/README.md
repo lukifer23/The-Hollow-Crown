@@ -1521,3 +1521,21 @@ The simple lighting still lacks moving shadows. [Test and scope](../VALIDATION.m
 |---|---|
 | ![Late visit to Tor, earlier Low](low-door060-23-before.jpg) | ![Cool evening at Tor’s](low-door060-23-after.jpg) |
 | ![Late Sleepy Paw, earlier Low](low-door061-23-before.jpg) | ![Fire and evening light at the Sleepy Paw](low-door061-23-after.jpg) |
+
+## Something green by the door
+
+High on Mac Metal. The first three pairs are [review cameras](../BUILD.md#plants-by-the-door)
+from the exit tick of each shop. The last pair keeps the exact
+traveler and camera from the trip. The veining, curled edges and open
+rim need to read at both distances. Other rooms that use these pieces
+still need individual art review.
+
+| Earlier | New |
+|---|---|
+| ![Sugar Mouse flowers](planter-house-pot-58-before.jpg) | ![Pink primroses with curved petals](planter-house-pot-58-after.jpg) |
+| ![Tor’s plant](planter-house-pot-60-before.jpg) | ![A fern in a turquoise pot](planter-house-pot-60-after.jpg) |
+| ![Sleepy Paw from above](planter-house-rim-61-before.jpg) | ![Overlapping leaves and visible soil](planter-house-rim-61-after.jpg) |
+| ![Leaving the Sugar Mouse](planter-house-exit-58-before.jpg) | ![A little color beside the mat](planter-house-exit-58-after.jpg) |
+
+[Room and mesh checks](../VALIDATION.md#something-green-by-the-door)
+and [timings](../PERFORMANCE.md#pots-in-three-rooms).

@@ -2,6 +2,9 @@
 #include "interface.h"
 #include "joinery.h"
 #include "thicket.h"
+#if defined(DF_IOS_PORT)
+#include "DFHearth.h"
+#endif
 #include <stdlib.h>
 
 // Everything that has been carried into six houses since somebody first moved
@@ -22,6 +25,10 @@ void stool(float x, float z, float h, Color seat) {
     taper(x, h, z, .24f, .27f, .07f, 10, seat);
 }
 void pot(float x, float z, float s, int plant) { // Something green by the door
+#if defined(DF_IOS_PORT)
+    enum DFPlanting kind = plant == 2 ? DFViolets : plant ? DFPrimroses : DFIndoorLeaves;
+    dfHousePlant(x, z, s, kind, plant == 2 ? 0x629791 : plant ? 0xc47652 : 0x668bab);
+#else
     taper(x, 0, z, .2f * s, .28f * s, .36f * s, 9, plant ? 0xb8674a : 0x6f8fb0);
     taper(x, .36f * s, z, .3f * s, .3f * s, .06f, 9, plant ? 0xd08058 : 0x88a8c8);
     for (int i = 0; i < 9; i++) {
@@ -33,6 +40,7 @@ void pot(float x, float z, float s, int plant) { // Something green by the door
         if (plant && i % 3 == 0)
             taper(tip.x, h + .04f, tip.z, .05f, .07f, .07f, 6, i % 2 ? 0xffd25a : 0xf7a0b0);
     }
+#endif
 }
 // Paper from the good end of the market, hung by somebody patient.
 void papered(float w, float d, Color wall, Color sprig) {

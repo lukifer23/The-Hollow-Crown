@@ -5,6 +5,8 @@
 // Built in place with the original rooms. Static pieces share the room's
 // resident vertex buffer. Only the moving fire uses the frame stream.
 void dfEarthenware(float x,float y,float z,float radius,Color clay);
+enum DFPlanting { DFIndoorLeaves, DFPrimroses, DFViolets, DFIndoorFern };
+void dfHousePlant(float x,float z,float size,enum DFPlanting form,Color glaze);
 void dfCopperPot(void);
 void dfStool(float x,float z);
 void dfSurfaceFinish(int first,bool fabric);

@@ -1,5 +1,8 @@
 #include "joinery.h"
 #include "thicket.h"
+#if defined(DF_IOS_PORT)
+#include "DFHearth.h"
+#endif
 
 // What's by the door tells you whose house it is. Four pegs, three things on
 // the floor and something on the other side, all their own.
@@ -284,7 +287,12 @@ static void beside(float x, float z, int what, const Porch *p) {
     switch (what) {
     case PLANT:
     case FLOWERS:
+#if defined(DF_IOS_PORT)
+        dfHousePlant(x, z, 1.05f, p == porches + TOR_ROOM ? DFIndoorFern : what == FLOWERS ? DFPrimroses : DFIndoorLeaves,
+                     p == porches + CAT_HOTEL ? 0x6385ae : p->a);
+#else
         pot(x, z, 1.05f, what == FLOWERS);
+#endif
         break;
     case BARREL:
         open(x, .005f, z, .25f, .31f, .34f, 11, OAK);

@@ -11,6 +11,7 @@
 #include "DFLighting.h"
 #include "DFMeadow.h"
 #include "DFJoinery.h"
+#include "DFHearth.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
 #include "DFTouchInput.h"
@@ -3774,6 +3775,41 @@ static DoorFace readDoor(Wall wall,bool indoors) {
     return face;
 }
 
+// Porch pots stand half a metre from the wall. Test the largest
+// leaves and tilted flowers, including the larger nursery plant that
+// stands further in and the four small pots at the Bookbinder.
+static void checkPlantings(void) {
+    static const float locations[][3]={
+        {-1.55f,-4.5f,1.05f},{4.9f,4.1f,1.2f},{-4.9f,4.5f,.8f},{4.f,4.5f,.95f},{-5.1f,3.6f,1.05f}
+    };
+    int largest=0;
+    for (int kind=DFIndoorLeaves;kind<=DFIndoorFern;kind++) for (int i=0;i<COUNT(locations);i++) {
+        float x=locations[i][0],z=locations[i][1],size=locations[i][2];
+        nv=0;
+        dfHousePlant(x,z,size,(enum DFPlanting)kind,0xc57369);
+        bool glaze=false,soil=false,leaf=false,foot=false;
+        if (nv/3>largest) largest=nv/3;
+        assert(nv>0 && nv%3==0 && nv/3<=1000);
+        for (int j=0;j<nv;j+=3) {
+            simd_float3 p[3];
+            for (int k=0;k<3;k++) {
+                Vertex v=verts[j+k];
+                p[k]=(simd_float3){v.x-x,v.y,v.z-z};
+                assert(v.a==verts[j].a && v.y>=0 && v.y<1.38f*size);
+                assert(fabsf(v.z-z)<.47f*size && fabsf(v.x-x)<.47f*size);
+                if (v.y==0) foot=true;
+                if (v.a==DFGlaze && v.y>.4f*size) glaze=true;
+                if (v.a==DFCarving && v.y<.39f*size) soil=true;
+                if (v.a==DFCarving && v.y>.9f*size) leaf=true;
+            }
+            assert(simd_length(simd_cross(p[1]-p[0],p[2]-p[0]))>1e-8f);
+        }
+        assert(foot && glaze && soil && leaf);
+    }
+    nv=0;
+    printf("PASS four indoor plantings at four scales and five positions, largest %d triangles\n",largest);
+}
+
 static void checkReturns(void) {
     for (int i=0;i<HOUSEHOLDS;++i) {
         Site door=sites[HOUSE_DOOR+i];
@@ -3895,6 +3931,7 @@ static void doorChecks(void) {
     assert(g->p.weapon && (g->p.flags&PAID) && nhouses==COUNT(ways));
     checkFronts();
     checkReturns();
+    checkPlantings();
     enter(g,FIELD,10,-17);
     draw();
     int trips=0;

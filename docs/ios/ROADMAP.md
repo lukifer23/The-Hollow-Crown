@@ -90,7 +90,7 @@ offline, without accounts, ads, payments or tracking.
    at all four quality settings, including the Low night check.
    Match the separate shelter doors while retaining the cottage paint
    and the view through the inn glass. Use the [nine door views](BUILD.md#nine-front-doors)
-   for roofs and eaves. Review shacks, signs, plants and stone details. Revisit the stacked snow cones on the return from Rime
+   for roofs and eaves. Review shacks, signs, the plants beyond [the first three pots](gallery/README.md#something-green-by-the-door) and stone details. Revisit the stacked snow cones on the return from Rime
    to the White Spine. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.

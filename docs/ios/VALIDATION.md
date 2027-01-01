@@ -2271,3 +2271,26 @@ draw uniform. No new render passes, textures or light lists.
 * Signed arm64 Release `078d0577c101adfc` passed local packaging and
   signature checks. The incremental compile had no warnings. Physical
   cost, night legibility and fold behavior remain open.
+
+## Something green by the door
+
+January 1 UTC. Inspected [three doorway plants](gallery/README.md#something-green-by-the-door)
+at play distance, close and from above. The first fern had triangular
+tips and the diamonds cut into the curve of the pots. Paired leaflets
+now follow the midrib. The painted halves meet above the belly.
+`check.sh --doors` covered four plant forms in five locations at
+four scales, finite nonzero areas, material continuity, stems,
+rim, floor and clearance at the half-metre wall setback. The largest
+plant used 885 triangles. All 252 round trips passed.
+
+The High Mac `--interiors --all` sweep with `REVIEW_SUNLIGHT=1` and
+`REVIEW_CASEMENTS=1` passed 181 journeys, 122 entries and 18 daylight
+and dust checks at 800 × 550. All rooms used the expected shadow maps,
+floor and blocker fields. Several entry cameras face away from the
+pots. The sweep does not establish their visibility from other angles.
+
+The first arm64 build caught an implicit conversion in the plant’s
+rotation. After making it explicit, all 24 High review PNGs matched.
+Signed arm64 Release `284f052975c36936` passed local resource and
+signature checks and the one-file compiler check. The earlier seven
+compiles also showed 14 warnings in shared sources. No device run.

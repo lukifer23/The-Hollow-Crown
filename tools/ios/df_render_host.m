@@ -2939,6 +2939,29 @@ static bool reviewHouses(const Game *g, int tick) {
     return true;
 }
 
+// The live return frame includes the whole doorway. Two inspection
+// lenses on copies of that same tick catch an open rim, paper-thin
+// leaves or flowers coming through the wall when seen from above.
+static bool reviewPlanter(const Game *g,int tick) {
+    int a=g->p.area;
+    if (a!=SWEET_SHOP && a!=TOR_ROOM && a!=CAT_HOTEL) return true;
+    if (!getenv("REVIEW_SCENE_ONLY")) return false;
+    static Game photo;
+    for (int high=0;high<2;high++) @autoreleasepool {
+        photo=*g;
+        float dx=high ? -.73f : .58f, dz=high ? 1.08f : 1.63f, y=high ? 2.14f : 1.06f;
+        photo.opt.firstPerson=0;
+        photo.p.yaw=atan2f(-dx,-dz);
+        photo.pitch=atan2f(y-.669f,hypotf(dx,dz));
+        photo.view=(Camera){.x=-1.55f+dx,.y=y,.z=.5f-places[a].depth+dz,.pitch=photo.pitch};
+        char name[48];
+        snprintf(name,sizeof name,"house-%s-%d",high ? "rim" : "pot",a);
+        if (!show(&photo,tick,name,true)) return false;
+        houseLens(&photo);
+    }
+    return true;
+}
+
 static bool captureMarker(const char *name) {
     if (!shots || !selection || !*selection) return shots;
     for (const char *p = selection; *p;) {
@@ -3568,6 +3591,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                     fprintf(stderr,"House %d failed the return light check\n",g->p.area);
                     return 3;
                 }
+                if (inside && getenv("REVIEW_FLOWERS") && !reviewPlanter(g,tick)) return 3;
                 visits[inside]|=1u<<house;
             }
         }

@@ -59,6 +59,185 @@ void dfEarthenware(float x,float y,float z,float size,Color clay) {
     turn(x,y,z,size,size>.2f ? 16 : 12,shape,COUNT(shape));
 }
 
+// The soil, leaves and flowers share one root and stay attached to the
+// pot. Indoor leaves have a central fold and no outdoor wind weights.
+typedef struct {
+    V root;
+    float ux,uz,size;
+} Stem;
+
+static Stem shoot(V root,float size,float angle) {
+    return (Stem){root,sinf(angle)*size,cosf(angle)*size,size};
+}
+
+static V sprout(Stem stem,float reach,float across,float height) {
+    return (V){stem.root.x+reach*stem.ux+across*stem.uz,stem.root.y+height*stem.size,
+               stem.root.z+reach*stem.uz-across*stem.ux};
+}
+
+// Broad lower leaves hang over the rim. New growth opens from the
+// middle and stands much taller. Run the vein to the curled tip.
+static void foldLeaf(Stem s,float reach,float lift,float arch,float width,Color green) {
+    static const float profile[]={0,.39f,.91f,1,.64f,0};
+    V last=sprout(s,.037f,0,-.014f),a=last,b=last;
+    for (int i=1;i<COUNT(profile);++i) {
+        float t=i*.2f;
+        float u=.037f+(reach-.037f)*t*(.57f+.43f*t);
+        float y=lift*t+4*arch*t*(1-t);
+        float r=width*profile[i], bend=s.ux*.032f*t*t;
+        V mid=sprout(s,u,bend,y);
+        V l=sprout(s,u,bend-r,y+r*(.16f-.65f*t));
+        V h=sprout(s,u,bend+r,y+r*(.48f-.63f*t));
+        float tint=.61f+.41f*t+.18f*profile[i];
+        Color lo=shade(green,tint*.83f),hi=shade(green,tint*1.09f);
+        if (i==1) {
+            tri(last,l,mid,lo);
+            tri(last,mid,h,hi);
+        } else if (i==COUNT(profile)-1) {
+            tri(a,mid,last,lo);
+            tri(last,mid,b,hi);
+        } else {
+            quad(a,l,mid,last,lo);
+            quad(last,mid,h,b,hi);
+        }
+        a=l;
+        b=h;
+        last=mid;
+    }
+}
+
+// Bend the midrib first. Each pair of leaflets grows along that
+// segment, so their tips keep turning over with the end of the frond.
+static void frond(Stem s,float reach,float lift,Color green) {
+    V a=sprout(s,.024f,-.009f,-.009f),b=sprout(s,.024f,.009f,-.009f);
+    float last=.024f,low=-.009f;
+    float arch=lift>.5f ? .74f : 1.013f;
+    for (int k=1;k<=7;k++) {
+        float t=k/7.f,r=.024f+(reach-.024f)*t*(.36f+.64f*t);
+        float y=lift*t+arch*t*(1-t);
+        float rib=.011f-.008f*t;
+        V l=sprout(s,r,-rib,y),h=sprout(s,r,rib,y);
+        Color ink=shade(green,.67f+.42f*t);
+        quad(a,l,h,b,shade(ink,1.16f));
+        if (k>1) for (int side=-1;side<=1;side+=2) {
+            float span=(.104f+.01f*s.uz)*(1-.67f*t*t)*side;
+            float fold=.023f*side*s.ux-.027f*t;
+            float u=r-last,v=y-low;
+            V start=sprout(s,last+.16f*u,0,low+.16f*v);
+            V end=sprout(s,last+.75f*u,0,low+.75f*v);
+            V back=sprout(s,last+.29f*u,span*.69f,low+.29f*v+fold);
+            V tip=sprout(s,r+.23f*u,span, y+.23f*v+fold);
+            V lip=sprout(s,r+.13f*u,span*.48f,y+.13f*v+fold*.44f+.005f);
+            tri(start,back,end,shade(ink,.91f));
+            tri(end,back,lip,ink);
+            tri(lip,back,tip,shade(ink,1.19f));
+        }
+        a=l;
+        b=h;
+        last=r;
+        low=y;
+    }
+    V tip=sprout(s,reach+.041f,0,lift-.068f);
+    V left=sprout(s,reach+.025f,-.017f,lift-.021f);
+    V right=sprout(s,reach+.025f,.017f,lift-.021f);
+    quad(a,left,right,b,green);
+    tri(left,tip,right,shade(green,1.14f));
+}
+
+// Tilt the blossom up and out from its stem. The petals share a
+// recessed throat, then roll back slightly at their edges.
+static V corolla(Stem s,float u,float v,float up) {
+    return sprout(s,.74f*v+.673f*up,u,.74f*up-.673f*v);
+}
+
+static void bloom(Stem s,float reach,float lift,float radius,Color color) {
+    V root=sprout(s,.04f,0,-.009f),knee=sprout(s,reach*.61f,.027f,lift*.63f);
+    V tip=sprout(s,reach,0,lift);
+    linkBeam(root,knee,s.size*.014f,s.size*.011f,5,0x427144);
+    linkBeam(knee,tip,s.size*.011f,s.size*.009f,5,0x649344);
+    s.root=tip;
+    s.size*=radius;
+    s.ux*=radius;
+    s.uz*=radius;
+    V center=corolla(s,0,0,.43f);
+    for (int i=0;i<5;i++) {
+        float a=(i+.24f)*(PI*2/5);
+        float x=sinf(a),y=cosf(a);
+        V l=corolla(s,.64f*x-.381f*y,.64f*y+.381f*x,.329f);
+        V r=corolla(s,.64f*x+.381f*y,.64f*y-.381f*x,.329f);
+        V lobe=corolla(s,.919f*x-.25f*y,.919f*y+.25f*x,.378f);
+        V edge=corolla(s,.919f*x+.25f*y,.919f*y-.25f*x,.378f);
+        V point=corolla(s,x,y,.352f);
+        V fold=corolla(s,x*.59f,y*.59f,.227f);
+        tri(tip,l,fold,shade(color,.91f));
+        tri(tip,fold,r,color);
+        tri(fold,l,lobe,shade(color,1.09f));
+        quad(fold,lobe,point,edge,shade(color,1.22f));
+        tri(fold,edge,r,shade(color,1.11f));
+        V left=corolla(s,.21f*x-.153f*y,.21f*y+.153f*x,.121f);
+        V right=corolla(s,.21f*x+.153f*y,.21f*y-.153f*x,.121f);
+        tri(left,center,right,i<2 ? 0xe89231 : 0xffcf49);
+    }
+}
+
+void dfHousePlant(float x,float z,float size,enum DFPlanting form,Color glaze) {
+    bool flowers=form==DFPrimroses || form==DFViolets;
+    bool fern=form==DFIndoorFern;
+    Color band=shade(glaze,.53f);
+    const Section bowl[]={
+        {0,.157f,band,DFGlaze},{.045f,.176f,glaze,DFGlaze},{.079f,.177f,Wax,DFGlaze},
+        {.093f,.19f,glaze,DFGlaze},{.168f,.249f,glaze,DFGlaze},
+        {.259f,.276f,glaze,DFGlaze},{.303f,.276f,Wax,DFGlaze},
+        {.324f,.267f,band,DFGlaze},{.361f,.261f,glaze,DFGlaze},
+        {.368f,.295f,glaze,DFGlaze},{.418f,.299f,Wax,DFGlaze},
+        {.432f,.26f,band,DFGlaze},{.375f,.246f,0x442333,DFCarving},
+        {.389f,.198f,0x654131,DFCarving},{.386f,.098f,0x402137,DFCarving},
+        {.386f,0,0,0}
+    };
+    turn(x,0,z,size,14,bowl,COUNT(bowl));
+    // A ring of painted diamonds on the belly. Each lies on one face
+    // of the wheel-thrown body, safely below the white slip line.
+    int first=nv;
+    V root={x,.386f*size,z};
+    for (int i=0;i<14;i++) {
+        Stem s=shoot((V){x,0,z},size,(i+.5f)*PI/7);
+        V a=sprout(s,.258f,0,.202f),b=sprout(s,.273f,-.036f,.262f);
+        V c=sprout(s,.273f,0,.294f),d=sprout(s,.273f,.036f,.262f);
+        Color stroke=i%2 ? Wax : shade(glaze,1.27f);
+        if (fern) {
+            V tip=sprout(s,.257f,.049f,.202f);
+            tri(b,c,tip,stroke);
+            tri(c,d,tip,shade(stroke,.8f));
+        } else {
+            tri(a,b,d,shade(stroke,.83f));
+            tri(d,b,c,stroke);
+        }
+    }
+    appleMaterial(first,DFGlaze);
+    first=nv;
+    float angle=x*2.63f-z*1.3f+(float)form*1.13f;
+    for (int i=0;i<(fern ? 8 : flowers ? 11 : 15);i++) {
+        Stem s=shoot(root,size,angle+i*2.4f);
+        float t=(i%5)*.25f;
+        if (fern) {
+            frond(s,i<5 ? .412f-.045f*t : .217f+.103f*t,
+                  i<5 ? .263f+.259f*t : .61f+.344f*t,i%2 ? 0x4d8648 : 0x74af4a);
+        } else {
+            float reach=i<7 ? .444f-.082f*t : .142f+.114f*t;
+            float lift=i<7 ? .104f+.22f*t : .456f+.263f*t;
+            foldLeaf(s,reach,flowers ? lift*.614f : lift,.141f+t*.057f,
+                     flowers ? .083f : .103f,i%3 ? 0x589353 : 0x8cb853);
+        }
+    }
+    if (flowers) for (int i=0;i<5;++i) {
+        Color petal=form==DFViolets ? (i%2 ? 0x979cef : 0xddacee) :
+                             i==3 ? 0xffe9ae : i%2 ? 0xf898a9 : 0xd9576c;
+        bloom(shoot(root,size,angle+2.4f*i),i==4 ? .084f : .268f+.061f*(i%2),
+              i==4 ? .807f : .499f+.065f*((i*3)%4),.113f+.021f*(i%2),petal);
+    }
+    appleMaterial(first,DFCarving);
+}
+
 void dfCopperPot(void) {
     // Stay below the handle and inside the fire irons. The darker
     // surface inside the rolled copper rim belongs to the stew.
