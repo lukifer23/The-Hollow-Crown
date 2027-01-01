@@ -1044,6 +1044,17 @@ the game's shot plan and stops at walls. The HUD measures whole words
 beside Switch and tries the space below actual thumb controls before
 drawing over a tall opponent.
 
+`DFMarch.c` uses the enemy's actual displacement after collision to
+predict a landing. Each suit keeps its feet in world coordinates and a
+separate hip direction, so turning the shield does not drag both boots
+around a corner. The free foot lifts, clears the planted one and settles
+onto the tiles. A preview samples the two most recent fixed poses.
+`DFUndertow.c` shifts and lowers the pelvis to keep both legs in reach
+and solves each knee and elbow in its bend plane. The lifted sword
+passes in front of the shoulder. The shield hand follows a point on
+the door. The captain's blow takes 16 ticks to descend and still lands
+at the original wind counter. All of this history belongs to rendering.
+
 `DFMotion.c` finishes the outgoing traveler's joints when a display
 interval did not draw the final pose. In ordinary third person in
 the Low Crypt, a separate visual boom follows the open side of a pier

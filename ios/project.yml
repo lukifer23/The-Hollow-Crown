@@ -70,6 +70,7 @@ targets:
       - path: Rendering/DFCompanions.c
       - path: Rendering/DFGroom.c
       - path: Rendering/DFUndertow.c
+      - path: Rendering/DFMarch.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFNest.c
       - path: Rendering/DFMetalGL.mm

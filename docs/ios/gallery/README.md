@@ -877,3 +877,25 @@ the side. In first person it is foreshortened against a very angular
 face and the guard fragments crowd the foreground. Keep the original
 damage tick. Review wrist angle, finger wrap, blade carry and the
 enemy's silhouette in the next motion pass.
+
+## The march in the Low Crypt
+
+[Watch the before and after at quarter speed](watch-march.mp4).
+Left is the High build at `d1c7c4a9` with joint measurements added.
+Right uses planted boots and articulated arms. The game supplied
+the same 60 Hz camera in both runs. Each half is scaled from 864 × 594
+to 576 × 396. The video plays all 226 selected frames at 15 per second,
+without audio, generated frames or camera changes between takes.
+
+* Ticks 56,645–56,750 show the next sentinel passing the pier.
+  Watch the foot nearest the column, the weight coming over the raised
+  knee and the sword dipping on alternate steps. The door still covers
+  part of the legs head-on. Its face is easier to see from the side.
+* Ticks 57,486–57,605 show Undertow clearing the pier and swinging
+  the anchor. His hand now takes a curved path up around his shoulder.
+  His bell stays in the other hand. The traveler's head still hides the
+  nearest part of the captain at close range.
+
+See [the joint checks](../VALIDATION.md#watching-the-boots) for all three
+sentinels, the captain and the discarded trials. The comparison shows
+the host renderer. Verify how well the movement reads at phone size.

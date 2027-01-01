@@ -412,3 +412,43 @@ Play and targeting from actual first-person input still need testing.
   layer including the 13,776.91-second mixer sweep. The normal device
   build excludes the simulator and measurement queue mute. Check real
   playback and reconnection independently.
+
+## Watching the boots
+
+The owner saw the guards sliding despite moving limbs. The
+[matched movie](gallery/README.md#the-march-in-the-low-crypt)
+uses `lowcrypt anchorSwing 1924 364 60` with the standard 30-tick
+warmup at 864 × 594, High. Measure the moving suit by its slot.
+Both heel and toe samples come from the rendered boot transform.
+A movement interval requires more than 0.13 m/s between consecutive
+submitted poses. A moving contact means the same foot touches the
+floor at both endpoints. Contact counts can differ from interval counts
+when both boots bear weight or a lower cadence skips a handoff.
+
+* In the comparison window the previous animation had 524 moving
+  contacts and none held within 0.1 mm. A grounded toe or heel
+  moved as much as 360 mm in one tick. The revised 502 contacts
+  stayed within 0.001 mm at trace precision. The right forearm on a
+  sentinel varied from 0.11 to 0.624 rig units. The solved upper arm
+  and forearm measure 0.445 and 0.435.
+* Rejected steps crossed ankles, stretched a leg, swung a boot
+  337 mm in one tick or left it moving by 7.89 mm just above the
+  floor. The corrected step adjusts its landing, hip direction and
+  support shift. A rig can still look stiff with correct distances.
+* Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --passage`.
+  All 6,015 common samples agreed in original pixels, camera and
+  submitted joints. At 30, 60 and 120 Hz, `march.py` measured
+  348, 569 and 1,140 moving contacts respectively. It checks
+  four individual suits, alternating lift, planted drift, ankle
+  clearance, limb segment lengths, joint travel and knee flexion.
+  It excludes lanterns, the intentional collapse after defeat and
+  frames without the measured model.
+* The three short sentinel, captain and wisp clips also passed at all
+  three rates. At 60 and 120 Hz contact appeared at 56,339, 57,577
+  and 58,539. The 30 Hz clips sampled the next tick in each case.
+* The first signed link failed because the Xcode project had not
+  been regenerated after adding `DFMarch.c`. After XcodeGen, the
+  ordinary signed Release linked, passed strict signature verification
+  and contained all three new functions. Its executable SHA-256 begins
+  `2c6a791c781fea52`. It excludes the test mute flag. This was a build
+  check only. The phone was locked.

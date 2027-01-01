@@ -2807,7 +2807,13 @@ static bool beginMotion(FILE *index) {
         if (!motion.actors) return false;
         fprintf(motion.actors,"frame,tick,id,kind,wind,wait,stun,pulse,attacks,wave,fading,triangles,lit,"
             "raise,drop,shield,ring,summon,helm_x,helm_y,helm_z,hand_x,hand_y,hand_z,tip_x,tip_y,tip_z,"
-            "grip_x,grip_y,grip_z,bell_x,bell_y,bell_z\n");
+            "grip_x,grip_y,grip_z,bell_x,bell_y,bell_z,at_x,at_y,at_z,speed,yaw,scale,"
+            "hip0_x,hip0_y,hip0_z,knee0_x,knee0_y,knee0_z,ankle0_x,ankle0_y,ankle0_z,"
+            "heel0_x,heel0_y,heel0_z,toe0_x,toe0_y,toe0_z,"
+            "shoulder0_x,shoulder0_y,shoulder0_z,elbow0_x,elbow0_y,elbow0_z,"
+            "hip1_x,hip1_y,hip1_z,knee1_x,knee1_y,knee1_z,ankle1_x,ankle1_y,ankle1_z,"
+            "heel1_x,heel1_y,heel1_z,toe1_x,toe1_y,toe1_z,"
+            "shoulder1_x,shoulder1_y,shoulder1_z,elbow1_x,elbow1_y,elbow1_z\n");
     }
     for (int k=0; k<2; ++k)
         motion.picture[k] = malloc((size_t)width*height*4);
@@ -2955,11 +2961,20 @@ static bool captureMotion(Game *g, int tick) {
             if (p->triangles && p->kind!=kind) return false;
             const char *name=kind==SENTINEL ? "sentinel" : kind==WISP ? "wisp" : "undertow";
             fprintf(motion.actors,"%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%u,%d,%.7f,%.7f,%.7f,%.7f,%.7f,"
-                    "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+                    "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
                     motion.written,tick,i,name,foe->wind,foe->wait,foe->stun,foe->pulse,foe->attacks,
                     foe->wave,foe->fading,p->triangles,p->lit,p->charge,p->release,p->guard,p->ring,p->call,
                     p->head.x,p->head.y,p->head.z,p->hand.x,p->hand.y,p->hand.z,p->tip.x,p->tip.y,
                     p->tip.z,p->grip.x,p->grip.y,p->grip.z,p->bell.x,p->bell.y,p->bell.z);
+            fprintf(motion.actors,",%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
+                    foe->x,surface(view.p.area,foe->x,foe->z),foe->z,foe->speed,foe->yaw,p->scale);
+            for (int side=0;side<2;++side) {
+                const V joints[]={p->hip[side],p->knee[side],p->ankle[side],p->heel[side],p->toe[side],
+                                  p->shoulder[side],p->elbow[side]};
+                for (int j=0;j<COUNT(joints);++j)
+                    fprintf(motion.actors,",%.6f,%.6f,%.6f",joints[j].x,joints[j].y,joints[j].z);
+            }
+            fputc('\n',motion.actors);
         }
         motion.written++;
     }

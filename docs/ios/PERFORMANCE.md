@@ -68,6 +68,17 @@ Power Mode off, battery state unplugged and 80% charge at both ends.
 These readings do not establish battery life. Check sustained loads
 past 30 minutes and repeat on the open display.
 
+### Cost of the march
+
+High, 864 × 594, 60 Hz Metal captures of the same 2,288 frames,
+ticks 55,634–57,921 of `lowcrypt`. The earlier and updated runs used
+the same camera on every frame. Median GPU cost was 2.168 → 2.169 ms
+and p95 was 2.794 → 2.840 ms. Both peaked at 69,225 triangles,
+137,486 shadow triangles and 120,032 KiB reported Metal allocation.
+The enemy rigs changed their poses without adding faces. The CPU
+now also advances the feet outside the camera. These Mac GPU timings
+do not measure that work or qualify performance on a phone.
+
 ### Mac report cost
 
 With the same physical companion trace from the Second Dawn reference

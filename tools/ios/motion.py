@@ -5,6 +5,7 @@ import csv
 import math
 from pathlib import Path
 
+from march import march_motion
 from weapons import MOVES, weapon_motion
 
 
@@ -357,6 +358,7 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
         crypt_motion(path,frames,hz,crypt)
     if passage:
         crypt_passage(frames,hz)
+        march_motion(path,frames,hz)
     if weapons:
         weapon_motion(path, frames, hz, weapons)
     return size,frames[samples-1::samples]
@@ -373,6 +375,8 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         checks += ("arm","aside","lens_x","lens_y","lens_z","lens_pitch")
     if crypt:
         checks += ("enemy",)
+    if passage:
+        checks += ("march",)
     if weapons:
         checks += ("weapons",)
     if keeper:

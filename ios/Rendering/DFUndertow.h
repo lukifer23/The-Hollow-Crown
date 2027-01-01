@@ -9,6 +9,8 @@ bool dfCryptOpponent(const Enemy *enemy,int kind,V pos,float t,const Game *sampl
 #ifdef DF_REPLAY_AUDIT
 typedef struct {
     V hand,tip,grip,bell,head;
+    V hip[2],knee[2],ankle[2],heel[2],toe[2];
+    V shoulder[2],elbow[2];
     float charge,release,guard,scale,ring,call;
     unsigned triangles;
     int kind;

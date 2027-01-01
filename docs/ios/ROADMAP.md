@@ -19,8 +19,9 @@ offline, without accounts, ads, payments or tracking.
    with repeated crossings and at least 30 minutes of data. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
 2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
-   The owner saw gliding in the Low Crypt. Trace soles, knees and hips,
-   then review the River Warden, wolves and shared movement by body type.
+   Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)
+   through detail changes and low settings. Next review the River
+   Warden, wolves and shared movement by body type.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in

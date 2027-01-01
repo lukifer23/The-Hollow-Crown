@@ -1,4 +1,5 @@
 #include "DFUndertow.h"
+#include "DFMarch.h"
 #include "DFFigures.h"
 #include "DFEffects.h"
 #include "DFMaterials.h"
@@ -108,6 +109,7 @@ typedef struct {
 // stagger nor the call for lanterns is an attack.
 typedef struct {
     Stroke last,now;
+    DFMarch walk;
     int attacks,move,impact,summon;
     bool present;
 } DrownedPose;
@@ -118,13 +120,13 @@ static struct {
 } tideClock;
 
 static Stroke strokeFor(const Enemy *e,int kind,int impact) {
-    bool pulse=kind==DROWNED_CAPTAIN && e->pulse;
+    bool captain=kind==DROWNED_CAPTAIN, pulse=captain && e->pulse;
     float ticks=e->windLength ? e->windLength : pulse ? 72 : species[kind].windup;
     float u=e->wind ? clamp(1-e->wind/ticks,0,1) : 0;
     Stroke s={.progress=u,.yaw=e->yaw,.stagger=e->stun ? 1 : 0};
     if (!e->stun && !e->fading) {
         if (e->wind) {
-            s.drop=1-easy(0,pulse ? 14 : 13,e->wind);
+            s.drop=1-easy(0,pulse ? 14 : captain ? 16 : 14,e->wind);
             s.wind=easy(0,.57f,u)*(1-s.drop);
         } else if (impact>=0)
             s.drop=1-easy(4,pulse ? 25 : 26,impact);
@@ -183,13 +185,17 @@ void dfCryptAdvance(const Game *g) {
             s.stagger=a.stagger+clamp(s.stagger-a.stagger,-.117f,.16f);
             s.guard=a.guard+clamp(s.guard-a.guard,-.142f,.118f);
             float delta=remainderf(s.yaw-a.yaw,2*PI);
-            s.yaw=a.yaw+clamp(delta,-.192f,.192f);
+            float turn=kind==DROWNED_CAPTAIN ? .152f : .192f;
+            s.yaw=a.yaw+clamp(delta,-turn,turn);
         }
+        if (kind!=WISP)
+            dfMarchStep(&w->walk,(Point){e->x,e->z},s.yaw,
+                        kind==DROWNED_CAPTAIN ? 1.42f : 1,linked,e->fading!=0);
         w->now=s;
     }
 }
 
-static Stroke sampleStroke(const Game *g,const Enemy *e,int kind) {
+static Stroke sampleStroke(const Game *g,const Enemy *e,int kind,const DFMarch **walk) {
     if (!g || !tideClock.current || tideClock.slot!=g->slot || tideClock.tick!=g->poseTime ||
         g->p.area!=CRYPT || g->page!=PLAY)
         return strokeFor(e,kind,-1);
@@ -197,6 +203,7 @@ static Stroke sampleStroke(const Game *g,const Enemy *e,int kind) {
     if (id<CRYPT_FOES || id>=CRYPT_END) return strokeFor(e,kind,-1);
     const DrownedPose *w=tideClock.foe+(id-CRYPT_FOES);
     if (!w->present) return strokeFor(e,kind,-1);
+    *walk=&w->walk;
     Stroke s=w->now;
     float back=appleDisplay.poseBack;
 #define FROM(field) s.field+=(w->last.field-s.field)*back
@@ -215,76 +222,131 @@ static V jointLocal(const Joint *root,V pos) {
                dot3(d,root->z)/dot3(root->z,root->z)};
 }
 
-static void underArmor(Rig *r,const Joint *base,const Enemy *e,float t,Stroke stroke,bool captain) {
+// Walk in world space. Find both ankles first so the pelvis can lower
+// for the longer reach before bending either knee. The height of a boot
+// and its rotation share the same heel or toe contact.
+static float underArmor(Rig *r,const Joint *base,float t,Stroke stroke,bool captain,
+                        const DFStance *step) {
     Joint *p=r->pose;
-    float stride=clamp(e->speed/2,0,1);
-    float f=e->walk;
-    float sway=.028f*sinf(t*1.3f)+.035f*stride*cosf(f);
+    float stride=step->pace, shift=step->weight;
+    float pivot=remainderf(step->heading-stroke.yaw,2*PI);
+    float sway=.024f*sinf(t*1.3f)+.057f*shift;
     sway+=stroke.stagger*(.14f*sinf(t*9)-sway);
     float thrust=stroke.drop-stroke.wind;
-    float bow=.155f*thrust+.012f*sinf(2.1f*t);
+    float bow=.155f*thrust+.012f*sinf(2.1f*t)+.052f*stride;
     bow+=stroke.stagger*(-.18f-bow);
-    p[UHip]=origin(base,(V){0,.042f*stride*fabsf(cosf(f)),0});
+
+    V ankle[2],hip[2];
+    V lean={shift*.052f*cosf(pivot),0,-shift*.052f*sinf(pivot)};
+    float bob=(.059f*fabsf(shift)-.037f*stride)-.043f*stroke.stagger;
+    for (int i=0;i<2;++i) {
+        float side=i ? 1 : -1;
+        const DFSole *f=&step->foot[i];
+        V boot=jointLocal(base,(V){f->spot.x,base->pos.y,f->spot.z});
+        boot.y=f->lift;
+        Joint sole=origin(base,boot);
+        rotateJoint(p+UBoot0+i,&sole,(V){0},f->pitch,remainderf(f->yaw-stroke.yaw,2*PI),0);
+        ankle[i]=jointLocal(base,transform(p+UBoot0+i,(V){0,.123f,0}));
+        hip[i]=(V){side*.199f*cosf(pivot),.935f,-side*.199f*sinf(pivot)};
+        // The center of mass stays over the long leg through a corner.
+        // Distribute the reach between a lateral shift and the knee.
+        V to=add(ankle[i],hip[i],-1);
+        float length=hypotf(to.x,to.z);
+        if (length>.354f) {
+            float support=1-easy(0,.18f,f->lift);
+            float offset=clamp((length-.354f)*.65f,0,.147f)*support;
+            lean.x+=to.x*offset/length;
+            lean.z+=to.z*offset/length;
+        }
+    }
+    for (int i=0;i<2;++i) {
+        hip[i]=addV(hip[i],lean);
+        float dx=ankle[i].x-hip[i].x,dz=ankle[i].z-hip[i].z;
+        float room=sqrtf(fmaxf(0,.859f*.859f-dx*dx-dz*dz));
+        bob=fminf(bob,fmaxf(-.134f,ankle[i].y+room-hip[i].y));
+    }
+    float lead=clamp((ankle[1].z-ankle[0].z)*1.67f,-1,1);
+    for (int i=0;i<2;++i) {
+        float side=i ? 1 : -1;
+        hip[i].y+=bob;
+        float aim=pivot+.176f*side;
+        V knee=dfBend(hip[i],ankle[i],(V){sinf(aim),0,cosf(aim)},.449f,.423f);
+        span(p+UThigh0+i,base,knee,hip[i]);
+        span(p+UShin0+i,base,ankle[i],knee);
+    }
+    Joint hips=origin(base,(V){lean.x,bob,lean.z});
+    rotateJoint(p+UHip,&hips,(V){0,.916f,0},0,pivot-.096f*lead,.032f*shift);
     Joint torso;
-    rotateJoint(&torso,p+UHip,(V){0,.9f,0},bow,.23f*thrust+.096f*stride*sinf(f),-sway);
+    rotateJoint(&torso,&hips,(V){0,.9f,0},bow,.23f*thrust+.127f*lead,-sway);
     p[UChest]=torso;
     V head={0,1.929f,.039f};
     Joint neck=origin(&torso,head);
     rotateJoint(p+UHead,&neck,(V){0},-.63f*bow+.034f*cosf(1.98f*t),
-                -.155f*thrust-.087f*stride*sinf(f),.42f*sway);
-    for (int i=0;i<2;++i) {
-        float s=i ? 1 : -1;
-        float sweep=s*sinf(f)*stride;
-        float lift=stride*fmaxf(0,s*cosf(f));
-        V foot={s*.256f,.127f*lift,sweep*.379f};
-        V knee={s*(.242f+.055f*lift),.48f+.104f*lift,.124f+sweep*.234f+.074f*lift};
-        V hip={s*.204f,.941f+.036f*lift,0};
-        span(p+UThigh0+i,base,knee,hip);
-        span(p+UShin0+i,base,add(foot,(V){0,1,0},.118f),knee);
-        Joint boot=origin(base,foot);
-        rotateJoint(p+UBoot0+i,&boot,(V){0,0,0},-.081f*lift,.147f*s,0);
-    }
+                -.155f*thrust-.102f*lead,.42f*sway);
     for (int i=0;i<3;++i)
         rotateJoint(p+UWeed0+i,&torso,(V){0,1.61f,-.225f},
                     stride*.164f+.06f*sinf(2.27f*t+i),.045f*sinf(t*1.39f+i),
-                    .027f*cosf(t*1.94f+i));
+                    .027f*cosf(t*1.94f+i)-.087f*shift);
     if (captain) {
         rotateJoint(p+UBeard,p+UHead,(V){0,-.156f,.226f},-.062f*sinf(2.48f*t)-bow,.01f,.079f*sinf(1.8f*t));
     }
+    return lead;
 }
 
-static void arms(Rig *r,const Joint *base,const Enemy *e,float t,Stroke stroke,bool captain) {
+static void arms(Rig *r,const Joint *base,const Enemy *e,float t,Stroke stroke,bool captain,
+                 float lead,const DFStance *feet) {
     Joint *p=r->pose;
     float guard=stroke.guard;
     bool pulse=captain && e->pulse;
     float lift=stroke.wind,hit=stroke.drop;
     float high=pulse ? lift*.39f : lift, low=pulse ? .23f*hit : hit;
     float peal=fmaxf(pulse ? lift : 0,stroke.call);
-    float step=.053f*clamp(e->speed/2,0,1)*sinf(e->walk);
-    V hand={.658f-.204f*low,1.04f+1.09f*high-.114f*low,.241f-.32f*high+.522f*low-step};
-    V door={-.746f+.626f*guard,.028f+.275f*guard,.187f+.457f*guard};
-    V grip=captain ? (V){-.645f,1.047f+.824f*peal,.422f+step+.24f*hit} :
-                     add(door,(V){0,.801f,-.102f},1);
+    float marching=feet->pace*(1-fmaxf(peal,fmaxf(high,low)));
+    float step=lead*marching*(captain ? .151f : .184f);
+    // The wrist travels around the shoulder, not through its socket.
+    // Recover the free arm swing as the load comes off the blade.
+    V hand={.658f-.204f*low+.042f*marching,
+            1.04f+1.09f*high-.114f*low-.073f*marching+.027f*feet->weight,
+            .241f-.32f*high+.522f*low-step+.366f*sinf(PI*high)};
+    // Carry the chapel door on the shield side while marching.
+    // Behind the brace the boots and raised knee must remain legible.
+    V door={-.746f+.626f*guard-.342f*marching,
+            .11f+.247f*guard+.086f*marching+.034f*feet->weight,
+            .245f+.456f*guard+.052f*marching+.26f*step};
+    V grip={-.645f,1.047f+.824f*peal,.422f+.89f*step+.24f*hit};
+    if (!captain) {
+        Joint panel=origin(base,door);
+        rotateJoint(p+UShield,&panel,(V){0},.043f*guard,
+                    -.682f+.548f*guard-.238f*marching,-.023f*sinf(2.29f*t)+.037f*marching);
+        grip=jointLocal(base,transform(p+UShield,(V){0,.801f,-.102f}));
+    }
     for (int i=0;i<2;++i) {
         float s=i ? 1 : -1;
         V shoulder={.458f*s,1.568f,0};
         Joint plate=origin(p+UChest,shoulder);
+        V socket=jointLocal(base,plate.pos);
+        V wrist=i ? hand : grip;
+        V arm=add(wrist,socket,-1);
+        float reach=sqrtf(dot3(arm,arm));
+        if (reach>.866f) {
+            // Let the pauldron follow a full reach. Keep the weapon
+            // on its contact path without telescoping the vambrace.
+            socket=add(socket,arm,1-.866f/reach);
+            plate.pos=transform(base,socket);
+        }
         rotateJoint(p+UShoulder0+i,&plate,(V){0},i ? -.514f*high : -.245f*guard,
                     0,s*(i ? .42f*high : .19f*lift));
-        V elbow=i ? (V){.723f,1.256f+.466f*high,.032f+.275f*low} :
-                    (V){-.703f+.211f*guard,1.249f+.234f*peal,.053f+.118f*guard};
-        V wrist=i ? hand : grip;
-        span(p+UArm0+i,base,elbow,jointLocal(base,plate.pos));
+        V pole={s*.89f,-.46f+.46f*(i ? high : peal),-.76f};
+        V elbow=dfBend(socket,wrist,pole,.445f,.435f);
+        span(p+UArm0+i,base,elbow,socket);
         span(p+UFore0+i,base,wrist,elbow);
         p[UGrip0+i]=origin(base,wrist);
     }
-    float arc=.441f+(captain ? 1.67f : 1.31f)*high-(captain ? .925f : .852f)*low;
+    float arc=.441f-.22f*marching-.62f*step+(captain ? 1.67f : 1.31f)*high-(captain ? .925f : .852f)*low;
     rotateJoint(p+UBlade,p+UGrip1,(V){0},-arc,.06f+.36f*high-.22f*low,step-.34f*low);
     p[UGrip1]=p[UBlade];
     float ring=0;
     if (!captain) {
-        Joint panel=origin(base,door);
-        rotateJoint(p+UShield,&panel,(V){0},.043f*guard,-.682f+.548f*guard,-.023f*sinf(2.29f*t));
         rotateJoint(p+UKnocker,p+UShield,(V){0,.917f,.122f},-.13f-.41f*high-.081f*sinf(t*3.24f),0,0);
     } else {
         ring=.086f*sinf(1.7f*t)+.54f*peal*sinf(24*t)+(pulse ? .37f*hit : 0);
@@ -348,7 +410,8 @@ bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
     if (!dfFigureFits(pos,reach,blocks)) return false;
     Rig r={0};
     dyes(&r,e,captain,wisp);
-    Stroke stroke=sampleStroke(sample,e,kind);
+    const DFMarch *walk=NULL;
+    Stroke stroke=sampleStroke(sample,e,kind,&walk);
 #ifdef DF_REPLAY_AUDIT
     dfUndertowTrace=(DFUndertowTrace){.kind=kind,.charge=stroke.wind,.release=stroke.drop,
         .scale=scale,.guard=stroke.guard,.call=stroke.call,.lit=!e->fading};
@@ -361,9 +424,26 @@ bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
         // Settle every fitting onto the floor as the light leaves the
         // armor. Even the swinging anchor stays attached to the wrist.
         root.y=scaleV(root.y,1-.72f*easy(0,.625f,gone)-.24f*easy(.75f,1,gone));
-        underArmor(&r,&root,e,t,stroke,captain);
-        arms(&r,&root,e,t,stroke,captain);
+        DFMarch still;
+        if (!walk) {
+            dfMarchStep(&still,(Point){pos.x,pos.z},stroke.yaw,scale,false,false);
+            walk=&still;
+        }
+        DFStance feet=dfMarchSample(walk,appleDisplay.poseBack);
+        float lead=underArmor(&r,&root,t,stroke,captain,&feet);
+        arms(&r,&root,e,t,stroke,captain,lead,&feet);
 #ifdef DF_REPLAY_AUDIT
+        // The last three landmarks come from the drawn greave and sole.
+        // Measuring only the intended foot target would miss a bad bind.
+        for (int i=0;i<2;++i) {
+            dfUndertowTrace.shoulder[i]=transform(r.pose+UArm0+i,(V){0,1,0});
+            dfUndertowTrace.elbow[i]=r.pose[UArm0+i].pos;
+            dfUndertowTrace.hip[i]=transform(r.pose+UThigh0+i,(V){0,1,0});
+            dfUndertowTrace.knee[i]=r.pose[UThigh0+i].pos;
+            dfUndertowTrace.ankle[i]=r.pose[UShin0+i].pos;
+            dfUndertowTrace.heel[i]=transform(r.pose+UBoot0+i,(V){0,0,-.153f});
+            dfUndertowTrace.toe[i]=transform(r.pose+UBoot0+i,(V){0,0,.341f});
+        }
         if (captain) dfUndertowTrace.bell=transform(r.pose+UClapper,(V){0,-.585f,0});
 #endif
         if (!e->fading) {
