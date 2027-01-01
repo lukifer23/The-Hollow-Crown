@@ -22,6 +22,7 @@
 #include "DFMotion.h"
 #include "DFPoseClock.h"
 #include "DFCoffer.h"
+#include "PilotTouch.h"
 #include "DFTracks.h"
 #include "DFMeadow.h"
 #include "DFInput.h"
@@ -2658,6 +2659,7 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
 static bool show(Game *g, int tick, const char *name, bool save) {
     static Game view;
     view = *g;
+    view.target=dfOfferedSite(g);
     if (quality >= 0) view.opt.res = quality;
     fprintf(report,"F\t%d\t%d\t%d\t%d\t%d\t%s\n",tick,g->page,g->p.area,g->row,dfNavContext(g),name);
     // Warm the scene and all cache rows before measuring a fixed, named
@@ -3740,6 +3742,10 @@ static int replay(const char *route, FILE *commands, FILE *index) {
             DFTouchLayout layout = dfHostLayout();
             fprintf(report,"I\t%u\t%u\t%d\t%d\t%d\t%u\t%d\n",c.hit,c.held,move,look,
                     layout.analog,sustained & ~continuing,layout.rotatable);
+            if (!dfPilotTouch(g,c,sustained & ~continuing,report)) {
+                fprintf(stderr,"Pilot touch branch failed at tick %d on page %d\n",tick,g->page);
+                return 3;
+            }
         }
         continuing = sustained;
         moving = move;

@@ -1,0 +1,96 @@
+page	pilot difference	total	exact	cursor	idle	sound	release	open	example	tick	result	gesture
+AIRMAIL	back	6	6	0	0	0	0	0	kite	6627	exact	Fold the reply
+ALBUM	accept	5	0	0	0	0	0	5	quilt	4460	open	none
+ALBUM	secondary	1	0	0	0	1	0	0	quilt	4583	sound	none
+ANGLING	answer requires a fresh tap	10	0	0	0	0	10	0	hinges	1033	release	Return
+ARRANGE	accept	2	0	0	0	2	0	0	decorator	11550	sound	none
+AUDIENCE_PAGE	back	12	8	0	0	0	0	4	odyssey	730838	open	none
+BOOK	accept	1	0	0	0	1	0	0	lamp	870	sound	none
+BOOK	book	7	7	0	0	0	0	0	adventure	4060	exact	Close
+BOOK	next	79	79	0	0	0	0	0	beeline	10004	exact	left
+BOOK	secondary	2	0	0	0	1	0	1	lamp	888	open	none
+BRAID_PAGE	back	2	2	0	0	0	0	0	odyssey	569496	exact	Close
+CABLE	back	2	2	0	0	0	0	0	line	10754	exact	Fold the letter
+CASE_PAGE	back	29	29	0	0	0	0	0	buttonline	15164	exact	Back to the notes
+CASE_PAGE	menu	2	2	0	0	0	0	0	casebook	8882	exact	Continue
+CONTENTS	book	4	0	0	0	0	0	4	notices	8016	open	none
+CONTENTS	next	2	2	0	0	0	0	0	lark	3480	exact	right
+CONTENTS	right-trigger	2	2	0	0	0	0	0	odyssey	9334	exact	Back
+CONTENTS	secondary	12	0	0	0	1	0	11	captainsround	64802	open	none
+COTTAGE_BOOK	accept	4	0	0	0	0	0	4	roomtogrow	6598	open	none
+DAWN_CHOICE	accept	2	0	0	2	0	0	0	byhand	106826	idle	none
+ESCORT_PAGE	back	3	3	0	0	0	0	0	odyssey	752124	exact	Back to the cart
+FARSTEP_PAGE	back	8	8	0	0	0	0	0	buttonline	41214	exact	Keep the rubbing
+FARSTEP_PAGE	book	6	6	0	0	0	0	0	buttonline	43109	exact	Help
+FERRY	back	10	10	0	0	0	0	0	odyssey	44064	exact	Finish crossing
+FIELD_GUIDE	right-trigger	2	2	0	0	0	0	0	odyssey	220410	exact	Latest
+FINALE	accept	1	1	0	0	0	0	0	odyssey	789008	exact	Meanwhile
+FINALE	secondary	14	14	0	0	0	0	0	anotherdawn	115700	exact	Story so far
+FURNACE_PAGE	back	2	0	0	0	0	0	2	odyssey	725688	open	none
+GREEN_PAGE	accept	6	0	0	0	0	0	6	odyssey	596438	open	none
+GREEN_PAGE	alternate	1	0	0	0	0	0	1	footlights	52168	open	none
+GREEN_PAGE	book	3	0	0	0	0	0	3	odyssey	596477	open	none
+GREY_PAGE	back	1	1	0	0	0	0	0	warmbrick	10812	exact	Close
+HAUL_PAGE	back	20	20	0	0	0	0	0	cushion	9222	exact	Skip the ride
+INN_BOOK	accept	3	0	0	0	0	0	3	dinah	59214	open	none
+KEEPSAKES	next	14	0	0	0	0	0	14	odyssey	45070	open	none
+LOCK_PILOT	back	1	0	0	0	0	0	1	school	7062	open	none
+MAP	accept	7	2	0	0	5	0	0	flags	365	exact	Zoom -
+MAP	alternate	5	0	0	0	5	0	0	flags	906	sound	none
+MAP	book	11	10	0	0	0	0	1	flags	1422	open	none
+MAP	next	2	2	0	0	0	0	0	signs	1504	exact	Road signs
+MAP	previous	2	2	0	0	0	0	0	signs	224	exact	Read
+MAP	secondary	5	0	0	0	5	0	0	flags	908	sound	none
+MONEY	book	3	0	0	0	0	0	3	merchant	13924	open	none
+MOVES	book	2	0	0	0	0	0	2	crossing	9475	open	none
+MUDDY_KNEES	accept	2	0	0	0	0	0	2	muddyknees	404	open	none
+OPTIONS	accept	359	359	0	0	0	0	0	anotherdawn	4578	exact	Increase View, Third person
+PALACE_PAGE	accept	4	3	0	0	0	0	1	warmbrick	33770	open	none
+PALACE_PAGE	back	14	14	0	0	0	0	0	odyssey	733388	exact	Back
+PALACE_PAGE	menu	1	1	0	0	0	0	0	odyssey	733966	exact	Resume
+PALACE_PAGE	secondary	1	1	0	0	0	0	0	odyssey	741280	exact	Back
+PARCEL_PAGE	accept	3	0	0	0	0	0	3	beeline	9990	open	none
+PARCEL_PAGE	back	3	3	0	0	0	0	0	beeline	3790	exact	Close
+PAUSE	back	505	126	379	0	0	0	0	anotherdawn	4582	cursor	Resume
+PORTRAIT_PAGE	accept	7	3	0	0	4	0	0	odyssey	749628	exact	right
+PORTRAIT_PAGE	alternate	2	2	0	0	0	0	0	odyssey	749630	exact	right
+PORTRAIT_PAGE	left-trigger	2	2	0	0	0	0	0	portrait	370	exact	Back
+PORTRAIT_PAGE	next	14	14	0	0	0	0	0	foundry	4556	exact	left
+PORTRAIT_PAGE	previous	6	6	0	0	0	0	0	odyssey	749592	exact	right
+PORTRAIT_PAGE	secondary	1	1	0	0	0	0	0	portrait	380	exact	right
+POTTERY	back	2	0	0	0	0	0	2	kettle	11846	open	none
+QUAY_PAGE	accept	4	0	0	0	0	0	4	buttonline	34088	open	none
+QUAY_PAGE	secondary	4	0	0	4	0	0	0	buttonline	35552	idle	none
+RAIN_PAGE	accept	1	1	0	0	0	0	0	tallrain	23743	exact	Leave
+RAIN_PAGE	back	21	21	0	0	0	0	0	buttonline	21268	exact	Fold up the chart
+READING	accept	1	0	0	0	0	0	1	decorator	14834	open	none
+READING	next	6	6	0	0	0	0	0	decorator	13678	exact	down
+READING	previous	2	2	0	0	0	0	0	decorator	13740	exact	down
+RECAP	back	13	13	0	0	0	0	0	captainsround	60808	exact	Back to the picture
+RECAP	book	51	0	0	0	0	0	51	anotherdawn	7698	open	none
+RECAP	menu	21	0	0	0	0	0	21	anotherdawn	115702	open	none
+RECAP	previous	1	1	0	0	0	0	0	odyssey	85608	exact	Previous memory
+ROOT_RUN	back	12	12	0	0	0	0	0	crossing	3072	exact	Pause
+ROSE_WINDOW	back	1	1	0	0	0	0	0	odyssey	70698	exact	Step away from the window
+ROUND_PAGE	back	1	1	0	0	0	0	0	nightpost	89074	exact	Carry on
+ROUND_PAGE	menu	1	1	0	0	0	0	0	odyssey	551796	exact	Leave
+SAND_PAGE	back	30	30	0	0	0	0	0	buttonline	25436	exact	Close
+SAND_PAGE	next	5	0	0	5	0	0	0	buttonline	31369	idle	none
+SHIP_PAGE	menu	7	7	0	0	0	0	0	buttonline	13610	exact	Pause
+SUNMARKS	alternate	1	1	0	0	0	0	0	foundry	4546	exact	Sunmarks
+SUPPER_PAGE	back	2	2	0	0	0	0	0	odyssey	704112	exact	Look around
+SUPPLIES	book	4	0	0	0	0	0	4	inscribe	2930	open	none
+THURSDAY	back	3	3	0	0	0	0	0	odyssey	635428	exact	Back    Music box in your cottage pantry
+WAYBILL	accept	3	0	0	1	0	0	2	merchant	9348	open	none
+WAYBILL	secondary	7	0	0	7	0	0	0	merchant	13886	idle	none
+WAYSIDE	alternate	3	0	0	0	0	0	3	homestead	11758	open	none
+WAYSIDE	back	49	49	0	0	0	0	0	bellcut	3678	exact	Close
+WHAT_NEXT	next	2	2	0	0	0	0	0	whatnow	6454	exact	Where can I...?
+WHAT_NEXT	previous	1	1	0	0	0	0	0	whatnow	7045	exact	Where's...?
+WIND_TALE	alternate	1	0	0	0	0	0	1	odyssey	128372	open	none
+WIND_TALE	back	3	3	0	0	0	0	0	notices	5292	exact	Close
+WORKSHOP	accept	1	0	0	1	0	0	0	portrait	466	idle	none
+WORKSHOP	book	5	0	0	0	0	0	5	hammer	97212	open	none
+YARD_PAGE	accept	2	0	0	2	0	0	0	shortstraw	9864	idle	none
+YARD_PAGE	back	6	6	0	0	0	0	0	odyssey	565538	exact	Put it back
+YARD_PAGE	book	2	2	0	0	0	0	0	shortstraw	9960	exact	Rest

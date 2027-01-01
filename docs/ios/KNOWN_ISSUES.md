@@ -1,5 +1,10 @@
 # Open issues
 
+* [The shutter board](VALIDATION.md#following-a-menu-tap) lacks Test flow
+  and Reset. This blocks the peaceful route. Check all three releases
+  through touch and both final seat choices. Classify the other open
+  cases in the [gesture index](pilot-actions.tsv).
+
 * The [perfect guard](gallery/README.md#the-millstone-imp) now places
   the world fists on the rim. The [visor check](VALIDATION.md#the-sun-disk-at-eye-level)
   covers one close block. Inspect the sightline during prolonged guard

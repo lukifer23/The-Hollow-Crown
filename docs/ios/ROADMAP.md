@@ -36,7 +36,9 @@ good portrait cannot stand in for every character using it.
 
 ## What comes next
 
-1. Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
+1. Restore the peaceful route through [the Drowned Stage](VALIDATION.md#following-a-menu-tap).
+   Trace the remaining [gesture differences](pilot-actions.tsv).
+   Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check
    [both shadow paths](VALIDATION.md#cold-launches-and-shadow-maps)

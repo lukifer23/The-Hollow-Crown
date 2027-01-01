@@ -76,6 +76,13 @@ def frames(path):
                 row["covered"].append(tuple(map(int, values[1:])))
             elif values[0] == "I":
                 row["command"] = tuple(map(int,values[1:]))
+            elif values[0] == "EDGE":
+                _, mask, result, index, move, hit, held, page, focus = values
+                if "command" not in row or not 0 <= int(page) < len(pages):
+                    raise ValueError(f"Unpaired gesture branch in {path} at {row['tick']}")
+                row.setdefault("edges", []).append(dict(
+                    missing=int(mask), result=result, index=int(index), move=move,
+                    hit=int(hit), held=int(held), page=pages[int(page)], focus=int(focus)))
             else:
                 values = line.rstrip("\n").split("\t", 5 if values[0] == "T" else 8)
                 key = {"T": "texts", "H": "hits"}[values[0]]

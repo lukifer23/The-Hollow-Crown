@@ -2743,3 +2743,42 @@ rebuild. The first compile also reported 32 shared source warnings.
 Retained ordinary Release `a99081275b2ffd0c` locally. Codesign,
 packaged notices, 33 generated resources, catalog and shaders checked.
 The [installed phone release](#escort-and-interrupted-descent) predates this work.
+
+## Following a menu tap
+
+Before changing the Drowned Stage, replayed the game at `a3a70e3b`
+with the new Mac gesture probes. All 181 routes, 132,969 screens and
+130 pages passed at 800 × 550 under Metal validation. The host now
+uses the same offered-site filter as the app. Compared to the preceding
+run, 257 unavailable prompts dropped out and 92 recap or guidance
+prompts appeared. All changed hit lists were in play. Final totals
+were 1,419,332 strings, 1,030,621 targets, 426,922 probes including
+8,500 holds, and 46 timed transitions.
+
+All 1,511 pilot differences plus ten fishing observations matched the
+prior route, tick, page, area, row, command and issue. See the
+[reviewed groups](pilot-actions.tsv) and [reproduction](BUILD.md#checking-alternate-gestures).
+One step on a separate game copy compares all bytes after each candidate.
+A byte difference leaves a case for further study. Branches run before
+any save request is processed.
+
+| Result | Cases | Evidence or next check |
+| --- | ---: | --- |
+| exact | 920 | A hit-tested tap, scroll or zoom produced the same simulation result. Includes 359 View toggles and 126 Resume taps. |
+| cursor | 379 | Only the two parked Pause rows differed on returning to play. Reopened Pause and entered Settings. The states then agreed completely. |
+| idle | 22 | No input produced the same result. Verify discoverability separately. |
+| sound | 25 | Only the sound cue differed from waiting one tick. Review whether the feedback matters. |
+| release | 10 | Holding through a landed catch and lifting both kept the result. A fresh tap on Return resumed play on each. |
+| open | 165 | No single matching center tap or tested swipe. Includes 72 recap exits, 14 keepsake turns and ten theatre actions. |
+
+The Drowned Stage was a real omission. The pilot used Test flow six
+times, including all three successful releases. It reset the board
+three times. The screen showed only Turn, Hint and Leave. The optional
+fight explanation was also missing. Keep the original observations
+in this record when new controls change the counts.
+
+The reviewed index passed `--check`. Trying the same reader on the
+earlier unprobed Adventure trace stopped at map tick 384. A matching
+number of observations alone cannot pass. Scroll probes enter at the
+host boundary. UIKit recognition, VoiceOver and comfort require their
+own checks.

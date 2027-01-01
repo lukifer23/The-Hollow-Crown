@@ -140,7 +140,7 @@ build/ios-host/pose-checks/DF%.o: ios/Rendering/DF%.c tools/ios/host.mk
 build/ios-host/pose-checks/%.o: src/render/%.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) $(pose_flags) -MMD -MP -c "$<" -o "$@"
-replay_main := $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/Capture.o
+replay_main := $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/PilotTouch.o build/ios-host/tools/ios/Capture.o
 build/ios-host/replay: $(replay_main) $(IOS_RENDER) | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
 build/ios-host/replay-poses: $(replay_main) $(filter-out $(pose_normal),$(IOS_RENDER)) $(pose_checks) | build/ios-host/default.metallib

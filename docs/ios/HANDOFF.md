@@ -24,7 +24,9 @@ keeps the full earlier handoff, including installation chronology.
   scene and dimension it covers. Rank ten weak experiences and replace
   them as improvements earn new evidence. Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
-* Trace the remaining pilot differences through actual gestures.
+* The [gesture sweep](VALIDATION.md#following-a-menu-tap) located
+  missing shutter controls. Resolve the peaceful puzzle first. Trace
+  the 72 recap exits, keepsake rotation and remaining menu differences.
   Keep the 310-point stress layout, both grips, screen reader focus and
   [physical display changes](VALIDATION.md#changing-displays) open.
   Recorded guard changes and a simulator resize cannot establish comfort.

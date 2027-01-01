@@ -177,6 +177,7 @@ route. The measurements go into ignored paths under `build/`.
 ```sh
 MTL_DEBUG_LAYER=1 REVIEW_WIDTH=800 REVIEW_HEIGHT=550 ./tools/ios/replay.sh --all
 python3 tools/ios/audit.py build/ios-reviews --examples build/review.tsv --strict --reach
+python3 tools/ios/gestures.py build/ios-reviews --check
 ```
 
 For a frame comparison, select named checkpoints and keep each experiment
@@ -1062,3 +1063,23 @@ REVIEW_WIDTH=960 REVIEW_HEIGHT=660 REVIEW_WARMUP=30 REVIEW_QUALITY=2 \
 
 Only pair frames with identical eyes and pose. Show the new dialogue
 view separately.
+
+## Checking alternate gestures
+
+Run the [full sweep](#replaying-journeys-through-metal) in an empty
+review directory. The default replay uses a disposable pilot and
+disposable card. `tools/ios/PilotTouch.c` records an `EDGE` alongside
+each unmatched command or fishing result. `gestures.py` checks the
+masks, tapped regions and outcomes and compares all groups to
+[the index](pilot-actions.tsv). Omit `--check` for a partial set.
+To investigate a changed result, keep the previous trace and run
+
+```sh
+python3 tools/ios/gestures.py build/ios-reviews --export build/proposed.tsv
+diff -u docs/ios/pilot-actions.tsv build/proposed.tsv
+```
+
+Check each change in the app before updating the index. Keep raw
+differences in `audit.py`. A different command may be intentional.
+`open` includes unsupported actions and cases that need multiple
+gestures or another kind of input.
