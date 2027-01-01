@@ -59,6 +59,9 @@ static inline float twoSpeeds(float t, float slow, float quick, float k, float p
 }
 void modelVertices(const Rig *r, const Model *m, V *out);
 void drawModel(const Rig *r, const Model *m);
+#if defined(DF_IOS_PORT)
+void drawModelFrom(const Rig *r, const Model *m, V viewer);
+#endif
 void drawEmbers(const Rig *r, const Model *m, int remaining, float height);
 void traveler(const Game *g, V feet, float angle);
 void postRider(const Game *g, const Joint *saddle);

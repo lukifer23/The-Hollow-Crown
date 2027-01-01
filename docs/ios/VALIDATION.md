@@ -2322,3 +2322,32 @@ timing only. No attack pose, contact or damage changed. See the
 [paired clips](gallery/README.md#the-bell-hits-the-court). The large
 angular cuffs and fingers are apparent in the close view. Physical
 readability and touch timing still need review.
+
+## The grip at eye level
+
+Starting at `03b349fa`, the iOS hand pass gained four grip profiles,
+a drawing hand, a free casting hand and a slimmer turned cuff.
+`DFHands.c` bends the final joints and shares a halfway transform
+across each hinge. The generator checks for collapsed triangles and
+bounds every mesh. Fixed fingers keep contact shade along the grip.
+
+During review, a sword lost seven triangles when only the position of
+the world camera changed. Held gear now culls against the origin of
+its own camera. The first test changed inventory while the previously
+drawn tool was still up. The test now sets the fully extended tool
+and checks the actual drawn weapon and shield on every sample.
+All 32 draws matched their reference vertices across the four camera
+locations, including color and order. The host also passed 252 doorway
+trips and the full Metal, touch and 13,776.91-second mixer check.
+
+High with Metal validation at 960 × 660 passed
+`tools/ios/check-motion.sh --weapons` for eight actions in two cameras
+at 30, 60 and 120 Hz. Across 48 clips, 5,430 frames had no adjacent RGB
+repeats. All 2,330 common-tick comparisons across rates matched state,
+camera and raw pixels. The eight first-person 60 Hz comparisons against
+the old art had identical actor and projectile tables. Only triangle
+counts, GPU times and pixel differences changed among the common frame
+columns. [Paired views](gallery/README.md#the-grip-at-eye-level) and
+[scene costs](PERFORMANCE.md#the-grip-at-eye-level). Signed Release
+`37656eb9319d4ab4` passed resource, signature and notice checks. The
+compiler inventory had 681 shared-source warnings and none in iOS code.

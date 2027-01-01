@@ -1731,3 +1731,27 @@ Peak Metal allocation rose from 112.80 to 112.86 MiB. Street timings
 varied despite identical output. The close p95 increase needs checking
 in motion. No device speedup inferred. Most of the plants belong to
 room meshes. The Snug adds one with its optional furnishings at runtime.
+
+## The grip at eye level
+
+Mac Metal High, 960 × 660, validation on. The captures used a 30-tick
+warmup and encoded the frames offline. One 60 Hz clip per version,
+with no extra hand draw. These timings include the whole scene.
+See the [paired films](gallery/README.md#the-grip-at-eye-level).
+
+| View | Peak triangles before → after | GPU ms median before → after | GPU ms p95 before → after |
+|---|---|---|---|
+| Hunt draw | 56,697 → 58,540 | 1.673 → 1.694 | 2.256 → 2.093 |
+| Sunstring | 16,893 → 20,135 | 1.309 → 1.312 | 1.960 → 1.779 |
+| Riposte | 57,805 → 59,693 | 1.766 → 1.386 | 2.847 → 2.185 |
+| Sparring | 9,111 → 12,939 | .785 → .814 | 1.289 → 1.043 |
+| Bolt | 11,842 → 15,634 | .833 → .832 | 1.120 → 1.196 |
+| Parade | 9,221 → 12,898 | .754 → .758 | 1.446 → 1.048 |
+| Number Nine | 9,187 → 12,866 | .811 → .836 | 1.096 → 1.226 |
+| Great Toll | 8,903 → 12,595 | .699 → .705 | 1.352 → 1.110 |
+
+Seven of eight reported the same peak Metal allocation. Number Nine
+varied from 123,472 to 123,008 KiB. Single runs include scheduling
+noise. Neither the faster riposte nor the slower pan establishes a
+speed change. The new geometry uses the existing submission. Regular
+first-person travel, guard, draw and casting still need phone timing.

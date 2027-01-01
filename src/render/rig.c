@@ -87,7 +87,15 @@ typedef int16_t Packed __attribute__((vector_size(8)));
 static inline Four four(V v) {
     return (Four){v.x, v.y, v.z, 0};
 }
+#if defined(DF_IOS_PORT)
 void drawModel(const Rig *r, const Model *m) {
+    drawModelFrom(r, m, eye);
+}
+void drawModelFrom(const Rig *r, const Model *m, V viewer) {
+#else
+void drawModel(const Rig *r, const Model *m) {
+    const V viewer = eye;
+#endif
 #if defined(__APPLE__)
     if (dfFigureModel(r,m)) return;
 #endif
@@ -97,7 +105,6 @@ void drawModel(const Rig *r, const Model *m) {
     // Left hands are right hands in a mirror, and a mirror turns every face over.
     // The spare lane carries the first joint's handedness to its faces.
     // Subtraction and tests below use only xyz. Color replaces it on output.
-    const V viewer = eye;
     const Facet *faces = m->faces;
     int triangles = m->triangles;
     Four x = {0}, y = {0}, z = {0}, pos = {0};

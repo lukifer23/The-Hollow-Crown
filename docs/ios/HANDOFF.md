@@ -76,8 +76,9 @@ checks only. [Low daylight](VALIDATION.md#after-dark-on-low) now
 uses the existing vertex pass. All 122 Low entries passed.
 [The first three plantings](gallery/README.md#something-green-by-the-door)
 passed a High entry sweep. Signed `284f052975c36936` is local only. Both hands and the [bell's landing](VALIDATION.md#the-bell-hits-the-court)
-passed at three rates. Next shape the angular fingers in first person.
-Retain the eight weapon views and the existing timing and grip points. Keep [buffer space](PERFORMANCE.md#all-nine-entrances)
+passed at three rates. [New hands and the corrected
+weapon camera](VALIDATION.md#the-grip-at-eye-level) passed 48 clips.
+Check the thumb seam and the guard. Keep all eight weapon routes. Keep [buffer space](PERFORMANCE.md#all-nine-entrances)
 in mind before changing roofs.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.

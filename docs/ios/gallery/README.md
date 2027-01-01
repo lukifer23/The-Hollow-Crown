@@ -1551,3 +1551,26 @@ lift and floor ring read clearly behind the traveler. In first person
 the hands stay together on the shaft, but the near cuff fills much of
 the lower right and the fingers have flat, squared ends. The sword
 instruction belongs to the unfinished court lesson.
+
+## The grip at eye level
+
+The older hand is on the left in each film. The new one is on the
+right. Same ticks, equipment, complexion and lens on the Mac Metal
+host. The two High 960 × 660 frames run side by side at 60 Hz.
+
+| Motion | Detail to follow |
+|---|---|
+| [Parry and counter](sword-hold.mp4) | The hilt used to open up as the traveler thrust the sword. Look for the closed gold pommel and curled little finger. |
+| [Hunt](bow-tab.mp4) | Watch the two russet fingertips come to the string and the shorter fingers follow. |
+| [Copper Bolt](casting-hand.mp4) | A ring on the left hand turns with the finger as the palm closes. |
+| [Great Toll](bell-hold.mp4) | A wider grip and two slimmer leather cuffs with the sunrise and the mark colors. |
+
+| Before | After |
+|---|---|
+| ![Sunsteel inside Tor's house before](visor-exit-hand-5-before.jpg) | ![Sunsteel inside Tor's house after](visor-exit-hand-5-after.jpg) |
+
+The stills use the same 2034 × 1398 doorway capture, reduced to
+1356 × 932. A small join at the heel of the thumb still catches the
+light. The broad facets of the guard, the imp's feet and the wings
+of the glasswing stand out beside the new hands.
+[Visibility and playback checks](../VALIDATION.md#the-grip-at-eye-level).

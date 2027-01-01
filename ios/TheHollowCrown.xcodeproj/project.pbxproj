@@ -207,6 +207,7 @@
 		4153B16AAC5F86BE88AA903D /* river.c in Sources */ = {isa = PBXBuildFile; fileRef = BD82A60B0FCAD7443F6103EA /* river.c */; };
 		4171278CA142EDB3A7E8C74B /* cooking.c in Sources */ = {isa = PBXBuildFile; fileRef = BC905F0A09CB28C42221200F /* cooking.c */; };
 		4184F164697EE17B5005B7E6 /* curtain.c in Sources */ = {isa = PBXBuildFile; fileRef = 326EA2D2552D01955C9EB981 /* curtain.c */; };
+		42041662F9B2AB05E3A20465 /* DFHands.c in Sources */ = {isa = PBXBuildFile; fileRef = AD2227B9BFD20AD3D3F115DC /* DFHands.c */; };
 		43D54D1A4D227EC06ACDB9E7 /* kinds.c in Sources */ = {isa = PBXBuildFile; fileRef = 1CD8509999AF9F92C372878D /* kinds.c */; };
 		43F28EE5B327EC2BFB32DFBD /* notices.c in Sources */ = {isa = PBXBuildFile; fileRef = 1C58BA65C63A22275F98288E /* notices.c */; };
 		44A71C6B288E509E7EF37D2D /* peak.c in Sources */ = {isa = PBXBuildFile; fileRef = CBE19254E4DB709B189FE6C8 /* peak.c */; };
@@ -1177,6 +1178,7 @@
 		AC91B1EA08F1E19D62EE9198 /* deep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = deep.c; sourceTree = "<group>"; };
 		ACB87A3BBC767F65F55E668B /* encounters.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = encounters.c; sourceTree = "<group>"; };
 		AD0B4A17801152CA25344E76 /* DFBook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFBook.c; sourceTree = "<group>"; };
+		AD2227B9BFD20AD3D3F115DC /* DFHands.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFHands.c; sourceTree = "<group>"; };
 		AE60E9E38CAC5A7F26538E65 /* bustle.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bustle.c; sourceTree = "<group>"; };
 		AE823397E84F9B2F84631459 /* lock.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lock.c; sourceTree = "<group>"; };
 		AED780140C9B02612CD08BE2 /* briarplan.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = briarplan.c; sourceTree = "<group>"; };
@@ -1887,6 +1889,7 @@
 				BFA0CF5C44E4E60F8225ABB0 /* DFFigures.c */,
 				6D50A3DF8AE2E0AD133CF6A2 /* DFFlight.c */,
 				5C5ECF1B6A6A2A501E3660D3 /* DFGroom.c */,
+				AD2227B9BFD20AD3D3F115DC /* DFHands.c */,
 				B1CF2DBBAD3348BDEC467CEF /* DFHearth.c */,
 				2FB18CB1F6353C814A722FC9 /* DFHounds.c */,
 				451E667F5B959773B6D7645C /* DFInterior.c */,
@@ -2455,6 +2458,7 @@
 				2831A10A6BA2E4A4C1F0E274 /* DFFigures.c in Sources */,
 				6F9F4EBBA4049566203F2937 /* DFFlight.c in Sources */,
 				876353F5F5842317A5C350BF /* DFGroom.c in Sources */,
+				42041662F9B2AB05E3A20465 /* DFHands.c in Sources */,
 				6652BE4795908578A6A2FFD9 /* DFHearth.c in Sources */,
 				C3A1DBC114DD872C2111071A /* DFHounds.c in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,

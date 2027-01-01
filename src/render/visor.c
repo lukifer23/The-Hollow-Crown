@@ -1,8 +1,12 @@
 #include "humanoid.h"
 
+#if defined(DF_IOS_PORT)
+#include "DFHands.h"
+#else
 enum { FIST, SLEEVE, RIM, FINGER, CURL = FINGER + 4 };
 enum { SKIN, SHADE, NAIL, CORD, CLOTH, TRIM, METAL, LINING, PIPING, EMBER, WRIST };
 #include "gloves.h"
+#endif
 
 // Project the actor's palm goals into the small space between the lens
 // and the opponent. Strike timing, charge and arc stay in simulation ticks.
@@ -128,7 +132,11 @@ static void loose(Rig *r, float release) {
         V curl = addV(hinge[i], (V){-.019f, 0, .037f});
         rotateJoint(r->pose + CURL + i, r->pose + FINGER + i, curl, 0, (1.124f - .134f * i) * t, 0);
     }
+#if defined(DF_IOS_PORT)
+    dfStringHand(r, release);
+#else
     drawModel(r, &archer);
+#endif
 }
 static void forearm(Rig *r, V at, int s);
 static void castHand(Rig *r, const Pose *p) {
@@ -150,22 +158,30 @@ static void castHand(Rig *r, const Pose *p) {
         rotateJoint(r->pose + CURL + i, base, (V){x, .092f + length * .54f, .003f},
                     1.138f * flex + .164f, 0, 0);
     }
+#if defined(DF_IOS_PORT)
+    dfSpellHand(r, open);
+#else
     drawModel(r, &casterPalm);
+#endif
     forearm(r, hand, -1);
 }
-static void hand(Rig *r, const Joint *tool, bool right, bool sword, float release) {
+static void hand(Rig *r, const Joint *tool, bool right, const Pose *held, float release) {
+    bool sword = held && (held->weapon == SWORD || held->weapon == MAUL);
     int s = right ? 1 : -1;
     Joint *f = r->pose + FIST;
     rotateJoint(f, tool, (V){0}, sword ? PI * .5f : 0, 0, 0);
     f->x = scaleV(f->x, s);
-    if (release < 0)
-        drawModel(r, &knuckles);
-    else
-        loose(r, release);
-
-    // Connect wrist and elbow. Keep the broad end of the sleeve below
-    // the screen through the overhead swing and the backhand.
+    // Connect wrist and elbow even through the backhand.
     V at = transform(f, (V){.04f, -.012f, -.084f});
+    if (release < 0) {
+#if defined(DF_IOS_PORT)
+        at = dfClosedHand(r, held ? held->weapon : 0, held && held->other);
+#else
+        drawModel(r, &knuckles);
+#endif
+    } else {
+        loose(r, release);
+    }
     forearm(r, at, s);
 }
 static void forearm(Rig *r, V at, int s) {
@@ -178,7 +194,11 @@ static void forearm(Rig *r, V at, int s) {
     rootJoint(u, at, atan2f(v.x, v.z), 1);
     rotateJoint(u, u, (V){0}, -atan2f(v.y, hz), 0, 0);
     u->z = scaleV(v, 1 / .48f);
+#if defined(DF_IOS_PORT)
+    dfBracer(r);
+#else
     drawModel(r, &bracer);
+#endif
 }
 
 #if defined(DF_IOS_PORT)
@@ -295,7 +315,7 @@ static void wingGrip(const Game *g, Rig *sleeves) {
         int ink = wingInk(&g->p);
         tri(tip, outside, back, ink == 1 ? 0xcd4977 : ink == 2 ? 0x48b453 : 0x199385);
         tri(tip, back, addV(tip, (V){sign * .411f, -.266f, .166f}), ink == 1 ? 0xffafab : 0x9ed944);
-        hand(sleeves, &stick, i, false, -1);
+        hand(sleeves, &stick, i, NULL, -1);
     }
 }
 void firstArms(const Game *g) {
@@ -344,7 +364,7 @@ void firstArms(const Game *g) {
             V palm = cargo ? (V){i ? .244f : -.244f, -.408f + lift, .97f}
                            : (V){.475f, -.117f + lift, .833f};
             rootJoint(&tool, palm, 0, 1);
-            hand(&sleeves, &tool, i, false, -1);
+            hand(&sleeves, &tool, i, NULL, -1);
         }
         return;
     }
@@ -357,14 +377,14 @@ void firstArms(const Game *g) {
         pigment(&sleeves, EMBER, moon);
         Joint *disk = sleeves.pose + RIM;
         sunDisk(disk, &body, &p);
-        hand(&sleeves, disk, false, false, -1);
+        hand(&sleeves, disk, false, NULL, -1);
     }
     if (p.weapon && !(p.weapon == BOW && p.guard)) {
         Joint tool;
         rotateJoint(&tool, body.pose + WAIST, (V){0}, p.arms.bend, p.arms.yaw, p.arms.roll);
         tool.pos = p.weapon == BOW ? p.arms.left : p.arms.right;
         pigment(&sleeves, EMBER, p.weapon == BOW ? moon : sun);
-        hand(&sleeves, &tool, p.weapon != BOW, p.weapon == SWORD || p.weapon == MAUL, -1);
+        hand(&sleeves, &tool, p.weapon != BOW, &p, -1);
         if (p.weapon == STAFF && p.attacking && !p.guard && !p.fold) {
             // Spread the free fingers along the bright thread. Never
             // bring the drawing arm across the center of the sight.
@@ -380,7 +400,7 @@ void firstArms(const Game *g) {
         if (p.weapon == MAUL && !p.guard) {
             tool.pos = p.arms.left;
             pigment(&sleeves, EMBER, moon);
-            hand(&sleeves, &tool, false, true, -1);
+            hand(&sleeves, &tool, false, &p, -1);
         }
         int contact = forms[p.form].contact;
         if (p.weapon == BOW && p.attacking && p.age >= 2 && p.age < contact + 8) {
@@ -407,7 +427,7 @@ void firstArms(const Game *g) {
             fingers.z -= reach * .169f;
             rootJoint(&tool, fingers, -.458f - .39f * open, .92f);
             pigment(&sleeves, EMBER, sun);
-            hand(&sleeves, &tool, true, false, open);
+            hand(&sleeves, &tool, true, NULL, open);
         }
     }
 }

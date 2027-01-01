@@ -54,6 +54,17 @@ static void plate(Rig *r, bool forged) {
     r->finish = finish;
 #endif
 }
+static void drawGear(const Rig *r, const Model *m, const Pose *p) {
+#if defined(DF_IOS_PORT)
+    // The visor's depth plane uses a camera at its own origin. Culling
+    // against the world eye can expose the inside of a closed handle.
+    drawModelFrom(r, m, p->firstPerson ? (V){0} : eye);
+#else
+    (void)p;
+    drawModel(r, m);
+#endif
+}
+
 static bool closeGear(const Pose *p) {
 #if defined(__APPLE__)
     if (p->fineKit) return true;
@@ -225,14 +236,14 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     }
     if (p->other) {
         chalky(r);
-        drawModel(r, &hopBow);
+        drawGear(r, &hopBow, p);
     } else
-        drawModel(r, forged ? &rowanBow : &ashBow);
+        drawGear(r, forged ? &rowanBow : &ashBow, p);
     if (!p->guard && !p->other)
 #if defined(__APPLE__)
-        drawModel(r, closeGear(p) ? &inlay : &roadInlay);
+        drawGear(r, closeGear(p) ? &inlay : &roadInlay, p);
 #else
-        drawModel(r, p->firstPerson ? &inlay : &roadInlay);
+        drawGear(r, p->firstPerson ? &inlay : &roadInlay, p);
 #endif
     if (p->firstPerson)
         return;
@@ -240,12 +251,12 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
     rotateJoint(q, body->pose + CAPE, (V){0}, .033f, 0, -.66f);
     q->pos = transform(body->pose + CAPE, (V){.216f, 1.118f, -.408f});
     shorten(q, 1 - p->fold);
-    drawModel(r, &quiver);
+    drawGear(r, &quiver, p);
 #if defined(__APPLE__)
     if (p->fineKit && !p->guard && appleDisplay.quality>=2) dfArrowCase(q,p,forged);
 #endif
     if (p->fisher && !p->guard)
-        drawModel(r, &crest);
+        drawGear(r, &crest, p);
 }
 
 static void staff(Rig *r, const Pose *p, bool forged) {
@@ -285,14 +296,14 @@ static void staff(Rig *r, const Pose *p, bool forged) {
     }
     if (p->other) {
         homely(r);
-        drawModel(r, &wendleStaff);
+        drawGear(r, &wendleStaff, p);
     } else
-        drawModel(r, forged ? &floodStaff : &rillStaff);
+        drawGear(r, forged ? &floodStaff : &rillStaff, p);
     if (!p->guard && !p->fold && !p->other) {
         if (forged)
-            drawModel(r, &tidalRing);
+            drawGear(r, &tidalRing, p);
         if (closeGear(p))
-            drawModel(r, &riverKnot);
+            drawGear(r, &riverKnot, p);
     }
     for (int i = 0; i < 3; i++) {
         float a = t * 4 + energy * 3 + i * 2 * PI / 3, radius = .163f + energy * .22f;
@@ -439,7 +450,7 @@ static void ringMaul(Rig *r, const Rig *body, const Pose *p) {
         pigment(r, BLUED, 0x3992dd);
         pigment(r, FACE, 0xbafff4);
     }
-    drawModel(r, p->other ? &numberNine : &bellMaul);
+    drawGear(r, p->other ? &numberNine : &bellMaul, p);
     if (!p->attacking)
         return;
     if (toll && p->age > RAISE_MAUL && p->age < 32) {
@@ -582,14 +593,14 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         if (p->other) {
             pigment(&r, GEMSTONE, 0xe07aa8);
             pigment(&r, FLETCH, 0xe07aa8);
-            drawModel(&r, &bodkin);
+            drawGear(&r, &bodkin, p);
         } else if (p->longwatch) {
-            drawModel(&r, &longwatch);
+            drawGear(&r, &longwatch, p);
             keptLight(h, p->kept, p->elapsed);
         } else if (closeGear(p))
-            drawModel(&r, sharp ? &noonEdge : &morningEdge);
+            drawGear(&r, sharp ? &noonEdge : &morningEdge, p);
         else
-            drawModel(&r, sharp ? &noonEdgeField : &morningEdgeField);
+            drawGear(&r, sharp ? &noonEdgeField : &morningEdgeField, p);
         if (!p->other && !p->longwatch && p->fitting && p->fold < .95f)
             gripFitting(h,p->fitting);
         if (p->attacking)
@@ -624,8 +635,8 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             pigment(&r, GEMSTONE, 0xffb839);
             pigment(&r, IVORY, 0x84ffc8);
         }
-        drawModel(&r, &sunGuard);
-        drawModel(&r, p->firstPerson ? &sunDiskBack : &sunDiskRoad);
+        drawGear(&r, &sunGuard, p);
+        drawGear(&r, p->firstPerson ? &sunDiskBack : &sunDiskRoad, p);
         if (p->parrying) {
             // Light the edge only while a perfect guard can still catch
             // the blow. Each spoke lines up with a point on the sun disk.

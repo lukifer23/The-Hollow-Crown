@@ -3917,6 +3917,48 @@ static ScenePoint doorPoint(int id,const DFControlPlan *plan,int w,int h) {
     return pt;
 }
 
+// In the visor, held gear lives in coordinates relative to the lens.
+// Moving the world camera cannot change the visible side of the hilt.
+static void checkHandView(void) {
+    static const int tools[]={SWORD, BOW, STAFF, MAUL};
+    static const V places[]={{0,0,0},{-91,4,73},{123,19,-83},{2,-18,12}};
+    static Vertex ref[COUNT(verts)];
+    static Game held;
+    held=*g;
+    held.p.area=FIELD;
+    held.opt.firstPerson=1;
+    assert(held.page==PLAY && !held.attack);
+    V saved=eye;
+    DFGripTrace trace=appleDisplay.grip;
+    for (int brace=0;brace<=1;++brace) for (int i=0;i<COUNT(tools);++i) {
+        held.p.weapon=tools[i];
+        held.fight.hand=(Handling){.id=tools[i],.length=UNFOLDED};
+        held.fight.brace=brace*BRACE_TICKS;
+        int count=0;
+        for (int k=0;k<COUNT(places);++k) {
+            eye=places[k];
+            nv=0;
+            firstArms(&held);
+            assert(nv>0 && nv%3==0);
+            assert(appleDisplay.grip.weapon==tools[i] && appleDisplay.grip.guard==brace);
+            if (!k) {
+                count=nv;
+                memcpy(ref,verts,count*sizeof *ref);
+            } else {
+                if (nv!=count || memcmp(ref,verts,count*sizeof *ref)!=0) {
+                    fprintf(stderr,"Visor changed on tool %d, guard %d, camera %d (%d to %d vertices)\n",
+                            tools[i],brace,k,count,nv);
+                    abort();
+                }
+            }
+        }
+    }
+    nv=0;
+    eye=saved;
+    appleDisplay.grip=trace;
+    puts("PASS 32 visor draws, four tools and shield at four world positions");
+}
+
 static void doorChecks(void) {
     static const int ways[][2]={
         {COTTAGE,LEAVE},{DOOR,RETURN},{WATCH_DOOR,WATCH_EXIT},
@@ -3929,6 +3971,7 @@ static void doorChecks(void) {
     };
     assert(g->p.area==HOME && g->page==PLAY && g->slot==2);
     assert(g->p.weapon && (g->p.flags&PAID) && nhouses==COUNT(ways));
+    checkHandView();
     checkFronts();
     checkReturns();
     checkPlantings();
@@ -4601,6 +4644,7 @@ static int runChecks(int argc, char **argv) {
     draw();
     saveFrame("title");
     tap(142,288);
+    checkHandView();
     if (field) {
         cottageDoor();
         dfGLDrain();

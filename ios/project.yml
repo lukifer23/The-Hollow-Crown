@@ -65,6 +65,7 @@ targets:
       - path: Rendering/DFWorldMap.c
       - path: Rendering/DFFigures.c
       - path: Rendering/DFCloth.c
+      - path: Rendering/DFHands.c
       - path: Rendering/DFWorldTap.c
       - path: Rendering/DFClockwork.c
       - path: Rendering/DFCompanions.c
