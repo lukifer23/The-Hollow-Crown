@@ -17,7 +17,7 @@ def angle(a, b, c):
     return math.degrees(math.acos(max(-1,min(1,cosine))))
 
 
-def inspect(rows, frames, hz, actor, mobile):
+def inspect(rows, frames, hz, actor, mobile, *, mesh=(2354,6002), air_ticks=12):
     size = rows[0]["scale"]
     peak = slide = 0
     held, steps = [0]*4, [0]*4
@@ -27,7 +27,7 @@ def inspect(rows, frames, hz, actor, mobile):
         where = f"wolf {actor} at {int(row['tick'])}, {hz} Hz"
         index = int(row["frame"])
         frame = frames[index]
-        if (row["scale"]!=size or size<=0 or row["triangles"] not in (2354,6002) or
+        if (row["scale"]!=size or size<=0 or row["triangles"] not in mesh or
                 any(not math.isfinite(v) for v in row.values()) or
                 any(row[k]!=int(frame[k]) for k in ("tick","page"))):
             raise ValueError(f"Invalid wolf sample, {where}")
@@ -85,7 +85,7 @@ def inspect(rows, frames, hz, actor, mobile):
             if on_ground and last["lift"+leg]>0:
                 steps[i] += 1
         airborne = 0 if support else airborne+1
-        if airborne>(0 if actor<5 else math.ceil(12*hz/60)):
+        if airborne>(0 if actor<5 else math.ceil(air_ticks*hz/60)):
             raise ValueError(f"Lost ground support, {where}")
         last = row
     if mobile and (min(steps)<4 or min(held)<math.floor(10*hz/60)):

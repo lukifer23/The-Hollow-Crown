@@ -41,8 +41,10 @@
   knees, the [Warden's face and oar grip](gallery/README.md#the-warden-and-his-tea), wolf strides and the traveler's
   sword, hair and clothing in motion. The [new wolves](gallery/README.md#dumpling-and-the-ash-wolves)
   can cross one another in a retreat. Review the rapid about-face, the
-  orange warning in sunlight and the pups as they grow. The stone hound
-  and Bolt have different anatomy and still use the earlier movement.
+  orange warning in sunlight and the pups as they grow. The
+  [new sentry and Bolt](gallery/README.md#the-ford-and-the-winding-key)
+  passed Mac checks. Bolt's warning can blend into the copper in sunlight.
+  Check the close-up cost, the guard contact and the rear tree on a phone.
 * [Bow motion](gallery/README.md#string-flight-and-impact)
   and [both touch grips](VALIDATION.md#drawing-between-shots) cover
   launch, repeat fire, draw after recovery and interruption.

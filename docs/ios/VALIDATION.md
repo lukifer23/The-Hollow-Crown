@@ -1151,3 +1151,62 @@ one skyline row. At 30 Hz it was already resident.
 All nine routes passed 3,556 ticks and 15 markers. Use `REVIEW_WIDTH`
 and `REVIEW_HEIGHT` to repeat a particular size. The hill was warm.
 Cold launch and real display changes still need their own measurements.
+
+## Guarded bite and clockwork rush
+
+January 1 UTC. The [three pilots](#at-the-ford-and-the-parade) now have
+[matched films](gallery/README.md#the-ford-and-the-winding-key) and
+a regression suite. Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --hounds`.
+The 18 Mac High clips in `check.RaQ5YO` cover ordinary play with HUD
+and an unobstructed profile at 30, 60 and 120 Hz. The full motion test
+keeps the title and resume after the maul, even after the hound disappears.
+
+| Route | Metal samples per camera | Poses per camera | Moving support intervals / landings at 60 Hz |
+| --- | ---: | ---: | ---: |
+| Guard | 1,057 | 1,057 | 154 / 37 |
+| Maul | 651 | 588 | 88 / 27 |
+| Lane | 539 | 539 | 48 / 4 |
+
+All 1,926 shared image pairs and 1,872 shared pose pairs agreed across
+the two views. Each comparison is within the same camera. Foot checks
+include planted pads and toes, three link lengths, bend angles, chin,
+tail, clearance, turn rate and peak step. Shared samples include the
+head, jaw, eye and ear references, individual joints, warning color and
+attack state. The three 60 Hz profiles also passed at each lower
+setting and at the highest. Among those 624 samples per setting, only
+mesh and spark counts varied. Each complete pilot still verified its
+last state and every marker.
+
+* The jaws closed on ticks 3534 and 3632. On the first contact the
+  muzzle marker was 0.092 m short of the left hand along the attack axis
+  and 0.046 m above it, compared with 0.387 m short nine ticks earlier.
+  The sidestep left a gap of 1.109 m on the second attack. These checks
+  locate the pose against the shield hand. The game's collision and
+  damage rules are unchanged.
+* In `phase6` a turn of about 153 degrees at 3136 dragged a pad
+  1.006 m in one tick. In `phase7` the maul interrupt at 3222 snapped
+  a forepaw back 0.435 m. The new checks require the turn to complete
+  in steps, the canceled warning to vanish at once and the raised paw
+  to settle. No attack completed. Defeat peaked at 60 glints.
+* Bolt's warm enamel used to wash out during a hit to the wind-up.
+  The crest now stays orange for all 47 ticks. Check four successive
+  takeoffs at 2298–2301 and landings at 2335–2338. The active drive
+  at 2303 recoils on stun at 2331. The winding key stops there.
+
+The pose sanitizer build now covers `DFPaws.c`, `DFWolves.c` and
+`DFHounds.c` alongside the [human pose units](#scripted-poses).
+Address and undefined behavior checks passed on stride, parade, foundry,
+adventure, wolfpack, owlhold and wardens. All three High profile clips
+also passed with those checks. A separate instrumented build changed
+only `BlockLimit` in the Mac figure pool from 1,536 to 48, too small
+for either reduced rig. All 624 joint records were identical to the
+normal lowest-quality profile, including the defeat. This tests the
+CPU fallback. Exhausting the dynamic buffer too remains untested.
+
+The original wolf suite passed 12 clips. The full Metal host check
+passed including touch, recovery, stereo and 13,776.91 seconds of mixer
+output. An iPhone Release build passed strict signature and bundle
+identity checks (executable SHA-256 prefix `5ab0210e2dc59188`).
+Existing enum arithmetic and comma warnings remain in the project.
+The phone required its passcode. The new hounds still need installation,
+real camera and warning checks, and [device cost](PERFORMANCE.md#guarded-bite-and-clockwork-rush).

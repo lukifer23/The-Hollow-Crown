@@ -36,9 +36,11 @@ offline, without accounts, ads, payments or tracking.
    behind both grips. Keep [four paws](VALIDATION.md#four-paws) on the den, escort and both hunts.
    Repeat [the board journey](VALIDATION.md#the-wardens-board) on
    the open display and check real thumb coverage on the cover.
-   Use [the ford and parade pilots](BUILD.md#at-the-ford-and-the-parade)
-   for the stone hound and Bolt. Check their contact and interruptions
-   at three cadences on the same camera before judging the result.
+   Keep the [guarded bite and Bolt](VALIDATION.md#guarded-bite-and-clockwork-rush)
+   checks on the two cameras. Time the parade in sunlight on both screens
+   and check the warning and key at playing distance. Compare the
+   remaining boss families with the original warnings.
+   Call Rowan and mount by touch, then check steering and dragon landing.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
    as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)

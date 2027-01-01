@@ -1197,3 +1197,30 @@ and `f8bef71bf7c7b35d`, then `b755036d3064fb01` and `b4ea8973744fb1b1`.
 Both medians increased slightly. The P95 change varies by camera.
 Recheck on both physical displays before drawing conclusions about
 frame pacing, latency, temperature or battery use.
+
+## Guarded bite and clockwork rush
+
+January 1 UTC. Mac Metal with API validation, 864 × 594, High, one
+sample per tick after 30 ticks of warm-up. Same positions and camera
+fields as the [films](gallery/README.md#the-ford-and-the-winding-key).
+The profile uses the fixed side camera, without HUD. The 60 Hz inputs
+were captured at different times. Each arrow compares the earlier
+carving with the new one. The last column is the process peak reported
+on the **whole replay** in KiB. It includes the change to the terrain
+queue on the title. The original maul capture was longer. Only the
+listed common interval counts in the first three columns of measurements.
+
+| Route, lens and ticks | Peak triangles | Peak shadow triangles | GPU median / p95 ms | Peak Metal KiB |
+| --- | ---: | ---: | --- | ---: |
+| Guard, play 3382–3683 | 58,720 → 61,476 | 116,726 → 122,238 | 1.468 / 3.453 → 1.446 / 3.733 | 111,888 → 112,384 |
+| Guard, profile 3382–3683 | 64,710 → 67,066 | 128,870 → 133,582 | 1.467 / 2.669 → 1.448 / 3.444 | 111,376 → 111,360 |
+| Maul, play 3102–3269 | 58,601 → 61,394 | 116,180 → 121,766 | 1.421 / 3.436 → 1.396 / 3.418 | 111,936 → 111,440 |
+| Lane, play 2236–2388 | 24,020 → 28,208 | 47,028 → 55,404 | 0.989 / 2.720 → 1.051 / 2.825 | 109,760 → 108,656 |
+| Lane, profile 2236–2388 | 23,710 → 27,898 | 46,826 → 55,202 | 0.963 / 2.225 → 1.005 / 3.134 | 109,760 → 108,656 |
+
+The spring, revolving key, ankle and shoulder pieces are most expensive
+in the close lane. Its p95 increased by 0.909 ms in this sample. Repeat
+on both physical displays before accepting that cost. The low pair
+uses 3,268 sentry and 3,959 pup triangles, the close pair 5,920 and
+7,962. Each has the same joint count and uses the same shadow pose.
+[Stress and rate checks](VALIDATION.md#guarded-bite-and-clockwork-rush).

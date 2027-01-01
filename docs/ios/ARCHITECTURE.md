@@ -1190,6 +1190,35 @@ and shadow. A stable face selection works in both shadow passes. A
 companion cut away by the camera keeps its full shadow. The two
 coverage fields share the existing four bytes in the pose buffer.
 
+## The stone and copper hounds
+
+The ford sentry and the Tin Parade pup use their own silhouettes,
+finishes and movement in `DFHounds.c`. `hounds.py` builds the two
+levels of detail for each from the same joint locations. `DFWolves.c`
+shares the paw solver and keeps separate animation histories for the
+two new bodies. The original wolf measurement bits still identify
+only wolves. The spinning ticket takes a private pose.
+
+The sentry watches the ground height at the traveler. The neck gathers
+against a raised shield when the player actually faces the bite. The
+jaws close at the original attack tick. A maul interrupt extinguishes
+the attack warning immediately and lets a raised leg finish landing.
+A change of direction turns the posed body at most 0.166 radians a tick.
+Neither the damage arc nor the encounter heading waits for the pose.
+
+Bolt compresses the copper waist, tucks four legs in order and uncoils
+during the original drive. The spring can hit a wall or Guard early.
+The winding key stops on stun. As the housing compresses, the muzzle,
+stance, shadow and touch silhouette move back together by at most one
+encounter radius. Contact and hit tests still use the original enemy.
+
+The carving breaks apart in world height order after deformation. At
+most sixty glints, four triangles each, share the normal dynamic vertex
+budget. If the close model would exceed it, use the small one, then
+the existing Metal dissolve. When the instance buffer fills, moving
+limbs still use the small pose on the CPU if it fits. If neither fits
+or a wolf needs its special fade, the previous model remains available.
+
 ## Journey instrumentation
 
 Only the opt-in journey build records and checks the board's five packed

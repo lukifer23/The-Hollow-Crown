@@ -665,7 +665,7 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     if ((unsigned)kind > LANTERN_MOTH)
         return;
 #if defined(DF_IOS_PORT)
-    if (kind==HOUND && dfDrawAshWolf(sample,e)) return;
+    if (kind==HOUND && dfDrawHound(sample,e)) return;
 #endif
     Rig r;
     buckle(&r, e, kind);

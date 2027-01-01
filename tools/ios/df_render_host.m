@@ -2703,14 +2703,21 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
-        // Only the watch, Warden and wolves have a lightweight Metal
-        // profile. Reject foreign batches and detailed or subdivided meshes.
+        // Restrict each low-cost batch to the exact room, rig and
+        // reduced mesh. The ford can share a view with an ash pack.
         unsigned budget=g->p.area==CRYPT ? 10000 : g->p.area==CHOIR ? 6600 : 0;
         bool carved=m.figureTriangles==m.figureCarvedLinear && m.figureTriangles<=budget;
-        bool pack=(g->p.area==FIELD || g->p.area==BELLBOUGH) &&
-                  m.figureTriangles==m.figurePeltLinear && m.figureTriangles==2354*m.figureRigs &&
-                  m.figureRigs<=(g->p.area==FIELD ? 2u : 7u);
-        bool compact=(carved || pack) && !m.figureRounded;
+        bool stone=g->p.area==FIELD && m.figureCarvedLinear==3268 &&
+                   (g->enemy[ROAD_HOUND].hp>0 || g->enemy[ROAD_HOUND].fading);
+        bool dogs=(g->p.area==FIELD || g->p.area==BELLBOUGH) &&
+                  m.figureCarvedLinear==(stone ? 3268u : 0u) &&
+                  m.figurePeltLinear==2354*(m.figureRigs-stone) &&
+                  m.figureTriangles==m.figurePeltLinear+m.figureCarvedLinear &&
+                  m.figureRigs-stone<=(g->p.area==FIELD ? 2u : 7u);
+        bool toy=g->p.area==TRAINING && g->parade.act==BOLT_ACT &&
+                 (g->page==PLAYBILL || g->enemy[BOLT].hp>0 || g->enemy[BOLT].fading) &&
+                 m.figureRigs==1 && m.figureCarvedLinear==3959 && m.figureTriangles==3959;
+        bool compact=(carved || dogs || toy) && !m.figureRounded;
         if ((!rich && !compact) || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
             m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
             fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
@@ -2870,7 +2877,7 @@ static bool beginMotion(FILE *index) {
             for (int k=0;k<COUNT(leg);k++)
                 fprintf(motion.wolves,",%s%d_x,%s%d_y,%s%d_z",leg[k],i,leg[k],i,leg[k],i);
         }
-        fputc('\n',motion.wolves);
+        fputs(",rush,stun,spring,fold,impact,key_angle,jaw_closed,sparks\n",motion.wolves);
     }
     if (getenv("REVIEW_WARDEN")) {
         motion.warden=fdopen(7,"w");
@@ -3003,7 +3010,9 @@ static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
 static void captureWolves(const Game *g,int tick) {
     FILE *stream=motion.wolves;
     if (!stream) return;
-    for (int i=0;i<DFWolfSlots;i++) {
+    int first=appleDisplay.houndView ? DFPackSlots : 0;
+    int stop=first ? DFWolfSlots : DFPackSlots;
+    for (int i=first;i<stop;i++) {
         const DFWolfTrace *p=dfWolfTrace+i;
         if (!p->faces) continue;
         fprintf(stream,"%d,%d,%d,%d,%u,%u,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,"
@@ -3027,7 +3036,8 @@ static void captureWolves(const Game *g,int tick) {
             saveJoint(stream,pad);
             saveJoint(stream,toe);
         }
-        fputc('\n',stream);
+        fprintf(stream,",%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,%u\n",p->rush,p->stun,
+                p->spring,p->fold,p->impact,p->key,p->shut,p->sparks);
     }
 }
 

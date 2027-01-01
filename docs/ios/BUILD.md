@@ -213,13 +213,13 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 
 ### Pose sanitizers
 
-Use a separate Mac replay executable to check the hand and body filters
-and their callers on real journeys. The normal replay objects stay intact.
+Use a separate Mac replay executable to check the hand and body filters,
+canine joints and their callers on real journeys. The normal replay objects stay intact.
 
 ```sh
 REVIEW_POSE_SANITIZERS=1 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 \
   REVIEW_QUALITY=2 MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 \
-  tools/ios/replay.sh onesong sevenwishes captainsround
+  tools/ios/replay.sh onesong sevenwishes captainsround wardens foundry parade
 ```
 
 See [scripted poses](VALIDATION.md#scripted-poses) for the affected
@@ -325,6 +325,24 @@ For a fixed angle, use `REVIEW_HOUNDS=profile`, `side`, `front` or
 position without rotating with the head. Use the same framing, rate,
 warm-up, resolution and quality on each side of a comparison. Unset
 both variables to return to the ordinary pilots and HUD.
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --hounds` in a
+fresh shell for both cameras, all three refresh rates, full contact
+and joint tests and the cut through Continue. `REVIEW_POSE_SANITIZERS=1`
+also works with the motion commands. The [films](gallery/README.md#the-ford-and-the-winding-key)
+use two sets of the same 60 Hz recordings. For example, using matching
+profile directories on disk, with a new output path each time,
+
+```sh
+python3 tools/ios/paired_motion.py build/bite-review.mp4 --width 576 \
+  --shot "$before"/stride-houndBite-60Hz.* "$after"/stride-houndBite-60Hz.* 3382 3579
+```
+
+Repeat `--shot` to join more pairs. The endpoints are inclusive.
+The tool checks the sample, camera, traveler position, weapon, action
+and frame count. Also verify the source build, weather, population,
+time of day, quality, HUD and pilot. Those cannot all be inferred from
+the CSV. Review the actual pictures before accepting a change.
 
 ## Comparing motion at 60 and 120 Hz
 

@@ -10,6 +10,7 @@
 #include "DFPanels.h"
 #include "DFWorldTap.h"
 #include "DFPoseClock.h"
+#include "DFWolves.h"
 #endif
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
@@ -421,6 +422,7 @@ void foes(Game *g) {
             shadeAlpha = (int)(180 * clamp((e->fading - 18) / 22.f, 0, 1));
         }
 #if defined(DF_IOS_PORT)
+        if (i==ROAD_HOUND || i==BOLT) dfHoundShadow(g,i,&x,&z,&shadeAlpha);
         if (ashWolf(i) && e->fading>0 && e->fading<24)
             shadeAlpha = (shadeAlpha * e->fading + 12) / 24;
 #endif

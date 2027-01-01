@@ -1055,3 +1055,36 @@ are x = 187 for the shoulder view (2568–2687), 170 in profile
 camera (2568–2687). The last two shots revisit the same jump and
 sprint. See [the measured motion](../VALIDATION.md#the-mantle-and-knot)
 and [the two camera costs](../PERFORMANCE.md#the-mantle-and-knot).
+
+## The ford and the winding key
+
+[The stone sentry at the ford](ford-and-foundry.mp4) takes the uneven
+bank on four paws. Look at the front wrists when the sentry turns and
+the line from shoulder to jaw when the shield goes up. The first bite
+meets the shield. The second misses. The maul cuts a different encounter
+short on the road. The red warning disappears while the paw is still
+coming down. The near tree still crosses the rear lens.
+
+[Bolt in the Tin Parade](bolts-winding-key.mp4) turns a brass key against
+the spring, gathers the back legs and extends down the painted lane.
+Look for the bearings and the little tail at the stop. The cyan shot
+briefly hides the face. It is harder to see the change from orange
+enamel to warning orange in direct sun than on the stone hound.
+
+Both show the earlier iOS carvings on the left and the articulated
+bodies on the right. The camera build is `e0dc71aa` with the same
+earned pilots, High setting and 864 × 594 Mac Metal framing. The new
+runs also include the title streaming fix. Each frame is shown in
+full at 576 × 396 per side. Both silent films play the original
+60 Hz samples at 30 frames/s. The fixed lenses follow the opponent,
+omitting the HUD. The final shot or shots use normal play and the HUD.
+The repeat views intentionally overlap in time.
+
+| Film | Inclusive ticks in playback order | Matched pairs |
+| --- | --- | ---: |
+| Ford | Front 3406–3489, profile 3382–3579, rear 3567–3649, play 3472–3655, maul in play 3102–3269 | 717 |
+| Parade | Front 2256–2332, profile 2236–2388, rear 2286–2352, play 2236–2388 | 450 |
+
+[How to reproduce the pairs](../BUILD.md#at-the-ford-and-the-parade),
+[pose checks](../VALIDATION.md#guarded-bite-and-clockwork-rush) and
+[render costs](../PERFORMANCE.md#guarded-bite-and-clockwork-rush).

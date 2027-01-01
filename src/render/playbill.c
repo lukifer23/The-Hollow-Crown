@@ -1,5 +1,8 @@
 #include "interface.h"
 #include "rig.h"
+#if defined(DF_IOS_PORT)
+#include "DFWolves.h"
+#endif
 
 void modelAct(const Game *g) {
     int id = g->parade.act;
@@ -20,7 +23,10 @@ void modelAct(const Game *g) {
                           .229f * sinf(time * .87f),
                    .toy = n};
         V at = {side * .596f, side * .742f, 0};
-        opponent(&e, encounters[n].kind, at, time + side, (Point){0});
+#if defined(DF_IOS_PORT)
+        if (n!=BOLT || !dfDrawHound(g,&e))
+#endif
+            opponent(&e, encounters[n].kind, at, time + side, (Point){0});
         ++stats.actors;
     }
 }

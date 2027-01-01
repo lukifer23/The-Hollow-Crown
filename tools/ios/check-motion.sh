@@ -136,6 +136,22 @@ if [[ ${1:-} == --hill ]]; then
     python3 ./tools/ios/hill_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
     exit
 fi
+if [[ ${1:-} == --hounds ]]; then
+    for view in play profile; do
+        export REVIEW_HOUNDS="$view" REVIEW_SCENE_ONLY=0
+        if [[ "$view" == profile ]]; then export REVIEW_SCENE_ONLY=1; fi
+        export REVIEW_DIR="$suite/$view"
+        for clip in stride:houndBite:152:150 foundry:hunt:110:76 parade:lane:48:106; do
+            IFS=: read -r route name before after <<<"$clip"
+            for hz in 30 60 120; do
+                ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+            done
+            d="$REVIEW_DIR/$route-$name"
+            python3 ./tools/ios/hound_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+        done
+    done
+    exit
+fi
 if [[ ${1:-} == --wolves ]]; then
     export REVIEW_WOLVES=1
     for clip in wardens:kevinWalks:152:166:0 wardens:eastWolf:141:119:0 \
@@ -179,7 +195,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

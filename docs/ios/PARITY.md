@@ -8,6 +8,7 @@ Compiling every source does not prove that touch can complete every route.
 |---|---|---|
 | Simulation | All 345 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
 | Campaign replays | 181 Metal replays verify 16,846 checkpoints and final game state | Scripted commands cover additional activities beyond the simulator journeys |
+| Hounds | [Guarded and missed bites, interrupt and Bolt’s drive](VALIDATION.md#guarded-bite-and-clockwork-rush) with the original combat ticks | Read warning and reach from both physical displays |
 | Images and Metal | Metal validation, all 448 terrain pages, six safe areas and matched landscape and river views | Compare far terrain, weather, dense towns, combat and interiors |
 | New game | Simulator creates Duo, opens both charts, drags and zooms the chart, sets a flag, cancels removal, removes it and saves | Reopen after cold launch on hardware |
 | Progressed save | Homestead creates a valid Scout with three weapons and three completed quests | Installed in slot 3 on the Duo. Recheck both generations before the next install |

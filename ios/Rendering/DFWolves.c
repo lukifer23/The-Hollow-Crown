@@ -1,15 +1,10 @@
 #include "DFWolves.h"
-#include "DFPaws.h"
+#include "DFHounds.h"
 #include "DFMarch.h"
 #include "DFFigures.h"
 #include "DFMaterials.h"
 #include "pelt.h"
 
-enum {
-    WHip,WWaist,WChest,WNeck,WSkull,WJaw,WEye0,WEye1,WBrow0,WBrow1,WEar0,WEar1,
-    WTail0,WTail1,WTail2,WTail3,WUpper0,WUpper1,WUpper2,WUpper3,
-    WLower0,WLower1,WLower2,WLower3,WCuff0,WCuff1,WCuff2,WCuff3,WPad0,WPad1,WPad2,WPad3
-};
 enum {
     WCoat,WSlate,WFlank,WBib,WInk,WBlack,WWhisker,WNose,WEar,WIvory,WAmber,WHoney,WSpark,
     WRose,WFang,WHackle,WBrindle,WDyes
@@ -17,22 +12,20 @@ enum {
 _Static_assert(WPad3<MAX_JOINTS && WDyes<=MAX_PAINTS,"wolf joints and paints");
 #include "DFWolves.inc"
 
-enum { Mother=0,Kevin=5,Pack=6,Wolves=Pack+CRYPT_FOES-ASH_WOLVES };
+enum { Mother=0,Kevin=5,Pack=6,Wolves=Pack+CRYPT_FOES-ASH_WOLVES,
+       StoneDog=Wolves,SpringDog,Canines };
 #ifdef DF_MEASURE_JOURNEY
 DFWolfFrame dfWolfFrame;
 _Static_assert(Wolves<32,"one bit per wolf");
 #endif
 #ifdef DF_REPLAY_AUDIT
 DFWolfTrace dfWolfTrace[DFWolfSlots];
-_Static_assert((int)Wolves==(int)DFWolfSlots,"wolf observations");
+_Static_assert((int)Canines==(int)DFWolfSlots,"wolf observations");
 #endif
 
 // Sleeping by the path, getting scratched, the trot to the lamp and
 // all attacks still belong to the game. Their poses advance even while
 // looking the other way or running at half the simulation rate.
-typedef struct {
-    float lie,sit,look,awake,joy,wind,leap,hurt,retreat;
-} Mood;
 typedef struct {
     DFPaws gait;
     Mood prev,now;
@@ -42,7 +35,7 @@ typedef struct {
 static struct {
     int area,slot,tick;
     bool active;
-    Wolf actor[Wolves];
+    Wolf actor[Canines];
 } pack;
 
 static float mix(float a,float b,float t) { return a+(b-a)*t; }
@@ -53,7 +46,7 @@ static float ease(float a,float b,float x) {
 static float approach(float a,float b,float step) { return a+clamp(b-a,-step,step); }
 
 static void advanceWolf(Wolf *w,int id,Point at,float yaw,float size,Mood m,bool linked) {
-    if (linked) {
+    if (linked && id<Wolves) {
         Mood a=w->now;
         m.joy=approach(a.joy,m.joy,.035f);
         m.lie=approach(a.lie,m.lie,.046f);
@@ -64,15 +57,25 @@ static void advanceWolf(Wolf *w,int id,Point at,float yaw,float size,Mood m,bool
         m.retreat=approach(a.retreat,m.retreat,.112f);
         m.wind=fmaxf(a.wind-.094f,m.wind);
         m.leap=fmaxf(a.leap-.109f,m.leap);
-        float angle=w->gait.now.yaw;
-        yaw=angle+clamp(remainderf(yaw-angle,2*PI),-.213f,.213f);
+    }
+    if (linked) {
+        // Notice can turn a patrolling sentry around in one simulation
+        // tick. Place its feet through the turn before the chase.
+        float angle=w->gait.now.yaw, limit=id==StoneDog ? .166f : .213f;
+        yaw=angle+clamp(remainderf(yaw-angle,2*PI),-limit,limit);
     }
     w->present=true;
     w->prev=linked ? w->now : m;
     w->now=m;
     w->size=size;
     float seed=fmodf(.157f+id*.387f,1);
-    dfPadStep(&w->gait,at,yaw,size,m.sit,m.lie,m.leap,seed,linked);
+    if (linked && id==SpringDog && m.spring>=.999f) {
+        // All four paws leave the floor. Carry their new landing sites
+        // with the moving spring, preserving the previous display sample.
+        DFStride before=w->gait.now;
+        dfPadStep(&w->gait,at,yaw,size,0,0,0,before.phase,false);
+        w->gait.prev=before;
+    } else dfPadStep(&w->gait,at,yaw,size,m.sit,m.lie,m.leap,seed,linked);
 }
 
 static void family(Wolf *w,const Game *g,int i,bool linked) {
@@ -148,8 +151,19 @@ bool dfCubAtHome(const Game *g,int cub) {
     return cub!=2 || heldJob(&g->p,ESCORT)!=KEVIN_HOME;
 }
 
+static void guardian(Wolf *w,int i,const Game *g,const Enemy *e,bool linked) {
+    Mood m=dfHoundMood(g,e,w->now,linked);
+    Point at={e->x-m.offset*sinf(e->yaw),e->z-m.offset*cosf(e->yaw)};
+    if (e->fading) {
+        float u=clamp((STILL_TICKS-e->fading)/14.f,0,1);
+        at.x+=e->recoil.x*u*(2-u);
+        at.z+=e->recoil.z*u*(2-u);
+    }
+    advanceWolf(w,i,at,e->yaw,1,m,linked);
+}
+
 void dfWolvesAdvance(const Game *g) {
-    if (!g || g->page<PLAY || (g->p.area!=FIELD && g->p.area!=BELLBOUGH)) {
+    if (!g || g->page<PLAY || (g->p.area!=FIELD && g->p.area!=BELLBOUGH && g->p.area!=TRAINING)) {
         pack.active=false;
         return;
     }
@@ -160,11 +174,16 @@ void dfWolvesAdvance(const Game *g) {
     pack.slot=g->slot;
     pack.area=g->p.area;
     pack.tick=g->poseTime;
-    for (int i=0;i<Wolves;i++) {
+    for (int i=0;i<Canines;i++) {
         Wolf *w=pack.actor+i;
         bool linked=next && w->present;
         w->present=false;
-        if (i<Pack) {
+        if (i>=Wolves) {
+            int key=i==StoneDog ? ROAD_HOUND : BOLT;
+            const Enemy *e=g->enemy+key;
+            if (encounters[key].area==g->p.area && (e->hp>0 || e->fading))
+                guardian(w,i,g,e,linked);
+        } else if (i<Pack) {
             if (i==Kevin ? (g->labor.goosing==KEVIN_HOME && heldJob(&g->p,ESCORT)==KEVIN_HOME) :
                 g->p.area==BELLBOUGH && (!i || (roadsLit(&g->p) && dfCubAtHome(g,i))))
                 family(w,g,i,linked);
@@ -181,6 +200,9 @@ static Mood wish(const Wolf *w,float back) {
 #define SAMPLE(field) m.field=mix(w->now.field,w->prev.field,back)
     SAMPLE(lie); SAMPLE(sit); SAMPLE(look); SAMPLE(awake); SAMPLE(joy);
     SAMPLE(wind); SAMPLE(leap); SAMPLE(hurt); SAMPLE(retreat);
+    SAMPLE(spring); SAMPLE(fold); SAMPLE(impact); SAMPLE(shut);
+    SAMPLE(near); SAMPLE(brace); SAMPLE(offset);
+    m.key+=back*remainderf(w->prev.key-m.key,2*PI);
 #undef SAMPLE
     m.lie=ease(0,1,m.lie);
     m.sit=ease(0,1,m.sit)*(1-m.lie);
@@ -233,17 +255,6 @@ static void resize(Joint *j,float k) {
     j->y=scaleV(j->y,k);
     j->z=scaleV(j->z,k);
 }
-
-typedef struct {
-    const Game *g;
-    int id;
-    Joint root;
-    Point grade;
-    float t,size;
-    bool cub,hunting;
-    DFStride step;
-    Mood m;
-} AnimalPose;
 
 // Flex the waist independently of the shoulder and pelvis. During a
 // bound the shoulders absorb the landing before the haunches gather.
@@ -384,19 +395,42 @@ static Plant stepPose(Joint *p,const AnimalPose *a,int i) {
     float release=fore ? (i ? .103f : .012f) : (i==2 ? .374f : .498f);
     float extend=clamp((m.leap-release)/(1-release),0,1);
     float lift=f.lift+(fore ? .303f : .145f)*extend;
+    // Bolt's spring gathers both wrists under his chest. The leading
+    // paw reaches before the second while the rear legs stream behind.
+    float spring=m.spring;
+    if (a->id==SpringDog) {
+        // The front pair absorbs the hit before the back springs
+        // touch down. Reverse that order as Bolt leaves the floor.
+        static const float push[]={.012f,.128f,.381f,.59f};
+        static const float land[]={.409f,.264f,.13f,.01f};
+        spring=ease(m.impact>0 ? land[i] : push[i],1,spring);
+    }
+    float tuck=spring*m.fold;
+    if (spring>0) {
+        float lead=i&1 ? .029f : -.056f;
+        lift+=spring*(fore ? .293f+lead : .238f)+tuck*(fore ? .29f : .21f);
+        sole.z+=spring*(fore ? .36f+lead-.263f*m.near : -.35f)+tuck*(fore ? -.47f : .245f);
+    }
     sole.y+=lift+.038f*fabsf(f.pitch);
-    sole.z+=(fore ? (i ? .609f : .689f) : .345f)*extend;
+    sole.z+=(fore ? (i ? .609f : .689f)-.197f*m.brace : .345f-.144f*m.brace)*extend;
     Joint paw;
     rootJoint(&paw,sole,remainderf(f.yaw-yaw,2*PI)+s*.061f,1);
     // Freeze the slope under the pad as well as its point of contact.
     // Reusing the grade below the moving torso twists toes on a crest.
     float heading=f.yaw+s*.061f;
-    float step=.18f*a->size,dx=step*sinf(heading),dz=step*cosf(heading);
+    float step=(a->id>=Wolves ? .244f : .18f)*a->size,dx=step*sinf(heading),dz=step*cosf(heading);
     float ahead=surface(a->g->p.area,f.at.x+dx,f.at.z+dz)-floor;
     float side=surface(a->g->p.area,f.at.x+dz,f.at.z-dx)-floor;
     float bend=f.pitch-atanf(clamp(ahead/step,-.64f,.64f))-(fore ? .179f : -.241f)*extend;
+    bend+=tuck*(fore ? .89f : .54f)+spring*(fore ? -.174f : .127f);
     rotateJoint(p+WPad0+i,&paw,(V){0},bend,0,atanf(clamp(side/step,-.52f,.52f)));
     if (a->cub) resize(p+WPad0+i,1.139f);
+    if (a->id>=Wolves && lift>0) {
+        // The longest claw arcs below the pad as the ankle curls.
+        V tip=transform(&a->root,transform(p+WPad0+i,(V){0,.012f,.244f}));
+        float gap=tip.y-surface(a->g->p.area,tip.x,tip.z);
+        if (gap<.006f) p[WPad0+i].pos.y+=.006f-gap;
+    }
     V ankle=transform(p+WPad0+i,(V){0,.088f,-.024f});
     float fold=clamp(lift*3.24f,0,1);
     Joint *shoulder=p+(fore ? WChest : WHip);
@@ -489,12 +523,26 @@ static void inspect(const AnimalPose *a,const Joint *p,const Enemy *e) {
     r->lie=a->m.lie; r->sit=a->m.sit; r->joy=a->m.joy; r->awake=a->m.awake;
     r->leap=a->m.leap; r->wind=a->m.wind;
     if (e) {
+        r->spring=a->m.spring; r->fold=a->m.fold; r->key=a->m.key;
+        r->impact=a->m.impact; r->shut=a->m.shut;
+        r->rush=e->drive; r->stun=e->stun;
         r->attacks=e->attacks; r->windup=e->wind; r->retreat=e->fading; r->pounce=e->pounce;
     }
     for (int i=0;i<2;i++) {
         float s=i ? 1 : -1;
         r->ears[i]=transform(p+WEar0+i,(V){s*.085f,.394f,-.061f});
         r->eyes[i]=transform(p+WEye0+i,(V){s*.174f,.113f,.291f});
+    }
+    if (a->id>=Wolves) {
+        bool toy=a->id==SpringDog;
+        r->nose=transform(p+WSkull,(V){0,-.049f,toy ? .555f : .651f});
+        r->chin=transform(p+WJaw,(V){0,-.204f,toy ? .448f : .551f});
+        r->tail=transform(p+WTail3,toy ? (V){0,1.235f,-1.761f} : (V){0,1.336f,-1.798f});
+        for (int i=0;i<2;i++) {
+            int s=i ? 1 : -1;
+            r->eyes[i]=transform(p+WSkull,(V){s*(toy ? .193f : .17f),.093f,toy ? .311f : .297f});
+            r->ears[i]=transform(p+WEar0+i,toy ? (V){.101f*s,.364f,-.082f} : (V){.081f*s,.424f,-.139f});
+        }
     }
     for (int i=0;i<4;i++) {
         int s=i&1 ? 1 : -1;
@@ -505,17 +553,39 @@ static void inspect(const AnimalPose *a,const Joint *p,const Enemy *e) {
         r->hock[i]=p[WLower0+i].pos;
         r->ankle[i]=p[WCuff0+i].pos;
         r->paw[i]=p[WPad0+i].pos;
-        r->toe[i]=transform(p+WPad0+i,(V){0,.029f,.181f});
+        r->toe[i]=transform(p+WPad0+i,a->id<Wolves ? (V){0,.029f,.181f} : (V){0,.012f,.244f});
     }
 }
 #endif
 
+static bool available(const Game *g,const Wolf *w) {
+    return pack.active && pack.tick==g->poseTime && pack.area==g->p.area &&
+           pack.slot==g->slot && w->present;
+}
+
+void dfHoundShadow(const Game *g,int id,float *x,float *z,int *alpha) {
+    const Wolf *w=pack.actor+(id==BOLT ? SpringDog : StoneDog);
+    if (!available(g,w)) return;
+    float back=appleDisplay.poseBack;
+    const DFStride *b=&w->gait.now,*a=&w->gait.prev;
+    *x=mix(b->center.x,a->center.x,back);
+    *z=mix(b->center.z,a->center.z,back);
+    float air=mix(w->now.spring,w->prev.spring,back);
+    float leap=mix(w->now.leap,w->prev.leap,back);
+    *alpha=(int)(*alpha*(1-.73f*air-.36f*leap)+.5f);
+}
+
 static bool draw(const Game *g,int i,const Enemy *e) {
     Wolf fresh={0};
     const Wolf *w=pack.actor+i;
-    if (!pack.active || pack.tick!=g->poseTime || pack.area!=g->p.area ||
-        pack.slot!=g->slot || !w->present) {
-        if (e) ash(&fresh,i,e,false);
+    if (g->page==PLAYBILL && i==SpringDog) {
+        // Keep the ticket's rotating pup independent from a retired act.
+        Mood m={.awake=1,.key=remainderf(renderPose(g)*.031f,2*PI)};
+        advanceWolf(&fresh,i,(Point){0},e->yaw,1,m,false);
+        w=&fresh;
+    } else if (!available(g,w)) {
+        if (i>=Wolves) guardian(&fresh,i,g,e,false);
+        else if (e) ash(&fresh,i,e,false);
         else family(&fresh,g,i,false);
         w=&fresh;
     }
@@ -528,37 +598,66 @@ static bool draw(const Game *g,int i,const Enemy *e) {
     center.y+=.846f*size;
     float pixels=dfFigurePixels(center,1.932f*size,1.75f*size);
 #define PAIR(name) {&dfWolf##name##Small,&dfWolf##name}
-    static const Model *const pieces[][2]={
+    static const DFCaninePart fur[DFCanineParts]={
         PAIR(Body),PAIR(Head),PAIR(Eyes),PAIR(Jaw),PAIR(Ears),PAIR(Brush),
         PAIR(Fore),PAIR(Rear),PAIR(Pads)
     };
 #undef PAIR
-    int blocks[2]={0};
-    for (int k=0;k<2;k++) for (int j=0;j<COUNT(pieces);j++)
-        blocks[k]+=(pieces[j][k]->triangles+DFLinearFaces-1)/DFLinearFaces;
+    const DFCaninePart *pieces=i==StoneDog ? dfCarved : i==SpringDog ? dfClockDog : fur;
+    int blocks[2]={0},faces[2]={0};
+    for (int k=0;k<2;k++) for (int j=0;j<DFCanineParts;j++) {
+        int n=pieces[j][k]->triangles;
+        blocks[k]+=(n+DFLinearFaces-1)/DFLinearFaces;
+        faces[k]+=n;
+    }
     bool close=pixels>123 && dfFigureFits(center,1.44f*size,blocks[1]);
     Rig r={0};
-    coat(&r,i,e);
+    if (i>=Wolves) dfHoundPaint(&r,e,i);
+    else coat(&r,i,e);
     AnimalPose a={.g=g,.id=i,.grade=footing(g->p.area,v.x,v.z,stride.yaw,size),
                  .t=renderPose(g)*DT+i*1.716f,.size=size,.cub=i>Mother && i<Pack,
                  .hunting=e!=NULL,.step=stride,.m=wish(w,back)};
     rootJoint(&a.root,at,stride.yaw,size);
-    backbone(r.pose,&a);
+    if (i>=Wolves) dfHoundSpine(r.pose,&a,i==SpringDog);
+    else backbone(r.pose,&a);
     carryWeight(r.pose,&a);
-    muzzle(r.pose,&a);
-    brush(r.pose,&a);
+    if (i>=Wolves) dfHoundHeadAndTail(r.pose,&a,i==SpringDog);
+    else {
+        muzzle(r.pose,&a);
+        brush(r.pose,&a);
+    }
     poseInWorld(r.pose,&a.root);
     int first=dfFigureCheckpoint();
-    if (!dfFigureBeginLinear(&r,DFPelt,blocks[close])) return false;
+    bool breaking=i>=Wolves && e->fading && STILL_TICKS-e->fading>=7;
+    // Fragments and glints use the shared dynamic buffer. Prefer the
+    // lighter carving under pressure, then the ordinary Metal dissolve.
+    int room=(COUNT(verts)-nv)/3;
+    bool scatter=breaking;
+    if (scatter && room<faces[close]+4*DFHoundSparks) {
+        close=false;
+        scatter=room>=faces[0]+4*DFHoundSparks;
+    }
+    if (!scatter && !dfFigureBeginLinear(&r,i>=Wolves ? DFCarved : DFPelt,blocks[close])) {
+        // drawModel can skin the same moving limbs on the CPU. Retain
+        // the original fallback if neither buffer can hold the pose.
+        if (room<faces[0] || breaking || (i<Wolves && e && e->fading)) return false;
+        close=false;
+    }
 #ifdef DF_REPLAY_AUDIT
     inspect(&a,r.pose,e);
 #endif
-    for (int j=0;j<COUNT(pieces);j++) {
+    if (scatter) {
+        dfHoundEmbers(&r,pieces,close,STILL_TICKS-e->fading-back,at.y,i);
+        return true;
+    }
+    for (int j=0;j<DFCanineParts;j++) {
         const Model *part=pieces[j][close];
         drawModel(&r,part);
 #ifdef DF_MEASURE_JOURNEY
-        dfWolfFrame.actors|=1u<<i;
-        dfWolfFrame.triangles+=part->triangles;
+        if (i<Wolves) {
+            dfWolfFrame.actors|=1u<<i;
+            dfWolfFrame.triangles+=part->triangles;
+        }
 #endif
 #ifdef DF_REPLAY_AUDIT
         dfWolfTrace[i].faces+=part->triangles;
@@ -569,7 +668,7 @@ static bool draw(const Game *g,int i,const Enemy *e) {
         if (i==Mother) contact(g->p.area,v.x,v.z,.85f,.95f,150);
         else contact(g->p.area,v.x,v.z,.8f*size,.9f*size,110);
     }
-    if (e && e->fading<24 && e->fading>0) dfFigureDissolve(first,(e->fading*16+23)/24);
+    if ((i<Wolves || breaking) && e && e->fading<24 && e->fading>0) dfFigureDissolve(first,(e->fading*16+23)/24);
     return true;
 }
 
@@ -577,6 +676,9 @@ bool dfDrawWolf(const Game *g,int cub) {
     return draw(g,cub,NULL);
 }
 
-bool dfDrawAshWolf(const Game *g,const Enemy *e) {
-    return g && ashWolf(e->toy) && draw(g,Pack+e->toy-ASH_WOLVES,e);
+bool dfDrawHound(const Game *g,const Enemy *e) {
+    if (!g) return false;
+    if (e==g->enemy+ROAD_HOUND) return draw(g,StoneDog,e);
+    if (e==g->enemy+BOLT || (g->page==PLAYBILL && e->toy==BOLT)) return draw(g,SpringDog,e);
+    return ashWolf(e->toy) && draw(g,Pack+e->toy-ASH_WOLVES,e);
 }

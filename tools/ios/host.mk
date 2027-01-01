@@ -7,11 +7,15 @@ IOS_PLATFORM_CORE := src/audio/scene.c src/game/world.c src/game/motion.c src/ga
 IOS_CORE := $(call native,$(filter-out $(IOS_PLATFORM_CORE),$(CORE))) $(patsubst %.c,build/ios-host/%.o,$(IOS_PLATFORM_CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(wildcard src/render/*.c)) ios/Rendering/DFRenderer.c \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFTravelCamera.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
-    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
+    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHounds.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
 build/DFRibbon.inc: tools/ios/ribbon.py tools/plaits.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/ribbon.py
 build/ios-host/src/render/people.o build/ios-host/pose-checks/people.o: build/DFRibbon.inc
+
+build/DFHounds.inc: tools/ios/hounds.py tools/ios/organic.py tools/sculpt.py
+	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/hounds.py
+build/ios-host/ios/Rendering/DFHounds.o: build/DFHounds.inc
 
 build/DFWolves.inc: tools/ios/wolves.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/wolves.py
@@ -79,14 +83,21 @@ build/ios-host/replay.o: tools/ios/df_render_host.m tools/ios/host.mk
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
 # Keep instrumented actor objects outside the normal replay and profiler.
 pose_objects := $(addsuffix .o,manners lodge people stance gesture occupation band homecoming jobs)
-pose_checks := $(addprefix build/ios-host/pose-checks/,$(pose_objects))
+pose_animals := DFPaws.o DFWolves.o DFHounds.o
+pose_checks := $(addprefix build/ios-host/pose-checks/,$(pose_objects) $(pose_animals))
+pose_normal := $(addprefix build/ios-host/src/render/,$(pose_objects)) $(addprefix build/ios-host/ios/Rendering/,$(pose_animals))
 pose_flags := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 -include $(pose_checks:.o=.d)
+build/ios-host/pose-checks/DFHounds.o: build/DFHounds.inc
+build/ios-host/pose-checks/DFWolves.o: build/DFWolves.inc
+build/ios-host/pose-checks/DF%.o: ios/Rendering/DF%.c tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) $(pose_flags) -MMD -MP -c "$<" -o "$@"
 build/ios-host/pose-checks/%.o: src/render/%.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) $(pose_flags) -MMD -MP -c "$<" -o "$@"
 replay_main := $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/Capture.o
 build/ios-host/replay: $(replay_main) $(IOS_RENDER) | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
-build/ios-host/replay-poses: $(replay_main) $(filter-out $(addprefix build/ios-host/src/render/,$(pose_objects)),$(IOS_RENDER)) $(pose_checks) | build/ios-host/default.metallib
+build/ios-host/replay-poses: $(replay_main) $(filter-out $(pose_normal),$(IOS_RENDER)) $(pose_checks) | build/ios-host/default.metallib
 	$(CXX) $(OPT) $(pose_flags) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
