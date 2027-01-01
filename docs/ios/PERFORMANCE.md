@@ -1663,3 +1663,30 @@ route was smaller than run-to-run variation. The old host peaked at
 There the P95 rose from .2808 to .5275 ms with identical median
 triangles. Keep watching the outliers. These numbers cannot establish
 the sustained cost or presentation intervals of a phone.
+
+## All nine entrances
+
+January 1 UTC, [reference cameras](BUILD.md#nine-front-doors) at
+`8a1f57b1` and again with the new joinery. Mac Metal, High, 1152 × 792,
+diagnostics and stability checks on. 42 warmed samples per picture.
+Medians are pooled across 2,394 draws for the first row, 378 for
+each set of nine and 42 for the two individual road views. These are
+offscreen times, with the HUD omitted.
+
+| View | Original → new median triangles | CPU median, ms | GPU median, ms | GPU p95, ms |
+|---|---:|---:|---:|---:|
+| 57 inspection views | 38,981 → 40,696 | .681 → .674 | .493 → .503 | .686 → .696 |
+| Threshold | 38,420 → 40,220 | .675 → .633 | .466 → .478 | .581 → .552 |
+| Street | 48,306 → 50,548 | .751 → .742 | .486 → .491 | .570 → .581 |
+| Roof | 47,473 → 49,885 | .743 → .739 | .520 → .531 | .603 → .604 |
+| Night | 36,953 → 37,815 | .645 → .642 | .664 → .677 | .774 → .747 |
+| Leaving the bell | 75,308 → 76,174 | .788 → .776 | .573 → .580 | .618 → .795 |
+| Beside the road | 63,009 → 63,009 | .483 → .487 | .580 → .580 | .639 → .643 |
+
+The field cache grew from 549,756 to 570,165 of 600,000 corners.
+Peak reported Metal usage over the inspection views rose from 113.23
+to 113.47 MiB. Do not assume steady tail latency. The first design,
+before the owl arch and fitted stairs, reached 1.744 ms p95 overall.
+An intermediate elevated set reached 1.871 ms p95. The final run
+still had a 2.486 ms maximum. Recheck during motion and compare the
+physical route from [South Gate](#bell-to-bridge-on-the-cover).

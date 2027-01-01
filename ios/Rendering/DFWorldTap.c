@@ -27,11 +27,31 @@ static void furniture(const Game *g) {
     if (i<0 || actorIndex(i)>=0 || (i>=SUN && i<=STAR)) return;
     // Models embedded in the room or street can stand a meter beyond
     // the spot used to offer an action. Follow the art on those walls.
+    if (a==FIELD && (i==COTTAGE || i==DOOR || i==WATCH_DOOR ||
+                     (i>=HOUSE_DOOR && i<HOUSE_DOOR+HOUSEHOLDS))) {
+        // The action markers stand on the road, up to 1.2 m in front
+        // of the actual door. Use the wall plane of the matching house.
+        Site s=sites[i];
+        for (int k=0;k<nhouses;++k) {
+            House h=houses[k];
+            float front=h.z-h.d;
+            if (fabsf(h.x-s.x)>.01f || front<s.z || front-s.z>1.25f) continue;
+            object(a,i,(DFObjectBounds){h.x,front-.13f,.883f,.11f,2.61f},0);
+            break;
+        }
+        return;
+    }
+    if (i>=HOUSE_OUT && i<HOUSE_OUT+HOUSEHOLDS && sites[i].area==a) {
+        object(a,i,(DFObjectBounds){0,.13f-places[a].depth,1.05f,.11f,2.91f},0);
+        return;
+    }
     switch (i) {
+    case WATCH_EXIT:
+        // Low treads between the handrails, open sky above.
+        object(a,i,(DFObjectBounds){0,-9.34f,1.065f,.734f,.066f},0);
+        return;
     case NOTICEBOARD: object(a,i,(DFObjectBounds){-1.69f,1,.106f,1.1f,2.22f},.76f); return;
     case WARDEN_BOARD: object(a,i,(DFObjectBounds){-9.72f,3.55f,.12f,1.34f,2.72f},.90f); return;
-    case COTTAGE: object(a,i,(DFObjectBounds){10,-15.13f,1,.11f,3.04f},0); return;
-    case DOOR: object(a,i,(DFObjectBounds){-12,1.87f,1,.11f,3.04f},0); return;
     case LEAVE: case RETURN: object(a,i,(DFObjectBounds){0,-4.7f,1.09f,.17f,3.28f},0); return;
     case CLOSET: object(a,i,(DFObjectBounds){4.76f,.91f,.24f,.82f,2.48f},0); return;
     case STORY_CHAIR: case BOOK_STAND_SITE: {
@@ -117,7 +137,15 @@ int dfWorldCenter(int index,float width,float height,float along,float across,Po
     if ((unsigned)index>=(unsigned)picks.count) return 0;
     const Body *b=&picks.bodies[index];
     Circle c;
-    if (!b->subject || !project(b,width,height,along,&c)) return 0;
+    if (!b->subject) return 0;
+    if (b->solid && b->height<b->halfDepth) {
+        // For a floor target, sample along the top rather than down
+        // through the floor. Its center can be below the first-person
+        // lens even when the far side is clearly on screen.
+        Body tread=*b;
+        tread.feet.z+=copysignf(b->halfDepth,b->feet.z-picks.lens.eye.z)*(2*along-1);
+        if (!project(&tread,width,height,1,&c)) return 0;
+    } else if (!project(b,width,height,along,&c)) return 0;
     float r=c.r;
     if (b->solid && b->halfDepth>0) {
         // Width of a vertical panel in this particular view, including

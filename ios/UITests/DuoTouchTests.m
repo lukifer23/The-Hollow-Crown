@@ -23,6 +23,9 @@
                  self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
+                 self.invocation.selector==@selector(testSugarDoor) ||
+                 self.invocation.selector==@selector(testClockDoor) ||
+                 self.invocation.selector==@selector(testClockExit) ||
                  self.invocation.selector==@selector(testBellBoardByTouch) ||
                  self.invocation.selector==@selector(testPerrinsHorn) ||
                  self.invocation.selector==@selector(testCradleHall) ||
@@ -532,6 +535,34 @@
     XCTAssertFalse(self.game.buttons[@"crown.Scene.1"].exists);
     [self tap:@"OK"];
     [self button:@"Map"];
+}
+// Reload the opendoors traveler at their last approach. Touch the
+// rendered door at its projected point, away from the action prompt.
+- (void)openDoor:(NSString *)name destination:(NSString *)next picture:(NSString *)picture {
+    [self tap:@"Continue"];
+    XCUIElement *prompt=[self button:name];
+    NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",name];
+    XCUIElement *scene=[self.game.buttons matchingPredicate:match].firstMatch;
+    XCTAssertTrue([scene waitForExistenceWithTimeout:5],@"%@",self.game.debugDescription);
+    XCTAssertGreaterThanOrEqual(CGRectGetWidth(scene.frame),43.9);
+    XCTAssertGreaterThanOrEqual(CGRectGetHeight(scene.frame),43.9);
+    XCTAssertFalse(CGRectContainsPoint(prompt.frame,CGPointMake(CGRectGetMidX(scene.frame),CGRectGetMidY(scene.frame))));
+    [self capture:picture];
+    [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] pressForDuration:.57];
+    XCTAssertTrue(scene.exists && prompt.exists);
+    [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    [self button:next];
+    XCTAssertFalse(scene.exists || prompt.exists);
+    [self capture:[picture stringByAppendingString:@" beyond"]];
+}
+- (void)testSugarDoor {
+    [self openDoor:@"Into the Sugar Mouse" destination:@"Out to Brindlewick" picture:@"Sugar Mouse"];
+}
+- (void)testClockDoor {
+    [self openDoor:@"Into the clock house" destination:@"Out to Brindlewick" picture:@"Clock House"];
+}
+- (void)testClockExit {
+    [self openDoor:@"Out to Brindlewick" destination:@"Into the clock house" picture:@"Clock House exit"];
 }
 - (void)testCradleHall {
     [self tap:@"Continue"];

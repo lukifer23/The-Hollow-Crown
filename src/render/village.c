@@ -3,6 +3,7 @@
 #if defined(DF_IOS_PORT)
 #include "standing.h"
 #include "DFSight.h"
+#include "DFJoinery.h"
 #if defined(DF_REPLAY_AUDIT)
 #include "DFRowan.h"
 #endif
@@ -84,6 +85,7 @@ void farPane(Wall w, float x, float y, float r, Color paint, bool shutters) {
     panelAt(w, x, y - .15f, r + .185f, .15f, d, shadow);
     panelAt(w, x, y + h, r + .174f, .136f, d, heartwood);
 }
+#ifndef DF_IOS_PORT
 static void threshold(Wall w, Color c) {
     panelAt(w, 0, .04, .854, 2.45, .045, shadow);
     tri(pt(w, -.854, 2.49, .045), pt(w, .854, 2.49, .045), pt(w, 0, 2.99, .045), shadow);
@@ -109,6 +111,7 @@ static void threshold(Wall w, Color c) {
     V step = pt(w, 0, -.19f, .22);
     box3(step.x, step.y, step.z, w.nx ? .33 : 1.02, .29, w.nz ? .33 : 1.02, 0x928173);
 }
+#endif
 static void diamondPane(Wall w, float y, Color frame, Color fill) {
     for (int i = 0; i < 2; i++) {
         float r = i ? .39f : .54f, d = .059f + i * .024f;
@@ -447,9 +450,13 @@ static void facade(Wall w, int style, float h, float peak, Color roof, bool fron
 #endif
         }
     }
-    if (front)
+    if (front) {
+#if defined(DF_IOS_PORT)
+        dfVillageDoor(w,style,cottagePaint[2],roof);
+#else
         threshold(w, style == 1 ? cottagePaint[2] : 0x994c2d);
-    else if (a <= 3.45f) {
+#endif
+    } else if (a <= 3.45f) {
         glass(w, 0, 1.035f, .62, shutters, true);
 #if defined(__APPLE__)
         casement(w, 0, 1.035f, .62f, shutters, true);

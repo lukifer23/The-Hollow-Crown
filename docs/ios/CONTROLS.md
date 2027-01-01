@@ -111,7 +111,12 @@ When greeting Dumpling or a friend with a Stories prompt in first
 person, the small aiming dot clears their face. It stays when aiming
 a bow or staff and during combat.
 
-A wall or another person's body can hide a target. Turn the view or
+In Brindlewick, walk up to a door until its action appears. Tap
+the door itself to enter. Tap the inside of the door to return,
+or tap the steps between the rails to leave the High Watch.
+If the door is locked the traveler still needs the key.
+
+A wall or a character can hide a target. Turn the view or
 use the action prompt if the object is covered. The ordinary reach
 and line of sight rules still apply.
 

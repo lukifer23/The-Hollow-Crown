@@ -1,6 +1,9 @@
 #include "dungeon.h"
 #include "joinery.h"
 #include "wildflowers.h"
+#if defined(DF_IOS_PORT)
+#include "DFJoinery.h"
+#endif
 #include <assert.h>
 #include <stdlib.h>
 #if defined(__APPLE__)
@@ -504,6 +507,9 @@ void terrain(int area, int X, int Z, bool middle) {
                             taper(u, y + .24, v, .12, .04, .14, 4, flower);
 #endif
                     }
+#if defined(DF_IOS_PORT)
+                    if (dfOnDoorstep(u+.13f,v+.05f)) nv=cut;
+#endif
                     if (wet)
                         nv = cut;
                 }

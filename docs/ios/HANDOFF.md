@@ -66,7 +66,13 @@ the Duo. Check [the simulator pictures](gallery/README.md#back-to-the-spine)
 and the return gesture on both displays.
 The [South Gate checkpoint](VALIDATION.md#nine-front-doors) passed
 all 181 Metal replays and the strict touch audit. Keep the [village
-cameras](BUILD.md#nine-front-doors) for door, eave and roof work.
+cameras](BUILD.md#nine-front-doors) for eave and roof work.
+The [Brindlewick entrances](gallery/README.md#a-keyhole-like-the-bell)
+passed [252 host round trips and three simulator taps](VALIDATION.md#a-keyhole-like-the-bell).
+Signed `1d50d0aad21bf7fc` passed local checks only. Next match the
+inside of each door, inspect both grips and check [buffer space](PERFORMANCE.md#all-nine-entrances)
+before changing roofs. Revisit the angular fingers in the first-person
+weapon view.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows

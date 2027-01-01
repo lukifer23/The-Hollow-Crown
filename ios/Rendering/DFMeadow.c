@@ -1,4 +1,5 @@
 #include "DFMeadow.h"
+#include "DFJoinery.h"
 #include "DFTracks.h"
 #include "DFMaterials.h"
 #include "../../src/render/roads.h"
@@ -408,6 +409,7 @@ const DFPlantPatch *dfMeadowPatch(int area, int i, int j) {
                               (DFLightVector){1.33f,.97f,.82f,1} : (DFLightVector){1,1,1,1};
         paint *= brightness;
         paint.w = form == DFFern ? .38f : .78f;
+        if (area==FIELD && dfOnDoorstep(x,z)) continue;
         float y = countryGround(area,x,z);
         p->form[p->count] = form;
         p->plants[p->count++] = (DFGroundPlant){{x,y,z,height},{scale*cosf(angle),scale*sinf(angle),0,0},paint};

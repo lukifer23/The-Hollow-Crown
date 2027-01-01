@@ -2,6 +2,7 @@
 #include "DFSight.h"
 #include "DFGroom.h"
 #include "DFFigures.h"
+#include "DFWorldTap.h"
 #include "expression.h"
 #include "gl.h"
 #include "DFMetalGL.h"
@@ -95,6 +96,13 @@ static void petEnd(DFSight s,const Game *g,V center,float radius,float wing,int 
     }
     int visible=(int)(16*opacity*opacity*(3-2*opacity)+.5f);
     if (s.level>visible) s.level=visible;
+    // Don't select a door or an enemy through an opaque companion.
+    // Leave space by the moving wings, paws and ears. A faded companion
+    // must not leave an invisible barrier in front of the traveler.
+    if (s.level>=12) {
+        float body=radius*(wing>0 ? .54f : walkingDog ? .61f : .81f);
+        dfWorldBody((V){center.x,center.y-body,center.z},2*body,body);
+    }
 #ifdef DF_REPLAY_AUDIT
     visibility[pet]=s.level;
 #else

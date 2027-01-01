@@ -132,7 +132,11 @@ The script uses disposable storage separate from the player and Scout.
 
 ```sh
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene
+MTL_DEBUG_LAYER=1 tools/ios/check.sh --doors
 tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testSugarDoor \
+  -only-testing:DuoTouchTests/DuoTouchTests/testClockDoor \
+  -only-testing:DuoTouchTests/DuoTouchTests/testClockExit \
   -only-testing:DuoTouchTests/DuoTouchTests/testTouchVillage \
   -only-testing:DuoTouchTests/DuoTouchTests/testBellBoardByTouch \
   -only-testing:DuoTouchTests/DuoTouchTests/testCradleHall

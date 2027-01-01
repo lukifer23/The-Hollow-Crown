@@ -70,6 +70,19 @@ the encounter number into the game. The simulation rechecks sight, range
 and the presence of other awake foes. The high command bits are private
 to `DF_IOS_PORT` and the save and command layouts are unchanged.
 VoiceOver updates the position of an existing subject as it moves.
+Its candidate points include the upper and lower side panels of a
+door. Low targets use the top plane with samples toward the far edge
+so the Watch stairs remain selectable from above. A companion with
+at least twelve of sixteen coverage levels blocks the central part
+of its body. This deliberately leaves gaps between wings and paws.
+
+The nine Brindlewick entrances use the closest matching facade in
+`houses` for the current eligible site. `DFJoinery.c` builds timber,
+glass, metal, lamp cages and stoops in that facade's local frame.
+The terrain under the sill sets the number of treads. Both plant
+passes skip the strip in front of each door after drawing their
+random values. The existing house buffers, projected detail,
+light selection and camera and gameplay solids still apply.
 
 ## Data boundary
 

@@ -434,7 +434,14 @@ bool dfHostSceneLift(DFSceneTarget start,double x,double y) {
 // may be behind a shoulder or a control while their face is clear.
 bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,DFMenuItem *item) {
     if ((unsigned)index>=(unsigned)dfHostSceneCount()) return false;
-    static const float points[][2]={{.63f,0},{.81f,0},{.4f,0},{.53f,.55f},{.53f,-.55f},{.23f,0}};
+    // A shoulder, tree or hovering companion can cover the middle of
+    // a door. Try each side of the upper panel before giving up. Every
+    // candidate must still pass the normal game, control and ray checks.
+    static const float points[][2]={
+        {.63f,0},{.81f,0},{.4f,0},{.53f,.55f},{.53f,-.55f},{.23f,0},
+        {.76f,.68f},{.76f,-.68f},{.29f,.68f},{.29f,-.68f},
+        {.92f,0},{.92f,-.54f},{.92f,.54f}
+    };
     for (int i=0;i<COUNT(points);++i) {
         Point p;
         int id=dfWorldCenter(index,layout.screenWidth,layout.screenHeight,points[i][0],points[i][1],&p);

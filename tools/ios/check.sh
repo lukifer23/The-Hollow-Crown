@@ -6,8 +6,8 @@ source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
 if [[ $# == 2 && $1 == --cold-flights && $2 =~ ^[1-9][0-9]?$ ]]; then
     export DF_PROBE_INTERRUPTION=1 DF_METAL_DIAGNOSTICS=1
-elif [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends && "$1" != --flights ) ) ]]; then
-    echo "Usage: $0 [--field | --scene | --friends | --flights | --cold-flights rounds]" >&2
+elif [[ $# != 0 && ( $# != 1 || ( "$1" != --doors && "$1" != --field && "$1" != --scene && "$1" != --friends && "$1" != --flights ) ) ]]; then
+    echo "Usage: $0 [--doors | --field | --scene | --friends | --flights | --cold-flights rounds]" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh
@@ -59,7 +59,7 @@ if [[ $# == 0 || ${1:-} == --flights || ${1:-} == --cold-flights ]]; then
         exit
     fi
 fi
-if [[ ${1:-} != --field && ${1:-} != --scene ]]; then
+if [[ ${1:-} != --field && ${1:-} != --scene && ${1:-} != --doors ]]; then
     # Reach the big room, meet all three residents and take two of
     # them for a walk. Their actual save has the first slot occupied.
     mkdir "$testdir/pets"
@@ -71,7 +71,7 @@ if [[ ${1:-} != --field && ${1:-} != --scene ]]; then
         exit
     fi
 fi
-if [[ ${1:-} != --field ]]; then
+if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
     for scene in keeper vault opponents board wardens pedal; do
@@ -98,6 +98,11 @@ if [[ ${1:-} != --field ]]; then
 fi
 build/adventure "$testdir/journey" homestead
 build/ios-host/traveler "$testdir/journey" "$testdir/check"
+if [[ $# == 0 || ${1:-} == --doors ]]; then
+    cp -R "$testdir/check" "$testdir/doors"
+    build/ios-host/check "$testdir/doors" build/ios-host/gallery --doors
+    if [[ ${1:-} == --doors ]]; then exit; fi
+fi
 if [[ ${1:-} == --field ]]; then
     build/ios-host/check "$testdir/check" build/ios-host/gallery --field
     exit

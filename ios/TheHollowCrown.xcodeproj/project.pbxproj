@@ -317,6 +317,7 @@
 		6A0D065DE85C8E86191D09CB /* hart.c in Sources */ = {isa = PBXBuildFile; fileRef = C655555B4E5FDE46EE8A2504 /* hart.c */; };
 		6AC19381071B3155C4176D1E /* coaster.c in Sources */ = {isa = PBXBuildFile; fileRef = E95BFE5FE31FAD5F6536153D /* coaster.c */; };
 		6AC3B493B0C1AAAB9B2EAEEC /* signals.c in Sources */ = {isa = PBXBuildFile; fileRef = 340192FCACBDE0B75E822163 /* signals.c */; };
+		6B349386B3BEDEB3C54F829F /* DFJoinery.c in Sources */ = {isa = PBXBuildFile; fileRef = A576A1E8631F2935840AB5E2 /* DFJoinery.c */; };
 		6B94D3E5074B3C9620852FC7 /* heard.c in Sources */ = {isa = PBXBuildFile; fileRef = 246C665317B9EAAE33C33C0D /* heard.c */; };
 		6BDB644F251F9345B7B57880 /* millbook.c in Sources */ = {isa = PBXBuildFile; fileRef = FB91376F2005771BBFBD552E /* millbook.c */; };
 		6C5E9DD2845B60CA9A5CB8DA /* morning.c in Sources */ = {isa = PBXBuildFile; fileRef = D1F5E745FCB1A2FE7B3EAE92 /* morning.c */; };
@@ -1152,6 +1153,7 @@
 		A4611A9BB0ED58E8466B8FE1 /* DFMotion.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFMotion.c; sourceTree = "<group>"; };
 		A492F719E08BA93ADD6A9DEA /* stream.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = stream.c; sourceTree = "<group>"; };
 		A4B642DF822EFBAF4A614B79 /* shoal.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = shoal.c; sourceTree = "<group>"; };
+		A576A1E8631F2935840AB5E2 /* DFJoinery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFJoinery.c; sourceTree = "<group>"; };
 		A57AFBD884A22DE98B7BEE29 /* breakfast.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = breakfast.c; sourceTree = "<group>"; };
 		A6397C9660053A9685356130 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		A63A9CFBDECF38D22BC02E27 /* wreath.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = wreath.c; sourceTree = "<group>"; };
@@ -1888,6 +1890,7 @@
 				B1CF2DBBAD3348BDEC467CEF /* DFHearth.c */,
 				2FB18CB1F6353C814A722FC9 /* DFHounds.c */,
 				451E667F5B959773B6D7645C /* DFInterior.c */,
+				A576A1E8631F2935840AB5E2 /* DFJoinery.c */,
 				532408E67C98A606E9F4C6CD /* DFKite.c */,
 				E0954C998A77B7D6245BCADD /* DFLandings.c */,
 				49E87B075353762C2667D77A /* DFMapPanels.c */,
@@ -2456,6 +2459,7 @@
 				C3A1DBC114DD872C2111071A /* DFHounds.c in Sources */,
 				98CA0F497E11D5C2338327DC /* DFInput.c in Sources */,
 				D30524BD13B5968292E56452 /* DFInterior.c in Sources */,
+				6B349386B3BEDEB3C54F829F /* DFJoinery.c in Sources */,
 				2E4440EFD9F13A52CA499ECC /* DFKite.c in Sources */,
 				2C32436126C958F65E7CAE6B /* DFLandings.c in Sources */,
 				63BDC7BEA742A5A2DFF38121 /* DFMapPanels.c in Sources */,

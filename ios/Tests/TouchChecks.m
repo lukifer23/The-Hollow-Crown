@@ -10,6 +10,7 @@
 #include "DFMaterials.h"
 #include "DFLighting.h"
 #include "DFMeadow.h"
+#include "DFJoinery.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
 #include "DFTouchInput.h"
@@ -1837,6 +1838,7 @@ static void verifyMeadow(void) {
                         for (int k=0; k<p->count; ++k) {
                             DFLightVector r = p->plants[k].root;
                             assert(p->form[k] < DFMeadowForms && r.w>0);
+                            if (area==FIELD) assert(!dfOnDoorstep(r.x,r.z));
                             ++all[p->form[k]];
                             assert(fieldFloor(r.x/DFPlantSide)==col && fieldFloor(r.z/DFPlantSide)==row);
                             assert(r.y == countryGround(area,r.x,r.z) && !onTrail(area,r.x,r.z,0));
@@ -3111,6 +3113,24 @@ static ScenePoint subjectPoint(const DFControlPlan *plan,int id) {
         assert(dfControlHit(plan,x,y)<0 && dfHostSceneHit(x,y).subject==id);
         return (ScenePoint){x,y,target};
     }
+    if (id>0) fprintf(stderr,"Subject %s, target %d, camera %.3f,%.3f,%.3f\n",
+                      sites[id-1].name,g->target,eye.x,eye.y,eye.z);
+    const DFTouchLayout f=dfHostLayout();
+    for (int i=0;i<dfWorldCount();++i) {
+        Point p;
+        if (dfWorldCenter(i,f.screenWidth,f.screenHeight,.5f,0,&p)!=id) continue;
+        for (int j=9;j>=1;j--) {
+            fprintf(stderr,"target %d %% ",j*10);
+            for (int k=-4;k<=4;k++) {
+                dfWorldCenter(i,f.screenWidth,f.screenHeight,.1f*j,.2f*k,&p);
+                int hit=dfWorldHit(g,f.screenWidth,f.screenHeight,p.x,p.z);
+                fprintf(stderr,"%c",hit==id ? (dfControlHit(plan,p.x,p.z)>=0 ? 'c' :
+                        dfHostSceneHit(p.x,p.z).subject==id ? '+' : 'h') : '.');
+            }
+            fputc('\n',stderr);
+        }
+    }
+    saveFrame("lost-target");
     fprintf(stderr,"No visible tap point for subject %d, page %d at %d x %d\n",
             id,g->page,appleDisplay.width,appleDisplay.height);
     abort();
@@ -3719,11 +3739,175 @@ static void islandChecks(Game *view,const Game *original,int w,int h,int left,in
            pairs,100.*removed/all,peak);
 }
 
-static const int airLayouts[][7]={
+static const int handheldLayouts[][7]={
     {678,466,84,0,0,34,3}, {678,466,0,84,0,34,3}, {951,669,0,0,0,34,3},
     {812,375,50,50,0,21,3}, {1133,744,0,0,24,20,2}, {568,320,0,0,0,10,2},
     {640,480,0,0,0,0,1}
 };
+
+static void checkFronts(void) {
+    int largest=0,steps=0;
+    for (int i=0;i<nhouses;i++) {
+        House h=houses[i];
+        Wall w={h.x,ground(h.x,h.z),h.z-h.d,0,-1,h.w};
+        nv=0;
+        dfVillageDoor(w,i,0x38595a,h.roof);
+        assert(nv>0 && nv%3==0);
+        if (nv/3>largest) largest=nv/3;
+        float sill=-INFINITY;
+        int materials[256]={0};
+        for (int j=0;j<nv;j+=3) {
+            simd_float3 p[3];
+            for (int k=0;k<3;k++) {
+                Vertex v=verts[j+k];
+                p[k]=(simd_float3){v.x,v.y,v.z};
+                assert(v.a==verts[j].a && fabsf(v.x-w.x)<1.44f);
+                if (!(v.z<=w.z+.08f && v.z>=w.z-1.071f && v.y<w.y+h.h))
+                    fprintf(stderr,"Outside wall %d corner %d (%.3f,%.3f,%.3f) height %.3f\n",i,j+k,v.x-w.x,v.y-w.y,w.z-v.z,h.h);
+                assert(v.z<=w.z+.08f && v.z>=w.z-1.071f && v.y<w.y+h.h);
+                if (v.a==DFStonePath) sill=fmaxf(sill,v.y);
+            }
+            float area=simd_length(simd_cross(p[1]-p[0],p[2]-p[0]));
+            assert(isfinite(area) && area>1e-7f);
+            materials[verts[j].a]++;
+        }
+        assert(materials[0] && materials[DFMetalwork] && materials[DFPost] && materials[DFStonePath]);
+        for (int k=-9;k<=9;k++) {
+            float x=w.x+k*.1f;
+            assert(dfOnDoorstep(x,w.z-.5f));
+            assert(sill>=ground(x,w.z-.25f)+.027f);
+        }
+        if (materials[DFStonePath]>35) ++steps;
+    }
+    nv=0;
+    assert(steps==4);
+    printf("PASS %d entrances, %d fitted stairs, largest %d triangles\n",nhouses,steps,largest);
+}
+
+// Only the approach is staged. The same in-world target, lift and game
+// tick used by a finger have to enter the right room and lead back out.
+static ScenePoint doorPoint(int id,const DFControlPlan *plan,int w,int h) {
+    int area=sites[id].area;
+    assert(g->page==PLAY && g->p.area==area);
+    dfHostCancel();
+    g->notice=0;
+    g->p.x=sites[id].x+.41f;
+    g->p.z=sites[id].z+(area==FIELD ? -.83f : .83f);
+    g->p.yaw=g->face=area==FIELD ? 0 : PI;
+    g->pitch=id==WATCH_EXIT ? .43f : .19f;
+    updateCamera(g,true);
+    draw();
+    draw();
+    if (g->target!=id) fprintf(stderr,"Approaching %s got target %d\n",sites[id].name,g->target);
+    assert(g->target==id);
+    ScenePoint pt=subjectPoint(plan,id+1);
+    bool surfaceFound=false;
+    for (int k=0;k<dfWorldCount();++k) {
+        Point wall;
+        if (dfWorldCenter(k,w,h,.5f,1.57f,&wall)!=id+1) continue;
+        assert(dfWorldHit(g,w,h,wall.x,wall.z)!=id+1);
+        assert(!dfHostSceneLift(pt.tap,wall.x,wall.z));
+        surfaceFound=true;
+    }
+    assert(surfaceFound);
+    return pt;
+}
+
+static void doorChecks(void) {
+    static const int ways[][2]={
+        {COTTAGE,LEAVE},{DOOR,RETURN},{WATCH_DOOR,WATCH_EXIT},
+        {HOUSE_DOOR+SWEET_HOUSE,HOUSE_OUT+SWEET_HOUSE},
+        {HOUSE_DOOR+TALLA_HOUSE,HOUSE_OUT+TALLA_HOUSE},
+        {HOUSE_DOOR+TOR_HOUSE,HOUSE_OUT+TOR_HOUSE},
+        {HOUSE_DOOR+CAT_HOUSE,HOUSE_OUT+CAT_HOUSE},
+        {HOUSE_DOOR+LOST_HOUSE,HOUSE_OUT+LOST_HOUSE},
+        {HOUSE_DOOR+CLOCK_HOUSE,HOUSE_OUT+CLOCK_HOUSE}
+    };
+    assert(g->p.area==HOME && g->page==PLAY && g->slot==2);
+    assert(g->p.weapon && (g->p.flags&PAID) && nhouses==COUNT(ways));
+    checkFronts();
+    enter(g,FIELD,10,-17);
+    draw();
+    int trips=0;
+    for (int camera=0;camera<2;camera++) for (int k=0;k<COUNT(handheldLayouts);k++) {
+        g->opt.firstPerson=camera;
+        const int *p=handheldLayouts[k];
+        int w=p[0],h=p[1];
+        dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFControlSpace space={dfHostLayout(),p[2],p[4],w-p[2]-p[3],h-p[4]-p[5]};
+        for (int hand=0;hand<2;hand++) {
+            DFControlPlan plan=dfControlPreset(space,hand!=0);
+            dfHostSetControlFrames(&plan);
+            for (int i=0;i<COUNT(ways);i++) {
+                int in=ways[i][0],out=ways[i][1];
+                ScenePoint door=doorPoint(in,&plan,w,h);
+                if (!k && !hand) {
+                    char name[48];
+                    snprintf(name,sizeof name,camera ? "door-hand-%d" : "door-%d",i);
+                    saveFrame(name);
+                }
+                assert(dfHostSceneLift(door.tap,door.x,door.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && g->p.area==FIELD && g->target==in);
+                door=subjectPoint(&plan,in+1);
+                assert(dfHostSceneLift(door.tap,door.x,door.y));
+                draw();
+                assert(g->page==PLAY && g->p.area==sites[out].area);
+                ScenePoint back=doorPoint(out,&plan,w,h);
+                if (!k && !hand && (i==2 || i==5)) {
+                    char name[48];
+                    snprintf(name,sizeof name,camera ? "exit-hand-%d" : "exit-%d",i);
+                    saveFrame(name);
+                }
+                assert(!dfHostSceneLift(door.tap,back.x,back.y));
+                assert(dfHostSceneLift(back.tap,back.x,back.y));
+                draw();
+                assert(g->p.area==FIELD && g->page==PLAY);
+                ++trips;
+            }
+        }
+    }
+    g->opt.firstPerson=0;
+    // Leave the queued lift behind before the next simulation tick.
+    // Also test approaching the same door from behind the house.
+    int w=678,h=466;
+    dfHostSetSurfaceSize(w,h,2034,1398,3,84,0,0,34);
+    DFControlSpace cover={dfHostLayout(),84,0,594,432};
+    DFControlPlan plan=dfControlPreset(cover,false);
+    dfHostSetControlFrames(&plan);
+    for (int i=0;i<COUNT(ways);i++) {
+        int id=ways[i][0];
+        ScenePoint door=doorPoint(id,&plan,w,h);
+        assert(dfHostSceneLift(door.tap,door.x,door.y));
+        g->p.z=sites[id].z-TALK_RANGE-.27f;
+        updateCamera(g,true);
+        draw();
+        assert(g->p.area==FIELD && g->page==PLAY && g->target!=id);
+        assert(!dfHostSceneLift(door.tap,door.x,door.y));
+        g->p.z=sites[id].z+8.22f;
+        g->p.yaw=g->face=PI;
+        updateCamera(g,true);
+        draw();
+        draw();
+        assert(g->target!=id && !dfHostSceneLift(door.tap,door.x,door.y));
+    }
+    // The same locations still defer to the story when the traveler
+    // doesn't yet have Talla's equipment or the key from Orrin.
+    g->p.weapon=0;
+    ScenePoint tower=doorPoint(WATCH_DOOR,&plan,w,h);
+    assert(dfHostSceneLift(tower.tap,tower.x,tower.y));
+    draw();
+    assert(g->p.area==FIELD && g->page==PLAY && g->notice && strstr(g->msg,"Talla"));
+    g->p.flags&=~(DEED|PAID|HATCH);
+    ScenePoint cottage=doorPoint(COTTAGE,&plan,w,h);
+    assert(dfHostSceneLift(cottage.tap,cottage.x,cottage.y));
+    draw();
+    assert(g->p.area==FIELD && g->page==TALK && g->dialog==COTTAGE &&
+           !(g->p.flags&DEED) && strstr(g->msg,"brass keyhole"));
+    assert(trips==4*COUNT(handheldLayouts)*nhouses);
+    printf("PASS %d village round trips, both cameras and grips, walls, stale lift, cancellation, distance, watch and keyhole\n",trips);
+}
 
 // Light the fire on a disposable copy. Advance the real simulation,
 // never the live slot. Only the hover and the picture clock should
@@ -3778,8 +3962,8 @@ static void firstFireChecks(Game *view,const Game *original) {
     double clear=1,button=1000,gap=480;
     int views=0,above=0;
     appleDisplay.sceneOnly=false;
-    for (int i=0;i<COUNT(airLayouts);++i) {
-        const int *p=airLayouts[i];
+    for (int i=0;i<COUNT(handheldLayouts);++i) {
+        const int *p=handheldLayouts[i];
         int w=p[0],h=p[1];
         dfHostSetSurfaceSize(w,h,w,h,1,p[2],p[3],p[4],p[5]);
         unsigned char *pixels=malloc((size_t)w*h*4);
@@ -3927,8 +4111,8 @@ static void flightSpace(const char *visit) {
     activate(A);
     assert(dfWingMode(g)==(sea ? DFRimeWings : night ? DFMailWings : DFRoundWings));
     double clearance=1000;
-    for (int k=0;k<COUNT(airLayouts);k++) {
-        const int *p=airLayouts[k];
+    for (int k=0;k<COUNT(handheldLayouts);k++) {
+        const int *p=handheldLayouts[k];
         int w=p[0],h=p[1];
         double safe=w-p[2]-p[3], high=h-p[4]-p[5];
         dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
@@ -4265,6 +4449,19 @@ static int runChecks(int argc, char **argv) {
         assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
         g=(Game *)dfHostGame();
         sceneChecks(argv[4]);
+        dfGLDrain();
+        dfHostStop();
+        return 0;
+    }
+    if (argc==4 && !strcmp(argv[3],"--doors")) {
+        gallery=argv[2];
+        assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
+        g=(Game *)dfHostGame();
+        assert(!g->slotState[0] && !g->slotState[1] && dfHostSelectScout());
+        dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+        draw();
+        tap(142,288);
+        doorChecks();
         dfGLDrain();
         dfHostStop();
         return 0;

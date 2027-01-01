@@ -1,5 +1,13 @@
 # Open issues
 
+* [Brindlewick](gallery/README.md#a-keyhole-like-the-bell) has nine
+  distinct entrances. The six household interiors still share a
+  different door. Try taps past the shoulder, moving wings, stair
+  rails and the first-person weapon on the real displays. The body
+  bounds approximate companions. Check boot contact on the four
+  sloping approaches. The [field cache](PERFORMANCE.md#all-nine-entrances)
+  has 29,835 unused corners before roof work.
+
 * [Dragon flight](VALIDATION.md#two-thumbs-in-the-sky) still needs real
   thumb reach, banking and landing trials. Exercise a stray contact,
   guard and emergency return during display changes. Watch the wingtips

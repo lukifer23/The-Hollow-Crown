@@ -1454,3 +1454,32 @@ return button. Both choices are still available.
 
 [Flight checks](../VALIDATION.md#back-to-the-spine) and
 [timing and storage](../PERFORMANCE.md#back-to-the-spine).
+
+## A keyhole like the bell
+
+Brindlewick at tick 2,300 on the bell road, Mac Metal at High,
+1152 × 792 reduced to 768 × 528 here. The [inspection cameras](../BUILD.md#nine-front-doors)
+are on copies of the same traveler. Each row keeps the place, lens,
+crowd, gear, time, weather and light. Tor's is the 22:00 visit.
+Look for the bell cut into the brass at Hillside, the owl clear of
+the Watch arch and the stair cut into the slope at Lost Property.
+
+| Original | New |
+|---|---|
+| ![Cottage step and square glass](brindle-house-1-threshold-before.jpg) | ![Round glass, iron pins, bell lock and ring pull](brindle-house-1-threshold-after.jpg) |
+| ![Tor's street lamp](brindle-house-4-lamp-before.jpg) | ![Tor's colors beside a caged lamp](brindle-house-4-lamp-after.jpg) |
+| ![Watch canopy cutting into the owl](brindle-house-5-lane-before.jpg) | ![Cut stone and the owl in full view](brindle-house-5-lane-after.jpg) |
+| ![Plain oak at the cat hotel](brindle-house-6-threshold-before.jpg) | ![Paw in the window above the steps](brindle-house-6-threshold-after.jpg) |
+| ![Grass coming through the door](brindle-house-7-threshold-before.jpg) | ![Lost Property's striped glass and clear landing](brindle-house-7-threshold-after.jpg) |
+
+The remaining pictures are **simulator** captures from the first
+morning. Separate reloads of the original journey cover arrival and
+return. The clock room still has a generic exit at this checkpoint.
+
+| Going in | Inside |
+|---|---|
+| ![Clock House on the hill](brindle-clock-outside.jpg) | ![The earlier way out](brindle-clock-inside.jpg) |
+| ![The Sugar Mouse](brindle-sugar.jpg) | ![At the counter after tapping the door](brindle-shop.jpg) |
+
+[Touch checks](../VALIDATION.md#a-keyhole-like-the-bell) and
+[rendering cost](../PERFORMANCE.md#all-nine-entrances).

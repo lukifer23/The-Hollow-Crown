@@ -2174,3 +2174,41 @@ pre-update copy. Installed ordinary Release `4c4a82988199a33e` in
 place. All four banks and the settings record still matched byte
 for byte. No player slot used. Check the guard and sprint gestures,
 weapon carry, audio route and visibility with hands on both screens.
+
+## A keyhole like the bell
+
+January 1 UTC. Compared all 57 [village pictures](gallery/README.md#a-keyhole-like-the-bell)
+and both ordinary road views on the Mac. Each side of the comparison
+held all 59 images across 12 repeat draws per image. The first hood
+cut through the Watch owl. The replacement uses a low nine-stone
+arch. The height check caught the peak above Tor's beam and the
+ground checks caught the buried steps. Final geometry checks covered
+all nine doors, four stairs cut to height, materials and nonzero
+triangle areas. The largest door used 1,101 triangles. See [cost and
+limits](PERFORMANCE.md#all-nine-entrances).
+
+* `check.sh --doors` used a private copy of the homestead traveler.
+  It placed the traveler on each approach, then used the projected
+  point, queued action, game step and real entry and exit. 252 round
+  trips passed on both grips, both cameras and seven layouts. Also
+  checked a wall miss, cancel after a lift, mismatched return, walking
+  out of reach before consumption, rear approach, the unarmed Watch
+  rule and the locked-cottage line. The original center probes failed
+  at the Clock House with the shoulder and tree in view. First-person
+  stair probes also missed on the cover and short layout. Sampling
+  along the tread and checking clear upper and lower corners fixed
+  these cases without bypassing obstruction or control checks.
+* Three simulator UI tests used the `opendoors` pilot on the first
+  morning. Reloaded before entering the Sugar Mouse, the Clock House
+  and separately before leaving the latter. Each real screen coordinate
+  was outside the action prompt. A hold kept the scene open and a tap
+  changed rooms. The six screenshots were inspected. All three muted
+  simulator audio traces passed. Independent VoiceOver navigation and
+  hand comfort still need human review.
+* Full `check.sh` passed under Metal validation, including 448 terrain
+  pages, all six existing direct scene visits, menus, bank round trip,
+  stereo and 13,776.91 seconds mixed. Incremental signed arm64 Release
+  `1d50d0aad21bf7fc` passed resource and signature checks. Seven compile
+  actions, six existing warnings in `land.c` (three comma, three
+  enum and floating-point), none in iOS files. The Duo still has the
+  [South Gate release](#south-gate-on-the-duo).
