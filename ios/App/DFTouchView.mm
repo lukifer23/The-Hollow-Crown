@@ -970,7 +970,7 @@ static NSString *preferenceKey(NSString *name) {
                         [_selection prepare];
                     }
                 }
-            } else if (!c.hit && dfHostReplyLook(p.x,p.y)) c.action=PostLook;
+            } else if (!c.hit && dfHostPostLook(p.x,p.y)) c.action=PostLook;
             else if (!c.hit && _layout.lesson) c.action = Rotate;
             else if (!c.hit && _layout.portrait && x>=0 && x<284 && y>=137 && y<406)
                 c.action=Rotate;
@@ -982,7 +982,7 @@ static NSString *preferenceKey(NSString *name) {
             }
             for (DFContact *old in _contacts.objectEnumerator) {
                 if (old.action==PostLook || c.action==PostLook) {
-                    // Never fold the letter with a second thumb mid-pan.
+                    // Never accept the post or landing with a second thumb mid-pan.
                     c.action=Ignored;
                     break;
                 }

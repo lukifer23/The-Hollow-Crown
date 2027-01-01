@@ -11,9 +11,9 @@ void dfMotionClearAction(void);
 void dfMotionStep(Game *g, Cmd c);
 void dfMotionAdvance(const Game *current);
 bool dfMotionFlight(const Game *current);
-static inline bool dfPostReply(const Game *g) {
+static inline bool dfPostCard(const Game *g) {
     return g->page==AIRMAIL && g->p.area==KITE_SEA &&
-           (g->flight.card==FIRST_LIGHT || g->flight.card==MAIL_REPLY);
+           (g->flight.card==FIRST_LIGHT || g->flight.card==MAIL_REPLY || g->flight.card==GATE_RETURN);
 }
 bool dfMotionActivity(const Game *current);
 Game *dfMotionSample(Game *current, float fraction);

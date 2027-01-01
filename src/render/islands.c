@@ -151,7 +151,6 @@ static void nestGarden(SkyPoint p) {
     }
 }
 
-#endif
 static void arch(SkyPoint p, bool home) {
     float y = p.y - 11.59f;
     for (int k = 0; k < (home ? 2 : 10); k++) {
@@ -186,7 +185,6 @@ static void arch(SkyPoint p, bool home) {
     }
 }
 
-#ifndef DF_IOS_PORT
 static V cloudVertex(int x, int z) {
     float u = x * 18.47f + z * 13.31f;
     return (V){x * 13.35f, -14.7f + 1.77f * sinf(u) + 2.01f * cosf(z * 1.555f - x * .494f),
@@ -241,6 +239,8 @@ void buildKiteSea(void) {
             dfGildedNest(p);
         else if (i == SKY_HEARTH)
             dfFirstHearth(p);
+        else
+            dfSouthGate(p);
 #else
         float y = p.y - 11.74f;
         if (i == PEAR_WATCH) {
@@ -252,9 +252,9 @@ void buildKiteSea(void) {
             windmill(p.x + 4.56f, y, p.z - .57f);
         } else if (i == GOLD_ROOST)
             nestGarden(p);
-#endif
         else
             arch(p, i == WIND_DOOR);
+#endif
     }
 #ifdef DF_IOS_PORT
     first[PERCHES]=nv;

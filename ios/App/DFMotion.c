@@ -475,7 +475,7 @@ float dfGuardTransfer(const Game *g,float *nearby) {
 }
 
 static bool movingReply(const Game *g) {
-    if (!dfPostReply(g) || !g->flight.petals) return false;
+    if (!dfPostCard(g) || !g->flight.petals) return false;
     return (g->flight.card==MAIL_REPLY && appleDisplay.air.newLetter) ||
            (g->flight.card==FIRST_LIGHT && appleDisplay.air.firstLight);
 }
@@ -664,7 +664,7 @@ Game *dfMotionSample(Game *current, float t) {
     // The saddle holds position while a letter is open. Sample the
     // wings, bank recovery, player's pan and scene clock. Never blend
     // across opening a letter or granting a reward.
-    if (dfPostReply(b) && dfPostReply(a) && (movingReply(b) || appleDisplay.air.replySide) &&
+    if (dfPostCard(b) && dfPostCard(a) && (movingReply(b) || appleDisplay.air.postEdge) &&
         a->slot==b->slot && a->poseTime+1==b->poseTime && a->p.sent==b->p.sent &&
         a->p.firstFire==b->p.firstFire && a->flight.card==b->flight.card &&
         a->flight.paper==b->flight.paper && (a->flight.petals==b->flight.petals+1 ||

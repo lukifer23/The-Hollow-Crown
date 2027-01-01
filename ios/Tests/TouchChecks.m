@@ -3301,9 +3301,9 @@ static void checkAirPage(const char *name,const char *line,int choices) {
 static void lookPastTheLetter(void) {
     DFMenuItem paper,key;
     assert(dfHostReadout(DFReading,&paper) && dfHostMenuItem(0,&key));
-    assert(!dfHostReplyLook(paper.x+paper.w*.5,paper.y+paper.h*.5));
-    assert(!dfHostReplyLook(key.x+key.w*.5,key.y+key.h*.5));
-    assert(dfHostReplyLook(320,paper.y>180 ? 92 : 273));
+    assert(!dfHostPostLook(paper.x+paper.w*.5,paper.y+paper.h*.5));
+    assert(!dfHostPostLook(key.x+key.w*.5,key.y+key.h*.5));
+    assert(dfHostPostLook(320,paper.y>180 ? 92 : 273));
     float orbit=g->flight.orbit, tilt=g->pitch, altitude=g->flight.altitude;
     int cap=appleDisplay.qualityCap;
     // A traveler who just reads also accrues tenths of visit time.
@@ -3320,13 +3320,13 @@ static void lookPastTheLetter(void) {
         dfTouchAddLook(3,-.71f);
         frameAt(1./120.);
         frameAt(1./120.);
-        assert(dfPostReply(g) && g->flight.paper==address && dfHostFastMotion());
+        assert(dfPostCard(g) && g->flight.paper==address && dfHostFastMotion());
         assert(fabs(appleDisplay.readingFrame.y-paper.y)<.01);
         assert(dfHostReadout(DFReading,&paper) && dfHostMenuItem(0,&key));
         assert(dfHostHit(key.x+key.w*.5,key.y+key.h*.5)==1);
     }
     dfTouchSetLooking(0);
-    assert(appleDisplay.air.replySide && !g->flight.steer && g->flight.looking);
+    assert(appleDisplay.air.postEdge && !g->flight.steer && g->flight.looking);
     assert(g->flight.altitude==altitude && !memcmp(&reading.p,&g->p,sizeof reading.p));
     float gain=.016f+.006f*g->opt.speed;
     assert(fabsf(remainderf(g->flight.orbit-orbit,2*PI)-21*gain)<.001f);
@@ -3336,9 +3336,23 @@ static void lookPastTheLetter(void) {
     dfHostConfigureDisplay(60,cap);
     for (int i=0;i<14;++i) draw();
     assert(!dfHostFastMotion() && g->flight.orbit==orbit && g->pitch==tilt);
+    // Queue a turn, then send the same input cancellation as a change
+    // of safe area before the next tick. The new frame is a clean read.
+    dfTouchSetLooking(1);
+    dfTouchAddLook(-18,7);
+    dfHostCancel();
+    dfTouchCancel();
+    dfControllerCancel();
+    dfHostSetSurfaceSize(678,466,678,466,1,0,84,0,34);
+    draw();
+    assert(dfPostCard(g) && !appleDisplay.air.postEdge && g->flight.paper==address);
+    assert(g->flight.orbit==orbit && g->pitch==tilt);
+    assert(dfHostMenuItem(0,&key) && key.x+key.w<=594 && key.h>=44);
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    draw();
     activate(A);
     assert(g->page==PLAY && g->flight.orbit==orbit && g->pitch==tilt);
-    assert(!appleDisplay.air.replySide && !dfHostReplyLook(320,130));
+    assert(!appleDisplay.air.postEdge && !dfHostPostLook(320,130));
     draw();
     assert(g->flight.orbit==orbit && g->pitch==tilt);
     puts("PASS Rime reply pan, fixed post and paper, hover at 120 Hz, still after release");
@@ -3364,7 +3378,7 @@ static void deliverBlossom(void) {
     activate(RIGHT);
     activate(A);
     assert(g->flight.wrong && !g->p.sent && g->p.xp==xp);
-    assert(!dfHostReplyLook(320,120));
+    assert(!dfHostPostLook(320,120));
     assert(!appleDisplay.air.newLetter);
     checkAirPage("wrong-seal","The bell stays quiet.",4);
     for (int i=0;i<COUNT(dfPears);++i) assert(!dfPears[i].open);
@@ -3581,6 +3595,61 @@ static void pearChecks(Game *view, const Game *original) {
     assert(opening>24 && floor>1.5f && speed>.03f && speed<.072f);
 }
 
+// Verify the model against the same height limit as flight. Check
+// the two seams sewn to each cord at 120 Hz all the way through a gust.
+static void gateChecks(void) {
+    SkyPoint site=perches[WIND_DOOR].sky;
+    int first=nv;
+    dfSouthGate(site);
+    int cloth=nv, stones=(nv-first)/3;
+    float margin=100, gap=100, speed=0, movement=100;
+    for (int i=first;i<nv;++i) {
+        Vertex v=verts[i];
+        assert(isfinite(v.x) && isfinite(v.y) && isfinite(v.z));
+        margin=fminf(margin,cloudFloor(v.x,v.z)-v.y);
+    }
+    assert(stones && stones<=3400 && margin>1.3f);
+    enum {panels=10, span=27};
+    Vertex last[panels*span], anchor[panels][2];
+    float travel[panels]={0};
+    for (int i=0;i<=720;++i) {
+        nv=cloth;
+        dfGateCloth(site,i/120.f);
+        assert(nv-cloth==COUNT(last));
+        for (int j=0;j<COUNT(last);++j) {
+            Vertex v=verts[cloth+j];
+            int panel=j/span;
+            assert(isfinite(v.x) && isfinite(v.y) && isfinite(v.z));
+            if (j%span<2) {
+                if (!i) {
+                    // Every knot must also be a real endpoint on the retained cable.
+                    bool sewn=false;
+                    for (int k=first;k<cloth && !sewn;++k)
+                        sewn=v.x==verts[k].x && v.y==verts[k].y && v.z==verts[k].z;
+                    assert(sewn);
+                    anchor[panel][j%span]=v;
+                }
+                Vertex peg=anchor[panel][j%span];
+                assert(v.x==peg.x && v.y==peg.y && v.z==peg.z);
+            }
+            gap=fminf(gap,v.y-(site.y-11.74f+.206f));
+            if (i) {
+                Vertex prev=last[j];
+                float d=hypotf(v.x-prev.x,hypotf(v.y-prev.y,v.z-prev.z));
+                speed=fmaxf(speed,d);
+                if (j%span==span-1) travel[panel]+=d;
+            }
+            last[j]=v;
+        }
+    }
+    nv=first;
+    for (int j=0;j<panels;++j) movement=fminf(movement,travel[j]);
+    printf("South Gate, %d fixed triangles, %.3f m below flight floor. Cloth %.3f m clear, "
+           "%.3f m step, %.3f m shortest path in six seconds\n",stones,margin,gap,speed,movement);
+    fflush(stdout);
+    assert(gap>1.3f && speed<.04f && movement>1.8f);
+}
+
 // Compare the actual retained island ranges with the entire sea in one
 // draw. Turn through the edges on the departure camera and pass over all
 // five posts. These are temporary views of the same isolated traveler.
@@ -3622,6 +3691,11 @@ static void islandChecks(Game *view,const Game *original,int w,int h,int left,in
             assert(dfMetalReadBGRA(buffer+bytes*full,w,h));
             assert(dfMetalMetrics().shadowLevels==2);
             submitted[full]=stats.tris;
+        }
+        if (post==WIND_DOOR && w==951 && (i==0 || i==3 || i==6 || i==9)) {
+            char shot[32];
+            snprintf(shot,sizeof shot,"south-gate-%d",i);
+            assert(writeFrame(gallery,shot,buffer,w,h));
         }
         if (memcmp(buffer,buffer+bytes,bytes)) {
             size_t pixels=0;
@@ -3710,16 +3784,17 @@ static void firstFireChecks(Game *view,const Game *original) {
         dfHostSetSurfaceSize(w,h,w,h,1,p[2],p[3],p[4],p[5]);
         unsigned char *pixels=malloc((size_t)w*h*4);
         assert(pixels);
-        for (int near=0;near<2;++near) for (int k=0;k<POST_BAG+4;k++) @autoreleasepool {
-            bool fire=k>=POST_BAG;
+        for (int near=0;near<2;++near) for (int k=0;k<POST_BAG+5;k++) @autoreleasepool {
+            bool home=k==POST_BAG+4, fire=!home && k>=POST_BAG;
             int variant=fire ? k-POST_BAG : 0;
-            view->flight.card=fire ? FIRST_LIGHT : MAIL_REPLY;
-            view->flight.paper=fire ? 0 : k;
+            view->flight.card=home ? GATE_RETURN : fire ? FIRST_LIGHT : MAIL_REPLY;
+            view->flight.paper=(fire || home) ? 0 : k;
             view->p.secondFire=variant&1;
             if (variant&2) view->p.ledger|=KEYSTONE;
             else view->p.ledger&=~KEYSTONE;
-            const char *text=fire ? firstLightStory(&view->p) : letters[k].reply;
-            SkyPoint post=perches[fire ? SKY_HEARTH : letters[k].to].sky;
+            const char *text=home ? "Your letters will be safe." :
+                             fire ? firstLightStory(&view->p) : letters[k].reply;
+            SkyPoint post=perches[home ? WIND_DOOR : fire ? SKY_HEARTH : letters[k].to].sky;
             view->p.yaw=.331f;
             view->flight.orbit=0;
             view->p.x=post.x-(near ? 0 : 9.4f*sinf(view->p.yaw));
@@ -3737,11 +3812,19 @@ static void firstFireChecks(Game *view,const Game *original) {
             assert(fabsf(reply.x-flight.x)<.01f && fabsf(reply.z-flight.z)<.01f);
             if (fire) assert(dfMetalMetrics().localLights==2);
             DFMenuItem sheet,key;
-            assert(appleDisplay.count==1 && dfHostReadout(DFReading,&sheet) && dfHostMenuItem(0,&key));
+            assert(appleDisplay.count==(home ? 2 : 1));
+            assert(dfPostCard(view) && dfHostReadout(DFReading,&sheet) && dfHostMenuItem(0,&key));
             assert(strstr(sheet.name,text));
             if (fire) assert(strstr(sheet.name,variant&2 ?
                                     "First fire set in the crown" : "First fire collected"));
-            assert(!strcmp(key.name,fire ? "Fly on" : "Fold the reply"));
+            if (home) {
+                DFMenuItem confirm;
+                assert(!strcmp(key.name,"Keep flying") && dfHostMenuItem(1,&confirm));
+                assert(!strcmp(confirm.name,"Return to the pass"));
+                assert(key.x+key.w<=confirm.x && confirm.x+confirm.w<=w-p[3]+.001);
+                assert(confirm.y==key.y && confirm.h==key.h && confirm.w>=43.99);
+                assert(dfHostHit(confirm.x+confirm.w*.5,confirm.y+confirm.h*.5)==2);
+            } else assert(!strcmp(key.name,fire ? "Fly on" : "Fold the reply"));
             assert(key.w>=43.99 && key.h>=43.99 && sheet.y+sheet.h<=key.y);
             assert(sheet.x>=p[2] && sheet.x+sheet.w<=w-p[3]+.001);
             assert(key.x>=p[2] && key.x+key.w<=w-p[3]+.001 && key.y+key.h<=h-p[5]);
@@ -3761,10 +3844,10 @@ static void firstFireChecks(Game *view,const Game *original) {
         free(pixels);
     }
     appleDisplay.sceneOnly=true;
-    printf("First fire, %d reply pairs, %d sheets above, %.2f%% clear, %.2f pt button, %.2f units spare\n",
+    printf("First fire and return, %d post pairs, %d sheets above, %.2f%% clear, %.2f pt button, %.2f units spare\n",
            views,above,clear*100,button,gap);
     fflush(stdout);
-    assert(views==98 && above==49 && clear>.52 && button>=43.99 && gap>26);
+    assert(views==112 && above==56 && clear>.52 && button>=43.99 && gap>26);
 }
 
 // Hold the earned gate departure still. Cross the texture seam, look
@@ -3816,6 +3899,7 @@ static void kiteSkyChecks(void) {
     }
     featherChecks(&view,&original,pixels,w,h);
     millChecks();
+    gateChecks();
     pearChecks(&view,&original);
     islandChecks(&view,&original,w,h,0,0,0);
     islandChecks(&view,&original,678,466,84,0,34);

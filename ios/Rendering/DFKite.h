@@ -11,6 +11,8 @@ void dfTwinMills(SkyPoint site);
 void dfGildedNest(SkyPoint site);
 void dfFrostOrchard(SkyPoint site);
 void dfFirstHearth(SkyPoint site);
+void dfSouthGate(SkyPoint site);
+void dfGateCloth(SkyPoint site, float seconds);
 void dfSunFire(V bed, float seconds, float heat);
 void dfMillCloth(SkyPoint site, float seconds);
 

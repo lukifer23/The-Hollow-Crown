@@ -131,7 +131,11 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
             pennant(p, t, y, i);
     }
 #endif
+#ifdef DF_IOS_PORT
+    if (i!=WIND_DOOR && (!lit || highlight)) {
+#else
     if (!lit || highlight) {
+#endif
         float w = highlight ? .336f : .152f;
         for (int j = 0; j < 6; j++) {
             float b = j * PI / 3 + t * .837f;

@@ -163,7 +163,7 @@ bool dfHostSceneLift(DFSceneTarget start,double x,double y);
 int dfHostSceneCount(void);
 bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,DFMenuItem *item);
 int dfHostReadingTap(double x, double y);
-bool dfHostReplyLook(double x,double y);
+bool dfHostPostLook(double x,double y);
 int dfHostPress(double x, double y);
 int dfHostAltitude(int held,double x,double y);
 int dfHostKey(int prior, double x, double y);

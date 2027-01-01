@@ -1,5 +1,6 @@
 #include "DFPanels.h"
 #include "DFWorldTap.h"
+#include "DFMotion.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -223,18 +224,18 @@ void dfFlightMessage(const Game *g,const char *title,const char *body,int symbol
     // The reply arrives while the lamp or fire is coming to life.
     // Use the actual number of lines and give the prize a place in
     // the heading so the center of the island stays in view.
-    bool reply=fire || card==MAIL_REPLY;
+    bool reply=dfPostCard(g);
     int edge=reply ? 17 : 40;
     int w=640-2*(edge+21);
     int lines=reply ? (int)clamp(dfPanelLines(prose,w),1,3) : 3;
     int depth=reply ? 59+25*lines : 155;
     int top=y-13-depth;
-    if (reply && g->p.area==KITE_SEA) {
+    if (reply) {
         // The post can sit below the saddle when the player stops
         // directly over it. Move the paper, never the choice or camera.
-        SkyPoint post=perches[fire ? SKY_HEARTH : letters[g->flight.paper].to].sky;
+        SkyPoint post=perches[home ? WIND_DOOR : fire ? SKY_HEARTH : letters[g->flight.paper].to].sky;
         Point uv;
-        int pin=appleDisplay.air.replySide;
+        int pin=appleDisplay.air.postEdge;
         if (pin>0 || (!pin && dfWorldToHUD((V){post.x,post.y-8.54f,post.z},&uv) && uv.z>240))
             top=11;
     }
@@ -308,7 +309,7 @@ void dfFlightNotes(void) {
         "Drag forward to fly there. Dive to reach the post.",
         "Open Letters to read or pin an address.",
         "Tap the post name to deliver a letter or land.",
-        "Drag the sky to look around while reading a reply.",
+        "Drag the sky to look around at any stop.",
         "Hold Home to return to the White Spine."
     };
     dfPanelPaper(640);

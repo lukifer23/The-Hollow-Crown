@@ -1426,3 +1426,31 @@ the post. Try dragging the sky to see past the rider.
 
 [Touch, camera and reward checks](../VALIDATION.md#the-first-fire)
 and [delivery timings](../PERFORMANCE.md#the-first-fire).
+
+## Back to the Spine
+
+[Watch Rime bank over South Gate](the-way-down.mp4). Mac Metal High.
+`875e3f57` is on the left, the rebuilt arch on the right. These are
+the same ticks 10540–10689 in the same 582 × 502 crop at 224,34 of
+both 864 × 594 captures. Every 60 Hz frame plays at half speed. Watch
+the right end of the cable as the near wing turns away.
+
+| Last stop, tick 10688 | |
+| --- | --- |
+| ![Original pillars and lintel](south-gate-before.jpg) | ![Snow, votive cloth and the sun on the return arch](south-gate-after.jpg) |
+
+Both stills come from the same 1152 × 792 view, reduced to 864 × 594.
+The crossing wing hides part of the left string. The sun on the
+paving remains clear once the wing lifts.
+
+[Approach on the cover simulator](gate-land.jpg). The next two
+captures show the **same new build** at two angles. On the right,
+the finger has crossed both the world and card and lifted on the
+return button. Both choices are still available.
+
+| Choosing a landing | Looking past Rime |
+| --- | --- |
+| ![The landing question below the arch](gate-choice.jpg) | ![The arch from the other side with the same two choices](gate-view.jpg) |
+
+[Flight checks](../VALIDATION.md#back-to-the-spine) and
+[timing and storage](../PERFORMANCE.md#back-to-the-spine).

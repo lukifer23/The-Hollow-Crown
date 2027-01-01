@@ -66,8 +66,8 @@ offline, without accounts, ads, payments or tracking.
    Keep [Linn's shells and Gran's lamps](gallery/README.md#grans-lamps)
    on first delivery, reload and repeat visits. Check the upper
    branches through the reply. Repeat the [hearth and sky gesture](VALIDATION.md#the-first-fire)
-   on each display. Check the approach to South Gate, the island landings and the
-   overlap of hoops and controls against the sun. Check the new
+   on each display. Check the [new South Gate](gallery/README.md#back-to-the-spine),
+   both [landing choices](VALIDATION.md#back-to-the-spine) and the overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
@@ -84,7 +84,10 @@ offline, without accounts, ads, payments or tracking.
    Rowan and dragon controls. Keep [both archery gestures](VALIDATION.md#drawing-between-shots)
    on both grips through changes to tracking, elevation and cover.
    Check the sweep against a moving target with real thumbs.
-   Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in
+   Review settlement roofs, doors, shacks, signs, plants and stone
+   details. Look for the bell-shaped brass keyhole on the Hillside
+   cottage. Revisit the stacked snow cones on the return from Rime
+   to the White Spine. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.
 3. Resolve the 310-point stress findings and classify the remaining

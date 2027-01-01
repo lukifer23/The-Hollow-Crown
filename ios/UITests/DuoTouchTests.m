@@ -761,6 +761,17 @@
     [self verifyPanelWithChoices:2];
     XCTAssertTrue([story.label containsString:@"Your letters will be safe."]);
     [self capture:@"South Gate choice"];
+    XCUIElement *land=[self button:@"Return to the pass"];
+    CGRect landing=land.frame,question=story.frame;
+    CGFloat windY=CGRectGetMidY(question)>CGRectGetMidY(self.game.frame) ? .27 : .52;
+    XCUICoordinate *wind=[self.game coordinateWithNormalizedOffset:CGVectorMake(.32,windY)];
+    [wind pressForDuration:.08 thenDragToCoordinate:[land coordinateWithNormalizedOffset:CGVectorMake(.5,.5)]
+         withVelocity:318 thenHoldForDuration:.15];
+    XCTAssertTrue([story.label containsString:@"Your letters will be safe."]);
+    XCTAssertTrue(CGRectEqualToRect(landing,land.frame));
+    XCTAssertTrue(CGRectEqualToRect(question,story.frame));
+    [self verifyPanelWithChoices:2];
+    [self capture:@"Under the arch"];
     [self tap:@"Keep flying"];
     [self tap:@"Land   /   South Gate"];
     [self tap:@"Return to the pass"];

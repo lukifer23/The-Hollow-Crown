@@ -2083,3 +2083,53 @@ catalog checks. 367 incremental C compilation actions, 681 shared
 source warnings (329 comma, 352 enum and float conversions), zero
 iOS or other warnings. The phone still required its passcode at
 13:53 UTC. This is a build check only.
+
+## Back to the Spine
+
+January 1 UTC. All 3,234 fixed triangles of the new arch, posts,
+sun and cable stayed at least 1.60 m below the local `cloudFloor`.
+The ten panels add 90 moving triangles. Each of twenty attachment
+points shared an actual cable endpoint through 721 samples at 120 Hz.
+Minimum clearance over the paving was 1.799 m. The fastest vertex
+step was .013 m in this interval and even the quietest tip traveled
+2.762 m over six seconds. This tests the model against the flight
+floor. Check Rime's feet and wingtips independently in play.
+
+The cover simulator passed Rime with the 18.22 m/s boost, 8.1°
+bank, brake, 5.64 m gain, 3.35 m drop and landing. Sky Courier
+earned 81 XP once in five stops. At South Gate a pan ended on Return
+to the pass. The test reread the unchanged question, checked both
+button bounds, tapped Keep flying, reopened the choice and returned.
+[The captures](gallery/README.md#back-to-the-spine) show a different
+view through the same card. Two silent mixer traces passed. No
+headphone, speaker or independent grip assessment here.
+
+The separate and layered Metal flight runs passed all three mounts'
+control schedules. The two 408-view sweeps each had zero changed
+pixels with island pruning. Both runs checked 112 PLAY and AIRMAIL
+pairs including the landing choices from two angles on seven layouts.
+56 sheets sat above the point of interest. Minimum clear height
+52.71%, smallest action height 44.25 pt and anchor clearance 40.21
+logical units. In a separate host check during an earned reply, a
+queued turn was cancelled with the same calls used by the view
+controller before changing to a right inset. The letter, pitch,
+orbit and action survived and the former edge pin cleared. This
+exercise covers a layout change. A physical fold still needs testing.
+
+Signed phone Release `4c4a82988199a33e` passed identity, strict
+signature, four notice and license files, catalog, Metal library
+and full generated tree with 33 manifest entries. 367 compilation
+actions and 681 shared warnings at the same locations as the hearth
+build. One line was split in the new log. The prior log identifies
+`hophill.c` line 269 column 115 as an enum and float conversion.
+There were no iOS or other warnings. No installation in this check.
+
+With the five landings in place, the Mac Rime suite passed all four
+caps at 864 × 594. Departure, bank, chained boost and arrival gave 48
+clips at 30 / 60 / 120 Hz and 12,996 frames. No adjacent RGB repeats
+in these windows. All 1,393 common tick comparisons per cap matched
+on state, camera and raw BGRA. The joint, boot, tail, wing, coat and
+saddle measurements passed. On the gate approach at 120 Hz maximum
+primary feather travel was .21825 m and maximum lens travel .31600 m
+per sample. These are scripted flight checks. They leave phone pacing
+and human comfort open.

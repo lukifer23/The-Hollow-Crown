@@ -1628,3 +1628,23 @@ inversion and pitch limits as flight. It holds the current paper edge
 until leaving the reply. No autopilot or thrust runs behind the paper.
 On release the fast preview expires after 12 ticks, subject to any
 ongoing reveal and the ordinary display and power limits.
+
+## Back to the Spine
+
+South Gate borrows its red columns, sun and votive cloth from
+`sanctuary` in `winter.c`. The arch sweeps one section along an
+ellipse, including the underside and lip of snow. The sun is legible
+from each side and repeated on the paving for the steep view from
+the rider. The stonework is part of the gate's existing retained
+range. Each of ten short panels starts on the same knots as the cord.
+Five segments turn successively under the wind. The curve uses scene
+time with no accumulated physics state. The guide keeps its existing
+range and destination. The smaller flecks at this stop taper out
+before circling back. They do not cast a shadow or give a pickup.
+
+`dfPostCard` also allows the sky pan during the South Gate decision.
+The existing choice actions stay at the foot of the view. A pan pins
+the paper until the card closes or the safe area changes. In the latter
+case UIKit cancels the old touches first. The host can then project the
+post in the new geometry. The departure invitation on the ground and
+paging through the bag have their own controls.

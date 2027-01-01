@@ -304,6 +304,18 @@ void dfCompass(SkyPoint site, float r, int post) {
         tri(tip,tail,edge,shade(tile,1.185f));
         tri(tip,tail,other,shade(tile,.768f));
     }
+    // Short courses of cut slate between the eight points of the
+    // compass. Leave the original enamel visible along the joints.
+    if (post==WIND_DOOR) {
+        int start=nv;
+        for (int j=0;j<24;++j) {
+            float a=PI*j/12;
+            Color cut=shade(tile,.941f+.082f*sinf(2.725f*j));
+            quad(around(base,a+.004f,.155f*r,.164f),around(base,a+.258f,.155f*r,.164f),
+                 around(base,a+.257f,.511f*r,.164f),around(base,a+.005f,.511f*r,.164f),cut);
+        }
+        appleMaterial(start,DFStonePath);
+    }
     if (post<POST_BAG) bellFrame(base,post);
 }
 
@@ -362,6 +374,27 @@ static void bell(V p, int post, float swing) {
     }
 }
 
+
+// Six flecks inside the door, pulled by the same updraft as the
+// original guide. Taper their span to zero at both ends. Leave the
+// large, orange approach marker to the game's guidance setting.
+static void doorGleam(SkyPoint p, float t) {
+    for (int j=0;j<6;++j) {
+        float u=fmodf(t*.427f+j/6.f,1);
+        float f=sinf(PI*u);
+        float a=t*.821f+j*2.781f+.337f*f;
+        float r=1.42f+.436f*f+.27f*cosf(2*a);
+        V point={p.x+r*sinf(a),p.y-10.617f+4.85f*u,p.z+r*cosf(a)};
+        V tip=up(point,f*.468f), foot=up(point,-f*.588f);
+        V left=around(point,a,f*.267f,0), right=around(point,a,-f*.267f,0);
+        V ridge=around(point,a+PI/2,f*.288f,.051f);
+        tri(left,tip,ridge,0xffd05a);
+        tri(right,tip,ridge,0xfffaac);
+        tri(left,foot,ridge,0xe78629);
+        tri(right,foot,ridge,0xffb944);
+    }
+}
+
 static void lanterns(SkyPoint p, float time, float open);
 static void hangingGlass(V p, float t, float heat);
 
@@ -369,7 +402,6 @@ void dfMovingLandings(const Game *g, float t) {
     const Flight *f=&g->flight;
     Frustum lens=dfOpenLens();
     for (int i=0;i<PERCHES;++i) {
-        if (i==WIND_DOOR) continue;
         SkyPoint site=perches[i].sky;
         // Include both mills, their longest blades and the shadow
         // side of the landing. The much taller guide stays independent.
@@ -379,6 +411,15 @@ void dfMovingLandings(const Game *g, float t) {
 #else
         if (!inFrustum(&lens,&bounds)) continue;
 #endif
+        if (i==WIND_DOOR) {
+            dfGateCloth(site,t);
+            if (storyGuide(g) && f->goal==i) {
+                int first=nv;
+                doorGleam(site,t);
+                appleMaterial(first,DFKiteLight);
+            }
+            continue;
+        }
         if (i==TWIN_MILLS) dfMillCloth(site,t);
         V p={site.x,site.y-11.74f,site.z};
         if (i==SKY_HEARTH) {
@@ -778,4 +819,146 @@ void dfFirstHearth(SkyPoint site) {
         {3.088f,.416f,0x8f4937,0},{3.12f,0,0xffc054,0}
     };
     turned(p,12,core,COUNT(core));
+}
+
+// South Gate looks back towards the Sanctuary of the Wind. Its two
+// red columns carry the same bands and snow lip as the three roofs.
+static V windPost(V p, int side, bool low) {
+    return addV(p,(V){side*(low ? 5.802f : 4.497f),0,low ? 5.11f : 0});
+}
+
+static void gateColumn(V foot) {
+    static const Course courses[]={
+        {.054f,1.336f,0,0}, {.39f,1.277f,0x3a324e,DFStone},
+        {.54f,1.178f,0xc96b34,0}, {.626f,1.174f,0xffda80,0},
+        {.681f,1.016f,0x76404a,0}, {1.224f,.951f,0x434969,DFStone},
+        {1.357f,.944f,0xf59b42,0}, {1.452f,.819f,0xffda7d,0},
+        {1.542f,.751f,0x6a2f48,0}, {3.585f,.642f,0xbf4238,DFPost},
+        {3.711f,.81f,0x87394b,0}, {3.924f,.854f,0xffb847,0},
+        {4.033f,1.009f,0x81343f,0}, {4.228f,1.101f,0x37618c,0},
+        {4.342f,1.128f,0xffca64,0}, {4.572f,1.128f,0x20507a,0},
+        {4.776f,.916f,0xf1f6ed,0}, {4.776f,0,0xdef0ff,0}
+    };
+    turned(foot,10,courses,COUNT(courses));
+}
+
+// Extrude a single continuous, elliptical curve. The soffit, keystones,
+// copper roll and snow cover have separate cross sections. The gold
+// molding on each face catches the light from above the saddle.
+static void gateArch(V p) {
+    typedef struct {float r, depth; Color c;} Rail;
+    static const Rail cross[]={
+        {-.565f,.55f,0x472e49}, {-.481f,.701f,0xfba64a},
+        {-.365f,.693f,0xffde86}, {-.298f,.604f,0x93443c},
+        {.261f,.604f,0x71384c}, {.264f,.808f,0x602944},
+        {.448f,.815f,0xffc353}, {.554f,.652f,0x304b78},
+        {.667f,.703f,0x27678b}, {.729f,.578f,0x90cdeb},
+        {.803f,.349f,0xe7f9ff}, {.846f,0,0xf2fcff}
+    };
+    enum { count=2*COUNT(cross)-1 };
+    V prev[count], row[count];
+    for (int j=0;j<=20;++j) {
+        float a=PI*j/20, x=cosf(a), y=sinf(a);
+        for (int k=0;k<COUNT(cross);++k) {
+            Rail e=cross[k];
+            V v=addV(p,(V){(4.497f+e.r)*x,4.519f+(2.693f+e.r)*y,e.depth});
+            row[k]=v;
+            row[count-1-k]=(V){v.x,v.y,p.z-e.depth};
+        }
+        if (j) for (int k=0;k<count;++k) {
+            int next=(k+1)%count;
+            int rail=k<count/2 ? next : count-1-k;
+            float key=(rail==4 && j%4==2) ? 1.361f : 1.f;
+            Color c=shade(cross[rail].c,key*(.927f+.09f*x+.063f*y));
+            quad(prev[k],prev[next],row[next],row[k],c);
+        }
+        for (int k=0;k<count;++k) prev[k]=row[k];
+    }
+}
+// A sun on either face and a third on the paving, visible during
+// the steep bank when the other two disappear under the snow lip.
+static void doorSun(V center, int face) {
+    V vertical=face ? (V){0,1,0} : (V){0,0,1};
+    V out=face ? (V){0,0,face} : (V){0,1,0};
+    float radius=face ? .935f : 1.578f;
+    V boss=offset(center,out,.473f);
+    V last[7];
+    for (int i=0;i<=32;++i) {
+        float a=i*PI/16.f;
+        V d=addV((V){sinf(a)*radius,0,0},scaleV(vertical,cosf(a)*radius));
+        float ray=i%4==0 ? .876f : i%2 ? .406f : .702f;
+        V rim[]={
+            offset(offset(center,d,.922f),out,face ? -.846f : -.127f),
+            offset(offset(center,d,.922f),out,.035f),
+            offset(addV(center,d),out,.137f),
+            offset(offset(center,d,.922f),out,.213f),
+            offset(offset(center,d,ray),out,.234f),
+            offset(offset(center,d,.364f),out,.268f),
+            offset(offset(center,d,.306f),out,.391f)
+        };
+        if (i) {
+            Color paint[]={0,0x623044,0xb35c2c,0xffcd69,0x235078,i%2 ? 0xffae34 : 0xffed94,0xb95625};
+            for (int j=1;j<COUNT(rim);++j)
+                quad(last[j-1],last[j],rim[j],rim[j-1],shade(paint[j],.964f+.137f*d.x));
+            tri(last[6],rim[6],boss,i%2 ? 0xffd759 : 0xffee8a);
+        }
+        for (int j=0;j<COUNT(rim);++j) last[j]=rim[j];
+    }
+}
+
+// Two short strings of the votive cloth from the sanctuary. Solve
+// the cable once for each peg. Each panel starts on those same pegs.
+static V knot(V p, int side, int peg) {
+    V a=up(windPost(p,side,false),4.175f);
+    V b=up(windPost(p,side,true),3.907f);
+    float u=peg/7.f;
+    return up(addV(scaleV(a,1-u),scaleV(b,u)),-2.471f*u*(1-u));
+}
+
+void dfSouthGate(SkyPoint site) {
+    V p={site.x,site.y-11.74f,site.z};
+    gateArch(p);
+    doorSun(up(p,.209f),0);
+    for (int side=-1;side<=1;side+=2) {
+        gateColumn(windPost(p,side,false));
+        doorSun(addV(p,(V){0,7.205f,side*.846f}),side);
+        static const Course pier[]={
+            {-.16f,.656f,0,0}, {.384f,.56f,0x414360,DFStone},
+            {.571f,.335f,0xffb850,0}, {.616f,.263f,0x844437,0},
+            {3.718f,.16f,0xb7403a,DFPost}, {3.786f,.329f,0xb5622f,0},
+            {3.978f,.345f,0xffce72,0}, {4.154f,.362f,0x264066,0},
+            {4.516f,.2f,0x70c8de,0}, {4.693f,0,0xfff3c4,0}
+        };
+        turned(windPost(p,side,true),7,pier,COUNT(pier));
+        for (int j=1;j<=7;++j)
+            limb(knot(p,side,j-1),knot(p,side,j),.048f,.048f,4,0x743c3b);
+    }
+}
+
+void dfGateCloth(SkyPoint site, float t) {
+    V p={site.x,site.y-11.74f,site.z};
+    static const Color weave[]={0xf05439,0xffc449,0x60cee2,0xef5130,0xfff5d5};
+    for (int side=-1;side<=1;side+=2) {
+        V wind={.9285f,0,-.3714f*side};
+        for (int j=0;j<5;++j) {
+            V a=knot(p,side,j+2), b=knot(p,side,j+3);
+            V across=scaleV((V){b.x-a.x,0,b.z-a.z},.5f);
+            V middle=scaleV(addV(a,b),.5f);
+            float phase=3.437f*t-.614f*j-side*.853f;
+            for (int i=1;i<=5;++i) {
+                float bend=1.018f+.355f*sinf(phase-i*.981f)+.192f*cosf(phase*.61f+.177f*i);
+                float step=j%2 ? .326f : .401f;
+                middle=offset(up(middle,-step*cosf(bend)),wind,step*sinf(bend));
+                float width=1-.103f*i;
+                Color c=shade(i==4 ? 0xffd479 : weave[j],.814f+.237f*sinf(bend));
+                if (i==5) tri(a,b,middle,c);
+                else {
+                    V end=offset(middle,across,width), start=offset(middle,across,-width);
+                    quad(a,b,end,start,c);
+                    a=start;
+                    b=end;
+                }
+            }
+        }
+    }
 }

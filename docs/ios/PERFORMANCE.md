@@ -1608,3 +1608,27 @@ scenery as well as what fills the screen. The old build spiked at
 3.4209 ms over the eggs and the new at 2.2702 ms approaching the
 mills. Run-to-run variation remains. Check the extra cost, refresh
 during the reply and time to first movement after a swipe on the Duo.
+
+## Back to the Spine
+
+Mac Metal High against `875e3f57`, 18 views at 1152 × 792 with 42
+samples each. Median GPU went from .327 to .328 ms, .287 to .293 ms
+at South Gate. The reported peak rose 96 KiB to 116,208 KiB. All
+335 frames in the 864 × 594 return matched on tick, player, camera,
+page and pose. Median GPU in that capture went from .876 to .893 ms.
+
+Without the encoder, [four passes in each order pair](BUILD.md#timing-the-five-approaches)
+gave the following. Counts include the gate and cable, lighting,
+rider and every other object submitted for the same scene.
+
+| PLAY | Samples each | Median triangles | Median GPU ms | P95 GPU ms |
+| --- | ---: | ---: | ---: | ---: |
+| South Gate | 864 | 23,458 → 26,590 | .2371 → .2470 | .2644 → .2755 |
+| All five | 3,416 | 27,836 → 27,836 | .2495 → .2492 | .2947 → .2924 |
+
+The last stop has a measurable cost. The difference over the whole
+route was smaller than run-to-run variation. The old host peaked at
+2.2285 ms over the fire, the new one at 1.5511 ms over the orchard.
+There the P95 rose from .2808 to .5275 ms with identical median
+triangles. Keep watching the outliers. These numbers cannot establish
+the sustained cost or presentation intervals of a phone.

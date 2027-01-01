@@ -450,8 +450,8 @@ bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,D
     return false;
 }
 
-bool dfHostReplyLook(double x,double y) {
-    if (!ready || paused || !appleDisplay.touch || !dfPostReply(&g) ||
+bool dfHostPostLook(double x,double y) {
+    if (!ready || paused || !appleDisplay.touch || !dfPostCard(&g) ||
         dfInputControllerActive() || x<insets.left || y<insets.top ||
         x>layout.screenWidth-insets.right || y>layout.screenHeight-insets.bottom ||
         dfHostHit(x,y)) return false;
@@ -462,10 +462,10 @@ bool dfHostReplyLook(double x,double y) {
 // Keep the post fixed under the rider. Use the same per-tick turn and
 // inversion as the free flight camera, without running its autopilot.
 static bool lookFromPost(Cmd c) {
-    if (!dfPostReply(&g) || dfInputControllerActive() || !appleDisplay.touch ||
+    if (!dfPostCard(&g) || dfInputControllerActive() || !appleDisplay.touch ||
         c.hit || (!c.turn && !c.tilt)) return false;
-    if (!appleDisplay.air.replySide)
-        appleDisplay.air.replySide=appleDisplay.readingFrame.y<100 ? 1 : -1;
+    if (!appleDisplay.air.postEdge)
+        appleDisplay.air.postEdge=appleDisplay.readingFrame.y<100 ? 1 : -1;
     float gain=.016f+.006f*g.opt.speed;
     Flight *f=&g.flight;
     f->orbit=remainderf(f->orbit+gain*c.turn,2*PI);
@@ -727,7 +727,7 @@ bool dfHostFastMotion(void) {
     if (ready && g.page==TALK && g.speaking>=152) return false;
     if (ready && cityModel()) return g.leaf.tick<360 || previewFrames>0;
     if (ready && g.page==KEEPSAKES) return previewFrames>0;
-    if (ready && dfPostReply(&g) && previewFrames>0) return true;
+    if (ready && dfPostCard(&g) && previewFrames>0) return true;
     return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||
                      (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && (fittingRoom(&g) || dfFriendPortrait(&g))));
@@ -776,6 +776,12 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     surfaceH = (int)round(drawableH);
     double w = pointW - safeLeft - safeRight, h = pointH - safeTop - safeBottom;
     if (w <= 0 || h <= 0) return;
+    // UIKit has cancelled the old contacts. Re-evaluate which half
+    // of the new view is clear without turning the rider or taking a choice.
+    if (pointW!=layout.screenWidth || pointH!=layout.screenHeight ||
+        safeLeft!=insets.left || safeTop!=insets.top ||
+        safeRight!=insets.right || safeBottom!=insets.bottom)
+        appleDisplay.air.postEdge=0;
     insets.left=safeLeft;
     insets.top=safeTop;
     insets.right=safeRight;
@@ -933,7 +939,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         bool atRail=g.bout.running && g.bout.rail;
         bool pan=lookFromPost(c);
         dfMotionStep(&g, c);
-        if (!dfPostReply(&g)) appleDisplay.air.replySide=0;
+        if (!dfPostCard(&g)) appleDisplay.air.postEdge=0;
         // Each sitter greets you face on. Keep its rotation through Notes,
         // and leave the next outfit or other animal at its own starting pose.
         if (portrait!=(dfFriendPage(&g) ? g.row : -1)) g.spin=0;
@@ -954,7 +960,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         dfMotionAdvance(&g);
         dfTracksStep(&g);
         dfNavAfterStep(&g);
-        if (dfPostReply(&g)) {
+        if (dfPostCard(&g)) {
             if (pan) previewFrames=12;
             else if (previewFrames>0) --previewFrames;
         } else if (cityModel()) {

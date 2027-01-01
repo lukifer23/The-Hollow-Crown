@@ -845,3 +845,21 @@ diagnostics off descriptor 3. In particular use the Bash wrapper to
 avoid splitting shell output into the video pipe. It checks the
 decoded count, pose rows, source timestamps and complete BGRA packet
 sizes before keeping the film.
+
+## Back to the Spine
+
+Run both variants of the flight checks. Inspect the four
+`south-gate-*.png` files in `build/ios-host/gallery`. They use a
+copied flight and four headings at 951 × 669. To compare the return
+with the same earned camera, using the flight settings above, run
+
+```sh
+export REVIEW_DIR=$(mktemp -d build/return-flight.XXXXXX)
+REVIEW_SCENE_ONLY=1 tools/ios/motion.sh kite gate 270 65 60
+```
+
+Keep the orange guide visible until close. Check the cable and
+the space below the arch. In the simulator, keep the two landing
+buttons in view when dragging the sky. In `testSkyCourier` both must
+survive the first lift, followed by Keep flying, a new Land and a
+deliberate Return to the pass.

@@ -20,7 +20,12 @@
   on both displays. Rime can obscure part of the island, especially
   with Steady camera. Try dragging the sky past a wing, across the
   reply and onto the action. Check the angle when returning to flight,
-  and try closing the screen while holding the drag.
+  and try closing the screen while holding the drag. At [South Gate](gallery/README.md#back-to-the-spine)
+  try this over both choices. Check the rear of the arch, the fine
+  points of the brass sun and the dark edges of cloth in motion.
+  On returning to the Spine the snowy pines look like evenly stacked
+  plates from the height of the door. Review shape, snow breaks and
+  branch shadows there and from the frozen lake.
   Check the smaller envelope and height strip in sunlight and time the
   [five approaches](VALIDATION.md#the-couriers-return) with a finger
   on the stick. Mac HUD comparisons omit UIKit's moving stick and human thumbs.
