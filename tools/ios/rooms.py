@@ -31,6 +31,7 @@ def measure(directory):
                          for y in range(0,56,14) for x in range(0,128,16)]
                 f["detail"] = sum(hi-lo>20 for lo,hi in tiles)
             count = sum(hist)
+            f["drawable"] = (w,h)
             f["flat"] = sum(sorted(hist)[-3:])/count
             f["luma"] = sum(i*n for i,n in enumerate(hist))/count
             rows[area] = f
@@ -131,6 +132,27 @@ def sunlight(directory, rows, check_dust=False, areas=(34, 115, 122, 124, 128, 1
             raise ValueError(f"Check daytime and night visibility in room {area}")
 
 
+def returns(directory, rows):
+    # The Low and Balanced paths have no moving shadow. Require a real
+    # time response in the room, away from the status band and prompts.
+    for area in range(58,64):
+        room = rows.get(area, {})
+        if room.get("route")!="opendoors" or room.get("windows")!=1 or room.get("lamps",0)<2:
+            raise ValueError(f"Missing household window or return light in room {area}")
+        levels = {}
+        for hour in (9,12,16,23):
+            path = directory / room["route"] / f"door{area:03d}-{hour:02d}.png"
+            with Image.open(path) as shot:
+                w, h = shot.size
+                if (w,h)!=room["drawable"]:
+                    raise ValueError(f"Return size differs from entry in room {area}")
+                middle = shot.crop((w//12,h//5,11*w//12,4*h//5)).convert("L")
+                levels[hour] = ImageStat.Stat(middle).mean[0]
+        print(f"Return {area} noon {levels[12]:.1f}, night {levels[23]:.1f}.")
+        if levels[23]<25 or min(levels[h] for h in (9,12,16))<=levels[23]+4:
+            raise ValueError(f"Check return daylight in room {area}")
+
+
 def performance(rows):
     samples = [q for row in rows.values() for q in row["samples"] if q[2]>0]
     if not samples:
@@ -206,6 +228,7 @@ if __name__ == "__main__":
     p.add_argument("--lamps",action="store_true",help="Require all eight lamp blocker layers for every interior.")
     p.add_argument("--sunlight",action="store_true",help="Compare REVIEW_SUNLIGHT captures at High or Ultra.")
     p.add_argument("--dust",action="store_true",help="Require daylight particles and a dark night in the six window checks.")
+    p.add_argument("--returns",action="store_true",help="Check all six shop returns with REVIEW_HOUSES and REVIEW_SUNLIGHT.")
     p.add_argument("--casements",action="store_true",help="Check twelve additional rooms with REVIEW_CASEMENTS and REVIEW_SUNLIGHT enabled on High or Ultra.")
     args=p.parse_args()
     if args.pixels and not args.reference:
@@ -214,6 +237,8 @@ if __name__ == "__main__":
     check(data,args.quality,args.all,args.fields,args.lamps or args.pixels=="lamps")
     if args.sunlight or args.dust or args.pixels=="dust":
         sunlight(args.dir, data, args.dust or args.pixels=="dust")
+    if args.returns:
+        returns(args.dir, data)
     if args.casements:
         sunlight(args.dir, data, True, CASEMENTS)
     if args.reference:

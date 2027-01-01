@@ -2007,6 +2007,15 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
     return triangles;
 }
 
+// Low presents the world texture directly, so it never reaches
+// hallLighting. Fold a gentler version of its daylight into the same
+// per-draw copy used for the mesh and figures. Never feed a changed
+// gain back to the program or the next room.
+static inline void windowGain(U &u) {
+    for (int i=0;i<3;++i)
+        u.gain[i]+=(1+u.gain[i])*.72f*frameLight.skyFill[i];
+}
+
 static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCount,
                          id<MTLBuffer> ib, size_t io, size_t icount, PipelinePass pass = SurfacePass) {
     if (!enc)
@@ -2036,6 +2045,9 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (kind == K_WORLD || kind == K_WORLD_SNOW || kind == K_LEAVES) {
         // Transparent particles use ordinary alpha, never material codes.
         u.mode[3] = lightingWorld && !gBlend ? frameLight.detail.x : 0;
+        bool window=lightingWorld && !gBlend && frameLight.detail.x==0 && frameLight.chamber.y>0;
+        u.mode[0] = window;
+        if (window) windowGain(u);
         if (fabric) [enc setVertexBuffer:vb offset:vo+vertexCount*16 atIndex:2];
         [enc setFragmentTexture:fabric ? yarn : craft atIndex:3];
         [enc setFragmentSamplerState:materialSampler atIndex:3];
@@ -2239,6 +2251,7 @@ void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigur
     u.mode[1]=frameLight.sun.y;
     u.mode[2]=frameLight.sun.z;
     u.mode[3]=frameLight.detail.x;
+    if (frameLight.detail.x==0 && frameLight.chamber.y>0) windowGain(u);
     [enc setRenderPipelineState:figurePipe];
     [enc setDepthStencilState:dsLessW];
     [enc setVertexBytes:&u length:sizeof u atIndex:1];

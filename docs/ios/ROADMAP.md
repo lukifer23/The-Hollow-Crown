@@ -86,7 +86,8 @@ offline, without accounts, ads, payments or tracking.
    on both grips through changes to tracking, elevation and cover.
    Check the sweep against a moving target with real thumbs.
    Keep [the bell lock and 252 doorway trips](VALIDATION.md#a-keyhole-like-the-bell)
-   and [the six household returns](BUILD.md#back-through-the-shop).
+   and [the six household returns](BUILD.md#back-through-the-shop)
+   at all four quality settings, including the Low night check.
    Match the separate shelter doors while retaining the cottage paint
    and the view through the inn glass. Use the [nine door views](BUILD.md#nine-front-doors)
    for roofs and eaves. Review shacks, signs, plants and stone details. Revisit the stacked snow cones on the return from Rime

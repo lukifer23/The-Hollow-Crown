@@ -208,7 +208,13 @@ vertex WOut worldV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     WOut o; float v;
     o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w), u, v);
     o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
-    o.tint = float4(mix(dfLit(in.color, u), u.fog.rgb, v), in.color.a);
+    float3 tint = dfLit(in.color,u);
+    // Glass normally receives light in the room composite. Low keeps
+    // the same sky color in the vertex pass, with the bars left opaque.
+    int tag = int(in.color.a*255.+.5);
+    if (u.mode.x>.5 && (tag==DFBlownGlass || tag==DFStainedGlass))
+        tint*=1.+u.gain.rgb;
+    o.tint = float4(mix(tint, u.fog.rgb, v), in.color.a);
     return o;
 }
 fragment float4 tintF(CraftFrag in [[stage_in]],texture2d<half> craft [[texture(3)]],

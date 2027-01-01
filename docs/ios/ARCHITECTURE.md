@@ -654,6 +654,10 @@ inward-facing wall. `DFBlownGlass` keeps the ripples and changing sky
 without drawing an extra diagonal lattice over the modeled bars.
 `dfDoorLight` places a single steady light just through the pane.
 It follows daylight and cannot replace the main projecting window.
+Low skips the room composite. On that preset `windowGain` applies
+72% of the same sky fill to a private copy of the existing world and
+figure uniforms. Colored panes inherit the tint in the vertex pass.
+Unlit clues, the interface and the next camera keep their own colors.
 The mat and saddle stay in the room mesh. The stairs, hood and lantern
 belong to the street. The cottage and inn have separate shelter glass.
 

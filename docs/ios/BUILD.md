@@ -308,11 +308,13 @@ do
   REVIEW_WIDTH=1152 REVIEW_HEIGHT=792 REVIEW_QUALITY=$q \
     MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 REVIEW_DIR=build/return-$q \
     REVIEW_HOUSES=1 REVIEW_SUNLIGHT=1 tools/ios/replay.sh --interiors opendoors || break
+  .venv-ios/bin/python tools/ios/rooms.py build/return-$q --quality $q --returns --fields --lamps || break
 done
 ```
 
 Inspect the six room entries, six doors from each side and four hours
-per return. The hour changes run on isolated copies. The original journey
+per return. The checker uses the final drawable size. Low and Balanced
+scale the scene before adding the HUD. The hour changes run on isolated copies. The original journey
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 

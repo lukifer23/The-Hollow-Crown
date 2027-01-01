@@ -1509,3 +1509,15 @@ looking back out at the lane.
 
 [The checks](../VALIDATION.md#the-view-from-inside) and
 [Mac measurements](../PERFORMANCE.md#six-household-returns).
+
+## After dark on Low
+
+Same camera, time and route in each pair. The first Low return check
+found exactly the same image at 09 and 23 hours. These pairs show 23
+hours before and after using the room’s sky fill in the vertex pass.
+The simple lighting still lacks moving shadows. [Test and scope](../VALIDATION.md#after-dark-on-low).
+
+| Original at night | Updated at night |
+|---|---|
+| ![Late visit to Tor, earlier Low](low-door060-23-before.jpg) | ![Cool evening at Tor’s](low-door060-23-after.jpg) |
+| ![Late Sleepy Paw, earlier Low](low-door061-23-before.jpg) | ![Fire and evening light at the Sleepy Paw](low-door061-23-after.jpg) |

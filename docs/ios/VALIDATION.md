@@ -2244,3 +2244,30 @@ matching metadata and 42 stable samples each. See the
   outer corners. The one-file rebuild passed the strict iOS gate,
   signature and resource checks (`f5a6011a19b024c3`). All 18 Mac
   `opendoors` stills then matched the timed build byte for byte.
+
+## After dark on Low
+
+January 1 UTC, from `1ec81387`. The Low preset skips the composite
+where the room sky was applied. It now carries the fill in an existing
+draw uniform. No new render passes, textures or light lists.
+
+* [Four preset checks](BUILD.md#back-through-the-shop) repeated all
+  168 pictures. All 126 Balanced through Ultra PNGs and six Low street
+  views were byte-identical. The 36 Low indoor frames changed. The
+  [night views](gallery/README.md#after-dark-on-low) show the change.
+  At Low the six center crops had mean luma from 109.1–145.9
+  at noon and 89.9–119.7 at night on a 0–255 scale. The minimum
+  noon-to-night difference was 19.26. The old Low run fails the new
+  `rooms.py --returns` check in the Sugar Mouse. The first draft of
+  the check compared output size with the smaller scene texture.
+  It now checks against the captured entry at the actual output size.
+* Mac Metal under validation at 800 × 550, Low,
+  `tools/ios/replay.sh --interiors --all`. All 181 journeys and
+  122 first playable rooms passed `rooms.py --quality 0 --all --fields --lamps`.
+  80 rooms registered projected openings. No active floor fields,
+  blocker volumes, shadow maps or local lights on Low. This checks
+  geometry and basic visibility on entry. Inspect other hours and
+  real displays independently.
+* Signed arm64 Release `078d0577c101adfc` passed local packaging and
+  signature checks. The incremental compile had no warnings. Physical
+  cost, night legibility and fold behavior remain open.
