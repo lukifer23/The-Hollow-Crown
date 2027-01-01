@@ -23,7 +23,7 @@ good portrait cannot stand in for every character using it.
 | --- | --- | --- |
 | Every Corner of Avarra | 01, 16 | [160 entrances and ten priorities](CANVAS.md). [Index](CANVAS.md#subject-index) and attach evidence per subject and dimension. Keep replacing addressed entries with the next weakest. |
 | The Weight of Things | 02, 12 | Measure planted shoes over terrain, tool and hand contact, posture and cloth after rapid stops. |
-| Teeth, Wings and Claws | 04, 16 | Track anatomy, foot contact, recovery and companion obstruction by species, individual and boss. |
+| Teeth, Wings and Claws | 04, 16 | Track anatomy, foot contact, recovery and companion obstruction by species, individual and boss. Follow [Old Harrow](VALIDATION.md#old-harrow) with the Spout. |
 | The Moment of Impact | 03, 08 | Pair the visible grip, hit, release and reaction with sounds and haptics across the actual contact tick. |
 | Beyond the Horizon | 05, 06 | Compare the road, river, cloud line and aerial return. Inspect the [harvest](gallery/README.md#the-crooked-field) on the phone. Recheck the [Gully skyline](gallery/README.md#seven-turns-on-the-ice) in varied light. |
 | A Thousand Windows | 07, 12 | Check the oldest rooms from both sides of the door and preserve cache headroom. |

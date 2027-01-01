@@ -9,4 +9,8 @@ void dfFieldHills(void);
 void dfFieldBank(int side);
 void dfHarvestMargin(void);
 void dfFurrows(void);
-void dfHayrick(float x,float z,int seed);
+void dfHayChaff(void);
+void dfHayricks(const Game *g);
+#ifdef DF_REPLAY_AUDIT
+extern int dfHayCoverage[LAIR_PROPS];
+#endif

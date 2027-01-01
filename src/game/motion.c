@@ -522,6 +522,13 @@ void updateCamera(Game *g, bool snap) {
         const Enemy *e = &g->enemy[id];
         float d = dist(e->x - p->x, e->z - p->z);
         lift = clamp((9.f - d) * .25f, 0, 1);
+#if defined(DF_IOS_PORT)
+        // The first run can start twelve metres away. Let the usual
+        // shoulder assist show the machine before it leaves the row.
+        if (p->area==CROOKED_FIELD && id==HOLLOW_FOES+OLD_HARROW && g->opt.assist &&
+            !e->pulse && (e->wind || e->drive))
+            lift=fmaxf(lift,clamp((13.f-d)*.48f,0,1));
+#endif
         // Swing the camera around the shoulder when a close opponent is
         // ahead. Never steer the character, aim or movement from the view.
         float front = (s * (e->x - p->x) + c * (e->z - p->z)) / fmaxf(.01f, d);

@@ -8,6 +8,9 @@
   In the [Corrie](gallery/README.md#seven-turns-on-the-ice) check the
   hands over the basket, camera cutaway and grounded shadow at the jamb.
   Review the two other door swings and the distant Gully silhouettes.
+  Check [Old Harrow](VALIDATION.md#old-harrow) on both displays.
+  Look for breakup along a fading stack, the first rush with assist
+  off, and routes near the returning machine after Dot's song.
 
 * The [gesture index](pilot-actions.tsv) has 155 open cases after the
   [shutter repair](VALIDATION.md#three-peaceful-catches). Check direct

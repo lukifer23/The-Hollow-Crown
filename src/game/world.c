@@ -1178,9 +1178,9 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (hollowOf(area) >= 0) {
 #if defined(DF_IOS_PORT)
-            // Only the lens can pass through a Corrie post. The door,
-            // fittings and jamb fade as a unit in front of the traveler.
-            if (area == DRAUGHTY_CORRIE && except == CAMERA_RAY) {
+            // Only the lens can pass through a Corrie post or a stack
+            // of hay. Their fittings share the same visibility mask.
+            if ((area == DRAUGHTY_CORRIE || area == CROOKED_FIELD) && except == CAMERA_RAY) {
                 if (hollowBank(x, z, r, height))
                     return true;
             } else

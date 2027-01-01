@@ -28,8 +28,10 @@ keeps the full earlier handoff, including installation chronology.
   The [Gully and Corrie pass](VALIDATION.md#the-corrie-crossing)
   includes moving door taps, a camera repair and the frozen picnic.
   The [Crooked Field](VALIDATION.md#harvest-at-the-gold-line)
-  now has earthen furrows and hayricks. Review the Harrow's wheels,
-  the hidden lunch, pump, harp and Briar approaches next.
+  now has earthen furrows and hayricks. [Old Harrow](VALIDATION.md#old-harrow)
+  rolls on two irons and the camera clears the west stack. Signed
+  Release `748c5b345c0a4515` stays local. Review the sleeping pose,
+  hidden lunch, pump, harp and Briar approaches next.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has

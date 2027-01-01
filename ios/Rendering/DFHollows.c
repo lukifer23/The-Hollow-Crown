@@ -3,6 +3,10 @@
 // remain in the same place as the story and the fight.
 #include "DFHollows.h"
 #include "thicket.h"
+#include "DFSight.h"
+#include "DFWorldTap.h"
+#include <stdlib.h>
+#include <string.h>
 
 static float fleck(unsigned seed) {
     seed=(seed^0xa529u)*0x9e3779b9u;
@@ -129,7 +133,7 @@ void dfHarvestMargin(void) {
     }
 }
 
-void dfHayrick(float x,float z,int id) {
+static void hayrick(float x,float z,int id) {
     // A sun-bleached cap hangs over a drum of straw, tied at the waist.
     // Wide at the foot like the solid circle the plow hits.
     enum { n=16 };
@@ -191,7 +195,47 @@ void dfHayrick(float x,float z,int id) {
         limb(top,(V){top.x+.14f*sinf(a),1.94f+.28f*fleck(seed+31+i),top.z+.13f*cosf(a)},
              .019f,0,3,0xdeb455);
     }
-    scatter(x,z,1.86f,38,seed+1288);
+}
+
+// The loose straw stays in the field when the lens passes through a stack.
+void dfHayChaff(void) {
+    for (int i=0;i<LAIR_PROPS;i++) {
+        Point p=hollowProps[OLD_HARROW][i];
+        scatter(p.x,p.z,1.86f,38,i*101u+1295);
+    }
+}
+
+#ifdef DF_REPLAY_AUDIT
+int dfHayCoverage[LAIR_PROPS];
+#endif
+
+void dfHayricks(const Game *g) {
+    // One immutable copy per stack. Only the camera coverage varies.
+    static Vertex straw[LAIR_PROPS][1664];
+    static int count[LAIR_PROPS];
+    for (int i=0;i<LAIR_PROPS;i++) {
+        Point p=hollowProps[OLD_HARROW][i];
+        DFSight s=dfSightGroup();
+        if (!g->opt.firstPerson) {
+            s.level=dfSightVolume(g,(V){p.x,2.08f,p.z},1.15f,1.f);
+        }
+        // Through the straw is still through a solid object for picking.
+        dfWorldBody((V){p.x,0,p.z},1.75f,1.15f);
+        if (!count[i]) {
+            hayrick(p.x,p.z,i);
+            count[i]=nv-s.first;
+            if (count[i]>COUNT(straw[i])) abort();
+            memcpy(straw[i],verts+s.first,count[i]*sizeof(Vertex));
+        } else {
+            if (nv+count[i]>COUNT(verts)) abort();
+            memcpy(verts+nv,straw[i],count[i]*sizeof(Vertex));
+            nv+=count[i];
+        }
+        dfSightEnd(s);
+#ifdef DF_REPLAY_AUDIT
+        dfHayCoverage[i]=s.level;
+#endif
+    }
 }
 // Elms grow through the old boundary. Keep their crowns behind the
 // hedge so the opening between the two gates stays visible in a chase.

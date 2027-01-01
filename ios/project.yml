@@ -87,6 +87,7 @@ targets:
       - path: Rendering/DFJoinery.c
       - path: Rendering/DFOutcrops.c
       - path: Rendering/DFHollows.c
+      - path: Rendering/DFHarrow.c
       - path: Rendering/DFCoffer.c
       - path: Rendering/DFRowan.c
       - path: Rendering/DFSeat.c

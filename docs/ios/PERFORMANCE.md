@@ -1,5 +1,26 @@
 # Measuring the iOS renderer
 
+## Old Harrow
+
+Same 1840 consecutive ticks of `dotsbook` at 960 × 660 High in Mac
+Metal capture, validation on. [Watch the two changes separately](gallery/README.md#one-last-corner).
+
+| Recording | Median scene triangles | Median shadow triangles | Median GPU ms | P95 GPU ms |
+|---|---:|---:|---:|---:|
+| Track94, `01bade7a` | 23927 | 46982 | 1.347 | 2.210 |
+| Back94, new machine | 25552 | 50234 | 1.360 | 2.379 |
+| Return94, including new camera | 25695.5 | 50443 | 1.355 | 1.697 |
+
+The first two rows match the camera exactly. The third also changes
+visible scenery. A single run cannot establish a speedup. The active
+machine draws 2327 triangles in the ordinary pose. Each rick has a
+fixed 1664-vertex reservation, 78 KiB total CPU capacity across all
+three. These vertices now stream with the actors to allow cutaways.
+The static room went from 548030 to 498732 bytes. High entry reported
+115152 → 115088 KiB Metal, nine draws in both. At the rush marker the
+new view required 11 draws instead of ten. Repeat under mobile memory
+pressure and with actual touch before accepting the cost.
+
 ## The Crooked Field
 
 Mac Metal, 960 × 660 High, validation enabled. CutGlass92 at `d8810b3a`

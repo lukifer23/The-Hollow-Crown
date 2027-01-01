@@ -34,23 +34,30 @@ void dfClothClear(void) {
 }
 
 int dfSightLevel(const Game *g,V top,float halfWidth) {
+    return dfSightVolume(g,top,halfWidth,0);
+}
+
+// Broad scenery can sweep through the lens much faster than a coat.
+// Spread the same screen-door ramp over a wider interval in metres.
+int dfSightVolume(const Game *g,V top,float halfWidth,float feather) {
     float x=top.x-eye.x, z=top.z-eye.z;
     if (x*x+z*z>49) return 16;
     float dx=g->p.x-eye.x, dz=g->p.z-eye.z;
     float reach=dist(dx,dz);
     if (reach<.34f) return 16;
     float along=(dx*x+dz*z)/reach;
-    if (along>reach || along<-.65f) return 16;
+    float end=.5f*feather;
+    if (along>reach || along<-.65f-end) return 16;
     float side=fabsf(dx*z-dz*x)/reach;
-    if (side>halfWidth+.77f) return 16;
+    if (side>halfWidth+.77f+feather) return 16;
     float t=clamp(along/reach,0,1);
     float chest=renderedFloor(g->p.area,g->p.x,g->p.z)+g->y+(g->p.riding ? 1.91f : 1.12f);
     float line=eye.y+(chest-eye.y)*t;
-    float near=clamp((along+.65f)/.6f,0,1)*clamp((reach-along)/.5f,0,1);
-    float high=clamp((top.y+.42f-line)/.39f,0,1);
+    float near=clamp((along+.65f+end)/(.6f+end),0,1)*clamp((reach-along)/.5f,0,1);
+    float high=clamp((top.y+.42f+.3f*feather-line)/(.39f+.3f*feather),0,1);
     // A coat near the traveler should remain solid until its edge
     // overlaps the shoulders. Allow more room beside the lens.
-    float center=clamp((halfWidth+.67f-.46f*t-side)/.38f,0,1);
+    float center=clamp((halfWidth+.67f+.66f*feather-.46f*t-side)/(.38f+feather),0,1);
     float cover=near*high*center;
     return (int)(16.5f-16*cover*cover*(3-2*cover));
 }

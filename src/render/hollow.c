@@ -4,6 +4,7 @@
 #ifdef DF_IOS_PORT
 #include "DFOutcrops.h"
 #include "DFHollows.h"
+#include "DFHarrow.h"
 #include "DFJoinery.h"
 #endif
 
@@ -21,6 +22,9 @@ static Color lit(const Enemy *e, Color c) {
 
 // ---- What they look like. Asleep is a pose as well, and goes from 0 to 1.
 static void harrow(const Enemy *e, V pos, float yaw, float asleep, float t) {
+#ifdef DF_IOS_PORT
+    dfHarrowDraw(NULL,e,pos,yaw,asleep,t);
+#else
     float w = windUp(e), rush = e->drive ? 1 : 0;
     bool stuck = e->stun, stamp = e->pulse && e->wind;
     float rear = stamp ? .34f * w : 0, shake = e->wind && !stamp ? .03f * sinf(t * 34) : 0;
@@ -73,6 +77,7 @@ static void harrow(const Enemy *e, V pos, float yaw, float asleep, float t) {
             part(&q, (V){f.x, f.y + .025f, f.z}, (V){f.x, f.y + .05f, f.z}, .035f, .02f, 5, 0xffc64a);
         }
 #undef H
+#endif
 }
 static void spout(const Enemy *e, V pos, float yaw, float asleep, float t) {
     float w = windUp(e);
@@ -472,10 +477,10 @@ void hollowRoom(int area) {
                     taper((r + .36f) * sinf(a), .02f, 4 + (r + .36f) * cosf(a), .24f, .2f, .05f, 9, 0xe6c47c);
             }
     if (k == OLD_HARROW) {
-        for (int i = 0; i < LAIR_PROPS; i++)
 #ifdef DF_IOS_PORT
-            dfHayrick(hollowProps[k][i].x,hollowProps[k][i].z,i);
+        dfHayChaff();
 #else
+        for (int i = 0; i < LAIR_PROPS; i++)
             hay(hollowProps[k][i].x, hollowProps[k][i].z);
 #endif
         for (int i = 0; i < 26; i++) { // Turnips, forty to a row if there had been room
@@ -603,11 +608,19 @@ void hollowScene(const Game *g) {
     bool done = settledIt(p, k), resting = done && !e->fading;
     if (resting) {
         const Enemy still = {.yaw = PI};
-        nuisance(k, &still, (V){home->x, 0, home->z}, PI, 1, t);
+#ifdef DF_IOS_PORT
+        if (k==OLD_HARROW)
+            dfHarrowDraw(g,&still,(V){home->x,0,home->z},PI,1,t);
+        else
+#endif
+            nuisance(k, &still, (V){home->x, 0, home->z}, PI, 1, t);
         contact(p->area, home->x, home->z, .9f, .8f, 150);
         stats.actors++;
     }
     if (k == OLD_HARROW) {
+#ifdef DF_IOS_PORT
+        dfHayricks(g);
+#endif
         for (int i = 0; i < FURROWS; i++) {
             const Furrow *f = g->hollow.furrow + i;
             if (!f->left)

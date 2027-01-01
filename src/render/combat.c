@@ -8,6 +8,7 @@
 #include "thicket.h"
 #if defined(DF_IOS_PORT)
 #include "DFPatrol.h"
+#include "DFHarrow.h"
 #endif
 #if defined(__APPLE__)
 #include "DFPanels.h"
@@ -433,6 +434,12 @@ void foes(Game *g) {
             shadeAlpha = (int)(180 * clamp((e->fading - 18) / 22.f, 0, 1));
         }
 #if defined(DF_IOS_PORT)
+        if (def->kind==HARROW && e->fading) {
+            Point at=dfHarrowCenter(g);
+            x=at.x;
+            z=at.z;
+            shadeAlpha=180;
+        }
         if (i==ROAD_HOUND || i==BOLT) dfHoundShadow(g,i,&x,&z,&shadeAlpha);
         if (ashWolf(i) && e->fading>0 && e->fading<24)
             shadeAlpha = (shadeAlpha * e->fading + 12) / 24;
@@ -446,6 +453,11 @@ void foes(Game *g) {
         Point grade = def->kind == HOUND ? footing(a, x, z, e->yaw, 1) : (Point){0};
         if (e->chill && !e->fading)
             chillMark(e, species[def->kind].radius, (V){x, surface(a, x, z), z});
+#if defined(DF_IOS_PORT)
+        if (def->kind==HARROW)
+            dfHarrowDraw(g,e,(V){x,surface(a,x,z),z},e->yaw,0,renderPose(g)*DT);
+        else
+#endif
         if (deepFoe(i))
             dimBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, inLight(g, e->x, e->z));
         else if (winterFoe(i))

@@ -6,6 +6,7 @@ DFSight dfSightBegin(const Game *g,V top,float halfWidth);
 void dfSightEnd(DFSight sight);
 // A moving obstacle and all its fittings share a coverage value.
 int dfSightLevel(const Game *g,V top,float halfWidth);
+int dfSightVolume(const Game *g,V top,float halfWidth,float feather);
 DFSight dfSightGroup(void);
 void dfFriendEnd(DFSight sight,const Game *g,V center,float radius,float wing);
 void dfHouseholdEnd(DFSight sight,const Game *g,V center,float radius,int pet);

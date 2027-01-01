@@ -5,6 +5,7 @@
 #include "DFPoseClock.h"
 #include "DFUndertow.h"
 #include "DFPatrol.h"
+#include "DFHarrow.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFStride.h"
@@ -166,6 +167,7 @@ void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
     dfPatrolAdvance(NULL);
+    dfHarrowAdvance(NULL);
     dfGlassAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
@@ -308,6 +310,28 @@ static bool hallStop(const Game *g,float d,float x,float y,float z,float h) {
 static void placeHallView(const Game *g,bool linked) {
     const Camera *v=&g->view;
     const Save *p=&g->p;
+    if (p->area==CROOKED_FIELD && v->arm>.1f && !g->opt.steady && !g->opt.firstPerson) {
+        // A stamp can shove the traveler half a metre in one tick.
+        // Take that displacement over two ticks on a clear boom.
+        // Preserve the actual hit, gaze, aim and first-person viewpoint.
+        HallView next={{v->x,v->y,v->z},v->arm};
+        bool keep=linked && hall.valid;
+        if (keep && !v->aim && v->arm>=3.6f && hall.present.arm>=3.6f) {
+            V last=hall.present.eye;
+            float dx=last.x-v->x,dy=last.y-v->y,dz=last.z-v->z;
+            float step=sqrtf(dx*dx+dy*dy+dz*dz);
+            if (step>.30f && step<.85f) {
+                float back=fminf(.34f,step-.30f)/step;
+                next.eye=(V){v->x+back*dx,v->y+back*dy,v->z+back*dz};
+            }
+        }
+        hall.prior=keep ? hall.present : next;
+        hall.present=next;
+        hall.valid=true;
+        hall.pier=0;
+        hall.bend=0;
+        return;
+    }
     if (p->area!=CRYPT || v->arm<.10f || g->opt.steady || g->opt.firstPerson) {
         hall.valid=false;
         return;
@@ -474,6 +498,7 @@ void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
     dfCryptAdvance(g);
     dfPatrolAdvance(g);
+    dfHarrowAdvance(g);
     dfGlassAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);

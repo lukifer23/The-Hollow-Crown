@@ -13,6 +13,7 @@
 #include "DFMeadow.h"
 #include "DFJoinery.h"
 #include "DFHearth.h"
+#include "DFHarrow.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
 #include "DFTouchInput.h"
@@ -4757,7 +4758,58 @@ static void riverChestChecks(void) {
     puts("PASS river chest, 28 views, canceled lifts, full bag and purse, one reward, note and solid");
 }
 
+// This visitor crossed Windmere and found all three clues. Start the
+// first rush down the center, turn around its flank, then lead the next
+// one straight into the western rick. Feed only movement and look input.
+static void harrowChecks(void) {
+    const Enemy *e=g->enemy+HOLLOW_FOES+OLD_HARROW;
+    assert(g->p.area==CROOKED_FIELD && g->p.z<-11 && e->hp>0);
+    dfHostSetSurfaceSize(640,440,960,660,1.5,0,0,0,0);
+    int passes=0;
+    for (int j=0;j<475 && !e->stun;j++) {
+        bool turning=e->wind && e->wind<=36;
+        int target=passes+turning;
+        Point mark=target==0 ? (Point){0,-4.25f} : target==1 ? (Point){-2.83f,-2.33f} : (Point){1.15f,-2.85f};
+        float dx=mark.x-g->p.x,dz=mark.z-g->p.z;
+        float a=g->p.yaw,s=sinf(a),c=cosf(a);
+        float r=fmaxf(.19f,dist(dx,dz));
+        dfTouchSetMove((dx*c-dz*s)/r,(dx*s+dz*c)/r);
+        if (target==2) dfTouchAddLook(clamp(remainderf(-.87f-a,2*PI)/(.016f+.006f*g->opt.speed),-2,2),0);
+        int was=e->drive;
+        DFHarrowTrace previous=dfHarrowTrace;
+        dfHarrowTrace=(DFHarrowTrace){0};
+        draw();
+        if (!was && e->drive) passes++;
+        if (e->stun) {
+            // briarCharge advances its walk cycle before resolving the
+            // attempted step. A blocked axle must not advance at all.
+            assert(previous.faces && dfHarrowTrace.faces);
+            assert(!memcmp(previous.pin,dfHarrowTrace.pin,sizeof previous.pin));
+        }
+        assert(g->page==PLAY);
+    }
+    dfTouchSetMove(0,0);
+    assert(passes==2 && e->stun==STUCK);
+    const Point stack=hollowProps[OLD_HARROW][0];
+    float limit=1.15f+.9f*species[HARROW].radius;
+    float dx=e->x-stack.x,dz=e->z-stack.z;
+    assert(dist(dx,dz)>=limit);
+    assert(dist(dx+CHARGE_STEP*sinf(e->aim),dz+CHARGE_STEP*cosf(e->aim))<limit);
+    assert(g->p.hp==100);
+    saveFrame("harrow-hit");
+    DFHarrowTrace stopped=dfHarrowTrace;
+    for (int j=1;j<=STUCK;j++) {
+        dfHarrowTrace=(DFHarrowTrace){0};
+        draw();
+        assert(e->stun==STUCK-j && !e->drive && dfHarrowTrace.faces);
+        assert(!memcmp(stopped.pin,dfHarrowTrace.pin,sizeof stopped.pin));
+        if (j==42) saveFrame("harrow-stuck");
+    }
+    printf("PASS two dodged rushes, one hay impact, wheels stationary for all %d ticks\n",STUCK);
+}
+
 static void sceneChecks(const char *visit) {
+    bool harrow=!strcmp(visit,"harrow");
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
@@ -4765,7 +4817,7 @@ static void sceneChecks(const char *visit) {
     bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
     bool coffer=!strcmp(visit,"coffer"), corrie=!strcmp(visit,"corrie"), basket=!strcmp(visit,"basket");
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(theatre || coffer || corrie || basket || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    assert(harrow || theatre || coffer || corrie || basket || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4777,6 +4829,7 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (harrow) return harrowChecks();
     if (corrie) return corrieChecks();
     if (basket) return basketChecks();
     if (coffer) return riverChestChecks();

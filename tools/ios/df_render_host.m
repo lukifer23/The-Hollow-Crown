@@ -12,6 +12,8 @@
 #include "DFClockwork.h"
 #include "DFUndertow.h"
 #include "DFPatrol.h"
+#include "DFHarrow.h"
+#include "DFHollows.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFShepherd.h"
@@ -3273,7 +3275,12 @@ static bool beginMotion(FILE *index) {
             "tree_calls,tree_faces,tree_overflow,boughs,"
             "river,claimed,coins,tea,xp,lid,lip_x,lip_y,lip_z,chest_faces,offered,"
             "door_left,door_target,door_offered,draught_stun,door_faces,door_coverage,door_angle,"
-            "pivot_x,pivot_y,pivot_z,knob_x,knob_y,knob_z\n");
+            "pivot_x,pivot_y,pivot_z,knob_x,knob_y,knob_z,"
+            "harrow_hp,harrow_fade,harrow_drive,harrow_stun,harrow_pulse,harrow_wind,harrow_wave,"
+            "harrow_ice,harrow_walk,harrow_x,harrow_z,harrow_yaw,harrow_aim,"
+            "plow_faces,plow_heading,plow_rest,rim_a,rim_b,axle_x,axle_y,axle_z,"
+            "hub_a_x,hub_a_y,hub_a_z,hub_b_x,hub_b_y,hub_b_z,pin_a_x,pin_a_y,pin_a_z,pin_b_x,pin_b_y,pin_b_z,"
+            "tine_x,tine_y,tine_z,brim_x,brim_y,brim_z,hay_west,hay_east,hay_north\n");
     return true;
 }
 
@@ -3531,6 +3538,8 @@ static bool captureMotion(Game *g, int tick) {
         dfDoorTrace=(struct DFDoorTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
+        dfHarrowTrace=(DFHarrowTrace){0};
+        memset(dfHayCoverage,0,sizeof dfHayCoverage);
         memset(dfFlareTrace,0,sizeof dfFlareTrace);
         dfWardenTrace=(DFWardenTrace){0};
         dfSailTrace=(DFSailTrace){0};
@@ -3654,6 +3663,18 @@ static bool captureMotion(Game *g, int tick) {
                 g->enemy[HOLLOW_FOES+THE_DRAUGHT].stun,dfDoorTrace.faces,dfDoorTrace.coverage,dfDoorTrace.angle);
         saveJoint(motion.measure,dfDoorTrace.pivot);
         saveJoint(motion.measure,dfDoorTrace.knob);
+        const Enemy *plow=view.enemy+HOLLOW_FOES+OLD_HARROW;
+        fprintf(motion.measure,",%d,%d,%d,%d,%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f,%.7f",
+                plow->hp,plow->fading,plow->drive,plow->stun,plow->pulse,plow->wind,plow->wave,
+                plow->chill,plow->walk,plow->x,plow->z,plow->yaw,plow->aim);
+        const DFHarrowTrace *rig=&dfHarrowTrace;
+        fprintf(motion.measure,",%d,%.7f,%.7f,%.7f,%.7f",rig->faces,rig->yaw,rig->sleep,rig->clearance[0],rig->clearance[1]);
+        saveJoint(motion.measure,rig->center);
+        for (int side=0;side<2;side++) saveJoint(motion.measure,rig->hub[side]);
+        for (int side=0;side<2;side++) saveJoint(motion.measure,rig->pin[side]);
+        saveJoint(motion.measure,rig->tooth);
+        saveJoint(motion.measure,rig->brim);
+        for (int h=0;h<LAIR_PROPS;h++) fprintf(motion.measure,",%d",dfHayCoverage[h]);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

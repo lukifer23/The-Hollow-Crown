@@ -1817,3 +1817,30 @@ The reply separates what this tap does from where to walk next.
 On the host, `show` restores the submitted panel around extra puzzle
 and map probes. Gesture comparison uses the same frame whose regions
 were written to the report.
+
+## Old Harrow
+
+`DFHarrow.c` tracks the resolved axle once per simulation step. The
+encounter's walk phase can advance on a failed move. Each wheel instead
+takes the distance along the mid-heading, less its signed offset times
+the angle turned. Both irons stay at ground height when the beam
+pivots. A damped hinge tips the stolen hat. The same model appears in
+the book and in the field. Only the field uses the live pose history.
+
+The warning, damage and recoil clocks belong to the game. After the last
+blow or song the machine has 48 ticks to reach its usual resting place.
+It compares the straight return with the two paths around a square
+corner, once, against the traveler and three haystacks. It pivots between
+straight runs, can reverse into its last row and faces the entrance at
+rest. The floor contact and proximity test use the same moving center.
+This short return is visual. A traveler can still step into its path.
+
+On the iOS branch the third-person assist can lift at the long windup.
+`DFMotion.c` spreads abrupt movement of a clear boom across ticks.
+The stored view, movement, bow aim and first person keep their original
+response to impact. In `world.c` only the camera ray can pass through
+the hay. The banks remain solid. `DFHollows.c` builds three bounded
+meshes once and submits them through the same coverage pass as a
+Corrie door. Straw and cord fade together, casting a solid shadow.
+The chaff stays in the room mesh. A separate picking cylinder still
+covers each solid stack. See the [field tests](VALIDATION.md#old-harrow).

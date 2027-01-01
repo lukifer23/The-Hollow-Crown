@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1783,3 +1783,32 @@ line a visible approach without blurring its edge. The furrows still
 point straight to the old machine. It can disappear behind the
 traveler just as the first rush starts. Check this at full speed
 with the cover controls. The farmer's lunch still deserves a closer look.
+
+## One last corner
+
+[Wheels, stamp and return](old-harrow.mp4) · [First rush and camera by the hay](harrow-lane.mp4) ·
+[Motion and collision checks](../VALIDATION.md#old-harrow) · [Cost](../PERFORMANCE.md#old-harrow)
+
+The first film holds the original camera fixed between versions. On
+the left, `01bade7a` with additional trace fields (Track94). On the right,
+Back94. Follow the brass peg through the side pass, the pause as the
+Harrow notices you, and the wheels counter-rotating to line up the
+next run. The old wheels lifted when it stamped. The new iron stays
+on the ground as the beam tips, the lanterns rise and the hat rocks
+back. On the last blow it has one more corner to do. Watch where the
+teeth go relative to the traveler.
+
+The second film holds the new machine fixed between versions and
+compares camera behavior. Back94 on the left, Return94 on the right.
+Look for the warning arrows between the shoulders and the running
+machine. Then watch the near stack clear the view as the traveler
+backs past it. The extra space makes the turnips at the left edge
+particularly easy to spot. They still have stiff stems.
+
+Mac Metal, 960 × 660 High per source, same `dotsbook` traveler,
+lighting, equipment, input and game HUD. No UIKit. Both films play
+the 60 Hz output at 30 Hz, in chronological cuts. Inclusive source
+ticks in the first are 67723–67788, 67831–67887, 67907–67964,
+68061–68124, 68257–68306 and 68701–68725. In the second they are
+67646–67730 and 68510–68581. We still need to check the resting
+daisies from up close and the rush under a real thumb.

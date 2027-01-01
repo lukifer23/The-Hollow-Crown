@@ -6,6 +6,54 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Old Harrow
+
+January 1, Mac Metal, High, validation and diagnostics. [Matched
+films](gallery/README.md#one-last-corner), [cost](PERFORMANCE.md#old-harrow),
+[mechanism](ARCHITECTURE.md#old-harrow) and [reproduction](BUILD.md#old-harrow).
+
+* Track94, `01bade7a` plus the encounter trace, showed 23 wraps of the
+  gait clock on four straight runs. Its product with 1.6 jumps at the
+  wrap and has the bottom of the wheel traveling forwards. The biggest
+  turn landed in one tick at 2.82 radians. The first replacement drove
+  straight home through the traveler. In AxleB94 the axle came within
+  0.49 m of the player. Back94 took the clear corner and kept 2.24 m.
+  All 37 player, camera and timing fields matched Track94 on all 1840
+  frames. The 13 encounter fields also matched in the final Return94
+  recording. The camera now changes intentionally. At 68543 the old
+  short boom hid the traveler for a frame. Return94 kept them visible.
+  The two 42-frame conversations still switch out of field play.
+* Rates94 failed camera continuity at the west stack. The jump from
+  tick 68542 to 68543 was 1.283 m. Allowing the lens through the straw
+  removed that snap. Clear94 still had two 0.528 m jolts on knockback.
+  Stay94 bounded movement but lost 11 of 16 coverage levels in one
+  turn. Thresh94 widened the edge and lost at most three levels per
+  frame at 60 Hz, two at 120. This journey never crossed the other
+  stacks. Check them outside this route.
+* `--harrow` at 864 × 594 covers ticks 67550–68743. All 1194 common
+  60/120 ticks and 597 common 30/60 ticks matched on state, camera and
+  raw pixels. No adjacent RGB repeats in 4179 frames. Maximum camera
+  steps were 0.60, 0.30 and 0.15 m at 30, 60 and 120 Hz respectively.
+  At 120 Hz the largest gap between iron and collision plane was
+  3.85 mm. The projected distance error from the two visible pegs
+  peaked around 0.003 mm at trace precision. The middle tooth reached
+  9.3 mm above the plane on both wave releases, ticks 68103 and 68633.
+  Raised soil, hitboxes and perceived contact still need visual checks.
+* Dot's route sidesteps all four runs. In a separate earned visit
+  (two stories, three weapons) touch drew the second rush into the
+  western rick. The first attempt crossed the line too late and lost
+  14 health. A wider sidestep left all 100. The blocked step stayed
+  outside the collision circle, the attempted next step was inside,
+  and both pegs stayed fixed throughout all 110 stun ticks.
+* The 6022 and 75022 tick journeys passed at all four quality levels.
+  High had 29 identical views out of 32 compared with Sheaf93.
+  Only the three field views changed pixels. All 32 retained matching
+  progress, HUD text and tap regions. The signed local Release
+  `748c5b345c0a4515` passed the package check. The full Mac host suite
+  (Rim94) passed, including the separate touch run, three renderer
+  rebuilds and 13776.91 seconds through the mixer. No install or
+  listening assessment.
+
 ## Harvest at the gold line
 
 `DFHollows.c` shapes earthen margins, hedges and tied hay around the

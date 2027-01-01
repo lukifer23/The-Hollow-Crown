@@ -152,6 +152,15 @@ Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
 
+### Old Harrow
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --harrow` at High.
+This checks all four rushes and both waves in Dot's fight, wheel travel
+from the brass pegs, the first warning, hay cutaway and the last corner
+at 30, 60 and 120 Hz. Separately, `tools/ios/check.sh --scene` continues
+a traveler earned at the field entrance. Touch steers the second run
+into the western stack and checks both wheels throughout the stun.
+
 ### The Corrie door
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --corrie` for the live
