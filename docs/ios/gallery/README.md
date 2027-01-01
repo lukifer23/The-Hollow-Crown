@@ -1590,3 +1590,13 @@ Both halves use the same crop and scale. The chest briefly hides a
 boot. From behind the traveler the fir still masks the early approach.
 Check the grip in first person and the [additional cost](../PERFORMANCE.md#the-mill-path)
 on both displays.
+
+## A close guard from behind the shield
+
+![Original and revised guard at contact and two points in the counter](guard-return.jpg)
+
+The same 60 Hz first-person recording of the [Millstone guard](../VALIDATION.md#the-sun-disk-at-eye-level)
+at ticks 1050, 1053 and 1055. Left is `b1eb04c6` with rim telemetry.
+On the right the edge meets the flash, then the hand and shield lower
+together. The center of the imp's face is covered briefly on the close
+block. Its warning and the incoming fists are visible beforehand.

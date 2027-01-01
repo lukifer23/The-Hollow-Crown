@@ -115,6 +115,13 @@ GuardPose closeGrip(const Pose *p, GuardPose a) {
     }
     if (p->guard) {
         a.left = (V){-.831f + .371f * p->brace + dx, -.869f + .555f * p->brace + dy, .871f};
+#if defined(DF_IOS_PORT)
+        // Cover the center with the rim in close quarters. Keep the
+        // original sightline against an archer at range.
+        float cover=p->closeGuard*p->brace;
+        float tucked=1-p->brace;
+        a.left=addV(a.left,(V){.137f*cover,.058f*cover-.083f*tucked*tucked*tucked,.054f*cover});
+#endif
         a.right.x -= .051f * p->brace;
     }
     return a;
@@ -266,6 +273,11 @@ static Pose visorPose(const Game *g) {
         evadePose(&p, EVADE_TICKS - g->dodge, atan2f(g->dashX, g->dashZ) - g->p.yaw);
 #endif
     wield(&p);
+#if defined(DF_IOS_PORT)
+    // The left hand stays free for a sword counter. Keep lowering
+    // its disk with the world pose until the blade takes over.
+    if (p.weapon==SWORD && p.guardTransfer>0) p.guard=true;
+#endif
     p.arms = closeGrip(&p, p.arms);
 #if defined(DF_IOS_PORT)
     aimBow(g,&p,&p.arms);

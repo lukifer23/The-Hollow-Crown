@@ -10,8 +10,8 @@ and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 The [Millstone imp](gallery/README.md#the-millstone-imp) now walks on
 separate planted feet and strikes the guard. Keep the
 [recording checks](VALIDATION.md#the-millstone-imp) when changing the
-camera, chest or patrol encounters. The first-person shield still sits
-left of the spark. Inspect that alignment separately from the world rig.
+camera, chest or patrol encounters. The [first-person shield](VALIDATION.md#the-sun-disk-at-eye-level) now
+meets the spark and lowers as the counter starts. Check sightlines on both displays.
 Next check the Glasswing and the training kites through their releases.
 
 Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).

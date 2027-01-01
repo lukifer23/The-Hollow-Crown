@@ -175,14 +175,17 @@ if [[ ${1:-} == --shepherd ]]; then
     exit
 fi
 if [[ ${1:-} == --patrol ]]; then
-    export REVIEW_SIGNAL=play REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
-    for clip in hunt:parry:180:96; do
-        IFS=: read -r route name before after <<<"$clip"
-        for hz in 30 60 120; do
-            ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+    export REVIEW_SIGNAL=play REVIEW_SCENE_ONLY=0
+    for lens in 0 1; do
+        export REVIEW_DIR="$suite/visor$lens" REVIEW_FIRST_PERSON="$lens"
+        for clip in hunt:parry:180:96; do
+            IFS=: read -r route name before after <<<"$clip"
+            for hz in 30 60 120; do
+                ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+            done
+            d="$REVIEW_DIR/$route-$name"
+            python3 ./tools/ios/patrol_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
         done
-        d="$suite/$route-$name"
-        python3 ./tools/ios/patrol_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
     done
     exit
 fi

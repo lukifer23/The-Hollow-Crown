@@ -628,6 +628,13 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
             plate(&r, sharp);
         Joint *shield = r.pose + BUCKLER;
         sunDisk(shield, body, p);
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+        // Center and radii of the ten-sided rim from tools/smith.py.
+        appleDisplay.grip.disk=transform(shield,(V){0,0,.106f});
+        appleDisplay.grip.diskX=scaleV(shield->x,.454f);
+        appleDisplay.grip.diskY=scaleV(shield->y,.454f);
+        appleDisplay.grip.brace=p->brace;
+#endif
         if (p->mirror) {
             pigment(&r, GILT, 0xadf8ff);
             pigment(&r, ENAMEL, 0x5359ac);

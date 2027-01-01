@@ -973,7 +973,8 @@ deliberate Return to the pass.
 ## Millstone imp
 
 Use `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --patrol` in a fresh
-shell. Set `REVIEW_QUALITY=0` for the smaller meshes. For the matched
+shell. It now checks both gameplay cameras including shield contact
+in the visor. Set `REVIEW_QUALITY=0` for the smaller meshes. For the matched
 films use a separate empty folder per view. For example,
 
 ```sh

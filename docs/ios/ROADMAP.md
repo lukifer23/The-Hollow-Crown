@@ -37,8 +37,8 @@ offline, without accounts, ads, payments or tracking.
 2. Carry [Millstone's steps and block](VALIDATION.md#the-millstone-imp)
    into the next patrol review. Check the Glasswing's firing line, the
    two parade kites, the bright chest at the bend and the fir that
-   covers the first part of the charge. Inspect the forward shield in
-   first person with normal and mirrored grips.
+   covers the first part of the charge. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
+   in crowds, beside walls and with normal and mirrored grips.
    Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
    including [Great Toll](VALIDATION.md#the-bell-hits-the-court). Retain
    [the grip and lens regression](VALIDATION.md#the-grip-at-eye-level).

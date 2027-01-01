@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from motion import compare
+from weapons import projected
 from wolf_motion import angle, point
 
 
@@ -17,6 +18,42 @@ def read(path):
         if not all(map(math.isfinite, p.values())) or n != p["frame"] or frames[n]["tick"] != p["tick"]:
             raise ValueError(f"Missing, invalid or out of sequence pose {n} in {path}")
     return frames, poses
+
+
+def rim(frame):
+    center, x, y = [point(frame, part) for part in ("disk", "rimX", "rimY")]
+    for i in range(10):
+        a = i*math.tau/10
+        at = [v+u*math.cos(a)+w*math.sin(a) for v,u,w in zip(center, x, y)]
+        yield projected(frame, at, bool(frame["first_person"]))
+
+
+def rim_gap(frame, point):
+    ring = list(rim(frame))
+    x, y = point
+    gaps = []
+    for (ax, ay), (bx, by) in zip(ring, ring[1:]+ring[:1]):
+        dx, dy = bx-ax, by-ay
+        t = min(1., max(0., ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
+        gaps.append(math.hypot(x-ax-t*dx, y-ay-t*dy))
+    return min(gaps)
+
+
+def visor_guard(frames, strike, player):
+    # Projection is measured in display heights. Neither the HUD marker
+    # nor the outer tips of the temporary perfect-guard rays count.
+    gap = rim_gap(player, projected(player, point(strike, "spark")))
+    if gap > .012 or max(x for x, y in rim(player)) > .06:
+        raise ValueError("Guard rim missed contact or covered the center too soon")
+    for frame in frames:
+        age = frame["tick"]-1052
+        if frame["phase"] != 1 or age < 0 or age > 5:
+            continue
+        u = age/5
+        expected = 1-u*u*(3-2*u)
+        if abs(frame["disk_brace"]-expected) > .0001 or bool(frame["grip_guard"]) != (age < 5):
+            raise ValueError(f"Shield popped during the counter at tick {int(frame['tick'])}")
+    print(f"Shield rim to stopped spark at release, {gap:.2%} of screen height")
 
 
 def mill(frames, poses, hz):
@@ -76,7 +113,9 @@ def mill(frames, poses, hz):
     # The visor draws its buckler in camera space. Use the world impact
     # and check a real shield hand only where the traveler is rendered.
     hand = point(strike, "spark") if visor else point(player, "left")
-    if not visor and math.dist(hand, point(strike, "spark")) > .22:
+    if visor:
+        visor_guard(frames, strike, player)
+    elif math.dist(hand, point(strike, "spark")) > .22:
         raise ValueError("Stopped blow flashed away from the shield")
     if any(bool(r["spark_y"]) != (1050 <= r["tick"] <= 1070) for r in poses):
         raise ValueError("Stale or missing guard contact")

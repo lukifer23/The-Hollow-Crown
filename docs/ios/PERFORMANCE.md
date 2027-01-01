@@ -1876,3 +1876,9 @@ The wheel uses 3,544 faces on the first two profiles, up to 4,336
 before subdivision on the upper two and 17,344 in the nearest curved
 view. All three recordings add work. Repeat the [same route](VALIDATION.md#the-millstone-imp)
 on the Duo before judging the cost in hand.
+
+The follow-up [first-person guard](VALIDATION.md#the-sun-disk-at-eye-level)
+kept the peak at 78,981 triangles and 109,904 KiB reported Metal
+allocation. The two 60 Hz passes measured 1.675 and 1.650 ms median
+Mac GPU time and 2.460 and 2.455 ms P95. The small differences in
+this one pair do not establish a speed improvement.

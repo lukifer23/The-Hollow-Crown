@@ -1,8 +1,9 @@
 # Open issues
 
 * The [perfect guard](gallery/README.md#the-millstone-imp) now places
-  the world fists on the rim. In first person the visible buckler sits
-  to the left of the flash. Review its grip and sightline at close range.
+  the world fists on the rim. The [visor check](VALIDATION.md#the-sun-disk-at-eye-level)
+  covers one close block. Inspect the sightline during prolonged guard
+  in a crowd and during a change of focus.
   A fir covers the imp early in the third-person approach. Check trunk
   and canopy clearance with touch controls visible.
 

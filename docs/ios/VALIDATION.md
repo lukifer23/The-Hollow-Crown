@@ -2518,9 +2518,32 @@ trial failed the reduced mesh budget. After omitting the engraving
 batch and checking for exactly one live or fading 3,544-face field imp,
 the lowest profile at 864 × 594 passed the same cadence and joint tests.
 Review still needs different lighting, missed or interrupted strikes
-and device captures. The [first-person offset](KNOWN_ISSUES.md) remains.
+and device captures. See the [follow-up at eye level](#the-sun-disk-at-eye-level).
 
 The full Mac checks passed, including 13,776.91 seconds through the
 mixer. Signed arm64 Release `aeae75fd306aa1c0` passed the bundle
 and strict iOS warning checks with 33 packaged blobs. The build
 reported 681 shared warnings. Retained this build locally.
+
+## The sun disk at eye level
+
+An ordinary counter removed the whole visor shield at the start of
+the attack. The new sword pose carries it through the same transfer
+as the field model. The last visible part of the rim drops out of the
+bottom corner. The display grip flag measures the visible hand, not
+an extension of the simulation's guard or parry. Bow, staff and
+hammer still need the left hand for their separate attack poses.
+
+In the [matched guard](gallery/README.md#a-close-guard-from-behind-the-shield),
+the 60 Hz release gap from the projected ten-sided rim to the stopped
+spark fell from 11.95% to 0.36% of screen height, or 78.84 to 2.34
+pixels at 960 × 660. The original observation fails the new check.
+Only frames 175–184 changed. The blade stayed on its original contact
+tick. High passed in the visor and the lowest profile passed in
+both cameras across 30, 60 and 120 Hz. Check longer blocks in crowds,
+when changing target and in thin corridors on both physical displays.
+
+`tools/ios/check-motion.sh --weapons` passed all 48 recordings
+(5,430 frames, 2,330 matching raw endpoints) on High at 864 × 594.
+The check covers eight moves in both cameras including the reply
+with Sunsteel and both ways of returning a shot.
