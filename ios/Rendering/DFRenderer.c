@@ -1748,7 +1748,8 @@ bool frame(Game *g) {
 #ifdef DF_REPLAY_AUDIT
     // Keep the HUD's navigation and touch queries identical to a
     // regular replay. Only its final sprite batches are optional.
-    skipHudInk=appleDisplay.sceneOnly && (g->page==PLAY || dfWingMode(g));
+    skipHudInk=appleDisplay.sceneOnly && (g->page==PLAY || dfWingMode(g) ||
+                                          (g->page==AIRMAIL && g->p.area==KITE_SEA));
 #endif
     drawHud(g, player);
     flush(atlas, 1);

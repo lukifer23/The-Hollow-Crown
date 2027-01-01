@@ -261,10 +261,10 @@ REVIEW_GUEST_VIEW=left tools/ios/motion.sh stride greetingHollis 128 90 60
 unset REVIEW_QUALITY REVIEW_WARMUP REVIEW_WIDTH REVIEW_HEIGHT REVIEW_LOSSLESS REVIEW_SCENE_ONLY
 ```
 
-`REVIEW_SCENE_ONLY=1` is optional for host motion capture. It omits the
-play HUD's sprite batches while still running guidance and touch logic.
-Menus remain visible. Keep ordinary captures for UI and performance
-comparisons. Other map desk views are `right`, `back` and `field`.
+`REVIEW_SCENE_ONLY=1` is optional for host captures. It omits the
+last HUD batches during play, wing travel and airborne Kite Sea letters.
+Guidance and touch logic still run. Other menus remain visible. Keep
+ordinary captures for UI and performance comparisons. Other map desk views are `right`, `back` and `field`.
 
 ## From bell to bridge
 
@@ -780,6 +780,19 @@ tools/ios/motion.sh kite gate 215 1 60
 Group by page before timing. Mail and reply cards interrupt four of
 the recordings. Check the [scene-only intervals](PERFORMANCE.md#a-wing-over-the-mills)
 against the original trace and review a full uncut flight with the HUD.
+
+To see the replies in place, use the same motion settings and capture
+each pair to its own directory. Compare matching ticks and cameras.
+
+```sh
+for ink in 0 1
+do
+    export REVIEW_DIR=$(mktemp -d "build/letters-$ink.XXXXXX")
+    export REVIEW_SCENE_ONLY=$ink
+    tools/ios/motion.sh kite hatchlings 3 179 60
+    tools/ios/motion.sh kite lanterns 3 179 60
+done
+```
 
 ## Timing the five approaches
 

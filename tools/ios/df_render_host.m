@@ -2635,7 +2635,7 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     // Warm the scene and all cache rows before measuring a fixed, named
     // view. Report CPU submission, full wall and Metal timestamps separately.
     const char *clean=getenv("REVIEW_SCENE_ONLY");
-    bool sceneOnly=save && clean && !strcmp(clean,"1") && (g->page==PLAY || dfWingMode(g));
+    bool sceneOnly=save && clean && !strcmp(clean,"1");
     int passes = save ? BenchWarmup + repetitions : 1;
     size_t variants = 0, changedBytes = 0, worst = 0;
     int maxChange = 0, changedX = -1, changedY = -1;
@@ -2921,7 +2921,7 @@ static bool beginMotion(FILE *index) {
     const char *clean=getenv("REVIEW_SCENE_ONLY");
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
-    if (motion.sceneOnly) puts("Scene only during play and flight. HUD logic and interaction regions remain active.");
+    if (motion.sceneOnly) puts("Scene only during play, flight and airborne letters. HUD logic and interaction regions remain active.");
     const char *hound=getenv("REVIEW_HOUNDS");
     if (hound) {
         const char *views[]={"play","profile","front","rear","side"};
@@ -3300,7 +3300,7 @@ static bool captureMotion(Game *g, int tick) {
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
-        appleDisplay.sceneOnly=motion.sceneOnly && (g->page==PLAY || dfWingMode(g));
+        appleDisplay.sceneOnly=motion.sceneOnly;
         bool rendered=dfGLBeginFrame(width,height,NULL) && dfMotionDraw(&view,g);
         appleDisplay.sceneOnly=false;
         if (!rendered) return false;

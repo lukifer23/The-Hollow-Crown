@@ -1973,3 +1973,46 @@ The full Mac suite passed with Metal validation, both interruption
 probes, save and input checks and the 13,776.91-second mixer sweep.
 The [timing record](PERFORMANCE.md#blankets-and-bread) retains the
 first elevated P95 and both alternating runs.
+
+## Gran's lamps
+
+On January 1 UTC the preceding `507b98f2` passed all 181 Mac Metal
+replays, 7,286,798 ticks and 16,846 markers. Strict reach reported
+132,969 screens, 130 pages, 1,419,495 strings, 1,030,786 targets and
+427,087 probes including 8,500 holds. There were 46 timed transitions.
+The 1,511 input differences and ten fishing releases remain observations
+to reconcile. This pass predates the new shells and orchard.
+
+[The new arrivals](gallery/README.md#grans-lamps) repeated Kite Sea
+through 10,824 ticks, 50 markers and 254 screens. All 18 High markers
+were unchanged in 12 same-tick repeats at 1152 × 792. At 864 × 594
+both 182-frame reply captures matched the versions with the paper
+removed for tick, phase, page, area, rider position, pose, eye and
+facing. The Mac test delivered Frost Orchard first, the replay last.
+The wrong seal left all nine lamps cold. A correct offer paid 12 XP
+and reading the reply again left all nine lit without paying again.
+
+The half-tick geometry check uses a temporary copy. Over 157 samples
+all nine top pivots stayed fixed on the 1,152 moving triangles.
+The lamps came on in sequence with 50 samples between the first
+and last onset. All vertices were finite with at least 2.192 m above
+the highest paving. Peak step .056 m at 120 Hz. The check covers the
+samples and visible joints. Look for intersections with nearby leaves,
+the bell pole and the far branches at other angles.
+
+Half the 408 visibility pairs in each shadow path now use all three
+raised flags and the lit First Hearth. All pairs still matched byte
+for byte. Submitted triangles saved 34.22%, 30.13%, 30.34% and 33.55%
+in the order of the [four mill layouts](#blankets-and-bread).
+
+The full Mac suite with Metal validation, recovery checks, isolated
+saves, gestures and the 13,776.91-second mixer sweep passed. The first
+incremental device build reported two implicit enum divisions in the
+new shell angles and two in shared chambers. Spelling out the two
+shell conversions gave a warning-free recompile of that file and
+identical PNGs at all 18 High markers. The first stability command
+requested only 12 passes and was rejected. Both compared runs used
+42. Signed Release `45b10274011f5a4c` passed identity, signature, 33
+generated resource and four notice checks. No install. The Duo
+still required its passcode. [GPU spikes](PERFORMANCE.md#grans-lamps)
+and physical readability remain open.

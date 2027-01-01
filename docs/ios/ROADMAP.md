@@ -63,7 +63,10 @@ offline, without accounts, ads, payments or tracking.
    and the uncut comparison through changes to the buildings.
    Keep [the working mill](gallery/README.md#blankets-and-bread)
    and all 408 [framing checks](VALIDATION.md#blankets-and-bread).
-   Match Linn's shells and Gran's lanterns to the letters. Review the island landings and the
+   Keep [Linn's shells and Gran's lamps](gallery/README.md#grans-lamps)
+   on first delivery, reload and repeat visits. Check the upper
+   branches through the reply. Review the cold and lit First Hearth,
+   the approach to South Gate, the island landings and the
    overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,

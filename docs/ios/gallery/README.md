@@ -1369,3 +1369,26 @@ speed. Check the cloth under the spar and the gap to the paving.
 The roof can still cover the bottom of the bell at this angle.
 [Dimensions and edge checks](../VALIDATION.md#blankets-and-bread) and
 [the timing comparison](../PERFORMANCE.md#blankets-and-bread).
+
+## Gran's lamps
+
+[Watch the two arrivals](post-lamps.mp4). On the left is `507b98f2`,
+on the right the same flight with the broken eggs and the orchard.
+Mac High, ticks 6320–6458 and 8012–8142, a 542 × 432 crop at 238,90
+from 864 × 594. Both clips show every 60 Hz frame at half speed.
+
+| High, 1152 × 792 down to 864 × 594 | Before | After |
+| --- | --- | --- |
+| The Gilded Nest, 6458 | ![Three closed eggs](letters-eggs-before.jpg) | ![A different break in each brass shell inside the woven nest](letters-eggs-after.jpg) |
+| Frost Orchard, 8142 | ![Gold fruit dotted around three trees](letters-pears-before.jpg) | ![Silver lamps hanging from forked branches](letters-pears-after.jpg) |
+
+[Read the replies](letters-through-glass.mp4). These are two renders of
+the **same new build**. Touch presentation on the left, the view behind
+the letter on the right. Mac High, full frame reduced to 672 × 462 per
+side. Ticks 6471–6566 and 8371–8470, also half speed. The choir escaped
+long ago. Watch for the first amber light as Gran admits what she did.
+The lower part of the island stays behind the paper until you fold it.
+The rider and branches can obscure some lamps as the wings lift.
+
+[Delivery checks](../VALIDATION.md#grans-lamps) and
+[approach timings](../PERFORMANCE.md#grans-lamps).

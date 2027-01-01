@@ -15,7 +15,10 @@
   Check the [new mills](gallery/README.md#blankets-and-bread) and
   delivered flag when turning by hand. The front roof can hide the
   bottom of the bell. Recheck [approach spikes](PERFORMANCE.md#blankets-and-bread)
-  without an encoder and on hardware.
+  without an encoder and on hardware. Check [the moving lamps](gallery/README.md#grans-lamps)
+  against the paper on both physical displays. Only the upper trees
+  are visible during the reply on the Mac flight. The other pears
+  remain lit when the reply is folded.
   Check the smaller envelope and height strip in sunlight and time the
   [five approaches](VALIDATION.md#the-couriers-return) with a finger
   on the stick. Mac HUD comparisons omit UIKit's moving stick and human thumbs.

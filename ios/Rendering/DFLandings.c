@@ -2,6 +2,7 @@
 // Keep the old compass, shelf and bell locations. Each tower is turned
 // and dressed in world space once, when the renderer carves the room.
 #include "DFKite.h"
+#include "DFEffects.h"
 #include "rig.h"
 #include "visibility.h"
 
@@ -311,7 +312,8 @@ static void bellFlag(V p, int post, float t) {
     taper(p.x,p.y+4.1f,p.z,.122f,.079f,4.17f,6,0x663a49);
     taper(p.x,p.y+8.14f,p.z,.232f,0,.524f,6,0xffd34d);
     // Between the towers the wind runs straight along the avenue.
-    V breeze=post==TWIN_MILLS ? (V){-.39f,0,-.921f} : (V){.925f,0,.38f};
+    V breeze=post==TWIN_MILLS ? (V){-.39f,0,-.921f} :
+             post==PEAR_WATCH ? (V){.18f,0,.984f} : (V){.925f,0,.38f};
     V side={breeze.z,0,-breeze.x};
     V a=up(p,8.02f), b=up(p,6.29f);
     for (int i=1;i<=8;++i) {
@@ -360,6 +362,8 @@ static void bell(V p, int post, float swing) {
     }
 }
 
+static void lanterns(SkyPoint p, float time, float open);
+
 void dfMovingLandings(const Game *g, float t) {
     const Flight *f=&g->flight;
     Frustum lens=dfOpenLens();
@@ -376,12 +380,271 @@ void dfMovingLandings(const Game *g, float t) {
         if (i==TWIN_MILLS) dfMillCloth(site,t);
         V p={site.x,site.y-11.74f,site.z};
         bool delivered=g->p.sent & (1<<i);
-        float swing=0;
-        if (delivered && (appleDisplay.air.newLetter & (1u<<i)) && f->petals) {
-            float u=1-clamp((f->petals+appleDisplay.poseBack)/43.f,0,1);
-            swing=.456f*sinf(10.34f*u)*(1-u)*(1-u);
-        }
-        bell(p,i,swing);
+        float opened=delivered ? 1 : 0;
+        if (delivered && (appleDisplay.air.newLetter & (1u<<i)) && f->petals)
+            opened=1-clamp((f->petals+appleDisplay.poseBack)/43.f,0,1);
+        if (i==PEAR_WATCH) lanterns(site,t,opened);
+        bell(p,i,.456f*sinf(10.34f*opened)*(1-opened)*(1-opened));
         if (delivered) bellFlag(p,i,t);
+    }
+}
+
+static void shell(V p, int egg) {
+    // Ribs flare at the equator. The lip has thickness and a separate,
+    // dark lining so a hole stays a hole from both sides of the perch.
+    enum { N=18 };
+    static const Course foot[]={
+        {.108f,1.04f,0,0}, {.51f,1.39f,0x9b4d26,0},
+        {.983f,1.613f,0xc37a35,0}, {1.39f,1.73f,0xf09d30,0},
+        {1.474f,1.79f,0xffef99,0}, {1.886f,1.79f,0x833c27,0},
+        {1.976f,1.73f,0xffe477,0}
+    };
+    turned(p,N,foot,COUNT(foot));
+    for (int i=0;i<N;i+=2) {
+        float a=i*2*PI/(float)N;
+        V side=around(p,a,1.872f,1.686f);
+        V top=around(p,a,1.745f,2.126f), bottom=around(p,a,1.745f,1.25f);
+        V l=around(p,a-.142f,1.81f,1.684f), r=around(p,a+.142f,1.81f,1.684f);
+        tri(bottom,l,side,0xa64c15);
+        tri(top,l,side,0xffbe2f);
+        tri(bottom,r,side,0xee8e26);
+        tri(top,r,side,0xffea94);
+    }
+    // A different side gave way in each shell. Keep a clear view of
+    // the cavity from the normal turn and a high shoulder at the back.
+    static const float chip[N]={.21f,.78f,.49f,.99f,.68f,.84f,.34f,.62f,.14f,
+                                .76f,.32f,.51f,.28f,.94f,.35f,.69f,.05f,.31f};
+    V last[6];
+    for (int i=0;i<=N;++i) {
+        float a=(i%N)*2*PI/(float)N;
+        float fracture=chip[(i*(egg==1 ? 5 : 1)+7*egg)%N];
+        float h=2.43f+.27f*egg+fracture*1.055f+.347f*cosf(a-egg*.752f);
+        float r=1.693f-.13f*(h-2)*(h-2);
+        V now[]={
+            around(p,a,1.73f,1.976f),around(p,a,1.716f,2.173f),
+            around(p,a,r,h),around(p,a,r-.136f,h-.047f),
+            around(p,a,1.51f,1.873f),around(p,a,1.128f,.72f)
+        };
+        if (i) {
+            float k=.85f+.09f*sinf(3*a+egg)+.23f*cosf(a+.314f);
+            Color glint=i%6==3 ? 0xffe887 : i%3==2 ? 0xffbf32 : 0xe58b21;
+            quad(last[0],last[1],now[1],now[0],shade(0xf19428,k));
+            quad(last[1],last[2],now[2],now[1],shade(glint,k));
+            quad(last[2],last[3],now[3],now[2],0xfff1ad);
+            quad(last[3],last[4],now[4],now[3],shade(0x834634,1.21f-k*.4f));
+            quad(last[4],last[5],now[5],now[4],shade(0x402e3c,1.13f-k*.27f));
+            tri(last[5],up(p,.57f),now[5],0x292539);
+        }
+        for (int j=0;j<COUNT(now);++j) last[j]=now[j];
+    }
+}
+
+// The wands pass alternately inside and outside the upright forks.
+static V osier(V p, float t, float row) {
+    float radius=6.14f+.18f*cosf(t*3)+.39f*sinf(t*7+row*PI)+row*.132f;
+    float h=.489f+row*.464f+.21f*cosf(t*4-row*.391f)+.11f*sinf(t*9);
+    return around(p,t,radius,h);
+}
+
+void dfGildedNest(SkyPoint site) {
+    V p={site.x,site.y-11.74f,site.z};
+    for (int i=0;i<3;++i)
+        shell(around(p,i*2*PI/3+1.787f,3.56f,0),i);
+    static const Color wicker[]={0x813f32,0xae5e32,0xcc8137};
+    for (int j=0;j<3;++j) {
+        V from=osier(p,0,j);
+        for (int i=1;i<=28;++i) {
+            V to=osier(p,i*PI/14,j);
+            linkBeam(from,to,.32f,.351f,5,shade(wicker[j],1-.063f*(i%3)));
+            from=to;
+        }
+    }
+    for (int i=0;i<14;++i) {
+        float t=i*PI/7;
+        V foot=around(p,t-.257f,5.929f,.154f);
+        V fork=around(p,t,6.586f,1.437f+.18f*sinf(t*4));
+        linkBeam(foot,fork,.347f,.178f,5,0xa05a31);
+        V end=around(p,t+.278f,7.143f,1.843f+.845f*cosf(t*5));
+        limb(fork,end,.23f,0,5,0xf9b54e);
+        if (i%3==1) continue;
+        V spur=around(p,t-.104f,7.072f,2.213f+.305f*sinf(2*t));
+        limb(fork,spur,.164f,.038f,5,0x8a4a2d);
+        V tip=around(p,t-.24f,7.423f,2.437f+.397f*sinf(2*t));
+        tri(fork,tip,spur,0xffda7e);
+        tri(fork,tip,around(p,t-.17f,6.783f,1.695f),0xd07422);
+    }
+}
+
+typedef struct { float x,z,k,twist; } OrchardTree;
+static const OrchardTree orchardTrees[]={
+    {-4.565f,3.36f,1.13f,-.38f},{4.793f,.131f,.967f,.43f},{-2.296f,-4.855f,1.018f,.13f}
+};
+
+static V pearFoot(SkyPoint site, int tree) {
+    return (V){site.x+orchardTrees[tree].x,site.y-11.74f,site.z+orchardTrees[tree].z};
+}
+
+// One hook shared by the retained branch tip and the hanging lamp.
+static V hook(V p, int tree, int j) {
+    float angle=.855f+orchardTrees[tree].twist+(j-1)*2.094395f;
+    float k=orchardTrees[tree].k;
+    return around(p,angle,(j==1 ? 3.35f : 3.127f)*k,(4.647f+j*.319f)*k);
+}
+
+static void willowLeaf(V base,float a,float r,float lift,Color green) {
+    V tip=around(base,a,r,lift), spine=around(base,a,.55f*r,.452f*lift+.17f);
+    V one=around(base,a-.37f,.504f*r,.442f*lift),two=around(base,a+.37f,.57f*r,.52f*lift);
+    tri(base,one,spine,green);
+    tri(one,tip,spine,shade(green,1.16f));
+    tri(base,two,spine,shade(green,.62f));
+    tri(two,tip,spine,shade(green,.76f));
+}
+
+static void frostedLeaves(V p, float k, int seed) {
+    static const Color leaves[]={0x30876f,0x0b725e,0x26766a,0x389781};
+    Color green=leaves[seed%4];
+    int first=nv;
+    V previous[4];
+    for (int i=0;i<=9;++i) {
+        float a=(i%9)*2*PI/9, s=sinf(3*a+seed), t=cosf(4*a-seed);
+        V next[]={
+            around(p,a,(.714f+.13f*t)*k,(-.421f+.081f*s)*k),
+            around(p,a,(1.134f+.177f*s)*k,(.071f+.137f*t)*k),
+            around(p,a,(.841f-.118f*t)*k,(.542f+.216f*s)*k),
+            around(p,a,(.766f+.081f*t)*k,(.649f+.182f*s)*k)
+        };
+        if (i) {
+            float hue=.911f+.083f*t+.131f*cosf(a);
+            tri(previous[0],next[0],up(p,-.649f*k),shade(green,.462f*hue));
+            quad(previous[0],previous[1],next[1],next[0],shade(green,hue*.745f));
+            quad(previous[1],previous[2],next[2],next[1],shade(green,hue*1.14f));
+            quad(previous[2],previous[3],next[3],next[2],i%2 ? 0x95cad7 : 0x9ed6df);
+            tri(previous[3],next[3],up(p,1.025f*k),shade(0xdaf4ee,1+.051f*s));
+            if (i%2) willowLeaf(next[1],a+.38f,.66f*k,-.312f*k,green);
+        }
+        for (int j=0;j<4;++j) previous[j]=next[j];
+    }
+    appleMaterial(first,DFLeavesSnow);
+}
+
+void dfFrostOrchard(SkyPoint site) {
+    for (int i=0;i<COUNT(orchardTrees);++i) {
+        V p=pearFoot(site,i);
+        float k=orchardTrees[i].k;
+        V knee=around(p,-1.1f,.35f*k,1.09f*k);
+        V fork=around(p,-.504f,.19f*k,2.21f*k);
+        V stem=around(p,-1.98f,.36f*k,3.828f*k);
+        V crown=around(p,-1.47f,.24f*k,4.978f*k);
+        int start=nv;
+        linkBeam(up(p,.02f),knee,.623f*k,.387f*k,8,0x613643);
+        linkBeam(knee,fork,.417f*k,.32f*k,7,0x844639);
+        linkBeam(fork,stem,.34f*k,.264f*k,7,0x683441);
+        linkBeam(stem,crown,.241f*k,.128f*k,6,0x5d3742);
+        for (int j=0;j<5;++j) {
+            float a=j*2*PI/5+i;
+            V foot=around(p,a,1.44f*k,.106f);
+            linkBeam(up(knee,-.216f*k),foot,.244f,.121f,5,0x673b34);
+            willowLeaf(around(p,a,.648f*k,.236f),a+.296f,k,.255f,0x629d83);
+        }
+        appleMaterial(start,DFPost);
+        for (int j=0;j<3;++j) {
+            V tip=hook(p,i,j);
+            V elbow=up(addV(scaleV(fork,.41f),scaleV(tip,.59f)),-.24f*k);
+            V bend=up(addV(scaleV(elbow,.46f),scaleV(tip,.54f)),.325f*k);
+            V tuft=addV(scaleV(stem,.539f),scaleV(tip,.461f));
+            tuft.y+=.659f*k;
+            start=nv;
+            linkBeam(fork,elbow,.224f*k,.181f*k,6,0x743c37);
+            linkBeam(elbow,bend,.187f*k,.126f*k,5,0x7c4c34);
+            limb(bend,tip,.144f*k,.064f*k,5,0x643336);
+            linkBeam(elbow,tuft,.156f*k,.088f*k,5,0x553343);
+            appleMaterial(start,DFPost);
+            frostedLeaves(tuft,1.026f*k,3*i+j);
+            willowLeaf(tip,1.81f*i+2.51f*j,1.052f,.325f,0x51bc84);
+        }
+        frostedLeaves(crown,1.342f*k,4+i);
+    }
+}
+
+static Color warmMetal(Color from, Color to, float u) {
+    Color col=0;
+    for (int i=0;i<=16;i+=8) {
+        float a=(from>>i)&255, b=(to>>i)&255;
+        col|=(Color)(a+(b-a)*u+.5f)<<i;
+    }
+    return col;
+}
+
+static V pearLamp(V pivot, float u, float breeze) {
+    // Five panels peel back from the bronze socket. The metal keeps
+    // casting a shadow when the amber glass starts to shine.
+    V body=up(pivot,-2.096f);
+    int start=nv;
+    const Course pear[]={
+        {0,0,0,0}, {.172f,.408f,0xa9542a,0},
+        {.505f,.639f,warmMetal(0x7691b3,0xff8521,u),0},
+        {.872f,.595f,warmMetal(0xb5cadb,0xffda3a,u),0},
+        {1.424f,.321f,warmMetal(0xe0f0f3,0xfff37d,u),0},
+        {1.554f,.238f,0xffa239,0}
+    };
+    turned(body,8,pear,COUNT(pear));
+    if (u>0) appleMaterial(start,DFKiteLight);
+    taper(pivot.x,pivot.y-.57f,pivot.z,.308f,.147f,.217f,7,0xae6126);
+    taper(pivot.x,pivot.y-.385f,pivot.z,.122f,.071f,.385f,5,0x4b3541);
+    for (int j=0;j<5;++j) {
+        float a=j*2*PI/5;
+        V top=around(body,a,.177f,1.58f);
+        V ridge=around(body,a,.77f+.182f*u,.628f+.443f*u);
+        V point=around(body,a,.353f+1.01f*u,.08f+.572f*u);
+        V l=around(body,a-.557f+.323f*u,.671f+.204f*u,.566f+.489f*u);
+        V r=around(body,a+.557f-.323f*u,.671f+.204f*u,.566f+.489f*u);
+        tri(top,l,ridge,warmMetal(0xe0f1fa,0xffda72,u));
+        tri(top,r,ridge,warmMetal(0x8bacce,0xe57b27,u));
+        tri(ridge,l,point,warmMetal(0x82a1c6,0xffbe33,u));
+        tri(ridge,r,point,warmMetal(0x516a96,0xb24822,u));
+    }
+    // Damped pendulum rotation in a common wind direction.
+    float c=cosf(breeze), s=sinf(breeze);
+    for (int i=start;i<nv;++i) {
+        Vertex *v=verts+i;
+        float x=v->x-pivot.x, y=v->y-pivot.y;
+        v->x=pivot.x+x*c-y*s;
+        v->y=pivot.y+y*c+x*s;
+    }
+    V light={pivot.x+1.304f*s,pivot.y-1.304f*c,pivot.z};
+    if (u>0) dfFXFlare(light.x,light.y,light.z,1.886f,0xffae24,.626f*u);
+    return light;
+}
+
+#ifdef DF_REPLAY_AUDIT
+DFPear dfPears[9];
+_Static_assert(COUNT(dfPears)==3*COUNT(orchardTrees),"One lamp per branch");
+#endif
+
+static void lanterns(SkyPoint p, float t, float open) {
+    for (int i=0;i<COUNT(orchardTrees);++i) {
+        V center={0};
+        float glow=0;
+        for (int j=0;j<3;++j) {
+            V pivot=hook(pearFoot(p,i),i,j);
+            float wake=clamp(open*2.52f-.544f*j-.19f*i,0,1);
+            float sway=sinf(2.56f*t+.358f*pivot.x-.2f*pivot.z);
+            float u=wake*wake*(3-2*wake);
+#ifdef DF_REPLAY_AUDIT
+            int first=nv;
+#endif
+            V lamp=pearLamp(pivot,u,.096f*sway+.021f*sinf(3.2f*t+i));
+#ifdef DF_REPLAY_AUDIT
+            dfPears[3*i+j]=(DFPear){pivot,u,first,nv};
+#endif
+            center=addV(center,scaleV(lamp,u));
+            glow+=u;
+        }
+        // A single pool of light follows the lamps on each bough.
+        // Keeping the list short also avoids abrupt light swaps at High.
+        if (glow>.002f) {
+            center=scaleV(center,1/glow);
+            dfFXLight(center.x,center.y,center.z,4.83f,0xff9b32,.397f*glow);
+        }
     }
 }

@@ -87,6 +87,7 @@ static void shelf(SkyPoint p, float r, int site) {
 #endif
 }
 
+#ifndef DF_IOS_PORT
 static void pearTree(float x, float y, float z, float scale) {
     const Color leaves[] = {0x148c75, 0x36988c, 0x65c398};
     V joint = {x - .219f, y + 1.741f * scale, z};
@@ -109,7 +110,6 @@ static void pearTree(float x, float y, float z, float scale) {
         }
     }
 }
-#ifndef DF_IOS_PORT
 static void windmill(float x, float y, float z) {
     taper(x, y, z, 1.926f, 1.236f, 4.884f, 10, 0xffe8b6);
     for (int k = 0; k < 2; k++) {
@@ -125,7 +125,6 @@ static void windmill(float x, float y, float z) {
     taper(x, y + 5, z, 1.846f, .154f, 1.49f, 9, 0x354f78);
     taper(x, y + 6.49f, z, .28f, .027f, .81f, 7, 0xffc45a);
 }
-#endif
 static void nestGarden(SkyPoint p) {
     float y = p.y - 11.7f;
     for (int k = 0; k < 25; k++) {
@@ -152,6 +151,7 @@ static void nestGarden(SkyPoint p) {
     }
 }
 
+#endif
 static void arch(SkyPoint p, bool home) {
     float y = p.y - 11.59f;
     for (int k = 0; k < (home ? 2 : 10); k++) {
@@ -231,21 +231,26 @@ void buildKiteSea(void) {
         first[i]=nv;
 #endif
         SkyPoint p = perches[i].sky;
-        float y = p.y - 11.74f;
         shelf(p, i == SKY_HEARTH ? 12.72f : 10.62f, i);
+#ifdef DF_IOS_PORT
+        if (i == PEAR_WATCH)
+            dfFrostOrchard(p);
+        else if (i == TWIN_MILLS)
+            dfTwinMills(p);
+        else if (i == GOLD_ROOST)
+            dfGildedNest(p);
+#else
+        float y = p.y - 11.74f;
         if (i == PEAR_WATCH) {
             pearTree(p.x - 4.565f, y, p.z + 3.36f, 1.13f);
             pearTree(p.x + 4.793f, y, p.z + .131f, .967f);
             pearTree(p.x - 2.296f, y, p.z - 4.855f, 1.018f);
         } else if (i == TWIN_MILLS) {
-#ifdef DF_IOS_PORT
-            dfTwinMills(p);
-#else
             windmill(p.x - 4.56f, y, p.z + .57f);
             windmill(p.x + 4.56f, y, p.z - .57f);
-#endif
         } else if (i == GOLD_ROOST)
             nestGarden(p);
+#endif
         else
             arch(p, i == WIND_DOOR);
     }

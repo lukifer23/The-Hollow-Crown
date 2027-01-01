@@ -1577,3 +1577,22 @@ multiple of the depth plane for each side of the shifted picture,
 keeping the original rounding margin. The room, crowd, field, wheel
 and nursery tests use this projection. The moving post bounds include
 the blade tips and their shadow side. The higher guide remains independent.
+
+## Gran's lamps
+
+The brass shells have a fixed fracture, a turned belly and a dark
+interior. The letter reports an old escape. Delivering it moves the
+bell and raises a flag. It doesn't hatch a new animal. The wicker,
+shells, orchard trunks, leaves and branches share the retained island
+ranges. The moving lamps take their pivot from the very same branch
+coordinate used when carving the room.
+
+`DFLandings.c` reads the delivery bit for Frost Orchard. Only a new
+seal uses the 43-tick reply clock, including fractional display phase.
+A later visit starts warm and another pickup cannot relight the row.
+Five shutters peel back around each amber core. Socket, stem, metal
+and glass swing together. The stems and panels keep casting shadows.
+The glass has the flight emission tag when lit. Each tree uses one
+light at the intensity-weighted center of its lit pears, so all three
+trees fit the High light budget. The effect pass depth-tests each glow.
+The artwork has no private clock, allocation per lamp or saved state.

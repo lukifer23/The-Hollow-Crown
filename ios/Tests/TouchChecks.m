@@ -3318,6 +3318,7 @@ static void deliverBlossom(void) {
     assert(g->flight.wrong && !g->p.sent && g->p.xp==xp);
     assert(!appleDisplay.air.newLetter);
     checkAirPage("wrong-seal","The bell stays quiet.",4);
+    for (int i=0;i<COUNT(dfPears);++i) assert(!dfPears[i].open);
     activate(LEFT);
     assert(!g->flight.wrong && letters[g->flight.paper].to==target);
     activate(A);
@@ -3331,6 +3332,7 @@ static void deliverBlossom(void) {
     activate(A);
     assert(!appleDisplay.air.newLetter);
     assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
+    for (int i=0;i<COUNT(dfPears);++i) assert(dfPears[i].open==1);
     activate(A);
     assert(g->page==PLAY && g->p.sent==mask && g->p.xp==xp+12);
     puts("PASS Rime to Frost Orchard, wrong seal, one reward, silver pear and repeat visit");
@@ -3469,6 +3471,66 @@ static void millChecks(void) {
     assert(eaves>0 && gap>.15f && clearance>.03f && highest<8.1f && speed>.04f && speed<.08f);
 }
 
+// Follow the same hinges during the delivery at half ticks. A copied
+// traveler exercises the full geometry without writing the earned save.
+static void pearChecks(Game *view, const Game *original) {
+    assert(!dfAllIslands && !appleDisplay.air.newLetter);
+    int first=nv, size=0, opening=0;
+    float back=appleDisplay.poseBack, speed=0, floor=100;
+    float lift[COUNT(dfPears)]={0};
+    V fixed[COUNT(dfPears)];
+    Vertex previous[4096];
+    *view=*original;
+    view->p.sent=1<<PEAR_WATCH;
+    appleDisplay.air.newLetter=view->p.sent;
+    dfAllIslands=true;
+    for (int i=0;i<=156;++i) {
+        nv=first;
+        dfFXClear();
+        view->flight.petals=i<86 ? 43-(i+1)/2 : 0;
+        appleDisplay.poseBack=(i&1)*.5f;
+        dfMovingLandings(view,i/120.f);
+        int index=0, warm=0;
+        for (int j=0;j<COUNT(dfPears);++j) {
+            DFPear lamp=dfPears[j];
+            assert(lamp.first>=first && lamp.end<=nv && lamp.first<lamp.end);
+            if (!i) fixed[j]=lamp.pivot;
+            assert(lamp.open>=lift[j] && lamp.open<=1);
+            assert(i || !lamp.open);
+            assert(i<86 || lamp.open==1);
+            lift[j]=lamp.open;
+            warm+=lamp.open>0;
+            bool anchor=false, lit=false;
+            for (int k=lamp.first;k<lamp.end;++k) {
+                Vertex v=verts[k];
+                if (v.a==DFKiteLight) lit=true;
+                if (v.x==fixed[j].x && v.z==fixed[j].z && v.y==fixed[j].y) anchor=true;
+                assert(index<COUNT(previous) && isfinite(v.x) && isfinite(v.y) && isfinite(v.z));
+                assert(v.y<perches[PEAR_WATCH].sky.y-2);
+                floor=fminf(floor,v.y-(perches[PEAR_WATCH].sky.y-11.74f+.206f));
+                if (i) {
+                    Vertex u=previous[index];
+                    speed=fmaxf(speed,hypotf(v.y-u.y,hypotf(v.x-u.x,v.z-u.z)));
+                }
+                previous[index++]=v;
+            }
+            assert(anchor && lit==(lamp.open>0));
+        }
+        if (warm>0 && warm<COUNT(dfPears)) ++opening;
+        if (!i) size=index;
+        assert(size==index);
+    }
+    dfFXClear();
+    nv=first;
+    dfAllIslands=false;
+    appleDisplay.poseBack=back;
+    appleDisplay.air.newLetter=0;
+    printf("Pear lamps, %d triangles, %d staggered samples, %.3f m clearance, "
+           "%.3f m peak step at 120 Hz\n",size/3,opening,floor,speed);
+    fflush(stdout);
+    assert(opening>24 && floor>1.5f && speed>.03f && speed<.072f);
+}
+
 // Compare the actual retained island ranges with the entire sea in one
 // draw. Turn through the edges on the departure camera and pass over all
 // five posts. These are temporary views of the same isolated traveler.
@@ -3485,6 +3547,12 @@ static void islandChecks(Game *view,const Game *original,int w,int h,int left,in
         *view=*original;
         view->opt.res=3;
         view->opt.steady=1;
+        // Include returning visits with all three flags and the hearth
+        // without coupling progress to the low or high viewing angle.
+        if (i%4>=2) {
+            view->p.sent=ALL_SENT;
+            view->p.firstFire=1;
+        }
         view->pitch=post<0 ? .094f : i%2 ? .719f : 1.063f;
         view->flight.orbit=i*2*PI/(post<0 ? sweep : 12)-view->p.yaw;
         if (post>=0) {
@@ -3576,6 +3644,7 @@ static void kiteSkyChecks(void) {
     }
     featherChecks(&view,&original,pixels,w,h);
     millChecks();
+    pearChecks(&view,&original);
     islandChecks(&view,&original,w,h,0,0,0);
     islandChecks(&view,&original,678,466,84,0,34);
     islandChecks(&view,&original,678,466,0,84,34);

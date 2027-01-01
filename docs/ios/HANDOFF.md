@@ -61,10 +61,11 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The [mill build](VALIDATION.md#blankets-and-bread) `a3d4f2d64588c2e7`
+Signed [orchard build](VALIDATION.md#grans-lamps) `45b10274011f5a4c`
 passed identity, resource and signature checks. It has not been installed.
-The [courier replay](VALIDATION.md#the-couriers-return) passed all
-181 journeys and the strict touch audit before the shadow work.
+The Duo needed a passcode at 13:32 UTC.
+The [mill checkpoint](VALIDATION.md#grans-lamps) passed all 181
+journeys and the strict touch audit before the new shells and trees.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
@@ -95,7 +96,8 @@ Keep the [blue feathers](gallery/README.md#blue-feathers-over-south-gate)
 visible over snow. The [courier](VALIDATION.md#the-couriers-return)
 flew all five approaches on the cover simulator. Keep both flight
 tests and the [smaller HUD](PERFORMANCE.md#the-couriers-return)
-during work on the mills, shells, orchard, fire and South Gate.
+during work on the fire and South Gate. Check [the brass shells and
+nine moving lamps](gallery/README.md#grans-lamps) with the reply open.
 Retain [the moving shadow](gallery/README.md#a-wing-over-the-mills)
 on High and Ultra. Keep [both mills](gallery/README.md#blankets-and-bread)
 and all 408 visibility pairs per Metal path. The original centered

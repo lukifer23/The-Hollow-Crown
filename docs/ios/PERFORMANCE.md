@@ -1547,3 +1547,35 @@ to the mills. In the second the fourth old run spiked. Neither the
 tail increase nor the reversal reliably followed the change. Record
 both. Retain the physical test of the whole approach including the
 two shadow ranges and the first frame after a cold launch.
+
+## Gran's lamps
+
+Mac High, `507b98f2` to the [new orchard and nest](gallery/README.md#grans-lamps).
+All 18 stills at 1152 × 792, 42 samples each, median submission .155
+to .159 ms, median GPU .319 to .326 ms, GPU P95 .539 to .496 ms.
+Peak Metal allocations increased 64 KiB from 115,952 to 116,016 KiB.
+
+At 864 × 594 the five matched recordings had 854 PLAY frames each.
+The nest approach added 1,389 triangles and the orchard 1,023 at
+the median. The median GPU time went from .821 to .832 ms, P95
+2.353 to 2.427 ms and worst 3.330 to 3.385 ms. Keep the 120 menu
+frames out of these timings. During letters, the new clean capture
+can omit the paper where the old clean capture still included it.
+
+[Alternating the two hosts](BUILD.md#timing-the-five-approaches)
+without video encoding gave these GPU times. Each row covers 3,416
+matched PLAY samples on each side with load order reversed twice.
+
+| Series | Median ms | P95 ms | Worst ms |
+| --- | ---: | ---: | ---: |
+| First | .2421 → .2442 | .2639 → .2669 | .8779 → 2.8621 |
+| Repeat | .2441 → .2452 | .2675 → .2691 | 2.6185 → 3.3955 |
+
+In the fourth new run the gate spiked at tick 10620 with the same
+23,766 triangles submitted on both builds. In the repeat the older
+build spiked at the gate and the newer build over the fire. Both
+series show a small median cost and the new build had the larger
+peak both times. The peaks occurred away from the two edited models.
+The cause is open. These timings cover Mac GPU work under validation.
+Measure actual display intervals, thermal state and input latency
+independently on the Duo.
