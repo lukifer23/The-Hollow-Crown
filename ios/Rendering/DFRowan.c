@@ -353,6 +353,7 @@ void dfRecordHart(const Joint *j,HartSpring s,int faces) {
     for (int i=0;i<2;i++) {
         float side=i ? 1 : -1;
         r->ears[i]=transform(j+EAR0+i,(V){side*.539f,2.218f,.675f});
+        r->socket[i]=transform(j+NECK_RUFF,(V){side*.306f,1.423f,.641f});
         r->brass[i]=transform(j+SKULL,(V){side*.447f,2.381f,.732f});
         r->clapper[i]=transform(j+FAN0+i,(V){side*.447f,2.241f,.732f});
         r->stifle[i]=transform(j+THIGH0+i,(V){side*.248f,.807f,-.559f});

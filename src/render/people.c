@@ -12,6 +12,7 @@
 #ifdef DF_IOS_PORT
 #include "sight.h"
 #include "DFStride.h"
+#include "DFSeat.h"
 #endif
 #include "DFFigures.h"
 #endif
@@ -53,6 +54,7 @@ enum Material {
 #include "people.h"
 #ifdef DF_IOS_PORT
 #include "DFRibbon.inc"
+#include "DFPost.inc"
 #endif
 
 const Color threads[THREAD_DYES] = {0xffbb4b, 0xffefe0, 0x4be4d5, 0xf14557,
@@ -715,7 +717,8 @@ static void lampCap(const Joint *head) {
     ball(front,.086f,0xffe581);
     ball(transform(head,(V){-.018f,1.903f,.411f}),.039f,0xfffddc);
 }
-static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle, bool draw) {
+static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle, bool draw,
+                          const HartSpring *mount) {
     Rig r;
     Tailoring t = g->p.stitching;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
@@ -860,7 +863,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .tilt = -.29f * f->bank};
     } else if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
-        HartSpring s = hartSpring(g);
+        HartSpring s = mount ? *mount : hartSpring(g);
         p = (Pose){.role = -1,
                    .seated = true,
                    .saddle = saddle,
@@ -872,6 +875,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .look = p.look,
                    .turnSpeed = p.turnSpeed * .5f,
                    .lift = .874f + .056f * s.tuck + .028f * speed * (1 - cosf(2 * g->walk))};
+#ifdef DF_IOS_PORT
+        dfSeatPose(&p,g,s);
+#endif
     } else if (g->page == ROOT_RUN) {
         const LeafRun *r = &g->leaf;
         float age = renderTravel(r->tick);
@@ -1384,6 +1390,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 #if defined(__APPLE__)
     dfFigureShape(DFUnbatched);
     const Model *coatMesh = outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle;
+#ifdef DF_IOS_PORT
+    if (p.postBag && outfit && outfit->id==POST_RIDER) coatMesh=detailed ? &dfMailFine : &dfMailRoad;
+#endif
     DFDrape cloth = dfDrape(&r,&p,guestFar ? 0 : appleDisplay.quality);
     if (outfit && outfit->id==PATCHWORK) {
         cloth.panel = coatMesh;
@@ -1394,7 +1403,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
     if (guestFar<2) dfDrawCloth(&r,coatMesh,&cloth);
 #ifdef DF_REPLAY_AUDIT
-    if (!guestManners && !outfit &&
+    if (!guestManners && (!outfit || p.postBag) &&
         ((g==appleDisplay.actorOwner && g->page==PLAY) || (g->page==SKY_LIFT && saddle))) {
         // Follow the two lowest corners and the sewn ends of the
         // traveler's actual mantle through the same joint and bend.
@@ -1519,6 +1528,12 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         for (int i = 0; i < 2; i++) {
             float j = i ? 1 : -1;
             V palm = grip(&r, i);
+#ifdef DF_IOS_PORT
+            if (p.riding && saddle && mount && mount->studs) {
+                dfSeatTack(&r,&p,i,palm,mount->studs[i]);
+                continue;
+            }
+#endif
             V rein = g->page == SKY_LIFT && saddle ? transform(saddle, (V){.29f * j, .76f, .99f})
                      : p.riding && saddle ? transform(saddle, (V){.25f * j, 1.423f, .591f})
                                           : transform(r.pose + WAIST, (V){.21f * j, .61f, .68f});
@@ -1543,7 +1558,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 
 #if defined(DF_IOS_PORT)
 void dfGuestBones(const Game *g, V feet, float angle) {
-    modelTraveler(g, feet, angle, NULL, false);
+    modelTraveler(g, feet, angle, NULL, false, NULL);
 }
 
 void dfFinishResidentPoses(const Game *g) {
@@ -1569,20 +1584,26 @@ void dfFinishTravelerPose(const Game *g) {
     if (!dfTravelerDue(g))
         return;
     V feet = {g->p.x, renderedFloor(g->p.area, g->p.x, g->p.z) + g->y, g->p.z};
-    modelTraveler(g, feet, dfActorFacing(g), NULL, false);
+    modelTraveler(g, feet, dfActorFacing(g), NULL, false, NULL);
 }
 #endif
 
 void traveler(const Game *g, V feet, float angle) {
-    modelTraveler(g, feet, angle, NULL, true);
+    modelTraveler(g, feet, angle, NULL, true, NULL);
 }
 
+#ifdef DF_IOS_PORT
+void dfMountedTraveler(const Game *g,const Joint *saddle,const HartSpring *mount) {
+    modelTraveler(g,(V){0},g->face,saddle,true,mount);
+}
+#endif
+
 void postRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, g->face, saddle, true);
+    modelTraveler(g, (V){0}, g->face, saddle, true, NULL);
 }
 
 void skyRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, 0, saddle, true);
+    modelTraveler(g, (V){0}, 0, saddle, true, NULL);
 }
 
 // Recorded figures share the rig but never run resident AI. Reflections keep

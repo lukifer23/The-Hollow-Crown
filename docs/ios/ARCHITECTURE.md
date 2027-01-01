@@ -1434,3 +1434,20 @@ The reed fawn has a shed tine and pale dapples. The white stag keeps
 the copper fork target in Blackroot and the three living perches in
 `nectar.c`. Mallow keeps her procession baskets. Rowan's harness has
 a post star, swinging bells and the collar studs for the reins.
+
+## The post rider
+
+The traveler's rise, lean and turn use the same `HartSpring` as the
+mount. `dfSeatLeg` sets the load on each stirrup in saddle space, solves
+the hip and knee, then places the boot against the resulting shin.
+`sunhart` returns two collar studs through the caller's frame-local
+storage. Each `dfSeatTack` strip runs from an actual hand to its stud,
+with slack between them. The cart handles and the Shadow Shepherd
+retain independent attachments.
+
+`tools/ios/post.py` reuses the livery pattern. The letter, seal,
+satchel and scroll share a rigid joint on the chest side of the
+garment pass. The split cloth and hair follow the stride with a lag
+at the ends. The renderer reuses a spare CPU joint for the pack.
+The separate Metal pose is still free to use that index for a hair
+tip. This state is computed on demand and never enters the save.

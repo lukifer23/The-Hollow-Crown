@@ -1335,3 +1335,24 @@ The race shares the road with wild sunharts. Check that group in
 particular on the phone. The peak reported Metal allocation across
 the 21 runs rose from 118,000 to 118,960 KiB. Resident memory, energy
 and presented frame times still need a new Duo run.
+
+## The post rider
+
+Mac Metal paired against `0a908574`, 864 × 594, High, 120 Hz input
+to the capture harness, validation and diagnostics enabled. All 2,532
+camera samples match. GPU time in ms, median / P95.
+
+| Passage | Peak triangles before → after | GPU before | GPU after |
+|---|---:|---:|---:|
+| Jump | 89,812 → 90,080 | 1.700 / 2.239 | 1.703 / 2.273 |
+| Meadow race | 65,666 → 66,146 | 1.432 / 1.903 | 1.434 / 2.211 |
+| Best lap | 57,998 → 58,263 | 1.415 / 2.001 | 1.429 / 1.995 |
+| Bellwater | 54,403 → 54,679 | 1.482 / 2.137 | 1.494 / 2.000 |
+| Homeward | 99,904 → 100,166 | 1.762 / 2.310 | 1.765 / 2.291 |
+| West bank | 48,653 → 48,895 | 1.405 / 1.971 | 1.422 / 2.089 |
+| Tor's room | 98,092 → 98,362 | 1.637 / 2.343 | 1.648 / 2.256 |
+
+Peak reported Metal allocation stayed at 118,960 KiB. The meadow race
+has the largest P95 change, +0.308 ms, while the median changed by
++0.002 ms. Repeat under sustained load on each display. These times
+exclude physical input and presentation.

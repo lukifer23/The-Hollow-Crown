@@ -15,6 +15,7 @@ void showScene(const Game *g);
 #include "DFWorldTap.h"
 #include "DFPoseClock.h"
 #include "DFRowan.h"
+#include "DFSeat.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
 // entire path. Use the space above one shoulder, then give that space
@@ -1052,6 +1053,8 @@ void scene(Game *g) {
             HartSpring spring=hartSpring(g);
 #if defined(DF_IOS_PORT)
             DFReins reins;
+            V studs[2];
+            spring.studs=studs;
             dfReinsSample(g,&reins,&spring);
             if (spring.ride) facing=reins.face;
 #endif
@@ -1059,7 +1062,11 @@ void scene(Game *g) {
                 sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
                         rowansPost(&p, finerOn(&p, BLANKET_PLACE), finerOn(&p, ANTLER_PLACE)), 0,
                         footing(a, p.x, p.z, facing, 1), spring);
+#ifdef DF_IOS_PORT
+            dfMountedTraveler(g,&saddle,&spring);
+#else
             postRider(g, &saddle);
+#endif
             for (int i = 0; i < 4; i++)
                 if (spring.tracks->held & (1u << i)) {
                     Point at = spring.tracks->spot[i];

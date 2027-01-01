@@ -81,6 +81,7 @@ typedef struct {
     const TineRest *rest;
 #if defined(DF_IOS_PORT)
     const struct DFReins *ride;
+    V *studs;
 #endif
 } HartSpring;
 HartSpring hartSpring(const Game *g);

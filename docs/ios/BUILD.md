@@ -639,8 +639,8 @@ run `REVIEW_ROWAN=play REVIEW_QUALITY=2 tools/ios/motion.sh bridle underTheSun 1
 Use `side`, `front`, `rear` or `close` instead of `play` and set
 `REVIEW_SCENE_ONLY=1` to inspect a pose. Those tracking views can
 pass behind scenery. Use the play camera for obstruction checks.
-`rowan.csv` contains the actual hoof, leg, rider, tail and bell transforms
-alongside `frames.csv`. When changing `sunhart.py`, run the reduced
+`rowan.csv` contains the actual hoof, leg, rider, tail, bell, rein,
+stirrup and cloth transforms alongside `frames.csv`. When changing `sunhart.py`, run the reduced
 models too. Use `REVIEW_QUALITY=0 tools/ios/replay.sh wedding listener wild ride crossing bridle sail parade wolfpack hunt`
 and repeat with `REVIEW_QUALITY=1`. Compare the per-rig face counts to
 the generated models before changing a compact budget.

@@ -15,6 +15,8 @@ enum { DFReinsPlay=1,DFReinsSide,DFReinsFront,DFReinsBack,DFReinsClose };
 typedef struct {
     V muzzle,tail,chest,saddle,withers,ears[2],stifle[2];
     V dock,tuft,tip,brass[2],clapper[2];
+    V stud[2],socket[2],hand[2],tread[2],mail,roll;
+    float slack[2],collar[2],ankleGap[2];
     V shoulder[4],knee[4],ankle[4],foot[4],toe[4];
     float blink,gap[4],seam[4];
     int faces,sign;

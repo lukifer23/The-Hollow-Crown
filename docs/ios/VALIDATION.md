@@ -1523,3 +1523,38 @@ crossing bridle sail parade wolfpack hunt` on settings 0 and 1
 race close-up and side jump on 0. The Mac host suite passed 137,016
 control layouts, both whistles, three full renderer recoveries and
 13,776.91 seconds of mixing. Human listening remains open.
+
+## The post rider
+
+The first pack attachment still left a gap below the shoulder blades.
+Across the town passage its farthest seal-to-waist span fell from
+0.7023 to 0.5323 m after pulling the upper panel inward. Check
+`tools/ios/check-motion.sh --rowan` for the 21 High clips. The new
+checks cover both hands at the reins, independent neck anchors, shin
+length, ankle and stirrup contact, rigid seal-to-scroll span, the
+clasp, knee flexion, loose hems and world-space motion.
+
+All 4,432 High frames passed in `check.fSPovw`. The 1,266 common
+60/120 ticks and 634 common 30/60 ticks match in raw BGRA, camera,
+state, cloth, load and joint samples. At 120 Hz the largest local hem
+step was 0.0356 m on the ordinary mantle. Rein arc length exceeded
+the direct hand-to-stud distance by 10–27 mm. The film uses a separate
+tracking camera on the same journeys. [Inspect the rider](gallery/README.md#the-post-rider).
+
+Both `crossing:hartJump:58:70` and `ride:meadowrace:112:114` passed
+the same three cadences on settings 0, 1 and 3 in `Four57`, 18 more
+clips. The lower settings must move with the jointed garment and the
+upper two must also pin the clasp and subdivide the cloth. The pose
+sanitizer build passed `ride`, `crossing`, `bridle` and `sail`, 48,512
+ticks and 206 markers. Device Release `f5e86881e6181895` passed local
+signature and bundle identity checks. It has not been installed. This
+rebuild emitted 4,941 warning instances, including 3,924 repeats
+across the six conversion sites in `hearth.h` and `progress.h`.
+
+In cover simulator traces `ios-frames.jnLVBU`, Rowan answered both
+whistles per grip. Stick travel was 7.84–7.88 m, the Gallop drag covered
+6.97–7.76 m, both jumps reached 1.01 m and both dismounts per grip
+cleared the saddle. The sailback landed at both ends, granted one
+reward, followed a 46.2° pan and 7.5° tilt and centered again.
+All three audio traces passed the automated checks. These runs did
+not test audio interruption, physical grip comfort or listening quality.

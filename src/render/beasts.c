@@ -770,6 +770,11 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
                                   0x387584, 0xffb546, 0x20223b, 0xffffed};
     paintRig(&r, post == LISTENING_STAG ? chalk : post == WEDDING_POST ? snow : fur, COUNT(fur));
     hartPose(r.pose, origin, angle, t, phase, speed, size, graze, grade, spring);
+#if defined(DF_IOS_PORT)
+    if (spring.studs)
+        for (int i=0;i<2;i++)
+            spring.studs[i]=transform(r.pose+NECK_RUFF,(V){i ? .306f : -.306f,1.423f,.641f});
+#endif
     bool fawn = post == WILD_HART;
     bool far = dist(eye.x - origin.x, eye.z - origin.z) > 26 * size;
     if (fawn) {

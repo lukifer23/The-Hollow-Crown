@@ -210,6 +210,16 @@ void poseArms(Joint *j, const Pose *p, float step) {
             high = -.481f;
             low = -.701f;
             twist = -s * .254f;
+#ifdef DF_IOS_PORT
+            if (p->riding) {
+                float ease=p->speed*sinf(p->phase-.39f);
+                float inside=s*p->turnSpeed;
+                high+=.082f*ease-.094f*p->spring+.091f*inside;
+                low-=.158f*ease+.12f*p->land-.061f*p->vertical+.106f*inside;
+                twist+=s*(.112f+.045f*ease);
+                out+=s*(.048f+.041f*p->spring);
+            }
+#endif
         } else if (p->evading) {
             float t = p->evadeAge / EVADE_TICKS;
             float arc = sinf(PI * t);

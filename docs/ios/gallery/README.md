@@ -1197,3 +1197,16 @@ carries live visitors in Blackroot. [Mallow](the-wedding-post.jpg)
 wears her flowers at the hive. These are separate single views with
 the HUD in place. See [motion checks](../VALIDATION.md#windmere-sunharts)
 and [render cost](../PERFORMANCE.md#windmere-sunharts).
+
+## The post rider
+
+[Ride the two courses side by side](the-post-rider.mp4). Left is
+`0a908574`. The 337 matching ticks run at half speed on High. Both
+panels use the same action, lens, outfit and time. The travel mantle
+rises after the push-off. The mail sits close to the spine in town
+and the map stays strapped down over the river. From behind, watch
+the wax seal through the turn. From the side, follow the reins to
+the brass studs. At this scale the fine stirrup bars can disappear
+against the gold boot trim. Check other outfits and the fit of the
+shoulder straps on both displays. [Pose checks](../VALIDATION.md#the-post-rider)
+and [Mac timing](../PERFORMANCE.md#the-post-rider).

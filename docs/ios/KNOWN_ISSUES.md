@@ -4,8 +4,9 @@
   whistle, grip changes at speed, the rider's seat and hoof contact.
   [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
   camera, articulated legs and [new coats](gallery/README.md#windmere-sunharts).
-  The reins still lead to the body. The rider's cape and pack project
-  stiffly behind the shoulders. Check low doorways beyond Tor's room,
+  The [reins](VALIDATION.md#the-post-rider) now move with the collar.
+  Review clearance between the satchel, hair and tails on other
+  outfits. Check low doorways beyond Tor's room,
   off-axis entry beside the rails, slopes with one hoof off the deck and
   the transition to the far model. The whistle uses a free spot around Gear. Very dense custom layouts
   with no space for a 44-point control retain the hold on Face.

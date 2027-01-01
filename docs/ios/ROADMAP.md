@@ -47,7 +47,8 @@ offline, without accounts, ads, payments or tracking.
    an early landing on both displays. Keep [Rowan's two gestures](VALIDATION.md#riding-rowan).
    Retain [all seven mounted sequences](VALIDATION.md#rowan-on-the-road)
    across the course gates, village and slopes. Keep [the four sunharts](gallery/README.md#windmere-sunharts)
-   distinct. Refine the rider's seat, cloak, mail and reins. Check the rider, hoof placement,
+   distinct. Retain [the new seat and reins](VALIDATION.md#the-post-rider).
+   Check the rider, hoof placement,
    steering, jump and Down on both displays, then free dragon landing.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)

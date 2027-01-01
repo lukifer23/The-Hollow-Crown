@@ -78,6 +78,7 @@ targets:
       - path: Rendering/DFHounds.c
       - path: Rendering/DFShepherd.c
       - path: Rendering/DFRowan.c
+      - path: Rendering/DFSeat.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFNest.c
       - path: Rendering/DFMetalGL.mm

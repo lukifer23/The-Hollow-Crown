@@ -675,6 +675,7 @@
 		F6F9987A19E61966477006D5 /* trove.c in Sources */ = {isa = PBXBuildFile; fileRef = 5A7739EE4C13E8F130E5B311 /* trove.c */; };
 		F74C660AB415EEEBFDFC4477 /* regionmap.c in Sources */ = {isa = PBXBuildFile; fileRef = 73071C20C4AC108866683CA0 /* regionmap.c */; };
 		F76BA696BEE47AB9C25FC724 /* lakeplan.c in Sources */ = {isa = PBXBuildFile; fileRef = C29E3EEB00271C6F17B7A279 /* lakeplan.c */; };
+		F784E692D0232523096F225B /* DFSeat.c in Sources */ = {isa = PBXBuildFile; fileRef = FF72334B51CE32B1978FB008 /* DFSeat.c */; };
 		F7C980C9BA8035F4A8F9DF33 /* singing.c in Sources */ = {isa = PBXBuildFile; fileRef = C4111126B029BC08900CAA7A /* singing.c */; };
 		F8491D1A3714461425586142 /* fairplan.c in Sources */ = {isa = PBXBuildFile; fileRef = CFAF0BD7FD1370429FCB2C3D /* fairplan.c */; };
 		F9526E1D95D0D1D7739FBD30 /* glasshouse.c in Sources */ = {isa = PBXBuildFile; fileRef = 3E64F432135418D1668356B9 /* glasshouse.c */; };
@@ -1417,6 +1418,7 @@
 		FEF1DB49193C74F0B7AE2398 /* DFControlEditor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFControlEditor.h; sourceTree = "<group>"; };
 		FF03F788D22B19466C73893A /* addresses.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = addresses.c; sourceTree = "<group>"; };
 		FF4207ECE3CE1F4EE4072232 /* greenwater.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = greenwater.c; sourceTree = "<group>"; };
+		FF72334B51CE32B1978FB008 /* DFSeat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFSeat.c; sourceTree = "<group>"; };
 		FF8007C1D0424C69DD48E7DD /* pottery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = pottery.c; sourceTree = "<group>"; };
 		FFE673834B058AD8811B771D /* penny.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = penny.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -1891,6 +1893,7 @@
 				585C7BDE2A6295C6523343C2 /* DFPaws.c */,
 				91C1383AEC42FE913344D21A /* DFRenderer.c */,
 				D1BAB3A6F8CD14C6B668E7CC /* DFRowan.c */,
+				FF72334B51CE32B1978FB008 /* DFSeat.c */,
 				3EA523BD8920D70803F6B741 /* DFShepherd.c */,
 				524165B8C1A355F9F3C890E3 /* DFStride.c */,
 				4BBA4C8393FCC84500E60E9C /* DFTracks.c */,
@@ -2455,6 +2458,7 @@
 				240A1071102B3AA24B712D81 /* DFPaws.c in Sources */,
 				E5A82721F925800AD736B3E0 /* DFRenderer.c in Sources */,
 				56726E0B7A1F681B67DCF106 /* DFRowan.c in Sources */,
+				F784E692D0232523096F225B /* DFSeat.c in Sources */,
 				C58E8B599F030626C7A6B094 /* DFShepherd.c in Sources */,
 				C22DBAE8E1FA0D9C6EF449D1 /* DFStereo.c in Sources */,
 				90B3F199C900536312CC5472 /* DFStride.c in Sources */,

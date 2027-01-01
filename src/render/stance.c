@@ -2,6 +2,7 @@
 #include "manners.h"
 #ifdef DF_IOS_PORT
 #include "DFStride.h"
+#include "DFSeat.h"
 #endif
 
 // All targets are local to the pelvis. Straight limbs point down in the
@@ -315,11 +316,15 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
         return;
     }
     if (p->riding) {
+#ifdef DF_IOS_PORT
+        dfSeatLeg(j,p,k,drop);
+#else
         // Let the knees bracket the blanket and keep each boot outside
         // the flanks, even on a narrow coat and even at full reach.
         rotateJoint(upper, j + WAIST, hip, -.829f, 0, .94f * s);
         rotateJoint(lower, upper, knee, .937f, 0, -.543f * s);
         rotateJoint(boot, lower, ankle, -.086f, .12f * s, -.059f * s);
+#endif
         return;
     }
     if (p->seated) {
@@ -336,6 +341,12 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
 }
 
 static void cloth(Joint *j, const Pose *p, float step) {
+#ifdef DF_IOS_PORT
+    if (p->riding) {
+        dfSeatWear(j,p);
+        return;
+    }
+#endif
     float drag = p->drape.x, billow = p->drape.z;
     float lag = 0;
     if (p->attacking && !p->guard && p->age > 0) {

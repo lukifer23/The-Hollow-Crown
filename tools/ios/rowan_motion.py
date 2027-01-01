@@ -2,6 +2,7 @@
 import csv
 from itertools import groupby
 import math
+import os
 from pathlib import Path
 import sys
 
@@ -66,6 +67,54 @@ def check_road(name, frames, rows, hz):
     if (0 not in gallop or not any(single[i:i+4] == [4, 8, 2, 1] for i in range(len(single)-3)) or
             any(int(r["held"]) != 15 or float(r["speed"]) for r in rows[-hz//4:])):
         raise ValueError("Missing gallop lead, suspension or settled halt")
+
+
+def check_rider(rows,name,hz):
+    mail = name != "meadowrace"
+    quality = int(os.getenv("REVIEW_QUALITY", "2"))
+    # The first two profiles move the garment on its joints without
+    # extra tessellation. The upper two keep the clasp pinned to ribs.
+    splits = (0,0,1,2)[quality]
+    peak = 0.
+    limits = {"rider_knee":.342, "boot":.341, "grip":.415, "tailcoat":.536}
+    for i, row in enumerate(rows):
+        def separation(a,b):
+            return math.dist(joint(row,a),joint(row,b))
+        if int(row["post"]) != mail or int(row["splits"]) != splits:
+            raise ValueError(f"Missing riding coat in {name} at {row['tick']}")
+        if abs(separation("stud0","stud1")-.612)>.00005:
+            raise ValueError("Collar width changed")
+        if mail:
+            if (abs(separation("seal","scroll")-math.hypot(.212,.201))>.00005 or
+                    not .4<separation("waist","seal")<.564):
+                raise ValueError(f"Lost or stretched the post at {row['tick']}")
+        for k in ("0","1"):
+            if (float(row["catch"+k])>.00005 or float(row["heel_gap"+k])>.00005 or
+                    abs(separation("rider_knee"+k,"boot"+k)-.326)>.00005 or
+                    abs(separation("stirrup"+k,"boot"+k)-math.hypot(.092,.103))>.00005 or
+                    separation("hand"+k,"grip"+k)>.00005):
+                raise ValueError(f"Broken stirrup, shin or rein {k} at {row['tick']}")
+            if (not .29<separation("grip"+k,"stud"+k)<.59 or
+                    not .002<float(row["slack"+k])<.075):
+                raise ValueError(f"Rein {k} outside its reach at {row['tick']}")
+            if math.dist(joint(rows[0],"clasp"+k),joint(row,"clasp"+k))>(.00015 if splits else .038):
+                raise ValueError(f"Shifting clasp at {row['tick']}")
+            if i:
+                for part,limit in limits.items():
+                    label=part+k
+                    step=math.dist(joint(rows[i-1],label),joint(row,label))
+                    if step>limit*60/hz:
+                        raise ValueError(f"Abrupt {label} {step:.4f} m at {row['tick']}")
+                peak=max(peak,math.dist(joint(rows[i-1],"hem"+k),joint(row,"hem"+k)))
+    if peak>.167*60/hz:
+        raise ValueError(f"Cloth jerked by {peak:.4f} m in {name} at {hz} Hz")
+    for k in ("0","1"):
+        # Require the knee to flex independently of the saddle bob.
+        lengths=[math.dist(joint(r,"boot"+k),joint(r,"waist")) for r in rows]
+        flex=max(lengths)-min(lengths)
+        cloth=[math.dist(joint(r,"hem"+k),joint(rows[0],"hem"+k)) for r in rows]
+        if flex<.01 or max(cloth)<.03:
+            raise ValueError(f"Stiff rider {k} in {name}, {flex:.4f} knee and {max(cloth):.4f} hem")
 
 
 def check_coat(rows, name):
@@ -143,6 +192,7 @@ def inspect(name, path, hz):
         if peak[key] > limit*dt:
             raise ValueError(f"{key} jumped at {hz} Hz in {name}, {peak[key]}")
     check_coat(rows, name)
+    check_rider(rows, name, hz)
     check_road(name, frames, rows, hz)
     print(f"{hz} Hz {name}, {len(rows)} frames, {sum(pairs)} planted intervals, "
           + ", ".join(f"{k} {v:.6f}" for k, v in peak.items()))

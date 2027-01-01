@@ -2868,10 +2868,11 @@ static bool beginMotion(FILE *index) {
                             "ankle0","ankle1","ankle2","ankle3","foot0","foot1","foot2","foot3",
                             "toe0","toe1","toe2","toe3","waist","rider_knee0","rider_knee1","boot0","boot1",
                             "hand0","hand1","hem0","hem1","dock","tuft","tip","pin0","pin1",
-                            "bell0","bell1"};
+                            "bell0","bell1","stud0","stud1","grip0","grip1","stirrup0","stirrup1",
+                            "seal","scroll","tailcoat0","tailcoat1","clasp0","clasp1"};
         for (int j=0;j<COUNT(names);j++)
             fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
-        fputc('\n',motion.walk);
+        fputs(",post,slack0,slack1,catch0,catch1,heel_gap0,heel_gap1\n",motion.walk);
     } else if (getenv("REVIEW_SAILBACK")) {
         if (guest || getenv("REVIEW_WALK")) return false;
         motion.sailback=true;
@@ -3043,8 +3044,12 @@ static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
                     p->foot[0],p->foot[1],p->foot[2],p->foot[3],p->toe[0],p->toe[1],p->toe[2],p->toe[3],
                     w->waist,w->leg[0].knee,w->leg[1].knee,w->leg[0].ankle,w->leg[1].ankle,
                     appleDisplay.pose.left,appleDisplay.pose.right,w->localHem[0],w->localHem[1],
-                    p->dock,p->tuft,p->tip,p->brass[0],p->brass[1],p->clapper[0],p->clapper[1]};
+                    p->dock,p->tuft,p->tip,p->brass[0],p->brass[1],p->clapper[0],p->clapper[1],
+                    p->stud[0],p->stud[1],p->hand[0],p->hand[1],p->tread[0],p->tread[1],p->mail,p->roll,
+                    w->hem[0],w->hem[1],w->clasp[0],w->clasp[1]};
         for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        fprintf(stream,",%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",g->p.outfit==POST_RIDER,
+                p->slack[0],p->slack[1],p->collar[0],p->collar[1],p->ankleGap[0],p->ankleGap[1]);
         fputc('\n',stream);
         return;
     }
