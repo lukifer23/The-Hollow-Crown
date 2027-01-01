@@ -129,7 +129,10 @@ typedef struct {
     DFPlayOverlay overlay;
     int vaultOpened;  // Pose clock plus one, zero when loading a solved room.
     float wide, battleShift, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
-    struct { float night, fire, loop, flap, takeoff, burst, carriedThrust; } air;
+    struct {
+        float night, fire, loop, flap, takeoff, burst, carriedThrust;
+        unsigned newLetter;
+    } air;
     struct { float age, recovery, flash; } ride;
     int qualityCap, quality;
     bool touch, quietFeedback;

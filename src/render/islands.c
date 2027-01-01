@@ -19,6 +19,7 @@ static V cliff(SkyPoint p, float a, float radius, float y) {
     float r = radius * (1 + .071f * sinf(3 * a + p.x) + .042f * sinf(7 * a - p.z));
     return (V){p.x + r * sinf(a), p.y + y, p.z + r * cosf(a)};
 }
+#ifndef DF_IOS_PORT
 // Contrasting paving stones and four points on the rim serve as a
 // compass rose. Each keep uses its own enamel for the inner circle.
 static void inlay(SkyPoint p, float r, int site) {
@@ -51,6 +52,7 @@ static void inlay(SkyPoint p, float r, int site) {
         tri(u, w, (V){p.x + 1.438f * s, p.y - 11.506f, p.z + 1.438f * c}, shade(tile, .85f));
     }
 }
+#endif
 static void shelf(SkyPoint p, float r, int site) {
     static const float section[][2] = {{.051f, -23},    {.286f, -18.6f}, {.72f, -14.95f},
                                        {.91f, -13.07f}, {1, -12.4f},     {.97f, -12}};
@@ -78,7 +80,11 @@ static void shelf(SkyPoint p, float r, int site) {
             taper(s.x, s.y + .19f, s.z, 1.14f, .76f, .288f, 6, 0xdde9fa);
         }
     }
+#ifdef DF_IOS_PORT
+    dfCompass(p, r, site);
+#else
     inlay(p, r, site);
+#endif
 }
 
 static void pearTree(float x, float y, float z, float scale) {
@@ -103,6 +109,7 @@ static void pearTree(float x, float y, float z, float scale) {
         }
     }
 }
+#ifndef DF_IOS_PORT
 static void windmill(float x, float y, float z) {
     taper(x, y, z, 1.926f, 1.236f, 4.884f, 10, 0xffe8b6);
     for (int k = 0; k < 2; k++) {
@@ -118,6 +125,7 @@ static void windmill(float x, float y, float z) {
     taper(x, y + 5, z, 1.846f, .154f, 1.49f, 9, 0x354f78);
     taper(x, y + 6.49f, z, .28f, .027f, .81f, 7, 0xffc45a);
 }
+#endif
 static void nestGarden(SkyPoint p) {
     float y = p.y - 11.7f;
     for (int k = 0; k < 25; k++) {
@@ -230,8 +238,12 @@ void buildKiteSea(void) {
             pearTree(p.x + 4.793f, y, p.z + .131f, .967f);
             pearTree(p.x - 2.296f, y, p.z - 4.855f, 1.018f);
         } else if (i == TWIN_MILLS) {
+#ifdef DF_IOS_PORT
+            dfTwinMills(p);
+#else
             windmill(p.x - 4.56f, y, p.z + .57f);
             windmill(p.x + 4.56f, y, p.z - .57f);
+#endif
         } else if (i == GOLD_ROOST)
             nestGarden(p);
         else

@@ -1929,3 +1929,47 @@ No hardware installation or physical measurement in this comparison.
 The full Mac suite with Metal validation and interruption probes
 passed including the isolated save, touch, profile and rebuild tests.
 The mixer swept 13,776.91 s. This remains a processing check.
+
+## Blankets and bread
+
+January 1 UTC. Mac Metal, both layered and separate shadow paths.
+The [working mill](gallery/README.md#blankets-and-bread) was sampled
+481 times over four seconds at 120 Hz. The 382 moving triangles had
+finite coordinates. The closest emitted corners cleared the paving
+by .297 m and the eave band by .089 m. The highest was 7.908 m above
+the base. The largest step was .056 m. This checks vertices and both
+ends of a full turn. It does not prove every triangle clears the
+structure at every intermediate time.
+
+The first safe-area comparison caught a real defect. The previous
+centered 640 × 480 test passed, but four of 132 views on a 678 × 466
+surface with 84 pt left and 34 pt bottom insets lost visible pixels,
+as many as 1,159. The lens used for culling omitted the scale and
+shift used for display. With the [projection fix](ARCHITECTURE.md#blankets-and-bread),
+each of these sets matched the complete room byte for byte in both
+submission modes, including the animated bells, flag and rotor.
+
+| Host surface | Insets left, right, bottom | Pairs | Fewer submitted scene triangles |
+| --- | --- | ---: | ---: |
+| 640 × 480 | 0, 0, 0 | 72 | 31.58% |
+| 678 × 466 | 84, 0, 34 | 132 | 27.62% |
+| 678 × 466 | 0, 84, 34 | 132 | 27.79% |
+| 951 × 669 | 0, 0, 34 | 72 | 30.92% |
+
+These are one-pixel-per-point host layouts. The smaller sets use
+a dozen headings on departure, the two cover sets use 72. All four
+include 12 turns at each post. The Frost Orchard delivery test checked
+that the rejected seal left the bell quiet, a correct letter started
+it and the motion expired before the repeat visit. The three flights
+passed their layout, steering and selection checks.
+
+Signed device Release `a3d4f2d64588c2e7` passed strict signature, identity,
+notice and generated data checks. The 362 incremental compile actions
+gave 329 comma and 352 enum/float warnings in shared sources. No
+iOS-specific warning. The Duo required a passcode at the last check.
+No install or physical timing.
+
+The full Mac suite passed with Metal validation, both interruption
+probes, save and input checks and the 13,776.91-second mixer sweep.
+The [timing record](PERFORMANCE.md#blankets-and-bread) retains the
+first elevated P95 and both alternating runs.

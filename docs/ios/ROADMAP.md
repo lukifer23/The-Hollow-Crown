@@ -61,7 +61,9 @@ offline, without accounts, ads, payments or tracking.
    and the [clear space at speed](PERFORMANCE.md#the-couriers-return).
    Keep [both shadow ranges](VALIDATION.md#a-wing-over-the-mills)
    and the uncut comparison through changes to the buildings.
-   Match the landmarks to the letters. Review the island landings and the
+   Keep [the working mill](gallery/README.md#blankets-and-bread)
+   and all 408 [framing checks](VALIDATION.md#blankets-and-bread).
+   Match Linn's shells and Gran's lanterns to the letters. Review the island landings and the
    overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,

@@ -780,3 +780,27 @@ tools/ios/motion.sh kite gate 215 1 60
 Group by page before timing. Mail and reply cards interrupt four of
 the recordings. Check the [scene-only intervals](PERFORMANCE.md#a-wing-over-the-mills)
 against the original trace and review a full uncut flight with the HUD.
+
+## Timing the five approaches
+
+Use two trusted local builds of the iOS branch with matching game
+assets. From each source tree first run `tools/ios/replay.sh kite` to
+generate the resources and build the host replay and pilot. The
+reference can be an isolated source snapshot. Include the Makefile,
+content, src, tests, tools, ios, packaging, licenses and the local
+Python environment. Keep both binaries and both shader libraries.
+Run from the newer source tree on an idle Mac.
+
+```sh
+python3 tools/ios/flight_benchmark.py "$REFERENCE_TREE"
+```
+
+Each side receives the same isolated pilot. The script alternates
+before/after, after/before, after/before, before/after. It rotates the
+order of the five post approaches, reads every frame and omits the
+video encoder. It compares the tick, pose, character, camera, equipment,
+mount and flight phase across runs. A missing sample, zero GPU time
+or different resource manifest fails the comparison. The private
+`build/flight-pair.*` directory contains executables, shaders, hashes,
+CSV files, logs and a timing report. Inspect every pass, including
+spikes, alongside the [motion comparison](#a-wing-over-the-mills).

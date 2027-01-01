@@ -183,8 +183,13 @@ static void regulator(const Game *g, float time) {
     // Bound the rotating teeth and studs together. Keep shifted portraits
     // and the full-view reference renderer independent of this shortcut.
     Frustum lens;
-    if (g->page == PLAY)
+    if (g->page == PLAY) {
+#ifdef DF_IOS_PORT
+        lens = dfOpenLens();
+#else
         lens = openLens(yaw, pitch, lensScale, eye);
+#endif
+    }
     for (int j = -1; j <= 1; j += 2) {
         float x = j * 5.87f;
         Bounds wheel = {{x - 1.55f, 3.07f, 3.70f}, {x + 1.55f, 6.18f, 4.09f}};

@@ -47,5 +47,7 @@ Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origi
 Frustum townLens(void);
 #if defined(DF_IOS_PORT)
 Frustum dfCoverLens(const Game *g);
+// The current camera, including the presentation offsets in aim().
+Frustum dfOpenLens(void);
 #endif
 bool inFrustum(const Frustum *f, const Bounds *b);

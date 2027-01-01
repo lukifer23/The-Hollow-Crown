@@ -88,7 +88,11 @@ static void raceWheel(const Game *g, float t) {
 static void runnel(const Game *g, float t) {
     // The spokes, pips and two beds are far apart. Keep the ripples
     // running down the middle even if neither end is on screen.
+#ifdef DF_IOS_PORT
+    Frustum view = dfOpenLens();
+#else
     Frustum view = openLens(yaw, pitch, lensScale, eye);
+#endif
     unsigned k = g->p.school;
     bool forward = runsOpen(k) == 3;
     if (inFrustum(&view, &(Bounds){{-3.74f, 0, 13.51f}, {3.74f, 8.37f, 16.12f}}))

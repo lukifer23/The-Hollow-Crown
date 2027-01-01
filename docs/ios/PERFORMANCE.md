@@ -1519,3 +1519,31 @@ The Mac [72-view test](VALIDATION.md#a-wing-over-the-mills) removed
 21.97% of submitted scene triangles overall, up to 8,254 in one view.
 Measure both displays, including the first ascent and a cold resume
 in flight, before choosing device defaults.
+
+## Blankets and bread
+
+January 1 UTC, High on Mac. The [new mills and bells](gallery/README.md#blankets-and-bread)
+added 176 KiB to reported Metal allocations in the motion run. Across
+the [same 854 PLAY samples](#a-wing-over-the-mills) the median
+scene rose from 25,471 to 26,605 triangles, the mills from 24,695
+to 28,012. With the encoder running the five approaches went from
+.821 to .821 ms median GPU, 1.266 to 2.353 ms P95, and 2.039 to
+3.330 ms worst. The 18 stills gave .318 to .319 ms median GPU and
+.404 to .539 ms P95. The peak for the stills went from 115,776
+to 115,952 KiB.
+
+To investigate the tail, rebuild `619942b2` separately, verify matching
+resource and shader bytes and [alternate the two hosts](BUILD.md#timing-the-five-approaches).
+High 864 × 594, Metal validation, same readback, no video encoding.
+Each row covers 3,416 PLAY samples per side. Compare only within a row.
+
+| Unencoded series | Median GPU ms | P95 GPU ms | Worst GPU ms |
+|---|---:|---:|---:|
+| First comparison | .2388 → .2430 | .2621 → .2687 | .9822 → 2.4094 |
+| Repeat with checked-in tool | .2407 → .2432 | .2684 → .2646 | 2.7415 → .8665 |
+
+In the first comparison the third new run spiked on the approach
+to the mills. In the second the fourth old run spiked. Neither the
+tail increase nor the reversal reliably followed the change. Record
+both. Retain the physical test of the whole approach including the
+two shadow ranges and the first frame after a cold launch.

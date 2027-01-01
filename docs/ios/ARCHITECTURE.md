@@ -1555,3 +1555,25 @@ pickup hoops, sparks and streaks use `DFKiteLight`. All three corners
 of each luminous triangle stay out of both depth maps. They remain
 visible in the world depth buffer. The low profiles keep the original
 cost without shadow maps. No new shader pipeline or map pair is needed.
+
+## Blankets and bread
+
+`DFLandings.c` keeps both tower bases and the original compass
+bearings. The exposed frame, curved plaster, shutters, arched door,
+roof ribs, bell posts and enamel are in the retained island mesh.
+A tilted axle carries the working spars. Each cloth row stays on its
+spar at one edge and bends with the gust at the other. The same
+basis places the strip left on the stopped frame. Render time drives
+both, with no integration step or state on disk.
+
+Only a change in the sent bits can start a bell swing.
+`DFMotionStep` keeps that bit in display state until the delivery
+timer ends or a new event takes over. Repeated replies, wrong guesses
+and pickups cannot start the motion. The pennant uses the saved
+delivery bit. The price, XP, route and `postAt` tests stay in the game.
+
+`framedLens` applies the same scale as `aim`. It adds or subtracts a
+multiple of the depth plane for each side of the shifted picture,
+keeping the original rounding margin. The room, crowd, field, wheel
+and nursery tests use this projection. The moving post bounds include
+the blade tips and their shadow side. The higher guide remains independent.

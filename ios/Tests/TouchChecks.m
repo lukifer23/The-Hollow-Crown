@@ -3316,15 +3316,20 @@ static void deliverBlossom(void) {
     activate(RIGHT);
     activate(A);
     assert(g->flight.wrong && !g->p.sent && g->p.xp==xp);
+    assert(!appleDisplay.air.newLetter);
     checkAirPage("wrong-seal","The bell stays quiet.",4);
     activate(LEFT);
     assert(!g->flight.wrong && letters[g->flight.paper].to==target);
     activate(A);
     assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
+    assert(appleDisplay.air.newLetter==mask);
     checkAirPage("silver-pear","I hid one in every pear",1);
     activate(A);
     assert(g->page==PLAY);
+    for (int i=0;i<48 && g->flight.petals;++i) draw();
+    assert(!appleDisplay.air.newLetter);
     activate(A);
+    assert(!appleDisplay.air.newLetter);
     assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
     activate(A);
     assert(g->page==PLAY && g->p.sent==mask && g->p.xp==xp+12);
@@ -3427,19 +3432,61 @@ static void featherChecks(Game *view, const Game *original, unsigned char *pixel
     puts("PASS blue feather contrast from South Gate near the rider and over the White Spine");
 }
 
+// One complete turn and its seam at 120 Hz. Inspect the actual moving
+// mesh, including the cloth under gusts, without stepping the campaign.
+static void millChecks(void) {
+    SkyPoint site=perches[TWIN_MILLS].sky;
+    int first=nv, count=0, eaves=0;
+    float clearance=100, gap=100, highest=0, speed=0;
+    Vertex previous[2048];
+    for (int i=0;i<=480;++i) {
+        nv=first;
+        dfMillCloth(site,i/120.f);
+        if (!i) count=nv-first;
+        assert(nv-first==count && count>0 && count<=COUNT(previous));
+        for (int j=0;j<count;++j) {
+            Vertex v=verts[first+j];
+            float h=v.y-(site.y-11.74f);
+            assert(isfinite(v.x) && isfinite(v.y) && isfinite(v.z));
+            gap=fminf(gap,h-.206f);
+            highest=fmaxf(highest,h);
+            if (v.x<site.x && h>=4.72f && h<=5.12f) {
+                float d=hypotf(v.x-site.x+4.56f,v.z-site.z-.57f);
+                clearance=fminf(clearance,d-2.033f);
+                ++eaves;
+            }
+            if (i) {
+                Vertex u=previous[j];
+                speed=fmaxf(speed,hypotf(v.y-u.y,hypotf(v.x-u.x,v.z-u.z)));
+            }
+            previous[j]=v;
+        }
+    }
+    nv=first;
+    printf("Mill blades, %d moving triangles, %.3f m over the paving, %.3f m past the eave, "
+           "%.3f m high, %.3f m maximum travel per sample\n",count/3,gap,clearance,highest,speed);
+    fflush(stdout);
+    assert(eaves>0 && gap>.15f && clearance>.03f && highest<8.1f && speed>.04f && speed<.08f);
+}
+
 // Compare the actual retained island ranges with the entire sea in one
 // draw. Turn through the edges on the departure camera and pass over all
 // five posts. These are temporary views of the same isolated traveler.
-static void islandChecks(Game *view,const Game *original,unsigned char *buffer,int w,int h) {
+static void islandChecks(Game *view,const Game *original,int w,int h,int left,int right,int bottom) {
+    dfHostSetSurfaceSize(w,h,w,h,1,left,right,0,bottom);
     dfHostConfigureDisplay(60,2);
-    int pairs=0,removed=0,peak=0,all=0;
+    int pairs=0,removed=0,peak=0,all=0,missed=0;
+    size_t most=0;
     size_t bytes=(size_t)w*h*4;
-    for (int post=-1;post<PERCHES;++post) for (int i=0;i<12;++i) @autoreleasepool {
+    unsigned char *buffer=malloc(2*bytes);
+    assert(buffer);
+    int sweep=left || right ? 72 : 12;
+    for (int post=-1;post<PERCHES;++post) for (int i=0;i<(post<0 ? sweep : 12);++i) @autoreleasepool {
         *view=*original;
         view->opt.res=3;
         view->opt.steady=1;
         view->pitch=post<0 ? .094f : i%2 ? .719f : 1.063f;
-        view->flight.orbit=i*PI/6-view->p.yaw;
+        view->flight.orbit=i*2*PI/(post<0 ? sweep : 12)-view->p.yaw;
         if (post>=0) {
             SkyPoint at=perches[post].sky;
             view->p.x=at.x;
@@ -3459,8 +3506,11 @@ static void islandChecks(Game *view,const Game *original,unsigned char *buffer,i
             submitted[full]=stats.tris;
         }
         if (memcmp(buffer,buffer+bytes,bytes)) {
-            fprintf(stderr,"Island cut visible at %d heading %d\n",post,i);
-            abort();
+            size_t pixels=0;
+            for (size_t k=0;k<bytes;k+=4) pixels+=memcmp(buffer+k,buffer+bytes+k,4)!=0;
+            if (most<pixels) most=pixels;
+            if (!missed++) fprintf(stderr,"Island cut visible at post %d heading %d, %zu pixels\n",
+                                   post,i,pixels);
         }
         int cut=submitted[1]-submitted[0];
         assert(cut>=0);
@@ -3469,7 +3519,10 @@ static void islandChecks(Game *view,const Game *original,unsigned char *buffer,i
         all+=submitted[1];
         ++pairs;
     }
-    assert(pairs==72 && removed>0 && all>removed);
+    free(buffer);
+    fprintf(stderr,"%d x %d inset %d, %d of %d views changed, maximum %zu pixels\n",
+            w,h,left,missed,pairs,most);
+    assert(!missed && pairs==sweep+PERCHES*12 && removed>0 && all>removed);
     printf("PASS %d island views, identical pixels, %.2f%% fewer submitted triangles, up to %d\n",
            pairs,100.*removed/all,peak);
 }
@@ -3522,7 +3575,12 @@ static void kiteSkyChecks(void) {
         }
     }
     featherChecks(&view,&original,pixels,w,h);
-    islandChecks(&view,&original,pixels,w,h);
+    millChecks();
+    islandChecks(&view,&original,w,h,0,0,0);
+    islandChecks(&view,&original,678,466,84,0,34);
+    islandChecks(&view,&original,678,466,0,84,34);
+    islandChecks(&view,&original,951,669,0,0,34);
+    dfHostSetSurfaceSize(w,h,w,h,1,0,0,0,0);
     appleDisplay.sceneOnly=scene;
     dfHostConfigureDisplay(60,cap);
     view=original;

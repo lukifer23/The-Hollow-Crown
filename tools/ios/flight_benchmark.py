@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Alternate two built Mac Metal replays over the five earned Kite Sea approaches."""
+import argparse
+import csv
+import hashlib
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from audit import pages
+from benchmark import median, p95
+
+# Same windows as the motion album. Keep reading frames for matching but
+# do not time a page of stationary text as if it were a moving approach.
+APPROACHES = (("sails", 176, 78), ("eggs", 178, 5), ("pears", 171, 34),
+              ("fire", 32, 84), ("gate", 215, 1))
+MATCH = ("frame tick phase page area pose x z eye_x eye_y eye_z yaw pitch lens_scale "
+         "first_person precipitation character tool form mount wing_beat wing_fold").split()
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def capture(binary, pilot, path, spec, env):
+    name, before, after = spec
+    path.mkdir(parents=True)
+    (path/"play").mkdir()
+    # These are motion.sh's descriptors. The replay still draws, waits,
+    # reads back all pixels and verifies the journey. Skip the encoder.
+    redirect = ('exec "$@" 3>/dev/null 4>"$REVIEW_DIR/frames.csv" '
+                '5>"$REVIEW_DIR/actors.csv" 6>"$REVIEW_DIR/shots.csv"')
+    command = ["/bin/bash", "-c", redirect, "flight", binary, "864", "594", "2", "a",
+               "kite", pilot/"route", pilot/"points.txt", path/"play", path, path/"frames.tsv"]
+    run = dict(env, REVIEW_DIR=str(path), REVIEW_MOTION=f"{name},{before},{after},60")
+    with (path/"log").open("w") as log:
+        subprocess.run(command, env=run, stdout=log, stderr=log, check=True)
+    with (path/"frames.csv").open() as source:
+        rows = list(csv.DictReader(source))
+    if len(rows) != before+after:
+        raise ValueError(f"Incomplete approach in {path}")
+    start = int(rows[0]["tick"])
+    for i, row in enumerate(rows):
+        if (int(row["frame"]) != i or int(row["tick"]) != start+i or float(row["phase"]) != 1
+                or not math.isfinite(float(row["gpu_ms"])) or float(row["gpu_ms"]) <= 0):
+            raise ValueError(f"Invalid sample {i} in {path}")
+    return rows
+
+
+def summary(tag, name, rows):
+    gpu = [float(row["gpu_ms"]) for row in rows]
+    triangles = [int(row["triangles"]) for row in rows]
+    if not rows:
+        raise ValueError(f"No gameplay in {tag} {name}")
+    return (f"{tag:9} {name:6} {len(gpu):5} {median(triangles):8.0f}"
+            f" {median(gpu):8.4f} {p95(gpu):8.4f} {max(gpu):8.4f}")
+
+
+def compare(reference):
+    # This experiment isolates a renderer change. Both binaries read the
+    # same verified data tree and input. Rebuild each host before running.
+    current = Path.cwd()
+    manifest = Path("ios/Generated/DawnforgeData/manifest.txt")
+    if (reference/manifest).read_bytes() != (current/manifest).read_bytes():
+        raise ValueError("Resource manifests differ. Compare builds using identical assets.")
+    out = Path(tempfile.mkdtemp(prefix="flight-pair.", dir="build")).resolve()
+    print(f"Logs and traces in {out}", flush=True)
+    report = [f"Manifest {digest(manifest)}"]
+    bins = {"before": reference, "after": current}
+    for version, tree in bins.items():
+        dest = out/version
+        dest.mkdir()
+        for name in ("replay", "default.metallib"):
+            shutil.copy(tree/"build/ios-host"/name, dest)
+            report.append(f"{version} {name} {digest(dest/name)}")
+
+    pilot = out/"pilot"
+    pilot.mkdir()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("REVIEW_")}
+    env.update(MTL_DEBUG_LAYER="1", DF_METAL_DIAGNOSTICS="1", REVIEW_WARMUP="30",
+               REVIEW_SCENE_ONLY="1", REVIEW_ACTORS="1", REVIEW_SHOTS="1")
+    with (out/"pilot.log").open("w") as log:
+        subprocess.run(["build/adventure", pilot, "kite", "route"], env=env,
+                       stdout=log, stderr=log, check=True)
+    report.append(f"Pilot {digest(pilot/'route')}")
+    report.append("Run       Post    PLAY     Tris    GPU50    GPU95   GPUmax  (Mac Metal ms)")
+    matched = {}
+    totals = {version: [] for version in bins}
+    for run, reverse in enumerate((False, True, True, False), 1):
+        order = list(bins)
+        if reverse:
+            order.reverse()
+        for version in order:
+            key = f"{run}-{version}"
+            samples = []
+            for spec in APPROACHES[run-1:]+APPROACHES[:run-1]:
+                name = spec[0]
+                path = out/key/name
+                frames = capture(out/version/"replay", pilot, path, spec, env)
+                state = [tuple(frame[k] for k in MATCH) for frame in frames]
+                if state != matched.setdefault(name, state):
+                    raise ValueError(f"Camera or gameplay mismatch in {path}")
+                playing = [row for row in frames if int(row["page"]) == pages.index("PLAY")]
+                report.append(summary(key, name, playing))
+                samples.extend(playing)
+            report.append(summary(key, "all", samples))
+            print(report[-1], flush=True)
+            totals[version].extend(samples)
+    for version, rows in totals.items():
+        report.append(summary(version, "all", rows))
+        print(report[-1])
+    (out/"report.txt").write_text("\n".join(report)+"\n")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("reference", type=Path, help="Source directory of the previous built version")
+    compare(cli.parse_args().reference.resolve())

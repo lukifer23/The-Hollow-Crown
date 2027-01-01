@@ -12,6 +12,10 @@
   against glare and watch for shimmer on the far streams. Check the
   [moving wing shadow](PERFORMANCE.md#a-wing-over-the-mills)
   across range transitions, cold resumes and changes of cap.
+  Check the [new mills](gallery/README.md#blankets-and-bread) and
+  delivered flag when turning by hand. The front roof can hide the
+  bottom of the bell. Recheck [approach spikes](PERFORMANCE.md#blankets-and-bread)
+  without an encoder and on hardware.
   Check the smaller envelope and height strip in sunlight and time the
   [five approaches](VALIDATION.md#the-couriers-return) with a finger
   on the stick. Mac HUD comparisons omit UIKit's moving stick and human thumbs.

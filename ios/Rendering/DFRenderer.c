@@ -1229,6 +1229,34 @@ static void backdrop(const Game *g, int a, bool fitting) {
     DepthFunc(GL_LESS);
     behind = false;
 }
+
+// Match aim() on displays with an asymmetric safe area and when the
+// camera leaves headroom above a battle. In clip space a shift adds
+// depth to one side plane and subtracts it from the opposite plane.
+// Keep the padding in openLens and the world-space occluders intact.
+static Frustum framedLens(bool landscape) {
+    float scale=lensScale*framing.scale;
+    Frustum f=landscape ? landscapeLens(yaw,pitch,scale,eye) : openLens(yaw,pitch,scale,eye);
+    float dx=(lensShift*framing.scale+framing.x)/WORLD_WIDE;
+    float dy=framing.y;
+    if (!dx && !dy) return f;
+    V depth=f.side[0].normal;
+    float origin=depth.x*eye.x+depth.y*eye.y+depth.z*eye.z;
+    const float shifts[]={dx,-dx,dy,-dy};
+    for (int i=0;i<4;++i) {
+        Halfspace *p=f.side+i+2;
+        p->normal.x+=shifts[i]*depth.x;
+        p->normal.y+=shifts[i]*depth.y;
+        p->normal.z+=shifts[i]*depth.z;
+        p->offset-=shifts[i]*origin;
+    }
+    return f;
+}
+
+Frustum dfOpenLens(void) {
+    return framedLens(false);
+}
+
 // The side of the camera that a boot is on can change while a villager
 // waves or the player turns. Use bounds of the actual posed triangles,
 // preserving their order and leaving the transparent pass intact. Adjacent
@@ -1236,7 +1264,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
 // about houses, terrain or whether the rows have finished loading.
 static void crowd(int opaque) {
     enum { BLOCK = 64 * 3 };
-    Frustum lens = openLens(yaw, pitch, lensScale, eye);
+    Frustum lens = dfOpenLens();
     int start = 0;
     for (int i = 0; i < opaque; i += BLOCK) {
         int n = opaque - i < BLOCK ? opaque - i : BLOCK;
@@ -1250,7 +1278,7 @@ static void crowd(int opaque) {
 }
 
 static Frustum fieldLens(void) {
-    Frustum f = landscapeLens(yaw, pitch, lensScale, eye);
+    Frustum f = framedLens(true);
     // A cold Continue can still be missing a building's row. Never
     // cull behind a wall before its silhouette is ready.
     if (stats.waitingRows)
@@ -1259,7 +1287,7 @@ static Frustum fieldLens(void) {
     return f;
 }
 Frustum townLens(void) {
-    return lensShift ? openLens(yaw, pitch, lensScale, eye) : fieldLens();
+    return lensShift ? dfOpenLens() : fieldLens();
 }
 static void finishTouches(void) {
     touchFinishActions();
@@ -1619,7 +1647,7 @@ bool frame(Game *g) {
     Frustum frustum;
     if (scenery) beginCutaway(g);
     if (a == FIELD && scenery) frustum = townLens();
-    else frustum = openLens(yaw, pitch, lensScale, eye);
+    else frustum = dfOpenLens();
     drawStills(scenery && !lensShift ? &frustum : NULL);
     nearLight = false;
     Uint64 skyDone = SDL_GetPerformanceCounter();

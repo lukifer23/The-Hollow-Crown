@@ -49,6 +49,7 @@ static void feather(SkyPoint p, float time) {
 #endif
 }
 
+#ifndef DF_IOS_PORT
 static void turnMill(float x, float y, float z, float a) {
     V hub = {x, y, z};
     for (int i = 0; i < 4; i++) {
@@ -94,6 +95,8 @@ static void pennant(SkyPoint p, float t, float base, int post) {
     }
 }
 
+#endif
+
 static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
     SkyPoint p = a->sky;
     float y = p.y - 8.539f;
@@ -121,7 +124,8 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
     }
 #ifdef DF_IOS_PORT
     appleMaterial(glow,DFKiteLight);
-#endif
+    glow=nv;
+#else
     if (i < POST_BAG) {
         taper(p.x, y - 3.11f, p.z, .541f, .451f, 3.251f, 7, 0x53405c);
         taper(p.x, y, p.z, 1.292f, .818f, .387f, 8, 0xf8883f);
@@ -130,8 +134,6 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
         if (lit)
             pennant(p, t, y, i);
     }
-#ifdef DF_IOS_PORT
-    glow=nv;
 #endif
     if (!lit || highlight) {
         float w = highlight ? .336f : .152f;
@@ -231,9 +233,13 @@ void skyScene(const Game *g) {
         bool lit = i == WIND_DOOR || (i == SKY_HEARTH ? p->firstFire : (p->sent & (1 << i)));
         skyBell(perches + i, t, i, lit, storyGuide(g) && f->goal == i);
     }
+#ifdef DF_IOS_PORT
+    dfMovingLandings(g,t);
+#else
     SkyPoint mills = perches[TWIN_MILLS].sky;
     for (int s = -1; s <= 1; s += 2)
         turnMill(mills.x + s * 4.56f, mills.y - 7.858f, mills.z - s * .57f - 1.898f, t * 1.71f + s);
+#endif
 #ifdef DF_IOS_PORT
     int glow=nv;
 #endif

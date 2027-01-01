@@ -345,10 +345,18 @@ void dfMotionStep(Game *g, Cmd c) {
         dfFinishResidentPoses(g);
     }
     int boost=area==KITE_SEA ? g->flight.burst : 0;
+    int petals=g->flight.petals;
+    unsigned sent=g->p.sent;
     step(g,c);
     // Advance the flight pose on simulation ticks, including ticks
     // without a draw. Clear on dismount and preserve across a pause.
     if (area==KITE_SEA || g->p.area==KITE_SEA) {
+        // A pickup and the hearth reuse the petal timer. Only a newly
+        // delivered letter may rock a bell, never a repeated reading.
+        if (area!=KITE_SEA || g->p.area!=KITE_SEA || !g->flight.petals)
+            appleDisplay.air.newLetter=0;
+        else if (g->flight.petals>petals || sent!=g->p.sent)
+            appleDisplay.air.newLetter=g->p.sent & ~sent;
         if (g->p.area!=KITE_SEA || !boost || !g->flight.burst)
             appleDisplay.air.carriedThrust=0;
         else if (g->flight.burst>boost)

@@ -1347,3 +1347,25 @@ left, after at right. Both sides show the same 508 × 420 crop at
 at 30. No page turns, invented frames or music. The light gives the
 turn some depth. The mills, eggs and orchard still look too alike
 within each group. See [cost and limits](../PERFORMANCE.md#a-wing-over-the-mills).
+
+## Blankets and bread
+
+Tess asks her brother to keep one mill working and to make blankets
+from the other one's sails. The older pair kept both turning. In the
+new approach the nearer mill still grinds flour. Look for one strip
+of scarlet left on the other frame. The post has a hanging bell and
+a flag that leaves the bare frame visible.
+
+[Watch the approach](tess.mp4). The left side is `619942b2`, the
+right side the new mills. Each uses the same 544 × 432 crop at 220,92
+of the Mac High picture. Ticks 7233 to 7394 at 60 Hz shown at half
+speed. Check the cloth under the spar and the gap to the paving.
+
+| High, 1152 × 792 down to 864 × 594 | Before | After |
+| --- | --- | --- |
+| Arrival, 7394 | ![Windmills turned almost edge on](blankets-sails-before.jpg) | ![One set of red sails and one old wooden frame](blankets-sails-after.jpg) |
+| Leaving a reply, 7808 | ![Flag against the roof](blankets-flag-before.jpg) | ![Flag to the right of the bell](blankets-flag-after.jpg) |
+
+The roof can still cover the bottom of the bell at this angle.
+[Dimensions and edge checks](../VALIDATION.md#blankets-and-bread) and
+[the timing comparison](../PERFORMANCE.md#blankets-and-bread).
