@@ -39,7 +39,28 @@ def clearance(r, k):
     return float(r[k+"_y"]) - float(r[k+"_y0"])
 
 
-def mechanics(frames, pairs, hz):
+def stationary_guard(frames, pairs, hz):
+    # The shield foot starts 214 mm ahead of its resting mark.
+    # It must never snap back as soon as stick ownership changes.
+    for a, b, held, x in ((3122, 3132, True, -.011), (3176, 3182, True, .741),
+                          (3226, 3232, True, -.011), (3248, 3259, False, -.011)):
+        indices = [i for i, f in enumerate(frames) if a <= int(f["tick"]) <= b]
+        if not indices:
+            raise ValueError(f"Missing stop at {a}")
+        for i in indices:
+            left, right = pairs[i]
+            separation = float(left["ankle_z"]) - float(right["ankle_z"])
+            if (float(frames[i]["guard"]) != int(held) or abs(float(frames[i]["x"])-x) > .01
+                    or not all(map(loaded, pairs[i])) or abs(separation-(.312 if held else .098)) > .01):
+                raise ValueError(f"Incomplete guard or recovery at {hz} Hz sample {i}")
+    for i, (frame, pair) in enumerate(zip(frames, pairs)):
+        if 3116 <= int(frame["tick"]) <= 3232 and float(frame["guard"]) != 1:
+            raise ValueError(f"Lost guard at {hz} Hz sample {i}")
+        if min(float(r["lift"]) for r in pair) > .005:
+            raise ValueError(f"Lost both feet in a guarded shuffle at {hz} Hz sample {i}")
+
+
+def mechanics(frames, pairs, hz, bank=False):
     # Watch the assembled model. A plausible animation clock can still
     # leave a boot behind, bend a joint backwards or skate down the road.
     limits = {30: (41, 26), 60: (28, 16), 120: (17, 9)}
@@ -81,6 +102,17 @@ def mechanics(frames, pairs, hz):
                     slides.append(drift)
             knees.append(knee)
             elbows.append(elbow)
+    if bank:
+        stationary_guard(frames, pairs, hz)
+    else:
+        check_paces(pairs)
+    if not slides:
+        raise ValueError("No support observed")
+    print(f"{hz} Hz, {len(slides)} successive loaded contacts, peak drift {max(slides)*1000:.3f} mm, "
+          f"knee {min(knees):.1f} to {max(knees):.1f}, elbow {min(elbows):.1f} to {max(elbows):.1f} degrees")
+
+
+def check_paces(pairs):
     for name, start, end in PACES:
         span = [pair for pair in pairs if start <= int(pair[0]["tick"]) <= end]
         contacts = [sum(map(loaded, pair)) for pair in span]
@@ -91,19 +123,18 @@ def mechanics(frames, pairs, hz):
             raise ValueError(f"Missing weight transfer in {name}")
         if name in ("run", "sprint") and (min(contacts) != 0 or max(contacts) != 1):
             raise ValueError(f"Missing flight or single support in {name}")
-    if not slides or not any(all(float(r["airborne"]) for r in p) for p in pairs):
-        raise ValueError("No support or jump observed")
-    print(f"{hz} Hz, {len(slides)} successive loaded contacts, peak drift {max(slides)*1000:.3f} mm, "
-          f"knee {min(knees):.1f} to {max(knees):.1f}, elbow {min(elbows):.1f} to {max(elbows):.1f} degrees")
+    if not any(all(float(r["airborne"]) for r in p) for p in pairs):
+        raise ValueError("No jump observed")
 
 
-def read(directory, hz, check_joints=False):
+def read(directory, hz, check_joints=False, bank=False):
     with (directory / "frames.csv").open() as f:
         frames = list(csv.DictReader(f))
     with (directory / "walk.csv").open() as f:
         rows = list(csv.DictReader(f))
-    if (len(rows) != 2 * len(frames) or len(frames) * 60 != 832 * hz or
-            int(frames[0]["tick"]) != 2276):
+    first, length = (3104, 156) if bank else (2276, 832)
+    if (len(rows) != 2 * len(frames) or len(frames) * 60 != length * hz or
+            int(frames[0]["tick"]) != first):
         raise ValueError(f"Incomplete bell road in {directory}")
     # No manual look gesture on this road. Passing the market post
     # once snapped the shoulder down by nine degrees in a single frame.
@@ -121,7 +152,7 @@ def read(directory, hz, check_joints=False):
             pair.append(raw)
         pairs.append(pair)
     if check_joints:
-        mechanics(frames, pairs, hz)
+        mechanics(frames, pairs, hz, bank)
     eye = tuple(frames[0]["eye_"+axis] for axis in "xyz")
     return pairs, eye
 
@@ -136,17 +167,17 @@ def match(a, b, label):
                 raise ValueError(f"{label}, sample {i}, tick {x['tick']} leg {x['leg']} differs in {fields}")
 
 
-def check(paths):
+def check(paths, bank=False):
     reference = {}
     eyes = set()
-    for i, view in enumerate(VIEWS):
+    for i, view in enumerate(("front",) if bank else VIEWS):
         slow, play, fast = paths[3*i:3*i+3]
         print(view)
         if not compare(play, fast, hz30=slow, continuous=True):
             raise ValueError(f"State or pixels changed with refresh rate in the {view} view")
         traces = {}
         for hz, path in zip(RATES, (slow, play, fast)):
-            traces[hz], eye = read(path, hz, check_joints=view == "normal")
+            traces[hz], eye = read(path, hz, check_joints=i == 0, bank=bank)
             if hz == 60:
                 if eye in eyes:
                     raise ValueError(f"Repeated camera at {view}")
@@ -157,10 +188,14 @@ def check(paths):
             reference = traces
         match(traces[30], traces[60][::2], f"{view} 30 / 60 Hz")
         match(traces[60], traces[120][1::2], f"{view} 60 / 120 Hz")
-    print("PASS both arms, legs and boot contacts independent of camera and display cadence")
+    print("PASS shield foot and guard through both stops at all three rates" if bank else
+          "PASS both arms, legs and boot contacts independent of camera and display cadence")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1 + len(RATES) * len(VIEWS):
-        sys.exit("Usage: stride_motion.py {normal,right,front,rear}-{30,60,120}Hz")
-    check(list(map(Path, sys.argv[1:])))
+    if sys.argv[1:2] == ["--bank"] and len(sys.argv) == 2 + len(RATES):
+        check(list(map(Path, sys.argv[2:])), bank=True)
+    elif len(sys.argv) == 1 + len(RATES) * len(VIEWS):
+        check(list(map(Path, sys.argv[1:])))
+    else:
+        sys.exit("Usage: stride_motion.py {normal,right,front,rear}-{30,60,120}Hz or --bank front-{30,60,120}Hz")

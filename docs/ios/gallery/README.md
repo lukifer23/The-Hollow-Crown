@@ -984,3 +984,17 @@ The cape still holds a hard fold when she stops. The ponytail swings
 as one section, the shield hides part of the guard, and the point of
 the blade can leave the side crop. Check the [joint measurements](../VALIDATION.md#weight-on-the-road)
 alongside normal play and repeat the turn on the device.
+
+## Shield on the bridge
+
+[Watch both changes of direction](bridge-guard.mp4). The traveler
+stands still with the shield raised, steps right, waits, then steps
+back. Watch the boot under the shield just as the step starts.
+On the left it snaps in before moving out again. On the right it
+holds its place until the other knee can take the weight.
+The wide disk still conceals most of the left elbow from here.
+
+Same `stride` ticks 3104–3259, front camera, kit and light in both
+runs. Mac Metal High at 1080 × 742. Crop 796 × 718 from each image,
+scaled equally. All 156 pairs play at one-third speed, 20 frames/s,
+silent. [Guard checks](../VALIDATION.md#shield-on-the-bridge).

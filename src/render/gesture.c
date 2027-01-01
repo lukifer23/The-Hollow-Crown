@@ -87,7 +87,10 @@ static void liftShield(Joint *j,const Pose *p,float high,float low,float out,flo
     V from=localVector(chest,addV(transform(&lower,(V){-.285f,.677f,.094f}),scaleV(origin,-1)));
     V to=localVector(chest,addV(transform(j+WAIST,p->arms.left),scaleV(origin,-1)));
     V bone=localVector(chest,addV(transform(&upper,elbow),scaleV(origin,-1)));
+    // Ease the middle of a five-tick raise. The arm changes reach
+    // fastest there as the shield comes level with the shoulder.
     float t=p->brace;
+    t+=.61f*t*(1-t)*(.5f-t);
     float span=sqrtf(along(from,from))*(1-t)+sqrtf(along(to,to))*t;
     V line=addV(scaleV(from,1-t),scaleV(to,t));
     V goal=addV(shoulder,scaleV(line,span/sqrtf(fmaxf(.00001f,along(line,line)))));

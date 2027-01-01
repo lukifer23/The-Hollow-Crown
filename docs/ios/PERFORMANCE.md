@@ -1112,3 +1112,12 @@ One pass per camera. The right view p95 rose by 0.345 ms.
 GPU samples include other scene work and cannot isolate the CPU cost
 of the gait. Repeat on the Duo before drawing conclusions about energy
 or frame pacing.
+
+## Shield on the bridge
+
+January 1 UTC. Fixed front camera, 1080 × 742 High, Mac Metal with
+validation. All 156 [comparison frames](gallery/README.md#shield-on-the-bridge)
+matched position, tick and camera. GPU median and p95 were 1.143 and
+2.350 ms before, 1.135 and 2.423 ms after, peak 79,487 triangles and
+114,608 KiB reported Metal allocations on each run. Short single passes.
+The largest improvement was the [ankle path](VALIDATION.md#shield-on-the-bridge).

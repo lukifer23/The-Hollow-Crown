@@ -17,6 +17,7 @@ typedef struct {
 #ifdef DF_IOS_PORT
     Guest guest;
     int observed, habit;
+    bool firstHand;
     float home, reach;
 #endif
 #if defined(__APPLE__)
@@ -430,6 +431,13 @@ void softenHands(Joint *j, const Pose *p) {
 #endif
     float ticks = timed ? -1 : (m->seen-m->handed)+m->handsBack-appleDisplay.poseBack;
     m->handsBack = appleDisplay.poseBack;
+#ifdef DF_IOS_PORT
+    // A guest entering the frustum may already be mid-gesture.
+    // Estimate the initial speed from two samples before judging
+    // acceleration. A true discontinuity still needs the filter.
+    bool initial=m->firstHand;
+    if (ticks!=0) m->firstHand=!timed && (ticks<0 || ticks>FORGET);
+#endif
 #else
     int ticks = timedPose(m, p) ? -1 : m->seen - m->handed;
 #endif
@@ -441,7 +449,11 @@ void softenHands(Joint *j, const Pose *p) {
             m->over[k] = m->pace[k] = (V){0};
         else if (ticks) {
             V step = addV(at, scaleV(m->hand[k], -1)), odd = addV(step, scaleV(m->pace[k], -ticks));
-            if (hypotf(hypotf(odd.x, odd.y), odd.z) > .045f * ticks) {
+            float change=.045f;
+#ifdef DF_IOS_PORT
+            if (initial) change=.085f;
+#endif
+            if (hypotf(hypotf(odd.x, odd.y), odd.z) > change * ticks) {
                 m->over[k] = addV(m->over[k], scaleV(odd, -1));
 #if defined(__APPLE__)
                 m->pace[k] = (V){0};

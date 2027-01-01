@@ -219,6 +219,8 @@ bridge road with Sunsteel equipped. The iOS input code consumes stick
 positions and held actions through `dfInputBuild` during pilot recording.
 It checks five speeds from 0.52 through 7.30 m/s, sprint release, both
 guarded sidesteps, backing away, two about-turns and a running jump.
+At `onTheBank` raise the shield before leaving rest, stop and go in
+each direction, then lower it. This adds two markers and 154 ticks.
 Neither path sets the traveler's state directly. Both the pilot and the
 Metal replay verify the hunt. Keep the route out of the original 181.
 This tests game input after touch mapping. Device finger placement and
@@ -228,6 +230,8 @@ Run `MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --stride` for all
 four angles at 30, 60 and 120 Hz. Keep each complete replay and its
 original marker verification. Reuse the twelve output folders in the
 same order with `tools/ios/stride_motion.py` to check existing traces.
+The final three front views cover [the shield on the bridge](VALIDATION.md#shield-on-the-bridge).
+Pass those folders in rate order to `tools/ios/stride_motion.py --bank`.
 It also checks the traveler's bone lengths, knee and elbow changes,
 sole drift, support overlap, sprint flight, jump, and sword carry
 against the [bell road measurements](VALIDATION.md#weight-on-the-road).

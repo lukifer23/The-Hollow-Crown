@@ -1222,3 +1222,11 @@ Guard raises the shield hand along an arc relative to the shoulder.
 The sword hand and trailing edge respond to effort and the turn of
 the hips. Keep [contact measurements](VALIDATION.md#weight-on-the-road)
 alongside the film. The world marks do not change saves or collisions.
+
+A raised shield now has a stationary goal for the forward foot.
+Retain that mark when starting, changing direction and stopping.
+`placement` adds only the strike contribution during a counter so
+that the foot cannot advance twice. The raised arm eases through
+the middle of its reach. Idle hands entering the view also need a
+first velocity sample before interpreting a change as acceleration.
+See [Hollis on the bridge route](VALIDATION.md#shield-on-the-bridge).

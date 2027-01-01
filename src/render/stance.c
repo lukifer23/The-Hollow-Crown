@@ -129,6 +129,15 @@ static Foot placement(const Pose *p, int sign) {
         // knee switches stance in one frame.
         float defend=p->guard ? p->plant : fminf(p->guardTransfer,p->plant);
         float attack=p->plant-defend;
+        float weightOnFeet=p->plant;
+#ifdef DF_IOS_PORT
+        // dfStrideAdvance already carries the forward shield boot
+        // through a release. Only add the incoming strike here.
+        if (p->walk) {
+            defend=0;
+            weightOnFeet=attack;
+        }
+#endif
         float lead=sign<0 ? defend : 0;
         float stride=lead*.214f;
         if (sign==(p->weapon==BOW ? -1 : 1)) {
@@ -140,7 +149,7 @@ static Foot placement(const Pose *p, int sign) {
         z+=stride*(1-strength);
         height+=.121f*sinf(PI*lead)*(1-strength);
         facing+=sign*.173f*weight;
-        float push=(p->plant-lead)*(1-strength)*clamp(p->arms.lean*1.8f,0,1);
+        float push=(weightOnFeet-lead)*(1-strength)*clamp(p->arms.lean*1.8f,0,1);
         heel+=.418f*push;
         z+=.043f*push;
 #else

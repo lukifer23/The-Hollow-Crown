@@ -1224,9 +1224,6 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
-#ifdef DF_IOS_PORT
-    if (p.walk && p.guard && !p.attacking) p.plant*=gait.still;
-#endif
     skeleton(&r, &look, feet, angle, p);
     if (!draw)
         return;

@@ -86,6 +86,13 @@ if [[ ${1:-} == --stride ]]; then
         done
     done
     python3 ./tools/ios/stride_motion.py "${captures[@]}"
+    export REVIEW_DIR="$suite/bridge" REVIEW_WALK_VIEW=front
+    captures=()
+    for hz in 30 60 120; do
+        ./tools/ios/motion.sh stride onTheBank 6 150 "$hz"
+        captures+=("$REVIEW_DIR/stride-onTheBank-${hz}Hz."*)
+    done
+    python3 ./tools/ios/stride_motion.py --bank "${captures[@]}"
     exit
 fi
 if [[ ${1:-} == --wolves ]]; then

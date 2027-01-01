@@ -6,7 +6,7 @@
 typedef struct {
     GroundStep shoe[2];
     float x,z,yaw,height,floor;
-    int area,slot,tick,air,lead,movingTicks,restTicks;
+    int area,slot,tick,air,lead,movingTicks;
     float flight,bank,effort,turn,trail;
     bool known,support[2],released[2],moving;
 } Walker;
@@ -128,6 +128,11 @@ static GroundStep followStep(GroundStep last,GroundStep mark,GroundStep goal,flo
     // Share one allowance between them on an abrupt change of pace.
     float fold=goal.lift-last.lift+.21f*(goal.heel-last.heel);
     float limitY=.023f+.011f*speed;
+    // Gathering the wide foot into a backstep already folds the
+    // knee. Spend less of that bend on raising the heel as well.
+    float wide=sign*last.x-.12f;
+    if (wide>.21f && fold>0)
+        limitY=fmaxf(.014f,limitY-fmaxf(0,sign*(last.x-goal.x))*ease((wide-.21f)/.19f)*.68f);
     if (fabsf(fold)>limitY) {
         float t=limitY/fabsf(fold);
         goal.lift=mix(last.lift,goal.lift,t);
@@ -161,7 +166,6 @@ float dfStrideAdvance(const Game *g) {
         now.yaw=g->face-clamp(delta-step,-1.08f,1.08f);
     }
     now.movingTicks=g->moving ? (linked && prior.movingTicks<10 ? prior.movingTicks+1 : 10) : 0;
-    now.restTicks=!g->moving ? (linked && prior.restTicks<16 ? prior.restTicks+1 : 16) : 0;
     float floor=surface(now.area,now.x,now.z);
     now.floor=linked && fabsf(floor-prior.floor)<.18f ? mix(prior.floor,floor,.37f) : floor;
     float strength=clamp(g->stride*2.76f,0,1);
@@ -196,6 +200,14 @@ float dfStrideAdvance(const Game *g) {
         int sign=k ? 1 : -1;
         bool ground;
         GroundStep step=stepAt(g,sign,strength,run,g->walk,&ground);
+        // Step into guard with the same boot that will bear weight
+        // when the stick moves again. A change of grip or movement
+        // cannot instantly remove a pose offset from a planted sole.
+        if (!g->moving && !now.air) {
+            step=sign<0 && g->shield ? (GroundStep){-.265f,.263f,0,0,-.311f} :
+                                      (GroundStep){sign*.163f,-sign*.049f,0,0,sign*.138f};
+            ground=true;
+        }
         bool due=ground;
         GroundStep last=linked ? localStep(prior.shoe[k],prior.x,prior.z,prior.yaw) : step;
         if (now.air) {
@@ -206,7 +218,6 @@ float dfStrideAdvance(const Game *g) {
             if (!g->moving) {
                 // Set one boot down before lifting the other into a
                 // resting stance. A release never moves the game root.
-                step=(GroundStep){sign*.163f,-sign*.049f,0,0,sign*.138f};
                 bool bearing=prior.support[k] || last.lift<prior.shoe[1-k].lift ||
                              (k==0 && last.lift==prior.shoe[1-k].lift);
                 if (bearing && !prior.support[1-k]) {
@@ -285,7 +296,6 @@ bool dfStrideSample(const Game *g,float yaw,DFWalkPose *out) {
     out->turn=mix(now.turn,prior.turn,t);
     out->trail=mix(now.trail,prior.trail,t);
     out->flight=mix(now.flight,prior.flight,t);
-    out->still=ease((mix(now.restTicks,prior.restTicks,t)-6)/8.f);
     out->floor=mix(now.floor,prior.floor,t);
     out->height=mix(now.height,prior.height,t);
     for (int k=0;k<2;k++) {

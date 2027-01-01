@@ -17,7 +17,8 @@
 * The [bell road baseline](VALIDATION.md#bell-road-baseline) found
   stiff knees at speed, a sharp pose change at takeoff and a toe
   passing into the bridge. The [new stride](VALIDATION.md#weight-on-the-road)
-  clears the recorded crossing. Check stationary guard, other inclines,
+  clears the recorded crossing and [both starts in guard](VALIDATION.md#shield-on-the-bridge).
+  Check counters from a moving guard, other inclines,
   rapid aim changes and attacks from a pivot. The sword now follows
   the turn. The cape still looks stiff and the ponytail moves in a clump.
 * The owner saw guards gliding and a stiff River Warden. Review actual

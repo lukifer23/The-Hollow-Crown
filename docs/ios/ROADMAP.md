@@ -37,7 +37,9 @@ offline, without accounts, ads, payments or tracking.
    the open display and check real thumb coverage on the cover.
    Extend the motion review by body type, including the stone hound and Bolt.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
-   weight transfer and landings. Extend them to guard at rest, slopes and stairs.
+   weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
+   as the route extends to slopes and stairs. Review the path from a
+   hanging hand to a wave or a shielded brow in town.
    Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
    and check shoulder clearance near low ceilings and other stalls.
    Include how the traveler holds a sword, how clothing and hair follow

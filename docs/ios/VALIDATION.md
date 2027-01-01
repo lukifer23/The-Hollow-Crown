@@ -817,3 +817,32 @@ the counter and Number Nine in both cameras. The full Mac Metal
 host check passed, including both grips and the 13,776.91-second
 mixer sweep. Real thumb use, other
 terrain and wardrobes, and the physical displays are separate checks.
+
+## Shield on the bridge
+
+January 1 UTC, [matched comparison](gallery/README.md#shield-on-the-bridge)
+and [pilot](BUILD.md#from-bell-to-bridge). With the renderer at
+`73447eb5` the first sideways step from a stationary block erased the
+pose of the shield foot. At 120 Hz the ankle jumped 210.7 mm at
+tick 3133 and 210.9 mm at 3183. The forward boot now stays on its
+mark on both first half-steps. The largest ankle movement across
+the whole sequence is 50.5 mm, during the swing of the other foot.
+Peak knee change fell from 36.3° to 11.5° per frame. A wider support
+stance pushed the change at the start of a backstep past the 41°
+30 Hz limit, so it was dropped.
+
+The 30 Hz trial also changed geometry behind the player on eight
+frames despite matching raw pixels. Hollis entered the view looking
+into the distance at pose 944 on one run and 945 on the other.
+The gesture was halfway up. Treating an unknown hand velocity as
+zero made a regular movement look like an impulse to the filter.
+The first observed motion now establishes velocity, with a limit
+on large jumps. Same 864 × 594 High bridge recording, Mac Metal
+validation. All 156 common 60/120 Hz ticks and 78 common 30/60 Hz
+ticks then matched in state, camera, geometry and pixels. The 101,
+212 and 426 loaded pairs at 30, 60 and 120 Hz stayed within 0.022 mm.
+The four-angle bell road passed again, with peak 120 Hz drift down
+from 0.876 to 0.020 mm. All 15 runs completed 3,264 ticks, the earned
+hunt and 13 markers. All 42 weapon captures passed again with the
+shield foot change, including the counter. Recheck with a real thumb,
+an enemy and a slope.

@@ -6,7 +6,7 @@
 typedef struct DFWalkPose {
     GroundStep shoe[2]; // local flat sole centers, clearance, heel and yaw
     float height, floor; // supported pelvis height and filtered terrain
-    float flight,still,bank,effort,turn,trail;
+    float flight,bank,effort,turn,trail;
     int area;
 } DFWalkPose;
 

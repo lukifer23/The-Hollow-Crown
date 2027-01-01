@@ -63,7 +63,23 @@ int main(int argc,char **argv) {
     mark("onTheBank");
     if (!verifyRun(&g,"wolfpack") || g.y || g.page!=PLAY) return 4;
     if (fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 5;
+    // Hold before moving and again at each stop. Releasing both
+    // touches at once on the bell road never exercises this transfer.
+    moveStick(0,0,L,22);
+    assert(g.shield && !g.moving && g.fight.brace==BRACE_TICKS);
+    moveStick(.76f,0,L,26);
+    assert(g.shield && g.moving && g.p.x>.5f);
+    mark("holdTheLine");
+    moveStick(0,0,L,24);
+    assert(g.shield && !g.moving && g.fight.brace==BRACE_TICKS);
+    moveStick(-.76f,0,L,26);
+    assert(g.shield && g.moving && fabsf(g.p.x)<.1f);
+    moveStick(0,0,L,24);
+    assert(g.shield && !g.moving && g.fight.brace==BRACE_TICKS);
+    mark("lowerTheShield");
+    rest(32);
+    if (!verifyRun(&g,"wolfpack") || fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 6;
     stopRecording();
-    puts("PASS stick walk, run, sprint, two sidesteps, backpedal, reversal and jump");
+    puts("PASS stick walk, run, sprint, two sidesteps, backpedal, reversal, jump and guard at rest");
     return 0;
 }
