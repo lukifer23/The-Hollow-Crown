@@ -36,7 +36,7 @@ case "$route" in
         build/adventure "$scratch/pilot" start route
         build/adventure "$scratch/pilot" finish route
         ;;
-    companions)
+    companions|hands)
         build/adventure "$scratch/pilot" homestead route
         ;;
     stride)
@@ -46,7 +46,7 @@ case "$route" in
     lowcrypt|wardens)
         build/adventure "$scratch/pilot" "$route" route
         ;;
-    *) echo "Use MEASURE_ROUTE=vault, companions, lowcrypt, wardens or stride" >&2; exit 2 ;;
+    *) echo "Use MEASURE_ROUTE=vault, companions, hands, lowcrypt, wardens or stride" >&2; exit 2 ;;
 esac
 build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
 mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"

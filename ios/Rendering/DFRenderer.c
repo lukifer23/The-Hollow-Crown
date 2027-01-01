@@ -1328,6 +1328,9 @@ static float battleRoom(const Game *g) {
 bool timeScenes;
 SceneCosts costs;
 bool frame(Game *g) {
+#if defined(DF_MEASURE_JOURNEY)
+    stats.visorTris=0;
+#endif
     touchReset();
     dfWorldBegin(g);
     if (g->page!=BAND_PAGE) appleDisplay.tuneAt=appleDisplay.studying=0;
@@ -1718,6 +1721,9 @@ bool frame(Game *g) {
         aim(worldP, (V){0}, 0, 1, 0, 1, 0, 1, 1.007f, .56f, NULL);
         batch(0, firstPersonVertices);
         stats.movingTris += firstPersonVertices / 3;
+#if defined(DF_MEASURE_JOURNEY)
+        stats.visorTris=firstPersonVertices/3;
+#endif
         Disable(GL_DEPTH_TEST);
     }
     bool waypoint = g->page==MAP && g->p.area==FIELD && !g->far.look &&

@@ -554,6 +554,22 @@ The `wolves` column is a bit set of submitted models. Bits 0–4 identify
 Dumpling and her pups, bit 5 is Kevin on the road, and bits 6–17
 follow the order of the two ash wolves in each den.
 
+Use `MEASURE_ROUTE=hands` for an earned homestead trip with Reed and
+Cinder, a camera change through Settings and practice with three weapons.
+Allow about seven minutes. Run `journey_report.py "$CAPTURE" --hands`.
+The reference checks camera choice every tick. A separate count records
+the actual foreground triangles, including the shield, weapon and arms.
+The exercise includes moving guard, sunsteel cuts, quick arrows, a full
+draw, staff fire, walking and the return to the field camera. The host
+records commands from the input adapter. It cannot measure human aim.
+
+For recordings longer than 18,000 ticks, the report separates successive
+five-minute spans of simulation. It groups presentations by requested
+rate and drawable size, dropping pairs across page and room changes.
+A long interval within one visit still counts. Each line includes
+the number above 1.5 display periods. Use the separate device samples
+for elapsed time, power and temperature.
+
 Use `MEASURE_ROUTE=stride` for the 3,264-tick wolf contract, five
 paces, guard, turn, jump and bridge crossing. The `--stride` report
 checks the finished job, paces, weapon, both stops and resumption.

@@ -135,8 +135,19 @@ and physical display changes open.
 
 ## Play today
 
-The Duo has the ordinary signed South Gate Release, executable SHA-256
-prefix `4c4a82988199a33e`, installed January 1 UTC at 14:29. All
+The [earned weapon lesson](VALIDATION.md#an-earned-lesson) passed
+on the cover. Investigate the [audio interruption](PERFORMANCE.md#a-pause-in-the-queue)
+on its first leg. Preserve the three starts and the 1.867 s pause
+in enqueues when comparing future recordings.
+
+The hand build at `b70a73ed` passed the [second Low Crypt
+descent](PERFORMANCE.md#a-second-descent). Watch the memory change on
+the last return to the Choir. A local signed pair includes ordinary
+Release `37656eb9319d4ab4`. During tests, verify which app is on
+device. Keep the process and paused record checks in [Build](BUILD.md#real-time-campaign-measurement).
+
+The previous signed South Gate Release, executable SHA-256 prefix
+`4c4a82988199a33e`, was installed January 1 UTC at 14:29. All
 four traveler banks and settings matched after both in-place updates.
 The [cover walk](PERFORMANCE.md#bell-to-bridge-on-the-cover) passed
 all 3,264 ticks with audio enabled, 119.49 displayed/s on the road

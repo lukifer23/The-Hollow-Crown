@@ -2345,9 +2345,38 @@ High with Metal validation at 960 × 660 passed
 at 30, 60 and 120 Hz. Across 48 clips, 5,430 frames had no adjacent RGB
 repeats. All 2,330 common-tick comparisons across rates matched state,
 camera and raw pixels. The eight first-person 60 Hz comparisons against
-the old art had identical actor and projectile tables. Only triangle
+the old art had identical actor and projectile tables. All 645 raw
+third-person frames for the bell and pan still matched the prior
+captures at the three rates. Only triangle
 counts, GPU times and pixel differences changed among the common frame
 columns. [Paired views](gallery/README.md#the-grip-at-eye-level) and
 [scene costs](PERFORMANCE.md#the-grip-at-eye-level). Signed Release
 `37656eb9319d4ab4` passed resource, signature and notice checks. The
 compiler inventory had 681 shared-source warnings and none in iOS code.
+
+## Replaying with the new hands
+
+The Mac Metal host repeated the 181 journeys under validation at
+800 × 550 with the art and culling changes in `b70a73ed`. The strict
+reach audit passed 132,969 screens on 130 pages, 1,419,495 strings,
+1,030,786 targets and 427,087 action probes including 8,500 holds
+and releases. The ledger still has 1,511 command differences and ten
+fishing lifts. See the [physical return](PERFORMANCE.md#a-second-descent)
+for the separate timed run.
+
+## An earned lesson
+
+The `hands` measurement extends the recorded companion walk. It
+earns the kit, changes the view through Settings, uses the touch
+command builder to walk with a raised guard, cut, fire a quick
+arrow, hold to full draw, loose, cast and swap back, then restores
+the original view. The reporter verifies weapon, movement, attacks,
+visible foreground submissions and the final camera and 79 health.
+It rejects hand draws in third person or on other pages. This is
+scripted input. Thumb comfort, aim and occlusion need separate trials.
+
+The [cover run](PERFORMANCE.md#hands-on-the-cover) passed all 25,159
+ticks. Both this run and [the second descent](PERFORMANCE.md#a-second-descent)
+used isolated test progress. All player files matched their private
+pre-install copies after each run. Preserve the [audio warning](PERFORMANCE.md#a-pause-in-the-queue)
+even when all command checks pass.

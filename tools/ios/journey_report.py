@@ -18,7 +18,7 @@ def device_report(path, expected, check):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -162,6 +162,75 @@ def stride_groups(frames, expected, check):
     return [("Road", travel), ("Guard", guard), ("Turn", turn), ("Jump", jump), ("Bridge", bridge)]
 
 
+def play_windows(frames):
+    """Five minutes of simulation at a time, preserving the edges of each visit."""
+    stride = 60*60*5
+    if "journey_tick" not in frames[0] or frames[-1]["journey_tick"] <= stride:
+        return
+    # A presentation interval belongs wholly to one scene, requested
+    # refresh, surface, audio session and window. Exclude menu changes.
+    first = 0
+    start = 0
+    for i, frame in enumerate(frames):
+        if i+1 < len(frames) and frames[i+1]["journey_tick"] <= first+stride:
+            continue
+        window = frames[start:i+1]
+        by_view = {}
+        for (_, _, hz, w, h), intervals in play_intervals(window).items():
+            by_view.setdefault((hz, w, h), []).extend(intervals)
+        for (hz, w, h), values in by_view.items():
+            if not hz or sum(values) <= 0:
+                continue
+            samples = [f for f in window if f["page"] == PLAY and
+                       (f["hz"], f["width"], f["height"]) == (hz, w, h)]
+            waits = [f["delay"] for f in samples if f.get("shown_at", 0) > 0]
+            gpu = [f["gpu_ms"] for f in samples if f["gpu_ms"] > 0]
+            print(f"Play ticks {int(window[0]['journey_tick'])}..{int(frame['journey_tick'])} at {hz} Hz, {w}x{h}, "
+                  f"{len(values)} intervals, {1000*len(values)/sum(values):.2f} displayed/s, "
+                  f"{sum(ms > 1500/hz for ms in values)} over 1.5 periods, "
+                  f"p99 {percentile(values,.99):.3f} ms.")
+            costs = []
+            for label, data in (("delay", waits), ("GPU", gpu)):
+                if data:
+                    costs.append(f"p95 {label} {percentile(data,.95):.3f} ms")
+            print("  " + ", ".join(costs + [
+                f"peak RSS {max(f['rss_kib'] for f in samples)/1024:.1f} MiB",
+                f"peak Metal {max(f['metal_kib'] for f in samples)/1024:.1f} MiB."]))
+        start = i + 1
+        first += stride
+
+
+def hands_groups(frames, expected, check):
+    check(expected == 25159 and "visor_triangles" in frames[0] and
+          "first_person" in frames[0], "wrong practice recording")
+    check(all(f["page"] == PLAY and f["first_person"]
+              for f in frames if f["visor_triangles"]), "hand pass outside first person")
+    view = [f for f in frames if f["page"] == PLAY and f["first_person"] and
+            f["area"] == WORLD and 23457 <= f["journey_tick"] <= 25075]
+    check(view and all(f["visor_triangles"] > 0 for f in view), "missing foreground draw")
+    check(sum(f["ticks"] for f in view) >= 1600, "short first-person practice")
+    check(not frames[-1]["first_person"] and frames[-1]["weapon"] == 11 and
+          frames[-1]["health"] == 79, "field camera or equipment not restored")
+    groups = []
+    for name, tool, start, stop in (("Blade", 11, 23457, 24052),
+                                    ("Bow", 22, 24053, 24497),
+                                    ("Staff", 33, 24498, 24776),
+                                    ("Return", 11, 24777, 25075)):
+        part = [f for f in view if start <= f["journey_tick"] <= stop]
+        check(part and all(f["weapon"] == tool for f in part), f"{name} selection")
+        groups.append((name, part))
+    blade, bow, staff, home = (part for _, part in groups)
+    check(any(f["guard"] and f["moving"] for f in blade) and
+          any(f["attack"] and not f["guard"] for f in blade), "shield and sword")
+    check(any(f["quick_arrows"] for f in bow) and any(f["draw_percent"] >= 100 for f in bow)
+          and any(f["charged_arrows"] for f in bow), "quick and drawn arrows")
+    check(any(f["staff_shots"] and f["attack"] for f in staff), "staff cast")
+    check(any(f["moving"] for f in home), "return on foot")
+    print(f"PASS {len(view)} first-person frames. Moving guard, cuts, quick and full draw, "
+          f"staff bolts, camera return. Peak foreground {max(f['visor_triangles'] for f in view):.0f} triangles.")
+    return groups
+
+
 def report(directory, required_route=None, require_resize=False):
     def check(ok, detail):
         if not ok:
@@ -196,6 +265,7 @@ def report(directory, required_route=None, require_resize=False):
         print(f"Audio warning. {end['audio_long_gaps']:.0f} active refill gaps over the queue budget, "
               f"first seen at frame {first['frame']:.0f}, maximum {end['audio_gap_us']/1000:.3f} ms.")
     check(match_timings(frames), "frame IDs")
+    play_windows(frames)
     if route == "stride":
         groups = stride_groups(frames, expected, check)
         if require_resize:
@@ -204,6 +274,9 @@ def report(directory, required_route=None, require_resize=False):
         return
     if route == "lowcrypt":
         groups = crypt_groups(frames, check)
+    elif route == "hands":
+        groups = vault_groups(frames, expected, check, True)
+        groups.extend(hands_groups(frames, expected, check))
     elif route == "wardens":
         groups = wardens_groups(frames, expected, check)
     else:
@@ -271,6 +344,7 @@ if __name__ == "__main__":
             ("crypt", "lowcrypt", "the Low Crypt route"),
             ("companions", "companions", "the extended homestead route"),
             ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
+            ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):
         route.add_argument("--" + flag, action="store_const", const=name, dest="route",
                            help="require " + scope)

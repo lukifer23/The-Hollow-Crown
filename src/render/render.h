@@ -56,6 +56,9 @@ typedef struct {
     int roomSlots, roomBuilt, roomHit, roomDrop, roomBytes;
     float roomCpuMs, roomUploadMs;
     float inkMs;
+#if defined(DF_MEASURE_JOURNEY)
+    int visorTris;
+#endif
 } Stats;
 // One very large place may crowd out the others. Together they never grow.
 enum { ROOM_SLOTS = 4, ROOM_LIMIT = 704 * 1024, ROOM_POOL = 2048 * 1024, ROOM_PARTS = 16 };

@@ -1,5 +1,104 @@
 # Measuring the iOS renderer
 
+## Hands on the cover
+
+January 1 UTC, signed measurement executable `05b6f62c7a7424c4`
+(SHA-256 prefix), hand art from `b70a73ed`. This is the recorded
+[hands route](VALIDATION.md#an-earned-lesson), 678 × 466 pt, safe
+594 × 432, drawable 2034 × 1398. The first-person pass drew in all
+3,227 practice frames and peaked at 4,944 triangles. The two
+companions were together for 4,655 field ticks and 9,256 frames,
+up to 134,402 triangles.
+
+| Section | Presentation intervals | Displayed/s | p99 interval, ms | p95 GPU, ms |
+|---|---:|---:|---:|---:|
+| Vault | 1,680 | 118.40 | 12.501 | 6.660 |
+| Keeper | 741 | 119.67 | 8.334 | 6.657 |
+| Reed and Cinder | 9,240 | 119.31 | 8.334 | 6.526 |
+| Guard and cut | 1,187 | 119.74 | 8.334 | 5.653 |
+| Short and full draw | 886 | 119.59 | 8.334 | 5.587 |
+| Staff | 555 | 119.56 | 8.334 | 6.362 |
+| Walk back with blade | 594 | 119.39 | 8.334 | 6.228 |
+
+46,480 callbacks and 46,471 timestamps, 110.82 displayed/s including
+menus. Play requested 120 Hz. P95 submission to display in play was
+16.87 ms. Play peaked at 183.1 MiB resident and 163.0 MiB Metal.
+All 86 thermal samples over 419.51 s were nominal. Unplugged, reported
+90% charge at both ends, brightness 60–100%, low power off.
+
+### A pause in the queue
+
+Audio was enabled. Three starts, zero queue errors, 9,209,736 nonzero
+pairs, 9,003,523 stereo. The longest mixer call took 3.009 ms. Run one
+refill 6,550 came 62.082 ms after the previous return, over the
+34.829 ms queue budget. Frame 8,818 at tick 4,565 had a 25.276 ms
+simulation step. The next callback interval was 79.591 ms.
+
+The enqueue count then stayed at 1,678,080 through frame 8,928.
+The first new buffers at 8,929 came **1.867 s** later by summed
+callback intervals. The second start took 416 ms to return a buffer.
+A third start at frame 8,932 coincided with a reported device I/O
+interval change from 20 to 10 ms. The first refill then took 16 ms.
+Each new start resets the active gap clock, so a refill tally alone
+misses the longer interruption. Record activation, interruption, route,
+watchdog and queue state alongside the counter before attributing a
+cause. The trace cannot establish what the speaker played.
+
+## A second descent
+
+January 1 UTC. The signed measurement build `60040434f1243d3b`
+(executable SHA-256 prefix) uses the hand and scenery code in
+`b70a73ed`. The physical cover ran 678 × 466 pt, safe 594 × 432,
+drawable 2034 × 1398. All 59,386 ticks passed with 14 flags, 97
+coins, 326 XP, 36 health and the return to the Drowned Choir. The
+[older run](#physical-cover-through-the-crypt) used a different build.
+These rows count presentations within a single visit at requested
+120 Hz. The last row is part of the preceding one.
+
+| Section | Intervals | Displayed/s | Intervals over 12.5 ms | p99 interval, ms |
+|---|---:|---:|---:|---:|
+| Field | 18,763 | 119.67 | 44 | 8.33 |
+| Drowned Choir | 6,628 | 118.00 | 110 | 16.67 |
+| Low Crypt | 6,667 | 119.36 | 33 | 8.334 |
+| Undertow | 635 | 119.99 | 0 | 8.334 |
+
+| Play ticks, all areas | Displayed/s | p95 submission to display, ms | p95 GPU, ms | Peak RSS / Metal, MiB |
+|---|---:|---:|---:|---:|
+| 1–18,000 | 119.55 | 16.892 | 6.360 | 170.3 / 159.4 |
+| 18,001–36,000 | 119.71 | 16.869 | 6.349 | 172.8 / 164.8 |
+| 36,001–54,000 | 119.49 | 16.876 | 6.219 | 176.7 / 164.6 |
+| 54,001–59,386 | 118.70 | 16.889 | 6.623 | 194.1 / 165.3 |
+
+* 111,855 callbacks, 111,845 timestamps, two zero and eight unreported.
+  Overall 113.02 displayed/s including menus. Submission to display
+  p95 was 16.88 ms at 120 Hz in play and 33.53 ms on other pages
+  at 60 Hz. 5,256 of 111,795 measured submissions crossed the callback
+  target. The commands came from a recording.
+* All 200 readings over 989.80 s were nominal. The phone reported
+  unplugged, 95% to 90% charge, 55% brightness, low power off. A
+  single coarse change cannot predict battery life.
+* Audio enabled. One start, 21,822,041 nonzero pairs, 21,597,209
+  stereo pairs. Peak active refill interval 26.689 ms. Zero over
+  budget and zero queue errors. Listening remains open.
+
+### The return to the Choir
+
+The first 60-frame memory sample showing a 13.9 MiB increase was at
+tick 59,046. RSS peaked at 194.1 MiB on tick 59,151 and ended at
+192.8 MiB. Reported Metal stayed near 165.3 MiB. At ticks 59,066–59,178
+the p95 drawable wait reached 15.17 ms with GPU at 6.67 ms, simulation
+at .20 ms and zero recorded stream wait. Resolution, cap 3 and the
+120 Hz request stayed constant. A callback interval earlier on the
+return reached 87.85 ms. At those same late ticks the prior recording
+remained near 171.1 MiB with an 8.33 ms p95 callback interval.
+
+The two builds have different scenery, command tables and display
+conditions. The second instrumented executable's constant section
+alone includes about 7.25 MiB beyond the ordinary one. Resident memory
+includes pages brought in during play. The numbers cannot identify
+the cause of the jump or demonstrate a leak. Repeat with memory
+breakdowns and leave the last part of the route free of live copies.
+
 ## Bell to bridge on the cover
 
 January 1 UTC, signed instrumented Release `d1b56c5d7249f1a5`

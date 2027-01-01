@@ -63,7 +63,7 @@ int dfHostProfile(const char *path) {
           ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
-          ",journey_tick,weapon,moving,brace,jump_y"
+          ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
 #endif
           "\n",profile);
     return 1;
@@ -100,6 +100,7 @@ typedef struct {
     uint32_t jobs[JOB_SLOTS];
     int weapon,riding,moving,shield,brace;
     float jump,speed;
+    int firstPerson;
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
@@ -117,6 +118,10 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+    if (r->firstPerson!=g.opt.firstPerson) {
+        snprintf(journeyError,sizeof journeyError,"Tick %d camera %d/%d",journeyTick,g.opt.firstPerson,r->firstPerson);
+        return false;
+    }
     if (r->weapon!=g.p.weapon || r->riding!=g.p.riding || r->moving!=g.moving ||
         r->shield!=g.shield || r->brace!=g.fight.brace ||
         !(fabsf(r->jump-g.y)<=.001f && fabsf(r->speed-g.gait.speed)<=.01f)) {
@@ -1112,10 +1117,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             pounce+=!wolf->fading && !!wolf->pounce;
             retreat+=!!wolf->fading;
         }
-        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f\n",dfWolfFrame.actors,dfWolfFrame.triangles,
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f,%d,%d\n",dfWolfFrame.actors,dfWolfFrame.triangles,
                 heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
                 heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat,
-                journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y);
+                journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
 #endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);

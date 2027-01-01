@@ -1,5 +1,15 @@
 # Open issues
 
+* [Enqueues stopped for 1.867 s](PERFORMANCE.md#a-pause-in-the-queue)
+  on the first leg of the weapon lesson. Audio resumed. Measure
+  across starts, identify the reason, and check real listening on
+  the speaker and after changing routes.
+
+* [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
+  showed a late 13.9 MiB resident increase and slower presentation on
+  the physical cover. Compare the same ticks in another recording.
+  Check the active memory footprint and drawable waits separately.
+
 * [Brindlewick](gallery/README.md#a-keyhole-like-the-bell) has nine
   distinct entrances. The six household interiors still share a
   different door. Try taps past the shoulder, moving wings, stair

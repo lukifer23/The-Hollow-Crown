@@ -10,6 +10,7 @@ static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
 static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
+static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
 
 static void record(Cmd c) {
     step(&game,c);
@@ -27,6 +28,21 @@ static void record(Cmd c) {
     }
     if (game.page==PLAY && game.p.area==FIELD && game.party.pet[HARE].active &&
         game.party.pet[BELLWING].active) ++companions;
+    if (game.page==PLAY && game.p.area==FIELD && game.opt.firstPerson) {
+        ++visorTicks;
+        if (game.p.weapon==SWORD && game.shield && game.moving) ++walkGuard;
+        if (game.p.weapon==SWORD && game.attack) ++swings;
+        if (drawing(&game) && game.fight.action.tension>=STRING_POWER) ++fullDraw;
+        for (int i=0;i<PROJECTILES;i++) {
+            const Missile *shot=game.fight.shots+i;
+            if (shot->owner>=0 || shot->left<=0) continue;
+            if (shot->weapon==STAFF) ++bolts;
+            if (shot->weapon==BOW) {
+                if (shot->charged) ++loosed;
+                else ++quick;
+            }
+        }
+    }
     const Enemy *captain=game.enemy+UNDERTOW;
     if (game.page==PLAY && game.p.area==CRYPT) {
         ++crypt;
@@ -50,8 +66,8 @@ static void record(Cmd c) {
         (double)game.p.x,(double)game.p.z,game.p.crypt,game.p.gold,game.p.xp,
         captain->hp,captain->wind,captain->attacks,captain->move);
     for (int j=0;j<JOB_SLOTS;j++) printf("%u,",game.p.jobs[j]);
-    printf("},%d,%d,%d,%d,%d,%a,%a},\n",game.p.weapon,game.p.riding,game.moving,
-           game.shield,game.fight.brace,(double)game.y,(double)game.gait.speed);
+    printf("},%d,%d,%d,%d,%d,%a,%a,%d},\n",game.p.weapon,game.p.riding,game.moving,
+           game.shield,game.fight.brace,(double)game.y,(double)game.gait.speed,game.opt.firstPerson);
 }
 
 static void hold(int ticks) {
@@ -100,8 +116,100 @@ static bool walkWithFriends(void) {
     return game.page==PLAY && game.p.area==FIELD && game.p.hp>0 && companions-before>=1600;
 }
 
+// A tap occupies one tick, followed by one clean release tick.
+static void tap(unsigned command) {
+    dfTouchTap(command);
+    hold(1);
+    hold(1);
+}
+
+static bool switchLens(void) {
+    int was=game.opt.firstPerson;
+    tap(START);
+    if (game.page!=PAUSE) return false;
+    for (int i=0;i<4;i++) tap(DOWN);
+    tap(A);
+    if (game.page!=OPTIONS) return false;
+    for (int i=0;i<3;i++) tap(UP);
+    tap(A);
+    tap(B);
+    tap(B);
+    return game.page==PLAY && game.opt.firstPerson!=was;
+}
+
+// The homestead traveler has earned the first three weapons. Change
+// camera in Settings and choose each tool by its absolute touch action.
+// Both the pilot and the phone play the resulting commands in order.
+static bool practice(void) {
+    if (game.opt.firstPerson || !switchLens()) return false;
+    int start=count;
+    dfTouchSetCameraFollow(false);
+    hold(60);
+    tap(CHOOSE_BLADE);
+    hold(40);
+    if (game.p.weapon!=SWORD) return false;
+    dfTouchSetStick(-.64f,0);
+    dfTouchSetHeld(L);
+    hold(88);
+    dfTouchSetStick(0,0);
+    hold(46);
+    dfTouchSetStick(.64f,0);
+    hold(88);
+    dfTouchSetHeld(0);
+    dfTouchSetStick(0,0);
+    hold(30);
+    dfTouchSetHeld(R);
+    hold(154);
+    dfTouchSetHeld(0);
+    hold(86);
+    tap(CHOOSE_BOW);
+    hold(57);
+    if (game.p.weapon!=BOW) return false;
+    dfTouchSetHeld(SHOT);
+    dfTouchSetStick(.56f,0);
+    hold(99);
+    dfTouchSetHeld(0);
+    dfTouchSetStick(0,0);
+    hold(62);
+    dfTouchSetHeld(DF_DRAW_CHORD);
+    dfTouchSetStick(-.56f,0);
+    hold(70);
+    dfTouchSetStick(0,0);
+    hold(50);
+    dfTouchSetHeld(0);
+    hold(105);
+    tap(CHOOSE_STAFF);
+    hold(68);
+    if (game.p.weapon!=STAFF) return false;
+    dfTouchSetStickLook(.46f,0);
+    dfTouchSetHeld(R);
+    hold(123);
+    dfTouchSetHeld(0);
+    dfTouchSetStickLook(0,0);
+    hold(86);
+    tap(CHOOSE_BLADE);
+    hold(52);
+    dfTouchSetStick(0,.68f);
+    hold(87);
+    dfTouchSetStick(0,0);
+    hold(35);
+    dfTouchSetStick(0,-.68f);
+    hold(87);
+    dfTouchSetStick(0,0);
+    hold(36);
+    dfTouchCancel();
+    if (!game.opt.firstPerson || !switchLens()) return false;
+    hold(60);
+    fprintf(stderr,"Practice, %u extra ticks, %d HP. Final page %d, area %d, tool %d.\n",
+            count-start,game.p.hp,game.page,game.p.area,game.p.weapon);
+    return game.page==PLAY && game.p.area==FIELD && game.p.hp>0 && game.p.weapon==SWORD &&
+           !game.opt.firstPerson && following(&game.p,HARE) && following(&game.p,BELLWING) &&
+           !game.attack && !game.shield && !game.moving && valid(&game.p);
+}
+
 int main(int argc,char **argv) {
-    bool friends=argc==4 && !strcmp(argv[3],"companions");
+    bool hands=argc==4 && !strcmp(argv[3],"hands");
+    bool friends=hands || (argc==4 && !strcmp(argv[3],"companions"));
     bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
     bool wolves=argc==4 && !strcmp(argv[3],"wardens");
     bool road=argc==4 && !strcmp(argv[3],"stride");
@@ -113,7 +221,7 @@ int main(int argc,char **argv) {
     init(&game);
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
-           friends ? "companions" : wolves ? "wardens" : road ? "stride" : "vault");
+           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     while (readCommand(commands,&c)) record(c);
     if (!feof(commands) || ferror(commands) || fclose(commands)) return 3;
@@ -122,10 +230,20 @@ int main(int argc,char **argv) {
                 game.page,game.p.area,game.p.x,game.p.z);
         return 6;
     }
+    if (hands && !practice()) {
+        fprintf(stderr,"Practice failed after %u ticks, page %d in area %d, tool %d, view %d, row %d\n",
+                count,game.page,game.p.area,game.p.weapon,game.opt.firstPerson,game.row);
+        return 11;
+    }
     puts("};");
     if (fflush(stdout) || ferror(stdout)) return 4;
     fprintf(stderr,"Reference journey, %u ticks, %u in vault, %u attacking, final page %d area %d puzzle %d\n",
             count,vault,strikes,game.page,game.p.area,game.p.puzzle);
+    if (hands) {
+        fprintf(stderr,"Visor %u ticks, moving guard %u, cuts %u, quick %u, draw %u, loose %u, Bolt %u.\n",
+                visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts);
+        if (!visorTicks || !walkGuard || !swings || !quick || !fullDraw || !loosed || !bolts) return 12;
+    }
     if (road) {
         fprintf(stderr,"Bell road, %u moving guard ticks, %u at rest, %u airborne, %u sprint, %d coins, %d XP, %d HP\n",
                 movingGuard,restGuard,airborne,fastRun,game.p.gold,game.p.xp,game.p.hp);
