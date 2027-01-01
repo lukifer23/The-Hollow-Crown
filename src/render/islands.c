@@ -239,6 +239,8 @@ void buildKiteSea(void) {
             dfTwinMills(p);
         else if (i == GOLD_ROOST)
             dfGildedNest(p);
+        else if (i == SKY_HEARTH)
+            dfFirstHearth(p);
 #else
         float y = p.y - 11.74f;
         if (i == PEAR_WATCH) {

@@ -1392,3 +1392,37 @@ The rider and branches can obscure some lamps as the wings lift.
 
 [Delivery checks](../VALIDATION.md#grans-lamps) and
 [approach timings](../PERFORMANCE.md#grans-lamps).
+
+## The first fire
+
+[Watch the hearth catch](a-sleeping-sun.mp4). Mac Metal High, `6a5f7955`
+on the left, with the new hearth on the right. Ticks 8837–8971,
+472 × 430 at 270,78 from both 864 × 594 views. Every 60 Hz frame
+at half speed. The bowl has depth before the fire, then the carved
+sun all but disappears behind the rising flame.
+
+| High, 1152 × 792 down to 864 × 594 | Before | After |
+| --- | --- | --- |
+| Three seals, 8846 | ![A flat blue cover](wicks-hearth-before.jpg) | ![Sun and charred wood inside the basin](wicks-hearth-after.jpg) |
+| Looking back, 9086 | ![A group of cones above the bowl](wicks-fire-before.jpg) | ![Lit pendants around the flickering fire](wicks-fire-after.jpg) |
+
+[Watch through the replies](behind-the-reply.mp4). Same builds and
+framing, this time including the HUD. Frost Orchard, ticks 8371–8435,
+then the First Hearth, 8835–8925. Both full frames reduced to
+672 × 462 per side, also at half speed.
+
+| Cover simulator on the delivery route | |
+| --- | --- |
+| ![On opening the reply](post-read.jpg) | ![After a drag on the sky](post-look.jpg) |
+
+The following are two **different** host views on the compact stress
+layout with Wick's fire in hand and the crown ready. Look at the position
+of the paper. The button stays put. Rime's wing or tail can still cover
+the post. Try dragging the sky to see past the rider.
+
+| 310 pt safe height, approaching | Directly overhead |
+| --- | --- |
+| ![Three lines of text below the post](post-short.png) | ![The same reply above the post](post-overhead.png) |
+
+[Touch, camera and reward checks](../VALIDATION.md#the-first-fire)
+and [delivery timings](../PERFORMANCE.md#the-first-fire).

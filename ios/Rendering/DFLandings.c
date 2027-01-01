@@ -363,11 +363,13 @@ static void bell(V p, int post, float swing) {
 }
 
 static void lanterns(SkyPoint p, float time, float open);
+static void hangingGlass(V p, float t, float heat);
 
 void dfMovingLandings(const Game *g, float t) {
     const Flight *f=&g->flight;
     Frustum lens=dfOpenLens();
-    for (int i=0;i<POST_BAG;++i) {
+    for (int i=0;i<PERCHES;++i) {
+        if (i==WIND_DOOR) continue;
         SkyPoint site=perches[i].sky;
         // Include both mills, their longest blades and the shadow
         // side of the landing. The much taller guide stays independent.
@@ -379,6 +381,14 @@ void dfMovingLandings(const Game *g, float t) {
 #endif
         if (i==TWIN_MILLS) dfMillCloth(site,t);
         V p={site.x,site.y-11.74f,site.z};
+        if (i==SKY_HEARTH) {
+            float heat=g->p.firstFire ? 1 : 0;
+            if (heat && appleDisplay.air.firstLight && f->petals)
+                heat=clamp((66-f->petals-appleDisplay.poseBack)/53.f,0,1);
+            hangingGlass(p,t,heat);
+            if (heat>0) dfSunFire(up(p,2.648f),t,heat);
+            continue;
+        }
         bool delivered=g->p.sent & (1<<i);
         float opened=delivered ? 1 : 0;
         if (delivered && (appleDisplay.air.newLetter & (1u<<i)) && f->petals)
@@ -647,4 +657,125 @@ static void lanterns(SkyPoint p, float t, float open) {
             dfFXLight(center.x,center.y,center.z,4.83f,0xff9b32,.397f*glow);
         }
     }
+}
+
+// The First Hearth. A row of hollow bronze leaves cups the sleeping
+// sun. The four slopes of the frame leave a low window on either side.
+static V sunPillar(V p, int post) {
+    float a=(post%10)*PI/5;
+    float height=3.865f+1.884f*cosf(2*a);
+    return around(p,a,7.467f,height);
+}
+
+static V ropePeg(V p, int post) {
+    V a=sunPillar(p,post), b=sunPillar(p,post+1);
+    return up(scaleV(addV(a,b),.5f),-.689f);
+}
+
+static void colonnade(V p, int post) {
+    float a=post*PI/5;
+    V crown=sunPillar(p,post);
+    V base={crown.x,p.y,crown.z};
+    float h=crown.y-base.y;
+    const Course section[]={
+        {-.09f,1.154f,0,0}, {.374f,1.107f,0x433554,DFStone},
+        {.442f,.975f,0xffac48,0}, {.733f,.924f,0xa34231,0},
+        {.789f,.84f,0xffd47b,0}, {.942f,.709f,0x443149,0},
+        {h-.383f,.59f,0x784057,DFStone}, {h-.264f,.805f,0xad5d46,0},
+        {h-.156f,.847f,0x612d3d,0}, {h+.145f,.862f,0xffa72f,0},
+        {h+.251f,.655f,0xffdd83,0}, {h+.296f,.599f,0x326780,0},
+        {h+.626f,.402f,0x42b1b7,0},{h+.746f,.448f,0xfbb33b,0},
+        {h+1.259f,0,0xffe9a3,0}
+    };
+    turned(base,7,section,COUNT(section));
+    // Two long dark recesses in the shaft, picked out on one side.
+    for (int k=-1;k<=1;k+=2) {
+        float v=a+k*1.32f;
+        V foot=around(base,v,.762f,.872f);
+        V head=around(crown,v,.64f,-.298f);
+        linkBeam(foot,head,.166f,.111f,5,0x492f4b);
+        linkBeam(around(foot,v,.149f,0),around(head,v,.108f,0),.063f,.042f,4,0xe69d65);
+    }
+    V next=sunPillar(p,post+1);
+    V prev=crown;
+    for (int k=1;k<=4;++k) {
+        float u=k*.25f;
+        V to=up(addV(scaleV(crown,1-u),scaleV(next,u)),-2.756f*u*(1-u));
+        linkBeam(prev,to,.096f,.096f,5,0xe99c37);
+        prev=to;
+    }
+}
+
+static void hangingGlass(V p, float t, float heat) {
+    for (int i=0;i<10;++i) {
+        V peg=ropePeg(p,i);
+        float a=(i+.5f)*PI/5;
+        float swing=.167f*sinf(2.47f*t+peg.x*.43f-peg.z*.145f);
+        V end=around(peg,a,swing,-1.209f+.5f*swing*swing);
+        linkBeam(peg,end,.062f,.091f,4,0x6c3237);
+        V hub=up(end,.653f);
+        float u=clamp(heat*3.41f-1.678f-.565f*cosf(a),0,1);
+        limb(hub,up(hub,.274f),.427f,.158f,6,warmMetal(0xc06c3d,0xffc43b,u));
+        int first=nv;
+        limb(hub,end,.448f,.122f,6,warmMetal(0x4bbbbe,0xffdb43,u));
+        if (u>0) {
+            appleMaterial(first,DFKiteLight);
+            dfFXFlare(end.x,end.y+.359f,end.z,1.381f,0xffc83a,.71f*u);
+        }
+        limb(end,up(end,-.156f),.159f,.026f,5,0xb25e34);
+    }
+}
+
+static void sunRay(V p,float a) {
+    V base=around(p,a,2.649f,1.376f), ridge=around(p,a,3.533f,2.711f);
+    V l=around(p,a-.107f,3.414f,2.912f), r=around(p,a+.107f,3.414f,2.912f);
+    V point=around(p,a+.067f,3.986f,3.836f);
+    tri(base,l,ridge,0xbe6524);
+    tri(base,ridge,r,0xfbb533);
+    tri(ridge,l,point,0xfbab2b);
+    tri(ridge,point,r,0xffec93);
+    V fold=around(p,a,3.318f,2.964f);
+    tri(l,point,fold,0xc96120);
+    tri(fold,point,r,0xffce53);
+}
+
+void dfFirstHearth(SkyPoint site) {
+    V p={site.x,site.y-11.74f,site.z};
+    for (int i=0;i<10;++i) colonnade(p,i);
+    static const Course bowl[]={
+        {.123f,3.131f,0,0}, {.415f,2.836f,0x4b3547,DFStone},
+        {.476f,2.58f,0xffd15a,0},{.753f,2.47f,0xa85039,0},
+        {.802f,2.063f,0xe5a052,0},{1.297f,1.817f,0x24394e,0},
+        {1.326f,2.67f,0x693648,0},{1.591f,2.769f,0xffae34,0},
+        {1.681f,2.695f,0x7f422d,0},{2.767f,3.281f,0x157284,0},
+        {2.86f,3.461f,0x572d46,0},{3.168f,3.47f,0xf9852c,0},
+        {3.252f,3.485f,0xffde71,0},{3.252f,3.02f,0xffc040,0},
+        {3.137f,2.915f,0x7d4839,0},{2.359f,2.528f,0x402036,0},
+        {2.359f,0,0x211830,0}
+    };
+    turned(p,24,bowl,COUNT(bowl));
+    for (int i=0;i<12;++i) {
+        float a=i*PI/6;
+        sunRay(p,a);
+        // A halo engraved on the paving survives the cold state.
+        V c=around(p,a,4.56f,.277f);
+        V l=around(p,a-.083f,4.13f,.263f), r=around(p,a+.083f,4.13f,.263f);
+        V tip=around(p,a,i%3==0 ? 6.f : 5.255f,.246f);
+        tri(c,l,tip,0xf1a544);
+        tri(c,tip,r,0xffd67b);
+        V start=around(p,a,3.184f,.234f);
+        tri(c,l,start,0x9e643e);
+        tri(c,start,r,0xf48c35);
+        // Staves of burnt thorn arch inward over the ashes.
+        V root=around(p,a,2.467f,2.493f);
+        V heart=around(p,a+.406f,.58f,2.683f);
+        limb(root,heart,.31f,.268f,5,i%2 ? 0x48232d : 0x654038);
+        linkBeam(around(p,a+.04f,2.304f,2.787f),up(heart,.246f),
+                 .054f,.081f,4,i%2 ? 0xa55836 : 0xd58a49);
+    }
+    static const Course core[]={
+        {2.352f,.864f,0,0},{2.831f,.932f,0x9a5734,0},{2.948f,.736f,0xfbc448,0},
+        {3.088f,.416f,0x8f4937,0},{3.12f,0,0xffc054,0}
+    };
+    turned(p,12,core,COUNT(core));
 }

@@ -10,6 +10,8 @@ void dfMovingLandings(const Game *g, float seconds);
 void dfTwinMills(SkyPoint site);
 void dfGildedNest(SkyPoint site);
 void dfFrostOrchard(SkyPoint site);
+void dfFirstHearth(SkyPoint site);
+void dfSunFire(V bed, float seconds, float heat);
 void dfMillCloth(SkyPoint site, float seconds);
 
 bool dfIslandRanges(int *start);

@@ -734,6 +734,23 @@
     XCTAssertTrue([story.label containsString:@"We put the sun to bed"]);
     XCTAssertTrue([story.label containsString:@"First fire collected"]);
     [self capture:@"The first fire"];
+    // Drag the uncovered world, then end another pan on the actual
+    // decision. Both contacts must leave the reply open and stationary.
+    CGRect paper=story.frame;
+    XCUIElement *on=[self button:@"Fly on"];
+    CGRect button=on.frame;
+    CGFloat skyY=CGRectGetMidY(paper)>CGRectGetMidY(self.game.frame) ? .28 : .52;
+    XCUICoordinate *sky=[self.game coordinateWithNormalizedOffset:CGVectorMake(.27,skyY)];
+    XCUICoordinate *across=[self.game coordinateWithNormalizedOffset:CGVectorMake(.68,skyY)];
+    [sky pressForDuration:.08 thenDragToCoordinate:across withVelocity:284 thenHoldForDuration:.16];
+    XCTAssertTrue(CGRectEqualToRect(paper,story.frame));
+    XCTAssertTrue(CGRectEqualToRect(button,on.frame));
+    [self capture:@"Looking around the hearth"];
+    [across pressForDuration:.08 thenDragToCoordinate:[on coordinateWithNormalizedOffset:CGVectorMake(.5,.5)]
+            withVelocity:360 thenHoldForDuration:.12];
+    XCTAssertTrue([story.label containsString:@"First fire collected"]);
+    XCTAssertTrue(CGRectEqualToRect(paper,story.frame));
+    XCTAssertTrue(CGRectEqualToRect(button,on.frame));
     [self tap:@"Fly on"];
     [self button:@"Listen   /   The First Hearth"];
     [self capture:@"The First Hearth alight"];

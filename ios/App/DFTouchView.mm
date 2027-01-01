@@ -8,7 +8,7 @@
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18,
-       CallRowan = -19, DismountRowan = -20 };
+       CallRowan = -19, DismountRowan = -20, PostLook = -21 };
 static bool altitudeButton(int button) {
     return button==DF_BIT_Y || button==DF_BIT_B;
 }
@@ -970,7 +970,8 @@ static NSString *preferenceKey(NSString *name) {
                         [_selection prepare];
                     }
                 }
-            } else if (!c.hit && _layout.lesson) c.action = Rotate;
+            } else if (!c.hit && dfHostReplyLook(p.x,p.y)) c.action=PostLook;
+            else if (!c.hit && _layout.lesson) c.action = Rotate;
             else if (!c.hit && _layout.portrait && x>=0 && x<284 && y>=137 && y<406)
                 c.action=Rotate;
             else if (!c.hit && _layout.rotatable && !_layout.portrait && x < 260)
@@ -980,6 +981,11 @@ static NSString *preferenceKey(NSString *name) {
                 c.tapTarget = dfHostTapTarget(c.hit);
             }
             for (DFContact *old in _contacts.objectEnumerator) {
+                if (old.action==PostLook || c.action==PostLook) {
+                    // Never fold the letter with a second thumb mid-pan.
+                    c.action=Ignored;
+                    break;
+                }
                 if (_layout.zoom && _contacts.count == 1 && c.action != Press) {
                     old.action = c.action = Pinch;
                     _pinchDistance = MAX(1,hypot(old.last.x-p.x,old.last.y-p.y));
@@ -1146,6 +1152,14 @@ static NSString *preferenceKey(NSString *name) {
         // A drag across the pedestal turns the live model through half
         // a circle independently of the player's world camera sensitivity.
         dfHostTurn((p.x-prev.x)*M_PI/(210*_layout.scale));
+        break;
+    case PostLook:
+        if (!c.looking) {
+            if (distance<=6) break;
+            c.looking=YES;
+            prev=CGPointMake(c.origin.x+dx*6/distance,c.origin.y+dy*6/distance);
+        }
+        dfTouchAddLook((p.x-prev.x)*.135,(p.y-prev.y)*.10);
         break;
     case Look:
         dfTouchAddLook((p.x-prev.x)*.135,(p.y-prev.y)*.10);

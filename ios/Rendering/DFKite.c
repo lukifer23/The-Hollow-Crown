@@ -86,3 +86,77 @@ void dfWindFeather(V center, V right, float time, float gain, float distance) {
     }
     if (gain >= .07f) bluePlume(center, right, time, gain);
 }
+
+// A fold of fire feeds upward from a fixed spot on the coal bed.
+// Hot air bends the tip inward. The wider, slower edge is orange and
+// thin. The shorter waves inside it catch the light of the core.
+static void flare(V bed, float t, float heat, float seed, float r, float half,
+                  float rise, const Color *color) {
+    static const float profile[]={.84f,.932f,.657f,.424f,.186f,0};
+    V last[6];
+    float a=seed+.142f*sinf(2.81f*t+seed);
+    V front={sinf(a),0,cosf(a)}, side={front.z,0,-front.x};
+    float wave=(5.591f+.772f*sinf(seed))*t+3.711f*seed;
+    float w=half*heat;
+    float h=rise*heat*(.94f+.112f*sinf(3.96f*t+seed*1.386f)+.056f*cosf(wave));
+    for (int i=0;i<COUNT(profile);++i) {
+        float u=i*.2f;
+        float angle=wave-6.873f*u;
+        float width=w*profile[i]*(1+.237f*sinf(angle));
+        float pull=heat*r*(1-.457f*u*u)+w*u*.281f*sinf(angle);
+        float lean=w*u*(.865f*cosf(angle)+.294f*sinf(3.83f*t-8.64f*u+seed));
+        V center=planar(bed,front,side,pull,lean);
+        center.y+=u*h;
+        center.x+=u*u*heat*(.791f+.562f*sinf(2.197f*t));
+        V layer[6];
+        for (int j=0;j<6;++j) {
+            float b=j*PI/3;
+            layer[j]=planar(center,front,side,width*.792f*cosf(b),width*sinf(b));
+        }
+        if (i) {
+            for (int j=0;j<6;++j) {
+                int k=(j+1)%6;
+                Color c=shade(color[i-1],.978f+.052f*sinf(j*PI/3+angle));
+                tri(last[j],last[k],layer[j],c);
+                if (width) tri(layer[j],last[k],layer[k],c);
+            }
+        }
+        for (int j=0;j<6;++j) last[j]=layer[j];
+    }
+}
+
+void dfSunFire(V bed, float t, float heat) {
+    // The spark spreads across the bowl before the updraft reaches
+    // full height. Read time from the moving world, even under the letter.
+    static const Color copper[]={0xe9351c,0xf75412,0xff9821,0xfe6b18,0xf6361e};
+    static const Color gold[]={0xff7824,0xffaa09,0xffbc21,0xffdf5d,0xff9b2a};
+    static const Color white[]={0xffdb47,0xffe95b,0xfff9ae,0xfff5a6,0xffdc54};
+    int first=nv;
+    float core=clamp(heat*1.391f,0,1);
+    float reach=heat*heat*(3-2*heat);
+    float rim=reach*(1+.115f*sinf(5.7f*heat));
+    for (int j=0;j<7;++j)
+        flare(bed,t,rim,j*2*PI/7,1.847f,.997f,2.785f+1.012f*sinf(j*2.43f),copper);
+    for (int j=0;j<4;++j)
+        flare(bed,t,core,.6f+j*PI/2,.882f,.924f,3.845f+.564f*sinf(j*4.713f),gold);
+    flare(bed,t,core,1.7f,0,1.003f,5.214f,white);
+    // A few cinders uncurl beyond the tip. Both ends of each life
+    // shrink to a point before it comes round to the bed again.
+    for (int i=0;i<13;++i) {
+        float a=2.4f*i;
+        float cycle=(.518f+.073f*sinf(a))*t+.786f*i;
+        float age=cycle-floorf(cycle);
+        float span=.13f*sinf(age*PI)*reach;
+        float angle=a+age*1.719f;
+        float x=sinf(angle), z=cosf(angle);
+        float r=reach*(.79f+age*(2.21f+.464f*cosf(a)));
+        V v={bed.x+r*x+age*age*1.084f,bed.y+core*(1.058f+age*(5.288f+.462f*x)),bed.z+r*z};
+        V tip={v.x+z*span*1.687f,v.y+span*3.44f,v.z-x*span*1.687f};
+        limb(v,tip,span,.012f*span,4,i%3==1 ? 0xfffa81 : 0xff7b1d);
+    }
+    appleMaterial(first,DFKiteLight);
+    float pulse=1+.072f*sinf(5.317f*t)+.031f*cosf(8.257f*t);
+    dfFXLight(bed.x,bed.y+4.137f*core,bed.z,16.49f*core,0xff7934,1.674f*core*pulse);
+    dfFXFlame(bed.x,bed.y+1.46f*core,bed.z,2.986f*core,0xffaa32,t);
+    dfFXFlare(bed.x,bed.y+2.561f*core,bed.z,4.881f*core,0xffb540,.358f*core);
+}

@@ -104,7 +104,7 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
         y -= 1.56f;
 #ifdef DF_IOS_PORT
     int glow=nv;
-#endif
+#else
     if (i == SKY_HEARTH && lit) {
         for (int k = 0; k < 13; k++) {
             float b = t * 2 + k * 2.4f;
@@ -122,10 +122,6 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
                   k % 2 ? 0xff7b25 : 0xffca22);
         }
     }
-#ifdef DF_IOS_PORT
-    appleMaterial(glow,DFKiteLight);
-    glow=nv;
-#else
     if (i < POST_BAG) {
         taper(p.x, y - 3.11f, p.z, .541f, .451f, 3.251f, 7, 0x53405c);
         taper(p.x, y, p.z, 1.292f, .818f, .387f, 8, 0xf8883f);

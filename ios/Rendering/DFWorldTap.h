@@ -9,6 +9,7 @@ typedef struct {
 } DFWorldLens;
 void dfWorldBegin(const Game *g);
 DFWorldLens *dfWorldCamera(void);
+bool dfWorldToHUD(V at,Point *uv);
 void dfWorldBody(V feet,float height,float radius);
 void dfWorldSite(int site,V feet,float height,float radius);
 void dfWorldEnemy(int id,V feet,float height,float radius);

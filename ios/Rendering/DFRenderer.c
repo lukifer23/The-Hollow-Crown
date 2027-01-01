@@ -1438,7 +1438,7 @@ bool frame(Game *g) {
         framing = touchProjection(fitting || dfFriendPage(g) || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
                                   (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
-                                                (g->page==PLAY && a==KITE_SEA))));
+                                                (a==KITE_SEA && (g->page==PLAY || g->page==AIRMAIL)))));
         framing.y+=appleDisplay.battleShift;
         if (dfFriendPage(g)) {
             // The left pane is in HUD coordinates. Include a real margin

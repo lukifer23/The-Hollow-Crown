@@ -36,12 +36,22 @@ fi
 # all the way to verifyRun before making any output visible to the caller.
 REVIEW_DIR="$scratch" REVIEW_ACTORS=1 REVIEW_SHOTS=1 REVIEW_MOTION="$2,$3,$4,$rate" ./tools/ios/replay.sh "$1" \
     3>&1 4>"$scratch/frames.csv" 5>"$scratch/actors.csv" 6>"$scratch/shots.csv" 7>"$scratch/warden.csv" 8>"$scratch/wolves.csv" 9>"$scratch/walk.csv" >"$scratch/log" 2>&1 |
-    ffmpeg -hide_banner -loglevel error -nostdin -f rawvideo -pix_fmt bgra -s "${width}x${height}" \
+    ffmpeg -hide_banner -loglevel error -xerror -nostdin -f rawvideo -pix_fmt bgra -s "${width}x${height}" \
         -framerate "$rate" -i pipe:0 -an "${codec[@]}" -threads 4 \
         -movflags +faststart "$scratch/metal.mp4" \
         -map 0:v:0 -c:v copy -f framehash "$scratch/raw.txt" ||
     { tail -20 "$scratch/log" >&2; exit 1; }
 wanted=$(( (($3+$4)*rate+59)/60 ))
+# A trailing partial BGRA packet can leave the expected number of decoded
+# frames while every pixel is displaced. Verify the source stream as well.
+awk -F, -v width="$width" -v height="$height" -v frames="$wanted" '
+    !/^#/ {
+        if (NF!=6 || $1!=0 || $2!=i+0 || $3!=i+0 || $4!=1 || $5!=width*height*4) bad=1
+        ++i
+    }
+    END {exit bad || i!=frames}
+' "$scratch/raw.txt" ||
+    { echo "Damaged raw stream, expected $wanted complete BGRA frames." >&2; exit 1; }
 got=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames \
       -of default=noprint_wrappers=1:nokey=1 "$scratch/metal.mp4")
 [[ $got == "$wanted" ]] && [[ $(wc -l < "$scratch/frames.csv") -eq $((wanted+1)) ]] ||

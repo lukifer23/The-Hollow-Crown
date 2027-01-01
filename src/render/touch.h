@@ -132,6 +132,8 @@ typedef struct {
     struct {
         float night, fire, loop, flap, takeoff, burst, carriedThrust;
         unsigned newLetter;
+        bool firstLight;
+        int replySide; // 1 above, -1 below, 0 until the player pans
     } air;
     struct { float age, recovery, flash; } ride;
     int qualityCap, quality;

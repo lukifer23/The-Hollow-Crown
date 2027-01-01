@@ -562,8 +562,15 @@ forward and keep going. Rime slows to a hover near the bell. If you
 arrive high while flying by hand, dive until the post name appears.
 Tap Deliver and choose a letter to Offer. A quiet bell means you can
 try a different seal. Listen repeats a reply. When all three letters
-are home, visit the First Hearth. You can land at South Gate or hold
-Home to return to the White Spine.
+are home, visit the First Hearth.
+
+While reading a reply or listening to the first fire, drag across
+the open sky to look past Rime. Start outside the paper and the
+button. The camera follows your finger while Rime stays in place.
+Lift before tapping Fold the reply or Fly on. The view carries into
+flight. Tap Line up to face your destination again.
+
+You can land at South Gate or hold Home to return to the White Spine.
 You can reread Rime's Field notes in Pause.
 [See the controls in flight](gallery/README.md#two-thumbs-in-the-sky).
 

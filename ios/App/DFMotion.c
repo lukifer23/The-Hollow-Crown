@@ -346,17 +346,21 @@ void dfMotionStep(Game *g, Cmd c) {
     }
     int boost=area==KITE_SEA ? g->flight.burst : 0;
     int petals=g->flight.petals;
-    unsigned sent=g->p.sent;
+    int sent=g->p.sent;
+    bool fire=g->p.firstFire;
     step(g,c);
     // Advance the flight pose on simulation ticks, including ticks
     // without a draw. Clear on dismount and preserve across a pause.
     if (area==KITE_SEA || g->p.area==KITE_SEA) {
         // A pickup and the hearth reuse the petal timer. Only a newly
         // delivered letter may rock a bell, never a repeated reading.
-        if (area!=KITE_SEA || g->p.area!=KITE_SEA || !g->flight.petals)
+        if (area!=KITE_SEA || g->p.area!=KITE_SEA || !g->flight.petals) {
             appleDisplay.air.newLetter=0;
-        else if (g->flight.petals>petals || sent!=g->p.sent)
+            appleDisplay.air.firstLight=false;
+        } else if (g->flight.petals>petals || sent!=g->p.sent || fire!=g->p.firstFire) {
             appleDisplay.air.newLetter=g->p.sent & ~sent;
+            appleDisplay.air.firstLight=!fire && g->p.firstFire;
+        }
         if (g->p.area!=KITE_SEA || !boost || !g->flight.burst)
             appleDisplay.air.carriedThrust=0;
         else if (g->flight.burst>boost)
@@ -470,8 +474,14 @@ float dfGuardTransfer(const Game *g,float *nearby) {
     return weight;
 }
 
+static bool movingReply(const Game *g) {
+    if (!dfPostReply(g) || !g->flight.petals) return false;
+    return (g->flight.card==MAIL_REPLY && appleDisplay.air.newLetter) ||
+           (g->flight.card==FIRST_LIGHT && appleDisplay.air.firstLight);
+}
+
 bool dfMotionFlight(const Game *g) {
-    return dfSteeringFlight(g) || (g->page==ROUND_PAGE && g->winds.night.stage==NIGHT_PERCH &&
+    return movingReply(g) || dfSteeringFlight(g) || (g->page==ROUND_PAGE && g->winds.night.stage==NIGHT_PERCH &&
                                    !g->winds.night.relay && !g->winds.night.help);
 }
 
@@ -485,7 +495,7 @@ static void airborneShot(Flying *v,const Flying *u,float t) {
 
 static Game *roundFlight(const Game *a,Game *b,float t) {
     const WindTrip *u=&a->winds, *v=&b->winds;
-    if (!dfMotionFlight(a) || !dfMotionFlight(b) || u->night.stage!=v->night.stage ||
+    if (a->page!=ROUND_PAGE || !dfMotionFlight(a) || !dfMotionFlight(b) || u->night.stage!=v->night.stage ||
         u->night.stop!=v->night.stop || u->peak.here!=v->peak.here || u->pick!=v->pick ||
         a->p.area!=b->p.area || a->slot!=b->slot || a->poseTime+1!=b->poseTime ||
         cut(u->x,u->z,v->x,v->z) || fabsf(u->y-v->y)>1 || u->taken>v->taken)
@@ -649,6 +659,24 @@ Game *dfMotionSample(Game *current, float t) {
         picture=*b;
         appleDisplay.poseBack=1-t;
         picture.spin=blendAngle(a->spin,b->spin,t);
+        return &picture;
+    }
+    // The saddle holds position while a letter is open. Sample the
+    // wings, bank recovery, player's pan and scene clock. Never blend
+    // across opening a letter or granting a reward.
+    if (dfPostReply(b) && dfPostReply(a) && (movingReply(b) || appleDisplay.air.replySide) &&
+        a->slot==b->slot && a->poseTime+1==b->poseTime && a->p.sent==b->p.sent &&
+        a->p.firstFire==b->p.firstFire && a->flight.card==b->flight.card &&
+        a->flight.paper==b->flight.paper && (a->flight.petals==b->flight.petals+1 ||
+                                           (!a->flight.petals && !b->flight.petals))) {
+        t=fmaxf(t,0);
+        picture=*b;
+        appleDisplay.poseBack=1-t;
+        picture.pitch=blend(a->pitch,b->pitch,t);
+        picture.flight.orbit=blendAngle(a->flight.orbit,b->flight.orbit,t);
+        picture.flight.beat=blendAngle(a->flight.beat,b->flight.beat,t);
+        picture.flight.bank=blend(a->flight.bank,b->flight.bank,t);
+        picture.flight.angle=blend(a->flight.angle,b->flight.angle,t);
         return &picture;
     }
     if (b->page==ROUND_PAGE) return roundFlight(a,current,fmaxf(0,t));

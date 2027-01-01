@@ -22,6 +22,7 @@ void dfPanelPaper(int width);
 void dfPanelDivider(int width,int y);
 int dfPanelRows(int height,int requested);
 void dfPanelTrack(int x,int y,int h,int first,int count,int rows);
+int dfPanelLines(const char *text,int width);
 int dfPanelWrap(int x,int y,int width,int lines,const char *s,Color tint);
 void dfLocalIndex(Game *g);
 void dfLocalPoints(const Game *g,int (*x)(float),int (*y)(float));

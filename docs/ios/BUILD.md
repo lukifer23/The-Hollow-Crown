@@ -817,3 +817,31 @@ or different resource manifest fails the comparison. The private
 `build/flight-pair.*` directory contains executables, shaders, hashes,
 CSV files, logs and a timing report. Inspect every pass, including
 spikes, alongside the [motion comparison](#a-wing-over-the-mills).
+
+## Reading from the saddle
+
+After `tools/ios/check.sh --flights`, inspect `first-fire-short.png`
+and `first-fire-overhead.png` under `build/ios-host/gallery`. Exercise
+the sky gesture with `testSkyCourier` on the isolated simulator.
+For the full route use the same flight settings as above.
+
+```sh
+for clean in 0 1
+do
+    export REVIEW_DIR=$(mktemp -d "build/first-fire-$clean.XXXXXX")
+    export REVIEW_SCENE_ONLY=$clean
+    for hz in 60 120
+    do
+        tools/ios/motion.sh kite lanterns 3 124 "$hz"
+        tools/ios/motion.sh kite story 32 141 "$hz"
+    done
+done
+```
+
+Look for the first flash at the center of the sun, the fire breaking
+the rim of the bowl and the lanterns catching. Check the fractional
+poses in `frames.csv` only during the reveal. Keep standard output and
+diagnostics off descriptor 3. In particular use the Bash wrapper to
+avoid splitting shell output into the video pipe. It checks the
+decoded count, pose rows, source timestamps and complete BGRA packet
+sizes before keeping the film.

@@ -61,9 +61,10 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-Signed [orchard build](VALIDATION.md#grans-lamps) `45b10274011f5a4c`
+Signed [hearth build](VALIDATION.md#the-first-fire) `673c8a04e7239ea5`
 passed identity, resource and signature checks. It has not been installed.
-The Duo needed a passcode at 13:32 UTC.
+The Duo needed a passcode at 13:53 UTC. Check [the simulator pictures](gallery/README.md#the-first-fire)
+and the gesture on both displays when available.
 The [mill checkpoint](VALIDATION.md#grans-lamps) passed all 181
 journeys and the strict touch audit before the new shells and trees.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
@@ -96,8 +97,10 @@ Keep the [blue feathers](gallery/README.md#blue-feathers-over-south-gate)
 visible over snow. The [courier](VALIDATION.md#the-couriers-return)
 flew all five approaches on the cover simulator. Keep both flight
 tests and the [smaller HUD](PERFORMANCE.md#the-couriers-return)
-during work on the fire and South Gate. Check [the brass shells and
-nine moving lamps](gallery/README.md#grans-lamps) with the reply open.
+during work on South Gate. Check [the brass shells and nine moving
+lamps](gallery/README.md#grans-lamps) with the reply open. Keep the
+[98 reply pairs and sky pan](VALIDATION.md#the-first-fire). The lens
+must stay in place while the paper moves above a low post.
 Retain [the moving shadow](gallery/README.md#a-wing-over-the-mills)
 on High and Ultra. Keep [both mills](gallery/README.md#blankets-and-bread)
 and all 408 visibility pairs per Metal path. The original centered

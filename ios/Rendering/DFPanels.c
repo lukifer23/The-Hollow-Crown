@@ -291,7 +291,7 @@ static Slip storySlip(const Game *g,int i,const char *kind,const char *result) {
     return card;
 }
 
-static int lineCount(const char *text,int width) {
+int dfPanelLines(const char *text,int width) {
     int rows = 0;
     while (*text) {
         ++rows;
@@ -307,14 +307,14 @@ int dfPanelWrap(int x,int y,int w,int lines,const char *s,Color tint) {
     // Honor authored paragraph breaks where they fit. A translation with
     // more forced breaks than available rows must never stall the draw.
     char joined[1536];
-    if (lineCount(s,w)>lines) {
+    if (dfPanelLines(s,w)>lines) {
         snprintf(joined,sizeof joined,"%s",s);
         for (char *c=joined; *c; ++c) if (*c=='\n') *c=' ';
         s = joined;
         int low = w, high = textWidth(s,0);
         while (low<high) {
             int mid = low+(high-low)/2;
-            if (lineCount(s,mid)>lines) low=mid+1;
+            if (dfPanelLines(s,mid)>lines) low=mid+1;
             else high=mid;
         }
         span = low;
@@ -342,7 +342,7 @@ void dfPerchCard(const Game *g,const char *name,const char *story,const char *ac
     bool track=active && !following;
     char text[512];
     touchWording(story,text,sizeof text);
-    int lines=(int)clamp(lineCount(text,556),2,4);
+    int lines=(int)clamp(dfPanelLines(text,556),2,4);
     int h=appleDisplay.minTap>54 ? appleDisplay.minTap : 54;
     int buttons=458-h,top=buttons-25*lines-61;
     appleDisplay.readingFrame=(DFPrompt){22,top,596,buttons-top-4};
@@ -389,8 +389,8 @@ static void readCard(Slip card,int x,int top,int w,int bottom,bool confirm) {
     rect(x+16,top+79,w-32,1,0xb4875c,185);
     int width = w-34;
     int room = (h-109)/25;
-    int extra = (int)fmin(2,lineCount(card.status,width));
-    int goal = (int)fmin(2,lineCount(action,width));
+    int extra = (int)fmin(2,dfPanelLines(card.status,width));
+    int goal = (int)fmin(2,dfPanelLines(action,width));
     int body = room-goal-extra;
     if (body<2) {
         if (extra>1) --extra;

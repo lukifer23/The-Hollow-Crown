@@ -450,6 +450,30 @@ bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,D
     return false;
 }
 
+bool dfHostReplyLook(double x,double y) {
+    if (!ready || paused || !appleDisplay.touch || !dfPostReply(&g) ||
+        dfInputControllerActive() || x<insets.left || y<insets.top ||
+        x>layout.screenWidth-insets.right || y>layout.screenHeight-insets.bottom ||
+        dfHostHit(x,y)) return false;
+    DFMenuItem paper;
+    return dfHostReadout(DFReading,&paper) && (y<paper.y-4 || y>paper.y+paper.h+4);
+}
+
+// Keep the post fixed under the rider. Use the same per-tick turn and
+// inversion as the free flight camera, without running its autopilot.
+static bool lookFromPost(Cmd c) {
+    if (!dfPostReply(&g) || dfInputControllerActive() || !appleDisplay.touch ||
+        c.hit || (!c.turn && !c.tilt)) return false;
+    if (!appleDisplay.air.replySide)
+        appleDisplay.air.replySide=appleDisplay.readingFrame.y<100 ? 1 : -1;
+    float gain=.016f+.006f*g.opt.speed;
+    Flight *f=&g.flight;
+    f->orbit=remainderf(f->orbit+gain*c.turn,2*PI);
+    g.pitch=clamp(g.pitch+gain*c.tilt*(g.opt.invert ? -1 : 1),-.21f,.94f);
+    f->looking=82;
+    return true;
+}
+
 int dfHostReadingTap(double x,double y) {
     if (!localPoint(&x,&y) || g.page!=TALK || !appleDisplay.tapReading) return 0;
     DFPrompt f=appleDisplay.readingFrame;
@@ -703,6 +727,7 @@ bool dfHostFastMotion(void) {
     if (ready && g.page==TALK && g.speaking>=152) return false;
     if (ready && cityModel()) return g.leaf.tick<360 || previewFrames>0;
     if (ready && g.page==KEEPSAKES) return previewFrames>0;
+    if (ready && dfPostReply(&g) && previewFrames>0) return true;
     return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||
                      (g.page==MOVES && !g.lesson.paused) ||
                      (previewFrames>0 && !g.pen.open && (fittingRoom(&g) || dfFriendPortrait(&g))));
@@ -906,7 +931,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         unsigned intent=c.hit&(X|R|SHOT);
         if (!intent) intent=g.fight.action.queued ? queuedControl : c.held&(X|R|SHOT);
         bool atRail=g.bout.running && g.bout.rail;
+        bool pan=lookFromPost(c);
         dfMotionStep(&g, c);
+        if (!dfPostReply(&g)) appleDisplay.air.replySide=0;
         // Each sitter greets you face on. Keep its rotation through Notes,
         // and leave the next outfit or other animal at its own starting pose.
         if (portrait!=(dfFriendPage(&g) ? g.row : -1)) g.spin=0;
@@ -927,7 +954,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         dfMotionAdvance(&g);
         dfTracksStep(&g);
         dfNavAfterStep(&g);
-        if (cityModel()) {
+        if (dfPostReply(&g)) {
+            if (pan) previewFrames=12;
+            else if (previewFrames>0) --previewFrames;
+        } else if (cityModel()) {
             if (turn!=g.leaf.turn) previewFrames=24;
             else if (previewFrames>0) --previewFrames;
         } else if (g.page==KEEPSAKES) {
@@ -959,7 +989,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
     }
     double renderStart = nowMs();
     stats.sim = renderStart-start;
-    if (!dfGLBeginFrame(surfaceW ?: 640, surfaceH ?: 480, metalLayer)) {
+    if (!dfGLBeginFrame(surfaceW ? surfaceW : 640, surfaceH ? surfaceH : 480, metalLayer)) {
         snprintf(errorText, sizeof errorText, "surface: %s", dfGLLastError());
         return;
     }

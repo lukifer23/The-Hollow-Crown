@@ -3296,6 +3296,54 @@ static void checkAirPage(const char *name,const char *line,int choices) {
     draw();
 }
 
+// A look contact starts on the world and leaves the sheet and button
+// where they were. No motion before touching it or after folding it.
+static void lookPastTheLetter(void) {
+    DFMenuItem paper,key;
+    assert(dfHostReadout(DFReading,&paper) && dfHostMenuItem(0,&key));
+    assert(!dfHostReplyLook(paper.x+paper.w*.5,paper.y+paper.h*.5));
+    assert(!dfHostReplyLook(key.x+key.w*.5,key.y+key.h*.5));
+    assert(dfHostReplyLook(320,paper.y>180 ? 92 : 273));
+    float orbit=g->flight.orbit, tilt=g->pitch, altitude=g->flight.altitude;
+    int cap=appleDisplay.qualityCap;
+    // A traveler who just reads also accrues tenths of visit time.
+    // Compare the whole record against the same elapsed frames.
+    static Game reading;
+    reading=*g;
+    int address=g->flight.paper;
+    dfHostConfigureDisplay(120,2);
+    dfTouchSetLooking(1);
+    for (int i=0;i<7;++i) {
+        visitFrame(&reading,1000.*(1./120.),true);
+        visitFrame(&reading,1000.*(1./120.),true);
+        step(&reading,(Cmd){0});
+        dfTouchAddLook(3,-.71f);
+        frameAt(1./120.);
+        frameAt(1./120.);
+        assert(dfPostReply(g) && g->flight.paper==address && dfHostFastMotion());
+        assert(fabs(appleDisplay.readingFrame.y-paper.y)<.01);
+        assert(dfHostReadout(DFReading,&paper) && dfHostMenuItem(0,&key));
+        assert(dfHostHit(key.x+key.w*.5,key.y+key.h*.5)==1);
+    }
+    dfTouchSetLooking(0);
+    assert(appleDisplay.air.replySide && !g->flight.steer && g->flight.looking);
+    assert(g->flight.altitude==altitude && !memcmp(&reading.p,&g->p,sizeof reading.p));
+    float gain=.016f+.006f*g->opt.speed;
+    assert(fabsf(remainderf(g->flight.orbit-orbit,2*PI)-21*gain)<.001f);
+    assert(fabsf(g->pitch-clamp(tilt+(g->opt.invert ? 1 : -1)*4.97f*gain,-.21f,.94f))<.001f);
+    orbit=g->flight.orbit;
+    tilt=g->pitch;
+    dfHostConfigureDisplay(60,cap);
+    for (int i=0;i<14;++i) draw();
+    assert(!dfHostFastMotion() && g->flight.orbit==orbit && g->pitch==tilt);
+    activate(A);
+    assert(g->page==PLAY && g->flight.orbit==orbit && g->pitch==tilt);
+    assert(!appleDisplay.air.replySide && !dfHostReplyLook(320,130));
+    draw();
+    assert(g->flight.orbit==orbit && g->pitch==tilt);
+    puts("PASS Rime reply pan, fixed post and paper, hover at 120 Hz, still after release");
+}
+
 // Reach the orchard using a different first letter from the simulator.
 // Holding the stick past arrival must leave the named action in reach.
 static void deliverBlossom(void) {
@@ -3316,6 +3364,7 @@ static void deliverBlossom(void) {
     activate(RIGHT);
     activate(A);
     assert(g->flight.wrong && !g->p.sent && g->p.xp==xp);
+    assert(!dfHostReplyLook(320,120));
     assert(!appleDisplay.air.newLetter);
     checkAirPage("wrong-seal","The bell stays quiet.",4);
     for (int i=0;i<COUNT(dfPears);++i) assert(!dfPears[i].open);
@@ -3323,7 +3372,7 @@ static void deliverBlossom(void) {
     assert(!g->flight.wrong && letters[g->flight.paper].to==target);
     activate(A);
     assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
-    assert(appleDisplay.air.newLetter==mask);
+    assert(appleDisplay.air.newLetter==mask && dfHostFastMotion());
     checkAirPage("silver-pear","I hid one in every pear",1);
     activate(A);
     assert(g->page==PLAY);
@@ -3332,8 +3381,9 @@ static void deliverBlossom(void) {
     activate(A);
     assert(!appleDisplay.air.newLetter);
     assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
+    assert(!dfHostFastMotion());
     for (int i=0;i<COUNT(dfPears);++i) assert(dfPears[i].open==1);
-    activate(A);
+    lookPastTheLetter();
     assert(g->page==PLAY && g->p.sent==mask && g->p.xp==xp+12);
     puts("PASS Rime to Frost Orchard, wrong seal, one reward, silver pear and repeat visit");
 }
@@ -3595,6 +3645,128 @@ static void islandChecks(Game *view,const Game *original,int w,int h,int left,in
            pairs,100.*removed/all,peak);
 }
 
+static const int airLayouts[][7]={
+    {678,466,84,0,0,34,3}, {678,466,0,84,0,34,3}, {951,669,0,0,0,34,3},
+    {812,375,50,50,0,21,3}, {1133,744,0,0,24,20,2}, {568,320,0,0,0,10,2},
+    {640,480,0,0,0,0,1}
+};
+
+// Light the fire on a disposable copy. Advance the real simulation,
+// never the live slot. Only the hover and the picture clock should
+// move between ticks. Check both versions of Wick's reply.
+static void firstFireChecks(Game *view,const Game *original) {
+    assert(!appleDisplay.air.firstLight && !original->p.firstFire);
+    SkyPoint site=perches[SKY_HEARTH].sky;
+    *view=*original;
+    view->p.x=site.x;
+    view->p.z=site.z;
+    view->flight.altitude=site.y;
+    view->p.altitude=1000*site.y;
+    view->pitch=.109f;
+    view->opt.steady=1;
+    view->opt.res=3;
+    view->flight.overlook=1;
+    view->flight.takeoff=0;
+    view->p.sent=ALL_SENT^(1<<GOLD_ROOST);
+    int xp=view->p.xp;
+    assert(postAt(&view->p)==SKY_HEARTH);
+    dfMotionStep(view,(Cmd){.hit=A});
+    assert(view->page==PLAY && !view->p.firstFire && view->p.xp==xp);
+    assert(!appleDisplay.air.firstLight);
+    view->p.sent=ALL_SENT;
+    dfMotionBeforeStep(view);
+    dfMotionStep(view,(Cmd){.hit=A});
+    assert(view->page==AIRMAIL && view->flight.card==FIRST_LIGHT && view->p.firstFire);
+    assert(view->p.xp==xp+45 && view->flight.petals==66);
+    assert(appleDisplay.air.firstLight && !appleDisplay.air.newLetter);
+    assert(dfMotionSample(view,.5f)==view);
+    for (int i=1;i<=66;++i) {
+        float before=view->flight.beat;
+        dfMotionBeforeStep(view);
+        dfMotionStep(view,(Cmd){0});
+        Game *sample=dfMotionSample(view,.5f);
+        if (i==66) {
+            assert(sample==view && !dfMotionFlight(view));
+            break;
+        }
+        assert(sample!=view && dfMotionFlight(sample) && appleDisplay.poseBack==.5f);
+        assert(fabsf(remainderf(sample->flight.beat-before,2*PI)-DT*4.91f*.5f)<.00001f);
+        assert(view->p.xp==xp+45 && sample->flight.petals==66-i);
+        assert(!memcmp(&sample->p,&view->p,sizeof view->p));
+    }
+    assert(!appleDisplay.air.firstLight && !view->flight.petals);
+    dfMotionStep(view,(Cmd){.hit=A});
+    assert(view->page==PLAY);
+    dfMotionStep(view,(Cmd){.hit=A});
+    assert(view->page==AIRMAIL && view->p.xp==xp+45 && !dfMotionFlight(view));
+    dfMotionReset();
+
+    double clear=1,button=1000,gap=480;
+    int views=0,above=0;
+    appleDisplay.sceneOnly=false;
+    for (int i=0;i<COUNT(airLayouts);++i) {
+        const int *p=airLayouts[i];
+        int w=p[0],h=p[1];
+        dfHostSetSurfaceSize(w,h,w,h,1,p[2],p[3],p[4],p[5]);
+        unsigned char *pixels=malloc((size_t)w*h*4);
+        assert(pixels);
+        for (int near=0;near<2;++near) for (int k=0;k<POST_BAG+4;k++) @autoreleasepool {
+            bool fire=k>=POST_BAG;
+            int variant=fire ? k-POST_BAG : 0;
+            view->flight.card=fire ? FIRST_LIGHT : MAIL_REPLY;
+            view->flight.paper=fire ? 0 : k;
+            view->p.secondFire=variant&1;
+            if (variant&2) view->p.ledger|=KEYSTONE;
+            else view->p.ledger&=~KEYSTONE;
+            const char *text=fire ? firstLightStory(&view->p) : letters[k].reply;
+            SkyPoint post=perches[fire ? SKY_HEARTH : letters[k].to].sky;
+            view->p.yaw=.331f;
+            view->flight.orbit=0;
+            view->p.x=post.x-(near ? 0 : 9.4f*sinf(view->p.yaw));
+            view->p.z=post.z-(near ? 0 : 9.4f*cosf(view->p.yaw));
+            view->p.altitude=1000*post.y;
+            view->flight.altitude=post.y;
+            V at={post.x,post.y-8.54f,post.z};
+            Point flight,reply;
+            view->page=PLAY;
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(view,g) && dfMetalReadBGRA(pixels,w,h));
+            assert(dfWorldToHUD(at,&flight) && !dfWorldCount());
+            view->page=AIRMAIL;
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(view,g) && dfMetalReadBGRA(pixels,w,h));
+            assert(dfWorldToHUD(at,&reply) && !dfWorldCount());
+            assert(fabsf(reply.x-flight.x)<.01f && fabsf(reply.z-flight.z)<.01f);
+            if (fire) assert(dfMetalMetrics().localLights==2);
+            DFMenuItem sheet,key;
+            assert(appleDisplay.count==1 && dfHostReadout(DFReading,&sheet) && dfHostMenuItem(0,&key));
+            assert(strstr(sheet.name,text));
+            if (fire) assert(strstr(sheet.name,variant&2 ?
+                                    "First fire set in the crown" : "First fire collected"));
+            assert(!strcmp(key.name,fire ? "Fly on" : "Fold the reply"));
+            assert(key.w>=43.99 && key.h>=43.99 && sheet.y+sheet.h<=key.y);
+            assert(sheet.x>=p[2] && sheet.x+sheet.w<=w-p[3]+.001);
+            assert(key.x>=p[2] && key.x+key.w<=w-p[3]+.001 && key.y+key.h<=h-p[5]);
+            assert(dfHostHit(key.x+key.w*.5,key.y+key.h*.5)==1);
+            assert(!dfHostHit(sheet.x+sheet.w*.5,sheet.y+sheet.h*.5));
+            DFPrompt paper=appleDisplay.readingFrame;
+            double open=paper.y>reply.z ? sheet.y-p[4] : key.y-sheet.y-sheet.h;
+            clear=fmin(clear,open/(h-p[4]-p[5]));
+            double distance=fmax(paper.y-reply.z,reply.z-paper.y-paper.h);
+            gap=fmin(gap,fmin(distance,appleDisplay.regions[0].y-reply.z));
+            above+=paper.y<reply.z;
+            button=fmin(button,key.h);
+            if (i==5 && variant==3)
+                assert(writeFrame(gallery,near ? "first-fire-overhead" : "first-fire-short",pixels,w,h));
+            ++views;
+        }
+        free(pixels);
+    }
+    appleDisplay.sceneOnly=true;
+    printf("First fire, %d reply pairs, %d sheets above, %.2f%% clear, %.2f pt button, %.2f units spare\n",
+           views,above,clear*100,button,gap);
+    fflush(stdout);
+    assert(views==98 && above==49 && clear>.52 && button>=43.99 && gap>26);
+}
+
 // Hold the earned gate departure still. Cross the texture seam, look
 // down through the bank and change the cap without advancing the letter
 // route. Re-render each cap after visiting all the others.
@@ -3649,6 +3821,7 @@ static void kiteSkyChecks(void) {
     islandChecks(&view,&original,678,466,84,0,34);
     islandChecks(&view,&original,678,466,0,84,34);
     islandChecks(&view,&original,951,669,0,0,34);
+    firstFireChecks(&view,&original);
     dfHostSetSurfaceSize(w,h,w,h,1,0,0,0,0);
     appleDisplay.sceneOnly=scene;
     dfHostConfigureDisplay(60,cap);
@@ -3669,14 +3842,9 @@ static void flightSpace(const char *visit) {
     if (sea) checkAirPage("invitation","Hold Home",2);
     activate(A);
     assert(dfWingMode(g)==(sea ? DFRimeWings : night ? DFMailWings : DFRoundWings));
-    const int layouts[][7]={
-        {678,466,84,0,0,34,3}, {678,466,0,84,0,34,3}, {951,669,0,0,0,34,3},
-        {812,375,50,50,0,21,3}, {1133,744,0,0,24,20,2}, {568,320,0,0,0,10,2},
-        {640,480,0,0,0,0,1}
-    };
     double clearance=1000;
-    for (int k=0;k<COUNT(layouts);k++) {
-        const int *p=layouts[k];
+    for (int k=0;k<COUNT(airLayouts);k++) {
+        const int *p=airLayouts[k];
         int w=p[0],h=p[1];
         double safe=w-p[2]-p[3], high=h-p[4]-p[5];
         dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);

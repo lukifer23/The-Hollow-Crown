@@ -10,7 +10,7 @@ typedef struct {
     bool solid;
 } Body;
 static struct {
-    bool enabled;
+    bool enabled,air;
     int count,site;
     DFWorldLens lens;
     Body bodies[1+RESIDENTS+ENCOUNTERS+SITES];
@@ -54,6 +54,7 @@ void dfWorldBegin(const Game *g) {
     picks.enabled=appleDisplay.touch && g->page==PLAY && !g->pen.open &&
                   !g->cart.active && !g->line.active && !g->wild.progress &&
                   g->p.area!=KITE_SEA && !g->p.riding && !(g->bout.running && g->bout.rail);
+    picks.air=appleDisplay.touch && g->p.area==KITE_SEA && (g->page==PLAY || g->page==AIRMAIL);
     picks.site=g->target;
     picks.count=0;
     picks.lens.focal=0;
@@ -61,7 +62,7 @@ void dfWorldBegin(const Game *g) {
 }
 
 DFWorldLens *dfWorldCamera(void) {
-    return picks.count && !picks.lens.focal ? &picks.lens : NULL;
+    return (picks.count || picks.air) && !picks.lens.focal ? &picks.lens : NULL;
 }
 
 static void append(int subject,V feet,float height,float radius) {
@@ -96,6 +97,17 @@ static bool project(const Body *b,float width,float height,float t,Circle *out) 
     if (z<=l->near || l->focal<=0) return false;
     *out=(Circle){.5f*width*(1+dot(l->x,p)/z),.5f*height*(1-dot(l->y,p)/z),z,
                   b->radius*.5f*height*l->focal/z};
+    return true;
+}
+
+// A reply needs an anchor even when direct world taps are disabled.
+// Reuse the actual Metal projection. No object is added to the hit list.
+bool dfWorldToHUD(V at,Point *uv) {
+    const AppleDisplay *a=&appleDisplay;
+    Circle p;
+    const Body focus={.feet=at};
+    if (!a->hudWidth || !a->hudHeight || !project(&focus,a->width,a->height,0,&p)) return false;
+    *uv=(Point){(p.x-a->x)*640/a->hudWidth,(p.y-a->y)*480/a->hudHeight};
     return true;
 }
 

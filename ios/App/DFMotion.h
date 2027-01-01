@@ -11,6 +11,10 @@ void dfMotionClearAction(void);
 void dfMotionStep(Game *g, Cmd c);
 void dfMotionAdvance(const Game *current);
 bool dfMotionFlight(const Game *current);
+static inline bool dfPostReply(const Game *g) {
+    return g->page==AIRMAIL && g->p.area==KITE_SEA &&
+           (g->flight.card==FIRST_LIGHT || g->flight.card==MAIL_REPLY);
+}
 bool dfMotionActivity(const Game *current);
 Game *dfMotionSample(Game *current, float fraction);
 // Share terrain upload work across all samples of one fixed gameplay tick.

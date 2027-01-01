@@ -2016,3 +2016,70 @@ requested only 12 passes and was rejected. Both compared runs used
 generated resource and four notice checks. No install. The Duo
 still required its passcode. [GPU spikes](PERFORMANCE.md#grans-lamps)
 and physical readability remain open.
+
+## The first fire
+
+January 1 UTC on Mac Metal. Starting with a private copy of the
+gate departure, the test placed Rime at the First Hearth with a seal
+missing. The action left the hearth cold. With all three seals, the
+same input earned 45 XP once. A second reading paid nothing. The 65
+interior half ticks advanced Rime's wingbeat at its hover rate with no
+difference in the committed save record. A separate 120 Hz recording
+on the complete earned route showed 65 fractional poses for the fire
+and 42 for Frost Orchard. The host released the high refresh request
+when the reveal and gesture preview had settled.
+
+The first reward card hid the ignition on the earned approach. A
+shorter card passed 49 layout checks but still hid the flame in the
+direct overhead picture at 310 pt safe height. The new check renders
+the approaching and overhead views at all seven flight layouts for
+each of three replies and four combinations of Wick's fire and the
+crown. Each of 98 PLAY and AIRMAIL pairs kept the projected anchor
+within .01 logical units. The paper sat above the post 49 times
+and below it 49 times. The least space clear of both controls was
+52.71% of the safe height. Minimum button height 44.25 pt, minimum
+anchor clearance 40.21 of the 480 logical lines. The full reply and
+reward were available to accessibility. The light list held both
+hearth lights. These probes check the sheet and its decision. The
+dragon can still obscure the post from some angles.
+
+A separate earned host flight delivered the blossom first. The test
+reopened the reply and panned over seven steps at 120 Hz. It checked
+the pitch and yaw against sensitivity and inversion, preserved the
+paper and button, and returned to flight with the chosen angle and
+no leftover motion. The first assertion compared against a frozen
+traveler, which missed the tenths of time spent reading. The current
+assertion compares the entire save record against a second copy
+reading the same reply over the same frames without the gesture.
+Those records matched byte for byte.
+
+The full host sweep passed under Metal validation, including
+13,776.91 s through the mixer. Rime, Hop and Night Post also passed
+with layered shadows. Both paths passed the new reply checks.
+The cover simulator passed Rime and Sky Courier. Rime banked 8.1°,
+boosted to 18.22 m/s, braked, gained 5.78 m and dropped 3.35 m.
+Sky Courier delivered all three letters. The second camera drag
+crossed the decision button and left the reply open. A separate tap
+closed the letter. The five stops yielded 81 XP once before landing
+at South Gate. Both scripted tests use silent output while counting
+the audio samples. Real listening, thumb comfort, a display change
+during the gesture and panel visibility on the actual phone await
+physical play.
+
+The first one-off attempt to record an older HUD from a retained
+host let shell diagnostics into the video pipe. Each file decoded
+the expected number of pictures but the colors and frame alignment
+were wrong. Rejected both. Disabling shell output duplication and
+repeating the capture gave complete frame packets and matching
+positions, poses and cameras on all 300 frames against the new
+host. The new check in `motion.sh` rejected the damaged 852-byte
+trailer and accepted both clean takes. See [the pictures and both
+films](gallery/README.md#the-first-fire).
+
+Signed phone Release `673c8a04e7239ea5` passed the expected bundle
+identity, strict signature, four license and notice files, full
+generated tree with 33 manifest entries, compiled Metal library and
+catalog checks. 367 incremental C compilation actions, 681 shared
+source warnings (329 comma, 352 enum and float conversions), zero
+iOS or other warnings. The phone still required its passcode at
+13:53 UTC. This is a build check only.

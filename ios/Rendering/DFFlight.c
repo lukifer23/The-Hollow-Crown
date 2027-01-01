@@ -1,4 +1,5 @@
 #include "DFPanels.h"
+#include "DFWorldTap.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -199,14 +200,14 @@ void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distanc
 
 // Printed on the same stock as the bag. Keep the seal in the margin
 // and reserve a separate row for the player's decision on every height.
-static void letterPaper(int top,int bottom) {
-    int h=bottom-top;
-    touchBox(42,top+6,560,h,14,INK,96);
-    touchBox(38,top-2,564,h+4,14,0xb77848,255);
-    touchBox(40,top,560,h,12,0xffedc0,255);
-    for (int i=0;i<23;++i) {
-        rect(55+i*23,top+8,9,3,0xbf6145,255);
-        rect(65+i*23,top+8,9,3,0x418199,255);
+static void letterPaper(int x,int top,int bottom) {
+    int w=640-2*x, h=bottom-top;
+    touchBox(x+2,top+6,w,h,14,INK,96);
+    touchBox(x-2,top-2,w+4,h+4,14,0xb77848,255);
+    touchBox(x,top,w,h,12,0xffedc0,255);
+    for (int i=x+15;i+19<=640-x-12;i+=23) {
+        rect(i,top+8,9,3,0xbf6145,255);
+        rect(i+10,top+8,9,3,0x418199,255);
     }
 }
 
@@ -219,26 +220,43 @@ void dfFlightMessage(const Game *g,const char *title,const char *body,int symbol
     char prose[512];
     touchWording(body,prose,sizeof prose);
     int height=wingHeight(), y=469-height;
-    int top=y-(fire ? 198 : 168);
-    letterPaper(top,y-13);
-    int cx=80,cy=top+45;
-    touchBox(cx-21,cy-19,42,42,21,0x843321,255);
-    touchBox(cx-20,cy-21,40,40,20,0xb73e30,255);
-    icon(cx-14,cy-15,28,symbol,0xffedaf);
-    drawText(115,top+28,1,0x492d38,title,460);
-    dfPanelWrap(61,top+70,518,3,prose,0x472b37);
-    if (fire) {
-        rect(63,y-51,514,1,0xb47652,255);
-        drawText(-320,y-46,0,0x185b53,reward,518);
+    // The reply arrives while the lamp or fire is coming to life.
+    // Use the actual number of lines and give the prize a place in
+    // the heading so the center of the island stays in view.
+    bool reply=fire || card==MAIL_REPLY;
+    int edge=reply ? 17 : 40;
+    int w=640-2*(edge+21);
+    int lines=reply ? (int)clamp(dfPanelLines(prose,w),1,3) : 3;
+    int depth=reply ? 59+25*lines : 155;
+    int top=y-13-depth;
+    if (reply && g->p.area==KITE_SEA) {
+        // The post can sit below the saddle when the player stops
+        // directly over it. Move the paper, never the choice or camera.
+        SkyPoint post=perches[fire ? SKY_HEARTH : letters[g->flight.paper].to].sky;
+        Point uv;
+        int pin=appleDisplay.air.replySide;
+        if (pin>0 || (!pin && dfWorldToHUD((V){post.x,post.y-8.54f,post.z},&uv) && uv.z>240))
+            top=11;
     }
+    letterPaper(edge,top,top+depth);
+    int cx=edge+(reply ? 35 : 40),cy=top+(reply ? 33 : 45);
+    int r=reply ? 17 : 21,mark=reply ? 12 : 14;
+    touchBox(cx-r,cy+2-r,2*r,2*r,r,0x843321,255);
+    touchBox(cx+1-r,cy-r,2*r-2,2*r-2,r-1,0xb73e30,255);
+    icon(cx-mark,cy-mark-1,2*mark,symbol,0xffedaf);
+    int rewardWidth=fire ? (int)fminf(308,textWidth(reward,0)) : 0;
+    int start=cx+(reply ? 29 : 35),end=640-edge-21;
+    drawText(start,cy-17,1,0x492d38,title,end-start-rewardWidth-12);
+    if (fire) drawText(end-rewardWidth,cy-12,0,0x185b53,reward,rewardWidth);
+    dfPanelWrap(edge+21,top+(reply ? 52 : 70),w,lines,prose,0x472b37);
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s%s%s",
              card==WIND_READY ? "Rime in the Kite Sea" : title,prose,
              fire ? " " : "",fire ? reward : "");
-    appleDisplay.readingFrame=(DFPrompt){40,top,560,y-top-13};
+    appleDisplay.readingFrame=(DFPrompt){edge,top,640-2*edge,depth};
     if (home || card==WIND_READY) {
         touchButton(38,y,232,height,home ? "Keep flying" : "Stay here",B);
         touchButton(280,y,322,height,answer,A);
-    } else touchButton(38,y,564,height,answer,A);
+    } else touchButton(edge-2,y,644-2*edge,height,answer,A);
 }
 
 // Put both paging arrows above the letter so a second finger can never
@@ -259,7 +277,7 @@ void dfPostBag(const Game *g,int post,int symbol) {
     label(-320,61,0,CREAM,"Letter %d of %d",f->paper+1,POST_BAG);
 
     const Color brown=0x472b37;
-    letterPaper(115,376);
+    letterPaper(40,115,376);
     icon(60,139,40,symbol,0xb94933);
     drawText(116,141,1,brown,l->seal,454);
     paragraph(l->letter,64,195,512,brown);
@@ -290,6 +308,7 @@ void dfFlightNotes(void) {
         "Drag forward to fly there. Dive to reach the post.",
         "Open Letters to read or pin an address.",
         "Tap the post name to deliver a letter or land.",
+        "Drag the sky to look around while reading a reply.",
         "Hold Home to return to the White Spine."
     };
     dfPanelPaper(640);
@@ -300,7 +319,7 @@ void dfFlightNotes(void) {
     snprintf(read,size,"Rime's flight notes.");
     for (int i=0;i<COUNT(lines);++i) {
         const char *line=i==0 && TOUCH_MOVE_RIGHT ? "Steer on the right. Drag on the left to look around." : lines[i];
-        drawText(38,91+34*i,0,i==8 ? GOLD : CREAM,line,564);
+        drawText(38,86+31*i,0,i==COUNT(lines)-1 ? GOLD : CREAM,line,564);
         size_t n=strlen(read);
         if (n<size) snprintf(read+n,size-n," %s",line);
     }
@@ -343,11 +362,11 @@ void dfNightPlan(const Game *g) {
     dfPanelWrap(32,337,576,2,n->relay ?
         "Light the lamps and send a signal. A dragon carries the reply. Take all the time you like." :
         "Steer between the lamps. Pull back to slow down. Hold Rise or Dive to change height.",CREAM);
-    bool letters=mailCount(&g->p)>0;
+    bool mail=mailCount(&g->p)>0;
     touchButton(16,407,107,62,"Leave",B);
     touchButton(130,407,109,62,"Help",SELECT);
-    if (letters) touchButton(246,407,155,62,"Replies",X);
-    touchButton(letters ? 408 : 246,407,letters ? 216 : 378,62,"Set out",A);
+    if (mail) touchButton(246,407,155,62,"Replies",X);
+    touchButton(mail ? 408 : 246,407,mail ? 216 : 378,62,"Set out",A);
 }
 
 void dfNightLamps(const NightRun *n) {

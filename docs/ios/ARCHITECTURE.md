@@ -1596,3 +1596,35 @@ The glass has the flight emission tag when lit. Each tree uses one
 light at the intensity-weighted center of its lit pears, so all three
 trees fit the High light budget. The effect pass depth-tests each glow.
 The artwork has no private clock, allocation per lamp or saved state.
+
+## The first fire
+
+The First Hearth uses one retained bowl, staves, stonework and
+cables. The pendants share their pivot with the middle of the span.
+`DFKite.c` builds twelve folds of fire in world space. Cross sections
+narrow, bend and advect the crest at different phases. Thirteen
+cinders taper at both ends of their flights. The bed and the upper
+flame feed the capped local light list. The crown and bowl still cast
+shadows. The burning parts use the flight emission material.
+
+`dfMotionStep` distinguishes a new `firstFire` from a lit hearth on
+reload. Only the change from cold to lit uses the 66-tick clock. The
+rise occupies its first 53 ticks. A fresh delivery and the new fire
+can request faster presentation during the reveal. A half sample
+borrows the hover stroke, recovery, pose time and camera, keeping
+the committed reward, paper and position current. Opening the
+reply itself is a cut.
+
+The world lens uses the same safe-area mapping for play and mail.
+`dfWorldToHUD` projects the center of a post with Metal's actual
+columns without making the post a world tap target. In a reply,
+the paper goes in the opposite half of the view. The player's
+decision stays below the reading area at the foot of the display.
+
+A contact on the exposed sky can claim a look gesture. The first
+six points absorb small movements. Further motion goes through the
+bounded touch look accumulator. The host uses the same sensitivity,
+inversion and pitch limits as flight. It holds the current paper edge
+until leaving the reply. No autopilot or thrust runs behind the paper.
+On release the fast preview expires after 12 ticks, subject to any
+ongoing reveal and the ordinary display and power limits.

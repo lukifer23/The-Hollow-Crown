@@ -1579,3 +1579,32 @@ peak both times. The peaks occurred away from the two edited models.
 The cause is open. These timings cover Mac GPU work under validation.
 Measure actual display intervals, thermal state and input latency
 independently on the Duo.
+
+## The first fire
+
+Mac Metal High against `6a5f7955`. The 18 clean views at 1152 × 792,
+42 samples per view, went from .330 to .327 ms median GPU overall.
+At the unlit hearth it was .299 to .307 ms and at the burning hearth
+.311 to .348 ms. Median reported allocation rose from 115,936 to
+116,032 KiB. Peak for the full route went from 116,016 to 116,112
+KiB. The 18 clean images also matched byte for byte across the
+addition of the manual camera gesture on the same hearth build.
+
+In the encoded 864 × 594 films the five approaches matched all 854
+PLAY samples, with median GPU .832 to .866 ms. The 173-frame clip
+around ignition matched the camera and pose in both builds. For
+[the unencoded comparison](BUILD.md#timing-the-five-approaches)
+we alternated the two hosts over four passes on each side.
+
+| PLAY | Samples each | Median triangles | Median GPU ms | P95 GPU ms |
+| --- | ---: | ---: | ---: | ---: |
+| Gilded Nest | 716 | 29,965 → 32,465 | .2476 → .2539 | .5664 → .2714 |
+| First Hearth | 440 | 25,550 → 29,192 | .2436 → .2821 | .2551 → .2988 |
+| South Gate | 864 | 23,772 → 23,458 | .2402 → .2350 | .2693 → .2597 |
+| All five | 3,416 | 27,628 → 27,836 | .2447 → .2480 | .2702 → .2953 |
+
+The hearth is visible beyond its own landing. Budget for distant
+scenery as well as what fills the screen. The old build spiked at
+3.4209 ms over the eggs and the new at 2.2702 ms approaching the
+mills. Run-to-run variation remains. Check the extra cost, refresh
+during the reply and time to first movement after a swipe on the Duo.
