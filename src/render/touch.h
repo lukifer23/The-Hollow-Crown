@@ -95,7 +95,7 @@ typedef struct {
     bool tapReading;
     DFMirrorState mirror;
     int tuneAt, studying;
-    // Borrowed only during the draw of an interpolated gameplay step.
+    // Borrowed while drawing one of several samples of a simulation tick.
     struct { const Game *source; int cells, rows; bool prepared; } paging;
     int width, height, x, y, hudWidth, hudHeight;
     int sceneWidth, sceneHeight;

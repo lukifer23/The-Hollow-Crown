@@ -646,7 +646,8 @@ Game *dfMotionSample(Game *current, float t) {
         cut(a->p.x,a->p.z,b->p.x,b->p.z) || fabsf(a->y-b->y) > 1 ||
         (!clipped && (cut(a->view.x,a->view.z,b->view.x,b->view.z) || fabsf(a->view.y-b->view.y) > 1)) ||
         b->poseTime != a->poseTime + 1) {
-        dfMotionReset();
+        // Skip interpolation across the cut. Still share terrain work
+        // across all display samples of this simulation tick.
         return current;
     }
     if (t < 0) t = 0;
@@ -768,8 +769,7 @@ Game *dfMotionSample(Game *current, float t) {
 bool dfMotionDraw(Game *sample,const Game *current) {
     // Prioritize requests with the actual traveler's position and heading.
     // The earlier pose belongs only to the camera, models and effects.
-    if (available && current->page==PLAY && current->p.area==FIELD)
-        appleDisplay.paging.source = current;
+    if (available) appleDisplay.paging.source = current;
     bool ok = frame(sample);
     appleDisplay.paging.source = NULL;
     return ok;

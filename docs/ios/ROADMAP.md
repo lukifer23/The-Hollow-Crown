@@ -21,7 +21,8 @@ offline, without accounts, ads, payments or tracking.
    [16½-minute cover run](PERFORMANCE.md#physical-cover-through-the-crypt)
    with repeated crossings and at least 30 minutes of data. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
-   and investigate delayed drawables, particularly on the title screen. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
+   and investigate delayed drawables, particularly on the title screen.
+   Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut). Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
 2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
    Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)

@@ -569,3 +569,32 @@ same 1,065-frame run passed on its next invocation. The separate path
 does not prevent this class of failure. Four further layered launches
 with private presentation depth passed on the build with named states,
 alongside the field and rebuild checks. Keep exercising both paths.
+
+## Country cache on a cut
+
+January 1 UTC. On the Mac, `wolfpack` returns from the pause menu to
+the title at tick 1327 and resumes at 1329. During the wolf review the
+120 Hz capture uploaded a terrain cell on **each** half of ticks 1327 and
+1328 (`pose44i`). The camera correctly cut to a different place. That
+cut also used to clear the per-tick streaming guard. The menu preview
+now requests its own terrain just once per tick. The camera still cuts.
+
+Run from the project root in a fresh output directory.
+
+```sh
+export REVIEW_DIR=$(mktemp -d build/cut.XXXXXX)
+export REVIEW_WIDTH=1080 REVIEW_HEIGHT=742 REVIEW_QUALITY=2 REVIEW_WARMUP=30
+export MTL_DEBUG_LAYER=1
+for hz in 30 60 120
+do
+    tools/ios/motion.sh wolfpack ashWolf 164 188 "$hz"
+done
+python3 tools/ios/motion.py --hz30 "$REVIEW_DIR"/wolfpack-ashWolf-30Hz.* \
+    "$REVIEW_DIR"/wolfpack-ashWolf-60Hz.* "$REVIEW_DIR"/wolfpack-ashWolf-120Hz.*
+```
+
+A fresh build of `ad90efc8` with just the streaming and sampling fix
+passed 352 comparisons at 60/120 Hz and 176 at 30/60 Hz. All 2,192
+ticks and seven route markers passed. The seven identical successive
+120 Hz images were at menus and cuts. No tick uploaded more than one
+cell. The 35.30 m camera change is the switch to the title scene.

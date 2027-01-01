@@ -423,8 +423,10 @@ border that extends behind the safe area. The window stays centered on
 the character lens.
 
 A draw can borrow the current, uninterpolated game for terrain selection.
-During high-refresh gameplay only the first display sample of a tick can
-advance the country cache. Further samples reuse the counts of pending
+Only the first display sample of a tick can advance the country cache,
+including a cut to the title where the lens cannot interpolate. In play,
+page priority follows the real traveler. A menu preview passes its own
+location to the streamer. Further samples reuse the counts of pending
 rows and cells. A missing row still disables wall culling. The previous
 horizon detail bands take one byte per country page. Restoring them before
 each additional sample prevents a partial camera step from changing the

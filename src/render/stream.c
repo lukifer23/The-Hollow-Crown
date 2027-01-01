@@ -507,7 +507,7 @@ bool dfRestoreCountry(const Game *g) {
 
 bool prepareCountry(const Game *g) {
 #if defined(__APPLE__)
-    if (appleDisplay.paging.source && g->page==PLAY) {
+    if (appleDisplay.paging.source) {
         // Render every intermediate pose with the same page set. Preserve
         // missing skyline rows too, as they disable wall occlusion.
         // The far bands use eight metres of hysteresis. Every sample of
@@ -523,7 +523,10 @@ bool prepareCountry(const Game *g) {
             return true;
         }
         for (int i=0; i<PAGE_COUNT; ++i) previous[i] = hills[i].away;
-        if (!streamCountry(appleDisplay.paging.source)) return false;
+        // A title or menu preview can show a different place from
+        // the saved traveler. Keep its own page request on a cut.
+        const Game *scene=g->page==PLAY ? appleDisplay.paging.source : g;
+        if (!streamCountry(scene)) return false;
         appleDisplay.paging.rows = stats.waitingRows;
         appleDisplay.paging.cells = stats.waitingCells;
         appleDisplay.paging.prepared = true;
