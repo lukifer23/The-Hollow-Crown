@@ -550,12 +550,20 @@ race. Guide heads for the selected spot. Land returns immediately.
 Hold Home to see the return timer. Look for an underline beneath
 each weather label you have collected.
 
-On Rime, lift to hover or pull back to reverse. Tap Letters to open
+On Rime, lift to hover or pull back to reverse. Height appears
+between Climb and Dive. The envelope counts deliveries and the feather
+counts pickups. Book opens your journal and Ideas opens What next?
+The steering reminder clears as you move. Tap Letters to open
 your bag. Page with the arrows and try the clues on each seal.
 Read address reveals the destination. Pin address sets your course.
-For a different stop, use the arrows above the wings and tap Line up
-to turn toward it. Fly forward, dive to the bell, tap Deliver and
-choose a letter to Offer. Hold Home to return to the White Spine.
+The arrows above the wings pick another stop and turn toward it.
+Tap Line up to resume steering toward the selected perch. Push
+forward and keep going. Rime slows to a hover near the bell. If you
+arrive high while flying by hand, dive until the post name appears.
+Tap Deliver and choose a letter to Offer. A quiet bell means you can
+try a different seal. Listen repeats a reply. When all three letters
+are home, visit the First Hearth. You can land at South Gate or hold
+Home to return to the White Spine.
 You can reread Rime's Field notes in Pause.
 [See the controls in flight](gallery/README.md#two-thumbs-in-the-sky).
 

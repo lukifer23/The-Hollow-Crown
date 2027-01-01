@@ -1364,7 +1364,7 @@ physical comfort need separate assessment. The [flight check](BUILD.md#dragon-co
 uses the union of nonoverlapping Metal targets and separately counts
 pixels touched by visible ink, including translucent backgrounds,
 readings and guidance. Each side compares to the same clean scene.
-The baseline uses `8435f277`. The current results use the flight
+The baseline uses `8435f277`. The second column of results uses the flight
 layout in [these matched views](gallery/README.md#two-thumbs-in-the-sky).
 
 | Pilot marker | Target area before → after | Pixels changed before → after |
@@ -1461,3 +1461,28 @@ In motion, the median geometry cost rose by 1,056 triangles at takeoff,
 after all twelve pickups. GPU p95 during the boosts rose from 1.156
 to 1.413 ms while the median went from 0.774 to 0.777 ms. Recheck the
 tail on each display before making a performance claim.
+
+## The courier's return
+
+January 1 UTC. Same [flight HUD method](#flight-hud-coverage), High at
+1152 × 792 on Mac, same ground, wings, hoops, sky and tick on both
+sides. The first layout here is from `359a7875`. Each side used the
+same HUD-free reference. [See the matched pictures](gallery/README.md#the-couriers-return).
+
+| Kite Sea | Button area | Changed pixels |
+| --- | --- | --- |
+| Wings 5624 | 17.96% → 16.21% | 28.48% → 25.46% |
+| Profile 5668 | 17.96% → 16.21% | 27.19% → 24.17% |
+| Hoop 5876 | 17.96% → 16.21% | 27.19% → 18.68% |
+
+The middle 462 × 318 stayed clear in all three. The six samples
+from Crosswinds and Night Post were unchanged. The steering reminder
+clears at speed, leaving more of the stream visible. The edge warning
+still takes priority. This measures ink and hit areas, excluding
+fingers and UIKit's moving stick.
+
+In the 594 × 432 safe area on the 678 × 466 host surface the 12
+buttons became 11. Total target area went from 19.00% to 17.15%
+on both grips. The clearances from the stick were 45.5 and 124.3 pt.
+The 951 × 669 layout with the bottom inset went from 17.45% to 15.74%.
+Check readability and reach on both real displays.

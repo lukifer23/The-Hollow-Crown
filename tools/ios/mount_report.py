@@ -79,6 +79,54 @@ def rowan(rows, right):
           f"Gallop drag {distance[1]:.2f} m, jump {jump:.2f} m, two clean dismounts")
 
 
+def courier(rows):
+    """Trace the five approaches, the rejected seal, each reply and the two Gate choices."""
+    play, mail = pages.index("PLAY"), pages.index("AIRMAIL")
+    ground = [r for r in rows if r["page"] == play and not r["wing_flight"]]
+    air = [r for r in rows if r["wing_flight"] == 2]
+    if not air or not ground or ground[0]["frame"] >= air[0]["frame"]:
+        raise ValueError("Missing launch from the Sanctuary of the Wind")
+    if (rows[-1]["page"] != play or rows[-1]["area"] != ground[0]["area"] or
+            abs(ground[-1]["world_z"]-59.2) > .01 or any(f["wing_home"] for f in air)):
+        raise ValueError("Did not return through South Gate")
+    for r in rows:
+        if air[0]["frame"] <= r["frame"] <= air[-1]["frame"]:
+            if r["page"] not in (play, mail) or r["area"] != air[0]["area"]:
+                raise ValueError("Left the flight during a delivery")
+    # We take Line up once per leg or pin an address, then hold the stick
+    # until Rime brakes. These are the original landing centers in airmail.c.
+    stops = [(1,46,21,-25), (2,51,35,43), (0,-49,28,-12), (3,-24,45,62), (4,0,14,-72)]
+    moving = [f for f in air if f["ticks"] and f["stick_z"] > .5]
+    legs = [list(v) for _,v in groupby(moving, key=lambda f:f["wing_goal"])]
+    if [leg[0]["wing_goal"] for leg in legs] != [dest[0] for dest in stops]:
+        raise ValueError("Unexpected order of posts")
+    for leg, (stop,x,y,z) in zip(legs,stops):
+        end = leg[-1]
+        if not all(f["wing_guide"] for f in leg) or max(f["wing_speed"] for f in leg) < 10:
+            raise ValueError(f"Steering or throttle lost on approach to post {stop}")
+        if (math.hypot(end["world_x"]-x,end["world_z"]-z) >= 13 or
+                end["wing_altitude"] > y+11 or abs(end["wing_speed"]) > .1):
+            raise ValueError(f"Failed to hover in reach of post {stop}")
+    journey = [r for r in rows if r["frame"] >= air[0]["frame"]]
+    # First bell, listen, pin. Repeat for the next bell. No pin after
+    # the third. Light the fire, decline landing, then confirm it.
+    windows = [list(group) for page,group in groupby(journey,key=lambda r:r["page"]) if page == mail]
+    rewards = (12,0,0,12,0,0,12,0,45,0,0)
+    if len(windows) != len(rewards):
+        raise ValueError("Missing letter, reply, pin, fire or landing decision")
+    xp = journey[0]["xp"]
+    for i, (window,reward) in enumerate(zip(windows,rewards)):
+        if any(abs(row[k]-window[0][k]) > .001 for row in window for k in ("world_x","world_z")):
+            raise ValueError(f"Rime moved during reading {i+1}")
+        if window[-1]["xp"] != xp+reward:
+            raise ValueError(f"Expected {reward} XP at reading {i+1}")
+        xp += reward
+    awards = [r["xp"]-p["xp"] for p,r in zip(journey,journey[1:]) if p["xp"] != r["xp"]]
+    if awards != [12,12,12,45] or any(r["coins"] != journey[0]["coins"] for r in journey):
+        raise ValueError(f"Missing or repeated delivery reward or unexpected trade {awards}")
+    print("PASS Sky Courier, three letters, five guided stops, 81 XP once and a landing through South Gate")
+
+
 def dragon(rows, test):
     right = test == "RightWing"
     sea = test == "Rime"
@@ -158,7 +206,9 @@ if __name__ == "__main__":
         rowan(read(Path(sys.argv[1]), "Rowan"), False)
     elif len(sys.argv)==3 and sys.argv[2]=="--right-rein":
         rowan(read(Path(sys.argv[1]), "RightRein"), True)
+    elif len(sys.argv)==3 and sys.argv[2]=="SkyCourier":
+        courier(read(Path(sys.argv[1]), "SkyCourier"))
     elif len(sys.argv)==3 and sys.argv[2] in ("HopHill", "RightWing", "Rime"):
         dragon(read(Path(sys.argv[1]),sys.argv[2]),sys.argv[2])
     else:
-        sys.exit("Usage: mount_report.py trace-directory [--rowan|--right-rein|HopHill|RightWing|Rime]")
+        sys.exit("Usage: mount_report.py trace-directory [--rowan|--right-rein|HopHill|RightWing|Rime|SkyCourier]")

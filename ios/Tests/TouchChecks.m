@@ -3271,6 +3271,65 @@ static void sitterChecks(bool companions) {
     puts("PASS household walk and turn in both camera views");
 }
 
+static void checkAirPage(const char *name,const char *line,int choices) {
+    checkPanel(name);
+    assert(g->page==AIRMAIL);
+    // The small 310 pt safe height makes the 44 pt minimum a 69-unit
+    // target. Keep the seal, reading area and both buttons separate.
+    dfHostSetSurfaceSize(568,320,1136,640,2,0,0,0,10);
+    draw();
+    DFMenuItem reading;
+    assert(appleDisplay.count==choices && dfHostReadout(DFReading,&reading));
+    assert(strstr(reading.name,line) && !strstr(reading.name,"Hold Down"));
+    for (int i=0;i<choices;++i) {
+        DFMenuItem button;
+        assert(dfHostMenuItem(i,&button));
+        assert(button.w>=43.99 && button.h>=43.99 && button.y+button.h<=310.01);
+        // Paging lives in the header, decisions live below the letter.
+        int key=appleDisplay.regions[i].button;
+        if (key==LEFT || key==RIGHT) assert(button.y+button.h<=reading.y+.001);
+        else assert(button.y+.001>=reading.y+reading.h);
+        assert(dfHostHit(button.x+.5*button.w,button.y+.5*button.h)==i+1);
+    }
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    draw();
+}
+
+// Reach the orchard using a different first letter from the simulator.
+// Holding the stick past arrival must leave the named action in reach.
+static void deliverBlossom(void) {
+    const int target=PEAR_WATCH, mask=1<<target;
+    assert(!g->p.sent && g->flight.goal==target && postAt(&g->p)<0);
+    const int xp=g->p.xp;
+    dfTouchSetMove(0,1);
+    dfTouchSetHeld(DF_BIT_SPRINT);
+    for (int i=0;i<90 && (postAt(&g->p)!=target || g->flight.speed>.1f);++i)
+        frameAt(5./60.);
+    dfTouchSetMove(0,0);
+    dfTouchSetHeld(0);
+    draw();
+    assert(postAt(&g->p)==target && g->flight.steer && g->flight.speed<=.1f);
+    assert(!g->p.sent && g->p.xp==xp);
+    activate(A);
+    assert(g->page==AIRMAIL && g->flight.card==MAIL_CHOOSER);
+    activate(RIGHT);
+    activate(A);
+    assert(g->flight.wrong && !g->p.sent && g->p.xp==xp);
+    checkAirPage("wrong-seal","The bell stays quiet.",4);
+    activate(LEFT);
+    assert(!g->flight.wrong && letters[g->flight.paper].to==target);
+    activate(A);
+    assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
+    checkAirPage("silver-pear","I hid one in every pear",1);
+    activate(A);
+    assert(g->page==PLAY);
+    activate(A);
+    assert(g->flight.card==MAIL_REPLY && g->p.sent==mask && g->p.xp==xp+12);
+    activate(A);
+    assert(g->page==PLAY && g->p.sent==mask && g->p.xp==xp+12);
+    puts("PASS Rime to Frost Orchard, wrong seal, one reward, silver pear and repeat visit");
+}
+
 // Use the restored travelers at the actual gate, ride board and post.
 static void readFlightBag(void) {
     int oldGoal=g->flight.goal;
@@ -3429,6 +3488,7 @@ static void flightSpace(const char *visit) {
     assert(g->target==(sea ? AERIE : night ? ROUND_MAP : WIND_BOARD));
     activate(A);
     assert(g->page==(sea ? AIRMAIL : night ? ROUND_PAGE : WING_PAGE));
+    if (sea) checkAirPage("invitation","Hold Home",2);
     activate(A);
     assert(dfWingMode(g)==(sea ? DFRimeWings : night ? DFMailWings : DFRoundWings));
     const int layouts[][7]={
@@ -3476,6 +3536,20 @@ static void flightSpace(const char *visit) {
                 area+=b.w*b.h;
             }
             assert(found==(Y|B|SPRINT) && nearest>22);
+            if (sea) {
+                unsigned offered=0;
+                DFMenuItem reading;
+                assert(postAt(&g->p)<0 && dfHostReadout(DFReading,&reading));
+                assert(strstr(reading.name,"Height") && strstr(reading.name,"0 of 3 deliveries"));
+                for (int j=0;j<appleDisplay.count;j++) {
+                    DFMenuItem key;
+                    assert(dfHostMenuItem(j,&key) && strcmp(key.name,"Check"));
+                    assert(key.x+key.w<=reading.x+.001 || reading.x+reading.w<=key.x+.001 ||
+                           key.y+key.h<=reading.y+.001 || reading.y+reading.h<=key.y+.001);
+                    offered|=appleDisplay.regions[j].button;
+                }
+                assert(offered==(START|SELECT|WONDER|LEFT|RIGHT|UP|DOWN|SPRINT|Y|B|X));
+            }
             clearance=fmin(clearance,nearest);
             if (!hand) {
                 printf("Air targets %s %d x %d, %d keys, %.2f%% of safe area, clearance %.1f pt\n",
@@ -3491,6 +3565,7 @@ static void flightSpace(const char *visit) {
     if (sea) {
         kiteSkyChecks();
         readFlightBag();
+        deliverBlossom();
     }
     else if (!night) helpThePicnic();
     printf("PASS %s flight, seven safe areas, both grips, steering clearance %.1f pt\n",visit,clearance);

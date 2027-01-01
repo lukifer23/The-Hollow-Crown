@@ -21,13 +21,15 @@ void skyHUD(const Game *g) {
     const Save *p = &g->p;
     const Perch *to = perches + f->goal;
     int post = postAt(p);
-    rect(12, 12, 187, 39, INK, 207);
-    icon(20, 20, 23, I_BOOK, GOLD);
-    label(47, 19, 0, CREAM, "%d/3", finished(p));
-    icon(96, 19, 24, I_UPDRAFT, TEAL);
-    label(125, 19, 0, CREAM, "%d/12", blueFeathers(p));
-    if (f->burst)
-        rect(12, 51, 187 * f->burst / 105, 5, TEAL, 255);
+    if (!TOUCH_UI) {
+        rect(12, 12, 187, 39, INK, 207);
+        icon(20, 20, 23, I_BOOK, GOLD);
+        label(47, 19, 0, CREAM, "%d/3", finished(p));
+        icon(96, 19, 24, I_UPDRAFT, TEAL);
+        label(125, 19, 0, CREAM, "%d/12", blueFeathers(p));
+        if (f->burst)
+            rect(12, 51, 187 * f->burst / 105, 5, TEAL, 255);
+    }
     int mid = 320 + touchInset();
     if (storyGuide(g) || TOUCH_UI) {
         float dx = to->sky.x - p->x, dz = to->sky.z - p->z;
@@ -35,7 +37,7 @@ void skyHUD(const Game *g) {
         const char *turn = d < 13 ? "" : a < -.18f ? "<<" : a > .18f ? ">>" : "^";
 #if defined(__APPLE__)
         if (TOUCH_UI)
-            dfWindPost(g, post, postIcon(f->goal), turn, d);
+            dfWindPost(g, post, postIcon(f->goal), turn, d, finished(p));
         else
 #endif
         {
@@ -51,9 +53,9 @@ void skyHUD(const Game *g) {
             }
         }
     }
-    rect(12, 55, 139, 31, INK, 184);
-    label(20, 58, 0, CREAM, "Height  %dm", (int)f->altitude);
     if (!TOUCH_UI) {
+        rect(12, 55, 139, 31, INK, 184);
+        label(20, 58, 0, CREAM, "Height  %dm", (int)f->altitude);
         rect(12, 90, 187, 31, INK, 184);
         label(20, 93, 0, CREAM, "Hold Down   Home");
     }
@@ -89,12 +91,17 @@ void skyHUD(const Game *g) {
             label(-320,431,0,GOLD,"A   %s    /    %s",verb,perches[post].name);
         }
     } else if (TOUCH_UI && storyGuide(g)) {
-        const char *hint = dist(p->x,p->z)>92 ? "Edge of the wind. Tap Line up." :
-                           f->steer ? "Drag forward to fly to the pin." :
-                           TOUCH_MOVE_RIGHT ? "Drag on the right. Push forward for speed." :
-                                              "Drag on the left. Push forward for speed.";
-        touchBox(mid-199,421,398,47,16,INK,213);
-        drawText(-mid,432,0,CREAM,hint,382);
+        // Let the view open once the pilot is moving. A boundary
+        // warning takes priority even in a fast dive.
+        bool edge = dist(p->x, p->z) > 92;
+        if (edge || (fabsf(f->speed) < .5f && fabsf(f->climb) < .5f)) {
+            const char *hint = edge ? "Edge of the wind. Tap Line up." :
+                               f->steer ? "Drag forward to fly to the pin." :
+                               TOUCH_MOVE_RIGHT ? "Drag on the right. Push forward for speed." :
+                                                  "Drag on the left. Push forward for speed.";
+            touchBox(mid-199,421,398,47,16,INK,213);
+            drawText(-mid,432,0,CREAM,hint,382);
+        }
     } else if (storyGuide(g)) {
         rect(58, 427, 524, 38, INK, 213);
         if (dist(p->x, p->z) > 92)
@@ -105,7 +112,15 @@ void skyHUD(const Game *g) {
             label(-320, 433, 0, CREAM, "Y   Climb      B   Dive      L2   Swift      X   Letters");
     }
 }
-static void mailStrip(const char *title, const char *body, const char *keys, int symbol) {
+static void mailStrip(const Game *g, const char *title, const char *body, const char *keys, int symbol) {
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI) {
+        dfFlightMessage(g, title, body, symbol);
+        return;
+    }
+#else
+    (void)g;
+#endif
     panel(35, 264, 570, 198);
     icon(53, 276, 32, symbol, GOLD);
     label(97, 276, 1, GOLD, "%s", title);
@@ -117,7 +132,7 @@ void mailPanel(const Game *g) {
     const Flight *f = &g->flight;
     const Save *p = &g->p;
     if (f->card == WIND_READY) {
-        mailStrip("Rime   /   The Kite Sea",
+        mailStrip(g, "Rime   /   The Kite Sea",
                   p->firstFire ? "Shall we fly again? I can still hear the bells on a clear "
                                  "morning. Hold Down to come home."
                                : "Three letters waited in my bag for three hundred years. Help me "
@@ -126,14 +141,14 @@ void mailPanel(const Game *g) {
         return;
     }
     if (f->card == GATE_RETURN) {
-        mailStrip("South Gate",
+        mailStrip(g, "South Gate",
                   "Ready to go down? Rime can carry you up again from the sanctuary. Your letters "
                   "will be safe.",
                   "A   Return to the pass           B   Keep flying", I_HOME);
         return;
     }
     if (f->card == FIRST_LIGHT) {
-        mailStrip("The first fire",
+        mailStrip(g, "The first fire",
                   firstLightStory(p),
                   p->ledger & KEYSTONE ? "First fire set in the crown      A   Fly on"
                                        : "First fire collected      A   Fly on",
@@ -143,7 +158,7 @@ void mailPanel(const Game *g) {
     const Letter *l = letters + f->paper;
     const Perch *where = perches + l->to;
     if (f->card == MAIL_REPLY) {
-        mailStrip(where->name, l->reply, "A   Fold the reply", postIcon(l->to));
+        mailStrip(g, where->name, l->reply, "A   Fold the reply", postIcon(l->to));
         return;
     }
     int post = postAt(p);

@@ -61,9 +61,11 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed [recovery build](VALIDATION.md#which-shadow-runs-first) `04dd87482eefc573`
-passed identity and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
-passed 181 journeys and the strict touch audit.
+The [courier build](VALIDATION.md#the-couriers-return) `7e0e7c1f16bec251`
+passed identity, resource and signature checks. It has not been installed.
+The full Mac replay passed all 181 journeys and the strict touch audit.
+The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
+remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
 passed on the cover simulator. Preserve the Stay and return path.
@@ -89,7 +91,11 @@ and the [renewal at tick 10165](VALIDATION.md#rime-in-flight) through
 work on other dragons. The [new skyline](gallery/README.md#white-spine)
 passed all four quality settings and the cover simulator flight.
 Keep the [blue feathers](gallery/README.md#blue-feathers-over-south-gate)
-visible over snow. Check the overlapping streams, island detail,
+visible over snow. The [courier](VALIDATION.md#the-couriers-return)
+flew all five approaches on the cover simulator. Keep both flight
+tests and the [smaller HUD](PERFORMANCE.md#the-couriers-return)
+during work on the mills, shells, orchard, fire and South Gate.
+Check the overlapping streams, island detail,
 the approach and thumb reach. Keep the failure at Mac command
 2044 separate from the subsequent successful renderer rebuilds.
 Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)

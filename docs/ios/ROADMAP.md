@@ -57,7 +57,9 @@ offline, without accounts, ads, payments or tracking.
    and their riders through banking, braking, glide and landing. Retain the
    [White Spine](gallery/README.md#white-spine) angles, quality changes
    and approach measurements. Keep [the feather contrast check](VALIDATION.md#blue-feathers)
-   on the near and far streams. Review the island landings and the
+   on the near and far streams. Keep [all five approaches](VALIDATION.md#the-couriers-return)
+   and the [clear space at speed](PERFORMANCE.md#the-couriers-return).
+   Match the landmarks to the letters. Review the island landings and the
    overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,

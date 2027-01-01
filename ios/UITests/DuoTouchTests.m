@@ -19,6 +19,7 @@
     BOOL visitor=self.invocation.selector==@selector(testHopHill) ||
                  self.invocation.selector==@selector(testRightWing) ||
                  self.invocation.selector==@selector(testRime) ||
+                 self.invocation.selector==@selector(testSkyCourier) ||
                  self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
@@ -669,6 +670,85 @@
     [self capture:@"Two hedgehogs and a blanket"];
     [self tap:@"Land"];
     [self button:@"Pause"];
+}
+// Fly with the same finger path as the player. Line up or a pinned
+// address brings Rime to a hover within reach, even if we hold forward
+// past arrival. Take every action through its named touch target.
+- (void)flyToBell:(NSString *)action seconds:(NSTimeInterval)seconds {
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.32,.64)];
+    [start pressForDuration:.09 thenDragToCoordinate:[start coordinateWithOffset:CGVectorMake(0,-110)]
+           withVelocity:270 thenHoldForDuration:seconds];
+    [self button:action];
+    [self capture:action];
+}
+- (void)testSkyCourier {
+    [self tap:@"Continue"];
+    [self tap:@"Sanctuary of the Wind"];
+    [self button:@"Fly with Rime"];
+    [self verifyPanelWithChoices:2];
+    XCUIElement *story=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([story.label containsString:@"Hold Home"]);
+    XCTAssertFalse([story.label containsString:@"Hold Down"]);
+    [self capture:@"Invitation from Rime"];
+    [self tap:@"Fly with Rime"];
+    [self button:@"Swift"];
+    XCTAssertFalse(self.game.buttons[@"crown.Check"].exists);
+    [self tap:@"Line up"];
+    NSArray<NSString *> *bells=@[@"The Twin Mills",@"The Gilded Nest",@"Frost Orchard"];
+    NSArray<NSString *> *answers=@[@"Warm.",@"We made it to the sea!",@"I hid one in every pear"];
+    for (NSUInteger i=0;i<bells.count;i++) {
+        if (i) {
+            [self tap:@"Letters"];
+            [self tap:@"Pin address"];
+        }
+        NSString *deliver=[@"Deliver   /   " stringByAppendingString:bells[i]];
+        [self flyToBell:deliver seconds:i==0 ? 5.1 : i==1 ? 6.4 : 8.6];
+        [self tap:deliver];
+        if (!i) {
+            [self tap:@"Next letter"];
+            [self tap:@"Offer"];
+            XCUIElement *note=self.game.staticTexts[@"crown.Reading"];
+            XCTAssertTrue([note.label containsString:@"The bell stays quiet."]);
+            [self capture:@"Wrong seal"];
+            [self tap:@"Previous letter"];
+        }
+        [self tap:@"Offer"];
+        [self button:@"Fold the reply"];
+        [self verifyPanelWithChoices:1];
+        XCTAssertTrue([story.label containsString:answers[i]]);
+        [self capture:[@"Reply from " stringByAppendingString:bells[i]]];
+        [self tap:@"Fold the reply"];
+        NSString *listen=[@"Listen   /   " stringByAppendingString:bells[i]];
+        [self tap:listen];
+        [self button:@"Fold the reply"];
+        XCTAssertTrue([story.label containsString:answers[i]]);
+        [self tap:@"Fold the reply"];
+        NSString *score=[NSString stringWithFormat:@"%lu of 3 deliveries",(unsigned long)i+1];
+        XCTAssertTrue([self.game.staticTexts[@"crown.Reading"].label containsString:score]);
+    }
+    [self tap:@"Line up"];
+    [self flyToBell:@"Light the fire   /   The First Hearth" seconds:6.5];
+    [self tap:@"Light the fire   /   The First Hearth"];
+    [self button:@"Fly on"];
+    [self verifyPanelWithChoices:1];
+    XCTAssertTrue([story.label containsString:@"We put the sun to bed"]);
+    XCTAssertTrue([story.label containsString:@"First fire collected"]);
+    [self capture:@"The first fire"];
+    [self tap:@"Fly on"];
+    [self button:@"Listen   /   The First Hearth"];
+    [self capture:@"The First Hearth alight"];
+    [self tap:@"Line up"];
+    [self flyToBell:@"Land   /   South Gate" seconds:9.4];
+    [self tap:@"Land   /   South Gate"];
+    [self button:@"Keep flying"];
+    [self verifyPanelWithChoices:2];
+    XCTAssertTrue([story.label containsString:@"Your letters will be safe."]);
+    [self capture:@"South Gate choice"];
+    [self tap:@"Keep flying"];
+    [self tap:@"Land   /   South Gate"];
+    [self tap:@"Return to the pass"];
+    [self button:@"Pause"];
+    [self capture:@"The courier returns"];
 }
 - (void)testRime {
     [self tap:@"Continue"];

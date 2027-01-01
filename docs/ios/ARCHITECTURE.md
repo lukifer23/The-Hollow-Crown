@@ -965,6 +965,12 @@ share a centered surface up to 920 units wide. Rime's bag includes the
 card and letter in `dfNavContext` so a pending Pin or Offer cannot
 survive paging. Revealing the address uses the game's original flag.
 `dfPostBag` gives the reading element only the information on the page.
+`dfFlightMessage` presents the same authored invitation, replies,
+first light and landing choices with a separate reading frame. The
+height in the altitude strip leaves the original slide seam intact.
+Away from a post, the original Check and Letters inputs both open
+`MAIL_READ`, so only Letters remains in the HUD. In reach, `postAt`
+selects the named action independently of the steering destination.
 
 `DFFlight.c` uses the current dragon, wind, lamp links, attack timing
 and reply state. Selecting one of three lamps is a single step on

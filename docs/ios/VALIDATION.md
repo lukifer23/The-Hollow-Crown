@@ -1855,3 +1855,50 @@ three renderer rebuilds, the save round trip and 13,776.91 seconds
 of mixed audio. The signed device Release `04dd87482eefc573` passed
 the bundle identity and signature checks. This incremental build logged
 no warnings. The physical installation remains unchanged.
+
+## The courier's return
+
+January 1 UTC. Two Release tests used a separate simulator traveler
+at the Sanctuary of the Wind with one story and three weapons.
+[The album](gallery/README.md#the-couriers-return) includes both
+the cover simulator and matched Mac views. The controls and paper
+panels changed. The campaign, flight model and rewards are unchanged.
+
+* `testRime` passed in 46.923 s, 2,567 recorded frames. Swift gave
+  18.22 m/s, the bank reached 8.1°, and the climb and dive covered
+  5.78 and 3.35 m. Next moved once. Home returned the traveler.
+* `testSkyCourier` passed in 114.726 s, 6,675 frames. The continuous
+  trace shows five approaches at 19 m/s with zero final speed while
+  the stick was still forward. The order was Mills, Nest, Orchard,
+  First Hearth, South Gate. The test offered the wrong letter first,
+  read and repeated replies, collected the fire, declined the first
+  landing and came back through the gate. No emergency recall.
+  It checked the displayed choices and the accessible prose.
+* `mount_report.py` checks speed, reach and altitude as well as the
+  area, return position, stationary reading, coins and timing of XP
+  over eleven windows. The traveler went from 64 to 145 XP on the
+  journey. Each seal earned 12 once, the fire 45. The two muted
+  simulator audio traces had distinct channels and no refill past
+  queue duration. Listening and human flight comfort remain open.
+* The Mac touch test flew to Frost Orchard **first**, rejected the
+  wrong seal, delivered Moss's letter for 12 XP and repeated the
+  reply without payment. Six safe areas passed for panels. At 310 pt
+  safe height the paging arrows sit above the reading frame and the
+  decisions below. An initial assertion incorrectly required every
+  control to be below the page. The corrected check covers both rows,
+  hit centres and 44 pt minimum size. All three flights passed the
+  seven layout checks including both grips on the cover.
+
+The full Mac Metal run at 800 × 550 passed 181 journeys with 7,286,798
+ticks and 16,846 verified markers. The strict reach audit passed
+132,969 screens, 130 pages, 1,419,495 strings, 1,030,786 targets and
+427,087 action probes including 8,500 holds and releases. There were
+46 automatic transitions. Preserve the 1,511 differences from the
+pilot and ten fishing releases for investigation.
+
+Signed Release executable `7e0e7c1f16bec251` passed bundle ID and
+strict signature checks. Its 33 resource blobs and four notices matched
+the working tree. The Metal library and asset catalog were present.
+The incremental build compiled 50 units with 64 shared enum/float and
+10 comma warnings, none in the iOS layer. The Duo was locked at the
+last check. No install or personal save access.

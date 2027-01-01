@@ -1305,3 +1305,26 @@ just over the rider's head.
 The [contrast check](../VALIDATION.md#blue-feathers) distinguishes a
 lost rim from a bright one. Overlap is still busy on the far streams.
 Check the real game view including controls and glare on both displays.
+
+## The courier's return
+
+Matched Mac Metal images, High at 1152 × 792, reduced to 864 × 594.
+Rime moves through the first hoop and carries a reply from three
+hundred years ago. The story is unchanged.
+
+| Kite Sea | Before | After |
+|---|---|---|
+| First hoop, 5876 | ![Duplicate Check button and persistent instructions](postcard-hoop-before.jpg) | ![Height on the slide and open space below the wings](postcard-hoop-after.jpg) |
+| Tess's reply, 7626 | ![A button hanging below the reply](postcard-warm-before.jpg) | ![A folded reply under the red mill seal](postcard-warm-after.jpg) |
+| First fire, 8848 | ![Old reward and return strip](postcard-story-before.jpg) | ![The reward beside the story, above Fly on](postcard-story-after.jpg) |
+
+On the cover simulator, 2034 × 1398 reduced to 864 × 594. The
+[return flight](../VALIDATION.md#the-couriers-return) took the wrong
+seal to the mills before trying Tess's letter.
+
+| Banking away from the stream | The bell stays quiet |
+|---|---|
+| ![Banking right past the mill](postcard-starboard-bank.jpg) | ![Linn's letter at the wrong bell](postcard-wrong-seal.jpg) |
+
+[Flight controls](../CONTROLS.md#flying-and-night-deliveries) and
+[measured coverage](../PERFORMANCE.md#the-couriers-return).

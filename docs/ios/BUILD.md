@@ -688,11 +688,15 @@ exercise unchanged files. Keep raw logs private.
 Run `MTL_DEBUG_LAYER=1 tools/ios/check.sh --flights` with an idle GPU.
 This earns three journeys, opens the Weather Round, Kite Sea and night
 run, then checks seven safe areas and both stick sides. Rime also
-tests the three letters, address privacy, stale presses and pinning.
+tests the three letters, address privacy, stale presses, pinning and
+an orchard delivery. `testSkyCourier` starts with the mills instead.
+`mount_report.py` checks all five stops, the landing and XP through
+eleven reading and decision sequences.
 For actual UIKit events on a **dedicated simulator**, use
 
 ```sh
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRime \
+  -only-testing:DuoTouchTests/DuoTouchTests/testSkyCourier \
   -only-testing:DuoTouchTests/DuoTouchTests/testHopHill \
   -only-testing:DuoTouchTests/DuoTouchTests/testRightWing \
   -only-testing:DuoTouchTests/DuoTouchTests/testNightPost

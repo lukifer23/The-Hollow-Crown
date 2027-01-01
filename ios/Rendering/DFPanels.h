@@ -84,8 +84,9 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
 
 void directionArrow(int x,int y,int dx,int dy,Color tone);
 void dfArrowButton(int x,int y,int side,int key,const char *title);
-void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distance);
+void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distance,int delivered);
 void dfPostBag(const Game *g,int post,int symbol);
+void dfFlightMessage(const Game *g,const char *title,const char *body,int symbol);
 void dfFlightNotes(void);
 void dfNightPlan(const Game *g);
 void dfNightLamps(const NightRun *n);

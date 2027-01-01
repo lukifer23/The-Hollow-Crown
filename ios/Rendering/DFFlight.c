@@ -50,15 +50,18 @@ static void wingMeter(int x,int y,int value,int total) {
 }
 // A joined track with two discrete directions. There is no dead area
 // between them. dfHostAltitude allows a thumb to rest on the seam.
-static void altitudeTrack(int x,int y,const char *rise) {
+static void altitudeTrack(int x,int y,const char *rise,int height) {
     int h=wingHeight(), cx=x+WingWidth/2, mid=y+h;
     touchBox(x+3,y+3,WingWidth-6,2*h-6,22,0x10283b,220);
-    touchBox(x+15,mid-1,WingWidth-30,2,1,0x709da4,210);
+    if (height>0) {
+        touchBox(x+10,mid-12,WingWidth-20,24,12,0x081e31,236);
+        label(-cx,mid-12,0,GOLD,"%d m",height);
+    } else touchBox(x+15,mid-1,WingWidth-30,2,1,0x709da4,210);
     for (int side=-1;side<=1;side+=2) {
         int head=mid+side*(h-9);
         inkFace((Point){cx,head},(Point){cx+7,head-6*side},(Point){cx-7,head-6*side},TEAL,242);
         const char *name=side<0 ? rise : "Dive";
-        drawText(-cx,mid+side*(h/2-4)-12,0,CREAM,name,WingWidth-14);
+        drawText(-cx,mid+side*(h/2+(height>0 ? 1 : -4))-12,0,CREAM,name,WingWidth-14);
         touchCell(x,side<0 ? y : mid,WingWidth,h,TOUCH_PRESS,0,side<0 ? Y : B);
         touchName(name);
         touchStatus(side<0 ? "Hold to climb, slide down to dive" : "Hold to dive, slide up to climb",false);
@@ -102,7 +105,7 @@ void touchFlight(const Game *g,const char *name,int metres) {
     wingKey(hand,119+2*step,WingWidth,"Home",DOWN);
     wingMeter(hand,119+2*step,w->home,HOME_HOLD);
     wingKey(hand,foot,WingWidth,"Boost",SPRINT);
-    altitudeTrack(wing,foot-step-2*h-2,"Rise");
+    altitudeTrack(wing,foot-step-2*h-2,"Rise",0);
     wingKey(wing,foot-step,WingWidth,"Loop",X);
     wingMeter(wing,foot-step,w->loop,LOOP_TICKS);
     wingKey(wing,foot,WingWidth,peak ? "Breathe" : kite ? "Catch" : "Flap",A);
@@ -135,15 +138,39 @@ void touchWindReport(const Game *g,const char *hint) {
     if (n<size) snprintf(read+n,size-n," %s",line);
 }
 
-void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distance) {
+// The book, ideas and pause menu don't steer Rime. Dock them above the
+// score instead of stacking them over the incoming stream of feathers.
+static void courierScore(int y,int delivered,int feathers,int burst) {
+    touchBox(12,y,173,33,12,INK,193);
+    // A folded envelope for deliveries. The book opens the actual journal.
+    rect(23,y+10,21,14,GOLD,255);
+    inkFace((Point){23,y+10},(Point){44,y+10},(Point){33,y+20},0x9a5735,255);
+    inkFace((Point){23,y+10},(Point){44,y+10},(Point){33,y+17},CREAM,255);
+    label(51,y+4,0,CREAM,"%d/3",delivered);
+    icon(94,y+5,23,I_UPDRAFT,TEAL);
+    label(122,y+4,0,CREAM,"%d/12",feathers);
+    if (burst) {
+        touchBox(20,y+31,157,4,2,INK,221);
+        touchBox(20,y+31,157*burst/105,4,2,TEAL,255);
+    }
+}
+
+void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distance,int delivered) {
     int hand=pilotSide(false),wing=pilotSide(true),h=wingHeight(),step=h+2;
     const Flight *f=&g->flight;
     const Perch *to=perches+f->goal;
-    wingKey(203,7,81,"Pause",START);
+    wingKey(8,7,88,"Book",SELECT);
+    wingKey(98,7,90,"Ideas",WONDER);
+    wingKey(190,7,92,"Pause",START);
+    courierScore(8+h,delivered,blueFeathers(&g->p),f->burst);
+    const char *face=!strcmp(turn,"<<") ? "Left" : !strcmp(turn,">>") ? "Right" :
+                     distance<13 ? "At the post" : "Ahead";
+    bool dive=post<0 && distance<13;
     if (storyGuide(g)) {
         char line[80];
-        if (post<0 && distance<13) snprintf(line,sizeof line,"Dive to land");
-        else snprintf(line,sizeof line,"%s %.0fm",turn,distance);
+        if (dive) snprintf(line,sizeof line,"Dive to land");
+        else if (post==f->goal) snprintf(line,sizeof line,"In reach");
+        else snprintf(line,sizeof line,"%s   %.0f m",face,distance);
         courseTabs(290,touchWidth()-300,to->name,line,f->steer,true);
         int x=290+h+3;
         if (x+28+textWidth(to->name,0)/2<290+(touchWidth()-300)/2)
@@ -151,21 +178,67 @@ void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distanc
     } else courseTabs(290,touchWidth()-300,"Perches",NULL,f->steer,true);
     char *read=appleDisplay.reading;
     size_t size=sizeof appleDisplay.reading;
-    if (storyGuide(g)) {
-        const char *face=!strcmp(turn,"<<") ? "left" : !strcmp(turn,">>") ? "right" : "ahead";
-        snprintf(read,size,"%s, %.0f metres %s. Height %d metres.%s",to->name,distance,face,
-                 (int)f->altitude,post<0 && distance<13 ? " Dive to land." : "");
-    } else snprintf(read,size,"Perches. Height %d metres.",(int)f->altitude);
+    if (storyGuide(g))
+        snprintf(read,size,"%s. %s, %.0f metres.%s",to->name,face,distance,dive ? " Dive to land." : "");
+    else snprintf(read,size,"Perches.");
+    size_t used=strlen(read);
+    snprintf(read+used,size-used," Height %d metres. %d of 3 deliveries. %d of 12 blue feathers.%s",
+             (int)f->altitude,delivered,blueFeathers(&g->p),f->steer ? " Steering to the perch." : "");
     appleDisplay.readingFrame=(DFPrompt){290+h,7,touchWidth()-300-2*h,h};
-    wingKey(hand,91,WingWidth,"Book",SELECT);
-    wingKey(hand,91+step,WingWidth,"Guide",WONDER);
-    wingKey(hand,91+2*step,WingWidth,"Line up",UP);
+    wingKey(hand,47+h,WingWidth,"Line up",UP);
+    if (f->steer) touchBox(hand+26,47+h+h/2+16,WingWidth-52,3,1,TEAL,240);
+    touchStatus(f->steer ? "Steering to the selected perch" : "Turn toward the selected perch",f->steer);
     wingKey(hand,474-h-step,WingWidth,"Swift",SPRINT);
     wingKey(hand,474-h,WingWidth,"Home",DOWN);
     wingMeter(hand,474-h,f->recall,CALL_HOME);
-    altitudeTrack(wing,349-3*h,"Climb");
+    altitudeTrack(wing,349-3*h,"Climb",(int)f->altitude);
+    // Away from a post, Check and Letters used to open the same bag.
+    // The landing action lives only on the named post below the rider.
     wingKey(wing,351-h,WingWidth,"Letters",X);
-    if (post<0) wingKey(wing,474-h,WingWidth,"Check",A);
+}
+
+// Printed on the same stock as the bag. Keep the seal in the margin
+// and reserve a separate row for the player's decision on every height.
+static void letterPaper(int top,int bottom) {
+    int h=bottom-top;
+    touchBox(42,top+6,560,h,14,INK,96);
+    touchBox(38,top-2,564,h+4,14,0xb77848,255);
+    touchBox(40,top,560,h,12,0xffedc0,255);
+    for (int i=0;i<23;++i) {
+        rect(55+i*23,top+8,9,3,0xbf6145,255);
+        rect(65+i*23,top+8,9,3,0x418199,255);
+    }
+}
+
+void dfFlightMessage(const Game *g,const char *title,const char *body,int symbol) {
+    const int card=g->flight.card;
+    bool home=card==GATE_RETURN, fire=card==FIRST_LIGHT;
+    const char *reward=(g->p.ledger&KEYSTONE) ? "First fire set in the crown" : "First fire collected";
+    const char *answer=home ? "Return to the pass" : fire ? "Fly on" :
+                       card==MAIL_REPLY ? "Fold the reply" : "Fly with Rime";
+    char prose[512];
+    touchWording(body,prose,sizeof prose);
+    int height=wingHeight(), y=469-height;
+    int top=y-(fire ? 198 : 168);
+    letterPaper(top,y-13);
+    int cx=80,cy=top+45;
+    touchBox(cx-21,cy-19,42,42,21,0x843321,255);
+    touchBox(cx-20,cy-21,40,40,20,0xb73e30,255);
+    icon(cx-14,cy-15,28,symbol,0xffedaf);
+    drawText(115,top+28,1,0x492d38,title,460);
+    dfPanelWrap(61,top+70,518,3,prose,0x472b37);
+    if (fire) {
+        rect(63,y-51,514,1,0xb47652,255);
+        drawText(-320,y-46,0,0x185b53,reward,518);
+    }
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s%s%s",
+             card==WIND_READY ? "Rime in the Kite Sea" : title,prose,
+             fire ? " " : "",fire ? reward : "");
+    appleDisplay.readingFrame=(DFPrompt){40,top,560,y-top-13};
+    if (home || card==WIND_READY) {
+        touchButton(38,y,232,height,home ? "Keep flying" : "Stay here",B);
+        touchButton(280,y,322,height,answer,A);
+    } else touchButton(38,y,564,height,answer,A);
 }
 
 // Put both paging arrows above the letter so a second finger can never
@@ -186,13 +259,7 @@ void dfPostBag(const Game *g,int post,int symbol) {
     label(-320,61,0,CREAM,"Letter %d of %d",f->paper+1,POST_BAG);
 
     const Color brown=0x472b37;
-    touchBox(42,119,560,266,14,INK,96);
-    touchBox(38,113,564,266,14,0xb77848,255);
-    touchBox(40,115,560,261,12,0xffedc0,255);
-    for (int i=0;i<23;++i) {
-        rect(55+i*23,123,9,3,0xbf6145,255);
-        rect(65+i*23,123,9,3,0x418199,255);
-    }
+    letterPaper(115,376);
     icon(60,139,40,symbol,0xb94933);
     drawText(116,141,1,brown,l->seal,454);
     paragraph(l->letter,64,195,512,brown);
@@ -332,7 +399,7 @@ void dfNightControls(const NightRun *n,const char *message) {
     wingKey(pilot,96,WingWidth,"Back",L);
     wingKey(pilot,96+step,WingWidth,"Help",SELECT);
     if (!fight) wingKey(pilot,foot,WingWidth,"Boost",SPRINT);
-    altitudeTrack(wing,fight ? foot-step-2*h-2 : 418-2*h,"Rise");
+    altitudeTrack(wing,fight ? foot-step-2*h-2 : 418-2*h,"Rise",0);
     if (fight) {
         wingKey(wing,foot-step,WingWidth,"Guard",A);
         wingKey(wing,foot,WingWidth,"Strike",X);

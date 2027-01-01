@@ -9,7 +9,10 @@
   the older resting model, other outfits and the new approach on the
   device. Check [cloud parallax](gallery/README.md#white-spine)
   on both displays. Check overlapping [feathers](gallery/README.md#blue-feathers-over-south-gate)
-  against glare and watch for shimmer on the far streams. Mac HUD comparisons omit UIKit's moving stick and human thumbs.
+  against glare and watch for shimmer on the far streams. Check the
+  smaller envelope and height strip in sunlight and time the
+  [five approaches](VALIDATION.md#the-couriers-return) with a finger
+  on the stick. Mac HUD comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.
   [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
