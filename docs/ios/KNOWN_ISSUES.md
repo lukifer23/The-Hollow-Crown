@@ -3,7 +3,10 @@
 * Mac Metal again reported insufficient memory on both the earlier
   and updated renderer. This occurred without another build and with
   the project simulator shut down. See [the observations](VALIDATION.md#the-drowned-watch).
-  A later success cannot establish the cause or prove recovery.
+  [Recovery checks](VALIDATION.md#metal-command-recovery) now cover
+  full renderer replacement. The failure's trigger and physical
+  frequency are unknown. Exercise the foreground and control lifecycle
+  after recovery on a phone if it occurs naturally.
 * Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
   displays. The nearest part of the floor warning can be below the
   field of view. Check the hit flash, clarity of the swing and notice

@@ -2,6 +2,9 @@
 #include "art.h"
 #include "fieldmesh.h"
 #include "horizon.h"
+#if defined(DF_IOS_PORT)
+#include "DFMetalGL.h"
+#endif
 
 // Two scale bands share the same immutable collision pages and the same
 // material coordinates. The outer band survives every cache miss. Its vertex
@@ -450,8 +453,10 @@ static bool streamCountry(const Game *g) {
     // Keep the warmed skyline in front of the title camera. Ranking
     // rows at the actor's feet evicts visible trees to load two strips
     // behind the hill, then fetches those trees again on Continue.
-    if (g->page == TITLE)
-        rowX = openingSkyline.x, rowZ = openingSkyline.z;
+    if (g->page == TITLE) {
+        rowX = openingSkyline.x;
+        rowZ = openingSkyline.z;
+    }
 #endif
     if (!prepareRows(rowX, rowZ, false, best))
         return false;
@@ -475,6 +480,30 @@ static bool streamCountry(const Game *g) {
     stats.waitingCells--;
     return buildPatch(victim, u, v);
 }
+
+#if defined(DF_IOS_PORT)
+// A replacement queue has no detail band. Use the normal residency
+// priorities at the frozen location, before revealing the new surface.
+// Every iteration must supply one missing row, cell or strip of paint.
+bool dfRestoreCountry(const Game *g) {
+    if (g->p.area!=FIELD || g->page==TITLE) return true;
+    enum { batch=6, attempts=SLOTS+ROW_SLOTS+INK_SIZE/INK_LIMIT+2 };
+    for (int i=0;i<attempts;i++) {
+        stats.cellLoads=stats.rowLoads=stats.inkBytes=0;
+        stats.waitingCells=stats.waitingRows=0;
+        if (!streamCountry(g)) return false;
+        bool ready=!stats.waitingRows && !stats.waitingCells && !stats.inkPending;
+        if (ready || i%batch==batch-1) {
+            // Reuse staging pages only after their last blit completes.
+            glFinish();
+            if (dfMetalInterrupted() || GetError()!=GL_NO_ERROR) return false;
+        }
+        if (ready) return true;
+        if (!stats.cellLoads && !stats.rowLoads && !stats.inkBytes) return false;
+    }
+    return false;
+}
+#endif
 
 bool prepareCountry(const Game *g) {
 #if defined(__APPLE__)

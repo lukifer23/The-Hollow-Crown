@@ -34,6 +34,11 @@ int dfHostStartAudio(void);
 void dfHostPause(void);
 void dfHostReleaseFrames(void);
 int dfHostGraphicsPressure(void);
+int dfHostGraphicsInterrupted(void);
+// Release and rebuild only the renderer on the display thread.
+// No simulation advances while graphics are unavailable.
+void dfHostReleaseRenderer(void);
+int dfHostRestoreRenderer(void);
 void dfHostResume(void);
 // Current logical presentation area (640x480) and drawable geometry for
 // overlays/layout. Updated by the view controller.

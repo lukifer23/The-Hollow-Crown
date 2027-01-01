@@ -288,3 +288,36 @@ geometry unusable even after trimming frame surfaces.
 The third full run `ios-check38j.log` completed with 185 PASS lines,
 including the 13,776.91-second mixer sweep. No listening assessment.
 `python3 tests/docs.py` and `python3 tests/action.py` passed.
+
+## Metal command recovery
+
+January 1 UTC. `DF_METAL_DIAGNOSTICS=1 DF_PROBE_INTERRUPTION=1`
+with Metal validation recorded unforced command errors on this Mac.
+In `ios-field39e.log` command 3 failed with code 8 at 640 × 480.
+It had 3 passes, 9 draws, 283,128 upload bytes and 104,096 KiB
+allocated. The shadow encoder was pending. A later failure in
+`ios-field39f.log` involved 44 draws at 2034 × 1398 with 135,120 KiB.
+The separate `ios-check39i.log` showed all three encoders pending.
+In those three cases the host recreated a working renderer on the first
+attempt and verified the live game bytes at tick 0, 81 and 1 respectively.
+The original checks failed. No single encoder or system load has been
+identified as causal.
+
+* Comparing the porch immediately after rebuilding identified 786
+  distant pixels that changed while near cells loaded. Restoring those
+  pages before the first draw fixed it. The duel then exposed a pose
+  reset. Keep the CPU joint history for the lifetime of the game.
+* The final `MTL_DEBUG_LAYER=1 tools/ios/check.sh` run
+  (`ios-check39j.log`, 188 PASS lines) rebuilt both scenes three times
+  each. All 11,374,128 BGRA bytes per picture matched. The whole game
+  structure matched before and after every restore, including callbacks
+  during suspension. The crypt held at 134,320 KiB and the porch held
+  at 139,872 KiB across the three new renderers in that run. The
+  separate `--scene` pass included the six safe areas. The mixer
+  completed 13,776.91 seconds of samples. Listening remains open.
+* The physical Duo was unlocked and the game closed. Four backed-up
+  traveler banks passed independent re-encoding. The installer compared
+  the complete directory before and after both ordinary signed updates
+  at 02:43 and 02:46. The second includes pose preservation. Both
+  matched, with valid signatures and packaged notices. These were
+  installations only. No GPU interruption was forced on the phone.

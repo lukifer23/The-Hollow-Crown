@@ -40,7 +40,7 @@ shared changes. Review later work against this release commit.
   and static scene data. The palace walls use the corrected full height
   with each glass light registered once. SDL, the console GL passes and
   the console save thread stay outside the Apple target.
-* The game keeps save format 29 with 8,192-byte banks. The optional
+* The game keeps save format 29 with a ceiling of 8,192 bytes per bank. The optional
   rival tag stores the Captain's memory. Keep a matched build and bank
   backup before rollback. An older reader can protect a bank containing
   newer fields. See [bank verification](BUILD.md#check-a-local-traveler-backup)
@@ -77,7 +77,7 @@ unstable port phase.
 At 01:50 UTC the local and remote iOS revisions both pointed to
 `aabd20e0d7a92523f4ed1e1e42c90239fd99f476`. Both the Definitive
 Edition and `origin/main` through `08e996b9` were already ancestors.
-The live code still uses format 29 and 8,192-byte banks. The separate
+The live code still uses format 29 and variable records up to 8,192 bytes. The separate
 main worktree remains untouched. Preserve the two case-distinct
 Bellkeeper pictures in the source history. Their names alias on
 case-insensitive volumes, so leave local differences in those files

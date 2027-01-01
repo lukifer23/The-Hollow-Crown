@@ -272,6 +272,24 @@ cameras and check that intermediate world positions lie within
 0.05 mm of their expected midpoints. Encoding and readback are
 offline. Measure real frame delivery separately.
 
+## Metal recovery checks
+
+Run these separately from other builds and measurements.
+
+```sh
+MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh --field
+MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh --scene
+```
+
+Each test recreates the full scene and checks game bytes, raw pixels
+and allocation behavior across three rebuilds. Set
+`DF_PROBE_INTERRUPTION=1` on the test host to attempt recovery after an
+actual command failure. This option leaves the check failed and logs
+the result before exiting. It never induces memory pressure. Use
+`DF_METAL_DIAGNOSTICS` only for diagnosis. Metal's
+[encoder reporting](https://developer.apple.com/documentation/metal/mtlcommandbufferdescriptor/erroroptions)
+can add overhead. See [the design](ARCHITECTURE.md#aborted-uploads-and-recovery).
+
 ## Sustained simulator run
 
 To run a longer test on a dedicated simulator, set `SIM_UDID` as above
@@ -283,6 +301,9 @@ and checks the duration, audio sample progression and frame submission.
 
 ## Check a local traveler backup
 
+Each traveler record has a variable length up to the 8,192-byte
+ceiling in `src/platform/savebounds.h`. Keep the complete directory,
+including the separate settings record. Never pad or truncate a bank.
 Run `./tools/ios/banks.sh path/to/backup` against a directory containing
 `dawn-0-0.save` and any other backed-up traveler banks. The script
 works on isolated temporary copies. Each generation has to load and

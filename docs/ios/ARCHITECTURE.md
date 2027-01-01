@@ -857,6 +857,31 @@ A memory warning or a GPU memory failure also limits the next minute to
 A lower player or thermal setting still wins. The temporary limits never
 change the stored options.
 
+### Aborted uploads and recovery
+
+A command error has different consequences from a memory warning. A
+failed blit can leave part of a terrain page, room or atlas missing even
+when all surface allocations succeed. `DFMetalGL.mm` latches the error
+until a replacement renderer starts. The diagnostic belongs to the
+submitted command and includes surface dimensions, draw and pass counts
+and uploaded bytes. Compare current allocations at error collection
+with Apple's [recommended working set](https://developer.apple.com/documentation/metal/mtldevice/recommendedmaxworkingsetsize)
+as context only. The recommendation does not measure available memory.
+
+On interruption `DFViewController` cancels touches and disables controls.
+The host releases the queue, pipelines and all render resources. The
+live game, pose history, loaded art, mixer and save directory lock stay
+in place. No save is opened, replayed or written for recovery. A memory
+error applies the temporary quality policy. A memoryless failure also
+keeps private depth on subsequent attempts.
+
+Callbacks retry from 250 ms up to eight seconds apart while active.
+The new renderer completes initial uploads and refills the nearby
+terrain at the frozen position before resuming. No time accumulates
+toward gameplay while interrupted. The profile build ends its timed
+journey on failure. An interrupted validation run stays failed even
+if the optional recovery diagnostic can draw again.
+
 ## Flight input
 
 `dfSteeringFlight` distinguishes free flight, night flight and guard

@@ -73,14 +73,6 @@ static void fail(const char *fmt, ...) {
 const char *dfGLLastError(void) { return lastError; }
 int dfMetalMemoryPressure(void) { return memoryPressure; }
 int dfMetalTileDepth(void) { return tileDepth; }
-static void commandFailure(id<MTLCommandBuffer> buffer) {
-    NSError *e=buffer.error;
-    if (e.code==MTLCommandBufferErrorOutOfMemory || e.code==MTLCommandBufferErrorMemoryless)
-        memoryPressure=true;
-    if (e.code==MTLCommandBufferErrorMemoryless) tileDepth=false;
-    fail("command buffer error: %s (%lu KiB allocated)",e.localizedDescription.UTF8String,
-         (unsigned long)(dev.currentAllocatedSize/1024));
-}
 const char *dfGLRendererName(void) { return rendererName; }
 void *dfGLDevice(void) { return (void *)dev; }
 
@@ -177,6 +169,42 @@ static void endEncoder(void) {
     }
 }
 static DFMetalMetrics metrics;
+// Snapshot at submission. A display failure can surface three frames
+// later, after the size, pass count and upload ring have changed.
+struct Submission {
+    unsigned sequence, draws, passes, uploadBytes, width, height;
+};
+static unsigned sequence;
+static bool traceGPU, interrupted, disableTileDepth;
+static MTLCommandBufferDescriptor *checkedCommands;
+static Submission submitted() {
+    return {++sequence,metrics.draws,metrics.passes,metrics.uploadBytes,
+            (unsigned)defaultDepth.width,(unsigned)defaultDepth.height};
+}
+int dfMetalInterrupted(void) { return interrupted; }
+static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
+    NSError *e=buffer.error;
+    // Even a blit earlier in the same command buffer may be incomplete.
+    // Don't use any resident cache again until the renderer is rebuilt.
+    interrupted=true;
+    if ([e.domain isEqualToString:MTLCommandBufferErrorDomain]) {
+        if (e.code==MTLCommandBufferErrorOutOfMemory || e.code==MTLCommandBufferErrorMemoryless)
+            memoryPressure=true;
+        if (e.code==MTLCommandBufferErrorMemoryless) disableTileDepth=true;
+    }
+    fail("command %u failed (%s %ld) at %ux%u, %u passes, %u draws, %u upload bytes, "
+         "%lu KiB Metal, %llu KiB recommended working set. %s",s.sequence,
+         e.domain.UTF8String ?: "unknown",(long)e.code,s.width,s.height,s.passes,s.draws,
+         s.uploadBytes,(unsigned long)(dev.currentAllocatedSize/1024),
+         (unsigned long long)(dev.recommendedMaxWorkingSetSize/1024),
+         e.localizedDescription.UTF8String ?: "No description");
+    if (traceGPU) {
+        for (id<MTLCommandBufferEncoderInfo> info in e.userInfo[MTLCommandBufferEncoderInfoErrorKey])
+            fprintf(stderr,"DFMetalGL command %u, encoder %s, state %ld\n",s.sequence,
+                    info.label.UTF8String ?: "unlabeled",(long)info.errorState);
+    }
+}
+
 
 // The simulator SDK omits both presentedTime and addPresentedHandler:.
 // Leave the display columns unreported there. GPU completion on its
@@ -222,19 +250,27 @@ static void commitWait(void) {
     if (cmd) {
         id<MTLCommandBuffer> c = cmd;
         cmd = nil;
+        Submission work=submitted();
         [c commit];
         [c waitUntilCompleted];
 #ifdef DF_REPLAY_AUDIT
         if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
 #endif
         if (c.status == MTLCommandBufferStatusError)
-            commandFailure(c);
+            commandFailure(c,work);
         [c release];
     }
 }
 static id<MTLCommandBuffer> command(void) {
-    if (!cmd)
-        cmd = [[queue commandBuffer] retain]; // held across run-loop pools
+    if (!cmd) {
+        // Held across run-loop pools. Encoder state reporting is opt-in.
+        cmd = [(checkedCommands ? [queue commandBufferWithDescriptor:checkedCommands]
+                                : [queue commandBuffer]) retain];
+        if (!cmd) {
+            interrupted=true;
+            fail("Metal returned no command buffer");
+        }
+    }
     return cmd;
 }
 
@@ -347,6 +383,7 @@ struct Stream {
     size_t page, offset;
     id<MTLCommandBuffer> fence;
     int profileFrame = -1;
+    Submission work;
 };
 static Stream streams[3];
 static unsigned current;
@@ -376,7 +413,7 @@ static bool waitFor(Stream &s) {
     metrics.gpuFrame = s.profileFrame;
     if (ok && s.fence.GPUEndTime > s.fence.GPUStartTime)
         metrics.gpuMs = (s.fence.GPUEndTime - s.fence.GPUStartTime) * 1000.;
-    if (!ok) commandFailure(s.fence);
+    if (!ok) commandFailure(s.fence,s.work);
     [s.fence release];
     s.fence = nil;
     return ok;
@@ -883,6 +920,7 @@ int dfGLBeginFrame(int w, int h, void *layer) {
     if (!glReady || w <= 0 || h <= 0) return 0;
     // Warm-up and explicit offline frames have no presentation fence.
     if (cmd) commitWait();
+    if (interrupted) return 0;
     Stream &s = streams[current];
     metrics = {};
     metrics.gpuFrame = metrics.displayFrame = -1;
@@ -1742,6 +1780,7 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
     }
     metrics.passes++;
     enc = [[command() renderCommandEncoderWithDescriptor:rp] retain];
+    if (traceGPU) enc.label=gCurFbo ? @"Scene" : @"Presentation";
     [enc setViewport:(MTLViewport){(double)gVpX, (double)gVpY, (double)gVpW, (double)gVpH, 0.0, 1.0}];
     [enc setCullMode:MTLCullModeNone];
     if (!enc)
@@ -2201,6 +2240,7 @@ void glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum 
     if (format != GL_RGBA || type != GL_UNSIGNED_BYTE || !data)
         return;
     commitWait();
+    if (interrupted) return;
     id<MTLTexture> src = NULL;
     int tw = 0, th = 0, flip = 0;
     if (gCurFbo == 0) {
@@ -2254,15 +2294,21 @@ int dfGLInit(void) {
         return 1;
     lastError[0] = 0;
     debugDraws = getenv("DFGL_DEBUG") != NULL;
+    interrupted=false;
+    traceGPU=getenv("DF_METAL_DIAGNOSTICS")!=NULL;
     dev = MTLCreateSystemDefaultDevice();
     memoryPressure=false;
     tileDepth=false;
 #if !TARGET_OS_SIMULATOR
-    tileDepth=[dev supportsFamily:MTLGPUFamilyApple1] && !getenv("DF_PRIVATE_PRESENT_DEPTH");
+    tileDepth=!disableTileDepth && [dev supportsFamily:MTLGPUFamilyApple1] && !getenv("DF_PRIVATE_PRESENT_DEPTH");
 #endif
     if (!dev) {
         fail("no Metal device available");
         return 0;
+    }
+    if (traceGPU) {
+        checkedCommands=[MTLCommandBufferDescriptor new];
+        checkedCommands.errorOptions=MTLCommandBufferErrorOptionEncoderExecutionStatus;
     }
     queue = [dev newCommandQueue];
     library = [dev newDefaultLibrary];
@@ -2358,7 +2404,7 @@ void dfMetalTrim(unsigned scene,unsigned depth) {
     }
     memset(gFboContent,0,sizeof gFboContent);
     if (gError==GL_OUT_OF_MEMORY) gError=GL_NO_ERROR;
-    memoryPressure=false;
+    if (!interrupted) memoryPressure=false;
 }
 void dfGLShutdown(void) {
     dfGLDrain();
@@ -2425,6 +2471,7 @@ void dfGLShutdown(void) {
     worldDepth = worldSurface = nil;
     casters.clear();
     if (library) [library release];
+    [checkedCommands release]; checkedCommands=nil;
     if (queue) [queue release];
     if (dev) [dev release];
     defaultColor = defaultDepth = nil;
@@ -2470,6 +2517,7 @@ int dfGLPresent(int profileFrame) {
         frameDrawable = nil;
     }
     // Submit outstanding work even when paused during drawable acquisition.
+    streams[current].work=submitted();
     [cmd commit];
     streams[current].fence = cmd;
     streams[current].profileFrame = profileFrame;

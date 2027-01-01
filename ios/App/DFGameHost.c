@@ -11,6 +11,7 @@
 #include "standing.h"
 #include "DFMotion.h"
 #include "DFTracks.h"
+#include "manners.h"
 #include "glapple.h"
 #include <mach/mach.h>
 #include "DFAudio.h"
@@ -65,7 +66,7 @@ static int residentKiB(void) {
     return (int)(info.resident_size / 1024);
 }
 static Mixer mixer;
-static bool ready;
+static bool ready,hasRenderer;
 static void fillAudio(int16_t *pcm, unsigned count) { dfStereoFrames(&mixer, pcm, count); }
 static void updateAudio(void *game) { mixGame(&mixer, game); }
 int dfHostStartAudio(void) {
@@ -579,13 +580,16 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
     queuedControl=strikeControl=0;
     dfMotionReset();
     dfMotionClearAction();
+    // Hand and foot interpolation belong to the running game. A new
+    // Metal device can resume in the middle of a step or a swing.
+    appleResetManners();
     dfTracksReset();
     fastFrames = previewFrames = 0;
     dfNavCancel();
     appleDisplay.touch = true;
     paused = false;
     acc = 0;
-    ready = true;
+    ready = hasRenderer = true;
     return 1;
 }
 
@@ -598,8 +602,11 @@ void dfHostStop(void) {
 #endif
     dfHostProfile(NULL);
     dfAudioClose();
-    shutdownGL();
-    dfGLShutdown();
+    if (hasRenderer) {
+        shutdownGL();
+        dfGLShutdown();
+        hasRenderer=false;
+    }
     artUnload();
     appleStorageClose();
     dfInputFocusLost();
@@ -698,11 +705,54 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     DFControlPlan plan = dfPlayLayout(full,safeLeft,safeTop,w,h,true);
     dfHostSetControlFrames(&plan);
 }
+// A failed submission can include a streamed terrain cell, atlas
+// replacement or room. The CPU cache no longer knows which writes made
+// it to the GPU. Stop time and discard only the renderer. The live game,
+// storage lock, loaded art and mixer remain owned by this host.
+void dfHostReleaseRenderer(void) {
+    if (!ready || !hasRenderer) return;
+    dfNavCancel();
+    dfInputFocusLost();
+    padX=padY=0;
+    dfMotionReset();
+    fastFrames=previewFrames=0;
+    acc=0;
+    dfGLDrain();
+    shutdownGL();
+    dfGLShutdown();
+    hasRenderer=false;
+}
+int dfHostRestoreRenderer(void) {
+    if (!ready || paused || hasRenderer) return 0;
+    if (!dfGLInit()) {
+        snprintf(errorText,sizeof errorText,"Metal recovery failed. %.450s",dfGLLastError());
+        return 0;
+    }
+    bool built=renderer(&g);
+    // Include the actual material uploads and first landscape draws
+    // in recovery. Keep the player paused if this queue also fails.
+    dfGLDrain();
+    if (built && !dfMetalInterrupted() && !*dfGLLastError()) built=dfRestoreCountry(&g);
+    if (!built || *dfGLLastError() || dfMetalInterrupted()) {
+        snprintf(errorText,sizeof errorText,"Scene recovery failed. %.450s",dfGLLastError());
+        shutdownGL();
+        dfGLShutdown();
+        return 0;
+    }
+    hasRenderer=true;
+    errorText[0]=0;
+    dfInputContextChanged();
+    dfMetalResetProfile(profile!=NULL);
+    return 1;
+}
+int dfHostGraphicsInterrupted(void) {
+    return ready && (!hasRenderer || dfMetalInterrupted());
+}
 void dfHostReleaseFrames(void) {
-    if (ready) dfDiscardTargets();
+    if (ready && hasRenderer) dfDiscardTargets();
 }
 int dfHostGraphicsPressure(void) {
-    return ready && dfMetalMemoryPressure();
+    return ready && hasRenderer && dfMetalMemoryPressure();
 }
 void dfHostPause(void) {
     if (paused) return;
@@ -725,8 +775,11 @@ void dfHostResume(void) {
 }
 
 void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
-    if (!ready || paused)
+    if (!ready || paused || !hasRenderer) return;
+    if (dfMetalInterrupted()) {
+        snprintf(errorText,sizeof errorText,"GPU interrupted. %.450s",dfGLLastError());
         return;
+    }
     double start = nowMs();
     if (!(dt > 0))
         dt = 1.0 / 60.0;
@@ -850,6 +903,15 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         if (!dfGLPresent(profile ? samples : -1))
             snprintf(errorText, sizeof errorText, "present: %s", dfGLLastError());
     }
+#ifdef DF_REPLAY_AUDIT
+    if (!metalLayer) {
+        // Attribute a failed offscreen command to the frame that
+        // submitted it. No further simulated input before the result.
+        dfGLDrain();
+        if (dfMetalInterrupted())
+            snprintf(errorText,sizeof errorText,"GPU interrupted. %.450s",dfGLLastError());
+    }
+#endif
     stats.present = nowMs() - presentStart;
     if ((profile || g.opt.stats) && samples%60 == 0) stats.rss = residentKiB();
     if (profile) {

@@ -1954,7 +1954,6 @@ void capture(const char *name) {
     free(p);
 }
 void shutdownGL(void) {
-    appleResetManners();
     DeleteProgram(leavesP);
     DeleteProgram(worldP);
     DeleteProgram(facesP);
@@ -1982,7 +1981,6 @@ void shutdownGL(void) {
     memset(storyTex, 0, sizeof storyTex);
     memset(framed, 0, sizeof framed);
     wallTex = 0;
-    memset(storyTex, 0, sizeof storyTex);
     DeleteTextures(2, leafTex);
     leafTex[0] = leafTex[1] = 0;
     leafKey[0] = leafKey[1] = -1;

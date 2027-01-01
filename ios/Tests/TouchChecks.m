@@ -31,14 +31,47 @@ bool writeFrame(const char *directory, const char *name, unsigned char *pixels, 
 static Game *g;
 static const char *gallery;
 
+// Optional evidence after a real command failure. Keep the original
+// test red even if a fresh queue recovers exactly the same game.
+static void examineInterruption(void) {
+    if (!g || !dfHostGraphicsInterrupted() || !getenv("DF_PROBE_INTERRUPTION")) return;
+    static Game frozen;
+    frozen=*g;
+    int w=appleDisplay.width,h=appleDisplay.height;
+    unsigned char *pixels=malloc((size_t)w*h*4);
+    if (!pixels) return;
+    for (int i=0;i<4;i++) {
+        @autoreleasepool {
+            dfHostReleaseRenderer();
+            dfHostFrame(.1,NULL,NULL,0);
+            assert(!memcmp(&frozen,g,sizeof frozen));
+            usleep(200000U<<i);
+            if (!dfHostRestoreRenderer()) continue;
+            static Game sample;
+            sample=*g;
+            if (!dfGLBeginFrame(w,h,NULL) || !dfMotionDraw(&sample,g) ||
+                !dfMetalReadBGRA(pixels,w,h)) continue;
+            assert(!memcmp(&frozen,g,sizeof frozen));
+            fprintf(stderr,"Recovered interrupted frame after %d attempt(s), tick %d, %d draws. "
+                    "Original check failed.\n",i+1,g->tick,dfMetalMetrics().draws);
+            break;
+        }
+    }
+    free(pixels);
+}
+
 static void frameAt(double dt) {
     // The app and replay runner have a pool per frame. Keep Metal's
     // temporary descriptors from accumulating across an entire journey.
     @autoreleasepool {
         dfHostFrame(dt, NULL, NULL, 0);
     }
-    if (*dfHostError()) fprintf(stderr, "Host error %s\n", dfHostError());
-    assert(!*dfHostError());
+    bool ok=!*dfHostError();
+    if (!ok) {
+        fprintf(stderr, "Host error %s\n", dfHostError());
+        examineInterruption();
+    }
+    assert(ok);
 }
 static void draw(void) { frameAt(1./60.); }
 static void saveFrame(const char *name) {
@@ -1954,7 +1987,9 @@ static void sameView(unsigned char *pixels,int w,int h) {
     sample=*g;
     @autoreleasepool {
         assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&sample,g));
-        assert(dfMetalReadBGRA(pixels,w,h));
+        bool ok=dfMetalReadBGRA(pixels,w,h);
+        if (!ok) examineInterruption();
+        assert(ok);
     }
     assert(!dfHostGraphicsPressure());
 }
@@ -1990,6 +2025,33 @@ static void restoreView(void) {
     assert(!memcmp(&g->p,&save,sizeof save) && !memcmp(&g->view,&camera,sizeof camera) && tick==g->tick);
     printf("PASS frame memory, %s final depth, %u KiB to %u KiB to %u KiB, %zu identical bytes after pause and both lower tiers\n",
            dfMetalTileDepth() ? "tile" : "private",warm.allocatedKiB,trimmed,dfMetalMetrics().allocatedKiB,bytes);
+    // Recreate all resources, including the command queue and resident
+    // room pages. The world must remain intact even across callbacks
+    // that would otherwise advance six simulation ticks.
+    static Game frozen;
+    frozen=*g;
+    assert(!dfHostGraphicsInterrupted() && !dfHostRestoreRenderer());
+    for (int cycle=0;cycle<3;++cycle) {
+        @autoreleasepool {
+            dfHostReleaseRenderer();
+            dfHostReleaseRenderer();
+            assert(dfHostReady() && dfHostGraphicsInterrupted() && !dfGLDevice());
+            dfHostFrame(.1,NULL,NULL,0);
+            dfHostPause();
+            dfHostReleaseFrames();
+            assert(!dfHostRestoreRenderer());
+            dfHostResume();
+            assert(!memcmp(g,&frozen,sizeof frozen));
+            assert(dfHostRestoreRenderer() && dfGLDevice() && !dfHostGraphicsInterrupted());
+            assert(!memcmp(g,&frozen,sizeof frozen));
+        }
+        sameView(after,w,h);
+        printf("Rebuilt scene %d, %u KiB, %u draws\n",cycle,dfMetalMetrics().allocatedKiB,
+               dfMetalMetrics().draws);
+        assert(!memcmp(before,after,bytes));
+        assert(!memcmp(g,&frozen,sizeof frozen));
+    }
+    puts("PASS renderer recovery, live game and pixels after three complete rebuilds");
     free(before);
     free(after);
 }
@@ -2670,6 +2732,7 @@ static void sceneChecks(const char *visit) {
         draw();
         if ((bell || owl) && k==COUNT(layouts)-1) saveFrame(owl ? "wardens-wall" : "bell-wall");
         if (pedal && k==0) saveFrame("pedal-cover");
+        if (duel && k==1) restoreView();
         tapped=subjectPoint(&plan,id);
         assert(!dfHostSceneLift(tapped.tap,-1,tapped.y));
         if (duel) {

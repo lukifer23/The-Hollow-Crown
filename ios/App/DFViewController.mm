@@ -23,7 +23,9 @@
     BOOL _started, _interrupted, _fast, _audioWanted, _requestedIO;
     dispatch_queue_t _audioSessionQueue;
     NSUInteger _audioGeneration;
-    CFTimeInterval _nextAudioCheck, _restoreGraphicsAt;
+    CFTimeInterval _nextAudioCheck, _restoreGraphicsAt, _retryGraphicsAt;
+    int _graphicsRetries;
+    CFTimeInterval _lastGraphicsFailure;
     int _memoryLimit;
     uint64_t _lastQueuedAudio;
     int _targetHz;
@@ -422,6 +424,49 @@
     [_metalView setNeedsLayout];
     [_metalView layoutIfNeeded];
 }
+// A failed command may have written only part of a resident upload.
+// Stop accepting fingers and let the failed resources go before asking
+// Metal for new ones. Retry between callbacks without stepping the game
+// or sleeping on the main thread.
+- (void)recoverSceneAt:(CFTimeInterval)now {
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey) {
+        const char *error=dfHostError();
+        [self endJourney:*error ? @(error) : @"Interrupted Metal command"];
+        return;
+    }
+#endif
+    if (!_retryGraphicsAt) {
+        [_controls cancelInput];
+        _controls.userInteractionEnabled=NO;
+        BOOL pressure=dfHostGraphicsPressure();
+        dfHostReleaseRenderer();
+        if (pressure) [self reduceGraphicsMemory];
+        _errorLabel.text=@"Restoring the scene…\nYour journey is paused.";
+        _errorLabel.hidden=NO;
+        if (now-_lastGraphicsFailure>30) _graphicsRetries=0;
+        _lastGraphicsFailure=now;
+        _retryGraphicsAt=now+.25*(1<<_graphicsRetries);
+        _graphicsRetries=MIN(5,_graphicsRetries+1);
+        return;
+    }
+    if (now<_retryGraphicsAt) return;
+    if (!dfHostRestoreRenderer()) {
+        NSLog(@"[HollowCrown] %s",dfHostError());
+        _retryGraphicsAt=now+.25*(1<<_graphicsRetries);
+        _graphicsRetries=MIN(5,_graphicsRetries+1);
+        return;
+    }
+    id<MTLDevice> device=(__bridge id<MTLDevice>)dfGLDevice();
+    if (_metalView.metalLayer.device!=device) _metalView.metalLayer.device=device;
+    _retryGraphicsAt=0;
+    _last=0;
+    _errorLabel.hidden=YES;
+    _controls.userInteractionEnabled=YES;
+    [_controls cancelInput];
+    [self updateDisplayPlan];
+}
+
 - (void)displayTick:(CADisplayLink *)link {
     [self drawForTime:link.targetTimestamp deadline:link.targetTimestamp drawable:nil];
 }
@@ -437,6 +482,10 @@
     if (!_started) {
         _errorLabel.text = [NSString stringWithFormat:@"The Hollow Crown could not start:\n%s", dfHostError()];
         _errorLabel.hidden = NO;
+        return;
+    }
+    if (dfHostGraphicsInterrupted()) {
+        [self recoverSceneAt:now];
         return;
     }
     CAMetalLayer *layer = _metalView.metalLayer;
@@ -476,6 +525,10 @@
 #endif
     dfHostFrame(dt, (__bridge void *)layer, (__bridge void *)drawable,
                 (deadline-CACurrentMediaTime())*1000.);
+    if (dfHostGraphicsInterrupted()) {
+        [self recoverSceneAt:now];
+        return;
+    }
     if (dfHostGraphicsPressure()) [self reduceGraphicsMemory];
     if (_fast != dfHostFastMotion()) [self updateDisplayPlan];
     [_controls refreshControls];

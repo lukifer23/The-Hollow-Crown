@@ -141,6 +141,7 @@ void capture(const char *name);
 void shutdownGL(void);
 #if defined(__APPLE__)
 void dfDiscardTargets(void);
+bool dfRestoreCountry(const Game *g);
 #endif
 void scene(Game *g);
 Color gemTint(int mark);

@@ -63,6 +63,8 @@ void dfGLDrain(void);
 // stay resident and keep their stable identifiers.
 void dfMetalTrim(unsigned scene,unsigned depth);
 int dfMetalMemoryPressure(void);
+// Failure may invalidate a persistent resource, including a room or terrain upload.
+int dfMetalInterrupted(void);
 int dfMetalTileDepth(void);
 #ifdef DF_REPLAY_AUDIT
 // Only the offscreen host owns a readable surface at drawable resolution.

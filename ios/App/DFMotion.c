@@ -118,12 +118,18 @@ static float hallBearing(const Game *g,bool linked,float *dx,float *dz) {
     const Save *p=&g->p;
     float a=p->yaw-.936f*g->view.orbit,s=sinf(a),c=cosf(a);
     float side=*dx*c-*dz*s,back=-*dx*s-*dz*c;
-    if (!linked) hall.pier=0, hall.bend=0;
+    if (!linked) {
+        hall.pier=0;
+        hall.bend=0;
+    }
     int id=-1;
     float near=3.7f;
     for (int i=0;i<cryptPillarCount;++i) {
         float d=dist(cryptPillars[i].x-p->x,cryptPillars[i].z-p->z);
-        if (d<near) near=d,id=i;
+        if (d<near) {
+            near=d;
+            id=i;
+        }
     }
     float bend=0,weight=0;
     float vx=p->x-action.x,vz=p->z-action.z;
