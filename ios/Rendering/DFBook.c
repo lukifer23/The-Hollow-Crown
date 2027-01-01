@@ -232,9 +232,9 @@ float dfFriendZoom(const Game *g) {
     switch (g->row) {
     case HARE: return .94f;
     case BELLWING: return cinderGrown(&g->p) ? .78f : .855f;
-    case FIRST_LODGER+STELLUM_PET: return dfFriendPortrait(g) ? 1.47f : 1.27f;
+    case FIRST_LODGER+STELLUM_PET: return dfFriendPortrait(g) ? 1.55f : 1.27f;
     case FIRST_LODGER+CLAUDE_PET: return 1.48f;
-    case FIRST_LODGER+SASHA_PET: return dfFriendPortrait(g) ? 1.06f : 1.42f;
+    case FIRST_LODGER+SASHA_PET: return dfFriendPortrait(g) ? 1.12f : 1.42f;
     default: return 1.22f;
     }
 }

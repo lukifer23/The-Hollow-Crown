@@ -24,7 +24,8 @@ echo "Journey in $result"
 SIMCTL_CHILD_DF_MEASURE_TOKEN="$key" SIMCTL_CHILD_DF_PROFILE=1 SIMCTL_CHILD_DF_AUDIO_SILENT=1 \
     SIMCTL_CHILD_DF_METAL_LINK="${DF_METAL_LINK:-0}" \
     xcrun simctl launch "$sim" "$bundle" --df-measure-journey
-for ((i=0; i<210; ++i)); do
+# Allow the optional six-minute homestead journey to reach the porch.
+for ((i=0; i<600; ++i)); do
     [[ ! -f "$capture/status" ]] || break
     sleep 1
 done

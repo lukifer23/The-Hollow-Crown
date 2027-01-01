@@ -6,6 +6,7 @@
 #include "DFMeadow.h"
 #include "DFTracks.h"
 #include "DFCloth.h"
+#include "DFGroom.h"
 #include "DFFigures.h"
 #include "DFSight.h"
 #include "DFWorldTap.h"
@@ -583,6 +584,27 @@ void logo(void) {
         sprite(64 + i * 2, 39 - dfShelfLift() + i * 3, 512, 100, 0, 312 / 512.f, 1, 100 / 512.f,
                i ? 0x142337 : 0xffe9af, 255);
 }
+// Test a sphere against both lateral pairs of planes in aim(). The
+// shaded silhouette outside this volume can use the ordinary mesh,
+// while the sun still gets a caster. Include the full reach of a pose.
+static bool outsidePlane(float x,float z,float focal,float side,float r) {
+    float margin=x*focal-z*side;
+    return margin>0 && margin*margin>r*r*(focal*focal+side*side);
+}
+float dfFigurePixels(V center,float radius,float meters) {
+    V d={center.x-eye.x,center.y-eye.y,center.z-eye.z};
+    float c=cosf(yaw),s=sinf(yaw),cp=cosf(pitch),sp=sinf(pitch);
+    float run=s*d.x+c*d.z;
+    float x=c*d.x-s*d.z, y=sp*run+cp*d.y, z=cp*run-sp*d.y;
+    float scale=lensScale*framing.scale, shift=lensShift*framing.scale+framing.x;
+    if (z < -radius ||
+        outsidePlane(x,z,1.36f*scale,WORLD_WIDE-shift,radius) ||
+        outsidePlane(-x,z,1.36f*scale,WORLD_WIDE+shift,radius) ||
+        outsidePlane(y,z,1.8133f*scale,1-framing.y,radius) ||
+        outsidePlane(-y,z,1.8133f*scale,1+framing.y,radius)) return 0;
+    return .5f*height*meters*1.8133f*scale/fmaxf(z,.15f);
+}
+
 // The whole camera in four columns: turn, tilt, lens and near plane.
 static void aim(GLuint id, V from, float s, float c, float sp, float cp, float shift, float scale, float far, float near, DFWorldLens *lens) {
     // Each row says how much of x, y and z goes into one clip coordinate.
@@ -1418,6 +1440,7 @@ bool frame(Game *g) {
     clearStills();
     dfFXClear();
     dfClothClear();
+    dfGroomClear();
     dfFigureClear(qualityIndex);
     appleMannersSample(g);
     Uint64 start = SDL_GetPerformanceCounter();
@@ -1479,7 +1502,8 @@ bool frame(Game *g) {
         beyond.cloud, beyond.rain, weather.wind, qualityIndex,
         g->page==MOVES || (!fitting && !stage && (outside(a) || openAir(a)) && g->page!=KEEPSAKES),
         beyond.mist, beyond.fog, beyond.snow, beyond.lying,
-        cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0, shelterLight,
+        cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0,
+        shelterLight ? (dfFriendPage(g) ? 2 : 1) : 0,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
             dfInteriorInfo(a) : NULL,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
@@ -1527,6 +1551,11 @@ bool frame(Game *g) {
     int crossing = dfSightSubmit();
     if (crossing) {
         stats.tris += crossing;
+        ++stats.calls;
+    }
+    int fur=dfGroomSubmit();
+    if (fur) {
+        stats.tris+=fur;
         ++stats.calls;
     }
     int fabric = dfClothSubmit();

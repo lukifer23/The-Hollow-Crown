@@ -227,9 +227,19 @@ fragment half4 garmentF(CraftFrag in [[stage_in]], texture2d<half> threadMap [[t
     float4 coord = in.coord.interpolate_at_center();
     float2 dx = spanAcross(in.coord,float2(.25,0)).xy;
     float2 dy = spanAcross(in.coord,float2(0,.25)).xy;
-    half2 fiber = threadMap.sample(tile,coord.xy,gradient2d(dx,dy)).rg-half2(.5h);
+    half4 fiber = threadMap.sample(tile,coord.xy,gradient2d(dx,dy))-.5h;
     int tag = int(in.tint.a*255+.5);
-    half ink = tag==DFCloth ? .53h*fiber.r : tag==DFHide ? .62h*fiber.g : 0.h;
+    half ink = tag==DFCloth ? .53h*fiber.r : tag==DFHide ? .62h*fiber.g :
+               tag==DFFleece ? .29h*fiber.b+.23h*fiber.g :
+               tag==DFScute ? .48h*fiber.a : 0.h;
+    if (tag==DFFlightFeather) {
+        // The shaft follows the moving center of a feather. Suppress
+        // vanes narrower than a pixel to keep the wing stable in motion.
+        float span=max(abs(dx.y)+abs(dy.y),abs(dx.x)+abs(dy.x));
+        half rachis=half(1-smoothstep(.004f,.026f+span,abs(coord.x)));
+        half barbs=half(sin(142.f*(coord.y-.37f*abs(coord.x))));
+        ink=.16h*fiber.b+half(saturate(1-52*span))*(.084h*barbs+.14h*rachis);
+    }
     return half4(half3(in.tint.rgb)*(1.h+ink*half(coord.z)),half(in.tint.a));
 }
 
@@ -685,11 +695,14 @@ static inline float3 figureAxis(thread const DFFigureBone &frame,float3 p) {
 static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
                                       const device DFFigurePoint *points,
                                       const device DFFigurePose &pose) {
-    uint triangle=v/DFVerticesPerFace;
-    if (triangle>=block.count) return {};
+    // One instance always issues 192 vertices. At travel distance fit
+    // four times as many authored faces into the same batch.
+    bool linear=bool(block.count & DFLinearBlock);
+    uint triangle=linear ? v/3 : v/DFVerticesPerFace;
+    if (triangle>=uint(block.count & (DFLinearBlock-1))) return {};
     // Corners 0..2, then midpoints of AB, BC and CA.
     constexpr uchar sequence[] = {0,3,5, 3,1,4, 5,4,2, 3,4,5};
-    uint corner=sequence[v%DFVerticesPerFace];
+    uint corner=linear ? v%3 : sequence[v%DFVerticesPerFace];
     uint base=block.first+triangle*3;
     DFFigurePoint a=points[base+corner%3];
     DFFigureBone bone=figureJoint(a,pose,block.shape);
@@ -707,7 +720,7 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
         streak=.5f*(streak+float(b.strand));
         float3 adjacent=float3(b.position)*(1.f/1024.f);
         float3 n2=float3(b.normal)*(1.f/127.f);
-        float3 curve=float3(a.bend)*(detail*ink/4096.f);
+        float3 curve=float3(a.bend)*(detail*ink*pose.curvature/4096.f);
         float3 endpoint=float3(other.origin)+figureAxis(other,adjacent);
         p=.5f*(p+endpoint)+
           .5f*(figureAxis(bone,curve)+figureAxis(other,curve));
@@ -733,11 +746,16 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
     light+=detail*(.034f*rim*rim+.031f*(normal.y-n.y));
     int tag=int(paint.a*255.f+.5f);
     bool coat=a.pigment<=3 || a.pigment==9;
-    uint dye=block.shape==DFPelt && coat ? 4u : block.shape==DFWing && coat ? 5u :
+    uint dye=block.shape==DFPelt && coat && tag==255 ? 4u : block.shape==DFWing && coat ? 5u :
              tag==DFCloth ? 1u : tag==DFHide ? 2u : tag==DFHair ? 3u : 0u;
     float2 uv=float2(bind.x+.57f*bind.z,bind.y-.33f*bind.z);
     if (dye==3) uv*=float2(1.72f,1.05f);
-    else if (dye==4) uv=float2(bind.x*.91f+bind.y*.76f,bind.z-bind.y*.56f)*2.46f;
+    else if (dye==4) {
+        // Short fleece follows the cheek and turns down the body. Use
+        // the base pose so the pattern stays fixed while the coat bends.
+        uv=float2(bind.x+.58f*bind.z+.29f*bind.x*bind.y,
+                  bind.y-.74f*bind.z+.21f*bind.x*bind.x)*float2(4.63f,6.12f);
+    }
     else if (dye==5) uv*=1.56f;
     else uv*=2.9f;
     return {p,paint.rgb*light,uv,paint.a,dye,normal,
@@ -751,6 +769,7 @@ vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
                          const device DFFigurePose *poses [[buffer(3)]]) {
     DFFigureBlock block=blocks[i];
     const device DFFigurePose &rig=poses[block.rig];
+    if (!rig.coverage) return {float4(2,2,2,1),float4(0),float4(0),uint2(0)};
     FigureVertex v=figurePoint(id,block,points,rig);
     float fog;
     float4 position=dfPlace(v.position,u,fog);
@@ -800,7 +819,7 @@ fragment half4 figureF(FigureFrag in [[stage_in]],
         float2 dy=spanAcross(in.coord,float2(0,.25)).xy;
         half4 weave=yarn.sample(tile,coord.xy,gradient2d(dx,dy))-.5h;
         ink=half(coord.z)*(dye==1 ? weave.r*.28h : dye==2 ? weave.g*.49h :
-             dye==3 ? weave.b*.34h : dye==4 ? weave.b*.46h+weave.g*.14h : weave.a*.52h);
+             dye==3 ? weave.b*.34h : dye==4 ? weave.b*.116h+weave.g*.196h : weave.a*.52h);
     }
     return half4(half3(in.tint.rgb)*(1.h+ink),half(in.tint.a));
 }
@@ -1662,6 +1681,27 @@ static inline float3 reflectedFloor(float3 base, float2 uv, float3 view, float d
     return base;
 }
 
+// On the hearth rug the eye is 3.3 m from the sitter. Keep the front
+// floor, tips of beating wings and the whole turning animal in focus.
+// Reject near taps so a pale coat cannot bleed onto a dark wall.
+static inline half3 hearthFocus(half3 color,float2 uv,float2 size,float blur,
+                               texture2d<float> scene,depth2d<float> depth,
+                               sampler smp,constant DFLighting &s) {
+    if (blur<=0 || s.detail.x<2) return color;
+    constexpr float2 disk[]={{.264,.103},{-.367,.257},{.021,-.567},{.441,.492},
+                             {-.757,-.104},{.692,-.465},{-.24,.873},{-.442,-.864}};
+    float2 scale=blur*clamp(size.y*.005,2.2,8.)/size;
+    half3 sum=color;
+    half total=1;
+    for (int k=0;k<8;++k) {
+        float2 q=uv+scale*disk[k];
+        half w=half(smoothstep(4.12,4.65,cameraDepth(depth.sample(depthPoint,q,level(0)),s)));
+        sum+=w*half3(scene.sample(smp,q,level(0)).rgb);
+        total+=w;
+    }
+    return mix(color,sum/total,half(blur));
+}
+
 fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0)]],
                         depth2d<float> depth [[texture(1)]], depth2d<float> west [[texture(2)]],
                         depth2d<float> east [[texture(3)]], texture2d<half> clouds [[texture(4)]],
@@ -1677,7 +1717,13 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     float distance = cameraDepth(z,s);
     float3 ray = viewRay(uv,s), view = ray*distance, p = view+s.eye.xyz;
     int tag = int(scene.sample(depthPoint,uv,level(0)).a*255.+.5);
-    if (tag==DFLeadedGlass) return half4(half3(throughGlass(p,view,s,ridges,clouds,tile)),1);
+    bool sitting=s.local.z>1.5;
+    float blur=sitting ? smoothstep(4.12,6.25,distance) : 0.;
+    if (tag==DFLeadedGlass) {
+        half3 viewOut=half3(throughGlass(p,view,s,ridges,clouds,tile));
+        return half4(viewOut*(1.h-.35h*half(blur)),1);
+    }
+    if (sitting) color=hearthFocus(color,uv,size,blur,scene,depth,smp,s);
     float3 n = surfaceNormal(uv,distance,ray,depth,s);
     float occ = s.detail.x>=2 ? contactShade(uv,view,n,distance,depth,s) : 0;
     float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y);
@@ -1702,6 +1748,10 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     graded = shelterLight(graded,p,n,view,west,east,s);
     if (s.local.x>0)
         graded = bounce(graded,p,n,uv,distance,depth,blockers,s,sheen);
+    if (sitting) {
+        float3 soft=mix(graded,float3(dot(graded,float3(.26,.65,.09))),.28);
+        graded=mix(graded,soft*.68+float3(.025,.034,.056),blur);
+    }
     return half4(mix(color,half3(graded),source.a),1);
 }
 

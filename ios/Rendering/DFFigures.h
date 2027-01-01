@@ -8,6 +8,11 @@ enum { DFUnbatched=255 };
 void dfFigureClear(int quality);
 void dfFigureBegin(const Rig *rig,V origin,unsigned kind);
 // Returns true when the rig is close enough for the detailed Metal pass.
+bool dfFigureFits(V origin,float scale,int blocks);
+// Projected height in the current off-axis view, or zero for a
+// bounding sphere entirely outside the color pass.
+float dfFigurePixels(V center,float radius,float height);
+void dfFigureContours(float pixels);
 bool dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
 void dfFigureShape(unsigned shape);
 void dfFigureHair(const Rig *rig,const Pose *pose);

@@ -10,7 +10,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Touch and menus | Two grips, editable icons, one-thumb steering, stationary look, stick sprint, direct scene taps, Guard skills, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Directional effects, exact mono fold-down and repeated foreground recovery on simulator | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
-| Performance | Matched views, eight-minute simulator run and 5,340-tick campaign on the physical cover | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
+| Performance | Matched views, eight-minute simulator run and 23,434 verified ticks on the Duo with companions | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
 | Save integrity | Original banks retained | Migration and failure suite, progress readback, relaunch and physical device backup |
 | Release | Open | Full game, device, battery, accessibility and distribution review |
 
@@ -20,9 +20,10 @@ The travel stick now turns into a held course and supports looking around
 from rest. Exercise the two camera modes on stairs and at doors, during
 combat and a sprint, on both grips. The Friends page now separates
 portrait gestures from actions and opens to a fresh angle for each
-sitter. Compare each animal's three-quarter view, responses, paws and
-flight against the same saves before and after each modeling pass. Keep testing a
-310-point safe height alongside the usual compact phone.
+sitter. The [six companion captures](gallery/README.md#friends-at-the-hearth)
+cover the modeled hare, bellwing and four household pets. Check Cinder's
+wing stroke as an adult in low light, and watch Sasha during a fetch and a
+swim. Keep testing a 310-point safe height alongside the usual compact phone.
 
 1. Check direct taps at town boards, the crypt and the vault after every
    camera change. Use the same saves to test the quick tap, a hold and

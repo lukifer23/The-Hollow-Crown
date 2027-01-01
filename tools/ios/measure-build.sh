@@ -30,9 +30,18 @@ if [[ ! -d ios/TheHollowCrown.xcodeproj ]]; then ./tools/ios/bootstrap.sh; fi
 scratch=$(mktemp -d "$IOS_ROOT/build/ios-profile.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 mkdir "$scratch/pilot"
-build/adventure "$scratch/pilot" start route
-build/adventure "$scratch/pilot" finish route
-build/ios-host/journey "$scratch/pilot/route" "$scratch/check" >"$scratch/DFMeasuredJourney.h"
+route=${MEASURE_ROUTE:-vault}
+case "$route" in
+    vault)
+        build/adventure "$scratch/pilot" start route
+        build/adventure "$scratch/pilot" finish route
+        ;;
+    companions)
+        build/adventure "$scratch/pilot" homestead route
+        ;;
+    *) echo "Use MEASURE_ROUTE=vault or companions" >&2; exit 2 ;;
+esac
+build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
 mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"
 xcodebuild -project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown \
     -configuration Release -destination "$dest" -derivedDataPath "$IOS_ROOT/build/JourneyData" \

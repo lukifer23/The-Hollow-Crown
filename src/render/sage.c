@@ -1,4 +1,7 @@
 #include "petlook.h"
+#if defined(DF_IOS_PORT)
+#include "DFGroom.h"
+#endif
 
 // Andarna. All of a hand high, and she's had to look up at everybody her whole
 // life, so she's had time to think about them.
@@ -23,6 +26,9 @@ static Color sageLimb(V at, V out, float u) {
     return blend(c, SUNPALE, easy(-.1f, -.7f, out.y));
 }
 static void spike(const Frame *f, V root, V way, float w, float len, Color a, Color b) {
+#if defined(DF_IOS_PORT)
+    if (dfBeard(f,root,way,w,len,a,b)) return;
+#endif
     way = unit(way);
     V side = unit(cross3(way, (V){0, 1, .01f})), up = cross3(side, way), tip = to(f, add(root, way, len));
     V l = to(f, add(root, side, -w)), r = to(f, add(root, side, w)), m = to(f, add(root, up, up.y < 0 ? -w : w));
@@ -33,6 +39,9 @@ static void spike(const Frame *f, V root, V way, float w, float len, Color a, Co
 void beardedSage(const Sitter *s) {
     static float looks[SITTINGS], when[SITTINGS], beards[SITTINGS], arms[SITTINGS];
     lookedAt(s->at, s->size);
+#if defined(DF_IOS_PORT)
+    dfGroomBegin(s,ANDARNA_PET);
+#endif
     float t = s->t, dt = t - when[s->who], ease = dt < 0 || dt > .5f ? 1 : 1 - expf(-dt * 6);
     float look = easeLook(looks + s->who, s->look > 3 ? .35f * sinf(floorf(t * .3f) * 2.2f) : clamp(s->look, -.8f, .8f), t, when + s->who);
     float full = beards[s->who] += (.3f + .7f * clamp(s->puff / 40, 0, 1) - beards[s->who]) * ease;
@@ -128,4 +137,7 @@ void beardedSage(const Sitter *s) {
         Hoop tongue[3] = {{{0, -.014f, .13f}, .011f, .004f, .004f}, {{0, -.016f, .138f + out * .6f}, .012f, .004f, .004f}, {{0, -.02f, .142f + out}, .006f, .003f, .003f}};
         plainPelt(&q, tongue, 3, 1, 6, hint, 0xf28a94);
     }
+#if defined(DF_IOS_PORT)
+    dfGroomEnd();
+#endif
 }

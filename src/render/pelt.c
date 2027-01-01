@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include "pelt.h"
+#if defined(DF_IOS_PORT)
+#include "DFGroom.h"
+#endif
 
 float detail = 1;
 void lookedAt(V at, float size) {
@@ -181,6 +184,9 @@ void plainPelt(const Frame *f, const Hoop *h, int count, int cuts, int n, V hint
 // One lick of fur. Widest in the middle, so that a lot of them together look
 // soft, and not like somebody you shouldn't sit on.
 void tuft(const Frame *f, V root, V way, V out, float width, float len, Color a, Color b) {
+#if defined(DF_IOS_PORT)
+    if (dfFurLock(f,root,way,out,width,len,a,b)) return;
+#endif
     way = unit(way);
     V side = unit(cross3(way, out)), mid = add(add(root, way, .36f * len), out, .12f * width), tip = to(f, add(root, way, len));
     V r = to(f, root), l = to(f, add(mid, side, -width)), m = to(f, add(mid, side, width));
@@ -192,11 +198,25 @@ void furry(const Frame *f, const Hoop *h, int count, V hint, Dye dye, const Fur 
     int along = max(2, (int)(k->along * detail + .5f)), around = max(2, (int)(k->around * detail + .5f));
     const World world = turnedBy(f);
     float grow = 1 + .4f * (1 - detail);
+#if defined(DF_IOS_PORT)
+    if (dfGroomFine()) {
+        around+=around/3;
+        grow*=.86f;
+    }
+#endif
     for (int i = 0; i < along; i++) {
         float u = k->u0 + (k->u1 - k->u0) * (i + .5f) / along;
         Slice s = slice(h, count, u, hint);
         for (int j = 0; j < around; j++) {
             float odd = (i * 7 + j * 5) % 5 * .25f - .5f, a = k->a0 + (k->a1 - k->a0) * (j + .5f + .5f * (i % 2) - .25f) / around;
+#if defined(DF_IOS_PORT)
+            if (dfGroomFine()) {
+                // Stagger locks around the body without swimming as it bends.
+                float seed=i*11.7f+j*4.83f;
+                odd=.49f*sinf(seed);
+                a+=.23f*sinf(1.4f*seed)*(k->a1-k->a0)/around;
+            }
+#endif
             V out, p = onSlice(&s, sinf(a), cosf(a), &out), way = add(add((V){k->sweep.x, k->sweep.y, 0}, s.d, k->sweep.z), out, k->lift);
             way.x += k->sway * sinf(i * 1.3f + j);
             Color c = lit(dye(p, out, u), inWorld(&world, out));
@@ -205,7 +225,11 @@ void furry(const Frame *f, const Hoop *h, int count, V hint, Dye dye, const Fur 
     }
 }
 void eyeball(const Frame *f, const Eye *e) {
+#if defined(DF_IOS_PORT)
+    const int n = dfGroomFine() ? 19 : min(sides(12), MOST_AROUND);
+#else
     const int n = min(sides(12), MOST_AROUND);
+#endif
     const V *trig = round_(n);
     V g = unit(e->gaze), s = unit(cross3((V){0, 1, 0}, g)), u = cross3(g, s), mid = to(f, add(e->at, g, e->r));
     const float ring[] = {e->pupil, e->iris, 1.45f}, thin[] = {1 - e->slit, 1, 1};
@@ -232,24 +256,45 @@ void eyeball(const Frame *f, const Eye *e) {
             tri3(to(f, c), to(f, add(add(c, s, e->r * r * cosf(a)), u, e->r * r * sinf(a))), to(f, add(add(c, s, e->r * r * cosf(b)), u, e->r * r * sinf(b))), 0xffffff, 0xffffff, 0xffffff);
         }
     }
-    enum { DOWN = 3, ACROSS = 8 };
+#if defined(DF_IOS_PORT)
+    enum { MAX_DOWN = 5, ACROSS = 14 };
+    const int rows=dfGroomFine() ? MAX_DOWN : 3;
+#else
+    enum { rows = 3, MAX_DOWN = 3, ACROSS = 8 };
+#endif
     const World world = turnedBy(f);
     int m = max(4, sides(ACROSS));
     for (int k = 0; k < 2; k++) {
         float open = k ? -.95f : .95f, edge_ = open + (-.32f - open) * (k ? e->lower : e->upper), back = k ? -1.75f : 1.75f;
-        V q[DOWN + 1][ACROSS + 1];
-        Color c[DOWN + 1][ACROSS + 1];
-        for (int i = 0; i <= DOWN; i++) {
-            float el = edge_ + (back - edge_) * i / DOWN, ce = cosf(el), se = sinf(el);
+#if defined(DF_IOS_PORT)
+        // Upper and lower lids follow different arcs. Bring both to the
+        // same lash line at full closure, including a long sleeping pose.
+        if (k) edge_+=(-.32f-edge_)*easy(.63f,1,e->upper);
+#endif
+        V q[MAX_DOWN + 1][ACROSS + 1];
+        Color c[MAX_DOWN + 1][ACROSS + 1];
+        for (int i = 0; i <= rows; i++) {
+#if defined(DF_IOS_PORT)
+            float sweep=(float)i/rows;
+            if (i==1 && rows==5) sweep=.045f;  // narrow lash line follows the moving lid
+            float el=edge_+(back-edge_)*sweep, ce=cosf(el), se=sinf(el);
+#else
+            float el = edge_ + (back - edge_) * i / rows, ce = cosf(el), se = sinf(el);
+#endif
             V way = add((V){g.x * ce, g.y * ce, g.z * ce}, u, se);
             for (int j = 0; j <= m; j++) {
                 float az = -1.5f + 3.f * j / m, ca = cosf(az);
                 V out = add((V){way.x * ca, way.y * ca, way.z * ca}, s, sinf(az));
                 q[i][j] = to(f, add(e->at, out, e->r * 1.12f));
-                c[i][j] = lit(i ? e->lid : shade(e->lid, .72f), inWorld(&world, out)); // A darker edge, like lashes
+#if defined(DF_IOS_PORT)
+                Color pigment=i ? e->lid : shade(e->lid,.43f);
+                c[i][j]=lit(pigment,inWorld(&world,out));
+#else
+                c[i][j] = lit(i ? e->lid : shade(e->lid, .72f), inWorld(&world, out));
+#endif
             }
         }
-        for (int i = 0; i < DOWN; i++)
+        for (int i = 0; i < rows; i++)
             for (int j = 0; j < m; j++)
                 quad3(q[i][j], q[i][j + 1], q[i + 1][j + 1], q[i + 1][j], c[i][j], c[i][j + 1], c[i + 1][j + 1], c[i + 1][j]);
     }

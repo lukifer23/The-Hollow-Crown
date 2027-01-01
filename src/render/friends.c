@@ -5,6 +5,7 @@
 #if defined(__APPLE__)
 #include "DFPanels.h"
 #include "DFSight.h"
+#include "DFCompanions.h"
 #endif
 
 bool visiting(const Game *g) {
@@ -29,7 +30,7 @@ void portraitPet(Game *g) {
         return;
     float angle = PI - .371f + .19f * sinf(t * 1.712f);
 #if defined(DF_IOS_PORT)
-    if (dfFriendPortrait(g)) angle+=g->spin;
+    if (dfFriendPortrait(g)) angle-=g->spin;
 #endif
     V v = {-.462f, 0, 0};
     contact(HOME, v.x, v.z, .611f, .439f, 144);
@@ -81,6 +82,8 @@ void partyMembers(Game *g) {
             trailDrake(b, g->p.area, y, t, cinderSize(&g->p), bell, showing(g, BELLWING_PLACE));
 #if defined(__APPLE__)
             dfFriendEnd(sight,g,transform(drakeSaddle(),(V){0,.84f,0}),.75f*size,size);
+            if (canLight(&g->p) && day < .62f)
+                dfLanternGlow(clamp((.62f-day)*5,0,1),t);
 #endif
             if (canLight(&g->p) && day < .62f) // Lesson three
                 glowPool(g->p.area, b->x, b->z, 2.6f, (int)(150 * clamp((.62f - day) * 5, 0, 1)), 0xffcf7a);

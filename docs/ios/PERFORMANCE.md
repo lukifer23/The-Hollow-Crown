@@ -1,5 +1,39 @@
 # Measuring the iOS renderer
 
+## Walking with Reed and Cinder
+
+The January 1 UTC 01:26 run passed the 23,434-tick
+[companion route](VALIDATION.md#six-animals-and-the-long-walk).
+The physical Duo reported 678 × 466 points, 594 × 432 safe and a
+2034 × 1398 drawable. High used the whole drawable. Play requested 120 Hz.
+The route covers the homestead, vault and a sprint and guard in the field.
+The figures use projected detail. The regular signed app was restored
+in place at 01:32 UTC and the original four banks matched byte for byte.
+
+| Active section | Display intervals | Shown frames/s | p95 interval | p99 interval | p95 GPU |
+|---|---:|---:|---:|---:|---:|
+| Field | 27,532 | 119.42 | 8.33 ms | 8.33 ms | 6.22 ms |
+| Both companions in the field | 5,895 | 119.17 | 8.33 ms | 8.33 ms | 6.51 ms |
+| Cradle Hall | 1,681 | 118.51 | 8.33 ms | 12.50 ms | 6.66 ms |
+| Brass keeper | 740 | 119.51 | 8.33 ms | 8.33 ms | 6.65 ms |
+
+Both companions were active for 2,974 field ticks, 5,907 rendered frames
+and 49.47 seconds of contiguous display intervals across visits. The
+scene peaked at 129,111 triangles. The fight peaked at 41,950. Counting
+menus too, the app submitted 43,125 frames in 390.56 seconds. Of those,
+43,116 had positive drawable timestamps, one was zero and eight were
+pending at shutdown. Overall display rate was 110.44 frames/s.
+The p95 submission-to-display delay was 33.36 ms. These figures describe
+recorded simulation commands. They do not measure finger latency.
+
+Resident memory peaked at 172.2 MiB, Metal allocations at 163.8 MiB.
+The muted audio output used 10 ms device I/O, with a 34.829 ms queue,
+21.993 ms longest gap and 1.028 ms peak mix. No audio error or refill
+beyond the queue was observed. On the Metal host the same party-aim view
+went from 95,848 scene triangles with all new contours subdivided to
+67,542 using projected detail, with 54 calls in both tests. Retreat went
+from 72,167 to 43,069 in 48 calls. Use the phone's timestamps for pacing.
+
 ## January 1 UTC on the Duo
 
 The signed measurement at 00:28 UTC used the new keeper, collision

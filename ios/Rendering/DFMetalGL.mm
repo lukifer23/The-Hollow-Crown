@@ -694,7 +694,7 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     frameLight.weather = {env->mist,env->fog,env->snow,env->lying};
     const unsigned resolution = env->quality >= 3 ? 1536 : 1024;
     frameLight.detail = {float(env->quality), 1.f/resolution, exterior ? .36f : .50f, warm};
-    frameLight.local = {0,float(studio),float(room),day};
+    frameLight.local = {0,float(studio),float(env->shelter),day};
 
     if (!cast) {
         if (env->quality < 2 && shadowLayers) releaseShadowMaps();

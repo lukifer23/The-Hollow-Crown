@@ -54,7 +54,7 @@ typedef struct {
     DFLightVector sky;          // solar direction, w sky pass active
     DFLightVector weather;      // morning mist, fog, snowfall, settled snow
     DFLightVector detail;       // quality, inverse shadow size, AO scale, daylight warmth
-    DFLightVector local;        // x light count, y fitting room, z shelter, w outside daylight
+    DFLightVector local;        // x light count, y fitting room, z shelter (2 for Friends), w outside daylight
     DFLightVector chamber;      // warmth, haze (zero outdoors), glazed arches, window intensity
     DFLightVector grade;        // floor slopes along x and z, offset, upper landing
     DFLightVector floorField;   // inverse floor spans, field strength, lamp bias

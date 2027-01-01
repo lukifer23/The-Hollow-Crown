@@ -5,6 +5,8 @@
 #include "friends.h"
 #if defined(DF_IOS_PORT)
 #include "DFPanels.h"
+#include "DFGroom.h"
+#include "DFSight.h"
 #endif
 
 // Which way you are, from where they're sitting. Nobody looks over their own
@@ -44,15 +46,20 @@ void petSitting(const Game *g, int pet) {
 #if defined(DF_IOS_PORT)
     if (dfFriendPage(g)) {
         if (waiting) pitch+=.078f;
-        else turn+=g->spin;
+        else turn-=g->spin;
     } else
 #endif
     if (waiting)
         pitch += .125f;
     if (pet == STELLUM_PET) {
-        taper(x, 0, z, .3f, .24f, .07f, 9, 0x3a6ea8);
-        limb((V){x, .05f, z}, (V){x, .62f, z}, .045f, .04f, 6, 0xb98a60);
-        limb((V){x - .36f, .64f, z}, (V){x + .36f, .64f, z}, .042f, .042f, 6, 0xb98a60);
+#if defined(DF_IOS_PORT)
+        if (!dfFriendPage(g) || !dfPetStand(pet, x, z, waiting ? 0 : -g->spin))
+#endif
+        {
+            taper(x, 0, z, .3f, .24f, .07f, 9, 0x3a6ea8);
+            limb((V){x, .05f, z}, (V){x, .62f, z}, .045f, .04f, 6, 0xb98a60);
+            limb((V){x - .36f, .64f, z}, (V){x + .36f, .64f, z}, .042f, .042f, 6, 0xb98a60);
+        }
         contact(HOME, x, z, .4f, .4f, 120);
         if (waiting) {
             // Last thing left on the perch. The vane hangs on a bit of gold thread.
@@ -79,8 +86,13 @@ void petSitting(const Game *g, int pet) {
     } else if (pet == CLAUDE_PET) {
         // On a cushion. He's not an animal
         contact(HOME, x, z + .1f, .55f, .5f, 144);
-        taper(x, .01f, z + .1f, .5f, .56f, .1f, 12, 0xc24f5c);
-        taper(x, .11f, z + .1f, .56f, .42f, .07f, 12, 0xe0717a);
+#if defined(DF_IOS_PORT)
+        if (!dfFriendPage(g) || !dfPetStand(pet, x, z + .1f, -.14f))
+#endif
+        {
+            taper(x, .01f, z + .1f, .5f, .56f, .1f, 12, 0xc24f5c);
+            taper(x, .11f, z + .1f, .56f, .42f, .07f, 12, 0xe0717a);
+        }
         if (waiting) {
             // A brush on the empty cushion, bristles up.
             limb((V){x - .39f, .235f, z - .06f}, (V){x + .18f, .235f, z - .06f},
@@ -108,8 +120,13 @@ void petSitting(const Game *g, int pet) {
         }
         bigDog(&(Sitter){.at = {x, .02f, z + .35f}, .turn = turn + .5f, .t = t, .size = 1.1f, .mood = act >= 0 ? act : hello || fmodf(t, 22) > 12 ? SIT_DOG : LIE, .who = ON_THE_PAGE, .happy = hello ? 90 : 0});
     } else {
-        taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);
-        taper(x, .41f, z + .2f, .49f, .42f, .05f, 9, 0xf4d29a);
+#if defined(DF_IOS_PORT)
+        if (!dfFriendPage(g) || !dfPetStand(pet, x, z + .2f, 0))
+#endif
+        {
+            taper(x, 0, z + .2f, .6f, .5f, .42f, 9, 0xc99a6a);
+            taper(x, .41f, z + .2f, .49f, .42f, .05f, 9, 0xf4d29a);
+        }
         contact(HOME, x, z + .2f, .7f, .7f, 130);
         beardedSage(&(Sitter){.at = {x, .47f, z + .2f}, .turn = turn, .t = t, .size = 2.14f, .who = ON_THE_PAGE, .look = 0, .wave = hello ? g->respond : 0});
     }
@@ -123,13 +140,26 @@ void petsAlong(const Game *g, float face, bool riding) {
     if (p->pets & ON_SHOULDER && !riding) {
         // On your shoulder, and not just near it, whatever you're up to
         V left = shoulderNow;
+#if defined(DF_IOS_PORT)
+        DFSight bird=dfFriendBegin();
+#endif
         macaw(&(Sitter){.at = left, .turn = face + .25f, .t = t, .size = .72f, .mood = n->bird.mood == STRETCH ? DANCE : n->bird.mood == UPSIDE_DOWN || n->bird.mood == BIRD_NAP ? SIT : n->bird.mood, .who = OUT_WITH_YOU, .look = NOWHERE});
+#if defined(DF_IOS_PORT)
+        dfHouseholdEnd(bird,g,add(left,(V){0,1,0},.16f),.22f,STELLUM_PET);
+#endif
     }
     if (p->pets & WALKIES) {
+#if defined(DF_IOS_PORT)
+        DFSight dog=dfFriendBegin();
+#endif
         bool paddling = p->area == STARLESS && !isleGround(n->dog.x, n->dog.z, .1f); // It works, so nobody has told her
         if (!paddling)
             contact(p->area, n->dog.x, n->dog.z, .56f, .8f, 130);
         bigDog(&(Sitter){.at = {n->dog.x, surface(p->area, n->dog.x, n->dog.z) + (paddling ? .16f + .1f * sinf(t * 2.6f) : 0), n->dog.z}, .turn = n->dog.yaw, .t = t, .size = 1.4f, .mood = n->dog.mood, .who = OUT_WITH_YOU, .look = towards(g, n->dog.x, n->dog.z, n->dog.yaw, 4), .step = n->dog.step + (paddling ? 7 * t : 0), .pace = paddling ? fmaxf(n->dog.pace, .3f) : n->dog.pace, .happy = n->dog.happy});
+#if defined(DF_IOS_PORT)
+        V center={n->dog.x,surface(p->area,n->dog.x,n->dog.z)+.77f,n->dog.z};
+        dfHouseholdEnd(dog,g,center,.77f,SASHA_PET);
+#endif
     }
 }
 void yardDog(const Game *g) {

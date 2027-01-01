@@ -4,6 +4,8 @@
 // smoothed normal and the shared bend of its outgoing triangle edge.
 // Each Metal instance handles a short run of faces with the same rig.
 enum { DFFigureBones=32, DFFigureDyes=32, DFBlockSize=16, DFVerticesPerFace=12 };
+// The high count bit selects 64 authored triangles instead of 16 curved patches.
+enum { DFLinearBlock=128, DFLinearFaces=DFBlockSize*DFVerticesPerFace/3 };
 enum { DFPerson, DFPortrait, DFPelt, DFWing, DFCarved, DFHaircut };
 // Keep the artist's two existing hair dyes in the interpolated palette.
 enum { DFHairUndercoat=11, DFHairHighlight=12, DFHairShade=13 };
@@ -25,8 +27,8 @@ struct DFFigurePose {
     DFFigureBone bones[DFFigureBones];
     uchar4 colors[DFFigureDyes];
     float detail;
-    uint coverage, kind;
-    float clearance;
+    uint coverage;
+    float curvature, clearance;
 };
 struct DFFigureBlock { uint first; ushort rig; uchar count, shape; };
 #else
@@ -43,8 +45,8 @@ typedef struct {
     float bones[DFFigureBones][12];
     uint8_t colors[DFFigureDyes][4];
     float detail;
-    uint32_t coverage, kind;
-    float clearance;
+    uint32_t coverage;
+    float curvature, clearance;
 } DFFigurePose;
 typedef struct { uint32_t first; uint16_t rig; uint8_t count, shape; } DFFigureBlock;
 #ifdef __cplusplus

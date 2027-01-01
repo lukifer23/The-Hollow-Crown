@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the real-time story route and report actual vault frame costs."""
+"""Verify the real-time story route and report vault and companion frame costs."""
 import argparse
 import csv
 from pathlib import Path
@@ -9,7 +9,7 @@ from profile import match_timings, percentile, play_intervals
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 
 
-def report(directory):
+def report(directory, require_companions=False):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -37,7 +37,21 @@ def report(directory):
     print(f"PASS {expected} ticks, {len(vault)} vault frames, {len(fight)} with the keeper, "
           f"{max(f['triangles'] for f in fight):.0f} peak fight triangles, "
           f"{frames[-1]['health']:.0f} health at the end.")
-    for label, group in (("Vault", vault), ("Keeper", fight)):
+    groups = [("Vault", vault), ("Keeper", fight)]
+
+    def together(f):
+        return f["page"] == PLAY and f["area"] == WORLD and f.get("reed") and f.get("cinder")
+
+    party = [f for f in frames if together(f)]
+    if require_companions or party:
+        ticks = sum(f["ticks"] for f in party)
+        check(together(frames[-1]) and ticks >= 1600, "short companion walk")
+        check(max(f["speed"] for f in party) > 6.5, "no companion sprint")
+        check(any(f["guard"] for f in party), "no moving guard")
+        print(f"PASS both companions for {ticks:.0f} field ticks, {len(party)} frames, "
+              f"peak {max(f['triangles'] for f in party):.0f} triangles")
+        groups.append(("Companions", party))
+    for label, group in groups:
         print(label, end="")
         for key in ("dt_ms", "sim_ms", "draw_ms", "gpu_ms", "drawable_wait_ms"):
             times = [f[key] for f in group if key != "gpu_ms" or f[key] > 0]
@@ -47,6 +61,8 @@ def report(directory):
         # Split the fight from the approach, and keep gaps between
         # separate visits or refresh-rate changes out of both samples.
         def include(f):
+            if label == "Companions":
+                return together(f)
             return f["area"] == VAULT and (label == "Vault" or f["opponent"] == KEEPER)
 
         for (_, _, hz, width, height), values in play_intervals(frames, include).items():
@@ -61,4 +77,6 @@ def report(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    report(parser.parse_args().directory)
+    parser.add_argument("--companions", action="store_true", help="require the extended homestead route")
+    args = parser.parse_args()
+    report(args.directory, args.companions)

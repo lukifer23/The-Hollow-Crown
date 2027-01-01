@@ -4,6 +4,9 @@
 #include "fieldcraft.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
+#include "DFCompanions.h"
+#include "DFGroom.h"
+#include "DFMaterials.h"
 #include "DFLighting.h"
 #include "DFMeadow.h"
 #include "DFCloth.h"
@@ -1922,6 +1925,14 @@ static void friendsAtLens(void) {
                 transitions[pet]++;
             }
         }
+        if (i==180 || i==362 || i==432) {
+            for (int k=0;k<PETS;++k) {
+                const Buddy *b=g->party.pet+k;
+                float x=b->x-eye.x,z=b->z-eye.z;
+                printf("Orbit %d pet %d side %.2f depth %.2f distance %.2f opacity %d\n",
+                       i,k,x*cosf(yaw)-z*sinf(yaw),x*sinf(yaw)+z*cosf(yaw),dist(x,z),dfFriendVisibility(k));
+            }
+        }
         if (i==180) saveFrame("party-aim");
         if (i==362) saveFrame("party-first");
         if (i==432) saveFrame("party-retreat");
@@ -2458,9 +2469,54 @@ static ScenePoint subjectPoint(const DFControlPlan *plan,int id) {
     abort();
 }
 
+// Check the built mesh itself. A coincident pair of vertices could
+// look fine spread out and still tear apart at the wrist when folding.
+static void checkSails(void) {
+    static const double knots[]={0,.27,.56,.702,.751,.855,1};
+    float peak=0;
+    for (int i=0; i<2; ++i) {
+        const Model *m=dfWingModel(i);
+        int side=i ? 1 : -1, edge[COUNT(knots)];
+        for (int k=0; k<COUNT(knots); ++k) {
+            double u=knots[k];
+            int x=side*lrint(869-135*u), y=lrint(1503-616*u), z=lrint(126-717*u);
+            edge[k]=-1;
+            for (int j=0; j<m->count; ++j) {
+                const JointPoint *p=m->points+j;
+                if (p->x==x && p->y==y && p->z==z && p->joint==SAIL0+i) edge[k]=j;
+            }
+            assert(edge[k]>=0);
+            if (!k) continue;
+            int hits=0;
+            for (int j=0;j<m->triangles;++j) {
+                const Facet *f=m->faces+j;
+                int a=edge[k-1], b=edge[k];
+                hits+=(a==f->a || a==f->b || a==f->c) && (b==f->a || b==f->b || b==f->c);
+            }
+            assert(hits==2);
+        }
+        for (int j=0;j<256;++j) {
+            Joint arm,tip;
+            rootJoint(&arm,(V){0,.34f,-.15f},j*.083f,.641f);
+            arm.y=scaleV(arm.y,.851f);
+            bellwingFold(&tip,&arm,side,-.5f+j*.01f);
+            for (int k=0;k<COUNT(knots);++k) {
+                const JointPoint *p=m->points+edge[k];
+                V v={p->x/1024.f,p->y/1024.f,p->z/1024.f};
+                V a=transform(&arm,v), b=transform(&tip,v);
+                float d=dist(a.x-b.x,dist(a.y-b.y,a.z-b.z));
+                peak=fmaxf(peak,d);
+                assert(d<.001f);
+            }
+        }
+    }
+    printf("PASS 512 Bellwing folds, 12 welded seam edges, peak pivot error %.6f m\n",peak);
+}
+
 // Both starts are complete pilot saves. The story reaches two
 // different sets of friends at home and after the walk.
 static void sitterChecks(bool companions) {
+    if (companions) checkSails();
     static const char *const names[]={"friends","bellwing",NULL,"stellum","claude","sasha","andarna"};
     _Static_assert(COUNT(names)==FRIEND_PAGES,"friend frames");
     action(SELECT);
@@ -2470,8 +2526,35 @@ static void sitterChecks(bool companions) {
         if (row!=g->row) chooseRow(TOUCH_ROW,row,0);
         assert(g->row==row && dfHostLayout().portrait && !g->spin);
         checkPanel(names[row]);
+        if (companions) {
+            dfHostSetSurfaceSize(678,466,678,466,1,93,0,0,20);
+            draw();
+            DFMetalMetrics m=dfMetalMetrics();
+            assert(m.figureRigs==1 && m.figureTriangles==dfCompanionFacets(row));
+            saveFrame(row==HARE ? "reed-linear" : "cinder-linear");
+        }
         dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
         draw();
+        if (companions) {
+            DFMetalMetrics m=dfMetalMetrics();
+            assert(m.figureRigs==1 && m.figureTriangles==4*dfCompanionFacets(row));
+            printf("PASS %s, %u to %u triangles, %u bytes of pose and block uploads\n",
+                   names[row],m.figureTriangles/4,m.figureTriangles,m.figureUploadBytes);
+        }
+        else {
+            static const unsigned coat[]={DFFlightFeather,DFFleece,DFFleece,DFScute};
+            unsigned kind=coat[row-FIRST_LODGER];
+            int surfaces=dfGroomFacets(0), locks=dfGroomFacets(kind);
+            printf("PASS %s, %d attached %d total household triangles\n",names[row],locks,surfaces);
+            assert(locks>=96 && surfaces>=locks && surfaces<8192);
+            int cap=appleDisplay.qualityCap;
+            dfHostConfigureDisplay(60,1);
+            draw();
+            assert(!dfGroomFacets(0));
+            dfHostConfigureDisplay(60,cap);
+            draw();
+            assert(dfGroomFacets(kind)>=96);
+        }
         // The travel ledger can cross a tenth of a second on any frame.
         // Account for exactly that time, then compare the complete save.
         static Game elapsed;
@@ -2504,6 +2587,42 @@ static void sitterChecks(bool companions) {
     chooseRow(TOUCH_ROW,PETS,0);
     assert(g->row==PETS && !g->spin && !dfHostLayout().portrait);
     puts("PASS Friends portrait turns, page changes and independent game camera");
+    if (companions) return;
+    activate(B);
+    assert(g->page==PLAY && g->p.pets&WALKIES && g->p.pets&ON_SHOULDER);
+    dfHostSetSurfaceSize(678,466,1017,699,1.5,93,0,0,20);
+    int visible[2]={0},feathers=0,hidden=0,min=16;
+    bool inSight=false;
+    for (int i=0;i<475;++i) {
+        if (i==160) toggleView();
+        dfTouchAddLook(.043f/(.016f+.006f*g->opt.speed),i>=312 && i<320 ? .69f : 0);
+        if (i==88 || i==250) dfTouchSetHeld(DF_DRAW_CHORD);
+        if (i==142 || i==306) dfTouchSetHeld(0);
+        draw();
+        int dog=dfFriendVisibility(PETS+SASHA_PET);
+        int macaw=dfFriendVisibility(PETS+STELLUM_PET);
+        assert(g->page==PLAY && dog>=0);
+        if (dog==16) ++visible[!!g->opt.firstPerson];
+        if (macaw>0) ++feathers;
+        if (dog<16) {
+            // No isolated fur left in front of the body.
+            assert(!dfGroomFacets(DFFleece));
+            if (dog<min) min=dog;
+            if (!hidden++) saveFrame("sasha-cross");
+        }
+        if (i==60) saveFrame("walking-together");
+        float dx=g->pets.dog.x-eye.x, dz=g->pets.dog.z-eye.z;
+        if (g->opt.firstPerson && !inSight && dog==16 && dfGroomFacets(DFFleece) &&
+            dx*sinf(yaw)+dz*cosf(yaw)>0 && fabsf(dx*cosf(yaw)-dz*sinf(yaw))<.38f) {
+            inSight=true;
+            saveFrame("sasha-first");
+        }
+    }
+    printf("Household at %d, Sasha %d and %d solid, %d faded, min %d, Stellum %d\n",
+           g->p.area,visible[0],visible[1],hidden,min,feathers);
+    assert(visible[0] && visible[1] && feathers && inSight && hidden && min==0);
+    toggleView();
+    puts("PASS household walk and turn in both camera views");
 }
 
 static void sceneChecks(const char *visit) {

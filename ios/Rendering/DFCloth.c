@@ -1,5 +1,6 @@
 #include "DFCloth.h"
 #include "DFSight.h"
+#include "DFGroom.h"
 #include "DFFigures.h"
 #include "expression.h"
 #include "gl.h"
@@ -16,23 +17,23 @@ static int count;
 // the moving lens to the traveler. Keep all of its triangles for the sun.
 // Both ordinary vertices and sewn panels use the same pixel test, so
 // back faces and a coat under a cloak never fill one another's gaps.
-static Vertex crossing[3*12288];
+static Vertex crossing[3*(12288+8192)];
 typedef struct { int first, last, level; } ScreenFace;
 static ScreenFace faces[COUNT(prints)/FIELD_FACE_POINTS];
 static int screenVertices, faceRanges;
 #ifdef DF_REPLAY_AUDIT
-static int visibility[PETS];
+static int visibility[PETS+ALL_PETS];
 int dfFriendVisibility(int pet) { return visibility[pet]; }
 #endif
 void dfClothClear(void) {
     count = screenVertices = faceRanges = 0;
 #ifdef DF_REPLAY_AUDIT
-    for (int i=0;i<PETS;++i) visibility[i]=-1;
+    for (int i=0;i<COUNT(visibility);++i) visibility[i]=-1;
 #endif
 }
 
 DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
-    DFSight s = {nv,count,printCount,16,dfFigureCheckpoint()};
+    DFSight s = {nv,count,printCount,16,dfFigureCheckpoint(),dfGroomCheckpoint()};
     if (!dfSightEnabled(g)) return s;
     float x=top.x-eye.x, z=top.z-eye.z;
     if (x*x+z*z>49) return s;
@@ -55,21 +56,33 @@ DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
     s.level=(int)(16.5f-16*cover*cover*(3-2*cover));
     return s;
 }
-DFSight dfFriendBegin(void) { return (DFSight){nv,count,printCount,16,dfFigureCheckpoint()}; }
-void dfFriendEnd(DFSight s,const Game *g,V center,float radius,float wing) {
+DFSight dfFriendBegin(void) { return (DFSight){nv,count,printCount,16,dfFigureCheckpoint(),dfGroomCheckpoint()}; }
+static void petEnd(DFSight s,const Game *g,V center,float radius,float wing,int pet) {
     if (g->page!=PLAY) return;
     V high={center.x,center.y+radius,center.z};
-    s.level=dfSightBegin(g,high,radius).level;
+    bool walkingDog=pet==PETS+SASHA_PET;
+    s.level=dfSightBegin(g,high,walkingDog ? .35f : radius).level;
     float dx=center.x-eye.x, dy=center.y-eye.y, dz=center.z-eye.z;
     float range=sqrtf(dx*dx+dy*dy+dz*dz);
     // A small companion can pass underneath the camera. Use the actual
     // height of its body instead of cutting a cylinder out of the floor.
     float opacity=clamp((range-radius-.23f)/(.32f+radius*.6f),0,1);
+    if (walkingDog) {
+        // A tall sphere includes most of the space above a resting dog.
+        // Use a capsule along her spine. The head can get closer to
+        // the eye than the tail when she looks up at her traveler.
+        float x=sinf(g->pets.dog.yaw),z=cosf(g->pets.dog.yaw);
+        float t=clamp(-dx*x-dz*z,-.51f,.68f);
+        float y=dy+.31f*clamp(t/.68f,0,1);
+        float d=dist(dist(dx+t*x,dz+t*z),y);
+        opacity=easy(.47f,.94f,d);
+    }
     // First-person hands share this volume. A low wing can reach the
     // bow before the body reaches the center of the view.
     if (g->opt.firstPerson && wing>0)
         opacity*=clamp((range-.77f-wing)/(.28f+wing*.39f),0,1);
     float focus=g->opt.firstPerson ? 1 : g->view.aim;
+    if (walkingDog && !drawing(g)) focus=g->view.aim;
     if (focus>0) {
         float along=dx*sinf(yaw)+dz*cosf(yaw);
         float across=dx*cosf(yaw)-dz*sinf(yaw);
@@ -83,14 +96,22 @@ void dfFriendEnd(DFSight s,const Game *g,V center,float radius,float wing) {
     int visible=(int)(16*opacity*opacity*(3-2*opacity)+.5f);
     if (s.level>visible) s.level=visible;
 #ifdef DF_REPLAY_AUDIT
-    visibility[wing>0 ? BELLWING : HARE]=s.level;
+    visibility[pet]=s.level;
+#else
+    (void)pet;
 #endif
     // The tips of a beating wing can pass through the near plane even
     // when their owner is fully visible. Only fade those fragments.
     if (wing>0 && range<2+wing*3.8f) dfFigureClearance(s.figure,.85f+wing*.72f);
     dfSightEnd(s);
 }
-static void screen(Vertex *source,int n,int level) {
+void dfFriendEnd(DFSight s,const Game *g,V center,float radius,float wing) {
+    petEnd(s,g,center,radius,wing,wing>0 ? BELLWING : HARE);
+}
+void dfHouseholdEnd(DFSight s,const Game *g,V center,float radius,int pet) {
+    petEnd(s,g,center,radius,0,PETS+pet);
+}
+static void screen(const Vertex *source,int n,int level) {
     for (int i=0;i<n;++i) {
         Vertex v=source[i];
         unsigned fabric=v.a>=DFCloth && v.a<=DFJewel ? v.a-DFCloth+1 : 0;
@@ -103,10 +124,13 @@ void dfSightEnd(DFSight s) {
     if (s.level>=16) return;
     int rigid=nv-s.first, cloth=count-s.panel;
     assert(rigid>=0 && cloth>=0 && !(rigid%3) && !(cloth%3));
-    if (screenVertices+rigid+cloth<=COUNT(crossing)) {
+    int groom=dfGroomCheckpoint()-s.groom;
+    if (screenVertices+rigid+cloth+groom<=COUNT(crossing)) {
         screen(verts+s.first,rigid,s.level);
         screen(garment+s.panel,cloth,s.level);
+        if (groom) screen(dfGroomRewind(s.groom),groom,s.level);
     } else if (s.level>=8) return;
+    else if (groom) dfGroomRewind(s.groom);
     dfFigureCoverage(s.figure,s.level);
     nv=s.first;
     count=s.panel;

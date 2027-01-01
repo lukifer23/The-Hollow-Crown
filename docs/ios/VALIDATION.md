@@ -1955,3 +1955,46 @@ tap. They remain separate from the geometry checks.
 The Duo simulator also passed ScoutJournalAndNotices with a drag between
 the Companions and Turn Cinder screenshots. The second frame showed
 Cinder in profile and kept the same actions and book tab.
+
+## Six animals and the long walk
+
+* Run `MTL_DEBUG_LAYER=1 tools/ios/check.sh --friends`. Two real saves
+  provide the six [portrait subjects](gallery/README.md#friends-at-the-hearth).
+  Each turn keeps the original player heading and pitch. The check compares
+  every save field after accounting for the visit timer.
+* Both wings held 12 joined edges across 512 poses with 0.729 mm maximum
+  pivot error. At one and three pixels per point the hare submitted
+  4,126 and 16,504 figure triangles. The bellwing submitted 5,342 and
+  21,368. The full cover portraits took six Metal draw calls each.
+* The separate household stream used 2,622 triangles for Stellum,
+  5,968 for Claude, 3,332 for Sasha and 2,201 for Andarna. The per-frame
+  limit is 8,192. The check requires finite vertices, a single material
+  per triangle, removal at the lower quality cap and recovery at High.
+* A 475-frame walk test turns through the square with Sasha and Stellum,
+  draws the bow and changes view in Options. Sasha remained solid for
+  81 third-person frames and 260 first-person frames. A clear view of
+  her coat and a fully faded view were both required. All 134 partially
+  or fully faded frames left no detached coat. `--field` separately
+  takes Reed and Cinder past the camera, through aim and into a sprint.
+
+For the extended real-time route set `MEASURE_ROUTE=companions` when
+running `tools/ios/measure-build.sh` with the chosen destination. Use
+`python3 tools/ios/journey_report.py <directory> --companions` after
+retrieving the completed recording. It checks the vault, keeper, audio,
+full tick count, both companions in the field for at least 1,600 ticks,
+sprint and moving guard. The default vault recording remains 5,340 ticks.
+The longer one replays the homestead pilot, then uses commands from the
+touch adapter. Neither substitutes for a UIKit gesture test.
+
+The first 23,434-tick Duo run completed the simulation but exhausted the
+36,000-callback capture after 19,721 ticks. The report rejected it.
+Measured routes now reserve up to three display callbacks per simulation
+tick when needed. The ordinary profile limit remains 36,000. A premature
+cutoff in measurement mode reports an error.
+
+The rerun reached all 23,434 ticks. The report checked all 43,125 callbacks,
+1,686 vault frames, 741 with the keeper and 5,907 with both companions
+in the field. The traveler returned to the field with 79 health.
+[See physical display timings](PERFORMANCE.md#walking-with-reed-and-cinder).
+The complete Metal host check passed, including the stereo mixer sweep
+of 13,776.91 seconds of game audio.

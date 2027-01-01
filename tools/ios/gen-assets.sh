@@ -33,7 +33,7 @@ fi
 bash tools/ios/fetch-fonts.sh
 
 export PATH="$IOS_VENV/bin:$PATH"
-"$MAKE_BIN" -j4 -f tools/ios/host.mk ios-generated build/DFClockwork.inc CFLAGS=-ffp-contract=off
+"$MAKE_BIN" -j4 -f tools/ios/host.mk ios-generated build/DFClockwork.inc build/DFCompanions.inc CFLAGS=-ffp-contract=off
 
 # Use the original fonts and drawings with higher sampling density on iOS.
 if [[ ! -s build/type4x.bin || tools/ios/type_sheet.py -nt build/type4x.bin ||

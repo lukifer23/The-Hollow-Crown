@@ -1,5 +1,8 @@
 #include <string.h>
 #include "petlook.h"
+#if defined(DF_IOS_PORT)
+#include "DFGroom.h"
+#endif
 
 // Stellum. Blue on top, gold underneath, a white face with little black lines
 // on it, and a beak that could open a tin. The whole bird's built sitting up,
@@ -32,6 +35,9 @@ static Color birdBeak(V at, V out, float u) {
 }
 // One feather. Blue if you're above it, and gold if you're not.
 static void feather(const Frame *f, V root, V tip, V out, float width, Color a, Color b) {
+#if defined(DF_IOS_PORT)
+    if (dfPinion(f,root,tip,out,width,a,b,MACAWGOLD)) return;
+#endif
     V way = add(tip, root, -1), side = unit(cross3(unit(way), out));
     for (int k = 0; k < 2; k++) {
         V o = add(root, out, k ? -.0025f : .0025f), n = {k ? -out.x : out.x, k ? -out.y : out.y, k ? -out.z : out.z};
@@ -138,6 +144,9 @@ void macaw(const Sitter *s) {
     static Bird kept[SITTINGS];
     static float when[SITTINGS];
     lookedAt(s->at, s->size);
+#if defined(DF_IOS_PORT)
+    dfGroomBegin(s,STELLUM_PET);
+#endif
     float t = s->t, seen = s->look > 3 ? 0 : clamp(s->look, -1.5f, 1.5f), tick = floorf(t * .8f), bird = sinf(tick * 2.4f);
     Bird w = {.yaw = s->look > 3 ? .8f * bird : seen + .3f * bird, .cock = .32f * sinf(tick * 1.7f), .shut = blink(t + 1, 3.7f, .16f), .lean = -.05f};
     switch (s->mood) { // Birds don't look round slowly. They look, and then they look again
@@ -220,4 +229,7 @@ void macaw(const Sitter *s) {
     }
     birdFeet(&feet, b, t, s->mood == NIBBLING);
     birdFace(&q, b, t);
+#if defined(DF_IOS_PORT)
+    dfGroomEnd();
+#endif
 }

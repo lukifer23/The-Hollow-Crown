@@ -968,3 +968,35 @@ Longwatch. The journal tries the available alternatives on a local
 copy and commits a matching choice and one save request. Switching
 a weapon class using Gear retains that choice. No item identifier or
 bank field changed.
+
+## Companions and household animals
+
+`tools/ios/companions.py` builds the river hare and bellwing meshes from
+curved sections in their original skeletons. `DFCompanions` uses the
+game's motion, pigments, growth, collar, ears, wings and tail. The tail
+light follows the end joint and depends on Cinder's lesson and darkness.
+The bellwing shares vertices along each folding axis. The wing seam test
+checks the quantized exported meshes in 512 poses.
+
+On High and Ultra the renderer reserves a complete animal before changing
+the pose. Culling uses a sphere against the off-center lens. On the
+near mesh the rounded edge displacement fades from full strength at 375
+projected pixels down to zero at 230. Below that size the same Metal draw
+handles 64 flat faces in the space of 16 subdivided faces. The color and
+shadow passes share that choice. A fully hidden figure can still cast a
+lower cost shadow. When a model exceeds the close range or budget, the
+original posed mesh remains available.
+
+`DFGroom` follows the changing cross sections of the four household
+animals. Its 8,192-triangle stream shares the cloth vertex format. Lock
+roots, barb shafts, scutes and strap fittings stay in local coordinates.
+At lower quality levels the original tufts and perches remain. During travel,
+a sight checkpoint covers the coat along with the underlying animal.
+Sasha tests the distance to her spine. This leaves her visible beside
+a first-person player while keeping a drawn bow clear. The bird on a
+shoulder needs the traveler's pose. The dog can travel independently.
+
+The shelter composite uses a second mode only for the Friends camera
+3.3 metres from the hearth. The depth interval from 4.12 to 6.25 metres
+softens distant room detail and rejects foreground taps. Other rooms,
+field views and the text pass keep their own focus.

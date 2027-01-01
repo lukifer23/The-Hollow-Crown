@@ -296,13 +296,23 @@ void dfFigureBegin(const Rig *r,V at,unsigned kind) {
     dfFigureBeginScaled(r,at,kind,1);
 }
 
-bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
-    assert(!active);
-    if (quality<2 || rigs>=RigLimit) return false;
+static float figureDetail(V at,float scale) {
+    if (quality<2 || rigs>=RigLimit) return 0;
     V d=minus(at,eye);
     float reach=(quality>=3 ? 12.f : 8.5f)*fmaxf(1,lensScale)*scale;
     float distance2=inner(d,d);
-    if (distance2>=reach*reach) return false;
+    if (distance2>=reach*reach) return 0;
+    return clamp((reach-sqrtf(distance2))/(reach*.32f),0,1);
+}
+
+bool dfFigureFits(V at,float scale,int blocks) {
+    return blocks<=BlockLimit-used && figureDetail(at,scale)>0;
+}
+
+bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
+    assert(!active);
+    float detail=figureDetail(at,scale);
+    if (!detail) return false;
     active=r;
     shape=kind;
     DFFigurePose *p=poses+rigs++;
@@ -316,11 +326,19 @@ bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
         p->colors[i][3]=r->finish && r->finish[i] ? r->finish[i] : 255;
     }
     p->coverage=16;
-    p->kind=kind;
+    p->curvature=1;
     p->clearance=0;
-    p->detail=clamp((reach-sqrtf(distance2))/(reach*.32f),0,1);
+    p->detail=detail;
     return true;
 }
+// Fade the Hermite offsets down to the original edges before dropping
+// the three extra triangles. The color and shadow passes share a pose.
+void dfFigureContours(float pixels) {
+    if (!active) return;
+    float t=clamp((pixels-230.f)/145.f,0,1);
+    poses[rigs-1].curvature=t*t*(3-2*t);
+}
+
 void dfFigureShape(unsigned kind) { shape=kind; }
 void dfFigureEnd(void) { active=NULL; }
 
@@ -351,7 +369,9 @@ void dfFigureHair(const Rig *r,const Pose *p) {
 
 bool dfFigureModel(const Rig *r,const Model *m) {
     if (active!=r || shape==DFUnbatched || m->triangles<=0) return false;
-    int size=(m->triangles+DFBlockSize-1)/DFBlockSize;
+    bool linear=poses[rigs-1].curvature==0;
+    int span=linear ? DFLinearFaces : DFBlockSize;
+    int size=(m->triangles+span-1)/span;
     if (used+size>BlockLimit) return false;
     bool hair=(shape==DFPerson || shape==DFHaircut) && r->finish &&
               r->finish[DFHairUndercoat]==DFHair &&
@@ -359,9 +379,9 @@ bool dfFigureModel(const Rig *r,const Model *m) {
     int count=0;
     int base=prepare(m,hair,shape==DFHaircut,&count);
     if (base<0) return false;
-    for (int i=0;i<count;i+=DFBlockSize) {
-        int n=count-i;
-        blocks[used++]=(DFFigureBlock){base+3*i,rigs-1,n<DFBlockSize?n:DFBlockSize,shape};
+    for (int i=0;i<count;i+=span) {
+        int n=count-i<span ? count-i : span;
+        blocks[used++]=(DFFigureBlock){base+3*i,rigs-1,n|(linear ? DFLinearBlock : 0),shape};
     }
 #ifdef DF_REPLAY_AUDIT
     // Guest figures can follow the traveler in the same batch.
@@ -372,7 +392,7 @@ bool dfFigureModel(const Rig *r,const Model *m) {
         patches=m->triangles-count;
     }
 #endif
-    triangles+=count*4;
+    triangles+=linear ? count : count*4;
     return true;
 }
 int dfFigureCheckpoint(void) { return rigs; }
@@ -384,9 +404,29 @@ void dfFigureClearance(int first,float depth) {
 }
 int dfFigureSubmit(void) {
     if (!used) return 0;
-    int fading=0;
-    for (int i=0;i<used;++i)
-        if (poses[blocks[i].rig].coverage<16) fading+=4*blocks[i].count;
+    int fading=0, kept=0;
+    for (int i=0;i<used;++i) {
+        DFFigureBlock b=blocks[i];
+        int coverage=poses[b.rig].coverage;
+        // A companion crossing the bow can have zero screen coverage.
+        // Keep its actual pose in the shadow maps, without subdivision.
+        if (!coverage && (b.shape==DFPelt || b.shape==DFWing) && !(b.count&DFLinearBlock)) {
+            triangles-=3*b.count;
+            DFFigureBlock *last=kept ? blocks+kept-1 : NULL;
+            if (last && last->rig==b.rig && last->shape==b.shape &&
+                (last->count&DFLinearBlock) && last->count+b.count<=DFLinearBlock+DFLinearFaces &&
+                last->first+3*(last->count-DFLinearBlock)==b.first) {
+                last->count+=b.count;
+                fading+=b.count;
+                continue;
+            }
+            b.count|=DFLinearBlock;
+        }
+        if (coverage<16)
+            fading+=(b.count&DFLinearBlock) ? b.count-DFLinearBlock : 4*b.count;
+        blocks[kept++]=b;
+    }
+    used=kept;
     dfMetalDrawFigures(blocks,used,poses,rigs,triangles,fading);
     return triangles;
 }

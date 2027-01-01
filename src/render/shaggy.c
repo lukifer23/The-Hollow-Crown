@@ -1,6 +1,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "petlook.h"
+#if defined(DF_IOS_PORT)
+#include "DFGroom.h"
+#endif
 
 // Claude and Sasha. One of them's a cat and the other's more of a bear, but
 // they've got the same bones, and they sit down in the same order.
@@ -364,6 +367,9 @@ void flatCat(const Sitter *s) {
     static Kept kept[SITTINGS];
     static float looks[SITTINGS], when[SITTINGS];
     lookedAt(s->at, s->size);
+#if defined(DF_IOS_PORT)
+    dfGroomBegin(s,CLAUDE_PET);
+#endif
     Bones want;
     catPose(&want, s, easeLook(looks + s->who, s->look > 3 ? 0 : clamp(s->look, -1.15f, 1.15f), s->t, when + s->who));
     const Bones *b = settle(kept + s->who, &want, s->mood, s->t, .7f);
@@ -372,6 +378,9 @@ void flatCat(const Sitter *s) {
     catLegs(&f, b);
     catBrush(&f, b, s->t);
     catHead(&f, b, s->t);
+#if defined(DF_IOS_PORT)
+    dfGroomEnd();
+#endif
 }
 
 // Sasha. A Caucasian Shepherd, which is a sort of bear that likes you.
@@ -640,6 +649,9 @@ void bigDog(const Sitter *s) {
     static Kept kept[SITTINGS];
     static float looks[SITTINGS], when[SITTINGS];
     lookedAt(s->at, s->size);
+#if defined(DF_IOS_PORT)
+    dfGroomBegin(s,SASHA_PET);
+#endif
     int mood = s->mood;
     if (s->pace > .06f)
         mood = mood == SHAKE_DOG ? SHAKE_DOG : STROLL; // Up on all fours, whatever she was doing
@@ -654,8 +666,16 @@ void bigDog(const Sitter *s) {
     dogBrush(&f, b, s->t);
     // Her collar goes round the neck, wherever that's got to
     V n = between3(b->back[5].at, b->back[6].at, .8f), up = unit(add(b->back[6].at, b->back[5].at, -1));
-    rod(&f, add(n, up, -.022f), add(n, up, .022f), .172f, .162f, sides(14), COLLAR);
-    V tag = add(add(n, up, .0f), (V){0, -.075f - .13f * up.z, .232f - .17f * up.z}, 1);
-    bead(&f, tag, (V){.036f, .038f, .014f}, 9, 0xffcf55);
+#if defined(DF_IOS_PORT)
+    if (!dfSashaTag(&f,n,up))
+#endif
+    {
+        rod(&f, add(n, up, -.022f), add(n, up, .022f), .172f, .162f, sides(14), COLLAR);
+        V tag = add(add(n, up, .0f), (V){0, -.075f - .13f * up.z, .232f - .17f * up.z}, 1);
+        bead(&f, tag, (V){.036f, .038f, .014f}, 9, 0xffcf55);
+    }
     dogHead(&f, b, s->t, s->ball);
+#if defined(DF_IOS_PORT)
+    dfGroomEnd();
+#endif
 }

@@ -3,6 +3,7 @@
 #if defined(__APPLE__)
 #include "DFFigures.h"
 #include "DFClockwork.h"
+#include "DFCompanions.h"
 #include "DFPoseClock.h"
 #endif
 
@@ -228,11 +229,9 @@ static void drawDrake(V origin, float angle, float t, float size, float flight, 
             appleDisplay.flight.wing[i]=transform(p+TIP0+i,(V){i ? 1.927f : -1.927f,1.366f,-.327f});
     }
 #endif
-    dfFigureBeginScaled(&r,origin,DFWing,grownUp ? fmaxf(1,size*1.47f) : 1);
-#endif
+    dfBellwing(&r,origin,grownUp ? fmaxf(1,size*1.47f) : 1,&bellwing);
+#else
     drawModel(&r, &bellwing);
-#if defined(__APPLE__)
-    dfFigureEnd();
 #endif
     if (grownUp)
         grownBits(p, t);
@@ -314,13 +313,11 @@ static void drawHare(V origin, float angle, float t, float size, float phase, bo
     }
     eyelids(p, .406f, t, motion.nest ? clamp(.94f + 1.08f * sinf(t * .887f), 0, 1) : 0);
 #if defined(__APPLE__)
-    dfFigureBegin(&r,origin,DFPelt);
-#endif
+    dfRiverHare(&r,origin,t,phase,&motion,&riverHare,tame ? &hareCollar : NULL);
+#else
     drawModel(&r, &riverHare);
     if (tame)
         drawModel(&r, &hareCollar);
-#if defined(__APPLE__)
-    dfFigureEnd();
 #endif
     drawRabbit(p, worn, t);
 }

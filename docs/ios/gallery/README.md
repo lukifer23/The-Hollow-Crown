@@ -754,3 +754,17 @@ selecting The Forgotten Waterworks and swiping the list, the test used
 | Papers on the tower | After scrolling | Route to the lead |
 |---|---|---|
 | ![Bell board in the square](sim-duo-papers-on-the-bell-tower.jpg) | ![Choosing The Twelfth Ring](sim-duo-bell-board-by-touch.jpg) | ![Directions to the honey trail](sim-duo-following-a-notice.jpg) |
+
+## Friends at the hearth
+
+Metal host, High, 2034 × 1398 at 678 × 466 points. These came from the
+friends and homestead playthroughs. Turn the sitter with a horizontal drag.
+Tap **Say hello** to see Sasha sit up and greet the traveler.
+
+| Reed | Cinder | Stellum |
+|---|---|---|
+| [![Reed and leaf collar](metal-friends-reed.jpg)](metal-friends-reed.jpg) | [![Cinder with one wing raised](metal-friends-cinder.jpg)](metal-friends-cinder.jpg) | [![Stellum on the perch](metal-friends-stellum.jpg)](metal-friends-stellum.jpg) |
+
+| Claude | Sasha | Andarna |
+|---|---|---|
+| [![Claude settling in](metal-friends-claude.jpg)](metal-friends-claude.jpg) | [![Sasha saying hello](metal-friends-sasha.jpg)](metal-friends-sasha.jpg) | [![Andarna by the salt crystals](metal-friends-andarna.jpg)](metal-friends-andarna.jpg) |

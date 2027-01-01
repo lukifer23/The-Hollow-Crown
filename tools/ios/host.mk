@@ -7,8 +7,11 @@ IOS_PLATFORM_CORE := src/audio/scene.c src/game/world.c src/game/motion.c src/ga
 IOS_CORE := $(call native,$(filter-out $(IOS_PLATFORM_CORE),$(CORE))) $(patsubst %.c,build/ios-host/%.o,$(IOS_PLATFORM_CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(wildcard src/render/*.c)) ios/Rendering/DFRenderer.c \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFTravelCamera.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
-    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
+    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
+build/DFCompanions.inc: tools/ios/companions.py tools/ios/organic.py tools/sculpt.py
+	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/companions.py
+build/ios-host/ios/Rendering/DFCompanions.o: build/DFCompanions.inc
 build/DFClockwork.inc: tools/ios/clockwork.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/clockwork.py
 build/ios-host/ios/Rendering/DFClockwork.o: build/DFClockwork.inc
@@ -44,7 +47,7 @@ build/ios-host/loadout: $(filter-out build/native/tests/adventure.o,$(native_tes
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
-build/ios-host/journey: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Tests/Journey.o
+build/ios-host/journey: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Platform/DFInput.o build/ios-host/ios/Platform/DFTravelCamera.o build/ios-host/ios/Tests/Journey.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/visit: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Tests/Visit.o
 	$(CC) $(OPT) $^ -o $@

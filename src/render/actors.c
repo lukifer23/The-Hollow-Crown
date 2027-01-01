@@ -918,6 +918,12 @@ void scene(Game *g) {
         petsAlong(g, facing, mounted);
         setAlong(g, (V){p.x, gy + g->y, p.z}, facing);
     }
+#if defined(DF_IOS_PORT)
+    // A wall or a first-person lens can hide the traveler while Sasha
+    // keeps walking ahead. There is no shoulder transform in that case.
+    else if (g->page==PLAY && !portrait && !rowing(g) && (p.pets & WALKIES))
+        petsAlong(g,facing,true);
+#endif
     if (!portrait && g->attack && g->fight.action.form == KESTREL)
         divePlume(a, (V){p.x, gy + g->y, p.z}, facing, renderStrike(g,KESTREL),
                   g->fight.action.dive.crest);

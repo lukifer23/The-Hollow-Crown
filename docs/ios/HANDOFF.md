@@ -7,10 +7,13 @@ and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 
 ## Play today
 
-The ordinary signed build installed on January 1 UTC at 00:56 includes
-the travel camera and draggable Friends models. The game was idle and
-the four save banks were identical on readback. The last timed device
-sample predates both changes.
+The ordinary signed build installed on January 1 UTC at 01:32 includes
+the travel camera, draggable Friends models and the
+[six animal upgrades](gallery/README.md#friends-at-the-hearth). It
+replaced the paused measurement after 23,434 verified simulation ticks
+on the physical Duo. The four save banks were identical on readback.
+[Measured play with both companions](PERFORMANCE.md#walking-with-reed-and-cinder)
+reached 119.17 displayed frames/s over 49.47 seconds.
 
 Use [BUILD.md](BUILD.md) for setup, then run the [touch journeys](VALIDATION.md)
 on a dedicated Duo simulator. Both the simulator app and the physical build
@@ -30,6 +33,8 @@ real saves. Never copy a test directory over it.
 * In Book → Friends, turn Reed by dragging directly on the animal. Tap
   Cinder. Check both wings against the text, then open Notes. The
   `--friends` host run also checks a save with Stellum, Claude and Sasha.
+  Turn through the square with Sasha beside the character. She should
+  remain visible in first person and soften when she crosses the bow.
 * Play Perrin’s horn with individual pedal taps. Check the brass keeper
   during its windup, strike and recovery. The [latest device sample](PERFORMANCE.md)
   includes both changes. The regular signed build was restored over the timed
