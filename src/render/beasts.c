@@ -5,6 +5,7 @@
 #include "DFClockwork.h"
 #include "DFCompanions.h"
 #include "DFUndertow.h"
+#include "DFWolves.h"
 #include "DFPoseClock.h"
 #endif
 
@@ -663,6 +664,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     // Room-scale guardians draw in their own pass and have no field rig.
     if ((unsigned)kind > LANTERN_MOTH)
         return;
+#if defined(DF_IOS_PORT)
+    if (kind==HOUND && dfDrawAshWolf(sample,e)) return;
+#endif
     Rig r;
     buckle(&r, e, kind);
     Joint *p = r.pose;

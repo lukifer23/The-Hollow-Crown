@@ -29,7 +29,10 @@ now covers planted boots, bent knees, the shield and attack carry on
 [all four profiles](VALIDATION.md#the-watch-at-every-distance).
 Check on both displays. The [River Warden](gallery/README.md#the-warden-and-his-tea)
 keeps his tea level through the [padded oar lesson](VALIDATION.md#padded-oars).
-Next review wolves, traveler movement, clothing and mounted controls. The
+[Dumpling, Kevin and the ash wolves](gallery/README.md#dumpling-and-the-ash-wolves)
+now have articulated legs on both mesh levels. Keep [the wolf checks](VALIDATION.md#four-paws)
+through work on other animals. Next review traveler movement, sword
+carry, clothing, hair, companions and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 ## Play today

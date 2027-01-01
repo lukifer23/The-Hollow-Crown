@@ -927,3 +927,24 @@ can still pass in front of his face and the camera cuts when the lesson
 begins and ends. The [motion check](../VALIDATION.md#padded-oars) covers
 all seven catches and an opening miss. Check the size and timing by hand
 on both screens.
+
+## Dumpling and the ash wolves
+
+[Watch the matched film at half speed](dumpling-and-ash.mp4).
+The earlier models are on the left and the new ones on the right.
+Both sides use the same gameplay ticks on Mac Metal, High, 1080 × 742
+reduced to 720 × 494 per side. The silent film has 980 frames.
+The first-person lens on both sides of the den visit lets us see
+Dumpling's legs around the traveler. Both hunts and Kevin's escort
+use the ordinary chase camera.
+
+[![Dumpling and the pups after the greeting](dumpling.png)](dumpling.png)
+
+Look for the eye line, the corners of the mouth when the tail starts
+to wag, the downhill front paw taking weight and the rear hock folding
+under the belly. A short turn precedes Kevin's sit. The sleeping pup's
+chin stays above the soil. The ash wolves show amber along the back
+and forelegs before a bite. In the second fight one warning cuts short.
+The retreat turn is fast and the two wolves can still overlap. The
+traveler and the lamp sometimes obscure Kevin. See [the four routes](../VALIDATION.md#four-paws)
+and [rendering cost](../PERFORMANCE.md#the-den-and-both-hunts).

@@ -73,6 +73,19 @@ if [[ ${1:-} == --weapons ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --wolves ]]; then
+    export REVIEW_WOLVES=1
+    for clip in wardens:kevinWalks:152:166:0 wardens:eastWolf:141:119:0 \
+                wolfpack:ashWolf:164:188:0 owlhold:wolfTrot:585:480:1; do
+        IFS=: read -r route name before after lens <<<"$clip"
+        for hz in 30 60 120; do
+            REVIEW_FIRST_PERSON="$lens" ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/$route-$name"
+        python3 ./tools/ios/wolf_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --warden ]]; then
     export REVIEW_WARDEN=1
     for clip in riverWarden:94:213 softBop:90:695; do
@@ -103,7 +116,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

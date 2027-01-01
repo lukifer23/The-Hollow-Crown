@@ -5,6 +5,7 @@
 #include "DFPoseClock.h"
 #include "DFUndertow.h"
 #include "DFWarden.h"
+#include "DFWolves.h"
 #include "standing.h"
 #include <stdlib.h>
 
@@ -136,6 +137,7 @@ void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
     dfWardenAdvance(NULL);
+    dfWolvesAdvance(NULL);
 }
 
 static float settle(float t) {
@@ -347,6 +349,7 @@ void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
     dfCryptAdvance(g);
     dfWardenAdvance(g);
+    dfWolvesAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         // A conversation can interrupt a step while the watch is
         // still visible. Only discard the traveler's attack history.
@@ -757,7 +760,10 @@ Game *dfMotionSample(Game *current, float t) {
     }
     for (int i=0; i<ENCOUNTERS; i++) {
         const Enemy *u = &a->enemy[i], *v = &b->enemy[i];
-        if (u->hp <= 0 || v->hp <= 0 || cut(u->x,u->z,v->x,v->z)) continue;
+        // A routed wolf can still be running for almost a second.
+        // Keep the model and its floor contact together until it leaves.
+        bool fleeing=ashWolf(i) && v->fading && (u->hp>0 || u->fading);
+        if ((!fleeing && (u->hp<=0 || v->hp<=0)) || cut(u->x,u->z,v->x,v->z)) continue;
         VALUE(enemy[i].x); VALUE(enemy[i].z); ANGLE(enemy[i].yaw);
         ANGLE(enemy[i].walk); VALUE(enemy[i].speed);
     }

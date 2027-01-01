@@ -1036,3 +1036,25 @@ The audio queue reported 1,960,192 samples and zero errors.
 
 The simulator's 60 Hz callbacks do not measure the physical display.
 Use the same recorded campaign for the next pair.
+
+## The den and both hunts
+
+Mac Metal, January 1 UTC. High at 1080 × 742 with validation and the
+separate shadow passes. Each row compares the same 60 Hz ticks in
+`basePack44` and `pack44k`. The camera, traveler, area and page match
+on all 1,995 pairs. The baseline uses the earlier models from
+`493bce6c` with the same separate shadow path. These are single runs.
+
+| Scene | Pairs | Median GPU ms before → after | P95 GPU ms before → after | Peak triangles before → after | Peak Metal KiB before → after |
+|---|---|---|---|---|---|
+| Greeting through the lamp | 1,065 | 1.851 → 1.873 | 2.491 → 2.596 | 66,114 → 67,439 | 118,464 → 118,976 |
+| Kevin | 318 | 2.026 → 2.056 | 2.905 → 2.838 | 61,856 → 62,398 | 119,296 → 119,296 |
+| Field hunt | 352 | 1.764 → 1.803 | 2.503 → 2.586 | 58,836 → 63,104 | 113,824 → 114,336 |
+| Eastern hunt | 260 | 1.847 → 1.844 | 2.581 → 2.628 | 47,874 → 52,750 | 119,296 → 119,296 |
+
+The largest observed p95 increase was 0.105 ms. Individual frames
+use 2,354 or 6,002 authored faces per wolf. The den loses one duplicate
+pup during the escort, and friendly first-person greetings clear the
+aiming dot. See [the film](gallery/README.md#dumpling-and-the-ash-wolves)
+and [motion checks](VALIDATION.md#four-paws). Measure the actual Duo
+separately.

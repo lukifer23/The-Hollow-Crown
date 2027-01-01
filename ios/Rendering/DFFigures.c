@@ -323,7 +323,7 @@ static bool begin(const Rig *r,unsigned kind,float detail,float curvature) {
         p->colors[i][2]=c;
         p->colors[i][3]=r->finish && r->finish[i] ? r->finish[i] : 255;
     }
-    p->coverage=16;
+    p->coverage=p->shadowCoverage=16;
     p->curvature=curvature;
     p->clearance=0;
     p->detail=detail;
@@ -405,6 +405,9 @@ bool dfFigureModel(const Rig *r,const Model *m) {
 int dfFigureCheckpoint(void) { return rigs; }
 void dfFigureCoverage(int first,int level) {
     for (int i=first;i<rigs;++i) poses[i].coverage=level;
+}
+void dfFigureDissolve(int first,int level) {
+    for (int i=first;i<rigs;++i) poses[i].coverage=poses[i].shadowCoverage=level;
 }
 void dfFigureClearance(int first,float depth) {
     for (int i=first;i<rigs;++i) poses[i].clearance=depth;

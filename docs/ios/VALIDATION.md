@@ -598,3 +598,39 @@ passed 352 comparisons at 60/120 Hz and 176 at 30/60 Hz. All 2,192
 ticks and seven route markers passed. The seven identical successive
 120 Hz images were at menus and cuts. No tick uploaded more than one
 cell. The 35.30 m camera change is the switch to the title scene.
+
+## Four paws
+
+January 1 UTC. Run the [motion suite](BUILD.md) with `--wolves` and
+`MTL_DEBUG_LAYER=1`. The reviewed High run used `REVIEW_WIDTH=1080`,
+`REVIEW_HEIGHT=742` and `REVIEW_QUALITY=2` on Mac Metal. The
+`pack44k` recordings passed 2,993 common frame comparisons at 30/60
+and 60/120 Hz, including camera, raw BGRA and joint positions.
+The checks read 27,427 rendered wolf poses with 25,021 intervals where
+a moving animal held a pad down. At unit scale a planted pad and toe
+must stay within 0.00006 m of their last position. Bones retain their
+lengths and the feet, chin and tail have terrain checks. These traces
+measure the joints and selected points. Fur can still intersect the ground.
+
+| Route and marker | Ticks at 60 Hz | Observation |
+|---|---|---|
+| owlhold / wolfTrot | 8267–9331 | First-person greeting, two diagonal supports, running pups, watcher, Potato asleep and mother's sit |
+| wardens / kevinWalks | 12002–12319 | Escort, reload, only three pups left at home, Kevin turns before sitting |
+| wolfpack / ashWolf | 1004–1355 | Crouches, attacks on ticks 1187 and 1246, retreat, title and reload |
+| wardens / eastWolf | 22967–23226 | Attack at 23128, second warning interrupted before the bite, both leave |
+
+Each route completed on the original campaign pilot, including all
+markers. The Low rerun at 864 × 594, 60 Hz (`low44k`) matched every
+coordinate and state in all 7,834 High poses, with 2,354 faces each.
+The full host check passed with Metal validation and the signed Release
+built. Review [the comparison](gallery/README.md#dumpling-and-the-ash-wolves)
+and [cost](PERFORMANCE.md#the-den-and-both-hunts) separately.
+
+Earlier trials kept the wrong pup at the den during the escort,
+let a fast bound outrun the feet and folded a knee to 9° as Kevin
+turned while sitting. His smallest rear knee angle now exceeds 30° in
+that 60 Hz clip. On the bank, Dumpling's largest pad change fell from
+0.48 to 0.17 m per tick. The 120 Hz check found a half-tick without
+support during a turn, plus [a double upload](#country-cache-on-a-cut).
+Both fixes are exercised by these routes. The title, pause and dialogue
+cuts include held frames. Inspect continuous movement separately.

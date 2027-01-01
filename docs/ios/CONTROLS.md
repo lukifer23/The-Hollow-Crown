@@ -105,6 +105,10 @@ shuffling the traveler between notes. Move closer if a key is out of reach.
 
 While fighting a group, tap the enemy you want to face. The gold
 arrow moves to that foe. Tap another to switch, or use Switch.
+When greeting Dumpling or a friend with a Stories prompt in first
+person, the small aiming dot clears their face. It stays when aiming
+a bow or staff and during combat.
+
 A wall or another person's body can hide a target. Turn the view or
 use the action prompt if the object is covered. The ordinary reach
 and line of sight rules still apply.

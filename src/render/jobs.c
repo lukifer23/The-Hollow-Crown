@@ -3,6 +3,9 @@
 #include "manners.h"
 #include "thicket.h"
 #include "dungeon.h"
+#if defined(DF_IOS_PORT)
+#include "DFWolves.h"
+#endif
 
 static const int slotIcon[JOB_SLOTS] = {I_LEAF, I_PACK, I_COMPASS, I_PAW, I_SHIELD};
 
@@ -253,16 +256,21 @@ void workScene(const Game *g) {
         if (d > 42 || d < .81f || !inView(x, z, 1.56f))
             return;
         float y = surface(area, x, z);
-        contact(area, x, z, .6f, .55f, 149);
-        if (pal == KEVIN_HOME) {
-            float size = pupSize(pupStage(p));
-            WolfPose q = {.yaw = w->yaw, .awake = 1, .sit = w->pace < .05f, .stride = w->phase, .pace = w->pace, .joy = 1};
-            denWolf((V){x, y, z}, &q, t, size, footing(area, x, z, w->yaw, size), 4);
-        } else if (pal == BUTTON_HOME || pal == SPOON_HOME)
-            otterCub((V){x, y, z}, w->yaw, t, w->phase, w->pace);
-        else
-            valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
-                     footing(area, x, z, w->yaw, 1), 0, 0);
+#if defined(DF_IOS_PORT)
+        if (pal != KEVIN_HOME || !dfDrawWolf(g,5))
+#endif
+        {
+            contact(area, x, z, .6f, .55f, 149);
+            if (pal == KEVIN_HOME) {
+                float size = pupSize(pupStage(p));
+                WolfPose q = {.yaw = w->yaw, .awake = 1, .sit = w->pace < .05f, .stride = w->phase, .pace = w->pace, .joy = 1};
+                denWolf((V){x, y, z}, &q, t, size, footing(area, x, z, w->yaw, size), 4);
+            } else if (pal == BUTTON_HOME || pal == SPOON_HOME)
+                otterCub((V){x, y, z}, w->yaw, t, w->phase, w->pace);
+            else
+                valleyAnimal(BARLEY_GOOSE, (V){x, y, z}, w->yaw, t, w->phase, w->pace, 1,
+                         footing(area, x, z, w->yaw, 1), 0, 0);
+        }
         if (showNeedle(g) && workSlot(g) == ESCORT && !jobReady(p, ESCORT))
             goalMarker(x, y + 2 + .1f * sinf(t * 3), z, 0xffce38);
         ++stats.actors;

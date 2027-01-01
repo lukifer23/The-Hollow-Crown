@@ -1,6 +1,9 @@
 #include "dungeon.h"
 #include "rig.h"
 #include "manners.h"
+#if defined(DF_IOS_PORT)
+#include "DFWolves.h"
+#endif
 
 // Owlhold. The gatehouse has an owl's face, and the hall behind it is one
 // long room. Everything that stays put is baked once. Lamps, the wolf and the
@@ -210,22 +213,34 @@ void owlRoad(const Game *g) {
         lampPool(BELLBOUGH, q.x, q.z + .9f * in, 2.3f * f, 150);
     }
     // Dumpling, and four pups who only come out from under her once it's safe.
-    const Dumpling *b = &g->dumpling;
-    Point at = dumplingAt(g);
-    WolfPose self = {b->yaw, b->lie, b->sit, b->look, b->awake, b->joy / 300.f,
-                     b->stride, b->speed / species[HOUND].speed};
-    if (!b->here)
-        self = (WolfPose){.yaw = n ? PI : -2.25f, .lie = 1};
-    self.yaw = turnTo(g, 3000, self.yaw);
-    self.lie = easeTo(g, 3001, self.lie, .035f), self.sit = easeTo(g, 3002, self.sit, .045f), self.look = easeTo(g, 3003, self.look, .06f), self.joy = easeTo(g, 3004, self.joy, .03f);
-    contact(BELLBOUGH, at.x, at.z, .85f, .95f, 150);
-    denWolf(earth(at.x, at.z), &self, t, 1.12f, footing(BELLBOUGH, at.x, at.z, self.yaw, 1), 0);
+#if defined(DF_IOS_PORT)
+    if (!dfDrawWolf(g,0))
+#endif
+    {
+        const Dumpling *b = &g->dumpling;
+        Point at = dumplingAt(g);
+        WolfPose self = {b->yaw, b->lie, b->sit, b->look, b->awake, b->joy / 300.f,
+                         b->stride, b->speed / species[HOUND].speed};
+        if (!b->here)
+            self = (WolfPose){.yaw = n ? PI : -2.25f, .lie = 1};
+        self.yaw = turnTo(g, 3000, self.yaw);
+        self.lie = easeTo(g, 3001, self.lie, .035f), self.sit = easeTo(g, 3002, self.sit, .045f), self.look = easeTo(g, 3003, self.look, .06f), self.joy = easeTo(g, 3004, self.joy, .03f);
+        contact(BELLBOUGH, at.x, at.z, .85f, .95f, 150);
+        denWolf(earth(at.x, at.z), &self, t, 1.12f, footing(BELLBOUGH, at.x, at.z, self.yaw, 1), 0);
+    }
     stats.actors++;
     if (!n || dist(p->x - dumplingDen.x, p->z - dumplingDen.z) > 26)
         return;
     // They need a bigger circle and more room to sit as they grow.
     float size = pupSize(pupStage(p)), room = size / .4f;
     for (int i = 0; i < 4; i++) {
+#if defined(DF_IOS_PORT)
+        if (!dfCubAtHome(g,i+1)) continue;
+        if (dfDrawWolf(g,i+1)) {
+            stats.actors++;
+            continue;
+        }
+#endif
         // Two chase each other round the den, one sits up, one won't wake for anybody.
         static const Point bed[] = {{-1.25f, -.35f}, {1.3f, -.2f}, {-.95f, -1.25f}, {1.1f, -1.1f}};
         float x = dumplingDen.x + bed[i].x * room, z = dumplingDen.z + bed[i].z * room;

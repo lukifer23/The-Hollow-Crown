@@ -12,6 +12,7 @@
 #include "DFClockwork.h"
 #include "DFUndertow.h"
 #include "DFWarden.h"
+#include "DFWolves.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2702,11 +2703,14 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
-        // The light profiles draw the watch and Warden on Metal. Other
-        // figures still use their original path. No subdivided faces here.
+        // Only the watch, Warden and wolves have a lightweight Metal
+        // profile. Reject foreign batches and detailed or subdivided meshes.
         unsigned budget=g->p.area==CRYPT ? 10000 : g->p.area==CHOIR ? 6600 : 0;
-        bool compact=m.figureTriangles==m.figureCarvedLinear &&
-                     !m.figureRounded && m.figureTriangles<=budget;
+        bool carved=m.figureTriangles==m.figureCarvedLinear && m.figureTriangles<=budget;
+        bool pack=(g->p.area==FIELD || g->p.area==BELLBOUGH) &&
+                  m.figureTriangles==m.figurePeltLinear && m.figureTriangles==2354*m.figureRigs &&
+                  m.figureRigs<=(g->p.area==FIELD ? 2u : 7u);
+        bool compact=(carved || pack) && !m.figureRounded;
         if ((!rich && !compact) || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
             m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
             fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
@@ -2756,7 +2760,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // for BGRA frames and measurements. Encoder backpressure cannot change
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
-    FILE *stream, *measure, *actors, *shots, *warden;
+    FILE *stream, *measure, *actors, *shots, *warden, *wolves;
     bool eyes;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
@@ -2801,6 +2805,22 @@ static bool beginMotion(FILE *index) {
     const char *lens=getenv("REVIEW_FIRST_PERSON");
     if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
     motion.eyes=lens && *lens=='1';
+    if (getenv("REVIEW_WOLVES")) {
+        motion.wolves=fdopen(8,"w");
+        if (!motion.wolves) return false;
+        fprintf(motion.wolves,"frame,tick,page,id,triangles,crest,attacks,windup,pounce,retreat,scale,yaw,"
+                "phase,drive,trot,bound,leap,wind,lie,sit,awake,joy,blink,chin_floor,tail_floor");
+        const char *body[]={"root","neck","nose","chin","tail","eye0","eye1","ear0","ear1"};
+        for (int i=0;i<COUNT(body);i++)
+            fprintf(motion.wolves,",%s_x,%s_y,%s_z",body[i],body[i],body[i]);
+        for (int i=0;i<4;i++) {
+            fprintf(motion.wolves,",lift%d,ground%d,toe_floor%d",i,i,i);
+            const char *leg[]={"socket","hip","knee","hock","ankle","pad","toe"};
+            for (int k=0;k<COUNT(leg);k++)
+                fprintf(motion.wolves,",%s%d_x,%s%d_y,%s%d_z",leg[k],i,leg[k],i,leg[k],i);
+        }
+        fputc('\n',motion.wolves);
+    }
     if (getenv("REVIEW_WARDEN")) {
         motion.warden=fdopen(7,"w");
         if (!motion.warden) return false;
@@ -2880,6 +2900,41 @@ static void captureShots(const Game *view,const Game *g,int tick) {
     }
 }
 
+static void saveJoint(FILE *stream,V v) {
+    fprintf(stream,",%.6f,%.6f,%.6f",v.x,v.y,v.z);
+}
+
+static void captureWolves(const Game *g,int tick) {
+    FILE *stream=motion.wolves;
+    if (!stream) return;
+    for (int i=0;i<DFWolfSlots;i++) {
+        const DFWolfTrace *p=dfWolfTrace+i;
+        if (!p->faces) continue;
+        fprintf(stream,"%d,%d,%d,%d,%u,%u,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",motion.written,tick,g->page,
+                i,p->faces,p->crest,p->attacks,p->windup,p->pounce,p->retreat,p->scale,p->yaw,
+                p->phase,p->drive,p->trot,p->bound,p->leap,p->wind,p->lie,p->sit,p->awake,p->joy,p->blink);
+        fprintf(stream,",%.6f,%.6f",surface(g->p.area,p->chin.x,p->chin.z),
+                surface(g->p.area,p->tail.x,p->tail.z));
+        const V body[]={p->center,p->neck,p->nose,p->chin,p->tail,
+                        p->eyes[0],p->eyes[1],p->ears[0],p->ears[1]};
+        for (int k=0;k<COUNT(body);k++) saveJoint(stream,body[k]);
+        for (int j=0;j<4;j++) {
+            V pad=p->paw[j],toe=p->toe[j];
+            fprintf(stream,",%.6f,%.6f,%.6f",p->lift[j],surface(g->p.area,pad.x,pad.z),
+                    surface(g->p.area,toe.x,toe.z));
+            saveJoint(stream,p->socket[j]);
+            saveJoint(stream,p->hip[j]);
+            saveJoint(stream,p->knee[j]);
+            saveJoint(stream,p->hock[j]);
+            saveJoint(stream,p->ankle[j]);
+            saveJoint(stream,pad);
+            saveJoint(stream,toe);
+        }
+        fputc('\n',stream);
+    }
+}
+
 static void captureWarden(const Game *g,int tick) {
     if (!motion.warden || g->p.area!=CHOIR) return;
     const DFWardenTrace *p=&dfWardenTrace;
@@ -2904,6 +2959,7 @@ static bool captureMotion(Game *g, int tick) {
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfWardenTrace=(DFWardenTrace){0};
+        memset(dfWolfTrace,0,sizeof dfWolfTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.grip=(DFGripTrace){0};
         memset(appleDisplay.shots,0,sizeof appleDisplay.shots);
@@ -2986,6 +3042,7 @@ static bool captureMotion(Game *g, int tick) {
                 g->fight.reflected,g->fight.lastTarget,g->fight.impactTime);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);
+        captureWolves(&view,tick);
         if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
             const Enemy *foe=view.enemy+i;
             if (foe->hp<=0 && !foe->fading) continue;
@@ -3021,6 +3078,8 @@ static bool endMotion(void) {
     motion.actors=NULL;
     if (motion.warden) rc |= fclose(motion.warden);
     motion.warden=NULL;
+    if (motion.wolves) rc |= fclose(motion.wolves);
+    motion.wolves=NULL;
     if (motion.shots) rc |= fclose(motion.shots);
     motion.shots=NULL;
     free(motion.picture[0]);

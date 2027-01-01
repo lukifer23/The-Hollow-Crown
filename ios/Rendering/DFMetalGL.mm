@@ -2138,6 +2138,7 @@ void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigur
             return;
         }
         if (flat && b.shape==DFCarved) metrics.figureCarvedLinear+=n;
+        if (flat && b.shape==DFPelt) metrics.figurePeltLinear+=n;
         if (flat) linear+=n;
         else rounded+=n;
     }

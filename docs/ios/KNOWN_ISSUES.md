@@ -13,7 +13,10 @@
   [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
   on the Duo, how high the shield hides the
   knees, the [Warden's face and oar grip](gallery/README.md#the-warden-and-his-tea), wolf strides and the traveler's
-  sword, hair and clothing in motion. [Bow evidence](gallery/README.md#string-flight-and-impact)
+  sword, hair and clothing in motion. The [new wolves](gallery/README.md#dumpling-and-the-ash-wolves)
+  can cross one another in a retreat. Review the rapid about-face, the
+  orange warning in sunlight and the pups as they grow. The stone hound
+  and Bolt have different anatomy and still use the earlier movement. [Bow evidence](gallery/README.md#string-flight-and-impact)
   leaves target tracking, continuous fire, elevation and thumb comfort
   open. Check Rowan, dragon summons, steering and landing with touch.
 * The owner heard silence during the crypt run. That measurement muted

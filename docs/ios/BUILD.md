@@ -211,11 +211,13 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.
 The suite includes 30 Hz for the Low Crypt. Use the second command for a
 longer crossing with doors, dialogue, the title and a reload. The third
+checks four [wolf routes](VALIDATION.md#four-paws). The final command
 makes a single clip around a marker.
 
 ```sh
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --passage
+MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --wolves
 REVIEW_WIDTH=1280 REVIEW_HEIGHT=880 REVIEW_QUALITY=2 \
   ./tools/ios/motion.sh trail goldroad 100 80 120
 ```

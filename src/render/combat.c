@@ -420,6 +420,10 @@ void foes(Game *g) {
             z += e->recoil.z * u * (2 - u);
             shadeAlpha = (int)(180 * clamp((e->fading - 18) / 22.f, 0, 1));
         }
+#if defined(DF_IOS_PORT)
+        if (ashWolf(i) && e->fading>0 && e->fading<24)
+            shadeAlpha = (shadeAlpha * e->fading + 12) / 24;
+#endif
         if (shadeAlpha)
             contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
         // Backed up against somebody, the lens can end up inside them.
@@ -720,6 +724,12 @@ void reticle(const Game *g, int weaponId) {
     int n = assistedTarget(g, weaponId);
     int id = n >= 0 ? n : g->fight.focus;
     if (!hostile(g, id)) {
+#if defined(DF_IOS_PORT)
+        // Leave the face clear when greeting a friend at arm's length.
+        if (!g->fight.conflict && !g->attack && weaponId != BOW && weaponId != STAFF &&
+            (g->target == BIG_WOLF || storyButton(g)))
+            return;
+#endif
         pip(320, 240, CREAM);
         return;
     }

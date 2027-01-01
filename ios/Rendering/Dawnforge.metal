@@ -694,12 +694,19 @@ static inline float3 figureAxis(thread const DFFigureBone &frame,float3 p) {
 }
 static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
                                       const device DFFigurePoint *points,
-                                      const device DFFigurePose &pose) {
+                                      const device DFFigurePose &pose,bool casting) {
     // One instance always issues 192 vertices. At travel distance fit
     // four times as many authored faces into the same batch.
     bool linear=bool(block.count & DFLinearBlock);
     uint triangle=linear ? v/3 : v/DFVerticesPerFace;
     if (triangle>=uint(block.count & (DFLinearBlock-1))) return {};
+    // Thin the shadow by authored face as an actor leaves. Keep the
+    // mask stable across motion and both cascades, and keep depth-only
+    // rendering. Camera-only fades leave shadowCoverage at 16.
+    if (casting && pose.shadowCoverage<16) {
+        uint rank=((block.first+triangle*3u)*2654435761u)>>28;
+        if (rank>=pose.shadowCoverage) return {};
+    }
     // Corners 0..2, then midpoints of AB, BC and CA.
     constexpr uchar sequence[] = {0,3,5, 3,1,4, 5,4,2, 3,4,5};
     uint corner=linear ? v%3 : sequence[v%DFVerticesPerFace];
@@ -733,7 +740,18 @@ static inline FigureVertex figurePoint(uint v, DFFigureBlock block,
     float4 paint=float4(pose.colors[a.pigment])*(1.f/255.f);
     float baked=.63f+float(a.light&15)*(1.f/22.f);
     float sky=.83f+.16f*n.y+.26f*saturate(dot(n,float3(-.60,.70,.39)))+.05f*n.z;
-    float light=mix(baked,sky,(a.strand ? .96f : .68f)*detail);
+    // A wolf's upper and lower legs are sculpted along a unit Y
+    // axis. Account for that axis shortening when they bend. Light
+    // the fleece across the moving surface, including adjacent facets.
+    bool fur=linear && block.shape==DFPelt && (a.pigment<=3 || a.pigment==9);
+    if (fur) {
+        float3 x=float3(bone.x), y=float3(bone.y);
+        normal=figureAxis(bone,float3(n.x,n.y*dot(x,x)/max(.0001f,dot(y,y)),n.z));
+        normal*=rsqrt(max(.00001f,dot(normal,normal)));
+        float3 soft=mix(n,normal,.38f);
+        sky=.836f+.146f*soft.y+.261f*saturate(dot(soft,float3(-.60,.70,.39)))+.048f*soft.z;
+    }
+    float light=mix(baked,sky,(a.strand ? .96f : fur ? .955f : .68f)*detail);
     if (a.strand) {
         float3 root=float3(pose.colors[DFHairUndercoat].rgb)*(1.f/255.f);
         float3 glint=float3(pose.colors[DFHairHighlight].rgb)*(1.f/255.f);
@@ -770,7 +788,7 @@ vertex FigureOut figureV(uint id [[vertex_id]],uint i [[instance_id]],
     DFFigureBlock block=blocks[i];
     const device DFFigurePose &rig=poses[block.rig];
     if (!rig.coverage) return {float4(2,2,2,1),float4(0),float4(0),uint2(0)};
-    FigureVertex v=figurePoint(id,block,points,rig);
+    FigureVertex v=figurePoint(id,block,points,rig,false);
     float fog;
     float4 position=dfPlace(v.position,u,fog);
     if (v.textureKind==3u) {
@@ -830,7 +848,7 @@ vertex float4 figureDepthV(uint id [[vertex_id]],uint i [[instance_id]],
                            const device DFFigureBlock *blocks [[buffer(2)]],
                            const device DFFigurePose *poses [[buffer(3)]]) {
     DFFigureBlock b=blocks[i];
-    return float4(lightPosition(figurePoint(id,b,points,poses[b.rig]).position,s),1.f);
+    return float4(lightPosition(figurePoint(id,b,points,poses[b.rig],true).position,s),1.f);
 }
 vertex ShadowOut figureLayersV(uint id [[vertex_id]],uint i [[instance_id]],
                                const device DFFigurePoint *points [[buffer(0)]],
@@ -839,7 +857,7 @@ vertex ShadowOut figureLayersV(uint id [[vertex_id]],uint i [[instance_id]],
                                const device DFFigurePose *poses [[buffer(3)]]) {
     uint layer=i%DFShadowLevels;
     DFFigureBlock b=blocks[i/DFShadowLevels];
-    float3 p=figurePoint(id,b,points,poses[b.rig]).position;
+    float3 p=figurePoint(id,b,points,poses[b.rig],true).position;
     return {float4(lightPosition(p,views[layer]),1.f),layer};
 }
 

@@ -1135,3 +1135,32 @@ on that command, a subsequent full renderer rebuild uses the two
 views separately until process exit. This leaves the graphics setting
 intact. A memoryless attachment error still has its own fallback.
 See [cold launch observations](VALIDATION.md#cold-launches-and-shadow-maps).
+
+## Wolf movement
+
+`DFWolves.c` samples Dumpling, the den, Kevin and the twelve possible
+ash wolves on each simulation step, even when out of view. An area,
+slot or clock cut starts fresh. `DFPaws.c` keeps each planted pad and
+heading in world space. Distance and turning advance a four-beat walk,
+diagonal trot or staggered bound. Swinging paws anticipate where the
+body will be at mid-stance. The final support cannot leave until the
+next foot has landed for a whole tick during a walk or trot. High
+refresh displays interpolate between that pair of poses.
+
+Surface samples at each pad, across it and in front of it set its slope.
+The chest and hips compress to reach the ground. The front legs bend
+at elbow and wrist. Each hind leg solves the knee with an effective
+lower reach, then folds shin and instep at the hock. The jaw, brows,
+ears, eyes, neck and four tail sections follow separate joints. The
+escort uses the second running pup's coat. Choosing that bed for Kevin
+keeps one observer, one runner and the sleeping Potato at home while
+Kevin is on the road. This is a presentation choice.
+
+Both meshes from `tools/ios/wolves.py` share 32 joints and use linear
+Metal batches. The higher mesh requires a projected height over 123
+pixels, room in the batch and the existing quality and distance checks.
+The shader adjusts normals for the different lengths of the leg links.
+The last 24 ticks of flight from battle thin the body, floor contact
+and shadow. A stable face selection works in both shadow passes. A
+companion cut away by the camera keeps its full shadow. The two
+coverage fields share the existing four bytes in the pose buffer.
