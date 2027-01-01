@@ -1328,3 +1328,22 @@ seal to the mills before trying Tess's letter.
 
 [Flight controls](../CONTROLS.md#flying-and-night-deliveries) and
 [measured coverage](../PERFORMANCE.md#the-couriers-return).
+
+## A wing over the mills
+
+High on Mac Metal, before at `f2edbec9`, after with the same time,
+letter, gear, clouds and banking angle. Stills at 1152 × 792 reduced
+to 864 × 594. Look for the blue wing shadow running across the compass
+rose, the roof overhang against the plaster and the gaps between eggs.
+
+| Place | Before | With moving light and shade |
+| --- | --- | --- |
+| The mills, 7394 | ![Two red sails above the compass](morning-sails-before.jpg) | ![A wing sweeps across the mill roof](morning-sails-after.jpg) |
+| The nest, 6458 | ![Brass on the landing](morning-eggs-before.jpg) | ![The cast shadow behind the brass](morning-eggs-after.jpg) |
+
+[Watch the four landings at half speed](wing-shadow.mp4). Before at
+left, after at right. Both sides show the same 508 × 420 crop at
+260,100 of the 864 × 594 render. 435 frames recorded at 60 Hz, played
+at 30. No page turns, invented frames or music. The light gives the
+turn some depth. The mills, eggs and orchard still look too alike
+within each group. See [cost and limits](../PERFORMANCE.md#a-wing-over-the-mills).

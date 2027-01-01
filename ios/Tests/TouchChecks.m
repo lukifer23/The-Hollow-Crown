@@ -6,6 +6,7 @@
 #include "DFFigures.h"
 #include "DFCompanions.h"
 #include "DFGroom.h"
+#include "DFKite.h"
 #include "DFMaterials.h"
 #include "DFLighting.h"
 #include "DFMeadow.h"
@@ -3426,6 +3427,53 @@ static void featherChecks(Game *view, const Game *original, unsigned char *pixel
     puts("PASS blue feather contrast from South Gate near the rider and over the White Spine");
 }
 
+// Compare the actual retained island ranges with the entire sea in one
+// draw. Turn through the edges on the departure camera and pass over all
+// five posts. These are temporary views of the same isolated traveler.
+static void islandChecks(Game *view,const Game *original,unsigned char *buffer,int w,int h) {
+    dfHostConfigureDisplay(60,2);
+    int pairs=0,removed=0,peak=0,all=0;
+    size_t bytes=(size_t)w*h*4;
+    for (int post=-1;post<PERCHES;++post) for (int i=0;i<12;++i) @autoreleasepool {
+        *view=*original;
+        view->opt.res=3;
+        view->opt.steady=1;
+        view->pitch=post<0 ? .094f : i%2 ? .719f : 1.063f;
+        view->flight.orbit=i*PI/6-view->p.yaw;
+        if (post>=0) {
+            SkyPoint at=perches[post].sky;
+            view->p.x=at.x;
+            view->p.z=at.z;
+            view->p.altitude=1000*at.y;
+            view->flight.goal=post;
+            view->flight.altitude=at.y;
+            view->flight.overlook=1;
+            view->flight.takeoff=0;
+        }
+        int submitted[2];
+        for (int full=1;full>=0;--full) {
+            dfAllIslands=full;
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(view,g));
+            assert(dfMetalReadBGRA(buffer+bytes*full,w,h));
+            assert(dfMetalMetrics().shadowLevels==2);
+            submitted[full]=stats.tris;
+        }
+        if (memcmp(buffer,buffer+bytes,bytes)) {
+            fprintf(stderr,"Island cut visible at %d heading %d\n",post,i);
+            abort();
+        }
+        int cut=submitted[1]-submitted[0];
+        assert(cut>=0);
+        if (peak<cut) peak=cut;
+        removed+=cut;
+        all+=submitted[1];
+        ++pairs;
+    }
+    assert(pairs==72 && removed>0 && all>removed);
+    printf("PASS %d island views, identical pixels, %.2f%% fewer submitted triangles, up to %d\n",
+           pairs,100.*removed/all,peak);
+}
+
 // Hold the earned gate departure still. Cross the texture seam, look
 // down through the bank and change the cap without advancing the letter
 // route. Re-render each cap after visiting all the others.
@@ -3458,6 +3506,8 @@ static void kiteSkyChecks(void) {
             assert(dfMetalReadBGRA(out,w,h));
             DFMetalMetrics m=dfMetalMetrics();
             assert(m.islandSky==DFKiteSky && !m.skyDraws && m.skyTextures==2 && appleDisplay.quality==q);
+            if (q>=2) assert(m.shadowLevels==2 && m.shadowSize==(q==3 ? 1536 : 1024) && m.shadowDraws);
+            else assert(!m.shadowLevels && !m.shadowDraws);
             if (!side) {
                 if (!pass) memcpy(base,out,size);
                 else assert(!memcmp(base,out,size));
@@ -3472,6 +3522,7 @@ static void kiteSkyChecks(void) {
         }
     }
     featherChecks(&view,&original,pixels,w,h);
+    islandChecks(&view,&original,pixels,w,h);
     appleDisplay.sceneOnly=scene;
     dfHostConfigureDisplay(60,cap);
     view=original;

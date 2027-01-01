@@ -1552,6 +1552,7 @@ bool frame(Game *g) {
         beyond.mist, beyond.fog, beyond.snow, beyond.lying,
         cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0,
         shelterLight ? (dfFriendPage(g) ? 2 : 1) : 0,
+        skyLens && !fitting && !cabinet && g->page!=MOVES,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
             dfInteriorInfo(a) : NULL,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?

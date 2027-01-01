@@ -756,3 +756,27 @@ Inspect the whole orbit and descent with `check-motion.sh --rime`
 before judging seams. On the device, keep the post visible behind
 the HUD and time both the first departure and the first frame back
 on the ground.
+
+## A wing over the mills
+
+Run the [flight checks](#dragon-controls-and-flight-coverage) twice
+in succession, first with no override and then with
+`DF_LAYERED_SHADOWS=1` on a Mac supporting layered rendering. Inspect
+the 72 pairs and both map sizes. Use the [White Spine stills](#checking-rime-in-flight)
+and the following motion samples from the same commit on each side
+of a change. Use separate output directories. Save original logs.
+
+```sh
+export REVIEW_WIDTH=864 REVIEW_HEIGHT=594 REVIEW_QUALITY=2 REVIEW_WARMUP=30
+export REVIEW_SCENE_ONLY=1 DF_METAL_DIAGNOSTICS=1 MTL_DEBUG_LAYER=1
+export REVIEW_DIR=$(mktemp -d "$PWD/build/post.XXXXXX")
+tools/ios/motion.sh kite sails 176 78 60
+tools/ios/motion.sh kite eggs 178 5 60
+tools/ios/motion.sh kite pears 171 34 60
+tools/ios/motion.sh kite fire 32 84 60
+tools/ios/motion.sh kite gate 215 1 60
+```
+
+Group by page before timing. Mail and reply cards interrupt four of
+the recordings. Check the [scene-only intervals](PERFORMANCE.md#a-wing-over-the-mills)
+against the original trace and review a full uncut flight with the HUD.

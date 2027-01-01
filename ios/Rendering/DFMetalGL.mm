@@ -749,6 +749,10 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     bool exterior = env->exterior;
     simd_float3 key = exterior ? simd_float3{cosf(phase), .49f + .94f*sunHeight, -.45f}
                                : simd_float3{-.58f, .82f, -.61f};
+    // Match the azimuth of the painted dawn over the White Spine.
+    // Lift the broad key above the ridge to keep the landing in light.
+    const bool kite=env->kite && env->quality>=2;
+    if (kite) key={-.294f,.68f,.937f};
     bool cabinet=env->studio==DFKeepsakeStudio;
     bool studio = env->studio && env->quality>=2;
     if (studio) key = {-.68f,.71f,-1.f};
@@ -784,8 +788,9 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
         frameLight.air.w=hall->tide;
     }
     simd_float3 sun = simd_normalize(key);
-    bool cast = (exterior || studio) && env->quality>=2;
+    bool cast = (exterior || studio || kite) && env->quality>=2;
     float strength = studio ? .22f : cast ? (.09f + .25f*day) * (1.f - .78f*cloud) : 0.f;
+    if (kite) strength=.245f*day;
     if (room) {
         cast = env->quality>=2 && beam>.015f;
         strength = cast ? beam : 0.f;
@@ -845,9 +850,13 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
                                                                 simd_float3{.75f,.58f,.82f}) : sun;
         const simd_float3 u = simd_normalize(simd_cross(simd_float3{0,1,0},dir));
         const simd_float3 v = simd_cross(dir,u);
-        const float radius = cabinet ? 2.68f : studio ? 2.07f : i == 0 ? 6.6f : 22.f;
+        // Rime is 14 m down the chase camera. In the high turn the
+        // island needs to stay in the outer map as the wings bank.
+        const float radius = cabinet ? 2.68f : studio ? 2.07f :
+                             kite ? (i == 0 ? 10.5f : 32.f) : i == 0 ? 6.6f : 22.f;
         const simd_float3 center = cabinet ? simd_float3{-.34f,.90f,0} :
                                    studio ? simd_float3{0,1.32f,0} :
+                                   kite ? eye + ahead * (i == 0 ? 14.f : 25.f) :
                                    eye + ahead * (i == 0 ? 4.25f : 10.5f);
         const float metres = 2.f*radius/resolution;
         auto axis = [&](simd_float3 a) {

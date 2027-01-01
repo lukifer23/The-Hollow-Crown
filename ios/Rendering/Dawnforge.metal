@@ -759,9 +759,15 @@ static inline float3 lightPosition(float3 p, constant DFShadowView &s) {
     float4 v = float4(p,1.0);
     return float3(dot(s.x,v),dot(s.y,v),dot(s.z,v));
 }
-vertex float4 shadowV(WIn in [[stage_in]], constant DFShadowView &s [[buffer(1)]]) {
+static inline float4 casterPosition(WIn in, constant DFShadowView &s) {
+    // Each light triangle has the same tag on all three corners. Collapse
+    // it outside the depth volume in either submission mode.
+    if (abs(in.color.a*255.0-float(DFKiteLight)) < .5) return float4(0,0,-1,1);
     float3 p = dfBend(in.pos, in.color.a, s.motion.x, s.motion.y);
     return float4(lightPosition(p,s),1.0);
+}
+vertex float4 shadowV(WIn in [[stage_in]], constant DFShadowView &s [[buffer(1)]]) {
+    return casterPosition(in,s);
 }
 
 struct ShadowOut {
@@ -771,8 +777,7 @@ struct ShadowOut {
 vertex ShadowOut layeredShadowV(WIn in [[stage_in]], uint i [[instance_id]],
                                 constant DFShadowView *views [[buffer(1)]]) {
     constant DFShadowView &s = views[i];
-    float3 p = dfBend(in.pos,in.color.a,s.motion.x,s.motion.y);
-    return {float4(lightPosition(p,s),1.),i};
+    return {casterPosition(in,s),i};
 }
 // Four triangles for each source face. A shared edge is evaluated from
 // the same two bones in both windings. A hinge can bend without splitting

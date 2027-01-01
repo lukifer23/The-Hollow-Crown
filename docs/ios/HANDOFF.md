@@ -61,9 +61,10 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The [courier build](VALIDATION.md#the-couriers-return) `7e0e7c1f16bec251`
+The [airborne shadow build](VALIDATION.md#a-wing-over-the-mills) `7e346ff01710374b`
 passed identity, resource and signature checks. It has not been installed.
-The full Mac replay passed all 181 journeys and the strict touch audit.
+The [courier replay](VALIDATION.md#the-couriers-return) passed all
+181 journeys and the strict touch audit before the shadow work.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
@@ -95,6 +96,8 @@ visible over snow. The [courier](VALIDATION.md#the-couriers-return)
 flew all five approaches on the cover simulator. Keep both flight
 tests and the [smaller HUD](PERFORMANCE.md#the-couriers-return)
 during work on the mills, shells, orchard, fire and South Gate.
+Retain [the moving shadow](gallery/README.md#a-wing-over-the-mills)
+on High and Ultra. Keep all 72 culling comparisons on both Metal paths.
 Check the overlapping streams, island detail,
 the approach and thumb reach. Keep the failure at Mac command
 2044 separate from the subsequent successful renderer rebuilds.

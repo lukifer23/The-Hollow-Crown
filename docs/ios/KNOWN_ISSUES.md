@@ -10,7 +10,9 @@
   device. Check [cloud parallax](gallery/README.md#white-spine)
   on both displays. Check overlapping [feathers](gallery/README.md#blue-feathers-over-south-gate)
   against glare and watch for shimmer on the far streams. Check the
-  smaller envelope and height strip in sunlight and time the
+  [moving wing shadow](PERFORMANCE.md#a-wing-over-the-mills)
+  across range transitions, cold resumes and changes of cap.
+  Check the smaller envelope and height strip in sunlight and time the
   [five approaches](VALIDATION.md#the-couriers-return) with a finger
   on the stick. Mac HUD comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the

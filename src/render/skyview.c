@@ -99,6 +99,9 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
     float y = p.y - 8.539f;
     if (i == WIND_DOOR)
         y -= 1.56f;
+#ifdef DF_IOS_PORT
+    int glow=nv;
+#endif
     if (i == SKY_HEARTH && lit) {
         for (int k = 0; k < 13; k++) {
             float b = t * 2 + k * 2.4f;
@@ -116,6 +119,9 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
                   k % 2 ? 0xff7b25 : 0xffca22);
         }
     }
+#ifdef DF_IOS_PORT
+    appleMaterial(glow,DFKiteLight);
+#endif
     if (i < POST_BAG) {
         taper(p.x, y - 3.11f, p.z, .541f, .451f, 3.251f, 7, 0x53405c);
         taper(p.x, y, p.z, 1.292f, .818f, .387f, 8, 0xf8883f);
@@ -124,6 +130,9 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
         if (lit)
             pennant(p, t, y, i);
     }
+#ifdef DF_IOS_PORT
+    glow=nv;
+#endif
     if (!lit || highlight) {
         float w = highlight ? .336f : .152f;
         for (int j = 0; j < 6; j++) {
@@ -143,6 +152,9 @@ static void skyBell(const Perch *a, float t, int i, bool lit, bool highlight) {
             taper(p.x, q + 3.47f * k, p.z, 1.99f * k, .01f, 2.86f * k, 4, 0xffef8e);
         }
     }
+#ifdef DF_IOS_PORT
+    appleMaterial(glow,DFKiteLight);
+#endif
 }
 
 static void streaks(const Game *g, float t) {
@@ -222,8 +234,14 @@ void skyScene(const Game *g) {
     SkyPoint mills = perches[TWIN_MILLS].sky;
     for (int s = -1; s <= 1; s += 2)
         turnMill(mills.x + s * 4.56f, mills.y - 7.858f, mills.z - s * .57f - 1.898f, t * 1.71f + s);
+#ifdef DF_IOS_PORT
+    int glow=nv;
+#endif
     for (int i = 0; i < PLUMES; i++)
         if (!(p->feathers & (1 << i)))
             feather(plumes[i], t + i);
     streaks(g, t);
+#ifdef DF_IOS_PORT
+    appleMaterial(glow,DFKiteLight);
+#endif
 }

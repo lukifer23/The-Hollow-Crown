@@ -59,6 +59,8 @@ offline, without accounts, ads, payments or tracking.
    and approach measurements. Keep [the feather contrast check](VALIDATION.md#blue-feathers)
    on the near and far streams. Keep [all five approaches](VALIDATION.md#the-couriers-return)
    and the [clear space at speed](PERFORMANCE.md#the-couriers-return).
+   Keep [both shadow ranges](VALIDATION.md#a-wing-over-the-mills)
+   and the uncut comparison through changes to the buildings.
    Match the landmarks to the letters. Review the island landings and the
    overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.

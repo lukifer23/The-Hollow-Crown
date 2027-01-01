@@ -25,7 +25,7 @@ typedef struct {
     float seconds, day, minute, cloud, rain, wind;
     int quality, exterior;
     float mist, fog, snow, lying;
-    int studio, shelter;
+    int studio, shelter, kite;
     const DFInterior *interior;
     DFRoomShade roomShade;
 } DFEnvironment;

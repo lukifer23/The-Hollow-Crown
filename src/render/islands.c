@@ -1,4 +1,17 @@
 #include "render.h"
+#ifdef DF_IOS_PORT
+#include "DFKite.h"
+
+// A post and its shelf are built contiguously. Retain the boundaries
+// without moving any triangles or splitting a single island across cells.
+static int first[PERCHES+1];
+
+bool dfIslandRanges(int *start) {
+    if (first[0] || first[PERCHES]!=nv) return false;
+    for (int i=0;i<=PERCHES;++i) start[i]=first[i];
+    return true;
+}
+#endif
 
 // Sunlit top, cool shadow. Rings have matching point counts and deterministic
 // ridges, with the sides narrowing into blue slate below the frost line.
@@ -206,6 +219,9 @@ void buildKiteSea(void) {
     cloudbanks();
 #endif
     for (int i = 0; i < PERCHES; i++) {
+#ifdef DF_IOS_PORT
+        first[i]=nv;
+#endif
         SkyPoint p = perches[i].sky;
         float y = p.y - 11.74f;
         shelf(p, i == SKY_HEARTH ? 12.72f : 10.62f, i);
@@ -221,4 +237,7 @@ void buildKiteSea(void) {
         else
             arch(p, i == WIND_DOOR);
     }
+#ifdef DF_IOS_PORT
+    first[PERCHES]=nv;
+#endif
 }

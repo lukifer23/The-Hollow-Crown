@@ -1537,3 +1537,21 @@ the calculation of speed, collision, damage or experience. On approach,
 the automatic reveal uses a shorter arc. A normal hover pulls back
 0.235 m less. Steady framing, manual orbit and flight input keep their
 original ranges.
+
+## A wing over the mills
+
+The Kite Sea is a pinned room. `islands.c` records the first corner of
+each shelf as it builds the existing static mesh. `chambers.c` reuses
+the indexed room ranges, measuring every corner including icicles.
+Adjacent visible ranges coalesce. If packing or range validation fails
+the whole room still draws. The flight model and dynamic actors never
+use these draw ranges for simulation.
+
+On High and Ultra the sky lens uses the existing two Metal depth maps.
+The 10.5 and 32 metre radii follow Rime and the high turn, 14 and 25 m
+ahead of the eye. The key follows the painted sun's azimuth, lifted
+above the ridge for readability. Map axes snap to texels. The guide,
+pickup hoops, sparks and streaks use `DFKiteLight`. All three corners
+of each luminous triangle stay out of both depth maps. They remain
+visible in the world depth buffer. The low profiles keep the original
+cost without shadow maps. No new shader pipeline or map pair is needed.

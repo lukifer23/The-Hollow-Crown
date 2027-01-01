@@ -1,4 +1,10 @@
 #include "gl.h"
+#ifdef DF_IOS_PORT
+#include "DFKite.h"
+#ifdef DF_REPLAY_AUDIT
+bool dfAllIslands;
+#endif
+#endif
 #include <string.h>
 
 // The original village and its practice rooms are frequently revisited.
@@ -67,9 +73,9 @@ static void sortParts(Mesh *m, const Bounds *around) {
 }
 // The corners of a part sit together, because the driver runs everything
 // between the lowest and the highest that a draw mentions.
-static int packParts(const Mesh *m, Vertex *out, uint16_t *order) {
+static int packParts(const Mesh *m, Vertex *out, uint16_t *order, int parts) {
     int used = 0;
-    for (int k = 0; k < ROOM_PARTS; k++) {
+    for (int k = 0; k < parts; k++) {
         int from = m->start[k], count = m->start[k + 1] - from;
         if (!count)
             continue;
@@ -98,10 +104,21 @@ static bool carve(Mesh *m, int area, bool fixed) {
 #endif
     int n = 0;
     m->parts = 0;
+#ifdef DF_IOS_PORT
+    _Static_assert(PERCHES<=ROOM_PARTS,"Each island needs its own draw range");
+    if (area==KITE_SEA && dfIslandRanges(m->start)) {
+        n=packParts(m,packed,order,PERCHES);
+        if (n) {
+            m->parts=PERCHES;
+            for (int k=0;k<PERCHES;++k)
+                m->bounds[k]=measure(verts+m->start[k],m->start[k+1]-m->start[k]);
+        }
+    }
+#endif
     if (!fixed && nv > 3 * 8000) {
         Bounds around = {{-places[area].width, 0, -places[area].depth}, {places[area].width, 0, places[area].depth}};
         sortParts(m, &around);
-        n = packParts(m, packed, order);
+        n = packParts(m, packed, order, ROOM_PARTS);
         m->parts = n ? ROOM_PARTS : 0;
     }
     if (!n)
@@ -240,6 +257,9 @@ void submitRoom(GLuint world, int area, const Frustum *f) {
 #if defined(__APPLE__)
     // A balcony behind the eye can still shade a floor in front of it.
     if (appleDisplay.quality>=2 && dfInteriorInfo(area)) f=NULL;
+#if defined(DF_REPLAY_AUDIT) && defined(DF_IOS_PORT)
+    if (area==KITE_SEA && dfAllIslands) f=NULL;
+#endif
 #endif
     BindBuffer(GL_ARRAY_BUFFER, current->vertices);
     VertexAttribPointer(0, 3, GL_FLOAT, 0, sizeof(Vertex), 0);

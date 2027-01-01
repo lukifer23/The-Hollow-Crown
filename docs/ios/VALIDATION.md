@@ -1902,3 +1902,30 @@ the working tree. The Metal library and asset catalog were present.
 The incremental build compiled 50 units with 64 shared enum/float and
 10 comma warnings, none in the iOS layer. The Duo was locked at the
 last check. No install or personal save access.
+
+## A wing over the mills
+
+January 1 UTC, High on Mac Metal. `islandChecks` uses a private copy
+of the departure state and compares the complete room to the same
+view with draw ranges. A turn from the gate and overhead turns at each
+of the five posts give 72 pairs at 640 × 480. Every BGRA byte agreed
+with two active shadow ranges on both separate and layered passes.
+These are camera tests. The [five recorded approaches](PERFORMANCE.md#a-wing-over-the-mills)
+come from actual gameplay in the 10,824-tick, 50-marker Kite Sea route.
+
+The four cap cycle kept two sizes of depth map (1024 and 1536 square)
+at High and Ultra only, the same two sky maps at every cap, a mean
+wrap delta of .000784 per channel and no reported Metal growth.
+Near and far feather contrast passed. [The matched crops](gallery/README.md#a-wing-over-the-mills)
+show Rime casting a moving silhouette on the compass and the towers
+shading their own walls. Recheck the far edge in motion on the Duo.
+
+Release executable `7e346ff01710374b` passed identity, strict signature,
+all four notices and all 33 resource checks. The incremental device
+build had 364 compile actions and 681 shared-source warnings (329
+comma, 352 enum/float). The iOS-specific warning check passed.
+No hardware installation or physical measurement in this comparison.
+
+The full Mac suite with Metal validation and interruption probes
+passed including the isolated save, touch, profile and rebuild tests.
+The mixer swept 13,776.91 s. This remains a processing check.

@@ -1486,3 +1486,36 @@ buttons became 11. Total target area went from 19.00% to 17.15%
 on both grips. The clearances from the stick were 45.5 and 124.3 pt.
 The 951 × 669 layout with the bottom inset went from 17.45% to 15.74%.
 Check readability and reach on both real displays.
+
+## A wing over the mills
+
+January 1 UTC. High on Mac Metal, comparing `f2edbec9` to island
+culling and two sunlight ranges. The [movie](gallery/README.md#a-wing-over-the-mills)
+uses the same approaches as the timing run. All 974 samples at 60 Hz
+had matching screens, ticks, pose, position, orbit and camera. Exclude
+120 letter and story frames for the table. The triangles column counts
+the scene submission, excluding the extra depth passes. GPU times
+include the new shadow work.
+
+| PLAY at 864 × 594 | Frames | Median triangles | Median GPU ms | P95 GPU ms |
+|---|---:|---:|---:|---:|
+| Mills | 177 | 32,427 → 24,695 | .702 → .808 | 1.374 → 1.266 |
+| Nest | 179 | 32,701 → 27,453 | .706 → .819 | 1.132 → 1.321 |
+| Orchard | 172 | 32,656 → 26,232 | .694 → .830 | 1.102 → 1.276 |
+| Hearth | 110 | 32,769 → 25,649 | .672 → .810 | 1.416 → 1.127 |
+| Gate | 216 | 32,125 → 23,871 | .756 → .846 | 1.394 → 1.331 |
+| All | 854 | 32,655 → 25,471 | .697 → .821 | 1.340 → 1.266 |
+
+The worst GPU sample moved from 1.860 to 2.039 ms. Both motion runs
+peaked at 111,168 KiB of reported Metal allocations. The two maps
+were already resident from the White Spine. These short Mac samples
+with readback cannot establish improved pacing or the physical cost.
+
+The separate 18 stills at 1152 × 792, 42 repeats each, allowed an
+intermediate comparison. Median GPU time was .279 ms before, .273 ms
+with culling alone, .318 ms with both changes. Median CPU was .113,
+.115 and .162 ms. All 18 images matched exactly with culling alone.
+The Mac [72-view test](VALIDATION.md#a-wing-over-the-mills) removed
+21.97% of submitted scene triangles overall, up to 8,254 in one view.
+Measure both displays, including the first ascent and a cold resume
+in flight, before choosing device defaults.
