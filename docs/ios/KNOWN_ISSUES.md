@@ -8,12 +8,16 @@
   shadows on capable devices and switches after a relevant command
   failure and [renderer rebuild](VALIDATION.md#metal-command-recovery).
   [Independent depth targets](VALIDATION.md#independent-depth-targets)
-  also failed on the Mac. The exact trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
+  also failed on the Mac. [Command 65](VALIDATION.md#changing-displays)
+  failed on the open simulator before any display changes. The exact
+  trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer
   snaps the camera down on the recorded road. Watch the traveler's
-  lower body at close range. Repeat in the other grip and at other
-  doorways on the phone.
+  lower body at close range. The waybell itself obscures most of
+  the traveler around tick 500 in the vault approach and the next
+  awning intrudes on the open view. Check both grips, the bell,
+  doorway views and overhead geometry on the phone.
 * The [bell road baseline](VALIDATION.md#bell-road-baseline) found
   stiff knees at speed, a sharp pose change at takeoff and a toe
   passing into the bridge. The [new stride](VALIDATION.md#weight-on-the-road)
@@ -38,14 +42,22 @@
   now passes on Mac. Check the ordinary game with the Ambient audio
   session, system silent setting, chosen route and in-game levels.
   The [title trace](PERFORMANCE.md#the-warden-build) includes stereo samples.
+  The [open simulator](PERFORMANCE.md#changing-displays) recorded one
+  long refill gap in the diagnostic run. Check at a real resize.
   No subjective listening result has been recorded.
 * Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
   displays. The nearest part of the floor warning can be below the
   field of view. Check the hit flash, clarity of the swing and notice
   placement with default, mirrored and edited controls. The
   [simulator captures](gallery/README.md#the-crypt-on-the-cover) show
-  the arc under the stick and Dodge. The measurement Stop button also
-  covers the enemy name. This extra button only appears in timed runs.
+  the arc under the stick and Dodge. Older measurement captures also
+  show Stop across the enemy name. It now takes the disabled Pause
+  position in play. Recheck Low Crypt and non-play panels.
+* [Display changes in the simulator](VALIDATION.md#changing-displays)
+  kept recorded guard and attack state. Verify cancellation at the
+  glass, repeated changes during transactions, physical presentation
+  and sustained memory use. Two simulator boots reported a migration
+  failure before accepting installs. This leaves upgrade testing open.
 * In a separate extra-short 310-point safe height stress layout, some lists and
   footers remain smaller than 44 points. The compact iPhone has 354 usable
   points in the standard landscape checks.

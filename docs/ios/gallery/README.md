@@ -998,3 +998,23 @@ Same `stride` ticks 3104–3259, front camera, kit and light in both
 runs. Mac Metal High at 1080 × 742. Crop 796 × 718 from each image,
 scaled equally. All 156 pairs play at one-third speed, 20 frames/s,
 silent. [Guard checks](../VALIDATION.md#shield-on-the-bridge).
+
+## Changing displays
+
+Captured in two [recorded journeys](../VALIDATION.md#changing-displays)
+on the dedicated iOS 27.3 simulator. These are full frames downscaled
+to 1,248 pixels wide. The screenshots were taken between trace reads,
+so use them for checking the layout and visibility at these moments.
+The two columns show different scenes. The measurement control marked
+Stop occupies Pause during gameplay.
+
+| Cover, 678 × 466 pt | Open, 951 × 669 pt |
+|---|---|
+| [![Walk the stones with the count at eight of nine](sim-stones-cover.jpg)](sim-stones-cover.jpg) | [![Kindle against the stone hound](sim-hound-open.jpg)](sim-hound-open.jpg) |
+| [![Shield up on the bridge](sim-guard-cover.jpg)](sim-guard-cover.jpg) | [![Passing the waybell and the market stall](sim-waybell-open.jpg)](sim-waybell-open.jpg) |
+
+In the top row, the counter and creature name are legible. The cluster
+of attacks on the right covers several stones in a puzzle. In the
+bottom row the guide crosses the traveler's boots on the bridge, and
+Gear sits near a resident's face at the market. Check these scenes
+again with lighter exploration controls, actual hands and both grips.

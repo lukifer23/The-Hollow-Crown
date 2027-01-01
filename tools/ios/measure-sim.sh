@@ -21,9 +21,16 @@ capture="$container/tmp/$key"
 result="$IOS_ROOT/build/profiles/$key"
 mkdir -p "$result"
 echo "Journey in $result"
+# Keep encoder status for a failing command. Opt in so the extra Metal
+# validation work stays out of ordinary timing samples.
+launch=(launch)
+if [[ ${DF_METAL_DIAGNOSTICS:-0} == 1 ]]; then
+    export SIMCTL_CHILD_DF_METAL_DIAGNOSTICS=1
+    launch+=("--stderr=$result/simulator.stderr")
+fi
 SIMCTL_CHILD_DF_MEASURE_TOKEN="$key" SIMCTL_CHILD_DF_PROFILE=1 SIMCTL_CHILD_DF_AUDIO_SILENT=1 \
     SIMCTL_CHILD_DF_METAL_LINK="${DF_METAL_LINK:-0}" \
-    xcrun simctl launch "$sim" "$bundle" --df-measure-journey
+    xcrun simctl "${launch[@]}" "$sim" "$bundle" --df-measure-journey
 # Allow the 59,386-tick Low Crypt journey to reach the Choir at real time
 # with headroom for slower simulator hosts. Stop as soon as a result exists.
 for ((i=0; i<1500; ++i)); do

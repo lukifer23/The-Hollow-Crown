@@ -29,8 +29,8 @@ if [[ ! -d ios/TheHollowCrown.xcodeproj ]]; then ./tools/ios/bootstrap.sh; fi
 "$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off headless build/ios-host/journey
 scratch=$(mktemp -d "$IOS_ROOT/build/ios-profile.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
-mkdir "$scratch/pilot"
 route=${MEASURE_ROUTE:-vault}
+if [[ $route != stride ]]; then mkdir "$scratch/pilot"; fi
 case "$route" in
     vault)
         build/adventure "$scratch/pilot" start route
@@ -39,10 +39,14 @@ case "$route" in
     companions)
         build/adventure "$scratch/pilot" homestead route
         ;;
+    stride)
+        "$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off build/ios-host/stride
+        build/ios-host/stride "$scratch/pilot"
+        ;;
     lowcrypt|wardens)
         build/adventure "$scratch/pilot" "$route" route
         ;;
-    *) echo "Use MEASURE_ROUTE=vault, companions, lowcrypt or wardens" >&2; exit 2 ;;
+    *) echo "Use MEASURE_ROUTE=vault, companions, lowcrypt, wardens or stride" >&2; exit 2 ;;
 esac
 build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
 mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"

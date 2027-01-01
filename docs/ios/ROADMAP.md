@@ -51,6 +51,9 @@ offline, without accounts, ads, payments or tracking.
    differences between taps and recorded commands. Audit interface
    coverage, input delivery and gestures on each actual display. Take
    opportunities for open-display and fold checks whenever available.
+   Keep the [simulator guard and keeper crossings](VALIDATION.md#changing-displays).
+   Extend these to held touch, an interrupted shot, choices and trade.
+   Repeat the changes on both physical displays.
 4. Compare indirect light and reflection options in a cottage, a glazed
    hall and an underground fight. Check whether selective Metal ray
    tracing earns its cost on capable devices. Retain the existing path

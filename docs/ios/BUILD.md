@@ -354,8 +354,24 @@ Kevin's escort, a visit to Talla and the eastern hunt. Allow seven minutes.
 The `--wardens` report checks the den, escort and encounter separately.
 The `wolves` column is a bit set of submitted models. Bits 0–4 identify
 Dumpling and her pups, bit 5 is Kevin on the road, and bits 6–17
-follow the order of the two ash wolves in each den. The touch suite exercises gestures separately. These journeys
-start from recorded commands and compare against a second C game.
+follow the order of the two ash wolves in each den.
+
+Use `MEASURE_ROUTE=stride` for the 3,264-tick wolf contract, five
+paces, guard, turn, jump and bridge crossing. The `--stride` report
+checks the finished job, paces, weapon, both stops and resumption.
+To check a change in size, switch displays while the traveler holds
+the shield on the road (ticks 2,689–2,862) or the bridge (3,111–3,232).
+Allow for simulator response time. Then run the stricter check.
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --guard-resize
+```
+
+This requires a size change with the shield fully up either side.
+Check the tick numbers it prints. The opt-in Stop control takes the
+disabled Pause position during play. Switch to the ordinary build for
+gesture tests. The journeys use recorded commands and compare each
+tick against a second C game.
 
 For a physical run, follow the [device precautions](#check-a-local-traveler-backup)
 and use the `device-signed` destination. Confirm the paired device,
@@ -377,7 +393,10 @@ python3 tools/ios/profile.py "$CAPTURE/frames.csv"
 
 Use `--companions` for the paired walk. With no flag, the report reads
 the recorded route automatically. Interruption, thermal stop and failed
-commands invalidate the run. Leave an active player alone. Otherwise
+commands invalidate the run. Set `DF_METAL_DIAGNOSTICS=1` for
+`measure-sim.sh` to request command encoder status and retain
+`simulator.stderr` beside the trace. Keep these diagnostics private
+and distinguish such runs from normal timing results. Leave an active player alone. Otherwise
 restore the normal signed build in place after verifying the same idle
 measurement session, then compare all banks and settings again.
 Keep the measurement process ID. A passing measurement now writes a

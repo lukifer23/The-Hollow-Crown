@@ -43,6 +43,12 @@ clothing, hair, companions and mounted controls. The next hand pass
 should follow Hollis shading their eyes and gesturing at the map desk. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
+The [display trials](VALIDATION.md#changing-displays) cover the open
+and cover simulators, including a guarded step and a sword attack.
+Run `MEASURE_ROUTE=stride`, then `journey_report.py` with
+`--guard-resize`. Recorded commands leave actual touch interruption
+and physical display changes open.
+
 ## Play today
 
 The Duo has the ordinary signed wolf Release from `c70f2bf4`, executable

@@ -818,6 +818,10 @@ On a change of layout, UIKit sends the visible control rectangles to
 `dfHostSetControlFrames`. The host converts them into the same coordinate
 system as the HUD, rounding outward. The initial frame and the host
 replays use the full armed layout with the equipment tray open.
+During a timed journey, the play layout assigns the disabled Pause
+frame to the accessible Stop button. Its hit area is at least 44 points.
+The button remains a sibling of the disabled touch overlay. The regular
+build excludes it.
 
 A second line below the objective remains clear of all buttons. The game
 uses it for locks, race times and danger indicators. During ordinary

@@ -50,6 +50,7 @@
     _controls = [[DFTouchView alloc] initWithFrame:self.view.bounds];
     [self.view addSubview:_controls];
     _errorLabel = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds, 24, 24)];
+    _errorLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _errorLabel.numberOfLines = 0;
     _errorLabel.textColor = [UIColor colorWithRed:1 green:0.85 blue:0.6 alpha:1];
     _errorLabel.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
@@ -71,19 +72,17 @@
 - (void)beginJourney {
     _controls.userInteractionEnabled = NO;
     _stop = [UIButton buttonWithType:UIButtonTypeSystem];
-    [_stop setTitle:@"Stop measurement" forState:UIControlStateNormal];
+    [_stop setTitle:@"Stop" forState:UIControlStateNormal];
+    _stop.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+    _stop.accessibilityLabel = @"Stop measurement";
+    _stop.accessibilityHint = @"Returns to the title screen.";
     [_stop setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
     _stop.backgroundColor = [UIColor colorWithWhite:0 alpha:.7];
     _stop.layer.cornerRadius = 10;
     [_stop addTarget:self action:@selector(returnToTitle) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_stop];
-    _stop.translatesAutoresizingMaskIntoConstraints = NO;
-    [NSLayoutConstraint activateConstraints:@[
-        [_stop.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [_stop.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
-        [_stop.heightAnchor constraintEqualToConstant:44],
-        [_stop.widthAnchor constraintEqualToConstant:190]
-    ]];
+    _controls.measurementStop = _stop;
+    [_controls setNeedsLayout];
     _savedIdlePolicy = UIApplication.sharedApplication.idleTimerDisabled;
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     dfHostBeginJourney();
@@ -133,6 +132,16 @@
     NSString *result = [NSString stringWithFormat:@"%@ %d/%d\n",status,
                          dfHostJourneyTicks(),dfHostJourneyTotal()];
     [_stop setTitle:@"Back to title" forState:UIControlStateNormal];
+    _stop.accessibilityLabel = @"Back to title";
+    _stop.accessibilityHint = nil;
+    _controls.measurementStop = nil;
+    _stop.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [_stop.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [_stop.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
+        [_stop.heightAnchor constraintEqualToConstant:44],
+        [_stop.widthAnchor constraintEqualToConstant:140]
+    ]];
     _errorLabel.hidden = NO;
     _errorLabel.text = result;
     _errorLabel.backgroundColor = [UIColor colorWithWhite:0 alpha:.65];

@@ -846,3 +846,58 @@ from 0.876 to 0.020 mm. All 15 runs completed 3,264 ticks, the earned
 hunt and 13 markers. All 42 weapon captures passed again with the
 shield foot change, including the counter. Recheck with a real thumb,
 an enemy and a slope.
+
+## Changing displays
+
+January 1 UTC on the iOS 27.3 Duo simulator. [Build a journey](BUILD.md#real-time-campaign-measurement)
+before each change of route. These tests ran with an isolated traveler,
+the game mixer running and output muted. The host now compares weapon,
+riding, movement, shield, brace, jump height and gait speed against the
+reference C game on each tick of every instrumented journey. The first
+five match exactly. Tolerances are 0.001 m vertically and 0.01 m/s.
+The CSV joins each frame to its last simulated command. All new journeys
+check this against cumulative ticks, including repeated or skipped draws.
+
+On bell road, finish the contract, take the 13 coins and 5 XP, then
+check the five paces, moving guard, turn, jump, pauses, guarded steps
+and final rest on the bridge at 100 health. Require all 3,264 ticks.
+`--guard-resize` also requires a change of view and drawable under
+a fully raised shield. It checks the page, sword, mount, travel,
+usable area and ratios of the drawable and world target around the change.
+
+* Release executable SHA-256 prefix `b4644dab798b9301` passed on
+  cover, open and a third run switching between them. The first two
+  correctly failed the stricter change requirement. The third passed
+  at 1,245 (standing still) and 2,823 (walking backward). The simulator
+  also offered Partially Open. It reported the open dimensions on this
+  run. No hinge sensor or angle is inferred.
+* `82e5b45a4a1e9767` passed including cover to open at 2,762.
+  The first attempt at moving Stop cleared the objective. On the vault
+  variant `7329ecab0f2f5838`, Stop still covered the stone count.
+  Five changes passed. The one at tick 3,439 crossed a sword swing.
+  The attack counter went from 22 to 21, the keeper held at 117 health
+  and the traveler held position at (2.00644, 0.86789).
+* The new layout uses the disabled Pause position in gameplay. On
+  `08a874a7b141ae2a` the counter was legible at 6/9 and 8/9. Checked
+  both combat headers and Cinder's hatching. The vault route again
+  crossed five times and passed all 5,340 ticks with 100 health and
+  all three puzzle steps. There were 411 keeper frames.
+* Bell road `834a154c05994bcf` failed at 72/3,264 on open without
+  a concurrent build, resize or other replay. Metal command 65
+  returned error 8. The last matching logged submission used four
+  passes, 71 draws, 485,264 upload bytes and two 1024 shadow maps.
+  Metal allocation counters report zero here. Encoder details
+  were off. Neither shadow pass can be identified as the cause.
+* The same binary with encoder diagnostics reached tick 3,264.
+  It crossed under guard at 2,749. A [refill gap](PERFORMANCE.md#changing-displays)
+  was recorded. The report now calls out long active refill gaps
+  independently of the end state. There was no audible test.
+* With diagnostics off again, the same app passed all ticks and
+  three changes, including the shield at 2,750, with zero queue
+  errors or long refill gaps. The earlier Low Crypt and Wardens
+  simulator traces still pass the updated reader. Those are reader
+  checks on existing recordings. The two longer routes await new runs.
+
+[Gallery](gallery/README.md#changing-displays) and [measurements](PERFORMANCE.md#changing-displays).
+Recorded commands verify state and resizing. The UI suite and
+physical runs remain responsible for cancellation and real gestures.

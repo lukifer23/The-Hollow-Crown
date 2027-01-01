@@ -61,6 +61,7 @@ int dfHostProfile(const char *path) {
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
+          ",journey_tick,weapon,riding,moving,brace,jump_y"
 #endif
           "\n",profile);
     return 1;
@@ -95,6 +96,8 @@ typedef struct {
     unsigned crypt;
     int gold,xp,captainHP,wind,attacks,phase;
     uint32_t jobs[JOB_SLOTS];
+    int weapon,riding,moving,shield,brace;
+    float jump,speed;
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
@@ -112,6 +115,15 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+    if (r->weapon!=g.p.weapon || r->riding!=g.p.riding || r->moving!=g.moving ||
+        r->shield!=g.shield || r->brace!=g.fight.brace ||
+        !(fabsf(r->jump-g.y)<=.001f && fabsf(r->speed-g.gait.speed)<=.01f)) {
+        snprintf(journeyError,sizeof journeyError,
+                 "Tick %d tool %d/%d mount %d/%d moving %d/%d guard %d/%d brace %d/%d jump %.3f/%.3f speed %.3f/%.3f",
+                 journeyTick,g.p.weapon,r->weapon,g.p.riding,r->riding,g.moving,r->moving,
+                 g.shield,r->shield,g.fight.brace,r->brace,g.y,r->jump,g.gait.speed,r->speed);
+        return false;
+    }
     for (int j=0;j<JOB_SLOTS;j++) if (r->jobs[j]!=g.p.jobs[j]) {
         snprintf(journeyError,sizeof journeyError,"Tick %d, board slot %d diverged",journeyTick,j);
         return false;
@@ -1006,9 +1018,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             pounce+=!wolf->fading && !!wolf->pounce;
             retreat+=!!wolf->fading;
         }
-        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d\n",dfWolfFrame.actors,dfWolfFrame.triangles,
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f\n",dfWolfFrame.actors,dfWolfFrame.triangles,
                 heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
-                heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat);
+                heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat,
+                journeyTick,g.p.weapon,g.p.riding,g.moving,g.fight.brace,g.y);
 #endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);

@@ -1121,3 +1121,29 @@ matched position, tick and camera. GPU median and p95 were 1.143 and
 2.350 ms before, 1.135 and 2.423 ms after, peak 79,487 triangles and
 114,608 KiB reported Metal allocations on each run. Short single passes.
 The largest improvement was the [ankle path](VALIDATION.md#shield-on-the-bridge).
+
+## Changing displays
+
+Duo simulator, iOS 27.3, High. [Tests and executable identifiers](VALIDATION.md#changing-displays).
+Cover was 678 × 466 points, safe 594 × 432 with 84 points on
+either side depending on orientation and 34 at the bottom. The
+drawable and scene were 2034 × 1398. Open was 951 × 669 points, safe
+951 × 635, drawable 2853 × 2007, scene 2443 × 1719 under the existing
+pixel limit. The simulator reports a 60 Hz maximum. It exposes neither
+presentation times nor useful Metal allocation totals here. These are
+short process samples from the simulator. Take separate physical timings.
+
+| Journey | Observed size changes | Elapsed | Peak RSS | Audio observations |
+|---|---:|---:|---:|---|
+| Bell road, cover only | 0 | 54.52 s | 271.5 MiB | One start, no errors or long gaps |
+| Bell road, open only | 0 | 54.69 s | 394.6 MiB | One start, no errors or long gaps |
+| Vault with new Stop | 5 | 89.14 s | 402.6 MiB | One start, longest active gap 21.607 ms |
+| Bell road, encoder diagnostics | 3 | 54.58 s | 396.5 MiB | One start, one 112.481 ms refill gap |
+| Bell road, diagnostics off, repeat | 3 | 54.88 s | 391.3 MiB | One start, longest active gap 21.679 ms |
+
+The diagnostic retry used separate shadow passes and private depth.
+Frame 684, tick 690, first reported the long gap. The cover first
+appeared at frame 704, tick 724. The order alone cannot identify the
+cause. The repeat also omitted live screenshot requests. Check actual
+listening during physical changes. The failed open run at tick 72 remains a
+failure. Long runs are required to measure retained memory.

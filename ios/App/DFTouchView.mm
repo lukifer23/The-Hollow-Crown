@@ -610,6 +610,14 @@ static NSString *preferenceKey(NSString *name) {
     [_buttons removeAllObjects];
     _ring.hidden = _thumb.hidden = YES;
     _plan={};
+#ifdef DF_MEASURE_JOURNEY
+    UIButton *stop = self.measurementStop;
+    if (stop) {
+        CGRect safe = self.safeAreaLayoutGuide.layoutFrame;
+        CGRect frame = CGRectMake(CGRectGetMaxX(safe)-60, safe.origin.y+8, 52, 44);
+        stop.frame = [self convertRect:frame toView:stop.superview];
+    }
+#endif
     if (_usingPad || !_layout.scale) return;
     switch (_layout.screen) {
         case DFPlay: {
@@ -627,8 +635,20 @@ static NSString *preferenceKey(NSString *name) {
                 DF_BIT_STAFF,DF_BIT_MAUL
             };
             static_assert(sizeof actions/sizeof actions[0]==DFJoystick,"Missing touch action");
-            for (int slot=0;slot<DFJoystick;++slot)
-                if (at[slot].size) [self add:slot bit:actions[slot] frame:at[slot]];
+            for (int slot=0;slot<DFJoystick;++slot) {
+                if (!at[slot].size) continue;
+#ifdef DF_MEASURE_JOURNEY
+                // Input is disabled during the run. Reuse the pause target
+                // so the stop button cannot cover the objective or puzzle.
+                if (slot==DFPauseButton && stop) {
+                    CGFloat d=MAX(44,at[slot].size);
+                    CGRect frame=CGRectMake(at[slot].x-d*.5,at[slot].y-d*.5,d,d);
+                    stop.frame=[self convertRect:frame toView:stop.superview];
+                    continue;
+                }
+#endif
+                [self add:slot bit:actions[slot] frame:at[slot]];
+            }
             [self setStickRadius:at[DFJoystick].size*.5];
             _rest=CGPointMake(at[DFJoystick].x,at[DFJoystick].y);
             _ring.hidden = _thumb.hidden = NO;

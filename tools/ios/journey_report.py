@@ -2,6 +2,7 @@
 """Verify the real-time story route and report frame costs by encounter."""
 import argparse
 import csv
+import math
 from pathlib import Path
 
 from profile import match_timings, percentile, play_intervals, read_frames
@@ -17,7 +18,7 @@ def device_report(path, expected, check):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -95,7 +96,73 @@ def wardens_groups(frames, expected, check):
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
 
 
-def report(directory, require_companions=False, require_crypt=False, require_wardens=False):
+def guard_resize(frames, check):
+    # Commands are replayed at 60 Hz. These are state and resource checks.
+    # They cannot tell whether UIKit cancelled an actual thumb on the glass.
+    passed = []
+    for a, b in zip(frames, frames[1:]):
+        if (a["points_w"], a["points_h"]) == (b["points_w"], b["points_h"]):
+            continue
+        if not (a["guard"] and b["guard"] and a["brace"] == b["brace"] == 5):
+            continue
+        tick = int(b["journey_tick"])
+        check(a["page"] == b["page"] == PLAY and a["area"] == b["area"] == WORLD and
+              a["weapon"] == b["weapon"] == 11 and not a["riding"] and not b["riding"],
+              f"lost sword or field view crossing tick {tick}")
+        step = math.hypot(b["world_x"]-a["world_x"], b["world_z"]-a["world_z"])
+        check(step <= .14 * b["ticks"] + .0001, f"position jump crossing tick {tick}")
+        for f in (a, b):
+            w, h = f["points_w"], f["points_h"]
+            check(w > f["safe_left"] + f["safe_right"] >= 0 and
+                  h > f["safe_top"] + f["safe_bottom"] >= 0, f"invalid insets near tick {tick}")
+            for x, y in (("drawable_w", "drawable_h"), ("width", "height")):
+                check(f[x] > 0 and f[y] > 0 and abs(f[x] * h - f[y] * w) <= w + h,
+                      f"invalid {x} aspect near tick {tick}")
+        check((a["drawable_w"], a["drawable_h"]) != (b["drawable_w"], b["drawable_h"]),
+              f"drawable unchanged at tick {tick}")
+        passed.append(f"{tick} ({a['points_w']:.0f} to {b['points_w']:.0f} pt wide)")
+    check(passed, "no display change under a fully raised shield")
+    print("PASS guarded viewport changes at " + ", ".join(passed))
+
+
+def stride_groups(frames, expected, check):
+    check(expected == 3264 and "journey_tick" in frames[0], "incomplete stride pilot")
+    road = [f for f in frames if f["journey_tick"] >= 2276]
+    check(road and all(f["page"] == PLAY and f["area"] == WORLD and f["weapon"] == 11
+                       and not f["riding"] and not f["attack"] for f in road), "sword walk")
+    end = road[-1]
+    check(end["coins"] == 13 and end["xp"] == 5 and end["health"] == 100 and end["hunt"] == -1,
+          "hunt result on the bridge")
+    check(not end["moving"] and not end["guard"] and not end["jump_y"] and
+          abs(end["world_x"]) < .1 and 26 < end["world_z"] < 26.5, "stop on the bridge")
+
+    def segment(a, b):
+        return [f for f in road if a <= f["journey_tick"] <= b]
+
+    travel = segment(2301, 2658)
+    guard = segment(2689, 2862)
+    turn = segment(2895, 2986)
+    jump = segment(2987, 3036)
+    bridge = segment(3116, 3232)
+    for a, b, low, high in ((2315, 2378, .2, .8), (2391, 2464, 1, 1.6),
+                            (2476, 2528, 2, 3), (2542, 2600, 4, 5), (2614, 2658, 7, 8)):
+        pace = segment(a, b)
+        check(pace and all(low < f["speed"] < high for f in pace), f"walking speed at {a}")
+    check(guard and all(f["guard"] for f in guard) and max(f["world_x"] for f in guard) > 1.5,
+          "moving guard")
+    check(turn and jump and max(f["jump_y"] for f in jump) > .7, "turn and takeoff")
+    check(bridge and all(f["guard"] and f["brace"] == 5 for f in bridge), "maintain the shield")
+    for a, b, x in ((3121, 3132, 0), (3171, 3182, .74), (3221, 3232, 0)):
+        hold = segment(a, b)
+        check(hold and all(not f["moving"] and abs(f["world_x"]-x) < .04 for f in hold),
+              f"stationary guard at {a}")
+    check(all(f["shadow_draws"] and f["shadow_triangles"] and f["rigs"] for f in travel + bridge),
+          "rendered bodies and shadows")
+    print(f"PASS {expected} ticks, five paces, moving guard, turn, jump, both guarded steps and recovery.")
+    return [("Road", travel), ("Guard", guard), ("Turn", turn), ("Jump", jump), ("Bridge", bridge)]
+
+
+def report(directory, required_route=None, require_resize=False):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -109,20 +176,38 @@ def report(directory, require_companions=False, require_crypt=False, require_war
     # Captures before the power recorder have no route file.
     route = device_report(device, expected, check) if device.exists() else None
     check(route or "undertow_hp" not in frames[0], "missing device recording")
-    check(not require_wardens or route == "wardens", "expected the wardens' board")
-    check(not require_crypt or route == "lowcrypt", "expected Low Crypt")
-    check(not require_companions or route in (None, "companions"), "expected homestead")
+    if require_resize:
+        required_route = "stride"
+    if required_route:
+        legacy = route is None and required_route == "companions"
+        check(legacy or route == required_route, f"expected {required_route}")
+    if "journey_tick" in frames[0]:
+        tick = 0
+        for f in frames:
+            tick += int(f["ticks"])
+            check(tick == f["journey_tick"], f"command count at frame {int(f['frame'])}")
     check(frames and sum(f["ticks"] for f in frames) == expected, "tick count")
     check(all(f["frame"] == i for i, f in enumerate(frames)), "missing frame")
     check(frames[-1]["audio_samples"] > 0 and not any(f["audio_errors"] for f in frames),
           "audio queue")
+    end = frames[-1]
+    if end.get("audio_long_gaps"):
+        first = next(f for f in frames if f["audio_long_gaps"])
+        print(f"Audio warning. {end['audio_long_gaps']:.0f} active refill gaps over the queue budget, "
+              f"first seen at frame {first['frame']:.0f}, maximum {end['audio_gap_us']/1000:.3f} ms.")
     check(match_timings(frames), "frame IDs")
+    if route == "stride":
+        groups = stride_groups(frames, expected, check)
+        if require_resize:
+            guard_resize(frames, check)
+        report_groups(groups, frames)
+        return
     if route == "lowcrypt":
         groups = crypt_groups(frames, check)
     elif route == "wardens":
         groups = wardens_groups(frames, expected, check)
     else:
-        groups = vault_groups(frames, expected, check, require_companions or route == "companions")
+        groups = vault_groups(frames, expected, check, "companions" in (route, required_route))
     check(all(f["local_lights"] and f["shadow_draws"] and f["shadow_triangles"] for f in groups[0][1]),
           "interior shadows or lights")
     report_groups(groups, frames)
@@ -181,8 +266,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     route = parser.add_mutually_exclusive_group()
-    route.add_argument("--crypt", action="store_true", help="require the Low Crypt route")
-    route.add_argument("--companions", action="store_true", help="require the extended homestead route")
-    route.add_argument("--wardens", action="store_true", help="require Owlhold, Kevin and the ash wolves")
+    for flag, name, scope in (
+            ("vault", "vault", "Cradle Hall"),
+            ("crypt", "lowcrypt", "the Low Crypt route"),
+            ("companions", "companions", "the extended homestead route"),
+            ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
+            ("stride", "stride", "walking and guard to the bridge")):
+        route.add_argument("--" + flag, action="store_const", const=name, dest="route",
+                           help="require " + scope)
+    route.add_argument("--guard-resize", action="store_true",
+                       help="require a bell road display change under a raised shield")
     args = parser.parse_args()
-    report(args.directory, args.companions, args.crypt, args.wardens)
+    report(args.directory, args.route, args.guard_resize)
