@@ -1,4 +1,4 @@
-# The Hollow Crown — Native iOS Edition
+# The Hollow Crown · The Second Dawn
 
 This directory is the working plan and record for the `ios/duo` branch, a
 native Apple-platform edition of The Hollow Crown (Avarra) alongside the
@@ -13,7 +13,8 @@ format remain shared. The current campaign is **2.0 Definitive Edition**. See
 
 * [Simulator gallery](gallery/README.md) — captured gameplay and touch screens.
 * [HANDOFF.md](HANDOFF.md) — current state, what works, next task.
-* [ROADMAP.md](ROADMAP.md) — authoritative milestone order.
+* [ROADMAP.md](ROADMAP.md) — The Second Dawn and the current priorities.
+* [Obligation register](OBLIGATIONS.md) — open work, dependencies and exit checks.
 * [ARCHITECTURE.md](ARCHITECTURE.md) — target structure and platform boundaries.
 * [BUILD.md](BUILD.md) — reproducible setup and build commands.
 * [CONTROLS.md](CONTROLS.md) — touch play, controls and gestures.

@@ -5,6 +5,15 @@ Edition** at `844b890a`, with the new optional rival record in save format 29.
 The [integration record](UPSTREAM.md) also covers the source notices
 and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 
+## The Second Dawn
+
+Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
+The previous plan is [preserved here](ROADMAP-2.0.md). The first
+comparisons start from `aabd20e0`. Keep even the failed motion recordings
+separate from the accepted checks. The first problems to investigate
+are an interrupted anchor, jumps around the Low Crypt pillars and the
+310-point stress layout. See [open issues](KNOWN_ISSUES.md).
+
 ## Play today
 
 The ordinary signed build installed on January 1 UTC at 01:32 includes

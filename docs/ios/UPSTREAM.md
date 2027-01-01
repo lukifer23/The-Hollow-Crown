@@ -71,3 +71,14 @@ simulation, input semantics, generators, renderer and tests; merge deliberately;
 rebuild; run canonical journeys, save fixtures and the iOS platform suites; record
 the new baseline here. Do not merge actively changing upstream during an
 unstable port phase.
+
+## Second Dawn baseline on January 1 UTC
+
+At 01:50 UTC the local and remote iOS revisions both pointed to
+`aabd20e0d7a92523f4ed1e1e42c90239fd99f476`. Both the Definitive
+Edition and `origin/main` through `08e996b9` were already ancestors.
+The live code still uses format 29 and 8,192-byte banks. The separate
+main worktree remains untouched. Preserve the two case-distinct
+Bellkeeper pictures in the source history. Their names alias on
+case-insensitive volumes, so leave local differences in those files
+out of iOS commits.
