@@ -72,6 +72,25 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## The Spout
+
+`DFMotion` advances the one-footed pump once per pose tick.
+`DFSpout` stores the last landing, compresses the spring over a fixed
+shoe and finishes each hop at the live encounter position with a short
+lead. It discards history on slot, area, pose or position cuts. The
+handle rotates around its pin. The shoe, contact shadow and culling
+test travel together to the nest on the existing return clock.
+`combat.c` retains the simulated center for selection and the original
+warning, pressure radius and shot plan. A visual arc cannot inflict damage.
+
+`DFPail` rotates the oak staves around the pins and intersects the
+inner walls and bottom with a horizontal plane. Overflow tracks the
+lowest point on the lip. The reservoir dries at the bottom edge, then
+the bucket swings upright. The 500-tick cycle is local to presentation.
+`DFWorldTap` turns the touch ray into pail space. Only an available
+rest interaction can use it. The camera uses shoulder assist in play
+and a separate reply shot that respects Steady Camera.
+
 ## Space after a fight
 
 `dfHostPlayState` checks the settled story bit, machine health and

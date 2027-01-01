@@ -152,6 +152,22 @@ Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
 
+### The Spout
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --spout` for the
+continuous pump, drain, return and tipping pail at 30, 60 and 120 Hz.
+For a fixed following angle on an earned route use
+`REVIEW_SCENE_ONLY=1 REVIEW_HOLLOW=front tools/ios/motion.sh dotsbook downTheDrain 232 654 60`.
+The host also accepts rear, side and left. Omit both variables and use
+`tools/ios/motion.sh dotsbook downTheDrain 400 720 60` for the
+ordinary play camera.
+
+`MTL_DEBUG_LAYER=1 tools/ios/pressure.sh` saves 528 consecutive frames
+at 960 × 660 from the entrance through the first three releases.
+The script uses the same ffmpeg and ffprobe as the motion checks.
+`tools/ios/check.sh --scene` includes both normal and Frost timing and the
+tappable pail. [What to look for](gallery/README.md#the-spout).
+
 ### Four hidden finds
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --finds`. Dot's full
@@ -193,6 +209,7 @@ tools/ios/ui-test.sh \
   -only-testing:DuoTouchTests/DuoTouchTests/testCorrieDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testLostLunch \
   -only-testing:DuoTouchTests/DuoTouchTests/testWishes \
+  -only-testing:DuoTouchTests/DuoTouchTests/testPumpBucket \
   -only-testing:DuoTouchTests/DuoTouchTests/testFrozenPicnic \
   -only-testing:DuoTouchTests/DuoTouchTests/testHarpSeat \
   -only-testing:DuoTouchTests/DuoTouchTests/testRiverChest \

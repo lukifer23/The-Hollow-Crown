@@ -28,6 +28,7 @@ static int exportVisit(const char *folder,int target) {
 int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool rowan=!strcmp(argv[1],"rowan"),harrow=!strcmp(argv[1],"harrow");
+    bool pump=!strcmp(argv[1],"pump");
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
@@ -36,6 +37,7 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"corrie") ? HOLLOW_DOOR :
              !strcmp(argv[1],"lunch") ? HOLLOW_FIND+OLD_HARROW :
              !strcmp(argv[1],"wishes") ? HOLLOW_FIND+THE_SPOUT :
+             !strcmp(argv[1],"bucket") ? HOLLOW_REST+THE_SPOUT :
              !strcmp(argv[1],"basket") ? HOLLOW_FIND+THE_DRAUGHT :
              !strcmp(argv[1],"stool") ? HOLLOW_FIND+TANGLE_HARP :
              !strcmp(argv[1],"coffer") ? CHEST :
@@ -49,7 +51,7 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
-    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && !harrow && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && !harrow && !pump && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
@@ -64,8 +66,9 @@ int main(int argc,char **argv) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
         }
-        if (harrow && game.page==PLAY && game.p.area==CROOKED_FIELD && game.p.z<-11 &&
-            game.target<0 && game.enemy[HOLLOW_FOES+OLD_HARROW].hp>0 && !game.y) {
+        if ((harrow || pump) && game.page==PLAY && game.p.area==(harrow ? CROOKED_FIELD : DRIPPING_POOL) &&
+            game.p.z<-11 && game.target<0 && !game.y &&
+            game.enemy[HOLLOW_FOES+(harrow ? OLD_HARROW : THE_SPOUT)].hp>0) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
         }

@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1842,3 +1842,28 @@ back. The stick still overlaps the near rim and a mushroom. The
 traveler still stands in front of the stool from here.
 [Footprints](../PERFORMANCE.md#space-after-a-fight) and
 [the red door timing case](../VALIDATION.md#space-after-a-fight).
+
+## The Spout
+
+These Mac Metal pairs show `d838e5b7` on the left, the new pump on
+the right. Both sides use the same earned traveler and High at 960 × 660.
+The films play consecutive 60 Hz frames at half speed.
+
+* [Single-footed pursuit and Dot's bucket](bellwater-pump.mp4) uses a
+  fixed following bearing through 63,046–63,126, 63,199–63,256,
+  63,334–63,417 and 63,677–63,809. Look for the sleeve compressing
+  above a planted foot and the water staying level as the pail tips.
+* [Fight, approach and reply](pump-and-bucket.mp4) uses the play camera
+  at 63,186–63,250, 63,295–63,409 and 63,822–63,938. The last interval
+  compares the intentional change to framing. The Spout can still be
+  near the edge as the traveler leads it across the drain.
+* [Three releases](spout-pressure.mp4) follows another approach from
+  Dot's earned entrance. Same straight walk on both builds. Compare
+  touch steps 194–239, 312–362 and 451–509. The red volley still uses
+  the shared projectile. Check the water jets near the floor warning
+  on a small screen.
+* [Tap the pump](pump-cover.jpg) shows the cover simulator in Crank97.
+  The right view has the empty pail turning back to collect more water.
+
+See [checks](../VALIDATION.md#the-spout), [Mac timing variation](../PERFORMANCE.md#the-spout)
+and [capture commands](../BUILD.md#the-spout).

@@ -35,7 +35,10 @@ keeps the full earlier handoff, including installation chronology.
   Release `4175523013df057e` stays local. [Settled hollows](VALIDATION.md#space-after-a-fight)
   put secondary attacks in Gear. The door frame stays tappable while
   the leaf turns away. Signed Release `33b123579d08a872` is local only.
-  Check the stick over the pool, the Spout's foot and bucket, the sleeping plow,
+  [The Spout](VALIDATION.md#the-spout) springs from a planted foot,
+  sprays on contact and tips a working bucket. Signed Release
+  `c54b0fc2ecea8bb6` is local only. Check the beam across the camera
+  on arrival, the stick over the pool, the sleeping plow,
   Tangle Harp and the Briar approaches.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.

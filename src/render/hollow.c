@@ -5,6 +5,7 @@
 #include "DFOutcrops.h"
 #include "DFHollows.h"
 #include "DFHarrow.h"
+#include "DFSpout.h"
 #include "DFJoinery.h"
 #endif
 
@@ -80,6 +81,9 @@ static void harrow(const Enemy *e, V pos, float yaw, float asleep, float t) {
 #endif
 }
 static void spout(const Enemy *e, V pos, float yaw, float asleep, float t) {
+#ifdef DF_IOS_PORT
+    dfSpoutDraw(NULL,e,pos,yaw,asleep,t);
+#else
     float w = windUp(e);
     bool dry = e->stun || asleep > .5f, cold = e->chill;
     float hop = dry || cold ? 0 : .26f * fabsf(sinf(e->walk)), lean = e->stun ? .1f * sinf(t * 5) : 0;
@@ -120,6 +124,7 @@ static void spout(const Enemy *e, V pos, float yaw, float asleep, float t) {
             part(&q, (V){0, 1.04f - .95f * u * u, .74f + .05f * i * w}, (V){0, 1.12f - .95f * u * u, .74f + .05f * i * w}, .045f, .012f, 4, WATERLIT);
     }
     aglow(first);
+#endif
 }
 static void scarf(const Stand *q, float a, float y, float r, float t, int i, Color c) {
     V last = {r * sinf(a), y, r * cosf(a)};
@@ -624,6 +629,13 @@ void hollowScene(const Game *g) {
 #ifdef DF_IOS_PORT
         if (k==OLD_HARROW)
             dfHarrowDraw(g,&still,(V){home->x,0,home->z},PI,1,t);
+        else if (k==THE_SPOUT) {
+            V at=dfSpoutShoe(g);
+            dfSpoutDraw(g,&still,at,PI,1,t);
+#ifdef DF_REPLAY_AUDIT
+            dfSpoutTrace.shadow=(Point){at.x,at.z};
+#endif
+        }
         else
 #endif
             nuisance(k, &still, (V){home->x, 0, home->z}, PI, 1, t);
@@ -656,6 +668,7 @@ void hollowScene(const Game *g) {
                 taper(hollowProps[k][i].x + (1.5f - .16f * fmodf(t + n * .4f, 2)) * sinf(a), .02f, hollowProps[k][i].z + (1.5f - .16f * fmodf(t + n * .4f, 2)) * cosf(a), .09f, .05f, .02f, 5, WATERLIT);
         }
         aglow(first);
+#ifndef DF_IOS_PORT
         if (done) { // Its own bucket
             float x = home->x, z = home->z - 1.5f, fill = fmodf(t * .12f, 1);
             taper(x, 0, z, .3f, .42f, .56f, 11, OAK);
@@ -669,6 +682,7 @@ void hollowScene(const Game *g) {
             }
             aglow(first);
         }
+#endif
     } else if (k == THE_DRAUGHT) {
         for (int i = 0; i < LAIR_PROPS; i++)
             if (inView(hollowProps[k][i].x, hollowProps[k][i].z, 2))

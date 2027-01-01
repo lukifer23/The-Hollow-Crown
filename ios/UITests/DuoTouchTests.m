@@ -26,6 +26,7 @@
                  self.invocation.selector==@selector(testRiverChest) ||
                  self.invocation.selector==@selector(testCorrieDoor) ||
                  self.invocation.selector==@selector(testLostLunch) ||
+                 self.invocation.selector==@selector(testPumpBucket) ||
                  self.invocation.selector==@selector(testWishes) ||
                  self.invocation.selector==@selector(testFrozenPicnic) ||
                  self.invocation.selector==@selector(testHarpSeat) ||
@@ -663,6 +664,17 @@
 }
 - (void)testLostLunch {
     [self visitFind:@"Look under the hedge" picture:@"Lost lunch"];
+}
+- (void)testPumpBucket {
+    NSString *name=@"The Spout and its bucket";
+    [self openSite:name destination:@"OK" picture:@"Pump bucket"];
+    [self tap:@"OK"];
+    [self button:name];
+    [self capture:@"Pump home"];
+    [self tap:name];
+    [self button:@"OK"];
+    [self tap:@"OK"];
+    [self button:name];
 }
 - (void)testWishes {
     [self visitFind:@"Look in the pool" picture:@"Pool wishes"];

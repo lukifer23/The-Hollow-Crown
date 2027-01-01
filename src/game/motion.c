@@ -555,6 +555,15 @@ void updateCamera(Game *g, bool snap) {
     float berth = 0;
     if (!g->opt.steady && g->opt.assist && !p->riding && !g->fight.conflict) {
         float close = 0;
+#if defined(DF_IOS_PORT)
+        if (p->area==DRIPPING_POOL && settledIt(p,THE_SPOUT) &&
+            !g->enemy[HOLLOW_FOES+THE_SPOUT].fading && !drawing(g)) {
+            const Site *bucket=sites+HOLLOW_REST+THE_SPOUT;
+            float near=overRim(p,s,c,bucket->x,bucket->z);
+            orbit=.795f*near;
+            lift=1.27f*near;
+        } else
+#endif
         if (p->area == TIDE_ROOM && !(p->calls & TIDE_DONE)) {
             float near = overRim(p, s, c, 0, 3.75f);
             orbit = .79f * near;

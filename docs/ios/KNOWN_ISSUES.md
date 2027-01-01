@@ -16,6 +16,14 @@
   Look for breakup along a fading stack, the first rush with assist
   off, and routes near the returning machine after Dot's song.
 
+* The [Spout](gallery/README.md#the-spout) can leave the screen on the
+  way to a drain. Check the red volley, blocked water near a shield,
+  sleep after the song, jump from the farthest corner and the bucket
+  in first person. The entrance lintel hides the reload view in the
+  Dripping Pool. Review all four return arches. The Mac
+  [slow frames](PERFORMANCE.md#the-spout) also appeared on the old build.
+  Repeat on the phone before judging sustained cost.
+
 * The [gesture index](pilot-actions.tsv) has 155 open cases after the
   [shutter repair](VALIDATION.md#three-peaceful-catches). Check direct
   recap exits, keepsake turns and leaving the pot exchange. Review

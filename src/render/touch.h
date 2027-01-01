@@ -106,7 +106,7 @@ typedef struct {
     const Game *actorOwner;
     DFPoseTrace pose;
     DFWalkTrace walk;
-    int walkView, guestView, houndView, signalView, signalFoe;
+    int walkView, guestView, houndView, signalView, signalFoe, hollowView;
     bool sceneOnly;
     DFGuestTrace guest;
     DFGripTrace grip;

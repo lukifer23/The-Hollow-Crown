@@ -13,6 +13,7 @@
 #include "DFUndertow.h"
 #include "DFPatrol.h"
 #include "DFHarrow.h"
+#include "DFSpout.h"
 #include "DFHollows.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
@@ -3071,6 +3072,17 @@ static bool beginMotion(FILE *index) {
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
     if (motion.sceneOnly) puts("Scene only during play, flight and airborne letters. HUD logic and interaction regions remain active.");
+    const char *hollow=getenv("REVIEW_HOLLOW");
+    if (hollow) {
+        if (!motion.sceneOnly || motion.eyes || getenv("REVIEW_SIGNAL") || getenv("REVIEW_WALK") ||
+            getenv("REVIEW_GUEST_VIEW") || getenv("REVIEW_HOUNDS") || getenv("REVIEW_RIME") ||
+            getenv("REVIEW_ROWAN") || getenv("REVIEW_SAILBACK")) return false;
+        const char *names[]={"front","rear","side","left"};
+        for (int i=0;i<COUNT(names);i++)
+            if (!strcmp(hollow,names[i])) appleDisplay.hollowView=DFSignalFront+i;
+        if (!appleDisplay.hollowView) return false;
+        printf("Hollow review, fixed %s bearing, host only\n",hollow);
+    }
     const char *signal=getenv("REVIEW_SIGNAL");
     if (signal) {
         if (getenv("REVIEW_HOUNDS") || getenv("REVIEW_GUEST_VIEW") || getenv("REVIEW_WALK") ||
@@ -3281,7 +3293,15 @@ static bool beginMotion(FILE *index) {
             "plow_faces,plow_heading,plow_rest,rim_a,rim_b,axle_x,axle_y,axle_z,"
             "hub_a_x,hub_a_y,hub_a_z,hub_b_x,hub_b_y,hub_b_z,pin_a_x,pin_a_y,pin_a_z,pin_b_x,pin_b_y,pin_b_z,"
             "tine_x,tine_y,tine_z,brim_x,brim_y,brim_z,hay_west,hay_east,hay_north,"
-            "find_dialog,find_paid,find_open,find_honey,find_glass,find_cordial,find_faces,find_edge_x,find_edge_y,find_edge_z\n");
+            "find_dialog,find_paid,find_open,find_honey,find_glass,find_cordial,find_faces,find_edge_x,find_edge_y,find_edge_z,"
+            "pump_hp,pump_return,pump_state,pump_attacks,pump_pulse,pump_move,pump_wind,pump_length,pump_wait,pump_wave,"
+            "pump_stun,pump_steady,pump_chill,pump_flash,pump_walk,pump_speed,pump_x,pump_z,pump_yaw,pump_aim,"
+            "pump_faces,pump_pail,pump_heading,pump_stroke,pump_tilt,pump_dry,pump_sleep,"
+            "pump_flow,pump_tip,pump_water,pump_spill,pump_bottom,pump_shadow_x,pump_shadow_z,"
+            "pump_shoe_x,pump_shoe_y,pump_shoe_z,pump_sleeve_x,pump_sleeve_y,pump_sleeve_z,"
+            "pump_cap_x,pump_cap_y,pump_cap_z,pump_pivot_x,pump_pivot_y,pump_pivot_z,"
+            "pump_grip_x,pump_grip_y,pump_grip_z,pump_mouth_x,pump_mouth_y,pump_mouth_z,"
+            "pump_lip_x,pump_lip_y,pump_lip_z\n");
     return true;
 }
 
@@ -3541,6 +3561,7 @@ static bool captureMotion(Game *g, int tick) {
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
         dfHarrowTrace=(DFHarrowTrace){0};
+        dfSpoutTrace=(DFSpoutTrace){0};
         memset(dfHayCoverage,0,sizeof dfHayCoverage);
         memset(dfFlareTrace,0,sizeof dfFlareTrace);
         dfWardenTrace=(DFWardenTrace){0};
@@ -3684,6 +3705,23 @@ static bool captureMotion(Game *g, int tick) {
                 dfFindOpening(&view),view.p.honey,view.p.glass,view.p.cordial);
         fprintf(motion.measure,",%d",dfFindTrace.faces);
         saveJoint(motion.measure,dfFindTrace.edge);
+        const Enemy *pump=view.enemy+HOLLOW_FOES+THE_SPOUT;
+        fprintf(motion.measure,",%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f",
+                pump->hp,pump->fading,pump->state,pump->attacks,pump->pulse,pump->move,
+                pump->wind,pump->windLength,pump->wait,pump->wave,pump->stun,pump->steady,
+                pump->chill,pump->flash,pump->walk,pump->speed,pump->x,pump->z,pump->yaw,pump->aim);
+        const DFSpoutTrace *piston=&dfSpoutTrace;
+        fprintf(motion.measure,",%d,%d,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f",
+                piston->faces,piston->bucket,piston->yaw,piston->stroke,piston->tilt,piston->dry,
+                piston->sleep,piston->flow,piston->tip,piston->water,piston->spill,piston->bottom,
+                piston->shadow.x,piston->shadow.z);
+        saveJoint(motion.measure,piston->shoe);
+        saveJoint(motion.measure,piston->sleeve);
+        saveJoint(motion.measure,piston->cap);
+        saveJoint(motion.measure,piston->pivot);
+        saveJoint(motion.measure,piston->grip);
+        saveJoint(motion.measure,piston->nozzle);
+        saveJoint(motion.measure,piston->lip);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

@@ -837,6 +837,18 @@ void scene(Game *g) {
             pitch=slope[k];
         }
     }
+    if (a==DRIPPING_POOL && g->page==TALK && g->dialog==HOLLOW_REST+THE_SPOUT &&
+        !g->enemy[HOLLOW_FOES+THE_SPOUT].fading) {
+        // The pail tips to the east. Leave space for the stream
+        // above the text, and keep the head in the same shot.
+        portrait=true;
+        if (!g->opt.steady) {
+            const Encounter *pump=encounters+HOLLOW_FOES+THE_SPOUT;
+            eye=(V){pump->x+3.48f,2.23f,pump->z-5.63f};
+            yaw=atan2f(pump->x+.19f-eye.x,pump->z-.82f-eye.z);
+            pitch=.338f;
+        }
+    }
     if (a==FIELD && g->page==TALK && g->dialog==CHEST) {
         // Frame the lock and the paper above the reply. Leave the play
         // camera alone. In steady mode only clear the traveler.
@@ -1031,6 +1043,21 @@ void scene(Game *g) {
             pitch=.088f;
             eye=(V){e->x-radius*sinf(yaw),surface(a,e->x,e->z)+1.31f,e->z-radius*cosf(yaw)};
         }
+    }
+    // Follow the recorded position, independent of changes to a
+    // model's gait or the route it takes home after being settled.
+    if (appleDisplay.hollowView && hollowOf(a)>=0 && (g->page==PLAY || g->page==TALK)) {
+        int lens=appleDisplay.hollowView,id=HOLLOW_FOES+hollowOf(a);
+        const Enemy *e=g->enemy+id;
+        const Encounter *home=encounters+id;
+        float t=e->hp>0 ? 0 : 1-e->fading/(float)STILL_TICKS;
+        float u=t*t*(3-2*t),radius=4.36f;
+        float x=e->x+(home->x-e->x)*u,z=e->z+(home->z-e->z)*u;
+        yaw=lens==DFSignalFront ? .48f : lens==DFSignalRear ? PI-.32f :
+            lens==DFSignalSide ? PI*.5f : -PI*.5f;
+        pitch=.134f;
+        eye=(V){x-radius*sinf(yaw),surface(a,x,z)+1.79f,z-radius*cosf(yaw)};
+        portrait=true;
     }
     // Review the patrol flares without steering the simulation or
     // spinning the lens with a turning creature.

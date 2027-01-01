@@ -1,5 +1,42 @@
 # Measuring the iOS renderer
 
+## The Spout
+
+Mac Metal host, High at 960 × 660, 60 Hz sampling. Compare
+[the ordinary view](gallery/README.md#the-spout) on Dot's earned route.
+All eight runs reproduced the 37 state, rig and camera fields on the
+same 742 ticks (62,826–63,567). Each side reproduced its own 1,120
+frame checksums across the full recording. The reply camera differs
+later. Normal-view median triangles rose from 22,930 to 24,774.
+The single first warning view in the independent touch fight went
+from 21,303 to 23,548, still ten calls.
+
+| Run in order | Pump | GPU median ms | P95 | Peak |
+|---|---|---:|---:|---:|
+| Feet97 | Original | 1.195 | 1.556 | 4.708 |
+| Drips97 | Revised | 1.201 | 2.677 | 5.283 |
+| Drips97B | Revised | 1.250 | 3.286 | 5.505 |
+| Original97 | Original | 1.184 | 3.890 | 4.821 |
+| Live97C | Revised | 1.214 | 4.053 | 4.751 |
+| Old97D | Original | 1.220 | 4.063 | 4.718 |
+| Live97E | Revised | 1.243 | 4.062 | 4.765 |
+| Old97F | Original | 1.201 | 3.953 | 6.244 |
+
+The first large tail appeared near the drain and trip home. On repeat,
+slow frames also appeared on approach. A clean `d838e5b7` archive
+reproduced every old image and the longer tail. The final four runs
+alternated builds. Replay reported 117,648 KiB peak Metal in each.
+The variation across runs makes a small GPU change hard to isolate.
+The cause is open. Repeat with real display timing before judging
+mobile cost. In particular, watch a triple volley and a busy
+foreground during recovery.
+
+A separate following camera at the same resolution, Gasket97 against
+Copper97 on 885 matching ticks starting at 62,994, took median triangles
+from 4,824 to 7,396. GPU median changed from 0.980 to 1.021 ms and
+P95 from 1.286 to 3.781 ms. This pair predates and follows the same
+host timing shift. [Checks](VALIDATION.md#the-spout).
+
 ## Space after a fight
 
 At the lunch with the Sunsteel sword and no Mend, count each point of

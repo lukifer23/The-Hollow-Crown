@@ -79,11 +79,11 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens pedal coffer harrow corrie lunch wishes basket stool shutters stage seat; do
+    for scene in keeper vault opponents board wardens pedal coffer harrow pump bucket corrie lunch wishes basket stool shutters stage seat; do
         from="$testdir/bell"
         if [[ $scene == vault ]]; then
             build/adventure "$from" finish route
-        elif [[ $scene == harrow || $scene == corrie || $scene == lunch ||
+        elif [[ $scene == harrow || $scene == pump || $scene == bucket || $scene == corrie || $scene == lunch ||
                 $scene == wishes || $scene == basket || $scene == stool ]]; then
             from="$testdir/dotsbook"
             if [[ ! -d $from ]]; then
@@ -114,7 +114,10 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             fi
         fi
         build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
-        if [[ $scene == corrie ]]; then
+        if [[ $scene == pump ]]; then
+            cp -R "$testdir/pump" "$testdir/coldpump"
+            build/ios-host/check "$testdir/coldpump" build/ios-host/gallery --scene coldpump
+        elif [[ $scene == corrie ]]; then
             cp -R "$testdir/corrie" "$testdir/lategate"
             build/ios-host/check "$testdir/lategate" build/ios-host/gallery --scene lategate
         fi

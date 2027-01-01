@@ -6,6 +6,56 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The Spout
+
+Compare the [three films and cover views](gallery/README.md#the-spout),
+[mechanism](ARCHITECTURE.md#the-spout), [timing](PERFORMANCE.md#the-spout)
+and [commands](BUILD.md#the-spout) to `d838e5b7`.
+
+* A traveler earned at the Dripping Pool walked straight ahead on
+  the host. At step 172 the pump stopped 0.239 m off the floor and
+  stayed there through all six attacks. A separate tracking shot
+  showed the shadow staying behind while the defeated pump slid home.
+  The bucket reset without tipping.
+* The first moving revision still snapped the grip by 0.741 m
+  on tick 63,343. Carrying the tilt, spring, heading and lever
+  into the returning pose removed that step. A small sliver remained
+  in the overturned pail. Clipping the water at the low bottom edge
+  removed it. The first flow check also caught a spill one tick before
+  the rim reached the water. The stream now waits for contact.
+* Pitch97 followed nine hops, the drain at 63,226, four cuts and
+  two return bounds ending at 63,391. Over 473, 946 and 1,892 Mac
+  frames at 30, 60 and 120 Hz the approach showed zero measured slip
+  while planted. Peak grip radius error was 0.000001 m. All shared
+  state and raw pixel comparisons passed. Of the 85 adjacent repeats
+  at 120 Hz, 84 were during replies and one on the return to play at
+  tick 63,630. The attack fan was added after this recording. The
+  uninterrupted journey drains the Spout before it can attack.
+* Fan97 and the independent attack film exercise all three releases.
+  The normal fight had six releases, six shots, 726 stationary samples
+  with a grounded foot after settling, and 22 health left. The pressure
+  fan reached the ends and middle of the arc on contact. In a separate
+  465-step run the Guard slide into Frost took effect for 239 samples.
+  The first two releases moved from offsets 224 and 343 to 292 and 463.
+  The traveler had 87 health left. This test stops before the last
+  three shots arrive.
+* Another earned arrival tested the resting machine through 28 views,
+  cancellation, 500 projected hits through the pivot, and a full
+  cycle with the reply open. Crank97 passed both simulator cases
+  for the machine and wishing pool. This covered holding, direct
+  touch, the separate prompt, return and weapon switching. The final
+  overflow correction and combat spray came after Crank97.
+* Tap970–3 passed all 128 markers and 14 area arrivals on Dot's
+  route at the four quality levels. The combat cases also exposed an
+  entrance obstruction at eye position (0.512, 2.445, −17.696).
+* Pail97 passed the host suite. San97 passed 1,020 frames with
+  address and undefined behavior sanitizers. The first signed build
+  flagged an implicit enum conversion in the bucket. Weir97 made
+  the conversion explicit, rebuilt without that warning and passed
+  signature, shader, notices and 33 generated asset checks. Its motion
+  rerun passed all 3,311 frames with the same slip, grip error and
+  repeats as Pitch97. Signed Release `c54b0fc2ecea8bb6` is local only.
+
 ## Space after a fight
 
 Compare [the cover views](gallery/README.md#space-after-a-fight),

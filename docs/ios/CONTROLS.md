@@ -129,6 +129,11 @@ again. Your equipped weapon stays ready. With a bow you can still
 hold **Draw** to aim. If you know Mend you can still slide from Guard
 to Cast.
 
+In the Dripping Pool, lead the Spout across a drain. You can also
+hold Guard and slide to Frost when the pump is close. When the Spout
+has settled, walk up to it and tap the pump or bucket to see what
+it does with all that water.
+
 At Perrin’s horn, tap the low, middle or high pedal itself. The named
 buttons do the same thing. You can play a neighboring pedal without
 shuffling the traveler between notes. Move closer if a key is out of reach.

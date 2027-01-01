@@ -1,5 +1,6 @@
 #include "DFWorldTap.h"
 #include "DFHollows.h"
+#include "DFSpout.h"
 #include "DFPoseClock.h"
 #include "standing.h"
 
@@ -17,6 +18,7 @@ static struct {
     int count,site;
     DFWorldLens lens;
     DFFindLid lid;
+    float pailAngle;
     Body bodies[1+RESIDENTS+ENCOUNTERS+SITES];
 } picks;
 
@@ -50,6 +52,14 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
+    case HOLLOW_REST+THE_SPOUT: {
+        if (a!=DRIPPING_POOL || !settledIt(&g->p,THE_SPOUT) ||
+            g->enemy[HOLLOW_FOES+THE_SPOUT].fading) return;
+        const Encounter *pump=encounters+HOLLOW_FOES+THE_SPOUT;
+        picks.pailAngle=dfSpoutBucketAngle(g);
+        object(a,i,(DFObjectBounds){pump->x,pump->z,.216f,0,2.49f},0);
+        return;
+    }
     case HOLLOW_FIND+OLD_HARROW:
     case HOLLOW_FIND+THE_SPOUT:
     case HOLLOW_FIND+THE_DRAUGHT:
@@ -303,6 +313,25 @@ static V lidLocal(const DFFindLid *q,V v) {
 static float objectDepth(const Body *b,V ray) {
     V eye=picks.lens.eye;
     float front=bodyDepth(b,eye,ray);
+    if (b->subject==1+HOLLOW_REST+THE_SPOUT) {
+        // The sleeping spout, its foot and the tipping pail share a
+        // single action. Leave the space between them empty.
+        V at=b->feet;
+        Body head={.feet={at.x,1.55f,at.z},.height=.75f,.radius=.35f};
+        Body shoe={.feet=at,.height=.18f,.radius=.48f};
+        Body nose={.feet={at.x,1.55f,at.z-.59f},.height=.256f,.radius=.126f,.halfDepth=.34f};
+        front=fminf(front,bodyDepth(&head,eye,ray));
+        front=fminf(front,bodyDepth(&shoe,eye,ray));
+        front=fminf(front,bodyDepth(&nose,eye,ray));
+        float c=cosf(picks.pailAngle),s=sinf(picks.pailAngle);
+        float x=eye.x-at.x,y=eye.y-.502f;
+        V local={x*c-y*s,x*s+y*c,eye.z-at.z+1.5f};
+        V d={ray.x*c-ray.y*s,ray.x*s+ray.y*c,ray.z};
+        Body pail={.feet={0,-.292f,0},.height=.552f,.radius=.312f};
+        Body lip={.feet={0,.10f,0},.height=.16f,.radius=.363f};
+        front=fminf(front,bodyDepth(&pail,local,d));
+        return fminf(front,bodyDepth(&lip,local,d));
+    }
     const Point *frame=doorFrame(b);
     if (frame) {
         // Walk collision already tests the posts. Intersect their real

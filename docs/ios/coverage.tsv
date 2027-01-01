@@ -51,3 +51,9 @@ site/901	Look in the stool	interaction	improved	docs/ios/VALIDATION.md	Tested th
 site/906	Shut the door	accessibility	improved	docs/ios/VALIDATION.md	A continuous scene target for the reachable panel and frame in the delayed slam. Check VoiceOver on the phone.
 area/89	The Dripping Pool	interaction visibility	improved	docs/ios/gallery/hollow-shortcuts.jpg	The right side clears once the machine settles. Check the stick on the rim.
 area/91	The Humming Hollow	visibility	improved	docs/ios/gallery/hollow-shortcuts.jpg	The traveler still blocks the seat. Check first person.
+foe/119	The Spout	model materials detail animation movement contact shadow	improved	docs/ios/gallery/bellwater-pump.mp4	Planted spring, handle, drain and return. Check the longest return after a song.
+foe/119	The Spout	vfx	improved	docs/ios/gallery/spout-pressure.mp4	Fan and wave with the floor warning. Red projectiles still use the shared design.
+foe/119	The Spout	visibility	reviewed	docs/ios/gallery/pump-and-bucket.mp4	The drain can take the pump out of view. Try fast turns.
+foe/119	The Spout	performance	sampled	docs/ios/PERFORMANCE.md	Mac GPU variation on both builds. Repeat the approach on the Duo.
+site/903	The Spout and its bucket	model materials animation contact	improved	docs/ios/gallery/bellwater-pump.mp4	Pail on two pins with a horizontal water surface. Revisit long rests.
+site/903	The Spout and its bucket	interaction camera visibility	improved	docs/ios/gallery/pump-cover.jpg	Tap, read and return. Check the thumb in first person.

@@ -14,6 +14,8 @@
 #include "DFJoinery.h"
 #include "DFHearth.h"
 #include "DFHarrow.h"
+#include "DFSpout.h"
+#include "warning.h"
 #include "DFHollows.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
@@ -4904,6 +4906,176 @@ static void riverChestChecks(void) {
 // This visitor crossed Windmere and found all three clues. Start the
 // first rush down the center, turn around its flank, then lead the next
 // one straight into the western rick. Feed only movement and look input.
+static void bucketChecks(void) {
+    const int id=HOLLOW_REST+THE_SPOUT;
+    const Enemy *e=g->enemy+HOLLOW_FOES+THE_SPOUT;
+    const Encounter *home=encounters+HOLLOW_FOES+THE_SPOUT;
+    assert(g->p.area==DRIPPING_POOL && settledIt(&g->p,THE_SPOUT) && !e->hp && !e->fading);
+    int gold=g->p.gold,hp=g->p.hp;
+    DFControlPlan plan={0};
+    ScenePoint hit={0};
+    float pitch=g->pitch;
+    for (int lens=1;lens>=0;lens--) {
+        g->opt.firstPerson=lens;
+        g->pitch=lens ? .21f : pitch;
+        updateCamera(g,true);
+        for (int k=0;k<COUNT(handheldLayouts);k++) {
+            const int *p=handheldLayouts[k];
+            dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+            DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+            for (int left=0;left<2;left++) {
+                plan=settledControls(space,left!=0,false);
+                dfHostSetControlFrames(&plan);
+                draw();
+                assert(dfOfferedSite(g)==id);
+                hit=subjectPoint(&plan,id+1);
+                if (!left && !k) saveFrame(lens ? "bucket-close" : "bucket-approach");
+                assert(dfHostSceneLift(hit.tap,hit.x,hit.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && g->p.hp==hp && g->p.gold==gold);
+            }
+        }
+    }
+    dfHostSetSurfaceSize(640,440,960,660,1.5,0,0,0,0);
+    plan=settledControls((DFControlSpace){dfHostLayout(),0,0,640,440},false,false);
+    dfHostSetControlFrames(&plan);
+    draw();
+    saveFrame("bucket");
+    int sent=0;
+    for (int tick=0;tick<500;tick++) {
+        draw();
+        DFTouchLayout hud=dfHostLayout();
+        Point v;
+        assert(dfWorldToHUD((V){home->x,.502f,home->z-1.5f},&v));
+        double x=hud.x+v.x*hud.scale,y=hud.y+v.z*hud.scale;
+        int subject=dfWorldHit(g,640,440,x,y);
+        if (subject!=id+1) fprintf(stderr,"Missing bucket %d xy %.1f %.1f got %d\n",tick,x,y,subject);
+        assert(subject==id+1);
+        hit=subjectPoint(&plan,id+1);
+        if (dfSpoutTrace.spill>.5f) {
+            if (!sent) saveFrame("bucket-pour");
+            sent++;
+        }
+    }
+    assert(sent);
+    assert(dfHostSceneLift(hit.tap,hit.x,hit.y));
+    draw();
+    assert(g->page==TALK && g->dialog==id && g->p.hp==hp && g->p.gold==gold);
+    saveFrame("bucket-read");
+    for (int tick=0;tick<500;tick++) {
+        draw();
+        assert(g->page==TALK);
+        if (dfSpoutTrace.tip>.84f && dfSpoutTrace.tip<.891f && dfSpoutTrace.spill)
+            saveFrame("bucket-tilt");
+    }
+    printf("PASS bucket in 28 views, 500 projected hits and a full cycle in the reply, %d spills\n",sent);
+}
+
+// An optional stream for inspecting the warning, contact and recovery
+// at full speed. Only the disposable Mac scene runner opens this pipe.
+static void pressureFilm(int tick) {
+    static FILE *movie;
+    static unsigned char *pixels;
+    const size_t bytes=960*660*4;
+    if (tick==0 && getenv("DF_PRESSURE_FILM")) {
+        movie=fdopen(3,"wb");
+        pixels=malloc(bytes);
+        assert(movie && pixels);
+    }
+    if (!movie) return;
+    assert(dfMetalReadBGRA(pixels,960,660));
+    assert(fwrite(pixels,1,bytes,movie)==bytes);
+    if (tick==527) {
+        assert(!fclose(movie));
+        free(pixels);
+        movie=NULL;
+        pixels=NULL;
+    }
+}
+
+static void pumpChecks(bool ice) {
+    const Enemy *e=g->enemy+HOLLOW_FOES+THE_SPOUT;
+    assert(g->p.area==DRIPPING_POOL && g->p.z<-11 && e->hp>0);
+    dfHostSetSurfaceSize(640,440,960,660,1.5,0,0,0,0);
+    DFControlPlan plan=dfControlVisible(dfControlPreset((DFControlSpace){dfHostLayout(),0,0,640,440},false),dfHostLayout(),false);
+    dfHostSetControlFrames(&plan);
+    int planted=0,cold=0,stopped=0,warnings=0,release=0,volley=0;
+    float worst=0;
+    int startingHP=g->p.hp;
+    for (int j=0;j<(ice ? 465 : 920);j++) {
+        if (g->p.z<-2.6f) dfTouchSetMove(-sinf(g->p.yaw),cosf(g->p.yaw));
+        else dfTouchSetMove(0,0);
+        if (ice && j==129) dfTouchSetHeld(L);
+        if (ice && j==143) {
+            DFPlayState state=dfHostPlayState();
+            DFControlFrame cast=plan.controls[DFUse];
+            DFGuardAim aim=dfGuardAim(&plan,&state,(DFGuardAim){0},cast.x,cast.y);
+            assert(aim.skill==DFGuardFrost);
+            dfTouchGuardRelease(dfGuardButton(aim.skill));
+            dfTouchSetHeld(0);
+        }
+        int wind=e->wind,attacks=e->attacks;
+        dfSpoutTrace=(DFSpoutTrace){0};
+        draw();
+        assert(g->page==PLAY && !dfHostPlayState().settledHollow);
+        if (!ice) pressureFilm(j);
+        DFSpoutTrace p=dfSpoutTrace;
+        if (!j) {
+            saveFrame("pump-arrival");
+            printf("Pump entrance at %.3f %.3f %.3f\n",eye.x,eye.y,eye.z);
+        }
+        if (j<67) continue;
+        assert(p.faces>1800 && !p.bucket && !p.sleep && p.shoe.y>=0);
+        float grip=hypotf(dist(p.grip.x-p.pivot.x,p.grip.z-p.pivot.z),p.grip.y-p.pivot.y);
+        worst=fmaxf(worst,fabsf(grip-hypotf(.502f,.841f)));
+        if (e->speed>.02f) stopped=0;
+        else if (++stopped>=23) {
+            assert(p.shoe.y==0 && p.shadow.x==p.shoe.x && p.shadow.z==p.shoe.z);
+            planted++;
+        }
+        if (e->chill) {
+            cold++;
+            if (cold==19 || cold==94) saveFrame(cold==19 ? "pump-frost" : "pump-cold");
+        }
+        if (!wind && e->wind) {
+            warnings++;
+            if (!ice && warnings<=3) saveFrame(warnings==1 ? "pump-raise" : warnings==2 ? "pump-aim" : "pump-lift");
+        }
+        if (!ice && warnings==3 && e->wave==16) saveFrame("pump-crest");
+        if (wind && e->wind==7 && !ice && warnings<=3)
+            saveFrame(warnings==1 ? "pump-brace" : warnings==2 ? "pump-pressure" : "pump-tall");
+        if (attacks!=e->attacks) {
+            release++;
+            printf("Pump release %d on %d, wind %d, tilt %.3f, piston %.3f, hp %d\n",
+                   release,j,wind,p.tilt,p.stroke,g->p.hp);
+            assert(wind==1 && !e->wind && e->attacks==attacks+1 && p.shoe.y==0);
+            if (e->pulse) {
+                assert(p.stroke<-.22f && e->wave);
+            } else if (e->move) {
+                for (int k=0;k<PROJECTILES;k++) {
+                    const Missile *shot=g->fight.shots+k;
+                    if (shot->left>0 && shot->owner==HOLLOW_FOES+THE_SPOUT) volley++;
+                }
+            } else {
+                assert(p.tilt>.18f);
+                for (int i=0;i<3;i++) {
+                    float x=p.spray[i].x-e->x,z=p.spray[i].z-e->z;
+                    float a=e->aim+(i-1)*acosf(BLOW_MIN_COS);
+                    assert(fabsf(dist(x,z)-species[SPOUT].reach)<.00001f);
+                    assert(fabsf(remainderf(atan2f(x,z)-a,2*PI))<.00001f);
+                }
+            }
+            if (!ice && release<=3) saveFrame(release==1 ? "pump-blow" : release==2 ? "pump-volley" : "pump-wave");
+        }
+    }
+    assert(worst<.00001f && startingHP>g->p.hp && e->hp==160);
+    assert(warnings==release && release==(ice ? 2 : 6) && volley==(ice ? 3 : 6));
+    assert(planted==(ice ? 255 : 726) && cold==(ice ? 239 : 0) && g->p.hp==(ice ? 87 : 22));
+    printf("PASS pump, %d alerts, %d strikes, %d shots, %d planted ticks, %d cold, %.6f m grip error, health %d\n",
+           warnings,release,volley,planted,cold,worst,g->p.hp);
+}
+
 static void harrowChecks(void) {
     const Enemy *e=g->enemy+HOLLOW_FOES+OLD_HARROW;
     assert(g->p.area==CROOKED_FIELD && g->p.z<-11 && e->hp>0);
@@ -5009,7 +5181,7 @@ static void lateGate(void) {
 }
 
 static void sceneChecks(const char *visit) {
-    bool harrow=!strcmp(visit,"harrow");
+    bool harrow=!strcmp(visit,"harrow"),pump=!strcmp(visit,"pump") || !strcmp(visit,"coldpump"),bucket=!strcmp(visit,"bucket");
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
@@ -5019,7 +5191,7 @@ static void sceneChecks(const char *visit) {
     int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
              !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    assert(pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -5032,6 +5204,8 @@ static void sceneChecks(const char *visit) {
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
     if (harrow) return harrowChecks();
+    if (pump) return pumpChecks(!strcmp(visit,"coldpump"));
+    if (bucket) return bucketChecks();
     if (!strcmp(visit,"lategate")) return lateGate();
     if (corrie) return corrieChecks();
     if (find>=0) return hollowFindChecks(find);

@@ -9,6 +9,7 @@
 #if defined(DF_IOS_PORT)
 #include "DFPatrol.h"
 #include "DFHarrow.h"
+#include "DFSpout.h"
 #endif
 #if defined(__APPLE__)
 #include "DFPanels.h"
@@ -415,6 +416,29 @@ void foes(Game *g) {
         bool guard = is(def->kind, TALL);
         if (e->wind || e->wave)
             warning(a, e, i, g->opt.mode);
+#if defined(DF_IOS_PORT)
+        // Once the Spout is beaten the old hit point can be well
+        // behind the camera. Cull the returning shoe at its own depth.
+        if (def->kind==SPOUT) {
+            V foot=dfSpoutShoe(g);
+            if (!inView(foot.x,foot.z,2.94f)) continue;
+            float h=clamp(foot.y/.68f,0,1),r=.86f+.25f*h;
+            contact(a,foot.x,foot.z,r,r*.92f,(int)(168-95*h));
+#ifdef DF_REPLAY_AUDIT
+            dfSpoutTrace.shadow=(Point){foot.x,foot.z};
+#endif
+            if (dist(eye.x-foot.x,eye.z-foot.z)<.82f && eye.y<foot.y+3) continue;
+            // Selection and status effects keep the simulated center.
+            if (!e->fading) {
+                V aim={e->x,surface(a,e->x,e->z),e->z};
+                if (e->chill) chillMark(e,species[SPOUT].radius,aim);
+                dfWorldEnemy(i,aim,1.65f*targetHeight(SPOUT),species[SPOUT].radius);
+            }
+            dfSpoutDraw(g,e,foot,e->yaw,0,renderPose(g)*DT);
+            stats.actors++;
+            continue;
+        }
+#endif
         if (!inView(e->x, e->z, 2.44f))
             continue;
         float x = e->x, z = e->z;
