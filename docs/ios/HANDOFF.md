@@ -47,6 +47,11 @@ Keep [the five views](VALIDATION.md#at-the-map-desk) through work on
 residents' tools. The traveler's [mantle and Knot](gallery/README.md#the-mantle-and-knot)
 now settle after sprint and landing. Repeat [the cloth motion checks](VALIDATION.md#the-mantle-and-knot)
 when changing other cuts, clothing, hand use, aim and mounts.
+Keep [both bow journeys](VALIDATION.md#drawing-between-shots).
+Draw can follow a quick shot during recovery. A touch interruption
+lowers the arrow. Recheck the gap outside Shoot with the stick on the
+right when changing the field layout. Next check moving targets and
+the feel of the new sweep on both physical displays.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open
@@ -68,7 +73,10 @@ Ordinary play has the usual audio settings. The previous Warden build
 `68ef021c9ae27957` added the oar lesson. Its [cover trace](PERFORMANCE.md#the-warden-build) includes audio and actual
 touch input. The field averaged 118.84 displayed frames/s.
 The [Mac queue check](VALIDATION.md#returning-from-a-muted-measurement)
-now covers returning from a muted measurement. Check actual speaker
+now covers returning from a muted measurement. The [six simulator
+resumes](VALIDATION.md#audio-through-six-app-switches) all fed new audio.
+Running refills peaked at 21.59 ms, callbacks during pause at 42.77 ms.
+Check actual speaker
 output, walking enemies and the oars in play. The earlier build with the travel camera
 and [six animal upgrades](gallery/README.md#friends-at-the-hearth)
 completed the timed 23,434-tick companion journey.

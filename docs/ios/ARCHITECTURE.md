@@ -701,10 +701,14 @@ remain neutral. At 26 points the camera reaches full speed, with a
 small margin on each axis so a sideways turn holds the horizon.
 The simulation samples the held rate on ticks. Moving back to center,
 lifting Run, cancellation, loss of focus or a screen change clears it.
-A drag starting on a weapon remains bound to it and contributes bounded look
-motion after seven points. Draw holds the existing Guard and Shoot
-combination. Quick shots keep their separate control. Releasing the
-finger gives control of the shot and recovery to the original game.
+A weapon owns a drag from its initial press. Draw and the two ways
+of shooting a quick arrow share one bow contact. After seven points of
+slop, `dfControlBowSweep` keeps the first 24 points at fine horizontal
+gain. It integrates a smooth change up to 108 points so that splitting a
+sweep across callbacks preserves the requested displacement. Reversing
+or resting for over 160 ms restores fine control. Vertical gain and the
+three-tick limit on queued camera motion are unchanged. A very fast
+flick can still reach that limit.
 
 `DFActionButton` paints the symbol and title at the display scale.
 Only the timing ring changes with the move. `dfHostPlayState` reads
@@ -732,8 +736,10 @@ occupies the resting thumb position, with six smaller actions at a common
 distance. The same plan provides menu placement, movement limits and the
 rectangle available for location prompts. Controls have a minimum 44-point
 diameter, with a three-point separation between their rounded shapes.
-Touches in the gap go to the closest shape within four points. A finger
-that starts inside the movement dial uses its visible center. Other drags
+Round actions stop at the rim so a look gesture starting beside Shoot
+can pan safely. The stick and rectangular buttons can still pick up
+a press within four points of their edge. A finger that starts inside
+the movement dial uses its visible center. Other drags
 begin at the contact position. Steering from Run or Guard moves the thumb
 on the resting dial, keeping the source control visible.
 
@@ -784,6 +790,13 @@ the editor resumes normal rendering without replaying elapsed input.
 
 ### Releasing a drawn bow
 
+Draw sends the original Guard and Shoot combination once the game
+can start Sunstring. In particular, `attackStep` decrements cooldown
+before testing the press. `dfInputBuild` waits through recovery only
+while that same contact remains down. A separate Guard stays held.
+Letting go early discards the delayed press. Dodge interrupts the wait.
+The game still owns repeat fire, attack timing and projectile release.
+
 During a real Sunstring draw, UIKit tracks whether the aiming contact
 is over Dodge in the current layout. The shared hit test includes a
 small allowance for drift after entering the button. Dragging away
@@ -792,7 +805,10 @@ selected action. On release, the input bridge checks the current roll
 cost again before emitting a single dodge press. The normal game step
 handles rolling, direction, recovery and stamina. The fallback calls
 `lowerBow` without adding a dodge press. Cancellation, loss of focus
-and new input contexts clear the hover and pending choice.
+and new input contexts clear the hover and pending choice. The next
+input tick calls `lowerBow` on an interrupted draw before loss of the
+held bits can fire a shot. An intentional release already in progress
+finishes normally.
 
 ## Combat motion
 

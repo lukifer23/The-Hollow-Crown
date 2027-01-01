@@ -42,6 +42,23 @@ DFRunDrag dfControlRunDrag(DFRunDrag c,double x,double y,bool stick) {
     return c;
 }
 
+// Integrate the gain over the distance of one uninterrupted sweep.
+// The same stroke may arrive in two UIKit events or in thirty. A small
+// reversal or a correction after holding still starts at fine gain.
+static double bowSweep(double travel) {
+    double x=fabs(travel),t=bounded((x-24)/84,0,1);
+    return copysign(84*t*t*t*(1-.5*t)+fmax(0,x-108),travel);
+}
+
+DFBowSweep dfControlBowSweep(DFBowSweep c,double dx,double elapsed,bool drawn) {
+    if (!isfinite(dx) || !isfinite(elapsed) || elapsed<0) return (DFBowSweep){0};
+    double from=elapsed>.16 || dx*c.travel<0 ? 0 : c.travel;
+    double to=from+dx;
+    double base=drawn ? .53 : .82, lift=drawn ? .99 : .31;
+    double turn=.135*(base*dx + lift*(bowSweep(to)-bowSweep(from)));
+    return (DFBowSweep){bounded(to,-108,108),turn};
+}
+
 int dfControlWeapon(int slot) {
     switch (slot) {
     case DFBladeSlot: return DFBladeTool;
@@ -342,6 +359,10 @@ int dfControlHit(const DFControlPlan *plan, double x, double y) {
         if (dx>r+4 || dy>r+4) continue;
         double corner=arc(i,b.size);
         double gap=hypot(fmax(0,dx-r+corner),fmax(0,dy-r+corner))-corner;
+        // A camera drag can start just outside a weapon or Dodge.
+        // The whole visible circle is active (at least 44 pt), with
+        // no invisible extension into the surrounding world.
+        if (gap>0 && i!=DFJoystick && !dfControlSquare(i)) continue;
         if (gap<best) { hit=i; best=gap; }
     }
     return hit;

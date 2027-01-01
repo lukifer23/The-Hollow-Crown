@@ -10,10 +10,11 @@
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18 };
 @interface DFContact : NSObject
 @property NSInteger action;
-@property BOOL choosing;
+@property BOOL choosing, bowContact;
 @property DFGuardAim guardAim;
 @property int bowDrop;
 @property DFRunDrag runDrag;
+@property DFBowSweep bowSweep;
 @property NSTimeInterval pressedAt;
 @property int hit, button;
 @property DFTapTarget tapTarget;
@@ -724,18 +725,20 @@ static NSString *preferenceKey(NSString *name) {
 - (void)updateButtons {
     unsigned held = 0;
     int drop=DFBowNoDrop;
-    BOOL looking=NO;
+    BOOL looking=NO, draw=NO;
     for (DFContact *c in _contacts.objectEnumerator) {
         if (c.looking || c.action==Look || (c.action==DF_BIT_SPRINT && c.runDrag.camera)) looking=YES;
-        if (c.action==DF_DRAW_CHORD) drop=c.bowDrop;
-        if (c.action > 0) held |= (unsigned)c.action;
+        if (c.action==DF_DRAW_CHORD) {
+            draw=YES;
+            drop=c.bowDrop;
+        } else if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
         if (c.sprinting && _state.stickRun) held |= DF_BIT_SPRINT;
     }
-    dfTouchSetHeld(held);
-    dfTouchSetLooking(looking);
+    dfTouchSetContacts(held,draw);
+    dfTouchSetLooking(looking || draw);
     dfTouchBowHover(drop);
-    BOOL running=_layout.screen==DFPlay && _state.stickRun &&
+    BOOL running=!draw && _layout.screen==DFPlay && _state.stickRun &&
                  (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
     _ring.sprinting=_thumb.sprinting=running;
     DFContact *guard=_guardFinger;
@@ -829,9 +832,13 @@ static NSString *preferenceKey(NSString *name) {
                 break;
             }
         }
-        if (c.action==DF_DRAW_CHORD) {
+        // Draw, the shortcut and the equipped bow share one string.
+        // A later contact cannot keep the first arrow nocked on lift.
+        if (c.action==DF_DRAW_CHORD || c.action==DF_BIT_SHOT ||
+            (c.action==DF_BIT_X && _state.tool==DFBowTool)) {
             for (DFContact *other in _contacts.objectEnumerator)
-                if (other.action==DF_DRAW_CHORD) c.action=Ignored;
+                if (other.bowContact) c.action=Ignored;
+            c.bowContact=c.action!=Ignored;
         }
         if (c.action==DF_BIT_SPRINT && _layout.screen==DFPlay) {
             BOOL stick=NO;
@@ -1039,6 +1046,10 @@ static NSString *preferenceKey(NSString *name) {
                     c.bowDrop=drop;
                     [self updateButtons];
                 }
+                if (drop) {
+                    c.bowSweep=DFBowSweep{};
+                    return;
+                }
             }
             if (!c.aiming) {
                 // A small thumb tremor while pressing must not turn the
@@ -1047,8 +1058,13 @@ static NSString *preferenceKey(NSString *name) {
                 c.aiming=YES;
                 prev=CGPointMake(c.origin.x+7*dx/distance,c.origin.y+7*dy/distance);
             }
-            CGFloat gain=c.action==(DF_DRAW_CHORD) ? .53 : .82;
-            dfTouchAddLook((p.x-prev.x)*.135*gain,(p.y-prev.y)*.10*gain);
+            BOOL drawn=c.action==DF_DRAW_CHORD;
+            double turn=(p.x-prev.x)*.135*.82;
+            if (c.bowContact) {
+                c.bowSweep=dfControlBowSweep(c.bowSweep,p.x-prev.x,elapsed,drawn);
+                turn=c.bowSweep.turn;
+            }
+            dfTouchAddLook(turn,(p.y-prev.y)*.10*(drawn ? .53 : .82));
         }
         return;
     }

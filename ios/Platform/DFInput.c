@@ -8,6 +8,10 @@ static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
 static unsigned srcHeld[DF_SOURCES];
 static unsigned guardedRelease;
 static int bowHover, bowRelease;
+// One dedicated Draw contact. Guard and Shoot can also belong to
+// independent fingers, which must retain their own button levels.
+static bool drawDown, drawWaiting, interruptedBow;
+static unsigned otherFingers;
 static unsigned blocked;       // held bits that must be released before reuse
 static unsigned edges[DF_SOURCES];    // discrete new actions since the last tick
 static float lookX, lookY;     // bounded unconsumed displacement, in camera units
@@ -29,6 +33,8 @@ void dfInputInit(void) {
     memset(srcMoveZ, 0, sizeof srcMoveZ);
     memset(srcHeld, 0, sizeof srcHeld);
     blocked = 0;
+    drawDown = drawWaiting = interruptedBow = false;
+    otherFingers = 0;
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
     guardedRelease = 0;
@@ -121,8 +127,17 @@ void dfInputSetControllerActive(int active) {
 
 void dfInputSetAutoRepeat(int enabled) { autoRepeat = enabled ? 1 : 0; }
 
+// Lower a nocked arrow on the next simulation tick. Losing the last
+// input source is never a deliberate release of the string.
+static void interruptBow(unsigned held) {
+    if ((held & SHOT) || bowRelease) interruptedBow=true;
+    drawDown=drawWaiting=false;
+    otherFingers=0;
+}
+
 void dfInputContextChanged(void) {
     ensure();
+    interruptBow(anyHeld());
     blocked |= anyHeld();
     memset(edges, 0, sizeof edges);
     keyCount = firstKey = 0;
@@ -137,6 +152,7 @@ void dfInputContextChanged(void) {
 
 void dfInputFocusLost(void) {
     ensure();
+    interruptBow(anyHeld());
     blocked = 0;
     for (int i = 0; i < DF_SOURCES; i++) {
         srcHeld[i] = 0;
@@ -158,6 +174,8 @@ void dfInputCancelSource(int source) {
     if (source < 0 || source >= DF_SOURCES)
         return;
     unsigned oldAny = anyHeld();
+    if (source==DF_SOURCE_TOUCH) interruptBow(srcHeld[source]);
+    else if ((srcHeld[source]&SHOT) && !(srcHeld[DF_SOURCE_TOUCH]&SHOT)) interruptedBow=true;
     edges[source] = 0;
     lookX = lookY = runTurn = runTilt = 0;
     dfCameraReset();
@@ -235,6 +253,28 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
             --keyCount;
         }
     }
+    if (interruptedBow) {
+        if (g && !g->fight.action.released) lowerBow(g);
+        interruptedBow=false;
+    }
+    // During recovery the game won't accept a fresh Sunstring press.
+    // Wait only for a live Draw contact. Repeating both levels without
+    // the Shoot edge would silently change that gesture into Guard.
+    if (drawWaiting && !controllerActive && !(blocked&DF_DRAW_CHORD) &&
+        g && g->page==PLAY && g->p.weapon && !g->p.riding) {
+        if (g->attack || g->cool>1 || g->dodge || (hit&B)) {
+            unsigned wait=DF_DRAW_CHORD & ~otherFingers;
+            raw &= ~wait;
+            hit &= ~wait;
+            if (hit&B) {
+                blocked|=wait;
+                drawWaiting=false;
+            }
+        } else {
+            hit |= SHOT;
+            drawWaiting=false;
+        }
+    }
     // Resolve the drop on the same game tick as releasing the string.
     // The regular dodge path lowers the bow and charges stamina. If the
     // roll is unavailable, put the arrow away without firing or rolling.
@@ -303,7 +343,17 @@ void dfTouchSetReel(int active, float cursor) {
     draggingReel = active && isfinite(cursor);
     if (draggingReel) reelTarget = clamp(cursor,-1,1);
 }
-void dfTouchSetHeld(unsigned buttons) { dfInputSetHeld(buttons, DF_SOURCE_TOUCH); }
+void dfTouchSetContacts(unsigned buttons,int draw) {
+    ensure();
+    otherFingers=buttons;
+    if (!draw || !drawDown) drawWaiting=draw!=0;
+    drawDown=draw!=0;
+    dfInputSetHeld(buttons|(drawDown ? DF_DRAW_CHORD : 0),DF_SOURCE_TOUCH);
+}
+void dfTouchSetHeld(unsigned buttons) {
+    bool draw=(buttons&DF_DRAW_CHORD)==DF_DRAW_CHORD;
+    dfTouchSetContacts(draw ? buttons&~DF_DRAW_CHORD : buttons,draw);
+}
 void dfTouchTap(unsigned bit) { dfInputTap(bit); }
 // The guard finger lifts between game ticks. Carry its existing hold
 // through the chosen action for one tick without a second parry edge.

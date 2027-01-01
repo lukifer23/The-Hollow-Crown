@@ -139,6 +139,12 @@ in empty space leaves Gear open without changing your weapon. Tap Hide
 to close it. These gestures work while steering with your other thumb.
 [See both grips](gallery/README.md#changing-weapons-while-steering).
 
+Hold **Shoot** to keep firing quick arrows. To line up a longer shot,
+lift and hold **Draw**. If the bow is still recovering, keep your
+thumb down and the next arrow will draw as soon as it's ready.
+Small drags aim precisely. A longer sideways sweep turns farther.
+Pause or reverse direction to make a fine correction.
+
 To cancel a drawn arrow while moving, leave your steering thumb on the
 stick. Slide your aiming thumb onto Dodge. **Lift to roll** spends the
 usual stamina and rolls in your movement direction. When you are in

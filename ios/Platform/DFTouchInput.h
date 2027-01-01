@@ -28,6 +28,8 @@ void dfTouchSetCameraFollow(int follow);
 int dfTouchCameraFollow(void);
 void dfTouchSetMove(float x, float z);
 void dfTouchSetHeld(unsigned buttons);
+// Pass only the other fingers in buttons. Draw owns its own chord.
+void dfTouchSetContacts(unsigned buttons,int draw);
 void dfTouchSetReel(int active, float cursor);
 void dfTouchTap(unsigned bit);
 void dfTouchGuardRelease(unsigned action);

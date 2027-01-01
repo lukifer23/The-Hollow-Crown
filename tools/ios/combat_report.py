@@ -63,12 +63,21 @@ def verify(path, right=False):
     before, after = aiming[0], aiming[-1]
     heading = math.degrees(math.remainder(after["heading"]-before["heading"], 2*math.pi))
     pitch = math.degrees(after["aim_pitch"]-before["aim_pitch"])
-    require(abs(heading) > 6, f"aiming drag ({heading:.2f} degrees)")
     flight = [r for r in rows if r["charged_arrows"]]
     require(flight and flight[0]["frame"] > after["frame"], "charged shot after lift")
-    require(max(r["charged_arrows"] for r in flight) == 1, "one charged arrow")
-    # Both journeys use only the stick after firing. Check the ordered
-    # walk, pause, extension and release before the dodge or layout change.
+    def launches(key):
+        return sum(max(0, int(r[key]) - (int(rows[i-1][key]) if i else 0))
+                   for i, r in enumerate(rows))
+
+    require(launches("charged_arrows") == 1, "one charged arrow")
+    # In the mirrored grip a look gesture used to clip Shoot outside
+    # its visible rim. A turning camera alone cannot prove free look.
+    require(not any(r["quick_arrows"] or r["form"] == 4 for r in rows
+                    if r["frame"] > after["frame"]), "unintended shot after aimed release")
+    require(18 < (heading if right else -heading) < 25, f"aiming sweep ({heading:.2f} degrees)")
+    require(-10 < pitch < -4, f"aiming tilt ({pitch:.2f} degrees)")
+    # Check the ordered walk, pause, extension and release before the
+    # dodge or layout change.
     travel = [r for r in rows if r["frame"] > flight[0]["frame"] and not r["dodge"]]
     dash = [r for r in travel if r["speed"] > 6.2]
     require(seconds(dash) >= .40, "sprint from the stick rim")
@@ -85,7 +94,7 @@ def verify(path, right=False):
     print(f"PASS stick walk {max(r['speed'] for r in walk):.2f} m/s, "
           f"release, sprint {max(r['speed'] for r in dash):.2f} m/s and stop")
     if right:
-        require(heading > 6 and all(r["right_stick"] for r in aiming), "right stick and left aim area")
+        require(all(r["right_stick"] for r in aiming), "right stick and left aim area")
         fastest = max(r["speed"] for r in rows)
         require(fastest > 3, "walk from right half")
         final = rows[-1]
@@ -94,7 +103,8 @@ def verify(path, right=False):
         print(f"PASS right stick, {fastest:.2f} m/s peak, {seconds(ready):.2f} s full draw, "
               f"aim {heading:+.1f}°, charged release and free look {look:+.1f}°")
         return True
-    require(any(r["quick_arrows"] for r in rows), "quick shot")
+    quick = launches("quick_arrows")
+    require(quick >= 2, f"repeat on one hold ({quick} quick arrows)")
     require(any(r["staff_shots"] for r in rows), "staff shot")
     require(any(r["dodge"] for r in rows if r["frame"] > after["frame"]), "evade")
     require(any(r["parry"] for r in rows), "parry window")
@@ -102,7 +112,7 @@ def verify(path, right=False):
     fastest = max(r["speed"] for r in rows if not r["dodge"])
     require(guard > .22, f"walking under guard ({guard:.2f} s)")
     require(fastest > 5.6, f"run ({fastest:.2f} m/s)")
-    print(f"PASS quick shot, staff, full draw {seconds(ready):.2f} s, aim {heading:+.1f}° "
+    print(f"PASS {quick} quick shots, staff, full draw {seconds(ready):.2f} s, aim {heading:+.1f}° "
           f"tilt {pitch:+.1f}°, charged release, dodge, moving guard {guard:.2f} s, "
           f"sprint peak {fastest:.2f} m/s")
     return True

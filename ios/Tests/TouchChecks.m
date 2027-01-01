@@ -1666,9 +1666,9 @@ static void layoutChecks(void) {
         assert(!dfControlSprint(INFINITY,r,true));
     }
     // Physical cover bounds in both landscape orientations. In addition
-    // to the camera keep the enlarged four-point hit slop in the clear.
+    // to the camera keep four points clear for the stick and menus.
     for (int side=0;side<2;++side) for (int edge=77;edge<=96;++edge)
-        for (int home=0;home<=28;++home) for (int grip=0;grip<2;++grip) {
+        for (int home=0;home<=34;++home) for (int grip=0;grip<2;++grip) {
             double w=678-edge,h=466-home,l=side ? 0 : edge,s=fmin(w/640,h/480);
             DFTouchLayout hud={.x=l+(w-640*s)*.5,.y=(h-480*s)*.5,.scale=s,
                               .screenWidth=678,.screenHeight=466,.armed=1};
@@ -1683,6 +1683,15 @@ static void layoutChecks(void) {
             double stick=plan.controls[DFJoystick].x,attack=plan.controls[DFAttack].x;
             assert((grip ? 678-stick : stick)<(grip && side ? 145 : 102));
             assert((grip ? attack : 678-attack)<170);
+            if (!side && edge==84 && home==34 && grip) {
+                // The simulator's free look after a charged shot once
+                // started another arrow, 3.4 pt outside the Shoot rim.
+                DFControlFrame arrow=plan.controls[DFShoot];
+                double x=.36*678,y=.52*466;
+                double gap=hypot(x-arrow.x,y-arrow.y)-arrow.size*.5;
+                assert(gap>0 && dfControlHit(&plan,x,y)<0);
+                printf("PASS mirrored cover look %.2f pt outside Shoot\n",gap);
+            }
             for (int i=0;i<DFControlCount;i++) {
                 DFControlFrame b=plan.controls[i];
                 if (!b.size) continue;
@@ -1779,6 +1788,8 @@ static void layoutChecks(void) {
                     for (int k=0;k<8;k++) {
                         double angle=k*3.141592653589793/4;
                         assert(dfControlHit(&plan,x+(r-1)*cos(angle),y+(r-1)*sin(angle))==i);
+                        if (i!=DFJoystick && !dfControlSquare(i))
+                            assert(dfControlHit(&plan,x+(r+.5)*cos(angle),y+(r+.5)*sin(angle))!=i);
                     }
                     assert(r>=22 && x-r>=left && x+r<=left+w && y-r>=top && y+r<=top+h);
                     assert(x+r+4 <= hud.x+plan.promptX*scale ||
@@ -1894,6 +1905,189 @@ static void bowDrops(void) {
     for (int i=0;i<48;++i) draw();
     checkQuiver();
     puts("PASS draw to Dodge in both grips, steered rolls, tired lower and no loose arrows");
+}
+
+static int liveArrows(const Game *journey) {
+    int count=0;
+    for (int k=0;k<PROJECTILES;k++) {
+        const Missile *m=journey->fight.shots+k;
+        if (m->left>0 && m->owner<0 && m->weapon==BOW) ++count;
+    }
+    return count;
+}
+
+static void bowInterruptions(void) {
+    // Use the same earned bow in the same quiet field. Test complete
+    // input callbacks, including pausing the live host with the string taut.
+    assert(!g->attack && !g->cool && !liveArrows(g));
+    for (int cut=0;cut<6;cut++) {
+        dfTouchSetContacts(0,true);
+        for (int tick=0;tick<(cut==0 ? 2 : 68);tick++) draw();
+        assert(drawing(g) && (!cut || g->fight.action.tension==STRING_POWER));
+        float energy=g->energy;
+        if (cut==0) dfTouchCancel();
+        if (cut==1) {
+            dfHostPause();
+            dfHostResume();
+        }
+        if (cut==2) {
+            dfInputContextChanged();
+            dfTouchCancel();
+        }
+        if (cut==3) {
+            dfTouchBowRelease(DFBowRoll);
+            dfTouchSetContacts(0,false);
+            dfTouchCancel();
+        }
+        if (cut==4) {
+            dfTouchCancel();
+            dfControllerCancel();
+        }
+        if (cut==5) {
+            dfInputFocusLost();
+            dfControllerSetActive(1);
+        }
+        for (int tick=0;tick<36;tick++) {
+            draw();
+            assert(!drawing(g) && !g->dodge && !liveArrows(g) && g->energy>=energy);
+        }
+        dfControllerSetActive(0);
+        assert(!g->cool && !g->attack && !dfHostPlayState().chargeCue);
+    }
+    puts("PASS interrupted nock, suspension, context, pending roll, system cancel and pad takeover");
+}
+
+static void aimTravel(void) {
+    // UIKit can batch movement or split it at arbitrary display times.
+    // The combined turn must depend on travel, never on the event count.
+    double turns[2]={0};
+    for (int draw=0;draw<=1;draw++) for (int s=-1;s<=1;s+=2) {
+        double fine=.135*(draw ? .53 : .82);
+        DFBowSweep start=dfControlBowSweep((DFBowSweep){0},s*24,.03,draw);
+        assert(fabs(start.turn-s*24*fine)<1.e-9);
+        DFBowSweep whole=dfControlBowSweep((DFBowSweep){0},s*126,.08,draw);
+        double degrees=s*whole.turn*.04*(draw ? .54 : 1)*180/PI;
+        assert(draw ? degrees>20 && degrees<22 : degrees>36 && degrees<39);
+        turns[draw]=degrees;
+        for (int parts=2;parts<=120;parts++) {
+            DFBowSweep at={0};
+            double sum=0;
+            for (int i=0;i<parts;i++) {
+                at=dfControlBowSweep(at,s*126./parts,.017,draw);
+                sum+=at.turn;
+            }
+            assert(fabs(sum-whole.turn)<1.e-9);
+            assert(!dfControlBowSweep(at,0,.02,draw).turn);
+            assert(fabs(dfControlBowSweep(at,-s*4,.01,draw).turn+s*4*fine)<1.e-9);
+            assert(fabs(dfControlBowSweep(at,s*4,.22,draw).turn-s*4*fine)<1.e-9);
+        }
+        assert(!dfControlBowSweep(start,NAN,.1,draw).turn);
+    }
+    printf("PASS 126-point sweep at default speed, quick %.2f, draw %.2f degrees and fine corrections\n",
+           turns[0],turns[1]);
+}
+
+// A held shortcut and the equipped bow must repeat on the same
+// authoritative cooldown. Keep moving the whole time. After a lift
+// the last shot finishes, and no fresh shot starts.
+static void repeatArrows(void) {
+    static Game field;
+    int interval=weaponDelay(&g->p,BOW);
+    for (int equipped=0;equipped<2;equipped++) {
+        field=*g;
+        dfInputInit();
+        if (equipped) {
+            dfTouchTap(DF_BIT_BOW);
+            step(&field,dfInputBuild(&field,1));
+            assert(field.p.weapon==BOW);
+        }
+        const unsigned trigger=equipped ? X : SHOT;
+        dfTouchSetStick(.52f,0);
+        float heading=field.p.yaw;
+        int started=0,loosed=0;
+        for (int tick=0;tick<5*interval;tick++) {
+            if (!tick) dfTouchSetContacts(trigger,false);
+            if (tick==3*interval+2) dfTouchSetContacts(0,false);
+            if (tick<3*interval) dfTouchAddLook(.082f,0);
+            Cmd c=dfInputBuild(&field,1);
+            assert(!!(c.hit&trigger)==!tick && !(c.held&L));
+            step(&field,c);
+            assert(field.page==PLAY && field.moving && !drawing(&field));
+            if (!field.attack) continue;
+            assert(field.fight.action.form==DRAW_BOW);
+            const Technique *form=forms+DRAW_BOW;
+            int age=form->duration-field.attack;
+            if (!age) {
+                assert(tick==interval*started);
+                ++started;
+            } else if (age==form->contact) {
+                ++loosed;
+                assert(liveArrows(&field));
+            }
+        }
+        assert(started==4 && loosed==4 && !field.attack && !liveArrows(&field));
+        assert(fabsf(remainderf(field.p.yaw-heading,2*PI))>.15f);
+    }
+    dfInputInit();
+    printf("PASS quick arrows every %d ticks on both controls, steering and clean stop\n",interval);
+}
+
+static void bowRecovery(void) {
+    static Game archer;
+    int delay=weaponDelay(&g->p,BOW);
+    for (int gap=0;gap<=delay+3;gap++) {
+        archer=*g;
+        dfInputInit();
+        dfTouchSetHeld(DF_BIT_SHOT);
+        step(&archer,dfInputBuild(&archer,1));
+        assert(archer.attack && archer.fight.action.form==DRAW_BOW);
+        dfTouchSetHeld(0);
+        for (int j=0;j<gap;j++) step(&archer,dfInputBuild(&archer,1));
+        dfTouchSetContacts(0,true);
+        int starts=0;
+        for (int t=0;t<delay+80;t++) {
+            bool ready=!archer.attack && archer.cool<=1;
+            // A new UIKit sample on an existing contact is not a new press.
+            if (!(t%3)) dfTouchSetContacts(0,true);
+            Cmd c=dfInputBuild(&archer,1);
+            if (c.hit&SHOT) {
+                assert(ready && (c.held&DF_DRAW_CHORD)==DF_DRAW_CHORD);
+                ++starts;
+            }
+            step(&archer,c);
+            assert(!archer.shield && (!ready || starts) && starts<=1);
+        }
+        assert(starts==1 && drawing(&archer) && archer.fight.action.tension==STRING_POWER);
+        assert(!liveArrows(&archer));
+        dfTouchSetContacts(0,false);
+        step(&archer,dfInputBuild(&archer,1));
+        assert(liveArrows(&archer)==1 && !drawing(&archer));
+    }
+    // A tap that ends before the cooldown expires must never become a
+    // delayed attack. An independent Guard finger keeps its own hold.
+    for (int guard=0;guard<2;guard++) {
+        archer=*g;
+        dfInputInit();
+        dfTouchSetHeld(DF_BIT_SHOT);
+        step(&archer,dfInputBuild(&archer,1));
+        dfTouchSetHeld(0);
+        dfTouchSetContacts(guard ? L : 0,true);
+        for (int t=0;t<5;t++) {
+            Cmd c=dfInputBuild(&archer,1);
+            assert(!(c.held&SHOT) && !!(c.held&L)==guard);
+            step(&archer,c);
+        }
+        dfTouchSetContacts(guard ? L : 0,false);
+        for (int t=0;t<delay+52;t++) {
+            Cmd c=dfInputBuild(&archer,1);
+            assert(!(c.held&SHOT));
+            step(&archer,c);
+            assert(!drawing(&archer));
+        }
+        assert(!liveArrows(&archer) && !!archer.shield==guard);
+    }
+    dfInputInit();
+    printf("PASS Draw after Shoot at %d offsets, one release, no queued tap and separate Guard\n",delay+4);
 }
 
 static void bowAndShield(void) {
@@ -2544,6 +2738,10 @@ static void cottageDoor(void) {
            g->p.x,g->p.z,g->view.arm,eye.x,eye.y,eye.z,g->view.x,g->view.y,g->view.z);
     assert(g->view.arm >= 3.6f && fabsf(eye.y-g->view.y) < .001f);
     saveFrame("outside");
+    aimTravel();
+    repeatArrows();
+    bowRecovery();
+    bowInterruptions();
     bowAndShield();
     friendsAtLens();
     guardSlide();

@@ -48,7 +48,9 @@ offline, without accounts, ads, payments or tracking.
    Keep [the mantle and Knot](VALIDATION.md#the-mantle-and-knot) on
    the bridge, including the sprint release and landing. Check the
    rest of the hairstyles, different coats, sword carry in a turn,
-   bow tracking and repeat fire, Rowan and dragon controls.
+   Rowan and dragon controls. Keep [both archery gestures](VALIDATION.md#drawing-between-shots)
+   on both grips through changes to tracking, elevation and cover.
+   Check the sweep against a moving target with real thumbs.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.

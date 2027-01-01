@@ -523,6 +523,19 @@ and FONT-LICENSE from this branch. Xcode copies them directly as resources.
 The two Liberation faces in the generated game atlas use the license
 in `ios/ThirdParty/fonts`.
 
+## Archery on both grips
+
+For [archery on both grips](VALIDATION.md#drawing-between-shots), run
+the host field checks and both UIKit journeys on a dedicated simulator.
+Keep the traces. The combat report checks the turn and shot counts.
+
+```sh
+MTL_DEBUG_LAYER=1 tools/ios/check.sh --field
+tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage \
+  -only-testing:DuoTouchTests/DuoTouchTests/testSwitchedSides
+```
+
 ## Repository hygiene
 
 Never commit saves, generated resources, device IDs, provisioning profiles,

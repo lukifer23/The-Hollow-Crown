@@ -1027,3 +1027,63 @@ A fresh pass of `check-motion.sh` covered all 101 clips in
 `--stride`, `--guests`, `--weapons` and `--threads`. Each finished
 with Metal validation enabled. Physical motion, subjective audio
 and comfort remain open.
+
+## Drawing between shots
+
+January 1 UTC. See the [host and simulator commands](BUILD.md#archery-on-both-grips).
+The original field probe fired one
+arrow on each of six interruptions. It also got stuck in Guard when
+Draw began during the previous shot's recovery. On the earned field
+traveler the new checks interrupt a two-tick nock and a full draw,
+including host suspension, context loss, a pending roll, touch loss
+and controller takeover. All leave the bow down with no arrow, dodge or
+stamina cost. A normal release still fires. Draw starts at the first
+available tick across 41 offsets from a quick shot. A tap that ends
+while waiting never fires later. A separate Guard can stay down.
+Holding the equipped bow or its shortcut fires four times at 37-tick
+intervals while steering. The committed shot finishes on lift.
+
+The older simulator report accepted a successful turn even when the
+same gesture fired a quick arrow. The right-stick pan began at
+(244.08, 242.32), 3.37 points outside the Shoot circle on a 678 × 466
+cover with 84 points on the left and 34 below. The earlier four-point
+extension caught it. The host reproduced the incorrect hit at that
+point and the stronger combat report rejected the original recording.
+After the change the gap was clear. The field suite covered 137,016
+safe-area arrangements.
+
+The cover simulator ran Release executable SHA-256 prefix
+`3af9eed88b40bd64`. These are real UIKit gestures driven by XCTest at
+default camera speed. Each sweep began on Draw, traveled 133 points
+sideways and 28 up and held for 1.55 seconds after the drag.
+
+| Observation | Stick on left | Stick on right |
+| --- | ---: | ---: |
+| Heading before the new curve | −11.17° | +11.17° |
+| Heading with the new curve | −21.12° | +21.12° |
+| Pitch with the new curve | −7.33° | −7.33° |
+| Charged arrows on release | 1 | 1 |
+| Arrows on roll or later camera pan | 0 | 0 |
+
+The right-stick pan turned +29.4°. The left-stick run held Shoot for
+0.84 seconds. Two quick attacks started 37 simulation ticks apart.
+Both traces showed 4.40 m/s walks followed by stops and 7.30 m/s
+sprints. The roll appeared in the next recorded frame in each case.
+Each grip requested two full-draw cues and one lower cue. The cover
+captures show clear space between the round buttons and room at
+the center for a drag. The cottage prompt can cover part of the cloak
+and the rabbit. A dragon wing still crosses the first-person view
+during a turn. These captures are after the gestures. See the
+[motion review](gallery/README.md#string-flight-and-impact) for flight.
+Real fingers, comfort, haptic feel and physical input latency remain open.
+
+### Audio through six app switches
+
+With the same simulator executable, `testAudioTransitions` switched
+away six times during play and pause. All seven starts fed new samples
+to the queue. Of 593,408 frames, 593,093 were nonzero before test
+output gain. The longest running refill interval was 21.59 ms against
+a 34.83 ms queue. Three callbacks during pause or shutdown exceeded
+that duration, peaking at 42.77 ms. The first refill took 155.79 ms
+cold and 42.57–56.13 ms on resume. These are queue timings. The test
+mutes its output. Check actual speaker and headphone playback separately.

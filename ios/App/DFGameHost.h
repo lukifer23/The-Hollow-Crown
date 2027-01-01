@@ -113,6 +113,9 @@ typedef struct {
     bool camera, dragging;
 } DFRunDrag;
 DFRunDrag dfControlRunDrag(DFRunDrag contact,double x,double y,bool stick);
+// Horizontal displacement after the contact's seven-point slop.
+typedef struct { double travel, turn; } DFBowSweep;
+DFBowSweep dfControlBowSweep(DFBowSweep contact,double dx,double elapsed,bool drawn);
 DFControlPlan dfControlDefaults(DFControlSpace space);
 DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);
