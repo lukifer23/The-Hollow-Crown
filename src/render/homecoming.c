@@ -538,7 +538,7 @@ static void inTheBoat(const Game *g, V at, float t) {
     you.tick = g->tick;
     you.poseTime = g->poseTime;
     // You sit backward to row. It's the only way it works, and you can see where you've been.
-    Manners m = {.face = n->yaw + PI, .weight = 1, .habit = HANDS_TOGETHER, .who = -1, .carry = -1, .sway = .05f * sinf(n->oar), .nod = .08f * cosf(n->oar)};
+    Manners m = {.face = n->yaw + PI, .weight = 1, .habit = HANDS_TOGETHER, .who = -1, .sway = .05f * sinf(n->oar), .nod = .08f * cosf(n->oar)};
     guestManners = &m;
     traveler(&you, feet, n->yaw + PI);
     guestManners = NULL;

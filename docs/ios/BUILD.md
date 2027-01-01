@@ -211,6 +211,20 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 .venv-ios/bin/python tools/ios/pixels.py build/layered build/separate
 ```
 
+### Pose sanitizers
+
+Use a separate Mac replay executable to check the hand and body filters
+and their callers on real journeys. The normal replay objects stay intact.
+
+```sh
+REVIEW_POSE_SANITIZERS=1 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 \
+  REVIEW_QUALITY=2 MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 \
+  tools/ios/replay.sh onesong sevenwishes captainsround
+```
+
+See [scripted poses](VALIDATION.md#scripted-poses) for the affected
+translation units and results. Keep instrumented timings separate.
+
 ## From bell to bridge
 
 `stride` starts with the ordinary wolfpack route through the reload and

@@ -82,3 +82,11 @@ main worktree remains untouched. Preserve the two case-distinct
 Bellkeeper pictures in the source history. Their names alias on
 case-insensitive volumes, so leave local differences in those files
 out of iOS commits.
+
+### Scripted actors on January 1 UTC
+
+The [scripted pose repair](VALIDATION.md#scripted-poses) is confined
+to `ios/duo`. It corrects the history lookup in shared drawing source
+on this branch and removes three negative slot initializers. The
+simulation and storage format are unchanged. The remote main reference
+was still `08e996b9` when these routes were tested.

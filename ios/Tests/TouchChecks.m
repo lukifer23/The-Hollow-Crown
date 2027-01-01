@@ -17,6 +17,8 @@
 #include "render.h"
 #include "items.h"
 #include "memories.h"
+#include "manners.h"
+#include <limits.h>
 #include <assert.h>
 #include <stdlib.h>
 #include <fcntl.h>
@@ -2795,6 +2797,33 @@ static void sceneChecks(const char *visit) {
     printf("PASS direct scene touch, %s, six safe areas, stale lift and cancellation\n",visit);
 }
 
+// A scripted actor never owns another person's smoothing history.
+// Exercise the old sentinel through both the importer and the pose filters.
+static void scriptedPoses(void) {
+    const int habits[]={AT_LIPS,HANDS_TOGETHER,WAVING};
+    const int slots[]={0,-1,INT_MAX};
+    Look look={.height=1,.breadth=1};
+    for (int h=0;h<COUNT(habits);h++) {
+        Rig rest={0};
+        for (int i=0;i<COUNT(slots);i++) {
+            Manners m={.who=-1,.carry=slots[i],.habit=habits[h],.weight=1,.age=.4f};
+            Pose pose={.role=-1};
+            withManners(&pose,&m);
+            assert(pose.carry==0 && pose.habit==habits[h]);
+            pose.carry=slots[i];
+            Rig r={0};
+            skeleton(&r,&look,(V){0},0,pose);
+            if (!i) rest=r;
+            const int joints[]={NECK,ARM_L,ARM_R,ELBOW_L,ELBOW_R,PALM_L,PALM_R};
+            for (int j=0;j<COUNT(joints);j++) {
+                int k=joints[j];
+                assert(!memcmp(rest.pose+k,r.pose+k,sizeof(Joint)));
+            }
+        }
+    }
+    puts("PASS scripted whistle, rowing and wave without a resident history slot");
+}
+
 static int runChecks(int argc, char **argv) {
     if (argc==5 && !strcmp(argv[3],"--scene")) {
         gallery=argv[2];
@@ -2808,6 +2837,7 @@ static int runChecks(int argc, char **argv) {
     bool field=argc==4 && !strcmp(argv[3],"--field");
     if (argc != 3 && !field) return 2;
     gallery = argv[2];
+    scriptedPoses();
     layoutChecks();
     checkMarkers();
     dfCheckTreeTips(true);

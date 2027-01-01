@@ -39,7 +39,9 @@ hunt. Keep [the four camera comparisons](VALIDATION.md#passing-the-market-stall)
 now lifts the boots through a reversal, bends into takeoff and clears
 the bridge on this route. Keep [the loaded sole checks](VALIDATION.md#weight-on-the-road)
 and [the guarded step](gallery/README.md#shield-on-the-bridge) through
-clothing, hair, companions and mounted controls. The next hand pass
+clothing, hair, companions and mounted controls. Keep the
+[pose sanitizer replay](BUILD.md#pose-sanitizers) for scripted actors.
+The next hand pass
 should follow Hollis shading their eyes and gesturing at the map desk. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 

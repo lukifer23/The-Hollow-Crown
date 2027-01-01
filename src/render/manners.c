@@ -33,6 +33,11 @@ static Memory memories[41];
 #else
 static Memory memories[40];
 #endif
+// Carry is a one-based slot. A scripted pose (rowing, playing in
+// the band or waving from a post) has no live history to update.
+static Memory *poseMemory(int carry) {
+    return carry>0 && carry<=COUNT(memories) ? &memories[carry-1] : NULL;
+}
 enum { FORGET = 40, WAVE_TICKS = 100, WAVE_AGAIN = 3600 };
 
 static float ease(float t) {
@@ -150,7 +155,8 @@ void appleResetManners(void) {
 
 #if defined(DF_IOS_PORT)
 void dfKeepGuest(int carry, Guest who, float home, float reach, int habit) {
-    Memory *m = memories + carry - 1;
+    Memory *m = poseMemory(carry);
+    if (!m) return;
     m->guest = who;
     m->observed = m->seen;
     m->home = home;
@@ -348,7 +354,7 @@ void withManners(Pose *p, const Manners *m) {
     p->look += m->look;
     p->nod += m->nod;
     p->habit = m->habit;
-    p->carry = m->carry;
+    p->carry = poseMemory(m->carry) ? m->carry : 0;
     p->habitAge = m->age;
     p->habitWeight = m->weight;
     float w = m->weight, t = m->age;
@@ -386,9 +392,9 @@ static bool timedPose(const Memory *m, const Pose *p) {
     return m->key == -1 && (p->attacking || p->guard || p->fold || p->recover);
 }
 void softenPose(Pose *p) {
-    if (!p->carry)
+    Memory *m = poseMemory(p->carry);
+    if (!m)
         return;
-    Memory *m = memories + p->carry - 1;
     float *now[] = {&p->turn, &p->look, &p->nod, &p->tilt, &p->lean, &p->roll};
 #if defined(__APPLE__)
     float ticks = timedPose(m,p) ? -1 : (m->seen-m->posed)+m->bodyBack-appleDisplay.poseBack;
@@ -419,9 +425,9 @@ void softenPose(Pose *p) {
     m->posed = m->seen;
 }
 void softenHands(Joint *j, const Pose *p) {
-    if (!p->carry)
+    Memory *m = poseMemory(p->carry);
+    if (!m)
         return;
-    Memory *m = memories + p->carry - 1;
 #if defined(__APPLE__)
     bool timed = timedPose(m,p);
 #ifdef DF_IOS_PORT

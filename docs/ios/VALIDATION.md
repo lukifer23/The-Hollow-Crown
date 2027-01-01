@@ -901,3 +901,35 @@ usable area and ratios of the drawable and world target around the change.
 [Gallery](gallery/README.md#changing-displays) and [measurements](PERFORMANCE.md#changing-displays).
 Recorded commands verify state and resizing. The UI suite and
 physical runs remain responsible for cancellation and real gestures.
+
+## Scripted poses
+
+January 1 UTC. Three routes on `606427b6` failed UndefinedBehaviorSanitizer
+at the first history lookup in `softenPose`. The band, the rowboat and
+the lineman passed −1 for a scripted character. Both smoothing filters
+accepted any nonzero slot and formed a pointer before a 41-entry array.
+This was a confirmed rendering defect. No player save was involved.
+
+The three callers now use zero. A single checked lookup handles the
+one-based slots for the imported pose, body, hands and guest update.
+The host test compares neck, upper arms, forearms and palms for a
+whistle, a two-handed grip and a wave using zero, the former sentinel
+and an out-of-range positive slot.
+
+[Reproduction command](BUILD.md#pose-sanitizers). AddressSanitizer and
+UndefinedBehaviorSanitizer cover manners, lodge, people, stance, gesture,
+occupation, band, homecoming and jobs in the iOS Mac renderer. Metal API
+validation enabled, High at 864 × 594. The initial reproduction also
+used a local build without instrumentation on occupation. The following
+repeat uses all nine instrumented files in one process.
+
+| Earned route | Ticks | Markers | Screens | Result |
+|---|---:|---:|---:|---|
+| onesong | 19,282 | 56 | 485 | Passed |
+| sevenwishes | 57,586 | 108 | 824 | Passed |
+| captainsround | 68,020 | 132 | 925 | Passed |
+
+The full host suite also passed with Metal API validation, including
+the slot comparisons, both grips and 13,776.91 seconds of mixer output.
+This is focused CPU instrumentation. Separate work remains on hardware
+and on the visual quality of the gestures.

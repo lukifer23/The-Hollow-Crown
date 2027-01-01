@@ -222,7 +222,7 @@ void bandPlayer(const Game *g) {
     you.opt = g->opt;
     you.tick = g->tick;
     you.poseTime = g->poseTime;
-    Manners m = {.face = face, .weight = 1, .habit = instrumentNow(p) == TIN_WHISTLE || instrumentNow(p) == BRASS_HORN ? AT_LIPS : HANDS_TOGETHER, .who = -1, .carry = -1, .sway = .06f * sinf(t * 2.2f), .nod = .05f * ring};
+    Manners m = {.face = face, .weight = 1, .habit = instrumentNow(p) == TIN_WHISTLE || instrumentNow(p) == BRASS_HORN ? AT_LIPS : HANDS_TOGETHER, .who = -1, .sway = .06f * sinf(t * 2.2f), .nod = .05f * ring};
     guestManners = &m;
     traveler(&you, feet, face);
     guestManners = NULL;

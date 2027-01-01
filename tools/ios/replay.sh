@@ -23,7 +23,9 @@ if [[ $# -lt 1 ]]; then
     exit 2
 fi
 ./tools/ios/gen-assets.sh
-targets=(headless build/ios-host/replay)
+replay=build/ios-host/replay
+if [[ ${REVIEW_POSE_SANITIZERS:-0} == 1 ]]; then replay+=-poses; fi
+targets=(headless "$replay")
 for name in "$@"; do
     if [[ $name == panreturn ]]; then targets+=(build/ios-host/return-shot); fi
     if [[ $name == stride ]]; then targets+=(build/ios-host/stride); fi
@@ -32,7 +34,8 @@ done
 scratch=$(mktemp -d "$IOS_ROOT/build/review.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 # Keep the executable, shader library and pilot consistent throughout a long sweep.
-cp build/ios-host/{replay,default.metallib} build/adventure "$scratch"
+cp "$replay" "$scratch/replay"
+cp build/ios-host/default.metallib build/adventure "$scratch"
 routes=()
 files=()
 for name in "$@"; do

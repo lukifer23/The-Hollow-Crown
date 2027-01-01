@@ -177,7 +177,7 @@ static void lineman(const Game *g, V at) {
     him.opt = g->opt;
     him.tick = g->tick;
     him.poseTime = g->poseTime;
-    Manners m = {.face = face, .weight = 1, .habit = WAVING, .age = g->poseTime * DT, .who = -1, .carry = -1, .nod = .12f};
+    Manners m = {.face = face, .weight = 1, .habit = WAVING, .age = g->poseTime * DT, .who = -1, .nod = .12f};
     guestManners = &m;
     traveler(&him, at, face);
     guestManners = NULL;

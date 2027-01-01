@@ -39,7 +39,9 @@ offline, without accounts, ads, payments or tracking.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
    as the route extends to slopes and stairs. Review the path from a
-   hanging hand to a wave or a shielded brow in town.
+   hanging hand to a wave or a shielded brow in town. Keep the
+   [scripted pose checks](VALIDATION.md#scripted-poses) on band,
+   rowing and the Captain's Round during these changes.
    Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
    and check shoulder clearance near low ceilings and other stalls.
    Include how the traveler holds a sword, how clothing and hair follow

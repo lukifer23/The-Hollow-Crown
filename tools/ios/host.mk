@@ -73,5 +73,16 @@ ios-host: build/ios-host/check build/ios-host/audio build/ios-host/stereo build/
 build/ios-host/replay.o: tools/ios/df_render_host.m tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
-build/ios-host/replay: $(IOS_CORE) $(IOS_RENDER) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/Capture.o | build/ios-host/default.metallib
+# Keep instrumented actor objects outside the normal replay and profiler.
+pose_objects := $(addsuffix .o,manners lodge people stance gesture occupation band homecoming jobs)
+pose_checks := $(addprefix build/ios-host/pose-checks/,$(pose_objects))
+pose_flags := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+-include $(pose_checks:.o=.d)
+build/ios-host/pose-checks/%.o: src/render/%.c tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) $(pose_flags) -MMD -MP -c "$<" -o "$@"
+replay_main := $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/replay.o build/ios-host/tools/ios/Capture.o
+build/ios-host/replay: $(replay_main) $(IOS_RENDER) | build/ios-host/default.metallib
 	$(CXX) $(OPT) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@
+build/ios-host/replay-poses: $(replay_main) $(filter-out $(addprefix build/ios-host/src/render/,$(pose_objects)),$(IOS_RENDER)) $(pose_checks) | build/ios-host/default.metallib
+	$(CXX) $(OPT) $(pose_flags) $^ $(IOS_LIBS) -framework CoreGraphics -framework ImageIO -o $@

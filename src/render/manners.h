@@ -9,7 +9,7 @@ typedef struct Manners {
     float pivot, foot; // Little steps on the way, and which foot is up
     float look, nod, sway;
     float weight, age; // Of what the hands are doing
-    int habit, who, carry;
+    int habit, who, carry; // Carry is one plus the history index, or zero for scripted poses.
     bool talking, asleep;
 } Manners;
 // goal is where they'd like to face. A turn of their own is used just as it is.
