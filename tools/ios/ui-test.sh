@@ -36,6 +36,7 @@ build/ios-host/traveler "$testdir" "$testdir/scout"
 mkdir "$testdir/cases"
 while read -r method; do
     case "$method" in
+        testSailback)       visit=perch; routes=(sail) ;;
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
         testBellMaul)       visit=forge; routes=(treasures) ;;
         testCallForTick)    visit=tick; routes=(oldfriend) ;;

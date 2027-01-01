@@ -257,14 +257,13 @@ void herdPanel(const Game *g) {
                   : w->voyage == SKY_UP ? "Above the Laurel Stair"
                                         : "Down to the birches");
         }
+#if defined(DF_IOS_PORT)
         if (TOUCH_UI) {
-            if (w->tick < 100) {
-                rect(146,365,348,38,INK,192);
-                label(-320,373,0,TEAL,"%s",TOUCH_MOVE_RIGHT ? "Drag on the left to look around" :
-                                                      "Drag on the right to look around");
-            }
-            label(-320,432,0,CREAM,"Up   Center     B   Land");
-        } else if (w->tick < 90 || w->glance || w->tilt) {
+            dfSailbackControls(g);
+            return;
+        }
+#endif
+        if (w->tick < 90 || w->glance || w->tilt) {
             rect(114, 425, 412, 38, INK, 192);
             label(-320, 432, 0, CREAM, "Look around    Up   Center    B   Land");
         }
@@ -309,6 +308,12 @@ void herdPanel(const Game *g) {
     } else
         story = "The quills are longer than my arm. Something has been sleeping here with a whole "
                 "herd of little goats.";
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI) {
+        dfPerchCard(g,name,story,action,flight);
+        return;
+    }
+#endif
     panel(23, 288, 594, 173);
     icon(41, 300, 27, I_PAW, GOLD);
     label(79, 295, 1, GOLD, "%s", name);

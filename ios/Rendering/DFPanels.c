@@ -330,6 +330,50 @@ int dfPanelWrap(int x,int y,int w,int lines,const char *s,Color tint) {
     return y;
 }
 
+// The reward belongs to the first whistle even if the traveler stays.
+// Reserve the action row before setting the text on very short screens.
+void dfPerchCard(const Game *g,const char *name,const char *story,const char *action,bool flight) {
+    const Save *p=&g->p;
+    bool reward=flight && g->wind.first;
+    // The chart can still be pointing to a pin while the journal
+    // remembers this story. Track clears that pin at the player's request.
+    bool active=!flight && sailKnown(p) && !completed(p,Q_WINGS);
+    bool following=active && p->tracked==Q_WINGS && !g->pin;
+    bool track=active && !following;
+    char text[512];
+    touchWording(story,text,sizeof text);
+    int lines=(int)clamp(lineCount(text,556),2,4);
+    int h=appleDisplay.minTap>54 ? appleDisplay.minTap : 54;
+    int buttons=458-h,top=buttons-25*lines-61;
+    appleDisplay.readingFrame=(DFPrompt){22,top,596,buttons-top-4};
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s%s",name,text,
+             reward ? (p->xp==MAX_XP ? " XP full." : " +40 XP.") : following ? " Following." : "");
+    panel(22,top,596,470-top);
+    icon(41,top+14,24,I_PAW,GOLD);
+    drawText(77,top+9,1,GOLD,name,reward || following ? 378 : 517);
+    if (reward) {
+        touchBox(476,top+10,122,32,12,0x463625,252);
+        icon(485,top+17,18,I_CHECK,GOLD);
+        drawText(511,top+14,0,GOLD,p->xp==MAX_XP ? "XP full" : "+40 XP",80);
+    } else if (following) {
+        icon(466,top+17,18,I_PIN,TEAL);
+        drawText(492,top+14,0,TEAL,"Following",105);
+    }
+    dfPanelWrap(42,top+48,556,lines,text,CREAM);
+    int left=36;
+    if (action) {
+        int w=track ? 234 : 350;
+        touchButton(left,buttons,w,h,action,A);
+        left+=w+10;
+    }
+    if (track) {
+        int w=action ? 153 : 230;
+        touchButton(left,buttons,w,h,"Track",Y);
+        left+=w+10;
+    }
+    touchButton(left,buttons,604-left,h,action ? "Stay" : "Close",action ? B : A);
+}
+
 static void readCard(Slip card,int x,int top,int w,int bottom,bool confirm) {
     char text[640], action[256];
     touchWording(card.text,text,sizeof text);

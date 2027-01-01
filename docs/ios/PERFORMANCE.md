@@ -1224,3 +1224,22 @@ on both physical displays before accepting that cost. The low pair
 uses 3,268 sentry and 3,959 pup triangles, the close pair 5,920 and
 7,962. Each has the same joint count and uses the same shadow pose.
 [Stress and rate checks](VALIDATION.md#guarded-bite-and-clockwork-rush).
+
+## Sailback baseline
+
+The build with [the new reward card](VALIDATION.md#the-first-whistle)
+caps the `SKY_LIFT` page at 60 Hz in the app. Test the rendering path
+independently at 120 Hz with `tools/ios/motion.sh`. Mac Metal High,
+864 × 594, 30 warm-up ticks, same `sail` pilot with validation on.
+Count consecutive identical frames from raw readback before encoding.
+
+| Marker | Ticks before / after | Frames at 120 Hz | Repeated pictures | Peak triangles |
+|---|---|---|---|---|
+| gather | 69 / 351 | 840 | 420 | 40,424 |
+| liftOff | 119 / 534 | 1,306 | 653 | 32,834 |
+| rideAlong | 355 / 295 | 1,300 | 650 | 38,942 |
+
+The eye position also repeated once per game step on all three clips.
+The corresponding 60 Hz recordings had no repeats. Peak reported Metal
+allocation was 113,008 KiB per run. The clips measure pose sampling
+and frame contents. Phone display cadence and cost require a device.

@@ -60,7 +60,12 @@ show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
 The signed hound build `5ab0210e2dc59188` has not been installed.
-Review calling Rowan, changing grip and landing a dragon next.
+[The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
+its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
+passed on the cover simulator. Preserve the Stay and return path.
+Check the sailback's wing joints, perch contact, mid-flight frame
+pacing and landing. Review calling Rowan, changing grip and steering a
+free-flying dragon next.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open

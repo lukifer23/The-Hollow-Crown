@@ -40,7 +40,10 @@ offline, without accounts, ads, payments or tracking.
    checks on the two cameras. Time the parade in sunlight on both screens
    and check the warning and key at playing distance. Compare the
    remaining boss families with the original warnings.
-   Call Rowan and mount by touch, then check steering and dragon landing.
+   Keep the [earned whistle and landing](VALIDATION.md#the-first-whistle).
+   Compare wing strokes, feet, seat and camera in both directions,
+   including rescue and early landing. Call Rowan and mount by touch,
+   then check steering and free dragon landing.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
    as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)

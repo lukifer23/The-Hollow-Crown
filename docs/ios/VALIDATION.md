@@ -1210,3 +1210,42 @@ identity checks (executable SHA-256 prefix `5ab0210e2dc59188`).
 Existing enum arithmetic and comma warnings remain in the project.
 The phone required its passcode. The new hounds still need installation,
 real camera and warning checks, and [device cost](PERFORMANCE.md#guarded-bite-and-clockwork-rush).
+
+## The first whistle
+
+The first complete Mac replay after `04567bd3` passed all 181 journeys
+but failed strict layout review. Six screens on `sail` and `odyssey`
+drew +40 XP underneath the flight choices. The [new card](gallery/README.md#the-first-whistle)
+places the reward in the heading. The audit now requires it on
+`herdSong`, disallows a repeat at `again` and `highWhistle` and tests
+for intersection with story text and choices.
+
+The second full replay at 800 × 550 with Metal validation passed
+strict and reach checks on 7,286,798 ticks, 16,846 markers, 132,956
+screens and 130 pages. The audit read 1,419,558 strings, 1,030,854
+targets and 427,155 action probes including 8,500 holds. All 46 timed
+transitions advanced. Peak reported Metal allocation was 128,832 KiB
+on `cloudcup` in both runs. The full sweep preceded the accessibility
+description. The final `sail` run covered 38 perch and crossing samples
+and 73 targets on each of seven layouts, including a 310-point safe
+height, compact phone, both cover inset directions, open and tablet
+sizes. The minimum hit dimension met the 44-point threshold in each.
+
+The remaining 1,511 differences from the pilot and ten reel releases
+deserve separate checks. Four differences occur on this story. Close
+on `sail`, `odyssey` and `notices` uses the same exit as Back on
+a card without a primary action. At `odyssey` tick 128,372 the
+script tracks a story it is already following. The touch heading says
+Following. Repeating the script would also post a notice and request
+a save. A map pin still offers Track to replace it with the story.
+
+Release `testSailback` passed on the Duo cover simulator. A new
+traveler freed the kid via the real pilot. XCTest chose Listen, Stay,
+called again, flew up, dragged the view, centered, landed, stepped
+back to the high perch and flew down. The first description announced
++40 XP. Both later descriptions omitted the award. The trace moved
+from 3 to 43 XP and stayed there. Reviewed the reward, crossing
+and both landings. All 389 flight callbacks in this simulator run
+reported 60 Hz. Recheck flight interpolation above 60 Hz and verify
+the actual speech, sound and thumb reach on a device. The test
+launch silenced output.

@@ -1088,3 +1088,17 @@ The repeat views intentionally overlap in time.
 [How to reproduce the pairs](../BUILD.md#at-the-ford-and-the-parade),
 [pose checks](../VALIDATION.md#guarded-bite-and-clockwork-rush) and
 [render costs](../PERFORMANCE.md#guarded-bite-and-clockwork-rush).
+
+## The first whistle
+
+| Before | After |
+|---|---|
+| ![On the first visit the Fly button covers the reward](sail-call-before.jpg) | ![A separate gold badge above the choice shows the 40 XP](sail-call-after.jpg) |
+
+Mac Metal High, `sail` at `herdSong`, tick 6,930. Both images show
+the same shepherd, kid, equipment, camera and light at
+1,152 × 792, scaled to 864 × 594. The left image is from `04567bd3`.
+The right image keeps both choices on the card and the reward beside
+the title. The close view also exposes the angular shoulder, pointed
+feet and rigid-looking folded wing. Inspect those in motion.
+[Controls and verification](../VALIDATION.md#the-first-whistle).

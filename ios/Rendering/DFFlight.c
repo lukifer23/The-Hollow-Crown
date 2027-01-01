@@ -1,6 +1,20 @@
 #include "DFPanels.h"
 #include <stdio.h>
 
+// A sailback already knows the way. Leave both sides of the flight
+// clear to look around. These actions never steer or advance the clock.
+void dfSailbackControls(const Game *g) {
+    int h=appleDisplay.minTap>56 ? appleDisplay.minTap : 56;
+    int row=470-h;
+    if (g->wind.tick<100) {
+        touchBox(134,row-47,372,38,13,INK,213);
+        label(-320,row-40,0,TEAL,"%s",TOUCH_MOVE_RIGHT ? "Drag on the left to look around" :
+                                                      "Drag on the right to look around");
+    }
+    touchButton(182,row,132,h,"Center",UP);
+    touchButton(326,row,132,h,"Land",B);
+}
+
 // Flight controls share the pilot's grip. Keep their columns below
 // the clocks, landmarks and storm warnings even while racing.
 static void skyArrow(int x,int y,int key,const char *name) {

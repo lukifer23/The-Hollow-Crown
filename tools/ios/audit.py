@@ -86,6 +86,17 @@ def inspect(frame):
     page = frame["page"]
     width = frame.get("width",640)
     texts, hits = frame["texts"], frame["hits"]
+    if page == "WIND_TALE":
+        rewards = [t for t in texts if t[-1] in ("+40 XP", "XP full")]
+        if frame["label"] == "herdSong" and len(rewards) != 1:
+            yield "perch-reward", "Missing or repeated first whistle XP"
+        if frame["label"] in {"again", "highWhistle"} and rewards:
+            yield "perch-reward", "Return to a perch showed the first whistle XP"
+        for x, y, w, h, caption in rewards:
+            if (not hits or y+h > min(t[1] for t in hits) or
+                    any(x < a+c and a < x+w and y < b+d and b < y+h
+                        for a,b,c,d,text in texts if text != caption)):
+                yield "perch-reward", f"{caption!r} overlaps the story or action row"
     if not hits and page not in overlays:
         limit = {"WATER_LIGHT": 80, "ROUND_PAGE": 50}.get(page, 0)
         if not 0 < frame.get("delay", 0) <= limit:
@@ -216,7 +227,7 @@ def run(args):
         missing = (set((root / "tests/routes.txt").read_text().splitlines()) | {"adventure"}) - {p.parent.name for p in paths}
         if missing:
             print(f"Missing routes {sorted(missing)}", file=sys.stderr)
-        if missing or any(issues[k] for k in ("legend", "no-target", "actions-overlap", "caption-covered", "target-bounds", "covered", "hold", "text-bounds", "play-overlay")):
+        if missing or any(issues[k] for k in ("legend", "no-target", "actions-overlap", "caption-covered", "target-bounds", "covered", "hold", "text-bounds", "play-overlay", "perch-reward")):
             return 1
     return 0
 

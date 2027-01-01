@@ -62,9 +62,14 @@ Three more visits replay `homestead` for the compass, `potluck` for the
 copper pot and `knock` for the glass drum. Each stops just before the
 interaction, writes two banks and reopens the visitor from the title.
 The tests enter the activity through the normal action prompt.
-Run that test with a simulator selected in the environment.
+For `testSailback`, the `sail` pilot frees the flint kid and walks
+to the low perch. The visitor must still be waiting to learn the whistle
+when loaded. The test earns the reward with a tap, stays, calls again,
+looks around on the crossing, lands and returns via the high perch.
+Run individual journeys with a dedicated simulator selected in the environment.
 
 ```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testSailback
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRiverCompass
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testCopperPot

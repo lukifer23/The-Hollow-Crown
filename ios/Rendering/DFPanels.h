@@ -74,6 +74,8 @@ void dfWelcome(const Game *g);
 void dfRivalBar(const Game *g);
 bool dfRivalMessageShown(const Game *g);
 void dfReserveMessage(int x,int y,int w,int h);
+void dfPerchCard(const Game *g,const char *name,const char *story,const char *action,bool flight);
+void dfSailbackControls(const Game *g);
 void dfGustWarning(const char *message,Color tint,int ticks,int duration);
 void dfStudyMeter(const char *name,const char *status,int ticks,int duration,Color tint,bool pulses);
 bool dfLinkNumber(int *x,int *y);

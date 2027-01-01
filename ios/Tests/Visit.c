@@ -33,7 +33,7 @@ int main(int argc,char **argv) {
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
-             !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 :
+             !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
     if ((!post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
@@ -70,6 +70,7 @@ int main(int argc,char **argv) {
             return exportVisit(argv[4],game.target);
         }
         if (site>=0 && game.page==PLAY && game.target==site && (c.hit&A) &&
+            (site!=LOW_CALL || (game.p.sail&(CUT_LOOSE|WING_CALL))==CUT_LOOSE) &&
             (site!=CHANNEL_FORK || ((game.p.works&(ROLL_READ|MILL_FLOW))==ROLL_READ)) &&
             (site!=STIR_POT || (game.p.herbs==3 && game.p.honey>=2 &&
                                game.p.storedHerbs && wantedNow(&game.p,STAR_JAM)))) {

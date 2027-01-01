@@ -25,6 +25,7 @@
                  self.invocation.selector==@selector(testCallForTick) ||
                  self.invocation.selector==@selector(testComingBack) ||
                  self.invocation.selector==@selector(testAllWeapons) ||
+                 self.invocation.selector==@selector(testSailback) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
                  self.invocation.selector==@selector(testRiverCompass) ||
@@ -548,6 +549,41 @@
     [self button:@"Map"];
     XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"nest"],@"Reloaded %@",goal.label);
     [self capture:@"Hall after reload"];
+}
+- (void)testSailback {
+    [self tap:@"Continue"];
+    [self tap:@"Listen to the shepherd"];
+    [self button:@"Fly to the Watch"];
+    [self verifyPanelWithChoices:2];
+    XCUIElement *story=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([story.label containsString:@"+40 XP"],@"%@",story.label);
+    [self capture:@"First whistle"];
+    [self tap:@"Stay"];
+    [self tap:@"Call for a flight up"];
+    [self button:@"Stay"];
+    XCTAssertFalse([story.label containsString:@"XP"],@"%@",story.label);
+    [self tap:@"Fly to the Watch"];
+    [self button:@"Land"];
+    [self verifyPanelWithChoices:2];
+    XCUICoordinate *from=[self.game coordinateWithNormalizedOffset:CGVectorMake(.63,.45)];
+    XCUICoordinate *to=[self.game coordinateWithNormalizedOffset:CGVectorMake(.85,.38)];
+    [from pressForDuration:.06 thenDragToCoordinate:to withVelocity:450 thenHoldForDuration:.13];
+    [self capture:@"Looking across the valley"];
+    [self tap:@"Center"];
+    [self tap:@"Land"];
+    [self button:@"Pause"];
+    [self capture:@"At the Watch"];
+    // The shepherd sets us down just beyond reach, facing down the trail.
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.62)];
+    XCUICoordinate *back=[self.game coordinateWithNormalizedOffset:CGVectorMake(.33,.83)];
+    [start pressForDuration:.08 thenDragToCoordinate:back withVelocity:600 thenHoldForDuration:.24];
+    [self tap:@"Call for a flight down"];
+    [self button:@"Stay"];
+    XCTAssertFalse([story.label containsString:@"XP"],@"%@",story.label);
+    [self tap:@"Fly down"];
+    [self tap:@"Land"];
+    [self button:@"Pause"];
+    [self capture:@"Back at Laurel Stair"];
 }
 - (void)testNightPost {
     [self tap:@"Continue"];
