@@ -9,6 +9,10 @@ extern "C" {
 // Count is stereo frames. The destination holds count interleaved L/R pairs.
 typedef void (*DFFillAudio)(int16_t *pcm, unsigned count);
 int dfAudioOpen(int rate, DFFillAudio fill);
+#ifdef DF_MEASURE_JOURNEY
+void dfAudioMeasurement(int active);
+float dfAudioQueueVolume(void);
+#endif
 void dfAudioSync(void *context, void (*update)(void *));
 int dfAudioResume(void);
 void dfAudioPause(void);

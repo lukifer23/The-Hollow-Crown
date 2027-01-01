@@ -18,6 +18,10 @@ _Static_assert(WPad3<MAX_JOINTS && WDyes<=MAX_PAINTS,"wolf joints and paints");
 #include "DFWolves.inc"
 
 enum { Mother=0,Kevin=5,Pack=6,Wolves=Pack+CRYPT_FOES-ASH_WOLVES };
+#ifdef DF_MEASURE_JOURNEY
+DFWolfFrame dfWolfFrame;
+_Static_assert(Wolves<32,"one bit per wolf");
+#endif
 #ifdef DF_REPLAY_AUDIT
 DFWolfTrace dfWolfTrace[DFWolfSlots];
 _Static_assert((int)Wolves==(int)DFWolfSlots,"wolf observations");
@@ -552,6 +556,10 @@ static bool draw(const Game *g,int i,const Enemy *e) {
     for (int j=0;j<COUNT(pieces);j++) {
         const Model *part=pieces[j][close];
         drawModel(&r,part);
+#ifdef DF_MEASURE_JOURNEY
+        dfWolfFrame.actors|=1u<<i;
+        dfWolfFrame.triangles+=part->triangles;
+#endif
 #ifdef DF_REPLAY_AUDIT
         dfWolfTrace[i].faces+=part->triangles;
 #endif

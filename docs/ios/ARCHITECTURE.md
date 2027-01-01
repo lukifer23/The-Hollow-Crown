@@ -1164,3 +1164,19 @@ The last 24 ticks of flight from battle thin the body, floor contact
 and shadow. A stable face selection works in both shadow passes. A
 companion cut away by the camera keeps its full shadow. The two
 coverage fields share the existing four bytes in the pose buffer.
+
+## Journey instrumentation
+
+Only the opt-in journey build records and checks the board's five packed
+slot words tick by tick, along with the existing position, health, coins,
+XP, attack and crypt checks. `ios/Tests/Journey.c` writes them from the
+original pilot. Rendered wolf counts and warning, pounce and retreat
+state enter the frame CSV separately. One submission can include an animal
+outside the final camera view. The measurements do not infer visibility.
+
+A successful measurement pauses rendering, closes the audio session and
+writes a short-lived `paused` file. Its lifetime ends before the real
+title is opened again. `DF_AUDIO_SILENT` applies to journey queues only
+while measuring. Stopping the game releases that state before the title
+creates its new queue. A normal device Release omits the switch and the
+recorded commands. Ordinary simulator runs can still mute their queue.

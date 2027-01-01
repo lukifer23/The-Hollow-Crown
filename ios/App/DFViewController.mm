@@ -136,11 +136,18 @@
     _errorLabel.hidden = NO;
     _errorLabel.text = result;
     _errorLabel.backgroundColor = [UIColor colorWithWhite:0 alpha:.65];
+    // The process can resume ordinary play without changing its PID.
+    // A completed run alone is insufficient evidence that it is idle.
+    if ([status isEqualToString:@"PASS"])
+        [result writeToFile:[_journey stringByAppendingPathComponent:@"paused"] atomically:YES
+                   encoding:NSUTF8StringEncoding error:NULL];
     [result writeToFile:[_journey stringByAppendingPathComponent:@"status"] atomically:YES
                encoding:NSUTF8StringEncoding error:NULL];
 }
 - (void)returnToTitle {
     [self endJourney:@"Stopped"];
+    [[NSFileManager defaultManager] removeItemAtPath:[_journey stringByAppendingPathComponent:@"paused"]
+                                              error:NULL];
     [_stop removeFromSuperview];
     _stop = nil;
     _journey = nil;

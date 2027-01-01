@@ -37,13 +37,19 @@ carry, clothing, hair, companions and mounted controls. The
 
 ## Play today
 
-The Duo has the ordinary signed Warden Release, executable SHA-256 prefix
-`68ef021c9ae27957`, installed January 1 UTC at 04:17. The update from
-`60cfad8c` includes the watch, the revised bow and the oar lesson. All
-four banks and settings matched after the in-place upgrade. The
-[cover trace](PERFORMANCE.md#the-warden-build) includes audio and actual
+The Duo has the ordinary signed wolf Release from `c70f2bf4`, executable
+SHA-256 prefix `6b7494f2dac8e508`, installed January 1 UTC at 05:10
+after [the wardens' board](VALIDATION.md#the-wardens-board). All four
+banks and settings matched after both in-place upgrades. The
+[cover measurement](PERFORMANCE.md#kevin-and-the-ash-wolves-on-the-cover)
+passed 24,560 ticks, with 119.55 displayed/s during the escort and
+119.52 during the ash pack encounter. The timed route used muted output.
+Ordinary play has the usual audio settings. The previous Warden build
+`68ef021c9ae27957` added the oar lesson. Its [cover trace](PERFORMANCE.md#the-warden-build) includes audio and actual
 touch input. The field averaged 118.84 displayed frames/s.
-Check actual speaker output, walking enemies and the oars in play. The earlier build with the travel camera
+The [Mac queue check](VALIDATION.md#returning-from-a-muted-measurement)
+now covers returning from a muted measurement. Check actual speaker
+output, walking enemies and the oars in play. The earlier build with the travel camera
 and [six animal upgrades](gallery/README.md#friends-at-the-hearth)
 completed the timed 23,434-tick companion journey.
 The [second cover measurement](PERFORMANCE.md#second-dawn-reference-on-the-cover)

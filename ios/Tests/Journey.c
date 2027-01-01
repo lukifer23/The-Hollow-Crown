@@ -7,6 +7,8 @@
 
 static Game game;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
+static unsigned escort,arrived,wolfWind,departed;
+static int payBefore=-1;
 
 static void record(Cmd c) {
     step(&game,c);
@@ -24,11 +26,24 @@ static void record(Cmd c) {
         if (captain->wind) ++anchor;
         if (captain->hp>0 && captain->move) ++summon;
     }
-    printf("{{%a,%a,%a,%a,%u,%u},%d,%d,%d,%d,%d,%a,%a,%u,%d,%d,%d,%d,%d,%d},\n",
+    if (heldJob(&game.p,ESCORT)==KEVIN_HOME && game.p.area==BELLBOUGH) {
+        if (payBefore<0) payBefore=game.p.gold;
+        if (game.page==PLAY && game.labor.goosing==KEVIN_HOME && game.labor.pace>.1f) ++escort;
+        if (jobReady(&game.p,ESCORT)) ++arrived;
+    }
+    if (game.page==PLAY && game.p.area==BELLBOUGH) {
+        for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {
+            if (game.enemy[i].wind) ++wolfWind;
+            if (game.enemy[i].fading) ++departed;
+        }
+    }
+    printf("{{%a,%a,%a,%a,%u,%u},%d,%d,%d,%d,%d,%a,%a,%u,%d,%d,%d,%d,%d,%d,{",
         (double)c.x,(double)c.z,(double)c.turn,(double)c.tilt,c.held,c.hit,
         game.page,game.p.area,game.p.hp,game.p.puzzle,game.attack,
         (double)game.p.x,(double)game.p.z,game.p.crypt,game.p.gold,game.p.xp,
         captain->hp,captain->wind,captain->attacks,captain->move);
+    for (int j=0;j<JOB_SLOTS;j++) printf("%u,",game.p.jobs[j]);
+    puts("}},");
 }
 
 static void hold(int ticks) {
@@ -80,7 +95,8 @@ static bool walkWithFriends(void) {
 int main(int argc,char **argv) {
     bool friends=argc==4 && !strcmp(argv[3],"companions");
     bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
-    if ((argc!=3 && !friends && !tide && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    bool wolves=argc==4 && !strcmp(argv[3],"wardens");
+    if ((argc!=3 && !friends && !tide && !wolves && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -88,7 +104,7 @@ int main(int argc,char **argv) {
     init(&game);
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
-           friends ? "companions" : "vault");
+           friends ? "companions" : wolves ? "wardens" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     while (readCommand(commands,&c)) record(c);
     if (!feof(commands) || ferror(commands) || fclose(commands)) return 3;
@@ -101,6 +117,14 @@ int main(int argc,char **argv) {
     if (fflush(stdout) || ferror(stdout)) return 4;
     fprintf(stderr,"Reference journey, %u ticks, %u in vault, %u attacking, final page %d area %d puzzle %d\n",
             count,vault,strikes,game.page,game.p.area,game.p.puzzle);
+    if (wolves) {
+        fprintf(stderr,"Wardens, %u escort ticks, %u ready, %u warning and %u retreat, %d to %d coins, %d XP, %d HP\n",
+                escort,arrived,wolfWind,departed,payBefore,game.p.gold,game.p.xp,game.p.hp);
+        if (escort<120 || !arrived || !wolfWind || !departed || payBefore<0 || game.p.gold!=payBefore+45 ||
+            game.page!=PLAY || game.p.area!=OWLHOLD || game.p.watched || game.p.cleared || !valid(&game.p)) return 8;
+        for (int j=0;j<JOB_SLOTS;j++) if (heldJob(&game.p,j)) return 9;
+        return 0;
+    }
     if (tide) {
         fprintf(stderr,"Low Crypt play %u, wind-up %u, second phase %u, flags %u, %d coins, %d XP\n",
                 crypt,anchor,summon,game.p.crypt,game.p.gold,game.p.xp);

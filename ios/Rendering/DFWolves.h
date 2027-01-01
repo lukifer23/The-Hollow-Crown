@@ -6,6 +6,11 @@ bool dfCubAtHome(const Game *game,int cub);
 bool dfDrawWolf(const Game *game,int cub);
 bool dfDrawAshWolf(const Game *game,const Enemy *enemy);
 
+#ifdef DF_MEASURE_JOURNEY
+typedef struct { unsigned actors,triangles; } DFWolfFrame;
+extern DFWolfFrame dfWolfFrame;
+#endif
+
 #ifdef DF_REPLAY_AUDIT
 enum { DFWolfSlots=6+CRYPT_FOES-ASH_WOLVES };
 typedef struct {

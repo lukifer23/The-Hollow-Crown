@@ -634,3 +634,53 @@ that 60 Hz clip. On the bank, Dumpling's largest pad change fell from
 support during a turn, plus [a double upload](#country-cache-on-a-cut).
 Both fixes are exercised by these routes. The title, pause and dialogue
 cuts include held frames. Inspect continuous movement separately.
+
+## Returning from a muted measurement
+
+The process used to read `DF_AUDIO_SILENT` on every queue open, including
+after the player chose **Back to title**. In a journey build that variable
+can now mute only a running measurement. The regular device Release has
+always excluded the flag.
+
+January 1 UTC. `tools/ios/check-queue.sh` passed with real macOS Core
+Audio queues and the bundled title mix. One process retained the same
+environment while opening queues for the title, journey, rebuilt journey,
+title and rebuilt title. Measured queue gain was 1, 0, 0, 1, 1. Both
+measurement queues processed 4,088 nonzero stereo pairs in the first
+4,096 frames before the volume control. The game mixer volume was zero
+in the three title checks to keep the speakers quiet. No listening claim.
+Repeat the transition on phone with speakers, headphones and Bluetooth.
+
+## The wardens' board
+
+January 1 UTC. The signed journey executable `28c506df029f46af` includes
+`c70f2bf4` plus the board recorder, pause marker and scoped mute. The
+reference completed 24,560 game ticks with 562 active escort ticks,
+125 ready for handoff, 42 with a warning and 96 in retreat. The physical
+[cover measurement](PERFORMANCE.md#kevin-and-the-ash-wolves-on-the-cover)
+matched all ticks, including all five board slots, coins, XP, health,
+page, area, attack, position within 1 cm per axis and crypt state.
+The traveler returned to Owlhold with 45 coins, 69 XP, 100 HP and all
+jobs closed.
+
+`journey_report.py --wardens` passed on the native recording. We counted
+6,446 den frames with all five wolves, 1,094 escort frames and 1,015
+ash pack frames. Kevin did not appear twice during his job. Submitted
+wolves matched the face counts of the two authored meshes. Both ash
+wolves appeared in submissions. Warning, lunge, retreat and traveler
+attack all occurred. The first invocation parsed arguments too early.
+Moving flag registration before parsing allowed verification of the
+unchanged capture.
+
+With the new slot checks, the Mac reproduced the 5,340-tick Vault,
+23,434-tick companion, 59,386-tick Low Crypt and 24,560-tick board
+references. The previous physical Low Crypt trace passed the updated
+report. `MTL_DEBUG_LAYER=1 tools/ios/check.sh` passed again, including
+the 13,776.91-second mixer sweep. Both Release measurement targets built.
+
+The signed ordinary build `6b7494f2dac8e508` from `c70f2bf4` replaced
+the measurement in place at 05:10 UTC after checking the paused screen,
+same process, prior trace and fresh bank copies again. All four traveler
+banks and settings matched byte for byte across both installs. No
+personal save was used for the route. Open display, physical controls,
+listening and a sustained run with these wolves remain open.

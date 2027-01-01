@@ -22,7 +22,9 @@ offline, without accounts, ads, payments or tracking.
    with repeated crossings and at least 30 minutes of data. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
-   Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut). Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
+   Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut)
+   and repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
+   on device. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
 2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
    Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)
@@ -31,6 +33,8 @@ offline, without accounts, ads, payments or tracking.
    Review the shield from the front on the phone. Keep the
    [oar lesson](VALIDATION.md#padded-oars) clear above the score and
    behind both grips. Keep [four paws](VALIDATION.md#four-paws) on the den, escort and both hunts.
+   Repeat [the board journey](VALIDATION.md#the-wardens-board) on
+   the open display and check real thumb coverage on the cover.
    Extend the motion review by body type, including the stone hound and Bolt.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.

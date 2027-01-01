@@ -23,6 +23,18 @@ static uint32_t queueUS, deviceIO;
 static _Atomic bool failed, profiling;
 static bool playing;
 
+#ifdef DF_MEASURE_JOURNEY
+// The launch environment outlives the journey. A new queue after
+// Back to title belongs to the player, even in the same process.
+static bool measuring;
+void dfAudioMeasurement(int active) { measuring=active!=0; }
+float dfAudioQueueVolume(void) {
+    AudioQueueParameterValue v;
+    if (!output || AudioQueueGetParameter(output,kAudioQueueParam_Volume,&v)) return -1;
+    return v;
+}
+#endif
+
 int dfAudioIsRunning(void) { return playing; }
 int dfAudioHasFailed(void) { return failed; }
 
@@ -142,7 +154,11 @@ int dfAudioOpen(int rate, DFFillAudio fill) {
 #if TARGET_OS_SIMULATOR || defined(DF_MEASURE_JOURNEY)
     // Unattended runs exercise the full mixer with the queue volume at
     // zero. This preference is unavailable in normal device builds.
-    if (getenv("DF_AUDIO_SILENT") &&
+    bool mute=getenv("DF_AUDIO_SILENT")!=NULL;
+#ifdef DF_MEASURE_JOURNEY
+    mute=mute && measuring;
+#endif
+    if (mute &&
         !check(AudioQueueSetParameter(output,kAudioQueueParam_Volume,0),"silence"))
         goto error;
 #endif

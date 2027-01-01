@@ -17,7 +17,7 @@ def device_report(path, expected, check):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -64,7 +64,38 @@ def crypt_groups(frames, check):
     return [("Low Crypt", room), ("Undertow", fight)]
 
 
-def report(directory, require_companions=False, require_crypt=False):
+def wardens_groups(frames, expected, check):
+    bellbough, owlhold = 31, 32
+    end = frames[-1]
+    check(expected==24560 and end["page"]==PLAY and end["area"]==owlhold, "Owlhold return")
+    check(end["coins"]==45 and end["xp"]==69 and end["health"]==100 and
+          end["kevin"]==-1 and end["hunt"]==-1, "board payouts or unresolved jobs")
+    hall = [f for f in frames if f["page"]==PLAY and f["area"]==owlhold]
+    road = [f for f in frames if f["page"]==PLAY and f["area"]==bellbough]
+    # These bits count submitted models. They do not establish screen visibility.
+    den = [f for f in road if int(f["wolves"]) & 31 == 31]
+    kevin = [f for f in road if int(f["wolves"]) & 32 and 0<f["kevin"]<1000]
+    fight = [f for f in road if int(f["wolves"]) >> 6]
+    check(hall and den and fight and kevin, "missing a location or wolf")
+    check(not any(int(f["wolves"]) & 4 for f in road if f["kevin"]>=0), "duplicate Kevin")
+    check(any(f["kevin"]==1000 for f in road) and max(f["kevin"] for f in kevin)>480,
+          "short escort")
+    for f in frames:
+        count = int(f["wolves"]).bit_count()
+        extra = f["wolf_faces"]-count*2354
+        check(0<=extra<=count*3648 and extra%3648==0 and f["actor_triangles"]>=f["wolf_faces"],
+              f"wolf geometry at frame {int(f['frame'])}")
+    check(any((int(f["wolves"])>>6).bit_count()==2 for f in fight) and
+          all(any(f[k] for f in fight) for k in ("wolf_wind","wolf_pounce","wolf_retreat","attack")),
+          "incomplete encounter")
+    check(any(f["hunt"]>0 for f in road), "hunt completion")
+    print(f"PASS board, {expected} ticks, {len(den)} den frames, {len(kevin)} escort, "
+          f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
+          "45 coins, 69 XP and 100 health.")
+    return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+def report(directory, require_companions=False, require_crypt=False, require_wardens=False):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -78,6 +109,7 @@ def report(directory, require_companions=False, require_crypt=False):
     # Captures before the power recorder have no route file.
     route = device_report(device, expected, check) if device.exists() else None
     check(route or "undertow_hp" not in frames[0], "missing device recording")
+    check(not require_wardens or route == "wardens", "expected the wardens' board")
     check(not require_crypt or route == "lowcrypt", "expected Low Crypt")
     check(not require_companions or route in (None, "companions"), "expected homestead")
     check(frames and sum(f["ticks"] for f in frames) == expected, "tick count")
@@ -87,6 +119,8 @@ def report(directory, require_companions=False, require_crypt=False):
     check(match_timings(frames), "frame IDs")
     if route == "lowcrypt":
         groups = crypt_groups(frames, check)
+    elif route == "wardens":
+        groups = wardens_groups(frames, expected, check)
     else:
         groups = vault_groups(frames, expected, check, require_companions or route == "companions")
     check(all(f["local_lights"] and f["shadow_draws"] and f["shadow_triangles"] for f in groups[0][1]),
@@ -149,5 +183,6 @@ if __name__ == "__main__":
     route = parser.add_mutually_exclusive_group()
     route.add_argument("--crypt", action="store_true", help="require the Low Crypt route")
     route.add_argument("--companions", action="store_true", help="require the extended homestead route")
+    route.add_argument("--wardens", action="store_true", help="require Owlhold, Kevin and the ash wolves")
     args = parser.parse_args()
-    report(args.directory, args.companions, args.crypt)
+    report(args.directory, args.companions, args.crypt, args.wardens)

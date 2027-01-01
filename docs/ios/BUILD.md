@@ -89,6 +89,11 @@ check the whole suite again. Omit the last flag for a single journey.
 The report checks the generated PCM before simulator output gain is muted.
 It cannot establish how the physical speakers sound.
 
+Run `tools/ios/check-queue.sh` with an available Mac output device for
+the [queue volume check](VALIDATION.md#returning-from-a-muted-measurement).
+The test uses real queues and bundled audio. Game volume stays at zero
+outside the muted measurement portion of this check.
+
 To exercise repeated background transitions, use a dedicated simulator.
 The test opens Settings and returns to the game six times.
 
@@ -305,8 +310,13 @@ tools/ios/measure-sim.sh "$SIM_UDID"
 
 Use `vault` for the 5,340-tick Cradle Hall trip, `companions` for
 23,434 ticks ending with both companions, or `lowcrypt` for 59,386
-ticks through Undertow and back. Allow about 17 minutes for the last
-one. The touch suite exercises gestures separately. These journeys
+ticks through Undertow and back. Allow about 17 minutes for Low Crypt.
+Use `MEASURE_ROUTE=wardens` for 24,560 ticks through Owlhold,
+Kevin's escort, a visit to Talla and the eastern hunt. Allow seven minutes.
+The `--wardens` report checks the den, escort and encounter separately.
+The `wolves` column is a bit set of submitted models. Bits 0–4 identify
+Dumpling and her pups, bit 5 is Kevin on the road, and bits 6–17
+follow the order of the two ash wolves in each den. The touch suite exercises gestures separately. These journeys
 start from recorded commands and compare against a second C game.
 
 For a physical run, follow the [device precautions](#check-a-local-traveler-backup)
@@ -332,6 +342,11 @@ the recorded route automatically. Interruption, thermal stop and failed
 commands invalidate the run. Leave an active player alone. Otherwise
 restore the normal signed build in place after verifying the same idle
 measurement session, then compare all banks and settings again.
+Keep the measurement process ID. A passing measurement now writes a
+matching `paused` record next to `status`. **Back to title** removes
+it before opening player storage. Recheck both the process and this
+file before an in-place update, since a player can resume in the same
+process. If the game has closed, verify it stays closed until install.
 Keep traces, backups, identifiers and signed apps outside Git.
 
 ## Sustained simulator run

@@ -1,5 +1,39 @@
 # Measuring the iOS renderer
 
+## Kevin and the ash wolves on the cover
+
+January 1 UTC, signed measurement Release `28c506df029f46af` (executable
+SHA-256 prefix). The [wardens' board](VALIDATION.md#the-wardens-board)
+ran on the physical cover at 678 × 466 pt, safe 594 × 432 pt, drawable
+2034 × 1398, CADisplayLink. These intervals have adjacent presentation
+timestamps in the same group at 120 Hz. Wolf groups identify submitted
+models. A player may be looking the other way.
+
+| Group | Intervals | Seconds | Displayed/s | P95 / P99 interval, ms | P95 GPU / drawable wait, ms |
+|---|---:|---:|---:|---:|---:|
+| Owlhold | 6,873 | 57.880 | 118.75 | 8.334 / 12.501 | 6.676 / 7.811 |
+| Mother and four pups | 6,425 | 53.717 | 119.61 | 8.334 / 8.334 | 6.289 / 7.737 |
+| Kevin's escort | 1,092 | 9.134 | 119.55 | 8.334 / 8.334 | 6.179 / 7.490 |
+| Ash pack | 1,014 | 8.484 | 119.52 | 8.334 / 8.334 | 6.021 / 7.883 |
+
+* 47,048 callbacks and 47,039 usable drawable timestamps. One zero
+  and eight unreported. Across all pages, 114.96 displayed/s. In
+  45,284 play samples requesting 120 Hz, submission to display took
+  16.68 / 16.82 / 18.59 ms at median / p95 / p99. Other pages at
+  60 Hz took 33.46 ms p95. The route has no physical touch times.
+* Of 46,988 measured layer acquisitions, 14,327 crossed the callback
+  target during submission. Check scheduling and buffering on repeated
+  home village exits. Area 0 had 128 intervals above 1.5× target in
+  3,719 samples. Owlhold had 75 in 6,873. See the older
+  [actual inputs](#the-warden-build) separately.
+* Peak RSS 172.8 MiB, reported Metal 161.2 MiB. Peaks of 98,588 scene
+  triangles, 34,138 actor triangles, 30,010 wolf triangles and 194,498
+  shadow triangles. One audio start, no errors or active gaps above
+  queue duration. Longest refill interval 22.402 ms. Output muted.
+* All 83 samples over 409.46 seconds were nominal with low power off.
+  Brightness ranged from 30 to 35%. The OS reported unplugged and 85%
+  at each end. Longer unplugged runs are required to assess battery use.
+
 ## Separate shadow passes on the Mac
 
 The [cold launch check](VALIDATION.md#cold-launches-and-shadow-maps)

@@ -21,7 +21,9 @@
   open. Check Rowan, dragon summons, steering and landing with touch.
 * The owner heard silence during the crypt run. That measurement muted
   the output queue deliberately. The normal physical build excludes
-  this debug option. Check the ordinary game with the Ambient audio
+  this debug option. In measurement builds the launch mute used to
+  survive **Back to title**. The [queue check](VALIDATION.md#returning-from-a-muted-measurement)
+  now passes on Mac. Check the ordinary game with the Ambient audio
   session, system silent setting, chosen route and in-game levels.
   The [title trace](PERFORMANCE.md#the-warden-build) includes stereo samples.
   No subjective listening result has been recorded.

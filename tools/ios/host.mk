@@ -48,6 +48,8 @@ build/ios-host/audio: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o 
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/stereo: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o ios/Tests/Stereo.o)
 	$(CC) $(OPT) $^ -o $@
+build/ios-host/queue: $(IOS_CORE) $(addprefix build/ios-host/,src/audio/mixer.o ios/Platform/DFStereo.o ios/Platform/DFArt.o ios/Tests/AudioBank.o) ios/Tests/Queue.c ios/Platform/DFAudio.c ios/Platform/DFAudio.h
+	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -DDF_MEASURE_JOURNEY=1 $(filter-out %.h,$^) -framework AudioToolbox -o $@
 build/ios-host/bank-readback: $(IOS_CORE) build/ios-host/ios/Tests/BankReadback.o
 	$(CC) $(OPT) $^ -o $@
 # Reuse the pilot's combat and nest helpers without its command-line entry point.

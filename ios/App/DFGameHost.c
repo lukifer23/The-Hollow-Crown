@@ -10,6 +10,9 @@
 #include "DFWorldTap.h"
 #include "standing.h"
 #include "DFMotion.h"
+#ifdef DF_MEASURE_JOURNEY
+#include "DFWolves.h"
+#endif
 #include "DFTracks.h"
 #include "manners.h"
 #include "glapple.h"
@@ -55,7 +58,11 @@ int dfHostProfile(const char *path) {
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
           "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
           "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
-          "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase\n",profile);
+          "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
+#ifdef DF_MEASURE_JOURNEY
+          ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
+#endif
+          "\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -87,6 +94,7 @@ typedef struct {
     float x, z;
     unsigned crypt;
     int gold,xp,captainHP,wind,attacks,phase;
+    uint32_t jobs[JOB_SLOTS];
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
@@ -100,9 +108,14 @@ void dfHostBeginJourney(void) {
     journeyError[0]=0;
     journeyTick=0;
     measuringJourney=true;
+    dfAudioMeasurement(1);
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+    for (int j=0;j<JOB_SLOTS;j++) if (r->jobs[j]!=g.p.jobs[j]) {
+        snprintf(journeyError,sizeof journeyError,"Tick %d, board slot %d diverged",journeyTick,j);
+        return false;
+    }
     const Enemy *e=g.enemy+UNDERTOW;
     if (r->crypt!=g.p.crypt || r->gold!=g.p.gold || r->xp!=g.p.xp ||
         r->captainHP!=e->hp || r->wind!=e->wind || r->attacks!=e->attacks || r->phase!=e->move) {
@@ -611,6 +624,7 @@ void dfHostStop(void) {
     dfGLDrain();
 #ifdef DF_MEASURE_JOURNEY
     measuringJourney=false;
+    dfAudioMeasurement(0);
 #endif
     dfHostProfile(NULL);
     dfAudioClose();
@@ -908,6 +922,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
     float phase = (float)(acc*60.);
     if (screenHz == 120 && fabs(dt-1./120.) < .0001) phase += .5f;
     Game *picture = fastFrames ? dfMotionSample(&g,phase) : &g;
+#ifdef DF_MEASURE_JOURNEY
+    dfWolfFrame=(DFWolfFrame){0};
+#endif
     if (!dfMotionDraw(picture,&g)) {
         snprintf(errorText, sizeof errorText, "frame failed in %s", places[g.p.area].name);
         return;
@@ -948,7 +965,11 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         Point stick=dfInputTouchVector();
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
-                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d\n",
+                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d"
+#ifndef DF_MEASURE_JOURNEY
+                "\n"
+#endif
+                ,
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -976,6 +997,19 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 g.party.pet[HARE].active,g.party.pet[BELLWING].active,g.p.crypt,g.p.gold,g.p.xp,
                 g.enemy[UNDERTOW].hp,g.enemy[UNDERTOW].wind,g.enemy[UNDERTOW].attacks,
                 g.enemy[UNDERTOW].move);
+#ifdef DF_MEASURE_JOURNEY
+        int wind=0,pounce=0,retreat=0;
+        for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {
+            if (!(dfWolfFrame.actors&(1u<<(6+i-ASH_WOLVES)))) continue;
+            const Enemy *wolf=g.enemy+i;
+            wind+=!!wolf->wind;
+            pounce+=!wolf->fading && !!wolf->pounce;
+            retreat+=!!wolf->fading;
+        }
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d\n",dfWolfFrame.actors,dfWolfFrame.triangles,
+                heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
+                heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat);
+#endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.
