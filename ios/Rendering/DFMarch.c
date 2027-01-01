@@ -20,19 +20,23 @@ static float length(Point a) {
 static float separation(Point a,Point b) {
     return hypotf(a.x-b.x,a.z-b.z);
 }
-static DFSole rest(Point center,float yaw,int side,float scale) {
+static DFSole rest(Point center,float bearing,int side,float scale) {
     float sign=side ? 1 : -1, width=sign*.244f*scale;
-    return (DFSole){.spot={center.x+width*cosf(yaw),center.z-width*sinf(yaw)},
-                    .yaw=yaw+sign*.114f};
+    return (DFSole){.spot={center.x+width*cosf(bearing),center.z-width*sinf(bearing)},
+                    .yaw=bearing+sign*.114f};
 }
 
 // Choose which foot must take the next step by how far the body has
 // moved over each planted sole. Include turns on the spot. Never slide
 // the other foot forward just to meet the next pose.
-void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool falling) {
-    DFSole home[]={rest(at,yaw,0,scale),rest(at,yaw,1,scale)};
+void dfMarchStep(DFMarch *m,Point at,float bearing,float scale,bool continuous,bool falling) {
+    dfMarchStride(m,at,bearing,scale,continuous,falling,0);
+}
+
+void dfMarchStride(DFMarch *m,Point at,float bearing,float scale,bool continuous,bool falling,float support) {
+    DFSole home[]={rest(at,bearing,0,scale),rest(at,bearing,1,scale)};
     if (!continuous || separation(m->center,at)>.32f*scale) {
-        *m=(DFMarch){.center=at,.now={.foot={home[0],home[1]},.heading=yaw}};
+        *m=(DFMarch){.center=at,.now={.foot={home[0],home[1]},.heading=bearing}};
         m->last=m->now;
         return;
     }
@@ -49,10 +53,10 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
     // A quick glance or guard may turn faster than either planted
     // leg can. Lead a sidestep with the hips but keep the breastplate
     // free to face the attacker.
-    float targetYaw=yaw;
+    float targetYaw=bearing;
     if (moving && span>.004f) {
         float aim=atan2f(m->velocity.x,m->velocity.z);
-        float away=remainderf(aim-yaw,2*PI);
+        float away=remainderf(aim-bearing,2*PI);
         if (fabsf(away)<1.61f) targetYaw+=clamp(.71f*away,-.79f,.79f);
     }
     float rotation=remainderf(targetYaw-pose->heading,2*PI);
@@ -64,27 +68,40 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
         pivotStep=clamp(pivotStep,fminf(0,-1.14f-twist),fmaxf(0,1.14f-twist));
     }
     pose->heading=remainderf(pose->heading+pivotStep,2*PI);
-    yaw=pose->heading;
+    bearing=pose->heading;
     bool pivot=fabsf(rotation)>.09f;
-    for (int i=0;i<2;++i) home[i]=rest(at,yaw,i,scale);
-    float ahead[2]={0},drag[2];
+    for (int i=0;i<2;++i) home[i]=rest(at,bearing,i,scale);
+    float ahead[2]={0},drag[2],projected[2]={0};
     for (int i=0;i<2;++i) {
         float twist=fabsf(remainderf(home[i].yaw-pose->foot[i].yaw,2*PI));
         Point diff={pose->foot[i].spot.x-home[i].spot.x,pose->foot[i].spot.z-home[i].spot.z};
         drag[i]=length(diff)/scale+.138f*twist;
+        if (moving && support>0) {
+            // On short legs choose the heel that would be farthest
+            // behind the pelvis by mid-step. One tick's steering can
+            // point backwards while rounding an obstacle.
+            Point lag={diff.x-6*m->velocity.x,diff.z-6*m->velocity.z};
+            projected[i]=length(lag)/scale;
+        }
         if (moving) ahead[i]=(diff.x*delta.x+diff.z*delta.z)/(scale*scale*travel);
     }
     float pace=fmaxf(span,travel);
     float reach=clamp(9.4f*pace,.124f,.285f);
-    if (!m->period && !falling) {
+    // Let a short-legged runner settle onto both feet after braking,
+    // before lifting a heel again to square up for the blow.
+    bool settling=support>0 && !moving && !pivot && pose->pace>.35f;
+    if (!m->period && !falling && !settling) {
         int side=drag[0]>drag[1] ? 0 : 1;
         if (moving && !pivot && fabsf(drag[0]-drag[1])<.34f) {
             // In a steady march the trailing leg moves next. A sharp
             // reversal can require a step with the same foot again.
             side=fabsf(ahead[0]-ahead[1])<.065f ? 1-m->side : ahead[0]<ahead[1] ? 0 : 1;
         }
+        if (moving && support>0 && fmaxf(projected[0],projected[1])>support &&
+            fabsf(projected[0]-projected[1])>.051f)
+            side=projected[0]>projected[1] ? 0 : 1;
         for (int i=0;i<2;++i) {
-            float twist=remainderf(yaw-pose->foot[i].yaw,2*PI);
+            float twist=remainderf(bearing-pose->foot[i].yaw,2*PI);
             if (fabsf(twist)>.81f && rotation*twist>0) side=i;
         }
         if (drag[side]>(moving ? .022f : pivot ? .05f : .23f) || (moving && ahead[side]<-.01f)) {
@@ -93,6 +110,10 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
             float spanTicks=(ahead[1-side]+reach)/fmaxf(.012f,pace);
             m->period=moving ? (int)clamp(spanTicks+.5f,11,22) : 14;
             if (pivot) m->period=moving ? (int)clamp(spanTicks+.5f,13,17) : 12;
+            if (moving && support>0) {
+                int safe=(int)clamp((ahead[1-side]+support)/pace+.5f,8,17);
+                if (safe<m->period) m->period=safe;
+            }
             m->progress=0;
         }
     }
@@ -109,6 +130,10 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
             float maxRate=pivot ? .092f : .127f;
             speed=fmaxf(speed,fminf(maxRate,(1-m->progress)/fmaxf(1,ticks)));
         }
+        if (moving && support>0 && projected[1-side]>support) {
+            float ticks=(support+ahead[1-side])/travel;
+            speed=fmaxf(speed,fminf(.134f,(1-m->progress)/fmaxf(1,ticks)));
+        }
         if (pivot && speed<.079f) speed=.079f;
         bool started=m->progress==0;
         float u=m->progress+speed;
@@ -117,7 +142,7 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
         float left=(1-u)*m->period;
         float lead=moving ? fminf(.84f,left*span+reach)*scale : 0;
         lead*=1-.42f*curve(fabsf(rotation)*1.5f);
-        DFSole goal=rest(at,yaw+clamp(rotation,-.54f,.54f),side,scale);
+        DFSole goal=rest(at,bearing+clamp(rotation,-.54f,.54f),side,scale);
         Point target=goal.spot;
         if (span>.0001f) {
             target.x+=lead*m->velocity.x/(span*scale);
@@ -126,7 +151,7 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
         // Limit the lateral lead so a circling enemy will not cut one
         // boot underneath the other. A step can land wider than neutral
         // when moving out of a turn.
-        Point right={cosf(yaw),-sinf(yaw)};
+        Point right={cosf(bearing),-sinf(bearing)};
         float width=sign*((target.x-at.x)*right.x+(target.z-at.z)*right.z)/scale;
         float spread=sign*scale*(clamp(width,.155f,.493f)-width);
         target.x+=spread*right.x;
@@ -147,19 +172,19 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
         }
         float turn=m->landing.yaw-m->start.yaw;
         m->landing.yaw=m->start.yaw+clamp(turn,-1.58f,1.58f);
-        float arc=sinf(PI*u);
-        float weightShift=arc*arc;
+        float rise=sinf(PI*u);
+        float weightShift=rise*rise;
         float distance=separation(m->start.spot,m->landing.spot)/scale;
         float step=clamp(distance,.46f,1);
         Point to=between(m->start.spot,m->landing.spot,curve(u));
         float out=sign*.047f*scale*weightShift;
-        foot->spot=(Point){to.x+out*cosf(yaw),to.z-out*sinf(yaw)};
+        foot->spot=(Point){to.x+out*cosf(bearing),to.z-out*sinf(bearing)};
         foot->yaw=mix(m->start.yaw,m->landing.yaw,curve(u));
-        foot->pitch=.226f*step*sinf(2*PI*u)*arc;
+        foot->pitch=.226f*step*sinf(2*PI*u)*rise;
         // Heel peels off first. As the toe rises, the heel leads home.
-        float pitch=sinf(foot->pitch);
-        foot->lift=.139f*step*weightShift+fmaxf(.341f*pitch,-.153f*pitch);
-        weight=-sign*arc*step;
+        float rock=sinf(foot->pitch);
+        foot->lift=.139f*step*weightShift+fmaxf(.341f*rock,-.153f*rock);
+        weight=-sign*rise*step;
         if (u>=1) {
             *foot=m->landing;
             foot->yaw=remainderf(foot->yaw,2*PI);

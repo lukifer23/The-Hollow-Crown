@@ -79,6 +79,7 @@ typedef struct {
     float height, breadth, speed, phase, direction, gradeX, gradeZ, pivot, landing, plant;
     bool airborne, seated;
 } DFWalkTrace;
+enum { DFSignalPlay=1, DFSignalFront, DFSignalRear, DFSignalSide, DFSignalLeft };
 enum { DFHoundPlay=1, DFHoundProfile, DFHoundFront, DFHoundRear, DFHoundSide };
 enum { DFGuestFront=1, DFGuestLeft, DFGuestRight, DFGuestBack, DFGuestField };
 typedef struct {
@@ -104,7 +105,7 @@ typedef struct {
     const Game *actorOwner;
     DFPoseTrace pose;
     DFWalkTrace walk;
-    int walkView, guestView, houndView;
+    int walkView, guestView, houndView, signalView, signalFoe;
     bool sceneOnly;
     DFGuestTrace guest;
     DFGripTrace grip;

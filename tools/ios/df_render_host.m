@@ -11,6 +11,7 @@
 #include "DFFigures.h"
 #include "DFClockwork.h"
 #include "DFUndertow.h"
+#include "DFPatrol.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFShepherd.h"
@@ -2608,13 +2609,14 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
                !m.figureCarvedLinear && !m.figurePeltLinear &&
                dfLinearRigFaces(0,&shape)==6028 && shape==DFWing;
     }
-    unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,total=0;
+    unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,imp=0,total=0;
     for (unsigned i=0;i<m.figureRigs;i++) {
         unsigned shape;
         int n=dfLinearRigFaces(i,&shape);
         if (n<=0) return false;
         total+=n;
         if (shape==DFCarved && n==3268) hound++;
+        else if (shape==DFCarved && n==3544) imp++;
         else if (shape==DFWing && n==4718) dragon++;
         else if (shape!=DFPelt) return false;
         else if (n==2354) dogs++;
@@ -2624,8 +2626,11 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
         else if (n==4208) white++;
         else return false;
     }
-    if (total!=m.figureTriangles || m.figureCarvedLinear!=3268*hound ||
-        m.figurePeltLinear+3268*hound+4718*dragon!=total) return false;
+    unsigned carved=3268*hound+3544*imp;
+    if (total!=m.figureTriangles || m.figureCarvedLinear!=carved ||
+        m.figurePeltLinear+carved+4718*dragon!=total) return false;
+    if (imp && (area!=FIELD || imp!=1 ||
+        !(g->enemy[CACHE_STONE].hp>0 || g->enemy[CACHE_STONE].fading))) return false;
     if (hound && (area!=FIELD || hound!=1 ||
         !(g->enemy[ROAD_HOUND].hp>0 || g->enemy[ROAD_HOUND].fading))) return false;
     if (dogs>(area==FIELD ? 2u : area==BELLBOUGH ? 7u : 0u)) return false;
@@ -3034,6 +3039,35 @@ static bool beginMotion(FILE *index) {
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
     if (motion.sceneOnly) puts("Scene only during play, flight and airborne letters. HUD logic and interaction regions remain active.");
+    const char *signal=getenv("REVIEW_SIGNAL");
+    if (signal) {
+        if (getenv("REVIEW_HOUNDS") || getenv("REVIEW_GUEST_VIEW") || getenv("REVIEW_WALK") ||
+            getenv("REVIEW_RIME") || getenv("REVIEW_ROWAN") || getenv("REVIEW_SAILBACK")) return false;
+        const char *subjects[]={"imp","glass","peal","chime"};
+        const int ids[]={CACHE_STONE,WOOD_MOTH,PEAL,CHIME_KITE};
+        const char *views[]={"front","rear","side","left"};
+        if (!strcmp(signal,"play")) appleDisplay.signalView=DFSignalPlay;
+        for (int i=0;i<COUNT(ids);i++) for (int k=0;k<COUNT(views);k++) {
+            char name[32];
+            snprintf(name,sizeof name,"%s-%s",subjects[i],views[k]);
+            if (!strcmp(signal,name)) {
+                appleDisplay.signalFoe=ids[i];
+                appleDisplay.signalView=DFSignalFront+k;
+            }
+        }
+        if (!appleDisplay.signalView || (motion.eyes && appleDisplay.signalView!=DFSignalPlay)) return false;
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fputs("frame,tick,id,wind,wait,stun,attacks,fading,faces,coverage,lift,impact,stagger,weight,heading,"
+              "root_x,root_y,root_z,spark_x,spark_y,spark_z",motion.walk);
+        const char *points[]={"eye","hip","knee","ankle","heel","toe","shoulder","elbow","fist","shoot"};
+        for (int i=0;i<2;i++) {
+            fprintf(motion.walk,",contact%d,step%d",i,i);
+            for (int j=0;j<COUNT(points);j++)
+                fprintf(motion.walk,",%s%d_x,%s%d_y,%s%d_z",points[j],i,points[j],i,points[j],i);
+        }
+        fputc('\n',motion.walk);
+    }
     const char *hound=getenv("REVIEW_HOUNDS");
     if (hound) {
         const char *views[]={"play","profile","front","rear","side"};
@@ -3237,6 +3271,24 @@ static void saveJoint(FILE *stream,V v) {
 static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
     FILE *stream=motion.walk;
     if (!stream) return;
+    if (appleDisplay.signalView) {
+        const DFPatrolTrace *p=&dfMillTrace;
+        const Enemy *e=g->enemy+CACHE_STONE;
+        if (!p->faces || g->p.area!=FIELD) return;
+        fprintf(stream,"%d,%d,%d,%d,%d,%d,%d,%d,%u,%d,%.6f,%.6f,%.6f,%.6f,%.6f",
+                motion.written,tick,CACHE_STONE,e->wind,e->wait,e->stun,e->attacks,e->fading,
+                p->faces,p->coverage,p->wind,p->impact,p->stagger,p->weight,p->heading);
+        saveJoint(stream,p->root);
+        saveJoint(stream,p->spark);
+        for (int i=0;i<2;i++) {
+            fprintf(stream,",%.6f,%.6f",p->contact[i],p->lift[i]);
+            V points[]={p->eye[i],p->hip[i],p->knee[i],p->ankle[i],p->heel[i],p->toe[i],
+                        p->shoulder[i],p->elbow[i],p->fist[i],p->shoot[i]};
+            for (int j=0;j<COUNT(points);j++) saveJoint(stream,points[j]);
+        }
+        fputc('\n',stream);
+        return;
+    }
     if (dfReinsView) {
         const DFRowanTrace *p=&dfRowanTrace;
         const DFWalkTrace *w=&appleDisplay.walk;
@@ -3399,6 +3451,7 @@ static bool captureMotion(Game *g, int tick) {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
+        dfMillTrace=(DFPatrolTrace){0};
         dfWardenTrace=(DFWardenTrace){0};
         dfSailTrace=(DFSailTrace){0};
         dfRimeTrace=(DFRimeTrace){0};

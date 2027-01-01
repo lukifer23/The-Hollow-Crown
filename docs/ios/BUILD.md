@@ -969,3 +969,22 @@ the space below the arch. In the simulator, keep the two landing
 buttons in view when dragging the sky. In `testSkyCourier` both must
 survive the first lift, followed by Keep flying, a new Land and a
 deliberate Return to the pass.
+
+## Millstone imp
+
+Use `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --patrol` in a fresh
+shell. Set `REVIEW_QUALITY=0` for the smaller meshes. For the matched
+films use a separate empty folder per view. For example,
+
+```sh
+REVIEW_DIR=build/mill-side REVIEW_WARMUP=30 REVIEW_QUALITY=2 \
+REVIEW_WIDTH=960 REVIEW_HEIGHT=660 REVIEW_SIGNAL=imp-side REVIEW_SCENE_ONLY=1 \
+MTL_DEBUG_LAYER=1 tools/ios/motion.sh hunt parry 180 96 60
+```
+
+Use `imp-front`, `imp-left`, `imp-side` or `imp-rear` to track with
+a fixed bearing. Set `REVIEW_SIGNAL=play` for the gameplay camera and
+add `REVIEW_FIRST_PERSON=1` for the visor. Run each at 30, 60 and
+120 Hz in a clean directory, then pass the three recording paths in
+that order to `python3 tools/ios/patrol_motion.py parry` for gameplay.
+Keep the ninth output stream free of other actor reviews.

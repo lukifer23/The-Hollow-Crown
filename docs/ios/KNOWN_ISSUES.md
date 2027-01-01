@@ -1,5 +1,11 @@
 # Open issues
 
+* The [perfect guard](gallery/README.md#the-millstone-imp) now places
+  the world fists on the rim. In first person the visible buckler sits
+  to the left of the flash. Review its grip and sightline at close range.
+  A fir covers the imp early in the third-person approach. Check trunk
+  and canopy clearance with touch controls visible.
+
 * [Enqueues stopped for 1.867 s](PERFORMANCE.md#a-pause-in-the-queue)
   on the first leg of the weapon lesson. Audio resumed. Repeat with
   [activation markers](VALIDATION.md#following-the-queue-through-a-restart)

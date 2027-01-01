@@ -5,6 +5,7 @@
 #include "DFClockwork.h"
 #include "DFCompanions.h"
 #include "DFUndertow.h"
+#include "DFPatrol.h"
 #include "DFWolves.h"
 #include "DFRowan.h"
 #include "DFPoseClock.h"
@@ -667,6 +668,7 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         return;
 #if defined(DF_IOS_PORT)
     if (kind==HOUND && dfDrawHound(sample,e)) return;
+    if (kind==COBBLE && dfPatrolDraw(sample,e,kind,pos,t)) return;
 #endif
     Rig r;
     buckle(&r, e, kind);

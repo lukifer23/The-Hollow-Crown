@@ -7,6 +7,13 @@ and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 
 ## The Second Dawn
 
+The [Millstone imp](gallery/README.md#the-millstone-imp) now walks on
+separate planted feet and strikes the guard. Keep the
+[recording checks](VALIDATION.md#the-millstone-imp) when changing the
+camera, chest or patrol encounters. The first-person shield still sits
+left of the spark. Inspect that alignment separately from the world rig.
+Next check the Glasswing and the training kites through their releases.
+
 Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
 The previous plan is [preserved here](ROADMAP-2.0.md). The first
 comparisons start from `aabd20e0`. Keep even the failed motion recordings

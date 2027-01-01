@@ -6,6 +6,9 @@
 #include <string.h>
 #include "rig.h"
 #include "thicket.h"
+#if defined(DF_IOS_PORT)
+#include "DFPatrol.h"
+#endif
 #if defined(__APPLE__)
 #include "DFPanels.h"
 #include "DFWorldTap.h"
@@ -461,8 +464,14 @@ void foes(Game *g) {
             projectile(g, surface(a, b->x, b->z), b);
         }
     for (int i = 0; i < IMPACTS; i++)
-        if (g->fight.sparks[i].life > 0)
+        if (g->fight.sparks[i].life > 0) {
+#if defined(DF_IOS_PORT)
+            Impact shown=dfPatrolBurst(g,i);
+            burst(a,&shown);
+#else
             burst(a, g->fight.sparks + i);
+#endif
+        }
 }
 static void pip(int x, int y, Color color) {
     rect(x - 5, y - 4, 11, 9, INK, 203);

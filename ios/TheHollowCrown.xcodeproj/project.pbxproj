@@ -170,6 +170,7 @@
 		32F89A7977012385693C4C22 /* saltwake.c in Sources */ = {isa = PBXBuildFile; fileRef = 98962A7B628AC995E7AA7EB9 /* saltwake.c */; };
 		33E396980C1D8483ADE90E8B /* register.c in Sources */ = {isa = PBXBuildFile; fileRef = ED5F7F0DE3288430989D46BB /* register.c */; };
 		342F08E84E39A9AB28A8F1DD /* underglass.c in Sources */ = {isa = PBXBuildFile; fileRef = B3E8AE0B30B21AC979D94DE1 /* underglass.c */; };
+		345C56869DEB1F47882090AF /* DFPatrol.c in Sources */ = {isa = PBXBuildFile; fileRef = D6C2151322228FEA050D6741 /* DFPatrol.c */; };
 		347B97E545BEE054692EAF4B /* scenery.c in Sources */ = {isa = PBXBuildFile; fileRef = 16A77088938DC18E89D64B47 /* scenery.c */; };
 		34903C8A1ED6F7748B56CFF3 /* roll.c in Sources */ = {isa = PBXBuildFile; fileRef = B06FFC4C92B679B092259325 /* roll.c */; };
 		34905C6FB6E6F01B60B771A3 /* march.c in Sources */ = {isa = PBXBuildFile; fileRef = E8FF302040CD6959ABCCF904 /* march.c */; };
@@ -1303,6 +1304,7 @@
 		D6511C4625F4236B450F34D7 /* roombook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = roombook.c; sourceTree = "<group>"; };
 		D67AA3DBBC30D098530F7618 /* homecoming.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = homecoming.c; sourceTree = "<group>"; };
 		D6B1B2997240DBA7F7FCF59B /* mills.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = mills.c; sourceTree = "<group>"; };
+		D6C2151322228FEA050D6741 /* DFPatrol.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFPatrol.c; sourceTree = "<group>"; };
 		D6DAF86FC4F92A36E17DE214 /* vaulthouses.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = vaulthouses.c; sourceTree = "<group>"; };
 		D706A0CE12759A96334C50F6 /* seasons.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = seasons.c; sourceTree = "<group>"; };
 		D707C49DD08544CD99A1F6C2 /* DFControlEditor.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DFControlEditor.m; sourceTree = "<group>"; };
@@ -1904,6 +1906,7 @@
 				A965E566F30CDC61BE5C438B /* DFNest.c */,
 				6EDF09203A4FEBED4DC18DC3 /* DFOcclusion.c */,
 				B8E4E37295983216CDA21801 /* DFPanels.c */,
+				D6C2151322228FEA050D6741 /* DFPatrol.c */,
 				585C7BDE2A6295C6523343C2 /* DFPaws.c */,
 				91C1383AEC42FE913344D21A /* DFRenderer.c */,
 				E36892B7486EDE15CE87005A /* DFRime.c */,
@@ -2474,6 +2477,7 @@
 				C1D24DBC15B5CDF1CC78A087 /* DFNest.c in Sources */,
 				0AAF4562854E7F88467377A5 /* DFOcclusion.c in Sources */,
 				8FC4A6FB98BE741885F550A6 /* DFPanels.c in Sources */,
+				345C56869DEB1F47882090AF /* DFPatrol.c in Sources */,
 				240A1071102B3AA24B712D81 /* DFPaws.c in Sources */,
 				E5A82721F925800AD736B3E0 /* DFRenderer.c in Sources */,
 				940E76367A1564099D2D77F2 /* DFRime.c in Sources */,

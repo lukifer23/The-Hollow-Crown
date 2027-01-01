@@ -985,6 +985,23 @@ void scene(Game *g) {
             eye=(V){e->x-radius*sinf(yaw),surface(a,e->x,e->z)+1.31f,e->z-radius*cosf(yaw)};
         }
     }
+    // Review the patrol flares without steering the simulation or
+    // spinning the lens with a turning creature.
+    if (appleDisplay.signalView>DFSignalPlay && g->page==PLAY && !portrait &&
+        a==encounters[appleDisplay.signalFoe].area) {
+        int lens=appleDisplay.signalView, id=appleDisplay.signalFoe;
+        const Enemy *e=g->enemy+id;
+        if (e->hp>0 || e->fading) {
+            bool imp=id==CACHE_STONE;
+            float radius=imp ? 3.04f : 3.26f;
+            float heading=imp ? -.52f : id==WOOD_MOTH ? .42f : 0;
+            yaw=heading+(lens==DFSignalFront ? .46f : lens==DFSignalRear ? PI-.18f :
+                         lens==DFSignalSide ? PI*.5f : -PI*.5f);
+            pitch=.088f;
+            eye=(V){e->x-radius*sinf(yaw),surface(a,e->x,e->z)+(imp ? 1.21f : 1.53f),
+                    e->z-radius*cosf(yaw)};
+        }
+    }
     if (appleDisplay.guestView && g->page==PLAY && a==FIELD && !portrait) {
         int lens=appleDisplay.guestView;
         const Site *s=sites+HOLLIS;

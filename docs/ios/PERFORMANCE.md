@@ -1856,3 +1856,23 @@ varied from 123,472 to 123,008 KiB. Single runs include scheduling
 noise. Neither the faster riposte nor the slower pan establishes a
 speed change. The new geometry uses the existing submission. Regular
 first-person travel, guard, draw and casting still need phone timing.
+
+## The mill path
+
+Matched High Mac Metal recordings at 960 × 660 on the 60 Hz timeline.
+The original was `ac0068df` with the review cameras for the last row.
+Each pair includes the same menu cut. GPU figures are per submitted
+frame in milliseconds. The two visual columns show the peak submitted
+triangle counts before and after the imp change.
+
+| View | Original | Imp | Median GPU before → after | P95 GPU before → after |
+|---|---:|---:|---:|---:|
+| Third person | 72,480 | 76,581 | 1.756 → 1.838 | 2.503 → 2.633 |
+| First person | 68,529 | 78,981 | 1.565 → 1.661 | 2.175 → 2.429 |
+| Tracking side | 72,062 | 87,922 | 1.675 → 1.925 | 2.288 → 2.645 |
+
+Peak reported Metal allocation stayed at 109,904 KiB on these passes.
+The wheel uses 3,544 faces on the first two profiles, up to 4,336
+before subdivision on the upper two and 17,344 in the nearest curved
+view. All three recordings add work. Repeat the [same route](VALIDATION.md#the-millstone-imp)
+on the Duo before judging the cost in hand.

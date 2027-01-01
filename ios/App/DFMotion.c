@@ -4,6 +4,7 @@
 #include "DFPanels.h"
 #include "DFPoseClock.h"
 #include "DFUndertow.h"
+#include "DFPatrol.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFStride.h"
@@ -140,6 +141,7 @@ float dfRoundOrbit(const Game *g) {
 void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
+    dfPatrolAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
     dfReinsAdvance(NULL);
@@ -380,6 +382,7 @@ void dfMotionAdvance(const Game *g) {
     advanceFlock(g);
     advanceOrbit(g);
     dfCryptAdvance(g);
+    dfPatrolAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
     dfReinsAdvance(g);

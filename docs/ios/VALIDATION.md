@@ -2486,3 +2486,41 @@ passed signature and package checks. All 33 generated blobs,
 notices, asset catalog and shaders were present. The incremental
 build had 695 warnings in shared sources and passed the iOS warning
 check. This build was retained locally.
+
+## The Millstone imp
+
+On January 1, `hunt` passed all 2,832 simulation ticks and 13 markers
+in the [playback review](BUILD.md#millstone-imp). The original
+`ac0068df` plus review lenses and the new High recordings matched on
+145 logged fields, including camera, traveler, guard and weapon, and
+projectile logs in each of 966 frames per gameplay camera. Front,
+side and rear matched on the same fields across 276 frames apiece.
+Inspected the approach, turn, lift, downswing, rebound and defeat at
+both sides, front, rear and at [gameplay distance](gallery/README.md#the-millstone-imp).
+The [Mac cost](PERFORMANCE.md#the-mill-path) increased.
+
+Earlier trials kept the soles still but stretched the thigh to
+0.425 m on a turn and passed below the guard. A later brake left just
+one tick of contact, invisible at 30 Hz. With shorter steps and a
+two-foot settle, 30, 60 and 120 Hz recorded all 16 landings and
+121, 258 and 517 planted intervals with no measured heel or toe
+slide before defeat. At most 0.1 mm of sole error. Knee travel
+peaked at 0.152 m per tick. The 0.346/0.341 m legs and 0.498/0.507 m
+arms stayed within 0.1 mm of their authored lengths. The guard met
+both hammers at tick 1050. The stopped spark stayed by the shield for
+21 ticks. The visor checks the guard and world spark. Only the third
+person check measures the shield hand.
+
+Each gameplay camera at 960 × 660 High passed 374 matching poses and
+414 matching raw frames across rates. The 23 repeated images at 120 Hz
+come at the cut and menu after the imp disappears. The first low
+trial failed the reduced mesh budget. After omitting the engraving
+batch and checking for exactly one live or fading 3,544-face field imp,
+the lowest profile at 864 × 594 passed the same cadence and joint tests.
+Review still needs different lighting, missed or interrupted strikes
+and device captures. The [first-person offset](KNOWN_ISSUES.md) remains.
+
+The full Mac checks passed, including 13,776.91 seconds through the
+mixer. Signed arm64 Release `aeae75fd306aa1c0` passed the bundle
+and strict iOS warning checks with 33 packaged blobs. The build
+reported 681 shared warnings. Retained this build locally.

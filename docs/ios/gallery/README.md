@@ -1574,3 +1574,19 @@ The stills use the same 2034 × 1398 doorway capture, reduced to
 light. The broad facets of the guard, the imp's feet and the wings
 of the glasswing stand out beside the new hands.
 [Visibility and playback checks](../VALIDATION.md#the-grip-at-eye-level).
+
+## The Millstone imp
+
+[Side by side in motion](millstone-parry.mp4) · [Four matched angles](millstone-steps.jpg)
+
+![The imp approaching, turning, meeting the shield and raising both hands](millstone-steps.jpg)
+
+Original left, new right. The [hunt](../VALIDATION.md#the-millstone-imp)
+runs from the same save state, weather, equipment and camera on Mac
+Metal at 960 × 660, High. The strip shows the front, the axle at the
+back, the parry and the visor. The 60 Hz film follows ticks 950–1120,
+including the final approach, tell, hit, stagger, counter and defeat.
+Both halves use the same crop and scale. The chest briefly hides a
+boot. From behind the traveler the fir still masks the early approach.
+Check the grip in first person and the [additional cost](../PERFORMANCE.md#the-mill-path)
+on both displays.

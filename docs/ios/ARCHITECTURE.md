@@ -1694,3 +1694,23 @@ the paper until the card closes or the safe area changes. In the latter
 case UIKit cancels the old touches first. The host can then project the
 post in the new geometry. The departure invitation on the ground and
 paging through the bag have their own controls.
+
+## Field patrol
+
+`DFPatrol.c` samples the actual encounter on fixed pose ticks. An
+unrelated save, area change, large displacement or discontinuous tick
+resets the anchors. The imp uses `DFMarch` with shorter steps. Predicting
+which boot will trail after a turn and settling on both feet after
+braking leaves the bent knees within reach. The original march uses
+the same step function with the short-leg option off. Interpolation
+only samples these poses. The steering filter never writes to an enemy.
+
+The warning raises both hands. An increment of the attack count releases
+them, even if a guard has already cleared the windup and stunned the imp.
+An interrupted warning relaxes without a release. A guard needs the
+matching shield and ground effects in the impact ring. For that pair,
+the draw pass lifts the latter effect to the knuckles and preserves its
+lifetime. The index, position, original color and height guard against
+slot reuse. Game effects, damage, parry windows and saves are unchanged.
+The wheel, sprouts, eyes, boots and hammers share one Metal palette and
+the same defeat mask in both shadow and color passes.

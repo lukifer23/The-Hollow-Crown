@@ -34,7 +34,12 @@ offline, without accounts, ads, payments or tracking.
    Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
    on device. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
-2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
+2. Carry [Millstone's steps and block](VALIDATION.md#the-millstone-imp)
+   into the next patrol review. Check the Glasswing's firing line, the
+   two parade kites, the bright chest at the bend and the fir that
+   covers the first part of the charge. Inspect the forward shield in
+   first person with normal and mirrored grips.
+   Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
    including [Great Toll](VALIDATION.md#the-bell-hits-the-court). Retain
    [the grip and lens regression](VALIDATION.md#the-grip-at-eye-level).
    Review the thumb seam, Sunsteel guard and bow fittings on the phone.
