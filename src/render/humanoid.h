@@ -100,6 +100,15 @@ static inline V grip(const Rig *r, int hand) {
     return transform(r->pose + PALM_L + hand, (V){hand ? .285f : -.285f, .677f, .094f});
 }
 
+// The arrow from the drawing fingers passes over the shelf beside the grip.
+static inline V bowLine(const Joint *bow, V nock) {
+    V at = transform(bow, (V){.061, .049, .004});
+    return addV(at, scaleV(nock, -1));
+}
+static inline V bowArrowTip(V d, V nock) {
+    return addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z)))));
+}
+
 typedef struct {
     int id;
     const Model *road, *detail;

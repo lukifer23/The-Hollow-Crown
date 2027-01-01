@@ -67,11 +67,23 @@ typedef struct {
     float brace, fold, tension, recovery, age, facing;
     int drawn, weapon;
 } DFPoseTrace;
+typedef struct {
+    V hand, bow, point;
+    float age, draw;
+    int weapon, first, nocked, blade, guard;
+} DFGripTrace;
+typedef struct {
+    V tip, tail;
+    bool drawn;
+} DFShotTrace;
 #endif
 typedef struct {
 #ifdef DF_REPLAY_AUDIT
     FILE *trace;
+    const Game *actorOwner;
     DFPoseTrace pose;
+    DFGripTrace grip;
+    DFShotTrace shots[PROJECTILES];
     int eyelid;
     struct { V seat, wing[2]; int type; } flight;
 #endif

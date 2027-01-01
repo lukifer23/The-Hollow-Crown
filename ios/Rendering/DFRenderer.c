@@ -1474,7 +1474,13 @@ bool frame(Game *g) {
     dfFigureClear(qualityIndex);
     appleMannersSample(g);
     Uint64 start = SDL_GetPerformanceCounter();
+#if defined(DF_REPLAY_AUDIT)
+    appleDisplay.actorOwner=g;
+#endif
     scene(g);
+#if defined(DF_REPLAY_AUDIT)
+    appleDisplay.actorOwner=NULL;
+#endif
     season = g->page > CREATE && !fitting && !stage ? seasonOf(&g->p) : SUMMER;
     weather = ((outside(a) || (openAir(a) && a != TRAINING)) && g->page > CREATE && !fitting && !stage)
                   ? weatherAt(&g->p)

@@ -15,8 +15,12 @@ separate from the accepted checks. See [the Low Crypt](gallery/README.md#the-low
 passed all 59,386 ticks on the simulator and [physical cover](PERFORMANCE.md#physical-cover-through-the-crypt).
 The captain's fight averaged 119.99 displayed frames/s. Check warning
 visibility with real thumbs and measure the open display when available. Keep the
-[Metal recovery checks](VALIDATION.md#metal-command-recovery) in the host suite. The 310-point stress layout is
-still open. See [open issues](KNOWN_ISSUES.md).
+[Metal recovery checks](VALIDATION.md#metal-command-recovery) in the host suite. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
+now covers both cameras, including Number Nine. Owner review reported
+sliding feet, rigid clothing and a stiff River Warden. Review boots
+over the floor, knee flexion, the shield and attack carry, followed by
+the Warden's oar, wolves, traveler movement and mounted controls. The
+310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 ## Play today
 

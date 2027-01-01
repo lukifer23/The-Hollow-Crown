@@ -7,6 +7,17 @@
   full renderer replacement. The failure's trigger and physical
   frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
+* The owner saw guards gliding and a stiff River Warden. Review actual
+  foot contact and transfer of weight, how high the shield hides the
+  knees, the Warden's face and oar grip, wolf strides and the traveler's
+  sword, hair and clothing in motion. [Bow evidence](gallery/README.md#string-flight-and-impact)
+  leaves target tracking, continuous fire, elevation and thumb comfort
+  open. Check Rowan, dragon summons, steering and landing with touch.
+* The owner heard silence during the crypt run. That measurement muted
+  the output queue deliberately. The normal physical build excludes
+  this debug option. Check the ordinary game with the Ambient audio
+  session, system silent setting, chosen route and in-game levels.
+  No subjective listening result has been recorded.
 * Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
   displays. The nearest part of the floor warning can be below the
   field of view. Check the hit flash, clarity of the swing and notice

@@ -1237,7 +1237,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 #if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
     if (saddle && (g->page==ROUND_PAGE || g->p.area==KITE_SEA))
         appleDisplay.flight.seat=r.pose[WAIST].pos;
-    if (!guestManners && g->page==PLAY)
+    if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY)
         appleDisplay.pose=(DFPoseTrace){handsNow[0],handsNow[1],transform(r.pose+NECK,(V){0,1.57f,0}),
             p.brace,p.fold,p.tension,p.recover,p.age,angle,1,p.weapon};
 #endif

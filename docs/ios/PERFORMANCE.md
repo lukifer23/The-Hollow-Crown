@@ -1,5 +1,16 @@
 # Measuring the iOS renderer
 
+## Weapon motion samples
+
+The [release comparisons](gallery/README.md#string-flight-and-impact)
+use the same 864 × 594 Mac Metal host with validation on. At 120 Hz
+sampling the 326 quick-shot frames had 1.961 → 2.070 ms GPU p95
+and peaked at 57,049 triangles in both recordings. The 236 charged
+frames had 1.725 → 1.671 ms GPU p95 and peaked at 17,030 → 17,027
+triangles. Route peak reported Metal allocations were unchanged at
+110,432 and 112,784 KiB respectively. Single runs include unrelated
+scene work. They establish no phone timing or energy improvement.
+
 ## The Low Crypt
 
 Mac Metal with validation on, High, 2034 × 1398, scale 3 and insets

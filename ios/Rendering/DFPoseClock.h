@@ -11,3 +11,5 @@ float dfActorFacing(const Game *sample);
 float dfGuardTransfer(const Game *sample,float *nearby);
 Point dfCombatDrift(const Game *sample);
 float dfRoundOrbit(const Game *sample);
+void dfAdvanceOutings(const Game *g);
+float dfAnimalFacing(const Game *sample,int index);

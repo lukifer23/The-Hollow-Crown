@@ -181,6 +181,48 @@ static void forearm(Rig *r, V at, int s) {
     drawModel(r, &bracer);
 }
 
+#if defined(DF_IOS_PORT)
+// The view model has its own lens. Bring the two hands around together
+// as aim assist turns the traveler. Keep the arrow on the string and
+// let the outgoing point appear on the actual unobstructed launch ray.
+static void aimBow(const Game *g, const Pose *p, GuardPose *a) {
+    if (!p->attacking || p->weapon!=BOW || (p->form!=DRAW_BOW && p->form!=SUNSTRING))
+        return;
+    int contact=forms[p->form].contact;
+    float load=clamp((p->age-5)/7.f,0,1);
+    float relax=clamp((contact+9-p->age)/8.f,0,1);
+    float w=load*load*(3-2*load)*relax*relax*(3-2*relax);
+    if (!w) return;
+
+    const Weapon *bow=weapon(BOW);
+    float x=g->p.x+bow->release*sinf(g->face), z=g->p.z+bow->release*cosf(g->face);
+    float y=surface(g->p.area,x,z)+bow->height+g->y-eye.y;
+    float side=(x-eye.x)*cosf(yaw)-(z-eye.z)*sinf(yaw);
+    float ahead=(x-eye.x)*sinf(yaw)+(z-eye.z)*cosf(yaw);
+    float up=ahead*sinf(pitch)+y*cosf(pitch);
+    float depth=ahead*cosf(pitch)-y*sinf(pitch);
+    if (depth<=.24f) return;
+    w*=clamp((depth-.24f)/.32f,0,1);
+
+    // Cant the upper limb away from the sight as the bow comes across.
+    a->roll+=w*(p->form==SUNSTRING ? .29f : .54f);
+    Joint shelf;
+    rootJoint(&shelf,a->left,a->yaw,1);
+    rotateJoint(&shelf,&shelf,(V){0},a->bend,0,a->roll);
+    V tip=bowArrowTip(bowLine(&shelf,a->right),a->right);
+    if (tip.z<=.1f) return;
+    // Leave the brass sight clear when drawing Sunstring. Bound the
+    // correction on high ground and near the edges of the camera.
+    float dx=w*clamp(side*lensScale/depth-tip.x/tip.z,-.34f,
+                     p->form==SUNSTRING ? .151f : .34f);
+    float dy=w*clamp(up*lensScale/depth-tip.y/tip.z,-.19f,.105f);
+    a->left.x+=dx*a->left.z;
+    a->left.y+=dy*a->left.z;
+    a->right.x+=dx*a->right.z;
+    a->right.y+=dy*a->right.z;
+}
+#endif
+
 static Pose visorPose(const Game *g) {
     Pose p = {.role = -1,
               .firstPerson = true,
@@ -205,6 +247,9 @@ static Pose visorPose(const Game *g) {
 #endif
     wield(&p);
     p.arms = closeGrip(&p, p.arms);
+#if defined(DF_IOS_PORT)
+    aimBow(g,&p,&p.arms);
+#endif
     return p;
 }
 
@@ -349,7 +394,11 @@ void firstArms(const Game *g) {
                 anchor.age = contact - 1;
                 anchor.tension = g->fight.action.tension / (float)STRING_POWER;
                 wield(&anchor);
-                fingers = closeGrip(&anchor, anchor.arms).right;
+                GuardPose held=closeGrip(&anchor, anchor.arms);
+#if defined(DF_IOS_PORT)
+                aimBow(g,&anchor,&held);
+#endif
+                fingers = held.right;
                 reach = (p.age - contact) / 8.f;
                 open = clamp((p.age - contact + 1) * .302f, 0, 1);
             }

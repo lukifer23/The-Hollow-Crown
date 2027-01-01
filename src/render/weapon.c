@@ -151,8 +151,19 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         pigment(r, AMBER, p->limb == WILLOW_BOW ? 0x427d48 : 0xf5dfba);
     }
     float draw = p->arms.charge;
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    appleDisplay.grip.draw = draw;
+    appleDisplay.grip.bow = h->pos;
+#endif
     V nock = transform(h, (V){0, .016, -.19});
     bool pulling = p->attacking && p->age >= 7 && p->age < forms[p->form].contact;
+#if defined(DF_IOS_PORT)
+    // The arms interpolate through release. The missile and damage are
+    // already live on the first display sample of the contact tick.
+    // Loose just the string and arrow then, keeping the wrist curve.
+    if (pulling && p->age + appleDisplay.strikeBack >= forms[p->form].contact)
+        pulling = false;
+#endif
     if (pulling)
         nock = grip(body, 1);
     for (int k = 0; k < 2; k++) {
@@ -181,9 +192,13 @@ static void bow(Rig *r, const Rig *body, const Pose *p, bool forged) {
         limb(knot, nock, cord, cord, 3, 0xfff3cd);
     }
     if (pulling) {
-        V at = transform(h, (V){.061, .049, .004});
-        V d = addV(at, scaleV(nock, -1));
-        V arrowTip = addV(nock, scaleV(d, .886f / fmaxf(.16f, dist(d.x, dist(d.y, d.z)))));
+        V d = bowLine(h, nock);
+        V arrowTip = bowArrowTip(d, nock);
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+        appleDisplay.grip.nocked = 1;
+        appleDisplay.grip.point = arrowTip;
+        appleDisplay.grip.hand = nock;
+#endif
         broadhead(nock, arrowTip, p->firstPerson ? .824f : 1.113f, p->fisher ? 0x2195f7 : 0xdf3b32);
         if (p->tension > 0) {
             float pull = p->tension;
@@ -533,6 +548,14 @@ void dressHands(const Rig *body, const Pose *p, bool sharp) {
         else
             h->y = scaleV(h->y, sqrtf(size));
     }
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    appleDisplay.grip = (DFGripTrace){.hand=h->pos,.age=p->age,.weapon=p->weapon,.first=p->firstPerson,.guard=p->guard};
+    if (p->weapon==SWORD && !p->other && !p->longwatch && p->fold<1) {
+        // The final section of both ordinary blade meshes in tools/smith.py.
+        appleDisplay.grip.blade = 1;
+        appleDisplay.grip.point = transform(h,(V){0,0,1.293f});
+    }
+#endif
     if (p->weapon == SWORD && p->fold < 1) {
         if (p->other) {
             pigment(&r, GEMSTONE, 0xe07aa8);

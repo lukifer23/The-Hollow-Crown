@@ -18,8 +18,12 @@ offline, without accounts, ads, payments or tracking.
    [16½-minute cover run](PERFORMANCE.md#physical-cover-through-the-crypt)
    with repeated crossings and at least 30 minutes of data. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
-2. Extend the motion checks through the traveler's feet, grip, strikes,
-   ranged attacks and gestures. Inspect movement at normal speed and in
+2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
+   The owner saw gliding in the Low Crypt. Trace soles, knees and hips,
+   then review the River Warden, wolves and shared movement by body type.
+   Include how the traveler holds a sword, how clothing and hair follow
+   a turn, bow tracking and repeat fire, Rowan and dragon controls.
+   Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.
 3. Resolve the 310-point stress findings and classify the remaining

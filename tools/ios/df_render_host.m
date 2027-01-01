@@ -6,6 +6,7 @@
 #include "memories.h"
 #include "conversations.h"
 #include "DFGameHost.h"
+#include "../../ios/Tests/ReturnShot.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
 #include "DFClockwork.h"
@@ -2749,7 +2750,8 @@ static int nextMarker(FILE *index, Marker *mark) {
 // for BGRA frames and measurements. Encoder backpressure cannot change
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
-    FILE *stream, *measure, *actors;
+    FILE *stream, *measure, *actors, *shots;
+    bool eyes;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -2790,6 +2792,16 @@ static bool beginMotion(FILE *index) {
     motion.subframes = hz*motion.stride/60;
     motion.stream = fdopen(3,"wb");
     motion.measure = fdopen(4,"w");
+    const char *lens=getenv("REVIEW_FIRST_PERSON");
+    if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
+    motion.eyes=lens && *lens=='1';
+    if (getenv("REVIEW_SHOTS")) {
+        motion.shots=fdopen(6,"w");
+        if (!motion.shots) return false;
+        fprintf(motion.shots,"frame,tick,slot,owner,weapon,reflected,hops,home,charged,pierce,damage,free,"
+                "x,y,z,dx,gradient,dz,left,origin_x,origin_z,drawn,"
+                "tip_x,tip_y,tip_z,tail_x,tail_y,tail_z,sim_x,sim_y,sim_z,sim_left\n");
+    }
     if (getenv("REVIEW_ACTORS")) {
         motion.actors=fdopen(5,"w");
         if (!motion.actors) return false;
@@ -2806,8 +2818,44 @@ static bool beginMotion(FILE *index) {
             "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
             "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal,"
             "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak,"
-            "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch,row_loads,row_backlog\n");
+            "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch,row_loads,row_backlog,"
+            "first_person,lens_scale,grip_kind,grip_visor,grip_guard,grip_age,draw,nocked,blade,"
+            "hand_x,hand_y,hand_z,bow_x,bow_y,bow_z,point_x,point_y,point_z,reflection,hit_foe,hit_time\n");
     return true;
+}
+
+// Keep the pilot's preferences, pitch, missile gradients and saves intact.
+// This optional view uses the ordinary first-person camera on a separate
+// picture at each fixed step, with its own warm-up and aim history.
+static Game eyes;
+static void alternateCamera(const Game *g, bool cut) {
+    Camera before=eyes.view;
+    cut |= eyes.p.area!=g->p.area || eyes.page!=PLAY;
+    eyes=*g;
+    eyes.opt.firstPerson=1;
+    if (!cut) eyes.view=before;
+    if (eyes.page==PLAY) updateCamera(&eyes,cut);
+}
+
+static float missileY(int area,const Missile *b) {
+    return surface(area,b->x,b->z)+1.23f+b->rise;
+}
+static void captureShots(const Game *view,const Game *g,int tick) {
+    if (!motion.shots) return;
+    for (int i=0;i<PROJECTILES;++i) {
+        const Missile *b=view->fight.shots+i,*s=g->fight.shots+i;
+        const DFShotTrace *p=appleDisplay.shots+i;
+        if (b->left<=0 && s->left<=0 && !p->drawn) continue;
+        V tip=p->tip,tail=p->tail;
+        fprintf(motion.shots,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
+                "%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,"
+                "%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f\n",
+                motion.written,tick,i,b->owner,b->weapon,b->reflected,b->hops,b->home,
+                b->charged,b->pierce,b->damage,b->freeFlight,b->x,missileY(view->p.area,b),b->z,
+                b->dx,b->gradient,b->dz,b->left,b->origin.x,b->origin.z,p->drawn,
+                tip.x,tip.y,tip.z,tail.x,tail.y,tail.z,
+                s->x,missileY(g->p.area,s),s->z,s->left);
+    }
 }
 
 static bool captureMotion(Game *g, int tick) {
@@ -2819,6 +2867,8 @@ static bool captureMotion(Game *g, int tick) {
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         appleDisplay.pose=(DFPoseTrace){0};
+        appleDisplay.grip=(DFGripTrace){0};
+        memset(appleDisplay.shots,0,sizeof appleDisplay.shots);
         appleDisplay.flight.type=0;
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
         view = *dfMotionSample(g,phase);
@@ -2888,7 +2938,15 @@ static bool captureMotion(Game *g, int tick) {
                 trace->stroke,trace->windup,trace->impact,trace->light,e->wind,e->pulse,e->attacks,
                 l.x,l.y,l.z,r.x,r.y,r.z);
         const Camera *lens=&view.view;
-        fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d\n",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch,stats.rowLoads,stats.waitingRows);
+        fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d,",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch,stats.rowLoads,stats.waitingRows);
+        const DFGripTrace *grip=&appleDisplay.grip;
+        fprintf(motion.measure,"%d,%.7f,%d,%d,%d,%.5f,%.5f,%d,%d,"
+                "%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,%d,%d\n",
+                view.opt.firstPerson,lensScale,grip->weapon,grip->first,grip->guard,grip->age,grip->draw,
+                grip->nocked,grip->blade,grip->hand.x,grip->hand.y,grip->hand.z,
+                grip->bow.x,grip->bow.y,grip->bow.z,grip->point.x,grip->point.y,grip->point.z,
+                g->fight.reflected,g->fight.lastTarget,g->fight.impactTime);
+        captureShots(&view,g,tick);
         if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
             const Enemy *foe=view.enemy+i;
             if (foe->hp<=0 && !foe->fading) continue;
@@ -2913,6 +2971,8 @@ static bool endMotion(void) {
     rc |= fclose(motion.measure);
     if (motion.actors) rc |= fclose(motion.actors);
     motion.actors=NULL;
+    if (motion.shots) rc |= fclose(motion.shots);
+    motion.shots=NULL;
     free(motion.picture[0]);
     free(motion.picture[1]);
     dfMotionReset();
@@ -2928,6 +2988,7 @@ static bool endMotion(void) {
 
 static int replay(const char *route, FILE *commands, FILE *index) {
     if (!beginMotion(index)) return 2;
+    bool pan=!strcmp(route,"panreturn"),supper=false,landed=false;
     dfMotionClearAction();
     dfTracksReset();
     Marker mark;
@@ -2963,13 +3024,17 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         looking = look;
         held = c.held;
         bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
-        if (clip) dfMotionBeforeStep(g);
+        bool alternate=clip && motion.eyes;
+        if (alternate && tick+1==motion.first-motion.warm) alternateCamera(g,true);
+        Game *picture=alternate ? &eyes : g;
+        if (clip) dfMotionBeforeStep(picture);
         dfMotionStep(g,c);
-        dfMotionAdvance(g);
+        if (alternate) alternateCamera(g,false);
+        dfMotionAdvance(picture);
         dfTracksStep(g);
         if (g->save) finishSave(g);
         tick++;
-        if (clip && !captureMotion(g,tick)) return 3;
+        if (clip && !captureMotion(picture,tick)) return 3;
         bool changed = previous != dfNavContext(g);
         if (changed) appleDisplay.list.valid = false;
         if (interiors && g->page==PLAY) {
@@ -2998,6 +3063,10 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                         mark.name,tick,mark.page,mark.area,mark.x,mark.z,g->page,g->p.area,g->p.x,g->p.z);
                 return 4;
             }
+            if (pan && !strcmp(mark.name,"beforeWatch"))
+                supper=verifyRun(g,"treasures");
+            if (pan && !strcmp(mark.name,"panLanding"))
+                landed=supper && dfPanLanded(g);
             if ((!interiors || (selection && captureMarker(mark.name))) &&
                 !show(g,tick,mark.name,captureMarker(mark.name))) return 3;
             milestones++;
@@ -3011,7 +3080,8 @@ static int replay(const char *route, FILE *commands, FILE *index) {
     }
     if (!endMotion()) return 4;
     const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" : route;
-    if (!tick || tick%2 || pending || ferror(commands) || ferror(index) || !verifyRun(g,check)) {
+    if (!tick || tick%2 || pending || ferror(commands) || ferror(index) ||
+        (pan ? !landed || !dfPanLanded(g) : !verifyRun(g,check))) {
         fprintf(stderr,"Incomplete or invalid replay %s at tick %d, pending %d, page %d, area %d\n",
                 route,tick,pending,g->page,g->p.area);
         return 5;

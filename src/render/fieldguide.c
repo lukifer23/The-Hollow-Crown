@@ -3,6 +3,7 @@
 #include "manners.h"
 #if defined(__APPLE__)
 #include "DFPanels.h"
+#include "DFPoseClock.h"
 #endif
 
 Point footing(int area, float x, float z, float yaw, float size) {
@@ -102,7 +103,11 @@ void showWildlife(const Game *g) {
             continue;
         float r = kinds[h->kind].radius;
         int first = nv;
+#if defined(DF_IOS_PORT)
+        float face=dfAnimalFacing(g,n);
+#else
         float face = turnTo(g, 4000 + (int)(h->den.x * 97 + h->den.z * 8191), a->face);
+#endif
         if (stats.census && faunaFramed(x, surface(area, x, z) + a->lift + r * h->size, z))
             stats.wildFramed++;
         contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);

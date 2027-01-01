@@ -5,6 +5,8 @@ import csv
 import math
 from pathlib import Path
 
+from weapons import MOVES, weapon_motion
+
 
 JOINTS = ("left", "right", "head")
 POSITIONS = tuple(f"{name}_{axis}" for name in JOINTS for axis in "xyz")
@@ -281,7 +283,7 @@ def crypt_passage(frames, hz):
 
 
 def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False,
-         lit_room=None, hair=False, keeper=False, stride=1, crypt=None, passage=False):
+         lit_room=None, hair=False, keeper=False, stride=1, crypt=None, passage=False, weapons=None):
     hz=60*samples//stride
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
@@ -355,12 +357,14 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
         crypt_motion(path,frames,hz,crypt)
     if passage:
         crypt_passage(frames,hz)
+    if weapons:
+        weapon_motion(path, frames, hz, weapons)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False,keeper=False,hz30=None,crypt=None,passage=False):
-    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair,keeper=keeper,crypt=crypt,passage=passage)
-    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair,keeper,crypt=crypt,passage=passage)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False,keeper=False,hz30=None,crypt=None,passage=False,weapons=None):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair,keeper=keeper,crypt=crypt,passage=passage,weapons=weapons)
+    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair,keeper,crypt=crypt,passage=passage,weapons=weapons)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
@@ -369,6 +373,8 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         checks += ("arm","aside","lens_x","lens_y","lens_z","lens_pitch")
     if crypt:
         checks += ("enemy",)
+    if weapons:
+        checks += ("weapons",)
     if keeper:
         checks += CLOCKWORK
     if "hair_peak" in a[0] or "hair_peak" in b[0]:
@@ -403,7 +409,7 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         raise ValueError("A face uses an ordered mask without a matching body.")
     aligned = matching_ticks(a,b,checks)
     if hz30:
-        size30,c=read(hz30,1,continuous,lit_room=lit_room,stride=2,crypt=crypt,passage=passage)
+        size30,c=read(hz30,1,continuous,lit_room=lit_room,stride=2,crypt=crypt,passage=passage,weapons=weapons)
         if size!=size30 or len(c)!=len(a[::2]) or c[0]["tick"]!=a[0]["tick"]:
             raise ValueError("Different dimensions or simulation ticks at 30 Hz.")
         aligned=matching_ticks(c,a[::2],checks) and aligned
@@ -438,6 +444,7 @@ if __name__ == "__main__":
                         help="Require active foot particles and projected ground marks at both rates.")
     parser.add_argument("--crossing",action="store_true",
                         help="Require both faces and geometry to cross the camera sightline.")
+    parser.add_argument("--weapons",choices=MOVES,help="Check projected weapon contact and flight by slot.")
     parser.add_argument("--combat",choices=("parry","lunge","arrow","eaststring"),
                         help="Check joint motion and contact against the replayed combat move.")
     parser.add_argument("--flight",action="store_true",
@@ -453,6 +460,6 @@ if __name__ == "__main__":
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair,args.keeper,args.hz30,args.crypt,args.passage) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair,args.keeper,args.hz30,args.crypt,args.passage,args.weapons) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

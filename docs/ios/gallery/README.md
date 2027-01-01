@@ -843,3 +843,37 @@ Rank and reward notices compete with Switch just as the lanterns
 arrive. Recheck these moments with the mirrored grip and bigger icons.
 These are three different moments from a running app. Use the matched
 [host captures](#the-low-crypt) to compare revisions.
+
+## String, flight and impact
+
+Metal host at 864 × 594, quality 2, sampled at 120 Hz. Both rows
+use the same earned pilot, tick, equipment, pose and camera. First
+person follows an independent copy of the ordinary game camera. The
+upper row shows the earlier release and the lower the corrected one.
+Read across from the last held sample to release and three samples
+later. The arrow and ribbon used to persist even after the missile
+left. These pictures show the game HUD without UIKit overlays.
+
+![Glasswing, last draw and first flight from the same angle before and after](hunt-release.jpg)
+
+The two quick releases with aim assistance moved the projected point
+190 and 189 pixels before the change. They now move 12 and 13 pixels.
+The canted upper limb still cuts across part of Glasswing's wing at
+this angle. Further sight and aim testing should include moving targets,
+narrow passages and climbing ground.
+
+![Charged bird shot across water from the same view before and after](trail-release.jpg)
+
+The charged release moved 127 pixels and now moves 21. The red and
+gold target remains visible above the hand. The bottom edge crops the
+drawing fingers. Check the cover with both thumb grips.
+
+![Riposte preparation, tick five and tick seven from each camera](riposte-views.jpg)
+
+Here the rows compare cameras on the same build, third person above
+and first person below. At contact the flash and damage number appear
+while the hand follows through. The sword tip reads more clearly from
+the side. In first person it is foreshortened against a very angular
+face and the guard fragments crowd the foreground. Keep the original
+damage tick. Review wrist angle, finger wrap, blade carry and the
+enemy's silhouette in the next motion pass.

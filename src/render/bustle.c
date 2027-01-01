@@ -8,6 +8,9 @@
 #include "dungeon.h"
 #include "rig.h"
 #include "manners.h"
+#if defined(DF_IOS_PORT)
+#include "DFPoseClock.h"
+#endif
 
 // Everybody in src/game/bustle.c, on their way. Whoever it is, their feet go as
 // fast as the ground does.
@@ -229,12 +232,86 @@ static const Guest people[OUTINGS][2] = {
     [PARCEL_TOWER] = {{0, 2, 0, 2, 3, 0}},
     [SHEEP_OUT] = {{3, 0, 3, 1, 1, 0}}};
 
-// Whoever's that far behind the first, with their feet on the ground.
-static bool follower(const Game *g, int k, float behind, V *at, Whereabouts *w) {
-    if (!outingAt(&g->p, k, g->bustle[k].late, behind, w))
-        return false;
-    if (outings[k].high <= 0)
-        w->yaw = turnTo(g, 5000 + 64 * k + (int)(8 * behind), w->yaw);
+// Formations follow the same path at staggered distances. A trailing
+// shepherd must turn at the corner he reaches, not the one his sheep do.
+static float spacing(int k,int index) {
+    if (!index) return 0;
+    switch (k) {
+    case GOOSE_SCHOOL: return index<7 ? .5f+.55f*index : -1;
+    case SLEDGE_RUN: return index==1 ? 1.5f : -1;
+    case LANTERN_WALK: return index<4 ? 1.3f*index : -1;
+    case SNAIL_RACE: return index<3 ? .16f*index : -1;
+    case SHEEP_OUT: return index==1 ? 4 : -1;
+    default: return -1;
+    }
+}
+#if defined(DF_IOS_PORT)
+// A preview between fixed steps reads the two poses without advancing
+// them. Each group has one leader and at most six followers.
+typedef struct {
+    Whereabouts now, before;
+    bool visible;
+} Walker;
+static Walker street[OUTINGS][7];
+static int streetArea,streetSlot,streetTick;
+static bool walking;
+
+void dfAdvanceOutings(const Game *g) {
+    if (!g || g->page!=PLAY || !outside(g->p.area)) {
+        walking=false;
+        return;
+    }
+    bool same=walking && streetArea==g->p.area && streetSlot==g->slot;
+    if (same && streetTick==g->poseTime) return;
+    bool next=same && streetTick+1==g->poseTime;
+    streetArea=g->p.area;
+    streetSlot=g->slot;
+    streetTick=g->poseTime;
+    walking=true;
+    for (int k=0;k<OUTINGS;++k) {
+        if (outings[k].area!=streetArea) continue;
+        for (int i=0;i<COUNT(street[k]);++i) {
+            float gap=spacing(k,i);
+            if (gap<0) break;
+            Walker *w=&street[k][i];
+            bool follow=next && w->visible;
+            w->before=w->now;
+            w->visible=outingAt(&g->p,k,g->bustle[k].late,gap,&w->now);
+            if (!w->visible) continue;
+            if (!follow || dist(w->now.at.x-w->before.at.x,w->now.at.z-w->before.at.z)>1) {
+                w->before=w->now;
+            } else if (outings[k].high<=0) {
+                float turn=remainderf(w->now.yaw-w->before.yaw,2*PI);
+                w->now.yaw=remainderf(w->before.yaw+clamp(turn*.3f,-.15f,.15f),2*PI);
+            }
+        }
+    }
+}
+#endif
+
+static bool follower(const Game *g, int k, int index, V *at, Whereabouts *w) {
+#if defined(DF_IOS_PORT)
+    if (walking && streetArea==g->p.area && streetSlot==g->slot &&
+        streetTick==g->poseTime && g->page==PLAY) {
+        const Walker *person=&street[k][index];
+        if (!person->visible) return false;
+        *w=person->now;
+        const Whereabouts *prior=&person->before;
+        float back=appleDisplay.poseBack;
+        w->at.x+=back*(prior->at.x-w->at.x);
+        w->at.z+=back*(prior->at.z-w->at.z);
+        w->yaw+=back*remainderf(prior->yaw-w->yaw,2*PI);
+        if (prior->returning==w->returning && fabsf(prior->gone-w->gone)<1)
+            w->gone+=back*(prior->gone-w->gone);
+    } else
+#endif
+    {
+        float behind=spacing(k,index);
+        if (!outingAt(&g->p, k, g->bustle[k].late, behind, w))
+            return false;
+        if (outings[k].high <= 0)
+            w->yaw = turnTo(g, 5000 + 64 * k + (int)(8 * behind), w->yaw);
+    }
     *at = (V){w->at.x, outings[k].high > 0 ? outings[k].high : surface(outings[k].area, w->at.x, w->at.z), w->at.z};
     return true;
 }
@@ -258,7 +335,7 @@ void bustleScene(const Game *g) {
             break;
         case GOOSE_SCHOOL:
             for (int i = 0; i < 7 && dist(at.x - eye.x, at.z - eye.z) < 32; i++)
-                if (follower(g, k, i ? .5f + .55f * i : 0, &at, &w)) {
+                if (follower(g, k, i, &at, &w)) {
                     contact(o->area, at.x, at.z, i ? .2f : .36f, i ? .2f : .36f, 120);
                     valleyAnimal(BARLEY_GOOSE, at, w.yaw, t + i, w.gone * (i ? 11 : 5), .5f, i ? .45f : 1, (Point){0, 0}, 0, 0);
                 }
@@ -293,7 +370,7 @@ void bustleScene(const Game *g) {
             walker(g, who[0], at, yaw, gone, o->pace, 206);
             V behind;
             Whereabouts s;
-            if (follower(g, k, 1.5f, &behind, &s)) {
+            if (follower(g, k, 1, &behind, &s)) {
                 sledge(behind, s.yaw);
                 rope(beside(behind, s.yaw, 0, .28f, .62f), beside(at, yaw, 0, .62f, -.12f), 0xd8b98a);
             }
@@ -301,7 +378,7 @@ void bustleScene(const Game *g) {
         }
         case LANTERN_WALK:
             for (int i = 0; i < 4; i++)
-                if (follower(g, k, 1.3f * i, &at, &w)) {
+                if (follower(g, k, i, &at, &w)) {
                     walker(g, who[i & 1], at, w.yaw, covered(&w), o->pace, 207 + i);
                     V lamp = beside(at, w.yaw, .3f, .62f, .3f);
                     int first = nv;
@@ -313,7 +390,7 @@ void bustleScene(const Game *g) {
             break;
         case SNAIL_RACE:
             for (int i = 0; i < 3; i++)
-                if (follower(g, k, .16f * i, &at, &w))
+                if (follower(g, k, i, &at, &w))
                     snail(beside(at, w.yaw, .5f * (i - 1), 0, 0), w.yaw, t, i);
             break;
         case PARCEL_TOWER:
@@ -323,7 +400,7 @@ void bustleScene(const Game *g) {
         case SHEEP_OUT:
             contact(o->area, at.x, at.z, .4f, .5f, 130);
             flockSheep(at, yaw, t, gone * 6);
-            if (follower(g, k, 4, &at, &w))
+            if (follower(g, k, 1, &at, &w))
                 walker(g, who[0], at, w.yaw, covered(&w), o->pace, 213);
             break;
         case BALLOON:

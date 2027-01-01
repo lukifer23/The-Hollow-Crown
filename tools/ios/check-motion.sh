@@ -48,6 +48,31 @@ pair() {
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
+weapon() {
+    local root="$suite/$1-$2-visor$REVIEW_FIRST_PERSON" hz
+    mkdir -p "$root"
+    local -x REVIEW_DIR="$root"
+    for hz in 30 60 120; do
+        ./tools/ios/motion.sh "$@" "$hz"
+    done
+    python3 ./tools/ios/motion.py --weapons "$2" --continuous --hz30 "$root/$1-$2-30Hz."* \
+        "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
+}
+if [[ ${1:-} == --weapons ]]; then
+    for lens in 0 1; do
+        export REVIEW_FIRST_PERSON="$lens"
+        weapon hunt arrow 87 76
+        weapon trail eaststring 52 66
+        weapon hunt parry 61 59
+        weapon spar staff 26 29
+        # Tick 1572 is the cut from the menu. Start on the next
+        # continuous play tick, before the staff starts to rise.
+        weapon weave boltShot 15 34
+        weapon parade returnShot 42 44
+        weapon panreturn panReturn 47 58
+    done
+    exit
+fi
 if [[ ${1:-} == --passage ]]; then
     for hz in 30 60 120; do
         ./tools/ios/motion.sh lowcrypt anchorSwing 2460 1550 "$hz"
@@ -57,7 +82,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--weapons]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

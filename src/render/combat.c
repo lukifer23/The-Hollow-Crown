@@ -206,11 +206,24 @@ static void crescent(const Missile *b, V m) {
     }
     aglow(first);
 }
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+// Observe the geometry actually submitted, including the camera-local
+// spell handoff. Armory display models have no combat slot.
+static void traceShot(const Game *g, const Missile *b, V tip, V tail) {
+    if (g)
+        for (int i=0; i<PROJECTILES; ++i)
+            if (b==g->fight.shots+i)
+                appleDisplay.shots[i]=(DFShotTrace){tip,tail,true};
+}
+#else
+#define traceShot(...) ((void)0)
+#endif
 void projectile(const Game *g, float base, const Missile *b) {
     float x = b->x, z = b->z;
     float h = base + 1.23f + b->rise;
     V tip = {x, h, z};
     if (b->home) {
+        traceShot(g,b,tip,tip);
         crescent(b, tip);
         return;
     }
@@ -239,6 +252,7 @@ void projectile(const Game *g, float base, const Missile *b) {
                     tri(streak, barb, tip, b->pierce ? 0xffdb55 : 0xadffff);
                 }
         }
+        traceShot(g,b,tip,end);
         broadhead(end, tip, size, b->hops || b->hopped ? 0xff8fb4 : 0xed5036);
         for (int i = 0; b->hopped && i < 4; i++) { // Chalk dust
             V p = addV(tip, scaleV(dir, -(.5f + .32f * i)));
@@ -247,7 +261,14 @@ void projectile(const Game *g, float base, const Missile *b) {
     } else {
         Color glow = b->owner >= 0 ? 0xff795e : b->reflected ? 0xffdd48 : 0x75fffa;
         float scale = 1.f;
-        V tail = {x - .981f * b->dx, h, z - .981f * b->dz};
+        float wake = .981f;
+#if defined(DF_IOS_PORT)
+        // Both the pan and the mirror shield start a new trail at the
+        // turn. Never send its tail back through the defender.
+        if (b->reflected)
+            wake = fminf(wake, dist(b->x - b->origin.x, b->z - b->origin.z));
+#endif
+        V tail = {x - wake * b->dx, h, z - wake * b->dz};
         if (b->weapon == STAFF && b->owner < 0 && !b->reflected) {
             float d = dist(x - eye.x, z - eye.z);
             scale = clamp(.18f * d, .36f, 1.f);
@@ -272,14 +293,16 @@ void projectile(const Game *g, float base, const Missile *b) {
         dfFXLight(x,h,z,2.48f,glow,1.25f);
         dfFXFlare(x,h,z,.94f*scale,glow,.78f);
 #endif
+        traceShot(g,b,tip,tail);
         if (dist(tail.x - x, tail.z - z) > .01f)
             limb(tail, tip, .012f * scale, .171f * scale, 6, glow);
         taper(x, h - .241f * scale, z, .004f, .211f * scale, .231f * scale, 7, glow);
         taper(x, h - .01f * scale, z, .211f * scale, .003f, .231f * scale, 7, 0xffffff);
+        float offset = fminf(.27f, wake);
         for (int j = 0; j < 6; j++) {
             float a = b->left * 2 + j * PI / 3;
-            taper(x + scale * (-.27f * b->dx + .313f * b->dz * sinf(a)),
-                  h + scale * .311f * cosf(a), z - scale * (.27f * b->dz + .313f * b->dx * sinf(a)),
+            taper(x + scale * (-offset * b->dx + .313f * b->dz * sinf(a)),
+                  h + scale * .311f * cosf(a), z - scale * (offset * b->dz + .313f * b->dx * sinf(a)),
                   .05f * scale, 0, .104f * scale, 4, glow);
         }
     }

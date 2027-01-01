@@ -46,7 +46,9 @@ build/ios-host/bank-readback: $(IOS_CORE) build/ios-host/ios/Tests/BankReadback.
 build/ios-host/pilot-adventure.o: tests/adventure.c tools/ios/host.mk
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(OPT) $(CFLAGS) -Dmain=dfAdventureMain -MMD -MP -c "$<" -o "$@"
-build/ios-host/loadout: $(filter-out build/native/tests/adventure.o,$(native_test)) $(call native,tests/observe.c) build/ios-host/pilot-adventure.o build/ios-host/ios/Tests/Loadout.o
+build/ios-host/loadout: build/ios-host/ios/Tests/Loadout.o
+build/ios-host/return-shot: build/ios-host/ios/Tests/ReturnShot.o
+build/ios-host/loadout build/ios-host/return-shot: $(filter-out build/native/tests/adventure.o,$(native_test)) $(call native,tests/observe.c) build/ios-host/pilot-adventure.o
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@

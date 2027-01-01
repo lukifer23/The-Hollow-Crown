@@ -369,3 +369,46 @@ still apply to the other two recordings.
   pre-install backup matched all four banks and settings after the
   measurement install, after the run and after restoring the ordinary
   signed `60cfad8c` app at 03:16 UTC. No saved game was restored.
+
+## Weapons in both cameras
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --weapons`.
+The January 1 UTC High Metal run passed 42 clips, 4,876 frames
+and all 2,092 common-tick comparisons across 30, 60 and 120 Hz.
+Seven passages each run in the original camera and again with the
+ordinary first-person view on a separate copy of each fixed step.
+The pilot's preferences, projectile directions and verification
+remain intact. This gives reproducible views of the same attacks.
+Play and targeting from actual first-person input still need testing.
+
+* Two quick arrows and one charged shot check release, draw state,
+  arrow length, projected handoff, tip position and orientation.
+  Originally three half frames showed the arrow in flight and on the
+  string together. See the [matched pictures](gallery/README.md#string-flight-and-impact).
+* The riposte hits on tick five while the hand continues to seven.
+  One staff cast hits in the initial sweep. Another travels across
+  the training field. The first attempted flight clip began on the
+  cut from page 26 and repeated that first play sample. A longer
+  recording confirmed the cut at 1572. The continuous test starts
+  at 1573 and requires the neutral tick before the staff rises.
+* The perfect guard returns a 26-point shot. In the additional
+  `panreturn` pilot the traveler earns Number Nine on `treasures`,
+  passes the Watch and strikes the Grand Rook's shot without a mirror
+  shield. Armor halves 24 to 12. All three ribbons remain. Each
+  recording completes 139,202 ticks and verifies 237 markers. Both
+  trails begin at the turn. They previously extended 631 and 981 mm
+  behind it.
+* A shepherd's facing and a nearby animal's turns once varied with
+  drawing frequency. The first-person shots exposed both differences
+  at 30 Hz. Follow the actual path and den on fixed steps, interpolate
+  only the display copy and trace the traveler separately from passing
+  villagers. All 82 quick and 59 charged common ticks now match at
+  30 Hz as well as the full 60 versus 120 Hz comparison.
+* A separate early first-person staff run failed with a Metal memory
+  error at command 23, tick 421, 107,696 KiB. Isolated repeats and
+  the complete set passed. Keep this failure with the
+  [renderer observations](#metal-command-recovery).
+* The full `tools/ios/check.sh` host suite passed with the Metal debug
+  layer including the 13,776.91-second mixer sweep. The normal device
+  build excludes the simulator and measurement queue mute. Check real
+  playback and reconnection independently.

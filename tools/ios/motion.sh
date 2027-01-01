@@ -29,10 +29,10 @@ codec=(-c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p)
 if [[ ${REVIEW_LOSSLESS:-0} == 1 ]]; then
     codec=(-c:v libx264rgb -preset ultrafast -crf 0 -pix_fmt bgr0)
 fi
-# Only the replay process writes to descriptors 3, 4 and 5. Follow the pilot
+# Only the replay process writes to descriptors 3 through 6. Follow the pilot
 # all the way to verifyRun before making any output visible to the caller.
-REVIEW_DIR="$scratch" REVIEW_ACTORS=1 REVIEW_MOTION="$2,$3,$4,$rate" ./tools/ios/replay.sh "$1" \
-    3>&1 4>"$scratch/frames.csv" 5>"$scratch/actors.csv" >"$scratch/log" 2>&1 |
+REVIEW_DIR="$scratch" REVIEW_ACTORS=1 REVIEW_SHOTS=1 REVIEW_MOTION="$2,$3,$4,$rate" ./tools/ios/replay.sh "$1" \
+    3>&1 4>"$scratch/frames.csv" 5>"$scratch/actors.csv" 6>"$scratch/shots.csv" >"$scratch/log" 2>&1 |
     ffmpeg -hide_banner -loglevel error -nostdin -f rawvideo -pix_fmt bgra -s "${width}x${height}" \
         -framerate "$rate" -i pipe:0 -an "${codec[@]}" -threads 4 \
         -movflags +faststart "$scratch/metal.mp4" \
@@ -45,5 +45,5 @@ got=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb
     { echo "Incomplete clip, expected $wanted frames, decoded $got." >&2; exit 1; }
 grep '^PASS .*motion frames\|^PASS .*verified markers' "$scratch/log"
 out=$(mktemp -d "$root/$1-$2-${rate}Hz.XXXXXX")
-mv "$scratch/metal.mp4" "$scratch/frames.csv" "$scratch/actors.csv" "$scratch/raw.txt" "$scratch/log" "$out/"
+mv "$scratch/metal.mp4" "$scratch/frames.csv" "$scratch/actors.csv" "$scratch/shots.csv" "$scratch/raw.txt" "$scratch/log" "$out/"
 echo "$out/metal.mp4"

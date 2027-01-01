@@ -61,6 +61,50 @@ static struct {
     float from, now;
 } orbit;
 
+// The same individual may appear in a different slot when entering a
+// neighbouring cell. Match the den before easing through the shorter arc.
+typedef struct {
+    int tick,area,slot,count;
+    struct { int den; float before,now; } face[FLOCK_SIZE];
+} FlockPose;
+static FlockPose flock;
+static void advanceFlock(const Game *g) {
+    if (g->page!=PLAY || !g->wild.count || g->wild.area!=g->p.area) {
+        flock.count=0;
+        return;
+    }
+    bool same=flock.count && flock.area==g->p.area && flock.slot==g->slot;
+    if (same && flock.tick==g->poseTime) return;
+    FlockPose old=flock;
+    flock.tick=g->poseTime;
+    flock.area=g->p.area;
+    flock.slot=g->slot;
+    flock.count=g->wild.count;
+    for (int i=0;i<flock.count;++i) {
+        const Animal *a=&g->wild.animal[i];
+        float from=a->face;
+        if (same && old.tick+1==flock.tick) {
+            for (int j=0;j<old.count;++j)
+                if (a->den==old.face[j].den) {
+                    from=old.face[j].now;
+                    break;
+                }
+        }
+        float turn=remainderf(a->face-from,2*PI);
+        flock.face[i].den=a->den;
+        flock.face[i].before=from;
+        flock.face[i].now=remainderf(from+clamp(turn*.3f,-.15f,.15f),2*PI);
+    }
+}
+
+float dfAnimalFacing(const Game *g,int index) {
+    const Animal *a=&g->wild.animal[index];
+    if (g->page!=PLAY || flock.tick!=g->poseTime || flock.area!=g->p.area ||
+        flock.slot!=g->slot || index>=flock.count || flock.face[index].den!=a->den)
+        return a->face;
+    return blendAngle(flock.face[index].now,flock.face[index].before,appleDisplay.poseBack);
+}
+
 static void advanceOrbit(const Game *g) {
     const WindTrip *w=&g->winds;
     if (g->page!=ROUND_PAGE || w->night.stage) {
@@ -296,6 +340,8 @@ void dfMotionStep(Game *g, Cmd c) {
 }
 
 void dfMotionAdvance(const Game *g) {
+    dfAdvanceOutings(g);
+    advanceFlock(g);
     advanceOrbit(g);
     dfCryptAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
@@ -629,6 +675,15 @@ Game *dfMotionSample(Game *current, float t) {
     }
     VALUE(view.lift); VALUE(view.pitch); ANGLE(view.orbit);
     VALUE(view.rise); VALUE(view.bias); VALUE(view.aim); VALUE(view.crowd); VALUE(view.widen);
+    if (a->wild.area==b->wild.area)
+        for (int i=0;i<a->wild.count && i<b->wild.count;++i) {
+            const Animal *u=a->wild.animal+i,*v=b->wild.animal+i;
+            if (u->den!=v->den || cut(u->at.x,u->at.z,v->at.x,v->at.z)) continue;
+            VALUE(wild.animal[i].at.x); VALUE(wild.animal[i].at.z);
+            VALUE(wild.animal[i].pace); VALUE(wild.animal[i].lift);
+            VALUE(wild.animal[i].flight); VALUE(wild.animal[i].forage);
+            ANGLE(wild.animal[i].phase);
+        }
     VALUE(gait.speed); VALUE(gait.turn); ANGLE(gait.heading); VALUE(gait.push);
     VALUE(gait.swish.x); VALUE(gait.swish.z); VALUE(gait.flutter.x); VALUE(gait.flutter.z);
     VALUE(gait.trail); VALUE(gait.spread); VALUE(gait.bank);
