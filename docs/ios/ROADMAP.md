@@ -36,6 +36,8 @@ offline, without accounts, ads, payments or tracking.
    Repeat [the board journey](VALIDATION.md#the-wardens-board) on
    the open display and check real thumb coverage on the cover.
    Extend the motion review by body type, including the stone hound and Bolt.
+   Use [the bell road](VALIDATION.md#bell-road-baseline) to measure
+   gait, weight transfer, landings and the approach to the bridge.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in

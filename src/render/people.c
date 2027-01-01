@@ -1237,9 +1237,38 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 #if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
     if (saddle && (g->page==ROUND_PAGE || g->p.area==KITE_SEA))
         appleDisplay.flight.seat=r.pose[WAIST].pos;
-    if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY)
+    if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY) {
         appleDisplay.pose=(DFPoseTrace){handsNow[0],handsNow[1],transform(r.pose+NECK,(V){0,1.57f,0}),
             p.brace,p.fold,p.tension,p.recover,p.age,angle,1,p.weapon};
+        DFWalkTrace *w=&appleDisplay.walk;
+        *w=(DFWalkTrace){.waist=transform(r.pose+WAIST,(V){0,.806f,0}),
+                         .height=look.height,.breadth=look.breadth,.speed=p.speed,
+                         .phase=p.phase,.direction=p.direction,.gradeX=p.grade.x,.gradeZ=p.grade.z,
+                         .pivot=p.pivot,.landing=p.land,.plant=p.plant,
+                         .airborne=p.airborne,.seated=p.seated};
+        for (int k=0;k<2;k++) {
+            int s=k ? 1 : -1;
+            float x=s*.12f, arm=s*.285f;
+            GroundStep step=p.steps ? p.steps[k] :
+                soleStep(p.phase,p.speed,p.stride,p.direction,s);
+            const Joint *boot=r.pose+BOOT_L+k;
+            V ankle={x,.111f,0};
+            // Sample the bottom rim from wardrobe. Check the boot against
+            // the actual end of the shin independently of the solver.
+            w->leg[k]=(DFStepTrace){
+                .hip=transform(r.pose+THIGH_L+k,(V){x,.806f,0}),
+                .knee=transform(r.pose+SHIN_L+k,(V){x,.437f,0}),
+                .shin=transform(r.pose+SHIN_L+k,ankle),
+                .ankle=transform(boot,ankle),
+                .heel=transform(boot,(V){x,.016f,-.096f}),
+                .ball=transform(boot,(V){x,.02272f,.14388f}),
+                .toe=transform(boot,(V){x,.028f,.231f}),
+                .shoulder=transform(r.pose+ARM_L+k,(V){arm,1.216f,0}),
+                .elbow=transform(r.pose+ELBOW_L+k,(V){arm,.963f,0}),
+                .wrist=transform(r.pose+ELBOW_L+k,(V){arm,.742f,.066f}),
+                .lift=step.lift,.pitch=step.heel,.turn=step.toe};
+        }
+    }
 #endif
     if (channeling(&p)) {
         Joint *palm = r.pose + SIGNING;

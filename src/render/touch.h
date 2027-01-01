@@ -68,6 +68,16 @@ typedef struct {
     int drawn, weapon;
 } DFPoseTrace;
 typedef struct {
+    V hip, knee, shin, ankle, heel, ball, toe, shoulder, elbow, wrist;
+    float lift, pitch, turn;
+} DFStepTrace;
+typedef struct {
+    V waist;
+    DFStepTrace leg[2];
+    float height, breadth, speed, phase, direction, gradeX, gradeZ, pivot, landing, plant;
+    bool airborne, seated;
+} DFWalkTrace;
+typedef struct {
     V hand, bow, point;
     float age, draw;
     int weapon, first, nocked, blade, guard;
@@ -82,6 +92,8 @@ typedef struct {
     FILE *trace;
     const Game *actorOwner;
     DFPoseTrace pose;
+    DFWalkTrace walk;
+    int walkView;
     DFGripTrace grip;
     DFShotTrace shots[PROJECTILES];
     int eyelid;

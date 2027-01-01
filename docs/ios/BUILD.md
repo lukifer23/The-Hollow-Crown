@@ -211,6 +211,32 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 .venv-ios/bin/python tools/ios/pixels.py build/layered build/separate
 ```
 
+## From bell to bridge
+
+`stride` starts with the ordinary wolfpack route through the reload and
+thirteen-coin payout. The same traveler walks from the bell along the
+bridge road with Sunsteel equipped. The iOS input code consumes stick
+positions and held actions through `dfInputBuild` during pilot recording.
+It checks five speeds from 0.52 through 7.30 m/s, sprint release, both
+guarded sidesteps, backing away, two about-turns and a running jump.
+Neither path sets the traveler's state directly. Both the pilot and the
+Metal replay verify the hunt. Keep the route out of the original 181.
+This tests game input after touch mapping. Device finger placement and
+gesture comfort need separate checks.
+
+For normal framing leave `REVIEW_WALK_VIEW` unset. With `REVIEW_WALK=1`,
+optional `rear`, `right`, `front` or `left` views track the same road
+at 2.66 m from the player on the host only. They change the sightline
+before projection. `walk.csv` locates each hinge, the end of the shin
+and the ankle independently, and samples the bottom rim of the leather
+boot at the heel, ball and toe against the actual terrain.
+
+```sh
+MTL_DEBUG_LAYER=1 REVIEW_WALK=1 REVIEW_WALK_VIEW=right REVIEW_WARMUP=30 \
+  REVIEW_WIDTH=1080 REVIEW_HEIGHT=742 REVIEW_QUALITY=2 \
+  ./tools/ios/motion.sh stride leavingTheBell 24 808 60
+```
+
 ## Comparing motion at 60 and 120 Hz
 
 Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.

@@ -684,3 +684,36 @@ same process, prior trace and fresh bank copies again. All four traveler
 banks and settings matched byte for byte across both installs. No
 personal save was used for the route. Open display, physical controls,
 listening and a sustained run with these wolves remain open.
+
+A separate Duo simulator run of Release `2ba2fa7717a39870` also passed
+24,560 ticks, with 3,220 den frames, 547 escort, 509 pack and the same
+payout, health and XP. The cover layout was 678 × 466 pt at 60 Hz.
+The muted queue recorded one start and zero errors. Simulator boot
+reported **Data Migration Failed** before the isolated installation
+succeeded. This run says nothing about system migration, real speaker
+output or phone performance.
+
+## Bell road baseline
+
+January 1 UTC. The [stride pilot](BUILD.md#from-bell-to-bridge)
+begins with an earned sword, the oat field hunt and the board payout.
+It passed 3,110 ticks and all eleven markers. Four 60 Hz captures on
+`b076f29a` with the new probes and tracking cameras used High, Metal
+validation and 1080 × 742. The ordinary camera and three diagnostic
+angles cover ticks 2276–3107. The legs are already articulated. Both
+ankles matched the rendered ends of the shins within 0.01 mm through
+all 832 right-side frames. The defects were in the paths of those
+joints, body weight, boot contact and the pose change at takeoff.
+
+| Baseline on `stride` | Observed |
+|---|---|
+| Walk, ticks 2387–2464 | 23.8° largest knee change in one tick |
+| Run, ticks 2536–2600 | 55.3° largest knee change, 47 mm largest vertical change at waist |
+| Sprint, ticks 2616–2658 | 54.1° largest knee change, 85 mm vertical waist change |
+| About-turn, ticks 2939–2986 | Both frames requested a planted foot, yet all three sole samples moved at least 90 mm in one tick |
+| Jump, tick 2987 | 108° knee change, ankle moved 437 mm in a tick |
+| Bridge, ticks 3037–3038 | Toe 58 mm below the raised path |
+
+The latest passes, failures and short clips must stay separate from
+these original captures. Use the same camera, pilot, action, sun and
+population on both sides of a comparison.

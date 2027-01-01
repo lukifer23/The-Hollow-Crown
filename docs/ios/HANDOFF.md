@@ -31,7 +31,9 @@ Check on both displays. The [River Warden](gallery/README.md#the-warden-and-his-
 keeps his tea level through the [padded oar lesson](VALIDATION.md#padded-oars).
 [Dumpling, Kevin and the ash wolves](gallery/README.md#dumpling-and-the-ash-wolves)
 now have articulated legs on both mesh levels. Keep [the wolf checks](VALIDATION.md#four-paws)
-through work on other animals. Next review traveler movement, sword
+through work on other animals. The [bell road](VALIDATION.md#bell-road-baseline)
+now has a repeatable pilot with real stick processing after the wolf
+hunt. Start with the takeoff and bridge defects. Review sword
 carry, clothing, hair, companions and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 

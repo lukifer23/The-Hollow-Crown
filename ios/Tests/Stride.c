@@ -1,0 +1,69 @@
+// Earn the sword and return from the wolf hunt before trying the travel
+// stick on the way to the bridge. Only the pilot writes a command file.
+#include "../../tests/pilot.h"
+#include "platform.h"
+#include "DFInput.h"
+#include "DFTouchInput.h"
+#include <sys/stat.h>
+#include <unistd.h>
+
+static void moveStick(float x,float z,unsigned held,int ticks) {
+    dfTouchSetHeld(held);
+    dfTouchSetStick(x,z);
+    for (int i=0;i<ticks;i++) cmd(dfInputBuild(&g,1));
+    assert(g.page==PLAY && g.p.area==FIELD && g.p.weapon==SWORD && !g.p.riding);
+}
+
+static void rest(int ticks) {
+    dfTouchCancel();
+    for (int i=0;i<ticks;i++) cmd(dfInputBuild(&g,1));
+    assert(!g.moving && !g.stride && !g.gait.steps && !g.shield && !g.y);
+}
+
+int main(int argc,char **argv) {
+    if (argc!=2 || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
+    world();
+    if (!startRecording("route")) return 2;
+    wolfWalk();
+    if (!verifyRun(&g,"wolfpack")) return 3;
+    go(0,4);
+    look(0,20,.095f);
+    dfInputInit();
+    dfTouchSetCameraFollow(1);
+    rest(42);
+    mark("leavingTheBell");
+    moveStick(0,.27f,0,78);
+    assert(g.gait.speed>.2f && g.gait.speed<.8f);
+    moveStick(0,.42f,0,86);
+    assert(g.gait.speed>1 && g.gait.speed<1.6f);
+    moveStick(0,.65f,0,64);
+    assert(g.gait.speed>2 && g.gait.speed<3);
+    moveStick(0,1,0,72);
+    assert(g.gait.speed>4 && g.gait.speed<5);
+    moveStick(0,1,SPRINT,58);
+    assert(g.gait.speed>7 && g.p.z>21 && g.p.z<22);
+    rest(30);
+    mark("besideTheRoad");
+    moveStick(.87f,0,L,50);
+    assert(g.shield && g.p.x>1.6f && fabsf(g.face)<.01f);
+    moveStick(-.87f,0,L,50);
+    assert(g.shield && fabsf(g.p.x)<.1f && fabsf(g.face)<.01f);
+    moveStick(0,-.84f,L,74);
+    assert(g.shield && g.p.z<20 && fabsf(g.face)<.01f);
+    rest(32);
+    mark("turnBack");
+    moveStick(0,-.92f,0,44);
+    assert(fabsf(g.face)>3);
+    moveStick(0,.92f,0,48);
+    assert(fabsf(g.face)<.01f);
+    moveStick(0,1,Y,2);
+    assert(g.y>.1f);
+    moveStick(0,1,0,86);
+    rest(36);
+    mark("onTheBank");
+    if (!verifyRun(&g,"wolfpack") || g.y || g.page!=PLAY) return 4;
+    if (fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 5;
+    stopRecording();
+    puts("PASS stick walk, run, sprint, two sidesteps, backpedal, reversal and jump");
+    return 0;
+}

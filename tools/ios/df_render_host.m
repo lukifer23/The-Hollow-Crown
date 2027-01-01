@@ -2760,7 +2760,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // for BGRA frames and measurements. Encoder backpressure cannot change
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
-    FILE *stream, *measure, *actors, *shots, *warden, *wolves;
+    FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
     bool eyes;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
@@ -2805,6 +2805,23 @@ static bool beginMotion(FILE *index) {
     const char *lens=getenv("REVIEW_FIRST_PERSON");
     if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
     motion.eyes=lens && *lens=='1';
+    if (getenv("REVIEW_WALK")) {
+        const char *angle=getenv("REVIEW_WALK_VIEW");
+        if (angle) {
+            const char *views[]={"rear","right","front","left"};
+            for (int k=0;k<COUNT(views);k++) if (!strcmp(angle,views[k])) appleDisplay.walkView=k+1;
+            if (!appleDisplay.walkView || motion.eyes) return false;
+        }
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fprintf(motion.walk,"frame,tick,leg,airborne,seated,height,breadth,speed,phase,dir,"
+                "grade_x,grade_z,pivot,land,plant,lift,pitch,turn,heel_y0,ball_y0,toe_y0");
+        const char *names[]={"waist","hip","knee","shin","ankle","heel","ball","toe",
+                             "shoulder","elbow","wrist"};
+        for (int j=0;j<COUNT(names);j++)
+            fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
+        fputc('\n',motion.walk);
+    }
     if (getenv("REVIEW_WOLVES")) {
         motion.wolves=fdopen(8,"w");
         if (!motion.wolves) return false;
@@ -2902,6 +2919,26 @@ static void captureShots(const Game *view,const Game *g,int tick) {
 
 static void saveJoint(FILE *stream,V v) {
     fprintf(stream,",%.6f,%.6f,%.6f",v.x,v.y,v.z);
+}
+
+static void captureWalk(const Game *g,int tick) {
+    FILE *stream=motion.walk;
+    if (!stream || !appleDisplay.pose.drawn) return;
+    const DFWalkTrace *w=&appleDisplay.walk;
+    int area=g->p.area;
+    for (int k=0;k<2;k++) {
+        const DFStepTrace *p=w->leg+k;
+        fprintf(stream,"%d,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
+                motion.written,tick,k,w->airborne,w->seated,w->height,w->breadth,w->speed,w->phase,
+                w->direction,w->gradeX,w->gradeZ,w->pivot,w->landing,w->plant,p->lift,p->pitch,p->turn,
+                surface(area,p->heel.x,p->heel.z),surface(area,p->ball.x,p->ball.z),
+                surface(area,p->toe.x,p->toe.z));
+        V joints[]={w->waist,p->hip,p->knee,p->shin,p->ankle,p->heel,p->ball,p->toe,
+                    p->shoulder,p->elbow,p->wrist};
+        for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        fputc('\n',stream);
+    }
 }
 
 static void captureWolves(const Game *g,int tick) {
@@ -3043,6 +3080,7 @@ static bool captureMotion(Game *g, int tick) {
         captureShots(&view,g,tick);
         captureWarden(&view,tick);
         captureWolves(&view,tick);
+        captureWalk(&view,tick);
         if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
             const Enemy *foe=view.enemy+i;
             if (foe->hp<=0 && !foe->fading) continue;
@@ -3080,6 +3118,8 @@ static bool endMotion(void) {
     motion.warden=NULL;
     if (motion.wolves) rc |= fclose(motion.wolves);
     motion.wolves=NULL;
+    if (motion.walk) rc |= fclose(motion.walk);
+    motion.walk=NULL;
     if (motion.shots) rc |= fclose(motion.shots);
     motion.shots=NULL;
     free(motion.picture[0]);
@@ -3188,7 +3228,8 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         }
     }
     if (!endMotion()) return 4;
-    const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" : route;
+    const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" :
+                        !strcmp(route,"stride") ? "wolfpack" : route;
     if (!tick || tick%2 || pending || ferror(commands) || ferror(index) ||
         (pan ? !landed || !dfPanLanded(g) : !verifyRun(g,check))) {
         fprintf(stderr,"Incomplete or invalid replay %s at tick %d, pending %d, page %d, area %d\n",

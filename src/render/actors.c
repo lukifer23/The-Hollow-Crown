@@ -874,6 +874,17 @@ void scene(Game *g) {
     }
 #if defined(__APPLE__)
     if (!portrait) nearShoulder(g);
+#ifdef DF_REPLAY_AUDIT
+    // Fixed tracking shots on the bell road. Never turn the game camera
+    // or change where the recorded traveler looks, walks or swings.
+    if (appleDisplay.walkView && g->page==PLAY && !portrait) {
+        float radius=2.66f;
+        yaw=(1-appleDisplay.walkView)*PI*.5f;
+        pitch=.048f;
+        eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+1.01f+g->y,
+                p.z-cosf(yaw)*radius};
+    }
+#endif
 #endif
     setSightline();
     if (a == BELLBOUGH || a == UNDERDEEP || (a == FIELD && eye.z < -500))

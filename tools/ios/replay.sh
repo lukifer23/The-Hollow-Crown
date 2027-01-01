@@ -26,6 +26,7 @@ fi
 targets=(headless build/ios-host/replay)
 for name in "$@"; do
     if [[ $name == panreturn ]]; then targets+=(build/ios-host/return-shot); fi
+    if [[ $name == stride ]]; then targets+=(build/ios-host/stride); fi
 done
 "$MAKE_BIN" -j"${JOBS:-5}" -f tools/ios/host.mk CFLAGS=-ffp-contract=off "${targets[@]}"
 scratch=$(mktemp -d "$IOS_ROOT/build/review.XXXXXX")
@@ -36,16 +37,18 @@ routes=()
 files=()
 for name in "$@"; do
     [[ $name =~ ^[a-zA-Z0-9_]+$ ]] || exit 2
-    if [[ $name != adventure && $name != panreturn ]] && ! grep -Fxq "$name" tests/routes.txt; then
+    if [[ $name != adventure && $name != panreturn && $name != stride ]] && ! grep -Fxq "$name" tests/routes.txt; then
         echo "Unknown route $name" >&2
         exit 2
     fi
     path=$(mktemp -d "$scratch/$name.XXXXXX")
     mkdir "$path/play"
-    if [[ $name != panreturn ]]; then mkdir "$path/pilot"; fi
     mkdir -p "$out/$name"
+    if [[ $name != panreturn && $name != stride ]]; then mkdir "$path/pilot"; fi
     if [[ $name == panreturn ]]; then
         build/ios-host/return-shot "$path/pilot"
+    elif [[ $name == stride ]]; then
+        build/ios-host/stride "$path/pilot"
     elif [[ $name == adventure ]]; then
         "$scratch/adventure" "$path/pilot" start route
         "$scratch/adventure" "$path/pilot" finish route
