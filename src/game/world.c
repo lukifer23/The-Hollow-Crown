@@ -1258,6 +1258,10 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
     }
     for (int i = first[area]; i; i = next[i - 1]) {
         const Fixture *f = fixtures + i - 1;
+#if defined(DF_IOS_PORT)
+        if (except==CAMERA_RAY && f->site>=HOLLOW_LAMP && f->site<HOLLOW_LAMP+HOLLOWS)
+            continue;
+#endif
         if (height > f->h || f->site == except)
             continue;
         if (f->d > 0 ? box(x, z, f->x, f->z, f->w, f->d, r) : dist(x - f->x, z - f->z) < r + f->w)
@@ -1448,6 +1452,13 @@ bool lensPost(int area, float x, float z, float height) {
     for (const LensPost *p = posts + first[area]; p->area == area && p->x * .5f < x + .36f; p++) // In order, west to east
         if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top) {
 #if defined(DF_IOS_PORT)
+            // The arch, door and fittings now fade together. The baked
+            // samples across its lintel can kick the camera sideways.
+            if (hollowOf(area)>=0) {
+                if (p->x>=-4 && p->x<=4 && (p->z==-36 || p->z==-35)) continue;
+                // Dot's lamp at the edge of the rug has its own mask.
+                if ((p->x==8 || p->x==9) && (p->z==-30 || p->z==-31)) continue;
+            }
             if (area==DRAUGHTY_CORRIE) {
                 // The old visibility survey also marked the space swept
                 // by the leaf. Keep every post outside those three doors.

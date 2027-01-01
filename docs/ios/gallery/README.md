@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1867,3 +1867,35 @@ The films play consecutive 60 Hz frames at half speed.
 
 See [checks](../VALIDATION.md#the-spout), [Mac timing variation](../PERFORMANCE.md#the-spout)
 and [capture commands](../BUILD.md#the-spout).
+
+## Four ways back
+
+[Saved arrivals, half speed](four-ways-back.mp4) ·
+[Cover simulator departures](way-back-cover.jpg) ·
+[Camera and GPU measurements](../PERFORMANCE.md#four-ways-back) ·
+[Checks and limitations](../VALIDATION.md#four-ways-back)
+
+The movie pairs the same four travelers before and after the gate and
+lamp work. The left side uses `f6ae1e41` with the recording harness,
+the right uses Bronze98. Both sides have the same turn requests and
+pitch. The camera can now reach its intended position. Each section
+includes frames 0–32, 78–104 and 165–239 of a 240-frame sweep. These
+are Mac Metal views at 960 × 660, 60 samples per second played at 30,
+without the UIKit controls. Look at the traveler’s feet as the beam
+passes the lens. The door at the end uses identical framing.
+
+* Windmere, 0 s. The first brown slab hid the traveler. Pegged braces
+  and bound thatch now carry three ears of wheat. A dark backing
+  separates the grain from the straw.
+* Bellwater, 4.5 s. The lens was in the paddle wheel. The blades
+  and bronze axle now sit over blue boards between two piers.
+* White Spine, 9 s. The icicles and snow cap clear together.
+  The red leaves echo the three working doors beyond the gold line.
+* Blackroot, 13.5 s. The lower lens started clear here on both
+  versions. Watch the turn near the lamp. A fork of wood and a
+  pair of notes sit under the spotted caps.
+
+The cover sheet shows an earned departure on the left and its
+destination on the right in each row, captured with the final cache
+and jamb hits on the simulator. Book can overlap the crests.
+On the Spine the snowy slope fills the right side on arrival.

@@ -311,6 +311,7 @@ static void drain(float x, float z) {
         box3(x + .3f * i, .062f, z, .055f, .03f, half, IRONLIT);
     }
 }
+#ifndef DF_IOS_PORT
 // Echo the clues outside. Keep the center open for the way back and
 // the low compass diamond. These are part of the retained landscape.
 static void wayBack(int k) {
@@ -368,6 +369,8 @@ static void campLamp(int k) {
     aglow(first);
     taper(x, 2.57f, z, .32f, .05f, .22f, 6, RUST);
 }
+
+#endif
 
 void hollowRoom(int area) {
     int k = hollowOf(area), first = nv;
@@ -427,7 +430,9 @@ void hollowRoom(int area) {
             taper(x, h * .7f - .1f, HOLLOW_LINE, 1, .42f, h * .34f, 8, shade(k == THE_DRAUGHT ? SNOW : k == OLD_HARROW ? LEAFLIT : 0x5f8f62, .94f + .1f * speckle(i)));
         }
     }
+#ifndef DF_IOS_PORT
     wayBack(k);
+#endif
     box3(0, .02f, HOLLOW_LINE - .9f, 4.1f, .045f, .13f, 0xc98d43);
     first = nv;
     box3(0, .065f, HOLLOW_LINE - .9f, 4.06f, .015f, .05f, LAMPGOLD);
@@ -444,7 +449,9 @@ void hollowRoom(int area) {
     box3(-6.4f, .72f, -13.46f, .62f, .5f, .035f, 0xf2e2b8);
     for (int i = 0; i < 4; i++)
         limb((V){-6.8f + .22f * i, .86f + .06f * (i % 2), -13.52f}, (V){-6.68f + .22f * i, 1.08f - .06f * (i % 2), -13.52f}, .018f, .018f, 3, scarves[i]);
+#ifndef DF_IOS_PORT
     campLamp(k);
+#endif
     // Something to look at underfoot
     if (k == OLD_HARROW) {
 #ifdef DF_IOS_PORT
@@ -619,6 +626,7 @@ void hollowScene(const Game *g) {
     const Site *rest = sites + HOLLOW_LAMP + k;
     lampPool(p->area, rest->x, rest->z, 3.8f, 150);
 #ifdef DF_IOS_PORT
+    dfWayBack(g,k);
     dfHollowFind(g,k);
 #endif
     const Enemy *e = g->enemy + HOLLOW_FOES + k;

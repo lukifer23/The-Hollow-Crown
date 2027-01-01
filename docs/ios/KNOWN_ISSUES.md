@@ -19,8 +19,10 @@
 * The [Spout](gallery/README.md#the-spout) can leave the screen on the
   way to a drain. Check the red volley, blocked water near a shield,
   sleep after the song, jump from the farthest corner and the bucket
-  in first person. The entrance lintel hides the reload view in the
-  Dripping Pool. Review all four return arches. The Mac
+  in first person. All four [return arches](gallery/README.md#four-ways-back)
+  now clear the camera on reload. The Book button masks part of
+  the crest on the cover simulator. Check the lamp, near corners
+  and the steep slope after leaving the Corrie on the phone. The Mac
   [slow frames](PERFORMANCE.md#the-spout) also appeared on the old build.
   Repeat on the phone before judging sustained cost.
 
@@ -139,7 +141,8 @@
   [command 2044](VALIDATION.md#two-thumbs-in-the-sky) failed after
   reloading the cottage. [Two cold flight visits](VALIDATION.md#cold-entries-at-the-sorting-office-and-hop-hill)
   also failed in separate processes. [Changing the order](VALIDATION.md#which-shadow-runs-first)
-  moved the pending label. A fresh suite passed. The exact
+  moved the pending label. [Two failures on command 1](VALIDATION.md#a-failure-before-the-shadows)
+  had no shadow draws. Identify the pending scene pass. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

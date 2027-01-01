@@ -49,6 +49,10 @@ while read -r method; do
         testRiverChest)     visit=coffer; routes=(hunt) ;;
         testCorrieDoor)     visit=corrie; routes=(dotsbook) ;;
         testLostLunch)      visit=lunch; routes=(dotsbook) ;;
+        testFieldReturn)    visit=fieldout; routes=(dotsbook) ;;
+        testPoolReturn)     visit=poolout; routes=(dotsbook) ;;
+        testCorrieReturn)   visit=snowout; routes=(dotsbook) ;;
+        testHarpReturn)     visit=harpout; routes=(dotsbook) ;;
         testPumpBucket)     visit=bucket; routes=(dotsbook) ;;
         testWishes)         visit=wishes; routes=(dotsbook) ;;
         testFrozenPicnic)   visit=basket; routes=(dotsbook) ;;

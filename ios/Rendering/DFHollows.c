@@ -206,7 +206,7 @@ void dfHayChaff(void) {
 }
 
 #ifdef DF_REPLAY_AUDIT
-int dfHayCoverage[LAIR_PROPS];
+int dfHayCoverage[LAIR_PROPS],dfBackCoverage,dfLampCoverage;
 #endif
 
 void dfHayricks(const Game *g) {

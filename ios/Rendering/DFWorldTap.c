@@ -52,6 +52,9 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
+    case HOLLOW_LAMP+OLD_HARROW: case HOLLOW_LAMP+THE_SPOUT:
+    case HOLLOW_LAMP+THE_DRAUGHT: case HOLLOW_LAMP+TANGLE_HARP:
+        return; // Only register the visible lamp. The walking solid is offset.
     case HOLLOW_REST+THE_SPOUT: {
         if (a!=DRIPPING_POOL || !settledIt(&g->p,THE_SPOUT) ||
             g->enemy[HOLLOW_FOES+THE_SPOUT].fading) return;
@@ -121,6 +124,11 @@ DFWorldLens *dfWorldCamera(void) {
 static void append(int subject,V feet,float height,float radius) {
     if (!picks.enabled || picks.count>=COUNT(picks.bodies)) return;
     picks.bodies[picks.count++]=(Body){subject,feet,height,radius,0,false,{0}};
+}
+
+void dfWorldLamp(int site,V post) {
+    if (!picks.enabled || site!=picks.site || picks.count>=COUNT(picks.bodies)) return;
+    picks.bodies[picks.count++]=(Body){site+1,post,2.945f,.085f,.085f,true,{0}};
 }
 
 void dfWorldDoor(int site,V feet,Point axis,float width,float depth,float height) {
@@ -313,6 +321,22 @@ static V lidLocal(const DFFindLid *q,V v) {
 static float objectDepth(const Body *b,V ray) {
     V eye=picks.lens.eye;
     float front=bodyDepth(b,eye,ray);
+    if (b->subject>HOLLOW_OUT && b->subject<=HOLLOW_OUT+HOLLOWS) {
+        // One action covers the leaves and common frame. Keep the
+        // daylight beside the roof and between its ornaments clear.
+        V p=b->feet;
+        Body beam={.feet={p.x,2.25f,p.z+.237f},.radius=1.344f,.halfDepth=.148f,.height=.182f};
+        front=fminf(front,bodyDepth(&beam,eye,ray));
+        for (int side=-1;side<=1;side+=2) {
+            Body jamb={.feet={p.x+1.279f*side,0,beam.feet.z},.radius=.178f,.halfDepth=.166f,.height=2.25f};
+            front=fminf(front,bodyDepth(&jamb,eye,ray));
+        }
+        return front;
+    }
+    if (b->subject>HOLLOW_LAMP && b->subject<=HOLLOW_LAMP+HOLLOWS) {
+        Body cage={.feet={b->feet.x-.43f,2.064f,b->feet.z},.radius=.242f,.height=.637f};
+        return fminf(front,bodyDepth(&cage,eye,ray));
+    }
     if (b->subject==1+HOLLOW_REST+THE_SPOUT) {
         // The sleeping spout, its foot and the tipping pail share a
         // single action. Leave the space between them empty.

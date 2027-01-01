@@ -152,6 +152,19 @@ Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
 
+### Four ways back
+
+Run `tools/ios/check.sh --scene` for all four saved approaches,
+walks to Dot’s lamp and direct exits. To record a single 240-frame
+turn on the host, run `MTL_DEBUG_LAYER=1 tools/ios/pressure.sh poolpath`.
+The other visits are `fieldpath`, `snowpath` and `harppath`.
+The same command without an argument still records 528 pump frames.
+Look for the eye coordinates, heading, pitch and gate coverage
+in `check.log` beside the movie. The cover simulator cases are
+`testFieldReturn`, `testPoolReturn`, `testCorrieReturn` and
+`testHarpReturn`. These launch from separate, earned departures.
+Compare the [turns and returns](gallery/README.md#four-ways-back).
+
 ### The Spout
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --spout` for the

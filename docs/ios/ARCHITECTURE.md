@@ -72,6 +72,29 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Four ways back
+
+`DFWayBack.c` owns the camp lantern and wicket of each of Dot's
+four hollows. The whole crown, including the wheat sheaf, waterwheel,
+ice or mushrooms, shares coverage with the door. The lantern uses a
+second volume. It can cross the lens by itself. The camera skips only
+the old survey posts at these two objects and the lamp's walking
+fixture. Walking, combat rays and the exit coordinates are unchanged.
+
+An opaque gate and lamp use two reusable entries on the existing
+geometry shelf. The gate key follows the hollow. Offscreen casters
+can shade the approach, so both entries set `Still.keepShadow`.
+The shelf keeps those spans in the Metal draw even outside the color
+frustum. Partial and fully hidden objects go through the ordinary
+crossing buffer including their shadows. On shelf exhaustion they
+can still draw from the moving geometry buffer.
+
+The walking solid sits beside the glass. Only the fully visible model
+registers a site, with a post and a raised cylinder for the cage.
+The door has a recessed panel, two jambs and a header under one action.
+Both require the existing offer and an unobstructed ray. Turning the
+camera can leave the prompt available after hiding the model.
+
 ## The Spout
 
 `DFMotion` advances the one-footed pump once per pose tick.

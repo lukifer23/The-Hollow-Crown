@@ -11,8 +11,9 @@ void dfHarvestMargin(void);
 void dfFurrows(void);
 void dfHayChaff(void);
 void dfHayricks(const Game *g);
+void dfWayBack(const Game *g,int k);
 #ifdef DF_REPLAY_AUDIT
-extern int dfHayCoverage[LAIR_PROPS];
+extern int dfHayCoverage[LAIR_PROPS],dfBackCoverage,dfLampCoverage;
 extern struct DFFindTrace { V edge; int faces; } dfFindTrace;
 #endif
 

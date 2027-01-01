@@ -26,7 +26,7 @@ good portrait cannot stand in for every character using it.
 | Teeth, Wings and Claws | 04, 16 | Track anatomy, foot contact, recovery and companion obstruction by species, individual and boss. Follow [Old Harrow](VALIDATION.md#old-harrow) and [the Spout](VALIDATION.md#the-spout) with the Draught and Tangle Harp. |
 | The Moment of Impact | 03, 08 | Pair the visible grip, hit, release and reaction with sounds and haptics across the actual contact tick. |
 | Beyond the Horizon | 05, 06 | Compare the road, river, cloud line and aerial return. Inspect the [harvest](gallery/README.md#the-crooked-field) on the phone. Recheck the [Gully skyline](gallery/README.md#seven-turns-on-the-ice) in varied light. |
-| A Thousand Windows | 07, 12 | Check the oldest rooms from both sides of the door and preserve cache headroom. |
+| A Thousand Windows | 07, 12 | Check the oldest rooms from both sides of the door. Review [Dot's four exits](VALIDATION.md#four-ways-back) under the cover HUD and preserve cache headroom. |
 | Light Through the Kingdom | 05, 13 | Compare conventional local shading with any supported ray path under 05c. Retain fallbacks and record allocation failures. |
 | The Sound Between the Notes | 08, 15 | Index cues, compare planted steps and impact sounds, and verify the stalled queue against device events. |
 | A Kingdom in Your Hands | 09, 10, 11 | Classify pilot differences. Check thumb reach, accessibility and interruption on both displays, starting with [Gear and the pool rim](VALIDATION.md#space-after-a-fight). |
@@ -43,7 +43,8 @@ good portrait cannot stand in for every character using it.
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check
    [both shadow paths](VALIDATION.md#cold-launches-and-shadow-maps)
-   and record any natural recovery on the Duo. Track pending and
+   and the [first commands before shadow draws](VALIDATION.md#a-failure-before-the-shadows).
+   Record any natural recovery on the Duo. Track pending and
    faulted encoders separately on every failure. Repeat [the flight entries](VALIDATION.md#which-shadow-runs-first)
    with the submission diagnostics and inspect each recovered image.
    Repeat [audio recovery](PERFORMANCE.md#a-pause-in-the-queue)

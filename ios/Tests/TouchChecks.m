@@ -4974,11 +4974,11 @@ static void bucketChecks(void) {
 
 // An optional stream for inspecting the warning, contact and recovery
 // at full speed. Only the disposable Mac scene runner opens this pipe.
-static void pressureFilm(int tick) {
+static void sceneFilm(const char *option,int tick,int length) {
     static FILE *movie;
     static unsigned char *pixels;
     const size_t bytes=960*660*4;
-    if (tick==0 && getenv("DF_PRESSURE_FILM")) {
+    if (tick==0 && getenv(option)) {
         movie=fdopen(3,"wb");
         pixels=malloc(bytes);
         assert(movie && pixels);
@@ -4986,12 +4986,173 @@ static void pressureFilm(int tick) {
     if (!movie) return;
     assert(dfMetalReadBGRA(pixels,960,660));
     assert(fwrite(pixels,1,bytes,movie)==bytes);
-    if (tick==527) {
+    if (tick+1==length) {
         assert(!fclose(movie));
         free(pixels);
         movie=NULL;
         pixels=NULL;
     }
+}
+
+// Walk from the return path to the camp without spending a reward.
+// Hit the shade itself, leave the text and walk back to the wicket.
+static void restAtLamp(int k,const DFControlPlan *plan) {
+    int id=HOLLOW_LAMP+k,steps=0;
+    Site s=sites[id];
+    float yaw=g->p.yaw,pitch=g->pitch;
+    g->p.yaw=atan2f(s.x+1.08f-g->p.x,s.z-.8f-g->p.z);
+    updateCamera(g,true);
+    for (;g->target!=id && steps<50;steps++) {
+        dfTouchSetMove(0,.75f);
+        draw();
+    }
+    dfTouchSetMove(0,0);
+    draw();
+    assert(g->target==id && dfLampCoverage==16);
+    ScenePoint post=subjectPoint(plan,id+1);
+    assert(dfHostSceneLift(post.tap,post.x,post.y));
+    dfHostCancel();
+    draw();
+    assert(g->page==PLAY);
+    char name[36];
+    snprintf(name,sizeof name,"rest-%d",k);
+    saveFrame(name);
+    DFTouchLayout hud=dfHostLayout();
+    Point pos;
+    assert(dfWorldToHUD((V){s.x+1.08f,2.36f,s.z-.8f},&pos));
+    double x=hud.x+pos.x*hud.scale,y=hud.y+pos.z*hud.scale;
+    DFSceneTarget tap=dfHostSceneHit(x,y);
+    if (tap.subject!=id+1) fprintf(stderr,"Lamp %.1f %.1f subject %d, %.3f %.3f yaw %.3f\n",x,y,tap.subject,g->p.x,g->p.z,g->p.yaw);
+    assert(tap.subject==id+1 && dfHostSceneLift(tap,x,y));
+    draw();
+    assert(g->page==TALK && g->dialog==id && g->p.hp==100 && g->mana==100 && g->energy==100);
+    activate(A);
+    assert(g->page==PLAY);
+    // The post no longer owns the action once the traveler returns.
+    g->p.yaw=atan2f(-g->p.x,-13.8f-g->p.z);
+    updateCamera(g,true);
+    for (int i=0;g->target!=HOLLOW_OUT+k && i<50;i++) {
+        dfTouchSetMove(0,.75f);
+        draw();
+    }
+    dfTouchSetMove(0,0);
+    g->p.yaw=yaw;
+    g->pitch=pitch;
+    updateCamera(g,true);
+    draw();
+    assert(g->target==HOLLOW_OUT+k && !dfHostSceneLift(tap,x,y));
+}
+
+// Replay a saved approach, circle the traveler and turn to walk back out.
+static void wayBackChecks(int k) {
+    assert(hollowOf(g->p.area)==k && g->p.z<-11 && !g->opt.firstPerson);
+    dfHostSetSurfaceSize(640,440,960,660,1.5,0,0,0,0);
+    DFControlPlan plan=dfControlVisible(dfControlPreset((DFControlSpace){dfHostLayout(),0,0,640,440},false),dfHostLayout(),false);
+    dfHostSetControlFrames(&plan);
+    V prev={0};
+    float worst=0;
+    int when=0,partial=0,change=0,level=0,lamps=0;
+    for (int j=0;j<240;j++) {
+        float turn=j<10 ? 0 : j<50 ? -.025f : j<130 ? .025f : j<170 ? -.025f :
+                   j<230 ? PI/60 : 0;
+        dfTouchAddLook(turn/(.016f+.006f*g->opt.speed),0);
+        draw();
+        assert(g->page==PLAY);
+        sceneFilm("DF_WAYBACK_FILM",j,240);
+        float delta=hypotf(dist(prev.x-eye.x,prev.z-eye.z),prev.y-eye.y);
+        if (j && delta>worst) { worst=delta; when=j; }
+        if (j<170) assert(delta<=.117f || !j);
+        if (!dfLampCoverage) ++lamps;
+        int c=dfBackCoverage,d=abs(c-level);
+        if (!j || j==89 || j==169) assert(c==0);
+        if (c>0 && c<16) ++partial;
+        if (d>change) change=d;
+        level=c;
+        assert(g->target<0);
+        prev=eye;
+        if (j==0 || j==30 || j==90 || j==135 || j==239) {
+            char name[40];
+            snprintf(name,sizeof name,"back-%d-%d",k,j);
+            saveFrame(name);
+        }
+        if (getenv("DF_WAYBACK_FILM")) printf("eye %d %.5f %.5f %.5f %.5f %.5f %d\n",j,eye.x,eye.y,eye.z,g->p.yaw,g->pitch,dfBackCoverage);
+    }
+    assert(lamps>0 && partial>=40 && change<=4 && worst<.237f && level==16);
+    int steps=0;
+    while (g->target!=HOLLOW_OUT+k && steps++<48) {
+        dfTouchSetMove(0,.7f);
+        draw();
+    }
+    dfTouchSetMove(0,0);
+    draw();
+    const int id=HOLLOW_OUT+k;
+    assert(g->target==id && steps>0 && steps<48);
+    int gold=g->p.gold;
+    restAtLamp(k,&plan);
+    int hp=g->p.hp;
+    float pitch=g->pitch,yaw=g->p.yaw;
+    ScenePoint hit={0};
+    int views=0;
+    for (int lens=1;lens>=0;lens--) {
+        g->opt.firstPerson=lens;
+        g->pitch=lens ? .105f : pitch;
+        updateCamera(g,true);
+        for (int i=0;i<COUNT(handheldLayouts);i++) {
+            const int *p=handheldLayouts[i];
+            dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+            DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+            for (int left=0;left<2;left++) {
+                plan=dfControlPreset(space,left!=0);
+                dfHostSetControlFrames(&plan);
+                draw();
+                assert(g->target==id && dfBackCoverage==16);
+                hit=subjectPoint(&plan,id+1);
+                DFTouchLayout hud=dfHostLayout();
+                // At this approach the ponytail covers the left jamb
+                // on the right-handed grip. Test above it on both grips.
+                for (int n=-1;n<=2;n++) {
+                    V mark={n<2 ? 1.31f*n : 1.31f,n==2 ? 2.022f : n ? 1.24f : 2.32f,-17.7f};
+                    Point v;
+                    assert(dfWorldToHUD(mark,&v));
+                    double x=hud.x+v.x*hud.scale,y=hud.y+v.z*hud.scale;
+                    int subject=dfWorldHit(g,hud.screenWidth,hud.screenHeight,x,y);
+                    bool covered=!lens && !left && n==1;
+                    assert(subject==(covered ? 0 : id+1));
+                }
+                Point outside;
+                assert(dfWorldToHUD((V){-2.01f,.88f,-17.7f},&outside));
+                assert(dfWorldHit(g,hud.screenWidth,hud.screenHeight,
+                                  hud.x+outside.x*hud.scale,hud.y+outside.z*hud.scale)!=id+1);
+                if (!i && !left) {
+                    char name[40];
+                    snprintf(name,sizeof name,"gate-%d-%s",k,lens ? "near" : "far");
+                    saveFrame(name);
+                }
+                assert(dfHostSceneLift(hit.tap,hit.x,hit.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && g->target==id && hollowOf(g->p.area)==k);
+                ++views;
+            }
+        }
+    }
+    // Facing into the hollow, the exit is still in reach. It must
+    // offer a prompt, never a tap through an invisible door.
+    g->p.yaw=0;
+    updateCamera(g,true);
+    draw();
+    assert(g->target==id && dfHostLayout().target && dfBackCoverage==0);
+    assert(!dfHostSceneLift(hit.tap,hit.x,hit.y));
+    g->p.yaw=yaw;
+    updateCamera(g,true);
+    draw();
+    hit=subjectPoint(&plan,id+1);
+    assert(dfHostSceneLift(hit.tap,hit.x,hit.y));
+    draw();
+    assert(g->page==PLAY && g->p.area==sites[HOLLOW_GATE+k].area);
+    assert(g->p.gold==gold && g->p.hp==hp);
+    printf("PASS %s, %d steps, %d views, camera %.4f m at %d, %d partial frames, largest fade step %d\n",
+           sites[id].name,steps,views,worst,when,partial,change);
 }
 
 static void pumpChecks(bool ice) {
@@ -5019,7 +5180,7 @@ static void pumpChecks(bool ice) {
         dfSpoutTrace=(DFSpoutTrace){0};
         draw();
         assert(g->page==PLAY && !dfHostPlayState().settledHollow);
-        if (!ice) pressureFilm(j);
+        if (!ice) sceneFilm("DF_PRESSURE_FILM",j,528);
         DFSpoutTrace p=dfSpoutTrace;
         if (!j) {
             saveFrame("pump-arrival");
@@ -5191,7 +5352,10 @@ static void sceneChecks(const char *visit) {
     int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
              !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    int path=!strcmp(visit,"fieldpath") ? OLD_HARROW : !strcmp(visit,"poolpath") ? THE_SPOUT :
+             !strcmp(visit,"snowpath") ? THE_DRAUGHT : !strcmp(visit,"harppath") ? TANGLE_HARP : -1;
+    bool leaving=!strcmp(visit,"fieldout") || !strcmp(visit,"poolout") || !strcmp(visit,"snowout") || !strcmp(visit,"harpout");
+    assert(leaving || path>=0 || pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -5203,6 +5367,23 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (leaving) {
+        int k=hollowOf(g->p.area),id=HOLLOW_OUT+k;
+        assert(k>=0 && g->target==id);
+        dfHostSetSurfaceSize(678,466,1017,699,1.5,84,0,0,34);
+        DFControlPlan plan=settledControls((DFControlSpace){dfHostLayout(),84,0,594,432},false,false);
+        dfHostSetControlFrames(&plan);
+        draw();
+        saveFrame(visit);
+        assert(dfBackCoverage==16);
+        ScenePoint hit=subjectPoint(&plan,id+1);
+        assert(dfHostSceneLift(hit.tap,hit.x,hit.y));
+        draw();
+        assert(g->page==PLAY && g->p.area==sites[HOLLOW_GATE+k].area);
+        printf("PASS %s to %s, offer %s\n",visit,places[g->p.area].name,g->target>=0 ? sites[g->target].name : "none");
+        return;
+    }
+    if (path>=0) return wayBackChecks(path);
     if (harrow) return harrowChecks();
     if (pump) return pumpChecks(!strcmp(visit,"coldpump"));
     if (bucket) return bucketChecks();

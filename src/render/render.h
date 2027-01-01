@@ -441,6 +441,9 @@ typedef struct {
     int start, count, room, from;
     unsigned look, shelf;
     V lo, hi;
+#ifdef DF_IOS_PORT
+    bool keepShadow; // Offscreen geometry can shade the visible floor.
+#endif
 } Still;
 bool stillAgain(Still *s, unsigned look);
 void stillKeep(Still *s);

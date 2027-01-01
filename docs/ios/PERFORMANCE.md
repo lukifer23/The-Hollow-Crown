@@ -1,5 +1,33 @@
 # Measuring the iOS renderer
 
+## Four ways back
+
+Mac Metal host, High, 960 × 660. Compared `Lintel98` at `f6ae1e41`
+with `Cast98` using the same 60 Hz excerpts from Dot’s Book. Rows count
+frames inside the hollow. Each column shows the old and new median.
+The last column is the largest upload to the geometry shelf in one
+frame on the new build.
+
+| Approach | Frames | Triangles | Shadow triangles | GPU ms | Shelf bytes |
+|---|---:|---:|---:|---:|---:|
+| Crooked Field | 362 | 32,015 → 34,000 | 63,200 → 67,170 | 1.308 → 1.321 | 91,920 |
+| Dripping Pool | 464 | 26,996 → 29,407 | 53,201 → 58,023 | 1.206 → 1.210 | 116,256 |
+| Draughty Corrie | 887 | 26,835 → 29,156 | 52,818 → 57,460 | 1.309 → 1.319 | 94,656 |
+| Humming Hollow | 523 | 27,506 → 30,403 | 54,258 → 60,052 | 1.264 → 1.283 | 147,504 |
+
+All four sequences matched in play and pose. In the Humming Hollow
+the camera changed for 218 samples, so that comparison includes
+different framing. Host medians from one pair cannot establish a speed
+difference at this scale. Repeat on the Duo. The fixed gate and lantern
+are uploaded once per appearance in these sequences, 91,920 to
+164,256 bytes in total. Fades still use transient vertices.
+
+In the separate saved approach the slow turn peaked at 0.112 m
+per frame and the quicker half-turn at 0.235 m. The earlier worst
+steps were 0.300, 0.688, 0.451 and 0.428 m respectively in table
+order. [The rejected cache](VALIDATION.md#four-ways-back) removed
+casters behind the camera.
+
 ## The Spout
 
 Mac Metal host, High at 960 × 660, 60 Hz sampling. Compare

@@ -37,11 +37,14 @@ keeps the full earlier handoff, including installation chronology.
   the leaf turns away. Signed Release `33b123579d08a872` is local only.
   [The Spout](VALIDATION.md#the-spout) springs from a planted foot,
   sprays on contact and tips a working bucket. Signed Release
-  `c54b0fc2ecea8bb6` is local only. Check the beam across the camera
-  on arrival, the stick over the pool, the sleeping plow,
+  `c54b0fc2ecea8bb6` is local only. [The return gates](VALIDATION.md#four-ways-back)
+  now clear the camera after a reload. Tap the visible door to leave
+  or Dot's lantern to rest. Signed Release `f8cfe5570585e353` is local only.
+  Check the crest under Book, the stick over the pool, the sleeping plow,
   Tangle Harp and the Briar approaches.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
-  and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
+  and investigate [failures before shadow draws](VALIDATION.md#a-failure-before-the-shadows)
+  separately from [cold flight entries](VALIDATION.md#which-shadow-runs-first).
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has
   working shutter controls on the Mac host and cover simulator.
   Signed Release `7700ed57f34154f4` stays local. The [gesture sweep](VALIDATION.md#following-a-menu-tap)

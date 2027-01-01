@@ -57,3 +57,15 @@ foe/119	The Spout	visibility	reviewed	docs/ios/gallery/pump-and-bucket.mp4	The d
 foe/119	The Spout	performance	sampled	docs/ios/PERFORMANCE.md	Mac GPU variation on both builds. Repeat the approach on the Duo.
 site/903	The Spout and its bucket	model materials animation contact	improved	docs/ios/gallery/bellwater-pump.mp4	Pail on two pins with a horizontal water surface. Revisit long rests.
 site/903	The Spout and its bucket	interaction camera visibility	improved	docs/ios/gallery/pump-cover.jpg	Tap, read and return. Check the thumb in first person.
+site/890	Out to Windmere	model detail camera visibility	reviewed	docs/ios/gallery/four-ways-back.mp4	Bound wheat and a timber wicket on the saved approach. Recheck HUD clearance.
+site/890	Out to Windmere	interaction	improved	docs/ios/gallery/way-back-cover.jpg	Direct departure from a settled hollow and a separate approach before the fight.
+site/894	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.md	Walk, cancel the post, tap the lamp and return to the door in the Crooked Field.
+site/891	Out to Bellwater	model detail camera visibility	reviewed	docs/ios/gallery/four-ways-back.mp4	Crowned wheel and stone piers on the saved approach. Recheck HUD clearance.
+site/891	Out to Bellwater	interaction	improved	docs/ios/gallery/way-back-cover.jpg	Direct departure from a settled hollow and a separate approach before the fight.
+site/895	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.md	Walk, cancel the post, tap the lamp and return to the door in the Dripping Pool.
+site/892	Out to the White Spine	model detail camera visibility	reviewed	docs/ios/gallery/four-ways-back.mp4	Snow mantle and pendant icicles on the saved approach. Recheck HUD clearance.
+site/892	Out to the White Spine	interaction	improved	docs/ios/gallery/way-back-cover.jpg	Direct departure from a settled hollow and a separate approach before the fight.
+site/896	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.md	Walk, cancel the post, tap the lamp and return to the door in the Draughty Corrie.
+site/893	Out to Blackroot	model detail camera visibility	reviewed	docs/ios/gallery/four-ways-back.mp4	Caps and a pair of notes on the saved approach. Recheck HUD clearance.
+site/893	Out to Blackroot	interaction	improved	docs/ios/gallery/way-back-cover.jpg	Direct departure from a settled hollow and a separate approach before the fight.
+site/897	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.md	Walk, cancel the post, tap the lamp and return to the door in the Humming Hollow.

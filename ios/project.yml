@@ -87,6 +87,7 @@ targets:
       - path: Rendering/DFJoinery.c
       - path: Rendering/DFOutcrops.c
       - path: Rendering/DFHollows.c
+      - path: Rendering/DFWayBack.c
       - path: Rendering/DFFinds.c
       - path: Rendering/DFHarrow.c
       - path: Rendering/DFSpout.c

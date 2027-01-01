@@ -117,7 +117,11 @@ if the Draught is close enough and ready to be stunned. Wait for the
 door to swing open before trying again. The posts stay solid when the
 camera looks through them.
 
-In Dot’s four hollows, step close and tap the wrapped lunch, wishing
+In Dot’s four hollows, tap the lamp or its post to rest when you’re
+close. Turn toward the painted doors to leave. Tap the door or frame,
+or use the named exit prompt even if you’re looking the other way.
+
+Step close and tap the wrapped lunch, wishing
 pool, frozen basket or harpist’s stool. You can also tap the named
 action. If your pack or purse is full, make room and come back. Tap
 again after collecting the find to read what’s left. Steady Camera

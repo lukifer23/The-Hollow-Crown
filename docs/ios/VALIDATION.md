@@ -6,6 +6,84 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Four ways back
+
+January 1 UTC, after `f6ae1e41`. Compare the [four turns and cover
+departures](gallery/README.md#four-ways-back), [cache](ARCHITECTURE.md#four-ways-back),
+[measurements](PERFORMANCE.md#four-ways-back) and [commands](BUILD.md#four-ways-back).
+
+* In uninterrupted play at the Dripping Pool the eye was at 1.72 m.
+  After loading the same traveler at the title screen the eye was at
+  2.45 m, inside the paddle wheel. The field and Corrie had similar
+  obstructions. The first Humming Hollow frame was clear, but the lens
+  jumped on the turn. Removing the old arch samples alone still left a
+  0.224 m step by the lamp in the slow pan. The glass, post and support
+  now share coverage and the camera clears their former box.
+* Sand98 in the field and Chalk98 in the other three hollows matched
+  Bronze98 in heading and pitch over 960 frames. The camera positions
+  differed on 115, 105, 95 and 125 respectively, by at most 0.68 m.
+  All four end views matched in position from frame 190. Each new
+  sweep had 51 partial frames and at most four coverage steps per
+  frame in the quickest turn. I inspected the paired cuts and gate
+  approaches. An earlier attempt mixed log bytes into the movie pipe
+  under zsh. Discard those corrupt streams for comparison. The
+  checked script uses bash and a separate descriptor.
+* Wicket98 rebuilt both meshes every frame. Shelf98 cached them,
+  but offscreen culling also removed their shadows. This changed
+  210 field, 214 pool and 221 harp frames. Cast98 matched Wicket98
+  on all 2,254 raw frames and shadow counts, including 892 from
+  the Corrie. Each replay passed all 128 markers in 75,022 ticks.
+* The earned approaches walked to the lamp, cancelled a post tap,
+  tapped the cage and verified rest. The four return doors covered
+  seven safe areas, two grips and both lenses each. Changing the camera
+  shoulder moves the traveler across the door. A lower jamb probe initially expected an action through
+  the ponytail. The check now requires no hit at that point on the
+  right-handed third-person view and a hit on the other views. The
+  header, high jamb, far post and empty space have separate checks.
+* Gates98 passed all four cover simulator departures with hold,
+  scene tap and return to Gear. This run preceded the cache and
+  extended jamb taps. Doorstep98 repeated all four successfully with
+  those changes and produced the final cover sheet. Both runs passed
+  the simulator audio trace check. Physical play and listening are open.
+
+* Cairn98 passed the full host suite including 252 village round trips,
+  112 hollow views and 13,776.91 seconds of mixer processing. Gilt98
+  built with two integer absolute-value warnings in the new code.
+  Seal98 corrected the calls, recompiled that file without warnings
+  and passed signing and resource checks. The ordinary arm64 Release
+  `f8cfe5570585e353` is local only.
+
+### A failure before the shadows
+
+The same Mac and 640 × 480 starting size produced these unforced
+Metal command errors (domain code 8). API validation and encoder
+reports were on. All runs failed. The recovery probe was off.
+
+| Visit | Command | Blits | Draws | Upload bytes | KiB at submission | Pending |
+|---|---:|---:|---:|---:|---:|---|
+| Stone98 and Turn98, Humming Hollow | 1 | 12 | 88 | 12,949,472 | 118,592 | One of four Scene passes |
+| Chalk98, Crooked Field | 4 | 0 | 9 | 276,720 | 102,560 | Character shadows |
+| Safe98, Dripping Pool | 3 | 0 | 10 | 674,612 | 102,384 | All four render encoders |
+
+The first two launches failed before any shadow draw. All 12 blits
+and three Scene encoders reported completed. Reported allocation
+at failure was 114,496 KiB. The later errors used two separate
+1024 shadow passes. This broadens [the earlier evidence](#which-shadow-runs-first).
+A pending encoder does not establish the cause. Repeat launch and
+rebuild checks separately on the Mac. Physical applicability is open.
+
+The probe was on for three more failures after the gate changes.
+Lamps98 and Arc98 failed on command 2 in the field visitor's title.
+Each had 90 draws, two blits, 736,562 upload bytes and 102,064 KiB
+allocated. Plank98 failed on command 4 at the Corrie with 11 draws,
+no blits, 340,584 upload bytes and 103,232 KiB. Only character
+shadows were pending on these three. All recovered after one rebuild
+with a byte-identical game at ticks 0, 0 and 1. I inspected the title
+and snowy gate. The two recovered titles were identical. Keep these
+failures alongside the five successful movie runs across Lamps98,
+Plank98 and Shale98. Repeat with a matching reference image at each
+step.
+
 ## The Spout
 
 Compare the [three films and cover views](gallery/README.md#the-spout),

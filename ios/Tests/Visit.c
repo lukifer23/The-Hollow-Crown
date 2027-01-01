@@ -29,11 +29,18 @@ int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool rowan=!strcmp(argv[1],"rowan"),harrow=!strcmp(argv[1],"harrow");
     bool pump=!strcmp(argv[1],"pump");
+    int path=!strcmp(argv[1],"fieldpath") ? OLD_HARROW : !strcmp(argv[1],"poolpath") ? THE_SPOUT :
+             !strcmp(argv[1],"snowpath") ? THE_DRAUGHT : !strcmp(argv[1],"harppath") ? TANGLE_HARP : -1;
+    if (harrow || pump) path=harrow ? OLD_HARROW : THE_SPOUT;
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
+             !strcmp(argv[1],"fieldout") ? HOLLOW_OUT+OLD_HARROW :
+             !strcmp(argv[1],"poolout") ? HOLLOW_OUT+THE_SPOUT :
+             !strcmp(argv[1],"snowout") ? HOLLOW_OUT+THE_DRAUGHT :
+             !strcmp(argv[1],"harpout") ? HOLLOW_OUT+TANGLE_HARP :
              !strcmp(argv[1],"corrie") ? HOLLOW_DOOR :
              !strcmp(argv[1],"lunch") ? HOLLOW_FIND+OLD_HARROW :
              !strcmp(argv[1],"wishes") ? HOLLOW_FIND+THE_SPOUT :
@@ -51,7 +58,7 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
-    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && !harrow && !pump && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
@@ -66,9 +73,9 @@ int main(int argc,char **argv) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
         }
-        if ((harrow || pump) && game.page==PLAY && game.p.area==(harrow ? CROOKED_FIELD : DRIPPING_POOL) &&
+        if (path>=0 && game.page==PLAY && hollowOf(game.p.area)==path &&
             game.p.z<-11 && game.target<0 && !game.y &&
-            game.enemy[HOLLOW_FOES+(harrow ? OLD_HARROW : THE_SPOUT)].hp>0) {
+            game.enemy[HOLLOW_FOES+path].hp>0) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
         }

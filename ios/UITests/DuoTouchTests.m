@@ -26,6 +26,10 @@
                  self.invocation.selector==@selector(testRiverChest) ||
                  self.invocation.selector==@selector(testCorrieDoor) ||
                  self.invocation.selector==@selector(testLostLunch) ||
+                 self.invocation.selector==@selector(testFieldReturn) ||
+                 self.invocation.selector==@selector(testPoolReturn) ||
+                 self.invocation.selector==@selector(testCorrieReturn) ||
+                 self.invocation.selector==@selector(testHarpReturn) ||
                  self.invocation.selector==@selector(testPumpBucket) ||
                  self.invocation.selector==@selector(testWishes) ||
                  self.invocation.selector==@selector(testFrozenPicnic) ||
@@ -561,6 +565,13 @@
     [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] pressForDuration:.57];
     XCTAssertTrue(scene.exists && prompt.exists);
     [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    // Gear may already be present on the approach. Wait for the old
+    // action to disappear before inspecting the new area.
+    if ([next isEqualToString:@"Gear"]) {
+        NSPredicate *gone=[NSPredicate predicateWithFormat:@"exists == NO"];
+        [self expectationForPredicate:gone evaluatedWithObject:prompt handler:nil];
+        [self waitForExpectationsWithTimeout:5 handler:nil];
+    }
     [self button:next];
     XCTAssertFalse(scene.exists || prompt.exists);
     [self capture:[picture stringByAppendingString:@" beyond"]];
@@ -664,6 +675,18 @@
 }
 - (void)testLostLunch {
     [self visitFind:@"Look under the hedge" picture:@"Lost lunch"];
+}
+- (void)testFieldReturn {
+    [self openSite:@"Out to Windmere" destination:@"Gear" picture:@"Windmere wicket"];
+}
+- (void)testPoolReturn {
+    [self openSite:@"Out to Bellwater" destination:@"Gear" picture:@"Bellwater wheel"];
+}
+- (void)testCorrieReturn {
+    [self openSite:@"Out to the White Spine" destination:@"Gear" picture:@"White Spine gate"];
+}
+- (void)testHarpReturn {
+    [self openSite:@"Out to Blackroot" destination:@"Gear" picture:@"Blackroot gate"];
 }
 - (void)testPumpBucket {
     NSString *name=@"The Spout and its bucket";

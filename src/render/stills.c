@@ -15,6 +15,9 @@ static struct {
     struct {
         int start, count;
         Bounds bounds;
+#ifdef DF_IOS_PORT
+        bool keepShadow;
+#endif
     } run[SPANS];
 } shelf = {.filled = 1};
 
@@ -24,6 +27,9 @@ static bool show(const Still *s) {
     if (shelf.runs == SPANS)
         return false;
     shelf.run[shelf.runs].bounds = (Bounds){s->lo, s->hi};
+#ifdef DF_IOS_PORT
+    shelf.run[shelf.runs].keepShadow = s->keepShadow;
+#endif
     shelf.run[shelf.runs].start = s->start;
     shelf.run[shelf.runs++].count = s->count;
     return true;
@@ -102,7 +108,9 @@ void drawStills(const Frustum *f) {
 #endif
         int start = 0, end = 0;
         for (int i = 0; i < shelf.runs; i++) {
-#if defined(__APPLE__)
+#if defined(DF_IOS_PORT)
+            if (f && !shelf.run[i].keepShadow && !inFrustum(f, &shelf.run[i].bounds))
+#elif defined(__APPLE__)
             if (f && !inFrustum(f, &shelf.run[i].bounds))
 #else
             if (where[i] != haze)
