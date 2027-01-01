@@ -6,6 +6,17 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Presentation gap checks
+
+The [interval report](PERFORMANCE.md#longest-gameplay-gaps) uses the
+same displayed pairs as the existing route rates. Reprocessing the
+complete 59,386-command January 1 descent reproduced all 77 lines of
+the old profile and 33 lines of the old journey report byte for byte,
+apart from the new gap summary. The earlier complete Choir recording
+reproduced its 204 intervals and 110.26 displayed/s at 59,066–59,178.
+The repeated descent had 222 intervals and 118.92 displayed/s there.
+Raw traces stay local.
+
 ## Individual subjects
 
 The [inventory and independent dimensions](CANVAS.md#subject-index)

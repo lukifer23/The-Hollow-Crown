@@ -36,6 +36,11 @@
   initial stall remains open. The [escort with audio](PERFORMANCE.md#the-escort-with-sound)
   had no long gaps on a different route.
 
+* [Long gameplay gaps](PERFORMANCE.md#longest-gameplay-gaps) remain
+  even when the final GPU work fits the requested period. Compare
+  display link intervals, queue pressure and preceding drawables
+  around the recorded frame IDs. Keep actual finger timing separate.
+
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on
   the physical cover. The [first VM trace](PERFORMANCE.md#footprint-on-the-way-to-the-choir)

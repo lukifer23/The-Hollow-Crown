@@ -599,6 +599,15 @@ on every tick. The route covers the Briar Edge, Thornwild, all four
 hollows, one sung resolution and a successful door stun. Use the frame
 groups to distinguish each trip from the long approach.
 
+On timed routes the report lists the three longest gaps above 1.5
+requested periods for each refresh and drawable size. Read the frame
+and command numbers on both sides. The callback interval, draw time,
+GPU duration, drawable wait and delay describe the later submission.
+The gap can include unshown work in between. It does not assign a
+cause. Comparisons never cross a page, area, refresh, drawable size or
+audio restart. The total can include pairs across five-minute window
+edges, which the individual windows exclude.
+
 Use `MEASURE_ROUTE=hands` for an earned homestead trip with Reed and
 Cinder, a camera change through Settings and practice with three weapons.
 Allow about seven minutes. Run `journey_report.py "$CAPTURE" --hands`.

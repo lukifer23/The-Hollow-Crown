@@ -52,6 +52,31 @@ did not reproduce. The prior trace has the opposite inset and lacks VM
 breakdowns. Neither visit identifies an allocation site. Repeat entries
 on one build and correlate with residency and command lifetime.
 
+## Longest gameplay gaps
+
+Reprocessing the complete Low Crypt trace above with original drawable
+IDs yields 104,581 within-visit intervals at requested 120 Hz and
+119.63 displayed/s. Of these, 318 exceeded 12.5 ms and 90 exceeded
+20.83 ms, including five near 33.33 ms. At the end of the 90 longest
+gaps, 72 callback intervals exceeded 12.5 ms. All 90 reported GPU time,
+at most 7.42 ms. No final submission exceeded 8.33 ms of draw time.
+For the longest, Bellbough at commands 44,560–44,561, the 33.337 ms
+gap ends on frame 83,039. Its callback interval was 22.820 ms, draw
+0.473, GPU 6.295, drawable wait 0.012 and submission to display 33.638.
+These are timings on one side of the gap. Inspect earlier work and
+the surrounding display callbacks before attributing a missed frame
+to rendering, scheduling or panel cadence.
+
+The earlier [Choir return](#the-return-to-the-choir) had 104,469
+equivalent intervals, 119.50 displayed/s and 95 gaps over 2.5 periods.
+The single longest gap in that whole journey was in the Choir, 83.340 ms
+between frames 111,180–111,181 at commands 59,010–59,015. The associated
+callback interval was 87.854 ms. The slow interval therefore starts
+before the previously isolated 59,046–59,178 resident growth window.
+Keep both windows. During the later window alone the largest actual gap
+was 16.668 ms then and 20.834 ms on the retry. The retry's better p95
+still leaves the occasional longer interval.
+
 ## Snow and ice on Mac Metal
 
 [Comparison and exact conditions](gallery/README.md#seven-turns-on-the-ice).

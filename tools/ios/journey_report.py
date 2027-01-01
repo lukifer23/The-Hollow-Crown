@@ -2,10 +2,12 @@
 """Verify the real-time story route and report frame costs by encounter."""
 import argparse
 import csv
+import heapq
 import math
+from collections import Counter
 from pathlib import Path
 
-from profile import match_timings, percentile, play_intervals, read_frames
+from profile import match_timings, percentile, play_intervals, read_frames, shown_pairs
 from queue_timing import queue_progress
 
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
@@ -237,6 +239,55 @@ def memory_report(frames):
                   f"{sizes(a)} to {sizes(b)}")
 
 
+def show_gaps(frames):
+    """Locate late presentations using original submission IDs and the requested period."""
+    worst = {}
+    totals = {}
+    for (_, area, hz, w, h), a, b, gap in shown_pairs(frames):
+        if hz <= 0:
+            continue
+        view = (hz, w, h)
+        if view not in totals:
+            totals[view] = Counter()
+        stats = totals[view]
+        stats["count"] += 1
+        stats["elapsed"] += gap
+        if gap <= 1500 / hz:
+            continue
+        stats["late"] += 1
+        if gap > 2500 / hz:
+            stats["long"] += 1
+            stats["callback"] += b["dt_ms"] > 1500 / hz
+            stats["draw"] += b["draw_ms"] > 1000 / hz
+            stats["gpu"] += b["gpu_ms"] > 1000 / hz
+            stats["unreported"] += b["gpu_ms"] <= 0
+        # Keep both endpoints. A delayed callback can describe an earlier
+        # drawable, and a gap is not in itself evidence of a GPU stall.
+        heap = worst.setdefault(view, [])
+        heapq.heappush(heap, (gap, int(b["frame"]), area, a, b))
+        if len(heap) > 3:
+            heapq.heappop(heap)
+    for (hz, w, h), stats in sorted(totals.items()):
+        rate = (f"{1000 * stats['count'] / stats['elapsed']:.2f} displayed/s"
+                if stats["elapsed"] > 0 else "display rate unavailable")
+        print(f"Play at {hz} Hz, {w}x{h}, {stats['count']} presentation intervals, {rate}. "
+              f"{stats['late']} over 1.5 periods, {stats['long']} over 2.5.")
+        if stats["long"]:
+            print(f"  On frames ending gaps over 2.5 periods, callback interval over 1.5 periods "
+                  f"{stats['callback']}, draw over one period {stats['draw']}, "
+                  f"GPU over one period {stats['gpu']}, unreported GPU {stats['unreported']}.")
+        for gap, _, area, a, b in sorted(worst.get((hz, w, h), ()), reverse=True):
+            ticks = ""
+            if "journey_tick" in b:
+                ticks = f", ticks {a['journey_tick']:.0f}–{b['journey_tick']:.0f}"
+            gpu = f"{b['gpu_ms']:.3f}" if b["gpu_ms"] > 0 else "unreported"
+            wait = f"{b['drawable_wait_ms']:.3f}" if "drawable_wait_ms" in b else "unreported"
+            print(f"  {gap:.3f} ms in area {area}, frames {a['frame']:.0f}–{b['frame']:.0f}{ticks}. "
+                  f"Later submission in ms, callback interval {b['dt_ms']:.3f}, "
+                  f"draw {b['draw_ms']:.3f}, GPU {gpu}, "
+                  f"drawable wait {wait}, display delay {b['delay']:.3f}.")
+
+
 def play_windows(frames):
     """Five minutes of simulation at a time, preserving the edges of each visit."""
     stride = 60*60*5
@@ -348,6 +399,7 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
         check(not stalled and not end["audio_long_gaps"], "interrupted audio progress")
     check(match_timings(frames), "frame IDs")
     play_windows(frames)
+    show_gaps(frames)
     memory_report(frames)
     if route == "stride":
         groups = stride_groups(frames, expected, check)
