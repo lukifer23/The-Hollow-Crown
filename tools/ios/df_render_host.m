@@ -2809,6 +2809,13 @@ static bool beginMotion(FILE *index) {
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
     if (motion.sceneOnly) puts("Scene only during play. HUD logic and interaction regions remain active.");
+    const char *hound=getenv("REVIEW_HOUNDS");
+    if (hound) {
+        const char *views[]={"play","profile","front","rear","side"};
+        for (int k=0;k<COUNT(views);k++) if (!strcmp(hound,views[k])) appleDisplay.houndView=k+1;
+        if (!appleDisplay.houndView || getenv("REVIEW_GUEST_VIEW") || getenv("REVIEW_WALK") ||
+            (motion.eyes && appleDisplay.houndView!=DFHoundPlay)) return false;
+    }
     const char *guest=getenv("REVIEW_GUEST_VIEW");
     if (guest) {
         if (getenv("REVIEW_WALK") || motion.eyes) return false;
@@ -2849,7 +2856,7 @@ static bool beginMotion(FILE *index) {
         }
         fputc('\n',motion.walk);
     }
-    if (getenv("REVIEW_WOLVES")) {
+    if (hound || getenv("REVIEW_WOLVES")) {
         motion.wolves=fdopen(8,"w");
         if (!motion.wolves) return false;
         fprintf(motion.wolves,"frame,tick,page,id,triangles,crest,attacks,windup,pounce,retreat,scale,yaw,"

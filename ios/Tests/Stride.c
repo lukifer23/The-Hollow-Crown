@@ -21,9 +21,37 @@ static void rest(int ticks) {
     assert(!g.moving && !g.stride && !g.gait.steps && !g.shield && !g.y);
 }
 
+// A staff or a well-timed maul finishes the original road encounters
+// before the hound can bite. Keep the paid hunter on the same road,
+// hold Guard through contact, then step away during the recovery.
+static void stoneHound(void) {
+    go(0,33);
+    look(4,46,.19f);
+    go(1.8f,37.83f);
+    const Enemy *hound=g.enemy+ROAD_HOUND;
+    assert(hostile(&g,ROAD_HOUND) && !hound->attacks);
+    look(hound->x,hound->z,.19f);
+    mark("byTheTracks");
+    for (int i=0;i<255 && !hound->wind;i++) moveStick(0,0,L,1);
+    assert(g.shield && hound->wind && hound->hp>0);
+    markHeld("houndBraces",dfInputBuild(&g,1));
+    for (int i=0;i<90 && hound->wind;i++) moveStick(0,0,L,1);
+    assert(g.shield && hound->attacks==1 && hound->pounce==HOUND_LANDING);
+    markHeld("houndBite",dfInputBuild(&g,1));
+    moveStick(0,0,L,34);
+    assert(!hound->pounce && hound->attacks==1 && g.p.hp>0);
+    moveStick(.91f,-.37f,L,56);
+    moveStick(0,-.93f,L,80);
+    markHeld("houndFollows",dfInputBuild(&g,1));
+    dfTouchCancel();
+    assert(g.page==PLAY && g.p.area==FIELD && valid(&g.p));
+    puts("PASS chase, warning, guarded bite, recovery and sidestep");
+}
+
 int main(int argc,char **argv) {
     bool mapmaker=argc==3 && !strcmp(argv[2],"hollis");
-    if ((argc!=2 && !mapmaker) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
+    bool hound=argc==3 && !strcmp(argv[2],"hound");
+    if ((argc!=2 && !mapmaker && !hound) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
     world();
     if (!startRecording("route")) return 2;
     wolfWalk();
@@ -81,6 +109,10 @@ int main(int argc,char **argv) {
     mark("lowerTheShield");
     rest(32);
     if (!verifyRun(&g,"wolfpack") || fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 6;
+    if (hound) {
+        stoneHound();
+        if (!verifyRun(&g,"wolfpack")) return 8;
+    }
     if (mapmaker) {
         // Leave time for the mapmaker to finish looking down the road.
         rest(76);

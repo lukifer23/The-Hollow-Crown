@@ -1087,3 +1087,23 @@ a 34.83 ms queue. Three callbacks during pause or shutdown exceeded
 that duration, peaking at 42.77 ms. The first refill took 155.79 ms
 cold and 42.57–56.13 ms on resume. These are queue timings. The test
 mutes its output. Check actual speaker and headphone playback separately.
+
+## At the ford and the parade
+
+January 1 UTC. [Capture instructions](BUILD.md#at-the-ford-and-the-parade).
+The staff and maul journeys showed the approach and warning but
+interrupted the hound before the end of its attack. The new `stride`
+variant continues after the paid wolf hunt, the bridge crossing and
+the sustained Guard test. The hunter walks to the tracks, faces the
+sentry, braces through the bite and moves sideways and back. The game
+must report one attack and the start of its 14-tick landing while the
+shield is up. The pilot still verifies the earned wolf job, purse,
+equipment and valid save. No field enemies or positions are injected.
+
+The initial High 864 × 594 Metal runs finished with 3,704 ticks and 17
+markers for the new route, 4,966 and 48 for the maul, 4,196 and 35 for
+the Tin Parade. The first side recording starts at tick 3,382 for the
+guard and 2,236 for Bolt. The fixed views show the old forelegs tucked
+under the bite and little change in the pup's standing pose through
+the rush. The frontal view loses the muzzle behind the raised shield.
+Review the normal camera for the warning and the side view for contact.

@@ -307,6 +307,25 @@ MTL_DEBUG_LAYER=1 REVIEW_WALK=1 REVIEW_WALK_VIEW=right REVIEW_WARMUP=30 \
   ./tools/ios/motion.sh stride leavingTheBell 24 808 60
 ```
 
+## At the ford and the parade
+
+Use the earned branch of `stride` for the bite. The other two pilots
+keep their normal paths. [What the clips cover](VALIDATION.md#at-the-ford-and-the-parade).
+
+```sh
+export REVIEW_HOUNDS=play REVIEW_WIDTH=864 REVIEW_HEIGHT=594
+export REVIEW_QUALITY=2 REVIEW_WARMUP=30 MTL_DEBUG_LAYER=1
+tools/ios/motion.sh stride houndBite 152 150 60
+tools/ios/motion.sh foundry hunt 110 76 60
+tools/ios/motion.sh parade lane 48 106 60
+```
+
+For a fixed angle, use `REVIEW_HOUNDS=profile`, `side`, `front` or
+`rear` and set `REVIEW_SCENE_ONLY=1`. The lens follows the encounter
+position without rotating with the head. Use the same framing, rate,
+warm-up, resolution and quality on each side of a comparison. Unset
+both variables to return to the ordinary pilots and HUD.
+
 ## Comparing motion at 60 and 120 Hz
 
 Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.

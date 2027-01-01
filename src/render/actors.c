@@ -912,6 +912,20 @@ void scene(Game *g) {
         eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+height+g->y,
                 p.z-cosf(yaw)*radius};
     }
+    if (appleDisplay.houndView>DFHoundPlay && g->page==PLAY && !portrait &&
+        (a==FIELD || a==TRAINING)) {
+        int lens=appleDisplay.houndView;
+        const Enemy *e=g->enemy+(a==FIELD ? ROAD_HOUND : BOLT);
+        // Translate without turning the lens with every change in heading.
+        // Both approaches face down the road, toward decreasing Z.
+        if (e->hp>0 || e->fading) {
+            float radius=3.74f;
+            yaw=lens==DFHoundFront ? .236f : lens==DFHoundRear ? PI-.33f :
+                lens==DFHoundSide ? PI*.5f : -PI*.5f;
+            pitch=.088f;
+            eye=(V){e->x-radius*sinf(yaw),surface(a,e->x,e->z)+1.31f,e->z-radius*cosf(yaw)};
+        }
+    }
     if (appleDisplay.guestView && g->page==PLAY && a==FIELD && !portrait) {
         int lens=appleDisplay.guestView;
         const Site *s=sites+HOLLIS;

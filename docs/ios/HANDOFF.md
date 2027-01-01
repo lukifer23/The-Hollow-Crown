@@ -52,6 +52,9 @@ Draw can follow a quick shot during recovery. A touch interruption
 lowers the arrow. Recheck the gap outside Shoot with the stick on the
 right when changing the field layout. Next check moving targets and
 the feel of the new sweep on both physical displays.
+Keep [the ford and parade baselines](VALIDATION.md#at-the-ford-and-the-parade)
+to compare the stone hound's full bite against a raised shield and
+Bolt's rush and stop. The ordinary maul journey also tests interruption.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open
