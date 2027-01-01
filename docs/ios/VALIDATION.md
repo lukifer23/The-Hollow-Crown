@@ -1672,3 +1672,52 @@ executable SHA-256 prefix `5c7058685878030f`. The incremental compile
 reported 366 compile actions and 681 shared-source warnings, all
 comma and enum/float diagnostics. The Apple-specific warning check
 passed. The Duo required a passcode. No install or device measurement.
+
+## Rime in flight
+
+January 1 UTC, from `6fbcc9f6` on `ios/duo`. The Mac pilot earned
+the feathers, wore Stormweave and completed all 10,824 ticks and 50
+markers of `kite` for each clip. [Matched art before the camera
+change](gallery/README.md#rime-in-flight) and [GPU cost](PERFORMANCE.md#rime-in-flight)
+are separate from the checks below. No phone or human play result
+is inferred here.
+
+* The first three-rate run caught a 0.6402 m lens step in a manual
+  orbit. The longer arrival sequence exposed 0.7110 m in the automatic
+  swing. Keeping the original 0.64 m limit per 60 Hz tick, easing the
+  hover pull-back and shortening the automatic arc brought those peaks
+  to 0.6299 and 0.6300 m at 60 Hz. On approach at 120 Hz the peak was
+  0.3160 m. Check comfort with real gestures and both grip settings.
+* In `rimeF61` a pickup at 10165 renewed a boost with 43 ticks left.
+  The first half tick moved the left spar 0.5357 m and the longest
+  primary 0.6547 m. In `rimeG61` keeping stroke pressure across the
+  pickup reduced those steps to 0.1354 and 0.1493 m with the same 105
+  boost ticks. Across the fast clip the largest primary step at 120 Hz
+  was 0.3321 m. The pilot reached 25.996 m/s. The renewed pickup is a
+  required part of the check.
+* High passed all four clips in `rimeG61`. The Low replay first stopped
+  at 5551 because the host did not recognize the new reduced mesh.
+  The audit now admits just one 6,028-face linear wing rig there. In
+  `rimeQB61`, `--rime` passed Low, Balanced and Ultra (`check.zaKccc`,
+  `check.zgH7IC`, `check.RTkjyv`). Low and Balanced used 6,028 faces,
+  High and Ultra 11,688. Each preset yielded 465 / 928 / 1,856 frames
+  at 30 / 60 / 120 Hz. All 12,996 frames passed continuity checks and
+  every shared endpoint matched in raw BGRA and joint trace within
+  its preset. All four legs bent at three joints, with constant
+  segment lengths and moving claws. Both reins met the bridle, the
+  hands met their grips and the shin to boot error stayed under
+  0.005 mm on High. The waist marker stayed 0.080–0.121 m from the
+  pad center. The cloth probe now follows the actual equipped hem
+  instead of reporting a zero for Stormweave.
+* `san-Rime61` stopped at a misspelled route. The corrected
+  `san-Rime61b` ran `kite wings nightpost sail ride crosswinds` with
+  pose address and undefined behavior checks and Metal validation.
+  All six passed. The signed device Release `04db5a9804cd6e03`
+  (executable SHA-256 prefix) passed signature and bundle checks.
+  The incremental build logged 329 comma and 352 enum-to-float
+  warnings under `src`, none in the iOS layer. The physical Duo
+  required a passcode, so this build was not installed.
+* `ios-checkRime61` passed the full Mac suite with interruption
+  probes and Metal diagnostics, including touch flight, original
+  gameplay, renderer recovery and 13,776.91 seconds of mixer output.
+  Listening, physical performance and open-display reach remain open.

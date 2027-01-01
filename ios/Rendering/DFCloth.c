@@ -174,7 +174,7 @@ DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
 #ifdef DF_IOS_PORT
     // The crossing camera stays outside portrait range. Keep the
     // moving garment attached without requesting a close-up face.
-    fine|=p->sailback || p->riding;
+    fine|=p->sailback || p->rime || p->riding;
 #endif
     if (quality<2 || !fine) return (DFDrape){0};
     const Joint *cape = r->pose+CAPE;
@@ -203,7 +203,7 @@ DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
         cloth.curl=flow*cosf(p->phase-1.22f);
         cloth.load=.212f+.469f*flow+.115f*p->spring;
         cloth.lift=.21f*p->land+.24f*p->spring;
-    } else if (p->sailback) {
+    } else if (p->sailback || p->rime) {
         float flow=clamp(p->drape.z,0,1);
         cloth.rig=r;
         cloth.fullness=.346f+.49f*flow;

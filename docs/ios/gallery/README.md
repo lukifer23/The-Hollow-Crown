@@ -1242,3 +1242,27 @@ back to steering advice when the notice expires.
 The [cover simulator in the orchard](orchard-dismount.jpg) shows
 Dismount in both the prompt and the mounted thumb control. Its
 condensed caption still needs a real reading and reach check.
+
+## Rime in flight
+
+[Watch the courier at half speed](rime-in-flight.mp4). The left side
+is `6fbcc9f6`, the right the coat and rider pass. Follow the wrist as
+the wing rises, the overlap of the outer feathers and the hind toes
+drawing up on the way out. The camera orbits to the front before the
+bank past the post and the fast crossing. Both sides have the original
+camera and boost timing. This isolates the new model from the later
+[flight corrections](../VALIDATION.md#rime-in-flight).
+
+| Kite Sea | Earlier | New flight coat |
+|---|---|---|
+| Hover at 5624 | ![Straight legs and sharply divided wing](rime-wings-before.jpg) | ![Jointed hind legs, mail and overlapping feathers](rime-wings-after.jpg) |
+| Profile at 5668 | ![Rime and rider above the cloud banks](rime-profile-before.jpg) | ![Boot at the saddle, bent wrist and fanned tail](rime-profile-after.jpg) |
+| Twelve plumes at 10282 | ![Indigo and gold reward](rime-swift-before.jpg) | ![The reward on the wing, spine and tail](rime-swift-after.jpg) |
+
+Mac Metal, High. Stills are 1152 × 792 reduced to 864 × 594. The
+silent film pairs 683 samples from 864 × 594 at 60 Hz, presented at
+1280 × 440 and 30 fps. Both views use the same earned state and
+clean scene. The broader shoulder reads more clearly from behind but
+the wing hides the boot on part of the upstroke. The claws are small
+from the rear. The distant mountain edges still look pixelated above
+the very angular cloud banks. [Cost and controls](../PERFORMANCE.md#rime-in-flight).

@@ -14,6 +14,7 @@
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFShepherd.h"
+#include "DFRime.h"
 #include "DFRowan.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
@@ -2589,6 +2590,14 @@ static bool windowReview(const Game *g) {
 // sunhart can share a view with the pack, or a fawn with the Listener.
 static bool compactCountry(const Game *g,DFMetalMetrics m) {
     int area=g->p.area;
+    if (area==KITE_SEA) {
+        // Rime is the only mount here. Her head and rider use the CPU
+        // on the first two profiles. Keep the full coat out of this path.
+        unsigned shape;
+        return m.figureRigs==1 && m.figureTriangles==6028 &&
+               !m.figureCarvedLinear && !m.figurePeltLinear &&
+               dfLinearRigFaces(0,&shape)==6028 && shape==DFWing;
+    }
     unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,total=0;
     for (unsigned i=0;i<m.figureRigs;i++) {
         unsigned shape;
@@ -2864,7 +2873,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, sceneOnly, threads, sailback;
+    bool eyes, sceneOnly, threads, sailback, rime;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -2926,7 +2935,7 @@ static bool beginMotion(FILE *index) {
         const char *views[]={"play","side","front","rear","close"};
         for (int k=0;k<COUNT(views);k++) if (!strcmp(reins,views[k])) dfReinsView=k+1;
         if (!dfReinsView || guest || hound || getenv("REVIEW_WALK") ||
-            getenv("REVIEW_SAILBACK") || motion.eyes) return false;
+            getenv("REVIEW_SAILBACK") || getenv("REVIEW_RIME") || motion.eyes) return false;
         motion.walk=fdopen(9,"w");
         if (!motion.walk) return false;
         fputs("frame,tick,age,riding,held,faces,effort,speed,phase,y,land,blink,splits,sun_sign",motion.walk);
@@ -2941,6 +2950,24 @@ static bool beginMotion(FILE *index) {
         for (int j=0;j<COUNT(names);j++)
             fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
         fputs(",post,slack0,slack1,catch0,catch1,heel_gap0,heel_gap1\n",motion.walk);
+    } else if (getenv("REVIEW_RIME")) {
+        if (guest || hound || getenv("REVIEW_WALK") || getenv("REVIEW_SAILBACK") || motion.eyes) return false;
+        motion.rime=true;
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fputs("frame,tick,faces,beat,speed,climb,tuck",motion.walk);
+        const char *legs[]={"hip","knee","ankle","foot","claw"};
+        const char *sails[]={"shoulder","elbow","wrist","tip","primary","fan"};
+        for (int i=0;i<4;i++) for (int j=0;j<COUNT(legs);j++)
+            fprintf(motion.walk,",%s%d_x,%s%d_y,%s%d_z",legs[j],i,legs[j],i,legs[j],i);
+        for (int i=0;i<2;i++) for (int j=0;j<COUNT(sails);j++)
+            fprintf(motion.walk,",%s%d_x,%s%d_y,%s%d_z",sails[j],i,sails[j],i,sails[j],i);
+        const char *seat[]={"tail","pad","waist","rider_hip0","rider_hip1","rider_knee0","rider_knee1",
+                            "shin0","shin1","boot0","boot1","stirrup0","stirrup1","grip0","grip1",
+                            "hand0","hand1","socket0","socket1","hem0","hem1"};
+        for (int j=0;j<COUNT(seat);j++)
+            fprintf(motion.walk,",%s_x,%s_y,%s_z",seat[j],seat[j],seat[j]);
+        fputs(",slack0,slack1,catch0,catch1,splits,outfit,boost,pressure\n",motion.walk);
     } else if (getenv("REVIEW_SAILBACK")) {
         if (guest || getenv("REVIEW_WALK")) return false;
         motion.sailback=true;
@@ -3121,6 +3148,29 @@ static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
         fputc('\n',stream);
         return;
     }
+    if (motion.rime) {
+        const DFRimeTrace *p=&dfRimeTrace;
+        fprintf(stream,"%d,%d,%d,%.6f,%.6f,%.6f,%.6f",motion.written,tick,p->faces,
+                p->stroke,p->speed,p->climb,p->tuck);
+        for (int i=0;i<4;i++) {
+            V joints[]={p->hip[i],p->knee[i],p->ankle[i],p->foot[i],p->claw[i]};
+            for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        }
+        for (int i=0;i<2;i++) {
+            V joints[]={p->shoulder[i],p->elbow[i],p->wrist[i],p->tip[i],p->primary[i],p->fan[i]};
+            for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        }
+        const DFWalkTrace *w=&appleDisplay.walk;
+        V seat[]={p->tail,p->pad,w->waist,w->leg[0].hip,w->leg[1].hip,w->leg[0].knee,w->leg[1].knee,
+                  w->leg[0].shin,w->leg[1].shin,w->leg[0].ankle,w->leg[1].ankle,p->tread[0],p->tread[1],
+                  p->hand[0],p->hand[1],appleDisplay.pose.left,appleDisplay.pose.right,p->socket[0],p->socket[1],
+                  w->localHem[0],w->localHem[1]};
+        for (int j=0;j<COUNT(seat);j++) saveJoint(stream,seat[j]);
+        fprintf(stream,",%.6f,%.6f,%.6f,%.6f,%d,%d,%d,%.6f\n",p->slack[0],p->slack[1],p->collar[0],p->collar[1],
+                w->clothSplits,g->p.outfit,g->flight.burst,
+                dfRimeThrust(g->flight.burst+appleDisplay.air.burst,appleDisplay.air.carriedThrust));
+        return;
+    }
     if (motion.sailback) {
         const DFSailTrace *p=&dfSailTrace;
         fprintf(stream,"%d,%d,%.4f,%d,%d,%.6f,%.6f,%.6f,%d",motion.written,tick,
@@ -3237,8 +3287,9 @@ static bool captureMotion(Game *g, int tick) {
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfWardenTrace=(DFWardenTrace){0};
         dfSailTrace=(DFSailTrace){0};
+        dfRimeTrace=(DFRimeTrace){0};
         dfRowanTrace=(DFRowanTrace){.sign=-1};
-        if (motion.sailback || dfReinsView) appleDisplay.walk=(DFWalkTrace){0};
+        if (motion.sailback || motion.rime || dfReinsView) appleDisplay.walk=(DFWalkTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.guest=(DFGuestTrace){0};

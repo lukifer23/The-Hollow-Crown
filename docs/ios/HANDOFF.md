@@ -59,8 +59,8 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed flight controls build `5c7058685878030f` passed the bundle
-and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
+The signed [Rime build](VALIDATION.md#rime-in-flight) `04db5a9804cd6e03`
+passed the bundle and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
 passed 181 journeys and the strict touch audit.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
@@ -82,8 +82,10 @@ with each grip and outfit on hardware. Keep [both dragon grips and Rime](VALIDAT
 The same thumb can now bank and boost while the other slides for
 height. Recheck [control coverage](PERFORMANCE.md#flight-hud-coverage)
 and the [rescue](CONTROLS.md#flying-and-night-deliveries) on both real
-displays. Next examine the dragon feet, wing stroke and rider from
-behind, in profile and on approach. Keep the failure at Mac command
+displays. Keep [Rime's matched views](gallery/README.md#rime-in-flight)
+and the [renewal at tick 10165](VALIDATION.md#rime-in-flight) through
+work on cloud banks, sky and other dragons. Check the approach and
+real thumb reach on the next device run. Keep the failure at Mac command
 2044 separate from the subsequent successful renderer rebuilds.
 Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)
 on a fresh device build as shared files change.

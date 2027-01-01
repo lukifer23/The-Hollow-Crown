@@ -1,6 +1,7 @@
 #include "frost.h"
 #if defined(__APPLE__)
 #include "DFFigures.h"
+#include "DFRime.h"
 #endif
 
 _Static_assert((int)COURIER_BONES <= MAX_JOINTS, "courier skeleton");
@@ -198,7 +199,11 @@ float courierPose(Joint *j, const Game *g) {
     burst+=appleDisplay.air.burst;
 #endif
     float stretch = ease01(takeoff / 53.f);
+#if defined(__APPLE__)
+    float thrust = dfRimeThrust(burst, appleDisplay.air.carriedThrust);
+#else
     float thrust = ease01(burst / 16.f) * ease01((105 - burst) / 16.f);
+#endif
     float stroke = (1 - .74f * glide) * (.541f + .168f * rise) * (1 - .4f * thrust);
     V feet = {g->p.x, f->altitude + (.057f + .194f * stroke) * sinf(u - 1.f), g->p.z};
     Joint root;
@@ -278,10 +283,14 @@ void windDragon(const Game *g) {
     for (int i=0;i<2;++i)
         appleDisplay.flight.wing[i]=transform(r.pose+PINION_L+i,(V){i ? 5.834f : -5.834f,1.346f,.471f});
 #endif
+    bool coat=dfRimeCoat(g,r.pose);
     dfFigureBeginScaled(&r,r.pose[DRAGON_CHEST].pos,DFWing,2.85f);
+    if (!coat)
 #endif
-    drawModel(&r, &courierBody);
-    drawModel(&r, &courierSails);
+    {
+        drawModel(&r, &courierBody);
+        drawModel(&r, &courierSails);
+    }
     drawModel(&r, &rimeHead);
 #if defined(__APPLE__)
     dfFigureEnd();

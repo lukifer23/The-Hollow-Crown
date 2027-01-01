@@ -65,7 +65,7 @@ typedef struct {
     float age, crosswind, guardTransfer;
     bool fineKit;
 #ifdef DF_IOS_PORT
-    bool sailback,postBag;
+    bool sailback,rime,postBag;
     const DFWalkPose *walk;
     DFPivotPose turnSteps;
 #endif

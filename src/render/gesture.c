@@ -183,6 +183,16 @@ void poseArms(Joint *j, const Pose *p, float step) {
                 continue;
             }
         }
+#ifdef DF_IOS_PORT
+        if (p->rime) {
+            // One hand takes up slack while her outside wing loads.
+            float pulse=(1-.56f*p->speed)*sinf(p->phase-.755f+.139f*s);
+            float take=.037f*pulse-.066f*s*p->roll;
+            reachHand(j,k,(V){s*.23f,.903f+.46f*take,.372f+take},
+                      (V){s*.75f,-.674f,-.56f},-.16f*s);
+            continue;
+        }
+#endif
         if (p->brakes) {
             float draw = p->brakes->lever[k];
             reachHand(j, k, (V){s * .346f, 1.036f + .051f * draw, .37f - .23f * draw},

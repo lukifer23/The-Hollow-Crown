@@ -50,8 +50,10 @@ offline, without accounts, ads, payments or tracking.
    distinct. Retain [the new seat and reins](VALIDATION.md#the-post-rider).
    Check the rider, hoof placement,
    steering, jump and Dismount on both displays. Keep [the flight checks](VALIDATION.md#two-thumbs-in-the-sky).
-   Review Rime, the Weather Round dragons and their riders from both
-   sides through banking, braking, glide and landing. Check the new
+   Keep [Rime's four sequences](VALIDATION.md#rime-in-flight) at three
+   cadences. Compare resting and flying Rime, the Weather Round dragons
+   and their riders through banking, braking, glide and landing. Revisit
+   the White Spine horizon and cloud banks in motion. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)

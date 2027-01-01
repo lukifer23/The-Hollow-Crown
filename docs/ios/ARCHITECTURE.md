@@ -1472,3 +1472,37 @@ garment pass. The split cloth and hair follow the stride with a lag
 at the ends. The renderer reuses a spare CPU joint for the pack.
 The separate Metal pose is still free to use that index for a hair
 tip. This state is computed on demand and never enters the save.
+
+## Rime in flight
+
+`windDragon` still obtains the chest, throat, gaze, ear bells, jaw,
+wing pivots and steering fan from `courierPose`. During flight on the
+Apple build, `DFRime.c` maps the pivots into a second rig. It reserves
+16 joints for independent upper limbs, lower limbs, wrists or hocks and
+toes. The two outer wing groups trail the spars in the downstroke and
+lie flatter on a glide. The train narrows and the feet draw up at speed.
+`tools/ios/rime.py` builds 6,028 and 11,688 faces for this part of the
+animal. Both meshes share pivots, palette overrides for the twelve
+plumes and a linear Metal pass. Check capacity before selecting the
+larger mesh and reserve scene space for the head and rider. The original
+coat is the fallback when even the smaller one would crowd the scene.
+Perched Rime still uses the original resting pose and geometry.
+
+The same saddle transform places the pad, bridle studs, traveler and
+stirrups. `dfSeatLeg` solves the rider's two segments against each moving
+tread. `reachHand` guides the wrists and `dfSeatTack` hangs the two reins
+from the final grips to the studs. The head follows a bounded sine of
+the viewing angle, so a wrapped orbit does not turn the neck through
+the entire range in one tick. The garment and hair respond to the
+bank, air speed and delayed wingbeat.
+
+Feather collection resets the flight boost to 105 ticks. A renewal
+during a boost previously unloaded the wing, jaw and chest instantly.
+`dfMotionStep` keeps the previous stroke pressure for that renewal,
+including ticks with no draw. `dfRimeThrust` blends it into the first
+16 ticks of the new pulse. It clears between flights or when the boost
+expires. This value belongs to the display and never enters a save or
+the calculation of speed, collision, damage or experience. On approach,
+the automatic reveal uses a shorter arc. A normal hover pulls back
+0.235 m less. Steady framing, manual orbit and flight input keep their
+original ranges.

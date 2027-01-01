@@ -177,6 +177,11 @@ void skyScene(const Game *g) {
     float launch = g->opt.steady ? 0 : takeoff / 56.f;
     launch *= launch * (3 - 2 * launch);
     float swing = g->opt.steady ? 0 : 1.087f;
+#ifdef DF_IOS_PORT
+    // Keep the destination in front of the thumb controls. A smaller
+    // automatic arc leaves more of the turn to the player's orbit.
+    swing *= .769f;
+#endif
     yaw = p->yaw + f->orbit - swing * k + launch * .819f;
     pitch =
         clamp(g->pitch + (.708f + (g->opt.steady ? .152f : 0)) * k + .138f * launch, -.19f, 1.19f);
@@ -185,6 +190,11 @@ void skyScene(const Game *g) {
     float slow = clamp(1 - f->speed / 18, 0, 1);
     float cam = 12.81f + 1.71f * slow + (g->opt.steady ? 1.392f : 3.727f * fabsf(f->bank)) +
                 k * 10.161f + launch * 1.17f;
+#ifdef DF_IOS_PORT
+    // Ease the extra pull-back in a hover, keeping the same clearance
+    // when cruising or banking and the full steady-camera view.
+    if (!g->opt.steady) cam -= .235f * slow;
+#endif
     float boom = cam * cosf(pitch);
     V focus = {p->x + 5.15f * k * sinf(p->yaw), f->altitude + 1.703f + .256f * slow - 7.71f * k,
                p->z + 5.15f * k * cosf(p->yaw)};

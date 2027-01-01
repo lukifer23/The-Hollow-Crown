@@ -136,6 +136,18 @@ if [[ ${1:-} == --hill ]]; then
     python3 ./tools/ios/hill_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
     exit
 fi
+if [[ ${1:-} == --rime ]]; then
+    export REVIEW_RIME=1 REVIEW_SCENE_ONLY=1
+    for clip in wings:69:216 banking:44:148 swift:205:1 gate:244:1; do
+        IFS=: read -r name before after <<<"$clip"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh kite "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/kite-$name"
+        python3 ./tools/ios/rime_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --rowan ]]; then
     export REVIEW_ROWAN=play REVIEW_SCENE_ONLY=0
     for clip in crossing:hartJump:58:70 ride:hartbridge:114:1 ride:meadowrace:112:114 \
@@ -219,7 +231,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--rowan|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

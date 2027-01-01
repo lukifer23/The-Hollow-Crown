@@ -315,10 +315,11 @@ static void leg(Joint *j, const Pose *p, int k, Foot f, float drop) {
         rotateJoint(boot, lower, ankle, -.097f, .11f * s, 0);
         return;
     }
-    if (p->riding) {
 #ifdef DF_IOS_PORT
+    if (p->riding || p->rime) {
         dfSeatLeg(j,p,k,drop);
 #else
+    if (p->riding) {
         // Let the knees bracket the blanket and keep each boot outside
         // the flanks, even on a narrow coat and even at full reach.
         rotateJoint(upper, j + WAIST, hip, -.829f, 0, .94f * s);
@@ -367,7 +368,7 @@ static void cloth(Joint *j, const Pose *p, float step) {
                      ? .501f + p->speed * .55f - .369f * p->lean + .066f * sinf(p->elapsed * 13)
                      : .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9);
 #ifdef DF_IOS_PORT
-    if (p->sailback) {
+    if (p->sailback || p->rime) {
         // At the roost the hem rests just clear of the ridge. The
         // upstroke picks it up a little after the rider leans in.
         float flow=clamp(billow,0,1);
@@ -422,7 +423,7 @@ static void cloth(Joint *j, const Pose *p, float step) {
         ripple = .071f * p->crosswind * sinf(5.8f*p->elapsed - .94f*s) +
                  .069f * p->stride * sinf(2*p->phase - .74f + .61f*s);
 #ifdef DF_IOS_PORT
-        if (p->sailback)
+        if (p->sailback || p->rime)
             ripple+=.094f*billow*sinf(p->phase-1.317f+.32f*s)+.12f*s*drag;
 #endif
 #endif

@@ -8,6 +8,7 @@
 #include "DFWolves.h"
 #include "DFStride.h"
 #include "DFRowan.h"
+#include "DFRime.h"
 #include "standing.h"
 #include "manners.h"
 #include <stdlib.h>
@@ -343,7 +344,16 @@ void dfMotionStep(Game *g, Cmd c) {
         if (walking && !action.visor) dfFinishTravelerPose(g);
         dfFinishResidentPoses(g);
     }
+    int boost=area==KITE_SEA ? g->flight.burst : 0;
     step(g,c);
+    // Advance the flight pose on simulation ticks, including ticks
+    // without a draw. Clear on dismount and preserve across a pause.
+    if (area==KITE_SEA || g->p.area==KITE_SEA) {
+        if (g->p.area!=KITE_SEA || !boost || !g->flight.burst)
+            appleDisplay.air.carriedThrust=0;
+        else if (g->flight.burst>boost)
+            appleDisplay.air.carriedThrust=dfRimeThrust(boost,appleDisplay.air.carriedThrust);
+    }
     if (g->p.area!=VAULT || area!=VAULT || g->p.puzzle<3 || g->page<PLAY)
         appleDisplay.vaultOpened=0;
     else if (puzzle<3)

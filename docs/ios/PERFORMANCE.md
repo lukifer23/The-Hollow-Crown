@@ -1390,3 +1390,27 @@ At 951 × 669 with a 34-point bottom inset the respective targets
 covered 17.45%, 14.54% and 7.95% of the safe area. These are layout
 checks using those dimensions. No new physical timing follows from
 them.
+
+## Rime in flight
+
+Mac offscreen Metal with validation, 864 × 594, High, no HUD,
+60 Hz samples with 30 ticks of warmup. On the same `kite` route,
+`rimeOld61` from `6fbcc9f6` and `rimeD61` after the rig and rider
+work matched all 928 camera and travel samples. This isolates the
+[model change](gallery/README.md#rime-in-flight) before changing
+arrival framing or the boost handover. Triangle counts are scene
+medians, timings are whole-frame GPU milliseconds and p95 uses the
+nearest rank.
+
+| Sequence | Median triangles before / after | GPU median before / after | GPU p95 before / after |
+|---|---:|---:|---:|
+| Orbit | 39,633 / 43,982 | 0.594 / 0.636 | 0.855 / 0.959 |
+| Bank | 39,258 / 43,610 | 0.545 / 0.603 | 0.744 / 1.162 |
+| Boost | 38,999 / 43,350 | 0.647 / 0.685 | 1.020 / 0.980 |
+| Arrival | 38,803 / 43,156 | 0.661 / 0.712 | 1.284 / 1.024 |
+
+Peak reported Metal allocation in each route grew from 109 to
+110 MiB. The banking p95 was higher by 0.418 ms on this pair. Repeat
+at native size on the Duo before inferring a sustained cost or a
+refresh target. Capture and readback here include no display timing,
+touch measurements or energy data.

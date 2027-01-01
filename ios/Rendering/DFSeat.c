@@ -1,5 +1,6 @@
 #include "DFSeat.h"
 #include "DFRowan.h"
+#include "DFRime.h"
 #include "hoofbeat.h"
 
 static V delta(V a,V b) { return addV(a,scaleV(b,-1)); }
@@ -45,6 +46,15 @@ void dfSeatLeg(Joint *j,const Pose *p,int i,float drop) {
     float height=1.216f+.018f*brace+weight;
     V goal={s*.513f/norm(j[WAIST].x),height-drop,
             .175f+.018f*reach+.021f*brace+.015f*p->turnSpeed*s};
+    if (p->rime) {
+        // Rime carries the rider high on the neck between the sails.
+        // Open the knees over the pad and keep the toes above the spar.
+        float load=(1-.57f*p->speed)*sinf(p->phase-.583f);
+        reach=.54f*load+.35f*p->speed;
+        brace=.12f*load;
+        goal=(V){s*.658f/norm(j[WAIST].x),1.749f+.013f*load-drop,
+                 .085f+.028f*reach+.019f*s*p->turnSpeed};
+    }
     Joint *thigh=j+THIGH_L+i,*shin=j+SHIN_L+i,*boot=j+BOOT_L+i;
     twoBones(thigh,shin,j+WAIST,hip,knee,goal,(V){s*1.56f,0,1},.326f);
     rotateJoint(boot,p->saddle ? p->saddle : j+WAIST,ankle,-.062f-.074f*reach+.057f*brace,.111f*s,-.045f*s);
@@ -110,6 +120,10 @@ void dfSeatTack(const Rig *r,const Pose *p,int i,V hand,V stud) {
     V arch=transform(boot,(V){s*.12f,.189f,.115f});
     V corner=transform(saddle,(V){s*.423f,1.473f,.104f});
     V pin=transform(saddle,(V){s*.294f,1.483f,.042f});
+    if (p->rime) {
+        corner=transform(saddle,(V){s*.551f,1.881f,-.103f});
+        pin=transform(saddle,(V){s*.339f,1.932f,-.072f});
+    }
     limb(pin,corner,.027f,.019f,6,0x733935);
     limb(corner,arch,.022f,.017f,6,0x57283a);
     limb(delta(tread,bar),addV(tread,bar),.015f,.015f,6,0xe6a84f);
@@ -119,7 +133,12 @@ void dfSeatTack(const Rig *r,const Pose *p,int i,V hand,V stud) {
         limb(gate,arch,.013f,.012f,6,0xf3be59);
     }
 #ifdef DF_REPLAY_AUDIT
-    if (dfReinsView) {
+    if (p->rime) {
+        dfRimeTrace.hand[i]=hand;
+        dfRimeTrace.tread[i]=tread;
+        dfRimeTrace.slack[i]=arc-norm(line);
+        dfRimeTrace.collar[i]=norm(delta(last,dfRimeTrace.socket[i]));
+    } else if (dfReinsView) {
         DFRowanTrace *trace=&dfRowanTrace;
         trace->hand[i]=hand;
         trace->stud[i]=last;

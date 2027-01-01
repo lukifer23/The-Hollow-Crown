@@ -3,8 +3,11 @@
 * [Dragon flight](VALIDATION.md#two-thumbs-in-the-sky) still needs real
   thumb reach, banking and landing trials. Exercise a stray contact,
   guard and emergency return during display changes. Watch the wingtips
-  behind Home and the race buttons. Inspect Rime's dangling feet,
-  stiff wing spars and rider contact through a full bank. The Mac HUD
+  behind Home and the race buttons. [Rime in flight](gallery/README.md#rime-in-flight)
+  now has articulated legs, feathers and a fitted seat. Check the
+  upstroke over the rider's boot from both sides, the transition to
+  the older resting model, other outfits and the new approach on the
+  device. Review the blocky cloud banks and mountain edges. The Mac HUD
   comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.

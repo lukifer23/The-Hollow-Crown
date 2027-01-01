@@ -53,6 +53,8 @@ if [[ -n ${REVIEW_GUEST_VIEW:-} ]]; then
     mv "$scratch/walk.csv" "$out/guest.csv"
 elif [[ -n ${REVIEW_ROWAN:-} ]]; then
     mv "$scratch/walk.csv" "$out/rowan.csv"
+elif [[ -n ${REVIEW_RIME:-} ]]; then
+    mv "$scratch/walk.csv" "$out/rime.csv"
 elif [[ -n ${REVIEW_SAILBACK:-} ]]; then
     mv "$scratch/walk.csv" "$out/sailback.csv"
 elif [[ -s $scratch/walk.csv ]]; then

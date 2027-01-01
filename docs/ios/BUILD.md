@@ -708,3 +708,17 @@ central area spans the middle 40% of both axes rounded outward. Hit
 coverage uses the whole drawable even when panel widths differ. UIKit
 and fingers stay outside the Mac measurement. The renderer still emits
 all hit regions during a clean capture.
+
+## Checking Rime in flight
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --rime` for the High
+camera orbit, guided bank, overlapping feather boosts and approach.
+Repeat with `REVIEW_QUALITY=0`, `1` or `3` for the other presets. Each
+run follows the actual Kite Sea pilot and records twelve silent clips,
+four markers at 30, 60 and 120 Hz. `REVIEW_RIME=1` selects the optional
+`rime.csv` joint, rider, cloth and pressure trace in `motion.sh`. Use
+the same empty review directory per set of clips. Keep the console
+failure and partial evidence if any playback or comparison stops.
+Compare the [matched views](gallery/README.md#rime-in-flight), then
+try the same orbit, climb, letter selection and arrival with the full
+HUD, each stick side and both display sizes.

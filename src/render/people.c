@@ -856,11 +856,25 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .breath = p.breath,
                    .elapsed = p.elapsed,
                    .lean = .16f + .32f * rush - .31f * f->angle,
+#ifdef DF_IOS_PORT
+                   .rime = true,
+                   .phase = f->beat,
+                   .look = .553f*sinf(f->orbit),
+                   .crosswind = -.97f*f->bank+.098f*sinf(1.78f*p.elapsed),
+                   .drape = {-.78f*f->bank,.53f+.46f*rush},
+#else
                    .look = clamp(f->orbit * .33f, -.59f, .59f),
+#endif
                    .turn = -.169f * f->bank,
                    .roll = -.327f * f->bank,
                    .turnSpeed = -.26f * f->bank,
                    .tilt = -.29f * f->bank};
+#ifdef DF_IOS_PORT
+        float pulse=1-.697f*rush;
+        p.lift+=.021f*pulse*sinf(f->beat-.84f);
+        p.lean+=.081f*pulse*sinf(f->beat-.45f);
+        p.roll+=.027f*pulse*sinf(f->beat-.621f);
+#endif
     } else if (g->p.riding && g->page != TITLE && g->page != CREATE && g->page != DRESSING) {
         float speed = fminf(1, g->stride);
         HartSpring s = mount ? *mount : hartSpring(g);
@@ -1403,7 +1417,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
     if (guestFar<2) dfDrawCloth(&r,coatMesh,&cloth);
 #ifdef DF_REPLAY_AUDIT
-    if (!guestManners && (!outfit || p.postBag) &&
+    if (!guestManners && (!outfit || p.postBag || p.rime) &&
         ((g==appleDisplay.actorOwner && g->page==PLAY) || (g->page==SKY_LIFT && saddle))) {
         // Follow the two lowest corners and the sewn ends of the
         // traveler's actual mantle through the same joint and bend.
@@ -1529,6 +1543,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             float j = i ? 1 : -1;
             V palm = grip(&r, i);
 #ifdef DF_IOS_PORT
+            if (p.rime && saddle) {
+                dfSeatTack(&r,&p,i,palm,transform(saddle,(V){j*.282f,2.016f,.443f}));
+                continue;
+            }
             if (p.riding && saddle && mount && mount->studs) {
                 dfSeatTack(&r,&p,i,palm,mount->studs[i]);
                 continue;

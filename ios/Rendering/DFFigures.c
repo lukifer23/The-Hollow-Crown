@@ -387,6 +387,12 @@ void dfFigureHair(Rig *r,const Pose *p,int style) {
         sway=.32f*p->turnSpeed+.117f*stride*sinf(p->phase-.892f);
         lift=.224f*stride+.087f*stride*sinf(p->phase-1.09f)+.14f*p->spring;
     }
+    if (p->rime) {
+        stride=p->drape.z;
+        float pulse=1-.61f*p->speed;
+        sway=.33f*p->crosswind+.111f*pulse*sinf(p->phase-1.131f);
+        lift=.151f*stride+.119f*pulse*sinf(p->phase-1.46f);
+    }
     if (p->walk) {
         const DFTravelCloth *c=&p->walk->cloth;
         stride=p->walk->effort;
