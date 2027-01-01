@@ -2522,6 +2522,39 @@ static bool windowReview(const Game *g) {
     return true;
 }
 
+// Check the actual per-rig counts, not just an aggregate. A reduced
+// sunhart can share a view with the pack, or a fawn with the Listener.
+static bool compactCountry(const Game *g,DFMetalMetrics m) {
+    int area=g->p.area;
+    unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,total=0;
+    for (unsigned i=0;i<m.figureRigs;i++) {
+        unsigned shape;
+        int n=dfLinearRigFaces(i,&shape);
+        if (n<=0) return false;
+        total+=n;
+        if (shape==DFCarved && n==3268) hound++;
+        else if (shape==DFWing && n==4718) dragon++;
+        else if (shape!=DFPelt) return false;
+        else if (n==2354) dogs++;
+        else if (n==4896) hart++;
+        else if (n==3698) fawns++;
+        else if (n==3612) bride++;
+        else if (n==4208) white++;
+        else return false;
+    }
+    if (total!=m.figureTriangles || m.figureCarvedLinear!=3268*hound ||
+        m.figurePeltLinear+3268*hound+4718*dragon!=total) return false;
+    if (hound && (area!=FIELD || hound!=1 ||
+        !(g->enemy[ROAD_HOUND].hp>0 || g->enemy[ROAD_HOUND].fading))) return false;
+    if (dogs>(area==FIELD ? 2u : area==BELLBOUGH ? 7u : 0u)) return false;
+    if (hart && (hart!=1 || !(area==WINDMERE || (outside(area) && g->p.riding) ||
+            g->page==FINERY_BOX || g->page==TITLE))) return false;
+    if (dragon+bride && (area!=FIELD || dragon>1 || bride>1)) return false;
+    if (white && (area!=BLACKROOT || white!=1)) return false;
+    bool model=g->page==FIELD_GUIDE && g->row==WIND_FAWN && g->folioView==LEAF_MODEL;
+    return fawns<=(model ? 1u : area==WINDMERE ? 8u : area==BLACKROOT ? 2u : 0u);
+}
+
 static bool show(Game *g, int tick, const char *name, bool save) {
     static Game view;
     view = *g;
@@ -2709,17 +2742,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         // reduced mesh. The ford can share a view with an ash pack.
         unsigned budget=g->p.area==CRYPT ? 10000 : g->p.area==CHOIR ? 6600 : 0;
         bool carved=m.figureTriangles==m.figureCarvedLinear && m.figureTriangles<=budget;
-        bool stone=g->p.area==FIELD && m.figureCarvedLinear==3268 &&
-                   (g->enemy[ROAD_HOUND].hp>0 || g->enemy[ROAD_HOUND].fading);
-        bool dogs=(g->p.area==FIELD || g->p.area==BELLBOUGH) &&
-                  m.figureCarvedLinear==(stone ? 3268u : 0u) &&
-                  m.figurePeltLinear==2354*(m.figureRigs-stone) &&
-                  m.figureTriangles==m.figurePeltLinear+m.figureCarvedLinear &&
-                  m.figureRigs-stone<=(g->p.area==FIELD ? 2u : 7u);
         bool toy=g->p.area==TRAINING && g->parade.act==BOLT_ACT &&
                  (g->page==PLAYBILL || g->enemy[BOLT].hp>0 || g->enemy[BOLT].fading) &&
                  m.figureRigs==1 && m.figureCarvedLinear==3959 && m.figureTriangles==3959;
-        bool compact=(carved || dogs || toy) && !m.figureRounded;
+        bool compact=!rich && !m.figureRounded && (carved || toy || compactCountry(g,m));
         if ((!rich && !compact) || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
             m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
             fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
@@ -2841,7 +2867,8 @@ static bool beginMotion(FILE *index) {
                             "socket0","socket1","socket2","socket3","knee0","knee1","knee2","knee3",
                             "ankle0","ankle1","ankle2","ankle3","foot0","foot1","foot2","foot3",
                             "toe0","toe1","toe2","toe3","waist","rider_knee0","rider_knee1","boot0","boot1",
-                            "hand0","hand1","hem0","hem1"};
+                            "hand0","hand1","hem0","hem1","dock","tuft","tip","pin0","pin1",
+                            "bell0","bell1"};
         for (int j=0;j<COUNT(names);j++)
             fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
         fputc('\n',motion.walk);
@@ -3015,7 +3042,8 @@ static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
                     p->ankle[0],p->ankle[1],p->ankle[2],p->ankle[3],
                     p->foot[0],p->foot[1],p->foot[2],p->foot[3],p->toe[0],p->toe[1],p->toe[2],p->toe[3],
                     w->waist,w->leg[0].knee,w->leg[1].knee,w->leg[0].ankle,w->leg[1].ankle,
-                    appleDisplay.pose.left,appleDisplay.pose.right,w->localHem[0],w->localHem[1]};
+                    appleDisplay.pose.left,appleDisplay.pose.right,w->localHem[0],w->localHem[1],
+                    p->dock,p->tuft,p->tip,p->brass[0],p->brass[1],p->clapper[0],p->clapper[1]};
         for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
         fputc('\n',stream);
         return;

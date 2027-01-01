@@ -1413,3 +1413,24 @@ Movement, saves, targeting, gates and rewards still use the original
 world. On the approaches from Windmere and Bellwater, spend spare
 uploads on the paired gate's arrival point. Skip frames already doing
 district work and share a single request across display samples.
+
+## Windmere sunharts
+
+`tools/ios/sunhart.py` cooks two cuts of the coat, ears, gaze, brush,
+front and hind legs, split hooves and tack into `DFSunhart.inc`.
+`dfSunhartLook` selects a linear Metal batch by projected height,
+quality and space. The small cut can use the original CPU path when
+the batch is full. Keep the distant silhouette, ride variants and
+equipment rules in `sunhart`.
+
+The leg solve stays in `hart.c`. Each ring down a leg shares points
+with the next. The spare sail and tip joints turn the four rings at
+the knees and hocks. Two more turn the hind stifles. Normalize the
+adjacent axes before bisecting them to avoid shaft stretch pinching
+the fold. The white tail follows two more hinges after the dock, with
+a later phase toward the tip. No new history goes into the save.
+
+The reed fawn has a shed tine and pale dapples. The white stag keeps
+the copper fork target in Blackroot and the three living perches in
+`nectar.c`. Mallow keeps her procession baskets. Rowan's harness has
+a post star, swinging bells and the collar studs for the reins.

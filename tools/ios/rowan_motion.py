@@ -68,17 +68,34 @@ def check_road(name, frames, rows, hz):
         raise ValueError("Missing gallop lead, suspension or settled halt")
 
 
+def check_coat(rows, name):
+    # The horn root moves with the skull. Only the bell may swing.
+    links = [("pin0", "bell0", .14), ("pin1", "bell1", .14),
+             ("dock", "tuft", math.hypot(.066,.21)),
+             ("tuft", "tip", math.hypot(.148,.153)),
+             ("tip", "tail", math.hypot(.241,.096))]
+    for a, b, length in links:
+        error = max(abs(math.dist(joint(r,a),joint(r,b))-length) for r in rows)
+        if error > .00005:
+            raise ValueError(f"Detached {a}/{b} in {name}, {error:.6f} m")
+    # A billboard or a rigid rotated tail cannot change these spans.
+    for a,b in (("dock","tip"),("tuft","tail"),("ear0","ear1"),("bell0","nose")):
+        spans = [math.dist(joint(r,a),joint(r,b)) for r in rows]
+        if max(spans)-min(spans) < .002:
+            raise ValueError(f"Static {a}/{b} in {name}")
+
+
 def inspect(name, path, hz):
     with (path/"rowan.csv").open() as f, (path/"frames.csv").open() as g:
         rows, frames = list(csv.DictReader(f)), list(csv.DictReader(g))
     dt = 60/hz
     if len(rows) != math.ceil(TICKS[name]/dt) or len(rows) != len(frames):
         raise ValueError(f"Incomplete recording in {path}")
-    peak = dict(foot=0., knee=0., chest=0., waist=0., nose=0., eye=0., bend=0., slip=0.)
+    peak = dict(foot=0., knee=0., chest=0., waist=0., nose=0., tail=0., eye=0., bend=0., slip=0.)
     pairs, plants = [0]*4, [0]*4
     for i, (row, frame) in enumerate(zip(rows, frames)):
         if (frame["page"] != "2" or not int(row["riding"]) or row["frame"] != frame["frame"] or
-                row["tick"] != frame["tick"] or not 1200 <= int(row["faces"]) <= 1500 or
+                row["tick"] != frame["tick"] or int(row["faces"]) not in (4896, 8698) or
                 any(not math.isfinite(float(v)) for v in row.values()) or
                 float(row["age"]) != float(frame["pose"]) or
                 abs(float(row["age"])-float(rows[0]["age"])-i*dt) > .0001 or
@@ -89,7 +106,7 @@ def inspect(name, path, hz):
             raise ValueError(f"Rider left saddle at {row['tick']}")
         if i:
             before = rows[i-1]
-            for key in ("chest", "waist", "nose", "eye"):
+            for key in ("chest", "waist", "nose", "tail", "eye"):
                 a, b = (frames[i-1], frame) if key == "eye" else (before, row)
                 step = math.dist(joint(a, key), joint(b, key))
                 if key == "chest":
@@ -122,9 +139,10 @@ def inspect(name, path, hz):
     if min(pairs) < 1 or min(plants) < 2 or peak["slip"] > .00005:
         raise ValueError(f"Missing repeated contact or sliding sole in {path}, {pairs}, {plants}, {peak}")
     for key, limit in dict(foot=.5, knee=.47, chest=.242, waist=.305, nose=.635,
-                           eye=.39, bend=39).items():
+                           eye=.39, tail=.48, bend=39).items():
         if peak[key] > limit*dt:
             raise ValueError(f"{key} jumped at {hz} Hz in {name}, {peak[key]}")
+    check_coat(rows, name)
     check_road(name, frames, rows, hz)
     print(f"{hz} Hz {name}, {len(rows)} frames, {sum(pairs)} planted intervals, "
           + ", ".join(f"{k} {v:.6f}" for k, v in peak.items()))

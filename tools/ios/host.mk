@@ -27,6 +27,10 @@ build/DFRibbon.inc: tools/ios/ribbon.py tools/plaits.py tools/ios/organic.py too
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/ribbon.py
 build/ios-host/src/render/people.o build/ios-host/pose-checks/people.o: build/DFRibbon.inc
 
+build/DFSunhart.inc: tools/ios/sunhart.py tools/ios/organic.py tools/sculpt.py
+	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/sunhart.py
+build/ios-host/ios/Rendering/DFRowan.o build/ios-host/pose-checks/DFRowan.o: build/DFSunhart.inc
+
 build/DFShepherd.inc: tools/ios/sailback.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/sailback.py
 build/ios-host/ios/Rendering/DFShepherd.o build/ios-host/pose-checks/DFShepherd.o: build/DFShepherd.inc

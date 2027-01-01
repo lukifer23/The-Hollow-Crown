@@ -1311,3 +1311,27 @@ deck on 16 samples. The new play camera stays behind the rider on
 expose more objects. The increased tail cost needs another measurement
 on the phone. Recheck the rider, both followers and the detailed
 sunhart on both screens.
+
+## Windmere sunharts
+
+Two independent Mac Metal runs at 864 × 594, High, command-buffer
+diagnostics and Metal validation. All 2,532 paired 120 Hz samples
+share the camera and time with `74790138`. Times are median / P95 GPU
+milliseconds from `frames.csv`. Different load on the Mac can affect
+the tail of the distribution. The lower P95s need a repeat on hardware
+before drawing conclusions.
+
+| Sequence | Peak triangles before → after | GPU before | GPU after |
+|---|---:|---:|---:|
+| Jump | 86,419 → 89,812 | 1.640 / 3.314 | 1.700 / 2.239 |
+| Meadow race | 54,988 → 65,666 | 1.366 / 3.652 | 1.432 / 1.903 |
+| Best lap | 54,609 → 57,998 | 1.373 / 3.423 | 1.415 / 2.001 |
+| Bellwater | 50,997 → 54,403 | 1.452 / 3.534 | 1.482 / 2.137 |
+| Homeward | 96,510 → 99,904 | 1.722 / 3.817 | 1.762 / 2.310 |
+| West bank | 45,240 → 48,653 | 1.360 / 2.918 | 1.405 / 1.971 |
+| Tor's room | 94,694 → 98,092 | 1.513 / 3.878 | 1.637 / 2.343 |
+
+The race shares the road with wild sunharts. Check that group in
+particular on the phone. The peak reported Metal allocation across
+the 21 runs rose from 118,000 to 118,960 KiB. Resident memory, energy
+and presented frame times still need a new Duo run.

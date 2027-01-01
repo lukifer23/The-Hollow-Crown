@@ -453,6 +453,20 @@ void dfFigureDissolve(int first,int level) {
 void dfFigureClearance(int first,float depth) {
     for (int i=first;i<rigs;++i) poses[i].clearance=depth;
 }
+#ifdef DF_REPLAY_AUDIT
+int dfLinearRigFaces(unsigned index,unsigned *kind) {
+    int total=0;
+    for (int i=0;i<used;i++) {
+        DFFigureBlock b=blocks[i];
+        if (b.rig!=index) continue;
+        if (!(b.count&DFLinearBlock) || (total && b.shape!=*kind)) return -1;
+        *kind=b.shape;
+        total+=b.count&(DFLinearBlock-1);
+    }
+    return total;
+}
+#endif
+
 int dfFigureSubmit(void) {
     if (!used) return 0;
     int fading=0, kept=0;

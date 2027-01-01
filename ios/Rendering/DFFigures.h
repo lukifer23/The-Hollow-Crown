@@ -35,4 +35,5 @@ typedef struct {
     float peak;
 } DFHairTrace;
 DFHairTrace dfReadHair(void);
+int dfLinearRigFaces(unsigned index,unsigned *shape);
 #endif

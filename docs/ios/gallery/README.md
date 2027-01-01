@@ -1179,3 +1179,21 @@ The ordered fade on a screen crossing can still be seen at close
 range. [Motion results](../VALIDATION.md#rowan-on-the-road) and
 [Mac timings](../PERFORMANCE.md#rowan-on-the-road) are separate from
 physical testing.
+
+## Windmere sunharts
+
+[Watch Rowan by the mill, on the meadow course and over the river](windmere.mp4).
+The left side starts at `74790138`. Both panels use the same rider,
+equipment, weather, camera and simulation tick. The Mac rendered at
+864 × 594 on High. The film shows 361 pairs at half speed. Start with
+the blink and cheek, follow the knee and hock through the jump, then
+watch the pale tip of the tail as the post road bends. The new profile
+is rounder along the muzzle and shoulder. The front knee still forms a
+corner on the tightest tuck. The rider's stiff cape stands out on landing.
+
+The same anatomy has three other jobs. The [reed fawn](reed-fawn.jpg)
+keeps the hole in its shed tine. The [white stag](blackroot-fork.jpg)
+carries live visitors in Blackroot. [Mallow](the-wedding-post.jpg)
+wears her flowers at the hive. These are separate single views with
+the HUD in place. See [motion checks](../VALIDATION.md#windmere-sunharts)
+and [render cost](../PERFORMANCE.md#windmere-sunharts).

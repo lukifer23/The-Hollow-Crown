@@ -3,7 +3,8 @@
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.
   [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
-  camera and articulated legs. The rider's cape and pack still project
+  camera, articulated legs and [new coats](gallery/README.md#windmere-sunharts).
+  The reins still lead to the body. The rider's cape and pack project
   stiffly behind the shoulders. Check low doorways beyond Tor's room,
   off-axis entry beside the rails, slopes with one hoof off the deck and
   the transition to the far model. The whistle uses a free spot around Gear. Very dense custom layouts

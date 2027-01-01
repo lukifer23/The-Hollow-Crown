@@ -787,15 +787,25 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
             bone->z = scaleV(bone->z, 1.075f);
         }
     }
-    eyelids(r.pose, 1.945f, t, 0);
+    int sculpt=0;
 #if defined(__APPLE__)
+    // Leave the rider's blink timing alone. Offset the independent
+    // animals by their own gait phase and their place in the herd.
+    float glance=t+(fawn ? 1.2f+.065f*sinf(phase) : post==LISTENING_STAG ? 2.87f :
+                    post==WEDDING_POST ? 3.43f : 0);
+    eyelids(r.pose,1.945f,glance,0);
+    if (!far) sculpt=dfSunhartLook(&r,origin,post,size,t,phase,speed,spring);
 #if defined(DF_REPLAY_AUDIT)
-    dfRecordHart(r.pose,spring,(far ? hartFar.triangles : sunhartModel.triangles)+courtAntlers.triangles);
+    dfRecordHart(r.pose,spring,sculpt);
 #endif
-    dfFigureBegin(&r,origin,DFPelt);
+    if (!sculpt) dfFigureBegin(&r,origin,DFPelt);
+#else
+    eyelids(r.pose,1.945f,t,0);
 #endif
-    drawModel(&r, far ? &hartFar : &sunhartModel);
-    drawModel(&r, post == LISTENING_STAG ? &listeningBough : fawn ? &reedAntlers : &courtAntlers);
+    if (!sculpt) {
+        drawModel(&r, far ? &hartFar : &sunhartModel);
+        drawModel(&r, post == LISTENING_STAG ? &listeningBough : fawn ? &reedAntlers : &courtAntlers);
+    }
 #if defined(__APPLE__)
     dfFigureEnd();
 #endif
@@ -807,7 +817,7 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
         pigment(&r, SAFFRON, post == CLOUD_POST ? 0xffffff : 0xffcd66);
         drawModel(&r,&roseWool);
     }
-    if (post && post != LISTENING_STAG)
+    if (post == WEDDING_POST || (!sculpt && post && post != LISTENING_STAG))
         drawModel(&r, post==WEDDING_POST ? &bridalBells : &postBags);
     if (socks)
         drawSocks(r.pose + FOOT0);

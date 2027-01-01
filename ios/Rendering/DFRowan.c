@@ -1,5 +1,123 @@
 #include "DFRowan.h"
 #include "animal.h"
+#include "DFFigures.h"
+#include "DFMaterials.h"
+
+// The four sail and tip slots carry soft knees on a sunhart.
+enum { HStifle0=THIGH1+1, HStifle1 };
+enum {
+    HBay=TAWNY+1, HRusset, HEar, HHoof, HNose, HIris, HEyeLight, HRoot,
+    HHoney, HRibbon, HLeather, HBridle, HDyes
+};
+_Static_assert(HStifle1<(int)MAX_JOINTS && HDyes<=(int)MAX_PAINTS && SAIL0+3==TIP1,
+               "sunhart palette");
+#include "DFSunhart.inc"
+
+static const uint8_t finishes[MAX_PAINTS]={
+    [HIDE]=DFFleece,[RIDGE]=DFCloth,[BELLY]=DFFleece,[CREST]=DFBrass,[SAFFRON]=DFBrass,
+    [MEMBRANE]=DFHide,[AMBER]=DFBrass,[TAWNY]=DFFleece,[HBay]=DFFleece,[HRusset]=DFFleece,
+    [HIris]=DFJewel,[HEyeLight]=DFJewel,[HRoot]=DFBrass,[HHoney]=DFBrass,
+    [HRibbon]=DFCloth,[HLeather]=DFHide,[HBridle]=DFHide
+};
+
+static void postDyes(Rig *r,int post) {
+    static const Color coats[][4]={
+        {0xe59852,0x733034,0xa33c25,0xe98563},
+        {0xffecd0,0xa85f4f,0xc97b61,0xf29576},
+        {0xdeece6,0x31647b,0x729bae,0xe99685},
+        {0xd77848,0x632732,0x913525,0xe77864}
+    };
+    const Color *fur=coats[post==WEDDING_POST ? 1 : post==LISTENING_STAG ? 2 :
+                           post==WILD_HART ? 3 : 0];
+    for (int i=0;i<4;i++) pigment(r,TAWNY+i,fur[i]);
+    pigment(r,HHoof,0x413042);
+    pigment(r,HNose,0x473142);
+    pigment(r,HIris,post==WEDDING_POST ? 0x15a6b6 : 0xc06126);
+    pigment(r,HEyeLight,post==WEDDING_POST ? 0x7cf4ed : 0xffbd47);
+    pigment(r,HRoot,0xb36025);
+    pigment(r,HHoney,0xffdf73);
+    pigment(r,HRibbon,0x075666);
+    pigment(r,HLeather,0x903e34);
+    pigment(r,HBridle,0x472331);
+    r->finish=finishes;
+}
+
+// Bisect the flexion at the bone ends. Normalise first because a
+// post-road jump can put quite different lengths on the two segments.
+static V direction(V v,float size) {
+    float d=sqrtf(v.x*v.x+v.y*v.y+v.z*v.z);
+    return scaleV(v,size/fmaxf(d,.00001f));
+}
+static V outward(V a,V b) {
+    return (V){a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};
+}
+static Joint fold(const Joint *upper,const Joint *lower,V hinge,float size) {
+    V y=addV(direction(upper->y,1),direction(lower->y,1));
+    if (y.x*y.x+y.y*y.y+y.z*y.z<.0001f) y=upper->y;
+    V z=outward(addV(upper->x,lower->x),y);
+    if (z.x*z.x+z.y*z.y+z.z*z.z<.0001f) z=outward(upper->x,y);
+    Joint joint={.y=direction(y,size),.z=direction(z,size),.x=direction(outward(y,z),size)};
+    joint.pos=addV(transform(lower,hinge),scaleV(vector(&joint,hinge),-1));
+    return joint;
+}
+
+static void tuftAndKnees(Joint *pose,float size,float t,float phase,float speed,HartSpring spring) {
+    for (int i=0;i<4;i++) {
+        float side=(i&1) ? 1 : -1;
+        V pivot={side*(i<2 ? .227f : .248f),.57f,i<2 ? .491f : -.559f};
+        pose[SAIL0+i]=fold(pose+LEG0+i,pose+FOOT0+i,pivot,size);
+        if (i>=2) {
+            pivot.y=.807f;
+            pose[HStifle0+i-2]=fold(pose+THIGH0+i-2,pose+LEG0+i,pivot,size);
+        }
+    }
+    float wave=.16f*speed*sinf(phase-.65f);
+    float flick=.27f*fidget(t,4.81f,.48f)*(1-speed);
+    rotateJoint(pose+TENDRIL1,pose+TENDRIL0,(V){0,1.122f,-.972f},
+                wave+.11f*sinf(5.1f*t-.86f)+.16f*spring.arc,
+                .16f*sinf(2.77f*t-.74f)-.18f*spring.turn+flick,0);
+    rotateJoint(pose+TENDRIL2,pose+TENDRIL1,(V){0,.974f,-1.125f},
+                .14f*speed*sinf(phase-1.25f)+.12f*sinf(5.1f*t-1.53f)-.13f*spring.land,
+                .19f*sinf(2.77f*t-1.28f)+.12f*spring.turn+.73f*flick,0);
+}
+
+int dfSunhartLook(Rig *r,V origin,int post,float size,float t,float phase,float speed,HartSpring spring) {
+#define PAIR(name) {&dfHart##name##Small,&dfHart##name}
+    static const Model *const extras[][2]={PAIR(Reed),PAIR(Grove),PAIR(Tines)};
+    static const Model *const pieces[][2]={
+        PAIR(Torso),PAIR(Tail),PAIR(Fore),PAIR(Hind),PAIR(Face),PAIR(Gaze),
+        PAIR(Harness),PAIR(Seat)
+    };
+#undef PAIR
+    V center=origin;
+    center.y+=1.28f*size;
+    float pixels=dfFigurePixels(center,2.16f*size,2.72f*size);
+    if (pixels<43 && !spring.tracks) return 0;
+    // Mallow wears the original bridal flowers and panniers.
+    int count=post==WILD_HART || post==LISTENING_STAG || post==WEDDING_POST ? 6 : COUNT(pieces);
+    const Model *const *rack=extras[post==WILD_HART ? 0 : post==LISTENING_STAG ? 1 : 2];
+    int blocks[2],faces[2];
+    for (int k=0;k<2;k++) {
+        faces[k]=rack[k]->triangles;
+        blocks[k]=(faces[k]+DFLinearFaces-1)/DFLinearFaces;
+    }
+    for (int i=0;i<count;i++) for (int k=0;k<2;k++) {
+        int n=pieces[i][k]->triangles;
+        blocks[k]+=(n+DFLinearFaces-1)/DFLinearFaces;
+        faces[k]+=n;
+    }
+    int room=(COUNT(verts)-nv)/3;
+    if (room<faces[0]+1450) return 0;
+    bool close=pixels>=166 && room>=faces[1]+2320 && dfFigureFits(center,1.46f*size,blocks[1]);
+    postDyes(r,post);
+    tuftAndKnees(r->pose,size,t,phase,speed,spring);
+    if (!dfFigureBeginLinear(r,DFPelt,blocks[close])) close=false;
+    for (int i=0;i<count;i++) drawModel(r,pieces[i][close]);
+    drawModel(r,rack[close]);
+    dfFigureEnd();
+    r->finish=NULL;
+    return faces[close];
+}
 
 typedef struct {
     Point at;
@@ -219,7 +337,7 @@ static float betweenJoints(V a,V b) {
 // Compare endpoints from both adjacent bones. A joint solver can reach
 // the road while the rendered fetlock and hoof still separate.
 void dfRecordHart(const Joint *j,HartSpring s,int faces) {
-    if (!s.tracks || !dfReinsView) return;
+    if (!s.tracks || !dfReinsView || !faces) return;
     DFRowanTrace *r=&dfRowanTrace;
     r->faces=faces;
     r->held=s.tracks->held;
@@ -227,11 +345,16 @@ void dfRecordHart(const Joint *j,HartSpring s,int faces) {
     r->withers=transform(j+NECK_RUFF,(V){0,1.187f,.526f});
     r->saddle=transform(j+BODY,(V){0,1.512f,-.072f});
     r->muzzle=transform(j+SKULL,(V){0,1.793f,1.406f});
-    r->tail=transform(j+TENDRIL0,(V){0,.733f,-1.221f});
+    r->dock=transform(j+TENDRIL0,(V){0,1.188f,-.762f});
+    r->tuft=transform(j+TENDRIL1,(V){0,1.122f,-.972f});
+    r->tip=transform(j+TENDRIL2,(V){0,.974f,-1.125f});
+    r->tail=transform(j+TENDRIL2,(V){0,.733f,-1.221f});
     r->blink=1-betweenJoints(j[LIDS].y,(V){0});
     for (int i=0;i<2;i++) {
         float side=i ? 1 : -1;
         r->ears[i]=transform(j+EAR0+i,(V){side*.539f,2.218f,.675f});
+        r->brass[i]=transform(j+SKULL,(V){side*.447f,2.381f,.732f});
+        r->clapper[i]=transform(j+FAN0+i,(V){side*.447f,2.241f,.732f});
         r->stifle[i]=transform(j+THIGH0+i,(V){side*.248f,.807f,-.559f});
     }
     for (int i=0;i<4;i++) {
@@ -245,8 +368,17 @@ void dfRecordHart(const Joint *j,HartSpring s,int faces) {
         r->toe[i]=transform(hoof,(V){at.x,.002f,at.z+.165f});
         r->seam[i]=fmaxf(betweenJoints(transform(leg,knee),r->knee[i]),
                          betweenJoints(transform(shin,ankle),r->ankle[i]));
-        if (i>=2) r->seam[i]=fmaxf(r->seam[i],betweenJoints(r->stifle[i-2],
-            transform(leg,(V){at.x,.807f,at.z})));
+        // Probe the actual width at the split as well as the ends
+        // of each rigid link. A collapsed fold can hide a good solve.
+        V edge=addV(knee,(V){.08f,0,0});
+        float reach=betweenJoints(transform(j+SAIL0+i,edge),r->knee[i]);
+        r->seam[i]=fmaxf(r->seam[i],fabsf(reach-.08f));
+        if (i>=2) {
+            V pivot={at.x,.807f,at.z};
+            V rim=transform(j+HStifle0+i-2,addV(pivot,(V){.119f,0,0}));
+            r->seam[i]=fmaxf(r->seam[i],betweenJoints(r->stifle[i-2],transform(leg,pivot)));
+            r->seam[i]=fmaxf(r->seam[i],fabsf(betweenJoints(rim,r->stifle[i-2])-.119f));
+        }
         if (s.tracks->held&(1u<<i)) {
             Point spot=s.tracks->spot[i];
             r->gap[i]=betweenJoints(r->foot[i],(V){spot.x,s.tracks->height[i],spot.z});

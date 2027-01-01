@@ -1486,3 +1486,40 @@ Both cover simulator cases passed again on the final sign change. Each
 used two whistles, a 7.88 m stick ride, a 7.76 or 7.97 m Gallop drag,
 a 1.01 m jump and two clean dismounts. Both audio traces passed the
 simulator sample check. This run did not exercise audio restoration.
+
+## Windmere sunharts
+
+`tools/ios/check-motion.sh --rowan` passed 4,432 frames across seven
+passages at 30, 60 and 120 Hz in `check.69Kz1M`. The common ticks match
+in raw BGRA, state, camera and pose, including both bell pins and
+clappers and the three links of the tail. Each link stays within
+0.05 mm of its bind length. The test requires flexion in both tail
+spans, variation in the ears and bells, and a full seated model.
+Probe the radii of all six turning rings as well as the existing
+joint centers. The largest change at the sole or toe over 5,754
+consecutive planted intervals was 0.000001 m.
+
+The first new face had a startled stare and a gap in the mouth.
+The revised lids close with the eyes. The first fawn and white stag
+kept old ornaments which cut across the new blaze and eyes. The refit covers
+the shed tine, dapples, mask, copper fork and perches. See
+[the pictures](gallery/README.md#windmere-sunharts).
+
+The pose sanitizer run at 1152 × 792 passed `wedding` (13,954 ticks,
+19 markers), `listener` (9,194, 25), `wild` (4,736, 10), `ride` (9,018,
+45), `crossing` (20,106, 76) and `bridle` (10,722, 50). Inspected the
+wildlife and procession captures, blink, fold at full tuck, rear view
+and the side, front and rear motion comparisons. Check mounted outfit
+combinations, roost contact over time and silhouette changes at
+distance on the Duo.
+
+Quality 0 initially stopped at tick 1,396 of `ride`. The host
+whitelist rejected the new 4,896-face post model. It now checks
+every compact rig's submitted block type and exact facet count as
+well as the scene, population limit and total. Include the 4,718-face
+Shadow Shepherd in that check. Replayed `wedding listener wild ride
+crossing bridle sail parade wolfpack hunt` on settings 0 and 1
+(85,616 ticks and 315 markers per setting). Both passed, as did the
+race close-up and side jump on 0. The Mac host suite passed 137,016
+control layouts, both whistles, three full renderer recoveries and
+13,776.91 seconds of mixing. Human listening remains open.
