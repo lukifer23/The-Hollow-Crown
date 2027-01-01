@@ -989,3 +989,12 @@ add `REVIEW_FIRST_PERSON=1` for the visor. Run each at 30, 60 and
 120 Hz in a clean directory, then pass the three recording paths in
 that order to `python3 tools/ios/patrol_motion.py parry` for gameplay.
 Keep the ninth output stream free of other actor reviews.
+
+## Hostile trails
+
+`MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --trails` records
+`hunt arrow`, `weave visorLash` and `lowcrypt wispSpark` in a clean
+folder. It checks each hostile tip and tail, the six release slots
+and the return through the title. The first frame sampled at 30 Hz
+can be one tick after the actual launch. Inspect the [side view](gallery/README.md#the-trail-at-release)
+with `REVIEW_SIGNAL=glass-side` on `hunt arrow 123 128 60`.

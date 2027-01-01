@@ -12,7 +12,9 @@ separate planted feet and strikes the guard. Keep the
 [recording checks](VALIDATION.md#the-millstone-imp) when changing the
 camera, chest or patrol encounters. The [first-person shield](VALIDATION.md#the-sun-disk-at-eye-level) now
 meets the spark and lowers as the counter starts. Check sightlines on both displays.
-Next check the Glasswing and the training kites through their releases.
+Hostile [trails](VALIDATION.md#behind-the-caster) now start at the
+caster. Preserve those launch checks when refining the Glasswing and
+the two kites.
 
 Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
 The previous plan is [preserved here](ROADMAP-2.0.md). The first

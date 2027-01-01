@@ -72,6 +72,19 @@ def bell_motion(frames, eyes, check):
         print(f"  Contact at tick {impact['tick']}. Shoe {lift*1000:+.2f} mm, wave gap {gap*1000:.2f} mm.")
 
 
+def check_wake(shot):
+    """Hostile and returned bolts have no staff or arrow shaft behind them."""
+    tip = point(shot, "tip_")
+    tail = point(shot, "tail_")
+    here = point(shot, "")
+    travel = math.hypot(here[0]-float(shot["origin_x"]), here[2]-float(shot["origin_z"]))
+    length = min(.981, travel)
+    expected = here[0]-length*float(shot["dx"]), here[1], here[2]-length*float(shot["dz"])
+    if not (math.dist(tip, here) < .0001 and math.dist(tail, expected) < .0001):
+        raise ValueError(f"Detached wake at tick {shot['tick']} from owner {shot['owner']}")
+    return travel
+
+
 def weapon_motion(path, frames, hz, move):
     def check(ok, detail):
         if not ok:
@@ -128,6 +141,8 @@ def weapon_motion(path, frames, hz, move):
             check(int(shot["drawn"]), f"Missing shot {slot} on frame {i}.")
             travel = math.hypot(here[0] - float(shot["origin_x"]), here[2] - float(shot["origin_z"]))
             turned = int(shot["reflected"])
+            if turned or int(shot["owner"]) >= 0:
+                check_wake(shot)
             bow = int(shot["weapon"]) == BOW and int(shot["owner"]) < 0
             if bow or turned:
                 error = max(error, math.dist(tip, here))

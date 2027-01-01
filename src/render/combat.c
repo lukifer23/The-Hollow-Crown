@@ -267,9 +267,9 @@ void projectile(const Game *g, float base, const Missile *b) {
         float scale = 1.f;
         float wake = .981f;
 #if defined(DF_IOS_PORT)
-        // Both the pan and the mirror shield start a new trail at the
-        // turn. Never send its tail back through the defender.
-        if (b->reflected)
+        // Start the trail at the caster, or at the turn for a pan
+        // or mirror return. The first sample can still be at launch.
+        if ((g && b->owner>=0) || b->reflected)
             wake = fminf(wake, dist(b->x - b->origin.x, b->z - b->origin.z));
 #endif
         V tail = {x - wake * b->dx, h, z - wake * b->dz};

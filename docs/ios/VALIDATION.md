@@ -2547,3 +2547,29 @@ when changing target and in thin corridors on both physical displays.
 (5,430 frames, 2,330 matching raw endpoints) on High at 864 × 594.
 The check covers eight moves in both cameras including the reply
 with Sunsteel and both ways of returning a shot.
+
+## Behind the caster
+
+In `696e6de9` a hostile projectile had a 0.981 m wake on its first
+frame. On the Glasswing's first volley the streak crossed the body
+and came out of its back. The same problem affected both training
+kites and the paired wisp fire. A reflection already grew from the
+turn. The renderer now applies that travel limit to hostile magic
+from the first sample, including its orbiting sparks.
+
+The [trail check](BUILD.md#hostile-trails) passed nine High Metal
+captures on January 1 at 960 × 660, 2,339 frames and 1,003 common
+raw images with matching shot records across 30, 60 and 120 Hz.
+All three pilots ran to completion. Release ticks were 1946 and
+2073 in `hunt`, 2401 and 2487 in `weave` and two at 58539 in
+`lowcrypt`. At 60 Hz only tail X and Z differed across 299 shot
+records before and after. Tip, damage, slot, owner, remaining
+distance and the recorded simulation coordinates matched. The
+[side recording](gallery/README.md#the-trail-at-release) shows why the
+first point matters even though the projectile head was correct.
+
+The first check wrongly expected a visible missile on the title
+at 2085. Hunt leaves the field while one bolt is live. The test now
+requires no battle geometry for that slot on the title and continues
+through reload. This check covers rendering. Contact, projectile
+collision limits and subjective readability still need separate review.

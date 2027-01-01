@@ -1600,3 +1600,14 @@ at ticks 1050, 1053 and 1055. Left is `b1eb04c6` with rim telemetry.
 On the right the edge meets the flash, then the hand and shield lower
 together. The center of the imp's face is covered briefly on the close
 block. Its warning and the incoming fists are visible beforehand.
+
+## The trail at release
+
+![Side view of the Glasswing at launch and three and six ticks later](flare-trail.jpg)
+
+Look behind the top wing on the left at launch. The full streak used
+to stick out behind the caster, then shorten relative to its body.
+The right starts at the source and grows along the flight. Identical
+492 × 258 crops of the High side camera at ticks 1946, 1949 and 1952,
+from the [hostile trail review](../VALIDATION.md#behind-the-caster).
+The original moth model is used in both halves.
