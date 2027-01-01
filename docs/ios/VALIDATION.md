@@ -513,5 +513,9 @@ changes. Use the default 864 × 594 recording size and 30 warmup ticks.
 * On the [cover](PERFORMANCE.md#the-warden-build), 2,281,701 nonzero
   pairs, 2,242,874 stereo pairs, one audio start, zero errors or long
   gaps in 103.51 seconds. A live file transfer failed mid-sample.
-  The next read supplied the complete series. Speaker output, sound
-  balance and the lesson on both screens await human review.
+  The next read supplied the complete series. Two further reads
+  returned 22,300 callbacks, 5,517,779 nonzero pairs, 5,448,378 stereo
+  pairs, one start and no errors or long gaps. The longest active
+  refill interval was 22.085 ms. The [live field run](PERFORMANCE.md#the-warden-build)
+  used physical touches. Speaker output, sound balance and the lesson
+  on both screens await human review.

@@ -13,6 +13,18 @@ work 1.62 ms and GPU 6.38 ms. Investigate queue depth on the menu.
 Peak RSS was 181.8 MiB and Metal 168.5 MiB. This sample measures
 neither gameplay nor tap to visible response.
 
+The subsequent live read on that same launch had 22,300 callbacks over
+250.24 s, including 124.08 s of play. For the field at a requested
+120 Hz, 14,728 displayed intervals over 123.93 s gave 118.84/s.
+Median submission to display was 16.53 ms and p95 was 16.78 ms.
+Interval p95 and p99 were 8.33 and 8.34 ms. 106 intervals exceeded
+12.5 ms. In field play p95 GPU was 6.68 ms, drawable acquisition
+7.29 ms and remaining CPU work 1.60 ms. Peak reported Metal was
+172.2 MiB across all pages. Median field RSS went from 157.0 to
+157.5 MiB. Across 2,187 UIKit contact samples, median time to the
+next step was 8.416 ms and p95 8.810 ms. These are actual touch
+samples. They cannot establish tap to display latency or comfort.
+
 High Mac Metal with validation, 1080 × 742, 60 Hz samples. The same
 246 greeting and 241 lesson frames matched in tick, page, camera and
 player position. GPU times in ms, full scene triangles including the

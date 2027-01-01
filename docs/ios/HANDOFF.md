@@ -31,7 +31,8 @@ The Duo has the ordinary signed Warden Release, executable SHA-256 prefix
 `68ef021c9ae27957`, installed January 1 UTC at 04:17. The update from
 `60cfad8c` includes the watch, the revised bow and the oar lesson. All
 four banks and settings matched after the in-place upgrade. The
-[cover title trace](PERFORMANCE.md#the-warden-build) includes audio.
+[cover trace](PERFORMANCE.md#the-warden-build) includes audio and actual
+touch input. The field averaged 118.84 displayed frames/s.
 Check actual speaker output, walking enemies and the oars in play. The earlier build with the travel camera
 and [six animal upgrades](gallery/README.md#friends-at-the-hearth)
 completed the timed 23,434-tick companion journey.
