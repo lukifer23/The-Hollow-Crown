@@ -74,10 +74,16 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens pedal coffer shutters stage seat; do
+    for scene in keeper vault opponents board wardens pedal coffer corrie basket shutters stage seat; do
         from="$testdir/bell"
         if [[ $scene == vault ]]; then
             build/adventure "$from" finish route
+        elif [[ $scene == corrie || $scene == basket ]]; then
+            from="$testdir/dotsbook"
+            if [[ ! -d $from ]]; then
+                mkdir "$from"
+                build/adventure "$from" dotsbook route
+            fi
         elif [[ $scene == coffer ]]; then
             from="$testdir/hunt"
             mkdir "$from"

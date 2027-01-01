@@ -85,6 +85,7 @@ static inline float3 dfLit(float4 color, constant U &u) {
     // gain as plain skin. Stained glass and the velvet case stay separate.
     float lit = ((tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5) ||
                  (tag >= DFParquet-.5 && tag <= DFCarving+.5) ||
+                 (tag >= DFPolishedIce-.5 && tag <= DFWindSnow+.5) ||
                  (tag >= DFFleece-.5 && tag <= DFScute+.5)) ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
@@ -2094,6 +2095,37 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
 // The original triangle remains the receiver for shadow bias and horizon
 // tests. Only the reflected light follows the grain. An explicit footprint
 // keeps mip choice stable across polygon edges and divergent materials.
+// Follow the slant of the shale across adjoining faces. A lighter
+// treatment in the snow leaves tracks and the safe line distinct.
+// Reuse the filtered mineral sheet already bound in the world pass.
+static inline float3 outcrop(float3 color,thread float3 &n,float3 p,float3 view,
+                             float distance,float pixel,float material,
+                             texture2d<half> strata,sampler tile) {
+    bool polish=material<DFShale-.5;
+    bool snow=polish || material>DFWindSnow-.5;
+    float3 across=snow ? float3(.18,0.,.071) : float3(.216,.046,.186);
+    float3 along=snow ? float3(-.092,.09,.33) : float3(.077,-.398,.039);
+    float2 uv=float2(dot(p,across),dot(p,along));
+    float grazing=max(.18,saturate(dot(-normalize(view),n)));
+    float mip=log2(max(1.,pixel*distance*(snow ? 336. : 428.)/grazing));
+    float4 fleck=float4(strata.sample(tile,uv,level(mip)))-128./255.;
+    float amount=1.-smoothstep(9.,30.,distance);
+    float3 slope=fleck.b*across+fleck.a*along;
+    n=normalize(n+(slope-n*dot(n,slope))*(amount*(snow ? .52 : 1.58)));
+    float3 pigment=snow ? fleck.r*float3(.46,.43,.32)+fleck.g*.14 :
+                          fleck.r*float3(1.39,1.28,1.13)+fleck.g*float3(.38,.33,.26);
+    if (polish) {
+        // Frost collects at the edge of the Corrie. Only the swept
+        // middle picks up a passing sheen of reflected skylight.
+        float2 basin=p.xz-float2(0.,4.);
+        float ice=1.-smoothstep(46.,84.,dot(basin,basin)+13.*fleck.g);
+        float rim=1.-saturate(dot(n,-normalize(view)));
+        float shine=amount*ice*rim*rim*(.24+.09*fleck.r);
+        color=mix(color,float3(.74,.89,.99),shine);
+    }
+    return color*(1.+amount*pigment);
+}
+
 static inline float3 chiseled(float3 color, thread float3 &n, float3 p, float3 view,
                               float distance, float pixel, int tag,
                               texture2d<half> strata, sampler tile) {
@@ -2152,6 +2184,9 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             return half4(mix(half3(glass),half3(s.air.rgb),half(.59*s.chamber.y*smoothstep(4.,28.,distance))),1);
         }
         float3 geometric=n, paint=float3(color);
+        if (s.detail.x>=2 && distance<30. && material>DFPolishedIce-.45 && material<DFWindSnow+.45)
+            paint=outcrop(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,
+                          material,strata,tile);
         if (s.chamber.y>0. && s.detail.x>=2 && distance<26. &&
             material>DFSlateFloor-.45 && material<DFMetalwork+.45)
             paint=chiseled(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,

@@ -1,5 +1,77 @@
 # Measuring the iOS renderer
 
+## Low Crypt with a complete VM trace
+
+January 1 UTC at 20:01:37. Signed measurement Release
+`90e008991afc8136`, based on `16f0d38b` with the first Gully and
+Corrie pass. This build predates the Corrie camera change. The route
+visits neither hollow. The physical Duo reported iOS 27.4, 678 × 466 pt,
+594 × 432 safe, left inset 84, drawable 2034 × 1398. High, 120 Hz
+requested in play. Unplugged, brightness 55%, Low Power off. All 200
+samples nominal, battery reporting 85% throughout. The reported level
+has limited precision. The run cannot establish energy consumption.
+Small copies of the device conditions ended by tick 32,341.
+
+The independent game checked all 59,386 ticks in 989.81 s, 111,968
+callbacks, all fourteen crypt flags, Undertow defeated, 97 coins, 326 XP
+and 36 health on return. Of 111,959 drawable times, 104,703 were 120 Hz
+play samples with p95 submission to display 16.88 ms. Other pages at
+60 Hz had 33.51 ms p95. One zero time and eight unreported. Muted output,
+one audio start, 21,871,616 samples, 21.666 ms maximum active refill gap
+within 34.829 ms of queue, 3.093 ms maximum mix and no queue error.
+
+| Play at 120 Hz | Intervals | Displayed/s | p95 GPU ms | p95 drawable wait ms |
+|---|---:|---:|---:|---:|
+| Low Crypt | 6,675 | 119.44 | 6.655 | 7.655 |
+| Undertow | 635 | 119.99 | 6.635 | 0.259 |
+| [Earlier Choir](#the-return-to-the-choir), 59,066–59,178 | 204 | 110.26 | 6.665 | 15.167 |
+| Same Choir window here | 222 | 118.92 | 6.482 | 7.677 |
+
+Two intervals above 12.5 ms in the late window, previously 19.
+The longest callback interval there was 25.889 ms. The earlier 87.854 ms
+at tick 59,015 did not recur. The maximum in 58,500–59,386 was 33.336 ms.
+The largest callback gap across all pages was 95.034 ms near launch.
+These are commanded journeys. No touch latency conclusion follows.
+
+All 1,867 VM samples were available. Each counter below is in MiB.
+
+| Tick | RSS | Physical footprint | Internal | External | Compressed | Metal |
+|---|---:|---:|---:|---:|---:|---:|
+| 64, peak footprint | 163.69 | 249.06 | 81.50 | 82.14 | 0 | 156.27 |
+| 46,305, peak RSS | 174.14 | 223.50 | 77.36 | 95.17 | 0.17 | 164.55 |
+| 46,485 | 163.97 | 223.99 | 69.27 | 94.61 | 7.81 | 164.55 |
+| 46,515 | 127.25 | 223.95 | 32.53 | 94.59 | 44.52 | 164.55 |
+| 59,034 and 59,064 | 131.17 | 225.13 | 37.48 | 93.53 | 42.91 | 165.28 |
+| 59,094 through 59,156 | 131.19 | 225.13 | 37.48 | 93.55 | 42.91 | 165.28 |
+| Final sample | 131.22 | 225.13 | 37.48 | 93.58 | 42.91 | 165.28 |
+
+The 36.72 MiB resident drop coincided with 36.71 MiB more compression
+and only 0.04 MiB less physical footprint. The largest adjacent RSS
+increase here was 2.62 MiB at 55,231–55,270. The earlier 13.9 MiB jump
+did not reproduce. The prior trace has the opposite inset and lacks VM
+breakdowns. Neither visit identifies an allocation site. Repeat entries
+on one build and correlate with residency and command lifetime.
+
+## Snow and ice on Mac Metal
+
+[Comparison and exact conditions](gallery/README.md#seven-turns-on-the-ice).
+Eight warm High samples at 960 × 660 per scene. Medians in milliseconds,
+with Metal validation. The timings include a whole scene. A single pair
+cannot establish a speed change.
+
+| View | Triangles before → after | Draws | CPU submission | GPU |
+|---|---:|---:|---:|---:|
+| Gully 3,833 | 38,684 → 38,766 | 10 → 9 | 0.204 → 0.207 | 0.578 → 0.331 |
+| Gold line 4,182 | 36,998 → 38,534 | 10 → 9 | 0.200 → 0.197 | 0.633 → 0.336 |
+| Corrie 71,507 | 22,930 → 29,544 | 10 → 9 | 0.178 → 0.184 | 0.605 → 0.473 |
+| Slam 72,352 | 22,516 → 25,844 | 10 → 9 | 0.170 → 0.193 | 0.393 → 0.697 |
+| Rest 73,064 | 22,521 → 25,015 | 10 → 9 | 0.166 → 0.192 | 0.336 → 0.339 |
+
+Room storage went from 480,534 to 509,156 bytes in the Gully and
+203,960 to 380,654 in the Corrie, both below 720,896. The 160 first views
+gave median submission 0.199 ms, wall 1.198 ms, GPU 0.594 ms, GPU p95
+1.048 ms and peak Metal 114.5 MiB. Check the higher slam cost in motion.
+
 ## First playable views
 
 [All 160 entries](CANVAS.md) on the Mac, Metal validation on,

@@ -23,6 +23,10 @@ Game *dfMotionSample(Game *current, float fraction);
 static inline int dfOfferedSite(const Game *g) {
     int id=g->target;
     if (g->page!=PLAY || id<0) return id;
+    // The Draught can still be nearby during the latch cooldown.
+    // Match shutDoor() even while nearest() keeps returning this site.
+    if (id>=HOLLOW_DOOR && id<HOLLOW_DOOR+LAIR_PROPS &&
+        g->hollow.door[id-HOLLOW_DOOR]) return -1;
     return id<SITES && (siteStands(g,id) || visitingSite(g)==id) ? id : -1;
 }
 // Share terrain upload work across all samples of one fixed gameplay tick.

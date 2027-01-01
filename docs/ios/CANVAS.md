@@ -17,10 +17,10 @@ camera and along the route before retiring a finding.
 |---|---|---|---|
 | 1 | High Tide 109 and Old Post Road 119 | At High Tide the horizon shows through the traveler's head. At the post office exit the hair covers the route. | [Camera change reviewed](gallery/README.md#over-the-reef). Check thumb clearance, detours and return travel on the phone. |
 | 2 | Briar Edge 36 and Thornwild 37 | The two thresholds read as much the same wall of dark green wedges. | Distinguish the tended edge from the wild thorns. Keep both gaps, lamps and warnings legible. |
-| 3 | Snaffle Gully 82 | Rows of identical white caps read as pieces on a board. | Break the repeated profile and snow line on the way to the lookout. Preserve the playable boundary. |
+| 3 | Snaffle Gully 82 | Rows of identical white caps read as pieces on a board. | [Crags and lee drifts reviewed](gallery/README.md#seven-turns-on-the-ice). Check the distant ridgeline and watch the lookout from the huts. |
 | 4 | Crooked Field 88 | Hay and furrows stop abruptly in flat green. | Carry trampled straw and field margins toward the entrance. Inspect the warning line and the approach to the fight. |
-| 5 | Dripping Pool 89 | A pale ring appears to be painted on the field. | Read the bank, damp stone and ripples as a pool from ground level. Check reflections in motion. |
-| 6 | Draughty Corrie 90 | The floor loses its shape in bright light. Snow boulders are near duplicates. | Break the glare with lee drifts and exposed rock. Check the red gate and the approach in motion. |
+| 5 | Dripping Pool 89 | A pale ring appears to be painted on the field. | Mossy rim improved. Keep the drain paving walkable. Inspect the actual wishing pool, pump and wet stone. |
+| 6 | Draughty Corrie 90 | The floor loses its shape in bright light. Snow boulders are near duplicates. | [Ice, working door and camera reviewed](VALIDATION.md#the-corrie-crossing). Inspect the basket from both grips and the other two gates. |
 | 7 | Humming Hollow 91 | Flat ground between two green blocks leads to a repeated row of tree tips. | Grade the leaf litter into the clearing. Keep the hive, inhabitants and incoming attacks distinct. |
 | 8 | Osier 100 | The bell stands alone on a bare sheet of green in front of the lake. | Give the landing a worn path, bank and vegetation. Check the boat from shore and from the water. |
 | 9 | Tallrain 131 | A perfectly straight strip cuts through evenly spaced, bare trunks. | Set the path into the forest floor. Keep the stall and chart interaction visible. |

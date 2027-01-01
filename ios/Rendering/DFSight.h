@@ -4,8 +4,9 @@
 typedef struct { int first, panel, face, level, figure, groom; } DFSight;
 DFSight dfSightBegin(const Game *g,V top,float halfWidth);
 void dfSightEnd(DFSight sight);
-// Keep a following animal's accessories and main mesh in one sight test.
-DFSight dfFriendBegin(void);
+// A moving obstacle and all its fittings share a coverage value.
+int dfSightLevel(const Game *g,V top,float halfWidth);
+DFSight dfSightGroup(void);
 void dfFriendEnd(DFSight sight,const Game *g,V center,float radius,float wing);
 void dfHouseholdEnd(DFSight sight,const Game *g,V center,float radius,int pet);
 #ifdef DF_REPLAY_AUDIT

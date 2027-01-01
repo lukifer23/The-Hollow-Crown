@@ -1176,8 +1176,18 @@ static bool blocked(int area, float x, float z, float r, float height, int excep
             return true;
         if (area == STARLESS && isleSolid(x, z, r, height))
             return true;
-        if (hollowOf(area) >= 0 && hollowSolid(area, x, z, r, height))
-            return true;
+        if (hollowOf(area) >= 0) {
+#if defined(DF_IOS_PORT)
+            // Only the lens can pass through a Corrie post. The door,
+            // fittings and jamb fade as a unit in front of the traveler.
+            if (area == DRAUGHTY_CORRIE && except == CAMERA_RAY) {
+                if (hollowBank(x, z, r, height))
+                    return true;
+            } else
+#endif
+            if (hollowSolid(area, x, z, r, height))
+                return true;
+        }
         if (area == TALLRAIN && rainSolid(x, z, r, height))
             return true;
         if (area == OSIER_TOWN && osierSolid(area, x, z, r, height))
@@ -1438,6 +1448,17 @@ bool lensPost(int area, float x, float z, float height) {
     for (const LensPost *p = posts + first[area]; p->area == area && p->x * .5f < x + .36f; p++) // In order, west to east
         if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top) {
 #if defined(DF_IOS_PORT)
+            if (area==DRAUGHTY_CORRIE) {
+                // The old visibility survey also marked the space swept
+                // by the leaf. Keep every post outside those three doors.
+                bool door=false;
+                for (int i=0;i<LAIR_PROPS;i++) {
+                    Point d=hollowProps[THE_DRAUGHT][i];
+                    if (fabsf(p->x*.5f-d.x)<1.25f && fabsf(p->z*.5f-d.z-.65f)<1.f)
+                        door=true;
+                }
+                if (door) continue;
+            }
             // The horn is screened against the player in the Metal
             // pass. A second correction would throw the lens into it.
             if (area==FIELD) {

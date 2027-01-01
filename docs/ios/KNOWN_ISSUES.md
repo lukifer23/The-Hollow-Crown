@@ -4,7 +4,10 @@
   cover the short outdoor camera, repeated silhouettes, exposed paths,
   washed-out snow and the last seat. The [new camera](VALIDATION.md#the-reef-and-the-road)
   needs live thumb and companion clearance checks, especially during
-  dragon catch-up. Steady mode still uses the original view.
+  dragon catch-up. Steady mode still uses the original outdoor entry view.
+  In the [Corrie](gallery/README.md#seven-turns-on-the-ice) check the
+  hands over the basket, camera cutaway and grounded shadow at the jamb.
+  Review the two other door swings and the distant Gully silhouettes.
 
 * The [gesture index](pilot-actions.tsv) has 155 open cases after the
   [shutter repair](VALIDATION.md#three-peaceful-catches). Check direct
@@ -35,10 +38,11 @@
 
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on
-  the physical cover. Compare the same ticks in another recording.
-  The [VM trace](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
-  ended at tick 42,118. Compare footprint, external pages, compressed
-  memory and drawable waits through ticks 59,046–59,178.
+  the physical cover. The [first VM trace](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
+  ended at tick 42,118. The [complete recording](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace)
+  shows stable footprint and a smaller p95 wait there. The original cause
+  remains open. Repeat entries, compare allocation lifetimes and distinguish
+  compression from actual release.
 
 * [Brindlewick](gallery/README.md#a-keyhole-like-the-bell) has nine
   distinct entrances. The six household interiors still share a

@@ -1734,3 +1734,32 @@ the cloak. The shoulder still crops part of the traveler this close
 to a wall. On the road the young dragon can cross behind the head
 when catching up. Check its wing against the lamp and the action
 prompt on both grips. See the [measurements](../VALIDATION.md#the-reef-and-the-road).
+
+## Seven turns on the ice
+
+[Matched entrance, gold line and stun](gully-corrie.jpg) ·
+[Watch the crossing at half speed](gully-corrie.mp4) ·
+[Door on the cover simulator](corrie-closed.jpg) ·
+[Picnic with the full controls](corrie-basket.jpg)
+
+Mac Metal, High, 960 × 660 per source, ordinary game HUD without
+UIKit. The entrance sheet and the first two cuts pair `16f0d38b`
+on the left with the change in this entry on the right. Rows are
+`onehotsupper` 3,833 and 4,182, then `dotsbook` 71,507 and 72,352.
+The film uses 60 Hz source samples played at 30 Hz, silently.
+It covers 4,132–4,251 and 72,240–72,393. The last cut isolates
+72,486–72,553. Its left side is the first ice and door iteration
+(also built for measurement as `90e008991afc8136`), before the camera
+fix and detailing on the unused doors. Same route, time, weather,
+equipment and steering. The lens movement is the subject in this cut.
+
+The old regular caps now break into overlapping stones with snow
+gathering on the sheltered side. The Corrie’s seven ice tracks fade
+into the floor. The working frames stand apart from the sixteen
+discarded doors. After the slam the old camera pulled past the back
+of the traveler’s head. Now the entire red door clears the view
+and returns together. The shadow stays cast on the ground during
+the camera cutaway. Review that edge on both phone screens.
+Some distant ridges still repeat a diamond silhouette. The basket
+can overlap a sleeve on approach. [Measured costs](../PERFORMANCE.md#snow-and-ice-on-mac-metal)
+include the additional hardware and foreground work.

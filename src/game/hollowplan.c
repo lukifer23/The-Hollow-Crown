@@ -60,8 +60,9 @@ bool hollowSolid(int area, float x, float z, float r, float height) {
             if (dist(x - hollowProps[k][i].x, z - hollowProps[k][i].z) < .8f + r)
                 return true;
     }
-    // Two banks with a gap between them, on the gold line
-    if (k >= 0 && height < 2.2f && fabsf(z - HOLLOW_LINE) < .6f + r && fabsf(x) > 4.4f - r)
-        return true;
-    return false;
+    return k >= 0 && hollowBank(x, z, r, height);
+}
+// Two banks with a gap between them, on the gold line
+bool hollowBank(float x, float z, float r, float height) {
+    return height < 2.2f && fabsf(z - HOLLOW_LINE) < .6f + r && fabsf(x) > 4.4f - r;
 }

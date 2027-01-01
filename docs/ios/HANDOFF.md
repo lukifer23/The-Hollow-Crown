@@ -24,7 +24,9 @@ keeps the full earlier handoff, including installation chronology.
   outdoor camera has [matched motion](VALIDATION.md#the-reef-and-the-road)
   on both grips. Signed Release `ad4b09aca5a2324e` is local only.
   Extend the table index to named subjects and individual review dimensions.
-  Work through the ten priorities, starting with the repeated snow crags.
+  The [Gully and Corrie pass](VALIDATION.md#the-corrie-crossing)
+  includes moving door taps, a camera repair and the frozen picnic.
+  Continue with the harvest, pump, harp and Briar approaches.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has
@@ -38,10 +40,15 @@ keeps the full earlier handoff, including installation chronology.
 
 ## Play today
 
-The [January 1 update](VALIDATION.md#escort-and-interrupted-descent)
+The last ordinary update before the current pair of measurements was
+the [January 1 update](VALIDATION.md#escort-and-interrupted-descent) that
 left ordinary Release `5b0d770869ca7efc` from `e627b9aa` on the Duo at
-18:35 UTC. It includes the fir and audio recovery. All four banks and
-settings matched after the in-place installation. Leave the owner's
+18:35 UTC. At 20:01 the renewed device session began with a complete
+fresh private backup and four banks verified independently. The
+[descent](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace) passed.
+Dot's timed journey launched at 20:18 UTC with sound on. Check completion
+and the paused marker before returning ordinary Release
+`63096f0a982f0760`. All files matched before and after both installs. Leave the owner's
 game alone between authorized runs. Before another measurement verify
 availability, identity, closure, fresh backups and the signed rollback
 using [the device procedure](BUILD.md#real-time-campaign-measurement).
@@ -52,8 +59,9 @@ Use isolated test containers. Never restore over newer progress.
   report and preserve the paired ordinary Release for a safe return.
 * The [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound)
   finished. The [partial descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
-  stopped on deactivation before the memory jump. Repeat the full
-  59,386-tick run with VM samples and no late live transfers.
+  stopped on deactivation before the memory jump. The [complete retry](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace)
+  covered all 59,386 ticks and did not reproduce the step. Compare
+  repeated visits on one build before closing the investigation.
 * Repeat the [weapon lesson](VALIDATION.md#an-earned-lesson) with
   [queue markers](VALIDATION.md#following-the-queue-through-a-restart)
   and [stall detection](VALIDATION.md#detecting-a-stalled-queue). Investigate

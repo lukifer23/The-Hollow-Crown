@@ -22,6 +22,7 @@
 #include "DFMotion.h"
 #include "DFPoseClock.h"
 #include "DFCoffer.h"
+#include "DFJoinery.h"
 #include "PilotTouch.h"
 #include "DFTracks.h"
 #include "DFMeadow.h"
@@ -3270,7 +3271,9 @@ static bool beginMotion(FILE *index) {
             "voyage,wing_age,wing_beat,wing_fold,glance,look_tilt,disk_brace,disk_x,disk_y,disk_z,"
             "rimX_x,rimX_y,rimX_z,rimY_x,rimY_y,rimY_z,focus,eligible,sight,sight_x,sight_y,sight_z,"
             "tree_calls,tree_faces,tree_overflow,boughs,"
-            "river,claimed,coins,tea,xp,lid,lip_x,lip_y,lip_z,chest_faces,offered\n");
+            "river,claimed,coins,tea,xp,lid,lip_x,lip_y,lip_z,chest_faces,offered,"
+            "door_left,door_target,door_offered,draught_stun,door_faces,door_coverage,door_angle,"
+            "pivot_x,pivot_y,pivot_z,knob_x,knob_y,knob_z\n");
     return true;
 }
 
@@ -3525,6 +3528,7 @@ static bool captureMotion(Game *g, int tick) {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
         dfCofferTrace=(struct DFCofferTrace){0};
+        dfDoorTrace=(struct DFDoorTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
         memset(dfFlareTrace,0,sizeof dfFlareTrace);
@@ -3644,6 +3648,12 @@ static bool captureMotion(Game *g, int tick) {
         saveJoint(motion.measure,dfCofferTrace.lip);
         fprintf(motion.measure,",%d,%d",dfCofferTrace.faces,
                 g->page==PLAY && dfOfferedSite(g)==CHEST);
+        fprintf(motion.measure,",%d,%d,%d,%d,%d,%d,%.7f",g->hollow.door[0],
+                g->page==PLAY && g->target==HOLLOW_DOOR,
+                g->page==PLAY && dfOfferedSite(g)==HOLLOW_DOOR,
+                g->enemy[HOLLOW_FOES+THE_DRAUGHT].stun,dfDoorTrace.faces,dfDoorTrace.coverage,dfDoorTrace.angle);
+        saveJoint(motion.measure,dfDoorTrace.pivot);
+        saveJoint(motion.measure,dfDoorTrace.knob);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

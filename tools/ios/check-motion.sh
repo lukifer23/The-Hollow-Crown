@@ -216,6 +216,15 @@ if [[ ${1:-} == --wings ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --corrie ]]; then
+    export REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
+    for hz in 30 60 120; do
+        ./tools/ios/motion.sh dotsbook slam 60 230 "$hz"
+    done
+    d="$suite/dotsbook-slam"
+    python3 ./tools/ios/corrie_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    exit
+fi
 if [[ ${1:-} == --coffer ]]; then
     for lens in 0 1; do
         export REVIEW_FIRST_PERSON="$lens" REVIEW_SCENE_ONLY=0 REVIEW_DIR="$suite/visor$lens"
@@ -302,7 +311,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--arrivals|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--arrivals|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--corrie|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

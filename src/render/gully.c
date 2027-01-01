@@ -1,6 +1,9 @@
 #include <stdlib.h>
 #include "dungeon.h"
 #include "thicket.h"
+#ifdef DF_IOS_PORT
+#include "DFOutcrops.h"
+#endif
 
 // Snaffle Gully. Snow, canvas, and an enormous amount of washing.
 enum { GULLYSNOW = 0xeaf2fa, GULLYSHADE = 0xc3d5ea, CRAG = 0x7f8aa6, CRAGLIT = 0xa3aec6, TROD = 0xb9a78f, CANVAS = 0xe2cfa4, CANVASDIM = 0xb89a6c,
@@ -247,9 +250,13 @@ static float trodden(float x, float z) {
     return fmaxf(a, clamp(1.5f - fabsf(z - 8), 0, 1) * clamp((13 - fabsf(x)) * .3f, 0, 1));
 }
 static void crag(float x, float z, float r, float h, int i) {
+#ifdef DF_IOS_PORT
+    dfCrag(x,z,r,h,i,true);
+#else
     taper(x, -.15f, z, r, r * .82f, h * .55f, 7, shade(CRAG, .82f + .16f * speckle(i)));
     taper(x + .12f * r, h * .55f - .15f, z, r * .82f, r * .34f, h * .45f, 7, shade(CRAGLIT, .86f + .14f * speckle(i + 3)));
     taper(x + .1f * r, h * .84f - .15f, z, r * .56f, r * .12f, h * .24f, 7, GULLYSNOW);
+#endif
 }
 static void tent(float x, float z, float turn, float size, int i) {
     Stand q = {{x, 0, z}, sinf(turn), cosf(turn), size, 1};
@@ -275,6 +282,9 @@ static void tent(float x, float z, float turn, float size, int i) {
         quad(in(&q, .82f * k, .56f, .3f), in(&q, .56f * k, .93f, .3f), in(&q, .56f * k, .93f, -.2f), in(&q, .82f * k, .56f, -.2f), jumper[(i + 2) % 4]);
 }
 static void bank(const CryptWall *w, int i) {
+#ifdef DF_IOS_PORT
+    dfSnowBank(w->x,w->z,w->wide,w->deep,2.6f,i);
+#else
     box3(w->x, -.1f, w->z, w->wide - .1f, 1.15f, w->deep - .1f, 0x8fa3c4);
     box3(w->x, 1, w->z, w->wide - .04f, .24f, w->deep - .04f, GULLYSNOW);
     float span = fmaxf(w->wide, w->deep);
@@ -283,6 +293,7 @@ static void bank(const CryptWall *w, int i) {
         float u = -1 + 2.f * k / n, x = w->x + (w->wide > w->deep ? u * w->wide : 0), z = w->z + (w->deep >= w->wide ? u * w->deep : 0);
         crag(x + .2f * (speckle(k + i) - .5f), z + .2f * (speckle(k + 9 * i) - .5f), .98f + .16f * speckle(k * 3 + i), 1.9f + .9f * speckle(k + 5 * i), k + 7 * i);
     }
+#endif
 }
 void gullyRoom(void) {
     int first = nv;
@@ -296,6 +307,9 @@ void gullyRoom(void) {
         Color c = blend(blend(GULLYSNOW, GULLYSHADE, .5f + .3f * sinf(x * .9f + z * .5f) + .2f * sinf(z * 1.3f)), TROD, .72f * trodden(x, z));
         verts[i].r = c >> 16, verts[i].g = c >> 8, verts[i].b = c;
     }
+#ifdef DF_IOS_PORT
+    dfGullySnow(first);
+#endif
     for (int i = 0; i < 74; i++) { // The two sides of the gully, and a good deal of mountain behind
         float side = i % 2 ? 1 : -1, u = (i / 2) / 36.f;
         crag(side * (21.3f + 1.4f * speckle(i)), -25 + 50 * u, 1.7f + .8f * speckle(i + 2), 3.4f + 2.6f * speckle(i + 5), i);

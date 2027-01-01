@@ -1121,7 +1121,7 @@ void scene(Game *g) {
         if (!g->line.active)
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
 #if defined(DF_IOS_PORT)
-        DFSight body=dfFriendBegin();
+        DFSight body=dfSightGroup();
         if (onFoot) {
             float u=clamp((dist(eye.x-p.x,eye.z-p.z)-room)/.55f,0,1);
             body.level=(int)(16*u*u*(3-2*u)+.5f);

@@ -24,6 +24,8 @@
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
                  self.invocation.selector==@selector(testRiverChest) ||
+                 self.invocation.selector==@selector(testCorrieDoor) ||
+                 self.invocation.selector==@selector(testFrozenPicnic) ||
                  self.invocation.selector==@selector(testShutters) ||
                  self.invocation.selector==@selector(testStageRules) ||
                  self.invocation.selector==@selector(testLastSeat) ||
@@ -619,6 +621,29 @@
     [self tap:@"Shutter board"];
     [self tap:@"Choose"];
     [self button:@"Map"];
+}
+- (void)testCorrieDoor {
+    [self tap:@"Continue"];
+    NSString *name=@"Shut the door";
+    XCUIElement *prompt=[self button:name];
+    NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",name];
+    XCUIElement *scene=[self.game.buttons matchingPredicate:match].firstMatch;
+    XCTAssertTrue([scene waitForExistenceWithTimeout:4],@"%@",self.game.debugDescription);
+    XCTAssertGreaterThanOrEqual(CGRectGetWidth(scene.frame),43.9);
+    XCTAssertGreaterThanOrEqual(CGRectGetHeight(scene.frame),43.9);
+    XCTAssertFalse(CGRectIntersectsRect(prompt.frame,scene.frame));
+    [self capture:@"Corrie open"];
+    [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    XCTAssertFalse(scene.exists || prompt.exists,@"%@",self.game.debugDescription);
+    [self capture:@"Corrie shut"];
+    XCTAssertTrue([prompt waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([scene waitForExistenceWithTimeout:3],@"%@",self.game.debugDescription);
+    [self capture:@"Corrie reopened"];
+}
+- (void)testFrozenPicnic {
+    [self openSite:@"Open the picnic basket" destination:@"OK" picture:@"Frozen picnic"];
+    [self tap:@"OK"];
+    [self button:@"Open the picnic basket"];
 }
 - (void)testRiverChest {
     [self openSite:@"Open river chest" destination:@"OK" picture:@"River chest"];

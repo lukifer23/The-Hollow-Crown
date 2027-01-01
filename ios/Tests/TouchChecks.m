@@ -4569,6 +4569,109 @@ static void theatreChecks(void) {
     }
 }
 
+// This earned checkpoint stands at the red door. A reload returns the
+// Draught to its nest, so closing the door here should only test the latch.
+static void corrieChecks(void) {
+    const int id=HOLLOW_DOOR;
+    assert(g->page==PLAY && g->p.area==DRAUGHTY_CORRIE && g->target==id);
+    const float yaw=g->p.yaw,pitch=g->pitch;
+    const Point d=hollowProps[THE_DRAUGHT][0];
+    DFControlPlan plan;
+    ScenePoint finger={0};
+    for (int lens=1;lens>=0;--lens) {
+        g->opt.firstPerson=lens;
+        g->p.yaw=lens ? atan2f(d.x-.55f-g->p.x,d.z+.7f-g->p.z) : yaw;
+        g->pitch=lens ? .18f : pitch;
+        updateCamera(g,true);
+        for (int k=0;k<COUNT(handheldLayouts);k++) {
+            const int *p=handheldLayouts[k];
+            dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+            DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+            for (int left=0;left<2;left++) {
+                plan=dfControlPreset(space,left!=0);
+                dfHostSetControlFrames(&plan);
+                draw();
+                DFTouchLayout hud=dfHostLayout();
+                assert(g->target==id && !g->hollow.door[0] && hud.target);
+                finger=subjectPoint(&plan,id+1);
+                if (!left && !k) saveFrame(lens ? "corrie-close" : "corrie-approach");
+                // Pass through the middle of the opening, beside the swung leaf.
+                Point gap;
+                assert(dfWorldToHUD((V){d.x,1.6f,d.z},&gap));
+                double x=hud.x+gap.x*hud.scale,y=hud.y+gap.z*hud.scale;
+                assert(x>=0 && x<hud.screenWidth && y>=0 && y<hud.screenHeight);
+                assert(dfWorldHit(g,hud.screenWidth,hud.screenHeight,x,y)!=id+1);
+                assert(!dfHostSceneLift(finger.tap,x,y));
+                assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && !g->hollow.door[0] && dfHostLayout().target);
+            }
+        }
+    }
+    finger=subjectPoint(&plan,id+1);
+    assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+    draw();
+    saveFrame("corrie-shut");
+    int left=g->hollow.door[0];
+    assert(left>=DOOR_SHUT-1 && left<=DOOR_SHUT);
+    for (;left>0;--left) {
+        assert(g->page==PLAY && g->target==id && g->hollow.door[0]==left);
+        assert(!dfHostLayout().target && dfOfferedSite(g)==-1);
+        assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
+        for (int i=0;i<appleDisplay.count;i++) {
+            const TouchRegion *r=appleDisplay.regions+i;
+            assert(r->target!=TOUCH_ACTION || r->button!=A || strcmp(r->name,sites[id].name));
+        }
+        draw();
+    }
+    assert(!g->hollow.door[0] && dfHostLayout().target && dfOfferedSite(g)==id);
+    finger=subjectPoint(&plan,id+1);
+    assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+    draw();
+    assert(g->hollow.door[0]>=DOOR_SHUT-1 && !dfHostLayout().target);
+    puts("PASS red door in 28 views, open gap, cancel, full cooldown, no duplicate and fresh slam");
+}
+
+static void basketChecks(void) {
+    const int id=HOLLOW_FIND+THE_DRAUGHT;
+    assert(g->p.area==DRAUGHTY_CORRIE && g->target==id);
+    const int coins=g->p.gold,nectar=stock(&g->p,NECTAR);
+    unsigned bit=TUCKED_AWAY<<THE_DRAUGHT;
+    assert(!(g->p.thanks&bit));
+    DFControlPlan plan;
+    ScenePoint finger={0};
+    for (int k=0;k<COUNT(handheldLayouts);k++) {
+        const int *p=handheldLayouts[k];
+        dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+        for (int left=0;left<2;left++) {
+            plan=dfControlPreset(space,left!=0);
+            dfHostSetControlFrames(&plan);
+            draw();
+            if (!left && !k) saveFrame("corrie-picnic");
+            finger=subjectPoint(&plan,id+1);
+            assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+            dfHostCancel();
+            draw();
+            assert(g->page==PLAY && !(g->p.thanks&bit) && g->p.gold==coins && stock(&g->p,NECTAR)==nectar);
+        }
+    }
+    for (int read=0;read<2;read++) {
+        finger=subjectPoint(&plan,id+1);
+        assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+        draw();
+        assert(g->page==TALK && g->dialog==id && !dfHostSceneCount());
+        assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
+        assert((g->p.thanks&bit) && g->p.gold==coins+30 && stock(&g->p,NECTAR)==nectar+1);
+        for (int i=0;i<24;++i) draw();
+        activate(A);
+        draw();
+        assert(g->page==PLAY && g->target==id);
+    }
+    puts("PASS frozen basket across 14 layouts, cancel, one bottle and 30 coins, card read again");
+}
+
 // A real hunt save after the parry and before collecting the money.
 // Only the two inventory ceilings and alternate lenses are staged.
 static void riverChestChecks(void) {
@@ -4660,9 +4763,9 @@ static void sceneChecks(const char *visit) {
     bool pedal=!strcmp(visit,"pedal");
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
     bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
-    bool coffer=!strcmp(visit,"coffer");
+    bool coffer=!strcmp(visit,"coffer"), corrie=!strcmp(visit,"corrie"), basket=!strcmp(visit,"basket");
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(theatre || coffer || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    assert(theatre || coffer || corrie || basket || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4674,6 +4777,8 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (corrie) return corrieChecks();
+    if (basket) return basketChecks();
     if (coffer) return riverChestChecks();
     if (theatre) return theatreChecks();
     if (wings) return flightSpace(visit);

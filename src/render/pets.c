@@ -141,7 +141,7 @@ void petsAlong(const Game *g, float face, bool riding) {
         // On your shoulder, and not just near it, whatever you're up to
         V left = shoulderNow;
 #if defined(DF_IOS_PORT)
-        DFSight bird=dfFriendBegin();
+        DFSight bird=dfSightGroup();
 #endif
         macaw(&(Sitter){.at = left, .turn = face + .25f, .t = t, .size = .72f, .mood = n->bird.mood == STRETCH ? DANCE : n->bird.mood == UPSIDE_DOWN || n->bird.mood == BIRD_NAP ? SIT : n->bird.mood, .who = OUT_WITH_YOU, .look = NOWHERE});
 #if defined(DF_IOS_PORT)
@@ -150,7 +150,7 @@ void petsAlong(const Game *g, float face, bool riding) {
     }
     if (p->pets & WALKIES) {
 #if defined(DF_IOS_PORT)
-        DFSight dog=dfFriendBegin();
+        DFSight dog=dfSightGroup();
 #endif
         bool paddling = p->area == STARLESS && !isleGround(n->dog.x, n->dog.z, .1f); // It works, so nobody has told her
         if (!paddling)

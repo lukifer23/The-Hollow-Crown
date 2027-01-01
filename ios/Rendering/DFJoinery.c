@@ -2,7 +2,11 @@
 // The inside edge of the jamb follows the doorhead all the way down to
 // the step. The wood, setting bed and hardware each have their own depth.
 #include "DFJoinery.h"
+#include "thicket.h"
 #include "DFInterior.h"
+#include "DFPoseClock.h"
+#include "DFWorldTap.h"
+#include "DFSight.h"
 #include <assert.h>
 
 // Indices in the village house table, distinct from the six interiors.
@@ -464,4 +468,200 @@ void dfInsideDoor(int house,float depth,Color trim,Color panel) {
     Wall w={0,0,.118f-depth,0,1,1};
     fittedDoor(w,fronts[house],0,0,true);
     saddle(w,trim,panel);
+}
+
+static const Color doorPaint[LAIR_PROPS]={0xb84a42,0x3f7f8a,0xd29a3c};
+
+// The posts that stop the traveler are .85 m either side of center.
+static void corrieFrame(int index) {
+    Point p=hollowProps[THE_DRAUGHT][index];
+    Color paint=doorPaint[index];
+    for (int side=-1;side<=1;side+=2) {
+        float x=p.x+side*.85f;
+        int first=nv;
+        taper(x,0,p.z,.134f,.109f,2.31f,8,Oak);
+        appleMaterial(first,DFPost);
+        first=nv;
+        taper(x,0,p.z,.16f,.15f,.24f,8,Wrought);
+        taper(x,.22f,p.z,.161f,.161f,.036f,8,Copper);
+        taper(x,2.1f,p.z,.147f,.147f,.083f,8,shade(paint,.73f));
+        appleMaterial(first,DFMetalwork);
+    }
+    int first=nv;
+    box3(p.x,2.19f,p.z,1.048f,.182f,.116f,Oak);
+    box3(p.x,2.36f,p.z,1.1f,.068f,.148f,shade(paint,.86f));
+    appleMaterial(first,DFBeam);
+    first=nv;
+    limb((V){p.x-1.08f,2.414f,p.z},(V){p.x+1.065f,2.43f,p.z},.138f,.091f,8,0xdceaff);
+    appleMaterial(first,DFWindSnow);
+    for (int side=-1;side<=1;side+=2) {
+        Wall w={p.x,0,p.z,0,side,1.05f};
+        plank(w,0,2.225f,.632f,.106f,.118f,shade(paint,.79f),DFBeam);
+        for (int k=0;k<=index;k++) {
+            float u=(k-.5f*index)*.187f;
+            disc(w,u,2.278f,.042f,.13f,Honey);
+        }
+    }
+}
+
+#if defined(DF_REPLAY_AUDIT)
+struct DFDoorTrace dfDoorTrace;
+#endif
+
+static float swing(int left,int i,float time) {
+    float open=left>0 ? clamp(1-left/14.f,0,1) : 1;
+    return open*(1.35f+.12f*sinf(time*1.6f+2*i));
+}
+
+void dfCorrieDoor(const Game *g,int index) {
+    Point p=hollowProps[THE_DRAUGHT][index];
+    const Game *prior=dfPriorPlay(g);
+    float a=swing(g->hollow.door[index],index,g->poseTime*DT);
+    if (prior) {
+        // The leaf hits the jamb on the original sound and stun tick.
+        // At high refresh the preceding half frame is still in flight.
+        float from=swing(prior->hollow.door[index],index,prior->poseTime*DT);
+        a+=(from-a)*appleDisplay.poseBack;
+    }
+    float c=cosf(a),s=sinf(a);
+    Color paint=doorPaint[index];
+    Wall w={p.x-.72f+.71f*c,0,p.z+.71f*s,s,-c,.71f};
+    DFSight sight=dfSightGroup();
+    if (!g->opt.firstPerson && dist(eye.x-p.x,eye.z-p.z)<8) {
+        // Check both narrow posts and the swept, full-height face.
+        // At the middle of an open doorway the gap is already clear.
+        for (int side=-1;side<=1;side+=2) {
+            V post={p.x+side*.85f,2.47f,p.z};
+            int level=dfSightLevel(g,post,.16f);
+            if (level<sight.level) sight.level=level;
+        }
+        for (int i=-2;i<=2;++i) {
+            int level=dfSightLevel(g,pt(w,i*.31f,2.17f,0),.175f);
+            if (level<sight.level) sight.level=level;
+        }
+    }
+    // Keep an occluding surface for picking. A hidden or latched door
+    // cannot be an action even if the simulation still reports its site.
+    int site=sight.level>=8 && !g->hollow.door[index] ? HOLLOW_DOOR+index : -1;
+    dfWorldDoor(site,(V){w.x,.04f,w.z},(Point){c,s},1.42f,.12f,2.12f);
+    corrieFrame(index);
+#if defined(DF_REPLAY_AUDIT)
+    int start=nv;
+    if (!index) {
+        dfDoorTrace.pivot=pt(w,-.71f,1.05f,0);
+        dfDoorTrace.angle=a;
+        dfDoorTrace.coverage=sight.level;
+    }
+#endif
+    // The reveal, inset boards, hinges and both knobs share one pivot.
+    for (int side=1;side>=-1;side-=2) {
+        if (side<0) { w.nx=-s; w.nz=c; }
+        V bottom=pt(w,.71f,.04f,-.04f), edge=pt(w,.71f,.04f,.04f);
+        quad(bottom,edge,pt(w,.71f,2.16f,.04f),pt(w,.71f,2.16f,-.04f),EndGrain);
+        if (side>0)
+            quad(pt(w,-.71f,2.16f,-.04f),pt(w,.71f,2.16f,-.04f),
+                 pt(w,.71f,2.16f,.04f),pt(w,-.71f,2.16f,.04f),Oak);
+        panelAt(w,0,.04f,.71f,2.12f,.04f,shade(paint,.52f));
+        int boards=5+index;
+        float span=1.39f/boards;
+        for (int k=0;k<boards;k++) {
+            float u=(k-.5f*(boards-1))*span;
+            panelAt(w,u,.06f,.5f*span-.007f,2.08f,.046f,shade(paint,.91f+.046f*(k*7%5)));
+            panelAt(w,u-.5f*span+.011f,.071f,.005f,2.06f,.047f,shade(paint,1.29f));
+        }
+        for (int k=-1;k<=1;k+=2) {
+            panelAt(w,.622f*k,.062f,.071f,2.075f,.052f,shade(paint,.79f));
+            float y=1.1f+.814f*k;
+            panelAt(w,0,y-.118f,.70f,.195f,.058f,shade(paint,.64f));
+            panelAt(w,0,y-.09f,.7f,.174f,.061f,shade(paint,1.05f));
+            panelAt(w,0,y+.084f,.69f,.016f,.062f,shade(paint,1.34f));
+            Wall fitting=w;
+            fitting.x-=.063f*w.nx; fitting.z-=.063f*w.nz;
+            strap(fitting,-side,y,.445f,Wrought);
+            // Fasten the knuckle to the strap at the pivot.
+            limb(pt(w,-side*.693f,y,.056f),pt(w,-side*.693f,y,.132f),.036f,.036f,5,Wrought);
+        }
+        float u=.49f*side;
+        int first=nv;
+        disc(w,u,1.05f,.113f,.05f,Wrought);
+        limb(pt(w,u,1.05f,.049f),pt(w,u,1.05f,.095f),.069f,.037f,8,Copper);
+        V knob=pt(w,u,1.05f,.136f);
+        limb(pt(w,u,1.05f,.093f),knob,.069f,.061f,9,Honey);
+#if defined(DF_REPLAY_AUDIT)
+        if (!index) {
+            if (side>0) dfDoorTrace.knob=knob;
+            dfDoorTrace.faces=(nv-start)/3;
+        }
+#endif
+        appleMaterial(first,DFMetalwork);
+    }
+    dfSightEnd(sight);
+}
+
+// The Draught has tried sixteen other doors. They have no jambs,
+// hinges to the ground or matching numbers like the three in play.
+void dfDiscardedDoor(float x,float z,int index,Color paint) {
+    float sign=x>0 ? -1 : 1;
+    float h=1.61f+.11f*(index*11%5), a=.434f+.042f*(index*3%4);
+    Wall w={x,0,z,sign,0,a};
+    Color wood=blend(paint,Oak,.29f);
+    int first=nv;
+    box3(x,0,z,.069f,h,a,shade(wood,.64f));
+    int boards=4+index%3;
+    for (int k=0;k<boards;k++) {
+        float u=((k+.5f)*2/boards-1)*a;
+        panelAt(w,u,.02f,a/boards-.007f,h-.03f,.078f,shade(wood,.87f+.043f*((index+k*7)%5)));
+    }
+    for (int k=0;k<2;k++) {
+        float y=k ? h-.3f : .17f;
+        panelAt(w,0,y,a-.03f,.13f,.085f,shade(wood,.71f));
+        panelAt(w,0,y+.13f,a-.03f,.024f,.091f,shade(wood,1.17f));
+    }
+    appleMaterial(first,DFBeam);
+    if (!(index%3)) {
+        plank(w,0,h-.76f,.213f,.355f,.087f,Oak,DFBeam);
+        for (int k=-1;k<=1;k+=2)
+            plank(w,.092f*k,h-.726f,.076f,.29f,.09f,0x496277,DFBlownGlass);
+    }
+    first=nv;
+    float u=(index%4>1 ? 1 : -1)*(a-.127f);
+    float y=.494f*h;
+    panelAt(w,u,y-.09f,.051f,.187f,.086f,Wrought);
+    limb(pt(w,u,y,.083f),pt(w,u,y,.161f),.032f,.055f,6,Honey);
+    appleMaterial(first,DFMetalwork);
+    first=nv;
+    limb(pt(w,-a-.02f,h-.005f,0),pt(w,a+.025f,h+.011f,.014f),.12f,.081f,6,0xcbdaf0);
+    appleMaterial(first,DFWindSnow);
+}
+
+void dfFrozenBasket(void) {
+    V at=dfBasketBase();
+    Wall w={at.x,0,at.z,0,-1,.51f};
+    float x=w.x,z=w.z;
+    int first=nv;
+    box3(x,0,z,.48f,.37f,.334f,0x76452f);
+    for (int row=0;row<7;row++) {
+        Color reed=row%2 ? 0xaf7340 : 0xc98d4b;
+        box3(x,.042f+row*.045f,z,.492f,.033f,.346f,reed);
+    }
+    for (int k=-1;k<=1;k+=2) {
+        box3(x+k*.32f,.019f,z,.038f,.39f,.357f,0x74412c);
+        box3(x+k*.32f,.135f,z-.362f,.042f,.067f,.012f,Honey);
+    }
+    box3(x,.35f,z,.513f,.075f,.365f,Oak);
+    V last=pt(w,-.42f,.36f,0);
+    for (int j=1;j<=12;j++) {
+        float a=PI*j/12;
+        V here=pt(w,-.42f*cosf(a),.36f+.454f*sinf(a),.066f*sinf(a));
+        limb(last,here,.036f,.036f,7,j>=5 && j<=8 ? 0x563833 : 0xbe804b);
+        last=here;
+    }
+    appleMaterial(first,DFCarving);
+    first=nv;
+    limb(pt(w,-.47f,.405f,.282f),pt(w,.469f,.43f,.263f),.092f,.111f,7,0xdde9fc);
+    limb(pt(w,-.47f,.417f,-.18f),pt(w,.481f,.42f,-.179f),.102f,.077f,7,0xb6cde9);
+    appleMaterial(first,DFWindSnow);
+    // A corner of the note under the rim, held by the red seal.
+    panelAt(w,0,.133f,.139f,.23f,.368f,0xffe3ab);
+    disc(w,0,.31f,.058f,.38f,0xa43e32);
 }

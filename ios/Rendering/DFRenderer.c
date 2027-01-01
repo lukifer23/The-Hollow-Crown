@@ -1164,7 +1164,8 @@ static void backdrop(const Game *g, int a, bool fitting) {
         // The authored skies, optical puzzles, rising stars and their
         // journey-specific overlays keep their own presentation.
         if (g->page==MOVES || (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER ||
-            a == SPINE || a == MARCH) && g->page != KEEPSAKES && g->page != ROUND_PAGE))
+            a == SPINE || a == MARCH || a == GULLY || hollowOf(a)>=0) &&
+            g->page != KEEPSAKES && g->page != ROUND_PAGE))
             layeredSky = dfMetalDrawSky();
         if (!layeredSky) {
             sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,

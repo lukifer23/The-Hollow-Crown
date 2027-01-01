@@ -149,12 +149,23 @@ Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
 
+### The Corrie door
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --corrie` for the live
+stun on Dot’s route. The check measures the knob and pivot, latch and
+prompt, cutaway and return, with matching common frames at 30, 60 and
+120 Hz. The independent touch cases below reload earned travelers.
+The Draught returns to its nest on load and may approach at a different
+time. Keep the successful stun check on the uninterrupted route.
+
 ### Direct scene taps
 
 ```sh
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --doors
 tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testCorrieDoor \
+  -only-testing:DuoTouchTests/DuoTouchTests/testFrozenPicnic \
   -only-testing:DuoTouchTests/DuoTouchTests/testRiverChest \
   -only-testing:DuoTouchTests/DuoTouchTests/testSugarDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockDoor \

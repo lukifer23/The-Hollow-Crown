@@ -72,6 +72,18 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## The Corrie
+
+The two posts at each working door still stop the traveler. The camera
+tests the snow banks and excludes the swinging door from the old
+half-meter post survey. `DFJoinery` tests both posts and the swept face
+against the line to the traveler and submits the entire frame, hardware
+and panel as a single cutaway. A hidden panel cannot receive a tap.
+`DFWorldTap` clips the ray in the rotating leaf's own axes. Solid
+surfaces in front and the nearest usable site still limit the action.
+`dfOfferedSite` suppresses the action until the latch resets. The slam,
+sound, distance, resistance and stun still belong to `shutDoor`.
+
 ## Touch in the scene
 
 `DFWorldTap` collects bounds for rendered characters and active sites.

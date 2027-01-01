@@ -42,4 +42,5 @@ typedef struct {
     int land, area, page;      // Where the trail is, and where it ends
 } Nuisance;
 extern const Nuisance nuisances[HOLLOWS];
+bool hollowBank(float x, float z, float r, float height);
 extern const Point hollowProps[HOLLOWS][LAIR_PROPS], harpPegs[PEGS_ROUND];

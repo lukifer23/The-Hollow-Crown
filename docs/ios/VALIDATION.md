@@ -6,6 +6,43 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The Corrie crossing
+
+[Film and stills](gallery/README.md#seven-turns-on-the-ice) from the
+same source as normal signed Release `63096f0a982f0760` and Dot's
+instrumented build `6f43412bc5dc5852`. Full host checks passed, including
+137,016 safe-area layouts, 448 terrain pages and 13,776.91 s of mixer
+processing. Release compiled 666 sources with 1,001 diagnostics in
+shared source (548 comma and 453 enum/float), zero other warnings.
+The iOS warning gate, signature, notices, 33 generated files, shaders
+and catalog passed. Keep the shared diagnostics open.
+
+* The full 181-journey High replay checked 7,286,798 ticks and 16,846
+  markers. At the 160 first views only 82 and 88–91 changed pixels.
+  All five use the outdoor Metal sky at High. The Pool gained a stone
+  rim. The Gully and Corrie have new rock and snow profiles. No change
+  in arrival camera, time, weather, equipment or actor count against
+  `16f0d38b`. Two-route captures at each quality passed 140 markers,
+  with 32 saved images per quality.
+* [Corrie motion](BUILD.md#the-corrie-door) used 1,015 frames, 435 shared
+  ticks identical in state, camera and raw color. The red door hits the
+  jamb at 72,351 with the stun, the prompt stays absent on cooldown and
+  the leaf opens fully at 72,521. Worst measured hinge or handle error
+  was 0.0000012 m. At 120 Hz the intermediate angle follows the half
+  tick. At 60 Hz the largest eye step fell from 1.6663 m to 0.1524 m
+  on the joint stretch. A first fix retaining old survey posts still
+  jumped 1.28 m. The extended test through 72,581 also checks the
+  gradual cutaway and return, with peak steps 0.2835, 0.1524 and 0.0762 m
+  at 30, 60 and 120 Hz.
+* The Mac reloaded an earned traveler in 28 views for the red door and
+  14 for the basket. Checked empty opening, cancellation, repeat tap
+  during the entire latch cycle and fresh slam. The picnic awards
+  one bottle and 30 coins once, including after reading the card again.
+  Release UIKit passed CorrieDoor, FrozenPicnic and RiverChest on the
+  cover simulator. A reload resets the Draught to its nest. Only the
+  uninterrupted replay asserts its stun timing. Check gestures on both
+  actual displays, other two doors and real VoiceOver focus separately.
+
 ## A second book on the clock
 
 The signed measurement Release `6f43412bc5dc5852` adds a [recorded

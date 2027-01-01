@@ -1,4 +1,5 @@
 #include "DFWorldTap.h"
+#include "DFJoinery.h"
 #include "standing.h"
 
 // Keep only body bounds while assembling the visible scene. Project these
@@ -8,6 +9,7 @@ typedef struct {
     V feet;
     float height, radius, halfDepth;
     bool solid;
+    Point axis; // unit width axis for a rotating panel, zero for world-aligned bounds
 } Body;
 static struct {
     bool enabled,air;
@@ -19,7 +21,7 @@ static struct {
 static void object(int area,int site,DFObjectBounds f,float bottom) {
     if (picks.count>=COUNT(picks.bodies)) return;
     V base={f.x,surface(area,f.x,f.z)+bottom,f.z};
-    picks.bodies[picks.count++]=(Body){site+1,base,f.h-bottom,f.w,f.d,true};
+    picks.bodies[picks.count++]=(Body){site+1,base,f.h-bottom,f.w,f.d,true,{0}};
 }
 
 static void furniture(const Game *g) {
@@ -46,6 +48,11 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
+    case HOLLOW_FIND+THE_DRAUGHT: {
+        V base=dfBasketBase();
+        object(a,i,(DFObjectBounds){base.x,base.z,.515f,.378f,.49f},0);
+        return;
+    }
     case WATCH_EXIT:
         // Low treads between the handrails, open sky above.
         object(a,i,(DFObjectBounds){0,-9.34f,1.065f,.734f,.066f},0);
@@ -87,7 +94,13 @@ DFWorldLens *dfWorldCamera(void) {
 
 static void append(int subject,V feet,float height,float radius) {
     if (!picks.enabled || picks.count>=COUNT(picks.bodies)) return;
-    picks.bodies[picks.count++]=(Body){subject,feet,height,radius,0,false};
+    picks.bodies[picks.count++]=(Body){subject,feet,height,radius,0,false,{0}};
+}
+
+void dfWorldDoor(int site,V feet,Point axis,float width,float depth,float height) {
+    if (!picks.enabled || picks.count>=COUNT(picks.bodies)) return;
+    int subject=site==picks.site ? site+1 : 0;
+    picks.bodies[picks.count++]=(Body){subject,feet,height,width*.5f,depth*.5f,true,axis};
 }
 
 void dfWorldBody(V feet,float height,float radius) {
@@ -138,6 +151,14 @@ int dfWorldCenter(int index,float width,float height,float along,float across,Po
     const Body *b=&picks.bodies[index];
     Circle c;
     if (!b->subject) return 0;
+    if (b->axis.x || b->axis.z) {
+        Body sample=*b;
+        sample.feet.x+=across*b->axis.x*b->radius;
+        sample.feet.z+=across*b->axis.z*b->radius;
+        if (!project(&sample,width,height,along,&c)) return 0;
+        *pixel=(Point){c.x,c.y};
+        return b->subject;
+    }
     if (b->solid && b->height<b->halfDepth) {
         // For a floor target, sample along the top rather than down
         // through the floor. Its center can be below the first-person
@@ -198,6 +219,16 @@ static float objectDepth(const Body *b,V ray) {
     float front=picks.lens.near,back=INFINITY;
     if (!slab(eye.y-b->feet.y,ray.y,0,b->height,&front,&back)) return INFINITY;
     if (b->halfDepth>0) {
+        if (b->axis.x || b->axis.z) {
+            // Move the finger ray into the same basis as the swinging
+            // leaf. The space between the jambs stays empty when open.
+            Point u=b->axis;
+            float across=u.x*x+u.z*z, dx=u.x*ray.x+u.z*ray.z;
+            z=u.x*z-u.z*x;
+            ray.z=u.x*ray.z-u.z*ray.x;
+            x=across;
+            ray.x=dx;
+        }
         if (!slab(x,ray.x,-b->radius,b->radius,&front,&back) ||
             !slab(z,ray.z,-b->halfDepth,b->halfDepth,&front,&back)) return INFINITY;
     } else {
@@ -248,7 +279,7 @@ int dfWorldHit(const Game *g,float width,float height,float x,float y) {
         along=inset+t*(1-2*inset);
         pick=b;
     }
-    if (!pick || covered<best) return 0;
+    if (!pick || !pick->subject || covered<best) return 0;
     if (pick->solid) {
         V eye=picks.lens.eye;
         if (pick->subject==NOTICEBOARD+1) {

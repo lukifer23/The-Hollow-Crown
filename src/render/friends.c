@@ -66,7 +66,7 @@ void partyMembers(Game *g) {
         if (k == HARE) {
             contact(g->p.area, b->x, b->z, .31, .379, 170);
 #if defined(__APPLE__)
-            DFSight sight=dfFriendBegin();
+            DFSight sight=dfSightGroup();
 #endif
             trailHare(b, g->p.area, y, t, showing(g, RABBIT_PLACE));
 #if defined(__APPLE__)
@@ -77,7 +77,7 @@ void partyMembers(Game *g) {
             if (!bell)
                 contact(g->p.area, b->x, b->z, .95f * cinderSize(&g->p), .76f * cinderSize(&g->p), 99);
 #if defined(__APPLE__)
-            DFSight sight=dfFriendBegin();
+            DFSight sight=dfSightGroup();
 #endif
             trailDrake(b, g->p.area, y, t, cinderSize(&g->p), bell, showing(g, BELLWING_PLACE));
 #if defined(__APPLE__)

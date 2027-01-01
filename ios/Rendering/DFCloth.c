@@ -33,18 +33,16 @@ void dfClothClear(void) {
 #endif
 }
 
-DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
-    DFSight s = {nv,count,printCount,16,dfFigureCheckpoint(),dfGroomCheckpoint()};
-    if (!dfSightEnabled(g)) return s;
+int dfSightLevel(const Game *g,V top,float halfWidth) {
     float x=top.x-eye.x, z=top.z-eye.z;
-    if (x*x+z*z>49) return s;
+    if (x*x+z*z>49) return 16;
     float dx=g->p.x-eye.x, dz=g->p.z-eye.z;
     float reach=dist(dx,dz);
-    if (reach<.34f) return s;
+    if (reach<.34f) return 16;
     float along=(dx*x+dz*z)/reach;
-    if (along>reach || along<-.65f) return s;
+    if (along>reach || along<-.65f) return 16;
     float side=fabsf(dx*z-dz*x)/reach;
-    if (side>halfWidth+.77f) return s;
+    if (side>halfWidth+.77f) return 16;
     float t=clamp(along/reach,0,1);
     float chest=renderedFloor(g->p.area,g->p.x,g->p.z)+g->y+(g->p.riding ? 1.91f : 1.12f);
     float line=eye.y+(chest-eye.y)*t;
@@ -54,10 +52,17 @@ DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
     // overlaps the shoulders. Allow more room beside the lens.
     float center=clamp((halfWidth+.67f-.46f*t-side)/.38f,0,1);
     float cover=near*high*center;
-    s.level=(int)(16.5f-16*cover*cover*(3-2*cover));
+    return (int)(16.5f-16*cover*cover*(3-2*cover));
+}
+
+DFSight dfSightGroup(void) { return (DFSight){nv,count,printCount,16,dfFigureCheckpoint(),dfGroomCheckpoint()}; }
+
+DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
+    DFSight s=dfSightGroup();
+    if (dfSightEnabled(g)) s.level=dfSightLevel(g,top,halfWidth);
     return s;
 }
-DFSight dfFriendBegin(void) { return (DFSight){nv,count,printCount,16,dfFigureCheckpoint(),dfGroomCheckpoint()}; }
+
 static void petEnd(DFSight s,const Game *g,V center,float radius,float wing,int pet) {
     if (g->page!=PLAY) return;
     V high={center.x,center.y+radius,center.z};

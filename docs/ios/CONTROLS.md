@@ -110,6 +110,12 @@ At the river chest, tap the chest or **Open river chest**. You need room
 for two sun teas and twelve coins. If either will not fit, the lid stays
 closed. Make room and come back. The open case has only a letter left.
 
+In the Draughty Corrie, bring the Draught close to a door with brass studs.
+Tap the swinging wooden panel or **Shut the door**. The scarves drop
+if the Draught is close enough and ready to be stunned. Wait for the
+door to swing open before trying again. The posts stay solid when the
+camera looks through them. Tap the frozen basket to read the card.
+
 At Perrin’s horn, tap the low, middle or high pedal itself. The named
 buttons do the same thing. You can play a neighboring pedal without
 shuffling the traveler between notes. Move closer if a key is out of reach.

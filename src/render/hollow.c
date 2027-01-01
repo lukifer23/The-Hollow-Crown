@@ -1,6 +1,10 @@
 #include <stdlib.h>
 #include "dungeon.h"
 #include "thicket.h"
+#ifdef DF_IOS_PORT
+#include "DFOutcrops.h"
+#include "DFJoinery.h"
+#endif
 
 // The four hollows in Dot's second book, and what's making the fuss in each.
 enum { IRONDARK = 0x3d4250, IRONLIT = 0x7c8798, RUST = 0xb0633f, OAK = 0x9a6a42, OAKDIM = 0x6f4a34, STRAWGOLD = 0xe3bd5c, STRAWDIM = 0xc0913c,
@@ -253,6 +257,12 @@ static void toadstool(float x, float y, float z, float size, float lean, Color c
     limb((V){top.x + lean * .12f, top.y + .16f * size, z}, (V){top.x + lean * .3f, top.y + .42f * size, z}, .5f * size, .1f * size, 10, cap);
 }
 static void rim(int k, float x, float z, float r, float h, int i) {
+#ifdef DF_IOS_PORT
+    if (k==THE_DRAUGHT || k==THE_SPOUT) {
+        dfCrag(x,z,r,h,i,k==THE_DRAUGHT);
+        return;
+    }
+#endif
     if (k == OLD_HARROW) { // Hedge, with an elm behind it here and there
         taper(x, -.1f, z, r, r * .9f, h * .5f, 7, shade(LEAFGREEN, 1 + .2f * speckle(i)));
         taper(x, h * .5f - .1f, z, r * .9f, r * .35f, h * .3f, 7, shade(LEAFLIT, .9f + .2f * speckle(i + 3)));
@@ -353,6 +363,9 @@ void hollowRoom(int area) {
         Color c = hollowEarth(k, verts[i].x, verts[i].z);
         verts[i].r = c >> 16, verts[i].g = c >> 8, verts[i].b = c;
     }
+#ifdef DF_IOS_PORT
+    if (k==THE_DRAUGHT) dfCorrieFloor(first);
+#endif
     for (int i = 0; i < 44; i++) {
         float side = i % 2 ? 1 : -1, z = -18.4f + 37 * (i / 2) / 21.f;
         rim(k, side * (15.3f + .8f * speckle(i)), z, 1.3f + .4f * speckle(i + 2), 2.8f + 1.6f * speckle(i + 5), i);
@@ -366,9 +379,21 @@ void hollowRoom(int area) {
     for (int i = 0; i < 16; i++) { // What's beyond
         float a = i * 2 * PI / 16 + .1f, x = 25 * sinf(a), z = 28 * cosf(a);
         Color c = k == OLD_HARROW ? 0x6f9458 : k == THE_SPOUT ? 0x55806a : k == THE_DRAUGHT ? 0xa9bad6 : 0x2c4c46;
+#ifdef DF_IOS_PORT
+        if (k==THE_DRAUGHT) {
+            dfCrag(x,z,6.6f,6.8f+4.9f*speckle(i+47),155+i,true);
+            continue;
+        }
+#endif
         taper(x, -.4f, z, 6.6f, 2.4f, 5 + 3.4f * speckle(i + 60), 8, shade(c, .92f + .16f * speckle(i)));
     }
     for (int s = -1; s <= 1; s += 2) { // Two banks, and the gap between them
+#ifdef DF_IOS_PORT
+        if (k==THE_DRAUGHT) {
+            dfSnowBank(9.2f*s,HOLLOW_LINE,4.8f,.60f,2.2f,21+s);
+            continue;
+        }
+#endif
         for (int i = 0; i < 5; i++) {
             float x = s * (5.5f + 2.05f * i), h = 1.5f + .5f * speckle(i + 9);
             Color c = k == OLD_HARROW ? LEAFGREEN : k == THE_SPOUT ? STONE : k == THE_DRAUGHT ? SNOWDIM : 0x3a4a46;
@@ -407,13 +432,17 @@ void hollowRoom(int area) {
                 float n = 4 + 5 * ring, a = i * 2 * PI / n, b = (i + .9f) * 2 * PI / n, in = 2.1f * ring - 1.06f, out = 2.1f * ring + .86f;
                 quad((V){in * sinf(a), .02f, 4 + in * cosf(a)}, (V){out * sinf(a), .02f, 4 + out * cosf(a)}, (V){out * sinf(b), .02f, 4 + out * cosf(b)}, (V){in * sinf(b), .02f, 4 + in * cosf(b)}, shade((i + ring) % 5 ? STONELIT : 0x7fa98c, .86f + .2f * speckle(i * 3 + ring * 17)));
             }
-    else if (k == THE_DRAUGHT)
+    else if (k == THE_DRAUGHT) {
+#ifdef DF_IOS_PORT
+        dfSweptIce();
+#else
         for (int i = 0; i < 7; i++) // Ice, polished by going round and round
             for (int s = 0; s < 14; s++) {
                 float a = s * 2 * PI / 14 + i, b = a + .34f, r = 1.6f + 1.05f * i;
                 quad((V){r * sinf(a), .02f, 4 + r * cosf(a)}, (V){(r + .16f) * sinf(a), .02f, 4 + (r + .16f) * cosf(a)}, (V){(r + .16f) * sinf(b), .02f, 4 + (r + .16f) * cosf(b)}, (V){r * sinf(b), .02f, 4 + r * cosf(b)}, i % 2 ? 0xf6fbff : 0x8fb2dc);
             }
-    else
+#endif
+    } else
         for (int line = 0; line < 5; line++) // Five lines, going round, and the tune on them
             for (int s = 0; s < 40; s++) {
                 float a = s * 2 * PI / 40, b = a + 2 * PI / 40, r = 3 + .72f * line;
@@ -463,15 +492,23 @@ void hollowRoom(int area) {
     } else if (k == THE_DRAUGHT) {
         for (int i = 0; i < 16; i++) { // Doors it's tried, stacked up tidily
             float x = (i % 2 ? 1 : -1) * (12.6f - .1f * (i / 2 % 2)), z = -5.2f + 2.6f * (i / 2);
+#ifdef DF_IOS_PORT
+            dfDiscardedDoor(x,z,i,scarves[i%7]);
+#else
             box3(x, 0, z, .07f, 1.9f, .5f, shade(scarves[i % 7], .74f));
             limb((V){x - (x > 0 ? .1f : -.1f), .95f, z + .32f}, (V){x - (x > 0 ? .16f : -.16f), .95f, z + .32f}, .05f, .05f, 5, LAMPGOLD);
+#endif
         }
+#ifdef DF_IOS_PORT
+        dfFrozenBasket();
+#else
         box3(-11.4f, 0, 12.9f, .5f, .4f, .34f, 0xa87048); // A picnic basket, rather cold
         box3(-11.4f, .4f, 12.9f, .53f, .06f, .37f, 0xeaf6ff);
         for (int i = 0; i < 20; i++) {
             float x = (i % 2 ? 1 : -1) * (7.6f + 4 * speckle(i)), z = -7 + 23 * speckle(i + 31);
             taper(x, -.04f, z, .7f + .5f * speckle(i + 7), .2f, .16f, 8, SNOW);
         }
+#endif
     } else {
         for (int i = 0; i < LAIR_PROPS; i++)
             toadstool(hollowProps[k][i].x, 0, hollowProps[k][i].z, 1.9f, i % 2 ? .3f : -.3f, i % 2 ? 0x7a62a6 : 0xd8553f);
@@ -489,6 +526,7 @@ void hollowRoom(int area) {
 }
 
 // ---- Everything in there that moves
+#ifndef DF_IOS_PORT
 static void doorway(const Hollow *h, int i, float t) {
     const Point *d = hollowProps[THE_DRAUGHT] + i;
     static const Color paint[] = {0xb84a42, 0x3f7f8a, 0xd29a3c};
@@ -510,6 +548,7 @@ static void doorway(const Hollow *h, int i, float t) {
         limb(at, (V){at.x + k * n.x, 1.05f, at.z + k * n.z}, .065f, .06f, 6, LAMPGOLD);
     }
 }
+#endif
 static void peg(const Game *g, int i, float t) {
     const Point *d = harpPegs + i;
     bool on = g->hollow.peg == i && !g->enemy[HOLLOW_FOES + TANGLE_HARP].stun && !settledIt(&g->p, TANGLE_HARP);
@@ -530,7 +569,7 @@ static void peg(const Game *g, int i, float t) {
 void hollowScene(const Game *g) {
     const Save *p = &g->p;
     int k = hollowOf(p->area);
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     int first = nv;
     const Site *rest = sites + HOLLOW_LAMP + k;
     lampPool(p->area, rest->x, rest->z, 3.8f, 150);
@@ -582,7 +621,11 @@ void hollowScene(const Game *g) {
     } else if (k == THE_DRAUGHT) {
         for (int i = 0; i < LAIR_PROPS; i++)
             if (inView(hollowProps[k][i].x, hollowProps[k][i].z, 2))
+#ifdef DF_IOS_PORT
+                dfCorrieDoor(g,i);
+#else
                 doorway(&g->hollow, i, t);
+#endif
         first = nv;
         for (int i = 0; i < 26; i++) {
             float v = fmodf(speckle(i) + t * (.06f + .03f * speckle(i + 60)), 1), x = p->x - 10 + 20 * fmodf(speckle(i + 20) + (done ? .01f : .05f) * t, 1), z = p->z - 5 + 17 * speckle(i + 40);
