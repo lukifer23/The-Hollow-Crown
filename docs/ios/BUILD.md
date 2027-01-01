@@ -452,7 +452,18 @@ MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh --field
 MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh --scene
 ```
 
-Each test recreates the full scene and checks game bytes, raw pixels
+For a repeated cold entry run
+`MTL_DEBUG_LAYER=1 tools/ios/check.sh --cold-flights 4`.
+Four rounds launch twelve independent processes. Each uses a fresh
+copy of an earned, temporary traveler. The starting scene rotates
+between Rime, Hop Hill and the Sorting Office. Per-visit screenshots
+and logs go to a new `build/cold-flights.*` directory. On a real
+interruption inspect the encoder states and `recovered-*.png` when
+available. The script counts failed launches even after a successful
+rebuild and exits unsuccessfully if any check failed. Keep these
+runs separate from performance timing.
+
+Each field and scene test recreates the full scene and checks game bytes, raw pixels
 and allocation behavior across three rebuilds. Set
 `DF_PROBE_INTERRUPTION=1` on the test host to attempt recovery after an
 actual command failure. This option leaves the check failed and logs

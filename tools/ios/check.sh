@@ -4,8 +4,10 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
-if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends && "$1" != --flights ) ) ]]; then
-    echo "Usage: $0 [--field | --scene | --friends | --flights]" >&2
+if [[ $# == 2 && $1 == --cold-flights && $2 =~ ^[1-9][0-9]?$ ]]; then
+    export DF_PROBE_INTERRUPTION=1 DF_METAL_DIAGNOSTICS=1
+elif [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends && "$1" != --flights ) ) ]]; then
+    echo "Usage: $0 [--field | --scene | --friends | --flights | --cold-flights rounds]" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh
@@ -13,8 +15,9 @@ fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
-if [[ $# == 0 || ${1:-} == --flights ]]; then
-    for scene in rime hop nightpost; do
+if [[ $# == 0 || ${1:-} == --flights || ${1:-} == --cold-flights ]]; then
+    scenes=(rime hop nightpost)
+    for scene in "${scenes[@]}"; do
         case "$scene" in
             rime) route=kite ;;
             hop) route=wings ;;
@@ -24,9 +27,37 @@ if [[ $# == 0 || ${1:-} == --flights ]]; then
         mkdir "$from"
         build/adventure "$from" "$route" route
         build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
-        build/ios-host/check "$testdir/$scene" build/ios-host/gallery --scene "$scene"
+        if [[ ${1:-} != --cold-flights ]]; then
+            build/ios-host/check "$testdir/$scene" build/ios-host/gallery --scene "$scene"
+        fi
     done
     if [[ ${1:-} == --flights ]]; then exit; fi
+    if [[ ${1:-} == --cold-flights ]]; then
+        # Each cold process gets a fresh copy of the same earned journey.
+        # Leave a log and captures for every attempt, including recoveries.
+        out=$(mktemp -d "$IOS_ROOT/build/cold-flights.XXXXXX")
+        echo "$out"
+        failures=0
+        for ((round=0; round<$2; ++round)); do
+            for ((j=0; j<${#scenes[@]}; ++j)); do
+                scene=${scenes[(round+j)%${#scenes[@]}]}
+                name="$scene-$((round+1))"
+                mkdir "$out/$name"
+                cp -R "$testdir/$scene" "$testdir/$name"
+                if build/ios-host/check "$testdir/$name" "$out/$name" --scene "$scene" >"$out/$name.log" 2>&1 &&
+                   grep -q "^PASS $scene flight, seven safe areas, both grips" "$out/$name.log"; then
+                    echo "PASS $name"
+                else
+                    echo "FAILED $name" >&2
+                    tail -12 "$out/$name.log" >&2
+                    failures=$((failures+1))
+                fi
+            done
+        done
+        echo "$failures failures in $(($2*${#scenes[@]})) cold launches"
+        (( failures == 0 ))
+        exit
+    fi
 fi
 if [[ ${1:-} != --field && ${1:-} != --scene ]]; then
     # Reach the big room, meet all three residents and take two of

@@ -55,6 +55,12 @@ static void examineInterruption(void) {
             if (!dfGLBeginFrame(w,h,NULL) || !dfMotionDraw(&sample,g) ||
                 !dfMetalReadBGRA(pixels,w,h)) continue;
             assert(!memcmp(&frozen,g,sizeof frozen));
+            if (gallery) {
+                char file[80];
+                snprintf(file,sizeof file,"recovered-%d-%d",getpid(),g->tick);
+                if (!writeFrame(gallery,file,pixels,w,h))
+                    fprintf(stderr,"Unable to save the recovered frame at tick %d\n",g->tick);
+            }
             fprintf(stderr,"Recovered interrupted frame after %d attempt(s), tick %d, %d draws. "
                     "Original check failed.\n",i+1,g->tick,dfMetalMetrics().draws);
             break;

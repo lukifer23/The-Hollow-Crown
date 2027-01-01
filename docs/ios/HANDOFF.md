@@ -20,7 +20,9 @@ visibility with real thumbs and measure the open display when available. Keep th
 the host suite. The Mac now uses separate passes by default. A Duo
 rebuild after a layered out-of-memory error will try that path too.
 A later separate-pass failure left all encoders pending. Keep both
-cold tests and preserve the failures. Independent depth textures also
+cold tests and preserve the failures. [Cold flight launches](VALIDATION.md#which-shadow-runs-first)
+now retain the recovered image and name the uploads. The first shadow
+pass can have either label. Independent depth textures also
 [failed twice](VALIDATION.md#independent-depth-targets) and were dropped.
 The [country cache](VALIDATION.md#country-cache-on-a-cut) now shares
 terrain work across both samples of a cut back to the title. The
@@ -59,8 +61,8 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed [White Spine build](VALIDATION.md#white-spine) `e74c28345f4a2152`
-passed the bundle and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
+The signed [recovery build](VALIDATION.md#which-shadow-runs-first) `04dd87482eefc573`
+passed identity and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
 passed 181 journeys and the strict touch audit.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)

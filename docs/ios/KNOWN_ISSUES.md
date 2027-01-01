@@ -45,7 +45,8 @@
   failed on the open simulator before any display changes. On the Mac,
   [command 2044](VALIDATION.md#two-thumbs-in-the-sky) failed after
   reloading the cottage. [Two cold flight visits](VALIDATION.md#cold-entries-at-the-sorting-office-and-hop-hill)
-  also failed in separate processes. A fresh suite passed. The exact
+  also failed in separate processes. [Changing the order](VALIDATION.md#which-shadow-runs-first)
+  moved the pending label. A fresh suite passed. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

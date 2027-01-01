@@ -173,15 +173,18 @@ static DFMetalMetrics metrics;
 // later, after the size, pass count and upload ring have changed.
 struct Submission {
     unsigned sequence, draws, passes, uploadBytes, width, height;
+    unsigned triangles, shadowTriangles, shadowSize, shadowDraws, blits, allocatedKiB;
     bool layered;
 };
-static unsigned sequence;
+static unsigned sequence, blitCount;
 static bool traceGPU, interrupted, disableTileDepth;
 static bool layeredShadows, avoidLayeredShadows;
 static MTLCommandBufferDescriptor *checkedCommands;
 static Submission submitted() {
     return {++sequence,metrics.draws,metrics.passes,metrics.uploadBytes,
             (unsigned)defaultDepth.width,(unsigned)defaultDepth.height,
+            metrics.triangles,metrics.shadowTriangles,metrics.shadowSize,metrics.shadowDraws,
+            blitCount,traceGPU ? (unsigned)(dev.currentAllocatedSize/1024) : 0,
             layeredShadows && metrics.shadowDraws>0};
 }
 int dfMetalInterrupted(void) { return interrupted; }
@@ -217,6 +220,10 @@ static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
          (unsigned long long)(dev.recommendedMaxWorkingSetSize/1024),
          e.localizedDescription.UTF8String ?: "No description");
     if (traceGPU) {
+        fprintf(stderr,"DFMetalGL command %u, %u KiB at submission, %u blits, "
+                "frame %u triangles, %u shadow draws, %u shadow triangles, %u square, %s\n",
+                s.sequence,s.allocatedKiB,s.blits,s.triangles,s.shadowDraws,s.shadowTriangles,
+                s.shadowSize,!s.shadowDraws ? "no shadows" : s.layered ? "layered" : "separate");
         for (id<MTLCommandBufferEncoderInfo> info in e.userInfo[MTLCommandBufferEncoderInfoErrorKey])
             fprintf(stderr,"DFMetalGL command %u, encoder %s, state %s (%ld)\n",
                     s.sequence,info.label.UTF8String ?: "unlabeled",encoderStatus(info.errorState),
@@ -282,6 +289,7 @@ static void commitWait(void) {
 }
 static id<MTLCommandBuffer> command(void) {
     if (!cmd) {
+        blitCount=0;
         // Held across run-loop pools. Encoder state reporting is opt-in.
         cmd = [(checkedCommands ? [queue commandBufferWithDescriptor:checkedCommands]
                                 : [queue commandBuffer]) retain];
@@ -291,6 +299,24 @@ static id<MTLCommandBuffer> command(void) {
         }
     }
     return cmd;
+}
+
+// A missing encoder can otherwise silently leave a partial hill, type
+// sheet or shadow map in a cache that the next frame considers current.
+// Preserve the first error and let the host rebuild at the frozen tick.
+static void missingEncoder(NSString *name) {
+    if (interrupted) return;
+    interrupted=true;
+    fail("Metal returned no encoder for %s",name.UTF8String);
+}
+static id<MTLBlitCommandEncoder> beginUpload(NSString *name) {
+    auto blit=[command() blitCommandEncoder];
+    if (!blit) missingEncoder(name);
+    else {
+        ++blitCount;
+        if (traceGPU) blit.label=name;
+    }
+    return blit;
 }
 
 static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
@@ -347,10 +373,9 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
         fail("Unable to allocate %s", name.UTF8String);
         return false;
     }
-    id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+    auto blit = beginUpload(name);
     if (!blit) {
         [upload release];
-        fail("No blit encoder for %s", name.UTF8String);
         return false;
     }
     if (upload)
@@ -471,7 +496,9 @@ static id<MTLBuffer> reserveBytes(size_t bytes, size_t *offset) {
         size_t capacity = std::max(bytes, size_t(2 * 1024 * 1024));
         id<MTLBuffer> buf = [dev newBufferWithLength:capacity options:MTLResourceStorageModeShared];
         if (!buf) {
-            memoryPressure=true;
+            // The page may hold an atlas or resident geometry update.
+            memoryPressure=interrupted=true;
+            gError=GL_OUT_OF_MEMORY;
             fail("Could not allocate %zu Metal upload bytes", capacity);
             return nil;
         }
@@ -862,6 +889,11 @@ void dfMetalFinishWorld(void) {
         pass.depthAttachment.storeAction = MTLStoreActionStore;
         pass.depthAttachment.clearDepth = 1;
         auto shadow = [command() renderCommandEncoderWithDescriptor:pass];
+        if (!shadow) {
+            missingEncoder(pass.depthAttachment.texture.label);
+            casters.clear();
+            return;
+        }
         shadow.label = pass.depthAttachment.texture.label;
         [shadow setRenderPipelineState:shadowPipe];
         [shadow setDepthStencilState:dsLessW];
@@ -1074,7 +1106,8 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
                     withBytes:data bytesPerRow:alignUp(w,gUnpackAlign)];
         if (fmt == GL_ALPHA && !level && t->tex.mipmapLevelCount > 1) {
             endEncoder();
-            auto blit = [command() blitCommandEncoder];
+            auto blit = beginUpload(@"Type sheet mipmaps");
+            if (!blit) return;
             [blit generateMipmapsForTexture:t->tex];
             [blit endEncoding];
         }
@@ -1089,7 +1122,8 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
         if (!staging) return;
         convertToRGBA((uint8_t *)staging.contents + start, (const uint8_t *)data,
                       w, h, fmt, type, gUnpackAlign);
-        id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+        auto blit = beginUpload(@"Atlas update");
+        if (!blit) return;
         [blit copyFromBuffer:staging sourceOffset:start sourceBytesPerRow:w*4
           sourceBytesPerImage:bytes sourceSize:MTLSizeMake(w,h,1)
                     toTexture:t->tex destinationSlice:0 destinationLevel:level
@@ -1098,8 +1132,12 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
         return;
     }
     uint8_t *tmp = (uint8_t *)malloc((size_t)w * h * 4);
-    if (!tmp)
+    if (!tmp) {
+        memoryPressure=interrupted=true;
+        gError=GL_OUT_OF_MEMORY;
+        fail("Could not convert a %dx%d texture upload", w, h);
         return;
+    }
     convertToRGBA(tmp, (const uint8_t *)data, w, h, fmt, type, gUnpackAlign);
     [t->tex replaceRegion:MTLRegionMake2D(x, y, w, h)
                mipmapLevel:(NSUInteger)level
@@ -1147,14 +1185,14 @@ static bool loadBlockTexture(id<MTLTexture> &texture,const unsigned char *data,N
     NSUInteger bytes = dfASTCBytes(width,height,block,levels);
     id<MTLBuffer> staging = [dev newBufferWithBytes:data length:bytes options:MTLResourceStorageModeShared];
     if (!texture || !staging) {
+        memoryPressure=true;
         [staging release];
         fail("Could not allocate %s",name.UTF8String);
         return false;
     }
-    id<MTLBlitCommandEncoder> blit = [command() blitCommandEncoder];
+    auto blit = beginUpload(name);
     if (!blit) {
         [staging release];
-        fail("No blit encoder for %s",name.UTF8String);
         return false;
     }
     NSUInteger offset = 0;
@@ -1391,7 +1429,8 @@ void glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void
     auto upload = reserveBytes((size_t)size, &start);
     if (!upload) return;
     memcpy((uint8_t *)upload.contents + start, data, (size_t)size);
-    auto copy = [command() blitCommandEncoder];
+    auto copy = beginUpload(@"Resident geometry update");
+    if (!copy) return;
     [copy copyFromBuffer:upload sourceOffset:start toBuffer:gBuf[id].metal
        destinationOffset:(NSUInteger)offset size:(NSUInteger)size];
     [copy endEncoding];
@@ -1822,11 +1861,13 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
     }
     metrics.passes++;
     enc = [[command() renderCommandEncoderWithDescriptor:rp] retain];
+    if (!enc) {
+        missingEncoder(gCurFbo ? @"Scene" : @"Presentation");
+        return;
+    }
     if (traceGPU) enc.label=gCurFbo ? @"Scene" : @"Presentation";
     [enc setViewport:(MTLViewport){(double)gVpX, (double)gVpY, (double)gVpW, (double)gVpH, 0.0, 1.0}];
     [enc setCullMode:MTLCullModeNone];
-    if (!enc)
-        fail("could not create render encoder");
     gFboContent[gCurFbo] = 1;
 }
 void glClear(GLbitfield bits) {
@@ -2557,7 +2598,7 @@ void dfGLShutdown(void) {
     glReady = 0;
 }
 int dfGLPresent(int profileFrame) {
-    if (!glReady || !displayLayer || !cmd) return 0;
+    if (!glReady || !displayLayer || !cmd || interrupted) return 0;
     if (enc && !gCurFbo) [enc setDepthStoreAction:MTLStoreActionDontCare];
     endEncoder();
     if (frameDrawable) {

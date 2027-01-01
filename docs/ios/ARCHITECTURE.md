@@ -910,7 +910,13 @@ failed blit can leave part of a terrain page, room or atlas missing even
 when all surface allocations succeed. `DFMetalGL.mm` latches the error
 until a replacement renderer starts. The diagnostic belongs to the
 submitted command and includes surface dimensions, draw and pass counts
-and uploaded bytes. Compare current allocations at error collection
+and uploaded bytes. A missing encoder, exhausted streaming upload
+page or failed texture conversion also invalidates the renderer before
+presentation. The diagnostic mode names the material, font, atlas and
+resident geometry transfers. It records allocation at submission along
+with the blit count and the frame's scene and shadow geometry, so
+a later failure on an in-flight frame keeps its original workload.
+Compare current allocations at error collection
 with Apple's [recommended working set](https://developer.apple.com/documentation/metal/mtldevice/recommendedmaxworkingsetsize)
 as context only. The recommendation does not measure available memory.
 

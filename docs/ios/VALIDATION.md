@@ -1809,3 +1809,49 @@ command 4 both had character shadows pending. Rime passed all four
 times. Mac Metal validation and encoder status were on throughout.
 The unchanged suite completed in `ios-flightRingsE63`. No claim that
 the [earlier failures](#cold-launches-and-shadow-maps) are resolved.
+
+## Which shadow runs first
+
+January 1 UTC, Mac Metal, after `359a7875`. Repeated the three
+[flight visits](#cold-entries-at-the-sorting-office-and-hop-hill)
+with fresh copies of the earned travelers. In `coldFlight-Probe63`
+two of twelve processes failed. Rime at command 3 and Hop Hill at
+command 4 both rebuilt on the first attempt and drew without changing
+the game bytes. Both original checks remained failed.
+
+In `trials-target64`, rotated three otherwise matching executables
+between visits. All used separate passes, API validation and encoder
+reporting. Measured errors in fresh launches.
+
+| Change | Failures | State reported by Metal |
+|---|---:|---|
+| Existing array and order | 3 / 18 | Character shadows pending |
+| Render the landscape slice first | 2 / 18 | Landscape shadows pending |
+| Use 32-bit float shadow depth | 1 / 18 | All four render encoders pending |
+
+All six failures returned error 8. Each recovered in one rebuild.
+The pending label followed the order in this sample. That does
+not establish the cause. Neither variation eliminated failures.
+Both experiments stayed outside the app.
+
+A separate rotating run (`trials-debug64`) completed 96 launches
+on the existing renderer. Each combination of API validation and
+encoder reporting on and off passed 24/24. All produced the same
+20 unique capture files across the three visits. The failure rate
+varies too much to attribute the earlier errors to either switch.
+
+The new [cold flight check](BUILD.md#metal-recovery-checks) rotated
+the first scene each round. All 12 launches passed with API validation,
+encoder status and the recovery probe (`cold-flights.QhNjE7`). Zero,
+100 and nonnumeric counts exited with usage status 2. The new
+[encoder checks](ARCHITECTURE.md#aborted-uploads-and-recovery)
+and recovered PNG path did not encounter a missing encoder or a
+live interruption during these twelve launches. Inspect the first
+such capture when available. Device incidence is still unknown.
+
+All 80 cold entry PNGs matched their earlier reference bytes. The full
+Mac check (`ios-checkRecover64.log`) passed, including both sets of
+three renderer rebuilds, the save round trip and 13,776.91 seconds
+of mixed audio. The signed device Release `04dd87482eefc573` passed
+the bundle identity and signature checks. This incremental build logged
+no warnings. The physical installation remains unchanged.
