@@ -12,6 +12,9 @@ enum { DFHairUndercoat=11, DFHairHighlight=12, DFHairShade=13 };
 // The four root joints remain unchanged. Blend down each loose lock
 // to a secondary joint in the unused tail of the human palette.
 enum { DFHairRoot=14, DFHairEnd=24, DFHairJoints=4 };
+// On the Knot, these ends share PLUME as their root. Other models
+// (including animals) retain independent use of their entire palette.
+enum { DFLockLeft=28, DFLockRight, DFRibbonLeft, DFRibbonRight };
 
 #ifdef __METAL_VERSION__
 struct DFFigurePoint {

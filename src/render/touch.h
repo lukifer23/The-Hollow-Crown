@@ -74,6 +74,8 @@ typedef struct {
 typedef struct {
     V waist;
     DFStepTrace leg[2];
+    V hem[2], localHem[2], clasp[2];
+    int clothSplits;
     float height, breadth, speed, phase, direction, gradeX, gradeZ, pivot, landing, plant;
     bool airborne, seated;
 } DFWalkTrace;

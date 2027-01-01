@@ -14,6 +14,7 @@
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
+#include "DFStride.h"
 #include "render.h"
 #include "items.h"
 #include "memories.h"
@@ -1287,6 +1288,62 @@ static void village(void) {
     activate(B);
     assert(g->page==PLAY);
 }
+static void travelFolds(Game *road) {
+    // Exercise the actual presentation clock on a copy of the Scout.
+    // Changing lenses or redrawing the same pose must never add energy.
+    DFWalkPose frame,repeat;
+    float offset=appleDisplay.poseBack;
+    appleDisplay.poseBack=0;
+    for (int cut=0;cut<6;cut++) {
+        *road=*g;
+        dfStrideAdvance(NULL);
+        for (int t=0;t<80;t++) {
+            road->poseTime++;
+            road->walk+=.28f;
+            road->moving=true;
+            road->stride=1;
+            road->gait.speed=7.3f;
+            road->face=(t/6)%2 ? PI : 0;
+            road->gait.swish=(Point){(t/5)%2 ? 1 : -1,1};
+            float yaw=dfStrideAdvance(road);
+            assert(dfStrideSample(road,yaw,&frame));
+            assert(dfStrideAdvance(road)==yaw && dfStrideSample(road,yaw,&repeat));
+            assert(!memcmp(&frame.cloth,&repeat.cloth,sizeof frame.cloth));
+            Point angles[]={frame.cloth.cape,frame.cloth.hem,frame.cloth.tuft,frame.cloth.ends};
+            for (int i=0;i<COUNT(angles);i++)
+                assert(hypotf(angles[i].x,angles[i].z)<.8f);
+        }
+        assert(frame.cloth.cape.z>.2f && frame.cloth.ends.z>.05f);
+        if (cut==0) road->p.x+=4;
+        if (cut==1) road->poseTime+=45;
+        if (cut==2) road->slot++;
+        if (cut>=3) {
+            if (cut==3) road->page=TITLE;
+            if (cut==4) road->dodge=1;
+            if (cut==5) road->p.riding=1;
+            dfStrideAdvance(road);
+            assert(!dfStrideSample(road,road->face,&repeat));
+            road->page=PLAY;
+            road->dodge=0;
+            road->p.riding=0;
+        }
+        road->poseTime++;
+        road->gait.swish=(Point){0};
+        road->gait.speed=road->stride=0;
+        road->moving=false;
+        float yaw=dfStrideAdvance(road);
+        appleDisplay.poseBack=.5f;
+        assert(dfStrideSample(road,yaw,&repeat));
+        Point ends[]={repeat.cloth.cape,repeat.cloth.hem,repeat.cloth.tuft,repeat.cloth.ends};
+        for (int i=0;i<COUNT(ends);i++)
+            assert(!ends[i].x && !ends[i].z);
+        appleDisplay.poseBack=0;
+    }
+    dfStrideAdvance(NULL);
+    appleDisplay.poseBack=offset;
+    puts("PASS bounded travel folds, duplicate samples and six cuts back to rest");
+}
+
 static void cadence(void) {
     assert(dfHostFastMotion());
     const int rates[] = {30,60,80,90,120};
@@ -1317,6 +1374,7 @@ static void cadence(void) {
     assert(g->tick == before+7 && !appleDisplay.poseBack);
 
     static Game first, second, reference;
+    travelFolds(&first);
     first = *g;
     first.face = PI-.1f;
     first.walk = 2*PI-.05f;

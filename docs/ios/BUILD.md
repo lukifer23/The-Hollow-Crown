@@ -279,6 +279,21 @@ It also checks the traveler's bone lengths, knee and elbow changes,
 sole drift, support overlap, sprint flight, jump, and sword carry
 against the [bell road measurements](VALIDATION.md#weight-on-the-road).
 
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --threads` for the
+[cloak and hair comparison](VALIDATION.md#the-mantle-and-knot). Use High
+(default) or Ultra. This adds two host cameras, `shoulder` and `profile`,
+2.02 m from the traveler, alongside the rear and gameplay views. The
+recordings omit the play HUD. Keep the same setting on both sides.
+`REVIEW_THREADS=1` extends the walk trace with ends, collar and hem.
+Rerun `python3 tools/ios/cloth_motion.py build/motion/check.XXXXX`
+with the actual completed directory. For one lossless clip use
+
+```sh
+REVIEW_WALK=1 REVIEW_THREADS=1 REVIEW_WALK_VIEW=shoulder REVIEW_SCENE_ONLY=1 \
+  REVIEW_WIDTH=864 REVIEW_HEIGHT=594 REVIEW_QUALITY=2 REVIEW_WARMUP=30 \
+  REVIEW_LOSSLESS=1 tools/ios/motion.sh stride onTheBank 580 64 60
+```
+
 For normal framing leave `REVIEW_WALK_VIEW` unset. With `REVIEW_WALK=1`,
 optional `rear`, `right`, `front` or `left` views track the same road
 at 2.66 m from the player on the host only. They change the sightline

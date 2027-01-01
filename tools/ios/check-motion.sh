@@ -88,6 +88,23 @@ if [[ ${1:-} == --guests ]]; then
     python3 ./tools/ios/guest_motion.py "$suite"
     exit
 fi
+if [[ ${1:-} == --threads ]]; then
+    export REVIEW_WALK=1 REVIEW_THREADS=1 REVIEW_SCENE_ONLY=1 REVIEW_FIRST_PERSON=0
+    if [[ "$REVIEW_QUALITY" != 2 && "$REVIEW_QUALITY" != 3 ]]; then
+        echo "The Knot and mantle traces require High or the top profile." >&2
+        exit 2
+    fi
+    for lens in normal shoulder profile rear; do
+        export REVIEW_DIR="$suite/$lens"
+        unset REVIEW_WALK_VIEW
+        if [[ "$lens" != normal ]]; then export REVIEW_WALK_VIEW="$lens"; fi
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh stride onTheBank 580 64 "$hz"
+        done
+    done
+    python3 ./tools/ios/cloth_motion.py "$suite"
+    exit
+fi
 if [[ ${1:-} == --stride ]]; then
     export REVIEW_WALK=1 REVIEW_FIRST_PERSON=0
     captures=()
@@ -153,7 +170,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests|--threads]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

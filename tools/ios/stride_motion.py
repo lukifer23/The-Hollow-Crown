@@ -127,12 +127,12 @@ def check_paces(pairs):
         raise ValueError("No jump observed")
 
 
-def read(directory, hz, check_joints=False, bank=False):
+def read(directory, hz, check_joints=False, bank=False, window=None):
     with (directory / "frames.csv").open() as f:
         frames = list(csv.DictReader(f))
     with (directory / "walk.csv").open() as f:
         rows = list(csv.DictReader(f))
-    first, length = (3104, 156) if bank else (2276, 832)
+    first, length = window or ((3104, 156) if bank else (2276, 832))
     if (len(rows) != 2 * len(frames) or len(frames) * 60 != length * hz or
             int(frames[0]["tick"]) != first):
         raise ValueError(f"Incomplete bell road in {directory}")

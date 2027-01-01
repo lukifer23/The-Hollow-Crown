@@ -678,9 +678,10 @@ struct FigureFrag {
 };
 
 static inline DFFigureBone figureJoint(DFFigurePoint a,const device DFFigurePose &pose,uint shape) {
-    DFFigureBone joint=pose.bones[a.joint];
+    bool loose=shape==DFHaircut && a.joint>=DFLockLeft;
+    DFFigureBone joint=pose.bones[loose ? uint(DFHairRoot) : uint(a.joint)];
     if (shape==DFHaircut && a.light>15) {
-        const device DFFigureBone &end=pose.bones[DFHairEnd+(a.joint-DFHairRoot)];
+        const device DFFigureBone &end=pose.bones[loose ? uint(a.joint) : DFHairEnd+(a.joint-DFHairRoot)];
         float weight=float(a.light>>4)*(1.f/15.f)*pose.detail;
         joint.origin=mix(float3(joint.origin),float3(end.origin),weight);
         joint.x=mix(float3(joint.x),float3(end.x),weight);

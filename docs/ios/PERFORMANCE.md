@@ -1174,3 +1174,26 @@ Front median was 0.804 vs 1.387 ms, left 1.425 vs 1.554 ms. Keep those
 apart from the repeated measurements. The latter show close medians
 and variable tails. They establish neither a speedup nor the phone's
 frame pacing, CPU cost or resident memory. Recheck on device.
+
+## The mantle and Knot
+
+January 1 UTC. Mac Metal High, 864 × 594, warmup 30, play HUD omitted
+on both versions. The [same 644 pictures](VALIDATION.md#the-mantle-and-knot)
+ran in order old, new, new, old for each camera, with validation
+enabled, frame data discarded after readback, no video encoder.
+Each row pools two runs. GPU times use the host completion trace.
+Memory shows the highest resident size reported by `time -l` and
+the highest reported Metal allocation during the entire replay.
+
+| Camera | Version | Median / P95 GPU ms | Peak triangles | Resident / Metal MiB |
+|---|---|---|---|---|
+| Gameplay | `6c11164e` with probes | 0.458 / 0.529 | 73,841 | 166.17 / 108.83 |
+| Gameplay | Revised | 0.464 / 0.524 | 75,493 | 166.11 / 108.83 |
+| Over shoulder | Earlier | 0.441 / 0.704 | 69,080 | 166.11 / 108.83 |
+| Over shoulder | Revised | 0.450 / 0.497 | 70,732 | 166.09 / 108.83 |
+
+Executable and shader library SHA-256 prefixes were `f92ece54bba641ce`
+and `f8bef71bf7c7b35d`, then `b755036d3064fb01` and `b4ea8973744fb1b1`.
+Both medians increased slightly. The P95 change varies by camera.
+Recheck on both physical displays before drawing conclusions about
+frame pacing, latency, temperature or battery use.

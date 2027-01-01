@@ -45,8 +45,10 @@ offline, without accounts, ads, payments or tracking.
    rowing and the Captain's Round during these changes.
    Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
    and check shoulder clearance near low ceilings and other stalls.
-   Include how the traveler holds a sword, how clothing and hair follow
-   a turn, bow tracking and repeat fire, Rowan and dragon controls.
+   Keep [the mantle and Knot](VALIDATION.md#the-mantle-and-knot) on
+   the bridge, including the sprint release and landing. Check the
+   rest of the hairstyles, different coats, sword carry in a turn,
+   bow tracking and repeat fire, Rowan and dragon controls.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.

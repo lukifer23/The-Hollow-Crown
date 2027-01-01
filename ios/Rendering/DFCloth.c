@@ -179,7 +179,7 @@ DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
                        .31f*fabsf(wind)+.21f*fabsf(p->drape.z),.09f,1);
     // Limit the extra travel wherever fabric is resting on a rigid surface.
     if (p->seated || p->riding || p->atTable) load *= .35f;
-    return (DFDrape){
+    DFDrape cloth={
         .across=cape->x,.up=cape->y,.forward=cape->z,
         .wave=5.80f*p->elapsed,.ripple=9.36f*p->elapsed,
         .swing=pace*sinf(p->phase-.93f),.load=load,
@@ -187,10 +187,35 @@ DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
         .lift=clamp(.50f*p->land+.29f*p->airborne,0,1),
         .splits=quality>=3 ? 2 : 1
     };
+#ifdef DF_IOS_PORT
+    if (p->walk) {
+        const DFTravelCloth *c=&p->walk->cloth;
+        float running=p->walk->effort;
+        cloth.rig=r;
+        cloth.fullness=clamp(.18f+1.23f*c->cape.z+.25f*fabsf(wind),0,1);
+        cloth.twist=clamp(3.4f*(c->hem.x-c->cape.x),-.56f,.56f);
+        cloth.drag=clamp(.75f*p->drape.x+.35f*p->walk->turn,-1,1);
+        cloth.lift=p->walk->flight;
+        cloth.swing=running*sinf(p->phase-.93f);
+        cloth.curl=running*cosf(2*p->phase-.47f);
+        cloth.load=clamp(.13f+.64f*cloth.fullness+.22f*fabsf(cloth.drag),.09f,1);
+    }
+#endif
+    return cloth;
 }
 
 V dfClothPoint(const DFDrape *c,V world,float x,float y) {
-    if (!c->splits || y>=1.30f) return world;
+    if (!c->splits) return world;
+    if (c->fullness && y>1.17f) {
+        // The curved neckline wraps around the shoulders. Carry its
+        // whole depth with the chest, then fade into the moving panel.
+        const Joint *cape=c->rig->pose+CAPE;
+        V local=localVector(cape,addV(world,scaleV(cape->pos,-1)));
+        V collar=transform(c->rig->pose+RIBS,local);
+        float weight=easy(1.17f,1.31f,y);
+        world=addV(scaleV(world,1-weight),scaleV(collar,weight));
+    }
+    if (y>=1.30f) return world;
     float t = clamp((1.30f-y)*1.16f,0,1);
     float edge = clamp(fabsf(x)*3.f,0,1);
     float freeEnd = t*t;
@@ -206,6 +231,17 @@ V dfClothPoint(const DFDrape *c,V world,float x,float y) {
                            .009f*c->load*(1+flutter));
     float depth = t*(.0055f+.0035f*edge)*fold - u*(.019f+.018f*sweep) +
                   freeEnd*(.012f*c->load*flutter+.016f*c->swing*x-.014f*c->lift);
+    if (c->fullness) {
+        // A curve down the back breaks up the straight line from
+        // collar to hem. The split corners have more freedom than
+        // the embroidered panel. Apply the same curve to the trim.
+        float corner=freeEnd*edge;
+        float arc=c->fullness*t*(1-t);
+        depth+=.185f*arc+.038f*corner*(c->twist*3*x+c->load*flutter);
+        depth+=.021f*c->fullness*edge*t*fold;
+        lateral+=.16f*arc*x+.039f*freeEnd*(c->twist+sweep*c->load);
+        lift+=.073f*arc+.026f*corner*(c->load*flutter+c->twist*3*x);
+    }
     V bend = addV(scaleV(c->across,lateral),scaleV(c->up,lift));
     return addV(world,addV(bend,scaleV(c->forward,depth)));
 }

@@ -483,12 +483,14 @@ joint. Connected details and hard ornaments keep their outlines.
 The last byte of a corner holds the dye weight. A highlight follows
 the strand direction and the view as the head turns.
 
-The existing human palette has space for four more joints. The knot,
-long hair and two braids use them to let the tips follow the stride,
-turn, wind and landing at a delay. The four spare bits above each
-corner's light level blend the original and tip joints. Both color and
-shadow vertices use this transform. It reads the sampled pose once,
-without simulation state or another save field.
+Joints 24–27 of the human palette let the Knot, long hair and two
+braids trail their roots. The Knot's side waves and silk ties use
+28–31 for independent bends from the same root. The latter mapping
+applies only to the hair draw. A wolf still uses all 32 of its own
+joints. The four spare bits above each corner's light level blend
+the moving root and end. Color and shadow vertices use the same
+transform. The original CPU path carries the whole Knot with the
+primary bend. See [the mantle and Knot](#the-mantle-and-knot).
 
 The batched path covers the traveler and residents, drake and hare,
 hounds, the den mother, the brass frame, mill imp, glasswing, hart and
@@ -1254,3 +1256,24 @@ A crook or sword stays in the right hand. Two-handed weapons, brake
 levers and guard take precedence. A greeting lets a previous gesture
 settle. An idle habit that started during the wave waits for its next
 turn. This state lives in the renderer. See [the map desk](VALIDATION.md#at-the-map-desk).
+
+## The mantle and Knot
+
+[`DFStride.c`](../../ios/Rendering/DFStride.c) advances four pairs of
+angles with the traveler's planted feet, once per fixed gameplay step.
+Each has a damped velocity and a limit on the angular step. Wind,
+turn, pace and vertical speed move the upper fabric and tied hair.
+The hem and loose ends follow those movements in turn. Sampling a
+fraction of a step interpolates the previous and present poses. A
+cut seeds both from the new state with zero velocity. There is no
+integration during a draw or between shadow passes. No saved field
+or simulation decision depends on these angles.
+
+On High and Ultra, `dfClothPoint` keeps the full curve at the neck
+in chest space. Below it, the cloth bends between the raised crest
+and the independently turning tails. The same surface carries piping
+and embroidery. The [iOS Knot](../../tools/ios/ribbon.py) keeps the
+traveler's parting, fringe and nape. It transports the width axis
+around three asymmetrical curves and binds a separate pair of short
+tails under the band. Each quality level uses the appropriate cut.
+See [the comparison](gallery/README.md#the-mantle-and-knot).

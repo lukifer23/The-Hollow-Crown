@@ -43,8 +43,10 @@ clothing, hair, companions and mounted controls. Keep the
 [pose sanitizer replay](BUILD.md#pose-sanitizers) for scripted actors.
 [Hollis at the desk](gallery/README.md#at-the-map-desk) now shades
 their eyes, waves with an open hand and turns on planted boots.
-Keep [the five views](VALIDATION.md#at-the-map-desk) when revisiting
-the traveler's ponytail, clothing and the residents' working gestures.
+Keep [the five views](VALIDATION.md#at-the-map-desk) through work on
+residents' tools. The traveler's [mantle and Knot](gallery/README.md#the-mantle-and-knot)
+now settle after sprint and landing. Repeat [the cloth motion checks](VALIDATION.md#the-mantle-and-knot)
+when changing other cuts, clothing, hand use, aim and mounts.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open

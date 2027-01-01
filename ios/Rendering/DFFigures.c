@@ -163,13 +163,16 @@ static V edge(int a,int b,int face) {
     return scaleV(delta,strength);
 }
 _Static_assert((int)PLUME==DFHairRoot && BRAID_R==DFHairRoot+DFHairJoints-1 &&
-               (int)HUMAN_JOINTS<=DFHairEnd && DFHairEnd+DFHairJoints<=DFFigureBones,
+               (int)HUMAN_JOINTS<=DFHairEnd && DFHairEnd+DFHairJoints==DFLockLeft &&
+               DFRibbonRight+1==DFFigureBones,
                "hair joint range");
 
-// Coordinates refer to the rest pose in tools/plaits.py. Ribbons and
+// Rest pose in tools/plaits.py and tools/ios/ribbon.py. Ribbons and
 // metalwork on the plaits need exactly the same weights as the hair.
 static unsigned tipWeight(int joint,float height) {
-    float t=joint==PLUME ? (1.81f-height)/.38f :
+    float t=joint>=DFRibbonLeft ? (1.85f-height)/.185f :
+            joint>=DFLockLeft ? (1.85f-height)/.335f :
+            joint==PLUME ? (1.81f-height)/.38f :
             joint==MANE ? (1.64f-height)/.52f : (1.63f-height)/.655f;
     t=clamp(t,0,1);
     return (unsigned)lrintf(15*t*t*(3-2*t));
@@ -221,7 +224,7 @@ static int prepare(const Model *m,bool hairstyle,bool cut,int *drawn) {
         assert(p->joint<MAX_JOINTS);
         DFFigurePoint *out=scratch.points+written++;
         *out=(DFFigurePoint){{p->x,p->y,p->z},p->joint,f->paint,{0},f->light&15,{0},0};
-        if (hairstyle && p->joint>=PLUME && p->joint<=BRAID_R)
+        if (hairstyle && ((p->joint>=PLUME && p->joint<=BRAID_R) || (cut && p->joint>=DFLockLeft)))
             out->light|=tipWeight(p->joint,scratch.positions[point].y)<<4;
         V n=scratch.normals[i];
         if (scratch.hair[i]) {
@@ -256,21 +259,33 @@ DFHairTrace dfReadHair(void) {
     assert(points);
     DFHairTrace trace={.corners=cutCorners,.painted=patches};
     const DFFigurePose *pose=poses+cutRig;
-    float lowest=INFINITY;
+    float lowest=INFINITY, hem[3]={INFINITY,INFINITY,INFINITY};
+    Joint head;
+    memcpy(&head,pose->bones[NECK],sizeof head);
     for (int i=0;i<cutCorners;++i) {
         const DFFigurePoint *a=points+i;
         int joint=a->joint;
-        if (joint<PLUME || joint>BRAID_R) continue;
+        bool loose=joint>=DFLockLeft;
+        if (!loose && (joint<PLUME || joint>BRAID_R)) continue;
         V point={a->position[0]/1024.f,a->position[1]/1024.f,a->position[2]/1024.f};
         unsigned weight=a->light>>4;
         assert(weight==tipWeight(joint,point.y));
         if (!weight) ++trace.pinned;
         if (weight>=8) ++trace.tips;
         Joint root,end;
-        memcpy(&root,pose->bones[joint],sizeof root);
-        memcpy(&end,pose->bones[DFHairEnd+joint-DFHairRoot],sizeof end);
+        memcpy(&root,pose->bones[loose ? PLUME : joint],sizeof root);
+        memcpy(&end,pose->bones[loose ? joint : DFHairEnd+joint-DFHairRoot],sizeof end);
         V delta=scaleV(minus(transform(&end,point),transform(&root,point)),weight*pose->detail/15.f);
         trace.peak=fmaxf(trace.peak,sqrtf(inner(delta,delta)));
+        if (joint==PLUME || joint==DFLockLeft || joint==DFLockRight) {
+            int k=joint==DFLockLeft ? 0 : joint==DFLockRight ? 2 : 1;
+            if (point.y<hem[k]) {
+                hem[k]=point.y;
+                V at=addV(transform(&root,point),delta);
+                trace.ends[k]=at;
+                trace.local[k]=localVector(&head,minus(at,head.pos));
+            }
+        }
         if (point.y<lowest) {
             lowest=point.y;
             trace.excursion=delta;
@@ -349,7 +364,11 @@ void dfFigureContours(float pixels) {
 void dfFigureShape(unsigned kind) { shape=kind; }
 void dfFigureEnd(void) { active=NULL; }
 
-void dfFigureHair(const Rig *r,const Pose *p) {
+void dfFigureHair(Rig *r,const Pose *p,int style) {
+    // Lower profiles and saturated batches draw the same authored
+    // silhouette with the primary, spring-driven joint on the CPU.
+    if (!style)
+        for (int k=DFLockLeft;k<=DFRibbonRight;++k) r->pose[k]=r->pose[PLUME];
     if (active!=r) return;
     shape=DFHaircut;
     DFFigurePose *rig=poses+rigs-1;
@@ -362,6 +381,14 @@ void dfFigureHair(const Rig *r,const Pose *p) {
     float sway=wind+follow-.109f*stride*sinf(p->phase-.89f)+.031f*p->breath;
     float lift=.12f*stride+.065f*stride*sinf(2*p->phase-1.23f)
               +.103f*p->land+.052f*p->drape.z+.039f*sinf(2.96f*p->elapsed-1.08f);
+#ifdef DF_IOS_PORT
+    if (p->walk) {
+        const DFTravelCloth *c=&p->walk->cloth;
+        stride=p->walk->effort;
+        sway=wind+c->ends.x+.031f*p->breath;
+        lift=c->ends.z+.028f*sinf(2.96f*p->elapsed-1.08f);
+    }
+#endif
     Joint tip[DFHairJoints];
     rotateJoint(tip,r->pose+PLUME,(V){.043f,1.795f,-.414f},lift,.6f*sway,-sway);
     rotateJoint(tip+1,r->pose+MANE,(V){0,1.60f,0},.28f*lift,.32f*sway,-.31f*sway);
@@ -372,6 +399,20 @@ void dfFigureHair(const Rig *r,const Pose *p) {
                     sweep,.32f*sway,-.53f*sway+.044f*s*stride);
     }
     memcpy(rig->bones+DFHairEnd,tip,sizeof tip);
+    if (!style) {
+        Joint ends[4];
+        float fan=.036f+.12f*stride+.30f*lift;
+        for (int k=0;k<2;++k) {
+            float s=k ? 1 : -1;
+            float curl=.036f*sinf(4.2f*p->elapsed+s)+.076f*stride*sinf(p->phase-.31f*s);
+            float flutter=.073f*sinf(p->elapsed*5.7f+s)+.108f*stride*sinf(2*p->phase+.8f*s);
+            rotateJoint(ends+k,r->pose+PLUME,(V){.043f+s*.094f,1.808f,-.475f},
+                        .83f*lift+curl,.55f*sway,.65f*curl-.83f*sway+s*fan);
+            rotateJoint(ends+2+k,r->pose+PLUME,(V){.038f+s*.13f,1.85f,-.307f},
+                        .81f*lift+flutter,.7f*sway,flutter-1.2f*sway+s*.73f*fan);
+        }
+        memcpy(rig->bones+DFLockLeft,ends,sizeof ends);
+    }
 }
 
 bool dfFigureModel(const Rig *r,const Model *m) {

@@ -355,6 +355,37 @@ static void cloth(Joint *j, const Pose *p, float step) {
         trail += p->riding
                      ? .501f + p->speed * .55f - .369f * p->lean + .066f * sinf(p->elapsed * 13)
                      : .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9);
+#ifdef DF_IOS_PORT
+    if (p->walk) {
+        const DFTravelCloth *c=&p->walk->cloth;
+        float breeze=p->crosswind;
+        float swell=.041f+.029f*sinf(p->elapsed*2.96f)+.037f*fabsf(breeze);
+        // Pivot about the seam along the top of the mantle. Keep
+        // the ornament and both tails on the same billowing panel.
+        float loft=clamp(swell+c->cape.z,.012f,.77f);
+        float tilt=c->cape.x+.036f*breeze;
+        rotateJoint(j+CAPE,j+RIBS,(V){0,1.32f,-.215f},loft,
+                    .32f*lag-.57f*tilt,.79f*tilt);
+        float lean=c->tuft.x-.072f*breeze+.046f*p->breath+.15f*lag;
+        float arc=clamp(c->tuft.z+swell,.018f,.56f);
+        rotateJoint(j+PLUME,j+NECK,(V){.043f,1.88f,-.298f},arc,.7f*lean,-lean);
+        rotateJoint(j+MANE,j+NECK,(V){0,1.76f,0},.39f*arc,.47f*lean,-.14f*lean);
+        for (int k=0;k<2;k++) {
+            float s=k ? 1.f : -1.f;
+            rotateJoint(j+BRAID_L+k,j+NECK,(V){.237f*s,1.647f,0},
+                        -.55f*lean*s+.17f*arc,-.46f*lean,
+                        .067f*s*p->walk->effort+.16f*drag-.159f*lag);
+            float ripple=.082f*breeze*sinf(5.8f*p->elapsed-.94f*s)
+                        +.069f*p->walk->effort*sinf(2*p->phase-.74f+.61f*s);
+            float turn=c->hem.x-.57f*c->cape.x;
+            rotateJoint(j+HEM_L+k,j+CAPE,(V){0,.748f,-.361f},
+                        .42f*swell+c->hem.z+ripple+1.17f*s*turn,
+                        -.077f*s*p->walk->effort+.192f*lag+.15f*turn,
+                        .066f*s*loft+turn+.033f*breeze);
+        }
+        return;
+    }
+#endif
     rotateJoint(j + CAPE, j + RIBS, (V){0, 1.31f, -.16f}, trail,
                 -.109f * p->turnSpeed + .326f * lag - .089f * drag, .047f * step + .18f * drag);
     float sway =

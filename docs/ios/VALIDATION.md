@@ -986,3 +986,44 @@ angle wrap on two body shapes, interruption of an idle gesture, both
 grips and 13,776.91 seconds of audio processing. The [three pose
 sanitizer runs](#scripted-poses) passed again. Physical evaluation,
 occupational gestures, conversation and lower detail still need work.
+
+## The mantle and Knot
+
+January 1 UTC. The High Mac host tracked both low points on the
+sun mantle and three loose ends on the traveler's Knot. On the
+`6c11164e` renderer with added probes, the left and right hems
+moved up to 289.8 and 305.5 mm from one 60 Hz picture to the next
+relative to the chest. The worst single step came at landing, tick
+3028. The left tip swung 101.2 mm relative to the head at the sprint
+release. The three tips moved almost as a unit. The standard deviation
+of the span between the outside tips was 3 mm. A first change to
+the movement alone left it at 2.6 mm.
+
+The [revised Knot and mantle](gallery/README.md#the-mantle-and-knot)
+use the same road and equipment. Relative hem steps peaked at 51.2
+and 45.1 mm. Across all three locks the largest step was 50.4 mm.
+The outside span ranged from 333.5 to 501.6 mm with a 40.6 mm standard
+deviation. These probes follow the new ends, not the previous vertices.
+Both outer edges at the collar stayed within 0.1 mm of their initial
+positions in chest space. Both tails and the center wave kept settling
+for ten ticks after the run and again after landing.
+
+Twelve clips covered ticks 2530–3173 at 30/60/120 Hz in four cameras.
+All verified the full 3,264 ticks and 13 markers of the hunt and walk.
+The joint traces matched across cameras and at common ticks. All 3,864
+comparisons of state, pose and raw BGRA between rates matched within
+each camera, including the half-rate samples. The four 60 Hz lossless
+exports matched the checked raw frames. Earlier and later takes agreed
+on camera, pose clock, location, population counts, weather, arms,
+legs and guard. See [costs](PERFORMANCE.md#the-mantle-and-knot).
+
+The Metal host suite passed all seven hairstyles front and back, all
+21 outfits at four qualities, duplicate samples and six interruptions
+on an isolated Scout. The interruption checks cover a change of slot,
+a position jump, a time gap, leaving play, dodging and riding. These
+are bounds and reset tests. They do not qualify the animation entering
+the saddle. The mixer passed 13,776.91 seconds of numerical checks.
+A fresh pass of `check-motion.sh` covered all 101 clips in
+`--stride`, `--guests`, `--weapons` and `--threads`. Each finished
+with Metal validation enabled. Physical motion, subjective audio
+and comfort remain open.

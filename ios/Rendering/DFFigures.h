@@ -17,7 +17,7 @@ bool dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
 // Batch a reduced mesh across all quality levels without subdividing it.
 bool dfFigureBeginLinear(const Rig *rig,unsigned kind,int blocks);
 void dfFigureShape(unsigned shape);
-void dfFigureHair(const Rig *rig,const Pose *pose);
+void dfFigureHair(Rig *rig,const Pose *pose,int style);
 void dfFigureEnd(void);
 bool dfFigureModel(const Rig *rig,const Model *model);
 int dfFigureCheckpoint(void);
@@ -31,7 +31,7 @@ int dfFigureSubmit(void);
 #ifdef DF_REPLAY_AUDIT
 typedef struct {
     int corners, pinned, tips, painted;
-    V excursion;
+    V excursion, ends[3], local[3];
     float peak;
 } DFHairTrace;
 DFHairTrace dfReadHair(void);

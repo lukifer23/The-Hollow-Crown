@@ -2761,7 +2761,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, sceneOnly;
+    bool eyes, sceneOnly, threads;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -2826,9 +2826,10 @@ static bool beginMotion(FILE *index) {
             fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
         fputs(",heel0_y0,ball0_y0,toe0_y0,heel1_y0,ball1_y0,toe1_y0\n",motion.walk);
     } else if (getenv("REVIEW_WALK")) {
+        motion.threads=getenv("REVIEW_THREADS")!=NULL;
         const char *angle=getenv("REVIEW_WALK_VIEW");
         if (angle) {
-            const char *views[]={"rear","right","front","left"};
+            const char *views[]={"rear","right","front","left","shoulder","profile"};
             for (int k=0;k<COUNT(views);k++) if (!strcmp(angle,views[k])) appleDisplay.walkView=k+1;
             if (!appleDisplay.walkView || motion.eyes) return false;
         }
@@ -2840,6 +2841,12 @@ static bool beginMotion(FILE *index) {
                              "shoulder","elbow","wrist"};
         for (int j=0;j<COUNT(names);j++)
             fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
+        if (motion.threads) {
+            fputs(",splits",motion.walk);
+            const char *extra[]={"hem","local_hem","clasp","tip","local_tip","middle","local_middle"};
+            for (int j=0;j<COUNT(extra);j++)
+                fprintf(motion.walk,",%s_x,%s_y,%s_z",extra[j],extra[j],extra[j]);
+        }
         fputc('\n',motion.walk);
     }
     if (getenv("REVIEW_WOLVES")) {
@@ -2941,7 +2948,7 @@ static void saveJoint(FILE *stream,V v) {
     fprintf(stream,",%.6f,%.6f,%.6f",v.x,v.y,v.z);
 }
 
-static void captureWalk(const Game *g,int tick) {
+static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
     FILE *stream=motion.walk;
     if (!stream) return;
     if (appleDisplay.guestView) {
@@ -2976,6 +2983,12 @@ static void captureWalk(const Game *g,int tick) {
         V joints[]={w->waist,p->hip,p->knee,p->shin,p->ankle,p->heel,p->ball,p->toe,
                     p->shoulder,p->elbow,p->wrist};
         for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        if (motion.threads) {
+            fprintf(stream,",%d",w->clothSplits);
+            V extra[]={w->hem[k],w->localHem[k],w->clasp[k],hair->ends[2*k],hair->local[2*k],
+                       hair->ends[1],hair->local[1]};
+            for (int j=0;j<COUNT(extra);j++) saveJoint(stream,extra[j]);
+        }
         fputc('\n',stream);
     }
 }
@@ -3123,7 +3136,7 @@ static bool captureMotion(Game *g, int tick) {
         captureShots(&view,g,tick);
         captureWarden(&view,tick);
         captureWolves(&view,tick);
-        captureWalk(&view,tick);
+        captureWalk(&view,tick,&hair);
         if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
             const Enemy *foe=view.enemy+i;
             if (foe->hp<=0 && !foe->fading) continue;

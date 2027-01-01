@@ -6,8 +6,9 @@ typedef struct {
     V across, up, forward;
     float wave, ripple, swing, load, curl, drag, gust, lift;
     int splits;
-    // Optional embroidered overlay on the traveler's pieced quilt.
+    float fullness, twist;
     const Rig *rig;
+    // Optional embroidered overlay on the traveler's pieced quilt.
     const Model *panel;
     unsigned fabric, piping, stitch;
 } DFDrape;

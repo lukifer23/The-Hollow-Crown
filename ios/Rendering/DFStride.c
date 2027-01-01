@@ -8,6 +8,7 @@ typedef struct {
     float x,z,yaw,height,floor;
     int area,slot,tick,air,lead,movingTicks;
     float flight,bank,effort,turn,trail;
+    DFTravelCloth cloth,velocity;
     bool known,support[2],released[2],moving;
 } Walker;
 static Walker now,prior;
@@ -143,6 +144,47 @@ static GroundStep followStep(GroundStep last,GroundStep mark,GroundStep goal,flo
     return goal;
 }
 
+// Follow-through is in local angles. Advance each spring once on the
+// fixed clock. The cap limits a single impulse as well as repeated input.
+static float followAngle(float previous,float speed,float goal,float stiffness,float drag,
+                    float limit,float *next) {
+    *next=clamp(drag*speed+stiffness*(goal-previous),-limit,limit);
+    return previous+*next;
+}
+static Point swing(Point from,Point speed,Point goal,float spring,float drag,float limit,Point *next) {
+    return (Point){followAngle(from.x,speed.x,goal.x,spring,drag,limit,&next->x),
+                   followAngle(from.z,speed.z,goal.z,spring,drag,limit,&next->z)};
+}
+static Point sampleSwing(Point a,Point b,float t) {
+    return (Point){mix(a.x,b.x,t),mix(a.z,b.z,t)};
+}
+static void followTravel(const Game *g,bool linked) {
+    const DFTravelCloth *last=&prior.cloth,*speed=&prior.velocity;
+    DFTravelCloth *pos=&now.cloth,*v=&now.velocity;
+    float drive=clamp(g->gait.speed/6.6f,0,1);
+    float spin=linked ? clamp(remainderf(now.yaw-prior.yaw,2*PI)*5.f,-1,1) : 0;
+    float airflow=now.air ? clamp(.63f-.095f*g->vy,.3f,1) : 0;
+    float foot=now.effort*cosf(g->walk-.184f);
+    float bob=now.effort*sinf(2*g->walk-.63f);
+    float drag=clamp(g->gait.swish.x,-1,1);
+    float wind=clamp(g->gait.swish.z,0,1);
+    // The upper fold takes the wind first. The heavier edge responds
+    // to the moving fold, keeping some of its speed on a sudden stop.
+    Point cape={.107f*drag+.10f*spin+.042f*foot,
+                .20f*drive+.143f*wind+.039f*bob+.25f*airflow};
+    pos->cape=linked ? swing(last->cape,speed->cape,cape,.14f,.57f,.042f,&v->cape) : cape;
+    Point hem={.91f*pos->cape.x+.071f*foot+.05f*drag,
+               .36f*pos->cape.z+.052f*bob-.055f*airflow};
+    pos->hem=linked ? swing(last->hem,speed->hem,hem,.092f,.66f,.044f,&v->hem) : hem;
+    // The hair tie follows the head immediately. Let the tuft bend
+    // behind it, then carry the ends on through the change of direction.
+    Point bend={-.124f*foot+.167f*spin-.145f*drag,
+                .147f*drive+.114f*wind+.048f*bob+.125f*airflow};
+    pos->tuft=linked ? swing(last->tuft,speed->tuft,bend,.155f,.54f,.055f,&v->tuft) : bend;
+    Point tips={.62f*pos->tuft.x-.042f*foot,.56f*pos->tuft.z+.051f*bob};
+    pos->ends=linked ? swing(last->ends,speed->ends,tips,.079f,.672f,.045f,&v->ends) : tips;
+}
+
 float dfStrideAdvance(const Game *g) {
     if (!g || g->page!=PLAY || g->p.riding || g->cart.active || g->line.active ||
         g->sitting || g->dodge || g->gait.gliding) {
@@ -273,6 +315,7 @@ float dfStrideAdvance(const Game *g) {
             break;
         }
     }
+    followTravel(g,linked);
     if (!linked) prior=now;
     return now.yaw;
 }
@@ -296,6 +339,10 @@ bool dfStrideSample(const Game *g,float yaw,DFWalkPose *out) {
     out->turn=mix(now.turn,prior.turn,t);
     out->trail=mix(now.trail,prior.trail,t);
     out->flight=mix(now.flight,prior.flight,t);
+    out->cloth=(DFTravelCloth){sampleSwing(now.cloth.cape,prior.cloth.cape,t),
+        sampleSwing(now.cloth.hem,prior.cloth.hem,t),
+        sampleSwing(now.cloth.tuft,prior.cloth.tuft,t),
+        sampleSwing(now.cloth.ends,prior.cloth.ends,t)};
     out->floor=mix(now.floor,prior.floor,t);
     out->height=mix(now.height,prior.height,t);
     for (int k=0;k<2;k++) {

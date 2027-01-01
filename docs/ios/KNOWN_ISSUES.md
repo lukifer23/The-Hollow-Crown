@@ -24,7 +24,11 @@
   clears the recorded crossing and [both starts in guard](VALIDATION.md#shield-on-the-bridge).
   Check counters from a moving guard, other inclines,
   rapid aim changes and attacks from a pivot. The sword now follows
-  the turn. The cape still looks stiff and the ponytail moves in a clump.
+  the turn. The [mantle and Knot](gallery/README.md#the-mantle-and-knot)
+  now keep moving through the stop. At distance the dark outer locks can
+  still merge. The hair tie has a sharp bend in profile. Check the Waves
+  style's rounded ends, repeated dark centers on the Curls, braids,
+  hoods, hats, quivers and the edges of coats during a roll or a ride.
 * [Hollis](VALIDATION.md#at-the-map-desk) now turns on planted boots.
   The camera looking past their back triggers the ordinary obstruction
   fade when the traveler steps behind them. In the close diagnostic

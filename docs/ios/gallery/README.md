@@ -1035,3 +1035,23 @@ from x = 184. The silent 920 × 594 film preserves all 458 pairs at
 half speed, 30 frames/s. The fingers still switch meshes at the start
 and end of the gesture. The cuffs, boots and decoration on the shoulder
 can still look angular. See [the ordinary HUD tests](../VALIDATION.md#at-the-map-desk).
+
+## The mantle and Knot
+
+[Run to the bridge](mantle-and-knot.mp4). The traveler on the left
+uses `6c11164e`. On the right, look past the brass band at the two
+outside waves when the traveler stops. The old loose ends swing as
+one piece. Watch the shoulder line as the heels touch down at the
+bridge. The crease below the crest and the points of the mantle now
+settle in sequence. The side view still shows a sharp corner in the
+ribbon, and in the ordinary camera the darker strands can run together.
+
+These are matched 864 × 594 Mac Metal High recordings of one earned
+journey, with the play HUD omitted on both sides. Both take the same
+480 × 594 crop throughout each shot. At 30 frames/s the silent film
+plays all 478 pairs at half speed. Left edges and inclusive game ticks
+are x = 187 for the shoulder view (2568–2687), 170 in profile
+(2937–3074), 190 behind (2975–3074), then 192 in the ordinary
+camera (2568–2687). The last two shots revisit the same jump and
+sprint. See [the measured motion](../VALIDATION.md#the-mantle-and-knot)
+and [the two camera costs](../PERFORMANCE.md#the-mantle-and-knot).

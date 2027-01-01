@@ -9,6 +9,10 @@ IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFTravelCamera.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
     ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
+build/DFRibbon.inc: tools/ios/ribbon.py tools/plaits.py tools/ios/organic.py tools/sculpt.py
+	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/ribbon.py
+build/ios-host/src/render/people.o build/ios-host/pose-checks/people.o: build/DFRibbon.inc
+
 build/DFWolves.inc: tools/ios/wolves.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/wolves.py
 build/ios-host/ios/Rendering/DFWolves.o: build/DFWolves.inc

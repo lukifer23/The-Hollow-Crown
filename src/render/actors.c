@@ -904,10 +904,12 @@ void scene(Game *g) {
     // Fixed tracking shots on the bell road. Never turn the game camera
     // or change where the recorded traveler looks, walks or swings.
     if (appleDisplay.walkView && g->page==PLAY && !portrait) {
-        float radius=2.66f;
-        yaw=(1-appleDisplay.walkView)*PI*.5f;
-        pitch=.048f;
-        eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+1.01f+g->y,
+        int view=appleDisplay.walkView;
+        bool close=view>=5;
+        float radius=close ? 2.02f : 2.66f, height=close ? 1.325f : 1.01f;
+        yaw=close ? (view==5 ? -.71f : -PI*.5f) : (1-view)*PI*.5f;
+        pitch=close ? .004f : .048f;
+        eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+height+g->y,
                 p.z-cosf(yaw)*radius};
     }
     if (appleDisplay.guestView && g->page==PLAY && a==FIELD && !portrait) {

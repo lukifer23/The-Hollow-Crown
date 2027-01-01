@@ -51,6 +51,9 @@ enum Material {
     DYES
 };
 #include "people.h"
+#ifdef DF_IOS_PORT
+#include "DFRibbon.inc"
+#endif
 
 const Color threads[THREAD_DYES] = {0xffbb4b, 0xffefe0, 0x4be4d5, 0xf14557,
                                     0x86b7ff, 0xb6db5a, 0xd595ff, 0xfe8351};
@@ -1381,6 +1384,35 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         cloth.stitch = IVORY;
     }
     if (guestFar<2) dfDrawCloth(&r,coatMesh,&cloth);
+#ifdef DF_REPLAY_AUDIT
+    if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY && !outfit) {
+        // Follow the two lowest corners and the sewn ends of the
+        // traveler's actual mantle through the same joint and bend.
+        DFWalkTrace *w=&appleDisplay.walk;
+        w->clothSplits=cloth.splits;
+        int low[2]={INT16_MAX,INT16_MAX},top[2]={0},width[2]={0};
+        for (int i=0;i<coatMesh->count;i++) {
+            const JointPoint *u=coatMesh->points+i;
+            bool tail=u->joint==HEM_L || u->joint==HEM_R;
+            if (!tail && u->joint!=CAPE) continue;
+            int k=u->x>0;
+            int across=u->x>0 ? u->x : -u->x;
+            if (tail ? u->y>=low[k] : (u->y<top[k] || (u->y==top[k] && across<=width[k]))) continue;
+            V at={u->x/1024.f,u->y/1024.f,u->z/1024.f};
+            V point=dfClothPoint(&cloth,transform(r.pose+u->joint,at),at.x,at.y);
+            V local=localVector(r.pose+RIBS,addV(point,scaleV(r.pose[RIBS].pos,-1)));
+            if (tail) {
+                low[k]=u->y;
+                w->hem[k]=point;
+                w->localHem[k]=local;
+            } else {
+                top[k]=u->y;
+                width[k]=across;
+                w->clasp[k]=local;
+            }
+        }
+    }
+#endif
 #else
     if (guestFar < 2)
         drawModel(&r, outfit ? (detailed ? outfit->detail : outfit->road) : &sunMantle);
@@ -1411,11 +1443,16 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                              &longWaveField,   &doublePlaitField, &cloudCurlsField,
                                              &stormCrestField};
     _Static_assert(COUNT(fieldCuts) == HAIRCUTS, "road haircuts");
+    if (guestFar < 2) {
+        const Model *cut = detailed ? cuts[g->p.style] : fieldCuts[g->p.style];
 #if defined(__APPLE__)
-    if (guestFar < 2) dfFigureHair(&r,&p);
+        dfFigureHair(&r,&p,g->p.style);
 #endif
-    if (guestFar < 2)
-        drawModel(&r, detailed ? cuts[g->p.style] : fieldCuts[g->p.style]);
+#ifdef DF_IOS_PORT
+        if (!g->p.style) cut = detailed ? &dfKnot : &dfKnotField;
+#endif
+        drawModel(&r, cut);
+    }
 #if defined(__APPLE__)
     dfFigureEnd();
 #endif
