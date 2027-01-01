@@ -10,7 +10,7 @@
 * The owner saw guards gliding and a stiff River Warden. Review actual
   [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
   on the Duo, how high the shield hides the
-  knees, the Warden's face and oar grip, wolf strides and the traveler's
+  knees, the [Warden's face and oar grip](gallery/README.md#the-warden-and-his-tea), wolf strides and the traveler's
   sword, hair and clothing in motion. [Bow evidence](gallery/README.md#string-flight-and-impact)
   leaves target tracking, continuous fire, elevation and thumb comfort
   open. Check Rowan, dragon summons, steering and landing with touch.
@@ -18,6 +18,7 @@
   the output queue deliberately. The normal physical build excludes
   this debug option. Check the ordinary game with the Ambient audio
   session, system silent setting, chosen route and in-game levels.
+  The [title trace](PERFORMANCE.md#the-warden-build) includes stereo samples.
   No subjective listening result has been recorded.
 * Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
   displays. The nearest part of the floor warning can be below the

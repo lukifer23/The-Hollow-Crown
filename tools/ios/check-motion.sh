@@ -73,6 +73,18 @@ if [[ ${1:-} == --weapons ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --warden ]]; then
+    export REVIEW_WARDEN=1
+    for clip in riverWarden:94:213 softBop:90:695; do
+        IFS=: read -r name before after <<<"$clip"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh keeper "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/keeper-$name"
+        python3 ./tools/ios/warden_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --watch ]]; then
     paths=()
     for q in 0 1 2 3; do
@@ -91,7 +103,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

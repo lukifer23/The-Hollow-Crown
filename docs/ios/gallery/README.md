@@ -909,3 +909,21 @@ Low the slats and the bell are easier to pick out now, but the visor
 is very dark and the shield still hides the knee in a frontal guard.
 The scene uses the same illumination and camera either side. See the
 [profile checks](../VALIDATION.md#the-watch-at-every-distance).
+
+## The Warden and his tea
+
+[See the greeting and lesson at half speed](warden-and-tea.mp4).
+Left uses the earlier Warden. Right uses the new model and oar motion.
+Both show the same earned `keeper` route on the Mac Metal renderer,
+High at 1080 × 742. The 426 silent frames show ticks 20,102–20,307
+and 20,461–20,680. Each half is reduced to 640 × 440 for the film.
+
+[![First meeting with the River Warden, before and after](river-warden.png)](river-warden.png)
+
+Watch his gaze settle on the traveler, his little finger by the teacup
+and the separate reeds following his chin. The score used to sit over
+the top paddle. Now the overhead windup is easy to follow. The handle
+can still pass in front of his face and the camera cuts when the lesson
+begins and ends. The [motion check](../VALIDATION.md#padded-oars) covers
+all seven catches and an opening miss. Check the size and timing by hand
+on both screens.

@@ -22,8 +22,9 @@ offline, without accounts, ads, payments or tracking.
    Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)
    through detail changes and low settings with
    [the four-profile check](VALIDATION.md#the-watch-at-every-distance).
-   Review the shield from the front on the phone. Next review the River
-   Warden, wolves and shared movement by body type.
+   Review the shield from the front on the phone. Keep the
+   [oar lesson](VALIDATION.md#padded-oars) clear above the score and
+   behind both grips. Next review wolves and shared movement by body type.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in

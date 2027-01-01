@@ -11,6 +11,7 @@
 #include "DFFigures.h"
 #include "DFClockwork.h"
 #include "DFUndertow.h"
+#include "DFWarden.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2701,10 +2702,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
-        // The light profiles draw the reduced watch on Metal. All other
+        // The light profiles draw the watch and Warden on Metal. Other
         // figures still use their original path. No subdivided faces here.
-        bool compact=g->p.area==CRYPT && m.figureTriangles==m.figureCarvedLinear &&
-                     !m.figureRounded && m.figureTriangles<=10000;
+        unsigned budget=g->p.area==CRYPT ? 10000 : g->p.area==CHOIR ? 6600 : 0;
+        bool compact=m.figureTriangles==m.figureCarvedLinear &&
+                     !m.figureRounded && m.figureTriangles<=budget;
         if ((!rich && !compact) || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
             m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
             fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
@@ -2754,7 +2756,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // for BGRA frames and measurements. Encoder backpressure cannot change
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
-    FILE *stream, *measure, *actors, *shots;
+    FILE *stream, *measure, *actors, *shots, *warden;
     bool eyes;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
@@ -2799,6 +2801,16 @@ static bool beginMotion(FILE *index) {
     const char *lens=getenv("REVIEW_FIRST_PERSON");
     if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
     motion.eyes=lens && *lens=='1';
+    if (getenv("REVIEW_WARDEN")) {
+        motion.warden=fdopen(7,"w");
+        if (!motion.warden) return false;
+        fprintf(motion.warden,"frame,tick,page,turn,dir,guard,blocked,missed,land,age,lift,talk,"
+                "triangles,eyes,voice,brow_x,brow_y,brow_z,lip_x,lip_y,lip_z,reed_x,reed_y,reed_z,"
+                "cup_x,cup_y,cup_z,rim_x,rim_y,rim_z,shoulder0_x,shoulder0_y,shoulder0_z,"
+                "elbow0_x,elbow0_y,elbow0_z,hand0_x,hand0_y,hand0_z,shoulder1_x,shoulder1_y,shoulder1_z,"
+                "elbow1_x,elbow1_y,elbow1_z,hand1_x,hand1_y,hand1_z,shaft_x,shaft_y,shaft_z,"
+                "tip_x,tip_y,tip_z,loan_x,loan_y,loan_z,spare_x,spare_y,spare_z\n");
+    }
     if (getenv("REVIEW_SHOTS")) {
         motion.shots=fdopen(6,"w");
         if (!motion.shots) return false;
@@ -2868,6 +2880,21 @@ static void captureShots(const Game *view,const Game *g,int tick) {
     }
 }
 
+static void captureWarden(const Game *g,int tick) {
+    if (!motion.warden || g->p.area!=CHOIR) return;
+    const DFWardenTrace *p=&dfWardenTrace;
+    const OarBout *b=&g->oars;
+    fprintf(motion.warden,"%d,%d,%d,%d,%d,%.0f,%d,%d,%d,%.2f,%.7f,%d,%u,%.7f,%.7f",
+            motion.written,tick,g->page,b->turn,oarSide(b->turn),b->guard,b->blocked,b->missed,
+            b->land,p->age,b->swing,g->page==TALK && g->dialog==RIVER_WARDEN,
+            p->triangles,p->openness,p->voice);
+    const V marks[]={p->brow,p->lip,p->reed,p->cup,p->rim,p->shoulder[0],p->elbow[0],p->wrist[0],
+                     p->shoulder[1],p->elbow[1],p->wrist[1],p->shaft,p->tip,p->loan,p->spare};
+    for (int i=0;i<COUNT(marks);++i)
+        fprintf(motion.warden,",%.6f,%.6f,%.6f",marks[i].x,marks[i].y,marks[i].z);
+    fputc('\n',motion.warden);
+}
+
 static bool captureMotion(Game *g, int tick) {
     if ((tick-motion.first)%motion.stride) return true;
     static Game view;
@@ -2876,6 +2903,7 @@ static bool captureMotion(Game *g, int tick) {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
+        dfWardenTrace=(DFWardenTrace){0};
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.grip=(DFGripTrace){0};
         memset(appleDisplay.shots,0,sizeof appleDisplay.shots);
@@ -2957,6 +2985,7 @@ static bool captureMotion(Game *g, int tick) {
                 grip->bow.x,grip->bow.y,grip->bow.z,grip->point.x,grip->point.y,grip->point.z,
                 g->fight.reflected,g->fight.lastTarget,g->fight.impactTime);
         captureShots(&view,g,tick);
+        captureWarden(&view,tick);
         if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
             const Enemy *foe=view.enemy+i;
             if (foe->hp<=0 && !foe->fading) continue;
@@ -2990,6 +3019,8 @@ static bool endMotion(void) {
     rc |= fclose(motion.measure);
     if (motion.actors) rc |= fclose(motion.actors);
     motion.actors=NULL;
+    if (motion.warden) rc |= fclose(motion.warden);
+    motion.warden=NULL;
     if (motion.shots) rc |= fclose(motion.shots);
     motion.shots=NULL;
     free(motion.picture[0]);

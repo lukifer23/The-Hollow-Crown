@@ -337,7 +337,16 @@ static void hudPlay(Game *g) {
                (g->pin || g->arrived || !outside(p.area) || runningCourse(p.riding) ||
                 !completed(&p, p.tracked))) {
         const Task *q = goal(g);
-        touchBox(199,12,428,36,10,INK,211);
+#if defined(DF_IOS_PORT)
+        // Once the visitor can speak, give the Warden the space
+        // between the status and objective panels to look down.
+        bool beside = TOUCH_UI && p.area==CHOIR && q->site==RIVER_WARDEN &&
+                      atPrompt(g,RIVER_WARDEN) && !g->pin;
+        if (beside)
+            touchBox(382,12,245,60,10,INK,211);
+        else
+#endif
+            touchBox(199,12,428,36,10,INK,211);
         int visit = visitingSite(g);
         const char *where = visit >= 0 && q->site == visit ? stationName(g, visit) : NULL;
         char visitLine[80];
@@ -361,7 +370,12 @@ static void hudPlay(Game *g) {
 #if defined(__APPLE__)
         if (TOUCH_UI) {
             int key=touchCue(direction,appleDisplay.objective,sizeof appleDisplay.objective);
-            drawText(210,18,0,CREAM,appleDisplay.objective,303);
+#if defined(DF_IOS_PORT)
+            if (beside)
+                paragraph(appleDisplay.objective,392,17,167,CREAM);
+            else
+#endif
+                drawText(210,18,0,CREAM,appleDisplay.objective,303);
             if (key) {
                 touchCell(199,0,322,60,TOUCH_PRESS,0,key);
                 touchName(appleDisplay.objective);

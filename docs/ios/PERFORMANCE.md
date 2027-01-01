@@ -1,5 +1,34 @@
 # Measuring the iOS renderer
 
+## The Warden build
+
+Physical Duo, ordinary signed Release `68ef021c9ae27957` (executable
+SHA-256 prefix), January 1 UTC. First 103.51 seconds of the title
+scene with audio and local timing enabled. Cover 678 × 466 pt, safe
+594 × 432 pt, drawable 2034 × 1398, internal 2288 × 1573. Of 6,206
+callbacks, 6,197 drawable timestamps came back at 59.97/s. Interval
+p95 and p99 were 16.67 ms. Submission to display p95 was 33.37 ms.
+After 60 warmup frames, p95 drawable wait was 15.62 ms, other CPU
+work 1.62 ms and GPU 6.38 ms. Investigate queue depth on the menu.
+Peak RSS was 181.8 MiB and Metal 168.5 MiB. This sample measures
+neither gameplay nor tap to visible response.
+
+High Mac Metal with validation, 1080 × 742, 60 Hz samples. The same
+246 greeting and 241 lesson frames matched in tick, page, camera and
+player position. GPU times in ms, full scene triangles including the
+player. The rounded trial subdivided the authored surfaces again.
+
+| Scene | Earlier median / p95 | Rounded trial | Selected | Earlier / trial / selected peak faces |
+|---|---:|---:|---:|---:|
+| Greeting | 2.922 / 3.727 | 3.439 / 4.172 | 3.147 / 3.952 | 24,743 / 71,472 / 35,442 |
+| Lesson | 2.604 / 3.347 | 3.281 / 3.977 | 2.818 / 3.633 | 24,740 / 71,469 / 35,439 |
+
+Peak reported Metal rose from 121,344 to 122,368 KiB. At 2034 × 1398
+on the Mac the selected face retained the eye rims and whisker curves.
+P95 fell from 9.279 to 8.930 ms for 146 greeting frames and from 8.947
+to 8.145 ms for 174 lesson frames against the rounded trial. These
+short captures do not establish sustained cost on the phone.
+
 ## Weapon motion samples
 
 The [release comparisons](gallery/README.md#string-flight-and-impact)

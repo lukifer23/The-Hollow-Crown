@@ -486,3 +486,32 @@ changes. Use the default 864 × 594 recording size and 30 warmup ticks.
   and 58,539 for the wisp. Each 30 Hz clip first showed the next tick.
 * The host suite including the 13,776.91-second mixer sweep passed.
   There was no device install or listening test. The Duo was locked.
+
+## Padded oars
+
+* January 1 UTC, following `e9ea67ff`. On the Mac,
+  `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --warden` passed both
+  scenes at 30, 60 and 120 Hz. Each completed all 47,892 ticks, 104
+  markers and 758 screens of `keeper`. All 1,639 common samples agreed
+  on state, camera, raw pixels and Warden poses. The hard camera cuts
+  between activities still appear. See [the film](gallery/README.md#the-warden-and-his-tea).
+* The pilot missed once and caught all seven. The check follows both
+  handles, pad distance, guard side, cup level, speaking and elbow speed.
+  The first swing pulled the elbow 602 mm in one tick. Rotating the
+  paddle out in front reduced that to 169 mm. Raising the guest guard
+  brought the overhead pad to the handle. Driving attention on ticks
+  fixed the jaw jump when the traveler moved to the start of the lesson.
+  The answer and sound still precede the soft landing by nine ticks.
+  Evaluate that interval by ear and try answering early and late by hand.
+* `MTL_DEBUG_LAYER=1 tools/ios/check.sh` passed, including the
+  13,776.91-second mixer sweep. Signed ordinary Release executable
+  `68ef021c9ae27957` installed at 04:17 UTC on the unlocked, idle Duo.
+  Kept a private signed copy, preserved the prior trace and verified
+  all four banks individually before the update. The two preflight
+  copies and post-install directory matched byte for byte. No scripted
+  input or test fixture was sent to the player's installation.
+* On the [cover](PERFORMANCE.md#the-warden-build), 2,281,701 nonzero
+  pairs, 2,242,874 stereo pairs, one audio start, zero errors or long
+  gaps in 103.51 seconds. A live file transfer failed mid-sample.
+  The next read supplied the complete series. Speaker output, sound
+  balance and the lesson on both screens await human review.

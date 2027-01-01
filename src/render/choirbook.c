@@ -238,11 +238,22 @@ static void boutPage(const Game *g) {
                                        "The oar comes down from above. Press Up.",
                                        "The oar comes from your right. Press Right."};
     const OarBout *b = &g->oars;
-    panel(146, 12, 348, 62);
-    label(-320, 19, 0, GOLD, "Padded oars");
     int met = b->turn + (b->land && b->blocked);
-    for (int i = 0; i < OAR_TURNS; i++)
-        icon(207 + i * 33, 43, 24, I_TEA, i < met ? TEAL : 0x4d5870);
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI) {
+        // Leave the middle clear for the overhead stroke.
+        panel(12, 11, 221, 58);
+        label(-122, 16, 0, GOLD, "Padded oars");
+        for (int i = 0; i < OAR_TURNS; i++)
+            icon(24 + i * 29, 40, 24, I_TEA, i < met ? TEAL : 0x4d5870);
+    } else
+#endif
+    {
+        panel(146, 12, 348, 62);
+        label(-320, 19, 0, GOLD, "Padded oars");
+        for (int i = 0; i < OAR_TURNS; i++)
+            icon(207 + i * 33, 43, 24, I_TEA, i < met ? TEAL : 0x4d5870);
+    }
     panel(60, 374, 520, 92);
     if (b->land)
         label(-320, 388, 0, b->blocked ? TEAL : GOLD, "%s",

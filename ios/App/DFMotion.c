@@ -4,6 +4,7 @@
 #include "DFPanels.h"
 #include "DFPoseClock.h"
 #include "DFUndertow.h"
+#include "DFWarden.h"
 #include "standing.h"
 #include <stdlib.h>
 
@@ -134,6 +135,7 @@ float dfRoundOrbit(const Game *g) {
 void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
+    dfWardenAdvance(NULL);
 }
 
 static float settle(float t) {
@@ -344,6 +346,7 @@ void dfMotionAdvance(const Game *g) {
     advanceFlock(g);
     advanceOrbit(g);
     dfCryptAdvance(g);
+    dfWardenAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         // A conversation can interrupt a step while the watch is
         // still visible. Only discard the traveler's attack history.
@@ -484,6 +487,8 @@ bool dfMotionActivity(const Game *g) {
     switch (g->page) {
         case HILL_GLIDE: return g->hill.air>0;
         case POT_FLIGHT: return potFlying(g);
+        case TALK: return g->p.area==CHOIR && g->dialog==RIVER_WARDEN;
+        case OAR_BOUT: return g->p.area==CHOIR;
         case FERRY: return true;
         case SKATING: return g->skater.duration>0;
         case ROOT_RUN: return g->leaf.state==CARVING || g->leaf.state==MAP_OF_MARCH;
@@ -543,6 +548,17 @@ static Game *activity(const Game *a,Game *b,float t) {
                 a->passage.z!=b->passage.z || a->p.x!=b->p.x || a->p.z!=b->p.z) return b;
             picture=*b;
             appleDisplay.ride.age=back;
+            break;
+        case TALK:
+            picture=*b;
+            break;
+        case OAR_BOUT:
+            // Keep the answer and turn discrete. During a stroke only
+            // the arm pose and the padding sample fractional time.
+            picture=*b;
+            if (a->oars.turn==b->oars.turn && a->oars.land<=b->oars.land)
+                MIX(oars.swing);
+            appleDisplay.ride.age=COUNTDOWN(oars.land);
             break;
         case FAIR_GAME:
             if (a->fair.game!=b->fair.game || a->fair.shots!=b->fair.shots ||

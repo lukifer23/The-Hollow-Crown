@@ -1103,3 +1103,21 @@ row in a live profile. The campaign verifier requires a complete trace
 and uninterrupted frame sequence. It applies a route-specific check for
 the Vault, the paired walk or the captain's fight. Only older captures
 without the new encounter fields may omit the conditions file.
+
+## The River Warden
+
+`tools/ios/warden.py` builds two sets of authored surfaces. Both use the
+linear figure path with smooth normals. The close set requires over 157
+projected pixels and room for the rig. `DFWarden.c` samples the speaker's
+gaze and jaw on the game clock even if a frame is skipped. `DFMotion.c`
+interpolates between those samples. The Warden looks back toward the
+traveler gradually when the lesson moves the player. His whiskers, crest,
+jaw and beard follow the head. The cup stays upright in a separate hand
+frame. The paddle travels with the other fist and the elbow bends to
+connect that fist to the shoulder.
+
+`oarBout` still decides the answer, sound and turn. The two rigid paddles
+approach one another for nine ticks after an answer. On a miss the
+borrowed paddle follows the actual choice. The scoreboard sits to the
+left of the overhead stroke. Waiting for dialogue choices uses menu
+cadence after the Warden finishes speaking.

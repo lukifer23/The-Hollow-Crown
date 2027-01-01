@@ -545,3 +545,11 @@ dawn. Use the arrows to preview gifts. Begin another dawn shows the
 new slot and what comes along. The first tap selects the choice. Release
 and hold it again for two seconds to continue. Not yet returns to the
 gift preview. Not now returns to Travels.
+
+## Padded oars in the Drowned Choir
+
+Use the oar rack by the River Warden. Tap **Left**, **Above** or **Right**
+on the side where the Warden raises his paddle. Watch the blue padding
+and the cups at the upper left. A miss repeats that stroke. Seven catches
+complete the lesson. The gentlest difficulty lets you take your time.
+**Put it back** leaves the lesson.

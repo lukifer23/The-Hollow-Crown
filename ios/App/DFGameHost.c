@@ -643,6 +643,9 @@ static bool cityModel(void) {
 }
 
 bool dfHostFastMotion(void) {
+    // Sample the Warden's moving reply at gameplay cadence. Once the
+    // final word has settled, use the usual rate for waiting on a tap.
+    if (ready && g.page==TALK && g.speaking>=152) return false;
     if (ready && cityModel()) return g.leaf.tick<360 || previewFrames>0;
     if (ready && g.page==KEEPSAKES) return previewFrames>0;
     return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||

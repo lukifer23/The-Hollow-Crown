@@ -38,7 +38,7 @@ def plume(m, bone, color, root, middle, tip, width, depth, face=(0,0,1), n=5):
     m.loft(bone, color, [ring(root, .58), ring(middle, 1), [tip]*n], "b")
 
 
-def bright_eye(m, bone, side, center, size, turn, iris, gleam, n=14):
+def bright_eye(m, bone, side, center, size, turn, iris, gleam, n=14, dark="ONYX", shine="GLINT"):
     """A shallow convex cornea. Shade the iris under the top lid and
     keep the reflections on the same side of both eyes. The lid joint
     closes every layer together, including the lashes and catchlights.
@@ -56,15 +56,15 @@ def bright_eye(m, bone, side, center, size, turn, iris, gleam, n=14):
     edge = ring(0, -.015, .93, .19)
     inner = ring(0, -.052, .82, .23)
     pupil = ring(0, .08, .60, .315)
-    m.loft(bone, "ONYX", [socket, edge, inner])
+    m.loft(bone, dark, [socket, edge, inner])
     for i in range(n):
         low = sin(tau*(i-.5)/n)
         color = gleam if low < -.65 else iris
         m.poly(bone, color, inner[i-1], inner[i], pupil[i], pupil[i-1],
                light=12 if low < 0 else 6)
-    m.poly(bone, "ONYX", *pupil, light=7)
-    m.poly(bone, "GLINT", *ring(-.26,.43,.226,.345,9), light=14)
-    m.poly(bone, "GLINT", *ring(.294,-.31,.098,.347,6), light=13)
+    m.poly(bone, dark, *pupil, light=7)
+    m.poly(bone, shine, *ring(-.26,.43,.226,.345,9), light=14)
+    m.poly(bone, shine, *ring(.294,-.31,.098,.347,6), light=13)
 
 
 def curve(m, bone, paint, points, widths, n=5):

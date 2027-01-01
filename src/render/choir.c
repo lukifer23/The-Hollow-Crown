@@ -1,6 +1,9 @@
 #if defined(__APPLE__)
 #include "DFInterior.h"
 #endif
+#if defined(DF_IOS_PORT)
+#include "DFWarden.h"
+#endif
 #include "dungeon.h"
 #define window tallWindow
 #include "masonry.h"
@@ -426,5 +429,8 @@ void choirScene(const Game *g) {
         taper(sway, 7.42f, z, .46f, .1f, .26f, 8, 0xb87b46);
     }
     aglow(first);
+#if defined(DF_IOS_PORT)
+    if (dfDrawWarden(g,renderPose(g)*DT)) return;
+#endif
     riverWarden(g, t);
 }

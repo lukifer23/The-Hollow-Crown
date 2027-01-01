@@ -20,16 +20,19 @@ now covers both cameras, including Number Nine. The owner saw gliding.
 The [watch comparison](gallery/README.md#the-march-in-the-low-crypt)
 now covers planted boots, bent knees, the shield and attack carry on
 [all four profiles](VALIDATION.md#the-watch-at-every-distance).
-Check on both displays. Next review the Warden's
-oar, wolves, traveler movement, clothing and mounted controls. The
+Check on both displays. The [River Warden](gallery/README.md#the-warden-and-his-tea)
+keeps his tea level through the [padded oar lesson](VALIDATION.md#padded-oars).
+Next review wolves, traveler movement, clothing and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 ## Play today
 
-The ordinary signed Release `60cfad8c` restored January 1 UTC at 03:16 on the Duo
-includes the Low Crypt and full Metal recovery with preserved pose history.
-The game was closed for the update. The complete save directory matched
-on readback after the measurement and regular installs. The earlier build with the travel camera
+The Duo has the ordinary signed Warden Release, executable SHA-256 prefix
+`68ef021c9ae27957`, installed January 1 UTC at 04:17. The update from
+`60cfad8c` includes the watch, the revised bow and the oar lesson. All
+four banks and settings matched after the in-place upgrade. The
+[cover title trace](PERFORMANCE.md#the-warden-build) includes audio.
+Check actual speaker output, walking enemies and the oars in play. The earlier build with the travel camera
 and [six animal upgrades](gallery/README.md#friends-at-the-hearth)
 completed the timed 23,434-tick companion journey.
 The [second cover measurement](PERFORMANCE.md#second-dawn-reference-on-the-cover)
