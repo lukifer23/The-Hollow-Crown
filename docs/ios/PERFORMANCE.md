@@ -1,5 +1,75 @@
 # Measuring the iOS renderer
 
+## Footprint on the way to the Choir
+
+On January 1 UTC at 18:18 the same physical cover ran the recorded
+Low Crypt route with the VM recorder in signed measurement Release
+`2eda392b067fac62` (executable SHA-256 prefix). High, 678 × 466 pt,
+594 × 432 safe, drawable 2034 × 1398. The app resigned active at
+**42,118 of 59,386 ticks**. Preserve the interruption as such.
+No frames from this run cover the [late return](#the-return-to-the-choir).
+The status check after launch preceded tick 900. No live transfer
+took place during the rest of play.
+
+| Play ticks, 120 Hz | Intervals | Displayed/s | Over 12.5 ms | P95 submit to display, ms | P95 GPU, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1–18,000 | 28,957 | 119.66 | 80 | 16.878 | 6.332 |
+| 18,001–36,000 | 30,772 | 119.26 | 194 | 16.867 | 6.373 |
+| 36,001–42,118 | 12,067 | 119.23 | 72 | 16.878 | 6.347 |
+
+* 78,064 rows, matched IDs and 78,044 positive display times. Play
+  p99 intervals were 8.334 ms in all three windows. A drawable wait
+  reached 20.395 ms at tick 41,619. In the Choir at ticks 41,751–42,076,
+  648 play frames gave p95 waits of 7.864 ms and GPU times of 6.736 ms.
+* 142 thermal readings over 702.04 s, all nominal. Charging at both ends,
+  90% at each, brightness 55%, Low Power off. Audio on, one start,
+  15,472,128 samples enqueued, 22.399 ms peak refill interval, no overrun
+  of queue duration, no queue errors. No listening assessment.
+
+All 1,302 VM samples at 60-frame intervals were available. Figures in MiB
+are separate counters. In particular, do not add Metal to the footprint.
+
+| Tick | RSS | Physical footprint | Internal | External | Compressed | Reported Metal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1, peak RSS | 170.31 | 182.14 | 101.73 | 68.50 | 0.00 | 126.83 |
+| 62, peak footprint | 163.02 | 249.00 | 81.41 | 81.53 | 0.00 | 156.27 |
+| Last sample | 151.12 | 222.49 | 58.02 | 92.98 | 18.58 | 164.44 |
+
+RSS fell even as footprint rose from the opening frame. Compression
+and external residency changed too. The largest adjacent RSS increase
+was 2.00 MiB at ticks 7,687–7,726. This partial trace cannot identify
+the cause of the earlier 13.9 MiB step. Compare ticks 59,046–59,178
+in a complete run before drawing conclusions about retention.
+
+## The escort with sound
+
+Physical Duo cover, January 1 UTC. The earlier attempt stopped at tick
+9,841 on deactivation. A separate run at 18:10 UTC with the same signed
+instrumented Release `b6fb9c9d8af819d3` finished 24,560 ticks in
+409.38 s. High, 678 × 466 pt, safe 594 × 432, 2034 × 1398 drawable.
+The [prior run](#kevin-and-the-ash-wolves-on-the-cover) had muted output.
+This run used the recorded board journey with an isolated traveler,
+45 coins, 69 XP and 100 health at the end.
+
+| Play window requested at 120 Hz | Intervals | Displayed/s | P99, ms | P95 GPU, ms | P95 drawable wait, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Owlhold | 6,898 | 119.30 | 8.334 | 6.661 | 7.684 |
+| Den | 6,431 | 119.73 | 8.334 | 6.464 | 7.523 |
+| Kevin | 1,094 | 119.77 | 8.334 | 6.435 | 7.741 |
+| Ash wolves | 1,016 | 119.87 | 8.334 | 6.194 | 7.756 |
+
+* Of 47,212 callbacks, 47,196 had presentation timestamps. Eight were
+  zero and eight unreported. Overall 115.37 displayed/s including menus.
+  At 120 Hz in play, P95 submission to display was 16.87 ms. The 60 Hz
+  menus measured 33.52 ms. 4,471 of 47,152 measured submissions crossed
+  the callback deadline. These commands provide no physical touch times.
+* Peak RSS 170.0 MiB, reported Metal 159.3 MiB. All 84 thermal samples
+  nominal. Charging, 85% to 90%, brightness 55%, Low Power off.
+* Audio enabled. One start, 9,021,184 queued samples, zero errors,
+  longest active refill 21.528 ms, longest render 2.944 ms, no interval
+  above queue duration. No listening assessment. This route does not
+  reproduce the [weapon lesson](#a-pause-in-the-queue).
+
 ## Hands on the cover
 
 January 1 UTC, signed measurement executable `05b6f62c7a7424c4`

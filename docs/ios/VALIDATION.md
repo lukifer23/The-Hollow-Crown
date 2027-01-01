@@ -2676,3 +2676,21 @@ cameras. Signed iPhone Release `5b0d770869ca7efc` passed signature,
 33-entry resource, shader, catalog and license checks. The incremental
 build compiled 19 sources and reported 47 shared warnings, none in iOS
 code. This is a packaging result. The recordings above used Mac Metal.
+
+## Escort and interrupted descent
+
+On January 1 UTC, after the game closed, verified the bundle and retained
+signed rollback, backed up all four personal banks and settings privately,
+checked the directory again and ran only isolated recorded travelers.
+The [escort with audio](PERFORMANCE.md#the-escort-with-sound) passed on
+the cover. A separate [Low Crypt recording](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
+ended on deactivation at 42,118 ticks. Kept both traces. The interruption
+did not pass the route check. No attempt to resume the pilot on a
+player slot.
+
+After confirming closure and verifying the directory again, installed
+ordinary Release from `e627b9aa` (executable SHA-256 prefix
+`5b0d770869ca7efc`) in place at 18:35 UTC. All four banks and settings
+matched byte for byte. Neither diagnostic binary measured this ordinary
+build. Its camera changes, queue recovery and actual speaker output
+still need separate phone review.

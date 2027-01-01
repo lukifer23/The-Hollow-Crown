@@ -10,6 +10,30 @@ who remember it, and the freedom to go fishing instead. Keep peaceful
 play, optional danger and ordinary equipment viable. The journey works
 offline, without accounts, ads, payments or tracking.
 
+## The Living Canvas
+
+The Second Dawn II continues the work below.
+
+Keep the twenty milestones and the [individual obligations](OBLIGATIONS.md).
+Review a specific encounter, person, room or activity at playing distance
+and again in close view. A shared renderer earns a shared test. A single
+good portrait cannot stand in for every character using it.
+
+| Continuing strand | Existing milestones | Next evidence |
+| --- | --- | --- |
+| Every Corner of Avarra | 01, 16 | Enumerate the game tables. Rank ten weak views from the evidence, then replace addressed entries with the next weakest. |
+| The Weight of Things | 02, 12 | Measure planted shoes over terrain, tool and hand contact, posture and cloth after rapid stops. |
+| Teeth, Wings and Claws | 04, 16 | Track anatomy, foot contact, recovery and companion obstruction by species, individual and boss. |
+| The Moment of Impact | 03, 08 | Pair the visible grip, hit, release and reaction with sounds and haptics across the actual contact tick. |
+| Beyond the Horizon | 05, 06 | Compare the road, river, cloud line and aerial return across weather and light. |
+| A Thousand Windows | 07, 12 | Check the oldest rooms from both sides of the door and preserve cache headroom. |
+| Light Through the Kingdom | 05, 13 | Compare conventional local shading with any supported ray path under 05c. Retain fallbacks and record allocation failures. |
+| The Sound Between the Notes | 08, 15 | Index cues, compare planted steps and impact sounds, and verify the stalled queue against device events. |
+| A Kingdom in Your Hands | 09, 10, 11 | Classify pilot differences. Check occlusion, thumb reach, accessibility and interruption on both displays. |
+| Beauty and Endurance | 13 | Compare optional 60 Hz visual quality with high refresh and endurance at the same camera. Keep current defaults until measured. |
+| The Unbroken Journey | 14 | Repeat interruption and failure tests with synthetic banks. Verify committed state on reopen. |
+| The Whole Canvas | 15–20 | Follow a new player and a returning one, include peaceful play and qualify release builds independently. |
+
 ## What comes next
 
 1. Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
@@ -25,7 +49,8 @@ offline, without accounts, ads, payments or tracking.
    and check [score continuity](VALIDATION.md#keeping-the-bar-through-a-rebuild)
    and speaker output across actual route changes.
    Repeat the [return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
-   with footprint samples. Retain the [first recording](PERFORMANCE.md#physical-cover-through-the-crypt)
+   with footprint samples beyond the [interrupted descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir).
+   Retain the [first recording](PERFORMANCE.md#physical-cover-through-the-crypt)
    and gather at least 30 minutes in a single session. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
@@ -53,6 +78,7 @@ offline, without accounts, ads, payments or tracking.
    behind both grips. Keep [four paws](VALIDATION.md#four-paws) on the den, escort and both hunts.
    Repeat [the board journey](VALIDATION.md#the-wardens-board) on
    the open display and check real thumb coverage on the cover.
+   Compare to the [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound).
    Keep the [guarded bite and Bolt](VALIDATION.md#guarded-bite-and-clockwork-rush)
    checks on the two cameras. Time the parade in sunlight on both screens
    and check the warning and key at playing distance. Compare the

@@ -16,12 +16,15 @@
   to identify the reason and check real listening on
   the speaker and after changing routes. The [queue fixes](VALIDATION.md#keeping-the-bar-through-a-rebuild)
   address errors on close and a restarted score. The cause of the
-  initial stall remains open.
+  initial stall remains open. The [escort with audio](PERFORMANCE.md#the-escort-with-sound)
+  had no long gaps on a different route.
 
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on
   the physical cover. Compare the same ticks in another recording.
-  Check the active memory footprint and drawable waits separately.
+  The [VM trace](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
+  ended at tick 42,118. Compare footprint, external pages, compressed
+  memory and drawable waits through ticks 59,046–59,178.
 
 * [Brindlewick](gallery/README.md#a-keyhole-like-the-bell) has nine
   distinct entrances. The six household interiors still share a
