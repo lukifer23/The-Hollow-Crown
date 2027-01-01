@@ -14,6 +14,11 @@ typedef struct {
     float face, spin, foot, step, still;
     bool known, near;
     int posed, handed; // When the last ones below were from
+#ifdef DF_IOS_PORT
+    Guest guest;
+    int observed, habit;
+    float home, reach;
+#endif
 #if defined(__APPLE__)
     float bodyBack, handsBack;
 #endif
@@ -143,12 +148,48 @@ void appleResetManners(void) {
 }
 
 #if defined(DF_IOS_PORT)
+void dfKeepGuest(int carry, Guest who, float home, float reach, int habit) {
+    Memory *m = memories + carry - 1;
+    m->guest = who;
+    m->observed = m->seen;
+    m->home = home;
+    m->reach = reach;
+    m->habit = habit;
+}
+
+void dfFinishGuestPoses(const Game *g) {
+    // A stationary guest looks up, pivots and waves as we pass. Finish
+    // short gaps with the actual visitor position at each missing tick.
+    // Expire off-camera work and leave moving actors on their own paths.
+    for (int i = 1; i < COUNT(memories); i++) {
+        const Memory *m = memories + i;
+        if (m->known && m->area == g->p.area && m->seen == g->poseTime - 1 &&
+            m->reach > 0 && g->poseTime - m->observed <= 8)
+            dfGuestPose(g, m->guest, m->at, m->home, m->reach, m->key, m->habit, false);
+    }
+}
+
+bool dfResidentDue(const Game *g, int key, float x, float z) {
+    for (int i = 1; i < COUNT(memories); i++) {
+        const Memory *m = memories + i;
+        if (m->known && m->key == key && m->area == g->p.area && m->seen == g->poseTime &&
+            dist(m->at.x - x, m->at.z - z) < .8f)
+            return false;
+    }
+    return true;
+}
+
+void dfFinishManners(const Game *g) {
+    // After a final fractional preview (e.g. 90 Hz) complete the
+    // people from the start of this tick. Other animals keep their
+    // latest sample until they are visible again.
+    if (history.pending && history.area == g->p.area && history.slot == g->slot &&
+        history.pose == g->poseTime && history.page == g->page)
+        memcpy(memories, history.people, sizeof memories);
+    history.pending = false;
+}
+
 bool dfTravelerDue(const Game *g) {
-    // A 90 Hz display can finish on a partial sample. Commit the
-    // endpoint from the start of the tick, not from that preview.
-    if (history.pending && history.slot == g->slot && history.area == g->p.area &&
-        history.page == g->page && history.pose == g->poseTime)
-        memories[0] = history.people[0];
     return !memories[0].known || memories[0].area != g->p.area || memories[0].seen != g->poseTime;
 }
 #endif

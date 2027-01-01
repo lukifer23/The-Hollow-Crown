@@ -234,6 +234,32 @@ static void nearShoulder(const Game *g) {
         dx*=clearance; dz*=clearance;
         rise=fminf(rise,fmaxf(0,4.26f-eye.y));
     }
+#ifdef DF_IOS_PORT
+    // On a short boom a post can enter the line to the shoulder
+    // before it reaches the lens. Ease the sideways step out across
+    // the entire ray. Keep the height when there's room overhead.
+    if (outdoors && fabsf(shoulder)>.001f) {
+        float clearance=1, base=origin.y-arm*tanf(pitch);
+        int count=(int)ceilf(arm/.14f);
+        float lead=1+.22f/fmaxf(.12f,fabsf(shoulder));
+        for (int i=1;i<=count && clearance>0;++i) {
+            float u=(float)i/count;
+            float x=p->x+(origin.x-p->x)*u, z=p->z+(origin.z-p->z)*u;
+            float h=base+(origin.y-base+rise)*u;
+            float sx=dx*u*lead,sz=dz*u*lead;
+            if (shoulderClear(g,(V){x+sx*clearance,h,z+sz*clearance})) continue;
+            float lo=0,hi=clearance;
+            for (int k=0;k<7;++k) {
+                float t=(lo+hi)*.5f;
+                if (shoulderClear(g,(V){x+sx*t,h,z+sz*t})) lo=t;
+                else hi=t;
+            }
+            clearance=lo;
+        }
+        dx*=clearance;
+        dz*=clearance;
+    }
+#endif
     for (int j=1; j<=6; ++j) {
         float t = j/6.f;
         V test = {origin.x+dx*t,origin.y+rise*t,origin.z+dz*t};

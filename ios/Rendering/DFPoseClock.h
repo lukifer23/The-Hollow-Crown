@@ -7,6 +7,7 @@ const Game *dfPriorPlay(const Game *sample);
 void dfFieldOpponent(const Game *sample,int id,V position,Point grade);
 bool dfHallEye(const Game *sample,V *position,float *length);
 void dfFinishTravelerPose(const Game *g);
+void dfFinishResidentPoses(const Game *g);
 float dfActorFacing(const Game *sample);
 float dfGuardTransfer(const Game *sample,float *nearby);
 Point dfCombatDrift(const Game *sample);

@@ -422,7 +422,12 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         size30,c=read(hz30,1,continuous,lit_room=lit_room,stride=2,crypt=crypt,passage=passage,weapons=weapons)
         if size!=size30 or len(c)!=len(a[::2]) or c[0]["tick"]!=a[0]["tick"]:
             raise ValueError("Different dimensions or simulation ticks at 30 Hz.")
-        aligned=matching_ticks(c,a[::2],checks) and aligned
+        # As at 120 Hz, count all uploads since the last shared
+        # endpoint. Reading only even ticks silently discards terrain
+        # work on the odd ones. The first sample has no prior interval.
+        paired = [dict(row, uploads=row["uploads"] + (a[i-1]["uploads"] if i else 0))
+                  for i, row in enumerate(a) if not i % 2]
+        aligned=matching_ticks(c,paired,checks) and aligned
     return aligned
 
 

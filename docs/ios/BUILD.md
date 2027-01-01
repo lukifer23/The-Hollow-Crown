@@ -224,6 +224,11 @@ Metal replay verify the hunt. Keep the route out of the original 181.
 This tests game input after touch mapping. Device finger placement and
 gesture comfort need separate checks.
 
+Run `MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --stride` for all
+four angles at 30, 60 and 120 Hz. Keep each complete replay and its
+original marker verification. Reuse the twelve output folders in the
+same order with `tools/ios/stride_motion.py` to check existing traces.
+
 For normal framing leave `REVIEW_WALK_VIEW` unset. With `REVIEW_WALK=1`,
 optional `rear`, `right`, `front` or `left` views track the same road
 at 2.66 m from the player on the host only. They change the sightline

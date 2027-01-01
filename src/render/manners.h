@@ -17,6 +17,8 @@ Manners mannersOf(const Game *g, int key, V at, float goal, bool turns, bool nea
 #if defined(__APPLE__)
 #if defined(DF_IOS_PORT)
 bool dfTravelerDue(const Game *g);
+bool dfResidentDue(const Game *g, int key, float x, float z);
+void dfFinishManners(const Game *g);
 #endif
 void appleMannersSample(const Game *g);
 void appleResetManners(void);

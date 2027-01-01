@@ -138,19 +138,40 @@ void innHouse(void) {
 // the hair, the coat and the pose.
 int guestHabit = -1;
 void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
-    static Game other;
     noteFace(g, seed, at, who.outfit & STILL_SMALL);
     if (!inView(at.x, at.z, 1.6f) || behindHouse(g->p.area, at, 1, 2.5f))
+        return;
+    // All you'd see is the inside of their hair, or the whole of their back when you're walking past
+    if (dist(eye.x - at.x, eye.z - at.z) < (g->page == PLAY ? .85f : .5f) && eye.y < at.y + 2)
         return;
 #if defined(__APPLE__)
     DFSight sight=dfSightBegin(g,(V){at.x,at.y+(who.outfit & STILL_SMALL ? 1.54f : 2.08f),at.z},.47f);
 #endif
-    bool close = dist(g->p.x - at.x, g->p.z - at.z) < reach;
+#ifdef DF_IOS_PORT
+    dfGuestPose(g, who, at, home, reach, seed, guestHabit, true);
+    dfSightEnd(sight);
+}
+
+void dfGuestPose(const Game *g, Guest who, V at, float home, float reach, int seed, int habit, bool draw) {
+#else
+    int habit = guestHabit;
+#endif
+    static Game other;
+    float distance = dist(g->p.x - at.x, g->p.z - at.z);
+    bool close = distance < reach;
     float to = atan2f(g->p.x - at.x, g->p.z - at.z);
-    // All you'd see is the inside of their hair, or the whole of their back when you're walking past
-    if (dist(eye.x - at.x, eye.z - at.z) < (g->page == PLAY ? .85f : .5f) && eye.y < at.y + 2)
-        return;
+#ifdef DF_IOS_PORT
+    // Let an idle guest glance around without swiveling both planted
+    // boots. A real approach still turns the body to meet the visitor.
+    Manners m = mannersOf(g, seed, at, close ? to : home, reach > 0, close);
+    if (draw && g->page == PLAY)
+        dfKeepGuest(m.carry, who, home, reach, habit);
+    float glance = clamp((distance - reach) * .72f, 0, 1);
+    if (!(who.outfit & DOZING_OFF))
+        m.look += .18f * glance * sinf(renderPose(g) * DT * .31f + seed);
+#else
     Manners m = mannersOf(g, seed, at, close ? to : home + .18f * sinf(g->poseTime * DT * .31f + seed), reach > 0, close);
+#endif
     float face = m.face;
     m.asleep = who.outfit & DOZING_OFF;
     m.talking &= !m.asleep;
@@ -185,7 +206,6 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
     if (who.outfit & DOZING_OFF) // In the middle of a very long blink
         other.poseTime = other.tick = 130;
     other.opt = g->opt;
-    contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestFar = (away > 10) + (away > 21); // The same as everybody else in town
@@ -199,16 +219,27 @@ void figure(const Game *g, Guest who, V at, float home, float reach, int seed) {
         if (g->dialog == MALKA)
             other.p.furnace = g->p.furnace;
     }
-    if (guestHabit >= 0 && !m.talking) // Somebody with a job to do
-        m.habit = guestHabit, m.weight = 1;
+    if (habit >= 0 && !m.talking) // Somebody with a job to do
+        m.habit = habit, m.weight = 1;
     guestManners = &m;
     guestTalking = m.talking;
+#ifdef DF_IOS_PORT
+    if (!draw) {
+        dfGuestBones(&other, at, face);
+        guestManners = NULL;
+        guestTalking = false;
+        guestFar = 0;
+        guestHeight = 1;
+        return;
+    }
+#endif
+    contact(g->p.area, at.x, at.z, .5f, .42f, 150);
     traveler(&other, at, face);
     guestManners = NULL;
     guestTalking = false;
     if (away < 24 && showery(g) && !other.sitting)
         neighborUmbrella(g, seed, at, face, guestHeight);
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !defined(DF_IOS_PORT)
     dfSightEnd(sight);
 #endif
     guestFar = 0;

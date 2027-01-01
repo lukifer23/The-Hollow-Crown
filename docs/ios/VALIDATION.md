@@ -717,3 +717,60 @@ joints, body weight, boot contact and the pose change at takeoff.
 The latest passes, failures and short clips must stay separate from
 these original captures. Use the same camera, pilot, action, sun and
 population on both sides of a comparison.
+
+## Passing the market stall
+
+January 1 UTC. The [bell road](BUILD.md#from-bell-to-bridge) caught
+three separate presentation defects. A distant walker used the same
+hand history as the player. Simply looking toward the walker could
+change the player's wrists. At 30 Hz, Quaver's turn progressed using
+the latest target twice, and Len and other villagers could skip
+joint updates. Finally the entire raised shoulder dropped at tick
+2531 as one market post crossed the ray to the player.
+
+The staged host build after `dec2490a` held the previous leg animation
+fixed. Twelve independent Metal replays verified all 3,110 ticks
+and 11 markers each. High at 864 × 594 with Metal validation, ticks
+2276–3107, normal view plus right, front and rear. Across four views,
+3,328 common ticks at 60/120 and 1,664 at 30/60 agreed in state,
+camera and raw BGRA within each view. Both arms, legs and boot samples
+matched across all four placements, including the intermediate
+120 Hz samples. No adjacent frame repeated. For 30 Hz the upload
+comparison now accounts for the intervening 60 Hz tick as well.
+The three terrain uploads on ticks 2505, 2640 and 2641 fall in the
+30 Hz intervals ending on 2506, 2640 and 2642. Retain the one-upload
+limit and exact totals over each shared interval.
+
+| Normal camera | Largest step before → after | Largest pitch step before → after |
+|---|---|---|
+| 30 Hz | 0.790 → 0.392 m | 8.83° → 3.09° |
+| 60 Hz | 0.721 → 0.197 m | 8.95° → 1.57° |
+| 120 Hz | 0.733 → 0.100 m | 9.67° → 0.79° |
+
+[Matched film](gallery/README.md#past-the-market). The comparison
+holds the people changes constant on both sides. The pitch check
+limits an automatic move on this road to 120 degrees per second.
+An initial radial margin at the stall made the mirrored cottage
+porch too tight. The unchanged porch test caught it. The final
+directional sweep passed both grips and the full Metal host suite.
+Peak porch step was 0.0733 m, tilt 0.0121 radians and zoom change
+0.0158. The audio sweep processed 13,776.91 seconds. Human listening
+and phone comfort remain open. A fresh isolated build reported the six
+existing omitted `ask` initializers in `src/game/jobs.c`.
+
+## Independent depth targets
+
+More isolated Mac runs failed with Metal command error 8, including
+command 7 on tick 271 and command 11 on tick 358. Character shadows
+were pending in these cases. The earlier all-pending failure remains
+a different observation. No other project build ran alongside these
+replays.
+
+On the same development snapshot, 48 cold `stride` launches with
+High at 864 × 594, Metal validation and separate passes alternated
+the order each pair. One of 24 with the original array views failed
+(command 7). Two of 24 with independent 2D depth textures failed
+(command 4 both times). Character shadows completed in one of those
+two. Dropped the separate allocation experiment. Neither a pending
+encoder nor a successful rerun proves cause. Keep investigating the
+Mac failure independently from device memory and thermals.

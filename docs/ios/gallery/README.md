@@ -948,3 +948,17 @@ and forelegs before a bite. In the second fight one warning cuts short.
 The retreat turn is fast and the two wolves can still overlap. The
 traveler and the lamp sometimes obscure Kevin. See [the four routes](../VALIDATION.md#four-paws)
 and [rendering cost](../PERFORMANCE.md#the-den-and-both-hunts).
+
+## Past the market
+
+[Compare both passes by the stall](market-camera.mp4). Watch the
+traveler's head against the horizon when the first upright passes on
+the right. The left camera drops abruptly and bobs twice. On the right
+the shoulder tucks in, retaining a view of the road above the traveler.
+The bottom of the cloak still goes out of frame on this close pass.
+
+Both sides use the same actor fixes, normal chase rig, Sunsteel,
+weather and ticks 2480–2588 of `stride`. Only the rendered shoulder
+clearance changes. Captured directly on Mac Metal, High, 864 × 594
+each at 60 Hz. All 109 frames play in order at one-third speed without
+sound. See [camera measurements](../VALIDATION.md#passing-the-market-stall).

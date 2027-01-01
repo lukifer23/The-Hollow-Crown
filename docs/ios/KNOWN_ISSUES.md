@@ -7,8 +7,13 @@
   now draws the same cascades separately. The Duo retains layered
   shadows on capable devices and switches after a relevant command
   failure and [renderer rebuild](VALIDATION.md#metal-command-recovery).
-  The exact trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
+  [Independent depth targets](VALIDATION.md#independent-depth-targets)
+  also failed on the Mac. The exact trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
+* The [market post](gallery/README.md#past-the-market) no longer
+  snaps the camera down on the recorded road. Watch the traveler's
+  lower body at close range. Repeat in the other grip and at other
+  doorways on the phone.
 * The [bell road baseline](VALIDATION.md#bell-road-baseline) found
   stiff knees at speed, a sharp pose change at takeoff and a toe
   passing into the bridge. Check the sword through the same turn and

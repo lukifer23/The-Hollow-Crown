@@ -38,7 +38,16 @@ void afoot(const Game *g, Guest who, V at, float yaw, float phase, float pace, i
     float away = dist(eye.x - at.x, eye.z - at.z);
     guestHeight = who.outfit & STILL_SMALL ? .74f : 1;
     guestFar = (away > 10) + (away > 21);
+#ifdef DF_IOS_PORT
+    // A passerby borrows the same bones, never the traveler's settling
+    // history. Their position and phase already come from the path.
+    const Manners walking = {.who = seed};
+    guestManners = &walking;
+#endif
     traveler(&other, at, yaw);
+#ifdef DF_IOS_PORT
+    guestManners = NULL;
+#endif
     guestFar = 0;
     guestHeight = 1;
     stats.actors++;

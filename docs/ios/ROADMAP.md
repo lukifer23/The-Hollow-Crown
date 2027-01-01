@@ -38,6 +38,8 @@ offline, without accounts, ads, payments or tracking.
    Extend the motion review by body type, including the stone hound and Bolt.
    Use [the bell road](VALIDATION.md#bell-road-baseline) to measure
    gait, weight transfer, landings and the approach to the bridge.
+   Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
+   and check shoulder clearance near low ceilings and other stalls.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.
    Review settlement roofs, doors, shacks, signs, plant and stone details. Inspect movement at normal speed and in

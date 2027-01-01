@@ -83,6 +83,12 @@ void cellarScene(const Game *g);
 typedef struct {
     int hair, skin, style, coat, features, outfit;
 } Guest;
+#ifdef DF_IOS_PORT
+void dfKeepGuest(int carry, Guest who, float home, float reach, int habit);
+void dfGuestPose(const Game *g, Guest who, V at, float home, float reach, int seed, int habit, bool draw);
+void dfGuestBones(const Game *g, V feet, float angle);
+void dfFinishGuestPoses(const Game *g);
+#endif
 extern const Guest nightDrivers[NIGHT_CARTS];
 extern const Guest hettieLook;
 extern float guestHeight;

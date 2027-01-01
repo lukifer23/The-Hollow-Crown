@@ -9,6 +9,9 @@
 #if defined(__APPLE__)
 #include "DFCloth.h"
 #include "DFPoseClock.h"
+#ifdef DF_IOS_PORT
+#include "sight.h"
+#endif
 #include "DFFigures.h"
 #endif
 
@@ -1432,6 +1435,29 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 }
 
 #if defined(DF_IOS_PORT)
+void dfGuestBones(const Game *g, V feet, float angle) {
+    modelTraveler(g, feet, angle, NULL, false);
+}
+
+void dfFinishResidentPoses(const Game *g) {
+    dfFinishGuestPoses(g);
+    // A worker may have moved a hand, greeted the traveler or changed
+    // direction on a tick where we drew nothing. Settle those joints
+    // before the next game step. Leave the distant population alone.
+    if (celebrating(g))
+        return;
+    for (int j = 0; j < RESIDENTS; j++) {
+        int id = actorSite(j);
+        Site b = liveSite(g, id);
+        if (b.area != g->p.area || dist(b.x - g->p.x, b.z - g->p.z) > SITE_RADIUS ||
+            !dfResidentDue(g, id, b.x, b.z) || onTheStand(g, id))
+            continue;
+        float angle = g->folk[j].facing;
+        float y = surface(b.area, b.x, b.z) + bandHop(g, id, b.x, b.z, &angle);
+        passingVillager(g, id, (V){b.x, y, b.z}, angle, 0, false);
+    }
+}
+
 void dfFinishTravelerPose(const Game *g) {
     if (!dfTravelerDue(g))
         return;

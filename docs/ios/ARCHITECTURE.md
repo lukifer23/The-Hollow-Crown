@@ -287,7 +287,10 @@ checks the line back to the traveler. If space permits, the view moves
 above one shoulder. The effect eases out by 3.6 meters and during aim.
 On approach, the renderer probes wider margins along the existing camera
 arm. This brings the lens forward gradually when orbiting past a post.
-The ordinary obstruction check shortens the view. On foot, a low round
+With little arm left outdoors, test for clearance from the traveler
+to the raised eye out to 22 cm past the requested sideways shift. At the market the lens can
+rise to keep the path visible even when a post limits that slide.
+The full hard sweep still applies. The ordinary obstruction check shortens the view. On foot, a low round
 fixture may instead let the eye pass over it. The renderer measures
 clearance from the fixture table or the current snowman's height, then
 sweeps the raised ray in 28 steps. It checks the terrain horizon, other
@@ -1180,3 +1183,18 @@ title is opened again. `DF_AUDIO_SILENT` applies to journey queues only
 while measuring. Stopping the game releases that state before the title
 creates its new queue. A normal device Release omits the switch and the
 recorded commands. Ordinary simulator runs can still mute their queue.
+
+## Settling after a missed display
+
+A pedestrian drawn by `afoot` uses the traveler's bones with
+their own path and gesture context. They cannot reset the player's
+reserved hands or idle clock. Near the market a guest can glance
+without shuffling. They still turn their body on approach.
+
+On the last simulation opportunity before advancing, complete any
+missing poses of the traveler and working residents in site range.
+A stationary visitor who turns toward the player keeps the ingredients
+for a missing pose in the existing fixed history, for up to eight ticks
+out of view. Use the actual player's position at that tick. Restore
+the start of a fractional preview first. Draw no geometry and advance
+no gameplay on this path. See [the bell road](VALIDATION.md#passing-the-market-stall).

@@ -20,7 +20,8 @@ visibility with real thumbs and measure the open display when available. Keep th
 the host suite. The Mac now uses separate passes by default. A Duo
 rebuild after a layered out-of-memory error will try that path too.
 A later separate-pass failure left all encoders pending. Keep both
-cold tests and preserve the failures.
+cold tests and preserve the failures. Independent depth textures also
+[failed twice](VALIDATION.md#independent-depth-targets) and were dropped.
 The [country cache](VALIDATION.md#country-cache-on-a-cut) now shares
 terrain work across both samples of a cut back to the title. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
 now covers both cameras, including Number Nine. The owner saw gliding.
@@ -33,7 +34,8 @@ keeps his tea level through the [padded oar lesson](VALIDATION.md#padded-oars).
 now have articulated legs on both mesh levels. Keep [the wolf checks](VALIDATION.md#four-paws)
 through work on other animals. The [bell road](VALIDATION.md#bell-road-baseline)
 now has a repeatable pilot with real stick processing after the wolf
-hunt. Start with the takeoff and bridge defects. Review sword
+hunt. Keep [the four camera comparisons](VALIDATION.md#passing-the-market-stall) and
+[the stall clip](gallery/README.md#past-the-market) while fixing the takeoff and bridge defects. Review sword
 carry, clothing, hair, companions and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 

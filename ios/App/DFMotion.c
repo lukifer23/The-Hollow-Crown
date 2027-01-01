@@ -7,6 +7,7 @@
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "standing.h"
+#include "manners.h"
 #include <stdlib.h>
 
 static Game previous, picture;
@@ -329,9 +330,11 @@ void dfMotionStep(Game *g, Cmd c) {
     // At 30 Hz, a dropped draw, or a last fractional display sample,
     // the outgoing game is our last chance to finish this pose. Only
     // run the missing joint solve, never an additional render or step.
-    if (inPose(g) && !action.visor) {
+    if (inPose(g)) {
         clearOffsets();
-        dfFinishTravelerPose(g);
+        dfFinishManners(g);
+        if (!action.visor) dfFinishTravelerPose(g);
+        dfFinishResidentPoses(g);
     }
     step(g,c);
     if (g->p.area!=VAULT || area!=VAULT || g->p.puzzle<3 || g->page<PLAY)

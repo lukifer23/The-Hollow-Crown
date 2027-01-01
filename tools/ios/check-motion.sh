@@ -73,6 +73,21 @@ if [[ ${1:-} == --weapons ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --stride ]]; then
+    export REVIEW_WALK=1 REVIEW_FIRST_PERSON=0
+    captures=()
+    for lens in normal right front rear; do
+        export REVIEW_DIR="$suite/$lens"
+        unset REVIEW_WALK_VIEW
+        if [[ "$lens" != normal ]]; then export REVIEW_WALK_VIEW="$lens"; fi
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh stride leavingTheBell 24 808 "$hz"
+            captures+=("$REVIEW_DIR/stride-leavingTheBell-${hz}Hz."*)
+        done
+    done
+    python3 ./tools/ios/stride_motion.py "${captures[@]}"
+    exit
+fi
 if [[ ${1:-} == --wolves ]]; then
     export REVIEW_WOLVES=1
     for clip in wardens:kevinWalks:152:166:0 wardens:eastWolf:141:119:0 \
