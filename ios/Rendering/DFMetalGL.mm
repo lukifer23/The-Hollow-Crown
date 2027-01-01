@@ -173,13 +173,16 @@ static DFMetalMetrics metrics;
 // later, after the size, pass count and upload ring have changed.
 struct Submission {
     unsigned sequence, draws, passes, uploadBytes, width, height;
+    bool layered;
 };
 static unsigned sequence;
 static bool traceGPU, interrupted, disableTileDepth;
+static bool layeredShadows, avoidLayeredShadows;
 static MTLCommandBufferDescriptor *checkedCommands;
 static Submission submitted() {
     return {++sequence,metrics.draws,metrics.passes,metrics.uploadBytes,
-            (unsigned)defaultDepth.width,(unsigned)defaultDepth.height};
+            (unsigned)defaultDepth.width,(unsigned)defaultDepth.height,
+            layeredShadows && metrics.shadowDraws>0};
 }
 int dfMetalInterrupted(void) { return interrupted; }
 static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
@@ -191,6 +194,11 @@ static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
         if (e.code==MTLCommandBufferErrorOutOfMemory || e.code==MTLCommandBufferErrorMemoryless)
             memoryPressure=true;
         if (e.code==MTLCommandBufferErrorMemoryless) disableTileDepth=true;
+        // A failed command can have several pending encoders. A rebuild
+        // keeps both depth maps but lowers the simultaneous target count
+        // if that particular submission used a layered shadow pass.
+        if (s.layered && e.code==MTLCommandBufferErrorOutOfMemory)
+            avoidLayeredShadows=true;
     }
     fail("command %u failed (%s %ld) at %ux%u, %u passes, %u draws, %u upload bytes, "
          "%lu KiB Metal, %llu KiB recommended working set. %s",s.sequence,
@@ -532,7 +540,6 @@ static DFLighting frameLight;
 static unsigned floorField, roomBlockers;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
-static bool layeredShadows;
 static id<MTLRenderPipelineState> shadowPipe, compositePipe, shelterPipe, particlePipe, impressionPipe, studioPipe, fabricPipe, crossingPipe;
 static const DFEffectBatch *effectBatch;
 
@@ -2331,10 +2338,19 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
-    layeredShadows = [dev supportsFamily:MTLGPUFamilyApple5];
+    layeredShadows = !avoidLayeredShadows && [dev supportsFamily:MTLGPUFamilyApple5];
 #ifdef DF_REPLAY_AUDIT
-    if (getenv("DF_SEPARATE_SHADOWS")) layeredShadows = false;
+#if TARGET_OS_OSX
+    // Repeated cold Mac replays intermittently exhaust command memory
+    // with the layered pass. Retain it for explicit device-path checks.
+    if (!getenv("DF_LAYERED_SHADOWS")) layeredShadows=false;
 #endif
+    if (getenv("DF_SEPARATE_SHADOWS")) layeredShadows=false;
+#endif
+    if (traceGPU)
+        fprintf(stderr,"DFMetalGL shadows %s, presentation depth %s%s\n",
+                layeredShadows ? "layered" : "separate",tileDepth ? "tile" : "private",
+                avoidLayeredShadows ? ", after command pressure" : "");
     shadowPipe = makePipeline(K_WORLD, 0, ShadowPass);
     compositePipe = makePipeline(K_QUAD, 0, CompositePass);
     shelterPipe = makePipeline(K_QUAD, 0, ShelterPass);

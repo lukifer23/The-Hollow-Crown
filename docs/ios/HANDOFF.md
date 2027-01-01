@@ -15,7 +15,10 @@ separate from the accepted checks. See [the Low Crypt](gallery/README.md#the-low
 passed all 59,386 ticks on the simulator and [physical cover](PERFORMANCE.md#physical-cover-through-the-crypt).
 The captain's fight averaged 119.99 displayed frames/s. Check warning
 visibility with real thumbs and measure the open display when available. Keep the
-[Metal recovery checks](VALIDATION.md#metal-command-recovery) in the host suite. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
+[Metal recovery checks](VALIDATION.md#metal-command-recovery) and
+[cold shadow launches](VALIDATION.md#cold-launches-and-shadow-maps) in
+the host suite. The Mac now uses separate passes by default. A Duo
+rebuild after a layered out-of-memory error will try that path too. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
 now covers both cameras, including Number Nine. The owner saw gliding.
 The [watch comparison](gallery/README.md#the-march-in-the-low-crypt)
 now covers planted boots, bent knees, the shield and attack carry on

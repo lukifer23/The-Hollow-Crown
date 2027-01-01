@@ -398,3 +398,21 @@ DerivedData, signing credentials, fetched fonts or local settings. Two tracked
 paths differ only by case (`docs/shots/bellKeeper.png` and `bellkeeper.png`).
 On a case-insensitive disk stage explicit paths and leave that existing change
 alone. Publish with `git push origin HEAD:refs/heads/ios/duo`.
+
+## Checking shadow passes on a Mac
+
+Run these separately. Each launch replays the earned Owlhold route
+through an isolated card. The check verifies the requested path,
+shadow resolution, geometry, draws and journey completion. It keeps
+failures in the result even if following runs succeed.
+
+```sh
+MTL_DEBUG_LAYER=1 tools/ios/check-shadows.sh 6
+MTL_DEBUG_LAYER=1 tools/ios/check-shadows.sh --layered 6
+```
+
+For an individual host capture use `DF_LAYERED_SHADOWS=1` to request
+the device path. `DF_SEPARATE_SHADOWS=1` still takes precedence.
+`DF_METAL_DIAGNOSTICS=1` records the selected path and encoder status.
+Use `DF_PROBE_INTERRUPTION=1` with the host field check to observe
+recovery after a real interruption. See [the results](VALIDATION.md#cold-launches-and-shadow-maps).

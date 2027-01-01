@@ -1,5 +1,17 @@
 # Measuring the iOS renderer
 
+## Separate shadow passes on the Mac
+
+The [cold launch check](VALIDATION.md#cold-launches-and-shadow-maps)
+also compared first-person Owlhold on the Mac. High, 1080 × 742,
+60 Hz samples with Metal validation. Across 1,065 matched frames
+the peaks remained 131,032 shadow triangles and 118,464 KiB of
+reported Metal allocations. The separate passes took 1.791 / 2.967 ms
+median / p95 GPU time. The single layered pass took 1.798 / 2.970 ms.
+The extra pass submits the casters twice. These timings are too close
+to claim a speed gain. The objective is reliable cold launches. The
+device default remains layered on supported GPUs.
+
 ## The Warden build
 
 Physical Duo, ordinary signed Release `68ef021c9ae27957` (executable

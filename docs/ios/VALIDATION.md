@@ -519,3 +519,42 @@ changes. Use the default 864 × 594 recording size and 30 warmup ticks.
   refill interval was 22.085 ms. The [live field run](PERFORMANCE.md#the-warden-build)
   used physical touches. Speaker output, sound balance and the lesson
   on both screens await human review.
+
+## Cold launches and shadow maps
+
+January 1 UTC. Three Mac runs on the wolf work in progress failed at
+tick 1. Command 4 reported Metal error 8 with 109,552 KiB allocated,
+seven draws and the shadow encoder marked faulted. To isolate this,
+built a separate clean archive of `493bce6c` before the wolf changes.
+Ran 48 independent launches in rotating order without overlapping
+compilation or replay, each on High at 1080 × 742, with command
+diagnostics. Failures per six attempts on the earned Owlhold route
+are below. Each run used a fresh process.
+
+| Shadow passes | Presentation depth | API validation on | Off |
+|---|---|---:|---:|
+| Layered | Tile | 1 | 1 |
+| Layered | Private | 5 | 4 |
+| Separate | Tile | 0 | 0 |
+| Separate | Private | 0 | 0 |
+
+The [recorded costs](PERFORMANCE.md#separate-shadow-passes-on-the-mac)
+are from the same archive with the recovery change. Compared lossless
+first-person Metal output at ticks 8,267–9,331. All 1,065 cameras and
+geometry counts agreed. 1,063 raw frames were identical. The background
+foliage at tick 8,410 differed by 23 RGB pixels, maximum channel delta
+4/255. At 8,800 one pixel changed by 1/255. Inspected both crops.
+The tiny differences reappeared at the same ticks with the wolf work.
+Keep strict pixel comparisons within a given shadow path.
+
+The new Mac default passed six further cold starts, each 9,406 ticks,
+39 markers and 300 screens. The separate field check passed including
+three rebuilds. With layered shadows and private presentation depth
+requested, command 3 failed in the field check at 640 × 480 and
+105,392 KiB. The scene encoder was marked faulted. The next full build
+used separate shadows and redrew on attempt one with the live game
+unchanged byte for byte at tick zero. The original check failed and
+remains a failure. This local correlation cannot identify the underlying
+driver or memory condition. The Duo fallback is unverified.
+The full Mac host suite passed on the separate path, including the
+13,776.91-second mixer sweep. See [how to repeat](BUILD.md#checking-shadow-passes-on-a-mac).

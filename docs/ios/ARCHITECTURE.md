@@ -1121,3 +1121,15 @@ approach one another for nine ticks after an answer. On a miss the
 borrowed paddle follows the actual choice. The scoreboard sits to the
 left of the overhead stroke. Waiting for dialogue choices uses menu
 cadence after the Warden finishes speaking.
+
+## Shadow passes and command recovery
+
+The Mac audit runner renders into the two existing depth array views
+in successive passes. A capable iOS device normally writes the two
+layers together. Both paths share light transforms, casters, depth
+resolution, filters and the receiver. Each submission remembers if
+it actually used layered shadow draws. If Metal reports out of memory
+on that command, a subsequent full renderer rebuild uses the two
+views separately until process exit. This leaves the graphics setting
+intact. A memoryless attachment error still has its own fallback.
+See [cold launch observations](VALIDATION.md#cold-launches-and-shadow-maps).

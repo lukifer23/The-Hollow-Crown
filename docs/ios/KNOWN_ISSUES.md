@@ -1,11 +1,12 @@
 # Open issues
 
 * Mac Metal again reported insufficient memory on both the earlier
-  and updated renderer. This occurred without another build and with
-  the project simulator shut down. See [the observations](VALIDATION.md#the-drowned-watch).
-  [Recovery checks](VALIDATION.md#metal-command-recovery) now cover
-  full renderer replacement. The failure's trigger and physical
-  frequency are unknown. Exercise the foreground and control lifecycle
+  and updated renderer. In [48 cold launches](VALIDATION.md#cold-launches-and-shadow-maps)
+  only commands using layered shadow rendering failed. The Mac replay
+  now draws the same cascades separately. The Duo retains layered
+  shadows on capable devices and switches after a relevant command
+  failure and [renderer rebuild](VALIDATION.md#metal-command-recovery).
+  The exact trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The owner saw guards gliding and a stiff River Warden. Review actual
   [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
