@@ -12,17 +12,18 @@ The previous plan is [preserved here](ROADMAP-2.0.md). The first
 comparisons start from `aabd20e0`. Keep even the failed motion recordings
 separate from the accepted checks. See [the Low Crypt](gallery/README.md#the-low-crypt) and
 [the motion checks](VALIDATION.md#the-drowned-watch). The [earned Low Crypt run](VALIDATION.md#the-low-crypt-journey) now
-compares all 59,386 ticks on the cover simulator. Measure the same build
-on the physical phone and check the warnings with real thumbs. Keep the
+passed all 59,386 ticks on the simulator and [physical cover](PERFORMANCE.md#physical-cover-through-the-crypt).
+The captain's fight averaged 119.99 displayed frames/s. Check warning
+visibility with real thumbs and measure the open display when available. Keep the
 [Metal recovery checks](VALIDATION.md#metal-command-recovery) in the host suite. The 310-point stress layout is
 still open. See [open issues](KNOWN_ISSUES.md).
 
 ## Play today
 
-The ordinary signed Release installed January 1 UTC at 02:46 on the Duo
+The ordinary signed Release `60cfad8c` restored January 1 UTC at 03:16 on the Duo
 includes the Low Crypt and full Metal recovery with preserved pose history.
 The game was closed for the update. The complete save directory matched
-on readback after both installs. The earlier build with the travel camera
+on readback after the measurement and regular installs. The earlier build with the travel camera
 and [six animal upgrades](gallery/README.md#friends-at-the-hearth)
 completed the timed 23,434-tick companion journey.
 The [second cover measurement](PERFORMANCE.md#second-dawn-reference-on-the-cover)

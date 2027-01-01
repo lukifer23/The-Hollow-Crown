@@ -14,9 +14,9 @@ offline, without accounts, ads, payments or tracking.
 
 1. Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
-   and [renderer recovery](VALIDATION.md#metal-command-recovery). Repeat the
-   [59,386-tick measurement](BUILD.md#real-time-campaign-measurement)
-   on the phone. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
+   and [renderer recovery](VALIDATION.md#metal-command-recovery). Build on the
+   [16½-minute cover run](PERFORMANCE.md#physical-cover-through-the-crypt)
+   with repeated crossings and at least 30 minutes of data. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
 2. Extend the motion checks through the traveler's feet, grip, strikes,
    ranged attacks and gestures. Inspect movement at normal speed and in

@@ -356,3 +356,16 @@ still apply to the other two recordings.
   The first attempt could not pick a display, so the lamp capture
   was missed. The later map request caught the waybell after closing
   the map. Neither counts toward those two views.
+* The signed physical run on January 1 UTC from 02:59 to 03:16
+  passed 59,386 of 59,386 ticks on the cover. The final comparison
+  covered all 14 flags, 97 coins, 326 XP and 36 health. The route
+  produced 6,695 crypt play frames and 636 during Undertow, peaking at
+  71,946 triangles during the fight. The muted mixer queued 21,872,128
+  samples with no errors. The longest active refill interval was
+  21.261 ms with none over the queue duration. See [frame delivery and
+  thermal samples](PERFORMANCE.md#physical-cover-through-the-crypt).
+  An early transfer closed while the recording was growing. Only
+  the completed file retrieved after PASS was used. The private
+  pre-install backup matched all four banks and settings after the
+  measurement install, after the run and after restoring the ordinary
+  signed `60cfad8c` app at 03:16 UTC. No saved game was restored.

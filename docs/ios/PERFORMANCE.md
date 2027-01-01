@@ -22,8 +22,40 @@ and hidden end caps are excluded. Keep checking room 35 as it grows.
 Peak reported Metal allocation on this route increased from 142.9 to
 143.9 MiB. The host has seen intermittent command-buffer failures even
 during isolated runs. See [the log](VALIDATION.md#the-drowned-watch).
-These timings cover successful runs. Recheck the candidate on the Duo
-before drawing conclusions about frame delivery or heat.
+These timings cover successful Mac runs.
+
+### Physical cover through the crypt
+
+January 1 UTC, signed High Release with the measurement code in
+`3d8853d8`, executable SHA-256 prefix `4a71f43cf337dad6`. The cover
+reported 678 × 466 points, 594 × 432 safe, 2034 × 1398 pixels.
+The muted [Low Crypt journey](VALIDATION.md#the-low-crypt-journey)
+passed all 59,386 ticks. The table counts contiguous presented intervals
+in each section at a requested 120 Hz. The last row is part of the third.
+
+| Section | Intervals | Seconds | Displayed/s | p99 ms | GPU p95 ms | Drawable wait p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Field | 18,746 | 156.783 | 119.57 | 8.335 | 6.367 | 7.432 |
+| The Drowned Choir | 6,703 | 56.154 | 119.37 | 8.334 | 6.656 | 7.683 |
+| Low Crypt | 6,674 | 55.909 | 119.37 | 8.334 | 6.657 | 7.740 |
+| Undertow | 635 | 5.292 | 119.99 | 8.334 | 6.656 | 0.270 |
+
+38 crypt intervals exceeded 1.5 refresh periods. Across all play there
+were 251 such intervals. Of 111,543 callbacks over 989.75 seconds,
+111,534 yielded display timestamps, one was zero and eight unreported.
+Including menus the phone displayed 112.71 frames/s. Submission to
+display took 33.33 ms at p95 overall, 33.53 ms for 6,674 other pages
+at 60 Hz and 16.89 ms for 104,648 play frames at 120 Hz. Recorded
+commands give no measurement of finger latency.
+
+Resident memory peaked at 172.1 MiB, Metal at 164.4 MiB. The median
+resident sample rose from 149.2 to 171.1 MiB between the early and late
+play windows as the route changed areas. Repeat the route to check for
+a plateau. All 200 thermal samples were nominal over 989.81 seconds,
+with gaps up to five seconds. The phone reported 30% brightness, Low
+Power Mode off, battery state unplugged and 80% charge at both ends.
+These readings do not establish battery life. Check sustained loads
+past 30 minutes and repeat on the open display.
 
 ### Mac report cost
 
