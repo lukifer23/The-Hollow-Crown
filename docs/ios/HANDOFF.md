@@ -7,6 +7,11 @@ and guides at `08e996b9`. Keep iOS work and pushes on this branch.
 
 ## Play today
 
+The ordinary signed build installed on January 1 UTC at 00:56 includes
+the travel camera and draggable Friends models. The game was idle and
+the four save banks were identical on readback. The last timed device
+sample predates both changes.
+
 Use [BUILD.md](BUILD.md) for setup, then run the [touch journeys](VALIDATION.md)
 on a dedicated Duo simulator. Both the simulator app and the physical build
 run the C game with Metal, UIKit and the original mixer. The simulator can use
@@ -22,6 +27,9 @@ real saves. Never copy a test directory over it.
   papers on the bell tower](gallery/README.md#pointing-at-people-and-notice-boards)
   directly. Start a drag over a person to look or steer. In the Low Crypt,
   point at a different active foe and watch the gold arrow switch.
+* In Book → Friends, turn Reed by dragging directly on the animal. Tap
+  Cinder. Check both wings against the text, then open Notes. The
+  `--friends` host run also checks a save with Stellum, Claude and Sasha.
 * Play Perrin’s horn with individual pedal taps. Check the brass keeper
   during its windup, strike and recovery. The [latest device sample](PERFORMANCE.md)
   includes both changes. The regular signed build was restored over the timed

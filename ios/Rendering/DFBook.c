@@ -228,6 +228,31 @@ void dfOutfits(const Game *g) {
     touchButton(494,414,134,61,"Close",B);
 }
 
+float dfFriendZoom(const Game *g) {
+    switch (g->row) {
+    case HARE: return .94f;
+    case BELLWING: return cinderGrown(&g->p) ? .78f : .855f;
+    case FIRST_LODGER+STELLUM_PET: return dfFriendPortrait(g) ? 1.47f : 1.27f;
+    case FIRST_LODGER+CLAUDE_PET: return 1.48f;
+    case FIRST_LODGER+SASHA_PET: return dfFriendPortrait(g) ? 1.06f : 1.42f;
+    default: return 1.22f;
+    }
+}
+
+void dfFriendCamera(const Game *g) {
+    eye=(V){-.46f,1.38f,-3.3f};
+    float middle;
+    switch (g->row) {
+    case HARE: middle=.85f; break;
+    case BELLWING: middle=.89f; break;
+    case FIRST_LODGER+STELLUM_PET: middle=.96f; break;
+    case FIRST_LODGER+CLAUDE_PET: middle=.48f; break;
+    case FIRST_LODGER+SASHA_PET: middle=.67f; break;
+    default: middle=.59f; break;
+    }
+    pitch=atan2f(eye.y-middle,-eye.z);
+}
+
 void dfFriendPages(const Game *g) {
     const Save *p = &g->p;
     static const char *const names[] = {"Reed","Cinder","Quilt","Stellum","Claude","Sasha","Andarna"};
@@ -257,31 +282,60 @@ void dfFriendTitle(const char *name,const char *kind) {
     drawText(-539,152,0,TEAL,kind,139);
 }
 
-void dfFriendLead(const Game *g,const char *name) {
-    touchButton(20,414,252,61,name,A);
-    if (g->p.braid) touchButton(278,414,184,61,"Finders",SPRINT);
-    touchButton(468,414,152,61,"Close",B);
+// Keep the live sitter completely clear of action targets, even with
+// five footer links on a grown Bellwing's page.
+static int friendButtonHeight(void) {
+    return (int)fmax(61,appleDisplay.minTap);
 }
 
-static void companionLinks(const Game *g) {
-    bool finders = g->p.braid;
-    touchButton(20,414,finders ? 198 : 294,61,"Notes",START);
-    if (finders) touchButton(224,414,194,61,"Finders",SPRINT);
-    touchButton(finders ? 424 : 320,414,finders ? 196 : 300,61,"Close",B);
+void dfFriendLead(const Game *g,const char *name) {
+    int h=friendButtonHeight(), y=475-h;
+    touchButton(20,y,252,h,name,A);
+    if (g->p.braid) touchButton(278,y,184,h,"Finders",SPRINT);
+    touchButton(468,y,152,h,"Close",B);
+}
+
+static void companionLinks(const Game *g,bool rename,bool grown) {
+    const Save *p=&g->p;
+    int count = 2+!!p->braid+rename+grown;
+    int h=friendButtonHeight(), y=475-h, pitch=606/count, x=20;
+    if (rename) {
+        touchButton(x,y,pitch-6,h,"Nickname",Y);
+        x+=pitch;
+    }
+    if (grown) {
+        touchButton(x,y,pitch-6,h,cinderGrown(p) ? "Be little" : "Be big",SHOT);
+        x+=pitch;
+    }
+    touchButton(x,y,pitch-6,h,"Notes",START);
+    x+=pitch;
+    if (p->braid) {
+        touchButton(x,y,pitch-6,h,"Finders",SPRINT);
+        x+=pitch;
+    }
+    touchButton(x,y,620-x,h,"Close",B);
 }
 
 void dfPetNotes(const Game *g,int current,int next) {
+    int h=friendButtonHeight(), y=475-h;
     int w = g->p.braid ? 192 : 298;
     if (next>=0)
-        touchButton(20,414,w,61,current<0 ? "Show a trick" : current==next ? "Again" : "Next trick",X);
-    if (g->p.braid) touchButton(218,414,198,61,"Finders",SPRINT);
-    touchButton(626-w,414,w-6,61,"Back",B);
+        touchButton(20,y,w,h,current<0 ? "Show a trick" : current==next ? "Again" : "Next trick",X);
+    if (g->p.braid) touchButton(218,y,198,h,"Finders",SPRINT);
+    touchButton(626-w,y,w-6,h,"Back",B);
+}
+
+static void friendActions(const char *first,const char *second) {
+    int h=friendButtonHeight(), y=471-h-h;
+    if (first) touchButton(293,y,second ? 159 : 324,h,first,A);
+    if (second) touchButton(first ? 458 : 293,y,first ? 159 : 324,h,second,X);
 }
 
 void dfLodgerCommands(const Game *g,int pet) {
-    if (petFindable(&g->p,pet)) touchButton(20,345,292,61,"Show me the way",A);
-    touchButton(320,345,300,61,"Say hello",X);
-    companionLinks(g);
+    bool find=petFindable(&g->p,pet);
+    if (find) drawText(-455,304,0,MUTED,"Drag to turn",290);
+    friendActions(find ? "Show me the way" : NULL,"Say hello");
+    companionLinks(g,false,false);
 }
 
 void dfPetCommands(const Game *g,const char *first) {
@@ -289,27 +343,17 @@ void dfPetCommands(const Game *g,const char *first) {
     int k = g->row, treat = k==HARE ? STARBLOOM : TROUT;
     bool guard = k==BELLWING && watchesTown(p), grown = k==BELLWING && (p->hop&STOOD_TALL);
     char food[80];
-    if (guard) drawText(303,304,0,TEAL,"Guards the bell",290);
-    if (first) drawText(303,guard ? 322 : 304,0,MUTED,first,295);
+    if (guard) drawText(303,first ? 291 : 304,0,TEAL,"Guards the bell",290);
+    if (first) drawText(303,guard ? 313 : 304,0,MUTED,first,295);
     else if (bond(p,k)>=5) snprintf(food,sizeof food,"Play");
     else if (!stock(p,treat))
         snprintf(food,sizeof food,"Find %s",k==HARE ? "blooms" : "trout");
     else snprintf(food,sizeof food,"Give %s  %d",item(treat)->name,stock(p,treat));
-    int count = 1+!guard+!first+grown;
-    int pitch = 606/count, x = 20;
-    if (!guard) {
-        const char *action = !following(p,k) ? "Come with me" : p->flags&DEED ? "Rest at home" :
-                             k==HARE ? "Rest at the burrow" : "Rest by the bell";
-        touchButton(x,345,pitch-6,61,action,A);
-        x += pitch;
-    }
-    if (!first) {
-        touchButton(x,345,pitch-6,61,food,X);
-        x += pitch;
-    }
-    touchButton(x,345,pitch-6,61,"Nickname",Y);
-    if (grown) touchButton(x+pitch,345,pitch-6,61,cinderGrown(p) ? "Be little" : "Be big",SHOT);
-    companionLinks(g);
+    if (!guard && !first) drawText(-455,304,0,MUTED,"Drag to turn",290);
+    const char *action = !following(p,k) ? "Come with me" : p->flags&DEED ? "Rest at home" :
+                         k==HARE ? "Rest at the burrow" : "Rest by the bell";
+    friendActions(guard ? NULL : action,first ? NULL : food);
+    companionLinks(g,true,grown);
 }
 
 static const char *moveTip(int form) {

@@ -1,6 +1,7 @@
 #include "DFMotion.h"
 #include "DFInput.h"
 #include "render.h"
+#include "DFPanels.h"
 #include "DFPoseClock.h"
 
 static Game previous, picture;
@@ -351,7 +352,8 @@ Game *dfMotionSample(Game *current, float t) {
             appleDisplay.lessonBack = (1-t)*ticks/3;
         return &picture;
     }
-    if (b->page==a->page && fittingRoom(a) && fittingRoom(b) &&
+    if (b->page==a->page && ((fittingRoom(a) && fittingRoom(b)) ||
+        (dfFriendPortrait(a) && dfFriendPortrait(b) && a->row==b->row)) &&
         a->bookTab==b->bookTab && a->slot==b->slot && b->poseTime==a->poseTime+1) {
         t = fmaxf(0,t);
         picture = *b;

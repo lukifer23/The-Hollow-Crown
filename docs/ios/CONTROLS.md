@@ -252,8 +252,11 @@ Swipe through the accessories. Drag on the model to turn it. At Vico's
 stall, tap Buy, check the price and tap Yes to pay. Tapping **No, wait** or choosing
 a different item cancels the quote. You can put on or take off pieces
 that you already own.
-In Friends, tap a companion or Quilt. Tap Nickname to edit a pet's
-name. Back discards edits. Keep saves a name up to six letters long.
+In Friends, tap a companion or Quilt. Drag the animal sideways to see
+all the way around it. Touch the name of another friend to start again
+from the front. Drag on the details to change pages. Tap Nickname to
+edit a pet's name. Back discards edits. Keep saves a name up to six
+letters long.
 
 In Pack, open Moves. Tap Previous or Next to see all 18 demonstrations.
 Drag across the character to turn. The bar shows the move, the teal

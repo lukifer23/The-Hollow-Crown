@@ -885,7 +885,9 @@ static NSString *preferenceKey(NSString *name) {
                     }
                 }
             } else if (!c.hit && _layout.lesson) c.action = Rotate;
-            else if (!c.hit && _layout.rotatable && x < 260)
+            else if (!c.hit && _layout.portrait && x>=0 && x<284 && y>=137 && y<406)
+                c.action=Rotate;
+            else if (!c.hit && _layout.rotatable && !_layout.portrait && x < 260)
                 c.action = _layout.preview ? Rotate : Look;
             else {
                 c.action = MenuTap;

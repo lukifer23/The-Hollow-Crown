@@ -1,6 +1,7 @@
 #include "DFGameHost.h"
 #include "platform.h"
 #include "render.h"
+#include "DFPanels.h"
 #include "art.h"
 #include "sceneclock.h"
 #include "DFMetalGL.h"
@@ -140,8 +141,9 @@ DFTouchLayout dfHostLayout(void) {
     layout.plateX = g.scope.x;
     layout.plateY = g.scope.y;
     layout.lesson = !g.pen.open && g.page==MOVES;
-    layout.preview = !g.pen.open && (g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
-    layout.rotatable = !g.pen.open && (g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
+    layout.portrait = !g.pen.open && dfFriendPortrait(&g);
+    layout.preview = !g.pen.open && (layout.portrait || g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
+    layout.rotatable = !g.pen.open && (layout.portrait || g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
     layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
     layout.rowPitch = appleDisplay.list.pitch*layout.scale;
     layout.atlasX = appleDisplay.atlas.left;
@@ -483,10 +485,10 @@ bool dfHostTakeLayoutRequest(void) {
 }
 void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }
 void dfHostTurn(double radians) {
-    if (!ready || paused || !appleDisplay.touch || (!fittingRoom(&g) && g.page!=MOVES) || g.pen.open ||
+    if (!ready || paused || !appleDisplay.touch || (!fittingRoom(&g) && g.page!=MOVES && !dfFriendPortrait(&g)) || g.pen.open ||
         !isfinite(radians) || !radians) return;
     DFMirrorState *m = &appleDisplay.mirror;
-    if (g.page!=MOVES && m->key && m->offset) {
+    if (fittingRoom(&g) && m->key && m->offset) {
         // Grab the angle currently visible, even midway through a button turn.
         // Discard the old target before the next interpolation snapshot.
         g.spin = m->target = remainderf(m->angle,2*PI);
@@ -626,7 +628,7 @@ bool dfHostFastMotion(void) {
     if (ready && g.page==KEEPSAKES) return previewFrames>0;
     return ready && (g.page==PLAY || g.page==ANGLING || dfMotionFlight(&g) || dfMotionActivity(&g) ||
                      (g.page==MOVES && !g.lesson.paused) ||
-                     (previewFrames>0 && !g.pen.open && fittingRoom(&g)));
+                     (previewFrames>0 && !g.pen.open && (fittingRoom(&g) || dfFriendPortrait(&g))));
 }
 
 void dfHostConfigureDisplay(int hz, int qualityCap) {
@@ -763,6 +765,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         int before = context();
         float spin = g.spin, turn = g.leaf.turn;
         bool close = g.closeUp;
+        int portrait = dfFriendPage(&g) ? g.row : -1;
         if (appleDisplay.touch) dfNavApply(&g, &c);
 #ifdef DF_MEASURE_JOURNEY
         if (measuringJourney) c=dfJourney[journeyTick].input;
@@ -774,6 +777,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         if (!intent) intent=g.fight.action.queued ? queuedControl : c.held&(X|R|SHOT);
         bool atRail=g.bout.running && g.bout.rail;
         dfMotionStep(&g, c);
+        // Each sitter greets you face on. Keep its rotation through Notes,
+        // and leave the next outfit or other animal at its own starting pose.
+        if (portrait!=(dfFriendPage(&g) ? g.row : -1)) g.spin=0;
         if (appleDisplay.touch && !atRail && g.bout.running && g.bout.rail) {
             // The start interaction faces the stool. Turn toward the ring
             // once, then give every subsequent pan back to the player.
@@ -798,7 +804,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             appleDisplay.mirror.key=0;
             if (g.spin!=spin) previewFrames=24;
             else if (previewFrames>0) --previewFrames;
-        } else if (!fittingRoom(&g) || g.pen.open) {
+        } else if ((!fittingRoom(&g) && !dfFriendPortrait(&g)) || g.pen.open) {
             previewFrames = 0;
             appleDisplay.mirror.key = 0;
         } else if (g.spin!=spin || g.closeUp!=close) previewFrames = 24;

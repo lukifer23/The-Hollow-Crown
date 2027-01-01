@@ -4,8 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
-if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene ) ) ]]; then
-    echo "Usage: $0 [--field | --scene]" >&2
+if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends ) ) ]]; then
+    echo "Usage: $0 [--field | --scene | --friends]" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh
@@ -13,6 +13,18 @@ fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
+if [[ ${1:-} != --field && ${1:-} != --scene ]]; then
+    # Reach the big room, meet all three residents and take two of
+    # them for a walk. Their actual save has the first slot occupied.
+    mkdir "$testdir/pets"
+    build/adventure "$testdir/pets" friends
+    build/ios-host/check "$testdir/pets" build/ios-host/gallery --scene friends
+    if [[ ${1:-} == --friends ]]; then
+        build/adventure "$testdir/journey" homestead
+        build/ios-host/check "$testdir/journey" build/ios-host/gallery --scene companions
+        exit
+    fi
+fi
 if [[ ${1:-} != --field ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route

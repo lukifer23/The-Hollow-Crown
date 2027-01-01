@@ -707,6 +707,12 @@
     [self tap:@"Cinder"];
     [self verifyPanel];
     [self capture:@"Companions"];
+    XCUIElement *cinder=[self button:@"Cinder"];
+    XCUICoordinate *pet=[cinder coordinateWithNormalizedOffset:CGVectorMake(.5,3.1)];
+    XCUICoordinate *side=[pet coordinateWithOffset:CGVectorMake(cinder.frame.size.width*1.2,0)];
+    [pet pressForDuration:.15 thenDragToCoordinate:side];
+    [self verifyPanel];
+    [self capture:@"Turn Cinder"];
     [self tap:@"Nickname"];
     [self verifyPanel];
     [self tap:@"F"];

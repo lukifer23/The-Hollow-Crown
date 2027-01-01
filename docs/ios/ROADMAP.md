@@ -18,8 +18,10 @@ Keep all code, validation and release notes on `ios/duo`.
 
 The travel stick now turns into a held course and supports looking around
 from rest. Exercise the two camera modes on stairs and at doors, during
-combat and a sprint, on both grips. Check companion, pet and enemy poses
-at the same distance before and after each rendering pass. Keep testing a
+combat and a sprint, on both grips. The Friends page now separates
+portrait gestures from actions and opens to a fresh angle for each
+sitter. Compare each animal's three-quarter view, responses, paws and
+flight against the same saves before and after each modeling pass. Keep testing a
 310-point safe height alongside the usual compact phone.
 
 1. Check direct taps at town boards, the crypt and the vault after every

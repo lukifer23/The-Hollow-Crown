@@ -1,5 +1,16 @@
 #pragma once
 #include "../../src/render/interface.h"
+#include "friends.h"
+
+// The quilt uses its own view. Unmet house pets leave an object in
+// their place. Frame the object but reserve dragging for a live sitter.
+static inline bool dfFriendPage(const Game *g) {
+    return TOUCH_UI && g->page==BOOK && g->bookTab==FRIENDS && g->row!=PETS;
+}
+static inline bool dfFriendPortrait(const Game *g) {
+    return dfFriendPage(g) && (g->row==HARE || g->row==FIRST_LODGER+ANDARNA_PET ||
+                               friendKnown(&g->p,g->row));
+}
 
 // Shared touch panel geometry, typography and list controls.
 // Five stacked rows fit below the crest. Lift the whole shelf together
@@ -32,6 +43,8 @@ void dfBookTabs(const Game *g,const char *const names[],const int icons[]);
 void dfChapters(Game *g,int slot,int count);
 void dfEquipment(Game *g);
 void dfOutfits(const Game *g);
+float dfFriendZoom(const Game *g);
+void dfFriendCamera(const Game *g);
 void dfFriendPages(const Game *g);
 void dfFriendTitle(const char *name,const char *kind);
 void dfPetCommands(const Game *g,const char *beforeTreat);

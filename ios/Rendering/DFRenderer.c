@@ -1346,10 +1346,17 @@ bool frame(Game *g) {
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
         bool nursery = g->page==CLASS_PAGE || g->page==NEST_PAGE ||
                        g->page==WING_PAGE || g->page==LABEL_PAGE;
-        framing = touchProjection(fitting || g->page == LOCK_PILOT ||
+        framing = touchProjection(fitting || dfFriendPage(g) || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
                                   (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (g->page==PLAY && a==KITE_SEA))));
+        if (dfFriendPage(g)) {
+            // The left pane is in HUD coordinates. Include a real margin
+            // for flapping wings and leave room for the bookmarks above.
+            framing.x+=(144.f-320)/320*framing.scale;
+            framing.y+=(240.f-271)/240*framing.scale;
+            framing.scale*=dfFriendZoom(g);
+        }
         if (TOUCH_UI && nursery) {
             // Leave the tag's complete fall and the hatchlings' wing tips
             // in the space between the title and the finger controls.

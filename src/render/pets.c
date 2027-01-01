@@ -3,6 +3,9 @@
 #include "rig.h"
 #include "joinery.h"
 #include "friends.h"
+#if defined(DF_IOS_PORT)
+#include "DFPanels.h"
+#endif
 
 // Which way you are, from where they're sitting. Nobody looks over their own
 // shoulder for you, and nobody stares.
@@ -38,6 +41,12 @@ void petSitting(const Game *g, int pet) {
     bool hello = g->respond;
     int trick = hello ? trickOnPage(g) : -1;
     int act = trick >= 0 ? petTricks[trick].mood : -1;
+#if defined(DF_IOS_PORT)
+    if (dfFriendPage(g)) {
+        if (waiting) pitch+=.078f;
+        else turn+=g->spin;
+    } else
+#endif
     if (waiting)
         pitch += .125f;
     if (pet == STELLUM_PET) {

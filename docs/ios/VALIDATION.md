@@ -1939,3 +1939,19 @@ tap. They remain separate from the geometry checks.
   matching at 60 and 120 Hz. This was the comparison after the previous
   host memory error. Its scripted inputs exercise game and render timing.
   The UIKit gestures above exercise the new stick.
+
+## 2027-01-01 UTC — Friends and camera install
+
+* `MTL_DEBUG_LAYER=1 tools/ios/check.sh --friends` ran both the friends
+  and homestead routes. Each of six portraits passed the 44-point and
+  non-overlap checks on six layouts and four successive quarter turns
+  on the cover. All save fields matched the elapsed visit clock. Include
+  the clock in comparisons because a turn can span a tenth of a second.
+  Saying hello triggered each of the three household pets' real responses.
+* The signed Release app included the new camera and portrait controls.
+  Verified the code signature, license files and identical device data
+  before and after the in-place install. No timed run used this build.
+
+The Duo simulator also passed ScoutJournalAndNotices with a drag between
+the Companions and Turn Cinder screenshots. The second frame showed
+Cinder in profile and kept the same actions and book tab.

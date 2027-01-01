@@ -768,9 +768,10 @@ void dfNavApply(Game *g, Cmd *cmd) {
         return;
     }
     if (pending.turn) {
-        if ((fittingRoom(g) || g->page==MOVES) && !g->pen.open) {
+        if ((fittingRoom(g) || g->page==MOVES || dfFriendPortrait(g)) && !g->pen.open) {
             g->spin = remainderf(g->spin+pending.turn,2*PI);
             appleDisplay.mirror.dragTick = g->poseTime+1;
+            g->visit.idle=0;
         }
         pending.turn = 0;
     }

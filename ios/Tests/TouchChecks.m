@@ -89,6 +89,12 @@ static void checkPanel(const char *name) {
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
         draw();
         assert(appleDisplay.count>0);
+        if (dfHostLayout().portrait) {
+            for (int i=0; i<appleDisplay.count; ++i) {
+                TouchRegion r=appleDisplay.regions[i];
+                assert(r.y+r.h<=144 || r.y>=405 || r.x>=285);
+            }
+        }
         for (int i=0; i<appleDisplay.count; ++i) {
             DFMenuItem item;
             assert(dfHostMenuItem(i,&item) && item.name[0]);
@@ -734,11 +740,23 @@ static void navigation(void) {
     chooseRow(TOUCH_TAB,FRIENDS,0);
     assert(g->bookTab==FRIENDS);
     checkPanel("friends");
+    assert(dfHostLayout().portrait && !g->spin);
+    Save beforeTurn=g->p;
+    dfHostTurn(-1.38);
+    draw();
+    assert(fabsf(g->spin+1.38f)<.001f && dfHostFastMotion());
+    assert(!memcmp(&beforeTurn,&g->p,sizeof beforeTurn));
+    saveFrame("reed-turn");
     chooseRow(TOUCH_ROW,BELLWING,0);
-    assert(g->row==BELLWING);
+    assert(g->row==BELLWING && !g->spin);
     checkPanel("bellwing");
     if (adopted(&g->p,BELLWING)) {
         int name = g->p.drakeName;
+        assert(dfHostLayout().portrait);
+        dfHostTurn(1.56);
+        draw();
+        assert(fabsf(g->spin-1.56f)<.001f && dfHostFastMotion());
+        saveFrame("bellwing-turn");
         activate(Y);
         assert(g->page==NAMING);
         checkPanel("nickname");
@@ -756,10 +774,13 @@ static void navigation(void) {
         dfHostScroll(0,1);
         draw();
         assert(g->row==FIRST_LODGER+i);
+        assert(!g->spin);
+        const char *names[]={"perch","cushion","ball","andarna"};
+        saveFrame(names[i]);
     }
     checkPanel("lodger");
     chooseRow(TOUCH_ROW,PETS,0);
-    assert(g->row==PETS);
+    assert(g->row==PETS && !dfHostLayout().portrait);
     checkPanel("quilt");
     activate(A);
     assert(g->page==ALBUM);
@@ -2437,11 +2458,60 @@ static ScenePoint subjectPoint(const DFControlPlan *plan,int id) {
     abort();
 }
 
+// Both starts are complete pilot saves. The story reaches two
+// different sets of friends at home and after the walk.
+static void sitterChecks(bool companions) {
+    static const char *const names[]={"friends","bellwing",NULL,"stellum","claude","sasha","andarna"};
+    _Static_assert(COUNT(names)==FRIEND_PAGES,"friend frames");
+    action(SELECT);
+    chooseRow(TOUCH_TAB,FRIENDS,0);
+    assert(g->bookTab==FRIENDS && g->page==BOOK);
+    for (int row=companions ? HARE : FIRST_LODGER; row<(companions ? PETS : FRIEND_PAGES); ++row) {
+        if (row!=g->row) chooseRow(TOUCH_ROW,row,0);
+        assert(g->row==row && dfHostLayout().portrait && !g->spin);
+        checkPanel(names[row]);
+        dfHostSetSurfaceSize(678,466,2034,1398,3,93,0,0,20);
+        draw();
+        // The travel ledger can cross a tenth of a second on any frame.
+        // Account for exactly that time, then compare the complete save.
+        static Game elapsed;
+        elapsed=*g;
+        float yaw=g->p.yaw, pitch=g->pitch;
+        for (int i=0; i<4; ++i) {
+            dfHostTurn(PI*.5);
+            draw();
+            visitFrame(&elapsed,(1./60.)*1000.,true);
+            elapsed.visit.idle=0;
+            assert(fabsf(remainderf(g->spin-(i+1)*PI*.5f,2*PI))<.001f);
+            assert(dfHostFastMotion() && g->p.yaw==yaw && g->pitch==pitch);
+            char label[48];
+            snprintf(label,sizeof label,"turn-%s-%d",names[row],i+1);
+            saveFrame(label);
+        }
+        assert(!memcmp(&elapsed.p,&g->p,sizeof elapsed.p));
+        if (row>=FIRST_LODGER && row<FIRST_LODGER+HOUSE_PETS) {
+            activate(X);
+            assert(g->respond && g->row==row && g->bookTab==FRIENDS);
+            for (int tick=0;tick<14;++tick) draw();
+            char label[48];
+            snprintf(label,sizeof label,"hello-%s",names[row]);
+            saveFrame(label);
+        }
+        dfHostTurn(.94f);
+        draw();
+        assert(fabsf(g->spin-.94f)<.001f);
+    }
+    chooseRow(TOUCH_ROW,PETS,0);
+    assert(g->row==PETS && !g->spin && !dfHostLayout().portrait);
+    puts("PASS Friends portrait turns, page changes and independent game camera");
+}
+
 static void sceneChecks(const char *visit) {
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
-    assert(duel || vault || bell || owl || pedal || !strcmp(visit,"keeper"));
+    bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
+    assert(duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -2453,6 +2523,7 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (pets || companions) return sitterChecks(companions);
     if (duel) {
         // Patrol positions reset on load. Walk forward beyond the first
         // sentry until the second is aware and reachable from the player.

@@ -53,7 +53,7 @@ int dfHostPage(void);
 enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand, DFSkate };
 typedef struct {
     int screen, context, row, target;
-    int armed, home, titleSettings, zoom, analog, rotatable, preview, lesson, scrollable;
+    int armed, home, titleSettings, zoom, analog, rotatable, preview, portrait, lesson, scrollable;
     double x, y, scale;
     // Full bounds for controls that can use the space beside a corner camera.
     double screenWidth, screenHeight;

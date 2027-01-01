@@ -16,6 +16,9 @@ void portraitPet(Game *g) {
     float t = renderPose(g) * DT;
     eye = (V){.732f, 1.486f, -2.911f};
     pitch = .159f;
+#if defined(DF_IOS_PORT)
+    if (dfFriendPage(g)) dfFriendCamera(g);
+#endif
     yaw = 0;
     furnishings(g);
     if (k >= FIRST_LODGER) {
@@ -25,6 +28,9 @@ void portraitPet(Game *g) {
     if (k == PETS || (k == BELLWING && !adopted(&g->p, k)))
         return;
     float angle = PI - .371f + .19f * sinf(t * 1.712f);
+#if defined(DF_IOS_PORT)
+    if (dfFriendPortrait(g)) angle+=g->spin;
+#endif
     V v = {-.462f, 0, 0};
     contact(HOME, v.x, v.z, .611f, .439f, 144);
     if (k == HARE) {
