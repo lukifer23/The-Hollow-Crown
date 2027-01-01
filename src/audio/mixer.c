@@ -579,7 +579,7 @@ static void windmillSound(Mixer *m, const Game *g) {
     m->millTooth = tooth;
 }
 
-void mixGame(Mixer *m, const Game *g) {
+static void mixScene(Mixer *m, const Game *g) {
     int prior = m->scene.theme;
 #ifdef DF_IOS_AUDIO
     m->scene = dfListenAt(g, &m->stereo.positions);
@@ -595,6 +595,20 @@ void mixGame(Mixer *m, const Game *g) {
         m->crossingSamples = 0;
     else if (song != prior)
         m->crossingSamples = MIX_HZ * 5 / 2;
+}
+
+#ifdef DF_IOS_AUDIO
+// Reopening a device can happen between ticks. Restore the current
+// listener and settings without retriggering that tick's one-shot cue.
+// Bring the new output up through the existing master gain ramp.
+void dfReopenMix(Mixer *m, const Game *g) {
+    mixScene(m,g);
+    m->level.volume = 0;
+}
+#endif
+
+void mixGame(Mixer *m, const Game *g) {
+    mixScene(m,g);
     // Trigger the pair of hooves from the articulated gait. Cadence follows
     // the measured distance travelled rather than a second timer.
     bool foot = g->hart.step >= PI;

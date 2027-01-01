@@ -101,9 +101,12 @@ check the whole suite again. Omit the last flag for a single journey.
 The report checks the generated PCM before simulator output gain is muted.
 It cannot establish how the physical speakers sound.
 
-Run `tools/ios/check-queue.sh` with an available Mac output device for
-the [queue volume check](VALIDATION.md#returning-from-a-muted-measurement).
-The test uses real queues and bundled audio. Game volume stays at zero
+### Output queue checks
+
+Run `tools/ios/check-queue.sh` with Metal and an available Mac
+output device for the [queue volume check](VALIDATION.md#returning-from-a-muted-measurement)
+and [score continuity](VALIDATION.md#keeping-the-bar-through-a-rebuild).
+The tests use real queues and bundled audio. Game volume stays at zero
 outside the muted measurement portion of this check.
 
 To exercise repeated background transitions, use a dedicated simulator.

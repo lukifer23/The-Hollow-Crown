@@ -31,7 +31,8 @@ static bool play(bool measuring) {
             measuring ? "Journey" : "Title",gain,(unsigned long long)dfAudioSamples(),
             (unsigned long long)m.audible);
     dfAudioClose();
-    return ok;
+    // Core Audio also returns outstanding buffers during synchronous stop.
+    return ok && !dfAudioHasFailed() && !dfAudioMetrics().failures && !dfAudioIsRunning();
 }
 
 int main(int argc,char **argv) {

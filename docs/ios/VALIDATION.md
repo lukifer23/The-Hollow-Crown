@@ -2415,3 +2415,38 @@ performance comparisons. The game closed. The complete player
 directory still matched before and after restoring the ordinary
 build in place. Keep [the earlier completed visit](PERFORMANCE.md#kevin-and-the-ash-wolves-on-the-cover)
 as a separate result.
+
+## Keeping the bar through a rebuild
+
+On January 1 UTC the new Mac test opened the game's own title,
+advanced a real Core Audio output queue beyond its three initial
+buffers and closed it. With the previous code, a run sent 4,352
+frames but moved the score to 5,120. All three outstanding buffers
+returned during shutdown and the three attempts to refill them failed.
+Draining work in progress and declining the returned buffers fixed
+those errors. A second defect then surfaced. On open two the count
+reached 8,448 but the music had restarted and reached only 4,352.
+
+The [queue test](BUILD.md#output-queue-checks) now opens
+three queues per title session and starts the game twice. After both
+repairs each session advanced to positions 4,096, 8,192 and 12,288,
+matching every queued frame with zero errors. This checks the mixer
+timeline. It cannot recover audio already queued at the instant a
+device disappears. The Mac master gain was zero in the host test.
+
+The separate stereo continuation test starts with a real footstep.
+The first comparison expected unity gain by the second packet and
+failed. The gain actually closes 0.6% of the remaining distance per
+frame. The test now checks the first three 256-frame packets at
+78–80%, 95–96% and over 99%, and identical voice data and event
+progress against uninterrupted playback for ten packets. Both
+channels matched exactly for the next 512 frames. Turning the master
+off before prefill produced only zeros. The full Mac check passed
+605,306 stereo frames across callback splits, the 13,776.91 s mixer
+sweep, 70 effects, 18 outdoor rests and five arena scores.
+
+After both repairs, the simulator passed six Settings visits again
+with `--min-resumes 6 --no-gaps`. The active refill maximum was
+21.60 ms and 600,480 of 600,832 queued frames carried nonzero PCM
+before test gain. Four late returns during pause were retained. A
+repaired restart does not establish why the Duo previously stalled.

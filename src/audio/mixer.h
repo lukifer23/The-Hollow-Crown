@@ -39,6 +39,7 @@ void mixInit(Mixer *m);
 void mixGame(Mixer *m, const Game *g);
 void mixFrames(Mixer *m, int16_t *out, unsigned frames);
 #ifdef DF_IOS_AUDIO
+void dfReopenMix(Mixer *m, const Game *g);
 void dfStereoFrames(Mixer *m, int16_t *output, unsigned frames);
 #endif
 unsigned songLength(int theme);

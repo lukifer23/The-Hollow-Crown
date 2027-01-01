@@ -15,7 +15,7 @@ static _Atomic uint64_t samples, audibleFrames, stereoFrames, previousCallback;
 static _Atomic uint32_t starts, failures, longGaps, maxGapUS, maxMixUS;
 // AudioQueue may return a batch of buffers during route transitions.
 // Distinguish that from a long gap halfway through active playback.
-enum { Priming, Starting, Running, Pausing, Paused };
+enum { Priming, Starting, Running, Pausing, Paused, Closing };
 static _Atomic uint64_t startedAt;
 static _Atomic uint32_t phase, run, refill, firstUS, peakRun, peakCall, peakPhase;
 static _Atomic uint32_t inactiveCalls, inactiveGaps, inactiveMaxUS;
@@ -113,7 +113,11 @@ static bool check(OSStatus status, const char *operation) {
 }
 void dfAudioClose(void) {
     if (output) {
-        phase=Pausing;
+        // A synchronous stop can return all outstanding buffers. Finish
+        // the already running fill before stopping, then decline returned
+        // buffers without advancing the mixer or enqueuing on a dead queue.
+        phase=Closing;
+        dispatch_sync(serial, ^{});
         AudioQueueStop(output, true);
         AudioQueueDispose(output, true);
         output = NULL;
@@ -145,6 +149,7 @@ int dfAudioOpen(int rate, DFFillAudio fill) {
     AudioQueueOutputCallbackBlock render = ^(AudioQueueRef queue, AudioQueueBufferRef b) {
         uint64_t start = profiling ? clock_gettime_nsec_np(CLOCK_UPTIME_RAW) : 0;
         uint32_t state = phase;
+        if (state==Closing) return;
         fill(b->mAudioData, frames);
         if (start) activity(start,state,b->mAudioData,rate);
         b->mAudioDataByteSize = frames * frameBytes;

@@ -135,6 +135,11 @@ and physical display changes open.
 
 ## Play today
 
+The [mixer](VALIDATION.md#keeping-the-bar-through-a-rebuild) keeps
+its place across queue rebuilds. The installed release predates
+this change. Retain the failed stop and restart results as well
+as the successful checks.
+
 The [earned weapon lesson](VALIDATION.md#an-earned-lesson) passed
 on the cover. Repeat with [audio events](VALIDATION.md#following-the-queue-through-a-restart)
 and check the [1.867 s wait](PERFORMANCE.md#a-pause-in-the-queue)

@@ -4,7 +4,9 @@
   on the first leg of the weapon lesson. Audio resumed. Repeat with
   [activation markers](VALIDATION.md#following-the-queue-through-a-restart)
   to identify the reason and check real listening on
-  the speaker and after changing routes.
+  the speaker and after changing routes. The [queue fixes](VALIDATION.md#keeping-the-bar-through-a-rebuild)
+  address errors on close and a restarted score. The cause of the
+  initial stall remains open.
 
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on

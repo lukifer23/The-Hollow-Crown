@@ -32,6 +32,9 @@ void dfHostNoteCue(enum DFTouchCue cue);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
 // pending input; resume resets timing so no backlog is simulated.
 int dfHostStartAudio(void);
+#ifdef DF_REPLAY_AUDIT
+uint32_t dfHostMusicPosition(void);
+#endif
 void dfHostPause(void);
 void dfHostReleaseFrames(void);
 int dfHostGraphicsPressure(void);

@@ -1,6 +1,7 @@
 // Exercise real menu logic and Metal rendering against an isolated journey.
 // A caller supplies a NEW disposable Scout directory, never a device path.
 #include "DFGameHost.h"
+#include "DFAudio.h"
 #include "fieldcraft.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
@@ -4592,7 +4593,40 @@ static void scriptedPoses(void) {
     puts("PASS scripted whistle, rowing and wave without a resident history slot");
 }
 
+// Keep ordinary output silent at the game's own master gain. The first
+// few seconds of the title have no song loop or intentional rest.
+static int audioRestarts(const char *dir) {
+    for (int visit=0;visit<2;visit++) {
+        assert(dfHostStart(dir,"ios/Generated/DawnforgeData"));
+        g=(Game *)dfHostGame();
+        g->opt.volume=0;
+        g->opt.music=10;
+        dfAudioProfile(1);
+        for (int open=1;open<=3;open++) {
+            uint64_t before=dfAudioSamples();
+            if (!dfHostStartAudio()) { dfHostStop(); return 3; }
+            for (int i=0;i<200 && dfAudioSamples()<before+4096 && !dfAudioHasFailed();i++)
+                usleep(10000);
+            dfAudioClose();
+            uint64_t after=dfAudioSamples();
+            DFAudioMetrics m=dfAudioMetrics();
+            fprintf(stderr,"Title %d, open %d, %llu queued, score position %u, %u inactive, %u errors\n",
+                    visit+1,open,(unsigned long long)after,dfHostMusicPosition(),m.inactiveCalls,m.failures);
+            if (dfAudioHasFailed() || m.failures || m.audible || (int)m.starts!=open ||
+                after<before+4096 || dfHostMusicPosition()!=after) {
+                dfHostStop();
+                return 1;
+            }
+        }
+        dfHostStop();
+    }
+    puts("PASS six real queue opens, music continues through rebuild and resets on host restart");
+    return 0;
+}
+
 static int runChecks(int argc, char **argv) {
+    if (argc==3 && !strcmp(argv[2],"--audio-restarts"))
+        return audioRestarts(argv[1]);
     if (argc==5 && !strcmp(argv[3],"--scene")) {
         gallery=argv[2];
         assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));

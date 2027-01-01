@@ -52,6 +52,13 @@ iOS build. Native campaign tests retain the console preference rules.
    switch and watchdog restart without recording device names. The
    callback never writes the CSV.
 
+   The mixer lives from host startup to host shutdown. During a
+   queue rebuild, finish any active fill, ignore buffers returned by
+   stop, then dispose the queue before touching the mixer. Reopen
+   with the current listener and a short master fade. The original
+   voice state, score position and rests survive. Pausing still
+   accepts returned buffers because that same queue can resume.
+
 The travel layout reserves the status and direction strips first. Pause,
 Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.

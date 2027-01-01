@@ -96,14 +96,17 @@ static void sampleMemory(void) {
 }
 #endif
 static Mixer mixer;
+#ifdef DF_REPLAY_AUDIT
+// The queue test drains the serial callback queue before inspecting this.
+uint32_t dfHostMusicPosition(void) { return mixer.position; }
+#endif
 static bool ready,hasRenderer;
 static void fillAudio(int16_t *pcm, unsigned count) { dfStereoFrames(&mixer, pcm, count); }
 static void updateAudio(void *game) { mixGame(&mixer, game); }
 int dfHostStartAudio(void) {
     if (!ready || artBankBytes() != bankBytes()) return 0;
     dfAudioClose();
-    mixInit(&mixer);
-    mixGame(&mixer, &g);
+    dfReopenMix(&mixer, &g);
     return dfAudioOpen(MIX_HZ, fillAudio);
 }
 static bool paused, wantsLayout;
@@ -698,6 +701,9 @@ int dfHostStart(const char *dataDir, const char *resourcesDir) {
         appleStorageClose();
         return 0;
     }
+    // The score cursor, voice envelopes and intentional rests belong to
+    // this session. Route and media-service repairs replace only the queue.
+    mixInit(&mixer);
     dfInputInit();
     queuedControl=strikeControl=0;
     dfMotionReset();

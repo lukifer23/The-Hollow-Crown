@@ -57,6 +57,46 @@ static void checkBlock(unsigned n,bool center) {
     compared += n;
 }
 
+// Compare two continuations of the same live mix. The interrupted copy
+// reopens between ticks while a footfall still owns the sound slot.
+static void reopen(void) {
+    reset();
+    traveler.opt.volume=traveler.opt.effects=traveler.opt.music=10;
+    traveler.sound=FOOT;
+    mixGame(&stream,&traveler);
+    int16_t a[1024],b[1024];
+    dfStereoFrames(&stream,a,512);
+    assert(stream.level.volume>0 && stream.position);
+    original=stream;
+    dfReopenMix(&stream,&traveler);
+    assert(!stream.level.volume && stream.position==original.position &&
+           stream.random==original.random && stream.steps==original.steps &&
+           stream.event==original.event && stream.rest==original.rest &&
+           stream.rounds==original.rounds && stream.playing==original.playing);
+    // The gain closes 0.6% of the remaining distance per frame. Check
+    // its first three packets and compare both channels after it settles.
+    for (int block=0;block<10;block++) {
+        dfStereoFrames(&original,a,256);
+        dfStereoFrames(&stream,b,256);
+        assert(stream.position==original.position && stream.event==original.event &&
+               stream.random==original.random && !memcmp(stream.voices,original.voices,sizeof stream.voices));
+        if (block==0) assert(memcmp(a,b,512*sizeof *a) && stream.level.volume>.78f && stream.level.volume<.80f);
+        if (block==1) assert(stream.level.volume>.95f && stream.level.volume<.96f);
+        if (block==2) assert(stream.level.volume>.99f);
+    }
+    dfStereoFrames(&original,a,512);
+    dfStereoFrames(&stream,b,512);
+    assert(!memcmp(a,b,sizeof a));
+    bool audible=false;
+    for (int i=512;i<1024;i++) audible |= b[i]!=0;
+    assert(audible);
+    traveler.opt.volume=0;
+    dfReopenMix(&stream,&traveler);
+    dfStereoFrames(&stream,b,512);
+    for (int i=0;i<1024;i++) assert(!b[i]);
+    puts("PASS output rebuild, no repeated step, exact stereo after ramp, new mute applied before prefill");
+}
+
 int main(int argc,char **argv) {
     if (argc!=2 || !storage(argv[1])) return 2;
     world();
@@ -125,6 +165,7 @@ int main(int argc,char **argv) {
     printf("PASS stereo, %llu stereo frames, %llu with separation, maximum difference %d, %u released tails, exact mono and all callback splits\n",
            compared,separated,furthest,stream.stolen[1]);
 
+    reopen();
     reset();
     traveler.opt.volume = 10;
     traveler.p.x = 3;
