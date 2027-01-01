@@ -71,6 +71,7 @@ offline, without accounts, ads, payments or tracking.
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
+   and the [cover walk](PERFORMANCE.md#bell-to-bridge-on-the-cover)
    as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)
    through changes to sleeves, hands and turns. Watch a working resident
    set down a tool, greet us and return to work. Keep the

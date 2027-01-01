@@ -2153,3 +2153,24 @@ road views keep normal framing. The benchmark accepted the reference
 and rejected separate copies with a missing, repeated, abbreviated,
 retimed or weather-altered camera record. This run measures neither
 touch usability nor physical display timing.
+
+## South Gate on the Duo
+
+January 1 UTC at 14:29. The owner closed the game. Verified the
+installed identity, both signatures, saved a private copy and tested
+the four traveler banks independently with two exports apiece. A
+second copy and the pre-install directory matched. Installed signed
+measurement `d1b56c5d7249f1a5` in place with the same game sources as
+`a202b15a`. The complete directory still matched. The isolated
+[cover run](PERFORMANCE.md#bell-to-bridge-on-the-cover) used
+`MEASURE_ROUTE=stride`, fresh token and audio output enabled. It
+passed all 3,264 ticks, five speeds, moving guard, turn, jump, both
+guarded steps and recovery. The wolf job paid 13 coins and the
+traveler reached the bridge with five XP and full health.
+
+The directory matched again after the run. Rechecked the measurement
+process and its matching paused record on both sides of the last
+pre-update copy. Installed ordinary Release `4c4a82988199a33e` in
+place. All four banks and the settings record still matched byte
+for byte. No player slot used. Check the guard and sprint gestures,
+weapon carry, audio route and visibility with hands on both screens.

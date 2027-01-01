@@ -61,10 +61,9 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-Signed [South Gate build](VALIDATION.md#back-to-the-spine) `4c4a82988199a33e`
-passed identity, resource and signature checks. It has not been installed.
-The Duo needed a passcode at 14:12 UTC. Check [the simulator pictures](gallery/README.md#back-to-the-spine)
-and the gesture on both displays when available.
+The [South Gate build](VALIDATION.md#south-gate-on-the-duo) is on
+the Duo. Check [the simulator pictures](gallery/README.md#back-to-the-spine)
+and the return gesture on both displays.
 The [South Gate checkpoint](VALIDATION.md#nine-front-doors) passed
 all 181 Metal replays and the strict touch audit. Keep the [village
 cameras](BUILD.md#nine-front-doors) for door, eave and roof work.
@@ -123,7 +122,15 @@ and physical display changes open.
 
 ## Play today
 
-The Duo has the ordinary signed wolf Release from `c70f2bf4`, executable
+The Duo has the ordinary signed South Gate Release, executable SHA-256
+prefix `4c4a82988199a33e`, installed January 1 UTC at 14:29. All
+four traveler banks and settings matched after both in-place updates.
+The [cover walk](PERFORMANCE.md#bell-to-bridge-on-the-cover) passed
+all 3,264 ticks with audio enabled, 119.49 displayed/s on the road
+and 119.99 through moving guard. Listening and touch comfort remain
+open. The next build needs fresh bank copies and its own signed pair.
+
+The previous wolf Release from `c70f2bf4` had executable
 SHA-256 prefix `6b7494f2dac8e508`, installed January 1 UTC at 05:10
 after [the wardens' board](VALIDATION.md#the-wardens-board). All four
 banks and settings matched after both in-place upgrades. The

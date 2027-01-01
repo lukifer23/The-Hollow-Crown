@@ -1,5 +1,36 @@
 # Measuring the iOS renderer
 
+## Bell to bridge on the cover
+
+January 1 UTC, signed instrumented Release `d1b56c5d7249f1a5`
+(executable SHA-256 prefix), [South Gate](VALIDATION.md#south-gate-on-the-duo).
+Physical cover 678 × 466 pt, safe 594 × 432, drawable 2034 × 1398.
+CADisplayLink, two 1024 shadow ranges, quality cap 3. These are adjacent
+presentations within each part of the recorded road at requested 120 Hz.
+
+| Part | Intervals | Seconds | Displayed/s | P95 / P99 interval, ms | P95 GPU / drawable wait, ms |
+|---|---:|---:|---:|---:|---:|
+| Five speeds | 713 | 5.967 | 119.49 | 8.334 / 8.335 | 5.981 / 7.158 |
+| Moving guard | 347 | 2.892 | 119.99 | 8.334 / 8.335 | 6.118 / 7.490 |
+| Turn | 183 | 1.525 | 119.99 | 8.334 / 8.335 | 6.131 / 7.317 |
+| Jump | 99 | 0.825 | 119.99 | 8.334 / 8.335 | 6.157 / 7.474 |
+| Bridge | 233 | 1.942 | 119.99 | 8.334 / 8.335 | 6.087 / 7.658 |
+
+* 6,400 callbacks, 6,390 timestamps, two zero and eight unreported.
+  Across all pages 117.69 displayed/s, p99 interval 16.67 ms. The
+  field at 120 Hz averaged 118.89 displayed/s across 6,307 intervals,
+  including 53 above 1.5× target. Of 6,340 measured submissions, 786
+  crossed the callback target. Play at 120 Hz took 16.74 / 16.86 /
+  24.15 ms from submission to display at median / p95 / p99. Other
+  pages at 60 Hz took 33.49 ms p95. No physical touch times.
+* Peak RSS 169.8 MiB, Metal 159.0 MiB. Twelve thermal samples over
+  54.53 seconds, all nominal, charging, 40% brightness, low power off.
+  Recheck with sustained runs on both screens.
+* Audio enabled. One start, 1,199,616 queued pairs, 1,199,600 nonzero,
+  1,189,540 stereo. Maximum render 0.478 ms and active refill gap
+  22.040 ms. No queue error or refill over budget. Listen on speakers,
+  headphones and Bluetooth before drawing conclusions about balance.
+
 ## Kevin and the ash wolves on the cover
 
 January 1 UTC, signed measurement Release `28c506df029f46af` (executable
