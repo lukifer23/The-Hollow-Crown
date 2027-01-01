@@ -183,11 +183,13 @@ void dfEquipment(Game *g) {
 
 void dfOutfits(const Game *g) {
     const Save *p = &g->p;
-    int count = noutfits+1, rows = dfPanelRows(198,5), pitch = 198/rows;
+    int top=appleDisplay.minTap>66 ? 75:82;
+    int span=top==75 ? 207:198;
+    int count = noutfits+1, rows = dfPanelRows(span,5), pitch = span/rows;
     int first = touchList(g->row,count,rows,g->row-rows/2);
     appleDisplay.list.pitch = pitch;
     for (int i=first; i<first+rows && i<count; ++i) {
-        int y = 82+(i-first)*pitch;
+        int y = top+(i-first)*pitch;
         if (i==noutfits) {
             char tally[32];
             snprintf(tally,sizeof tally,"%d/%d",fineryOwned(p),FINERY_COUNT);
@@ -201,7 +203,7 @@ void dfOutfits(const Game *g) {
                          worn ? TEAL : owned ? GOLD : MUTED);
         }
     }
-    dfPanelTrack(616,82,pitch*rows,first,count,rows);
+    dfPanelTrack(616,top,pitch*rows,first,count,rows);
     const char *title = "Hats, ribbons and blankets";
     const char *help = "Find Vico on the People map. Tap Pretty things in his market to try them on.";
     const char *action = "Open";

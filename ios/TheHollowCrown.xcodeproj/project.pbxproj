@@ -40,6 +40,7 @@
 		0DD17D4D2E46EB4BEFB3A7C8 /* interiors.c in Sources */ = {isa = PBXBuildFile; fileRef = 32EBCAC1CA3B016BE2D6C996 /* interiors.c */; };
 		0DD8F70479474E887C0D922E /* oar.c in Sources */ = {isa = PBXBuildFile; fileRef = 980D399CEFD529CE70BA860F /* oar.c */; };
 		0E1A2AF6AB4125B6AA51B010 /* skyful.c in Sources */ = {isa = PBXBuildFile; fileRef = 0C282C27CC9AEEEF4674849D /* skyful.c */; };
+		0E1EA02618C750FF8CA0AA37 /* DFClockwork.c in Sources */ = {isa = PBXBuildFile; fileRef = 3BD593C490B57F15FA0C900A /* DFClockwork.c */; };
 		0E3C29F2147760CE5D72FAEA /* springs.c in Sources */ = {isa = PBXBuildFile; fileRef = 40013917AE6B4A05F3CC46D4 /* springs.c */; };
 		0E9670F4C36C894B8FF4A9AC /* turnspit.c in Sources */ = {isa = PBXBuildFile; fileRef = 8A8791BCAEB760C46927DFF3 /* turnspit.c */; };
 		0EA61991F8906134FC167A57 /* gesture.c in Sources */ = {isa = PBXBuildFile; fileRef = 9C8A9E78588CEB5D95B0EC60 /* gesture.c */; };
@@ -836,6 +837,7 @@
 		3B6D8EDBAB2533B36C562C8D /* lake.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lake.c; sourceTree = "<group>"; };
 		3BA64129857FAB334250CA60 /* fishing.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = fishing.c; sourceTree = "<group>"; };
 		3BAA6A27B108B1080B4B07BF /* waybell.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = waybell.c; sourceTree = "<group>"; };
+		3BD593C490B57F15FA0C900A /* DFClockwork.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFClockwork.c; sourceTree = "<group>"; };
 		3C11ED2C83D64C35DFE0C374 /* dawdle.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dawdle.c; sourceTree = "<group>"; };
 		3C9F749AE53721CCA09C7B6F /* nectar.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = nectar.c; sourceTree = "<group>"; };
 		3CFE34E2F10E7EBB67DB2810 /* slipping.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = slipping.c; sourceTree = "<group>"; };
@@ -1842,6 +1844,7 @@
 				AD0B4A17801152CA25344E76 /* DFBook.c */,
 				E07006CF4BD989211B52300B /* DFCasebook.c */,
 				16ACD39D231B9A2CC2F6FDBD /* DFCasements.c */,
+				3BD593C490B57F15FA0C900A /* DFClockwork.c */,
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
 				A75F39F41D2DECBC894E03C9 /* DFConversation.c */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
@@ -2393,6 +2396,7 @@
 				B397F217F6D3EFDE2274D468 /* DFBook.c in Sources */,
 				CBE8685862357251B1D13EAA /* DFCasebook.c in Sources */,
 				D9BBC2675F2C7CFAB98FA125 /* DFCasements.c in Sources */,
+				0E1EA02618C750FF8CA0AA37 /* DFClockwork.c in Sources */,
 				E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */,
 				983BD117A693412F3559ECE6 /* DFConversation.c in Sources */,
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,

@@ -173,16 +173,18 @@ static void lampPanel(const Game *g) {
     label(-506, 43, 0, TEAL, "%s", p->nightlight ? "Quest complete" : "Hang one lamp");
 #if defined(__APPLE__)
     if (TOUCH_UI) {
+        int pitch=appleDisplay.minTap>62 ? appleDisplay.minTap:62;
         for (int n=IVI_PAGES;n<KINDS;++n) {
-            int y=93+(n-IVI_PAGES)*62;
+            int y=341-(KINDS-n)*pitch;
+            int center=y+(pitch-2)/2;
             bool have=sketched(p,n), sel=n==k;
             const char *state=lit==n ? "Hanging" : have ? "Ready" : "Draw first";
-            touchBox(283,y,333,60,9,sel?GOLD:0x486780,255);
-            touchBox(285,y+2,329,56,7,sel?SELECTED:INK,245);
-            icon(295,y+17,26,lit==n ? I_LAMP:have?I_CHECK:I_PAW,have?GOLD:MUTED);
-            drawText(328,y+18,0,sel?GOLD:CREAM,kinds[n].name,169);
-            drawText(501,y+18,0,have?TEAL:MUTED,state,109);
-            touchRegion(283,y,333,60,n,0,0);
+            touchBox(283,y,333,pitch-2,9,sel?GOLD:0x486780,255);
+            touchBox(285,y+2,329,pitch-6,7,sel?SELECTED:INK,245);
+            icon(295,center-13,26,lit==n ? I_LAMP:have?I_CHECK:I_PAW,have?GOLD:MUTED);
+            drawText(328,center-12,0,sel?GOLD:CREAM,kinds[n].name,169);
+            drawText(501,center-12,0,have?TEAL:MUTED,state,109);
+            touchRegion(283,y,333,pitch,n,0,0);
             touchName(kinds[n].name);
         }
         panel(24,346,592,60);

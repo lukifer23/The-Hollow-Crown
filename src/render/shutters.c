@@ -156,15 +156,17 @@ void rosePanel(const Game *g) {
             int y = 120 + 42 * i;
 #if defined(__APPLE__)
             if (TOUCH_UI) {
-                int top=101+64*i;
-                touchBox(397,top,98,60,8,s->ring==i ? SELECTED:0x1d2b43,255);
-                icon(435,top+4,22,i<lit ? I_CHECK:I_SUN,i<lit ? GOLD:shutters[i].glass);
-                drawText(-446,top+29,0,s->ring==i ? GOLD:CREAM,shutters[i].name,91);
-                touchCell(397,top,98,60,TOUCH_RING,i,0);
+                int pitch=appleDisplay.minTap>64 ? 69:64;
+                int top=101+pitch*i, body=pitch-4, tab=221-2*pitch;
+                int center=397+tab/2;
+                touchBox(397,top,tab,body,8,s->ring==i ? SELECTED:0x1d2b43,255);
+                icon(center-11,top+4,22,i<lit ? I_CHECK:I_SUN,i<lit ? GOLD:shutters[i].glass);
+                drawText(-center,top+29,0,s->ring==i ? GOLD:CREAM,shutters[i].name,tab-4);
+                touchCell(397,top,tab,pitch,TOUCH_RING,i,0);
                 touchName(shutters[i].name);
                 for (int side=0;side<2;++side) {
-                    int x=499+side*63;
-                    touchChoiceButton(x,top,60,60,side?">":"<",TOUCH_RING,i,side?RIGHT:LEFT);
+                    int x=401+tab+side*pitch;
+                    touchChoiceButton(x,top,body,body,side?">":"<",TOUCH_RING,i,side?RIGHT:LEFT);
                     char name[64];
                     snprintf(name,sizeof name,"Turn %s %s",shutters[i].name,side ? "right":"left");
                     touchName(name);
@@ -185,7 +187,7 @@ void rosePanel(const Game *g) {
                 label(-508,310,0,TEAL,"Try the %s",shutters[lit].name);
                 label(-508,349,0,GOLD,"Turn %s",nextTurn(p,lit)>0?"right   >":"<   left");
             } else paragraph(s->wrong ? "The light stops here. Turn this ring." :
-                             "Start in the middle. Turn a ring to catch the light.",402,302,214,s->wrong?GOLD:CREAM);
+                             "Start in the middle. Turn a ring to catch the light.",402,308,214,s->wrong?GOLD:CREAM);
             touchButton(15,411,266,60,lit==SHUTTERS?"Light the bird":"Check the light",A);
             if (lit!=SHUTTERS) touchButton(287,411,169,60,s->help?"Hide hint":"Hint",Y);
             touchButton(462,411,165,60,"Back",B);

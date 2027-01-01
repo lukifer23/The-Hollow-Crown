@@ -35,15 +35,19 @@ static void reedNotes(const Game *g) {
                             : "Tallest");
     }
     if (TOUCH_UI) {
-        // At the closer lens the seven lips lie 64 units apart. Index
+        // Follow the closer camera's seven visible mouths. Index
         // zero is on the right because we face south into the hollow.
+        int pitch=64;
+#if defined(DF_IOS_PORT)
+        pitch=touchPipePitch();
+#endif
         for (int i=0;i<REEDS;++i) {
             char name[80];
             int symbol=reedGlass[i];
             bool heard=symbol>=0 && (line & (GLASS_RAIN<<symbol));
             snprintf(name,sizeof name,"Play pipe %d%s%s",REEDS-i,symbol>=0 ? ", painted" : "",
                      heard ? ", heard" : "");
-            touchCell(320+(3-i)*64-31,57,62,177,TOUCH_REED,i,A);
+            touchCell(320+(3-i)*pitch-pitch/2,57,pitch,177,TOUCH_REED,i,A);
             touchName(name);
             touchStatus(heard ? "Heard" : "",l->reed==i);
         }

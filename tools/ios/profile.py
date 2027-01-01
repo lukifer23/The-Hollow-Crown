@@ -172,6 +172,14 @@ def summarize(path, warmup, require_play=0):
             row["other_cpu"] = max(0., row["cpu"] - waiting)
         groups[int(row["page"]), int(row["area"]), int(row["width"]), int(row["height"])].append(row)
     link_summary(frames)
+    if "drawable_w" in frames[0]:
+        keys=("drawable_w","drawable_h","points_w","points_h",
+              "safe_left","safe_top","safe_right","safe_bottom","hud_scale")
+        for dw,dh,pw,ph,l,t,r,b,scale in dict.fromkeys(tuple(row[k] for k in keys) for row in frames):
+            if min(dw,dh,pw-l-r,ph-t-b,scale)<=0:
+                raise ValueError("Invalid drawable or safe area")
+            print(f"Display {pw:g} × {ph:g} pt, safe {pw-l-r:g} × {ph-t-b:g} pt, "
+                  f"drawable {dw:g} × {dh:g} px, HUD scale {scale:.3f}.")
     audio = int(frames[-1]["audio_samples"] - frames[0]["audio_samples"])
     elapsed = sum(row["dt_ms"] for row in frames[1:])/1000
     print(f"{path.name}   {len(frames)} callbacks, {elapsed:.2f}s, {audio} queued samples, "

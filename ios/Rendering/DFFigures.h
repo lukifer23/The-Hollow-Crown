@@ -7,7 +7,8 @@
 enum { DFUnbatched=255 };
 void dfFigureClear(int quality);
 void dfFigureBegin(const Rig *rig,V origin,unsigned kind);
-void dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
+// Returns true when the rig is close enough for the detailed Metal pass.
+bool dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
 void dfFigureShape(unsigned shape);
 void dfFigureHair(const Rig *rig,const Pose *pose);
 void dfFigureEnd(void);

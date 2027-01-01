@@ -16,7 +16,7 @@ mkdir -p "$testdir/journey" build/ios-host/gallery
 if [[ ${1:-} != --field ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens; do
+    for scene in keeper vault opponents board wardens pedal; do
         from="$testdir/bell"
         if [[ $scene == vault ]]; then
             build/adventure "$from" finish route
@@ -24,11 +24,12 @@ if [[ ${1:-} != --field ]]; then
             from="$testdir/crypt"
             build/adventure "$from" onelamp route
         else
-            if [[ $scene == board || $scene == wardens ]]; then
+            if [[ $scene == board || $scene == wardens || $scene == pedal ]]; then
                 from="$testdir/board-$scene"
                 mkdir "$from"
                 route=wardens
                 if [[ $scene == board ]]; then route=bounties; fi
+                if [[ $scene == pedal ]]; then route=newcomers; fi
                 build/adventure "$from" "$route" route
             fi
         fi

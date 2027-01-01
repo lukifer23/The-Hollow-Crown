@@ -31,6 +31,81 @@ void dfPanelTrack(int x,int y,int h,int first,int n,int rows) {
     touchBox(x,y+(h-thumb)*first/(n-rows),5,thumb,2,0xe4b862,255);
 }
 
+// A short safe area makes the same printed button smaller in points.
+// Give the fingertip the free space around it. Keep every original
+// pixel, stop at the next control and leave overlapping map pins to
+// the chart's own nearest-marker rule. UIKit reads these same bounds.
+typedef struct {
+    TouchRegion *control;
+    int start, end, across, far, size, latest;
+} HitSpan;
+
+static void padAxis(bool vertical) {
+    const int n=appleDisplay.count,minimum=appleDisplay.minTap;
+    HitSpan row[COUNT(appleDisplay.regions)];
+    int limit=vertical ? 480 : touchWidth();
+    bool compact=false;
+    for (int i=0;i<n;i++) {
+        TouchRegion *r=appleDisplay.regions+i;
+        int start=vertical ? r->y:r->x, size=vertical ? r->h:r->w;
+        int across=vertical ? r->x:r->y, far=across+(vertical ? r->w:r->h);
+        bool pin=r->target==TOUCH_MARK || r->target==TOUCH_REGION || r->target==TOUCH_FAR;
+        int want=pin || size>=minimum ? size:minimum;
+        compact |= want>size;
+        row[i]=(HitSpan){r,start,start+size,across,far,want,start};
+    }
+    if (!compact) return;
+    // Work in spatial order, independent of the painting order. In a
+    // stack, a centered top row can otherwise starve the last one.
+    for (int i=1;i<n;i++) {
+        HitSpan r=row[i];
+        int j=i;
+        while (j && row[j-1].start>r.start) { row[j]=row[j-1]; j--; }
+        row[j]=r;
+    }
+    // Reserve room for following rows before sharing any free space.
+    for (int i=n-1;i>=0;i--) {
+        HitSpan *r=row+i;
+        if (r->size==r->end-r->start) continue;
+        int high=limit;
+        for (int j=i+1;j<n;j++) {
+            HitSpan b=row[j];
+            if (b.start>=r->end && r->across<b.far && b.across<r->far && b.latest<high)
+                high=b.latest;
+        }
+        if (high<r->end) high=r->end;
+        if (high-r->size<r->latest) r->latest=high-r->size;
+    }
+    for (int i=0;i<n;i++) {
+        HitSpan *r=row+i;
+        int extra=r->size-(r->end-r->start);
+        if (!extra) continue;
+        int low=0;
+        for (int j=0;j<i;j++) {
+            HitSpan b=row[j];
+            if (b.end<=r->start && r->across<b.far && b.across<r->far) {
+                int edge=b.latest+b.size;
+                if (edge>low) low=edge;
+            }
+        }
+        if (low>r->latest) {
+            // A panel which cannot fit needs a new layout. Never take
+            // existing pixels from its neighbor to mask the shortfall.
+            r->size-=low-r->latest;
+            r->latest=low;
+        }
+        int at=(int)clamp(r->start-extra/2,low,r->latest);
+        r->latest=at;
+        if (vertical) { r->control->y=at; r->control->h=r->size; }
+        else { r->control->x=at; r->control->w=r->size; }
+    }
+}
+
+void dfPanelPadding(void) {
+    padAxis(false);
+    padAxis(true);
+}
+
 void touchPause(const Game *g, const char *journey) {
     int width = touchWidth();
     dfPanelPaper(width);
@@ -51,7 +126,8 @@ void touchPause(const Game *g, const char *journey) {
         drawText(82,50,0,g->lowPower ? GOLD : TEAL,
                  g->notice || g->lowPower ? message : journey,split-98);
     }
-    touchChoiceButton(split,16,170,61,"Resume",TOUCH_ROW,0,A);
+    int resume=(int)fmax(61,appleDisplay.minTap);
+    touchChoiceButton(split,(93-resume)/2,170,resume,"Resume",TOUCH_ROW,0,A);
     dfPanelDivider(width,87);
     const char *primary[] = {"What next?", "Field notes", "Save now", "Settings",
                              "Touch controls", "Save and return to title"};
@@ -59,17 +135,26 @@ void touchPause(const Game *g, const char *journey) {
     const int buttons[] = {X, Y, L, R, SPRINT, SHOT};
     const int icons[] = {I_COMPASS, I_LEAF, I_CHECK, I_HAMMER, I_WARD, I_HOME,
                          I_BOOK, I_LAMP, I_PIN, I_FAR, I_PEOPLE, I_MOON};
-    int mid = width/2+18, h = 61;
+    // Four rows instead of six on the shortest phones. Keep the six
+    // primary actions together, in reading order, above the quick links.
+    bool wide=appleDisplay.minTap>61 && width>=802;
+    int mid=width/2+18,h=wide ? 91 : 61;
     for (int i=0; i<6; ++i) for (int col=0; col<2; ++col) {
         int y = 94+i*h, x = col ? mid+4 : 22, w = col ? width-26-mid : mid-26;
+        if (wide) {
+            int pitch=(width-36)/3;
+            y=94+(i/3+2*col)*h;
+            x=22+i%3*pitch;
+            w=pitch-8;
+        }
         bool hot = !col && g->row==i+1;
         Color ink = hot ? GOLD : CREAM;
         touchBox(x,y+3,w,h-6,9,hot ? SELECTED : (col ? 0x1d3149 : 0x203952),255);
-        icon(x+14,y+16,28,icons[i+6*col],hot ? GOLD : col ? TEAL : 0xe3be7b);
+        icon(x+14,y+h/2-14,28,icons[i+6*col],hot ? GOLD : col ? TEAL : 0xe3be7b);
         const char *name = col ? secondary[i] : primary[i];
         bool saved = !col && i==2 && g->saved;
-        drawText(x+54,y+18,0,ink,name,w-(saved ? 142 : 63));
-        if (saved) drawText(x+w-77,y+18,0,TEAL,"Saved",70);
+        drawText(x+54,y+h/2-12,0,ink,name,w-(saved ? 142 : 63));
+        if (saved) drawText(x+w-77,y+h/2-12,0,TEAL,"Saved",70);
         if (col) touchCell(x,y,w,h,TOUCH_ACTION,0,buttons[i]);
         else touchRegion(x,y,w,h,i+1,A,0);
         touchName(name);

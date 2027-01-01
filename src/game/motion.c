@@ -424,6 +424,17 @@ static float roomBeside(int area, float x, float z, float u, float v, float eye,
 }
 // Something here that a lens can't be in, `up` from the ground at a height of y
 static bool lensStopped(const Save *p, float x, float z, float up, float y, bool room) {
+#if defined(DF_IOS_PORT)
+    // In the Metal hall a solved seal folds onto the plinth. Its
+    // upright silhouette must no longer pull the camera into a fight.
+    // cameraBlocked still tests the base and the surrounding masonry.
+    if (room && p->area==VAULT && p->puzzle==3 && up>1.28f)
+        for (int i=SUN;i<=STAR;++i)
+            if (closeTo(x,z,sites[i].x,sites[i].z,1.04f)) {
+                room=false;
+                break;
+            }
+#endif
     return cameraBlocked(p->area, x, z, up) ||
            (room && lensPost(p->area, x, z, up)) ||
            (p->area == FIELD && up < 6.1f && (roostBlock(p, x, z, .27f) || byCounter(p, x, z, .24f, up))) ||

@@ -4,6 +4,9 @@
 #include "warning.h"
 #include "room.h"
 #include "conversations.h"
+#if defined(DF_IOS_PORT)
+#include "standing.h"
+#endif
 int deadPercent(int index) {
     static const int sizes[] = {18, 24, 30, 10, 14};
     return sizes[(unsigned)index < COUNT(sizes) ? index : 0];
@@ -1219,12 +1222,11 @@ static void playTick(Game *g, Cmd c) {
 #if defined(DF_IOS_PORT)
     // A thumb selects one particular opponent, even if their order
     // around the traveler has changed since the last displayed frame.
-    unsigned foe = c.hit / DF_FOE_UNIT;
-    if (foe) {
-        dfFocusFoe(g, (int)foe - 1);
-        c.hit %= DF_FOE_UNIT;
-    }
-    int touchedSite = g->target;
+    unsigned subject = c.hit / DF_FOE_UNIT;
+    bool pedal = subject && (c.hit & DF_SITE_TAP);
+    int touchedSite = pedal ? HORN_PEDAL+(int)subject-1 : g->target;
+    if (subject && !pedal) dfFocusFoe(g,(int)subject-1);
+    c.hit %= DF_FOE_UNIT;
 #endif
 #if defined(__APPLE__)
     // Absolute touch selection runs at the same point as a pad change.
@@ -1310,7 +1312,9 @@ static void playTick(Game *g, Cmd c) {
     // Never redirect a tap to a newly nearer person, item or exit.
     if (c.hit & DF_SITE_TAP) {
         c.hit &= ~DF_SITE_TAP;
-        if (touchedSite < 0 || g->target != touchedSite) {
+        if (pedal && dfPedalInReach(g,touchedSite))
+            g->target=touchedSite;
+        else if (pedal || touchedSite < 0 || g->target != touchedSite) {
             c.hit &= ~A;
             c.held &= ~A;
         }

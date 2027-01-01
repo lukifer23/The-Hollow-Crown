@@ -20,6 +20,7 @@
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
                  self.invocation.selector==@selector(testBellBoardByTouch) ||
+                 self.invocation.selector==@selector(testPerrinsHorn) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testCallForTick) ||
                  self.invocation.selector==@selector(testComingBack) ||
@@ -458,6 +459,22 @@
     [self button:@"Gear"];
     [self button:@"Draw"];
     XCTAssertFalse(self.game.buttons[@"crown.Call Guard"].exists);
+}
+- (void)testPerrinsHorn {
+    [self tap:@"Continue"];
+    [self button:@"High pedal"];
+    XCUIElement *middle=[self button:@"Scene.574"];
+    XCTAssertTrue([middle.label containsString:@"Middle pedal"]);
+    [self capture:@"Perrin's instrument"];
+    [[middle coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    [self checkMessages:@"PARP"];
+    [self tap:@"High pedal"];
+    [self checkMessages:@"One"];
+    [self tap:@"High pedal"];
+    [self checkMessages:@"Two"];
+    [self capture:@"Perrin's pedals"];
+    [self tap:@"Middle pedal"];
+    [self checkMessages:@"PARP"];
 }
 - (void)testBellBoardByTouch {
     [self tap:@"Continue"];

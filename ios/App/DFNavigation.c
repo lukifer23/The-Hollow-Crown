@@ -3,6 +3,7 @@
 #include "memories.h"
 #include "conversations.h"
 #include "room.h"
+#include "standing.h"
 #include <limits.h>
 
 static struct {
@@ -321,6 +322,11 @@ static unsigned scrollCommand(Game *g) {
 
 // Only change transient focus here. Accepting, following, spending, saving,
 // and every destructive confirmation go through the ordinary game tick.
+static unsigned pedalKey(const Game *g,int site) {
+    if (!dfPedalInReach(g,site)) return 0;
+    return DF_SITE_TAP|A|(unsigned)(site-HORN_PEDAL+1)*DF_FOE_UNIT;
+}
+
 static unsigned selectTarget(Game *g, TouchRegion r) {
     int i = r.value;
     switch (r.target) {
@@ -613,6 +619,7 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         g->mill.message=0;
         return 0;
     }
+    case TOUCH_PEDAL: return pedalKey(g,i);
     case TOUCH_BEARING:
         if (g->page==SURVEY_GLASS && !g->survey.hold && (unsigned)i<BEARINGS &&
             !(g->p.towpath&bearings[i].bit) && g->survey.lamp!=i) {
@@ -749,7 +756,10 @@ void dfNavApply(Game *g, Cmd *cmd) {
     pending.subject=0;
     if (subject && !pending.openMap && !pending.tapped && g->page==PLAY &&
         pending.context==dfNavContext(g)) {
-        if (subject>0 && subject==g->target+1) {
+        if (dfHornPedal(subject-1)) {
+            cmd->hit=pedalKey(g,subject-1);
+            cmd->held|=cmd->hit&A;
+        } else if (subject>0 && subject==g->target+1) {
             cmd->hit|=DF_SITE_TAP|A;
             cmd->held|=A;
         } else if (subject<0 && subject>=-ENCOUNTERS)
@@ -798,7 +808,7 @@ void dfNavApply(Game *g, Cmd *cmd) {
     } else return;
     // A tapped action must not release a steering finger or a held guard.
     cmd->hit |= action;
-    cmd->held |= action;
+    cmd->held |= action&DF_SITE_TAP ? A : action;
 }
 void dfNavAfterStep(Game *g) {
     // Enter through the book so the game's existing camera, weapon and

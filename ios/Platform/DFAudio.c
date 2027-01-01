@@ -139,11 +139,12 @@ int dfAudioOpen(int rate, DFFillAudio fill) {
         render(output, b);
         if (failed) goto error;
     }
-#if TARGET_OS_SIMULATOR
-    // Exercise the mix and queue on unattended runs without taking over
-    // the Mac's speakers. The app's audio settings are left intact.
-    if (getenv("DF_AUDIO_SILENT"))
-        AudioQueueSetParameter(output, kAudioQueueParam_Volume, 0);
+#if TARGET_OS_SIMULATOR || defined(DF_MEASURE_JOURNEY)
+    // Unattended runs exercise the full mixer with the queue volume at
+    // zero. This preference is unavailable in normal device builds.
+    if (getenv("DF_AUDIO_SILENT") &&
+        !check(AudioQueueSetParameter(output,kAudioQueueParam_Volume,0),"silence"))
+        goto error;
 #endif
     if (dfAudioResume()) return 1;
 error:

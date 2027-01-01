@@ -17,7 +17,7 @@ enum TouchTarget {
     TOUCH_PIPE, TOUCH_HOLE, TOUCH_GROWTH, TOUCH_BOUGH, TOUCH_PAN, TOUCH_SCHOOL,
     TOUCH_SHUTTER, TOUCH_DIAL_HAND, TOUCH_DIAL_MARK, TOUCH_ROAD, TOUCH_RELIC,
     TOUCH_CLAY, TOUCH_FURNACE, TOUCH_INSCRIPTION, TOUCH_SOCKET,
-    TOUCH_VALVE, TOUCH_REED, TOUCH_PANE, TOUCH_WINCH, TOUCH_BEARING
+    TOUCH_VALVE, TOUCH_REED, TOUCH_PANE, TOUCH_WINCH, TOUCH_BEARING, TOUCH_PEDAL
 };
 #if defined(__APPLE__)
 void touchYardPlanks(const Yard *y);
@@ -105,6 +105,8 @@ extern AppleDisplay appleDisplay;
 static inline int touchWidth(void) {
     return appleDisplay.panelWidth > 640 ? appleDisplay.panelWidth : 640;
 }
+// Camera magnification and the seven tappable pipe mouths move together.
+static inline int touchPipePitch(void) { return appleDisplay.minTap>64 ? appleDisplay.minTap:64; }
 // Gameplay uses the whole drawable. Convert a projected point from
 // the camera's 480-line coordinate system back to the inset HUD.
 static inline void touchAimPoint(int *x, int *y) {
@@ -178,6 +180,7 @@ void touchLocation(int x, int y, enum TouchTarget target);
 void touchFlight(const Game *g,const char *name,int metres);
 void touchBeginActions(void);
 void touchStartPrompt(int baseline);
+void touchHornKeys(const Game *g);
 void touchSuggestion(const char *name, int button);
 void touchFinishActions(void);
 static inline void touchReset(void) {

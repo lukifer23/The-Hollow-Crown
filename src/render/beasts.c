@@ -2,6 +2,8 @@
 #include "bestiary.h"
 #if defined(__APPLE__)
 #include "DFFigures.h"
+#include "DFClockwork.h"
+#include "DFPoseClock.h"
 #endif
 
 // Eye discs share the skull's bind space. Closing along local Y keeps
@@ -381,8 +383,15 @@ static void buckle(Rig *r, const Enemy *e, int kind) {
     if (e->stun)
         colors[GLINT] = 0xfffbaf;
     if (e->flash)
-        for (int i = 0; i < COUNT(colors); i++)
+        for (int i = 0; i < COUNT(colors); i++) {
+#if defined(DF_IOS_PORT)
+            // The brass also catches local lights from the attack.
+            float gain = kind == WARDEN ? .061f : .119f;
+            colors[i] = shade(colors[i], 1 + gain * e->flash);
+#else
             colors[i] = shade(colors[i], 1 + .119f * e->flash);
+#endif
+        }
     paintRig(r, colors, COUNT(colors));
 }
 
@@ -468,19 +477,22 @@ static void clockPose(Rig *r, const Enemy *e, float t, float stride, float raise
         float base = transform(shoe, (V){.47f * j, .017f, .13f}).y - .347f * fabsf(shoe->x.y) -
                      .466f * fabsf(shoe->z.y);
         shoe->pos.y += fmaxf(0, floorY - base);
+#if defined(DF_IOS_PORT)
+        // The counter changes on contact. Keep the same hand through the downswing.
+        float weight = (e->pulse || (e->attacks + i + (hit > 0 && !e->wind)) % 2 == 0) ? 1 : .114f;
+#else
         float weight = (e->pulse || (e->attacks + i + (hit > 0)) % 2 == 0) ? 1 : .114f;
+#endif
         rotateJoint(p + SAIL0 + i, p + BODY, (V){j * .813f, 2.143f, -.014f},
                     -swing * .51f - weight * (raise * 2.143f + hit * 1.132f), 0, j * .196f * raise);
         rotateJoint(p + TIP0 + i, p + SAIL0 + i, (V){j * 1.098f, 1.623f, .053f},
                     -.097f + .38f * weight * (raise - hit), -.132f * j, -.218f * j * hit);
     }
-#if defined(__APPLE__)
-    dfFigureBegin(r,p[BODY].pos,DFCarved);
-#endif
+#if defined(DF_IOS_PORT)
+    dfKeeper(r,e,&brassFrame,&brassHands,t,raise,hit);
+#else
     drawEmbers(r, &brassFrame, e->fading, 3.56f);
     drawEmbers(r, &brassHands, e->fading, 3.56f);
-#if defined(__APPLE__)
-    dfFigureEnd();
 #endif
 }
 
@@ -544,7 +556,23 @@ void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup)
 #endif
 }
 
+#if defined(DF_IOS_PORT)
+static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior);
+
+void dfFieldOpponent(const Game *g,int id,V pos,Point grade) {
+    const Game *last=dfPriorPlay(g);
+    const Enemy *prior=last && last->enemy[id].hp>0 ? last->enemy+id : NULL;
+    poseOpponent(g->enemy+id,encounters[id].kind,pos,renderPose(g)*DT,grade,prior);
+}
+
+void opponent(const Enemy *e,int kind,V pos,float t,Point grade) {
+    poseOpponent(e,kind,pos,t,grade,NULL);
+}
+
+static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior) {
+#else
 void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
+#endif
     if (kind == CROWN_ROOK) {
         rook(e, pos, t);
         return;
@@ -638,6 +666,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     float raise = e->wind ? clamp(1.74f * (1 - w), 0, 1) * clamp(w * 6.72f, 0, 1) : 0;
     int rest = e->pulse ? 83 : species[kind].rest;
     float hit = e->state == RECOVER ? clamp(1 - (rest - e->wait) / 16.f, 0, 1) : 0;
+#if defined(DF_IOS_PORT)
+    if (kind==WARDEN) dfKeeperBeat(e,prior,&raise,&hit);
+#endif
     // A wolf keeps running. Only its last few steps turn to dust.
     float still = e->fading && !ashWolf(e->toy) ? clamp((STILL_TICKS - e->fading) * .083f, 0, 1) : 0;
     stride *= 1 - still;
@@ -656,6 +687,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
     Joint base;
     rootJoint(&base, pos, e->yaw, 1);
     float impact = .089f * hit - e->flash * .009f;
+#if defined(DF_IOS_PORT)
+    if (prior) impact-=.009f*(prior->flash-e->flash)*appleDisplay.poseBack;
+#endif
     rotateJoint(p + BODY, &base, (V){0, kind == WARDEN ? 1.435f : .731f, 0}, impact, 0,
                 e->stun ? .149f * sinf(t * 9) : .035f * sinf(t * 4));
     if (kind == HOUND)

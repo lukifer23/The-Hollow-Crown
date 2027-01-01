@@ -260,26 +260,27 @@ void fishBook(const Game *g) {
     char line[96];
 #if defined(__APPLE__)
     if (TOUCH_UI) {
-        int first=touchList(k,FISH_KINDS,4,k-1);
-        appleDisplay.list.pitch=60;
+        int rows=appleDisplay.minTap>60 ? 3:4, pitch=240/rows;
+        int first=touchList(k,FISH_KINDS,rows,k-1);
+        appleDisplay.list.pitch=pitch;
         panel(16,12,264,291);
         icon(28,21,26,I_FISH,TEAL);
         label(62,21,1,GOLD,"Fish");
         label(163,27,0,TEAL,"%d of %d",fishKnown(p),FISH_KINDS);
-        for (int i=0;i<4;++i) {
-            int n=first+i,y=59+60*i,cm=fishBest(p,n);
+        for (int i=0;i<rows;++i) {
+            int n=first+i,y=59+pitch*i,cm=fishBest(p,n),center=y+pitch/2;
             const char *name=cm ? fishes[n].name : "Unknown";
-            touchBox(22,y+1,246,58,7,n==k ? SELECTED:0x1c2c42,242);
-            icon(30,y+17,26,I_FISH,cm ? TEAL:MUTED);
-            drawText(64,y+18,0,n==k?GOLD:cm?CREAM:MUTED,name,cm?155:190);
-            if (cm) label(224,y+18,0,TEAL,"%d",cm);
-            touchRegion(22,y,246,60,n,0,0);
+            touchBox(22,y+1,246,pitch-2,7,n==k ? SELECTED:0x1c2c42,242);
+            icon(30,center-13,26,I_FISH,cm ? TEAL:MUTED);
+            drawText(64,center-12,0,n==k?GOLD:cm?CREAM:MUTED,name,cm?155:190);
+            if (cm) label(224,center-12,0,TEAL,"%d",cm);
+            touchRegion(22,y,246,pitch,n,0,0);
             char tag[80];
             snprintf(tag,sizeof tag,"%d. %s%s",n+1,name,n==k?", selected":"");
             touchName(tag);
         }
         rect(271,60,4,238,SELECTED,255);
-        rect(271,60+first*238/FISH_KINDS,4,4*238/FISH_KINDS,GOLD,255);
+        rect(271,60+first*238/FISH_KINDS,4,rows*238/FISH_KINDS,GOLD,255);
         panel(16,308,608,96);
         label(32,313,1,best?GOLD:MUTED,"%s",best?f->name:"Not yet");
         if (best) label(336,318,0,TEAL,"%d cm",best);

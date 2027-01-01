@@ -75,7 +75,8 @@ void dfWorldBody(V feet,float height,float radius) {
 
 void dfWorldSite(int site,V feet,float height,float radius) {
     // A closer neighbor can cover the person who offered the action.
-    append(site==picks.site ? site+1 : 0,feet,height,radius);
+    bool pedal=dfHornPedal(picks.site) && dfHornPedal(site);
+    append(site==picks.site || pedal ? site+1 : 0,feet,height,radius);
 }
 
 void dfWorldEnemy(int id,V feet,float height,float radius) {

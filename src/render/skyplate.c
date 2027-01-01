@@ -20,8 +20,14 @@ static void shutter(const Game *g) {
     const SkyWork *v = &g->vault;
     unsigned w = g->p.skyworks;
     bool col = g->inspected == TIDE_COLUMN;
-    label(-320, 41, 1, GOLD, "%s", col ? "The south shutter" : "The west shutter");
-    int x0 = TOUCH_UI ? 67 : 83, y0 = TOUCH_UI ? 356 : 321, step = TOUCH_UI ? 62 : 53;
+    bool compact=false;
+#if defined(DF_IOS_PORT)
+    compact=TOUCH_UI && appleDisplay.minTap>62;
+#endif
+    int inset=compact ? 34:0;
+    label(-320, compact ? 18:41, 1, GOLD, "%s", col ? "The south shutter" : "The west shutter");
+    int x0 = compact ? 64:TOUCH_UI ? 67 : 83;
+    int y0 = compact ? 366:TOUCH_UI ? 356 : 321, step = compact ? 69:TOUCH_UI ? 62 : 53;
     int r = step/2-1;
     for (int i = 0; i < 5; i++)
         for (int j = 0; j < 5; j++) {
@@ -31,8 +37,8 @@ static void shutter(const Game *g) {
                 rect(x-r+1, y-r+1, 2*r-1, 2*r-1, i == v->hand ? GOLD : TEAL, 63);
         }
     int x = x0 + step * v->hand, y = y0 - step * v->bite;
-    rect(x - 4, TOUCH_UI ? 78 : 85, 9, TOUCH_UI ? 308 : 284, GOLD, col ? 245 : 156);
-    rect(36, y - 4, TOUCH_UI ? 310 : 284, 9, TEAL, col ? 156 : 245);
+    rect(x - 4, TOUCH_UI ? y0-4*step-step/2+1 : 85, 9, TOUCH_UI ? 5*step-2 : 284, GOLD, col ? 245 : 156);
+    rect(TOUCH_UI ? x0-step/2 : 36, y - 4, TOUCH_UI ? 5*step : 284, 9, TEAL, col ? 156 : 245);
     rect(x - 23, y - 23, 47, 47, CREAM, 255);
     rect(x - 20, y - 20, 41, 41, INK, 255);
     if (TOUCH_UI) {
@@ -45,8 +51,8 @@ static void shutter(const Game *g) {
             touchName(name);
             touchStatus("",i==(col ? v->hand : v->bite));
         }
-        if (col) icon(x-12,386,24,I_SUN,GOLD);
-        else icon(22,y-11,22,I_MOON,TEAL);
+        if (col) icon(x-12,compact ? 382:386,24,I_SUN,GOLD);
+        else icon(compact ? 12:22,y-11,22,I_MOON,TEAL);
     } else {
         icon(x - 12, 347, 24, I_SUN, col ? GOLD : MUTED);
         icon(29, y - 12, 24, I_MOON, col ? MUTED : TEAL);
@@ -67,13 +73,13 @@ static void shutter(const Game *g) {
                   : i == 1     ? 0x91dfff
                                : GOLD);
     }
-    label(353, 86, 0, GOLD, "The two wells");
+    label(353+inset, 86, 0, GOLD, "The two wells");
     for (int i = 0; i < 2; i++) {
         bool lit = w & starWells[i].fire;
-        tideGlyph(351, 121 + 37 * i, 26, i ? I_RUSH : I_BEZEL, i ? TEAL : GOLD);
-        label(387, 123 + 37 * i, 0, lit ? TEAL : CREAM, "%s", i ? "Wave" : "Diamond");
+        tideGlyph(351+inset, 121 + 37 * i, 26, i ? I_RUSH : I_BEZEL, i ? TEAL : GOLD);
+        label(387+inset, 123 + 37 * i, 0, lit ? TEAL : CREAM, "%s", i ? "Wave" : "Diamond");
         if (lit)
-            icon(538, 121 + 37 * i, 25, I_CHECK, TEAL);
+            icon(538+inset, 121 + 37 * i, 25, I_CHECK, TEAL);
     }
     const char *s = col ? "Slide the gold line left or right. The west wheel moves the other line."
                         : "Slide the blue line up or down. The south wheel moves the other line.";
@@ -85,7 +91,7 @@ static void shutter(const Game *g) {
                                "sign needs both lines too."
                              : "Light needs a little weight to hold it in place. A pair of boots. "
                                "Even their shadow.";
-    paragraph(s, 352, 208, 237, CREAM);
+    paragraph(s, 352+inset, 208, 237, CREAM);
     if (TOUCH_UI) {
         label(-320,426,0,GOLD,"Y   %s     A   Set     B   Cancel",v->help ? "Close hint" : "Hint");
         return;

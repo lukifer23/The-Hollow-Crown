@@ -23,6 +23,7 @@ pair() {
         odyssey-engraving) flags+=(--activity engraving) ;;
         snow-skating | river-goldboat | warmrock-offTheTopStep | playtime-ringsOfSteam | forest-curl | midwinter-fiveHoops) flags+=(--activity ride) ;;
         weatherbook-snowman) flags+=(--crossing) ;;
+        adventure-guardian) flags+=(--keeper) ;;
         adventure-vault | adventure-archive | lark-inClass) flags=(--door) ;;
         keeper-choirFirst) flags+=(--lit-room 34) ;;
         hammer-glassInTheMorning) flags+=(--lit-room 128) ;;
@@ -54,6 +55,7 @@ pair warmbrick cheaperLine 18 1
 pair odyssey engraving 72 1
 pair adventure vault 64 58
 pair adventure clock 2 156
+pair adventure guardian 7 210
 pair adventure archive 13 63
 pair lark inClass 190 8
 pair nightprint shieldRoom 12 32

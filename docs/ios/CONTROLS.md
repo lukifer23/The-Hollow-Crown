@@ -75,6 +75,10 @@ tap the papers on the bell tower to open Notices. Tap a notice or
 swipe the list. **Follow + map** opens the route for your selection.
 In Cradle Hall, tap the raised symbol above a plinth to turn the stone.
 
+At Perrin’s horn, tap the low, middle or high pedal itself. The named
+buttons do the same thing. You can play a neighboring pedal without
+shuffling the traveler between notes. Move closer if a key is out of reach.
+
 While fighting a group, tap the enemy you want to face. The gold
 arrow moves to that foe. Tap another to switch, or use Switch.
 A wall or another person's body can hide a target. Turn the view or

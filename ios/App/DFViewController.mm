@@ -20,7 +20,7 @@
     CAMetalDisplayLink *_metalLink;
     CFTimeInterval _last;
     UILabel *_errorLabel;
-    BOOL _started, _interrupted, _fast, _audioWanted;
+    BOOL _started, _interrupted, _fast, _audioWanted, _requestedIO;
     dispatch_queue_t _audioSessionQueue;
     NSUInteger _audioGeneration;
     CFTimeInterval _nextAudioCheck, _restoreGraphicsAt;
@@ -307,13 +307,23 @@
         UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
     _audioWanted = YES;
     NSUInteger generation = ++_audioGeneration;
+    BOOL requestIO = !_requestedIO;
+    _requestedIO = YES;
     __weak DFViewController *owner = self;
     dispatch_async(_audioSessionQueue, ^{
         AVAudioSession *session = AVAudioSession.sharedInstance;
         NSError *error = nil;
-        BOOL ready = ([session.category isEqualToString:AVAudioSessionCategoryAmbient] ||
-                      [session setCategory:AVAudioSessionCategoryAmbient error:&error]) &&
-                     [session setActive:YES error:&error];
+        BOOL ready = [session.category isEqualToString:AVAudioSessionCategoryAmbient] ||
+                     [session setCategory:AVAudioSessionCategoryAmbient error:&error];
+        // One 256-frame source block lasts 11.61 ms. Ask for a shorter
+        // device interval before activation, so a pair of hardware wakeups
+        // fits inside the queue. Ambient routes may keep another duration.
+        if (ready && requestIO) {
+            NSError *preference = nil;
+            if (![session setPreferredIOBufferDuration:.010 error:&preference])
+                NSLog(@"Keeping the current audio buffer duration %@",preference.localizedDescription);
+        }
+        ready = ready && [session setActive:YES error:&error];
         double duration = ready ? session.IOBufferDuration : 0;
         dispatch_async(dispatch_get_main_queue(), ^{
             DFViewController *view = owner;
@@ -397,7 +407,7 @@
     }
     if (!_started) return;
     ++_audioGeneration;
-    _audioWanted = _interrupted = NO;
+    _audioWanted = _interrupted = _requestedIO = NO;
     dfAudioClose();
     [self activateAudio];
 }

@@ -8,6 +8,7 @@
 #include "DFGameHost.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
+#include "DFClockwork.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -635,10 +636,11 @@ static bool readLocalMaps(Game *play) {
 static bool checkedRepairs, checkedTransfer;
 static bool activityControls(const char *name) {
     for (int i=0;i<appleDisplay.count;++i) {
-        DFMenuItem b;
+        DFMenuItem b={0};
         if (!dfHostMenuItem(i,&b) || !inSafeArea(b) || b.w<43.99 || b.h<43.99 ||
             dfHostHit(b.x+b.w*.5,b.y+b.h*.5)!=i+1) {
-            fprintf(stderr,"Invalid touch control %d on %s\n",i,name);
+            fprintf(stderr,"Invalid touch control %d on %s, %s at %.1f %.1f, %.1f x %.1f pt\n",
+                    i,name,b.name ?: "(unnamed)",b.x,b.y,b.w,b.h);
             return false;
         }
         for (int j=0;j<i;++j) {
@@ -2788,7 +2790,8 @@ static bool beginMotion(FILE *index) {
             "left_x,left_y,left_z,right_x,right_y,right_z,head_x,head_y,head_z,facing,aim,contact,stride,air,struck,arrows,charged,through,"
             "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
             "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal,"
-            "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak\n");
+            "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak,"
+            "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch\n");
     return true;
 }
 
@@ -2797,6 +2800,7 @@ static bool captureMotion(Game *g, int tick) {
     size_t size = (size_t)width*height;
     for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
         float phase = (float)k/motion.subframes;
+        dfKeeperTrace=(DFKeeperTrace){0};
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.flight.type=0;
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
@@ -2856,9 +2860,18 @@ static bool captureMotion(Game *g, int tick) {
                 w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night,
                 view.spin,view.page==KEEPSAKES ? view.row : -1,view.page==KEEPSAKES && view.hint);
         DFHairTrace hair=dfReadHair();
-        fprintf(motion.measure,"%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f\n",
+        fprintf(motion.measure,"%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f,",
                 view.p.style,hair.corners,hair.pinned,hair.tips,
                 hair.excursion.x,hair.excursion.y,hair.excursion.z,hair.peak);
+        const Enemy *e=&view.enemy[BRASS_KEEPER];
+        const DFKeeperTrace *trace=&dfKeeperTrace;
+        V l=trace->fist[0],r=trace->fist[1];
+        fprintf(motion.measure,"%d,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,%d,%d,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,",trace->detailed,trace->wheel,trace->iris,
+                trace->stroke,trace->windup,trace->impact,trace->light,e->wind,e->pulse,e->attacks,
+                l.x,l.y,l.z,r.x,r.y,r.z);
+        const Camera *lens=&view.view;
+        fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch);
         motion.written++;
     }
     return true;

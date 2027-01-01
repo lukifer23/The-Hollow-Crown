@@ -155,8 +155,36 @@ def hair_motion(frames, samples, expected):
         raise ValueError("Hair motion stopped or jumped relative to the head.")
 
 
+CLOCKWORK = ("brass","gear","iris","stroke","lift","blow","core","wind","pulse","attacks",
+             "fist0_x","fist0_y","fist0_z","fist1_x","fist1_y","fist1_z")
+
+
+def keeper_motion(frames, samples):
+    if any(k not in frames[0] for k in CLOCKWORK):
+        raise ValueError("Regenerate the recording with the keeper's joint trace.")
+    if any(int(f["brass"])!=1 or not int(f["shadow_triangles"]) for f in frames):
+        raise ValueError("Lost the keeper or its casters.")
+    def fist(row,hand):
+        return tuple(float(row[f"fist{hand}_{k}"]) for k in "xyz")
+    blows=set()
+    peak=0
+    for a,b in zip(frames,frames[1:]):
+        if a["gear"]==b["gear"] or a["iris"]==b["iris"]:
+            raise ValueError(f"The escapement stopped at tick {b['tick']}.")
+        if not 0<=float(b["stroke"])<=.057 or not 0<float(b["core"])<=1:
+            raise ValueError("Invalid axle excursion or core intensity.")
+        peak=max(peak,*(math.dist(fist(a,i),fist(b,i)) for i in range(2)))
+        if a["attacks"]!=b["attacks"]:
+            if int(a["wind"])!=1 or int(b["wind"]) or float(b["blow"])<.98:
+                raise ValueError("The punch and contact tick disagree.")
+            blows.add(int(b["pulse"]))
+    if blows!={0,1} or max(float(f["lift"]) for f in frames)<.99 or peak*samples>.31:
+        raise ValueError("Missing the single strike, the wave or a smooth arm swing.")
+    print(f"Brass keeper at {60*samples} Hz, both releases, peak fist step {1000*peak:.1f} mm")
+
+
 def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False,
-         lit_room=None, hair=False):
+         lit_room=None, hair=False, keeper=False):
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -221,18 +249,24 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
         raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
     if combat and samples==2:
         combat_performance(frames,combat)
+    if keeper:
+        keeper_motion(frames,samples)
     if hair:
         hair_motion(frames,samples,hair)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False):
-    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair)
-    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False,keeper=False):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair,keeper=keeper)
+    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair,keeper)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    if "arm" in a[0] and "arm" in b[0]:
+        checks += ("arm","aside","lens_x","lens_y","lens_z","lens_pitch")
+    if keeper:
+        checks += CLOCKWORK
     if "hair_peak" in a[0] or "hair_peak" in b[0]:
         keys = ("hair_style","hair_corners","hair_fixed","hair_tips","hair_x","hair_y","hair_z","hair_peak")
         if any(k not in a[0] or k not in b[0] for k in keys):
@@ -278,6 +312,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("hz60",type=Path)
     parser.add_argument("hz120",type=Path)
+    parser.add_argument("--keeper",action="store_true",
+                        help="Require the keeper's visible gears and both kinds of contact.")
     parser.add_argument("--footsteps",action="store_true",
                         help="Require active foot particles and projected ground marks at both rates.")
     parser.add_argument("--crossing",action="store_true",
@@ -297,6 +333,6 @@ if __name__ == "__main__":
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair,args.keeper) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

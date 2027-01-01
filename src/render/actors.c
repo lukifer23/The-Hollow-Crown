@@ -166,14 +166,13 @@ static void nearShoulder(const Game *g) {
     }
     if (lift>0) pitch = atanf(tanf(pitch)+lift/fmaxf(arm,1.7f));
     if (arm >= 3.6f) {
-        if (!outdoors) return;
-        Point drift=dfDodgeDrift(g);
+        Point drift=dfCombatDrift(g);
         float weight=clamp((arm-3.6f)*1.5f,0,1)*(1-g->view.aim);
         if ((drift.x || drift.z) && weight>0) {
             V base={p->x,eye.y-arm*tanf(pitch),p->z};
             V to={eye.x+weight*drift.x,eye.y,eye.z+weight*drift.z};
             if (!shoulderClear(g,scaleV(addV(eye,to),.5f))) return;
-            // A roll cannot pull the viewer through a post or wall.
+            // No roll or impact can pull the viewer through a post or wall.
             V offset=addV(to,scaleV(base,-1));
             int steps=(int)ceilf(arm/.21f);
             for (int i=1;i<=steps;++i)
@@ -863,6 +862,14 @@ void scene(Game *g) {
     const Site *lamp = sites + KETTLE_LIGHT;
     bool byLamp = a == FIELD && lightOpen(&p) && dist(eye.x - lamp->x, eye.z - lamp->z) < 3;
     float room = mounted ? 1.88f : backcountry || byLamp ? 1.97f : 1.15f;
+#if defined(DF_IOS_PORT)
+    // The raised, offset shoulder can still see the full head well
+    // inside the original countryside cutoff. Only thin the traveler
+    // as the lens actually closes in, including the coat and umbrella.
+    bool onFoot=g->page==PLAY && !mounted && !g->cart.active && !g->line.active &&
+                !g->opt.firstPerson && !sketch;
+    if (onFoot) room=1.04f;
+#endif
     if (g->page == TITLE)
         coverCompany(g);
     if (chairSat(g) >= 0 || (g->page == TALK && (g->dialog == SNUG_CHAIR || g->dialog == SNUG_GUEST))) // Whatever that town's own camera thinks
@@ -888,16 +895,26 @@ void scene(Game *g) {
         }
         if (!g->line.active)
             contact(a, p.x, p.z, .57f, .426f, 142 - g->y * 68);
+#if defined(DF_IOS_PORT)
+        DFSight body=dfFriendBegin();
+        if (onFoot) {
+            float u=clamp((dist(eye.x-p.x,eye.z-p.z)-room)/.55f,0,1);
+            body.level=(int)(16*u*u*(3-2*u)+.5f);
+        }
+#endif
         if (!mounted)
             traveler(g, (V){p.x, gy + g->y, p.z}, facing);
 #if defined(DF_IOS_PORT)
-        if (!mounted)
+        if (!mounted && body.level>=8)
             dfWorldBody((V){p.x,gy+g->y,p.z},2.03f,.404f);
 #endif
         if (!mounted && g->page == PLAY && (p.school & SCHOOL_LESSONS))
             handLights(g);
         if (!mounted)
             ownUmbrella(g, (V){p.x, gy + g->y, p.z}, facing);
+#if defined(DF_IOS_PORT)
+        dfSightEnd(body);
+#endif
         petsAlong(g, facing, mounted);
         setAlong(g, (V){p.x, gy + g->y, p.z}, facing);
     }

@@ -1,6 +1,7 @@
 #include "interface.h"
 #if defined(__APPLE__)
 #include <ctype.h>
+#include "standing.h"
 #include <stdlib.h>
 
 // The original interface stores many action names in localized-looking
@@ -249,8 +250,8 @@ void touchButton(int x, int y, int w, int h, const char *name, int button) {
 // Dense groups open the nearby list. Keep edge targets wholly inside
 // the chart so no pin can steal a page turn or a navigation command.
 void touchMapCell(int x,int y,enum TouchTarget target,int row) {
-    int side = (int)clamp(appleDisplay.minTap,38,62);
-    touchCell((int)clamp(x-side/2,19,380-side),(int)clamp(y-side/2,65,413-side),
+    int side = (int)clamp(appleDisplay.minTap,38,96);
+    touchCell((int)clamp(x-side/2,19,380-side),(int)clamp(y-side/2,65,(side>67 ? 480-side:413)-side),
               side,side,target,row,0);
 }
 
@@ -306,9 +307,10 @@ static Action commandName(int button, const char *name, bool hold) {
 }
 static int rowWidth(Action *items, int n, bool footer) {
     int width = -6;
+    int minimum=(int)clamp(appleDisplay.minTap,64,96);
     for (int i=0; i<n; ++i) {
         int w = textWidth(items[i].name, 0) + (footer ? 24 : 16);
-        items[i].width = w < 64 ? 64 : w;
+        items[i].width = w < minimum ? minimum : w;
         width += items[i].width + 6;
     }
     return width;
@@ -348,6 +350,34 @@ void touchSuggestion(const char *name, int button) {
     touchStartPrompt(434);
     toolbar.items[toolbar.count++] = commandName(button,name,false);
 }
+
+#if defined(DF_IOS_PORT)
+// Leave the positions fixed while the traveler moves along the horn.
+// Out-of-reach pedals remain visible but do not accept a tap.
+void touchHornKeys(const Game *g) {
+    static const char *const names[PEDALS]={"Low","Middle","High"};
+    static const Color key[PEDALS]={0xff9877,0xffdd74,0x81d7fb};
+    DFPrompt p=appleDisplay.prompt;
+    int gap=6,w=(int)fmin(119,(p.w-(PEDALS-1)*gap)/PEDALS);
+    if (w<appleDisplay.minTap || p.h<=0) {
+        if (!toolbar.count) toolbar.items[toolbar.count++]=commandName(A,sites[g->target].name,false);
+        return;
+    }
+    int x=p.x+(p.w-PEDALS*w-(PEDALS-1)*gap)/2;
+    for (int k=0;k<PEDALS;++k,x+=w+gap) {
+        int site=HORN_PEDAL+k;
+        bool active=dfPedalInReach(g,site);
+        Color ink=active ? key[k] : MUTED;
+        touchBox(x,p.y,w,p.h,11,ink,active ? 251 : 164);
+        touchBox(x+2,p.y+2,w-4,p.h-7,9,active ? INK : 0x273444,249);
+        drawText(-x-w/2,p.y+(p.h-29)/2,0,ink,names[k],w-8);
+        if (active) {
+            touchCell(x,p.y,w,p.h,TOUCH_PEDAL,site,A);
+            touchName(sites[site].name);
+        }
+    }
+}
+#endif
 
 // Fit both a site and its optional second action between the UIKit
 // controls. Keep the printed names and hit rectangles together.
@@ -450,7 +480,7 @@ static void nearbyPlaces(void) {
 // preceding line. Only text space is flexible after the hit width has
 // been assigned to every button.
 static void actionBar(Action *items,int count) {
-    int height=(int)clamp(appleDisplay.minTap,48,62);
+    int height=(int)clamp(appleDisplay.minTap,48,96);
     if (appleDisplay.page==BOOK && height<61) height=61;
     const int gap=6, columns=(608+gap)/(height+gap);
     int rows=(count+columns-1)/columns;
@@ -468,7 +498,7 @@ static void actionBar(Action *items,int count) {
         int lead=caption ? caption+gap : 0;
         int span=(int)fmin(608-lead-(n-1)*gap,width);
         int excess=width-height*n;
-        int x=320-(lead+span+gap*(n-1))/2;
+        int x=touchWidth()/2-(lead+span+gap*(n-1))/2;
         if (caption>0) {
             touchBox(x,y,caption,height,9,INK,239);
             drawText(-x-caption/2,y+(height-24)/2,0,toolbar.tint,toolbar.caption,caption-16);
@@ -477,7 +507,7 @@ static void actionBar(Action *items,int count) {
         for (int i=0;i<n;++i) {
             int available=span-height*(n-i);
             int add=items[i].width-height;
-            int w=i==n-1 ? span : height+(available*add+excess/2)/excess;
+            int w=i==n-1 ? span : height+(excess>0 ? (available*add+excess/2)/excess : 0);
             touchChoiceButton(x,y,w,height,items[i].name,
                               items[i].hold ? TOUCH_PRESS : TOUCH_ACTION,0,items[i].button);
             x+=w+gap;

@@ -43,7 +43,7 @@ const Game *dfPriorPlay(const Game *g) {
 }
 
 typedef struct {
-    int tick, area, slot, attack, form;
+    int tick, area, slot, attack, form, hp;
     float x, z, heading, facing, before, origin, arc;
     float brace, close, guardFrom, closeFrom;
     Point drift, driftBefore;
@@ -121,14 +121,16 @@ void dfMotionAdvance(const Game *g) {
     action=(ActionPose){
         .tick=g->poseTime,.area=g->p.area,.slot=g->slot,.known=true,.visor=!!g->opt.firstPerson,
         .x=g->p.x,.z=g->p.z,.heading=g->face,.facing=g->face,
-        .before=linked ? old.facing : g->face,.attack=g->attack,.form=form,
+        .before=linked ? old.facing : g->face,.attack=g->attack,.form=form,.hp=g->p.hp,
         .brace=settle(g->fight.brace/(float)BRACE_TICKS)
     };
     if (linked && !action.visor && !g->opt.steady) {
-        // Follow a fraction of the roll's real travel with a damped
-        // delay. This uses displacement after collision, never dash intent.
+        // Absorb the one-tick shove on a damaging blow. A roll has
+        // several travel ticks and needs less damping. Both use actual
+        // displacement after collision, never the intended direction.
         action.driftBefore=old.drift;
-        float push=g->dodge ? .42f : 0;
+        bool knocked=g->fight.hitTicks && old.hp>g->p.hp;
+        float push=knocked ? .79f : g->dodge ? .42f : 0;
         Point follow={.78f*(old.drift.x+push*(old.x-action.x)),
                       .78f*(old.drift.z+push*(old.z-action.z))};
         float size=hypotf(follow.x,follow.z);
@@ -177,7 +179,7 @@ float dfActorFacing(const Game *g) {
     return blendAngle(action.facing,action.before,appleDisplay.poseBack);
 }
 
-Point dfDodgeDrift(const Game *g) {
+Point dfCombatDrift(const Game *g) {
     if (!inPose(g) || g->opt.steady || g->opt.firstPerson) return (Point){0};
     return (Point){blend(action.drift.x,action.driftBefore.x,appleDisplay.poseBack),
                    blend(action.drift.z,action.driftBefore.z,appleDisplay.poseBack)};

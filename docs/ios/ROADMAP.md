@@ -16,6 +16,13 @@ Keep all code, validation and release notes on `ios/duo`.
 
 ## Next iterations
 
+The next touch priority is steering with one thumb. Hold a course while
+the camera turns into it. Keep precise sidesteps, a manual pan and an
+option to disable following. Exercise stairs, doors, combat, both grips
+and a held sprint. Check companion, pet and enemy poses at the same
+distance before and after each rendering pass. Keep testing a 310-point
+safe height alongside the usual compact phone.
+
 1. Check direct taps at town boards, the crypt and the vault after every
    camera change. Use the same saves to test the quick tap, a hold and
    both kinds of drag. Check the ring and feedback with Reduce Motion

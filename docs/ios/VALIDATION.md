@@ -1888,3 +1888,35 @@ other swords were available after a cold launch.
   journeys emitted exactly one scene tap request. Touching Orrin for
   longer than the tap window and dragging across him added none.
   Verify intensity and timing on the physical controls.
+
+## January 1 UTC · Pedals, keeper and camera
+
+* The two UIKit simulator journeys for Perrin’s horn and Cradle Hall passed.
+  The horn check uses separate contacts on the center pedal and the named
+  keys, checks progress through two notes and verifies the text response to
+  a wrong note. The hall journey enters combat,
+  defeats the keeper and checks the saved outcome.
+* Matched 60 and 120 Hz Metal captures of the keeper shared 217 game ticks.
+  The hit ticks were 3,448 and 3,575. Folding away the tall obstruction
+  after the vault puzzle reduced the maximum camera step from 0.547 to
+  0.164 m over 158 shared frames. The road past Perrin’s horn now peaks
+  at 0.259 m. All 132 rainy-road frames matched at common ticks.
+* The [device campaign](PERFORMANCE.md) finished on the physical Duo.
+  The measurement wrote a disposable journey. The regular signed build
+  replaced it after completion. Four real save banks matched before
+  and after both installations. The app was never uninstalled.
+* A separate stress sweep on 812 × 375 points with 44 left, 44 top and
+  21 bottom insets found undersized puzzle controls. The first three
+  routes after the new gutters, shelf and field book changes had 10,626
+  reachable targets across 1,205 screens. Broader testing is still open.
+  When running many separate host processes, some Metal command buffers
+  reported insufficient memory. Preserve failed runs and retest in isolation.
+
+The standard compact pass used High at 812 × 375 points with safe
+insets 44, 0, 44, 21. Metal validation and the mandatory touch journeys
+passed on all 181 routes. The strict reach audit of 132,956 screens,
+130 pages and 1,012,877 targets found no target below 44 points, blocked
+button, legacy legend or out-of-bounds text. The report includes 427,155
+action probes and 8,500 hold checks. The 1,511 input differences compare
+button masks with direct commands, and ten reel releases require a fresh
+tap. They remain separate from the geometry checks.

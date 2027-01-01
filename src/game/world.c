@@ -1436,8 +1436,17 @@ bool lensPost(int area, float x, float z, float height) {
         ready = true;
     }
     for (const LensPost *p = posts + first[area]; p->area == area && p->x * .5f < x + .36f; p++) // In order, west to east
-        if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top)
+        if (fabsf(x - p->x * .5f) < .36f && fabsf(z - p->z * .5f) < .36f && height * 10 < p->top) {
+#if defined(DF_IOS_PORT)
+            // The horn is screened against the player in the Metal
+            // pass. A second correction would throw the lens into it.
+            if (area==FIELD) {
+                Point rim=dfHornRim();
+                if (closeTo(p->x*.5f,p->z*.5f,rim.x,rim.z,.95f)) continue;
+            }
+#endif
             return true;
+        }
     return false;
 }
 static bool sightline(int area, float x, float z, float u, float v, int except) {

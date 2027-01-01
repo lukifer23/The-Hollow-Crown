@@ -2,6 +2,11 @@
 #include "../../src/render/interface.h"
 
 // Shared touch panel geometry, typography and list controls.
+// Five stacked rows fit below the crest. Lift the whole shelf together
+// on displays with fewer than 341 usable landscape points.
+static inline int dfShelfLift(void) { return TOUCH_UI && appleDisplay.minTap>62 ? 26 : 0; }
+static inline int dfShelfPitch(void) { return dfShelfLift() ? 69 : 62; }
+void dfPanelPadding(void);
 void dfPanelPaper(int width);
 void dfPanelDivider(int width,int y);
 int dfPanelRows(int height,int requested);

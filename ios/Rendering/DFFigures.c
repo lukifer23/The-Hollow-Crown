@@ -296,13 +296,13 @@ void dfFigureBegin(const Rig *r,V at,unsigned kind) {
     dfFigureBeginScaled(r,at,kind,1);
 }
 
-void dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
+bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
     assert(!active);
-    if (quality<2 || rigs>=RigLimit) return;
+    if (quality<2 || rigs>=RigLimit) return false;
     V d=minus(at,eye);
     float reach=(quality>=3 ? 12.f : 8.5f)*fmaxf(1,lensScale)*scale;
     float distance2=inner(d,d);
-    if (distance2>=reach*reach) return;
+    if (distance2>=reach*reach) return false;
     active=r;
     shape=kind;
     DFFigurePose *p=poses+rigs++;
@@ -319,6 +319,7 @@ void dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
     p->kind=kind;
     p->clearance=0;
     p->detail=clamp((reach-sqrtf(distance2))/(reach*.32f),0,1);
+    return true;
 }
 void dfFigureShape(unsigned kind) { shape=kind; }
 void dfFigureEnd(void) { active=NULL; }

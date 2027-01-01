@@ -7,6 +7,7 @@
 #include "DFInput.h"
 #include "DFNavigation.h"
 #include "DFWorldTap.h"
+#include "standing.h"
 #include "DFMotion.h"
 #include "DFTracks.h"
 #include "glapple.h"
@@ -50,7 +51,8 @@ int dfHostProfile(const char *path) {
           "audio_queue_us,audio_first_us,audio_peak_run,audio_peak_call,audio_peak_phase,"
           "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
-          "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths\n",profile);
+          "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
+          "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -107,6 +109,7 @@ static bool verifyJourney(void) {
 static DFTouchLayout layout;
 static float padX, padY;
 static int surfaceW, surfaceH;
+static struct { double left,top,right,bottom; } insets;
 static int context(void) { return dfNavContext(&g); }
 
 static double paperLeft(void) {
@@ -327,6 +330,7 @@ static const char *sceneName(int subject) {
         int foe=-subject-1;
         return dfCanFocus(&g,foe) && foesNear(&g,SIGHT_FOE)>=2 ? encounters[foe].name : NULL;
     }
+    if (dfPedalInReach(&g,subject-1)) return sites[subject-1].name;
     if (subject>0 && subject==g.target+1)
         for (int i=0;i<appleDisplay.count;++i) {
             const TouchRegion *r=appleDisplay.regions+i;
@@ -662,6 +666,10 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
     surfaceH = (int)round(drawableH);
     double w = pointW - safeLeft - safeRight, h = pointH - safeTop - safeBottom;
     if (w <= 0 || h <= 0) return;
+    insets.left=safeLeft;
+    insets.top=safeTop;
+    insets.right=safeRight;
+    insets.bottom=safeBottom;
     layout.screenWidth=pointW;
     layout.screenHeight=pointH;
     layout.scale = fmin(w / 640., h / 480.);
@@ -849,7 +857,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
         const Bout *rail=g.bout.running && g.bout.rail ? &g.bout : NULL;
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
-                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d\n",
+                "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
+                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -870,7 +879,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 target ? dist(target->x-g.p.x,target->z-g.p.z) : 0,
                 m.streamWaitMs, m.drawableWaitMs, drawable!=NULL, budgetMs, touchToStep, touchCues,
                 rail ? (rail->guard ? BY_ANSWER : rail->called) : 0,
-                rail ? rail->feathers : -1, rail ? rail->breaths : -1);
+                rail ? rail->feathers : -1, rail ? rail->breaths : -1,
+                surfaceW,surfaceH,layout.screenWidth,layout.screenHeight,
+                insets.left,insets.top,insets.right,insets.bottom,layout.scale);
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

@@ -1,5 +1,41 @@
 # Measuring the iOS renderer
 
+## January 1 UTC on the Duo
+
+The signed measurement at 00:28 UTC used the new keeper, collision
+camera, field interactions and mixer preferences. The device reported
+678 × 466 points, 594 × 432 safe and 2034 × 1398 drawable. High rendered
+the world at that resolution, with a 120 Hz request during play. The
+5,340-tick campaign completed with 100 health. Of 10,011 callbacks over
+88.99 s, 10,002 had positive display timestamps. One was zero and eight
+had yet to report at shutdown. The overall displayed rate including menus
+was 112.51 frames/s. This run measures recorded game input. Use UIKit tests
+and manual steering for touch behavior.
+
+| Active section | Display intervals | Shown frames/s | p95 interval | p95 GPU |
+|---|---:|---:|---:|---:|
+| Field | 3,830 | 117.79 | 8.33 ms | 6.539 ms |
+| Cradle Hall | 1,749 | 118.53 | 8.33 ms | 6.662 ms |
+| Brass keeper | 820 | 119.70 | 8.33 ms | 6.635 ms |
+
+The fight now peaks at 42,009 triangles, up from 34,533 in the previous
+cover sample. Peak resident memory was 173.0 MiB and Metal reached
+161.3 MiB. Both cover samples measured 119.70 displayed frames/s during
+the encounter. At 00:03 UTC a separate run with a 2443 × 1719 world
+target measured 119.55 displayed frames/s in that fight. That run predates
+the point-size and drawable columns, so it cannot identify a display state
+from the world dimensions alone.
+
+The earlier runs passed a silent flag that only the simulator honored.
+The measurement configuration now mutes the output queue on device too,
+while continuing to synthesize the game audio. Ordinary releases play sound.
+With a reported 21.333 ms hardware period the 00:03 run logged one 39.395 ms
+refill gap over the 34.829 ms source queue. The new session requested
+10 ms and the 00:28 run reported 10 ms. Its longest active gap was
+21.593 ms and the longest mix took 0.888 ms. The mixer produced 1,932,704
+distinct stereo pairs with zero queue errors or gaps over capacity.
+Recheck each output route, interruptions and audible results by ear.
+
 ## Definitive Edition on the physical cover
 
 At 23:43 UTC on December 31, the Duo completed the 5,340-tick
@@ -31,7 +67,7 @@ percentile left 0.933 ms p95 for CPU work. During the fight the
 draw p95 was 0.984 ms and drawable wait p95 was 0.367 ms. Peak fight
 geometry was 34,533 triangles. Peak resident memory was 172.8 MiB and
 Metal peaked at 161.3 MiB. The game returned to the field at 100 health.
-The muted audio queue started once, produced 1,924,020 distinct
+The audio queue started once, produced 1,924,020 distinct
 left/right pairs and recorded zero errors. Longest active refill interval
 was 24.564 ms. This is a short cover run. Test sustained heat, speaker
 output and the open display separately.

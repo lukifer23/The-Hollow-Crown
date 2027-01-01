@@ -9,6 +9,7 @@
 #include "DFFigures.h"
 #include "DFSight.h"
 #include "DFWorldTap.h"
+#include "DFPanels.h"
 #include "DFCharts.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
@@ -579,7 +580,7 @@ void drawText(int x, int y, int size, Color c, const char *s, int maxWidth) {
 }
 void logo(void) {
     for (int i = 1; i >= 0; i--)
-        sprite(64 + i * 2, 39 + i * 3, 512, 100, 0, 312 / 512.f, 1, 100 / 512.f,
+        sprite(64 + i * 2, 39 - dfShelfLift() + i * 3, 512, 100, 0, 312 / 512.f, 1, 100 / 512.f,
                i ? 0x142337 : 0xffe9af, 255);
 }
 // The whole camera in four columns: turn, tilt, lens and near plane.
@@ -1227,11 +1228,16 @@ static Frustum fieldLens(void) {
 Frustum townLens(void) {
     return lensShift ? openLens(yaw, pitch, lensScale, eye) : fieldLens();
 }
+static void finishTouches(void) {
+    touchFinishActions();
+    if (TOUCH_UI && appleDisplay.page!=PLAY && appleDisplay.minTap>60) dfPanelPadding();
+}
+
 static void drawHud(Game *g, Game *player) {
     // Every visiting portrait borrows HOME for the set only. A treat,
     // a waiting friend and a shepherd on the move all need the real area.
     hud(visiting(player) || onCover(player) ? player : g);
-    touchFinishActions();
+    finishTouches();
 }
 bool timeScenes;
 SceneCosts costs;
@@ -1357,7 +1363,7 @@ bool frame(Game *g) {
         // Give the seven pipe mouths a full finger width, keeping the
         // same optical center as their HUD targets even with uneven insets.
         if (TOUCH_UI && g->page==CABLE && g->inspected==HUSH_CAVE && !g->line.active)
-            framing.scale*=1.24f;
+            framing.scale*=1.24f*touchPipePitch()/64.f;
         if (TOUCH_UI && g->page==SKATING) framing.y+=.018f*framing.scale;
         if (TOUCH_UI && g->page==MOVES) {
             // Center the platform between the header and the playback strip.
@@ -1384,7 +1390,7 @@ bool frame(Game *g) {
         Disable(GL_DEPTH_TEST);
         Enable(GL_BLEND);
         hud(player);
-        touchFinishActions();
+        finishTouches();
         flush(atlas, 1);
         return true;
     }
@@ -1605,6 +1611,8 @@ bool frame(Game *g) {
                     g->desk.mode>=MOVE_CURSOR && g->desk.mode<=JOURNEY_MAP;
     bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
+    if (TOUCH_UI && g->page==TABLE_GAMES && g->table.at==TABLE_APPLES && appleDisplay.minTap>60)
+        appleDisplay.panelWidth=appleDisplay.panelLimit<760 ? appleDisplay.panelLimit:760;
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
                                     g->page==SUPPLIES || g->page==SHOP || g->page==MOVES ||
                                     g->page==MONEY || g->page==PANTRY || g->page==TALK || g->page==FAR_MAP ||

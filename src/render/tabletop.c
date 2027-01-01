@@ -32,9 +32,13 @@ static void apple(float x, float y, float r, int whose) { // Red ones have a sta
     rect((int)x - 1, (int)(y - 1.22f * r), 3, (int)(.36f * r), 0x5a3a28, 255);
 }
 static void heading(const char *title, const char *more, Color c) {
-    panel(16, 12, 608, 52);
+    int width=640;
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI) width=touchWidth();
+#endif
+    panel(16, 12, width-32, 52);
     label(38, 23, 1, GOLD, "%s", title);
-    label(604 - textWidth(more, 0), 30, 0, c, "%s", more);
+    label(width-36-textWidth(more, 0), 30, 0, c, "%s", more);
 }
 static void foot(const Game *g, const char *keys) {
     if (!TOUCH_UI) rect(16, 432, 608, 36, INK, 241);
@@ -231,7 +235,11 @@ static const char *remark(const TableTop *t) {
 }
 static void apples(const Game *g) {
     const TableTop *t = &g->table;
-    const int AT=TOUCH_UI ? 22 : 34, TOP=TOUCH_UI ? 103 : 116, CELL=50, col=TOUCH_UI ? 60 : 50;
+    const int AT=TOUCH_UI ? 22 : 34, TOP=TOUCH_UI ? 103 : 116, CELL=50;
+    int col=TOUCH_UI ? 60 : 50;
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI && col<appleDisplay.minTap) col=appleDisplay.minTap;
+#endif
     unsigned long long four = 0;
     if (t->over == YOURS || t->over == THEIRS)
         rowOfFour(t->crate, t->over, &four);
@@ -264,13 +272,14 @@ static void apples(const Game *g) {
     }
 #if defined(__APPLE__)
     if (TOUCH_UI) {
-        panel(462,74,170,336);
+        int left=AT+APPLES_WIDE*col+20,w=touchWidth()-left-8;
+        panel(left,74,w,332);
         for (int k=0;k<2;k++) {
-            apple(489,105+42*k,14,k ? THEIRS : YOURS);
-            drawText(514,94+42*k,0,CREAM,k ? applePlayers[t->rival] : "You",108);
+            apple(left+27,105+42*k,14,k ? THEIRS : YOURS);
+            drawText(left+52,94+42*k,0,CREAM,k ? applePlayers[t->rival] : "You",w-62);
         }
-        rect(474,174,146,1,GOLD,145);
-        dfPanelWrap(474,187,146,9,remark(t),t->over ? GOLD : CREAM);
+        rect(left+12,174,w-24,1,GOLD,145);
+        dfPanelWrap(left+12,187,w-24,8,remark(t),t->over ? GOLD : CREAM);
         if (t->finished) foot(g,"A   Again!          B   Stop");
         else if (t->fall || t->turn!=YOURS) foot(g,"B   Stop");
         else foot(g,"A   Drop it          B   Stop");

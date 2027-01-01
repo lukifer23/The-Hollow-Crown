@@ -73,6 +73,13 @@ static void leafIndex(const Save *p, int k, const int *list, int n) {
     while (at < n - 1 && list[at] != k)
         at++;
     int rows=TOUCH_UI ? 4:INDEX_ROWS, pitch=TOUCH_UI ? 68:34;
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI && pitch<appleDisplay.minTap) {
+        pitch=appleDisplay.minTap;
+        rows=284/pitch;
+        if (rows<1) rows=1;
+    }
+#endif
     int top = clamp(at - rows / 2, 0, n > rows ? n - rows : 0);
     top = touchList(at,n,rows,top);
 #if defined(__APPLE__)
@@ -121,16 +128,19 @@ static void allSections(const Save *p, int k) {
 #if defined(__APPLE__)
     if (TOUCH_UI) {
         bool people=folio[k].group>=BELL_FOLK;
+        // Five rows collide with the binding and footer in short safe areas.
+        bool compact=appleDisplay.minTap>61;
+        int tabY=compact?12:17, tabHeight=compact?69:60;
         int list[PLATE_COUNT];
         for (int i=0;i<2;++i) {
             int s=i?BELL_FOLK:0, end=i?DIVISIONS:BELL_FOLK;
             while (s<end && !leafNumbers(p,s,list)) ++s;
             int x=i?318:29, w=i?296:252;
             const char *tab=i?"People":"Creatures";
-            touchBox(x,17,w,60,9,people==i ? SEA:0xe7cca0,255);
+            touchBox(x,tabY,w,tabHeight,9,people==i ? SEA:0xe7cca0,255);
             label(-x-w/2,30,1,people==i ? CREAM:PRESS,"%s",tab);
             if (s<end) {
-                touchRegion(x,17,w,60,list[0],0,0);
+                touchRegion(x,tabY,w,tabHeight,list[0],0,0);
                 touchName(tab);
             }
         }
@@ -141,6 +151,19 @@ static void allSections(const Save *p, int k) {
             for (int i=0;i<n;++i) have+=research(p,list[i])>=PICTURE;
             bool right=(s-from)%2, active=folio[k].group==s;
             int x=right?318:29, y=84+61*((s-from)/2), w=right?296:252;
+            if (compact) {
+                x=24+199*((s-from)%3);
+                y=85+77*((s-from)/3);
+                w=193;
+                touchBox(x,y,w,73,8,active?SEA:0xf0d8ac,255);
+                if (!n) { label(-x-w/2,y+24,0,RULE,"?"); continue; }
+                drawText(-x-w/2,y+9,0,active?CREAM:INK,divisions[s],w-10);
+                if (have==all) icon(x+w/2-12,y+39,24,I_CHECK,active?GOLD:SEA);
+                else label(-x-w/2,y+39,0,active?GOLD:SEA,"%d of %d",have,all);
+                touchRegion(x,y,w,74,list[0],A,0);
+                touchName(divisions[s]);
+                continue;
+            }
             touchBox(x,y,w,58,7,active?SEA:0xf0d8ac,255);
             if (!n) { label(-x-w/2,y+17,0,RULE,"?"); continue; }
             drawText(x+11,y+17,0,active?CREAM:INK,divisions[s],w-76);
@@ -197,6 +220,9 @@ static void spyPage(const Game *g) {
     int k = g->spying;
     label(-MIDDLE, 25, 1, INK, "I spy");
     int rows=TOUCH_UI ? 5:OUTINGS, pitch=TOUCH_UI ? 63:25;
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI && appleDisplay.minTap>pitch) { rows=4; pitch=78; }
+#endif
     int first=TOUCH_UI ? touchList(k,OUTINGS,rows,k-2) : 0;
 #if defined(__APPLE__)
     if (TOUCH_UI) {
@@ -205,12 +231,12 @@ static void spyPage(const Game *g) {
     }
 #endif
     for (int i = first; i < first+rows; i++) {
-        int y = (TOUCH_UI ? 82:73) + pitch*(i-first);
+        int y = (TOUCH_UI ? 63+(pitch-24)/2:73) + pitch*(i-first);
         bool seen = p->spied >> i & 1, active = i == k;
         touchCell(30,y-(pitch-24)/2,250,pitch,TOUCH_SPY,i,0);
         touchName(seen ? spied[i].name : canSpy(p,outings[i].area) ? places[outings[i].area].name : "Somewhere new");
         if (active)
-            rect(30, TOUCH_UI ? y-17:y-2, 250, TOUCH_UI ? pitch-4:25, SEA, 255);
+            rect(30, TOUCH_UI ? y-(pitch-24)/2+2:y-2, 250, TOUCH_UI ? pitch-4:25, SEA, 255);
         label(38, y, 0, active ? CREAM : seen ? INK : 0x96704e, "%s", seen ? spied[i].name : canSpy(p, outings[i].area) ? places[outings[i].area].name : "Somewhere new");
         if (seen)
             icon(254, y - 1, 22, I_CHECK, active ? GOLD : SEA);

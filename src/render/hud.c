@@ -555,7 +555,12 @@ static void hudPlay(Game *g) {
         else if (friend) {
             label(88, 411, 0, GOLD, "A   %s", action);
             label(406, 411, 0, !g->pin && p.tracked == Q_QUILT ? GOLD : TEAL, "L1 + A    Stories");
-        } else
+        }
+#if defined(DF_IOS_PORT)
+        else if (TOUCH_UI && g->target>=HORN_PEDAL && g->target<HORN_PEDAL+PEDALS)
+            touchHornKeys(g);
+#endif
+        else
             label(-320, 411, 0, GOLD, g->tern.call ? "%s" : "A   %s", action);
     } else if (nearbyPlace(g)>=0) {
         const Waymark *m=waymarks+nearbyPlace(g);

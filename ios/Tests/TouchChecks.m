@@ -2330,7 +2330,8 @@ static ScenePoint subjectPoint(const DFControlPlan *plan,int id) {
 static void sceneChecks(const char *visit) {
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
-    assert(duel || vault || bell || owl || !strcmp(visit,"keeper"));
+    bool pedal=!strcmp(visit,"pedal");
+    assert(duel || vault || bell || owl || pedal || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -2355,7 +2356,8 @@ static void sceneChecks(const char *visit) {
         {812,375,44,44,0,21,3}, {678,466,93,0,0,20,3}, {678,466,0,93,0,20,3},
         {1133,744,0,0,24,20,2}, {667,375,0,0,0,0,2}, {1017,699,140,0,0,30,2}
     };
-    int id=duel ? -(CRYPT_FOES+2) : (vault ? SUN : bell ? NOTICEBOARD : owl ? WARDEN_BOARD : KEEPER)+1;
+    int id=duel ? -(CRYPT_FOES+2) : (vault ? SUN : bell ? NOTICEBOARD : owl ? WARDEN_BOARD :
+                                  pedal ? HORN_PEDAL+1 : KEEPER)+1;
     ScenePoint tapped={0};
     DFControlPlan plan;
     for (int k=0;k<COUNT(layouts);++k) {
@@ -2367,6 +2369,7 @@ static void sceneChecks(const char *visit) {
         dfHostSetControlFrames(&plan);
         draw();
         if ((bell || owl) && k==COUNT(layouts)-1) saveFrame(owl ? "wardens-wall" : "bell-wall");
+        if (pedal && k==0) saveFrame("pedal-cover");
         tapped=subjectPoint(&plan,id);
         assert(!dfHostSceneLift(tapped.tap,-1,tapped.y));
         if (duel) {
@@ -2403,6 +2406,22 @@ static void sceneChecks(const char *visit) {
         assert(g->fight.chosen==CRYPT_FOES+1 && g->fight.focus==CRYPT_FOES);
     } else if (vault) {
         assert(g->page==PLAY && g->p.puzzle==3 && hostile(g,BRASS_KEEPER));
+    } else if (pedal) {
+        assert(g->page==PLAY && !g->company.tune && g->notice && strstr(g->msg,"PARP"));
+        for (int note=0;note<2;++note) {
+            bool found=false;
+            for (int i=0;dfHostMenuItem(i,&entry);++i) {
+                if (strcmp(entry.name,sites[HORN_PEDAL+2].name)) continue;
+                double x=entry.x+.5*entry.w,y=entry.y+.5*entry.h;
+                assert(entry.w>=44 && entry.h>=44 && dfControlHit(&plan,x,y)<0);
+                assert(dfHostLift(dfHostTapTarget(dfHostHit(x,y)),x,y));
+                found=true;
+                break;
+            }
+            assert(found);
+            draw();
+            assert(g->page==PLAY && g->company.tune==note+1);
+        }
     } else if (bell || owl) {
         assert(g->page==CONTENTS && (bell ? g->index.leads : g->index.work));
     } else {

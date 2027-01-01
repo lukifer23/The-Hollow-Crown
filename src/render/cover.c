@@ -137,9 +137,11 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
     bool hot = g->row == i;
 #if defined(__APPLE__)
     if (TOUCH_UI) {
-        y = CARD_Y + i*62 + 5;
-        touchBox(CARD_X,y-3,width,58,10,hot ? GOLD : 0x526076,hot ? 241 : 212);
-        touchBox(CARD_X+1,y-2,width-2,56,9,hot ? 0x254d58 : INK,245);
+        int pitch=dfShelfPitch();
+        int top=CARD_Y-dfShelfLift()+i*pitch;
+        y=top+(pitch-51)/2;
+        touchBox(CARD_X,top+2,width,pitch-4,10,hot ? GOLD : 0x526076,hot ? 241 : 212);
+        touchBox(CARD_X+1,top+3,width-2,pitch-6,9,hot ? 0x254d58 : INK,245);
     } else
 #endif
     card(CARD_X, y, width, CARD_H, hot);
@@ -171,10 +173,11 @@ static void slotCard(const Game *g, int i, const char *line, int width) {
 static void touchShelf(const Game *g) {
     const Shelf *s = &g->shelf;
     const int x = CARD_X, width = 366;
+    int lift=dfShelfLift(), pitch=dfShelfPitch();
     int state = (unsigned)g->row<TRAVELERS ? g->slotState[g->row] : 0;
     bool lost = (unsigned)g->row<TRAVELERS && s->lost[g->row];
     for (int i=0; i<TRAVELERS; ++i) {
-        int y = CARD_Y+i*62;
+        int y = CARD_Y-lift+i*pitch;
         bool hot = i==g->row;
         char name[NAME_LETTERS+1] = {0}, line[112] = {0}, title[88];
         if (g->slotState[i]>0) {
@@ -182,14 +185,14 @@ static void touchShelf(const Game *g) {
             travelerName(s->traveler+i,name);
         }
         slotCard(g,i,line,width);
-        touchRegion(x,y,width,62,i,A,0);
+        touchRegion(x,y,width,pitch,i,A,0);
         snprintf(title,sizeof title,"Slot %d, %s",i+1,*name ? name :
                  g->slotState[i]>0 ? "Continue" : s->lost[i] ? "Restore" : "New journey");
         touchName(title);
         if (hot && *line) {
             snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s",title,
                      places[g->slotArea[i]].name,line);
-            appleDisplay.readingFrame = (DFPrompt){x,y,width,62};
+            appleDisplay.readingFrame = (DFPrompt){x,y,width,pitch};
         }
     }
     if (g->card) {
@@ -198,19 +201,20 @@ static void touchShelf(const Game *g) {
         label(43,406,0,CREAM,"Tap a traveler to check again");
         return;
     }
-    int y = 347;
+    int y=lift ? CARD_Y-lift+TRAVELERS*pitch+2 : 347;
+    int h=lift ? pitch-4 : 61;
     if (state>0) {
-        touchButton(x,y,width-214,61,"Continue",A);
-        touchButton(x+width-207,y,108,61,"Travels",Y);
-        touchButton(x+width-92,y,92,61,"Erase",X);
+        touchButton(x,y,width-214,h,"Continue",A);
+        touchButton(x+width-207,y,108,h,"Travels",Y);
+        touchButton(x+width-92,y,92,h,"Erase",X);
     } else if (lost) {
-        touchButton(x,y,width/2-4,61,"Begin",A);
-        touchButton(x+width/2+4,y,width/2-4,61,"Restore",X);
+        touchButton(x,y,width/2-4,h,"Begin",A);
+        touchButton(x+width/2+4,y,width/2-4,h,"Restore",X);
     } else if (!state) {
-        touchBox(x,y,width,61,10,INK,205);
+        touchBox(x,y,width,h,10,INK,205);
         drawText(x+14,y+18,0,CREAM,"Tap a traveler to begin",width-30);
     }
-    touchChoiceButton(x,414,149,61,"Settings",TOUCH_ROW,TRAVELERS,A);
+    touchChoiceButton(x,lift ? y+pitch:414,149,h,"Settings",TOUCH_ROW,TRAVELERS,A);
     if (g->notice || g->lowPower) {
         char text[320];
         if (g->notice) touchWording(g->msg,text,sizeof text);
@@ -226,23 +230,24 @@ static void touchShelfQuestion(const Game *g) {
     int n = erase ? 2 : 3, x = CARD_X, width = 367;
     char line[112];
     facts(g,g->slot,line,sizeof line);
-    touchBox(x,157,width,316,14,INK,245);
-    label(x+15,165,1,GOLD,"%s",erase ? "Erase traveler?" : "Set aside");
-    label(x+width-74,170,0,CREAM,"Slot %d",g->slot+1);
-    swatch(x+17,209,s->traveler+g->slot,!erase);
-    heading(g,g->slot,x+62,201,width,false,CREAM);
-    drawText(x+62,225,0,TEAL,line,width-74);
-    if (erase) drawText(x+15,259,0,MUTED,"Restore brings them back later.",width-28);
+    int lift=dfShelfLift(),pitch=dfShelfPitch();
+    touchBox(x,157-lift,width,316+lift,14,INK,245);
+    label(x+15,165-lift,1,GOLD,"%s",erase ? "Erase traveler?" : "Set aside");
+    label(x+width-74,170-lift,0,CREAM,"Slot %d",g->slot+1);
+    swatch(x+17,209-lift,s->traveler+g->slot,!erase);
+    heading(g,g->slot,x+62,201-lift,width,false,CREAM);
+    drawText(x+62,225-lift,0,TEAL,line,width-74);
+    if (erase) drawText(x+15,259-lift,0,MUTED,"Restore brings them back later.",width-28);
     for (int i=0; i<n; ++i) {
         bool last = i==n-1, hot = g->row==i;
-        int y = (erase ? 290 : 254) + i*62, w = width-26;
+        int y = (erase ? 290 : 254) - lift + i*pitch, w = width-26;
         const char *title = last ? (erase ? "Hold to erase" : "Hold to forget forever") :
                             erase ? "Keep this traveler" : i ? "Not now" : "Bring them back";
         Color tint = last ? 0xffc0a5 : hot ? GOLD : CREAM;
-        touchBox(x+13,y+2,w,57,9,last ? (hot ? 0x743c38 : 0x4c3033) :
+        touchBox(x+13,y+2,w,pitch-5,9,last ? (hot ? 0x743c38 : 0x4c3033) :
                  hot ? SELECTED : 0x24394f,255);
         drawText(x+29,y+18,0,tint,last && hot && !s->armed ? "Release first" : title,w-32);
-        touchCell(x+13,y,w,62,last ? TOUCH_HOLD : TOUCH_ROW,i,A);
+        touchCell(x+13,y,w,pitch,last ? TOUCH_HOLD : TOUCH_ROW,i,A);
         touchName(title);
         if (last && s->hold) {
             rect(x+23,y+48,w-20,5,0x4a2834,255);
@@ -290,13 +295,17 @@ static void question(const Game *g) {
 }
 static void emblem(void) {
     // An open crown. The sky shows through where a head would be.
-    static const Point points[] = {{297, 151}, {301, 135}, {309, 144}, {320, 129},
-                                   {331, 144}, {339, 135}, {343, 151}};
+    int lift=0;
+#if defined(__APPLE__)
+    lift=dfShelfLift();
+#endif
+    const Point points[] = {{297, 151-lift}, {301, 135-lift}, {309, 144-lift}, {320, 129-lift},
+                            {331, 144-lift}, {339, 135-lift}, {343, 151-lift}};
     for (int i = 1; i + 1 < COUNT(points); i += 2)
         inkFace(points[i - 1], points[i], points[i + 1], GOLD, 255);
-    rect(297, 150, 46, 3, GOLD, 255);
+    rect(297, 150-lift, 46, 3, GOLD, 255);
     for (int side = -1; side <= 1; side += 2)
-        rect(side < 0 ? 118 : 362, 143, 160, 2, GOLD, 210);
+        rect(side < 0 ? 118 : 362, 143-lift, 160, 2, GOLD, 210);
 }
 // What comes along, and what doesn't. Nothing here has happened yet.
 static void dawnPage(const Game *g) {

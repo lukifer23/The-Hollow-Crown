@@ -9,6 +9,7 @@
 #if defined(__APPLE__)
 #include "DFPanels.h"
 #include "DFWorldTap.h"
+#include "DFPoseClock.h"
 #endif
 static V at(int area, const Enemy *e, float a, float r, float h) {
     float x = e->x + sinf(a) * r, z = e->z + cosf(a) * r;
@@ -401,7 +402,11 @@ void foes(Game *g) {
             if (g->bout.remembers && def->kind == BRASS_OWL)
                 owl(e, (V){x, surface(a, x, z), z}, renderPose(g) * DT, 1, g->bout.feathers);
             else
+#if defined(DF_IOS_PORT)
+                dfFieldOpponent(g,i,(V){x,surface(a,x,z),z},grade);
+#else
                 opponent(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, grade);
+#endif
 #if defined(DF_IOS_PORT)
         if (!e->fading && e->hp>0)
             dfWorldEnemy(i,(V){x,surface(a,x,z),z},1.65f*targetHeight(def->kind),

@@ -4,6 +4,11 @@
 #include "rig.h"
 #include "conversations.h"
 #include "animal.h"
+#if defined(DF_IOS_PORT)
+#include "standing.h"
+#include "DFSight.h"
+#include "DFWorldTap.h"
+#endif
 
 // Three newcomers, everything they brought with them, and one party.
 enum { TIMBER = 0x7a4a34, PALETIMBER = 0xc9955c, CREAMY = 0xf4ead2, BRASSWORK = 0xe2ae4c, REDDISH = 0xe0705a, LEAFY = 0x5f9a52, INKY = 0x2c2a44 };
@@ -111,7 +116,7 @@ static void mapDesk(const Game *g, float t) {
     for (int i = 0; i < corners; i++)
         quad((V){x - .36f + .23f * i, y + .872f, z + .2f}, (V){x - .36f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z - .4f}, (V){x - .16f + .23f * i, y + .872f, z + .2f}, patch[i]);
 }
-static void hornAndPedals(float x, float y, float z, float blow) {
+static void hornAssembly(float x, float y, float z, float blow) {
     static const float path[][3] = {{1.5f, .5f, 0}, {.9f, .42f, .16f}, {.1f, .5f, .26f}, {-.6f, .78f, .16f}, {-.8f, 1.3f, -.02f}, {-.45f, 1.75f, -.12f}, {.1f, 1.86f, -.06f}, {.46f, 1.6f, .1f}, {.3f, 1.2f, .2f}, {-.2f, 1.12f, .1f}, {-.5f, 1.5f, -.1f}, {-.5f, 2.2f, -.22f}};
     for (int i = 0; i + 1 < (int)COUNT(path); i++) {
         float r = .05f + .016f * i, s = .05f + .016f * (i + 1);
@@ -121,9 +126,11 @@ static void hornAndPedals(float x, float y, float z, float blow) {
     limb(bell, (V){bell.x + .02f, bell.y + .45f, bell.z - .36f}, .24f, .5f + blow, 11, BRASSWORK);
     limb((V){bell.x + .02f, bell.y + .45f, bell.z - .36f}, (V){bell.x + .03f, bell.y + .62f, bell.z - .6f}, .5f + blow, .95f + 2 * blow, 12, 0xefc266);
     limb((V){bell.x + .03f, bell.y + .6f, bell.z - .58f}, (V){bell.x + .03f, bell.y + .605f, bell.z - .586f}, .84f + 2 * blow, .84f + 2 * blow, 12, 0x6a3a3c);
+}
+// Pedals, for smaller feet than Perrin's
+static void pedals(float x, float y, float z) {
     for (int k = -1; k <= 1; k += 2)
         limb(onGrass(x + .7f * k, 0, z + .5f), (V){x + .2f * k, y + 1.1f, z + .12f}, .05f, .045f, 5, TIMBER);
-    // Pedals, for smaller feet than Perrin's
     static const float at[PEDALS] = {-17.9f, -16.6f, -15.3f};
     for (int i = 0; i < PEDALS; i++) {
         V from = onGrass(at[i], .1f, z - .95f);
@@ -133,12 +140,39 @@ static void hornAndPedals(float x, float y, float z, float blow) {
     }
 }
 static void bigHorn(const Game *g, float t) {
+#if defined(DF_IOS_PORT)
+    Point stand=dfHornStand(),rim=dfHornRim();
+    float x=stand.x,z=stand.z,y=ground(x,z);
+#else
     const float x = -16.6f, z = 13.4f, y = ground(x, z);
+#endif
     contact(FIELD, x, z, 1.5f, .8f, 140);
     float blow = g->sound == HORN_LOW || g->sound == HORN_MIDDLE || g->sound == HORN_NOTE ? .05f : 0;
     static Still still[2]; // Quiet, and not
+#if defined(DF_IOS_PORT)
+    DFSight bell=dfSightBegin(g,(V){rim.x,y+3.46f,rim.z},.96f+2*blow);
+    if (g->page==PLAY) {
+        // The mouth can overhang the lens even after its axis has
+        // crossed behind us. Keep the feet and pedal linkage readable.
+        float dx=eye.x-rim.x,dy=eye.y-y-2.82f,dz=eye.z-rim.z;
+        float d=sqrtf(dx*dx+dy*dy+dz*dz);
+        float fade=clamp((d-1.08f)/.76f,0,1);
+        int level=(int)(16*fade*fade*(3-2*fade)+.5f);
+        if (level<bell.level) bell.level=level;
+        for (int i=0;i<PEDALS;++i) {
+            float px=sites[HORN_PEDAL+i].x;
+            dfWorldSite(HORN_PEDAL+i,onGrass(px,0,z-.98f),.21f,.30f);
+        }
+    }
+    if (bell.level<16) {
+        hornAssembly(x,y,z,blow);
+        dfSightEnd(bell);
+        pedals(x,y,z);
+    } else
+#endif
     if (!stillAgain(still + (blow > 0), 0)) {
-        hornAndPedals(x, y, z, blow);
+        hornAssembly(x, y, z, blow);
+        pedals(x,y,z);
         stillKeep(still + (blow > 0));
     }
     if (favorsDone(&g->p, PERRIN_TOO) == FAVORS) { // He's in the band now

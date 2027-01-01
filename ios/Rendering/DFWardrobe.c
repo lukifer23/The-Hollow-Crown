@@ -13,21 +13,31 @@ void dfMirror(const Game *g,const char *who,const char *const keys[],const char 
     const char *hint = g->trims ? "Finishing touches" : home ? "Hair and clothing" : "The first dawn in 300 years.";
     const char *help = home ? "Back leaves your look unchanged." :
                        g->trims ? "Turn to see your cloak sign." : "And a bell without a clapper.";
-    drawText(-x-w/2,48,0,TEAL,hint,w-22);
-    drawText(-x-w/2,72,0,CREAM,help,w-22);
-    int rows = lookRows(g), pitch = 305/rows;
+    int rows=lookRows(g);
+    bool shortView=appleDisplay.minTap>61;
+    int start=shortView && rows==5 ? 56:99;
+    int pitch=(404-start)/rows;
+    if (start<99) {
+        touchBox(12,10,245,64,12,INK,228);
+        drawText(-134,17,0,TEAL,hint,229);
+        drawText(-134,43,0,CREAM,help,229);
+    } else {
+        drawText(-x-w/2,48,0,TEAL,hint,w-22);
+        drawText(-x-w/2,72,0,CREAM,help,w-22);
+    }
+    int prior=shortView ? 69:61;
     for (int i=0; i<rows; ++i) {
-        int part = lookRow(g,i), y = 99+i*pitch;
+        int part = lookRow(g,i), y = start+i*pitch;
         bool hot = i==g->row;
         int top = y+(pitch-24)/2;
         touchBox(x+6,y+2,w-12,pitch-4,9,hot ? SELECTED : 0x1f3249,255);
-        touchBox(x+6,y+2,56,pitch-4,9,hot ? 0x3e7075 : 0x284159,255);
+        touchBox(x+6,y+2,prior-5,pitch-4,9,hot ? 0x3e7075 : 0x284159,255);
         static const int glyphs[] = {I_SHIELD,I_RUSH,I_LEAF,I_SUN,I_PEOPLE,
                                      I_WARD,I_MEND,I_SPARK,I_CROWN,I_PACK};
         _Static_assert(COUNT(glyphs)==LOOK_CHOICES,"mirror glyphs");
-        icon(x+69,top+1,23,glyphs[part],hot ? GOLD : TEAL);
-        drawText(-x-34,top,0,TEAL,"<",36);
-        drawText(x+100,top,0,hot ? GOLD : CREAM,keys[part],95);
+        icon(x+prior+7,top+1,23,glyphs[part],hot ? GOLD : TEAL);
+        drawText(-x-4-prior/2,top,0,TEAL,"<",36);
+        drawText(x+prior+38,top,0,hot ? GOLD : CREAM,keys[part],156-prior);
         drawText(-x-w+29,top,0,TEAL,">",36);
         if (picks[part]) {
             touchBox(x+212,top-4,82,32,7,0x101829,255);
@@ -35,22 +45,23 @@ void dfMirror(const Game *g,const char *who,const char *const keys[],const char 
         } else drawText(-x-254,top,0,CREAM,values[part],111);
         char previous[80];
         snprintf(previous,sizeof previous,"Previous %s",keys[part]);
-        touchRegion(x+4,y,61,pitch,i,LEFT,0);
+        touchRegion(x+4,y,prior,pitch,i,LEFT,0);
         touchName(previous);
-        touchRegion(x+65,y,w-69,pitch,i,RIGHT,0);
+        touchRegion(x+4+prior,y,w-8-prior,pitch,i,RIGHT,0);
         touchName(keys[part]);
         if (hot) {
             snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s %s",
                      title,hint,keys[part],picks[part] ? "" : values[part]);
-            appleDisplay.readingFrame = (DFPrompt){x,12,w,83};
+            appleDisplay.readingFrame = (DFPrompt){x,12,w,start-16};
         }
     }
-    touchButton(12,414,85,61,"Back",B);
-    touchButton(103,414,103,61,g->closeUp ? "Full view" : "Zoom",X);
-    touchButton(212,414,84,61,"Turn",Y);
-    if (!home) touchButton(302,414,89,61,"Name",START);
-    touchButton(home ? 302 : 397,414,home ? 196 : 101,61,g->trims ? "Style" : "Details",SELECT);
-    touchButton(504,414,124,61,home ? "Keep" : "Begin",A);
+    int bar=shortView ? 69:61, base=475-bar;
+    touchButton(12,base,85,bar,"Back",B);
+    touchButton(103,base,103,bar,g->closeUp ? "Full view" : "Zoom",X);
+    touchButton(212,base,84,bar,"Turn",Y);
+    if (!home) touchButton(302,base,89,bar,"Name",START);
+    touchButton(home ? 302 : 397,base,home ? 196 : 101,bar,g->trims ? "Style" : "Details",SELECT);
+    touchButton(504,base,124,bar,home ? "Keep" : "Begin",A);
 }
 
 void dfNamePanel(const Game *g) {
@@ -77,14 +88,15 @@ void dfNamePanel(const Game *g) {
     appleDisplay.readingFrame = (DFPrompt){left,83,length*48,50};
     drawText(-320,144,0,MUTED,pet ? "An empty name restores the original." :
              "Up to twelve letters. You can change it later.",563);
+    int key=appleDisplay.minTap>66 ? 69:66, pitch=key>68 ? key:68;
     for (int i=0; i<27; ++i) {
-        int x = 23+i%9*66, y = 181+i/9*68;
+        int x=(640-key*9)/2+i%9*key, y=181+i/9*pitch;
         bool hot = i==focus;
         char letter[] = {(char)('A'+i),0};
-        touchBox(x+3,y+3,60,62,9,hot ? SELECTED : 0x243b53,255);
-        if (i==26) icon(x+17,y+18,32,I_CHECK,TEAL);
-        else drawText(-x-33,y+17,1,hot ? GOLD : CREAM,letter,52);
-        touchCell(x,y,66,68,TOUCH_LETTER,i,A);
+        touchBox(x+3,y+3,key-6,pitch-6,9,hot ? SELECTED : 0x243b53,255);
+        if (i==26) icon(x+key/2-16,y+18,32,I_CHECK,TEAL);
+        else drawText(-x-key/2,y+17,1,hot ? GOLD : CREAM,letter,52);
+        touchCell(x,y,key,pitch,TOUCH_LETTER,i,A);
         touchName(i==26 ? "Done" : letter);
     }
     touchButton(26,397,180,61,"Back",B);

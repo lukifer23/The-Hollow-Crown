@@ -1,6 +1,6 @@
 # iOS handoff
 
-Updated 2026-12-31 UTC on `ios/duo`. The port uses game **2.0 Definitive
+Updated 2027-01-01 UTC on `ios/duo`. The port uses game **2.0 Definitive
 Edition** at `844b890a`, with the new optional rival record in save format 29.
 The [integration record](UPSTREAM.md) also covers the source notices
 and guides at `08e996b9`. Keep iOS work and pushes on this branch.
@@ -17,6 +17,10 @@ real saves. Never copy a test directory over it.
   papers on the bell tower](gallery/README.md#pointing-at-people-and-notice-boards)
   directly. Start a drag over a person to look or steer. In the Low Crypt,
   point at a different active foe and watch the gold arrow switch.
+* Play Perrin’s horn with individual pedal taps. Check the brass keeper
+  during its windup, strike and recovery. The [latest device sample](PERFORMANCE.md)
+  includes both changes. The regular signed build was restored over the timed
+  build on January 1 UTC and all four save banks matched on readback.
 * Returning players can tap What was I doing? on the field to see their
   recent journey. A first-time player sees directions for the current grip.
   What next? opens suggestions when they are available.
