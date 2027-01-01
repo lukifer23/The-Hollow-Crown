@@ -44,6 +44,30 @@ rings for the same timing with haptics off.
 
 ## Travel
 
+### Turn with one thumb
+
+Aim the movement stick toward your route and keep it there. **Camera follows**
+turns the view into the path you chose. Hold right to round a corner, then
+slide the stick back up to keep going straight. Push farther to sprint. A
+quick sideways step leaves the view where it was. Backing away, guarding,
+aiming and fighting keep your current facing under your control.
+
+To look around from a standstill, hold the **center of the resting stick**
+until the eye appears. Drag in any direction to turn or tilt. Return to
+center to pause, or lift to finish. The next drag walks as usual. This
+also works with **Free camera**.
+
+A drag on the other side takes over immediately. After you let go, the
+view gives you time to look before following again. On a steady walk, it
+eases toward the slope of the path. Steady camera slows turns and leaves
+the tilt to you.
+
+Tap **Pause → Touch controls → Camera follows** to switch to **Free camera**.
+Tap it again to restore following. The game remembers your choice for both
+grips. With Reduce Motion enabled on first use, it starts in Free camera.
+
+### Movement and actions
+
 The table describes the default left stick. Switching sides reverses
 the drag areas for movement and looking. Run and Guard are beside Attack
 so your movement thumb can stay on the stick. Outside the cottage, push

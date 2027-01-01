@@ -261,6 +261,24 @@ The display sample also interpolates arrows, staff shots and returning
 crescents. Launches, bounces and reflections begin new flight segments.
 Heights on straight shots account for the changing terrain below.
 
+## Steering with the touch stick
+
+`DFTravelCamera.c` receives a travel contact from UIKit. A short side
+step, reversing, low pressure, aiming, fighting or an active manual pan
+keeps the view with the player. A sustained turn eases toward the stick
+heading at most once per simulation step. Before the game applies its new
+yaw, the adapter rotates the movement vector back by exactly the amount
+of assisted turn. This keeps a held direction straight. Returning the
+stick to center or lifting clears that correction even between steps.
+Terrain leveling uses the grade under successive foot positions. It
+skips jumps, large steps and Steady camera.
+
+Only a fresh touch near the fixed center can become a stationary look
+after 370 ms. A floating origin or a movement already in progress stays
+a walk. Stick look sends turn and tilt, with movement and sprint cleared.
+The camera switch is stored in app preferences independently of the save
+and the arrangement. Controller input follows the existing game path.
+
 ## Close camera and interactions
 
 A short outdoor camera arm leaves very little space between the cloak and

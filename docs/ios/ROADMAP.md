@@ -7,7 +7,7 @@ Keep all code, validation and release notes on `ios/duo`.
 | Work | Progress | Exit evidence |
 |---|---|---|
 | Native engine | Running | App launches the real game with its data and existing saves |
-| Touch and menus | Two grips, editable icons, stick sprint, direct scene taps, Guard skills, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
+| Touch and menus | Two grips, editable icons, one-thumb steering, stationary look, stick sprint, direct scene taps, Guard skills, direct activities and campaign replays | Every interactive screen reachable, cancelable and legible without controller legends |
 | Game audio | Directional effects, exact mono fold-down and repeated foreground recovery on simulator | Device listening, route recovery and interruption checks |
 | Visual pass | In progress | Matched captures for menus, village, travel, weather, action, foliage, light and shadows |
 | Performance | Matched views, eight-minute simulator run and 5,340-tick campaign on the physical cover | Warm and cold comparisons, memory stability and on-device sustained frame pacing |
@@ -16,12 +16,11 @@ Keep all code, validation and release notes on `ios/duo`.
 
 ## Next iterations
 
-The next touch priority is steering with one thumb. Hold a course while
-the camera turns into it. Keep precise sidesteps, a manual pan and an
-option to disable following. Exercise stairs, doors, combat, both grips
-and a held sprint. Check companion, pet and enemy poses at the same
-distance before and after each rendering pass. Keep testing a 310-point
-safe height alongside the usual compact phone.
+The travel stick now turns into a held course and supports looking around
+from rest. Exercise the two camera modes on stairs and at doors, during
+combat and a sprint, on both grips. Check companion, pet and enemy poses
+at the same distance before and after each rendering pass. Keep testing a
+310-point safe height alongside the usual compact phone.
 
 1. Check direct taps at town boards, the crypt and the vault after every
    camera change. Use the same saves to test the quick tap, a hold and

@@ -34,6 +34,7 @@ void dfInputInit(void) {
     guardedRelease = 0;
     bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
+    dfCameraReset();
     draggingReel = 0;
     controllerActive = 0;
     autoRepeat = 1;
@@ -110,6 +111,7 @@ void dfInputAddLook(float turn, float tilt) {
 
 void dfInputSetControllerActive(int active) {
     ensure();
+    if (!!active!=!!controllerActive) dfCameraReset();
     controllerActive = active ? 1 : 0;
     if (!controllerActive) {
         // Disconnecting the pad clears its persistent state.
@@ -127,6 +129,7 @@ void dfInputContextChanged(void) {
     guardedRelease = 0;
     bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
+    dfCameraReset();
     navDirection = repeatIn = 0;
     waitForCenter = 1;
     draggingReel = 0;
@@ -144,6 +147,7 @@ void dfInputFocusLost(void) {
     guardedRelease = 0;
     bowHover = bowRelease = DFBowNoDrop;
     lookX = lookY = runTurn = runTilt = 0;
+    dfCameraReset();
     navDirection = repeatIn = 0;
     waitForCenter = 1;
     draggingReel = 0;
@@ -156,6 +160,7 @@ void dfInputCancelSource(int source) {
     unsigned oldAny = anyHeld();
     edges[source] = 0;
     lookX = lookY = runTurn = runTilt = 0;
+    dfCameraReset();
     srcHeld[source] = 0;
     srcMoveX[source] = srcMoveZ[source] = 0;
     unsigned newAny = anyHeld();
@@ -172,6 +177,9 @@ void dfInputCancelSource(int source) {
 unsigned dfInputCurrentHeld(void) { ensure(); return anyHeld(); }
 unsigned dfInputCurrentBlocked(void) { ensure(); return blocked; }
 int dfInputControllerActive(void) { return controllerActive; }
+Point dfInputTouchVector(void) {
+    return (Point){srcMoveX[DF_SOURCE_TOUCH],srcMoveZ[DF_SOURCE_TOUCH]};
+}
 
 static unsigned navigate(Game *g, Point l) {
     (void)g;
@@ -261,6 +269,7 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
             c.turn=clamp(c.turn+runTurn,-4,4);
             c.tilt=clamp(c.tilt+runTilt,-3,3);
         }
+        if (!controllerActive) dfCameraTravel(g,&c);
     }
     if (g) {
         if (g->page == MAP && g->desk.mode == MOVE_CURSOR) {
@@ -285,7 +294,10 @@ _Static_assert(DF_BIT_A == A && DF_BIT_B == B && DF_BIT_X == X && DF_BIT_Y == Y 
                DF_BIT_START == START && DF_BIT_SELECT == SELECT && DF_BIT_WONDER == WONDER &&
                DF_BIT_BLADE == CHOOSE_BLADE && DF_BIT_BOW == CHOOSE_BOW &&
                DF_BIT_STAFF == CHOOSE_STAFF && DF_BIT_MAUL == CHOOSE_MAUL, "Cmd mapping");
-void dfTouchSetMove(float x, float z) { dfInputSetMove(DF_SOURCE_TOUCH, x, z); }
+void dfTouchSetMove(float x, float z) {
+    dfCameraLift();
+    dfInputSetMove(DF_SOURCE_TOUCH,x,z);
+}
 void dfTouchSetReel(int active, float cursor) {
     ensure();
     draggingReel = active && isfinite(cursor);

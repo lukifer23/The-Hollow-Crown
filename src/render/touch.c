@@ -2,6 +2,7 @@
 #if defined(__APPLE__)
 #include <ctype.h>
 #include "standing.h"
+#include "DFTouchInput.h"
 #include <stdlib.h>
 
 // The original interface stores many action names in localized-looking
@@ -690,12 +691,13 @@ static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
     switch (page) {
     case NOTE_FEET:
         return (FieldLeaf){"On foot", {
-            {TOUCH_MOVE_RIGHT ? "Drag on the right" : "Drag on the left", "Walk in any direction."},
-            {TOUCH_MOVE_RIGHT ? "Drag on the left" : "Drag on the right", "Turn and look around."},
+            {TOUCH_MOVE_RIGHT ? "Drag on the right" : "Drag on the left", dfTouchCameraFollow() ? "Steer. Hold to face your path." : "Walk in any direction."},
+            {TOUCH_MOVE_RIGHT ? "Drag on the left" : "Drag on the right", dfTouchCameraFollow() ? "Look freely. Pauses follow." : "Turn and look around."},
             {"Action", "Talk or use the nearest object."}, {"Run", "Move faster while walking."},
             {"Jump", p->secondFire ? "Hold to glide." : "Leap over obstacles."},
-            {"Gear", p->weapon ? "Pick a weapon, Face or Item." : "Face ahead or use an item."}, {"Book", "Open your journal."},
-            {"Pause", "Save, change settings or rest."}}};
+            {"Gear", p->weapon ? "Pick a weapon, Face or Item." : "Face ahead or use an item."},
+            {"Stick center", "Hold for the eye. Drag to look."},
+            {"Book / Pause", "Check quests or save your game."}}};
     case NOTE_ROUTE:
         return (FieldLeaf){"Pick up a trail", {
             {"Pause", "Open Recap to retrace your steps."}, {"Guide", "Find something to do."},
@@ -783,10 +785,12 @@ void touchHelp(const Game *g) {
     }
     int height=appleDisplay.minTap>55 ? appleDisplay.minTap : 55;
     if (intro) {
-        touchChoiceButton(38,458-height,235,height,"Arrange controls",TOUCH_ADJUST,TOUCH_PLACE_BUTTONS,0);
-        touchChoiceButton(283,458-height,179,height,appleDisplay.quietFeedback ? "Haptics off" : "Haptics on",
+        touchChoiceButton(27,458-height,190,height,"Arrange controls",TOUCH_ADJUST,TOUCH_PLACE_BUTTONS,0);
+        touchChoiceButton(223,458-height,164,height,dfTouchCameraFollow() ? "Camera follows" : "Free camera",
+                          TOUCH_ADJUST,TOUCH_CAMERA,0);
+        touchChoiceButton(393,458-height,133,height,appleDisplay.quietFeedback ? "Haptics off" : "Haptics on",
                           TOUCH_ADJUST,TOUCH_FEEDBACK,0);
-        touchButton(472,458-height,130,height,"Back",B);
+        touchButton(532,458-height,81,height,"Back",B);
     } else {
         touchButton(38,458-height,174,height,"Previous",L);
         touchButton(227,458-height,184,height,"Back",B);

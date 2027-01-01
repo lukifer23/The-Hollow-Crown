@@ -52,7 +52,8 @@ int dfHostProfile(const char *path) {
           "audio_paused_calls,audio_paused_gaps,audio_paused_max_us,audio_device_io_us,right_stick,"
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
           "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
-          "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale\n",profile);
+          "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
+          "camera_follow,stick_x,stick_z,world_x,world_z\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -199,6 +200,8 @@ DFPlayState dfHostPlayState(void) {
     s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&
                g.p.area!=KITE_SEA && g.p.area!=HOME;
     s.steady=g.opt.steady;
+    s.canLook=!g.cart.active && !g.line.active && !g.wild.progress && g.p.area!=KITE_SEA &&
+              !(g.bout.running && g.bout.rail) && !rowing(&g);
     if (g.bout.running && g.bout.rail) {
         const Bout *b=&g.bout;
         s.rail=true;
@@ -461,8 +464,11 @@ int dfHostTap(double x, double y) {
         if (g.page!=PAD_CHECK) return 0;
         if (appleDisplay.regions[hit].value==TOUCH_FEEDBACK)
             dfHostSetFeedback(!dfHostFeedback());
-        else
+        else if (appleDisplay.regions[hit].value==TOUCH_CAMERA)
+            dfTouchSetCameraFollow(!dfTouchCameraFollow());
+        else if (appleDisplay.regions[hit].value==TOUCH_PLACE_BUTTONS)
             wantsLayout=true;
+        else return 0;
         return 1;
     }
     dfNavQueue(hit, x, y);
@@ -856,9 +862,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         int opponent=g.page==PLAY ? frameOpponent(&g) : -1;
         const Enemy *target=opponent>=0 ? g.enemy+opponent : NULL;
         const Bout *rail=g.bout.running && g.bout.rail ? &g.bout : NULL;
+        Point stick=dfInputTouchVector();
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
-                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f\n",
+                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -881,7 +888,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 rail ? (rail->guard ? BY_ANSWER : rail->called) : 0,
                 rail ? rail->feathers : -1, rail ? rail->breaths : -1,
                 surfaceW,surfaceH,layout.screenWidth,layout.screenHeight,
-                insets.left,insets.top,insets.right,insets.bottom,layout.scale);
+                insets.left,insets.top,insets.right,insets.bottom,layout.scale,
+                dfTouchCameraFollow(),stick.x,stick.z,g.p.x,g.p.z);
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

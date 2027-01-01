@@ -654,6 +654,13 @@ static void navigation(void) {
         assert(!dfHostTakeLayoutRequest() && dfHostFeedback()==(i!=0) && g->page==PAD_CHECK);
     }
     puts("PASS haptics switch stays in Touch controls and never opens the layout editor");
+    assert(dfTouchCameraFollow());
+    for (int state=0;state<=1;state++) {
+        chooseRow(TOUCH_ADJUST,TOUCH_CAMERA,0);
+        assert(g->page==PAD_CHECK && dfTouchCameraFollow()==state);
+        assert(!dfHostTakeLayoutRequest() && dfHostFeedback());
+    }
+    puts("PASS switching between Follow and Free camera without changing grip or feedback");
     activate(B);
     chooseRow(TOUCH_ROW,2,A);
     assert(g->page == HELP);
@@ -2000,6 +2007,108 @@ static void walkAndSprint(void) {
     }
     puts("PASS held sprint with steering, stick extension and retreat, stamina and both release orders");
 }
+static void travelCamera(void) {
+    static Game walk;
+    float largest=0,drift=0;
+    // Each run starts with Scout's actual progress outside the cottage.
+    // The same stick angle must give a fixed world direction before and
+    // after the camera has caught up, across both sides of the yaw seam.
+    for (int hand=-1;hand<=1;hand+=2) for (int axis=0;axis<2;axis++) {
+        dfTouchCancel();
+        walk=*g;
+        float base=walk.p.yaw,angle=hand*(axis ? PI*.25f:PI*.5f);
+        dfTouchSetStick(sinf(angle),cosf(angle));
+        for (int tick=0;tick<110;tick++) {
+            Cmd c=dfInputBuild(&walk,1);
+            assert(!c.hit && !c.held && fabsf(dist(c.x,c.z)-1)<.001f);
+            float old=walk.p.yaw;
+            step(&walk,c);
+            float turn=remainderf(walk.p.yaw-old,2*PI);
+            largest=fmaxf(largest,fabsf(turn));
+            if (tick<5 || tick>=105) assert(fabsf(turn)<.0001f);
+            assert(turn*hand>=-.0001f);
+            float error=remainderf(walk.p.yaw+atan2f(c.x,c.z)-base-angle,2*PI);
+            drift=fmaxf(drift,fabsf(error));
+        }
+        assert(fabsf(remainderf(walk.p.yaw-base-angle,2*PI))<.002f);
+        assert(largest<=.0481f && drift<.001f);
+        for (int tick=1;tick<=10;tick++) {
+            float back=angle*(1-tick*.1f);
+            dfTouchSetStick(sinf(back),cosf(back));
+            Cmd c=dfInputBuild(&walk,1);
+            assert(c.z>.99f && fabsf(c.x)<.01f && fabsf(c.turn)<.01f);
+            step(&walk,c);
+        }
+        dfTouchSetMove(0,0);
+        Cmd stopped=dfInputBuild(&walk,1);
+        assert(!stopped.turn && !stopped.tilt && !stopped.x && !stopped.z);
+    }
+    printf("PASS one-thumb travel, peak %.4f rad/tick, held course drift %.6f rad\n",largest,drift);
+    // Intentional pans survive until release, and aiming, defensive
+    // footwork, a retreat and an external controller never borrow yaw.
+    for (int mode=0;mode<6;mode++) {
+        dfTouchCancel();
+        walk=*g;
+        dfTouchSetCameraFollow(mode!=0);
+        dfTouchSetStick(mode==1 ? 0:1,mode==1 ? -1:0);
+        if (mode==2) dfTouchSetHeld(L);
+        if (mode==3) dfTouchSetHeld(DF_DRAW_CHORD);
+        if (mode==4) dfTouchSetLooking(true);
+        if (mode==5) {
+            dfControllerSetActive(1);
+            dfControllerSetMove(-1,0);
+        }
+        for (int tick=0;tick<65;tick++) {
+            Cmd c=dfInputBuild(&walk,1);
+            assert(!c.turn && !c.tilt);
+            if (mode==1) assert(c.z<-.99f);
+            else assert(c.x*(mode==5 ? -1:1)>.99f);
+            step(&walk,c);
+        }
+        if (mode==5) dfControllerCancel();
+    }
+    dfTouchCancel();
+    walk=*g;
+    dfTouchSetStick(1,0);
+    for (int i=0;i<18;i++) step(&walk,dfInputBuild(&walk,1));
+    dfTouchAddLook(-1.2f,.8f);
+    Cmd look=dfInputBuild(&walk,1);
+    assert(look.turn==-1.2f && look.tilt==.8f);
+    step(&walk,look);
+    for (int i=0;i<40;i++) {
+        Cmd c=dfInputBuild(&walk,1);
+        assert(!c.turn && !c.tilt);
+        step(&walk,c);
+    }
+    dfTouchCancel();
+    puts("PASS Free camera, retreat, guard, draw, manual takeover, pad and release");
+    for (int follow=0;follow<2;follow++) {
+        dfTouchSetCameraFollow(follow);
+        walk=*g;
+        dfTouchSetStickLook(.07f,-.06f);
+        Cmd still=dfInputBuild(&walk,1);
+        assert(!still.turn && !still.tilt && !still.x && !still.z);
+        dfTouchSetStickLook(.84f,.04f);
+        for (int t=0;t<25;t++) {
+            Cmd c=dfInputBuild(&walk,1);
+            assert(!c.x && !c.z && !c.tilt && c.turn>.62f);
+            step(&walk,c);
+        }
+        dfTouchSetStickLook(.015f,-.61f);
+        for (int t=0;t<20;t++) {
+            Cmd c=dfInputBuild(&walk,1);
+            assert(!c.x && !c.z && !c.turn && c.tilt<-.12f);
+            step(&walk,c);
+        }
+        assert(walk.pitch<g->pitch-.09f && dist(walk.p.x-g->p.x,walk.p.z-g->p.z)<.03f);
+        dfTouchSetMove(0,0);
+        Cmd released=dfInputBuild(&walk,1);
+        assert(!released.turn && !released.tilt);
+        dfTouchCancel();
+    }
+    puts("PASS stationary stick look, center rest, cardinal axis lock and release in both camera modes");
+}
+
 static void runCamera(void) {
     // Start at the cottage gate with Scout's actual save. Run can start
     // as a second stick. Giving movement to the regular stick must turn
@@ -2232,6 +2341,7 @@ static void cottageDoor(void) {
     for (int i=0; i<24; ++i) draw();
     assert(g->p.area == FIELD && g->target == COTTAGE);
     walkAndSprint();
+    travelCamera();
     runCamera();
     printf("Porch traveler %.2f %.2f yaw %.2f arm %.3f, eye %.2f %.2f %.2f, pitch %.3f, scale %.3f\n",
            g->p.x,g->p.z,g->p.yaw,g->view.arm,eye.x,eye.y,eye.z,pitch,lensScale);

@@ -13,6 +13,11 @@ run the C game with Metal, UIKit and the original mixer. The simulator can use
 a disposable test directory. The ordinary app directory holds the player's
 real saves. Never copy a test directory over it.
 
+* Outside the cottage, push right and wait for the camera to face the
+  path. Slide up to keep walking that way. Hold the center of the idle
+  stick until the eye appears, then drag up to see the sky. Lift and
+  walk again. Try both grips and [Free camera](CONTROLS.md#turn-with-one-thumb)
+  under Pause → Touch controls. Check a retreat, aiming and a manual pan.
 * Walk close enough for the action prompt, then tap [Orrin or the
   papers on the bell tower](gallery/README.md#pointing-at-people-and-notice-boards)
   directly. Start a drag over a person to look or steer. In the Low Crypt,

@@ -1920,3 +1920,22 @@ button, legacy legend or out-of-bounds text. The report includes 427,155
 action probes and 8,500 hold checks. The 1,511 input differences compare
 button masks with direct commands, and ten reel releases require a fresh
 tap. They remain separate from the geometry checks.
+
+## 2027-01-01 UTC — Touch steering and stationary look
+
+* `MTL_DEBUG_LAYER=1 ./tools/ios/check.sh --field` passed. The real
+  homestead traveler held both side directions and both diagonals. Peak
+  camera turn was 0.048 radians per tick. Worst heading error while
+  holding the stick was 0.000002 radians. Guard, bow draw, retreat,
+  controller priority, a manual pan, recentering and both transfer orders
+  for Run passed.
+* The Duo simulator passed OneThumbCamera, SwitchedSides, ThumbLayout and
+  WeaponsOutsideCottage. `tools/ios/camera_report.py` measured 90.00°,
+  −90.00° and 45.14° across the held drags. Free camera and the cottage
+  retreat turned 0°. Sprint reached 7.30 m/s. Stationary look gave −20.2°
+  and 20.7° of tilt and 54.8° of turn. Check the relaunch as well as the
+  first launch. The report needs both traces to verify the setting.
+* The serial Metal motion run passed 35 clips with 4,234 common moments
+  matching at 60 and 120 Hz. This was the comparison after the previous
+  host memory error. Its scripted inputs exercise game and render timing.
+  The UIKit gestures above exercise the new stick.

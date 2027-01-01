@@ -19,6 +19,13 @@ enum DFBowDrop { DFBowNoDrop, DFBowRoll, DFBowLower };
 void dfTouchBowHover(int choice);
 int dfTouchBowTarget(void);
 void dfTouchBowRelease(int choice);
+// Only the dedicated travel stick can ask the camera to follow.
+// Analog activities and secondary button drags keep their own axes.
+void dfTouchSetStick(float x,float z);
+void dfTouchSetStickLook(float x,float y);
+void dfTouchSetLooking(int active);
+void dfTouchSetCameraFollow(int follow);
+int dfTouchCameraFollow(void);
 void dfTouchSetMove(float x, float z);
 void dfTouchSetHeld(unsigned buttons);
 void dfTouchSetReel(int active, float cursor);

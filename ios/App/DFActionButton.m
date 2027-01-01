@@ -361,6 +361,11 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 @implementation DFStickDial {
     BOOL _thumb;
 }
+- (void)setLooking:(BOOL)active {
+    if (_looking==active) return;
+    _looking=active;
+    [self setNeedsDisplay];
+}
 - (void)setSprinting:(BOOL)active {
     if (_sprinting==active) return;
     _sprinting=active;
@@ -387,12 +392,32 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     wash(c,self.bounds,paint(_thumb ? 0x98edcf : 0x162e3d,solid ? 1 : _thumb ? .93 : .34),
                        paint(_thumb ? 0x156763 : 0x11192c,solid ? 1 : _thumb ? .97 : .63));
     CGContextRestoreGState(c);
-    [paint(_sprinting ? 0xffcf64 : 0xffe5a7,.96) setStroke];
-    disc.lineWidth=_sprinting ? 2.4 : _thumb ? 1.6 : 1.24;
+    [paint(_looking ? 0x88ffe4 : _sprinting ? 0xffcf64 : 0xffe5a7,.96) setStroke];
+    disc.lineWidth=_sprinting || _looking ? 2.4 : _thumb ? 1.6 : 1.24;
     [disc stroke];
     CGContextTranslateCTM(c,r,r);
     [paint(0xffefbe,.88) setFill];
-    if (_thumb && _sprinting) {
+    if (_thumb && _looking) {
+        [paint(0x9ffde8,1) setFill];
+        CGContextMoveToPoint(c,-.65*r,0);
+        CGContextAddCurveToPoint(c,-.28*r,-.58*r,.28*r,-.58*r,.65*r,0);
+        CGContextAddCurveToPoint(c,.28*r,.58*r,-.28*r,.58*r,-.65*r,0);
+        CGContextFillPath(c);
+        [paint(0x102b41,1) setFill];
+        CGContextFillEllipseInRect(c,CGRectMake(-.29*r,-.29*r,.58*r,.58*r));
+        [paint(0xffefbe,1) setFill];
+        CGContextFillEllipseInRect(c,CGRectMake(-.16*r,-.2*r,.18*r,.18*r));
+    } else if (!_thumb && _looking) {
+        [paint(0x93fce5,.95) setStroke];
+        CGContextSetLineWidth(c,2.3);
+        for (int i=0;i<4;++i) {
+            CGContextMoveToPoint(c,-.13*r,-r+11);
+            CGContextAddLineToPoint(c,0,-r+5);
+            CGContextAddLineToPoint(c,.13*r,-r+11);
+            CGContextStrokePath(c);
+            CGContextRotateCTM(c,M_PI*.5);
+        }
+    } else if (_thumb && _sprinting) {
         [paint(0xffefbc,1) setStroke];
         CGContextSetLineCap(c,kCGLineCapRound);
         CGContextSetLineJoin(c,kCGLineJoinRound);

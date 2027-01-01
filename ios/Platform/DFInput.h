@@ -39,10 +39,16 @@ static inline bool dfSteeringFlight(const Game *g) {
 Cmd dfInputBuild(Game *g, int consumeMotion);
 int dfInputBowChoice(const Game *g);
 
+// The touch stick owns a course until released or the active page changes.
+void dfCameraTravel(const Game *g,Cmd *c);
+void dfCameraLift(void);
+void dfCameraReset(void);
+
 // Test/diagnostic accessors.
 unsigned dfInputCurrentHeld(void);
 unsigned dfInputCurrentBlocked(void);
 int dfInputControllerActive(void);
+Point dfInputTouchVector(void);
 
 #ifdef __cplusplus
 }

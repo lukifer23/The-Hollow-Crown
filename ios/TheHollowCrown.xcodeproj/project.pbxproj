@@ -561,6 +561,7 @@
 		D18422ECA4EB40062DE11829 /* rail.c in Sources */ = {isa = PBXBuildFile; fileRef = 4456FBF2E0824575F12CBDFA /* rail.c */; };
 		D1BBD1BDB3E5CBBCC5A25F79 /* expression.c in Sources */ = {isa = PBXBuildFile; fileRef = 9275A127502D34EE5F73E7DE /* expression.c */; };
 		D1CF5DDFB1EE159199B7BDE6 /* osier.c in Sources */ = {isa = PBXBuildFile; fileRef = 879567A97A69418EF62C3CFA /* osier.c */; };
+		D27508477B3A9CC3F8D2927D /* DFTravelCamera.c in Sources */ = {isa = PBXBuildFile; fileRef = CCD15C1B826DDBAFCF03F37C /* DFTravelCamera.c */; };
 		D27ECEC054A3B3A3B2C353CA /* roots.c in Sources */ = {isa = PBXBuildFile; fileRef = EFC786607156D16D92CCB8ED /* roots.c */; };
 		D2F3782DBFF8C060C6B2D978 /* clockwork.c in Sources */ = {isa = PBXBuildFile; fileRef = 4C9D205F5C4C7258B18A5FC1 /* clockwork.c */; };
 		D30524BD13B5968292E56452 /* DFInterior.c in Sources */ = {isa = PBXBuildFile; fileRef = 451E667F5B959773B6D7645C /* DFInterior.c */; };
@@ -1238,6 +1239,7 @@
 		CC7C601EB5BEC8C703D1A720 /* winter.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = winter.c; sourceTree = "<group>"; };
 		CCA2F5A770B641DF386FA707 /* AVFAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT; };
 		CCCE403E09246E7DEB7DB979 /* homes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = homes.c; sourceTree = "<group>"; };
+		CCD15C1B826DDBAFCF03F37C /* DFTravelCamera.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFTravelCamera.c; sourceTree = "<group>"; };
 		CD31FD8DBF7F587A201BDB0C /* highwalk.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = highwalk.c; sourceTree = "<group>"; };
 		CDEB1508539AE5CDF1A3DBC5 /* isles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = isles.c; sourceTree = "<group>"; };
 		CDEBA18E26B5ACB59C65713A /* starweave.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = starweave.c; sourceTree = "<group>"; };
@@ -1467,6 +1469,7 @@
 				1FE778DE6DD146ACA3DFD1B1 /* DFAudio.c */,
 				DC4040E1A3BF6E2E730C1A8C /* DFInput.c */,
 				46CFFC4438A6CCB58A841286 /* DFStereo.c */,
+				CCD15C1B826DDBAFCF03F37C /* DFTravelCamera.c */,
 			);
 			path = Platform;
 			sourceTree = "<group>";
@@ -2415,6 +2418,7 @@
 				E5A82721F925800AD736B3E0 /* DFRenderer.c in Sources */,
 				C22DBAE8E1FA0D9C6EF449D1 /* DFStereo.c in Sources */,
 				E0937B906D10D207B0BE6AC9 /* DFTracks.c in Sources */,
+				D27508477B3A9CC3F8D2927D /* DFTravelCamera.c in Sources */,
 				1236E5613F7F2D90FD6AD7C1 /* DFWardrobe.c in Sources */,
 				2D788D6FFC3E846C09E63FCB /* DFWorldMap.c in Sources */,
 				70D126BAA823D01BB6360588 /* DFWorldTap.c in Sources */,

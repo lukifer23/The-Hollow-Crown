@@ -42,6 +42,7 @@ targets:
       - path: ../src/platform/save.c
       - path: Platform/DFArt.c
       - path: Platform/DFInput.c
+      - path: Platform/DFTravelCamera.c
       - path: Platform/DFAudio.c
       - path: Platform/DFStereo.c
       - path: Rendering/DFEffects.cpp

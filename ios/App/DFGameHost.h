@@ -25,7 +25,7 @@ void dfHostNoteTouch(bool active);
 // Requests made to UIKit since the previous frame, for profile runs.
 enum DFTouchCue {
     DFStickCue=1, DFSkillCue=2, DFGearCue=4, DFLowerCue=8,
-    DFDrawCue=16, DFTollCue=32, DFEnableCue=64, DFCallCue=128, DFSceneCue=256
+    DFDrawCue=16, DFTollCue=32, DFEnableCue=64, DFCallCue=128, DFSceneCue=256, DFEyeCue=512
 };
 void dfHostNoteCue(enum DFTouchCue cue);
 // Lifecycle: safe to call repeatedly. Pauses simulation/audio and clears
@@ -82,7 +82,7 @@ typedef struct {
     DFActionMeter meter[DFControlCount];
     int skill[DFControlCount];
     int tool, bowDrop, chargeCue;
-    bool walkButton, toggleRun, stickRun, steady, maul, rail;
+    bool walkButton, toggleRun, stickRun, steady, maul, rail, canLook;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
 typedef struct {

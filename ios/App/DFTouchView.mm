@@ -19,7 +19,7 @@ enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6
 @property DFTapTarget tapTarget;
 @property DFSceneTarget scene;
 @property NSInteger dragAction;
-@property BOOL horizontal, steering, aiming, anchored, sprinting;
+@property BOOL horizontal, steering, aiming, anchored, sprinting, mayLook, looking;
 @property CGFloat remainder, mapX, mapZ, mapScale, mapRight, velocity, reelStart, reelSpan;
 @property NSTimeInterval timestamp;
 @property CGPoint origin, last;
@@ -86,7 +86,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     DFControlEditor *_editor;
     CGPoint _rest;
     BOOL _expanded, _usingPad, _waitForRest, _iconsOnly;
-    BOOL _feedbackLoaded, _feedbackOn;
+    BOOL _feedbackLoaded, _feedbackOn, _cameraLoaded, _cameraFollow;
     UISelectionFeedbackGenerator *_selection;
     UIImpactFeedbackGenerator *_readyCue;
     CFTimeInterval _lastSelection;
@@ -284,6 +284,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         stick.accessibilityHint=_state.stickRun ?
             @"Drag to walk. Push beyond the rim to sprint. Pull back to walk or lift to stop." :
             @"Drag to move. Lift to stop.";
+        if (_state.canLook) {
+            NSString *hint=dfTouchCameraFollow() ?
+                @" Hold a direction to face it. Hold the center, then drag to look in place." :
+                @" Hold the center, then drag to look in place.";
+            stick.accessibilityHint=[stick.accessibilityHint stringByAppendingString:hint];
+        }
         stick.accessibilityFrameInContainerSpace=CGRectMake(_rest.x-_radius,_rest.y-_radius,
                                                               _radius*2,_radius*2);
         [items addObject:stick];
@@ -387,15 +393,15 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification,_editor);
 }
 
-// This switch belongs to the device. The player can change grip, fold
-// the display or change travelers without losing it. Simulator journeys
+// These preferences belong to the device. The player can change grip,
+// fold the display or change travelers without losing them. Simulator journeys
 // already use separate settings domains for their layout checks.
-static NSString *feedbackKey(void) {
+static NSString *preferenceKey(NSString *name) {
 #if TARGET_OS_SIMULATOR
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--df-ui-test"])
-        return [@"UITestQuietFeedback." stringByAppendingString:NSProcessInfo.processInfo.environment[@"DF_UI_CASE"] ?: @""];
+        return [NSString stringWithFormat:@"UITest%@.%@", name, NSProcessInfo.processInfo.environment[@"DF_UI_CASE"] ?: @""];
 #endif
-    return @"Touch.QuietFeedback";
+    return [@"Touch." stringByAppendingString:name];
 }
 
 - (void)selectionCue:(DFTouchCue)cue {
@@ -410,12 +416,12 @@ static NSString *feedbackKey(void) {
 - (void)refreshFeedback {
     if (!_feedbackLoaded) {
         if (!dfHostReady()) return;
-        _feedbackOn=![NSUserDefaults.standardUserDefaults boolForKey:feedbackKey()];
+        _feedbackOn=![NSUserDefaults.standardUserDefaults boolForKey:preferenceKey(@"QuietFeedback")];
         dfHostSetFeedback(_feedbackOn);
     } else {
         if (_feedbackOn==dfHostFeedback()) return;
         _feedbackOn=dfHostFeedback();
-        [NSUserDefaults.standardUserDefaults setBool:!_feedbackOn forKey:feedbackKey()];
+        [NSUserDefaults.standardUserDefaults setBool:!_feedbackOn forKey:preferenceKey(@"QuietFeedback")];
     }
     if (!_feedbackOn) {
         _selection=nil;
@@ -431,7 +437,21 @@ static NSString *feedbackKey(void) {
     _feedbackLoaded=YES;
 }
 
+- (void)refreshCamera {
+    if (!_cameraLoaded) {
+        if (!dfHostReady()) return;
+        NSNumber *saved=[NSUserDefaults.standardUserDefaults objectForKey:preferenceKey(@"CameraFollow")];
+        _cameraFollow=saved ? saved.boolValue : !UIAccessibilityIsReduceMotionEnabled();
+        dfTouchSetCameraFollow(_cameraFollow);
+        _cameraLoaded=YES;
+    } else if (_cameraFollow!=dfTouchCameraFollow()) {
+        _cameraFollow=dfTouchCameraFollow();
+        [NSUserDefaults.standardUserDefaults setBool:_cameraFollow forKey:preferenceKey(@"CameraFollow")];
+    }
+}
+
 - (void)refreshControls {
+    [self refreshCamera];
     [self refreshFeedback];
     _checkRows = YES;
     DFTouchLayout now = dfHostLayout();
@@ -504,6 +524,19 @@ static NSString *feedbackKey(void) {
     }
     if (bowChanged || (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
         [self updateButtons];
+    if (!_usingPad && now.screen==DFPlay && _contacts.count) {
+        for (DFContact *c in _contacts.objectEnumerator) {
+            if (!c.mayLook) continue;
+            if (_contacts.count>1 || !state.canLook) c.mayLook=NO;
+            else if (NSProcessInfo.processInfo.systemUptime-c.pressedAt>=.37) {
+                c.mayLook=NO;
+                c.looking=YES;
+                [self updateStick:c];
+                [self updateButtons];
+                [self selectionCue:DFEyeCue];
+            }
+        }
+    }
     if (!_usingPad && now.screen==DFPlay)
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
@@ -559,6 +592,7 @@ static NSString *feedbackKey(void) {
 }
 
 - (void)parkStick {
+    _ring.looking=_thumb.looking=NO;
     _ring.sprinting=_thumb.sprinting=NO;
     if (_layout.screen!=DFPlay) {
         _ring.hidden = _thumb.hidden = YES;
@@ -622,14 +656,21 @@ static NSString *feedbackKey(void) {
 - (void)updateStick:(DFContact *)c {
     CGPoint d = CGPointMake((c.last.x-c.origin.x)/_radius,(c.last.y-c.origin.y)/_radius);
     CGFloat span=hypot(d.x,d.y);
+    // Once the thumb leaves the center, even a later pause over the
+    // hub is ordinary walking. The same is true of a floating stick.
+    if (span>.21) c.mayLook=NO;
+    _ring.looking=_thumb.looking=c.looking;
     BOOL running=c.sprinting;
-    c.sprinting=c.action==Move && _layout.screen==DFPlay && _state.stickRun &&
+    c.sprinting=!c.looking && c.action==Move && _layout.screen==DFPlay && _state.stickRun &&
         dfControlSprint(span*_radius,_radius,c.sprinting);
     if (!running && c.sprinting && !_guardFinger && _state.meter[DFRun].signal!=DFBlocked)
         [self selectionCue:DFStickCue];
     CGFloat m=MAX(1.,span);
     d.x /= m; d.y /= m;
-    dfTouchSetMove((float)d.x,(float)-d.y);
+    if (c.looking) dfTouchSetStickLook((float)d.x,(float)d.y);
+    else if (c.mayLook) dfTouchSetMove(0,0);
+    else if (c.action==Move && _layout.screen==DFPlay) dfTouchSetStick((float)d.x,(float)-d.y);
+    else dfTouchSetMove((float)d.x,(float)-d.y);
     // Dragging a held Guard or Run steers the resting stick. Moving the
     // dial over that button would cover its timing and stamina rings.
     CGPoint base=c.anchored || c.action>0 ? _rest : c.origin;
@@ -663,13 +704,16 @@ static NSString *feedbackKey(void) {
 - (void)updateButtons {
     unsigned held = 0;
     int drop=DFBowNoDrop;
+    BOOL looking=NO;
     for (DFContact *c in _contacts.objectEnumerator) {
+        if (c.looking || c.action==Look || (c.action==DF_BIT_SPRINT && c.runDrag.camera)) looking=YES;
         if (c.action==DF_DRAW_CHORD) drop=c.bowDrop;
         if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
         if (c.sprinting && _state.stickRun) held |= DF_BIT_SPRINT;
     }
     dfTouchSetHeld(held);
+    dfTouchSetLooking(looking);
     dfTouchBowHover(drop);
     BOOL running=_layout.screen==DFPlay && _state.stickRun &&
                  (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
@@ -833,6 +877,12 @@ static NSString *feedbackKey(void) {
                     // elsewhere on the left still creates a floating stick.
                     c.anchored=YES;
                     c.origin=_rest;
+                    if (_state.canLook && !_contacts.count &&
+                        hypot(c.last.x-_rest.x,c.last.y-_rest.y)<=_radius*.21) {
+                        c.mayLook=YES;
+                        c.pressedAt=NSProcessInfo.processInfo.systemUptime;
+                        [_selection prepare];
+                    }
                 }
             } else if (!c.hit && _layout.lesson) c.action = Rotate;
             else if (!c.hit && _layout.rotatable && x < 260)

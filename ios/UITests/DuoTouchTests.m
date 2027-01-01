@@ -1004,6 +1004,64 @@
          withVelocity:520 thenHoldForDuration:.80];
     [self capture:right ? @"Right stick travel" : @"Stick travel"];
 }
+- (void)holdCourse:(CGFloat)side forward:(CGFloat)forward duration:(NSTimeInterval)duration {
+    XCUIElement *stick=[self movementStick];
+    CGFloat radius=stick.frame.size.width*.5;
+    XCUICoordinate *start=[stick coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *end=[start coordinateWithOffset:CGVectorMake(radius*side,-radius*forward)];
+    [start pressForDuration:.06 thenDragToCoordinate:end withVelocity:485 thenHoldForDuration:duration];
+}
+- (void)lookInPlace:(CGFloat)x down:(CGFloat)y {
+    XCUIElement *stick=[self movementStick];
+    CGFloat r=stick.frame.size.width*.5;
+    XCUICoordinate *start=[stick coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [start pressForDuration:.62 thenDragToCoordinate:[start coordinateWithOffset:CGVectorMake(r*x,r*y)]
+           withVelocity:365 thenHoldForDuration:.47];
+}
+- (void)testOneThumbCamera {
+    [self tap:@"Continue"];
+    [self tap:@"Pause"];
+    [self tap:@"Touch controls"];
+    if (![self.game.buttons[@"crown.Free camera"] waitForExistenceWithTimeout:.4])
+        [self tap:@"Camera follows"];
+    [self button:@"Free camera"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    [self holdCourse:1 forward:0 duration:1.2];
+    [self capture:@"Free camera sidestep"];
+    [self lookInPlace:0 down:-.68];
+    [self capture:@"One thumb looking up"];
+    [self lookInPlace:0 down:.68];
+    [self lookInPlace:.72 down:0];
+    [self capture:@"One thumb surveying cottage"];
+    [self tap:@"Pause"];
+    [self tap:@"Resume"];
+    [self.game terminate];
+    [self.game launch];
+    [self tap:@"Continue"];
+    [self tap:@"Pause"];
+    [self tap:@"Touch controls"];
+    [self tap:@"Free camera"];
+    [self button:@"Camera follows"];
+    [self verifyPanel];
+    [self capture:@"Camera follows"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    [self holdCourse:0 forward:-1 duration:1.8];
+    [self verifySite:@"Back to Brindlewick"];
+    [self tap:@"Back to Brindlewick"];
+    [self button:@"Attack"];
+    [self holdCourse:1 forward:0 duration:1.65];
+    [self capture:@"One thumb right"];
+    [self holdCourse:-1 forward:0 duration:1.65];
+    [self capture:@"One thumb left"];
+    [self holdCourse:.72 forward:.72 duration:1.6];
+    [self holdCourse:0 forward:1.51 duration:1.2];
+    [self capture:@"Sprinting after the turn"];
+    [self button:@"Attack"];
+    [self tap:@"Pause"];
+    [self tap:@"Resume"];
+}
 - (void)testWeaponsOutsideCottage {
     [self button:@"Slot 3, Scout"];
     [self tap:@"Continue"];
