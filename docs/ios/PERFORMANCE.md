@@ -42,7 +42,9 @@ interval change from 20 to 10 ms. The first refill then took 16 ms.
 Each new start resets the active gap clock, so a refill tally alone
 misses the longer interruption. Record activation, interruption, route,
 watchdog and queue state alongside the counter before attributing a
-cause. The trace cannot establish what the speaker played.
+cause. The [new recorder](VALIDATION.md#following-the-queue-through-a-restart)
+does so and retains the count across activations. The trace cannot
+establish what the speaker played.
 
 ## A second descent
 

@@ -46,6 +46,11 @@ iOS build. Native campaign tests retain the console preference rules.
    Interruptions, background transitions and media service resets have
    separate recovery paths. An active app also checks once a second for a
    failed queue or stopped callbacks, then reopens the output if needed.
+   A profile records successful enqueues across starts. Main-thread
+   events in `DFAudioEvent` accumulate until the next recorded frame.
+   They distinguish a route change, interruption, reset, application
+   switch and watchdog restart without recording device names. The
+   callback never writes the CSV.
 
 The travel layout reserves the status and direction strips first. Pause,
 Book and Map share a row. The host also provides the current health,

@@ -19,8 +19,9 @@ offline, without accounts, ads, payments or tracking.
    and record any natural recovery on the Duo. Track pending and
    faulted encoders separately on every failure. Repeat [the flight entries](VALIDATION.md#which-shadow-runs-first)
    with the submission diagnostics and inspect each recovered image.
-   Trace [audio recovery](PERFORMANCE.md#a-pause-in-the-queue) across
-   starts and compare with actual route or interruption events.
+   Repeat [audio recovery](PERFORMANCE.md#a-pause-in-the-queue)
+   with [session markers](VALIDATION.md#following-the-queue-through-a-restart)
+   and check speaker output across actual route changes.
    Repeat the [return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
    with footprint samples. Retain the [first recording](PERFORMANCE.md#physical-cover-through-the-crypt)
    and gather at least 30 minutes in a single session. Link the

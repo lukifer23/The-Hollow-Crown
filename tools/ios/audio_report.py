@@ -5,6 +5,8 @@ import csv
 from itertools import groupby
 from pathlib import Path
 
+from queue_timing import foreground_starts, queue_progress
+
 
 def check(path, no_gaps=False):
     with path.open(newline="") as stream:
@@ -23,24 +25,19 @@ def check(path, no_gaps=False):
         raise ValueError(f"Inconsistent stereo counters on {path.name}")
     # A second start by itself is inconclusive. Require another half
     # second of new samples, including actual nonzero input to the queue.
+    restored = foreground_starts(rows)
     resumed = 0
     first_delays = []
     for run, records in groupby(rows,key=lambda r:int(r["audio_starts"])):
         segment = list(records)
         start, end = segment[0], segment[-1]
-        if run>1 and int(end["audio_samples"])-int(start["audio_samples"])>11025 and (
-                int(end["audio_active"])>int(start["audio_active"])):
+        if (run > 1 and (restored is None or run in restored) and
+                int(end["audio_samples"]) - int(start["audio_samples"]) > 11025 and
+                int(end["audio_active"]) > int(start["audio_active"])):
             resumed += 1
         if run and end.get("audio_first_us"):
             first_delays.append(int(end["audio_first_us"])/1000)
-    since_change = 0.
-    longest = 0.
-    for before, after in zip(rows, rows[1:]):
-        if after["audio_samples"] == before["audio_samples"] and int(before["audio_starts"]):
-            since_change += float(after["dt_ms"])
-        else:
-            since_change = 0.
-        longest = max(longest, since_change)
+    longest = queue_progress(rows)
     if longest > 1000:
         raise ValueError(f"No audio progress for {longest:.1f} ms on {path.name}")
     print(f"{path.name}   {starts} starts, {queued} frames, {active} nonzero, {stereo} different L/R. "

@@ -2380,3 +2380,38 @@ ticks. Both this run and [the second descent](PERFORMANCE.md#a-second-descent)
 used isolated test progress. All player files matched their private
 pre-install copies after each run. Preserve the [audio warning](PERFORMANCE.md#a-pause-in-the-queue)
 even when all command checks pass.
+
+## Following the queue through a restart
+
+January 1 UTC. The measured weapon lesson had a 62.082 ms gap
+between refills. Comparing the enqueue count across starts also
+revealed [1,858.482 ms without a change](PERFORMANCE.md#a-pause-in-the-queue).
+The new `--continuous-audio` check rejects that real trace. It passed
+the earlier full [Low Crypt recording](PERFORMANCE.md#a-second-descent)
+with 33.336 ms unchanged at most. A frozen counter seen from the
+frame loop cannot tell how long the listener heard silence.
+
+On the dedicated simulator, `testAudioTransitions` switched between
+Settings and the game six times. All six showed resignation,
+activation, a resumed queue and continued nonzero input. The
+`--min-resumes 6 --no-gaps` check passed. One open and six resumes,
+606,208 queued pairs, 605,868 nonzero, 21.59 ms longest active
+refill interval and four over budget during pause. The first return
+took 128.93 ms cold and 35.99–56.04 ms after activation. Output muted.
+
+The separate simulator stride Release `460177f236b51ceb` (executable
+SHA-256 prefix) passed 3,264 ticks and the continuous audio check.
+All 54 memory samples included VM counters. The simulator returned
+zero Metal allocation bytes. Use those samples only to check that
+the recorder and reporter work together. Repeat on hardware.
+
+### Interrupted visit to Owlhold
+
+The physical cover run with measurement executable `b6fb9c9d8af819d3`
+received the inactive notification at 9,841 of 24,560 ticks. The
+den had appeared. The escort had yet to begin. The 18,150 recorded
+frames and status are retained privately. Exclude this run from
+performance comparisons. The game closed. The complete player
+directory still matched before and after restoring the ordinary
+build in place. Keep [the earlier completed visit](PERFORMANCE.md#kevin-and-the-ash-wolves-on-the-cover)
+as a separate result.

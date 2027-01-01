@@ -116,7 +116,11 @@ tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testAudioTransiti
 Rerun the report on the printed trace directory with `--min-resumes 6`.
 Include `--no-gaps` to fail on an active refill interval beyond the queue
 duration. Each resume needs another half second of queued samples and
-new nonzero PCM. The report also lists returns during pause.
+new nonzero PCM. The report also lists returns during pause. With
+event markers present, a device route change alone cannot pass the
+resumption check. It needs a resign, activation and a running queue.
+The labels group events between recorded frames. The ordering of
+labels on one line has no timing significance.
 
 ### Three swords and a cold launch
 
@@ -604,6 +608,14 @@ after the run stops. Check the result before changing the installation.
 python3 tools/ios/journey_report.py "$CAPTURE" --crypt
 python3 tools/ios/profile.py "$CAPTURE/frames.csv"
 ```
+
+Add `--continuous-audio` to the journey report to require active
+refills inside the queue budget, nonzero output and no observed
+enqueue stall longer than one second. Also read the event markers,
+including device changes and watchdog restarts. A foreground
+interruption invalidates the journey even if the queue later restarts.
+New measurement builds sample VM counters once per 60 frames.
+A negative reading means unavailable.
 
 Use `--companions` for the paired walk. With no flag, the report reads
 the recorded route automatically. Interruption, thermal stop and failed

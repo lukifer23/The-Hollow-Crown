@@ -1,8 +1,9 @@
 # Open issues
 
 * [Enqueues stopped for 1.867 s](PERFORMANCE.md#a-pause-in-the-queue)
-  on the first leg of the weapon lesson. Audio resumed. Measure
-  across starts, identify the reason, and check real listening on
+  on the first leg of the weapon lesson. Audio resumed. Repeat with
+  [activation markers](VALIDATION.md#following-the-queue-through-a-restart)
+  to identify the reason and check real listening on
   the speaker and after changing routes.
 
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)

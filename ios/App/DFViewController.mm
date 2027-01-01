@@ -365,6 +365,7 @@
     if (!_started || _interrupted || _audioWanted ||
         UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
     _audioWanted = YES;
+    dfAudioNote(DFSessionRequest);
     NSUInteger generation = ++_audioGeneration;
     BOOL requestIO = !_requestedIO;
     _requestedIO = YES;
@@ -387,12 +388,18 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             DFViewController *view = owner;
             if (!view || generation != view->_audioGeneration || !view->_started) return;
+            dfAudioNote(ready ? DFSessionReady : DFSessionDenied);
             dfAudioDeviceIO(duration);
             view->_lastQueuedAudio = UINT64_MAX;
             if (!ready) {
                 view->_audioWanted = NO;
                 NSLog(@"Audio session unavailable %@",error.localizedDescription);
-            } else if (!dfAudioResume() && !dfHostStartAudio()) {
+            } else if (dfAudioResume()) {
+                dfAudioNote(DFQueueResumed);
+            } else if (dfHostStartAudio()) {
+                dfAudioNote(DFQueueOpened);
+            } else {
+                dfAudioNote(DFQueueUnavailable);
                 view->_audioWanted = NO;
                 NSLog(@"Could not start Dawnforge audio");
             }
@@ -412,7 +419,9 @@
     }
     if (!dfAudioIsRunning()) return;
     uint64_t queued = dfAudioSamples();
-    if (dfAudioHasFailed() || _lastQueuedAudio==queued) {
+    BOOL error = dfAudioHasFailed();
+    if (error || _lastQueuedAudio==queued) {
+        dfAudioNote(error ? DFQueueError : DFQueueStalled);
         ++_audioGeneration;
         _audioWanted = NO;
         dfAudioClose();
@@ -438,6 +447,7 @@
     if (!_started) return;
     _interrupted = [note.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] ==
                    AVAudioSessionInterruptionTypeBegan;
+    dfAudioNote(_interrupted ? DFInterruptBegin : DFInterruptEnd);
     if (_interrupted) {
         ++_audioGeneration;
         _audioWanted = NO;
@@ -454,6 +464,9 @@
     if (reason != AVAudioSessionRouteChangeReasonNewDeviceAvailable &&
         reason != AVAudioSessionRouteChangeReasonOldDeviceUnavailable &&
         reason != AVAudioSessionRouteChangeReasonRouteConfigurationChange) return;
+    dfAudioNote(reason == AVAudioSessionRouteChangeReasonNewDeviceAvailable ? DFDeviceAdded :
+                reason == AVAudioSessionRouteChangeReasonOldDeviceUnavailable ? DFDeviceLost :
+                DFRouteReconfigured);
     dfAudioPause();
     _audioWanted = NO;
     ++_audioGeneration;
@@ -466,6 +479,7 @@
     }
     if (!_started) return;
     ++_audioGeneration;
+    dfAudioNote(DFMediaReset);
     _audioWanted = _interrupted = _requestedIO = NO;
     dfAudioClose();
     [self activateAudio];
@@ -619,6 +633,7 @@
 }
 - (void)willResign:(NSNotification *)n {
     (void)n;
+    dfAudioNote(DFSessionResign);
 #ifdef DF_MEASURE_JOURNEY
     if (_journey && _started && !_ended) [self endJourney:@"Interrupted"];
 #endif
@@ -630,6 +645,7 @@
 }
 - (void)didBecome:(NSNotification *)n {
     (void)n;
+    dfAudioNote(DFSessionActive);
 #ifdef DF_MEASURE_JOURNEY
     if (_journey && _ended) return;
 #endif

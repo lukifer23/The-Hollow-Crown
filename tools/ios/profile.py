@@ -9,6 +9,8 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
+from queue_timing import queue_progress
+
 
 class Frame:
     """A trace can exceed 100k frames. Share one column index across the run."""
@@ -189,6 +191,7 @@ def audio_summary(frames, require_play):
     print(f"Longest audio render {end['audio_mix_us']/1000:.3f} ms, "
           f"longest active refill interval {end['audio_gap_us']/1000:.3f} ms, "
           f"{int(end['audio_long_gaps'])} intervals over queue duration.")
+    queue_progress(frames)
 
 
 def link_summary(frames):

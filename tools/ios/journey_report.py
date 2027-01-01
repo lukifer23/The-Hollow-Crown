@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from profile import match_timings, percentile, play_intervals, read_frames
+from queue_timing import queue_progress
 
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 
@@ -162,6 +163,31 @@ def stride_groups(frames, expected, check):
     return [("Road", travel), ("Guard", guard), ("Turn", turn), ("Jump", jump), ("Bridge", bridge)]
 
 
+def memory_report(frames):
+    """Use independent samples, without counting the repeated values between them."""
+    if "footprint_kib" not in frames[0]:
+        return
+    keys = ("rss_kib", "footprint_kib", "internal_kib", "external_kib", "compressed_kib", "metal_kib")
+    samples = [f for f in frames[::60] if f["footprint_kib"] >= 0]
+    if not samples:
+        print("VM counters unavailable on this run.")
+        return
+    print(f"VM samples {len(samples)} of {len(frames[::60])}. "
+          "MiB in order RSS, footprint, internal, external, compressed, Metal.")
+    def sizes(row):
+        return " ".join(f"{row[k]/1024:.2f}" for k in keys)
+    print("  First", sizes(samples[0]), "last", sizes(samples[-1]))
+    for k in keys[:2]:
+        high = max(samples, key=lambda f: f[k])
+        print(f"  Peak {k} at tick {int(high['journey_tick'])}", sizes(high))
+        adjacent = [(a, b) for a, b in zip(samples, samples[1:])
+                    if b["frame"] == a["frame"]+60 and b[k] > a[k]]
+        if adjacent:
+            a, b = max(adjacent, key=lambda pair: pair[1][k]-pair[0][k])
+            print(f"  Largest {k} rise, ticks {int(a['journey_tick'])}–{int(b['journey_tick'])}, "
+                  f"{sizes(a)} to {sizes(b)}")
+
+
 def play_windows(frames):
     """Five minutes of simulation at a time, preserving the edges of each visit."""
     stride = 60*60*5
@@ -231,7 +257,7 @@ def hands_groups(frames, expected, check):
     return groups
 
 
-def report(directory, required_route=None, require_resize=False):
+def report(directory, required_route=None, require_resize=False, continuous_audio=False):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -264,8 +290,16 @@ def report(directory, required_route=None, require_resize=False):
         first = next(f for f in frames if f["audio_long_gaps"])
         print(f"Audio warning. {end['audio_long_gaps']:.0f} active refill gaps over the queue budget, "
               f"first seen at frame {first['frame']:.0f}, maximum {end['audio_gap_us']/1000:.3f} ms.")
+    stalled = queue_progress(frames) > 1000
+    if stalled:
+        print("Audio warning. No new enqueues observed for over a second.")
+    if continuous_audio:
+        check("audio_long_gaps" in end and "audio_starts" in end and end["audio_starts"] and
+              end.get("audio_active", 0) > 0, "missing audio evidence")
+        check(not stalled and not end["audio_long_gaps"], "interrupted audio progress")
     check(match_timings(frames), "frame IDs")
     play_windows(frames)
+    memory_report(frames)
     if route == "stride":
         groups = stride_groups(frames, expected, check)
         if require_resize:
@@ -350,5 +384,7 @@ if __name__ == "__main__":
                            help="require " + scope)
     route.add_argument("--guard-resize", action="store_true",
                        help="require a bell road display change under a raised shield")
+    parser.add_argument("--continuous-audio", action="store_true",
+                        help="fail on active refill gaps or a one-second enqueue stall")
     args = parser.parse_args()
-    report(args.directory, args.route, args.guard_resize)
+    report(args.directory, args.route, args.guard_resize, args.continuous_audio)

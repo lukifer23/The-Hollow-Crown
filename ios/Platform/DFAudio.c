@@ -22,6 +22,16 @@ static _Atomic uint32_t inactiveCalls, inactiveGaps, inactiveMaxUS;
 static uint32_t queueUS, deviceIO;
 static _Atomic bool failed, profiling;
 static bool playing;
+static unsigned events;
+
+void dfAudioNote(enum DFAudioEvent event) {
+    if (profiling) events |= event;
+}
+unsigned dfAudioTakeEvents(void) {
+    unsigned value = events;
+    events = 0;
+    return value;
+}
 
 #ifdef DF_MEASURE_JOURNEY
 // The launch environment outlives the journey. A new queue after
@@ -43,6 +53,7 @@ void dfAudioDeviceIO(double seconds) {
 }
 void dfAudioProfile(int enabled) {
     profiling = false;
+    events = 0;
     if (!enabled) return;
     samples = audibleFrames = stereoFrames = previousCallback = 0;
     starts = failures = longGaps = maxGapUS = maxMixUS = 0;

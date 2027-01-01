@@ -136,15 +136,19 @@ and physical display changes open.
 ## Play today
 
 The [earned weapon lesson](VALIDATION.md#an-earned-lesson) passed
-on the cover. Investigate the [audio interruption](PERFORMANCE.md#a-pause-in-the-queue)
-on its first leg. Preserve the three starts and the 1.867 s pause
-in enqueues when comparing future recordings.
+on the cover. Repeat with [audio events](VALIDATION.md#following-the-queue-through-a-restart)
+and check the [1.867 s wait](PERFORMANCE.md#a-pause-in-the-queue)
+on its first leg. The January 1 wardens retry stopped before the
+escort when the app went inactive. Preserve the interruption and
+make a separate full recording when the owner is free.
 
 The hand build at `b70a73ed` passed the [second Low Crypt
 descent](PERFORMANCE.md#a-second-descent). Watch the memory change on
-the last return to the Choir. A local signed pair includes ordinary
-Release `37656eb9319d4ab4`. During tests, verify which app is on
-device. Keep the process and paused record checks in [Build](BUILD.md#real-time-campaign-measurement).
+the last return to the Choir. Ordinary Release `37656eb9319d4ab4`
+was installed in place at 16:24 UTC on January 1 after confirming
+the game had closed. The entire player directory matched. The
+new event reporting came later. Verify the installed app and keep
+the process and paused record checks in [Build](BUILD.md#real-time-campaign-measurement).
 
 The previous signed South Gate Release, executable SHA-256 prefix
 `4c4a82988199a33e`, was installed January 1 UTC at 14:29. All

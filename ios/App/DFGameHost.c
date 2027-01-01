@@ -61,9 +61,11 @@ int dfHostProfile(const char *path) {
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
           ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
           ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
+          ",audio_events,audio_running"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
+          ",footprint_kib,internal_kib,external_kib,compressed_kib"
 #endif
           "\n",profile);
     return 1;
@@ -75,6 +77,24 @@ static int residentKiB(void) {
         return 0;
     return (int)(info.resident_size / 1024);
 }
+#ifdef DF_MEASURE_JOURNEY
+// Sample at the existing resident-memory cadence. Keep an unsupported
+// reading distinct from a real zero, especially for compressed pages.
+static struct { int footprint, internal, external, compressed; } vmSample;
+static void sampleMemory(void) {
+    task_vm_info_data_t info={0};
+    mach_msg_type_number_t count=TASK_VM_INFO_COUNT;
+    if (task_info(mach_task_self(),TASK_VM_INFO,(task_info_t)&info,&count)!=KERN_SUCCESS ||
+        count<TASK_VM_INFO_REV1_COUNT) {
+        vmSample.footprint=vmSample.internal=vmSample.external=vmSample.compressed=-1;
+        return;
+    }
+    vmSample.footprint=(int)(info.phys_footprint/1024);
+    vmSample.internal=(int)(info.internal/1024);
+    vmSample.external=(int)(info.external/1024);
+    vmSample.compressed=(int)(info.compressed/1024);
+}
+#endif
 static Mixer mixer;
 static bool ready,hasRenderer;
 static void fillAudio(int16_t *pcm, unsigned count) { dfStereoFrames(&mixer, pcm, count); }
@@ -1106,9 +1126,11 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         else fputs(",0,0,0,0,0,0,0,0,0,0,0,0,0",profile);
         fprintf(profile,",%u,%u,%u,%d",previousCourse,nextCourse,
                 (unsigned)(g.p.winds&EVERY_LABEL)/LABEL_GOT,flight==DFRoundWings ? w->hold : 0);
+        fprintf(profile,",%u,%d",dfAudioTakeEvents(),dfAudioIsRunning());
 #ifndef DF_MEASURE_JOURNEY
         fputc('\n',profile);
 #else
+        if (samples%60==0) sampleMemory();
         int wind=0,pounce=0,retreat=0;
         for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {
             if (!(dfWolfFrame.actors&(1u<<(6+i-ASH_WOLVES)))) continue;
@@ -1117,10 +1139,12 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             pounce+=!wolf->fading && !!wolf->pounce;
             retreat+=!!wolf->fading;
         }
-        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f,%d,%d\n",dfWolfFrame.actors,dfWolfFrame.triangles,
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f,%d,%d",dfWolfFrame.actors,dfWolfFrame.triangles,
                 heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
                 heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat,
                 journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
+        fprintf(profile,",%d,%d,%d,%d\n",vmSample.footprint,vmSample.internal,
+                vmSample.external,vmSample.compressed);
 #endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
