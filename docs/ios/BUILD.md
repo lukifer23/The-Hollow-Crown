@@ -722,3 +722,22 @@ failure and partial evidence if any playback or comparison stops.
 Compare the [matched views](gallery/README.md#rime-in-flight), then
 try the same orbit, climb, letter selection and arrival with the full
 HUD, each stick side and both display sizes.
+
+## White Spine and cloud sea
+
+The iOS generator builds `spinewind.bin` and `cloudsea.bin` together
+and stages both through `DFArt`. Run `tools/ios/check.sh --flights`
+to exercise the wrap and preset changes. For the matched campaign
+views run the following with an unused review folder.
+
+```sh
+REVIEW_DIR=build/spine-review REVIEW_WIDTH=1152 REVIEW_HEIGHT=792 \
+REVIEW_QUALITY=2 REVIEW_SCENE_ONLY=1 REVIEW_BENCH=42 REVIEW_STABILITY=1 \
+REVIEW_MARKS=liftOff,wings,profile,saddle,hoop,airborne,aerie,eggs,cold,banking,sails,flag,pears,hearth,fire,seventh,swift,gate \
+MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/replay.sh --capture kite
+```
+
+Inspect the whole orbit and descent with `check-motion.sh --rime`
+before judging seams. On the device, keep the post visible behind
+the HUD and time both the first departure and the first frame back
+on the ground.

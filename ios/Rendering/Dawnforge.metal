@@ -541,6 +541,125 @@ static inline half4 islandSky(SkyOut in, float3 ray, constant DFLighting &s,
     return half4(half3(saturate((paint+dither)/255.)),1);
 }
 
+// Rime's mail route. The ring of peaks is fixed in the world. The
+// camera can pass through due south or look almost vertically down.
+static inline float3 spineHorizon(float3 ray, float3 rx, float3 ry, float2 wind,
+                                  float3 mist, float warm, texture2d<half> ridge,
+                                  texture2d<half> cloud, sampler tile) {
+    float up=ray.y;
+    float2 az=float2(ray.z,-ray.x)*(.159154943/max(.015,dot(ray.xz,ray.xz)));
+    float sector=atan2(ray.x,ray.z)*.159154943;
+    float edge=clamp(.634-2.18*up,.02,.98);
+    float2 dx=float2(dot(az,rx.xz),-2.18*rx.y);
+    float2 dy=float2(dot(az,ry.xz),-2.18*ry.y);
+
+    float3 apricot=float3(1.,.753,.691);
+    float3 paint=mix(apricot,float3(1.,.883,.709),smoothstep(-.014,.153,up));
+    paint=mix(paint,float3(.411,.785,.857),smoothstep(.136,.365,up));
+    paint=mix(paint,float3(.177,.24,.52),smoothstep(.34,.77,up));
+    // A warm disc with the two open rings painted into the original
+    // panorama. Resolve the arc edges in drawable pixels.
+    float3 sun=normalize(float3(-.294,.19,.937));
+    float radius=distance(ray,sun);
+    float aa=max(.0006,.69*(length(rx)+length(ry)));
+    float glow=exp2(-radius*6.68);
+    paint=mix(paint,float3(1.,.87,.61),.81*glow);
+    float disc=1.-smoothstep(.055-aa,.055+aa,radius);
+    paint=mix(paint,float3(1.,.995,.844),disc);
+    float arc=min(abs(radius-.089),abs(radius-.138));
+    float gap=smoothstep(-.73,-.54,((sun.x-ray.x)+.258*(sun.y-ray.y))/max(.001,radius));
+    paint=mix(paint,float3(1.,.955,.803),gap*(1.-smoothstep(.00087,.00152+aa,arc)));
+    // High streamers, then cold and warm rock planes under the snow.
+    float2 veil=float2(3.*sector-wind.x*.78,up*6.+ray.x*.083);
+    float high=float(cloud.sample(tile,veil,gradient2d(dx*float2(3.,-2.752),dy*float2(3.,-2.752))).a);
+    float streak=smoothstep(.67,.923,high)*smoothstep(.19,.318,up);
+    paint=mix(paint,float3(.97,.95,.883),.23*streak);
+    float curlHeight=.453+.036*sin(25.13274*sector)+.073*cos(12.56637*sector);
+    float ribbon=abs(up-curlHeight+.025*(high-.54));
+    paint+=float3(.016,.077,.056)*(1.-smoothstep(.004,.067,ribbon))*(.46+.54*high);
+    if (up>.3) {
+        // Fixed stars. The first and last grid lines coincide at the
+        // azimuth seam and the subpixel cores fade at lower resolution.
+        float2 coords=float2(84.*(.5+sector),18.*up);
+        float3 hash=fract(floor(coords).xyx*float3(.171,.737,.453));
+        hash+=dot(hash,hash.zxy+18.38);
+        hash=fract((hash.xxy+hash.yzz)*hash.zyx);
+        float2 at=(fract(coords)-.18-hash.xy*.64)*float2(.0748,.0556);
+        float point=1.-smoothstep(.00048,.00163+aa*.55,length(at));
+        float strength=point*step(.776,hash.z)*smoothstep(.3,.48,up);
+        paint=mix(paint,float3(1.,.977,.86),strength*.68);
+        return paint;
+    }
+    float2 fold=float2(ridge.sample(tile,float2(.5+sector,edge),gradient2d(dx,dy)).rg);
+    float value=saturate(fold.x/max(.001,fold.y));
+    float3 rock=mix(float3(.175,.273,.476),float3(.707,.686,.805),smoothstep(.03,.66,value));
+    float3 snow=mix(float3(.743,.807,.932),float3(1.,.889,.749),smoothstep(.744,.966,value));
+    rock=mix(rock,snow,smoothstep(.696,.729,value));
+    rock+=float3(.102,.054,.044)*warm*warm;
+    paint=mix(paint,rock,fold.y);
+    // Two staggered banks hide the foot of the mountains. Derivatives
+    // follow the angle across the atlas seam even during a steep bank.
+    float2 band=float2(6.*sector,.35-up*.565)-wind*.19;
+    float2 bx=dx*float2(6.,.26), by=dy*float2(6.,.26);
+    float4 back=float4(cloud.sample(tile,band,gradient2d(bx,by)));
+    float4 front=float4(cloud.sample(tile,band+float2(.086,.43),gradient2d(bx,by)));
+    float arc0=up-.064*back.r+.004-.015*front.a;
+    float arc1=up-.072*front.r+.041-.02*back.a;
+
+    float3 reflected=mix(float3(.839,.865,.944),float3(1.,.876,.749),warm);
+    float3 setting=mix(float3(.616,.72,.896),reflected,smoothstep(-.046,.017,arc0));
+    paint=mix(paint,setting,1.-smoothstep(-.004,.001,arc0));
+    paint=mix(paint,mix(mist,reflected,smoothstep(-.071,.013,arc1)),1.-smoothstep(-.004,.001,arc1));
+    return mix(paint,mist,1.-smoothstep(-.151,-.053,up));
+}
+
+// Project the tops nearer the camera than the overlapping blue undersides.
+static inline float3 cloudSea(float3 eye, float2 view, float2 dx, float2 dy, float2 wind,
+                              float warm, bool fine, texture2d<half> cloud, sampler tile) {
+    float2 floorUV=(eye.xz+(eye.y+22.)*view)/184.-wind*1.47+float2(.18,.51);
+    float2 roots=(eye.xz+(eye.y+13.4)*view)/242.-wind;
+    float2 caps=roots-view*.022;
+    float lower=(eye.y+22.)/184., upper=(eye.y+13.4)/242.;
+    float4 base=float4(cloud.sample(tile,floorUV,gradient2d(dx*lower,dy*lower)));
+    float4 low=float4(cloud.sample(tile,roots,gradient2d(dx*upper,dy*upper)));
+    float4 top=float4(cloud.sample(tile,caps,gradient2d(dx*(upper-.022),dy*(upper-.022))));
+    float small=(upper-.022)*2.83;
+    float4 curl=fine ? float4(cloud.sample(tile,caps*2.83+wind*.53,gradient2d(dx*small,dy*small))) : top;
+    float4 head=mix(low,top,smoothstep(.32,.63,top.r));
+    float2 slope=mix(head.gb,curl.gb,.119)*2.-1.;
+    float lift=sqrt(saturate(1.-dot(slope,slope)));
+    float shade=.617*lift+dot(slope,float2(-.314,.698));
+    float lit=saturate(.388*shade+.336*head.a+.303*head.r+.133*curl.a);
+    float3 under=mix(float3(.485,.618,.796),float3(.767,.848,.942),base.a);
+    float3 puff=mix(float3(.555,.685,.863),float3(.841,.907,.978),smoothstep(.038,.833,lit));
+    puff=mix(puff,float3(1.,.937,.874),smoothstep(.727,1.,lit)*(.698+.302*warm));
+    return mix(under,puff,smoothstep(.047,.228,head.r));
+}
+
+static inline half4 kiteSky(SkyOut in, float3 ray, constant DFLighting &s,
+                            texture2d<half> ridge, texture2d<half> cloud, sampler tile) {
+    float time=s.eye.w;
+    bool fine=s.detail.x>=2.;
+    float hour=s.sky.x;
+    float up=ray.y;
+    float warm=saturate(dot(ray,float3(-.294,.19,.937)));
+    // Take derivatives before the horizon split. Downward rays can
+    // miss the entire sky, and upward rays never touch the floor.
+    float3 rx=dfdx(ray), ry=dfdy(ray);
+    float2 view=ray.xz/max(.071,-up);
+    float2 dx=dfdx(view), dy=dfdy(view);
+    float2 wind=float2(.00161,.00047)*time;
+    float3 paint=float3(.737,.848,.952);
+    if (up>-.151)
+        paint=spineHorizon(ray,rx,ry,wind,paint,warm,ridge,cloud,tile);
+    if (up<-.064) {
+        float3 sea=cloudSea(s.eye.xyz,view,dx,dy,wind,warm,fine,cloud,tile);
+        paint=mix(paint,sea,smoothstep(.064,.27,-up));
+    }
+    float dither=fract(52.982*fract(dot(in.position.xy,float2(.06711056,.00583715))))-.5;
+    return half4(half3(saturate(paint*(.32+.68*hour)+dither/255.)),1);
+}
+
 // The panorama wraps around the world. Only its silhouette and folded
 // relief are baked. Day, cloud fronts, mist and snowfall drive the colour.
 // Pass analytic gradients across the azimuth seam to avoid a blurred line.
@@ -548,6 +667,7 @@ fragment half4 skyF(SkyOut in [[stage_in]], constant DFLighting &s [[buffer(1)]]
                     texture2d<half> ridges [[texture(0)]],
                     texture2d<half> clouds [[texture(1)]], sampler tile [[sampler(0)]]) {
     float3 ray = normalize(viewRay(in.coord,s));
+    if (s.sky.w==DFKiteSky) return kiteSky(in,ray,s,ridges,clouds,tile);
     if (s.sky.w>=2.) return islandSky(in,ray,s,clouds,tile);
     float3 sun = s.sky.xyz;
     float day = s.ambience.x, storm = s.ambience.y, clear = 1.-storm;

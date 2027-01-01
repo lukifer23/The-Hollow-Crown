@@ -35,7 +35,7 @@ static int season; // Whichever quarter of the wheel is at the top
 static bool nearLight;
 static GLuint chartTextures[DF_CHARTS], worldTexture, nightTexture;
 static GLuint cloudTex, letterTex, wallTex, windowTex, facesP, facesTex, worldP,
-    soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, airtex, depth, fbo;
+    soilP, meadowP, soilSnowP, meadowSnowP, worldSnowP, leavesP, quadP, atlas, view, skytex, woodtex, depth, fbo;
 static int width, height;
 AppleDisplay appleDisplay = {.wide = 1, .qualityCap = 3};
 static void hudViewport(void) {
@@ -221,7 +221,6 @@ bool renderer(const Game *start) {
     texture(&skytex, 1024, 256, GL_RGB, sky);
     texture(&cloudTex, 512, 64, GL_ALPHA, cloudCover);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    texture(&airtex, 1024, 256, GL_RGB, cirrus);
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
@@ -1146,9 +1145,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
                (a->height ? a->height : 480)*sy/studioHeight,0xffffff,255);
         flush(windowTex, 0);
     } else if (a == KITE_SEA && g->page != MOVES) {
-        sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
-               shade(0xffffff, .32f + day * .68f), 255);
-        flush(airtex, 0);
+        dfMetalPaintSky(DFKiteSky, day, 1);
     } else if ((a == DRIP_END || a == HIGH_TIDE) && g->page != MOVES) {
         wetSky(a);
     } else if (a == DAWDLE && g->page != MOVES) {
@@ -1396,7 +1393,7 @@ bool frame(Game *g) {
     int a = g->p.area, w = resolution[g->opt.res], h = w * 3 / 4;
     int qualityIndex = g->opt.res < appleDisplay.qualityCap ? g->opt.res : appleDisplay.qualityCap;
     appleDisplay.quality = qualityIndex;
-    if (!dfMetalPrepareSky(qualityIndex)) return false;
+    if (!dfMetalPrepareSky(qualityIndex, a==KITE_SEA && g->page!=MOVES)) return false;
     if (appleDisplay.width) {
         // Keep the original settings indices for portable saves.
         static const float quality[] = {.60f, .80f, 1.f, 1.125f};
@@ -2016,12 +2013,11 @@ void shutdownGL(void) {
     leafSlot = 0;
     DeleteTextures(1, &cloudTex);
     DeleteTextures(1, &skytex);
-    DeleteTextures(1, &airtex);
     DeleteFramebuffers(1, &fbo);
     DeleteRenderbuffers(1, &depth);
     // texture() creates a fresh resource only for an empty name.
     cloudTex = letterTex = windowTex = facesTex = 0;
-    atlas = view = skytex = woodtex = airtex = depth = fbo = 0;
+    atlas = view = skytex = woodtex = depth = fbo = 0;
     width = height = depthBits = nextPrintSlot = 0;
     worldP = worldSnowP = soilP = meadowP = facesP = leavesP = quadP = 0;
     soilSnowP = meadowSnowP = 0;

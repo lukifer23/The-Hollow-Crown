@@ -14,7 +14,8 @@
 #include <unistd.h>
 
 const unsigned char *groundSurface, *craftSurface, *strataSurface, *yarnSurface, *ridgeSurface, *cloudSurface;
-const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cirrus, *cards,
+const unsigned char *spineSurface, *cloudSeaSurface;
+const unsigned char *sheet, *fieldInk, *fieldInkEnd, *windowView, *pigments, *cards,
     *chapters, *gloam, *sky, *cloudCover, *valleyPaper, *worldPaper, *nightPaper, *grain, *recordings;
 const unsigned char *tile_valley, *tile_windmere, *tile_falls, *tile_winter, *tile_march,
     *tile_bellbough, *tile_blackroot, *tile_fields, *tile_bellcut, *tile_reach, *tile_watch;
@@ -33,7 +34,8 @@ static Blob blobs[] = {
     B(skyline, ridgeSurface), B(cloudbanks, cloudSurface),
     B(ground, groundSurface), B(craft, craftSurface), B(strata, strataSurface), B(yarn, yarnSurface),
     B(type4x, sheet), B(fieldink, fieldInk), B(studio, windowView), B(expressions, pigments),
-    B(cirrus, cirrus), B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
+    B(spinewind, spineSurface), B(cloudsea, cloudSeaSurface),
+    B(postcards, cards), B(chapters, chapters), B(gloam, gloam), B(sky, sky),
     B(cloud, cloudCover), B(valley, tile_valley), B(windmere, tile_windmere), B(falls, tile_falls),
     B(winter, tile_winter), B(march, tile_march), B(bellbough, tile_bellbough),
     B(blackroot, tile_blackroot), B(fields, tile_fields), B(bellcut, tile_bellcut),
@@ -109,6 +111,8 @@ int artLoad(const char *dir) {
             (b->slot == &worldPaper && want != dfASTCBytes(DF_WORLD_WIDTH,DF_WORLD_HEIGHT,6,0)) ||
             (b->slot == &ridgeSurface && want != DF_RIDGE_WIDTH * DF_RIDGE_HEIGHT * 2) ||
             (b->slot == &yarnSurface && want != DF_YARN_EDGE * DF_YARN_EDGE * 4) ||
+            (b->slot == &spineSurface && want != DF_SPINE_WIDTH * DF_SPINE_HEIGHT * 2 * 5 / 4) ||
+            (b->slot == &cloudSeaSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 5) ||
             (b->slot == &cloudSurface && want != DF_CLOUD_EDGE * DF_CLOUD_EDGE * 2) ||
             (b->slot == &windowView && want != dfASTCBytes(DF_STUDIO_WIDTH*DF_STUDIO_SCALE,
                                                           DF_STUDIO_HEIGHT*DF_STUDIO_SCALE,4,4)) ||

@@ -42,7 +42,7 @@ static const unsigned islandSkies[AREAS]={
     [STARLESS]=DFStarlessSky, [HALFWAY]=DFStarlessSky, [DARK_BIT]=DFStarlessSky,
     [DRIP_END]=DFSeaCeiling, [HIGH_TIDE]=DFUndersea, [DAWDLE]=DFPlaytimeSky,
     [UM]=DFPaperSky, [BACK_CUPBOARD]=DFCupboardSky, [TOPSY]=DFDuskSky,
-    [TOPSIDE]=DFInvertedDusk
+    [TOPSIDE]=DFInvertedDusk, [KITE_SEA]=DFKiteSky
 };
 static bool sawIsland[AREAS];
 static FILE *report;
@@ -2744,7 +2744,7 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     if (g->page==PLAY || g->page==POT_FLIGHT) {
         int a=stats.renderArea;
         if ((unsigned)a>=AREAS || m.islandSky!=islandSkies[a] ||
-            (m.islandSky && (m.skyDraws || m.skyTextures!=(rich?2:0)))) {
+            (m.islandSky && (m.skyDraws || m.skyTextures!=((rich || a==KITE_SEA)?2:0)))) {
             fprintf(stderr,"Sky mismatch at %s tick %d area %d sky %u\n",name,tick,a,m.islandSky);
             return false;
         }
@@ -2774,7 +2774,8 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         return false;
     }
     if (m.precipitation > DFWeatherCapacity || m.precipitation > m.particles ||
-        (!rich && (m.plants || m.skyTextures || m.skyDraws || m.precipitation)) ||
+        (!rich && (m.plants || (m.skyTextures && (stats.renderArea!=KITE_SEA || m.skyTextures!=2)) ||
+                   m.skyDraws || m.precipitation)) ||
         (m.precipitation && g->page != PLAY && g->page != ANGLING)) {
         fprintf(stderr,"Unexpected weather batch at %s tick %d, cap %d, %u precipitation, %u sprites\n",
                 name,tick,appleDisplay.quality,m.precipitation,m.particles);

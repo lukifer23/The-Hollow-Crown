@@ -1414,3 +1414,34 @@ Peak reported Metal allocation in each route grew from 109 to
 at native size on the Duo before inferring a sustained cost or a
 refresh target. Capture and readback here include no display timing,
 touch measurements or energy data.
+
+## White Spine
+
+January 1 UTC, Mac offscreen Metal with validation. Compare `a8f9a61e`
+(`skyOld62`) with `skyD62`, same earned `kite` route, time, weather,
+camera and equipment. High, no HUD, 1152 × 792, 18 views × 42 timed
+submissions after warmup. Each view also checked 12 settled frames
+for repeated output. See [the matching views](gallery/README.md#white-spine).
+
+| Version | CPU encode median | GPU median | GPU p95 | Peak Metal on route |
+|---|---:|---:|---:|---:|
+| Original | 0.110 ms | 0.239 ms | 0.439 ms | 117,248 KiB |
+| First relief pass | 0.109 ms | 0.278 ms | 0.981 ms | 120,384 KiB |
+| Direct fill, same pixels | 0.109 ms | 0.280 ms | 0.601 ms | 115,776 KiB |
+| Deeper banks | 0.110 ms | 0.334 ms | 0.561 ms | 115,776 KiB |
+| Split at the horizon | 0.111 ms | 0.285 ms | 0.549 ms | 115,776 KiB |
+
+The complete route includes the swap between the country sky and the
+Kite Sea. The staging peak dropped by 4,608 KiB with direct base-level
+writes. The 18 PNGs were byte-identical across that change. Median
+Metal allocation during the timed island views was 115,696 KiB. The
+new resources add 4.25 MiB to the uncompressed bundle, replacing one
+768 KiB panorama with 5 MiB for both sizes of the new maps.
+
+In the separate 864 × 594 High motion test, `rimeG61` and `kiteSky62/2`
+matched in camera, position and pose age across all 928 shared samples
+at 60 Hz. Scene triangles fell by 11,031. The median GPU cost rose by
+0.101 ms in the orbit, 0.161 ms in banking, 0.086 ms at speed and
+0.052 ms at the gate. The cost includes the new sky shader. These
+offline capture rates give no device refresh or battery result. Check
+both real screens and the first frame after takeoff and return.

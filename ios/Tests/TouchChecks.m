@@ -3323,6 +3323,62 @@ static void helpThePicnic(void) {
     puts("PASS one guided rescue, two passengers, Rain in the readout after the notice clears");
 }
 
+// Hold the earned gate departure still. Cross the texture seam, look
+// down through the bank and change the cap without advancing the letter
+// route. Re-render each cap after visiting all the others.
+static void kiteSkyChecks(void) {
+    const int w=appleDisplay.width,h=appleDisplay.height;
+    assert(w==640 && h==480 && g->p.area==KITE_SEA);
+    const int caps[]={2,0,3,1};
+    static Game view,original;
+    original=*g;
+    const int cap=appleDisplay.qualityCap;
+    const size_t size=(size_t)w*h*4;
+    unsigned char *pixels=malloc(size*6);
+    assert(pixels);
+    unsigned memory[4]={0},growth=0;
+    double seam=0;
+    bool scene=appleDisplay.sceneOnly;
+    appleDisplay.sceneOnly=true;
+    for (int pass=0;pass<4;++pass) for (int i=0;i<COUNT(caps);i++) @autoreleasepool {
+        int q=caps[i];
+        dfHostConfigureDisplay(60,q);
+        unsigned char *base=pixels+size*q;
+        for (int side=0;side<2;side++) {
+            view=original;
+            view.opt.res=3;
+            view.opt.steady=1;
+            view.pitch=q%2 ? .879f : -.181f;
+            view.flight.orbit=(side ? -PI : PI)-view.p.yaw;
+            unsigned char *out=pixels+size*(4+side);
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&view,g));
+            assert(dfMetalReadBGRA(out,w,h));
+            DFMetalMetrics m=dfMetalMetrics();
+            assert(m.islandSky==DFKiteSky && !m.skyDraws && m.skyTextures==2 && appleDisplay.quality==q);
+            if (!side) {
+                if (!pass) memcpy(base,out,size);
+                else assert(!memcmp(base,out,size));
+            } else {
+                size_t d=0;
+                for (size_t k=0;k<size;k++) d+=abs((int)base[k]-out[k]);
+                seam=fmax(seam,(double)d/size);
+                if (pass==1) memory[q]=m.allocatedKiB;
+                if (pass>1 && m.allocatedKiB>memory[q]+growth)
+                    growth=m.allocatedKiB-memory[q];
+            }
+        }
+    }
+    appleDisplay.sceneOnly=scene;
+    dfHostConfigureDisplay(60,cap);
+    view=original;
+    assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&view,g) && dfMetalReadBGRA(pixels,w,h));
+    free(pixels);
+    assert(!memcmp(g,&original,sizeof original));
+    printf("Kite Sea, wrapped camera delta %.6f per channel, growth %u KiB\n",seam,growth);
+    assert(seam<.015 && growth<1024);
+    puts("PASS White Spine, four passes through four caps, stable sun, ridge and cloud floor");
+}
+
 static void flightSpace(const char *visit) {
     bool sea=!strcmp(visit,"rime"),night=!strcmp(visit,"nightpost");
     assert(g->target==(sea ? AERIE : night ? ROUND_MAP : WIND_BOARD));
@@ -3387,7 +3443,10 @@ static void flightSpace(const char *visit) {
             }
         }
     }
-    if (sea) readFlightBag();
+    if (sea) {
+        kiteSkyChecks();
+        readFlightBag();
+    }
     else if (!night) helpThePicnic();
     printf("PASS %s flight, seven safe areas, both grips, steering clearance %.1f pt\n",visit,clearance);
 }

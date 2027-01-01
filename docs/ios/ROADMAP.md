@@ -52,8 +52,10 @@ offline, without accounts, ads, payments or tracking.
    steering, jump and Dismount on both displays. Keep [the flight checks](VALIDATION.md#two-thumbs-in-the-sky).
    Keep [Rime's four sequences](VALIDATION.md#rime-in-flight) at three
    cadences. Compare resting and flying Rime, the Weather Round dragons
-   and their riders through banking, braking, glide and landing. Revisit
-   the White Spine horizon and cloud banks in motion. Check the new
+   and their riders through banking, braking, glide and landing. Retain the
+   [White Spine](gallery/README.md#white-spine) angles, quality changes
+   and approach measurements. Review the island landings and the
+   contrast of the gold hoops against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)

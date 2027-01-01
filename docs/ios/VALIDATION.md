@@ -1721,3 +1721,46 @@ is inferred here.
   probes and Metal diagnostics, including touch flight, original
   gameplay, renderer recovery and 13,776.91 seconds of mixer output.
   Listening, physical performance and open-display reach remain open.
+
+## White Spine
+
+January 1 UTC, after `a8f9a61e`. [Moored and moving comparisons](gallery/README.md#white-spine)
+and [measurements](PERFORMANCE.md#white-spine) on Mac Metal, with
+validation. The first attempt with 12 requested samples correctly
+refused to run the stability test. With 42 samples, all 18 marker
+pairs from lift-off to Wind Door passed 12 identical settled frames.
+The first horizon looked like a horizontal smear. Two rows of windblown
+banks, varied snow and the split between the sky and floor replaced it.
+Inspected the normal views, orbit, moving boost, arrival and HUD. The
+distant bank and hoop contrast still need work.
+
+* `kiteSky62` ran [the Rime suite](BUILD.md#checking-rime-in-flight)
+  on all four presets. Low, Balanced, High and Ultra produced
+  `check.7sEMlB`, `check.aEBjAz`, `check.S8IvF3` and `check.5Qs1tw`.
+  All 48 clips and 12,996 frames passed. Each preset matched at shared
+  ticks across the three cadences. The overlapping pickup and the
+  approach to the Wind Door remain covered by the four sequences.
+* `ios-flightSky62` passed seven safe areas and both grips per flight.
+  During the restored departure, `kiteSkyChecks` took a copy of the
+  flight and rendered both sides of the azimuth seam at four caps,
+  four rounds, 640 × 480. The largest mean absolute channel difference
+  was 0.000795 on the 0–255 scale. Repeated identical views matched
+  exactly at a given cap. No increase in reported Metal allocation
+  after round two. The traveler and flight remained byte-identical.
+  This synthetic camera check does not advance the story.
+* Release `testRime` on the isolated cover simulator passed in 48.163 s.
+  `ios-frames.I6S9Tp` reached 18.22 m/s and 8.1° bank, braked, climbed
+  5.78 m and dived 3.35 m, advanced the letter once and returned home.
+  [View the bank](gallery/sky-bank-controls.jpg). One audio trace
+  passed with no suspension in this test. Speaker listening is open.
+* The signed device Release `e74c28345f4a2152` (executable SHA-256
+  prefix) passed bundle and signature checks. The incremental build
+  logged ten enum-to-float warnings in shared render code and no
+  iOS-specific warnings. Both Release bundles matched the generated
+  manifest, 33 resources and 78,239,089 bytes checked by size and
+  SHA-256. License and notice files matched the sources. No install
+  or player file access on the locked physical Duo.
+* The Mac suite passed with Metal validation and command diagnostics
+  (`ios-checkSky62.log`), including renderer restart, interrupted
+  gestures, navigation, save round trip and 13,776.91 s of offline
+  audio. The earlier Mac command failure remains open.

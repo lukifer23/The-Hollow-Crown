@@ -314,11 +314,13 @@ static id<MTLTexture> makeTexture(int w, int h, MTLPixelFormat fmt, BOOL mips,
     d.storageMode = fmt == MTLPixelFormatDepth32Float ? MTLStorageModePrivate : MTLStorageModeShared;
     return [dev newTextureWithDescriptor:d];
 }
-// Static, GPU-private and mipmapped. The staging buffer is retained by
-// Metal until the upload finishes and never crosses the game tick.
+// Private materials use a staging buffer retained to command completion.
+// Switching cloud maps on unified memory can fill the new base level
+// directly, before any draw samples it. Keep the mip generation on Metal.
 static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSString *name,
                          NSUInteger width = DF_GROUND_EDGE, NSUInteger levels = 0,
-                         NSUInteger height = 0, MTLPixelFormat format = MTLPixelFormatRGBA8Unorm) {
+                         NSUInteger height = 0, MTLPixelFormat format = MTLPixelFormatRGBA8Unorm,
+                         bool sky = false) {
     if (!height) height = width;
     const NSUInteger row = width*(format == MTLPixelFormatRG8Unorm ? 2 : 4);
     if (!data) {
@@ -329,13 +331,17 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
         [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
                                                          width:width height:height mipmapped:YES];
     if (levels) td.mipmapLevelCount = levels;
-    td.storageMode = MTLStorageModePrivate;
+    bool direct = sky && dev.hasUnifiedMemory;
+    td.storageMode = direct ? MTLStorageModeShared : MTLStorageModePrivate;
     td.usage = MTLTextureUsageShaderRead;
     texture = [dev newTextureWithDescriptor:td];
     texture.label = name;
-    id<MTLBuffer> upload = [dev newBufferWithBytes:data length:height*row
-                                          options:MTLResourceStorageModeShared];
-    if (!texture || !upload) {
+    id<MTLBuffer> upload = nil;
+    if (direct)
+        [texture replaceRegion:MTLRegionMake2D(0,0,width,height) mipmapLevel:0 withBytes:data bytesPerRow:row];
+    else
+        upload = [dev newBufferWithBytes:data length:height*row options:MTLResourceStorageModeShared];
+    if (!texture || (!direct && !upload)) {
         memoryPressure=true;
         [upload release];
         fail("Unable to allocate %s", name.UTF8String);
@@ -347,9 +353,10 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
         fail("No blit encoder for %s", name.UTF8String);
         return false;
     }
-    [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*height
-              sourceSize:MTLSizeMake(width,height,1) toTexture:texture destinationSlice:0
-        destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+    if (upload)
+        [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*height
+                  sourceSize:MTLSizeMake(width,height,1) toTexture:texture destinationSlice:0
+            destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
     [blit generateMipmapsForTexture:texture];
     [blit endEncoding];
     [upload release];
@@ -371,28 +378,45 @@ static bool loadMaterials(void) {
            loadMaterial(craft,craftSurface,@"Timber, lime plaster, masonry and leaves") &&
            loadMaterial(yarn,yarnSurface,@"Wool, leather, fibers and scales",DF_YARN_EDGE);
 }
+enum Atmosphere { Clear, Valley, SmallSpine, Spine };
+static Atmosphere atmosphere;
 static void releaseAtmosphere() {
     [ridges release]; ridges = nil;
     [cloudbanks release]; cloudbanks = nil;
+    atmosphere = Clear;
 }
-// Run before any scene draw or clear, so the upload can use a blit
-// encoder without breaking a tile pass. Thermally capped frames can
-// drop both mip chains while existing command buffers finish.
-int dfMetalPrepareSky(int quality) {
-    if (quality < 2) {
-        if (ridges || cloudbanks) releaseAtmosphere();
-        return 1;
-    }
-    if (!ridges || !cloudbanks) {
-        if (!loadMaterial(ridges,ridgeSurface,@"Mountain and forest silhouette",
-                          DF_RIDGE_WIDTH,0,DF_RIDGE_HEIGHT,MTLPixelFormatRG8Unorm) ||
-            !loadMaterial(cloudbanks,cloudSurface,@"High and low clouds",
-                          DF_CLOUD_EDGE,0,DF_CLOUD_EDGE,MTLPixelFormatRG8Unorm)) {
+// Prepare before any scene clear so the blit cannot split a tile pass.
+// At most one pair of maps is kept. The Kite Sea's cloud floor is
+// visible from every altitude, including on the two lower settings.
+int dfMetalPrepareSky(int quality, int kite) {
+    const Atmosphere next = kite ? (quality<2 ? SmallSpine : Spine) : (quality<2 ? Clear : Valley);
+    if (next!=atmosphere) {
+        releaseAtmosphere();
+        bool ready = true;
+        if (next==Valley) {
+            ready = loadMaterial(ridges,ridgeSurface,@"Mountain and forest silhouette",
+                                 DF_RIDGE_WIDTH,0,DF_RIDGE_HEIGHT,MTLPixelFormatRG8Unorm,true) &&
+                    loadMaterial(cloudbanks,cloudSurface,@"High and low clouds",
+                                 DF_CLOUD_EDGE,0,DF_CLOUD_EDGE,MTLPixelFormatRG8Unorm,true);
+        } else if (kite) {
+            // Both files contain a box-filtered half-size version
+            // immediately after their full-resolution base level.
+            const bool low = next==SmallSpine;
+            const unsigned fold = low ? DF_SPINE_WIDTH*DF_SPINE_HEIGHT*2 : 0;
+            const unsigned bank = low ? DF_CLOUD_EDGE*DF_CLOUD_EDGE*4 : 0;
+            ready = spineSurface && cloudSeaSurface &&
+                    loadMaterial(ridges,spineSurface+fold,@"White Spine from the mail route",
+                                 DF_SPINE_WIDTH>>low,6,DF_SPINE_HEIGHT>>low,MTLPixelFormatRG8Unorm,true) &&
+                    loadMaterial(cloudbanks,cloudSeaSurface+bank,@"Kite Sea cloud relief",
+                                 DF_CLOUD_EDGE>>low,0,0,MTLPixelFormatRGBA8Unorm,true);
+        }
+        if (!ready) {
             releaseAtmosphere();
             return 0;
         }
+        atmosphere=next;
     }
-    metrics.skyTextures = 2;
+    metrics.skyTextures = atmosphere==Clear ? 0 : 2;
     return 1;
 }
 // Reuse upload pages only after Metal has finished their last submission.

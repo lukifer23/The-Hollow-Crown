@@ -31,7 +31,7 @@ typedef struct {
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
-int dfMetalPrepareSky(int quality);
+int dfMetalPrepareSky(int quality, int kite);
 int dfMetalDrawSky(void);
 int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount);
 void dfMetalPrintCoverage(unsigned level);

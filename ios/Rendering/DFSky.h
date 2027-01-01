@@ -4,5 +4,5 @@
 // reserved for the daylight panorama and its reflections on the ground.
 enum DFIslandSky {
     DFNoIslandSky=0, DFStarlessSky=2, DFSeaCeiling, DFUndersea, DFPlaytimeSky,
-    DFPaperSky, DFCupboardSky, DFDuskSky, DFInvertedDusk
+    DFPaperSky, DFCupboardSky, DFDuskSky, DFInvertedDusk, DFKiteSky
 };

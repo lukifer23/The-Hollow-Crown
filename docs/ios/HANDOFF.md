@@ -59,7 +59,7 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed [Rime build](VALIDATION.md#rime-in-flight) `04db5a9804cd6e03`
+The signed [White Spine build](VALIDATION.md#white-spine) `e74c28345f4a2152`
 passed the bundle and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
 passed 181 journeys and the strict touch audit.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
@@ -84,8 +84,9 @@ height. Recheck [control coverage](PERFORMANCE.md#flight-hud-coverage)
 and the [rescue](CONTROLS.md#flying-and-night-deliveries) on both real
 displays. Keep [Rime's matched views](gallery/README.md#rime-in-flight)
 and the [renewal at tick 10165](VALIDATION.md#rime-in-flight) through
-work on cloud banks, sky and other dragons. Check the approach and
-real thumb reach on the next device run. Keep the failure at Mac command
+work on other dragons. The [new skyline](gallery/README.md#white-spine)
+passed all four quality settings and the cover simulator flight.
+Check hoop contrast, island detail, the approach and real thumb reach. Keep the failure at Mac command
 2044 separate from the subsequent successful renderer rebuilds.
 Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)
 on a fresh device build as shared files change.

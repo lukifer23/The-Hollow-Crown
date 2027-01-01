@@ -165,6 +165,7 @@ static void arch(SkyPoint p, bool home) {
     }
 }
 
+#ifndef DF_IOS_PORT
 static V cloudVertex(int x, int z) {
     float u = x * 18.47f + z * 13.31f;
     return (V){x * 13.35f, -14.7f + 1.77f * sinf(u) + 2.01f * cosf(z * 1.555f - x * .494f),
@@ -199,8 +200,11 @@ static void cloudbanks(void) {
         }
     }
 }
+#endif
 void buildKiteSea(void) {
+#ifndef DF_IOS_PORT
     cloudbanks();
+#endif
     for (int i = 0; i < PERCHES; i++) {
         SkyPoint p = perches[i].sky;
         float y = p.y - 11.74f;

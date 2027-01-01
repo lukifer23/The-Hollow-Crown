@@ -7,7 +7,9 @@
   now has articulated legs, feathers and a fitted seat. Check the
   upstroke over the rider's boot from both sides, the transition to
   the older resting model, other outfits and the new approach on the
-  device. Review the blocky cloud banks and mountain edges. The Mac HUD
+  device. Check [cloud parallax](gallery/README.md#white-spine)
+  on both displays. The gold hoops can disappear against the sun.
+  The Mac HUD
   comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.

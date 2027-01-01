@@ -1266,3 +1266,25 @@ clean scene. The broader shoulder reads more clearly from behind but
 the wing hides the boot on part of the upstroke. The claws are small
 from the rear. The distant mountain edges still look pixelated above
 the very angular cloud banks. [Cost and controls](../PERFORMANCE.md#rime-in-flight).
+
+## White Spine
+
+[Fly through both skies](white-spine.mp4). On the left, `a8f9a61e`.
+On the right, the new Metal pass. We turn to face Rime, ride the
+fast wind and circle Wind Door. The 636 frames use the same camera,
+travel state and 60 Hz sampling on both sides. Silent, 1152 × 396,
+from two 864 × 594 Mac High sequences.
+
+| Pilot and marker | Painted strip and faceted floor | Folded peaks and moving cloud sea |
+|---|---|---|
+| Facing the saddle, 5706 | ![Original mountain line and cloud tops](spine-saddle-before.jpg) | ![New ridge and upper wind](spine-saddle-after.jpg) |
+| Twelve plumes, 10282 | ![Original sunrise](spine-swift-before.jpg) | ![Two rings and the White Spine](spine-swift-after.jpg) |
+| Wind Door, 10688 | ![Original faceted clouds](spine-gate-before.jpg) | ![Warm light on the upper curls](spine-gate-after.jpg) |
+
+Mac, High, 1152 × 792 reduced to 922 × 634, clean scene. The peaks
+stay still while near clouds pass faster than the lower bank. The
+distant clouds still form a regular band at some angles. Check the
+pale gold hoops against the sunrise and the legibility of the slates
+below the gate on both displays. The [banking view](sky-bank-controls.jpg)
+shows the complete HUD during a cover simulator flight, reduced from
+2034 × 1398 to 804 × 553. [Measured cost](../PERFORMANCE.md#white-spine).
