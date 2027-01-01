@@ -1912,3 +1912,23 @@ view the moth stayed at 4,604. In the visor, the kites changed between
 2,639 and 2,831. The visor's first 158 frames peaked at 17,790 scene
 triangles, previously 13,894. Verify GPU cost, shadow stability and
 warning visibility on the actual displays before accepting those budgets.
+
+## A gap in the fir
+
+Mac Metal High, 960 × 660, diagnostics and Metal validation on. Six
+alternating passes per revision and shot, 30 warmup ticks per capture,
+direct output with no video encoder. Median and P95 in GPU milliseconds,
+pooled by clip. These are short host samples with overlapping ranges.
+Measure again with the control overlay, audio and both displays.
+
+| Shot | Frames per revision | `d27921d3` | With opening |
+| --- | ---: | ---: | ---: |
+| Millstone | 1,656 | 0.582 / 0.660 | 0.589 / 0.683 |
+| Glasswing | 1,506 | 0.553 / 0.609 | 0.563 / 0.619 |
+
+The [lossless comparison](VALIDATION.md#a-gap-in-the-fir) held scene and
+shadow triangle counts fixed. Up to four tree draws passed through the
+cutaway, at most 1,064 triangles for the imp and 1,372 for Glasswing.
+No span overflow. Narrowing the spray batch saved only a few microseconds
+in trial runs and reordered some near-equal depths. The retained path
+keeps the ordinary instance order.

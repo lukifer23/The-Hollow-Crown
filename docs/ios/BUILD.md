@@ -1014,3 +1014,32 @@ any of those subjects with the other two bearings. For normal play
 use `REVIEW_SIGNAL=wings` without `REVIEW_SCENE_ONLY`. Keep descriptor
 9 free. The separate signal ledger includes joint positions, rendered
 mesh sizes, ribbon measurements, charge, release and dissolve.
+
+## A gap in the fir
+
+Use separate clean output directories at `d27921d3` and at the revision
+being checked. Generate the assets in each tree and run both recordings
+from its root. Keep the full pilot, third-person camera and High profile.
+
+```sh
+export REVIEW_WIDTH=960 REVIEW_HEIGHT=660 REVIEW_WARMUP=30 REVIEW_QUALITY=2
+export MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 REVIEW_LOSSLESS=1
+export REVIEW_FIRST_PERSON=0 REVIEW_SIGNAL=play
+tools/ios/motion.sh hunt parry 180 96 60
+tools/ios/motion.sh hunt arrow 123 128 60
+```
+
+Use the two printed capture directories for each marker. From the newer
+tree, run the following with `old` and `new` set to each pair in turn.
+
+```sh
+.venv-ios/bin/python tools/ios/sight_compare.py parry "$old" "$new"
+.venv-ios/bin/python tools/ios/sight_compare.py arrow "$old" "$new"
+```
+
+The check decodes BGRA, verifies every source frame hash, compares
+the camera and all original scene fields except image change and GPU
+timings, then examines the area around the projected aim. Review
+the film for edge shimmer and trunk visibility. Also run
+`tools/ios/check-motion.sh --patrol` and
+`tools/ios/check-motion.sh --wings` across 30, 60 and 120 Hz.

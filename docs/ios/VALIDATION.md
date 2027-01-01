@@ -2622,3 +2622,57 @@ SHA-256 prefix is `929696d5b307bb9a`. Checked all 33 generated blobs,
 the catalog, shaders and notices. The iOS warning audit passed,
 with 681 existing warnings in shared sources across the 366 compiled
 units. The Duo still has the earlier ordinary app.
+
+## After the kites
+
+The full 181-route Mac Metal sweep passed at `d27921d3` before the
+canopy change. The strict touch inventory recorded 132,969 screens,
+130 pages, 1,419,495 strings, 1,030,786 targets and 427,087 action
+probes including 8,500 holds and releases. There were 46 timed advances,
+1,511 command differences and ten fishing release observations. Keep the
+manual review open. An independent source export with the same licensed
+font inputs regenerated identical data files and completed every marker
+in `hunt`.
+
+## A gap in the fir
+
+Two [matched recordings](BUILD.md#a-gap-in-the-fir) compare the early
+charge and archer's approach with `d27921d3`. Every decoded frame
+matched its own raw Metal hash. The recordings agreed on 160 shared
+fields at all 527 ticks. There were no changed frames with the opening
+closed. Loss of focus at 1087 eased out at the last seen center by
+1096. In the bow fight the pilot paused at 2081, one tick after losing
+focus. The gap cleared immediately and stayed closed on resume.
+The host also checked two targets at a real house, occlusion by its
+wall, changing focus, opening the pause page and returning to play.
+This isolated placement test also checks that repeated updates
+to the same opening tick leave the game state unchanged.
+
+| 60 Hz High | Pairs | Frames changed | Change near aim | Peak area |
+| --- | ---: | ---: | ---: | ---: |
+| Imp | 276 | 207 | 63 | 16,011 px at 935 (2.53%) |
+| Glasswing | 251 | 209 | 4 | 6,767 px at 1879 (1.07%) |
+
+Count a change above eight levels in any RGB channel. The aim count
+requires more than five changed pixels in a 22 × 22 box at the projected
+center. A trial that applied the traveler clip to the entire tree reached
+125,943 pixels in one frame. Retaining a lattice over the trunk put dots
+through the wing markings. Neither variant shipped in the comparison.
+See the [pictures](gallery/README.md#a-gap-in-the-fir) and
+[GPU timings](PERFORMANCE.md#a-gap-in-the-fir).
+
+The 30/60/120 Hz patrol passed in both cameras with 374 aligned imp poses
+per camera. The three wing flights passed on Low and High with 1,069
+matching frame pairs and 1,593 matching wing poses per profile. Shared
+ticks also compare focus, opening center and strength, tree draws,
+triangles, overflow and spray count.
+
+The 48 weapon recordings passed on High. All 2,330 shared frames
+matched across 5,430 samples including the visor, bow releases, magic
+and Number Nine's reflections. The normal Mac host suite passed
+including direct taps, cancellation and 13,776.91 seconds of mixer input.
+The 252 village door round trips also passed with both grips and both
+cameras. Signed iPhone Release `5b0d770869ca7efc` passed signature,
+33-entry resource, shader, catalog and license checks. The incremental
+build compiled 19 sources and reported 47 shared warnings, none in iOS
+code. This is a packaging result. The recordings above used Mac Metal.

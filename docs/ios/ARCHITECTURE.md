@@ -1734,3 +1734,24 @@ cheek tufts and fine accents. The figure batch uses the same pose and
 dissolve mask in the main and shadow passes. Interpolated play also
 samples the common defeat recoil between ticks for the body and contact
 shadow when consecutive fade counts agree.
+
+## A gap in the fir
+
+The camera can see past trees on the way to the traveler. During outdoor
+combat it now checks the ray from the rendered eye to the current foe too.
+`DFMotion.c` uses the existing `dfCanFocus` check at 60 Hz. A smooth
+eight-tick opening follows the aim height. After losing sight it closes
+over ten ticks at the last known position. Switching foes closes the old
+opening in four ticks before starting the next. Changing area, slot,
+page or clock continuity cuts the history. The render pose interpolates
+the center and strength. The simulation, aim selection and collision
+queries are unchanged.
+
+Only nearby tree spans pass through the second cutaway. A span that
+qualified just for the foe keeps its original detail and bypasses the
+traveler depth clip. In the leaves pipeline the otherwise unused survey
+vector carries slope, elevation, strength and depth. The parent tree
+and its fine sprays share the wind, projected opening and screen lattice.
+Use the ordinary spray pipeline unless the close branches need a cut.
+No extra shadow pass, sight texture or depth readback. Rocks, structures
+and interiors stay opaque. The trunk remains solid for movement.

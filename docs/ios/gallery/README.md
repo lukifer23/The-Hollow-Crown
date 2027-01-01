@@ -1634,3 +1634,20 @@ camera and 960 × 660 High viewport. Both films are silent at 60 Hz.
 The fir and the pale sky deserve separate review from the normal
 camera. See [checks](../VALIDATION.md#lantern-flight) and
 [cost](../PERFORMANCE.md#the-lantern-and-the-kites).
+
+## A gap in the fir
+
+[Approach through the counter, 60 Hz](through-the-fir.mp4)
+
+![Millstone approaching and raising its arms beside the fir](through-the-fir.jpg)
+
+![Glasswing passes the trunk as the traveler draws](glasswing-at-the-fir.jpg)
+
+Left is `d27921d3` and right is the new opening, Mac Metal High at
+960 × 660, third-person `hunt`, the same camera, equipment and light.
+The film covers ticks 872–1118. The stills show ticks 916, 1017 and 1879.
+Watch the yellow eyes as the imp starts to move and the raised hand beside
+the warning ring. The opening reveals Glasswing for a few frames before
+the wings clear the trunk. The trunk can look cut through. Check on both
+screens with the thumb overlay. The chest still crosses the imp's boot.
+[Matched frames and limits](../VALIDATION.md#a-gap-in-the-fir).

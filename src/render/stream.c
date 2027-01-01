@@ -633,11 +633,14 @@ static void closeTrees(const Patch *p, const Frustum *f, float s, float c) {
             if (d < -2.7f || d > 14.f || side > 2.74f + 2.29f * t.size ||
                 eye.y > ground(t.x, t.z) + 10 * t.size + 1.5f)
                 continue;
-        } else if (!trimTree(p->buffer, a->start, a->end, t, d, side)) {
+        } else {
+            bool trimmed = trimTree(p->buffer, a->start, a->end, t, d, side);
 #if defined(__APPLE__)
-            dfCanopyTree(t,&p->mesh.branches[k]);
+            if (!trimmed || dfTreeClearance()>0)
+                dfCanopyTree(t,&p->mesh.branches[k]);
 #endif
-            continue;
+            if (!trimmed)
+                continue;
         }
         batch(start, a->start - start);
         start = a->end;

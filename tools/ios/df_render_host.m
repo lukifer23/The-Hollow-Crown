@@ -20,6 +20,7 @@
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
+#include "DFPoseClock.h"
 #include "DFTracks.h"
 #include "DFMeadow.h"
 #include "DFInput.h"
@@ -3250,7 +3251,8 @@ static bool beginMotion(FILE *index) {
             "hand_x,hand_y,hand_z,bow_x,bow_y,bow_z,point_x,point_y,point_z,reflection,hit_foe,hit_time,"
             "maul,azure,note,support_x,support_y,support_z,skirt_x,skirt_y,skirt_z,shoe_height,bell_x,bell_z,"
             "voyage,wing_age,wing_beat,wing_fold,glance,look_tilt,disk_brace,disk_x,disk_y,disk_z,"
-            "rimX_x,rimX_y,rimX_z,rimY_x,rimY_y,rimY_z\n");
+            "rimX_x,rimX_y,rimX_z,rimY_x,rimY_y,rimY_z,focus,eligible,sight,sight_x,sight_y,sight_z,"
+            "tree_calls,tree_faces,tree_overflow,boughs\n");
     return true;
 }
 
@@ -3612,6 +3614,11 @@ static bool captureMotion(Game *g, int tick) {
         saveJoint(motion.measure,grip->disk);
         saveJoint(motion.measure,grip->diskX);
         saveJoint(motion.measure,grip->diskY);
+        V center={0};
+        float strength=dfThreatSight(&view,&center);
+        fprintf(motion.measure,",%d,%d,%.7f",view.fight.focus,dfCanFocus(g,g->fight.focus),strength);
+        saveJoint(motion.measure,center);
+        fprintf(motion.measure,",%d,%d,%d,%u",stats.coverDraws,stats.coverTris,stats.coverFallback,m.boughs);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

@@ -37,11 +37,11 @@ static inline Footprint footprint(EarthFrag in) {
 }
 using Pattern = interpolant<float4,interpolation::perspective>;
 struct CraftFrag { float4 position [[position]]; float4 tint; Pattern coord; };
-struct LeafFrag { float4 position [[position]]; float4 tint; float2 cover; Pattern coord; };
+struct LeafFrag { float4 position [[position]]; float4 tint; float2 cover; float3 sight; Pattern coord; };
 static inline float2 grainDirection(float2 p) {
     return float2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*1.73;
 }
-struct LOut { float4 position [[position]]; float4 tint; float2 cover; float4 coord; };
+struct LOut { float4 position [[position]]; float4 tint; float2 cover; float3 sight; float4 coord; };
 struct FOut { float4 position [[position]]; float2 printed; float3 light; float3 skin; float4 haze; };
 struct QOut {
     float4 position [[position]];
@@ -264,16 +264,27 @@ vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     return o;
 }
 
+static inline float3 sightOffset(float3 pos, constant U &u) {
+    float3 p=pos-u.cam.xyz;
+    float d=dot(p.xz,u.rot.xy);
+    float side=dot(p.xz,float2(u.rot.y,-u.rot.x));
+    return float3(side-u.survey.x*d,p.y-u.survey.y*d,u.survey.w-d);
+}
 vertex LOut leavesV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     LOut o; float v;
-    o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w),u,v);
+    float3 branch=dfBend(in.pos,in.color.a,u.fb.w,u.gain.w);
+    o.position = dfPlace(branch,u,v);
     o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     float3 c = dfSettled(in.color, u);
     o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
     float2 p = in.pos.xz - u.cam.xz;
     float d = dot(p, u.rot.xy);
-    o.cover = float2((d - u.opening.x - 0.78 * clamp(in.pos.y - u.opening.z, 0.0, 2.6)) * u.opening.y,
-                     dot(p, float2(u.rot.y, -u.rot.x)) - u.opening.w * d);
+    // The leaves program uses the survey vector for a second, bounded
+    // opening. Project the branch against the ray to the engaged foe.
+    float side=dot(p,float2(u.rot.y,-u.rot.x));
+    o.sight=sightOffset(branch,u);
+    o.cover = u.opening.y==0 ? float2(1,0) : float2((d - u.opening.x - 0.78 * clamp(in.pos.y - u.opening.z, 0.0, 2.6)) * u.opening.y,
+                     side - u.opening.w * d);
     return o;
 }
 static inline float pairP(float2 p) {
@@ -307,6 +318,12 @@ fragment float4 leavesF(LeafFrag in [[stage_in]], constant U &u [[buffer(0)]],
                         texture2d<half> craft [[texture(3)]], sampler tile [[sampler(3)]]) {
     float2 f = float2(in.position.x, u.fb.y - in.position.y);
     float visible = in.cover.x + clamp((abs(in.cover.y) - 0.703) * 1.68, 0.0, 1.9);
+    if (u.survey.z>0. && in.sight.z>0.) {
+        float width=.16+.96*saturate(1.-in.sight.z/u.survey.w);
+        float2 offset=in.sight.xy*float2(1.,.80);
+        float edge=1.-smoothstep(.37,1.47,dot(offset,offset)/(width*width));
+        visible=min(visible,1.-u.survey.z*edge*smoothstep(.04,.69,in.sight.z));
+    }
     if (visible * 16.0 < pairP(f) * 4.0 + pairP(f * 0.5) + 0.5) discard_fragment();
     return craftColor(in.tint,in.coord,craft,tile);
 }
@@ -1008,20 +1025,33 @@ static inline float3 boughRest(float3 p, const device DFGroundPlant &plant) {
 }
 // Match the rest coordinates and bark-side wind of the parent tree.
 // Creases carry the snow. The pattern stays fixed while the tree bends.
-vertex WOut boughV(WIn in [[stage_in]], uint i [[instance_id]],
-                   constant U &u [[buffer(1)]], const device DFGroundPlant *plants [[buffer(2)]]) {
+static inline WOut bough(WIn in,float3 rest,float4 tint,constant U &u,thread float3 &branch) {
     WOut o; float v;
-    float3 rest=boughRest(in.pos,plants[i]);
-    float tag=-plants[i].tint.w/255.;
-    o.position=dfPlace(dfBend(rest,tag,u.fb.w,u.gain.w),u,v);
+    float tag=-tint.w/255.;
+    branch=dfBend(rest,tag,u.fb.w,u.gain.w);
+    o.position=dfPlace(branch,u,v);
     o.coord=craftUV(rest,tag,o.position.w,u);
-    float3 color=in.color.rgb*plants[i].tint.rgb;
+    float3 color=in.color.rgb*tint.rgb;
     float3 lit=dfSettled(float4(color,tag),u);
     float frost=u.frost.w*smoothstep(.38,.86,in.color.a);
     o.coord.w*=1.-frost*.76;
     lit=mix(lit,u.frost.rgb*(.74+.44*lit.g),frost);
     o.tint=float4(mix(lit,u.fog.rgb,v),tag);
     return o;
+}
+vertex WOut boughV(WIn in [[stage_in]], uint i [[instance_id]],
+                   constant U &u [[buffer(1)]], const device DFGroundPlant *plants [[buffer(2)]]) {
+    float3 branch;
+    return bough(in,boughRest(in.pos,plants[i]),plants[i].tint,u,branch);
+}
+// Keep the ordinary bough path free of discard. In combat the sprays
+// use the same moving aperture as their parent, with no second draw.
+vertex LOut openBoughV(WIn in [[stage_in]], uint i [[instance_id]],
+                       constant U &u [[buffer(1)]], const device DFGroundPlant *plants [[buffer(2)]]) {
+    float3 rest=boughRest(in.pos,plants[i]);
+    float3 branch;
+    WOut p=bough(in,rest,plants[i].tint,u,branch);
+    return {p.position,p.tint,float2(1.,0.),sightOffset(branch,u),p.coord};
 }
 static inline float3 sprig(WIn in, const device DFGroundPlant &plant, float t, float wind) {
     if (plant.tint.w<0.) return dfBend(boughRest(in.pos,plant),-plant.tint.w/255.,t,wind);

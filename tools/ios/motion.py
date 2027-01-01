@@ -377,6 +377,12 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
+    sight = ("focus","eligible","sight","sight_x","sight_y","sight_z",
+             "tree_calls","tree_faces","tree_overflow","boughs")
+    if "sight" in a[0] or "sight" in b[0]:
+        if any(k not in a[0] or k not in b[0] for k in sight):
+            raise ValueError("Incomplete canopy trace. Regenerate both recordings.")
+        checks += sight
     if "arm" in a[0] and "arm" in b[0]:
         checks += ("arm","aside","lens_x","lens_y","lens_z","lens_pitch")
     if crypt:
@@ -422,6 +428,8 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
         size30,c=read(hz30,1,continuous,lit_room=lit_room,stride=2,crypt=crypt,passage=passage,weapons=weapons)
         if size!=size30 or len(c)!=len(a[::2]) or c[0]["tick"]!=a[0]["tick"]:
             raise ValueError("Different dimensions or simulation ticks at 30 Hz.")
+        if any(k not in c[0] for k in checks) or ("sight" in c[0]) != ("sight" in checks):
+            raise ValueError("Mismatched 30 Hz trace. Regenerate all three recordings.")
         # As at 120 Hz, count all uploads since the last shared
         # endpoint. Reading only even ticks silently discards terrain
         # work on the odd ones. The first sample has no prior interval.

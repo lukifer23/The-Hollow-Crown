@@ -18,6 +18,7 @@
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
+#include "DFPoseClock.h"
 #include "DFStride.h"
 #include "render.h"
 #include "items.h"
@@ -3918,6 +3919,85 @@ static ScenePoint doorPoint(int id,const DFControlPlan *plan,int w,int h) {
     return pt;
 }
 
+// Place two active foes near the first house in the real field collision
+// grid. Only the view state advances here. The campaign recordings exercise
+// these same openings with the pilot moving and the enemies fighting.
+static void canopySight(void) {
+    static Game test,unchanged;
+    test=*g;
+    test.page=PLAY;
+    test.p.area=FIELD;
+    test.p.riding=0;
+    test.y=0;
+    test.fight.focus=CACHE_STONE;
+    const House *home=&houses[0];
+    test.p.x=home->x;
+    test.p.z=home->z+home->d+2.5f;
+    Enemy *first=test.enemy+CACHE_STONE,*second=test.enemy+WOOD_MOTH;
+    *first=(Enemy){.x=home->x,.z=home->z+home->d+1,.hp=20,.memory=30};
+    *second=*first;
+    second->x+=.64f;
+    assert(dfCanFocus(&test,CACHE_STONE) && dfCanFocus(&test,WOOD_MOTH));
+    dfMotionReset();
+    dfMotionClearAction();
+    V at;
+    float old=0;
+    for (int i=0;i<8;i++) {
+        dfMotionBeforeStep(&test);
+        ++test.poseTime;
+        unchanged=test;
+        dfMotionAdvance(&test);
+        float next=dfThreatSight(&test,&at);
+        assert(next>old && next<=1 && at.x==first->x && at.z==first->z);
+        dfMotionAdvance(&test);
+        assert(dfThreatSight(&test,&at)==next && !memcmp(&test,&unchanged,sizeof test));
+        old=next;
+    }
+    assert(old==1);
+    test.fight.focus=WOOD_MOTH;
+    for (int i=0;i<4;i++) {
+        ++test.poseTime;
+        dfMotionAdvance(&test);
+        float next=dfThreatSight(&test,&at);
+        assert(next<old && at.x==first->x);
+        old=next;
+    }
+    assert(!old);
+    for (int i=0;i<8;i++) {
+        ++test.poseTime;
+        dfMotionAdvance(&test);
+        old=dfThreatSight(&test,&at);
+        assert(old>0 && at.x==second->x);
+    }
+    V last=at;
+    second->z=home->z-home->d-1;
+    for (int i=0;i<10;i++) {
+        second->x+=.016f;
+        ++test.poseTime;
+        assert(!dfCanFocus(&test,WOOD_MOTH));
+        dfMotionAdvance(&test);
+        float next=dfThreatSight(&test,&at);
+        assert(next<old && at.x==last.x && at.z==last.z);
+        old=next;
+    }
+    assert(!old);
+    test.fight.focus=CACHE_STONE;
+    ++test.poseTime;
+    dfMotionAdvance(&test);
+    assert(dfThreatSight(&test,&at)>0);
+    test.page=PAUSE;
+    dfMotionAdvance(&test);
+    assert(!dfThreatSight(&test,&at));
+    test.page=PLAY;
+    test.fight.focus=WOOD_MOTH;
+    ++test.poseTime;
+    dfMotionAdvance(&test);
+    assert(!dfThreatSight(&test,&at));
+    dfMotionReset();
+    dfMotionClearAction();
+    puts("PASS tree opening, focus change, lost sight behind a house, pause and return");
+}
+
 // In the visor, held gear lives in coordinates relative to the lens.
 // Moving the world camera cannot change the visible side of the hilt.
 static void checkHandView(void) {
@@ -4679,6 +4759,7 @@ static int runChecks(int argc, char **argv) {
     saveFrame("title");
     tap(142,288);
     checkHandView();
+    canopySight();
     if (field) {
         cottageDoor();
         dfGLDrain();

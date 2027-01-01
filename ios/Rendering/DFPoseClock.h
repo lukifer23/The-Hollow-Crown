@@ -9,6 +9,7 @@ bool dfHallEye(const Game *sample,V *position,float *length);
 void dfFinishTravelerPose(const Game *g);
 void dfFinishResidentPoses(const Game *g);
 float dfActorFacing(const Game *sample);
+float dfThreatSight(const Game *sample,V *center);
 float dfGuardTransfer(const Game *sample,float *nearby);
 Point dfCombatDrift(const Game *sample);
 float dfRoundOrbit(const Game *sample);

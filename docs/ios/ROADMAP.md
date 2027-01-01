@@ -38,7 +38,8 @@ offline, without accounts, ads, payments or tracking.
    into the next patrol review. Retain [hostile launch checks](VALIDATION.md#behind-the-caster)
    and [flight checks](VALIDATION.md#lantern-flight) for Glasswing and the kites.
    Check warning contrast on the phone and review the wisps, the bright
-   chest at the bend and the fir that covers the start of the charge. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
+   chest at the bend and the [opening at the fir](VALIDATION.md#a-gap-in-the-fir)
+   under the thumb controls. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
    in crowds, beside walls and with normal and mirrored grips.
    Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
    including [Great Toll](VALIDATION.md#the-bell-hits-the-court). Retain

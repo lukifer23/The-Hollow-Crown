@@ -1237,12 +1237,15 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
                 d > -3 && d < 14 && eye.y - 5 < countryGround(a, t.x, t.z) + 9 * t.size &&
                 fabsf(x * c - z * s) < 3 + 2.5f * t.size)
                 skip[skips++] = (Leave){start, spans[i].end};
-            else if (trimTree(active->vbo, start, spans[i].end, t, d, fabsf(x * c - z * s)))
-                skip[skips++] = (Leave){start, spans[i].end};
+            else {
+                bool trimmed = trimTree(active->vbo, start, spans[i].end, t, d, fabsf(x * c - z * s));
+                if (trimmed)
+                    skip[skips++] = (Leave){start, spans[i].end};
 #if defined(__APPLE__)
-            else if (field)
-                dfCanopyVillage(spans[i].id,t);
+                if (field && (!trimmed || dfTreeClearance()>0))
+                    dfCanopyVillage(spans[i].id,t);
 #endif
+            }
         }
         if (!passed)
             skip[skips++] = (Leave){near, near + m.far};

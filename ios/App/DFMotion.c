@@ -138,7 +138,21 @@ float dfRoundOrbit(const Game *g) {
     return blend(orbit.now,orbit.from,appleDisplay.poseBack);
 }
 
+// The simulation already chooses a visible, engaged foe. Ease a
+// second opening through low branches on the fixed clock. When sight
+// is lost, close over the last seen point without tracking a hidden foe.
+typedef struct {
+    V center;
+    float strength;
+} Sight;
+static struct {
+    Sight from,to;
+    bool active;
+    int tick,area,slot,foe;
+} sight;
+
 void dfMotionClearAction(void) {
+    sight.active=false;
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
     dfPatrolAdvance(NULL);
@@ -152,6 +166,52 @@ void dfMotionClearAction(void) {
 static float settle(float t) {
     t=clamp(t,0,1);
     return t*t*(3-2*t);
+}
+
+static void advanceSight(const Game *g) {
+    if (g->page!=PLAY || !outside(g->p.area)) {
+        sight.active=false;
+        return;
+    }
+    bool same=sight.active && sight.area==g->p.area && sight.slot==g->slot;
+    if (same && sight.tick==g->poseTime) return;
+    bool linked=same && sight.tick+1==g->poseTime;
+    int id=g->fight.focus;
+    Sight start=linked ? sight.to : (Sight){0},end=start;
+    bool engaged=dfCanFocus(g,id);
+    // On target changes let the old gap close in place. Sweeping
+    // between two foes would expose everything along the arc.
+    bool changing=engaged && linked && id!=sight.foe && start.strength>0;
+    if (engaged && !changing) {
+        const Enemy *e=g->enemy+id;
+        V center={e->x,surface(g->p.area,e->x,e->z)+targetHeight(encounters[id].kind),e->z};
+        if (!linked || id!=sight.foe || cut(center.x,center.z,start.center.x,start.center.z))
+            start=(Sight){center,0};
+        end.center=center;
+        end.strength=fminf(1,start.strength+.125f);
+        sight.foe=id;
+    } else if (start.strength>0) {
+        end.strength=fmaxf(0,start.strength-(changing ? .25f : .10f));
+    } else {
+        sight.active=false;
+        return;
+    }
+    sight.active=true;
+    sight.area=g->p.area;
+    sight.slot=g->slot;
+    sight.tick=g->poseTime;
+    sight.from=start;
+    sight.to=end;
+}
+
+float dfThreatSight(const Game *g,V *center) {
+    if (!sight.active || g->page!=PLAY || g->p.area!=sight.area || g->slot!=sight.slot ||
+        g->poseTime!=sight.tick) return 0;
+    float back=appleDisplay.poseBack;
+    const Sight a=sight.from,b=sight.to;
+    *center=(V){blend(b.center.x,a.center.x,back),blend(b.center.y,a.center.y,back),
+                blend(b.center.z,a.center.z,back)};
+    return settle(blend(b.strength,a.strength,back));
 }
 
 // Wall prediction can shorten the game's boom in a single tick even
@@ -380,6 +440,7 @@ void dfMotionStep(Game *g, Cmd c) {
 
 void dfMotionAdvance(const Game *g) {
     dfAdvanceOutings(g);
+    advanceSight(g);
     advanceFlock(g);
     advanceOrbit(g);
     dfCryptAdvance(g);

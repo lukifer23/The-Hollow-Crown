@@ -528,7 +528,7 @@ struct MeadowRange {
 };
 static MeadowForm meadow[DFPlantForms];
 static std::vector<MeadowRange> plantRanges;
-static id<MTLRenderPipelineState> meadowPipe, boughPipe, meadowShadowPipe, skyPipe;
+static id<MTLRenderPipelineState> meadowPipe, boughPipe, openBoughPipe, meadowShadowPipe, skyPipe;
 static id<MTLRenderPipelineState> figurePipe, figureShadowPipe;
 static id<MTLBuffer> figureStore;
 static size_t storedPoints;
@@ -1588,14 +1588,14 @@ static const char *fsNameOf(int kind) {
     }
     return NULL;
 }
-enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, BoughPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass, FigurePass, FigureShadowPass };
+enum PipelinePass { SurfacePass, ShadowPass, CompositePass, ShelterPass, ParticlePass, ImpressionPass, MeadowPass, BoughPass, OpenBoughPass, MeadowShadowPass, SkyPass, StudioPass, FabricPass, CrossingPass, FigurePass, FigureShadowPass };
 static id<MTLRenderPipelineState> makePipeline(int kind, int blend, PipelinePass pass = SurfacePass) {
     const bool depthOnly = pass == ShadowPass || pass == MeadowShadowPass || pass == FigureShadowPass;
     const char *vn = pass == FigurePass ? "figureV" :
                      pass == FigureShadowPass ? (layeredShadows ? "figureLayersV" : "figureDepthV") :
                      pass == CrossingPass ? "crossingV" :
                      pass == FabricPass ? "garmentV" : pass == SkyPass ? "skyV" : pass == MeadowPass ? "sprigV" :
-                     pass == BoughPass ? "boughV" :
+                     pass == BoughPass ? "boughV" : pass == OpenBoughPass ? "openBoughV" :
                      pass == MeadowShadowPass ? (layeredShadows ? "sprigLayersV" : "sprigDepthV") :
                      pass == ImpressionPass ? "impressionV" : pass == ParticlePass ? "particleV" :
                      depthOnly ? (layeredShadows ? "layeredShadowV" : "shadowV") : vsNameOf(kind);
@@ -1985,7 +1985,13 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
         u.mode[3]=frameLight.detail.x;
         [enc setFragmentTexture:craft atIndex:3];
         [enc setFragmentSamplerState:materialSampler atIndex:3];
-        [enc setRenderPipelineState:boughPipe];
+        if (dfCanopyOpening(u.survey)) {
+            // Use the parent tree's bottom-up pixel grid at the edge.
+            int tex=gFbo[gCurFbo].colorTex;
+            u.fb[1]=gCurFbo && tex>0 && tex<MAX_TEX ? gTex[tex].h : gVpH;
+            [enc setFragmentBytes:&u length:sizeof u atIndex:0];
+            [enc setRenderPipelineState:openBoughPipe];
+        } else [enc setRenderPipelineState:boughPipe];
     } else {
         [enc setRenderPipelineState:meadowPipe];
     }
@@ -2462,10 +2468,11 @@ int dfGLInit(void) {
     figureShadowPipe = makePipeline(K_WORLD,0,FigureShadowPass);
     meadowPipe = makePipeline(K_WORLD, 0, MeadowPass);
     boughPipe = makePipeline(K_WORLD, 0, BoughPass);
+    openBoughPipe = makePipeline(K_LEAVES, 0, OpenBoughPass);
     meadowShadowPipe = makePipeline(K_WORLD, 0, MeadowShadowPass);
     skyPipe = makePipeline(K_WORLD, 0, SkyPass);
     if (!figurePipe || !figureShadowPipe || !shadowPipe || !compositePipe || !shelterPipe || !particlePipe || !impressionPipe || !studioPipe || !fabricPipe || !crossingPipe || !meadowPipe ||
-        !boughPipe || !meadowShadowPipe || !skyPipe || !loadMeadow()) {
+        !boughPipe || !openBoughPipe || !meadowShadowPipe || !skyPipe || !loadMeadow()) {
         dfGLShutdown();
         return 0;
     }
@@ -2575,6 +2582,7 @@ void dfGLShutdown(void) {
     [figureShadowPipe release]; figureShadowPipe=nil;
     [meadowPipe release]; meadowPipe = nil;
     [boughPipe release]; boughPipe = nil;
+    [openBoughPipe release]; openBoughPipe = nil;
     [meadowShadowPipe release]; meadowShadowPipe = nil;
     plantRanges.clear();
     for (auto &form : meadow) {

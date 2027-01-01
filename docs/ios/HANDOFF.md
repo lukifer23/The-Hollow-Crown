@@ -16,8 +16,9 @@ Hostile [trails](VALIDATION.md#behind-the-caster) now start at the
 caster. [Glasswing, Peal and Chime](gallery/README.md#the-lantern-and-the-kites)
 have jointed flight, moving feelers, a firing posture and new wing
 markings. Repeat the [flight checks](VALIDATION.md#lantern-flight)
-for caster or lens changes. Review the fir at the turn and the
-Millstone chest with the full touch overlay.
+for caster or lens changes. [A gap in the fir](gallery/README.md#a-gap-in-the-fir)
+keeps the early approach visible. Check the trunk with the full
+touch overlay and the bright chest that hides a boot.
 
 Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
 The previous plan is [preserved here](ROADMAP-2.0.md). The first
@@ -73,9 +74,9 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The [South Gate build](VALIDATION.md#south-gate-on-the-duo) is on
-the Duo. Check [the simulator pictures](gallery/README.md#back-to-the-spine)
-and the return gesture on both displays.
+For [South Gate](VALIDATION.md#south-gate-on-the-duo), compare
+[the simulator pictures](gallery/README.md#back-to-the-spine)
+with the return gesture on both displays.
 The [South Gate checkpoint](VALIDATION.md#nine-front-doors) passed
 all 181 Metal replays and the strict touch audit. Keep the [village
 cameras](BUILD.md#nine-front-doors) for eave and roof work.

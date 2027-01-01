@@ -4,8 +4,9 @@
   the world fists on the rim. The [visor check](VALIDATION.md#the-sun-disk-at-eye-level)
   covers one close block. Inspect the sightline during prolonged guard
   in a crowd and during a change of focus.
-  A fir covers the imp early in the third-person approach. Check trunk
-  and canopy clearance with touch controls visible. Review the
+  The fir now [opens around the foe](gallery/README.md#a-gap-in-the-fir).
+  Check edge shimmer, the impression of a cut trunk and approach
+  clearance with touch controls visible. The chest still hides a boot. Review the
   [new flight](gallery/README.md#the-lantern-and-the-kites) by the fir and
   the kites' charge against the light sky, especially on the cover.
 

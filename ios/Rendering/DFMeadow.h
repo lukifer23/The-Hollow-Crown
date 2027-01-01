@@ -17,6 +17,9 @@ typedef struct {
 extern "C" {
 #endif
 void dfMeadowMesh(unsigned form, DFPlantMesh *mesh);
+// Shared by the crown and its instanced sprays. Returns zero when the
+// standard opaque pipeline is sufficient.
+int dfCanopyOpening(float values[4]);
 unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned count);
 #ifdef __cplusplus
 }
