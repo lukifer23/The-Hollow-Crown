@@ -1,15 +1,70 @@
 #!/usr/bin/env python3
-"""Verify the real-time story route and report vault and companion frame costs."""
+"""Verify the real-time story route and report frame costs by encounter."""
 import argparse
 import csv
 from pathlib import Path
 
-from profile import match_timings, percentile, play_intervals
+from profile import match_timings, percentile, play_intervals, read_frames
 
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 
 
-def report(directory, require_companions=False):
+CHOIR, CRYPT, BEAT_UNDERTOW, CRYPT_BITS = 34, 35, 4096, 16383
+
+
+def device_report(path, expected, check):
+    with path.open(newline="") as src:
+        data = list(csv.DictReader(src))
+    check(len(data) >= 2, "missing device conditions")
+    route = data[0]["route"]
+    check(route in {"vault", "companions", "lowcrypt"} and
+          all(d["route"] == route for d in data), "inconsistent route")
+    ticks = [int(d["tick"]) for d in data]
+    times = [float(d["elapsed"]) for d in data]
+    gaps = [b-a for a, b in zip(times, times[1:])]
+    check(ticks[0] == 0 and ticks[-1] == expected and ticks == sorted(ticks) and
+          0 <= times[0] < times[-1] and all(0 <= g < 10 for g in gaps), "device timeline")
+    levels = [float(d["battery_level"]) for d in data]
+    brightness = [float(d["brightness"]) for d in data]
+    check(all(x == -1 or 0 <= x <= 1 for x in levels + brightness), "invalid power readings")
+    heat = [int(d["thermal"]) for d in data]
+    check(all(h in (0, 1) for h in heat), "thermal stop")
+    power = ("unknown", "unplugged", "charging", "full")
+    states = [int(d["battery_state"]) for d in data]
+    check(all(0 <= s < len(power) for s in states), "battery state")
+    sources = ", ".join(dict.fromkeys(power[s] for s in states))
+    battery = "unavailable" if min(levels) < 0 else f"{levels[0]:.1%} to {levels[-1]:.1%}"
+    light = "unavailable" if min(brightness) < 0 else f"{min(brightness):.1%}–{max(brightness):.1%}"
+    hz = sorted({int(d["max_hz"]) for d in data})
+    check(hz[0] > 0 and all(d["low_power"] in ("0", "1") for d in data), "power settings")
+    print(f"{route} sampled {len(data)} times over {times[-1]:.2f}s, longest gap {max(gaps):.2f}s. "
+          f"Thermal nominal {heat.count(0)}, fair {heat.count(1)}. "
+          f"Battery {battery} ({sources}), brightness {light}, "
+          f"low power on {sum(int(d['low_power']) for d in data)} samples, maximum Hz {hz}.")
+    return route
+
+
+def crypt_groups(frames, check):
+    end = frames[-1]
+    check(end["page"] == PLAY and end["area"] == CHOIR, "return to the Choir")
+    check(end["crypt"] == CRYPT_BITS and end["coins"] == 97 and end["xp"] == 326 and
+          end["health"] == 36, "Low Crypt rewards or health")
+    room = [f for f in frames if f["page"] == PLAY and f["area"] == CRYPT]
+    fight = [f for f in room if f["undertow_hp"] > 0 and
+             (f["undertow_wind"] or f["undertow_attacks"] or f["undertow_hp"] < 260)]
+    check(fight and any(f["undertow_wind"] for f in fight) and
+          any(f["undertow_attacks"] for f in fight), "captain did not attack")
+    check(any(f["attack"] and 0 < f["undertow_hp"] < 260 for f in fight) and
+          any(f["undertow_phase"] and f["undertow_hp"] <= 130 for f in fight),
+          "missing damage or second phase")
+    check(any(f["undertow_hp"] <= 0 and int(f["crypt"]) & BEAT_UNDERTOW for f in room),
+          "missing defeat of Undertow")
+    print(f"PASS all 14 crypt flags, 97 coins, 326 XP, 36 health. {len(room)} Low Crypt frames, "
+          f"{len(fight)} fighting Undertow, peak {max(f['triangles'] for f in fight):.0f} fight triangles.")
+    return [("Low Crypt", room), ("Undertow", fight)]
+
+
+def report(directory, require_companions=False, require_crypt=False):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -18,22 +73,35 @@ def report(directory, require_companions=False):
     check(status.startswith("PASS "), status)
     observed, expected = map(int, status.split()[1].split("/"))
     check(observed == expected and observed > 0, "incomplete recording")
-    with (directory / "frames.csv").open(newline="") as src:
-        frames = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(src)]
+    frames = read_frames(directory / "frames.csv")
+    device = directory / "device.csv"
+    # Captures before the power recorder have no route file.
+    route = device_report(device, expected, check) if device.exists() else None
+    check(route or "undertow_hp" not in frames[0], "missing device recording")
+    check(not require_crypt or route == "lowcrypt", "expected Low Crypt")
+    check(not require_companions or route in (None, "companions"), "expected homestead")
     check(frames and sum(f["ticks"] for f in frames) == expected, "tick count")
     check(all(f["frame"] == i for i, f in enumerate(frames)), "missing frame")
-    check(frames[-1]["page"] == PLAY and frames[-1]["area"] == WORLD, "return to the field")
     check(frames[-1]["audio_samples"] > 0 and not any(f["audio_errors"] for f in frames),
           "audio queue")
     check(match_timings(frames), "frame IDs")
+    if route == "lowcrypt":
+        groups = crypt_groups(frames, check)
+    else:
+        groups = vault_groups(frames, expected, check, require_companions or route == "companions")
+    check(all(f["local_lights"] and f["shadow_draws"] and f["shadow_triangles"] for f in groups[0][1]),
+          "interior shadows or lights")
+    report_groups(groups, frames)
+
+
+def vault_groups(frames, expected, check, require_companions):
+    check(frames[-1]["page"] == PLAY and frames[-1]["area"] == WORLD, "return to the field")
     vault = [f for f in frames if f["page"] == PLAY and f["area"] == VAULT]
     fight = [f for f in vault if f["opponent"] == KEEPER]
     check(vault and fight, "no keeper encounter")
     check(any(0 < f["opponent_hp"] < 145 for f in fight) and
           any(f["opponent_hp"] <= 0 for f in fight), "damage and defeat")
     check(any(f["attack"] for f in fight), "no attacks during the fight")
-    check(all(f["local_lights"] and f["shadow_draws"] and f["shadow_triangles"] for f in vault),
-          "interior shadows or lights")
     print(f"PASS {expected} ticks, {len(vault)} vault frames, {len(fight)} with the keeper, "
           f"{max(f['triangles'] for f in fight):.0f} peak fight triangles, "
           f"{frames[-1]['health']:.0f} health at the end.")
@@ -51,6 +119,10 @@ def report(directory, require_companions=False):
         print(f"PASS both companions for {ticks:.0f} field ticks, {len(party)} frames, "
               f"peak {max(f['triangles'] for f in party):.0f} triangles")
         groups.append(("Companions", party))
+    return groups
+
+
+def report_groups(groups, frames):
     for label, group in groups:
         print(label, end="")
         for key in ("dt_ms", "sim_ms", "draw_ms", "gpu_ms", "drawable_wait_ms"):
@@ -60,12 +132,9 @@ def report(directory, require_companions=False):
         print()
         # Split the fight from the approach, and keep gaps between
         # separate visits or refresh-rate changes out of both samples.
-        def include(f):
-            if label == "Companions":
-                return together(f)
-            return f["area"] == VAULT and (label == "Vault" or f["opponent"] == KEEPER)
-
-        for (_, _, hz, width, height), values in play_intervals(frames, include).items():
+        selected = {f["frame"] for f in group}
+        visits = play_intervals(frames, lambda f: f["frame"] in selected)
+        for (_, _, hz, width, height), values in visits.items():
             seconds = sum(values) / 1000
             if seconds <= 0:
                 continue
@@ -77,6 +146,8 @@ def report(directory, require_companions=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--companions", action="store_true", help="require the extended homestead route")
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument("--crypt", action="store_true", help="require the Low Crypt route")
+    route.add_argument("--companions", action="store_true", help="require the extended homestead route")
     args = parser.parse_args()
-    report(args.directory, args.companions)
+    report(args.directory, args.companions, args.crypt)

@@ -55,7 +55,7 @@ int dfHostProfile(const char *path) {
           "health,form,attack,opponent,opponent_hp,windup,opponent_range,stream_wait_ms,drawable_wait_ms,"
           "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
           "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
-          "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder\n",profile);
+          "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase\n",profile);
     return 1;
 }
 static int residentKiB(void) {
@@ -85,11 +85,14 @@ typedef struct {
     Cmd input;
     int page, area, hp, puzzle, attack;
     float x, z;
+    unsigned crypt;
+    int gold,xp,captainHP,wind,attacks,phase;
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
 static bool measuringJourney;
 static char journeyError[256];
+const char *dfHostJourneyName(void) { return dfJourneyName; }
 int dfHostJourneyTicks(void) { return journeyTick; }
 int dfHostJourneyTotal(void) { return sizeof dfJourney / sizeof *dfJourney; }
 const char *dfHostJourneyError(void) { return journeyError; }
@@ -100,6 +103,15 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+    const Enemy *e=g.enemy+UNDERTOW;
+    if (r->crypt!=g.p.crypt || r->gold!=g.p.gold || r->xp!=g.p.xp ||
+        r->captainHP!=e->hp || r->wind!=e->wind || r->attacks!=e->attacks || r->phase!=e->move) {
+        snprintf(journeyError,sizeof journeyError,
+                 "Tick %d crypt %u/%u gold %d/%d XP %d/%d Undertow %d/%d wind %d/%d attacks %d/%d phase %d/%d",
+                 journeyTick,g.p.crypt,r->crypt,g.p.gold,r->gold,g.p.xp,r->xp,e->hp,r->captainHP,
+                 e->wind,r->wind,e->attacks,r->attacks,e->move,r->phase);
+        return false;
+    }
     if (r->page==(int)g.page && r->area==g.p.area && r->hp==g.p.hp && r->puzzle==g.p.puzzle &&
         r->attack==g.attack && fabsf(r->x-g.p.x)<.01f && fabsf(r->z-g.p.z)<.01f) return true;
     snprintf(journeyError,sizeof journeyError,
@@ -933,7 +945,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         Point stick=dfInputTouchVector();
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
-                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d\n",
+                "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d\n",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -958,7 +970,9 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 surfaceW,surfaceH,layout.screenWidth,layout.screenHeight,
                 insets.left,insets.top,insets.right,insets.bottom,layout.scale,
                 dfTouchCameraFollow(),stick.x,stick.z,g.p.x,g.p.z,
-                g.party.pet[HARE].active,g.party.pet[BELLWING].active);
+                g.party.pet[HARE].active,g.party.pet[BELLWING].active,g.p.crypt,g.p.gold,g.p.xp,
+                g.enemy[UNDERTOW].hp,g.enemy[UNDERTOW].wind,g.enemy[UNDERTOW].attacks,
+                g.enemy[UNDERTOW].move);
         touchCues=0;
         if (samples%60 == 59) fflush(profile);
         // Bound the cache even if a profiling launch is left running overnight.

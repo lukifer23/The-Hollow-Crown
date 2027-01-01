@@ -11,8 +11,9 @@ Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
 The previous plan is [preserved here](ROADMAP-2.0.md). The first
 comparisons start from `aabd20e0`. Keep even the failed motion recordings
 separate from the accepted checks. See [the Low Crypt](gallery/README.md#the-low-crypt) and
-[the motion checks](VALIDATION.md#the-drowned-watch). The camera, interrupted
-anchor and alternate-tick pose changes need a physical run. Keep the
+[the motion checks](VALIDATION.md#the-drowned-watch). The [earned Low Crypt run](VALIDATION.md#the-low-crypt-journey) now
+compares all 59,386 ticks on the cover simulator. Measure the same build
+on the physical phone and check the warnings with real thumbs. Keep the
 [Metal recovery checks](VALIDATION.md#metal-command-recovery) in the host suite. The 310-point stress layout is
 still open. See [open issues](KNOWN_ISSUES.md).
 

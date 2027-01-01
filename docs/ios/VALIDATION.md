@@ -321,3 +321,38 @@ identified as causal.
   at 02:43 and 02:46. The second includes pose preservation. Both
   matched, with valid signatures and packaged notices. These were
   installations only. No GPU interruption was forced on the phone.
+
+## The Low Crypt journey
+
+On January 1 UTC the optional [campaign measurement](BUILD.md#real-time-campaign-measurement)
+was extended on top of `60cfad8c`. Machine-generated route data stays
+outside the shipping build. The unmodified `lowcrypt` pilot earns the
+story, both hoards and the Tide Clasp. Its reference visits the Low
+Crypt for 3,367 play ticks, including 117 with the captain winding up and
+138 with the captain alive in the second phase. It ends in the Choir
+with 14 flags, 97 coins, 326 XP and 36 health. Its 59,386 ticks do not
+visit Cradle Hall, so the earlier route's Vault and keeper assertions
+still apply to the other two recordings.
+
+* The reference writer passed each of the three routes. Release builds
+  passed for the simulator and signed device. The reports accepted the
+  two complete 5,340-tick and two complete 23,434-tick device recordings.
+  The historical companion recording truncated at 36,000 callbacks
+  still failed the tick check.
+* The Duo cover simulator ran the muted Release binary with SHA-256
+  prefix `71435ad2ec4486a0` in a new temporary directory. It reported
+  PASS for all 59,386 ticks after 990.01 seconds. The app submitted
+  59,183 frames in total, including 3,350 Low Crypt play frames
+  and 318 during the captain's attack and defeat. Every Low Crypt
+  play frame had local lighting and shadow casters. The peak during
+  the fight was 71,946 triangles. The mixer queued 21,791,488 samples
+  with no queue errors or long active gaps. There were no physical
+  presentation timestamps or usable battery readings. See the
+  [HUD review](gallery/README.md#the-crypt-on-the-cover).
+* Simulator boot status reported a data migration failure before
+  installation. The measurement app installed and started in a fresh
+  run directory. This run does not qualify a simulator upgrade.
+  Explicitly select the active simulator display for screenshots.
+  The first attempt could not pick a display, so the lamp capture
+  was missed. The later map request caught the waybell after closing
+  the map. Neither counts toward those two views.

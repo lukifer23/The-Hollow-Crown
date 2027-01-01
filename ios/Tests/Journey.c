@@ -6,7 +6,7 @@
 #include <sys/stat.h>
 
 static Game game;
-static unsigned count,strikes,vault,companions;
+static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 
 static void record(Cmd c) {
     step(&game,c);
@@ -18,10 +18,17 @@ static void record(Cmd c) {
     }
     if (game.page==PLAY && game.p.area==FIELD && game.party.pet[HARE].active &&
         game.party.pet[BELLWING].active) ++companions;
-    printf("{{%a,%a,%a,%a,%u,%u},%d,%d,%d,%d,%d,%a,%a},\n",
+    const Enemy *captain=game.enemy+UNDERTOW;
+    if (game.page==PLAY && game.p.area==CRYPT) {
+        ++crypt;
+        if (captain->wind) ++anchor;
+        if (captain->hp>0 && captain->move) ++summon;
+    }
+    printf("{{%a,%a,%a,%a,%u,%u},%d,%d,%d,%d,%d,%a,%a,%u,%d,%d,%d,%d,%d,%d},\n",
         (double)c.x,(double)c.z,(double)c.turn,(double)c.tilt,c.held,c.hit,
         game.page,game.p.area,game.p.hp,game.p.puzzle,game.attack,
-        (double)game.p.x,(double)game.p.z);
+        (double)game.p.x,(double)game.p.z,game.p.crypt,game.p.gold,game.p.xp,
+        captain->hp,captain->wind,captain->attacks,captain->move);
 }
 
 static void hold(int ticks) {
@@ -72,13 +79,16 @@ static bool walkWithFriends(void) {
 
 int main(int argc,char **argv) {
     bool friends=argc==4 && !strcmp(argv[3],"companions");
-    if ((argc!=3 && !friends && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
+    if ((argc!=3 && !friends && !tide && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
+    printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
+           friends ? "companions" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     while (readCommand(commands,&c)) record(c);
     if (!feof(commands) || ferror(commands) || fclose(commands)) return 3;
@@ -91,5 +101,12 @@ int main(int argc,char **argv) {
     if (fflush(stdout) || ferror(stdout)) return 4;
     fprintf(stderr,"Reference journey, %u ticks, %u in vault, %u attacking, final page %d area %d puzzle %d\n",
             count,vault,strikes,game.page,game.p.area,game.p.puzzle);
+    if (tide) {
+        fprintf(stderr,"Low Crypt play %u, wind-up %u, second phase %u, flags %u, %d coins, %d XP\n",
+                crypt,anchor,summon,game.p.crypt,game.p.gold,game.p.xp);
+        if (!crypt || !anchor || !summon || game.page!=PLAY || game.p.area!=CHOIR ||
+            game.p.crypt!=CRYPT_BITS || !valid(&game.p) || !completed(&game.p,Q_KEEPER)) return 7;
+        return 0;
+    }
     return strikes && vault && count ? 0 : 5;
 }

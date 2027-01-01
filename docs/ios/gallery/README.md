@@ -823,3 +823,23 @@ beside the captain. His anchor stays down after the interruption.
 The near edge of the floor warning can run below the screen at short
 range. Close-hit flashes still wash out some armor detail. Check the
 [open issues](../KNOWN_ISSUES.md) before accepting this fight on touch.
+
+## The crypt on the cover
+
+The January 1 UTC [Low Crypt journey](../VALIDATION.md#the-low-crypt-journey)
+used the Duo simulator at 678 × 466 points, High quality. These are
+full 2034 × 1398 game views reduced by half. The black Stop button is
+part of the test instrument. It masks the enemy's name during this run.
+The other controls are the ordinary touch HUD.
+
+| Raised sword | Anchor | Lanterns |
+|---|---|---|
+| [![The sentinel's warning runs under the stick and Dodge](sim-crypt-sentinel.jpg)](sim-crypt-sentinel.jpg) | [![The captain raises the anchor in the last hall](sim-crypt-captain.jpg)](sim-crypt-captain.jpg) | [![Switch, a rank increase and the reward for a wisp appear together](sim-crypt-summon.jpg)](sim-crypt-summon.jpg) |
+
+The orange arc remains visible in front of the traveler and passes
+under both thumbs in the sentinel fight. The captain's anchor clears
+the center, but the nearest part of the arc reaches the bottom edge.
+Rank and reward notices compete with Switch just as the lanterns
+arrive. Recheck these moments with the mirrored grip and bigger icons.
+These are three different moments from a running app. Use the matched
+[host captures](#the-low-crypt) to compare revisions.

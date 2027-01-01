@@ -25,6 +25,16 @@ during isolated runs. See [the log](VALIDATION.md#the-drowned-watch).
 These timings cover successful runs. Recheck the candidate on the Duo
 before drawing conclusions about frame delivery or heat.
 
+### Mac report cost
+
+With the same physical companion trace from the Second Dawn reference
+below, `/usr/bin/time -l` reported a peak footprint of 338,903,664 bytes
+for the earlier frame reader and 70,484,424 bytes with compact numeric
+storage. The journey check went from 334,791,304 to 70,386,120 bytes.
+The complete output of both tools matched byte for byte on the companion
+and shorter keeper recordings. These numbers measure Mac postprocessing.
+They are separate from game RSS and Metal allocation.
+
 ## Second Dawn reference on the cover
 
 On January 1 UTC at 01:57 the paired Duo repeated the

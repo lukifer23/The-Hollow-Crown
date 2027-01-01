@@ -32,7 +32,10 @@
 #ifdef DF_MEASURE_JOURNEY
     NSString *_journey;
     UIButton *_stop;
-    BOOL _ended, _savedIdlePolicy;
+    BOOL _ended, _savedIdlePolicy, _savedBatteryPolicy;
+    FILE *_conditions;
+    NSProcessInfoThermalState _measuredHeat;
+    CFTimeInterval _startMeasurement, _nextCondition;
 #endif
 }
 
@@ -84,6 +87,29 @@
     _savedIdlePolicy = UIApplication.sharedApplication.idleTimerDisabled;
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     dfHostBeginJourney();
+    _startMeasurement=CACurrentMediaTime();
+    _savedBatteryPolicy=UIDevice.currentDevice.batteryMonitoringEnabled;
+    UIDevice.currentDevice.batteryMonitoringEnabled=YES;
+    NSString *file=[_journey stringByAppendingPathComponent:@"device.csv"];
+    _conditions=fopen(file.fileSystemRepresentation,"wx");
+    if (_conditions)
+        fputs("route,elapsed,tick,thermal,low_power,battery_state,battery_level,brightness,max_hz\n",_conditions);
+}
+// A small side file keeps power checks away from the per-frame profile.
+// Record only device conditions, never its name, serial number or owner.
+- (BOOL)recordConditions {
+    if (!_conditions) return NO;
+    NSProcessInfo *process=NSProcessInfo.processInfo;
+    UIDevice *device=UIDevice.currentDevice;
+    UIScreen *screen=self.view.window.windowScene.screen;
+    CFTimeInterval now=CACurrentMediaTime();
+    _nextCondition=now+5;
+    _measuredHeat=process.thermalState;
+    int n=fprintf(_conditions,"%s,%.6f,%d,%ld,%d,%ld,%.4f,%.4f,%ld\n",
+                  dfHostJourneyName(),now-_startMeasurement,dfHostJourneyTicks(),(long)_measuredHeat,
+                  process.lowPowerModeEnabled,(long)device.batteryState,device.batteryLevel,
+                  screen ? screen.brightness : -1.,(long)screen.maximumFramesPerSecond);
+    return n>0 && fflush(_conditions)==0 && !ferror(_conditions);
 }
 - (void)endJourney:(NSString *)status {
     if (_ended) return;
@@ -94,6 +120,15 @@
     dfHostPause();
     [self deactivateAudio];
     dfHostProfile(NULL);
+    BOOL recorded=[self recordConditions];
+    if (_conditions && fclose(_conditions)!=0) recorded=NO;
+    _conditions=NULL;
+    UIDevice.currentDevice.batteryMonitoringEnabled=_savedBatteryPolicy;
+    if ([status isEqualToString:@"PASS"]) {
+        if (dfHostGraphicsInterrupted()) status=@"Final GPU submission failed";
+        else if (!recorded) status=@"Device recording failed";
+        else if (_measuredHeat>=NSProcessInfoThermalStateSerious) status=@"Thermal stop";
+    }
     UIApplication.sharedApplication.idleTimerDisabled = _savedIdlePolicy;
     NSString *result = [NSString stringWithFormat:@"%@ %d/%d\n",status,
                          dfHostJourneyTicks(),dfHostJourneyTotal()];
@@ -266,8 +301,14 @@
 }
 
 - (void)powerChanged:(NSNotification *)note {
-    if (NSThread.isMainThread) [self updateDisplayPlan];
-    else dispatch_async(dispatch_get_main_queue(), ^{ [self updateDisplayPlan]; });
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self powerChanged:note]; });
+        return;
+    }
+#ifdef DF_MEASURE_JOURNEY
+    _nextCondition=0;
+#endif
+    [self updateDisplayPlan];
 }
 - (void)updateDisplayPlan {
     NSProcessInfo *process = NSProcessInfo.processInfo;
@@ -484,6 +525,18 @@
         _errorLabel.hidden = NO;
         return;
     }
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey && now>=_nextCondition) {
+        if (![self recordConditions]) {
+            [self endJourney:@"Device recording failed"];
+            return;
+        }
+        if (_measuredHeat>=NSProcessInfoThermalStateSerious) {
+            [self endJourney:@"Thermal stop"];
+            return;
+        }
+    }
+#endif
     if (dfHostGraphicsInterrupted()) {
         [self recoverSceneAt:now];
         return;
@@ -586,6 +639,13 @@
     _last = 0; // wait for didBecomeActive
 }
 - (void)dealloc {
+#ifdef DF_MEASURE_JOURNEY
+    if (_journey && !_ended && _started) {
+        if (_conditions) fclose(_conditions);
+        UIDevice.currentDevice.batteryMonitoringEnabled=_savedBatteryPolicy;
+        UIApplication.sharedApplication.idleTimerDisabled=_savedIdlePolicy;
+    }
+#endif
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_link invalidate];
     [_metalLink invalidate];

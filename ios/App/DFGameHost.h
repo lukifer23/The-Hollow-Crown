@@ -14,6 +14,7 @@ void dfHostStop(void);
 #ifdef DF_MEASURE_JOURNEY
 // Measurement builds only. Begin with a fresh, isolated profile.
 void dfHostBeginJourney(void);
+const char *dfHostJourneyName(void);
 int dfHostJourneyTicks(void);
 int dfHostJourneyTotal(void);
 const char *dfHostJourneyError(void);

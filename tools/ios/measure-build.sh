@@ -39,7 +39,10 @@ case "$route" in
     companions)
         build/adventure "$scratch/pilot" homestead route
         ;;
-    *) echo "Use MEASURE_ROUTE=vault or companions" >&2; exit 2 ;;
+    lowcrypt)
+        build/adventure "$scratch/pilot" lowcrypt route
+        ;;
+    *) echo "Use MEASURE_ROUTE=vault, companions or lowcrypt" >&2; exit 2 ;;
 esac
 build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
 mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"

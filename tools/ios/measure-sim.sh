@@ -24,8 +24,9 @@ echo "Journey in $result"
 SIMCTL_CHILD_DF_MEASURE_TOKEN="$key" SIMCTL_CHILD_DF_PROFILE=1 SIMCTL_CHILD_DF_AUDIO_SILENT=1 \
     SIMCTL_CHILD_DF_METAL_LINK="${DF_METAL_LINK:-0}" \
     xcrun simctl launch "$sim" "$bundle" --df-measure-journey
-# Allow the optional six-minute homestead journey to reach the porch.
-for ((i=0; i<600; ++i)); do
+# Allow the 59,386-tick Low Crypt journey to reach the Choir at real time
+# with headroom for slower simulator hosts. Stop as soon as a result exists.
+for ((i=0; i<1500; ++i)); do
     [[ ! -f "$capture/status" ]] || break
     sleep 1
 done
@@ -33,7 +34,7 @@ if [[ ! -f "$capture/status" ]]; then
     echo "Journey timed out in $capture" >&2
     exit 1
 fi
-cp "$capture/status" "$capture/frames.csv" "$result"
+cp "$capture/status" "$capture/frames.csv" "$capture/device.csv" "$result"
 cat "$result/status"
 xcrun simctl terminate "$sim" "$bundle"
 python3 tools/ios/journey_report.py "$result"

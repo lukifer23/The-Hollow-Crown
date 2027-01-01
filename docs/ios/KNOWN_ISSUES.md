@@ -10,7 +10,10 @@
 * Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
   displays. The nearest part of the floor warning can be below the
   field of view. Check the hit flash, clarity of the swing and notice
-  placement with default, mirrored and edited controls.
+  placement with default, mirrored and edited controls. The
+  [simulator captures](gallery/README.md#the-crypt-on-the-cover) show
+  the arc under the stick and Dodge. The measurement Stop button also
+  covers the enemy name. This extra button only appears in timed runs.
 * In a separate extra-short 310-point safe height stress layout, some lists and
   footers remain smaller than 44 points. The compact iPhone has 354 usable
   points in the standard landscape checks.

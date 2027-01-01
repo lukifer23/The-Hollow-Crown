@@ -1,12 +1,59 @@
 #!/usr/bin/env python3
 """Report measurements from a DF_PROFILE run without extrapolating device FPS."""
 import argparse
+from array import array
 import csv
 import math
 from itertools import groupby
 import statistics
 from collections import defaultdict
 from pathlib import Path
+
+
+class Frame:
+    """A trace can exceed 100k frames. Share one column index across the run."""
+    __slots__ = ("columns", "samples", "shown_at", "delay", "cpu", "other_cpu")
+
+    def __init__(self, columns, row):
+        self.columns = columns
+        self.samples = array("d", map(float, row))
+
+    def __contains__(self, key):
+        return key in self.columns or hasattr(self, key)
+
+    def __getitem__(self, key):
+        if key in self.columns:
+            return self.samples[self.columns[key]]
+        return getattr(self, key)
+
+    def __setitem__(self, key, value):
+        if key in self.columns:
+            self.samples[self.columns[key]] = value
+        else:
+            setattr(self, key, value)
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
+
+
+def read_frames(path, *, live=False):
+    with path.open(newline="") as fp:
+        rows = csv.reader(fp)
+        header = next(rows, [])
+        columns = {k: i for i, k in enumerate(header)}
+        if len(header) != len(columns) or "audio_samples" not in columns:
+            raise ValueError(f"invalid frame columns in {path}")
+        frames = []
+        for i, row in enumerate(rows, 2):
+            if len(row) != len(header) or "" in row or not row[columns["audio_samples"]].isdecimal():
+                # Only an in-progress trace can end in a partially flushed row.
+                if live and next(rows, None) is None:
+                    break
+                raise ValueError(f"incomplete frame at {path} line {i}")
+            frames.append(Frame(columns, row))
+    if not frames:
+        raise ValueError(f"no complete frames in {path}")
+    return frames
 
 
 def percentile(values, fraction):
@@ -168,12 +215,7 @@ def link_summary(frames):
 
 def summarize(path, warmup, require_play=0):
     groups = defaultdict(list)
-    with path.open(newline="") as fp:
-        data = csv.DictReader(fp)
-        # If the app is still writing, ignore a partially flushed final line.
-        frames = [{k: float(v) for k, v in row.items()} for row in data if all(row.values()) and row["audio_samples"].isdecimal()]
-    if not frames:
-        raise ValueError(f"no complete frames in {path}")
+    frames = read_frames(path, live=True)
     matched = match_timings(frames)
     for i, row in enumerate(frames):
         if i < warmup:

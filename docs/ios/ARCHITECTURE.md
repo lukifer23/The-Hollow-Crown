@@ -1057,3 +1057,30 @@ positions, shadow casters and a wet stone response in
 `Dawnforge.metal`. Only nearby lights enter the active light budget.
 See [the gallery](gallery/README.md#the-low-crypt) for the isolated
 art comparison and the [replay procedure](BUILD.md#comparing-motion-at-60-and-120-hz).
+
+## Timed campaign measurements
+
+The optional `DF_MEASURE_JOURNEY` build includes commands and expectations
+from a real pilot and a separate host simulation. Every tick compares page,
+area, position, health, puzzle and attack, plus coins, XP, Low Crypt progress
+and the captain's health, wind-up, attacks and second phase. The frame
+profile records the same encounter fields on the rendering thread. An
+attack that spends two display callbacks in one tick earns one check.
+
+The [measurement procedure](BUILD.md#real-time-campaign-measurement)
+also saves a monotonic timeline, tick, route, low-power flag, maximum
+refresh rate, [thermal state](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.property),
+[battery level](https://developer.apple.com/documentation/uikit/uidevice/batterylevel)
+and charging state, and [screen brightness](https://developer.apple.com/documentation/uikit/uiscreen/brightness).
+This file records conditions at startup, every five seconds, on power
+notifications at the next frame and at the end. Unknown levels stay
+unknown. Serious or critical heat ends the measurement. Stop and completion
+restore the previous battery monitoring and idle timer policies. Normal
+play has no command player or power log.
+
+The Mac readers share one field index and store each frame in a dense
+array of doubles. The general reader tolerates a partially flushed last
+row in a live profile. The campaign verifier requires a complete trace
+and uninterrupted frame sequence. It applies a route-specific check for
+the Vault, the paired walk or the captain's fight. Only older captures
+without the new encounter fields may omit the conditions file.

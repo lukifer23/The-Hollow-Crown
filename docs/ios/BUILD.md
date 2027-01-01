@@ -290,6 +290,48 @@ the result before exiting. It never induces memory pressure. Use
 [encoder reporting](https://developer.apple.com/documentation/metal/mtlcommandbufferdescriptor/erroroptions)
 can add overhead. See [the design](ARCHITECTURE.md#aborted-uploads-and-recovery).
 
+## Real-time campaign measurement
+
+Use a dedicated simulator with no other UI test running. The measurement
+app uses a separate bundle there. Build one route at a time. Each build
+regenerates the reference in `build/DFMeasuredJourney.h`.
+
+```sh
+MEASURE_ROUTE=lowcrypt tools/ios/measure-build.sh simulator
+tools/ios/measure-sim.sh "$SIM_UDID"
+```
+
+Use `vault` for the 5,340-tick Cradle Hall trip, `companions` for
+23,434 ticks ending with both companions, or `lowcrypt` for 59,386
+ticks through Undertow and back. Allow about 17 minutes for the last
+one. The touch suite exercises gestures separately. These journeys
+start from recorded commands and compare against a second C game.
+
+For a physical run, follow the [device precautions](#check-a-local-traveler-backup)
+and use the `device-signed` destination. Confirm the paired device,
+unlocked and available with no game in progress. Retain a matching normal
+signed app, back up and validate every bank, then compare the complete
+save directory before and after each in-place install. Never uninstall.
+The measurement build requires `DF_PROFILE=1`, `DF_MEASURE_TOKEN` set
+to a fresh UUID, and the argument `--df-measure-journey`. Use
+`DF_AUDIO_SILENT=1` for a muted run. Keep this distinct from listening
+tests. The run writes only to its own `tmp/<UUID>` directory.
+
+Retrieve `status`, `device.csv` and `frames.csv` from that directory
+after the run stops. Check the result before changing the installation.
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --crypt
+python3 tools/ios/profile.py "$CAPTURE/frames.csv"
+```
+
+Use `--companions` for the paired walk. With no flag, the report reads
+the recorded route automatically. Interruption, thermal stop and failed
+commands invalidate the run. Leave an active player alone. Otherwise
+restore the normal signed build in place after verifying the same idle
+measurement session, then compare all banks and settings again.
+Keep traces, backups, identifiers and signed apps outside Git.
+
 ## Sustained simulator run
 
 To run a longer test on a dedicated simulator, set `SIM_UDID` as above
