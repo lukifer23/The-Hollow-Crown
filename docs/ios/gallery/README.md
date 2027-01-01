@@ -1651,3 +1651,27 @@ the warning ring. The opening reveals Glasswing for a few frames before
 the wings clear the trunk. The trunk can look cut through. Check on both
 screens with the thumb overlay. The chest still crosses the imp's boot.
 [Matched frames and limits](../VALIDATION.md#a-gap-in-the-fir).
+
+## The river chest
+
+![The river chest before and after collecting the travel money](river-case.jpg)
+
+Left, `e627b9aa`. Right, the new case with a rolling shutter. Top,
+approach. Bottom, the first steps after the claim. The original invisible
+obstacle is now a visible, open case. Same earned `hunt` journey, field,
+time, sun, weather, sword, camera and people. Frames 166 and 198 at
+60 Hz, Mac Metal High, 960 × 660 per frame, reduced here.
+
+[Watch the shutter reveal the letter](river-case.mp4). This 71-frame
+clip follows the new approach and reply at 60 Hz. The camera cut
+in the reply is new, so only the play views above are paired. The
+fold and red seal are clear in the close-up. The sword crosses the
+edge of the tray on return. The boulder behind it still has a flat
+profile. Inspect the short reply, Steady camera and any obstruction
+during the imp's approach on device. [Cost and build IDs](../PERFORMANCE.md#the-river-chest).
+
+[Approach with the touch controls](river-hand.jpg) ·
+[Reading the letter](river-letter.jpg). Release Duo cover simulator,
+2034 × 1398, reloaded at the approach and touched through UIKit.
+The near arm covers the left end. The lock and most of the lid stay
+clear of the controls. The reply fits below the open tray.

@@ -1,4 +1,5 @@
 #include "DFNavigation.h"
+#include "DFMotion.h"
 #include "DFPanels.h"
 #include "memories.h"
 #include "conversations.h"
@@ -761,7 +762,7 @@ void dfNavApply(Game *g, Cmd *cmd) {
         if (dfHornPedal(subject-1)) {
             cmd->hit=pedalKey(g,subject-1);
             cmd->held|=cmd->hit&A;
-        } else if (subject>0 && subject==g->target+1) {
+        } else if (subject>0 && subject==dfOfferedSite(g)+1) {
             cmd->hit|=DF_SITE_TAP|A;
             cmd->held|=A;
         } else if (subject<0 && subject>=-ENCOUNTERS)

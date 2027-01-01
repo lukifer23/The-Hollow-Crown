@@ -33,6 +33,7 @@ int main(int argc,char **argv) {
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
+             !strcmp(argv[1],"coffer") ? CHEST :
              !strcmp(argv[1],"clockdoor") ? HOUSE_DOOR+CLOCK_HOUSE :
              !strcmp(argv[1],"clockexit") ? HOUSE_OUT+CLOCK_HOUSE :
              !strcmp(argv[1],"hop") ? WIND_BOARD : !strcmp(argv[1],"rime") ? AERIE :

@@ -21,6 +21,7 @@
 #include "DFNavigation.h"
 #include "DFMotion.h"
 #include "DFPoseClock.h"
+#include "DFCoffer.h"
 #include "DFTracks.h"
 #include "DFMeadow.h"
 #include "DFInput.h"
@@ -3252,7 +3253,8 @@ static bool beginMotion(FILE *index) {
             "maul,azure,note,support_x,support_y,support_z,skirt_x,skirt_y,skirt_z,shoe_height,bell_x,bell_z,"
             "voyage,wing_age,wing_beat,wing_fold,glance,look_tilt,disk_brace,disk_x,disk_y,disk_z,"
             "rimX_x,rimX_y,rimX_z,rimY_x,rimY_y,rimY_z,focus,eligible,sight,sight_x,sight_y,sight_z,"
-            "tree_calls,tree_faces,tree_overflow,boughs\n");
+            "tree_calls,tree_faces,tree_overflow,boughs,"
+            "river,claimed,coins,tea,xp,lid,lip_x,lip_y,lip_z,chest_faces,offered\n");
     return true;
 }
 
@@ -3505,6 +3507,7 @@ static bool captureMotion(Game *g, int tick) {
     for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
+        dfCofferTrace=(struct DFCofferTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
         memset(dfFlareTrace,0,sizeof dfFlareTrace);
@@ -3619,6 +3622,11 @@ static bool captureMotion(Game *g, int tick) {
         fprintf(motion.measure,",%d,%d,%.7f",view.fight.focus,dfCanFocus(g,g->fight.focus),strength);
         saveJoint(motion.measure,center);
         fprintf(motion.measure,",%d,%d,%d,%u",stats.coverDraws,stats.coverTris,stats.coverFallback,m.boughs);
+        fprintf(motion.measure,",%d,%d,%d,%d,%d,%.7f",g->target==CHEST,!!(g->p.flags&FOUND),
+                g->p.gold,g->p.tea,g->p.xp,dfRiverOpening(&view));
+        saveJoint(motion.measure,dfCofferTrace.lip);
+        fprintf(motion.measure,",%d,%d",dfCofferTrace.faces,
+                g->page==PLAY && dfOfferedSite(g)==CHEST);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

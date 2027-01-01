@@ -4415,13 +4415,99 @@ static void flightSpace(const char *visit) {
     printf("PASS %s flight, seven safe areas, both grips, steering clearance %.1f pt\n",visit,clearance);
 }
 
+// A real hunt save after the parry and before collecting the money.
+// Only the two inventory ceilings and alternate lenses are staged.
+static void riverChestChecks(void) {
+    assert(g->p.area==FIELD && g->target==CHEST && (g->p.cleared&1));
+    assert(!(g->p.flags&FOUND) && solid(FIELD,sites[CHEST].x,sites[CHEST].z,.1f));
+    int tea=g->p.tea, coins=g->p.gold, xp=g->p.xp;
+    DFControlPlan plan;
+    ScenePoint finger={0};
+    for (int lens=1; lens>=0; --lens) {
+        g->opt.firstPerson=lens;
+        g->p.yaw=-.22f;
+        g->pitch=lens ? .65f : .35f;
+        updateCamera(g,true);
+        for (int k=0;k<COUNT(handheldLayouts);++k) {
+            const int *p=handheldLayouts[k];
+            dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+            DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+            for (int left=0;left<2;left++) {
+                plan=dfControlPreset(space,left!=0);
+                dfHostSetControlFrames(&plan);
+                draw();
+                assert(g->target==CHEST && !dfRiverOpening(g));
+                finger=subjectPoint(&plan,CHEST+1);
+                if (!k && !left) saveFrame(lens ? "river-hand" : "river-bank");
+                assert(!dfHostSceneLift(finger.tap,-1,finger.y));
+                assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && g->target==CHEST && !dfRiverOpening(g));
+                assert(g->p.tea==tea && g->p.gold==coins && g->p.xp==xp);
+            }
+        }
+    }
+    for (int limit=0;limit<3;++limit) {
+        g->p.tea=limit==0 ? 98 : tea;
+        g->p.gold=limit==1 ? MAX_COINS-11 : coins;
+        int cups=g->p.tea, purse=g->p.gold;
+        finger=subjectPoint(&plan,CHEST+1);
+        assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+        draw();
+        assert(g->page==TALK && g->dialog==CHEST && !dfHostSceneCount());
+        assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
+        if (limit<2) {
+            assert(!dfRiverOpening(g) && !(g->p.flags&FOUND));
+            assert(g->p.tea==cups && g->p.gold==purse && g->p.xp==xp);
+            for (int i=0;i<24;++i) draw();
+            activate(A);
+            draw();
+            assert(g->page==PLAY && g->target==CHEST);
+        }
+    }
+    assert(g->p.flags&FOUND);
+    assert(g->p.tea==tea+2 && g->p.gold==coins+12 && g->p.xp==xp+10);
+    float old=dfRiverOpening(g);
+    assert(!old);
+    for (int i=1;i<=32;++i) {
+        draw();
+        float angle=dfRiverOpening(g);
+        assert(angle>old && angle<=1);
+        old=angle;
+        if (i==16) saveFrame("river-roll");
+    }
+    assert(old==1);
+    activate(A);
+    assert(g->page==PLAY);
+    int shown=0;
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target==TOUCH_ACTION && r->button==A && !strcmp(r->name,sites[CHEST].name)) ++shown;
+    }
+    assert(dfHostSceneHit(finger.x,finger.y).subject!=CHEST+1);
+    assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
+    assert(!shown && !dfHostLayout().target);
+    draw();
+    saveFrame("river-note");
+    assert(g->page==PLAY && g->target!=CHEST && dfRiverOpening(g)==1);
+    assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
+    assert(dfHostSceneHit(finger.x,finger.y).subject!=CHEST+1);
+    assert(solid(FIELD,sites[CHEST].x,sites[CHEST].z,.1f));
+    dfMotionClearAction();
+    draw();
+    assert(dfRiverOpening(g)==1 && g->p.tea==tea+2 && g->p.gold==coins+12 && g->p.xp==xp+10);
+    puts("PASS river chest, 28 views, canceled lifts, full bag and purse, one reward, note and solid");
+}
+
 static void sceneChecks(const char *visit) {
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
     bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
-    assert(wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    bool coffer=!strcmp(visit,"coffer");
+    assert(coffer || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4433,6 +4519,7 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (coffer) return riverChestChecks();
     if (wings) return flightSpace(visit);
     if (pets || companions) return sitterChecks(companions);
     if (duel) {

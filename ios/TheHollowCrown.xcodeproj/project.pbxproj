@@ -507,6 +507,7 @@
 		B5C5AB51A618EE61FEB64E54 /* guidance.c in Sources */ = {isa = PBXBuildFile; fileRef = FC2AC16471E81F5684401D91 /* guidance.c */; };
 		B678E2813D5843C90D7D82EB /* rails.c in Sources */ = {isa = PBXBuildFile; fileRef = 72DBE9DC9DDBE4839B2D7A79 /* rails.c */; };
 		B6A4A27252D29CFD68099D04 /* dawdleplan.c in Sources */ = {isa = PBXBuildFile; fileRef = A090677238C4FFBADAA234C3 /* dawdleplan.c */; };
+		B6FDCEE10927493427ECE665 /* DFCoffer.c in Sources */ = {isa = PBXBuildFile; fileRef = 1F5F8F93D496552541FCEE99 /* DFCoffer.c */; };
 		B75E7E805A9EAE7819DAE341 /* hammerbook.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BB9F1A99D8FE240EF28EEAC /* hammerbook.c */; };
 		B779644F1A4B56D1451879AD /* bow.c in Sources */ = {isa = PBXBuildFile; fileRef = F885E6C0086462591D029DCB /* bow.c */; };
 		B8FEEA86D35753E7E2AC9D3C /* spots.c in Sources */ = {isa = PBXBuildFile; fileRef = BED637BD850791CE82E56965 /* spots.c */; };
@@ -786,6 +787,7 @@
 		1E445BB38355C4A00AC8021E /* lanterns.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lanterns.c; sourceTree = "<group>"; };
 		1E7DD72CC62068946D0DD678 /* hourwell.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hourwell.c; sourceTree = "<group>"; };
 		1F3D8170B30CE69DF20806A2 /* DFSceneDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = DFSceneDelegate.mm; sourceTree = "<group>"; };
+		1F5F8F93D496552541FCEE99 /* DFCoffer.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFCoffer.c; sourceTree = "<group>"; };
 		1FC428F464E384F34C9C0BE7 /* DFWarden.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFWarden.c; sourceTree = "<group>"; };
 		1FD355E530AD1770F8FB5CCA /* challenges.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = challenges.c; sourceTree = "<group>"; };
 		1FE1C7B11526D981EB3BB98A /* nightpost.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = nightpost.c; sourceTree = "<group>"; };
@@ -1887,6 +1889,7 @@
 				16ACD39D231B9A2CC2F6FDBD /* DFCasements.c */,
 				3BD593C490B57F15FA0C900A /* DFClockwork.c */,
 				0F20DF170E98EA9D50649BB6 /* DFCloth.c */,
+				1F5F8F93D496552541FCEE99 /* DFCoffer.c */,
 				63422492A4DFD598035410E2 /* DFCompanions.c */,
 				A75F39F41D2DECBC894E03C9 /* DFConversation.c */,
 				66AF7B9A4E22375FF44D0A49 /* DFEffects.cpp */,
@@ -2458,6 +2461,7 @@
 				D9BBC2675F2C7CFAB98FA125 /* DFCasements.c in Sources */,
 				0E1EA02618C750FF8CA0AA37 /* DFClockwork.c in Sources */,
 				E898E9FC1B85B3F781B2FE46 /* DFCloth.c in Sources */,
+				B6FDCEE10927493427ECE665 /* DFCoffer.c in Sources */,
 				58787435DF30986FE8F8B3FC /* DFCompanions.c in Sources */,
 				983BD117A693412F3559ECE6 /* DFConversation.c in Sources */,
 				D12C1AC0C0EA3073213234D0 /* DFEffects.cpp in Sources */,

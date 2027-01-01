@@ -46,6 +46,7 @@ while read -r method; do
         testComingBack)     visit=lamp; routes=(onelamp) ;;
         testAllWeapons)     visit=loadout; routes=() ;;
         testTouchVillage)   visit=keeper; routes=(start) ;;
+        testRiverChest)     visit=coffer; routes=(hunt) ;;
         testSugarDoor)      visit=sugardoor; routes=(opendoors) ;;
         testClockDoor)      visit=clockdoor; routes=(opendoors) ;;
         testClockExit)      visit=clockexit; routes=(opendoors) ;;

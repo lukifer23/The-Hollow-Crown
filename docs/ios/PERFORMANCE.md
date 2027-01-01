@@ -2002,3 +2002,26 @@ cutaway, at most 1,064 triangles for the imp and 1,372 for Glasswing.
 No span overflow. Narrowing the spray batch saved only a few microseconds
 in trial runs and reordered some near-equal depths. The retained path
 keeps the ordinary instance order.
+
+## The river chest
+
+The approach after [Millstone](gallery/README.md#the-river-chest), High
+960 × 660, Mac offscreen Metal with validation, no video encoding.
+Alternated order over six pairs of fresh `hunt` replays with 30 warmup
+ticks. The baseline renderer at `e627b9aa` had executable SHA-256 prefix
+`cb878e084b57af8e`. The river chest renderer was `fc09b9774380ac77`.
+All 247 play samples per pass agreed on tick, pose, camera, people,
+attacks and weather. Excluded the 22 frames of dialogue in each pass
+because the framing changed.
+
+| 1,482 matched play samples each | Median GPU, ms | P95 GPU, ms | Range of run medians, ms |
+| --- | ---: | ---: | ---: |
+| Original | 0.587 | 0.685 | 0.583–0.591 |
+| Rolling shutter | 0.588 | 0.681 | 0.581–0.595 |
+
+The play view added 262–482 triangles and 504–944 shadow triangles.
+Two plants no longer grow through the case. The new close-up alone
+measured 0.417 ms median and 0.443 ms p95 GPU over 132 frames.
+The small play difference falls inside run variation. No new textures,
+render targets or allocation measurements. Check cost, visibility behind
+the imp and shadow stability on both displays before accepting.

@@ -6,7 +6,9 @@
   in a crowd and during a change of focus.
   The fir now [opens around the foe](gallery/README.md#a-gap-in-the-fir).
   Check edge shimmer, the impression of a cut trunk and approach
-  clearance with touch controls visible. The chest still hides a boot. Review the
+  clearance with touch controls visible. The [new chest](gallery/README.md#the-river-chest)
+  still occupies the same spot. Check the boot behind it, the sword
+  over the open tray and the cut to the letter with Steady camera off. Review the
   [new flight](gallery/README.md#the-lantern-and-the-kites) by the fir and
   the kites' charge against the light sky, especially on the cover.
 

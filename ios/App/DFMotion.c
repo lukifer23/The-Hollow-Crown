@@ -17,7 +17,16 @@
 static Game previous, picture;
 static bool available;
 
+// Only the successful claim can start the river chest. Returning to an
+// existing traveler with FOUND set shows the fully open, empty case.
+static struct {
+    int slot,start;
+    float back;
+    bool rolling;
+} coffer;
+
 static void clearOffsets(void) {
+    coffer.back=0;
     appleDisplay.poseBack = appleDisplay.tickBack = appleDisplay.strikeBack = 0;
     appleDisplay.air.night=appleDisplay.air.fire=appleDisplay.air.loop=appleDisplay.air.flap=0;
     appleDisplay.air.takeoff=appleDisplay.air.burst=0;
@@ -152,6 +161,7 @@ static struct {
 } sight;
 
 void dfMotionClearAction(void) {
+    coffer.rolling=false;
     sight.active=false;
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
@@ -166,6 +176,14 @@ void dfMotionClearAction(void) {
 static float settle(float t) {
     t=clamp(t,0,1);
     return t*t*(3-2*t);
+}
+
+float dfRiverOpening(const Game *g) {
+    if (!(g->p.flags & FOUND)) return 0;
+    if (!coffer.rolling || coffer.slot!=g->slot || g->p.area!=FIELD || g->poseTime<coffer.start)
+        return 1;
+    float age=g->poseTime-coffer.start-coffer.back;
+    return settle(age/32.f);
 }
 
 static void advanceSight(const Game *g) {
@@ -411,7 +429,18 @@ void dfMotionStep(Game *g, Cmd c) {
     int petals=g->flight.petals;
     int sent=g->p.sent;
     bool fire=g->p.firstFire;
+    bool closed=g->page==PLAY && area==FIELD && !(g->p.flags & FOUND);
     step(g,c);
+    if (closed && (g->p.flags & FOUND) && g->page==TALK && g->dialog==CHEST) {
+        coffer.slot=g->slot;
+        coffer.start=g->poseTime;
+        coffer.rolling=true;
+    } else if (coffer.rolling && (g->slot!=coffer.slot || g->p.area!=FIELD ||
+               !(g->p.flags & FOUND) || g->poseTime<coffer.start ||
+               g->poseTime-coffer.start>32 || (g->page!=PLAY && g->page!=TALK))) {
+        coffer.rolling=false;
+    }
+    coffer.back=0;
     // Advance the flight pose on simulation ticks, including ticks
     // without a draw. Clear on dismount and preserve across a pause.
     if (area==KITE_SEA || g->p.area==KITE_SEA) {
@@ -717,6 +746,11 @@ Game *dfMotionSample(Game *current, float t) {
     if (!available || t >= 1) return current;
     const Game *a = &previous;
     const Game *b = current;
+    // Let the lid finish while reading the note and on the first
+    // frame back in play, without blending the two pages or cameras.
+    if (coffer.rolling && (a->p.flags & FOUND) && a->slot==b->slot &&
+        a->p.area==FIELD && b->p.area==FIELD && a->poseTime+1==b->poseTime)
+        coffer.back=1-fmaxf(0,t);
     if (b->page==KEEPSAKES && a->page==KEEPSAKES && a->slot==b->slot &&
         a->row==b->row && b->poseTime==a->poseTime+1) {
         // The gold band reads its back at a precise angle on a fixed
@@ -929,6 +963,14 @@ bool dfMotionDraw(Game *sample,const Game *current) {
     // Prioritize requests with the actual traveler's position and heading.
     // The earlier pose belongs only to the camera, models and effects.
     if (available) appleDisplay.paging.source = current;
+    // Use the spare render snapshot only on the stale frame. The
+    // navigation and touch passes see the same filtered action.
+    int offer=dfOfferedSite(current);
+    if (sample->target!=offer) {
+        if (sample!=&picture) picture=*sample;
+        picture.target=offer;
+        sample=&picture;
+    }
     bool ok = frame(sample);
     appleDisplay.paging.source = NULL;
     return ok;

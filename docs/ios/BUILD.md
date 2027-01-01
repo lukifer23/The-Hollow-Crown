@@ -155,6 +155,7 @@ The script uses disposable storage separate from the player and Scout.
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --doors
 tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testRiverChest \
   -only-testing:DuoTouchTests/DuoTouchTests/testSugarDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockExit \
@@ -1043,3 +1044,21 @@ timings, then examines the area around the projected aim. Review
 the film for edge shimmer and trunk visibility. Also run
 `tools/ios/check-motion.sh --patrol` and
 `tools/ios/check-motion.sh --wings` across 30, 60 and 120 Hz.
+
+## The river chest
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene` to have the pilot defeat
+the imp and reload by the mill. Check cancellation, inventory limits
+and the reward. Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --coffer`
+for both gameplay cameras. Keep the even start tick. The first frame of
+the reply must show a closed shutter with the reward already committed,
+then show the edge rotating around the same axle. To compare with
+`e627b9aa`, make the following recording in each checkout.
+
+```sh
+REVIEW_WIDTH=960 REVIEW_HEIGHT=660 REVIEW_WARMUP=30 REVIEW_QUALITY=2 \
+  REVIEW_SIGNAL=play REVIEW_LOSSLESS=1 tools/ios/motion.sh hunt hoard 197 72 60
+```
+
+Only pair frames with identical eyes and pose. Show the new dialogue
+view separately.

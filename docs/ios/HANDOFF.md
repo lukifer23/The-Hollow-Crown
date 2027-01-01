@@ -16,7 +16,10 @@ keeps the full earlier handoff, including installation chronology.
   [visor](VALIDATION.md#the-sun-disk-at-eye-level),
   [flying casters](VALIDATION.md#lantern-flight) and
   [fir](gallery/README.md#a-gap-in-the-fir) with the ordinary controls
-  on screen. Follow the river chest from the approach through collection.
+  on screen. The [river chest](VALIDATION.md#the-river-chest) now stays
+  visible after collection. Recheck the sword over the tray and the
+  boulder nearby. The chest passed the cover simulator. Signed Release
+  `a99081275b2ffd0c` is local only.
 * Index the game tables and link each review to the specific subject,
   scene and dimension it covers. Rank ten weak experiences and replace
   them as improvements earn new evidence. Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)

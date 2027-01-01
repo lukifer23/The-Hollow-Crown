@@ -84,6 +84,7 @@ targets:
       - path: Rendering/DFKite.c
       - path: Rendering/DFLandings.c
       - path: Rendering/DFJoinery.c
+      - path: Rendering/DFCoffer.c
       - path: Rendering/DFRowan.c
       - path: Rendering/DFSeat.c
       - path: Rendering/DFHearth.c

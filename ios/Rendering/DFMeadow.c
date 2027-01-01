@@ -1,5 +1,6 @@
 #include "DFMeadow.h"
 #include "DFJoinery.h"
+#include "standing.h"
 #include "DFTracks.h"
 #include "DFMaterials.h"
 #include "../../src/render/roads.h"
@@ -380,6 +381,13 @@ const DFPlantPatch *dfMeadowPatch(int area, int i, int j) {
     p->area = area+1; p->i = i; p->j = j; p->count = 0;
     Parcel path;
     plantingPaths(&path,area,Side*i,Side*j);
+    // The river coffer is a permanent solid, even after the reward.
+    // Leave enough room for the outer fronds to sway past the lock.
+    DFObjectBounds casework;
+    const float width=Side;
+    bool river=area==FIELD && fabsf(sites[CHEST].x-(i+.5f)*width)<width*.5f+2 &&
+               fabsf(sites[CHEST].z-(j+.5f)*width)<width*.5f+2 &&
+               dfSiteBounds(area,CHEST,&casework,1)==1;
     uint32_t state = 0xd112e76bu ^ (unsigned)i*0xe91ccfd5u ^ (unsigned)j*0xabd61u ^ (unsigned)area*0x630ceb3du;
     for (int k=0; k<Side*Side; ++k) {
         // A millimetre at each edge prevents float rounding into a
@@ -410,6 +418,12 @@ const DFPlantPatch *dfMeadowPatch(int area, int i, int j) {
         paint *= brightness;
         paint.w = form == DFFern ? .38f : .78f;
         if (area==FIELD && dfOnDoorstep(x,z)) continue;
+        // Consume the full seed sequence before omitting a plant.
+        if (river) {
+            float reach=(form==DFFern ? .59f : form==DFDaisy ? .22f : .36f)*scale+.06f;
+            if (fabsf(x-casework.x)<casework.w+reach && fabsf(z-casework.z)<casework.d+reach)
+                continue;
+        }
         float y = countryGround(area,x,z);
         p->form[p->count] = form;
         p->plants[p->count++] = (DFGroundPlant){{x,y,z,height},{scale*cosf(angle),scale*sinf(angle),0,0},paint};

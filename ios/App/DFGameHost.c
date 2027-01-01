@@ -189,7 +189,7 @@ static double paperLeft(void) {
 DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
-    layout.target = g.target >= 0;
+    layout.target = dfOfferedSite(&g) >= 0;
     layout.armed = (g.p.weapon && !g.p.riding) || (g.bout.running && g.bout.rail);
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
@@ -393,7 +393,7 @@ int dfHostHit(double x, double y) {
 DFTapTarget dfHostTapTarget(int hit) {
     if (!ready || paused || hit<=0 || hit>appleDisplay.count) return (DFTapTarget){0};
     const TouchRegion *r=&appleDisplay.regions[hit-1];
-    DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? g.target : -1,
+    DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? dfOfferedSite(&g) : -1,
                         .kind=r->target, .value=r->value, .button=r->button};
     _Static_assert(sizeof target.name==sizeof r->name, "A tap keeps the whole action name");
     memcpy(target.name,r->name,sizeof target.name);
@@ -415,7 +415,7 @@ static const char *sceneName(int subject) {
         return dfCanFocus(&g,foe) && foesNear(&g,SIGHT_FOE)>=2 ? encounters[foe].name : NULL;
     }
     if (dfPedalInReach(&g,subject-1)) return sites[subject-1].name;
-    if (subject>0 && subject==g.target+1)
+    if (subject>0 && subject==dfOfferedSite(&g)+1)
         for (int i=0;i<appleDisplay.count;++i) {
             const TouchRegion *r=appleDisplay.regions+i;
             if (r->target==TOUCH_ACTION && r->button==A && *r->name) return r->name;

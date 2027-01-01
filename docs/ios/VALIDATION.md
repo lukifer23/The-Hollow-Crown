@@ -2694,3 +2694,52 @@ ordinary Release from `e627b9aa` (executable SHA-256 prefix
 matched byte for byte. Neither diagnostic binary measured this ordinary
 build. Its camera changes, queue recovery and actual speaker output
 still need separate phone review.
+
+## The river chest
+
+The field's solid at (−15, 48) survives a successful claim. The old model
+vanished. Returning from the note also left the old action on the first
+play frame. Before correction, the host reported one prompt, hit 13
+(site 12) and accepted the earlier touch. The subsequent simulation
+checks protected the reward. The corrected [presentation](ARCHITECTURE.md#the-river-chest)
+keeps the open case and shows zero prompts for it. The same touch fails
+immediately.
+
+The [direct test](BUILD.md#the-river-chest) saves and reloads the
+`hunt` pilot immediately before claiming the reward, with the imp defeated.
+Seven layouts, both grips and both lenses passed 28 offscreen and canceled
+lifts. Test limits of 98 teas or 9,988 coins independently denied the
+reward. The real inventory then went from two teas, seven coins and 23 XP
+to four, 19 and 33. The note, saved flag and solid remained. Checks cover
+the result, the first tick back, the next and a presentation reset.
+
+Mac [motion runs](gallery/README.md#the-river-chest) at Low and High used both
+gameplay cameras at 30/60/120 Hz. Within each quality, 810 common BGRA frames,
+lid samples and inventory records agreed across 1,890 samples. Only tick 1124 repeated
+the first reply image at 120 Hz. The largest step on the 380 mm radius
+was 110.9, 55.8 and 28.0 mm at the respective rates. An initial recording
+starting at 951 missed both the trigger and return at 30 Hz. The check
+requires both ticks and now starts at 950. Never infer a missed gameplay
+update from sampling only odd ticks.
+
+The dedicated Duo cover simulator at 2034 × 1398 ran Release
+`testRiverChest` and the three existing Brindlewick door tests. The
+chest scene target had a center outside the prompt and both dimensions
+at least 44 pt within rounding. A .57 s hold left it available. Tapping
+that center opened the letter. OK returned to play without either
+activation target. [Review the actual touch layer](gallery/README.md#the-river-chest).
+The simulator used isolated saves and muted output.
+
+All 181 Mac routes passed with the new geometry and touch filtering.
+The strict audit retained 132,969 screens, 130 pages, 1,419,495 strings,
+1,030,786 targets and 427,087 action probes including 8,500 holds. All
+46 timed transitions completed. The 1,511 pilot differences and ten
+reel releases remain explicit. The host suite also passed the 252
+door trips, renderer recovery and 13,776.91 s mixer sweep.
+
+The signed arm64 build first reported four new enum conversions at
+the plant patch edge. A typed width removed all four in the incremental
+rebuild. The first compile also reported 32 shared source warnings.
+Retained ordinary Release `a99081275b2ffd0c` locally. Codesign,
+packaged notices, 33 generated resources, catalog and shaders checked.
+The [installed phone release](#escort-and-interrupted-descent) predates this work.

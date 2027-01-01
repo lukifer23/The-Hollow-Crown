@@ -198,6 +198,18 @@ if [[ ${1:-} == --wings ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --coffer ]]; then
+    for lens in 0 1; do
+        export REVIEW_FIRST_PERSON="$lens" REVIEW_SCENE_ONLY=0 REVIEW_DIR="$suite/visor$lens"
+        for hz in 30 60 120; do
+            # Land on the claim and first frame back even at 30 Hz.
+            ./tools/ios/motion.sh hunt hoard 198 72 "$hz"
+        done
+        d="$REVIEW_DIR/hunt-hoard"
+        python3 ./tools/ios/coffer_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --patrol ]]; then
     export REVIEW_SIGNAL=play REVIEW_SCENE_ONLY=0
     for lens in 0 1; do
@@ -272,7 +284,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

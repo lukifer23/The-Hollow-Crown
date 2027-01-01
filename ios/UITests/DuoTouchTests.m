@@ -23,6 +23,7 @@
                  self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
+                 self.invocation.selector==@selector(testRiverChest) ||
                  self.invocation.selector==@selector(testSugarDoor) ||
                  self.invocation.selector==@selector(testClockDoor) ||
                  self.invocation.selector==@selector(testClockExit) ||
@@ -536,9 +537,9 @@
     [self tap:@"OK"];
     [self button:@"Map"];
 }
-// Reload the opendoors traveler at their last approach. Touch the
-// rendered door at its projected point, away from the action prompt.
-- (void)openDoor:(NSString *)name destination:(NSString *)next picture:(NSString *)picture {
+// Reload the traveler at the recorded approach. Touch the visible object
+// at its projected point, away from the separate action prompt.
+- (void)openSite:(NSString *)name destination:(NSString *)next picture:(NSString *)picture {
     [self tap:@"Continue"];
     XCUIElement *prompt=[self button:name];
     NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",name];
@@ -555,14 +556,22 @@
     XCTAssertFalse(scene.exists || prompt.exists);
     [self capture:[picture stringByAppendingString:@" beyond"]];
 }
+- (void)testRiverChest {
+    [self openSite:@"Open river chest" destination:@"OK" picture:@"River chest"];
+    [self tap:@"OK"];
+    [self button:@"Map"];
+    XCTAssertFalse(self.game.buttons[@"crown.Open river chest"].exists);
+    XCTAssertFalse(self.game.buttons[@"crown.Scene.13"].exists);
+    [self capture:@"After the letter"];
+}
 - (void)testSugarDoor {
-    [self openDoor:@"Into the Sugar Mouse" destination:@"Out to Brindlewick" picture:@"Sugar Mouse"];
+    [self openSite:@"Into the Sugar Mouse" destination:@"Out to Brindlewick" picture:@"Sugar Mouse"];
 }
 - (void)testClockDoor {
-    [self openDoor:@"Into the clock house" destination:@"Out to Brindlewick" picture:@"Clock House"];
+    [self openSite:@"Into the clock house" destination:@"Out to Brindlewick" picture:@"Clock House"];
 }
 - (void)testClockExit {
-    [self openDoor:@"Out to Brindlewick" destination:@"Into the clock house" picture:@"Clock House exit"];
+    [self openSite:@"Out to Brindlewick" destination:@"Into the clock house" picture:@"Clock House exit"];
 }
 - (void)testCradleHall {
     [self tap:@"Continue"];

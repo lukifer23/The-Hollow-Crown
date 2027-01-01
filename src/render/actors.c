@@ -13,6 +13,7 @@ void showScene(const Game *g);
 #include "DFPanels.h"
 #include "DFSight.h"
 #include "DFWorldTap.h"
+#include "DFCoffer.h"
 #include "DFPoseClock.h"
 #include "DFRowan.h"
 #include "DFSeat.h"
@@ -801,6 +802,17 @@ void scene(Game *g) {
         boatCamera(g);
     }
 #if defined(DF_IOS_PORT)
+    if (a==FIELD && g->page==TALK && g->dialog==CHEST) {
+        // Frame the lock and the paper above the reply. Leave the play
+        // camera alone. In steady mode only clear the traveler.
+        const Site *s=sites+CHEST;
+        portrait=true;
+        if (!g->opt.steady) {
+            eye=(V){s->x+1.14f,surface(a,s->x,s->z)+2.26f,s->z-2.59f};
+            yaw=atan2f(s->x-eye.x,s->z-eye.z);
+            pitch=.798f;
+        }
+    }
     if (a==CRYPT && g->page==TALK && g->dialog==CLASP_STAND && (p.crypt & BEAT_UNDERTOW)) {
         // Give the captain the same quiet study on the return visit.
         // The note sits below the coral comb, clear of the traveler's hair.
@@ -1313,13 +1325,16 @@ void scene(Game *g) {
             if (!portrait && showNeedle(g) && goal(g)->site == i)
                 diamond(x, y + 2.4 + .14 * sinf(t * 3), z, 0xffce38);
         } else if (i == CHEST) {
+#if defined(DF_IOS_PORT)
+            dfRiverChest(g,(V){x,y,z});
+            if (!(p.flags & FOUND))
+                dfWorldSite(i,(V){x,y,z},.77f,.68f);
+#else
             if (!(p.flags & FOUND)) {
                 box3(x, y, z, .72, .77, .44, 0x893c20);
                 box3(x, y + .48, z, .76, .15, .48, 0xffba48);
-#if defined(DF_IOS_PORT)
-                dfWorldSite(i,(V){x,y,z},.77f,.68f);
-#endif
             }
+#endif
         } else if (i >= HERB1 && i <= HERB4) {
             if (!(p.picked & (1 << (i - HERB1)))) {
                 taper(x, y, z, .24, 0, .84, 5, 0x20645a);

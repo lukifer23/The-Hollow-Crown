@@ -1755,3 +1755,24 @@ and its fine sprays share the wind, projected opening and screen lattice.
 Use the ordinary spray pipeline unless the close branches need a cut.
 No extra shadow pass, sight texture or depth readback. Rocks, structures
 and interiors stay opaque. The trunk remains solid for movement.
+
+## The river chest
+
+The sun tea, coins, experience and claim flag still come from
+`packFind` and `award`. In `dfMotionStep` the transition of `FOUND`
+into the chest dialogue starts one 32-tick shutter roll. The previous
+and current pages can differ. Interpolate only the lid across that cut.
+A saved traveler with the reward already claimed sees the open chest
+immediately. No timers or new fields enter the save.
+
+`DFCoffer.c` keeps the slats, axle, lining and folded letter inside the
+original walking bounds. Each slat slips down the back, leaving the
+note in the tray. The reply uses the presentation eye. Steady mode
+leaves the world eye alone. The meadow skips plants that would bend
+into the case after consuming their normal placement draws.
+
+The simulation selects a nearby site again on its next play tick.
+`dfOfferedSite` rechecks availability for display, layout, tap identity
+and queued activation, preserving the pinned resident rule in `nearest`.
+An invalid site uses a render copy with no target. Never search for a
+replacement under a waiting finger.

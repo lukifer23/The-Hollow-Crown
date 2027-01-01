@@ -62,8 +62,8 @@ good portrait cannot stand in for every character using it.
 2. Carry [Millstone's steps and block](VALIDATION.md#the-millstone-imp)
    into the next patrol review. Retain [hostile launch checks](VALIDATION.md#behind-the-caster)
    and [flight checks](VALIDATION.md#lantern-flight) for Glasswing and the kites.
-   Check warning contrast on the phone and review the wisps, the bright
-   chest at the bend and the [opening at the fir](VALIDATION.md#a-gap-in-the-fir)
+   Check warning contrast on the phone and review the wisps, the [river chest](VALIDATION.md#the-river-chest)
+   at the bend and the [opening at the fir](VALIDATION.md#a-gap-in-the-fir)
    under the thumb controls. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
    in crowds, beside walls and with normal and mirrored grips.
    Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
