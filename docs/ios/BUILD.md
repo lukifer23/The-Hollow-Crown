@@ -293,6 +293,29 @@ Inspect the actual frames for obstructions. Comparison checks the
 lens, time, preset, light, weather, coat, weapon and actor count.
 Keep stability checks separate from ordinary play timing.
 
+### Back through the shop
+
+Keep the same width, height, diagnostics and sampling options as above,
+then use `--capture opendoors` with
+`REVIEW_MARKS=sugarMouse,tallasKitchen,torsRoom,sleepyPaw,lostProperty,clockHouse`.
+`REVIEW_HOUSES=1` adds the last live pose before each of twelve crossings.
+The run fails if any direction is missing. For a light check use a new
+output directory per preset and leave out the marker list.
+
+```sh
+for q in 0 1 2 3
+do
+  REVIEW_WIDTH=1152 REVIEW_HEIGHT=792 REVIEW_QUALITY=$q \
+    MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 REVIEW_DIR=build/return-$q \
+    REVIEW_HOUSES=1 REVIEW_SUNLIGHT=1 tools/ios/replay.sh --interiors opendoors || break
+done
+```
+
+Inspect the six room entries, six doors from each side and four hours
+per return. The hour changes run on isolated copies. The original journey
+must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
+first-person and third-person views with the equipped Scout.
+
 ## From bell to bridge
 
 `stride` starts with the ordinary wolfpack route through the reload and

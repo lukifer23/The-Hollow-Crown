@@ -2520,6 +2520,12 @@ static bool checkApertures(int area,const DFInterior *h) {
             if (area==PLUMB_CELLAR && h->lamps<20) return false;
             pointed=true;
             break;
+        case SWEET_SHOP: case TALLA_KITCHEN: case TOR_ROOM:
+        case CAT_HOTEL: case LOST_PROPERTY: case CLOCK_ROOM:
+            // A little light through the door must leave the key and the
+            // direct shadow footprint with the larger household window.
+            return h && h->windows==1 && h->lamps>=2 && h->tz<=0 &&
+                   fabsf(h->glass[0].radius-.62f)<.001f && h->glass[0].arch==1;
         case SORTING_ROOM: case AIRING: return h && h->lamps>0;
         case BINDING_ROOM: return h && h->lamps>=2;
         case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
@@ -2544,10 +2550,14 @@ static bool checkApertures(int area,const DFInterior *h) {
     return true;
 }
 
-// Exercise the existing save's day cycle at the exact entry pose. A
+// Exercise the existing save's day cycle at entry or just before leaving. A
 // second room copy keeps the pilot and all of its milestones untouched.
-static bool windowReview(const Game *g) {
+static bool windowReview(const Game *g,bool leaving) {
     switch (g->p.area) {
+        case SWEET_SHOP: case TALLA_KITCHEN: case TOR_ROOM:
+        case CAT_HOTEL: case LOST_PROPERTY: case CLOCK_ROOM:
+            if (!leaving) return true;
+            break;
         case CHOIR: case GALLEY: case REED_LOFT: case NURSERY:
         case WEST_ROOM: case BACK_CUPBOARD: break;
         case GLASS_ABBEY: case CHOIR_LOFT: case SOUNDING_WELL:
@@ -2579,7 +2589,7 @@ static bool windowReview(const Game *g) {
             return false;
         }
         fprintf(report,"DUST\t%d\t%u\n",hours[i],count);
-        snprintf(name,sizeof name,"glass%03d-%02d",room.p.area,hours[i]);
+        snprintf(name,sizeof name,"%s%03d-%02d",leaving ? "door" : "glass",room.p.area,hours[i]);
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
     }
@@ -2850,6 +2860,15 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     return true;
 }
 
+static void houseLens(const Game *g) {
+    Weather sky=weatherAt(&g->p);
+    fprintf(report,"HOUSE\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.6f\t%.6f\t%.6f\t%.6f\t%d"
+                   "\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\n",
+            localMinute(&g->p),appleDisplay.quality,eye.x,eye.y,eye.z,yaw,pitch,
+            lensScale,day,stats.actors,g->p.weapon,g->p.coat,sky.sun,sky.mist,
+            sky.cloud,sky.rain,sky.snow,sky.wind,sky.fog,sky.rumble,sky.lying,sky.bow);
+}
+
 // Path, threshold, roof and evening views of the same traveler and
 // village. These are review cameras on isolated copies, never a way
 // of moving the pilot or writing to its save. The named marker is
@@ -2914,12 +2933,7 @@ static bool reviewHouses(const Game *g, int tick) {
         else snprintf(name,sizeof name,"house-%d-%s",i,poses[j].name);
         ++count;
         if (!show(&photo,tick,name,true)) return false;
-        Weather sky=weatherAt(&photo.p);
-        fprintf(report,"HOUSE\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.6f\t%.6f\t%.6f\t%.6f\t%d"
-                       "\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\n",
-                localMinute(&photo.p),appleDisplay.quality,eye.x,eye.y,eye.z,yaw,pitch,
-                lensScale,day,stats.actors,photo.p.weapon,photo.p.coat,sky.sun,sky.mist,
-                sky.cloud,sky.rain,sky.snow,sky.wind,sky.fog,sky.rumble,sky.lying,sky.bow);
+        houseLens(&photo);
     }
     printf("PASS %d Hearthvale views on review copies at tick %d\n",count,tick);
     return true;
@@ -3518,6 +3532,8 @@ static bool endMotion(void) {
 static int replay(const char *route, FILE *commands, FILE *index) {
     if (!beginMotion(index)) return 2;
     bool pan=!strcmp(route,"panreturn"),supper=false,landed=false;
+    bool thresholds=getenv("REVIEW_HOUSES") && !strcmp(route,"opendoors") && shots;
+    unsigned visits[2]={0};
     dfMotionClearAction();
     dfTracksReset();
     Marker mark;
@@ -3535,6 +3551,25 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         if (!readCommand(commands,&c)) {
             fprintf(stderr,"Invalid command at %d\n",tick);
             return 3;
+        }
+        // The opendoors pilot turns and faces each door. Photograph
+        // the last live frame before activating it from either side.
+        if (thresholds && g->page==PLAY && (c.hit&A) && g->target>=HOUSE_DOOR &&
+            g->target<HOUSE_OUT+HOUSEHOLDS) {
+            int inside=g->target>=HOUSE_OUT;
+            int house=g->target-(inside ? HOUSE_OUT : HOUSE_DOOR);
+            if (!(visits[inside]&(1u<<house))) {
+                char name[48];
+                snprintf(name,sizeof name,"house-%s-%d",inside ? "exit" : "entry",SWEET_SHOP+house);
+                if (g->p.area!=(inside ? SWEET_SHOP+house : FIELD) || !show(g,tick,name,true)) return 3;
+                houseLens(g);
+                if (inside && (!checkApertures(g->p.area,dfInteriorInfo(g->p.area)) ||
+                    (getenv("REVIEW_SUNLIGHT") && !windowReview(g,true)))) {
+                    fprintf(stderr,"House %d failed the return light check\n",g->p.area);
+                    return 3;
+                }
+                visits[inside]|=1u<<house;
+            }
         }
         int previous = dfNavContext(g);
         bool move = c.x || c.z, look = c.turn || c.tilt;
@@ -3575,7 +3610,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                 char id[32];
                 snprintf(id,sizeof id,"room%03d",a);
                 if (!show(g,tick,id,true)) return 3;
-                if (getenv("REVIEW_SUNLIGHT") && !windowReview(g)) {
+                if (getenv("REVIEW_SUNLIGHT") && !windowReview(g,false)) {
                     fprintf(stderr,"Daylight review failed for room %d\n",a);
                     return 3;
                 }
@@ -3608,6 +3643,13 @@ static int replay(const char *route, FILE *commands, FILE *index) {
             if (!show(g,tick,"transition",false)) return 3;
             lastDraw = tick;
         }
+    }
+    if (thresholds) {
+        if (visits[0]!=(1u<<HOUSEHOLDS)-1 || visits[1]!=visits[0]) {
+            fprintf(stderr,"Missing first-morning approaches. Entered %x, left %x\n",visits[0],visits[1]);
+            return 3;
+        }
+        printf("PASS %d first-morning door approaches at the live camera\n",2*HOUSEHOLDS);
     }
     if (!endMotion()) return 4;
     const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" :

@@ -648,6 +648,15 @@ paint and ceiling height. Room builders can supply explicit materials.
 A panelled room gets the home finish even when its game flag says
 underground. Emissive colors remain available for clues and puzzle states.
 
+Six Brindlewick rooms use the same door builder as the street.
+`DFJoinery.c` reverses the hinge and the order of the glass on an
+inward-facing wall. `DFBlownGlass` keeps the ripples and changing sky
+without drawing an extra diagonal lattice over the modeled bars.
+`dfDoorLight` places a single steady light just through the pane.
+It follows daylight and cannot replace the main projecting window.
+The mat and saddle stay in the room mesh. The stairs, hood and lantern
+belong to the street. The cottage and inn have separate shelter glass.
+
 Dungeon floors have bevelled joints. Piers have fluted shafts. The new
 lanterns have individual ribs and brackets. In the Snug, the chair seams,
 pleats and hems are geometry. The stored furnishing choices still select

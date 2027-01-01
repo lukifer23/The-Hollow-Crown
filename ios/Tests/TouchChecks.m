@@ -3745,6 +3745,74 @@ static const int handheldLayouts[][7]={
     {640,480,0,0,0,0,1}
 };
 
+// Compare both faces in world coordinates. Count the light through each
+// half of the glass and locate the brass knob separately from the hinge.
+typedef struct {
+    int knob,panes;
+    unsigned tint[2][3];
+} DoorFace;
+
+static DoorFace readDoor(Wall wall,bool indoors) {
+    DoorFace face={0};
+    for (int j=0;j<nv;j+=3) {
+        Vertex v=verts[j];
+        float x=(v.x+verts[j+1].x+verts[j+2].x)/3-wall.x;
+        float y=v.y-wall.y,z=(v.z-wall.z)*wall.nz;
+        if (v.a==DFMetalwork && y>.85f && y<1.21f && z>.224f && fabsf(x)<.55f) {
+            assert(!face.knob || face.knob*x>0);
+            face.knob=x>0 ? 1 : -1;
+        }
+        if (v.a==(indoors ? DFBlownGlass : 0) && fabsf(x)<.49f) {
+            assert(y>1.44f && y<2.2f && z>.13f && z<.16f);
+            face.panes++;
+            face.tint[x>0][0]+=v.r;
+            face.tint[x>0][1]+=v.g;
+            face.tint[x>0][2]+=v.b;
+        }
+    }
+    assert(face.knob && face.panes && face.tint[0][0] && face.tint[1][0]);
+    return face;
+}
+
+static void checkReturns(void) {
+    for (int i=0;i<HOUSEHOLDS;++i) {
+        Site door=sites[HOUSE_DOOR+i];
+        int style=0;
+        while (style<nhouses && fabsf(houses[style].x-door.x)>.01f) style++;
+        assert(style<nhouses);
+        House h=houses[style];
+        Wall front={h.x,ground(h.x,h.z),h.z-h.d,0,-1,h.w};
+        nv=0;
+        dfVillageDoor(front,style,0,h.roof);
+        DoorFace outsideFace=readDoor(front,false);
+        float depth=places[sites[HOUSE_OUT+i].area].depth;
+        nv=0;
+        dfInsideDoor(i,depth,0xe1af92,0x66343e);
+        assert(nv>0 && nv%3==0);
+        bool mat=false;
+        for (int j=0;j<nv;j+=3) {
+            simd_float3 p[3];
+            for (int k=0;k<3;k++) {
+                Vertex v=verts[j+k];
+                p[k]=(simd_float3){v.x,v.y,v.z};
+                assert(v.a && v.a==verts[j].a && fabsf(v.x)<.96f);
+                bool fitted=v.z>=.01f-depth && v.z<1.54f-depth && v.y>=0 && v.y<2.74f;
+                if (!fitted) fprintf(stderr,"Outside return %d corner %d (%.4f,%.4f,%.4f) material %u\n",
+                                     i,j+k,v.x,v.y,v.z+depth,v.a);
+                assert(fitted);
+                if (v.a==DFRug) mat=true;
+            }
+            assert(simd_length(simd_cross(p[1]-p[0],p[2]-p[0]))>1e-7f);
+        }
+        Wall back={0,0,.118f-depth,0,1,1};
+        DoorFace insideFace=readDoor(back,true);
+        assert(mat && outsideFace.knob==insideFace.knob && outsideFace.panes==insideFace.panes);
+        assert(!memcmp(outsideFace.tint,insideFace.tint,sizeof insideFace.tint));
+    }
+    nv=0;
+    printf("PASS %d returns, matched knobs and colored glass, frame and mat bounds\n",HOUSEHOLDS);
+}
+
 static void checkFronts(void) {
     int largest=0,steps=0;
     for (int i=0;i<nhouses;i++) {
@@ -3826,6 +3894,7 @@ static void doorChecks(void) {
     assert(g->p.area==HOME && g->page==PLAY && g->slot==2);
     assert(g->p.weapon && (g->p.flags&PAID) && nhouses==COUNT(ways));
     checkFronts();
+    checkReturns();
     enter(g,FIELD,10,-17);
     draw();
     int trips=0;
@@ -3855,7 +3924,7 @@ static void doorChecks(void) {
                 draw();
                 assert(g->page==PLAY && g->p.area==sites[out].area);
                 ScenePoint back=doorPoint(out,&plan,w,h);
-                if (!k && !hand && (i==2 || i==5)) {
+                if (!k && !hand && i>=2) {
                     char name[48];
                     snprintf(name,sizeof name,camera ? "exit-hand-%d" : "exit-%d",i);
                     saveFrame(name);

@@ -1483,3 +1483,29 @@ return. The clock room still has a generic exit at this checkpoint.
 
 [Touch checks](../VALIDATION.md#a-keyhole-like-the-bell) and
 [rendering cost](../PERFORMANCE.md#all-nine-entrances).
+
+## The view from inside
+
+The first three pairs use the first morning in `opendoors`. Each picture
+is the actual last pose before going outside. The traveler can hide part
+of the doorway. The fourth pair uses the same staged Scout and Sunsteel
+on both sides. It shows the difference from up close, including the
+angular knuckles that still need work.
+
+| Original | Return through the same door |
+|---|---|
+| ![Candy shop with the shared arch](welcome-house-exit-58-before.jpg) | ![Sugar Mouse red boards and bound mat](welcome-house-exit-58-after.jpg) |
+| ![Tor’s room before](welcome-house-exit-60-before.jpg) | ![Tor’s blue boards and colored glass](welcome-house-exit-60-after.jpg) |
+| ![Lost Property before](welcome-house-exit-62-before.jpg) | ![High striped fanlight and deep green paint](welcome-house-exit-62-after.jpg) |
+| ![Earlier first-person view in Tor’s room](welcome-exit-hand-5-before.jpg) | ![Four colors through the spokes](welcome-exit-hand-5-after.jpg) |
+
+The Clock House pair comes from the same simulator return test on
+two builds. The handle moves to the other side of the picture when
+looking back out at the lane.
+
+| Before | After |
+|---|---|
+| ![Earlier Clock House return](brindle-clock-inside.jpg) | ![Clock face spokes from inside](brindle-clock-return.jpg) |
+
+[The checks](../VALIDATION.md#the-view-from-inside) and
+[Mac measurements](../PERFORMANCE.md#six-household-returns).

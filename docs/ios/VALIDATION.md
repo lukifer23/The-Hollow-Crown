@@ -2212,3 +2212,35 @@ limits](PERFORMANCE.md#all-nine-entrances).
   actions, six existing warnings in `land.c` (three comma, three
   enum and floating-point), none in iOS files. The Duo still has the
   [South Gate release](#south-gate-on-the-duo).
+
+## The view from inside
+
+January 1 UTC. [Repeat the route](BUILD.md#back-through-the-shop).
+All four Mac Metal presets completed 8,166 ticks and 28 markers in
+`opendoors`. Each recorded six room entries, twelve live approaches
+and 24 copies at 09, 12, 16 and 23 hours. All six retained the main
+window and at least two fixtures. High stills before and after used
+matching metadata and 42 stable samples each. See the
+[comparisons](gallery/README.md#the-view-from-inside).
+
+* An early close view showed an extra diagonal grille across Tor’s
+  glass. The new material leaves the bars to the model. A geometry
+  assertion also caught a 1.3 mm dip beneath the Sugar Mouse floor.
+  The cut sill now sits flush. Six pairs matched handle side and
+  colored panes in world coordinates. Mesh checks cover bounds,
+  material consistency, the mat and nonzero face area. Inspected
+  first-person and third-person return views. The hand needs work.
+* The 252 host trips passed with the narrower door bounds in both
+  cameras and grips. Simulator `SugarDoor`, `ClockDoor` and `ClockExit`
+  passed again after the sill fix. Inspected the six screenshots.
+  All three simulator mixer traces passed. No physical or listening
+  result for this build.
+* At Low all six controlled 09 and 23 hour return images matched
+  byte for byte. Balanced through Ultra responded to daylight.
+  Review a cheap Low response without adding a lighting pass.
+* Signed arm64 Release rebuilt 366 files. The warning gate caught two
+  conditional initialization reports in the runner mesh alongside
+  680 shared-source warnings. Started each strip from its explicit
+  outer corners. The one-file rebuild passed the strict iOS gate,
+  signature and resource checks (`f5a6011a19b024c3`). All 18 Mac
+  `opendoors` stills then matched the timed build byte for byte.

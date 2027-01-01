@@ -42,7 +42,7 @@ static void furniture(const Game *g) {
         return;
     }
     if (i>=HOUSE_OUT && i<HOUSE_OUT+HOUSEHOLDS && sites[i].area==a) {
-        object(a,i,(DFObjectBounds){0,.13f-places[a].depth,1.05f,.11f,2.91f},0);
+        object(a,i,(DFObjectBounds){0,.24f-places[a].depth,.883f,.127f,2.61f},0);
         return;
     }
     switch (i) {

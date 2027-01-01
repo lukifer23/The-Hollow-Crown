@@ -1690,3 +1690,25 @@ before the owl arch and fitted stairs, reached 1.744 ms p95 overall.
 An intermediate elevated set reached 1.871 ms p95. The final run
 still had a 2.486 ms maximum. Recheck during motion and compare the
 physical route from [South Gate](#bell-to-bridge-on-the-cover).
+
+## Six household returns
+
+January 1 UTC. Mac Metal at High, 1152 × 792. Same settings as
+[the street](#all-nine-entrances), with the camera from the last
+frame before the pilot entered or left each room. Pooled 42 warm
+samples for each of six views per direction (252 per row). The
+reference uses `bf8dcb98` rendering with the new review cameras.
+HUD omitted on both sides.
+
+| View | Original → new median triangles | CPU median, ms | GPU median, ms | GPU p95, ms |
+|---|---:|---:|---:|---:|
+| Before entering | 62,796 → 62,796 | .832 → .822 | .591 → .603 | 1.177 → 1.188 |
+| Before leaving | 23,508 → 24,044 | .165 → .162 | .694 → .733 | .800 → .821 |
+
+All six outdoor PNGs matched byte for byte. The first lighting trial
+gave the small panes the same reach as a window (at least 5.5 m).
+It cost .818 ms median and .904 ms p95 coming out. The new pool
+falls to zero at 2.91 m and leaves more shade in the room.
+Peak reported Metal allocations in the entire run rose from
+113.20 to 113.25 MiB. The worst return had 39,647 triangles.
+These are offscreen measurements. Device cost is outstanding.

@@ -69,10 +69,12 @@ all 181 Metal replays and the strict touch audit. Keep the [village
 cameras](BUILD.md#nine-front-doors) for eave and roof work.
 The [Brindlewick entrances](gallery/README.md#a-keyhole-like-the-bell)
 passed [252 host round trips and three simulator taps](VALIDATION.md#a-keyhole-like-the-bell).
-Signed `1d50d0aad21bf7fc` passed local checks only. Next match the
-inside of each door, inspect both grips and check [buffer space](PERFORMANCE.md#all-nine-entrances)
-before changing roofs. Revisit the angular fingers in the first-person
-weapon view.
+The [six household returns](gallery/README.md#the-view-from-inside)
+now match their doors. [All presets](VALIDATION.md#the-view-from-inside)
+and the simulator taps ran again. Signed `f5a6011a19b024c3` passed local
+checks only. Review Low daylight, the plants by the door and the angular
+fingers in the first-person weapon view. Keep [buffer space](PERFORMANCE.md#all-nine-entrances)
+in mind before changing roofs.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows

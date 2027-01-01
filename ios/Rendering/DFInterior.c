@@ -142,6 +142,13 @@ void dfInteriorBegin(int a) {
 
 static void fixture(float x,float y,float z,float range,unsigned color,float power,float halo,bool window);
 
+// A little pane in a south door lights the latch, the bevel and the
+// hand reaching for them. Its spill ends at the mat and never takes a
+// projected shadow from the main windows.
+void dfDoorLight(float y,float z,unsigned color) {
+    fixture(0,y,z+.22f,2.91f,color,.56f,0,true);
+}
+
 void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color) {
     if (!work || y<.3f || x*nx+z*nz>=-.5f || height<=0) return;
     fixture(x+nx*.22f,y+.49f*height,z+nz*.22f,clamp(4.2f+height,5.5f,8.f),color,.87f,0,true);
@@ -329,7 +336,7 @@ void dfInteriorLamps(const DFInterior *p,float seconds,float sky) {
     for (int i=0;i<p->lamps;++i) {
         const Lamp *s=halls[p->area].lights+i;
         float glow=s->energy*(s->window ? .16f+.84f*sky : 1.f);
-        if ((s->halo>0 || s->radius<4.5f) && (s->color>>16)>(s->color&255)+50)
+        if (!s->window && (s->halo>0 || s->radius<4.5f) && (s->color>>16)>(s->color&255)+50)
             glow*=1.f+.046f*sinf(7.49f*seconds+s->x)+.027f*sinf(12.16f*seconds-s->z);
         dfFXLight(s->x,s->y,s->z,s->radius,s->color,glow);
         if (s->halo>0) dfFXFlare(s->x,s->y,s->z,s->halo,s->color,.29f*glow);

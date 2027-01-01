@@ -105,7 +105,7 @@ static inline float3 dfSettled(float4 color, constant U &u) {
 // the drawing with them as they move. Keep the distant painted silhouette.
 static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
     int tag = int(a*255.0+.5);
-    if (tag == DFStainedGlass && u.mode.w>0)
+    if ((tag == DFStainedGlass || tag == DFBlownGlass) && u.mode.w>0)
         return float4((p.x+p.z)*1.53,p.y*1.14,0,1.-smoothstep(13.,40.,depth));
     if (tag == DFTapestry && u.mode.w > 0) return float4(p.x+p.z,-p.y,0,1);
     if (tag >= DFParquet && tag <= DFCarving && u.mode.w>0) {
@@ -174,6 +174,9 @@ static inline float4 craftColor(float4 tint, Pattern pattern, texture2d<half> cr
             float2 sheen=1.-smoothstep(.022+fw,.061+fw,gap);
             ink=half3(1.28h*value.g+value.r*.38h)+half(tone)*half3(.15h,.05h,-.08h);
             ink+=half(.126*max(sheen.x,sheen.y)-.76*seam);
+        } else if (tag==DFBlownGlass) {
+            // Ripple the tint only. The joiner supplies the actual spokes.
+            ink=half3(value.g*1.16h+value.r*.32h);
         } else if (tag == DFRug || tag==DFTapestry) {
             float2 threads = coord.xy*float2(29,36);
             float2 pitch = (abs(dx.xy)+abs(dy.xy))*float2(29,36);
@@ -2102,7 +2105,8 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         float3 p = view + s.eye.xyz;
         // A filtered material ID could turn a silhouette into a different surface.
         float material = scene.sample(depthPoint,pixelCenter,level(0)).a * 255.0;
-        if (abs(material-float(DFStainedGlass))<.45 && s.chamber.y>0.) {
+        if (s.chamber.y>0. && (abs(material-float(DFStainedGlass))<.45 ||
+                              abs(material-float(DFBlownGlass))<.45)) {
             // The sky through the glass follows the room clock. The
             // leaded edges stay attached to the window as the eye moves.
             float rim=1.-abs(dot(n,normalize(view)));

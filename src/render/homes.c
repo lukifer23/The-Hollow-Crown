@@ -6,6 +6,9 @@
 #if defined(__APPLE__)
 #include "DFHearth.h"
 #endif
+#if defined(DF_IOS_PORT)
+#include "DFJoinery.h"
+#endif
 #include <stdio.h>
 
 // The insides of six houses in Brindlewick. One set of joinery, and then
@@ -753,7 +756,12 @@ static void clockScene(const Game *g, float t) {
 void homeRoom(int area) {
     static void (*const furnish[HOUSEHOLDS])(void) = {sweetRoom, kitchenRoom, torRoom, catRoom, lostRoom, clockRoom};
     int house = houseOf(area);
+#if defined(DF_IOS_PORT)
+    paneledWalls(decor6 + house, places[area].width, places[area].depth);
+    dfInsideDoor(house, places[area].depth, decor6[house].trim, decor6[house].panel);
+#else
     roomShell(decor6 + house, places[area].width, places[area].depth);
+#endif
     furnish[house]();
     furnishRoom(house);
 }

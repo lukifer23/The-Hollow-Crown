@@ -48,6 +48,7 @@ void dfWinterWall(int area,float x,float z,int nx,int nz,float span,float top,in
 void dfCasement(int area,float x,float y,float z,int nx,int nz,float radius,float height,unsigned color);
 void dfInteriorBegin(int area);
 void dfInteriorFixture(float x,float y,float z,float range,unsigned color,float power,float halo);
+void dfDoorLight(float y,float z,unsigned color);
 void dfInteriorWindow(float x,float y,float z,float nx,float nz,float radius,float height,int arch,unsigned color);
 void dfChoirGlass(float x,float y,float z,float nx,float radius,float height,const unsigned colors[3]);
 void dfInteriorEnd(void);

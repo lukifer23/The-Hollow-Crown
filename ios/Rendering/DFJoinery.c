@@ -2,6 +2,7 @@
 // The inside edge of the jamb follows the doorhead all the way down to
 // the step. The wood, setting bed and hardware each have their own depth.
 #include "DFJoinery.h"
+#include "DFInterior.h"
 #include <assert.h>
 
 // Indices in the village house table, distinct from the six interiors.
@@ -161,19 +162,21 @@ static V panePoint(Wall w,float y,float along,float across,float angle,float rad
     return pt(w,along*radius*sinf(angle),y+across*radius*cosf(angle),d);
 }
 
-static void rose(Wall w,int style,int spokes) {
+static void rose(Wall w,int style,int spokes,bool indoors) {
     bool painted=style==TorDoor;
     float y=1.801f, rx=style==WatchDoor ? .257f : .347f, ry=style==WatchDoor ? .437f : .341f;
     int n=style==WatchDoor ? 4 : 16;
     static const Color palette[]={0x67cae8,0xffb054,0xe57370,0xbcdc83};
+    if (indoors) dfDoorLight(y,w.z+.145f,painted ? 0xc6dcdb : 0xffdc89);
     for (int i=0;i<n;++i) {
         float a=2*PI*i/n,b=2*PI*(i+1)/n;
         V inner=panePoint(w,y,rx,ry,a,.79f,.145f);
         V next=panePoint(w,y,rx,ry,b,.79f,.145f);
         int pane=nv;
-        Color dye=painted ? palette[i/4] : i%4<2 ? Amber : 0xffe4a4;
+        int wedge=indoors ? n-1-i : i;
+        Color dye=painted ? palette[wedge/4] : wedge%4<2 ? Amber : 0xffe4a4;
         tri(pt(w,0,y,.134f),inner,next,dye);
-        appleMaterial(pane,0);
+        appleMaterial(pane,indoors ? DFBlownGlass : 0);
         float k=.934f+.163f*cosf(a);
         V e=panePoint(w,y,rx,ry,a,1,.194f), f=panePoint(w,y,rx,ry,b,1,.194f);
         quad(inner,e,f,next,shade(Oak,k));
@@ -190,19 +193,22 @@ static void rose(Wall w,int style,int spokes) {
     } else disc(w,0,y,.058f,.177f,Honey);
 }
 
-static void fanlight(Wall w,int style,int panes) {
+static void fanlight(Wall w,int style,int panes,bool indoors) {
     float y=1.496f, half=style==KettleDoor ? .467f : .37f;
     float rise=style==TallaDoor ? .03f : style==LostDoor ? .447f : .312f;
     float high=style==TallaDoor ? .298f : style==LostDoor ? .163f : .421f;
+    if (indoors)
+        dfDoorLight(y+.5f*high+.333f*rise,w.z+.149f,style==LostDoor ? 0xc1e6ce : 0xffcf84);
     plank(w,0,y-.064f,half+.065f,high+.105f,.131f,EndGrain,DFBeam);
     for (int j=0;j<panes;++j) {
         float u=2.f*j/panes-1,v=2.f*(j+1)/panes-1;
         float x=u*half,z=v*half;
         float a=y+high+rise*(1-u*u),b=y+high+rise*(1-v*v);
         int first=nv;
-        Color dye=style==LostDoor && j%2 ? 0x8ee4ce : j%2 ? 0xffbc66 : 0xffde91;
+        int stripe=indoors ? panes-1-j : j;
+        Color dye=stripe%2 ? (style==LostDoor ? 0x8ee4ce : 0xffbc66) : 0xffde91;
         quad(pt(w,x,y,.149f),pt(w,z,y,.149f),pt(w,z,b,.149f),pt(w,x,a,.149f),dye);
-        appleMaterial(first,0);
+        appleMaterial(first,indoors ? DFBlownGlass : 0);
         quad(pt(w,x,a-.016f,.173f),pt(w,z,b-.016f,.173f),
              pt(w,z,b+.058f,.173f),pt(w,x,a+.058f,.173f),shade(Oak,1.17f+.18f*v));
         plank(w,x,y-.027f,j ? .017f : .038f,a-y+.046f,.181f,Wrought,DFPost);
@@ -363,7 +369,7 @@ bool dfOnDoorstep(float x,float z) {
     return false;
 }
 
-void dfVillageDoor(Wall w,int style,Color cottage,Color roof) {
+static void fittedDoor(Wall w,int style,Color cottage,Color roof,bool indoors) {
     // Hillside and the Copper Kettle have a brass reveal and a loose
     // ring pull. The remaining trades borrow colors from their signs.
     static const Joinery fronts[]={
@@ -380,17 +386,82 @@ void dfVillageDoor(Wall w,int style,Color cottage,Color roof) {
     assert(COUNT(fronts)==Fronts && style>=0 && style<Fronts);
     Joinery s=fronts[style];
     if (style==COTTAGE_HOUSE) { s.paint=cottage; s.hood=roof; }
-    float sill=doorstep(w);
+    float sill=indoors ? .098f : doorstep(w);
     doorLeaf(w,s);
     doorFrame(w,s,style==COTTAGE_HOUSE || style==KettleDoor);
-    if (style==KettleDoor || style==TallaDoor || style==LostDoor) fanlight(w,style,s.panes);
-    else rose(w,style,s.panes);
+    if (style==KettleDoor || style==TallaDoor || style==LostDoor) fanlight(w,style,s.panes,indoors);
+    else rose(w,style,s.panes,indoors);
     int hinge=style==SugarDoor || style==TorDoor || style==LostDoor ? 1 : -1;
+    // The depth axis flips on the way back. Follow the actual hinge and
+    // handle through the wood, and read the painted glass in reverse.
+    if (indoors) hinge=-hinge;
     strap(w,hinge,.359f+.54f*sill,style==TallaDoor ? .994f : .566f,Wrought);
     strap(w,hinge,style==KettleDoor ? 1.256f : 1.909f,style==KettleDoor ? .477f : .205f,Wrought);
     if (style==TallaDoor) strap(w,hinge,1.255f,.647f,Wrought);
     pull(w,-hinge,style);
+    if (indoors) return;
     if (style==WatchDoor) owlArch(w,s);
     else hood(w,style,s.hood);
     lantern(w,style==TallaDoor || style==WatchDoor ? 4 : 6);
+}
+
+void dfVillageDoor(Wall w,int style,Color cottage,Color roof) {
+    fittedDoor(w,style,cottage,roof,false);
+}
+
+static V runnerPoint(Wall w,const float corner[2],float scale) {
+    return pt(w,scale*corner[0],.019f-.014f*scale,.927f+scale*corner[1]);
+}
+
+// The walking surface stays at floor height. The raised saddle and
+// bevel sit against the wall, under the jambs and behind the mat.
+static void saddle(Wall w,Color trim,Color panel) {
+    int first=nv;
+    // The threshold follows the unperturbed floor exactly. Close the
+    // bevel at both ends so the lip has thickness seen along the wall.
+    V left=pt(w,-.951f,.098f,.278f),right=pt(w,.951f,.098f,.278f);
+    V a=pt(w,-.951f,0,.414f),b=pt(w,.951f,0,.414f);
+    quad(pt(w,-.951f,.098f,-.093f),pt(w,.951f,.098f,-.093f),right,left,Oak);
+    quad(left,right,b,a,0xb9723b);
+    for (int side=-1;side<=1;side+=2) {
+        float edge=.951f*side;
+        V top=pt(w,edge,.098f,.278f),base=pt(w,edge,0,.278f);
+        quad(base,top,pt(w,edge,.098f,-.093f),pt(w,edge,0,-.093f),EndGrain);
+        tri(base,top,pt(w,edge,0,.414f),Oak);
+        float x=.796f*side;
+        box3(x,.091f,w.z+.097f,.123f,.162f,.134f,EndGrain);
+        box3(x,.241f,w.z+.092f,.129f,.049f,.15f,trim);
+    }
+    appleMaterial(first,DFBeam);
+    // A hand-bound runner with clipped corners and two pinstripes.
+    static const float border[][2]={
+        {-.8f,-.485f},{-.924f,-.384f},{-.924f,.384f},{-.8f,.485f},
+        {.8f,.485f},{.924f,.384f},{.924f,-.384f},{.8f,-.485f}
+    };
+    const float scale[]={1,.933f,.901f,.784f,.761f};
+    Color dyes[]={shade(panel,.54f),trim,shade(panel,.787f),trim,shade(panel,.92f)};
+    first=nv;
+    for (int i=0;i<COUNT(border);++i) {
+        int j=(i+1)%COUNT(border);
+        V l=runnerPoint(w,border[i],scale[0]),r=runnerPoint(w,border[j],scale[0]);
+        for (int k=1;k<COUNT(scale);++k) {
+            V p=runnerPoint(w,border[i],scale[k]),q=runnerPoint(w,border[j],scale[k]);
+            quad(l,r,q,p,dyes[k-1]);
+            l=p;
+            r=q;
+        }
+        tri(l,r,runnerPoint(w,border[i],0),dyes[COUNT(dyes)-1]);
+    }
+    appleMaterial(first,DFRug);
+}
+
+void dfInsideDoor(int house,float depth,Color trim,Color panel) {
+    static const int fronts[]={
+        [SWEET_HOUSE]=SugarDoor,[TALLA_HOUSE]=TallaDoor,[TOR_HOUSE]=TorDoor,
+        [CAT_HOUSE]=PawDoor,[LOST_HOUSE]=LostDoor,[CLOCK_HOUSE]=ClockDoor
+    };
+    assert(COUNT(fronts)==HOUSEHOLDS && house>=0 && house<HOUSEHOLDS);
+    Wall w={0,0,.118f-depth,0,1,1};
+    fittedDoor(w,fronts[house],0,0,true);
+    saddle(w,trim,panel);
 }
