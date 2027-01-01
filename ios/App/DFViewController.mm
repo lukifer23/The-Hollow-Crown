@@ -23,11 +23,11 @@
     BOOL _started, _interrupted, _fast, _audioWanted, _requestedIO;
     dispatch_queue_t _audioSessionQueue;
     NSUInteger _audioGeneration;
-    CFTimeInterval _nextAudioCheck, _restoreGraphicsAt, _retryGraphicsAt;
+    CFTimeInterval _retryAudioAt, _restoreGraphicsAt, _retryGraphicsAt;
     int _graphicsRetries;
     CFTimeInterval _lastGraphicsFailure;
     int _memoryLimit;
-    uint64_t _lastQueuedAudio;
+    DFAudioWatch _audioWatch;
     int _targetHz;
 #ifdef DF_MEASURE_JOURNEY
     NSString *_journey;
@@ -390,7 +390,7 @@
             if (!view || generation != view->_audioGeneration || !view->_started) return;
             dfAudioNote(ready ? DFSessionReady : DFSessionDenied);
             dfAudioDeviceIO(duration);
-            view->_lastQueuedAudio = UINT64_MAX;
+            view->_audioWatch = {};
             if (!ready) {
                 view->_audioWanted = NO;
                 NSLog(@"Audio session unavailable %@",error.localizedDescription);
@@ -408,26 +408,28 @@
 }
 // A route can disappear after session activation succeeds. Some drivers
 // stop returning buffers without sending another route notification.
-// Recreate the queue on failure or a full second without a new packet.
+// Watch only a running queue. Leave activation retries at one per second.
 // A muted output is healthy whenever its packet count still advances.
 - (void)checkAudio:(CFTimeInterval)now {
-    if (now<_nextAudioCheck || _interrupted || !_started) return;
-    _nextAudioCheck = now+1;
+    if (_interrupted || !_started) return;
     if (!_audioWanted) {
+        if (now<_retryAudioAt) return;
+        _retryAudioAt = now+1;
         [self activateAudio];
         return;
     }
     if (!dfAudioIsRunning()) return;
-    uint64_t queued = dfAudioSamples();
     BOOL error = dfAudioHasFailed();
-    if (error || _lastQueuedAudio==queued) {
+    if (error || dfAudioStalled(&_audioWatch,now,dfAudioSamples())) {
+        // A failing route can also reject a freshly reopened queue.
+        if (now<_retryAudioAt) return;
+        _retryAudioAt=now+1;
         dfAudioNote(error ? DFQueueError : DFQueueStalled);
         ++_audioGeneration;
         _audioWanted = NO;
         dfAudioClose();
         [self activateAudio];
     }
-    _lastQueuedAudio = queued;
 }
 - (void)deactivateAudio {
     if (!_audioWanted) return;

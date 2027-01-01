@@ -125,6 +125,20 @@ resumption check. It needs a resign, activation and a running queue.
 The labels group events between recorded frames. The ordering of
 labels on one line has no timing significance.
 
+After the queue test, use the same decision code on previous recordings.
+An expected count is optional. The command below checks a known clean
+file. A UI trace must have its complete header. A partial final row on
+exit can be ignored.
+
+```sh
+python3 tools/ios/queue_timing.py --expect 0 "$CAPTURE/frames.csv"
+```
+
+The [watchdog replay](VALIDATION.md#detecting-a-stalled-queue)
+reports where it would request a restart. Earlier files lack the
+running flag, so it assumes each start remained active. These results
+do not predict output during an actual phone call or route change.
+
 ### Three swords and a cold launch
 
 `tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testAllWeapons`

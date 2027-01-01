@@ -2450,3 +2450,39 @@ with `--min-resumes 6 --no-gaps`. The active refill maximum was
 21.60 ms and 600,480 of 600,832 queued frames carried nonzero PCM
 before test gain. Four late returns during pause were retained. A
 repaired restart does not establish why the Duo previously stalled.
+
+## Detecting a stalled queue
+
+January 1 UTC. A single long display callback can hide audio progress.
+Two older simulator UI traces recorded one unchanged count over a
+1,021 or 1,026 ms interval. Both advanced on the next frame. Use
+several checks of a running queue before attempting a restart.
+
+The [host replay](BUILD.md#output-queue-checks) fed the actual
+watchdog 1,018,407 recorded frames in 393 UI and 15 timed simulator
+captures. It requested no restarts, including in those two cases.
+The continuous audio check still flags an observed freeze over a
+second. The watchdog additionally requires repeated observations.
+
+Three physical cover traces supplied 176,485 frames. The second
+crypt descent and interrupted wardens visit produced no alarm. On
+the [weapon lesson](PERFORMANCE.md#a-pause-in-the-queue) the detector
+would have acted at frame 8,853, 650.052 ms from the last observed
+change. This is conditional. The older profile lacks a running flag
+and did not record interruption events. A system pause should stay
+paused. Measure on-device with current markers before judging actual
+recovery time.
+
+A fresh simulator `testAudioTransitions` run with the detector enabled
+passed all six switches and the strict active refill check. Across
+1,635 frames the highest game-thread audio update cost was 0.099 ms.
+The seven starts produced 604,672 queued frames, 604,363 nonzero
+before test gain, with a maximum active refill interval of 21.58 ms.
+Four pause returns exceeded the budget. The watchdog requested zero
+restarts. The Mac queue tests also passed with the detector linked.
+
+Signed arm64 Release `5845bef5f12282b2` (executable SHA-256 prefix)
+passed signature and package checks. All 33 generated blobs,
+notices, asset catalog and shaders were present. The incremental
+build had 695 warnings in shared sources and passed the iOS warning
+check. This build was retained locally.

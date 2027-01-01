@@ -20,7 +20,8 @@ offline, without accounts, ads, payments or tracking.
    faulted encoders separately on every failure. Repeat [the flight entries](VALIDATION.md#which-shadow-runs-first)
    with the submission diagnostics and inspect each recovered image.
    Repeat [audio recovery](PERFORMANCE.md#a-pause-in-the-queue)
-   with [session markers](VALIDATION.md#following-the-queue-through-a-restart)
+   with [stall detection](VALIDATION.md#detecting-a-stalled-queue),
+   [session markers](VALIDATION.md#following-the-queue-through-a-restart)
    and check [score continuity](VALIDATION.md#keeping-the-bar-through-a-rebuild)
    and speaker output across actual route changes.
    Repeat the [return to the Choir](PERFORMANCE.md#the-return-to-the-choir)

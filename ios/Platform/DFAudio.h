@@ -29,6 +29,14 @@ enum DFAudioEvent {
     DFMediaReset = 1u << 11, DFQueueStalled = 1u << 12, DFQueueError = 1u << 13,
     DFSessionResign = 1u << 14, DFSessionActive = 1u << 15
 };
+// Main thread only. Clear on each new activation. Monotonic seconds.
+typedef struct {
+    uint64_t queued;
+    double changed, next;
+    unsigned readings;
+    int advanced;
+} DFAudioWatch;
+int dfAudioStalled(DFAudioWatch *watch, double now, uint64_t queued);
 void dfAudioNote(enum DFAudioEvent event);
 unsigned dfAudioTakeEvents(void);
 int dfAudioHasFailed(void);

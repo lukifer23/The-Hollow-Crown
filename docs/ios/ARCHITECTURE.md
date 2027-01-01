@@ -44,13 +44,21 @@ iOS build. Native campaign tests retain the console preference rules.
    original 22,050 Hz. Three 256-frame buffers hold up to 34.83 ms of
    source audio. The callback and game audio updates share a serial queue.
    Interruptions, background transitions and media service resets have
-   separate recovery paths. An active app also checks once a second for a
-   failed queue or stopped callbacks, then reopens the output if needed.
+   separate recovery paths. While the queue is running the main
+   thread checks for progress at intervals of at least 125 ms. It
+   requires four observations of the same count over at least 500 ms.
+   Before the first observed advance it waits at least 1.25 s to allow
+   for startup. A pause or reactivation starts a new observation
+   period. Automatic retries after errors are limited to one per
+   second. A muted stream remains healthy while its count advances.
    A profile records successful enqueues across starts. Main-thread
    events in `DFAudioEvent` accumulate until the next recorded frame.
    They distinguish a route change, interruption, reset, application
    switch and watchdog restart without recording device names. The
-   callback never writes the CSV.
+   callback never writes the CSV. `audio_update_us` measures the
+   time the game thread spends on mixer updates that frame, including
+   waiting for the serial queue. It excludes the driver's session
+   activation and the time to open or dispose of a queue.
 
    The mixer lives from host startup to host shutdown. During a
    queue rebuild, finish any active fill, ignore buffers returned by

@@ -61,7 +61,7 @@ int dfHostProfile(const char *path) {
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
           ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
           ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
-          ",audio_events,audio_running"
+          ",audio_events,audio_running,audio_update_us"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
@@ -943,6 +943,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
 #endif
     unsigned flightHeld=0, previousCourse=0, nextCourse=0;
     double touchToStep = -1;
+    uint64_t audioTime = 0;
     if (n && touchReceived) {
         touchToStep = nowMs() - touchReceived;
         touchReceived = 0;
@@ -1013,7 +1014,11 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             appleDisplay.mirror.key = 0;
         } else if (g.spin!=spin || g.closeUp!=close) previewFrames = 24;
         else if (previewFrames>0) --previewFrames;
-        if (!j || g.sound) dfAudioSync(&g, updateAudio);
+        if (!j || g.sound) {
+            uint64_t begin = profile ? dfMonotonicTicks() : 0;
+            dfAudioSync(&g, updateAudio);
+            if (profile) audioTime += dfMonotonicTicks() - begin;
+        }
         if (g.save) finishSave(&g);
         if (g.page == TITLE && !g.shelf.mode && g.row > TRAVELERS)
             g.row = (c.hit & UP) ? TRAVELERS : 0;
@@ -1132,7 +1137,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         else fputs(",0,0,0,0,0,0,0,0,0,0,0,0,0",profile);
         fprintf(profile,",%u,%u,%u,%d",previousCourse,nextCourse,
                 (unsigned)(g.p.winds&EVERY_LABEL)/LABEL_GOT,flight==DFRoundWings ? w->hold : 0);
-        fprintf(profile,",%u,%d",dfAudioTakeEvents(),dfAudioIsRunning());
+        fprintf(profile,",%u,%d,%llu",dfAudioTakeEvents(),dfAudioIsRunning(),
+                (unsigned long long)(audioTime/1000));
 #ifndef DF_MEASURE_JOURNEY
         fputc('\n',profile);
 #else

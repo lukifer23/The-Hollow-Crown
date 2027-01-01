@@ -42,6 +42,10 @@ def queue_progress(frames):
                 longest, peak, latest = interval, first, index
         else:
             first, interval = index, 0.
+    if "audio_update_us" in frames[0]:
+        peak_update = max(frames, key=lambda row: float(row["audio_update_us"]))
+        print(f"  Peak game-thread audio update {float(peak_update['audio_update_us'])/1000:.3f} ms "
+              f"at frame {int(peak_update['frame'])}, including serial wait.")
     if event_frames > 24:
         print(f"  Another {event_frames-24} frames with audio events in the recording.")
     if peak is not None:
@@ -77,3 +81,59 @@ def foreground_starts(frames):
             restored.add(int(frame["audio_starts"]))
             suspended = active = False
     return restored
+
+
+def observations(path):
+    """Project a saved capture onto the watcher's inputs, without scene or player data."""
+    import csv
+    with path.open(newline="") as stream:
+        reader = csv.reader(stream)
+        header = next(reader)
+        frame, dt, starts, samples = map(header.index, ("frame", "dt_ms", "audio_starts", "audio_samples"))
+        running = header.index("audio_running") if "audio_running" in header else None
+        for row in reader:
+            if len(row) != len(header) or "" in row:
+                # A UI recording can end with one unfinished line on process exit.
+                if next(reader, None) is None:
+                    return
+                raise ValueError(f"incomplete row at line {reader.line_num-1}")
+            active = running is None or int(row[running])
+            yield int(row[frame]), float(row[dt]), int(row[starts]) if active else 0, int(row[samples])
+
+
+def replay(paths):
+    """Observe only. The old traces cannot tell how a different queue would have recovered."""
+    import subprocess
+    import tempfile
+    total = 0
+    with tempfile.TemporaryFile(mode="w+") as report:
+        with subprocess.Popen(["build/ios-host/queue", "--observe"], text=True,
+                              stdin=subprocess.PIPE, stdout=report) as process:
+            with process.stdin as output:
+                for number, path in enumerate(paths, 1):
+                    before = total
+                    for frame, dt, start, samples in observations(path):
+                        print(number, frame, dt, start, samples, file=output)
+                        total += 1
+                    if total == before:
+                        raise ValueError(f"empty capture {number}")
+        if process.returncode:
+            raise RuntimeError(f"watchdog returned {process.returncode}")
+        report.seek(0)
+        alarms = report.readlines()
+        print("".join(alarms), end="")
+        print(f"Observed {len(paths)} recordings, {total} frames, {len(alarms)} possible restarts.")
+        return len(alarms)
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description="Replay audio counts through the host watchdog.")
+    parser.add_argument("recording", type=Path, nargs="+")
+    parser.add_argument("--expect", type=int, help="require this many restart candidates")
+    args = parser.parse_args()
+    count = replay(args.recording)
+    if args.expect is not None and count != args.expect:
+        parser.error(f"expected {args.expect} candidates, observed {count}")

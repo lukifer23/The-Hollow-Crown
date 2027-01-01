@@ -4,6 +4,7 @@
 #include "mixer.h"
 #include <stdlib.h>
 #include <time.h>
+#include <string.h>
 
 static Game traveler;
 static Mixer mixer;
@@ -35,7 +36,41 @@ static bool play(bool measuring) {
     return ok && !dfAudioHasFailed() && !dfAudioMetrics().failures && !dfAudioIsRunning();
 }
 
+// Replay recorded foreground observations from tools/ios/queue_timing.py
+// through the production watchdog. Zero denotes an inactive queue.
+static int observe(void) {
+    DFAudioWatch w={0};
+    unsigned file,frame,run,recording=0,current=0,anchor=0;
+    unsigned long long samples,previous=0;
+    double dt,now=0,changed=0;
+    bool reported=false;
+    int got;
+    while ((got=scanf("%u %u %lf %u %llu",&file,&frame,&dt,&run,&samples))==5) {
+        if (file!=recording || run!=current) {
+            w=(DFAudioWatch){0};
+            now=0;
+            recording=file;
+            current=run;
+        }
+        now+=dt*.001;
+        if (!run) continue;
+        if (!w.readings || samples!=previous) {
+            previous=samples;
+            changed=now;
+            anchor=frame;
+            reported=false;
+        }
+        if (!reported && dfAudioStalled(&w,now,samples)) {
+            printf("Trace %u, start %u, alarm at frame %u, %.3f ms since frame %u.\n",
+                   file,run,frame,(now-changed)*1000,anchor);
+            reported=true;
+        }
+    }
+    return got==EOF && recording ? 0 : 2;
+}
+
 int main(int argc,char **argv) {
+    if (argc==2 && !strcmp(argv[1],"--observe")) return observe();
     if (argc!=2 || !getenv("DF_AUDIO_SILENT") || !storage(argv[1])) return 2;
     world();
     init(&traveler);

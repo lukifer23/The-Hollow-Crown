@@ -24,6 +24,25 @@ static _Atomic bool failed, profiling;
 static bool playing;
 static unsigned events;
 
+// Give a new route extra time to start. After the first real progress,
+// respond in about half a second. A single slow display callback cannot
+// prove that the independent audio thread has stopped.
+int dfAudioStalled(DFAudioWatch *w, double now, uint64_t queued) {
+    if (!w->readings || now<w->changed || queued<w->queued) {
+        *w=(DFAudioWatch){.queued=queued,.changed=now,.next=now+.125,.readings=1};
+        return 0;
+    }
+    if (now<w->next) return 0;
+    w->next=now+.125;
+    if (queued!=w->queued) {
+        w->advanced=1;
+        w->queued=queued;
+        w->changed=now;
+        w->readings=1;
+    } else if (w->readings<4) ++w->readings;
+    return w->readings>=4 && now-w->changed>=(w->advanced ? .5 : 1.25);
+}
+
 void dfAudioNote(enum DFAudioEvent event) {
     if (profiling) events |= event;
 }

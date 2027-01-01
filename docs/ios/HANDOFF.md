@@ -135,7 +135,9 @@ and physical display changes open.
 
 ## Play today
 
-The [mixer](VALIDATION.md#keeping-the-bar-through-a-rebuild) keeps
+The [stall detector](VALIDATION.md#detecting-a-stalled-queue)
+requires several readings. Check the new game-thread audio timing
+and the queue state on the next device run. The [mixer](VALIDATION.md#keeping-the-bar-through-a-rebuild) keeps
 its place across queue rebuilds. The installed release predates
 this change. Retain the failed stop and restart results as well
 as the successful checks.
