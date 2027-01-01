@@ -933,3 +933,56 @@ The full host suite also passed with Metal API validation, including
 the slot comparisons, both grips and 13,776.91 seconds of mixer output.
 This is focused CPU instrumentation. Separate work remains on hardware
 and on the visual quality of the gestures.
+
+## At the map desk
+
+On 2027-01-01 the extended bell road reached Hollis after the hunt,
+the reload, payment and bridge. The traveler walked up to the map
+desk, heard the line about being lost since Thursday, said goodbye
+and passed the final wolfpack checks. Each run verified 3,942 ticks,
+17 markers and 64 screens. See [the commands](BUILD.md#at-the-map-desk),
+[film](gallery/README.md#at-the-map-desk) and [host times](PERFORMANCE.md#at-the-map-desk).
+
+The previous renderer at `b91a4943` drew a closed hand on the detailed
+model. The straight lift passed too close to the shoulder. It also
+started a head scratch halfway through its cycle when the wave ended.
+At tick 3744 the elbow jumped 259 mm. The upper sleeve twisted through
+136.6° at the start of the wave. Compare the same landmarks in the new
+model, including the end of the forearm independently of the upper arm.
+
+| 60 Hz play window | Peak elbow travel per frame, old → new | Peak sleeve rotation, old → new | New elbow flexion |
+|---|---:|---:|---:|
+| Shade, 3104–3343 | 102.26 → 34.97 mm | 95.04° → 7.62° | 30.3°–101.3° |
+| Greeting, 3620–3837 | 258.96 → 28.16 mm | 136.64° → 5.81° | 30.3°–84.1° |
+
+An intermediate 120 Hz capture still held the pelvis on alternate
+samples. When the mapmaker changed direction the ball of the left
+boot moved 40.76 mm in one frame. With independent landing marks, the
+body turns at most 1.22° per sample here. During a step the peak ball
+travel is 13.73 mm. With weight on that boot the peak is 0.041 mm.
+Across all rates one boot always supported the body. The lowest of
+each planted boot's heel, ball and toe sat 0.24–4.58 mm above the
+sampled surface. Measure faster turns and more uneven ground separately.
+
+Thirty clips on Mac Metal High at 864 × 594 covered the front, left,
+right, rear and a 5.36 m field camera at 30/60/120 Hz. Pose traces
+matched across all five views and rates at shared ticks. State,
+camera and raw BGRA matched within each view at all 3,435 shared
+tick comparisons. Two further 60 Hz clips dropped just the play
+HUD. The entire guest trace stayed byte-identical, including slope
+samples. The total draw lost 174–228 HUD triangles. The moving,
+town, near, horizon and shadow counts stayed identical.
+
+The first wide camera looked into a wall and a table blocked the
+rear view. Both were moved before the suite. The back view still
+fades the mapmaker as the traveler crosses behind. The fixed front
+and left shots in the film retain the original camera placement.
+The first movie export duplicated frames through mismatched container
+time bases. The gallery uses a common 1/30 time base and exactly 458
+pairs. These are diagnostic cameras on a real journey.
+
+The full Metal host check passed, including hand and equipment cases,
+angle wrap on two body shapes, interruption of an idle gesture, both
+grips and 13,776.91 seconds of audio processing. The [three pose
+sanitizer runs](#scripted-poses) passed again. Physical evaluation,
+occupational gestures, conversation and lower detail still need work.

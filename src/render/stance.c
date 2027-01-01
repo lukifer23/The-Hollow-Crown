@@ -236,6 +236,22 @@ static Foot placement(const Pose *p, int sign) {
 }
 
 #ifdef DF_IOS_PORT
+// A stationary guest turns to greet someone. Carry each mark in
+// world space through the turn, even for a broad or narrow figure.
+static Foot turnBoot(const Pose *p,int k,float breadth) {
+    const DFPivotPose *feet=&p->turnSteps;
+    float turn=feet->heading[k]-feet->body, side=k ? 1.f : -1.f;
+    float x=side*.163f*breadth,z=side*-.049f;
+    float across=x*cosf(turn)+z*sinf(turn), fore=z*cosf(turn)-x*sinf(turn);
+    float base=clamp(p->grade.x*across+p->grade.z*fore,-.14f,.14f);
+    float yaw=turn+side*.138f;
+    float grade=p->grade.x*sinf(yaw)+p->grade.z*cosf(yaw);
+    float bank=p->grade.x*cosf(yaw)-p->grade.z*sinf(yaw);
+    float lift=feet->lift[k];
+    return (Foot){{across/breadth,.097f+base+lift,fore},.03668f-atanf(grade)+1.43f*lift,
+                  remainderf(yaw,2*PI),atanf(bank)};
+}
+
 // The toe is 12 mm higher than the heel in the bind pose. Roll the
 // ankle around the point supporting the boot rather than spinning a
 // planted sole about the ankle. The three heights can straddle a step.
@@ -432,6 +448,10 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     }
     Foot left = placement(&p, -1), right = placement(&p, 1);
 #ifdef DF_IOS_PORT
+    if (p.turnSteps.active) {
+        left=turnBoot(&p,0,a->breadth);
+        right=turnBoot(&p,1,a->breadth);
+    }
     if (p.walk) {
         left=roadStep(&p,left,feet,angle);
         right=roadStep(&p,right,feet,angle);
@@ -489,7 +509,7 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
             right.at.z -= advance;
         }
 #ifdef DF_IOS_PORT
-        if (p.walk)
+        if (p.walk || p.turnSteps.active)
             drop=supportLimit(supportLimit(drop,left,-1),right,1);
         else
 #endif

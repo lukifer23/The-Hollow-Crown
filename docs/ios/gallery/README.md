@@ -1018,3 +1018,20 @@ of attacks on the right covers several stones in a puzzle. In the
 bottom row the guide crosses the traveler's boots on the bridge, and
 Gear sits near a resident's face at the market. Check these scenes
 again with lighter exploration controls, actual hands and both grips.
+
+## At the map desk
+
+[Hollis catches sight of a traveler](mapmaker.mp4). Left is
+`b91a4943`, right is the revised gesture and turn. Watch the shoulder
+as the hand passes the jacket, the fingers shading the brow and the
+step back toward the traveler. The old hand closed when raised, and
+a second gesture jerked the elbow away after the greeting. The revised
+arm settles at the mapmaker's side.
+
+Both runs use the same extended bell road and fixed cameras, first
+head-on, then from the left. Mac Metal High at 864 × 594, with the
+play HUD omitted for both. Each side takes the same 460 × 594 crop
+from x = 184. The silent 920 × 594 film preserves all 458 pairs at
+half speed, 30 frames/s. The fingers still switch meshes at the start
+and end of the gesture. The cuffs, boots and decoration on the shoulder
+can still look angular. See [the ordinary HUD tests](../VALIDATION.md#at-the-map-desk).

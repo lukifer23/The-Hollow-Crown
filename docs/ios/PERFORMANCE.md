@@ -1147,3 +1147,30 @@ appeared at frame 704, tick 724. The order alone cannot identify the
 cause. The repeat also omitted live screenshot requests. Check actual
 listening during physical changes. The failed open run at tick 72 remains a
 failure. Long runs are required to measure retained memory.
+
+## At the map desk
+
+Metal host on the Mac, 2027-01-01 UTC. High at 864 × 594, 60 Hz
+sampling, 30 warm-up ticks, Metal API validation and encoder diagnostics.
+Normal HUD. Read back BGRA into a sink, without a video encoder. For
+each camera run old, revised, revised, old twice. Each run verified
+3,942 ticks and 17 markers. Check the camera, traveler, pose clock,
+actor count, vegetation and precipitation against the same ticks.
+The [movie](gallery/README.md#at-the-map-desk) omits the HUD in
+separate captures.
+
+| View | Version | Frames across four runs | GPU median / P95 ms | Peak triangles | Peak Metal KiB |
+|---|---|---:|---:|---:|---:|
+| Front, looking down the road | `b91a4943` | 960 | 0.443 / 0.486 | 63,765 | 110,928 |
+| Front | Revised | 960 | 0.440 / 0.476 | 63,765 | 110,928 |
+| Left, turning and waving | `b91a4943` | 872 | 0.497 / 0.870 | 70,827 | 110,944 |
+| Left | Revised | 872 | 0.499 / 0.537 | 70,810 | 110,944 |
+
+Reference probes on the earlier renderer supplied the fixed camera
+and joint trace. Executable SHA-256 prefixes were `d579944168f252bc`
+and `f3e92297fb3a8cee` with the same `f8bef71bf7c7b35d` Metal library.
+The first recordings with different lossless encoders varied widely.
+Front median was 0.804 vs 1.387 ms, left 1.425 vs 1.554 ms. Keep those
+apart from the repeated measurements. The latter show close medians
+and variable tails. They establish neither a speedup nor the phone's
+frame pacing, CPU cost or resident memory. Recheck on device.

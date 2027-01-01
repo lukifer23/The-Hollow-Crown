@@ -321,7 +321,16 @@ static void sprite(float x, float y, float w, float h, float u, float v, float d
         ui[count++] = (Sprite){x + r * w, y + b * h, u + r * du, v + b * dv, c >> 16, c >> 8, c, a};
     }
 }
+#ifdef DF_REPLAY_AUDIT
+static bool skipHudInk;
+#endif
 static void flush(GLuint tex, int font) {
+#ifdef DF_REPLAY_AUDIT
+    if (skipHudInk) {
+        count=0;
+        return;
+    }
+#endif
     UseProgram(quadP);
     BindBuffer(GL_ARRAY_BUFFER, 0);
     BindTexture(GL_TEXTURE_2D, tex);
@@ -1704,8 +1713,16 @@ bool frame(Game *g) {
 #endif
     hudViewport();
     Enable(GL_BLEND);
+#ifdef DF_REPLAY_AUDIT
+    // Keep the HUD's navigation and touch queries identical to a
+    // regular replay. Only its final sprite batches are optional.
+    skipHudInk=appleDisplay.sceneOnly && g->page==PLAY;
+#endif
     drawHud(g, player);
     flush(atlas, 1);
+#ifdef DF_REPLAY_AUDIT
+    skipHudInk=false;
+#endif
     if (g->page == FOX_REPLY)
         showLetters();
     if (timeScenes) {

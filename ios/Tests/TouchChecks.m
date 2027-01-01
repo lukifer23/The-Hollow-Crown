@@ -2797,6 +2797,127 @@ static void sceneChecks(const char *visit) {
     printf("PASS direct scene touch, %s, six safe areas, stale lift and cancellation\n",visit);
 }
 
+static float betweenJoints(V a,V b) {
+    return hypotf(hypotf(a.x-b.x,a.y-b.y),a.z-b.z);
+}
+
+static void openHands(void) {
+    // Check both bind directions and the cases where the gesture
+    // must yield to equipment, work or the traveler's controls.
+    const int habits[]={WAVING,FAR_LOOK,OFFER_HELP};
+    const Look shapes[]={{.height=1,.breadth=1},{.height=.74f,.breadth=.88f},
+                         {.height=1.12f,.breadth=1.15f}};
+    const HillCart cart={0};
+    const Pose actors[]={
+        {.role=-1},{.role=-1,.weapon=SWORD},{.role=-1,.weapon=STAFF},{.role=SHEPHERD},
+        {.role=-1,.weapon=BOW},{.role=-1,.weapon=MAUL},{.role=-1,.guard=true,.weapon=SWORD},
+        {.role=-1,.brakes=&cart},{.role=-1,.handrail=true},{.role=-1,.attacking=true,.weapon=STAFF},
+        {.role=-1,.fold=.5f,.weapon=SWORD},{.role=-1,.recover=.4f,.weapon=SWORD},
+        {.role=-1,.reading=true},{.role=-1,.leading=true},{.role=-1,.laden=true}
+    };
+    for (int l=0;l<COUNT(shapes);l++) for (int i=0;i<COUNT(actors);i++) {
+        const Look *look=shapes+l;
+        Pose base=actors[i];
+        base.arms.right=(V){.318f,.835f,.244f};
+        base.arms.left=(V){-.309f,.953f,.218f};
+        Rig rest={0};
+        skeleton(&rest,look,(V){0},.74f,base);
+        int freeHand=i==0 ? 1 : i<4 ? 0 : -1;
+        for (int h=0;h<COUNT(habits);h++) for (int n=0;n<=40;n++) {
+            Pose p=base;
+            p.habit=habits[h];
+            p.habitWeight=n/40.f;
+            p.habitAge=n/60.f;
+            int hand=n ? freeHand : -1;
+            assert(helloHand(&p)==hand);
+            Rig r={0};
+            skeleton(&r,look,(V){0},.74f,p);
+            for (int k=0;k<2;k++) {
+                float x=k ? .285f : -.285f;
+                if (k!=hand) {
+                    assert(betweenJoints(grip(&r,k),grip(&rest,k))<.00001f);
+                    if (k && p.role==SHEPHERD)
+                        assert(!memcmp(&rest.pose[CROOK],&r.pose[CROOK],sizeof(Joint)));
+                    continue;
+                }
+                V elbow={x,.963f,0}, wrist={x,.742f,.066f};
+                Joint *open=r.pose+SIGNING,*lower=r.pose+ELBOW_L+k;
+                assert(betweenJoints(transform(r.pose+ARM_L+k,elbow),transform(lower,elbow))<.00001f);
+                assert(betweenJoints(open->pos,transform(lower,wrist))<.017f);
+                V tip=transform(open,(V){-.02f,.201f,.021f});
+                float length=betweenJoints(tip,open->pos)/look->height;
+                assert(length>.172f && length<.237f);
+                if (n==40) assert(tip.y>1.37f*look->height);
+            }
+        }
+    }
+    puts("PASS both open hands, three sizes, crook, occupied hands and weapons");
+}
+
+static void guestTurns(void) {
+    // The middle of a turn crosses +/- pi, reverses, and then settles.
+    // A planted ankle must stay put in world space for each display sample.
+    const Look shapes[]={{.height=.74f,.breadth=.91f},{.height=1.13f,.breadth=1.17f}};
+    for (int h=0;h<COUNT(shapes);h++) {
+        DFPivot feet={0};
+        V last[2]={0};
+        float lift[2]={0};
+        int steps[2]={0};
+        for (int t=0;t<=172;t++) {
+            float angle=t<62 ? 2.75f+.067f*t : t<94 ? 6.904f-.055f*(t-62) : 5.144f;
+            float spin=t<62 ? 4.02f : t<94 ? -3.3f : 0;
+            angle=remainderf(angle,2*PI);
+            dfPivotAdvance(&feet,angle,spin,angle+spin*.31f);
+            for (int sample=1;sample>=0;sample--) {
+                DFPivotPose p=dfPivotSample(&feet,.5f*sample);
+                assert(!p.lift[0] || !p.lift[1]);
+                Pose pose={.role=-1,.turnSteps=p};
+                Rig r={0};
+                skeleton(&r,shapes+h,(V){0},p.body,pose);
+                for (int k=0;k<2;k++) {
+                    V ankle={k ? .12f : -.12f,.111f,0};
+                    V foot=transform(r.pose+BOOT_L+k,ankle);
+                    assert(betweenJoints(foot,transform(r.pose+SHIN_L+k,ankle))<.00001f);
+                    if (p.lift[k] && !lift[k]) steps[k]++;
+                    if (t) assert(betweenJoints(foot,last[k])<((lift[k] || p.lift[k]) ? .045f : .00001f));
+                    lift[k]=p.lift[k];
+                    last[k]=foot;
+                }
+            }
+        }
+        assert(steps[0]>=3 && steps[1]>=3 && !lift[0] && !lift[1]);
+    }
+
+    // Arrive in the middle of the mapmaker's long look across the road.
+    appleResetManners();
+    static Game day;
+    day.p.area=FIELD;
+    day.page=PLAY;
+    Look look={.height=1,.breadth=1};
+    V previous={0};
+    bool lowered=false, waved=false;
+    for (int tick=912;tick<=1140;tick++) {
+        day.poseTime=tick;
+        Manners m=mannersOf(&day,NEWCOMER_POSE+HOLLIS-JUNIPER,(V){0},0,true,tick>=1000);
+        Pose p={.role=-1};
+        withManners(&p,&m);
+        Rig r={0};
+        skeleton(&r,&look,(V){0},0,p);
+        if (tick==1000) assert(m.habit==FAR_LOOK && m.weight>.98f);
+        if (tick>1000 && !waved && m.weight<.005f) lowered=true;
+        if (m.habit==WAVING && m.weight>.99f) {
+            assert(lowered);
+            waved=true;
+        }
+        V elbow=transform(r.pose+ARM_R,(V){.285f,.963f,0});
+        if (tick>912) assert(betweenJoints(previous,elbow)<.053f);
+        previous=elbow;
+    }
+    assert(waved);
+    appleResetManners();
+    puts("PASS planted turns across the angle wrap and mid-gesture greeting");
+}
+
 // A scripted actor never owns another person's smoothing history.
 // Exercise the old sentinel through both the importer and the pose filters.
 static void scriptedPoses(void) {
@@ -2838,6 +2959,8 @@ static int runChecks(int argc, char **argv) {
     if (argc != 3 && !field) return 2;
     gallery = argv[2];
     scriptedPoses();
+    openHands();
+    guestTurns();
     layoutChecks();
     checkMarkers();
     dfCheckTreeTips(true);

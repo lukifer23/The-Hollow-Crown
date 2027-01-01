@@ -329,7 +329,12 @@ static void body(const Rig *r, const Model *clothes, bool far, bool hair, bool f
         else
 #endif
             drawModel(r, p->weapon == BOW || p->weapon == MAUL ? &claspLeft : &restLeft);
-        drawModel(r, p->weapon && p->weapon != BOW ? &claspRight : &restRight);
+#ifdef DF_IOS_PORT
+        if (!channeling(p) && helloHand(p)==1)
+            drawModel(r, &openPalm);
+        else
+#endif
+            drawModel(r, p->weapon && p->weapon != BOW ? &claspRight : &restRight);
     }
 #if defined(__APPLE__)
     // The ink for eyes and lips lies just above the original head.
@@ -1314,6 +1319,41 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 #if defined(__APPLE__)
     detailed |= !guestFar && appleDisplay.quality >= 2 && applePortraitMesh(r.pose + NECK);
     p.fineKit = detailed;
+#ifdef DF_REPLAY_AUDIT
+    if (appleDisplay.guestView && guestManners && g->p.area==FIELD &&
+        guestManners->who==NEWCOMER_POSE+(HOLLIS-JUNIPER) && !guestFar) {
+        Joint *j=r.pose;
+        bool open=helloHand(&p)==1;
+        V wrist=transform(j+ELBOW_R,(V){.285f,.742f,.066f});
+        appleDisplay.guest=(DFGuestTrace){
+            .drawn=1,.habit=p.habit,.weight=p.habitWeight,.open=open,.detailed=detailed,
+            .shoulder=transform(j+ARM_R,(V){.285f,1.216f,0}),
+            .elbow=transform(j+ARM_R,(V){.285f,.963f,0}),
+            .forearm=transform(j+ELBOW_R,(V){.285f,.963f,0}),.wrist=wrist,
+            .knuckle=transform(j+ELBOW_R,(V){.285f,.677f,.094f}),
+            .finger=open ? transform(j+SIGNING,(V){-.02f,.201f,.021f}) :
+                transform(j+PALM_R,detailed ? (V){.262f,.559f,.115f} : (V){.247f,.656f,.156f}),
+            .palm=open ? j[SIGNING].pos : transform(j+PALM_R,(V){.285f,.742f,.066f}),
+            .sleeve=j[ARM_R].x,.cuff=j[ELBOW_R].x,
+            .across=open ? j[SIGNING].x : scaleV(j[PALM_R].z,-1),
+            .along=open ? j[SIGNING].y : scaleV(j[PALM_R].y,-1),
+            .eye=transform(j+NECK,(V){.094f,1.586f,.186f}),.waist=j[WAIST].z
+        };
+        DFGuestTrace *trace=&appleDisplay.guest;
+        for (int k=0;k<2;k++) {
+            float x=k ? .12f : -.12f;
+            V ankle={x,.111f,0};
+            trace->hip[k]=transform(j+THIGH_L+k,(V){x,.806f,0});
+            trace->knee[k]=transform(j+SHIN_L+k,(V){x,.437f,0});
+            trace->shin[k]=transform(j+SHIN_L+k,ankle);
+            trace->boot[k]=transform(j+BOOT_L+k,ankle);
+            trace->lift[k]=p.turnSteps.lift[k];
+            trace->heel[k]=transform(j+BOOT_L+k,(V){x,.016f,-.096f});
+            trace->ball[k]=transform(j+BOOT_L+k,(V){x,.02272f,.14388f});
+            trace->toe[k]=transform(j+BOOT_L+k,(V){x,.028f,.231f});
+        }
+    }
+#endif
 #endif
     const Model *base =
         outfit ? (detailed ? &liveryBase : &residentsNear) : (detailed ? &townNear : &townField);

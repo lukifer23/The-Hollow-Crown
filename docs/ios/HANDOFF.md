@@ -41,9 +41,11 @@ the bridge on this route. Keep [the loaded sole checks](VALIDATION.md#weight-on-
 and [the guarded step](gallery/README.md#shield-on-the-bridge) through
 clothing, hair, companions and mounted controls. Keep the
 [pose sanitizer replay](BUILD.md#pose-sanitizers) for scripted actors.
-The next hand pass
-should follow Hollis shading their eyes and gesturing at the map desk. The
-310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
+[Hollis at the desk](gallery/README.md#at-the-map-desk) now shades
+their eyes, waves with an open hand and turns on planted boots.
+Keep [the five views](VALIDATION.md#at-the-map-desk) when revisiting
+the traveler's ponytail, clothing and the residents' working gestures.
+The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open
 and cover simulators, including a guarded step and a sword attack.

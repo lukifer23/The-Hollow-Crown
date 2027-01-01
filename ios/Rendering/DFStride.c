@@ -306,3 +306,55 @@ bool dfStrideSample(const Game *g,float yaw,DFWalkPose *out) {
     }
     return true;
 }
+
+static float shortest(float a,float b) {
+    return remainderf(b-a,2*PI);
+}
+
+// Turn with one boot flat. Choose a landing mark at push-off. Keep it
+// even if the traveler doubles back before the foot has come down.
+void dfPivotAdvance(DFPivot *feet,float face,float spin,float goal) {
+    DFPivotPose *p=&feet->to;
+    if (!p->active) {
+        *p=(DFPivotPose){.active=true,.body=face,.heading={face,face}};
+        feet->from=*p;
+        return;
+    }
+    feet->from=*p;
+    p->body=face;
+    if (!feet->ticks) {
+        float left=shortest(p->heading[0],face),right=shortest(p->heading[1],face);
+        int k=fabsf(fabsf(left)-fabsf(right))<.02f ? spin>0 : fabsf(right)>fabsf(left);
+        float drift=k ? right : left;
+        if (fabsf(drift)<.10f) return;
+        float ahead=shortest(face,goal);
+        int ticks=15-(int)clamp(1.55f*fabsf(spin),0,6);
+        float extra=clamp(spin*DT*(ticks+2),fminf(ahead,0),fmaxf(ahead,0));
+        feet->lead=k;
+        feet->start=p->heading[k];
+        feet->arc=drift+extra;
+        feet->age=0;
+        feet->ticks=ticks;
+    }
+    int k=feet->lead;
+    float t=(float)++feet->age/feet->ticks;
+    float arc=sinf(PI*t);
+    p->heading[k]=remainderf(feet->start+feet->arc*ease(t),2*PI);
+    p->lift[k]=arc*arc*clamp(.013f+.076f*fabsf(feet->arc),.021f,.073f);
+    if (feet->age>=feet->ticks) {
+        p->lift[k]=0;
+        feet->ticks=0;
+    }
+}
+
+DFPivotPose dfPivotSample(const DFPivot *feet,float back) {
+    DFPivotPose p=feet->to;
+    if (back>0) {
+        p.body+=back*shortest(p.body,feet->from.body);
+        for (int k=0;k<2;k++) {
+            p.heading[k]+=back*shortest(p.heading[k],feet->from.heading[k]);
+            p.lift[k]=mix(p.lift[k],feet->from.lift[k],back);
+        }
+    }
+    return p;
+}

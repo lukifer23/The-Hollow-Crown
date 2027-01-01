@@ -4,6 +4,7 @@
 #include "platform.h"
 #include "DFInput.h"
 #include "DFTouchInput.h"
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -21,7 +22,8 @@ static void rest(int ticks) {
 }
 
 int main(int argc,char **argv) {
-    if (argc!=2 || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
+    bool mapmaker=argc==3 && !strcmp(argv[2],"hollis");
+    if ((argc!=2 && !mapmaker) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
     world();
     if (!startRecording("route")) return 2;
     wolfWalk();
@@ -79,6 +81,25 @@ int main(int argc,char **argv) {
     mark("lowerTheShield");
     rest(32);
     if (!verifyRun(&g,"wolfpack") || fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 6;
+    if (mapmaker) {
+        // Leave time for the mapmaker to finish looking down the road.
+        rest(76);
+        mark("byTheMapmaker");
+        trailTo(18.2f,1.4f);
+        look(sites[HOLLIS].x,sites[HOLLIS].z,.1f);
+        rest(21);
+        assert(nearest(&g)==HOLLIS);
+        mark("greetingHollis");
+        rest(108);
+        press(A);
+        assert(g.page==TALK && g.dialog==HOLLIS && strstr(g.msg,"lost since Thursday"));
+        pauseSteps(40);
+        mark("theLostMap");
+        sayGoodbye();
+        rest(42);
+        mark("mapInPieces");
+        if (!verifyRun(&g,"wolfpack") || g.page!=PLAY || !valid(&g.p)) return 7;
+    }
     stopRecording();
     puts("PASS stick walk, run, sprint, two sidesteps, backpedal, reversal, jump and guard at rest");
     return 0;

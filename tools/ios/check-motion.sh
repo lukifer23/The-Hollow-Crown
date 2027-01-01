@@ -73,6 +73,21 @@ if [[ ${1:-} == --weapons ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --guests ]]; then
+    export REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
+    for lens in front left right back field; do
+        export REVIEW_DIR="$suite/$lens" REVIEW_GUEST_VIEW="$lens"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh stride byTheMapmaker 236 4 "$hz"
+            ./tools/ios/motion.sh stride greetingHollis 128 90 "$hz"
+        done
+    done
+    export REVIEW_DIR="$suite/clean" REVIEW_SCENE_ONLY=1
+    REVIEW_GUEST_VIEW=front ./tools/ios/motion.sh stride byTheMapmaker 236 4 60
+    REVIEW_GUEST_VIEW=left ./tools/ios/motion.sh stride greetingHollis 128 90 60
+    python3 ./tools/ios/guest_motion.py "$suite"
+    exit
+fi
 if [[ ${1:-} == --stride ]]; then
     export REVIEW_WALK=1 REVIEW_FIRST_PERSON=0
     captures=()
@@ -138,7 +153,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

@@ -25,6 +25,12 @@
   Check counters from a moving guard, other inclines,
   rapid aim changes and attacks from a pivot. The sword now follows
   the turn. The cape still looks stiff and the ponytail moves in a clump.
+* [Hollis](VALIDATION.md#at-the-map-desk) now turns on planted boots.
+  The camera looking past their back triggers the ordinary obstruction
+  fade when the traveler steps behind them. In the close diagnostic
+  views the objective meets the hair and the prompt covers the boots.
+  Keep regular HUD views and check working hands, diagonal approaches,
+  different coats, seated guests and ordinary street conversations.
 * The owner saw guards gliding and a stiff River Warden. Review actual
   [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
   on the Duo, how high the shield hides the

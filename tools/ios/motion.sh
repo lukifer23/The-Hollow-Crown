@@ -46,7 +46,11 @@ got=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb
 grep '^PASS .*motion frames\|^PASS .*verified markers' "$scratch/log"
 out=$(mktemp -d "$root/$1-$2-${rate}Hz.XXXXXX")
 mv "$scratch/metal.mp4" "$scratch/frames.csv" "$scratch/actors.csv" "$scratch/shots.csv" "$scratch/raw.txt" "$scratch/log" "$out/"
-if [[ -s $scratch/walk.csv ]]; then mv "$scratch/walk.csv" "$out/"; fi
+if [[ -n ${REVIEW_GUEST_VIEW:-} ]]; then
+    mv "$scratch/walk.csv" "$out/guest.csv"
+elif [[ -s $scratch/walk.csv ]]; then
+    mv "$scratch/walk.csv" "$out/"
+fi
 if [[ -s $scratch/wolves.csv ]]; then mv "$scratch/wolves.csv" "$out/"; fi
 if [[ -s $scratch/warden.csv ]]; then mv "$scratch/warden.csv" "$out/"; fi
 echo "$out/metal.mp4"

@@ -910,6 +910,17 @@ void scene(Game *g) {
         eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+1.01f+g->y,
                 p.z-cosf(yaw)*radius};
     }
+    if (appleDisplay.guestView && g->page==PLAY && a==FIELD && !portrait) {
+        int lens=appleDisplay.guestView;
+        const Site *s=sites+HOLLIS;
+        bool field=lens==DFGuestField, rear=lens==DFGuestBack;
+        float radius=field ? 5.36f : rear ? 2.48f : 2.16f;
+        float height=field ? 2.13f : rear ? 1.86f : 1.14f;
+        yaw=PI*.5f+(rear ? 2.6f : lens==DFGuestRight ? -.85f :
+                      lens==DFGuestLeft ? .85f : field ? -.72f : 0);
+        pitch=field || rear ? atan2f(height-1.005f,radius) : .034f;
+        eye=(V){s->x-radius*sinf(yaw),surface(a,s->x,s->z)+height,s->z-radius*cosf(yaw)};
+    }
 #endif
 #endif
     setSightline();

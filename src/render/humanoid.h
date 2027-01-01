@@ -1,5 +1,8 @@
 #pragma once
 #include "rig.h"
+#ifdef DF_IOS_PORT
+#include "DFStride.h"
+#endif
 #include <string.h>
 enum JointID {
     WAIST,
@@ -62,7 +65,8 @@ typedef struct {
     float age, crosswind, guardTransfer;
     bool fineKit;
 #ifdef DF_IOS_PORT
-    const struct DFWalkPose *walk;
+    const DFWalkPose *walk;
+    DFPivotPose turnSteps;
 #endif
 #else
     int form, age;

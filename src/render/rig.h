@@ -67,7 +67,7 @@ void windDragon(const Game *g);
 void villager(const Game *g, int id, V feet, float angle, float distance);
 void passingVillager(const Game *g, int id, V feet, float angle, float distance, bool draw);
 // Use the same pose identities at the table and on the way home.
-enum { BAKER_POSE = 53, CLERK_POSE = 57, GUEST_POSE = 71, VISITOR_POSE = 400 };
+enum { BAKER_POSE = 53, CLERK_POSE = 57, GUEST_POSE = 71, NEWCOMER_POSE = 83, VISITOR_POSE = 400 };
 void visitor(const Game *g, int id, V feet, float home, float reach, bool seated);
 Point footing(int area, float x, float z, float yaw, float size);
 typedef struct {

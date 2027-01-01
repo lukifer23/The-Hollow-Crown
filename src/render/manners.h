@@ -11,6 +11,9 @@ typedef struct Manners {
     float weight, age; // Of what the hands are doing
     int habit, who, carry; // Carry is one plus the history index, or zero for scripted poses.
     bool talking, asleep;
+#ifdef DF_IOS_PORT
+    DFPivotPose turnSteps;
+#endif
 } Manners;
 // goal is where they'd like to face. A turn of their own is used just as it is.
 Manners mannersOf(const Game *g, int key, V at, float goal, bool turns, bool near);

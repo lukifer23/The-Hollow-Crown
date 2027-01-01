@@ -51,7 +51,11 @@ for name in "$@"; do
     if [[ $name == panreturn ]]; then
         build/ios-host/return-shot "$path/pilot"
     elif [[ $name == stride ]]; then
-        build/ios-host/stride "$path/pilot"
+        if [[ -n ${REVIEW_GUEST_VIEW:-} ]]; then
+            build/ios-host/stride "$path/pilot" hollis
+        else
+            build/ios-host/stride "$path/pilot"
+        fi
     elif [[ $name == adventure ]]; then
         "$scratch/adventure" "$path/pilot" start route
         "$scratch/adventure" "$path/pilot" finish route

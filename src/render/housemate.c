@@ -395,7 +395,7 @@ void newcomersScene(const Game *g) {
         if (!on && companyOpen(p, JUNIPER + i)) {
             const Site *s = sites + JUNIPER + i;
             static const float homes[NEWCOMERS] = {PI, -PI / 2, PI};
-            figure(g, mateLooks[i], onGrass(s->x, 0, s->z), homes[i], 6, 83 + i);
+            figure(g, mateLooks[i], onGrass(s->x, 0, s->z), homes[i], 6, NEWCOMER_POSE + i);
         }
     if (partnerOf(p) >= 0 && inView(ARCH_X, ARCH_Z, 5.4f))
         archway(g, t);

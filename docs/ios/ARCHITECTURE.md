@@ -1234,3 +1234,23 @@ that the foot cannot advance twice. The raised arm eases through
 the middle of its reach. Idle hands entering the view also need a
 first velocity sample before interpreting a change as acceleration.
 See [Hollis on the bridge route](VALIDATION.md#shield-on-the-bridge).
+
+## Greeting a visitor
+
+A guest who turns in place keeps a world heading for each boot in
+their existing pose history. `dfPivotAdvance` chooses one landing
+mark at push-off. A reversal waits for contact before lifting the
+other boot. `dfPivotSample` follows the short arc across ±π between
+ticks. `turnBoot` transforms the marks back into pelvis space, including
+the character's breadth, slope and toe angle. The hips shift toward
+the support side and the knee bends before full extension. A person
+walking to work still uses their traveling gait.
+
+The elbow leads from its actual bend plane. A raised hand travels
+in front of the jacket. The shoulder rises slightly to reach the
+moving brow. The open palm follows the cuff and rolls outward in
+a wave. `helloHand` selects the same side for pose and model.
+A crook or sword stays in the right hand. Two-handed weapons, brake
+levers and guard take precedence. A greeting lets a previous gesture
+settle. An idle habit that started during the wave waits for its next
+turn. This state lives in the renderer. See [the map desk](VALIDATION.md#at-the-map-desk).

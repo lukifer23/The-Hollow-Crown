@@ -2761,7 +2761,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes;
+    bool eyes, sceneOnly;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -2805,7 +2805,27 @@ static bool beginMotion(FILE *index) {
     const char *lens=getenv("REVIEW_FIRST_PERSON");
     if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
     motion.eyes=lens && *lens=='1';
-    if (getenv("REVIEW_WALK")) {
+    const char *clean=getenv("REVIEW_SCENE_ONLY");
+    if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
+    motion.sceneOnly=clean && *clean=='1';
+    if (motion.sceneOnly) puts("Scene only during play. HUD logic and interaction regions remain active.");
+    const char *guest=getenv("REVIEW_GUEST_VIEW");
+    if (guest) {
+        if (getenv("REVIEW_WALK") || motion.eyes) return false;
+        const char *views[]={"front","left","right","back","field"};
+        for (int k=0;k<COUNT(views);k++) if (!strcmp(guest,views[k])) appleDisplay.guestView=k+1;
+        if (!appleDisplay.guestView) return false;
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fprintf(motion.walk,"frame,tick,habit,weight,open,detailed,lift0,lift1");
+        const char *names[]={"shoulder","elbow","forearm","wrist","knuckle","finger","palm",
+                             "sleeve","cuff","across","along","eye","waist",
+                             "hip0","knee0","shin0","boot0","heel0","ball0","toe0",
+                             "hip1","knee1","shin1","boot1","heel1","ball1","toe1"};
+        for (int j=0;j<COUNT(names);j++)
+            fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
+        fputs(",heel0_y0,ball0_y0,toe0_y0,heel1_y0,ball1_y0,toe1_y0\n",motion.walk);
+    } else if (getenv("REVIEW_WALK")) {
         const char *angle=getenv("REVIEW_WALK_VIEW");
         if (angle) {
             const char *views[]={"rear","right","front","left"};
@@ -2923,7 +2943,26 @@ static void saveJoint(FILE *stream,V v) {
 
 static void captureWalk(const Game *g,int tick) {
     FILE *stream=motion.walk;
-    if (!stream || !appleDisplay.pose.drawn) return;
+    if (!stream) return;
+    if (appleDisplay.guestView) {
+        const DFGuestTrace *p=&appleDisplay.guest;
+        if (!p->drawn) return;
+        fprintf(stream,"%d,%d,%d,%.6f,%d,%d",motion.written,tick,p->habit,p->weight,p->open,p->detailed);
+        fprintf(stream,",%.6f,%.6f",p->lift[0],p->lift[1]);
+        V joints[]={p->shoulder,p->elbow,p->forearm,p->wrist,p->knuckle,p->finger,p->palm,
+                    p->sleeve,p->cuff,p->across,p->along,p->eye,p->waist,
+                    p->hip[0],p->knee[0],p->shin[0],p->boot[0],p->heel[0],p->ball[0],p->toe[0],
+                    p->hip[1],p->knee[1],p->shin[1],p->boot[1],p->heel[1],p->ball[1],p->toe[1]};
+        for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        for (int k=0;k<2;k++) {
+            V rim[]={p->heel[k],p->ball[k],p->toe[k]};
+            for (int j=0;j<COUNT(rim);j++)
+                fprintf(stream,",%.6f",surface(g->p.area,rim[j].x,rim[j].z));
+        }
+        fputc('\n',stream);
+        return;
+    }
+    if (!appleDisplay.pose.drawn) return;
     const DFWalkTrace *w=&appleDisplay.walk;
     int area=g->p.area;
     for (int k=0;k<2;k++) {
@@ -2998,13 +3037,17 @@ static bool captureMotion(Game *g, int tick) {
         dfWardenTrace=(DFWardenTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
         appleDisplay.pose=(DFPoseTrace){0};
+        appleDisplay.guest=(DFGuestTrace){0};
         appleDisplay.grip=(DFGripTrace){0};
         memset(appleDisplay.shots,0,sizeof appleDisplay.shots);
         appleDisplay.flight.type=0;
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
-        if (!dfGLBeginFrame(width,height,NULL) || !dfMotionDraw(&view,g)) return false;
+        appleDisplay.sceneOnly=motion.sceneOnly && g->page==PLAY;
+        bool rendered=dfGLBeginFrame(width,height,NULL) && dfMotionDraw(&view,g);
+        appleDisplay.sceneOnly=false;
+        if (!rendered) return false;
         if (tick<motion.first) {
             dfGLDrain();
             if (*dfGLLastError()) return false;

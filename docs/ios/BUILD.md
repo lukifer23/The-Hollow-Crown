@@ -225,6 +225,35 @@ REVIEW_POSE_SANITIZERS=1 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 \
 See [scripted poses](VALIDATION.md#scripted-poses) for the affected
 translation units and results. Keep instrumented timings separate.
 
+## At the map desk
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --guests`. The extended
+`stride` route looks in on Hollis at the map desk and then returns
+from the bridge to speak to them. The two gestures each have five
+fixed cameras and three display rates. Two extra 60 Hz captures check
+that the play HUD leaves the pose unchanged. Rerun the analysis with
+`python3 tools/ios/guest_motion.py build/motion/check.XXXXX` using
+the directory printed at the start. Keep the default High profile and
+864 × 594 for the comparisons. The host includes a gesture and a
+turn check in `tools/ios/check.sh --field`.
+
+For a single half of the [comparison](gallery/README.md#at-the-map-desk)
+use a new motion directory for each capture. Match the first six
+settings on both builds.
+
+```sh
+export REVIEW_QUALITY=2 REVIEW_WARMUP=30 REVIEW_WIDTH=864 REVIEW_HEIGHT=594
+export REVIEW_LOSSLESS=1 REVIEW_SCENE_ONLY=1
+REVIEW_GUEST_VIEW=front tools/ios/motion.sh stride byTheMapmaker 236 4 60
+REVIEW_GUEST_VIEW=left tools/ios/motion.sh stride greetingHollis 128 90 60
+unset REVIEW_QUALITY REVIEW_WARMUP REVIEW_WIDTH REVIEW_HEIGHT REVIEW_LOSSLESS REVIEW_SCENE_ONLY
+```
+
+`REVIEW_SCENE_ONLY=1` is optional for host motion capture. It omits the
+play HUD's sprite batches while still running guidance and touch logic.
+Menus remain visible. Keep ordinary captures for UI and performance
+comparisons. Other map desk views are `right`, `back` and `field`.
+
 ## From bell to bridge
 
 `stride` starts with the ordinary wolfpack route through the reload and

@@ -38,8 +38,9 @@ offline, without accounts, ads, payments or tracking.
    Extend the motion review by body type, including the stone hound and Bolt.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
-   as the route extends to slopes and stairs. Review the path from a
-   hanging hand to a wave or a shielded brow in town. Keep the
+   as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)
+   through changes to sleeves, hands and turns. Watch a working resident
+   set down a tool, greet us and return to work. Keep the
    [scripted pose checks](VALIDATION.md#scripted-poses) on band,
    rowing and the Captain's Round during these changes.
    Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
