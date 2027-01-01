@@ -241,6 +241,12 @@ DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expan
 
 void dfControlEquipment(DFControlPlan *plan,const DFPlayState *state,bool expanded) {
     DFControlFrame *at=plan->controls;
+    if (state->riding) {
+        if (at[DFAttack].size) at[DFUse]=at[DFAttack];
+        at[DFGuard]=at[DFAttack]=at[DFDraw]=at[DFShoot]=at[DFCast]=(DFControlFrame){0};
+        at[DFBladeSlot]=at[DFBowSlot]=at[DFStaffSlot]=at[DFMaulSlot]=(DFControlFrame){0};
+        return;
+    }
     if (state->rail) {
         // Tick makes the attacks. Every call is an immediate tap, whatever
         // weapon the traveler brought into the training yard.
@@ -277,13 +283,14 @@ static double arc(int slot, double size) {
 }
 
 _Static_assert(DFControlCount<=32,"Control layout mask");
-static bool validExcept(DFControlSpace space, const DFControlPlan *plan, unsigned omitted) {
+static bool validExcept(DFControlSpace space, const DFControlPlan *plan, unsigned omitted,
+                        bool temporary) {
     const DFControlFrame *at=plan->controls;
     for (int i=0;i<DFControlCount;++i) {
         DFControlFrame b=at[i];
         double r=.5*b.size;
         if (omitted&(1u<<i)) continue;
-        if (i==DFRoom) {
+        if (i==DFRoom && !temporary) {
             if (r!=0) return false;
             continue;
         }
@@ -315,14 +322,14 @@ static bool validExcept(DFControlSpace space, const DFControlPlan *plan, unsigne
 }
 
 bool dfControlValid(DFControlSpace space, const DFControlPlan *plan) {
-    return validExcept(space,plan,0);
+    return validExcept(space,plan,0,false);
 }
 
 // Two more weapon buttons must fit around any saved edits. Never move an
 // old control to make room. Search out from the preferred corner of the
 // weapon group in small rings, keeping the full 44-point minimum size.
 static bool fitSlot(DFControlSpace space, DFControlPlan *plan, int slot, unsigned omitted) {
-    if (validExcept(space,plan,omitted)) return true;
+    if (validExcept(space,plan,omitted,slot==DFRoom)) return true;
     DFControlFrame preferred=plan->controls[slot];
     double extent=fmax(space.width,space.height);
     for (int r=0;r<=extent+4;r+=4) {
@@ -333,7 +340,7 @@ static bool fitSlot(DFControlSpace space, DFControlPlan *plan, int slot, unsigne
                 if (x<space.left+22 || x>space.left+space.width-22 ||
                     y<space.top+22 || y>space.top+space.height-22) continue;
                 plan->controls[slot]=(DFControlFrame){x,y,44};
-                if (validExcept(space,plan,omitted)) return true;
+                if (validExcept(space,plan,omitted,slot==DFRoom)) return true;
             }
         }
     }
@@ -341,12 +348,31 @@ static bool fitSlot(DFControlSpace space, DFControlPlan *plan, int slot, unsigne
 }
 
 bool dfControlAddGear(DFControlSpace space, DFControlPlan *plan) {
-    if (!validExcept(space,plan,(1u<<DFStaffSlot)|(1u<<DFMaulSlot))) return false;
+    if (!validExcept(space,plan,(1u<<DFStaffSlot)|(1u<<DFMaulSlot),false)) return false;
     DFControlPlan copy=*plan;
     if (!fitSlot(space,&copy,DFStaffSlot,1u<<DFMaulSlot) ||
         !fitSlot(space,&copy,DFMaulSlot,0)) return false;
     *plan=copy;
     return true;
+}
+
+// The Room slot is never in use in open country. Borrow it on a
+// scratch copy before hiding weapons, so putting a blade away never
+// moves the whistle onto the blade's spot. Never save this transient plan.
+bool dfControlAddRowan(DFControlSpace space, DFControlPlan *profile) {
+    DFControlFrame *at=profile->controls,gear=at[DFGear];
+    if (space.hud.home || at[DFRoom].size || !at[DFFace].size || !gear.size) return false;
+    // Try the open sides first, matching the other Gear buttons.
+    const int offsets[][2]={{-1,0},{1,0},{0,-1},{-1,-1},{1,-1},{0,1},{-2,0},{2,0},{-3,0},{-3,-1}};
+    double pitch=gear.size+7,dir=profile->movementRight ? -1 : 1;
+    for (int k=0;k<(int)(sizeof offsets/sizeof offsets[0]);k++) {
+        at[DFRoom]=(DFControlFrame){gear.x+dir*offsets[k][0]*pitch,gear.y+offsets[k][1]*pitch,gear.size};
+        if (validExcept(space,profile,0,true)) return true;
+    }
+    at[DFRoom]=gear;
+    if (fitSlot(space,profile,DFRoom,0)) return true;
+    at[DFRoom]=(DFControlFrame){0};
+    return false;
 }
 
 int dfControlHit(const DFControlPlan *plan, double x, double y) {

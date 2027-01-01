@@ -89,6 +89,7 @@ typedef struct {
     int skill[DFControlCount];
     int tool, bowDrop, chargeCue;
     bool walkButton, toggleRun, stickRun, steady, maul, rail, canLook;
+    bool riding, callRowan;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
 typedef struct {
@@ -121,6 +122,7 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight);
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan);
 int dfControlWeapon(int slot);
 bool dfControlAddGear(DFControlSpace space, DFControlPlan *plan);
+bool dfControlAddRowan(DFControlSpace space, DFControlPlan *profile);
 DFControlPlan dfControlVisible(DFControlPlan plan, DFTouchLayout hud, bool expanded);
 // The equipped weapon can already shoot or cast on the center control.
 void dfControlEquipment(DFControlPlan *plan, const DFPlayState *state, bool expanded);

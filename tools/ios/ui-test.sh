@@ -37,6 +37,7 @@ mkdir "$testdir/cases"
 while read -r method; do
     case "$method" in
         testSailback)       visit=perch; routes=(sail) ;;
+        testRowan|testRightRein) visit=rowan; routes=(ride) ;;
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
         testBellMaul)       visit=forge; routes=(treasures) ;;
         testCallForTick)    visit=tick; routes=(oldfriend) ;;
@@ -118,6 +119,12 @@ if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testOneThum
 fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testSailback"* ]]; then
     python3 tools/ios/mount_report.py "$traces"
+fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testRowan"* ]]; then
+    python3 tools/ios/mount_report.py "$traces" --rowan
+fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testRightRein"* ]]; then
+    python3 tools/ios/mount_report.py "$traces" --right-rein
 fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage"* ]]; then
     python3 tools/ios/combat_report.py "$traces"

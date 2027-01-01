@@ -1468,6 +1468,101 @@ static void roostLight(void) {
     assert(red[0]>125*2304 && red[1]<red[0]*.78);
 }
 
+// Exercise the real 25-step whistle, including the final saddle checks.
+// A new command must neither recenter like Face nor roll like Dodge.
+static void rowanControls(Game *r) {
+    *r=*g;
+    r->p.area=WINDMERE;
+    r->p.x=8;
+    r->p.z=12;
+    r->p.riding=r->whistle=0;
+    r->p.sunhart=MET_AMA|FED_ROWAN;
+    r->attack=r->dodge=0;
+    r->y=0;
+    r->p.yaw=.63f;
+    r->face=-1.12f;
+    r->pitch=.33f;
+    r->energy=100;
+    memset(&r->gait,0,sizeof r->gait);
+    dfInputInit();
+    assert(!dfInputCanCallRowan(r));
+    dfTouchRowan(false);
+    assert(!dfInputBuild(r,1).held);
+    r->p.sunhart|=COURIER;
+    r->p.area=HOME;
+    assert(!dfInputCanCallRowan(r));
+    r->p.area=WINDMERE;
+    assert(dfInputCanCallRowan(r) && !solid(WINDMERE,8,12,.49f));
+    for (int cancel=0;cancel<7;cancel++) {
+        dfTouchRowan(false);
+        for (int t=1;t<=11;t++) {
+            Cmd cmd=dfInputBuild(r,1);
+            assert(!(cmd.hit&UP) && (cmd.held&UP) && !!(cmd.held&DF_ROWAN_CALL)==(t==1));
+            step(r,cmd);
+            assert(r->whistle==t && !r->p.riding);
+        }
+        switch (cancel) {
+            case 0: dfTouchRowan(false); break;
+            case 1: dfInputFocusLost(); break;
+            case 2: dfInputContextChanged(); break;
+            case 3: dfTouchCancel(); break;
+            case 4: dfInputSetControllerActive(1); dfInputSetControllerActive(0); break;
+            case 5: dfTouchStopWhistle(); break;
+            case 6: dfTouchTap(L); break;
+        }
+        for (int t=0;t<16;t++) {
+            Cmd cmd=dfInputBuild(r,1);
+            assert(!(cmd.held&(UP|DF_ROWAN_CALL)) && !(cmd.hit&B));
+            step(r,cmd);
+            assert(!r->whistle && !r->p.riding);
+        }
+    }
+    assert(fabsf(r->p.yaw-.63f)<.0001f && fabsf(r->pitch-.33f)<.0001f);
+    dfTouchRowan(false);
+    for (int t=1;t<=25;t++) {
+        step(r,dfInputBuild(r,1));
+        assert(r->whistle==(t<25 ? t : 0) && r->p.riding==(t==25));
+    }
+    assert(!dfInputCanCallRowan(r) && fabsf(r->p.yaw-.63f)<.0001f && fabsf(r->pitch-.33f)<.0001f);
+    dfTouchSetStick(0,1);
+    dfTouchSetHeld(SPRINT);
+    for (int t=0;t<18;t++) step(r,dfInputBuild(r,1));
+    assert(r->gait.speed>8 && r->energy<100);
+    dfTouchRowan(true);
+    Cmd down=dfInputBuild(r,1);
+    assert((down.hit&B) && (down.held&SPRINT) && down.z>.9f);
+    step(r,down);
+    assert(!r->p.riding && !r->dodge);
+    dfTouchCancel();
+    dfTouchRowan(true);
+    Cmd stale=dfInputBuild(r,1);
+    assert(!stale.held && !stale.hit);
+    step(r,stale);
+    assert(!r->dodge);
+    // Open-country visibility cannot authorize an unsafe saddle.
+    r->p.x=8;
+    r->p.z=12;
+    dfTouchRowan(false);
+    for (int t=1;t<25;t++) step(r,dfInputBuild(r,1));
+    r->y=.54f;
+    step(r,dfInputBuild(r,1));
+    assert(!r->p.riding && !r->whistle && r->notice);
+    r->y=r->vy=0;
+    // An ordinary controller hold still recenters and can call Rowan.
+    r->p.x=8;
+    r->p.z=12;
+    r->face=.9f;
+    dfInputSetControllerActive(1);
+    dfInputSetHeld(UP,DF_SOURCE_CONTROLLER);
+    for (int t=0;t<25;t++) {
+        step(r,dfInputBuild(r,1));
+        if (!t) assert(r->pitch==.22f && r->p.yaw==.9f);
+    }
+    assert(r->p.riding==1 && !r->whistle);
+    dfInputInit();
+    puts("PASS earned Rowan whistle, 7 interrupts, camera, gallop, held steering, safe dismount and controller");
+}
+
 static void cadence(void) {
     assert(dfHostFastMotion());
     const int rates[] = {30,60,80,90,120};
@@ -1498,6 +1593,7 @@ static void cadence(void) {
     assert(g->tick == before+7 && !appleDisplay.poseBack);
 
     static Game first, second, reference;
+    rowanControls(&first);
     crossingMotion(&first,&second,&reference);
     travelFolds(&first);
     first = *g;
@@ -1744,6 +1840,41 @@ static void gearReach(DFControlSpace space, DFControlPlan plan) {
     const DFControlFrame *at=plan.controls;
     double center=space.left+space.width*.5;
     DFControlFrame gear=at[DFGear], attack=at[DFAttack];
+    DFControlPlan scratch=plan;
+    if (!dfControlAddRowan(space,&scratch)) {
+        fprintf(stderr,"Missing Rowan at %.0f x %.0f, grip %d\n",space.width,space.height,plan.movementRight);
+        abort();
+    }
+    assert(!dfControlAddRowan(space,&scratch));
+    DFControlFrame button=scratch.controls[DFRoom];
+    assert(button.size>=44 && dfControlHit(&plan,button.x,button.y)<0);
+    if (space.hud.screenWidth==678 && space.hud.screenHeight==466) {
+        assert(hypot(button.x-gear.x,button.y-gear.y)<3.5*(gear.size+7));
+        assert(button.y<attack.y-gear.size);
+    }
+    for (int armed=0;armed<=1;++armed) {
+        space.hud.armed=armed;
+        DFControlPlan outfitted=dfControlVisible(plan,space.hud,true);
+        DFControlPlan visible=dfControlVisible(scratch,space.hud,true);
+        assert(dfControlHit(&visible,button.x,button.y)==DFRoom);
+        for (int i=0;i<DFControlCount;i++) {
+            if (i==DFRoom) continue;
+            DFControlFrame before=outfitted.controls[i];
+            assert(!memcmp(&visible.controls[i],&before,sizeof before));
+            if (before.size) assert(dfControlHit(&visible,before.x,before.y)==i);
+        }
+        DFPlayState riding={.riding=true};
+        dfControlEquipment(&outfitted,&riding,true);
+        for (int i=0;i<DFControlCount;i++) {
+            if (dfControlWeapon(i) || i==DFGuard || i==DFAttack || i==DFShoot || i==DFDraw || i==DFCast)
+                assert(!outfitted.controls[i].size);
+        }
+        assert(dfControlHit(&outfitted,attack.x,attack.y)==DFUse);
+        assert(outfitted.controls[DFDodge].size>=44 && outfitted.controls[DFRun].size>=44);
+    }
+    scratch=plan;
+    space.hud.home=true;
+    assert(!dfControlAddRowan(space,&scratch));
     assert((gear.x<center)==plan.movementRight);
     assert(gear.y<attack.y);
     assert(hypot(gear.x-attack.x,gear.y-attack.y)<3.5*at[DFRun].size);
@@ -1753,7 +1884,45 @@ static void gearReach(DFControlSpace space, DFControlPlan plan) {
         assert(hypot(gear.x-b.x,gear.y-b.y)<=2*(gear.size+7)+.001);
     }
 }
+// Sample the actual hit paths at the center of each safe-area point.
+// Keep the result separate from the visible HUD. Rounded corners and
+// capture slop are relevant to camera pans even with dimmed icons.
+static int thumbArea(const DFControlPlan *plan,int left,int width,int height) {
+    int n=0;
+    for (int y=0;y<height;y++) for (int x=0;x<width;x++)
+        n+=dfControlHit(plan,left+x+.5,y+.5)>=0;
+    return n;
+}
+
+static void ridingSpace(void) {
+    for (int open=0;open<=1;open++) for (int right=0;right<=1;right++) {
+        int w=open?951:594,h=open?635:432,left=open?0:84;
+        double scale=fmin(w/640.,h/480.);
+        DFTouchLayout hud={.x=left+(w-640*scale)*.5,.y=(h-480*scale)*.5,.scale=scale,
+                           .screenWidth=w+left,.screenHeight=h+34};
+        DFControlSpace space={hud,left,0,w,h};
+        DFControlPlan all=dfControlPreset(space,right);
+        int area[5]={0};
+        for (int mode=0;mode<5;mode++) {
+            bool gear=mode==4;
+            DFControlPlan profile=all;
+            hud.armed=mode==1 || mode==2 || gear;
+            if (gear) assert(dfControlAddRowan(space,&profile));
+            DFControlPlan visible=dfControlVisible(profile,hud,gear);
+            DFPlayState state={.riding=mode==3,.maul=true,
+                .tool=mode==2 ? DFBowTool : hud.armed ? DFBladeTool : DFNoTool};
+            dfControlEquipment(&visible,&state,gear);
+            area[mode]=thumbArea(&visible,left,w,h);
+        }
+        assert(area[3]<area[0] && area[0]<area[2] && area[2]<area[1] && area[1]<area[4]);
+        double pc=100./(w*h);
+        printf("PASS %s %s safe control area, field %.2f%% blade %.2f%% bow %.2f%% Rowan %.2f%% Gear %.2f%%\n",
+               open?"open":"cover",right?"right":"left",pc*area[0],pc*area[1],pc*area[2],pc*area[3],pc*area[4]);
+    }
+}
+
 static void layoutChecks(void) {
+    ridingSpace();
     int plans = 0;
     // Previous profiles let people park any two controls where the new
     // gear buttons go. New slots may shift or shrink, old ones may not.

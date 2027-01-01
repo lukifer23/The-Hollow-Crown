@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 // ObjC-safe bridge to the input model. Deliberately avoids including game.h
 // (whose Point typedef collides with Apple's MacTypes.h in ObjC++ files).
 #ifdef __cplusplus
@@ -16,6 +17,8 @@ enum {
 // A single finger can hold the original Guard and Shoot chord.
 enum { DF_DRAW_CHORD = DF_BIT_L | DF_BIT_SHOT };
 enum DFBowDrop { DFBowNoDrop, DFBowRoll, DFBowLower };
+void dfTouchRowan(bool dismount);
+void dfTouchStopWhistle(void);
 void dfTouchBowHover(int choice);
 int dfTouchBowTarget(void);
 void dfTouchBowRelease(int choice);

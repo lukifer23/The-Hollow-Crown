@@ -1363,3 +1363,22 @@ The `dfLit` material test includes the three consecutive animal tags
 from fleece through scute. Keeping them outside the sun and weather
 gain once left the face and breast at noon brightness on a dark slope.
 Stained glass and case velvet retain their own handling.
+
+## Riding Rowan by touch
+
+`DFControlLayout` borrows the Room slot on a temporary copy in open
+country. Reserve the entire weapon group before hiding unavailable
+slots. The editor, stored coordinates, cottage Room action and profile
+format stay the same. Mounted plans omit fighting controls. The rider
+keeps the same steering, camera and sprint contacts. Down and Rowan
+use independent release actions, including VoiceOver activation.
+
+`DFInput` gives the first tick a held-only `DF_ROWAN_CALL` and then
+continues the whistle while `rideInput` reports it active. This avoids
+a Face press which would also snap yaw and pitch. The original game
+still checks the unlock, progress to tick 25 and safe ground. The
+whistle ends on a second tap, closing Gear, another gameplay action,
+touch cancellation, a controller switch, focus loss or context change.
+A Down release reaches the original dismount path only while mounted.
+Getting on or off retires old button contacts. No menu preference,
+save data, command size, trial score or controller binding changed.

@@ -26,6 +26,8 @@
                  self.invocation.selector==@selector(testComingBack) ||
                  self.invocation.selector==@selector(testAllWeapons) ||
                  self.invocation.selector==@selector(testSailback) ||
+                 self.invocation.selector==@selector(testRowan) ||
+                 self.invocation.selector==@selector(testRightRein) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
                  self.invocation.selector==@selector(testRiverCompass) ||
@@ -549,6 +551,58 @@
     [self button:@"Map"];
     XCTAssertTrue([goal.label localizedCaseInsensitiveContainsString:@"nest"],@"Reloaded %@",goal.label);
     [self capture:@"Hall after reload"];
+}
+- (void)testRowan {
+    [self rideRowan:NO];
+}
+- (void)testRightRein {
+    [self rideRowan:YES];
+}
+- (void)rideRowan:(BOOL)right {
+    [self tap:@"Continue"];
+    if (right) {
+        [self openLayout];
+        [self tap:@"Reset"];
+        [self tap:@"Switch sides"];
+        [self tap:@"Done"];
+        [self tap:@"Back"];
+        [self tap:@"Resume"];
+    }
+    [self button:@"Gear"];
+    [self capture:right ? @"West orchard edge" : @"Orchard edge"];
+    [self tap:@"Gear"];
+    XCUIElement *call=[self button:@"Rowan"];
+    [self capture:right ? @"Right stick whistle" : @"Rowan in Gear"];
+    // Sliding off the stag does not sound the whistle, even when the
+    // last point is over the world or another action.
+    CGRect box=call.frame,screen=self.game.frame;
+    XCUICoordinate *stag=[self.game coordinateWithNormalizedOffset:CGVectorMake(
+        (CGRectGetMidX(box)-screen.origin.x)/screen.size.width,(CGRectGetMidY(box)-screen.origin.y)/screen.size.height)];
+    [stag pressForDuration:.1 thenDragToCoordinate:[stag coordinateWithOffset:CGVectorMake(right ? 106 : -106,40)]
+        withVelocity:480 thenHoldForDuration:.48];
+    [call tap];
+    XCUIElement *down=[self button:@"Dismount"];
+    [self button:@"Gallop"];
+    [self capture:right ? @"Right stick mounted" : @"Rowan mounted"];
+    for (NSString *hidden in @[@"Run",@"Dodge",@"Guard",@"Attack",@"Shoot",@"Cast",@"Draw",@"Rowan",@"Hide"])
+        XCTAssertFalse(self.game.buttons[[@"crown." stringByAppendingString:hidden]].exists);
+    [self holdCourse:0 forward:1.63 duration:.54];
+    [self tap:@"Jump"];
+    XCUICoordinate *exit=[down coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [exit pressForDuration:.08 thenDragToCoordinate:[exit coordinateWithOffset:CGVectorMake(right ? 97 : -97,-30)]
+        withVelocity:480 thenHoldForDuration:.53];
+    [self tap:@"Dismount"];
+    [self button:@"Dodge"];
+    [self capture:right ? @"Right stick dismounted" : @"Rowan dismounted"];
+    // Call a second time from the closed palette in a single slide.
+    XCUICoordinate *gear=[[self button:@"Gear"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [gear pressForDuration:.09 thenDragToCoordinate:stag withVelocity:566 thenHoldForDuration:.14];
+    [self button:@"Dismount"];
+    XCUICoordinate *run=[[self button:@"Gallop"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [run pressForDuration:.09 thenDragToCoordinate:[run coordinateWithOffset:CGVectorMake(0,-96)]
+         withVelocity:453 thenHoldForDuration:.56];
+    [self tap:@"Dismount"];
+    [self button:@"Guard"];
 }
 - (void)testSailback {
     [self tap:@"Continue"];

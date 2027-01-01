@@ -88,7 +88,9 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Cast and Shoot | Cast a spark or shoot a quick arrow. Keep holding to repeat. Drag from a weapon to adjust aim. |
 | Draw | Hold and drag to aim. Lift to fire. To cancel, slide onto Dodge and lift. |
 | Room | Open home furnishings inside the cottage. |
-| Gear | Tap a weapon to equip it. Face turns you around. Item uses your quick item. Hold Face to call Rowan in open country. |
+| Gear | Tap a weapon to equip it. Face turns you around. Item uses your quick item. |
+| Rowan | Once you finish the post road, tap the antlers in Gear to whistle. |
+| Gallop, Down | Gallop works like Run. Tap Down to dismount. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
@@ -120,6 +122,22 @@ dragging won't open a conversation. An independent movement finger
 can stay on the stick while you point. In VoiceOver, look for
 **In scene** and **Focus on**.
 [See the village and board sequence](gallery/README.md#pointing-at-people-and-notice-boards).
+
+### Riding Rowan
+
+Find the sunhart in the meadow and tap **Use** beside him to ride
+the course. After finishing the post road, stand on open ground outdoors
+and tap **Gear**, then **Rowan**. You can also slide straight from Gear
+to the antlers and lift. The ring fills while you whistle. Keep steering
+or looking around. To cancel, tap Rowan again or close Gear.
+
+**Gallop** uses your Run setting. With the default setting, push the
+stick through its rim, or drag from Gallop to steer. Pull back to a
+trot. If you always run, hold **Walk** to slow down. **Jump** still
+works. Lift on **Down** to dismount, or slide away to stay in the saddle.
+VoiceOver calls that button **Dismount**. Getting down during a timed
+run ends that attempt. Holding **Face** in Gear still works as a
+second way to whistle and also recenters the camera.
 
 ### Changing weapons
 

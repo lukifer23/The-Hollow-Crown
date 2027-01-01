@@ -1,5 +1,9 @@
 # Open issues
 
+* [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
+  whistle, grip changes at speed, the rider's seat and hoof contact.
+  The whistle uses a free spot around Gear. Very dense custom layouts
+  with no space for a 44-point control retain the hold on Face.
 * The [sailback crossing](VALIDATION.md#crossing-the-valley) passes
   the Mac cadence and simulator camera checks. Recheck power and feel
   on both displays. The [new sailback](gallery/README.md#the-folded-wing)

@@ -7,6 +7,7 @@
 static float srcMoveX[DF_SOURCES], srcMoveZ[DF_SOURCES];
 static unsigned srcHeld[DF_SOURCES];
 static unsigned guardedRelease;
+static enum { RideNone, RideStart, RideCalling, RideDown } rideAction;
 static int bowHover, bowRelease;
 // One dedicated Draw contact. Guard and Shoot can also belong to
 // independent fingers, which must retain their own button levels.
@@ -33,6 +34,7 @@ void dfInputInit(void) {
     memset(srcMoveZ, 0, sizeof srcMoveZ);
     memset(srcHeld, 0, sizeof srcHeld);
     blocked = 0;
+    rideAction=RideNone;
     drawDown = drawWaiting = interruptedBow = false;
     otherFingers = 0;
     memset(edges, 0, sizeof edges);
@@ -117,7 +119,10 @@ void dfInputAddLook(float turn, float tilt) {
 
 void dfInputSetControllerActive(int active) {
     ensure();
-    if (!!active!=!!controllerActive) dfCameraReset();
+    if (!!active!=!!controllerActive) {
+        rideAction=RideNone;
+        dfCameraReset();
+    }
     controllerActive = active ? 1 : 0;
     if (!controllerActive) {
         // Disconnecting the pad clears its persistent state.
@@ -137,6 +142,7 @@ static void interruptBow(unsigned held) {
 
 void dfInputContextChanged(void) {
     ensure();
+    rideAction=RideNone;
     interruptBow(anyHeld());
     blocked |= anyHeld();
     memset(edges, 0, sizeof edges);
@@ -152,6 +158,7 @@ void dfInputContextChanged(void) {
 
 void dfInputFocusLost(void) {
     ensure();
+    rideAction=RideNone;
     interruptBow(anyHeld());
     blocked = 0;
     for (int i = 0; i < DF_SOURCES; i++) {
@@ -184,6 +191,7 @@ void dfInputCancelSource(int source) {
     unsigned newAny = anyHeld();
     blocked &= ~(oldAny & ~newAny);
     if (source == DF_SOURCE_TOUCH) {
+        rideAction=RideNone;
         keyCount = firstKey = draggingReel = 0;
         guardedRelease = 0;
         bowHover = bowRelease = DFBowNoDrop;
@@ -227,6 +235,48 @@ int dfInputBowChoice(const Game *g) {
         return DFBowNoDrop;
     return !g->p.riding && !g->y && !g->dodge && g->energy>=rollStamina(g) ?
            DFBowRoll : DFBowLower;
+}
+
+// One tap owns only the whistle. Travel and look contacts continue
+// normally. If anything interrupts it, a later tick cannot resume it.
+bool dfInputCanCallRowan(const Game *g) {
+    return g && g->page==PLAY && !g->pen.open && !g->p.riding &&
+           (g->p.sunhart&COURIER) && outside(g->p.area) && !rowing(g) &&
+           !g->cart.active && !g->line.active && !g->parade.active &&
+           !g->wild.progress && !g->bout.running;
+}
+
+void dfTouchStopWhistle(void) {
+    if (rideAction==RideCalling || rideAction==RideStart) rideAction=RideNone;
+}
+
+void dfTouchRowan(bool dismount) {
+    ensure();
+    if (controllerActive) return;
+    if (dismount) rideAction=RideDown;
+    else if (rideAction==RideNone) rideAction=RideStart;
+    else dfTouchStopWhistle();
+}
+
+static void ridingInput(Game *g,Cmd *cmd) {
+    if (rideAction==RideNone) return;
+    int wanted=rideAction;
+    rideAction=RideNone;
+    if (controllerActive || !g || g->page!=PLAY || g->pen.open ||
+        ((cmd->hit|cmd->held)&~(unsigned)SPRINT)) return;
+    if (wanted==RideDown) {
+        // A stale dismissal must never become a dodge on foot.
+        if (g->p.riding) {
+            cmd->held|=B;
+            cmd->hit|=B;
+        }
+        return;
+    }
+    if (!dfInputCanCallRowan(g) || (blocked&UP)) return;
+    if (wanted==RideStart) cmd->held|=DF_ROWAN_CALL;
+    else if (!g->whistle) return;
+    cmd->held|=UP;
+    rideAction=RideCalling;
 }
 
 Cmd dfInputBuild(Game *g, int consumeMotion) {
@@ -324,6 +374,7 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
             waitForCenter = 1;
         }
     }
+    ridingInput(g,&c);
     return c;
 }
 

@@ -59,7 +59,7 @@ int dfHostProfile(const char *path) {
           "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
           "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
-          ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle"
+          ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y"
@@ -161,7 +161,7 @@ DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
     layout.target = g.target >= 0;
-    layout.armed = g.p.weapon || (g.bout.running && g.bout.rail);
+    layout.armed = (g.p.weapon && !g.p.riding) || (g.bout.running && g.bout.rail);
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;
     layout.zoom = g.page == MAP && !g.far.look && !appleDisplay.nearby.count && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
@@ -236,6 +236,8 @@ DFPlayState dfHostPlayState(void) {
     s.tool = g.p.weapon==MAUL ? DFMaulTool : g.p.weapon==STAFF ? DFStaffTool :
              g.p.weapon==BOW ? DFBowTool : g.p.weapon==SWORD ? DFBladeTool : DFNoTool;
     s.maul=g.p.maul && s.tool!=DFNoTool;
+    s.riding=g.p.riding!=0;
+    s.callRowan=dfInputCanCallRowan(&g);
     s.walkButton=g.opt.running==RUN_ALWAYS;
     s.toggleRun=g.opt.running==RUN_PRESSED;
     s.stickRun=g.opt.running==RUN_HELD && !g.cart.active && !g.line.active &&
@@ -265,6 +267,13 @@ DFPlayState dfHostPlayState(void) {
     else if (g.jog.on && s.toggleRun) m[DFRun]=(DFActionMeter){DFCharged,1};
     else if (g.gait.speed>5.6f && !g.dodge && !g.p.riding && !g.attack && !s.walkButton)
         m[DFRun]=(DFActionMeter){DFCharge,clamp(g.energy*.01f,0,1)};
+    if (s.riding) {
+        if (g.gait.speed>7.81f && !s.walkButton && !m[DFRun].signal)
+            m[DFRun]=(DFActionMeter){DFCharge,clamp(g.energy*.01f,0,1)};
+        return s;
+    }
+    if (s.callRowan && g.whistle)
+        m[DFRoom]=(DFActionMeter){DFCharge,g.whistle/25.f};
     if (g.dodge) m[DFDodge]=(DFActionMeter){DFTimingWindow,g.dodge/(float)EVADE_TICKS};
     if (f->broken || g.energy<guardCost(&g.p)) m[DFGuard]=(DFActionMeter){DFBlocked,1};
     else if (f->parry)
@@ -979,7 +988,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
                 "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d"
-                ",%d,%d,%.6f,%.6f,%d,%d,%d"
+                ",%d,%d,%.6f,%.6f,%d,%d,%d,%.5f"
 #ifndef DF_MEASURE_JOURNEY
                 "\n"
 #endif
@@ -1011,7 +1020,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 g.party.pet[HARE].active,g.party.pet[BELLWING].active,g.p.crypt,g.p.gold,g.p.xp,
                 g.enemy[UNDERTOW].hp,g.enemy[UNDERTOW].wind,g.enemy[UNDERTOW].attacks,
                 g.enemy[UNDERTOW].move,g.wind.voyage,g.wind.tick,g.wind.glance,g.wind.tilt,
-                g.wind.centering,g.p.riding,g.whistle);
+                g.wind.centering,g.p.riding,g.whistle,g.y);
 #ifdef DF_MEASURE_JOURNEY
         int wind=0,pounce=0,retreat=0;
         for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {

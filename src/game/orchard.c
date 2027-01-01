@@ -76,7 +76,12 @@ void rideInput(Game *g, Cmd *cmd) {
         g->whistle = 0;
         return;
     }
-    if (cmd->hit & UP)
+    bool begin = (cmd->hit & UP) != 0;
+#if defined(DF_IOS_PORT)
+    begin |= (cmd->held & DF_ROWAN_CALL) != 0;
+    cmd->held &= ~DF_ROWAN_CALL;
+#endif
+    if (begin)
         g->whistle = 1;
     else if (g->whistle && ++g->whistle == 25) {
         g->whistle = 0;

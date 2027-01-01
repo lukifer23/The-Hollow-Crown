@@ -7,7 +7,8 @@
 
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
-enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18 };
+enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18,
+       CallRowan = -19, DismountRowan = -20 };
 @interface DFContact : NSObject
 @property NSInteger action;
 @property BOOL choosing, bowContact;
@@ -267,10 +268,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             DFTouchView *view = weakSelf;
             if (!view || view->_layout.context != context || ![view->_buttons containsObject:button])
                 return NO;
+            if (button.tag==CallRowan || button.tag==DismountRowan) return [view useRowan:button.tag];
             if (dfControlWeapon(button.control)) [view chooseWeapon:button];
             else if (button.tag == OpenMap) dfHostMap();
             else if (button.tag == More) {
                 view->_expanded = !view->_expanded;
+                if (!view->_expanded) dfTouchStopWhistle();
                 [view setNeedsLayout];
             } else dfTouchTap((unsigned)button.tag);
             return YES;
@@ -480,7 +483,23 @@ static NSString *preferenceKey(NSString *name) {
         _expanded = NO;
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
-    if (changed || state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
+    BOOL seatChange=!changed && state.riding!=_state.riding;
+    if (seatChange) {
+        // Keep the traveling fingers down. None of the replaced buttons
+        // may inherit a press or release from the previous stance.
+        _expanded=NO;
+        _guardFinger=nil;
+        _elements=nil;
+        for (DFContact *c in _contacts.objectEnumerator) {
+            if (c.action==Move || c.action==Look || c.action==DF_BIT_SPRINT) continue;
+            if (c.steering) dfTouchSetMove(0,0);
+            c.action=Ignored;
+            c.steering=c.mayLook=c.looking=c.sprinting=NO;
+        }
+        if (state.riding && _state.callRowan) [self selectionCue:DFGearCue];
+    }
+    if (changed || seatChange || state.callRowan!=_state.callRowan ||
+        state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
         now.armed != _layout.armed || now.home != _layout.home ||
@@ -523,7 +542,7 @@ static NSString *preferenceKey(NSString *name) {
             if (c.action==DF_DRAW_CHORD)
                 c.bowDrop=dfBowTarget(&_plan,&_state,c.bowDrop,c.last.x,c.last.y);
     }
-    if (bowChanged || (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
+    if (seatChange || bowChanged || (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
         [self updateButtons];
     if (!_usingPad && now.screen==DFPlay && _contacts.count) {
         for (DFContact *c in _contacts.objectEnumerator) {
@@ -542,8 +561,21 @@ static NSString *preferenceKey(NSString *name) {
         for (DFActionButton *b in _buttons) [b show:state.meter[b.control]];
 }
 
+- (BOOL)useRowan:(NSInteger)action {
+    if (_layout.screen!=DFPlay || _usingPad) return NO;
+    if (action==CallRowan && (!_expanded || !_state.callRowan || !_plan.controls[DFRoom].size)) return NO;
+    if (action==DismountRowan && !_state.riding) return NO;
+    dfTouchRowan(action==DismountRowan);
+    return YES;
+}
+
 - (void)chooseWeapon:(DFActionButton *)button {
+    if (button.tag==CallRowan) {
+        [self useRowan:CallRowan];
+        return;
+    }
     if (!_expanded || _layout.screen!=DFPlay || !dfControlWeapon(button.control)) return;
+    dfTouchStopWhistle();
     dfTouchTap((unsigned)button.tag);
     _expanded=NO;
     _elements=nil;
@@ -554,7 +586,9 @@ static NSString *preferenceKey(NSString *name) {
     DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame tool:_state.tool
         target:_layout.target expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
-    if (slot==DFGear) b.accessibilityHint=@"Tap to show equipment or drag to a weapon and lift.";
+    if (slot==DFGear) b.accessibilityHint=_expanded ? @"Close Gear." :
+        _state.riding ? @"Show Face and Item." : _state.callRowan ? @"Open Gear or slide to a weapon or Rowan and lift." :
+        @"Tap to show equipment or drag to a weapon and lift.";
     if (dfControlWeapon(slot)) b.accessibilityHint=@"Equip this weapon and close Gear.";
     b.restingAlpha=_visibility;
     b.iconsOnly=_iconsOnly;
@@ -572,6 +606,17 @@ static NSString *preferenceKey(NSString *name) {
         _state.toggleRun ? @"Tap to toggle running. Drag to steer, or hold off center to turn while using the stick." :
         _state.stickRun ? @"Hold and drag to run. With the stick down, drag and hold to turn. Push the stick past the rim to run one-handed." :
                           @"Hold and drag to run. With the stick down, drag and hold to turn.";
+    if (slot==DFRoom && _state.callRowan) {
+        b.tag=CallRowan;
+        [b ridingAction];
+    } else if (slot==DFDodge && _state.riding) {
+        b.tag=DismountRowan;
+        [b ridingAction];
+    } else if (slot==DFRun && _state.riding && !_state.walkButton) {
+        [b ridingAction];
+        b.accessibilityHint=_state.toggleRun ? @"Tap to toggle galloping. Drag to steer." :
+            @"Hold and drag to gallop. Or push the movement stick beyond the rim.";
+    }
     if (_state.rail && (slot==DFAttack || slot==DFGuard || slot==DFShoot || slot==DFCast)) {
         NSString *name=slot==DFAttack ? @"Cut" : slot==DFShoot ? @"Arrow" :
                        slot==DFCast ? @"Spark" : @"Guard";
@@ -625,6 +670,7 @@ static NSString *preferenceKey(NSString *name) {
             DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
             _visibility=profile.visibility*.01;
             _iconsOnly=profile.iconsOnly;
+            if (_expanded && _state.callRowan) dfControlAddRowan([self playSpace],&profile.plan);
             _plan=dfControlVisible(profile.plan,_layout,_expanded);
             dfControlEquipment(&_plan,&_state,_expanded);
             dfHostSetControlFrames(&_plan);
@@ -832,6 +878,11 @@ static NSString *preferenceKey(NSString *name) {
                 break;
             }
         }
+        if (c.action==CallRowan || c.action==DismountRowan) {
+            c.hit=slot;
+            for (DFContact *other in _contacts.objectEnumerator)
+                if (other.action==c.action || other.action==GearChoice) c.action=Ignored;
+        }
         // Draw, the shortcut and the equipped bow share one string.
         // A later contact cannot keep the first arrow nocked on lift.
         if (c.action==DF_DRAW_CHORD || c.action==DF_BIT_SHOT ||
@@ -853,10 +904,11 @@ static NSString *preferenceKey(NSString *name) {
         if (c.action==More || (dfControlWeapon(slot) && _layout.screen==DFPlay)) {
             BOOL busy=NO;
             for (DFContact *other in _contacts.objectEnumerator)
-                if (other.action==GearChoice) busy=YES;
+                if (other.action==GearChoice || other.action==CallRowan || other.action==DismountRowan) busy=YES;
             if (busy) c.action=Ignored;
             else if (c.action==More) {
                 _expanded=!_expanded;
+                if (!_expanded) dfTouchStopWhistle();
                 c.action=_expanded ? GearChoice : Ignored;
                 c.hit=-1;
                 [self setNeedsLayout];
@@ -977,6 +1029,13 @@ static NSString *preferenceKey(NSString *name) {
     c.last = p;
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
+    if (c.action==CallRowan || c.action==DismountRowan) {
+        if (dfControlHit(&_plan,p.x,p.y)!=c.hit) {
+            c.action=Ignored;
+            [self updateButtons];
+        }
+        return;
+    }
     if (c.action==SceneTap) {
         // Keep both thumbs independent. A second finger can point even
         // on the movement side, but cannot steal a held stick or pan.
@@ -1003,7 +1062,8 @@ static NSString *preferenceKey(NSString *name) {
         // newly exposed slots must participate in that final hit test.
         [self layoutIfNeeded];
         int slot=dfControlHit(&_plan,p.x,p.y);
-        int choice=_expanded && dfControlWeapon(slot) ? slot : -1;
+        BOOL offered=dfControlWeapon(slot) || (_state.callRowan && slot==DFRoom);
+        int choice=_expanded && offered ? slot : -1;
         if (choice!=c.hit) {
             if (choice>=0) [self selectionCue:DFGearCue];
             c.hit=choice;
@@ -1192,7 +1252,9 @@ static NSString *preferenceKey(NSString *name) {
         if (!c) continue;
         CGPoint p = [touch locationInView:self];
         [self moveContact:c withTouch:touch];
-        if (c.action==SceneTap) {
+        if (c.action==CallRowan || c.action==DismountRowan) {
+            [self useRowan:c.action];
+        } else if (c.action==SceneTap) {
             if (!_expanded && touch.timestamp-c.pressedAt<=.45 && dfControlHit(&_plan,p.x,p.y)<0 &&
                 dfHostSceneLift(c.scene,p.x,p.y))
                 [self selectionCue:DFSceneCue];

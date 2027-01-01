@@ -1141,3 +1141,19 @@ The ground and folded sail still hide the far claws on the low perch.
 The gate looks flat during the high approach.
 See the [checks](../VALIDATION.md#the-folded-wing) and
 [geometry and cost](../PERFORMANCE.md#the-folded-wing).
+
+## Riding Rowan
+
+An [earned visit to Windmere](../VALIDATION.md#riding-rowan) on the
+cover simulator. The same traveler stands at the orchard with the same
+camera. Down takes the place of Dodge. The extra lower strip is gone,
+so the white stockings and both hind feet are visible. The whistle
+ring lives on the antler button and the drawer closes at mount.
+
+| Earlier saddle view | Riding with Down and Gallop |
+|---|---|
+| [![Guard, Dodge, Run and two prompts across the road](rowan-down-before.jpg)](rowan-down-before.jpg) | [![Rowan and the traveler with feet in view](rowan-down.jpg)](rowan-down.jpg) |
+
+| Gear with the stick on the left | Gear with the stick on the right |
+|---|---|
+| [![Rowan near the orchard on a left-stick layout](rowan-call.jpg)](rowan-call.jpg) | [![The antlers with the grip reversed](rowan-right.jpg)](rowan-right.jpg) |

@@ -1367,3 +1367,62 @@ The subsequent complete `tools/ios/check.sh` passed with both encoder
 diagnostics and Metal validation enabled, including renderer recovery,
 the clock comparison, menus, stereo and 13,776.91 seconds of automated
 mixing. Keep the failed runs above separate from this pass.
+
+## Riding Rowan
+
+Starting from `5c1c86ec`, replayed the post road to a visitor on
+foot in Windmere with one completed story, three available weapons,
+the courier whistle and a recorded best lap. The visitor writer checks
+both banks and loads through the title screen in a new test directory.
+The [cover comparison](gallery/README.md#riding-rowan) uses the same
+visitor, equipment, 2,034 × 1,398 drawable, yaw 0.4816, pitch 0.22 and
+position (7.99918, 12.07756). Idle motion varies between screenshots.
+
+* The first slide test tried to resolve a button behind a closed
+  Gear panel. That run stopped after the first dismount. The test now
+  records its location in the open panel and slides there from Gear.
+* During review an early layout could reuse an absent weapon's spot.
+  Reserving all four slots put the antlers by Guard on the left-stick
+  cover. The final placement tries the next free column of Gear first.
+  The host checks clearance, at least 44 points, no displaced buttons,
+  the editor strip, both grips and reach across the cover inset sweep.
+* Seven interruption paths in the real input bridge stopped an
+  unfinished call. An airborne traveler failed the saddle check.
+  A successful whistle took 25 ticks and preserved a deliberately
+  off-axis view. Steering and sprint survived dismount. A second
+  dismount on foot did nothing. Controller Face still recentered.
+* Metal `ride` passed 9,018 ticks, 45 markers and 172 screens with
+  14 High captures at 1,152 × 792. This includes a course interruption,
+  two finishes, a 9.40 s best lap and the three roads. The replay
+  exercises the original commands. The gesture evidence comes from
+  the simulator.
+
+Release on the dedicated cover simulator with the final layout passed
+`testRowan` (1,542 frames) and `testRightRein` (1,954 frames). Each
+test dragged off the antlers and Down, mounted once by tap and once
+by sliding from Gear, and dismounted twice. No attack, guard, dodge
+or camera turn during a call. Stick travel was 7.88 m on both grips.
+Gallop drag covered 7.71 and 7.76 m respectively. Jump reached 1.01 m
+both times. The mirrored case used Switch sides in the actual editor.
+Earlier in this change the two rides also passed alongside the two
+sailback crossings. These were muted simulator runs. Physical thumb
+reach, VoiceOver, open-display gestures and audio remain unverified.
+
+### Camera space with the riding controls
+
+The host samples `dfControlHit` every point in the safe rectangle on
+the default layout at the simulator insets. Numbers count points owned
+by a control including the stick and rounded hit margins, divided by
+the safe area. The camera cutout and home strip are outside the sample.
+This does not measure opacity, the status strip, other prompts or finger
+coverage. Aiming can also use a drag on an occupied button.
+
+| Layout | Unarmed | Sword | Bow | Riding | Gear, four weapons and whistle |
+|---|---:|---:|---:|---:|---:|
+| Cover, 594 × 432, left stick | 12.69% | 15.82% | 15.03% | 11.90% | 23.73% |
+| Cover, right stick | 12.98% | 15.39% | 14.61% | 12.20% | 22.54% |
+| Open, 951 × 635, either grip | 7.95% | 9.95% | 9.45% | 7.45% | 13.87% |
+
+The largest footprint is temporary. Check reach and accidental presses
+in the full drawer with human hands. Extending the measurement to scene
+prompts, dialogue, spell aiming and flight remains open.

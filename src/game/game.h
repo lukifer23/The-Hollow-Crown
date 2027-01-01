@@ -3873,6 +3873,8 @@ bool switchFoe(Game *g);
 // The high byte holds an absolute foe number plus one, or, with
 // DF_SITE_TAP, a pedal number plus one. Zero keeps the current site.
 enum { DF_SITE_TAP = 1u << 23, DF_FOE_UNIT = 1u << 24 };
+// Held only. A dedicated whistle has no Face tap or camera change.
+enum { DF_ROWAN_CALL = 1u << 30 };
 _Static_assert(ENCOUNTERS <= 255, "Encounter number fits the high byte of a tap");
 bool dfCanFocus(const Game *g, int n);
 bool dfFocusFoe(Game *g, int n);

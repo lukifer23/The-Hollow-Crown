@@ -66,9 +66,16 @@ For `testSailback`, the `sail` pilot frees the flint kid and walks
 to the low perch. The visitor must still be waiting to learn the whistle
 when loaded. The test earns the reward with a tap, stays, calls again,
 looks around on the crossing, lands and returns via the high perch.
+For `testRowan` and `testRightRein`, the `ride` pilot earns the
+courier whistle in Windmere. Each visitor must load on foot outside
+the orchard. The second case switches grips in the layout editor.
+`mount_report.py` checks both rides against their own traces.
+
 Run individual journeys with a dedicated simulator selected in the environment.
 
 ```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRowan \
+    -only-testing:DuoTouchTests/DuoTouchTests/testRightRein
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testSailback
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testTucksMirrors
 tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRiverCompass

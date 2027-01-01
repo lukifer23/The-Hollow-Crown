@@ -38,6 +38,7 @@ static inline bool dfSteeringFlight(const Game *g) {
 // Latched hits are consumed only once, even during catch-up.
 Cmd dfInputBuild(Game *g, int consumeMotion);
 int dfInputBowChoice(const Game *g);
+bool dfInputCanCallRowan(const Game *g);
 
 // The touch stick owns a course until released or the active page changes.
 void dfCameraTravel(const Game *g,Cmd *c);

@@ -27,6 +27,7 @@ static int exportVisit(const char *folder,int target) {
 
 int main(int argc,char **argv) {
     if (argc!=5) return 1;
+    bool rowan=!strcmp(argv[1],"rowan");
     bool post=!strcmp(argv[1],"nightpost"), vault=!strcmp(argv[1],"vault");
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
@@ -35,13 +36,21 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
-    if ((!post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
     while (readCommand(commands,&c)) {
+        // Both runs of the post are complete. The traveler gets
+        // down by the orchard before trying the earned whistle.
+        if (rowan && game.page==PLAY && game.p.area==WINDMERE &&
+            (game.p.sunhart&COURIER) && game.p.bestLap>0 && !game.p.riding &&
+            game.target<0 && (c.hit&UP)) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
         if (opponents && game.page==PLAY && foesNear(&game,SIGHT_FOE)>=2 &&
             game.target<0 && game.p.hp>65 && !game.y && !game.attack && !game.dodge) {
             fclose(commands);

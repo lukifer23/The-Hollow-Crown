@@ -45,7 +45,46 @@ def sailback(rows):
           f"tilted {math.degrees(pitch):.1f} degrees and centered")
 
 
+def rowan(rows, right):
+    play = [r for r in rows if r["page"] == pages.index("PLAY")]
+    def phase(r):
+        return "call" if r["whistle"] else "ride" if r["riding"] else "foot"
+    groups = [(state, list(group)) for state, group in groupby(play, key=phase)]
+    if [s for s,_ in groups] != ["foot", "call", "ride", "foot", "call", "ride", "foot"]:
+        raise ValueError("Expected exactly two whistles and two rides")
+    if any(r["dodge"] or r["guard"] or r["attack"] for r in play):
+        raise ValueError("An orchard gesture escaped into combat")
+    if any(bool(r["right_stick"]) != right for _,g in groups[1:] for r in g):
+        raise ValueError("The riding controls changed grip")
+    distance = []
+    for index in (1, 4):
+        before = groups[index-1][1][-1]
+        call, ride = groups[index][1], groups[index+1][1]
+        if any(b["whistle"]-a["whistle"] != b["ticks"] for a,b in zip([before]+call, call)):
+            raise ValueError("Whistle dropped a tick or restarted")
+        if call[-1]["whistle"] + ride[0]["ticks"] < 25 or call[-1]["whistle"] >= 25:
+            raise ValueError("Mounted before the whistle was complete")
+        if any(abs(r["heading"] - before["heading"]) > .0002 for r in call + ride[:1]):
+            raise ValueError("Whistling moved the camera")
+        if any(r["riding"] != 1 for r in ride):
+            raise ValueError("Started the timed circuit instead of calling Rowan")
+        travel = math.hypot(ride[-1]["world_x"] - ride[0]["world_x"], ride[-1]["world_z"] - ride[0]["world_z"])
+        if travel < 3 or max(r["speed"] for r in ride) < 11 or ride[-1]["speed"] > .2:
+            raise ValueError(f"Ride {index//3 + 1} did not gallop and stop")
+        distance.append(travel)
+    jump = max(r["travel_y"] for r in groups[2][1])
+    if jump < .3 or any(r["travel_y"] for r in groups[3][1]):
+        raise ValueError("Missing jump or early dismount")
+    print(f"PASS Rowan tap and slide, two whistles, stick {distance[0]:.2f} m, "
+          f"Gallop drag {distance[1]:.2f} m, jump {jump:.2f} m, two clean dismounts")
+
+
 if __name__ == "__main__":
-    if len(sys.argv)!=2:
-        sys.exit("Usage: mount_report.py trace-directory")
-    sailback(read(Path(sys.argv[1]), "Sailback"))
+    if len(sys.argv)==2:
+        sailback(read(Path(sys.argv[1]), "Sailback"))
+    elif len(sys.argv)==3 and sys.argv[2]=="--rowan":
+        rowan(read(Path(sys.argv[1]), "Rowan"), False)
+    elif len(sys.argv)==3 and sys.argv[2]=="--right-rein":
+        rowan(read(Path(sys.argv[1]), "RightRein"), True)
+    else:
+        sys.exit("Usage: mount_report.py trace-directory [--rowan|--right-rein]")

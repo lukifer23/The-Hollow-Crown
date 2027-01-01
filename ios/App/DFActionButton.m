@@ -31,6 +31,37 @@ static void line(CGContextRef c,CGFloat x,CGFloat y,CGFloat u,CGFloat v) {
     CGContextStrokePath(c);
 }
 
+// Rowan's forked antlers, pale blaze and muzzle on the same grid as Gear.
+static void sunhart(CGContextRef c) {
+    CGContextTranslateCTM(c,12,0);
+    CGContextSetLineCap(c,kCGLineCapRound);
+    CGContextSetLineWidth(c,1.9);
+    [paint(0xffd477,1) setStroke];
+    for (int k=-1;k<=1;k+=2) {
+        CGContextMoveToPoint(c,k*2,12);
+        CGContextAddCurveToPoint(c,k*2.7,7,k*10,9,k*10,1.2);
+        CGContextStrokePath(c);
+        line(c,k*6.5,7,k*5.7,2.4);
+        [paint(0xf0ac60,1) setFill];
+        CGContextMoveToPoint(c,k*2,13);
+        CGContextAddQuadCurveToPoint(c,k*6,9,k*11,10.6);
+        CGContextAddQuadCurveToPoint(c,k*8,15,k*3,14.3);
+        CGContextFillPath(c);
+    }
+    [paint(0xffe2ad,1) setFill];
+    CGContextMoveToPoint(c,-5.6,12);
+    CGContextAddQuadCurveToPoint(c,0,8,5.6,12);
+    CGContextAddLineToPoint(c,2.4,21.4);
+    CGContextAddQuadCurveToPoint(c,0,24,-2.4,21.4);
+    CGContextFillPath(c);
+    [paint(0x573639,1) setFill];
+    gem(c,-3.1,14,1.15,1.4);
+    gem(c,3.1,14,1.15,1.4);
+    gem(c,0,21.6,2.1,1.55);
+    [paint(0xfffef6,1) setFill];
+    gem(c,0,14,1.6,4.8);
+}
+
 // The tools use a 24-point grid aligned along the shaft. Keep the edge
 // light on one side so Sunsteel, a nocked arrow and a staff stay distinct.
 static void insignia(CGContextRef c,int tool,BOOL charged) {
@@ -117,7 +148,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
 @implementation DFActionButton {
     NSString *_symbol;
     int _tool;
-    BOOL _down, _nav, _equipped;
+    BOOL _down, _nav, _equipped, _hart;
+    NSString *_caption;
     CAShapeLayer *_meter, *_glow;
     DFActionMeter _value;
 }
@@ -181,6 +213,26 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [self.layer addSublayer:_meter];
     }
     return self;
+}
+
+- (void)ridingAction {
+    NSString *label;
+    if (_control==DFRoom) {
+        _hart=YES;
+        label=@"Rowan";
+        self.accessibilityHint=@"Whistle for Rowan. Tap again to cancel.";
+    } else if (_control==DFDodge) {
+        label=@"Dismount";
+        _caption=@"Down";
+        _symbol=@"arrow.down.to.line";
+        self.accessibilityHint=@"Get down from Rowan.";
+    } else if (_control==DFRun) {
+        label=@"Gallop";
+        _symbol=@"forward.fill";
+    } else return;
+    self.accessibilityLabel=label;
+    self.accessibilityIdentifier=[@"crown." stringByAppendingString:label];
+    [self setNeedsDisplay];
 }
 
 - (UIBezierPath *)shape:(CGFloat)inset {
@@ -262,13 +314,14 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     BOOL compact=_iconsOnly && !technique;
     CGFloat side=size*(compact ? (_tool ? .615 : .505) : .43);
     CGFloat center=size*(compact ? .5 : .345);
-    if (_tool!=DFNoTool && !technique) {
+    if ((_hart || _tool!=DFNoTool) && !technique) {
         CGContextSaveGState(c);
         CGContextTranslateCTM(c,(size-side)/2,center-side/2);
         CGContextScaleCTM(c,side/24.,side/24.);
         // Draw depicts the string under tension. Quick shots retain
         // the arrow symbol when they move to the center.
-        insignia(c,_tool,_control==DFDraw);
+        if (_hart) sunhart(c);
+        else insignia(c,_tool,_control==DFDraw);
         CGContextRestoreGState(c);
     } else {
         UIImageSymbolConfiguration *config=[UIImageSymbolConfiguration
@@ -287,7 +340,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [icon drawInRect:CGRectMake((size-sz.width)/2,center-sz.height*.5,sz.width,sz.height)];
     }
     if (compact) return;
-    NSString *title=technique ?: self.accessibilityLabel;
+    NSString *title=technique ?: _caption ?: self.accessibilityLabel;
     CGFloat fontSize=MIN(14,MAX(10.3,size*.235));
     UIFont *font=[UIFont systemFontOfSize:fontSize weight:UIFontWeightSemibold];
     CGFloat cap=size*(_nav ? .89 : .82);

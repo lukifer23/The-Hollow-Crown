@@ -44,8 +44,9 @@ offline, without accounts, ads, payments or tracking.
    Keep [three cadences](VALIDATION.md#crossing-the-valley) on the rescue
    and both crossings, including [planted claws](VALIDATION.md#the-folded-wing)
    and the moving hem. Check the shadow, flint kid, wings and seat during
-   an early landing on both displays. Call Rowan and mount by touch,
-   then check steering and free dragon landing.
+   an early landing on both displays. Keep [Rowan's two gestures](VALIDATION.md#riding-rowan).
+   Check the rider, hoof placement, steering, jump and down buttons
+   on both displays. Check steering and free dragon landing.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
    as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)

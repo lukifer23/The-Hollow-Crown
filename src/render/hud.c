@@ -605,10 +605,11 @@ static void hudPlay(Game *g) {
         label(-320,411,0,TEAL,"%s",p.riding ? "Ride straight at the rail to jump"
                                               : "Y   Jump      L2   Run over the rail");
     } else if (p.riding || g->whistle) {
-        if (TOUCH_UI) touchStartPrompt(434);
-        else rect(144, 428, 352, 36, INK, 211);
-        label(-320, 434, 0, CREAM, "%s",
-              p.riding ? "L2   Gallop        B   Dismount" : "Hold Up to call Rowan");
+        if (!TOUCH_UI) {
+            rect(144, 428, 352, 36, INK, 211);
+            label(-320, 434, 0, CREAM, "%s",
+                  p.riding ? "L2   Gallop        B   Dismount" : "Hold Up to call Rowan");
+        }
     } else if (g->fight.ring && g->fight.newBow && !g->notice) {
         if (TOUCH_UI) touchStartPrompt(434);
         else rect(84, 428, 472, 36, INK, 225);

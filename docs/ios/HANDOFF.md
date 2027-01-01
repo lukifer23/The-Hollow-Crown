@@ -69,8 +69,10 @@ The [new animal and rider](gallery/README.md#the-folded-wing) passed
 test, including the [two Mac memory failures](VALIDATION.md#on-the-low-perch).
 Additional waits [failed in isolation](VALIDATION.md#separate-submissions)
 and were discarded.
-Recheck the flint kid, cloth and flight cost on both screens. Review
-calling Rowan, changing grip and steering a free-flying dragon next.
+Recheck the flint kid, cloth and flight cost on both screens.
+[Rowan's whistle](CONTROLS.md#riding-rowan) now has a place in Gear.
+Preserve [the two rides](VALIDATION.md#riding-rowan) with both grips.
+Check the post course, hooves and rider at speed, then free dragon flight.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open
