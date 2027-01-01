@@ -23,7 +23,10 @@ A later separate-pass failure left all encoders pending. Keep both
 cold tests and preserve the failures. Independent depth textures also
 [failed twice](VALIDATION.md#independent-depth-targets) and were dropped.
 The [country cache](VALIDATION.md#country-cache-on-a-cut) now shares
-terrain work across both samples of a cut back to the title. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
+terrain work across both samples of a cut back to the title. The
+[hill and Continue](VALIDATION.md#the-title-hill-and-continue) passed
+three Mac sizes after dropping hidden title uploads. Time a cold entry
+on the next device build. The [weapons pass](VALIDATION.md#weapons-in-both-cameras)
 now covers both cameras, including Number Nine. The owner saw gliding.
 The [watch comparison](gallery/README.md#the-march-in-the-low-crypt)
 now covers planted boots, bent knees, the shield and attack carry on

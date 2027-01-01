@@ -51,7 +51,8 @@ static void stoneHound(void) {
 int main(int argc,char **argv) {
     bool mapmaker=argc==3 && !strcmp(argv[2],"hollis");
     bool hound=argc==3 && !strcmp(argv[2],"hound");
-    if ((argc!=2 && !mapmaker && !hound) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
+    bool hill=argc==3 && !strcmp(argv[2],"hill");
+    if ((argc!=2 && !mapmaker && !hound && !hill) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
     world();
     if (!startRecording("route")) return 2;
     wolfWalk();
@@ -109,6 +110,23 @@ int main(int argc,char **argv) {
     mark("lowerTheShield");
     rest(32);
     if (!verifyRun(&g,"wolfpack") || fabsf(g.p.x)>.1f || g.p.z<26 || g.p.z>26.5f) return 6;
+    if (hill) {
+        // Stay on the real saved card long enough to finish the skyline.
+        // Return by Continue and keep walking on the same road.
+        press(START);
+        press(UP);
+        press(A);
+        assert(g.page==TITLE);
+        mark("onTheHill");
+        pauseSteps(178);
+        press(A);
+        assert(g.page==PLAY && g.p.area==FIELD && valid(&g.p));
+        rest(36);
+        mark("backOnFoot");
+        moveStick(0,.68f,0,52);
+        rest(18);
+        if (!verifyRun(&g,"wolfpack")) return 9;
+    }
     if (hound) {
         stoneHound();
         if (!verifyRun(&g,"wolfpack")) return 8;

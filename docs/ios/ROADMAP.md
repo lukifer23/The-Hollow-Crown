@@ -23,7 +23,8 @@ offline, without accounts, ads, payments or tracking.
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
    Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut)
-   and repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
+   and [warm hill return](VALIDATION.md#the-title-hill-and-continue).
+   Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
    on device. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
 2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).

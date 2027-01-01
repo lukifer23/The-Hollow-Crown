@@ -1107,3 +1107,47 @@ guard and 2,236 for Bolt. The fixed views show the old forelegs tucked
 under the bite and little change in the pup's standing pose through
 the rush. The frontal view loses the muzzle behind the raised shield.
 Review the normal camera for the warning and the side view for contact.
+
+## The title hill and Continue
+
+On January 1 UTC, the foundry replay exposed a second issue on a short
+visit to the title. In `hound-phase9play` and `hound-phase9profile`,
+ticks 3279 and 3280 each uploaded one close patch at 60 Hz. Only tick
+3280 was drawn at 30 Hz. All 93 common images were equal, but the
+combined upload count failed at tick 3280. The full interval and the
+original cost comparison remain in the test.
+
+The title hero faces the viewer. A trace of the original queue showed
+it building pages (3, −3) and (2, −5) outside the title picture while
+a skyline row waited. On the iOS branch the title checks permanent
+ground bounds against the actual camera with extra room for foliage
+and drift. Ordinary travel keeps the full circle and look-ahead.
+The foundry now loads three close patches at each rate across the clip,
+down from four at 30 and five at 60 and 120. All 186 and 93 paired
+samples agree, including raw BGRA, camera, triangle and upload counts.
+
+`MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --hill` uses an isolated
+card. Earn the wolf hunt, walk out from the bell, pause after lowering
+Guard, stay on the title for three seconds and Continue. Validate a
+complete panorama and shadow pass, zero extra close patches on the hill,
+no row backlog, at most one row on entry and the resumed play. The
+91.80 m camera change is the cut. The title does not interpolate
+between the 60 Hz simulation ticks.
+
+Mac replay at High with 30 ticks of warm-up. The 60 Hz reference links
+the cover and streaming sources from `e0dc71aa` into the same testing
+build, including the new hounds under review. Only the first title frame
+changed in each comparison. The skyline was ready in time for occlusion
+on that frame. The other 179 title images and every gameplay image
+matched the previous raw buffers. At 60 and 120 Hz the new entry used
+one skyline row. At 30 Hz it was already resident.
+
+| Drawable | First title triangles before → after | Unchanged 60 Hz frames | New 30/60 and 60/120 matches |
+| --- | ---: | ---: | ---: |
+| 864 × 594 | 62,522 → 61,870 | 295/296 | 148 + 296 |
+| 1,280 × 572 | 72,678 → 72,026 | 295/296 | 148 + 296 |
+| 864 × 780 | 53,392 → 52,784 | 295/296 | 148 + 296 |
+
+All nine routes passed 3,556 ticks and 15 markers. Use `REVIEW_WIDTH`
+and `REVIEW_HEIGHT` to repeat a particular size. The hill was warm.
+Cold launch and real display changes still need their own measurements.

@@ -127,6 +127,15 @@ if [[ ${1:-} == --stride ]]; then
     python3 ./tools/ios/stride_motion.py --bank "${captures[@]}"
     exit
 fi
+if [[ ${1:-} == --hill ]]; then
+    export REVIEW_HILL=1
+    for hz in 30 60 120; do
+        ./tools/ios/motion.sh stride onTheHill 24 272 "$hz"
+    done
+    d="$suite/stride-onTheHill"
+    python3 ./tools/ios/hill_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    exit
+fi
 if [[ ${1:-} == --wolves ]]; then
     export REVIEW_WOLVES=1
     for clip in wardens:kevinWalks:152:166:0 wardens:eastWolf:141:119:0 \
@@ -170,7 +179,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests|--threads]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

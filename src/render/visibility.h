@@ -45,4 +45,7 @@ Frustum openLens(float yawRadians, float pitchRadians, float scale, V origin);
 Frustum landscapeLens(float yawRadians, float pitchRadians, float scale, V origin);
 // The lens the village is drawn with this frame. Houses hide what's behind them.
 Frustum townLens(void);
+#if defined(DF_IOS_PORT)
+Frustum dfCoverLens(const Game *g);
+#endif
 bool inFrustum(const Frustum *f, const Bounds *b);

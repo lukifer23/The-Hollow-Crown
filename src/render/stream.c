@@ -425,6 +425,13 @@ static bool streamCountry(const Game *g) {
     float dz = lead * cosf(g->gait.heading) + 4 * cosf(g->p.yaw);
     int u = 0, v = 0;
     float best = 1e7f;
+#if defined(DF_IOS_PORT)
+    // The title traveler faces the viewer. Using their walking direction
+    // loads high detail behind the camera and evicts pages on Continue.
+    Frustum cover;
+    if (g->page == TITLE)
+        cover = dfCoverLens(g);
+#endif
     aloft = g->page == SKY_LIFT || (g->y > .6f && g->p.secondFire);
     for (int j = blockZ(z - REACH); j <= blockZ(z + REACH); j++)
         for (int i = blockX(x - REACH); i <= blockX(x + REACH); i++) {
@@ -433,6 +440,17 @@ static bool streamCountry(const Game *g) {
             float a = centerX(i) - x, b = centerZ(j) - z;
             if (a * a + b * b > REACH * REACH)
                 continue;
+#if defined(DF_IOS_PORT)
+            if (g->page == TITLE) {
+                // Use the permanent ground bounds, even before a row
+                // has arrived. Include the crowns and the camera drift.
+                Bounds b = hills[pageIndex(i, j)].ground.bounds;
+                b.lo = (V){b.lo.x - 6, b.lo.y - 3, b.lo.z - 6};
+                b.hi = (V){b.hi.x + 6, b.hi.y + 18, b.hi.z + 6};
+                if (!inFrustum(&cover, &b))
+                    continue;
+            }
+#endif
             Patch *p = lookup(i, j);
             if (p) {
                 p->stamp = serial;

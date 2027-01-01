@@ -338,6 +338,7 @@ makes a single clip around a marker.
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --passage
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --wolves
+MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --hill
 REVIEW_WIDTH=1280 REVIEW_HEIGHT=880 REVIEW_QUALITY=2 \
   ./tools/ios/motion.sh trail goldroad 100 80 120
 ```

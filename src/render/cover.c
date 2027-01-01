@@ -4,6 +4,7 @@
 #include "humanoid.h"
 #if defined(__APPLE__)
 #include "DFPanels.h"
+#include "visibility.h"
 #endif
 
 // The hill south-east of Brindlewick, ten minutes before the sun clears the
@@ -34,15 +35,25 @@ void coverScene(Game *view) {
     p->sunrises = 3;
     p->yaw = view->face = 2.31f;
 }
-void coverCamera(const Game *g) {
+static V coverViewpoint(const Game *g, float *pan, float *tilt) {
     float t = g->poseTime * DT;
     // A slow breath, never enough to move a face behind the cards.
-    day = .66f;
-    yaw = -.1f + .012f * sinf(t * .21f);
-    pitch = .1f;
+    *pan = -.1f + .012f * sinf(t * .21f);
+    *tilt = .1f;
     float back = 4.25f, side = -1.46f + .06f * sinf(t * .17f);
-    eye = (V){g->p.x - sinf(yaw) * back + cosf(yaw) * side, ground(g->p.x, g->p.z) + 2.04f,
-              g->p.z - cosf(yaw) * back - sinf(yaw) * side};
+    return (V){g->p.x - sinf(*pan) * back + cosf(*pan) * side, ground(g->p.x, g->p.z) + 2.04f,
+               g->p.z - cosf(*pan) * back - sinf(*pan) * side};
+}
+#if defined(DF_IOS_PORT)
+Frustum dfCoverLens(const Game *g) {
+    float pan, tilt;
+    V origin = coverViewpoint(g, &pan, &tilt);
+    return openLens(pan, tilt, 1, origin);
+}
+#endif
+void coverCamera(const Game *g) {
+    day = .66f;
+    eye = coverViewpoint(g, &yaw, &pitch);
 }
 bool coverTraveler(const Game *g) {
     return g->slotState[g->slot] > 0 || (g->shelf.mode == SHELF_LOST && g->shelf.lost[g->slot]);
