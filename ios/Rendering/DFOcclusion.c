@@ -101,8 +101,8 @@ static void stamp(const V *v,int count,int w,int h,int cols,int rows,float sx,fl
         low=fminf(low,y);
         high=fmaxf(high,y);
     }
-    const float sill=.083f, reach=1.72f, step=DFRoomSliceCm*.01f;
-    if (high<sill || low>sill+step*DFRoomLevels) return;
+    const float sill=.083f, reach=1.72f, step=(float)DFRoomSliceCm*.01f;
+    if (high<sill || low>sill+step*(float)DFRoomLevels) return;
     if (low<reach) {
         int n=clip(q,local,count,sill,1);
         n=clip(p,q,n,reach,-1);

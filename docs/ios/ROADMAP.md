@@ -79,7 +79,10 @@ offline, without accounts, ads, payments or tracking.
    hall and an underground fight. Check whether selective Metal ray
    tracing earns its cost on capable devices. Retain the existing path
    across all four quality settings until the evidence supports a change.
-5. Carry the same evidence standard through every group below. Address
+5. Track [compiler diagnostics](BUILD.md#compiler-warnings) when touching
+   shared code. Keep the warning flags enabled and verify each correction
+   against the corresponding gameplay and motion.
+6. Carry the same evidence standard through every group below. Address
    regressions, save safety, lifecycle failures and unplayable input first.
 
 ## Program and evidence

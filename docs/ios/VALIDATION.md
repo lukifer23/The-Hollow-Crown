@@ -1558,3 +1558,45 @@ cleared the saddle. The sailback landed at both ends, granted one
 reward, followed a 46.2° pan and 7.5° tilt and centered again.
 All three audio traces passed the automated checks. These runs did
 not test audio interruption, physical grip comfort or listening quality.
+
+## Compiler and map review
+
+Release `f5e86881e6181895` at the [rider checkpoint](#the-post-rider)
+emitted 4,941 warnings from 1,023 distinct source sites in 659
+compiler actions. Six enum conversions appeared in 654 translation
+units each. The field and progression helpers now promote the constants
+explicitly. The renderer keeps the integer part of each atlas lookup
+intact. The start timer prints and clears the buffer in separate
+statements. The kiln has a complete prototype.
+
+In the region map, the short circuit on a hidden needle and the existing
+off-screen check guarded access to the point. No broken route was
+observed. The point now starts initialized and the sheet index is
+computed once and range checked before access. A destination outside
+the survey can still point to the edge without creating a jump to
+an invalid page.
+
+The signed device build `fb8435708b922201` passed signature and identity
+checks with 654 compiler actions. The [warning report](BUILD.md#compiler-warnings)
+flagged the earlier renderer and passed the updated build. Mac `check.sh`
+passed 204 checks including three renderer rebuilds and the 13,776.91 s
+mixer sweep. The 21 Rowan clips in `check.Vyje1B` matched `check.fSPovw`
+at every recorded cadence. All 4,432 raw frame digests matched, along
+with actor, mount and projectile tables and every frame column except
+GPU timing. No device install or new device measurement.
+
+Fresh DerivedData with signing off (`a7429047a2be2327`) rebuilt
+675 compilation units. It confirmed the 1,001 remaining warnings,
+all from shared source files. The 548 comma expressions and 453
+enum conversions each appeared once. Neither build changed a warning
+setting. Review the remaining expressions when working in those systems.
+
+Mac replay `Types58` at 800 × 550 with Metal validation passed all
+181 journeys, 7,286,798 ticks and 16,846 markers. The follow-up strict
+audit **failed** on ten directions to tap Down on Rowan, eight in
+dialogue and two in play. Dismount was already the accessibility
+label. The painted control and translated prompts said Down. Preserve
+the failure when checking the revised touch guidance. The same run
+covered 132,956 screens, 1,419,434 strings, 1,030,730 targets and 427,031
+action probes, including 8,500 holds. There were still 1,511 differences
+from the pilot's buttons and ten fishing releases.

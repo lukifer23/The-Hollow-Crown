@@ -649,3 +649,25 @@ the generated models before changing a compact budget.
 cards, then verifies the original ride conditions again after Continue.
 These inputs exercise the engine and stick path. Run the separate
 `testRowan` and `testRightRein` for UIKit.
+
+## Compiler warnings
+
+Capture a full device build in a private log. A fresh output directory
+keeps existing signed products and test runs available.
+
+```sh
+umask 077
+mkdir -p build
+ddir=$(mktemp -d "$PWD/build/diagnostics.XXXXXX")
+xcodebuild -project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown \
+  -configuration Release -sdk iphoneos -destination generic/platform=iOS \
+  -derivedDataPath "$ddir" CODE_SIGNING_ALLOWED=NO build >"$ddir/build.log" 2>&1 &&
+  python3 tools/ios/build_warnings.py "$ddir/build.log" --strict-ios
+```
+
+The report separates warning volume from unique sites by path, line,
+column and flag. It lists the largest contributors and repeated sites.
+It requires a successful build with compiler actions. The optional
+`--strict-ios` check also fails on compiler warnings under `ios/`.
+Inspect other diagnostics separately. An incremental build does not
+exercise unchanged files. Keep raw logs private.

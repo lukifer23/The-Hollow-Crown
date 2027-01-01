@@ -77,6 +77,8 @@ at all three cadences. Recheck the [village and bridge](gallery/README.md#rowan-
 on both displays. Preserve the [four sunharts](gallery/README.md#windmere-sunharts)
 and the six joint folds. Review [the mail, stirrups and reins](gallery/README.md#the-post-rider)
 with each grip and outfit on hardware. Follow with free dragon flight.
+Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)
+on a fresh device build as shared files change.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open

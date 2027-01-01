@@ -125,8 +125,10 @@ void startLap(const char *what) {
     const size_t n = strlen(laps);
     if (what)
         snprintf(laps + n, sizeof laps - n, "%s%s %.0f", n ? ", " : "", what, elapsedMs(last));
-    else if (n)
-        fprintf(stderr, "Start-up: %s ms\n", laps), *laps = 0;
+    else if (n) {
+        fprintf(stderr, "Start-up: %s ms\n", laps);
+        *laps = 0;
+    }
     last = SDL_GetPerformanceCounter();
 }
 // The A23 defers substantial static-scene work to the first submission.
@@ -159,7 +161,7 @@ static bool primeField(const Game *start) {
         if (stats.surveyMask & (1 << n))
             continue;
         const Sheet *map = landscape + n;
-        float x = (map->left + map->side * .5f) * FIELD_CELL;
+        float x = (map->left + map->side * .5f) * (float)FIELD_CELL;
         float z = map->bottom * FIELD_CELL + HEART_Z + 8;
         eye = (V){x, ground(x, z) + 18, z};
         f = landscapeLens(yaw, pitch, lensScale, eye);
@@ -298,8 +300,8 @@ void hangWoodcut(V a, V b, V c, V d, int frame, int plate) {
     }
     for (int j = 0; j < 6; j++) {
         int i = j < 3 ? j : j == 3 ? 0 : j - 2;
-        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / WALL_COLS;
-        float v = (top + (i > 1 ? .015f : .985f)) / WALL_ROWS;
+        float u = (left + (i == 1 || i == 2 ? .985f : .015f)) / (float)WALL_COLS;
+        float v = (top + (i > 1 ? .015f : .985f)) / (float)WALL_ROWS;
         woodcuts[woodcutCount++] = (PrintVertex){at[i], 255, 255, 255, 226, (uint16_t)(u * 65535), (uint16_t)(v * 65535)};
     }
 }
@@ -454,7 +456,7 @@ static void showLetters(void) {
 }
 void dfRoadPicture(int x,int y,int w,int h) {
     flush(atlas,1);
-    float aspect=(float)w*DF_NIGHT_HEIGHT/(h*DF_NIGHT_WIDTH);
+    float aspect=(float)w*(float)DF_NIGHT_HEIGHT/(h*DF_NIGHT_WIDTH);
     float u=fminf(1,aspect),v=fminf(1,1/aspect);
     sprite(x,y,w,h,(1-u)*.5f,(1-v)*.5f,u,v,0xffffff,255);
     flush(nightTexture,0);
@@ -1137,9 +1139,10 @@ static void backdrop(const Game *g, int a, bool fitting) {
         const AppleDisplay *a = &appleDisplay;
         float sx = 640.f / (a->hudWidth ? a->hudWidth : 640);
         float sy = 480.f / (a->hudHeight ? a->hudHeight : 480);
-        sprite(0,0,640,480,(DF_STUDIO_LEFT-a->x*sx)/DF_STUDIO_WIDTH,-a->y*sy/DF_STUDIO_HEIGHT,
-               (a->width ? a->width : 640)*sx/DF_STUDIO_WIDTH,
-               (a->height ? a->height : 480)*sy/DF_STUDIO_HEIGHT,0xffffff,255);
+        const float studioWidth = DF_STUDIO_WIDTH, studioHeight = DF_STUDIO_HEIGHT;
+        sprite(0,0,640,480,((float)DF_STUDIO_LEFT-a->x*sx)/studioWidth,-a->y*sy/studioHeight,
+               (a->width ? a->width : 640)*sx/studioWidth,
+               (a->height ? a->height : 480)*sy/studioHeight,0xffffff,255);
         flush(windowTex, 0);
     } else if (a == KITE_SEA && g->page != MOVES) {
         sprite(0, 0, 640, 480, .395f + yaw / (2 * PI), .206f + pitch * .706f, .21f, .806f,
@@ -1861,7 +1864,7 @@ static bool proofFrames(void) {
         for (int i = 0; i < JIGSAWS; i++) {
             int id = pass < 2 ? i : PRINT_COUNT - 1 - i;
             sprite(47, 95, PRINT_W, PRINT_H, (i % WALL_COLS) / (float)WALL_COLS,
-                   (i / WALL_COLS) / (float)WALL_ROWS, 1.f / WALL_COLS, 1.f / WALL_ROWS, 0xffffff, 255);
+                   (i / WALL_COLS) / (float)WALL_ROWS, 1.f / (float)WALL_COLS, 1.f / (float)WALL_ROWS, 0xffffff, 255);
             flush(wallTex, 0);
             ok &= checkPage(id, 0, 47, 95);
         }

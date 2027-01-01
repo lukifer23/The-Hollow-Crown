@@ -17,6 +17,10 @@
   kid's back feet, the rider's grip, reins and wingtip occlusion in motion.
   The castle gate still looks flat on arrival at the high perch.
 
+* The [clean Release build](VALIDATION.md#compiler-and-map-review)
+  still emits 1,001 shared compiler warnings. Verify control flow before
+  separating comma expressions, especially around quest rewards and
+  timed effects. Keep integer atlas indexing separate from UV scaling.
 * Mac Metal again reported insufficient memory on both the earlier
   and updated renderer. In [48 cold launches](VALIDATION.md#cold-launches-and-shadow-maps)
   all 11 failures used layered shadows. A subsequent separate-pass

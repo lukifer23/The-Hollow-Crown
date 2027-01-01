@@ -57,7 +57,7 @@ static void yardArch(float x, float z, int sign, Color tone) {
     sunCrest(&f, 0, 4.484f, .14f, .51f, tone);
     plate(&f, 0, .093f, .111f, .912f, .132f, tone);
 }
-static void kiln() {
+static void kiln(void) {
     float x = 6.72f, z = 7.44f;
     for (int j = 0; j < 9; j++) {
         float r = 2.46f - .29f * fmaxf(0, j - 3);

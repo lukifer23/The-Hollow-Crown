@@ -238,10 +238,10 @@ static inline int fieldFloor(float v) {
 }
 
 static inline int blockX(float x) {
-    return fieldFloor(x / FIELD_CELL);
+    return fieldFloor(x / (float)FIELD_CELL);
 }
 static inline int blockZ(float z) {
-    return fieldFloor((z - HEART_Z) / FIELD_CELL);
+    return fieldFloor((z - (float)HEART_Z) / (float)FIELD_CELL);
 }
 static inline bool villageBlock(int i, int j) {
     return i >= -2 && i < 2 && j >= -2 && j < 2;
@@ -272,7 +272,7 @@ static inline int pageIndex(int i, int j) {
 static inline bool beforeSaltwake(float x, float z, float margin) {
     if (!isfinite(x) || !isfinite(z))
         return false;
-    if (dist(x, z - HEART_Z) <= HEARTH_RADIUS - margin)
+    if (dist(x, z - (float)HEART_Z) <= (float)HEARTH_RADIUS - margin)
         return true;
     return z < -106 && (dist(x, z - clamp(z, -335, -178)) <= 72 - margin ||
                         dist(x, (z + 352) * .944f) <= 118 - margin);

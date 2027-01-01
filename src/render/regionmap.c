@@ -214,9 +214,9 @@ void regionMap(Game *g) {
         if (last <= 282)
             label(391, 284, 0, TEAL, "%.0f m from here", dist(m->x - p->x, m->z - p->z));
     } else {
-        Point to;
-        bool routed = (showNeedle(g)) && destination(g, &to);
-        bool off = false;
+        Point to = {0};
+        bool routed = showNeedle(g) && destination(g, &to);
+        int dest = -1;
         if (routed) {
             int u = paperX(to.x), v = paperY(to.z);
             if (onPaper(u, v)) {
@@ -224,13 +224,14 @@ void regionMap(Game *g) {
                     icon(clamp(u - 14, 28, 352), fmaxf(61, v - 26), 28, I_PIN, TEAL);
             } else {
                 edge(u, v, TEAL);
-                off = true;
+                int band = surveyAt(blockX(to.x), blockZ(to.z));
+                if (band >= 0 && band < SURVEY_COUNT)
+                    dest = band;
             }
         }
 #if defined(__APPLE__)
         if (TOUCH_UI) {
-            int dest = off ? surveyAt(blockX(to.x),blockZ(to.z)) : -1;
-            dfRegionGuide(g,routed,sky,off ? sheets[dest] : NULL,dest,off ? to : (Point){0});
+            dfRegionGuide(g, routed, sky, dest >= 0 ? sheets[dest] : NULL, dest, to);
             return;
         }
 #endif
@@ -238,8 +239,7 @@ void regionMap(Game *g) {
             paragraph(mapGoal(g), 391, 69, 216, GOLD);
         else
             paragraph(valleyName(p->x, p->z), 391, 69, 216, GOLD);
-        if (off) {
-            int dest = surveyAt(blockX(to.x), blockZ(to.z));
+        if (dest >= 0) {
             int steps = (dest + SURVEY_COUNT - sheet) % SURVEY_COUNT;
             label(391, 132, 0, TEAL, "%s   %s",
                   steps == 3   ? "L"
