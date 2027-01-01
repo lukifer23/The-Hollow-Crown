@@ -18,6 +18,9 @@ tools/ios/bootstrap.sh
 tools/ios/check.sh
 ```
 
+The full host check also verifies the [subject index](CANVAS.md#subject-index),
+including source symbols, game table links, entrance labels and scoped evidence.
+
 The asset build runs generators with the macOS SDK. Xcode's
 `xcrun textureconverter` builds the ASTC mip levels for map art and
 portrait ink. The build checks format, dimensions and level sizes before

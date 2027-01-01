@@ -6,6 +6,62 @@ beside the [measurements](arrivals-6ff0936c.tsv). An area can contain
 many approaches, interiors, camera angles and encounters. One view
 establishes a sample of the entrance only.
 
+## Subject index
+
+Search the [index](canvas.tsv) by name or ID. Each subject has 15
+independent review dimensions. The [evidence](coverage.tsv) records
+only the dimensions actually examined. A missing dimension means
+**inventoried**. A picture of Sasha in Friends says nothing about her
+stride at the garden gate. A shared rig review cannot qualify a boss.
+
+The first issue includes 3,867 records in 82 groups. They overlap by
+design. For instance an encounter, its species and its illustrated
+plate are separate. The register covers the 160 areas, 26 districts,
+1,618 sites, individual houses, landmarks, roads, gates and trails,
+156 authored profiles, 97 plates, 61 combat species, 152 encounters,
+181 habitats, 93 stories, 76 jobs, 130 screens, 17 combat forms,
+141 score entries and 70 sound events. The [additional subjects](subjects.tsv)
+link named characters, mounts, motion, activities and shared drawing
+routines to source symbols. Add hand-authored cases there as they
+surface. In particular, scripted scenes outside the encounter tables,
+occupations, interior props, alternate outfits and light transitions
+still need individual inspection.
+
+The first 178 subjects with evidence include all 160 entrances.
+Each arrival contributes only a camera, visibility and Mac performance
+sample at the recorded tick of `6ff0936c`. A review of that same subject
+and dimension takes precedence in the export. Keep the older sheet,
+film and cost record when updating a judgment. Other gallery and test
+records still need to be associated one by one.
+
+```sh
+bash <<'SH'
+set -eu
+source tools/ios/env.sh
+source tools/ios/xcode-env.sh
+"$MAKE_BIN" -f tools/ios/host.mk CFLAGS=-ffp-contract=off build/ios-host/canvas
+"$IOS_PY" tools/ios/canvas.py --check
+"$IOS_PY" tools/ios/test_canvas.py
+"$IOS_PY" tools/ios/canvas.py --find foe/2
+"$IOS_PY" tools/ios/canvas.py --find foe/ --missing movement
+"$IOS_PY" tools/ios/canvas.py --find Plimsoll
+"$IOS_PY" tools/ios/canvas.py --export "$(mktemp -d build/coverage.XXXXXX)/review.tsv"
+SH
+```
+
+Use `--write` to regenerate the index after inspecting table changes.
+IDs use the native number, authored key or explicit subject key.
+Check for shifted IDs before committing, especially among encounters
+with the same name. The check rejects a changed reviewed name, stale
+references, duplicate dimensions, absent evidence and missing entrances.
+The 15 dimensions are model and silhouette, materials, detail, animation,
+movement, contact, VFX, sound, lighting, shadow, camera, interaction,
+performance, accessibility and visibility during play. Each can be
+`sampled`, `reviewed`, `improved`, `verified`, `accepted` or `deferred`.
+Use `hardware` or `human` for a pending device or player check. Explain
+the scope, reason and next check in the last column. Verification applies
+only to the cited check and build.
+
 ## Ten views to improve
 
 This is a visual judgment based on the 160 entrance views and the

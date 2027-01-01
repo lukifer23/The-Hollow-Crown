@@ -23,7 +23,8 @@ keeps the full earlier handoff, including installation chronology.
 * [All 160 entrances](CANVAS.md) have first-view samples. The short
   outdoor camera has [matched motion](VALIDATION.md#the-reef-and-the-road)
   on both grips. Signed Release `ad4b09aca5a2324e` is local only.
-  Extend the table index to named subjects and individual review dimensions.
+  Use the [subject index](CANVAS.md#subject-index) for gaps by character,
+  motion or location. Carry the next matched reviews into [coverage](coverage.tsv).
   The [Gully and Corrie pass](VALIDATION.md#the-corrie-crossing)
   includes moving door taps, a camera repair and the frozen picnic.
   Continue with the harvest, pump, harp and Briar approaches.

@@ -2,7 +2,7 @@
 
 Actual game output only. Host captures are not phone captures.
 
-[Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
+[By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
 [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |

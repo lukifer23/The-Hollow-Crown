@@ -6,6 +6,19 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Individual subjects
+
+The [inventory and independent dimensions](CANVAS.md#subject-index)
+build against the iOS host tables. The first export contained 3,867
+distinct keys and 20 distinct columns. The check compares all 160 area
+IDs and names with the recorded arrivals. Negative tests rejected the
+wrong subject, a changed name, a duplicate dimension, unknown fields
+or states, absent evidence, an empty note, and repeated or missing
+entrances. A movement check on the Millstone imp does not transfer to
+its species or a neighbor. Reviewers still need to check the meaning
+of each reference. A reed fawn in Windmere is a separate subject from
+Reed in the Friends book.
+
 ## The Corrie crossing
 
 [Film and stills](gallery/README.md#seven-turns-on-the-ice) from the

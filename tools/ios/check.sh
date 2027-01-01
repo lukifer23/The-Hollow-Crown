@@ -12,6 +12,11 @@ elif [[ $# != 0 && ( $# != 1 || ( "$1" != --doors && "$1" != --field && "$1" != 
 fi
 ./tools/ios/gen-assets.sh
 "$MAKE_BIN" -j"${JOBS:-5}" -f tools/ios/host.mk CFLAGS=-ffp-contract=off ios-host build/ios-host/visit
+if [[ $# == 0 ]]; then
+    "$MAKE_BIN" -f tools/ios/host.mk CFLAGS=-ffp-contract=off build/ios-host/canvas
+    "$IOS_PY" tools/ios/canvas.py --check
+    "$IOS_PY" tools/ios/test_canvas.py
+fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery

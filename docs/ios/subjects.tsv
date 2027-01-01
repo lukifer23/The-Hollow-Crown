@@ -1,0 +1,60 @@
+id	name	source	symbol
+rig/traveler	Traveler	src/render/people.c	modelTraveler
+rig/resident	Resident	src/render/people.c	neighborly
+rig/visitor	Visiting resident	src/render/people.c	visitor
+rig/guest	Local guest	src/render/lodge.c	figure
+rig/walker	Passing guest	src/render/bustle.c	walker
+rig/rider	Mounted traveler	src/render/people.c	dfMountedTraveler
+rig/post	Post rider	src/render/people.c	postRider
+rig/sky	Sky rider	src/render/people.c	skyRider
+rig/imprint	Imprint	src/render/people.c	imprint
+rig/wild	Wild animal	src/render/beasts.c	wildModel
+rig/wolf	Wolf family	src/render/beasts.c	denWolf
+rig/hound	Hound	ios/Rendering/DFHounds.c	dfHoundSpine
+rig/keeper	Brass keeper	ios/Rendering/DFClockwork.c	dfKeeper
+rig/warden	River Warden	ios/Rendering/DFWarden.c	dfDrawWarden
+rig/opponent	Field opponent	src/render/beasts.c	dfFieldOpponent
+rig/singer	Rattlefin	src/render/footlights.c	singer
+friend/reed	Reed	ios/Rendering/DFCompanions.c	dfRiverHare
+friend/cinder	Cinder	ios/Rendering/DFCompanions.c	dfBellwing
+friend/stellum	Stellum	src/render/macaw.c	macaw
+friend/claude	Claude	src/render/shaggy.c	flatCat
+friend/sasha	Sasha	src/render/shaggy.c	bigDog
+friend/andarna	Andarna	src/render/pets.c	beardedSage
+friend/quilt	The quilt	src/render/people.c	patchwork
+character/dumpling	Dumpling	ios/Rendering/DFWolves.c	dumplingAt
+character/kevin	Kevin	ios/Rendering/DFWolves.c	Kevin
+character/plimsoll	Captain Plimsoll, cartographer	src/render/sailpanel.c	tinyChart
+mount/rowan	Rowan	ios/Rendering/DFRowan.c	dfRecordHart
+mount/rime	Rime	ios/Rendering/DFRime.c	dfRimeCoat
+motion/step	Planted stride	ios/Rendering/DFStride.c	dfStrideContact
+motion/pivot	Turn in place	ios/Rendering/DFStride.c	dfPivotAdvance
+motion/pad	Paw placement	ios/Rendering/DFPaws.c	dfPadStep
+motion/reins	Reins	ios/Rendering/DFRowan.c	dfReinsAdvance
+motion/saddle	Saddle contact	ios/Rendering/DFSeat.c	dfSeatPose
+motion/drape	Cloak	ios/Rendering/DFCloth.c	dfDrape
+motion/quiver	Quiver	ios/Rendering/DFCloth.c	dfArrowCase
+motion/banner	Practice banner	ios/Rendering/DFCloth.c	dfPracticeBanner
+motion/fur	Fur	ios/Rendering/DFGroom.c	dfFurLock
+motion/pinion	Flight feathers	ios/Rendering/DFGroom.c	dfPinion
+motion/grip	Closed hand	ios/Rendering/DFHands.c	dfClosedHand
+motion/string	Bowstring hand	ios/Rendering/DFHands.c	dfStringHand
+motion/casting	Casting hand	ios/Rendering/DFHands.c	dfSpellHand
+motion/strike	Melee strike	src/game/combat.c	strike
+motion/fire	Projectile release	src/game/combat.c	fire
+motion/impact	Contact	src/game/combat.c	impact
+activity/book	Book in hand	src/render/people.c	inHandBook
+activity/supper	First supper	src/render/people.c	firstSupper
+activity/fish	Fishing tackle	src/render/fishing.c	fishingTackle
+activity/smith	Smithing bench	src/game/hammer.c	visitBench
+activity/band	Playing an instrument	src/render/band.c	bandPlayer
+activity/stew	Cooking	src/render/cooking.c	stewPanel
+activity/crops	Crops	src/game/trades.c	changeCrop
+activity/pottery	Pottery	src/render/potshop.c	firedClay
+activity/tricks	Pet tricks	src/render/together.c	tricksPanel
+activity/friends	Friends portraits	src/render/friends.c	portraitPet
+activity/flight	Flight	src/game/flight.c	skyStep
+activity/button	Button boat	src/render/sailpanel.c	weighingIn
+magic/growing	Growing	src/game/fieldmagic.c	castGrowing
+magic/guard	Guard magic	src/game/fieldmagic.c	guardMagic
+magic/field	Field spells	src/game/fieldmagic.c	fieldMagic

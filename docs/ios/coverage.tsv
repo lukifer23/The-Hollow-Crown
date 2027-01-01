@@ -1,0 +1,33 @@
+id	name	dimensions	state	evidence	scope
+foe/2	Millstone imp	animation movement contact	reviewed	docs/ios/gallery/millstone-parry.mp4	Strike and deflection near the mill. Recheck fir visibility in normal play.
+foe/3	Glasswing	animation movement	reviewed	docs/ios/gallery/glasswing-flight.mp4	Flight only. Revisit anticipation and shadows in the trees.
+foe/28	Undertow	model visibility	sampled	docs/ios/gallery/metal-crypt-captain-play.jpg	Low Crypt gameplay. Review attack recovery and the group.
+site/296	The River Warden	animation contact	reviewed	docs/ios/gallery/warden-and-tea.mp4	The level cup. Review listening and return to rest from the bank.
+plate/LEAF_REED	Reed	model	sampled	docs/ios/gallery/metal-friends-reed.jpg	Friends portrait only. Check follow and catch-up at the river.
+folk/SASHA	Sasha	model detail	sampled	docs/ios/gallery/metal-friends-sasha.jpg	Friends portrait only. Compare the walking dog.
+mount/rime	Rime	animation movement	reviewed	docs/ios/gallery/rime-in-flight.mp4	Aerial sequence. Check takeoff and landing with the rider on both displays.
+area/82	Snaffle Gully	model materials	improved	docs/ios/gallery/gully-corrie.jpg	Snowbanks. Check the distant stones from the huts.
+area/90	The Draughty Corrie	model materials camera	improved	docs/ios/gallery/gully-corrie.mp4	Approach and gate. Revisit the picnic sightline.
+site/906	Shut the door	interaction	improved	docs/ios/gallery/corrie-closed.jpg	Red door and stale target. Repeat with a moving thumb on hardware.
+site/900	Open the picnic basket	interaction	improved	docs/ios/gallery/corrie-basket.jpg	Touch at the frozen picnic. Review the framing.
+area/127	The drowned stage	visibility	reviewed	docs/ios/gallery/theatre-seat.jpg	The seat and rail compete with the performer. Revisit the joinery.
+area/36	Briar Edge	detail	reviewed	docs/ios/gallery/arrivals/areas-032-047.jpg	Dark wedges at the threshold. Revisit tended margins.
+area/37	The Thornwild	detail	reviewed	docs/ios/gallery/arrivals/areas-032-047.jpg	Distinguish thorns from the neighboring hedge.
+area/88	The Crooked Field	materials	reviewed	docs/ios/gallery/arrivals/areas-080-095.jpg	The bare green margin breaks up the furrows.
+area/89	The Dripping Pool	materials	reviewed	docs/ios/gallery/arrivals/areas-080-095.jpg	Inspect the wet stone around the actual pool separately.
+area/91	The Humming Hollow	detail	reviewed	docs/ios/gallery/arrivals/areas-080-095.jpg	Repeated tree tips compete with the hive.
+area/100	Osier	detail	reviewed	docs/ios/gallery/arrivals/areas-096-111.jpg	Bare landing. Check the return from the water.
+area/109	High Tide	camera	improved	docs/ios/gallery/arrival-shoulder.mp4	First playable view beside the pufferfish. Check return travel.
+area/119	The Old Post Road	camera	improved	docs/ios/gallery/arrival-shoulder.mp4	Low approach. Recheck turns on the return route.
+area/131	Tallrain	detail	reviewed	docs/ios/gallery/arrivals/areas-128-143.jpg	Too regular along the road. Compare the other ports.
+site/12	Open river chest	interaction	verified	ios/Tests/TouchChecks.m	Host riverChestChecks covers 28 views and failed lifts.
+site/12	Open river chest	animation	improved	docs/ios/gallery/river-case.mp4	The letter remains visible after taking the money.
+foe/3	Glasswing	visibility	improved	docs/ios/gallery/glasswing-at-the-fir.jpg	Near the fir. Review again through the first-person visor.
+foe/1	Brass keeper	model	sampled	docs/ios/gallery/sim-duo-brass-keeper.jpg	Simulator gameplay only.
+character/dumpling	Dumpling	movement	reviewed	docs/ios/gallery/dumpling-and-ash.mp4	Den and family. Inspect sustained running separately.
+plate/LEAF_CINDER	Cinder	model	sampled	docs/ios/gallery/metal-friends-cinder.jpg	Friends portrait only. Compare wing folding in the world.
+folk/STELLUM	Stellum	model	sampled	docs/ios/gallery/metal-friends-stellum.jpg	Portrait on the perch. Check the shoulder transition.
+folk/CLAUDE	Claude	model	sampled	docs/ios/gallery/metal-friends-claude.jpg	Portrait only. Inspect the long stretch in the house.
+folk/ANDARNA	Andarna	model	sampled	docs/ios/gallery/metal-friends-andarna.jpg	Portrait only. Inspect the beard at the coast.
+character/kevin	Kevin	movement	reviewed	docs/ios/gallery/dumpling-and-ash.mp4	Escort in chase view. Check the arrival at the den.
+wildlife/2	Reed fawn	model	sampled	docs/ios/gallery/reed-fawn.jpg	Shed tine and silhouette. Check the separate Windmere habitats in motion.

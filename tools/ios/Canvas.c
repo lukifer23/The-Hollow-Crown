@@ -56,7 +56,7 @@ static void geography(void) {
     }
     for (int i=0;i<NMARKS;i++) {
         const Waymark *w=waymarks+i;
-        row("waymark",i,w->name,FIELD,"%.2f %.2f",w->x,w->z);
+        row("waymark",i,w->name,FIELD,"decoration/%d %.2f %.2f",w->kind,w->x,w->z);
     }
     for (int i=0;i<nsigns;i++)
         row("sign",signs[i].key,signs[i].name,FIELD,"%.2f %.2f",signs[i].x,signs[i].z);
@@ -86,15 +86,28 @@ static void inhabitants(void) {
     for (int i=0;i<FOLK_PAGES;i++) {
         const FolkPage *p=everybody+i;
         const Site *s=sites+p->site;
-        row("folk",i,s->name,s->area,"site/%d %s%d",p->site,p->pet ? "pet " : "judge ",p->judge);
+        const char *name=folio[LEAF_FOLK+i].name;
+        if (p->judge>=0) row("folk",i,name,s->area,"site/%d judge %d",p->site,p->judge);
+        else row("folk",i,name,s->area,"site/%d%s",p->site,p->pet ? " pet" : "");
     }
+    const char *const animals[]={"stellum","claude","sasha"};
+    _Static_assert(COUNT(animals)*TRICKS_EACH == ALL_TRICKS, "Index every trained pet");
     for (int i=0;i<ALL_TRICKS;i++)
-        row("trick",i,petTricks[i].name,-1,"pet %d mood %d",i/TRICKS_EACH,petTricks[i].mood);
+        row("trick",i,petTricks[i].name,-1,"%s/%d",animals[i/TRICKS_EACH],petTricks[i].mood);
     for (int i=0;i<OUTINGS;i++) row("outing",i,spied[i].name,outings[i].area,"site/%d",spied[i].near);
     for (int i=0;i<KINDS;i++) row("wildlife",i,kinds[i].name,kinds[i].area,"%s",kinds[i].habitat);
     for (int i=0;i<denCount;i++) {
         const Habitat *p=habitat+i;
         row("habitat",i,kinds[p->kind].name,p->area,"wildlife/%d %.2f %.2f",p->kind,p->den.x,p->den.z);
+    }
+    for (int i=0;i<SPECIES;i++) {
+        const Species *s=species+i;
+        row("species",i,"Creature",-1,
+            "speed %.2f radius %.2f reach %.2f windup %d recovery %d%s%s%s%s%s",
+            s->speed,s->radius,s->reach,s->windup,s->rest,
+            is(i,TALL) ? " tall" : "", is(i,ROOTED) ? " rooted" : "",
+            is(i,LEADER) ? " leader" : "", is(i,CHARGER) ? " charger" : "",
+            is(i,RAMMER) ? " rammer" : "");
     }
     for (int i=0;i<ENCOUNTERS;i++) {
         const Encounter *e=encounters+i;
@@ -124,10 +137,39 @@ static void equipment(void) {
     for (int i=0;i<FIELD_STYLES;i++) row("style",i,fieldStyles[i].name,-1,"discipline/%d",fieldStyles[i].skill);
 }
 
+static void activities(void) {
+    for (int i=0;i<SPOTS;i++) {
+        const FishingSpot *p=fishingSpots+i;
+        row("fishing-spot",i,sites[p->site].name,p->area,"site/%d %.2f %.2f",p->site,p->x,p->z);
+    }
+    for (int i=0;i<FISH_KINDS;i++)
+        row("fish",i,fishes[i].name,-1,"water/%d bite/%d",fishes[i].water,fishes[i].when);
+    for (int i=1;i<=CROPS;i++) row("crop",i,crops[i].name,-1,"%d nights",crops[i].nights);
+    for (int i=1;i<=DISHES;i++) row("dish",i,dishes[i].name,-1,"%d coins",dishes[i].coins);
+    for (int i=0;i<CURIOS;i++) row("curio",i,curios[i].name,-1,"%s","");
+    for (int i=0;i<SPOORS;i++) row("spoor",i,spoorBook[i].name,-1,"%s",spoorBook[i].gift);
+    for (int i=0;i<BENCH_JOBS;i++) row("bench",i,benchJobs[i].name,-1,"%d coins",benchJobs[i].coins);
+    for (int i=0;i<COTTAGE_WORKS;i++) row("improvement",i,cottageWorks[i].name,HOME,"%d coins",cottageWorks[i].price);
+    for (int i=0;i<FINERY_COUNT;i++) row("finery",i,finery[i].name,-1,"wear/%d",finery[i].place);
+    for (int i=0;i<TRADES_OPEN;i++) row("counter",i,counters[i].title,-1,"%s",counters[i].keeper);
+    for (int i=0;i<INSTRUMENTS;i++) row("instrument",i,instrumentNames[i],-1,"%s","");
+    for (int i=0;i<TUNE_KINDS;i++)
+        row("lesson",i,bandTunes[i].name,sites[bandTunes[i].teacher].area,"site/%d",bandTunes[i].teacher);
+    for (int i=0;i<BOATS;i++) row("pupil",i,classRoll[i].name,-1,"%s","");
+    for (int i=0;i<ROADS;i++) row("night-road",i,nightRoads[i].name,-1,"%d posts",nightRoads[i].posts);
+    for (int i=0;i<HOLLOWS;i++) {
+        const Nuisance *n=nuisances+i;
+        row("nuisance",i,n->name,n->area,"trail from area/%d",n->land);
+    }
+    for (int i=0;i<DIVE_GOALS;i++)
+        row("dive",i,diveGoals[i].name,-1,"%.2f %.2f depth %.2f",diveGoals[i].x,diveGoals[i].z,diveGoals[i].depth);
+}
+
 int main(void) {
     geography();
     inhabitants();
     equipment();
+    activities();
     for (int i=0;i<SHOP_COUNT;i++) row("stall",i,stalls[i].title,-1,"%s",stalls[i].verb);
     for (int i=0;i<QUEST_COUNT;i++) row("story",i,questTitle(i),-1,"%s","");
     for (int i=NO_JOB+1;i<JOB_END;i++) row("job",i,jobAt(i)->title,-1,"%s",jobAt(i)->client);
