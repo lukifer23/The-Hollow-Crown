@@ -1445,3 +1445,19 @@ at 60 Hz. Scene triangles fell by 11,031. The median GPU cost rose by
 0.052 ms at the gate. The cost includes the new sky shader. These
 offline capture rates give no device refresh or battery result. Check
 both real screens and the first frame after takeoff and return.
+
+## Blue feathers
+
+Same route and settings as [White Spine](#white-spine), compared with
+`e3326880`. The first pass had two thin dark lines that competed at a
+distance. The final rim merges into one edge over the long approach.
+Across 756 timed frames per version, median CPU encode time went from
+0.111 to 0.116 ms. GPU median went from 0.285 to 0.280 ms and p95
+from 0.549 to 0.557 ms. Both peaked at 115,776 KiB Metal. Single
+Mac passes with diagnostics, too close to infer a speed change.
+
+In motion, the median geometry cost rose by 1,056 triangles at takeoff,
+764 in banking and 122 during the boosts. It was unchanged at the gate
+after all twelve pickups. GPU p95 during the boosts rose from 1.156
+to 1.413 ms while the median went from 0.774 to 0.777 ms. Recheck the
+tail on each display before making a performance claim.

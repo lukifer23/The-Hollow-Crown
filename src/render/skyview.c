@@ -1,4 +1,7 @@
 #include "rig.h"
+#ifdef DF_IOS_PORT
+#include "DFKite.h"
+#endif
 
 // A hoop of sunlight seen from any direction, with space for both wings.
 static void feather(SkyPoint p, float time) {
@@ -6,10 +9,14 @@ static void feather(SkyPoint p, float time) {
     float a = atan2f(dx, dz);
     if (dx * sinf(yaw) + dz * cosf(yaw) < 1.5f)
         return;
-    V x = {cosf(a), 0, -sinf(a)}, y = {0, 1, 0};
+    V x = {cosf(a), 0, -sinf(a)};
     float d = dist(dx, dz);
     float k = clamp((d - 1.3f) * .132f, 0, 1);
     V c = {p.x, p.y, p.z};
+#ifdef DF_IOS_PORT
+    dfWindFeather(c, x, time, k, d);
+#else
+    V y = {0, 1, 0};
     for (int i = 0; i < 24; i++) {
         float t = time * .372f + PI * i / 12, b = t + .218f;
         V u = addV(scaleV(x, cosf(t)), scaleV(y, sinf(t)));
@@ -39,6 +46,7 @@ static void feather(SkyPoint p, float time) {
             tri(low, barb, addV(barb, scaleV(v, .113f * s * k)), 0xf1fcff);
         }
     }
+#endif
 }
 
 static void turnMill(float x, float y, float z, float a) {

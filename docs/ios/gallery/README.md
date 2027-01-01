@@ -1271,7 +1271,7 @@ the very angular cloud banks. [Cost and controls](../PERFORMANCE.md#rime-in-flig
 
 [Fly through both skies](white-spine.mp4). On the left, `a8f9a61e`.
 On the right, the new Metal pass. We turn to face Rime, ride the
-fast wind and circle Wind Door. The 636 frames use the same camera,
+fast wind and circle South Gate. The 636 frames use the same camera,
 travel state and 60 Hz sampling on both sides. Silent, 1152 × 396,
 from two 864 × 594 Mac High sequences.
 
@@ -1279,7 +1279,7 @@ from two 864 × 594 Mac High sequences.
 |---|---|---|
 | Facing the saddle, 5706 | ![Original mountain line and cloud tops](spine-saddle-before.jpg) | ![New ridge and upper wind](spine-saddle-after.jpg) |
 | Twelve plumes, 10282 | ![Original sunrise](spine-swift-before.jpg) | ![Two rings and the White Spine](spine-swift-after.jpg) |
-| Wind Door, 10688 | ![Original faceted clouds](spine-gate-before.jpg) | ![Warm light on the upper curls](spine-gate-after.jpg) |
+| South Gate, 10688 | ![Original faceted clouds](spine-gate-before.jpg) | ![Warm light on the upper curls](spine-gate-after.jpg) |
 
 Mac, High, 1152 × 792 reduced to 922 × 634, clean scene. The peaks
 stay still while near clouds pass faster than the lower bank. The
@@ -1288,3 +1288,20 @@ pale gold hoops against the sunrise and the legibility of the slates
 below the gate on both displays. The [banking view](sky-bank-controls.jpg)
 shows the complete HUD during a cover simulator flight, reduced from
 2034 × 1398 to 804 × 553. [Measured cost](../PERFORMANCE.md#white-spine).
+
+## Blue feathers over South Gate
+
+[Watch the departure and the turn](sun-hoops.mp4). Left is
+`e3326880`, right is the new rim. Same earned flight at High on
+Mac Metal, 285 frames at 60 Hz, ticks 5555–5839. No HUD or sound.
+Look at the hoop crossing the lower edge of the sun and the feather
+just over the rider's head.
+
+| Kite Sea | Original | Cool rim and split vane |
+|---|---|---|
+| South Gate, 5552 | ![First feather at takeoff](feather-liftOff-before.jpg) | ![Curved quill and close rim](feather-liftOff-after.jpg) |
+| Flying north, 5624 | ![Pale hoops against snow and sunlight](feather-wings-before.jpg) | ![Visible outer edges on the high current](feather-wings-after.jpg) |
+
+The [contrast check](../VALIDATION.md#blue-feathers) distinguishes a
+lost rim from a bright one. Overlap is still busy on the far streams.
+Check the real game view including controls and glare on both displays.

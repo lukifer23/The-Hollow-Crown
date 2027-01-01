@@ -8,9 +8,8 @@
   upstroke over the rider's boot from both sides, the transition to
   the older resting model, other outfits and the new approach on the
   device. Check [cloud parallax](gallery/README.md#white-spine)
-  on both displays. The gold hoops can disappear against the sun.
-  The Mac HUD
-  comparisons omit UIKit's moving stick and human thumbs.
+  on both displays. Check overlapping [feathers](gallery/README.md#blue-feathers-over-south-gate)
+  against glare and watch for shimmer on the far streams. Mac HUD comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.
   [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
@@ -45,7 +44,8 @@
   did not fix it. [Command 65](VALIDATION.md#changing-displays)
   failed on the open simulator before any display changes. On the Mac,
   [command 2044](VALIDATION.md#two-thumbs-in-the-sky) failed after
-  reloading the cottage. A fresh launch passed. The exact
+  reloading the cottage. [Two cold flight visits](VALIDATION.md#cold-entries-at-the-sorting-office-and-hop-hill)
+  also failed in separate processes. A fresh suite passed. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

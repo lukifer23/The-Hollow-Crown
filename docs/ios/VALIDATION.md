@@ -1728,7 +1728,7 @@ January 1 UTC, after `a8f9a61e`. [Moored and moving comparisons](gallery/README.
 and [measurements](PERFORMANCE.md#white-spine) on Mac Metal, with
 validation. The first attempt with 12 requested samples correctly
 refused to run the stability test. With 42 samples, all 18 marker
-pairs from lift-off to Wind Door passed 12 identical settled frames.
+pairs from lift-off to South Gate passed 12 identical settled frames.
 The first horizon looked like a horizontal smear. Two rows of windblown
 banks, varied snow and the split between the sky and floor replaced it.
 Inspected the normal views, orbit, moving boost, arrival and HUD. The
@@ -1739,7 +1739,7 @@ distant bank and hoop contrast still need work.
   `check.7sEMlB`, `check.aEBjAz`, `check.S8IvF3` and `check.5Qs1tw`.
   All 48 clips and 12,996 frames passed. Each preset matched at shared
   ticks across the three cadences. The overlapping pickup and the
-  approach to the Wind Door remain covered by the four sequences.
+  approach to South Gate remain covered by the four sequences.
 * `ios-flightSky62` passed seven safe areas and both grips per flight.
   During the restored departure, `kiteSkyChecks` took a copy of the
   flight and rendered both sides of the azimuth seam at four caps,
@@ -1764,3 +1764,48 @@ distant bank and hoop contrast still need work.
   (`ios-checkSky62.log`), including renderer restart, interrupted
   gestures, navigation, save round trip and 13,776.91 s of offline
   audio. The earlier Mac command failure remains open.
+
+## Blue feathers
+
+January 1 UTC, after `e3326880`. [Comparison and orbit](gallery/README.md#blue-feathers-over-south-gate)
+and [cost](PERFORMANCE.md#blue-feathers). `dfWindFeather` keeps the
+original center, 5.925 m outer radius, turn rate and approach fade.
+The blue vane rocks and lifts around its curved shaft. A wide cool rim
+takes over from the near bevel at distance. Neither the simulation's
+4.7 m pickup test nor the collection or boost rules changed.
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check.sh --flights`. The new
+`featherChecks` takes the real South Gate departure, fixes the lens
+on three targets in turn and changes just one bit on a local copy.
+At 640 × 480 count pixels whose approximate luma changed by at least
+16 levels when the target vanished. For the near view also count
+changes of at least 64. The gate and weather are identical per pair.
+These are regression checks for lost contrast, not a judgment of
+visibility in a player's hand.
+
+| Cap | Near ≥16 | Near ≥64 | East crest ≥16 | West crest ≥16 |
+|---|---:|---:|---:|---:|
+| Low | 411 → 1,391 | 6 → 562 | 26 → 231 | 35 → 261 |
+| High | 491 → 1,218 | 14 → 595 | 41 → 203 | 37 → 180 |
+
+Retain `ios-flightRingsOld63` and the intermediate `RingsA63` with
+its busy double edge. The final Mac Metal suite passed seven layouts
+on both grips per flight. The 18 High views settled identically for
+12 frames each. `Blue63` passed 24 clips and 6,498 frames in Low
+(`check.cU6J82`) and High (`check.tI9bfw`). All 30 and 60 Hz ticks
+matched 120 Hz in state, camera and raw BGRA. All 928 samples on
+the High 60 Hz route retained the earlier position and camera.
+Physical review remains open.
+
+### Cold entries at the Sorting Office and Hop Hill
+
+Two separate fresh launches in `ios-flightRingsC63` and `D63` passed
+the feather checks and then failed at command 4 on later visits. The
+Sorting Office had 102,096 KiB allocated and only the character shadow
+encoder pending. Hop Hill had 102,784 KiB with all four pending.
+A fresh series of twelve isolated 640 × 480 launches failed twice
+(`coldFlight-Base63`). Hop Hill command 3 and the Sorting Office
+command 4 both had character shadows pending. Rime passed all four
+times. Mac Metal validation and encoder status were on throughout.
+The unchanged suite completed in `ios-flightRingsE63`. No claim that
+the [earlier failures](#cold-launches-and-shadow-maps) are resolved.

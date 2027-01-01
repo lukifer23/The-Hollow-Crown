@@ -3323,6 +3323,44 @@ static void helpThePicnic(void) {
     puts("PASS one guided rescue, two passengers, Rain in the readout after the notice clears");
 }
 
+// Compare the real departure with the same view immediately after the
+// chosen pickup has disappeared. Change only the bit on a private copy.
+// This measures contrast against that sky, not the brightness of gold
+// in isolation. Avoid the twelfth pickup, which changes Rime's plumage.
+static void featherChecks(Game *view, const Game *original, unsigned char *pixels, int w, int h) {
+    const int targets[]={0,5,7};
+    const size_t size=(size_t)w*h*4;
+    assert(!original->p.feathers && appleDisplay.sceneOnly);
+    for (int q=0;q<=2;q+=2) for (int i=0;i<COUNT(targets);++i) @autoreleasepool {
+        int n=targets[i];
+        SkyPoint p=plumes[n];
+        *view=*original;
+        view->opt.res=3;
+        view->opt.steady=1;
+        view->flight.orbit=atan2f(p.x-view->p.x,p.z-view->p.z)-view->p.yaw;
+        view->pitch=.045f;
+        dfHostConfigureDisplay(60,q);
+        for (int taken=0;taken<2;taken++) {
+            view->p.feathers=taken<<n;
+            assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(view,g));
+            assert(dfMetalReadBGRA(pixels+size*taken,w,h));
+        }
+        int visible=0,strong=0;
+        for (size_t j=0;j<size;j+=4) {
+            const unsigned char *a=pixels+j,*b=a+size;
+            int dy=19*(a[0]-b[0])+183*(a[1]-b[1])+54*(a[2]-b[2]);
+            visible+=abs(dy)>=256*16;
+            strong+=abs(dy)>=256*64;
+        }
+        printf("Blue feather %d cap %d, luma delta 16+ at %d px and 64+ at %d px\n",n,q,visible,strong);
+        // Allow different coverage near a pixel boundary, especially on
+        // the two distant arcs. A change across the whole view is a fault.
+        if (n==0) assert(visible>=750 && visible<2100 && strong>=280);
+        else assert(visible>=95 && visible<500);
+    }
+    puts("PASS blue feather contrast from South Gate near the rider and over the White Spine");
+}
+
 // Hold the earned gate departure still. Cross the texture seam, look
 // down through the bank and change the cap without advancing the letter
 // route. Re-render each cap after visiting all the others.
@@ -3368,6 +3406,7 @@ static void kiteSkyChecks(void) {
             }
         }
     }
+    featherChecks(&view,&original,pixels,w,h);
     appleDisplay.sceneOnly=scene;
     dfHostConfigureDisplay(60,cap);
     view=original;

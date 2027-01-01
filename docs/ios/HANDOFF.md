@@ -86,7 +86,9 @@ displays. Keep [Rime's matched views](gallery/README.md#rime-in-flight)
 and the [renewal at tick 10165](VALIDATION.md#rime-in-flight) through
 work on other dragons. The [new skyline](gallery/README.md#white-spine)
 passed all four quality settings and the cover simulator flight.
-Check hoop contrast, island detail, the approach and real thumb reach. Keep the failure at Mac command
+Keep the [blue feathers](gallery/README.md#blue-feathers-over-south-gate)
+visible over snow. Check the overlapping streams, island detail,
+the approach and thumb reach. Keep the failure at Mac command
 2044 separate from the subsequent successful renderer rebuilds.
 Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)
 on a fresh device build as shared files change.

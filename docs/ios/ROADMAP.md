@@ -54,8 +54,9 @@ offline, without accounts, ads, payments or tracking.
    cadences. Compare resting and flying Rime, the Weather Round dragons
    and their riders through banking, braking, glide and landing. Retain the
    [White Spine](gallery/README.md#white-spine) angles, quality changes
-   and approach measurements. Review the island landings and the
-   contrast of the gold hoops against the sun. Check the new
+   and approach measurements. Keep [the feather contrast check](VALIDATION.md#blue-feathers)
+   on the near and far streams. Review the island landings and the
+   overlap of hoops and controls against the sun. Check the new
    control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
