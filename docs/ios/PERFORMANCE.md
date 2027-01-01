@@ -1,5 +1,65 @@
 # Measuring the iOS renderer
 
+## Dot's four hollows on the cover
+
+January 1, 20:18:44 UTC. Physical Duo, iOS 27.4, 678 × 466 pt,
+594 × 432 safe, 84 left, 34 bottom, 2034 × 1398 drawable, High,
+120 Hz requested in play. Measurement Release `6f43412bc5dc5852` with
+the Corrie cutaway. The [route and return](VALIDATION.md#two-runs-on-the-cover)
+used a separate fresh game. Output enabled. All 252 readings nominal
+over 1,250.43 s. Brightness 55%, Low Power off, unplugged, battery
+reported 85% to 80%. This short, quantized reading should not be
+extrapolated to battery life. Small condition file copies stopped at
+tick 40,134, before the hollows.
+
+142,314 callbacks, 142,298 drawable timestamps, eight zero and eight
+unreported. 113.83 displayed/s including menus. Among 135,187 intervals
+within gameplay visits at requested 120 Hz the rate was 119.29 displayed/s.
+For 135,366 matched gameplay submissions the median delay was 16.78 ms,
+p95 16.88 and p99 16.97. Other pages at requested 60 Hz had 33.52 ms
+p95. The run has no finger events.
+
+| Play at 120 Hz | Intervals | Displayed/s | p95 GPU ms | p95 drawable wait ms |
+|---|---:|---:|---:|---:|
+| Owlhold | 8,672 | 118.98 | 6.665 | 7.761 |
+| Briar Edge | 19,923 | 119.61 | 5.015 | 7.788 |
+| Thornwild | 10,513 | 118.54 | 4.603 | 7.731 |
+| Humming Hollow | 3,143 | 119.01 | 5.247 | 7.845 |
+| Dripping Pool | 2,684 | 119.35 | 5.017 | 7.863 |
+| Crooked Field | 4,076 | 119.52 | 5.116 | 7.875 |
+| Draughty Corrie | 3,664 | 119.39 | 5.524 | 7.778 |
+| Within Corrie, 72,292–72,581 | 577 | 119.58 | 5.304 | 0.307 |
+
+Play intervals above 12.5 ms totaled 786. Of 306 above 20.83 ms,
+301 ended with a callback interval above 12.5 ms. All 306 ending
+frames reported GPU and draw times below one period. The longest
+within-visit gap was 37.503 ms in Blackroot at ticks 17,881–17,882
+(frames 32,264–32,265). There the later callback interval was 23.794 ms,
+draw 0.466, GPU 5.514, drawable wait 0.011 and submission to display
+37.737 ms. Frame pacing deserves further investigation. The two
+journeys have different gameplay and audio conditions.
+
+| Ticks | Displayed/s in play | Over 12.5 ms | p95 GPU ms | Peak RSS MiB | Peak Metal MiB |
+|---|---:|---:|---:|---:|---:|
+| 1–18,000 | 119.64 | 77 | 6.352 | 170.6 | 159.4 |
+| 18,001–36,000 | 119.16 | 214 | 6.085 | 165.8 | 160.1 |
+| 36,001–54,000 | 119.30 | 208 | 5.966 | 155.0 | 160.7 |
+| 54,001–72,000 | 119.12 | 248 | 6.026 | 160.1 | 161.8 |
+| 72,001–75,022 | 119.19 | 39 | 6.011 | 160.7 | 161.4 |
+
+All 2,372 VM readings present. Peak footprint 249.88 MiB at tick 123,
+ending 221.22 with 16.22 compressed. RSS peaked at 170.62 MiB at the
+first reading and ended at 160.66. The largest adjacent sample rise was
+2.06 MiB. Peak Metal 161.8 MiB. Separate peaks of four lights, 313
+effect sprites and 285 falling and splashing particles.
+
+One audio start, 27,565,568 queued sample pairs, 27,565,257 nonzero
+and 27,181,745 stereo. No errors or over-budget refills. Maximum mix
+0.977 ms, maximum game-thread update 1.139 ms, maximum active refill
+gap 21.651 ms within 34.829 ms of buffer, reported I/O 10 ms. The
+speaker, route changes and subjective balance remain unreviewed.
+Repeat the [interrupted weapon lesson](#a-pause-in-the-queue) separately.
+
 ## Low Crypt with a complete VM trace
 
 January 1 UTC at 20:01:37. Signed measurement Release

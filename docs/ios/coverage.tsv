@@ -31,3 +31,10 @@ folk/CLAUDE	Claude	model	sampled	docs/ios/gallery/metal-friends-claude.jpg	Portr
 folk/ANDARNA	Andarna	model	sampled	docs/ios/gallery/metal-friends-andarna.jpg	Portrait only. Inspect the beard at the coast.
 character/kevin	Kevin	movement	reviewed	docs/ios/gallery/dumpling-and-ash.mp4	Escort in chase view. Check the arrival at the den.
 wildlife/2	Reed fawn	model	sampled	docs/ios/gallery/reed-fawn.jpg	Shed tine and silhouette. Check the separate Windmere habitats in motion.
+area/32	Owlhold	performance	verified	docs/ios/PERFORMANCE.md	Dot's four hollows on the cover. Release 6f43412bc5dc5852 at High.
+area/36	Briar Edge	performance	verified	docs/ios/PERFORMANCE.md	Dot's four hollows on the cover. Release 6f43412bc5dc5852 at High.
+area/37	The Thornwild	performance	verified	docs/ios/PERFORMANCE.md	Dot's route. The 12.501 ms p99 needs another look.
+area/88	The Crooked Field	performance	verified	docs/ios/PERFORMANCE.md	Dot's four hollows on the cover. Release 6f43412bc5dc5852 at High.
+area/89	The Dripping Pool	performance	verified	docs/ios/PERFORMANCE.md	Dot's four hollows on the cover. Release 6f43412bc5dc5852 at High.
+area/90	The Draughty Corrie	performance	verified	docs/ios/PERFORMANCE.md	Dot's route and separate slam window. Release 6f43412bc5dc5852.
+area/91	The Humming Hollow	performance	verified	docs/ios/PERFORMANCE.md	Dot's four hollows on the cover. Release 6f43412bc5dc5852 at High.

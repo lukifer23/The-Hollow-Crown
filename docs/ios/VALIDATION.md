@@ -6,6 +6,35 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Two runs on the cover
+
+January 1 UTC. After verifying the authorized idle Duo, ordinary signed
+rollback and a fresh complete private backup with four independently
+validated banks, two instrumented Releases ran in isolated directories.
+The [first](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace)
+(`90e008991afc8136`, muted) completed 59,386 commands. The
+[second](PERFORMANCE.md#dots-four-hollows-on-the-cover)
+(`6f43412bc5dc5852`, output enabled) completed 75,022. Both passed
+the dedicated journey report with `--continuous-audio`. Together
+they cover 37 min 20 s across two processes. Neither is a continuous
+30-minute run or a physical touch test.
+
+Dot's journey returned to Owlhold with four keepsakes, one lullaby,
+747 coins, 584 XP and 100 health. The red door closed on command
+72,351 with 170 ticks of stun and 170 ticks on the door. It remained
+latched for 338 submitted frames through command 72,520. All four
+hollow visits and the per-command comparisons passed.
+
+For each switch we confirmed the specific process and matching
+paused result, then rechecked them immediately before installation.
+At 20:40:02 the ordinary signed Release `63096f0a982f0760` with
+the Corrie changes was back on the phone, closed. All six player
+files including the four 8,192-byte banks matched before and after
+each of the three in-place updates. No backup was restored. The
+signed apps, traces, device records and backups are private.
+The full Mac host checks after return passed at `670c75f8`, including
+all three inventory tests and the 13,776.91-second mixer sweep.
+
 ## Presentation gap checks
 
 The [interval report](PERFORMANCE.md#longest-gameplay-gaps) uses the

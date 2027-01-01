@@ -41,23 +41,21 @@ keeps the full earlier handoff, including installation chronology.
 
 ## Play today
 
-The last ordinary update before the current pair of measurements was
-the [January 1 update](VALIDATION.md#escort-and-interrupted-descent) that
-left ordinary Release `5b0d770869ca7efc` from `e627b9aa` on the Duo at
-18:35 UTC. At 20:01 the renewed device session began with a complete
-fresh private backup and four banks verified independently. The
-[descent](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace) passed.
-Dot's timed journey launched at 20:18 UTC with sound on. Check completion
-and the paused marker before returning ordinary Release
-`63096f0a982f0760`. All files matched before and after both installs. Leave the owner's
-game alone between authorized runs. Before another measurement verify
+At 20:40 UTC on January 1 the Duo returned to ordinary signed Release
+`63096f0a982f0760` with the Gully and Corrie changes in `d8810b3a`.
+The [descent](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace) and
+[Dot's book](PERFORMANCE.md#dots-four-hollows-on-the-cover) both passed.
+[All private files](VALIDATION.md#two-runs-on-the-cover) matched after
+all three installs and the game was closed. The phone is back with
+the owner. Leave it alone between authorized runs. Before another measurement verify
 availability, identity, closure, fresh backups and the signed rollback
 using [the device procedure](BUILD.md#real-time-campaign-measurement).
 Use isolated test containers. Never restore over newer progress.
 
 * [Dot's second book](VALIDATION.md#a-second-book-on-the-clock) adds a
-  21-minute measurement with four hollow visits. Use the dedicated
-  report and preserve the paired ordinary Release for a safe return.
+  21-minute measurement with four hollow visits. Compare the approach
+  to each hollow and frame gaps in Blackroot on the next build. A continuous
+  30-minute route is still needed. Keep an ordinary Release for safe return.
 * The [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound)
   finished. The [partial descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
   stopped on deactivation before the memory jump. The [complete retry](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace)

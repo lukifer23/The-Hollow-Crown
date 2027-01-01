@@ -34,10 +34,12 @@
   the speaker and after changing routes. The [queue fixes](VALIDATION.md#keeping-the-bar-through-a-rebuild)
   address errors on close and a restarted score. The cause of the
   initial stall remains open. The [escort with audio](PERFORMANCE.md#the-escort-with-sound)
-  had no long gaps on a different route.
+  and [Dot's book with audio](PERFORMANCE.md#dots-four-hollows-on-the-cover)
+  had no long gaps on different routes.
 
 * [Long gameplay gaps](PERFORMANCE.md#longest-gameplay-gaps) remain
-  even when the final GPU work fits the requested period. Compare
+  even when the final GPU work fits the requested period. Check the
+  Blackroot gap on Dot's route at ticks 17,881–17,882. Compare
   display link intervals, queue pressure and preceding drawables
   around the recorded frame IDs. Keep actual finger timing separate.
 
