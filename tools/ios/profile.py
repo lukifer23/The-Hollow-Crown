@@ -62,6 +62,22 @@ def display_summary(frames):
               f"Submission to display p95 {percentile(latency,.95):.2f} ms.")
 
 
+def delivery_summary(frames):
+    # The callback reports an earlier drawable. Bucket by the page and
+    # rate on the original submission, including across a change of rate.
+    # A 33 ms delay costs four 120 Hz intervals but two at 60 Hz.
+    groups = defaultdict(list)
+    for row in frames:
+        if row.get("shown_at", 0) > 0 and row.get("delay", 0) > 0:
+            key = ("play" if row["page"] == 2 else "other pages", int(row["hz"]))
+            groups[key].append(row["delay"])
+    for (section, hz), delays in sorted(groups.items()):
+        p95 = percentile(delays, .95)
+        print(f"Submission to display, {section}, requested {hz} Hz, {len(delays)} samples. "
+              f"Median {percentile(delays, .5):.2f} ms, p95 {p95:.2f} ms, "
+              f"p99 {percentile(delays, .99):.2f} ms, {p95*hz/1000:.2f} requested intervals at p95.")
+
+
 def play_intervals(frames, include=None):
     # A title frame can target 60 Hz while walking targets 120 Hz. Never
     # charge a room for a menu or the load of another scene. Keep missed
@@ -186,6 +202,7 @@ def summarize(path, warmup, require_play=0):
           f"peak RSS {max(f['rss_kib'] for f in frames)/1024:.1f} MiB")
     if matched:
         display_summary(frames)
+        delivery_summary(frames)
         displayed_play(frames)
     audio_summary(frames, require_play)
     play_summary(frames, require_play)

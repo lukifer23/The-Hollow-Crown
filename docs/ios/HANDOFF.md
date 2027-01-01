@@ -16,13 +16,14 @@ are an interrupted anchor, jumps around the Low Crypt pillars and the
 
 ## Play today
 
-The ordinary signed build installed on January 1 UTC at 01:32 includes
+The ordinary signed build restored on January 1 UTC at 02:04 includes
 the travel camera, draggable Friends models and the
 [six animal upgrades](gallery/README.md#friends-at-the-hearth). It
 replaced the paused measurement after 23,434 verified simulation ticks
 on the physical Duo. The four save banks were identical on readback.
-[Measured play with both companions](PERFORMANCE.md#walking-with-reed-and-cinder)
-reached 119.17 displayed frames/s over 49.47 seconds.
+The [second cover measurement](PERFORMANCE.md#second-dawn-reference-on-the-cover)
+reached 118.95 displayed frames/s over 49.475 seconds with both companions.
+Play at a requested 120 Hz had 16.82 ms p95 submission-to-display delay.
 
 Use [BUILD.md](BUILD.md) for setup, then run the [touch journeys](VALIDATION.md)
 on a dedicated Duo simulator. Both the simulator app and the physical build

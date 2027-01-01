@@ -1,5 +1,50 @@
 # Measuring the iOS renderer
 
+## Second Dawn reference on the cover
+
+On January 1 UTC at 01:57 the paired Duo repeated the
+[earned companion journey](VALIDATION.md#second-dawn-cover-reference)
+using the same signed Release binaries from `aabd20e0`. The cover
+reported 678 × 466 points, 594 × 432 safe, 2034 × 1398 pixels at High.
+During 390.56 seconds the game submitted 43,073 frames. The layer
+reported 43,064 positive times, one zero and eight still pending.
+Including menus, 110.29 frames/s reached the screen.
+
+| Section | Display intervals | Shown frames/s | p95 interval | p99 interval |
+|---|---:|---:|---:|---:|
+| Field | 27,507 | 119.27 | 8.33 ms | 8.33 ms |
+| Reed and Cinder | 5,885 | 118.95 | 8.33 ms | 8.33 ms |
+| Cradle Hall | 1,678 | 118.23 | 8.33 ms | 12.50 ms |
+| Brass keeper | 740 | 119.67 | 8.33 ms | 8.33 ms |
+
+### Separating play from the rest of the journey
+
+The overall p95 submission-to-display delay was 33.28 ms. The delayed
+drawable callback belongs to an earlier submission. `tools/ios/profile.py`
+now groups the matched timestamps by that submission's page and requested
+rate. The smaller groups include changes of pace.
+
+| Page and request | Positive delays | Median | p95 | p99 |
+|---|---:|---:|---:|---:|
+| Play at 120 Hz | 39,565 | 16.64 ms | 16.82 ms | 17.15 ms |
+| Play at 60 Hz | 65 | 24.97 ms | 29.21 ms | 33.29 ms |
+| Other pages at 60 Hz | 3,370 | 33.33 ms | 33.48 ms | 33.57 ms |
+| Other pages at 120 Hz | 64 | 23.18 ms | 31.23 ms | 40.10 ms |
+
+The two largest groups each took about two requested refresh intervals
+at p95. Applying the same analysis to the 01:26 capture below gives
+16.89 and 33.54 ms for those groups. Explore the queue and drawable wait
+separately before changing the display policy. This clock starts at
+`trackDrawable`, well after a physical gesture would have arrived. Neither
+journey includes human touch timing.
+
+Resident memory peaked at 171.9 MiB, Metal allocations at 163.8 MiB.
+Two companions were active over 2,974 field ticks and 5,897 submissions,
+with up to 129,087 triangles. Muted output reached 2.849 ms peak mix
+and a 22.290 ms maximum active refill gap within a 34.829 ms queue.
+Listening quality, battery, thermal state, folds and the open screen
+remain independent checks.
+
 ## Walking with Reed and Cinder
 
 The January 1 UTC 01:26 run passed the 23,434-tick

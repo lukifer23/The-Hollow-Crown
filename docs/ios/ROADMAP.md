@@ -12,8 +12,8 @@ offline, without accounts, ads, payments or tracking.
 
 ## What comes next
 
-1. Protect the player's banks, repeat the physical cover baseline, and
-   compare the Low Crypt on the same earned journey. Fix the camera jumps
+1. Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
+   and the player's banks safe. Compare the Low Crypt on the same earned journey. Fix the camera jumps
    at the posts and the interrupted anchor. Check warnings, taps, shadows,
    rejected swings and the call for lanterns together.
 2. Extend the motion checks through the traveler's feet, grip, strikes,

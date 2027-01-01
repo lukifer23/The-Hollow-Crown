@@ -1998,3 +1998,20 @@ in the field. The traveler returned to the field with 79 health.
 [See physical display timings](PERFORMANCE.md#walking-with-reed-and-cinder).
 The complete Metal host check passed, including the stereo mixer sweep
 of 13,776.91 seconds of game audio.
+
+## Second Dawn cover reference
+
+On January 1 UTC the 01:57–02:04 physical replay at `aabd20e0` passed
+23,434 of 23,434 ticks with 79 health remaining. The private route used
+the same [two companions](#six-animals-and-the-long-walk) and a fresh
+isolated card. The profile and final status were retrieved after the
+run finished. `journey_report.py --companions` passed and
+[`profile.py` separated play from the menus](PERFORMANCE.md#second-dawn-reference-on-the-cover).
+The measured executable SHA-256 was
+`38925058cca7e83b923cd8cb4b83b325a2f22d3f0ba95552e60ba09f1b0f8844`.
+The regular executable was
+`e807b91b9a288797ac532b85c7efc5910cc3cbb2d216df5ff172ebd461939d94`.
+After checking the paused measurement process and unchanged player
+profile twice, the regular signed build was restored in place at 02:04.
+All four bank files matched before and after the measurement and again
+after the regular installation. Player files and device details stay private.
