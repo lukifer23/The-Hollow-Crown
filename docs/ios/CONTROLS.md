@@ -111,7 +111,8 @@ for two sun teas and twelve coins. If either will not fit, the lid stays
 closed. Make room and come back. The open case has only a letter left.
 
 In the Draughty Corrie, bring the Draught close to a door with brass studs.
-Tap the swinging wooden panel or **Shut the door**. The scarves drop
+Tap the swinging panel, either post, the numbered beam or **Shut
+the door**. The scarves drop
 if the Draught is close enough and ready to be stunned. Wait for the
 door to swing open before trying again. The posts stay solid when the
 camera looks through them.
@@ -121,6 +122,12 @@ pool, frozen basket or harpist’s stool. You can also tap the named
 action. If your pack or purse is full, make room and come back. Tap
 again after collecting the find to read what’s left. Steady Camera
 keeps your view while you read.
+
+Once the machine settles, lift your fingers to give the room more
+space. Tap **Gear** to show the extra Shoot, Draw and Cast shortcuts
+again. Your equipped weapon stays ready. With a bow you can still
+hold **Draw** to aim. If you know Mend you can still slide from Guard
+to Cast.
 
 At Perrin’s horn, tap the low, middle or high pedal itself. The named
 buttons do the same thing. You can play a neighboring pedal without

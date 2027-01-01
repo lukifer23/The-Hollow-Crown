@@ -635,6 +635,10 @@
     XCTAssertGreaterThanOrEqual(CGRectGetWidth(scene.frame),43.9);
     XCTAssertGreaterThanOrEqual(CGRectGetHeight(scene.frame),43.9);
     XCTAssertFalse(CGRectIntersectsRect(prompt.frame,scene.frame));
+    // Query the current frame while the door is in reach. Sequential
+    // readiness timeouts let three attacks pass before the tap.
+    for (NSString *name in @[@"Shoot",@"Draw",@"Cast"])
+        XCTAssertTrue(self.game.buttons[[@"crown." stringByAppendingString:name]].exists);
     [self capture:@"Corrie open"];
     [[scene coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
     XCTAssertFalse(scene.exists || prompt.exists,@"%@",self.game.debugDescription);
@@ -662,6 +666,45 @@
 }
 - (void)testWishes {
     [self visitFind:@"Look in the pool" picture:@"Pool wishes"];
+    CGRect attack=[self button:@"Attack"].frame,guard=[self button:@"Guard"].frame;
+    CGRect use=[self button:@"Use"].frame;
+    for (NSString *s in @[@"Shoot",@"Draw",@"Cast"])
+        XCTAssertFalse(self.game.buttons[[@"crown." stringByAppendingString:s]].exists);
+    [self tap:@"Gear"];
+    [self checkGearReach:NO];
+    [self assertPlace:@"Attack" at:attack];
+    [self assertPlace:@"Guard" at:guard];
+    [self assertPlace:@"Use" at:use];
+    [self button:@"Shoot"];
+    [self button:@"Cast"];
+    CGRect draw=[self button:@"Draw"].frame;
+    [self capture:@"Quiet pool gear"];
+    [self tap:@"Bow"];
+    [self expectWeapon:@"Ash bow"];
+    [self assertPlace:@"Draw" at:draw];
+    [self assertPlace:@"Attack" at:attack];
+    XCTAssertEqualObjects([self button:@"Attack"].label,@"Shoot");
+    [self assertPlace:@"Guard" at:guard];
+    [self capture:@"Quiet pool bow"];
+    [[self button:@"Draw"] pressForDuration:.76];
+    [self tap:@"Gear"];
+    [self tap:@"Staff"];
+    [self expectWeapon:@"Spark staff"];
+    [self assertPlace:@"Attack" at:attack];
+    XCTAssertEqualObjects([self button:@"Attack"].label,@"Cast");
+    XCTAssertFalse(self.game.buttons[@"crown.Draw"].exists);
+    [self assertPlace:@"Guard" at:guard];
+    [[self button:@"Guard"] pressForDuration:.45];
+    [self tap:@"Gear"];
+    [self button:@"Shoot"];
+    [self button:@"Cast"];
+    [self assertPlace:@"Draw" at:draw];
+    [self tap:@"Sword"];
+    [self expectWeapon:@"Sunsteel"];
+    [self assertPlace:@"Attack" at:attack];
+    [self assertPlace:@"Use" at:use];
+    XCTAssertFalse(self.game.buttons[@"crown.Draw"].exists);
+    [self button:@"Look in the pool"];
 }
 - (void)testFrozenPicnic {
     [self visitFind:@"Open the picnic basket" picture:@"Frozen picnic"];

@@ -72,6 +72,22 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Space after a fight
+
+`dfHostPlayState` checks the settled story bit, machine health and
+return clock for Dot's four hollows. The overlay waits for the last
+finger to lift before removing secondary shortcuts. Returning to danger
+restores them immediately. `dfControlEquipment` trims a copy of the visible
+plan. Gear shows the underlying saved frames. The Guard slide into Mend
+and the bow's separate Draw slot keep their usual destinations.
+
+In the Corrie the leaf, lintel and two posts share one scene identifier.
+`DFWorldTap` intersects the moving leaf in panel coordinates and tests
+the fixed posts and lintel at their own depths. If all the panel samples
+are hidden, `dfHostSceneItem` tries seven points on the frame with the
+same obstruction and control checks. Touch release still checks the
+current prompt, depth and reach. The open middle stays clear.
+
 ## Four hidden finds
 
 `DFHollows.h` translates each campaign approach to its object. The

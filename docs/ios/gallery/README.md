@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1831,3 +1831,14 @@ The clip above isolates changes to the props.
 Look for the seal left in the wrapper, the wishes left in the pool,
 the snow going up with the lid and the two brass pins behind the
 velvet. The surrounding trees, turnips and path still need work.
+
+## Space after a fight
+
+[The wishing pool, lunch and harp stool](hollow-shortcuts.jpg)
+on the cover simulator. Open95 at `37bcae21` on the left, Fold96 on the
+right. Same earned arrivals, Sunsteel, third person, Gear closed.
+Look just above Guard. The player gets the right side of the view
+back. The stick still overlaps the near rim and a mushroom. The
+traveler still stands in front of the stool from here.
+[Footprints](../PERFORMANCE.md#space-after-a-fight) and
+[the red door timing case](../VALIDATION.md#space-after-a-fight).

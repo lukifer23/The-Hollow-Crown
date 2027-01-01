@@ -180,6 +180,9 @@ prompt, cutaway and return, with matching common frames at 30, 60 and
 120 Hz. The independent touch cases below reload earned travelers.
 The Draught returns to its nest on load and may approach at a different
 time. Keep the successful stun check on the uninterrupted route.
+In `tools/ios/check.sh --scene`, a second copy of the earned Corrie
+arrival also tries a [late slam](VALIDATION.md#space-after-a-fight).
+For the safe-area counts look for `Hollow` rows in the same run.
 
 ### Direct scene taps
 

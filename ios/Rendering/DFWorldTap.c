@@ -162,6 +162,31 @@ bool dfWorldToHUD(V at,Point *uv) {
 
 int dfWorldCount(void) { return picks.count; }
 
+// The numbered lintel and both jambs belong to the same action as
+// the moving panel. Try them when looking along the panel's edge.
+static const Point *doorFrame(const Body *b) {
+    int index=b->subject-1-HOLLOW_DOOR;
+    if ((unsigned)index>=LAIR_PROPS || !(b->axis.x || b->axis.z)) return NULL;
+    return &hollowProps[THE_DRAUGHT][index];
+}
+
+int dfWorldJamb(int index,float width,float height,int sample,Point *pixel) {
+    if ((unsigned)index>=(unsigned)picks.count) return 0;
+    const Body *b=&picks.bodies[index];
+    const Point *at=doorFrame(b);
+    if (!at || (unsigned)sample>=DFJambSamples) return 0;
+    static const Point anchors[DFJambSamples]={
+        {0,2.28f},{-.49f,2.28f},{.49f,2.28f},
+        {-.85f,1.54f},{.85f,1.54f},{-.85f,.82f},{.85f,.82f}
+    };
+    Point a=anchors[sample];
+    Body spot={.feet={at->x+a.x,a.z,at->z}};
+    Circle projected;
+    if (!project(&spot,width,height,0,&projected)) return 0;
+    *pixel=(Point){projected.x,projected.y};
+    return b->subject;
+}
+
 int dfWorldCenter(int index,float width,float height,float along,float across,Point *pixel) {
     if ((unsigned)index>=(unsigned)picks.count) return 0;
     const Body *b=&picks.bodies[index];
@@ -278,6 +303,18 @@ static V lidLocal(const DFFindLid *q,V v) {
 static float objectDepth(const Body *b,V ray) {
     V eye=picks.lens.eye;
     float front=bodyDepth(b,eye,ray);
+    const Point *frame=doorFrame(b);
+    if (frame) {
+        // Walk collision already tests the posts. Intersect their real
+        // surfaces first so the sight ray stops there, never in the gap.
+        Body lintel={.feet={frame->x,2.19f,frame->z},.height=.182f,.radius=1.048f,.halfDepth=.116f};
+        front=fminf(front,bodyDepth(&lintel,eye,ray));
+        for (int side=-1;side<=1;side+=2) {
+            Body post={.feet={frame->x+.85f*side,0,frame->z},.height=2.19f,.radius=.117f};
+            front=fminf(front,bodyDepth(&post,eye,ray));
+        }
+        return front;
+    }
     bool seat=b->subject==HOLLOW_FIND+TANGLE_HARP+1;
     if (!seat && b->subject!=HOLLOW_FIND+THE_DRAUGHT+1) return front;
     const DFFindLid *q=&picks.lid;

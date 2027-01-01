@@ -1,5 +1,30 @@
 # Measuring the iOS renderer
 
+## Space after a fight
+
+At the lunch with the Sunsteel sword and no Mend, count each point of
+the safe rectangle once if `dfControlHit` accepts its center. Compare
+the two layouts over the same state with Gear closed. These are touch
+footprints including the stick. The count excludes scene taps, labels
+and the named prompt. It does not measure opacity or the player's hands.
+
+| Safe points | Stick | Combat layout | Settled hollow |
+|---|---|---:|---:|
+| 594 × 432, 84 left | Left | 15.82% | 13.47% |
+| 594 × 432, 84 left | Right | 15.39% | 13.04% |
+| 594 × 432, 84 right | Left | 16.18% | 13.83% |
+| 594 × 432, 84 right | Right | 17.01% | 14.66% |
+| 951 × 635 | Either | 9.95% | 8.45% |
+| 712 × 354 | Either | 13.37% | 11.56% |
+| 1133 × 700 | Either | 7.58% | 6.43% |
+| 568 × 310 stress | Either | 19.13% | 16.54% |
+| 640 × 480 | Either | 16.93% | 14.56% |
+
+On the first cover layout 40,583 of 256,608 points became 34,560. The
+[cover views](gallery/README.md#space-after-a-fight) still show the stick
+over the pool. Try both hands on the phone and check the Gear hint.
+[Tests and limitations](VALIDATION.md#space-after-a-fight).
+
 ## Four hidden finds
 
 [Plain95 and Turn95](VALIDATION.md#four-hidden-finds) paired on the

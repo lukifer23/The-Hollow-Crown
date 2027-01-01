@@ -18,4 +18,6 @@ void dfWorldEnemy(int id,V feet,float height,float radius);
 // Zero is empty or obscured. Sites use site+1, foes use -(encounter+1).
 int dfWorldHit(const Game *g,float width,float height,float x,float y);
 int dfWorldCount(void);
+enum { DFJambSamples=7 };
+int dfWorldJamb(int index,float width,float height,int sample,Point *pixel);
 int dfWorldCenter(int index,float width,float height,float along,float across,Point *pixel);

@@ -6,6 +6,40 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Space after a fight
+
+Compare [the cover views](gallery/README.md#space-after-a-fight),
+[active area](PERFORMANCE.md#space-after-a-fight) and
+[control rules](ARCHITECTURE.md#space-after-a-fight) against `37bcae21`.
+
+* The four earned finds exercised both grips in seven layouts before
+  and after collection in both camera modes. Each case also checked
+  closed and open Gear, every weapon layout and Mend present or absent.
+  Those permutations exercise layout code. The simulator switched
+  from Sunsteel to the bow, drew, equipped the staff, guarded and
+  returned to the sword beside the wishing pool. Attack, Guard and
+  Use stayed in place.
+* Fold96 passed all four finds. The red door test failed on reopening.
+  Waiting separately for three extra combat controls delayed the slam
+  until the next blow could push the traveler out of range. Keep all
+  three checks in the same live interval using `exists`. The game
+  should lose the action after knockback.
+* The delayed slam also exposed a separate gap. On a disposable copy
+  of the same earned arrival, let the fight run for 760 ticks and
+  touch at offset 452. At 60 Hz Later96 offered the named action
+  for 548 ticks but found a direct target in just 286. The narrow
+  panel disappeared behind a post. Beam96 and the permanent
+  `lategate` check found the target in all 548, never during the
+  170 ticks of latch and stun or the 42 ticks after displacement.
+  Health went from 67 to 45 to 34. Old taps failed after the slam and
+  out of reach. All 28 ordinary door views kept the open center clear.
+* Latch96 passed the five simulator cases, including closing and
+  reopening the red door. Doors96 passed the full host check with
+  Metal validation, interruption probe and 13,776.91 mixer seconds.
+  Signed arm64 Release `33b123579d08a872` passed strict signature and
+  packaging checks locally. Three shared enum conversion warnings,
+  none under iOS. No phone install, human reach or listening result.
+
 ## Four hidden finds
 
 Follow [the film](gallery/README.md#four-hidden-finds),

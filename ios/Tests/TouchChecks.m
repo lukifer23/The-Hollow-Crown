@@ -4576,6 +4576,7 @@ static void theatreChecks(void) {
 static void corrieChecks(void) {
     const int id=HOLLOW_DOOR;
     assert(g->page==PLAY && g->p.area==DRAUGHTY_CORRIE && g->target==id);
+    assert(!dfHostPlayState().settledHollow);
     const float yaw=g->p.yaw,pitch=g->pitch;
     const Point d=hollowProps[THE_DRAUGHT][0];
     DFControlPlan plan;
@@ -4635,6 +4636,66 @@ static void corrieChecks(void) {
     puts("PASS red door in 28 views, open gap, cancel, full cooldown, no duplicate and fresh slam");
 }
 
+static DFControlPlan settledControls(DFControlSpace space,bool left,bool report) {
+    DFPlayState state=dfHostPlayState();
+    assert(state.settledHollow && state.tool==DFBladeTool);
+    DFControlPlan profile=dfControlPreset(space,left);
+    DFControlPlan visible=dfControlVisible(profile,space.hud,false);
+    DFControlPlan quiet=visible;
+    dfControlEquipment(&quiet,&state,false);
+    // Count actual hit points on a one-point grid in the safe rectangle.
+    if (report) {
+        DFPlayState ready=state;
+        ready.settledHollow=false;
+        dfControlEquipment(&visible,&ready,false);
+        int old=0,now=0,cells=0;
+        for (double y=space.top+.5;y<space.top+space.height;y+=1)
+            for (double x=space.left+.5;x<space.left+space.width;x+=1) {
+                ++cells;
+                old+=dfControlHit(&visible,x,y)>=0;
+                now+=dfControlHit(&quiet,x,y)>=0;
+            }
+        printf("Hollow %d x %d grip %d, %d -> %d of %d (%.2f%% -> %.2f%%), Mend %d\n",
+               (int)space.width,(int)space.height,left,old,now,cells,100.*old/cells,
+               100.*now/cells,state.skill[DFCast]!=DFGuardNone);
+        assert(old>now);
+    }
+    for (int gear=0;gear<2;++gear) {
+        DFControlPlan base=dfControlVisible(profile,space.hud,gear);
+        for (int tool=DFBladeTool;tool<=DFMaulTool;tool++) {
+            for (int mend=0;mend<2;mend++) {
+                DFPlayState p=state;
+                p.tool=tool;
+                p.skill[DFCast]=mend ? DFGuardHeal : DFGuardNone;
+                DFControlPlan full=base,small=base;
+                p.settledHollow=false;
+                dfControlEquipment(&full,&p,gear);
+                p.settledHollow=true;
+                dfControlEquipment(&small,&p,gear);
+                for (int i=0;i<DFControlCount;i++) {
+                    DFControlFrame old=full.controls[i],now=small.controls[i];
+                    bool away=!gear && (i==DFShoot || (i==DFDraw && tool!=DFBowTool) ||
+                                       (i==DFCast && !mend));
+                    if (away) {
+                        assert(now.size==0);
+                        if (old.size) assert(dfControlHit(&small,old.x,old.y)<0);
+                    } else {
+                        assert(now.x==old.x && now.y==old.y && now.size==old.size);
+                    }
+                }
+                assert(small.controls[DFGuard].size && small.controls[DFAttack].size);
+                assert(small.controls[DFGear].size && small.controls[DFUse].size);
+                if (mend) {
+                    DFControlFrame cast=small.controls[DFCast];
+                    assert(cast.size && dfGuardAim(&small,&p,(DFGuardAim){0},cast.x,cast.y).skill==DFGuardHeal);
+                }
+                if (tool==DFBowTool) assert(small.controls[DFDraw].size);
+            }
+        }
+    }
+    return quiet;
+}
+
 static DFControlPlan findSurfaces(int hollow,const char *name,int item,bool paid) {
     int id=HOLLOW_FIND+hollow;
     int coins=g->p.gold,held=stock(&g->p,item);
@@ -4653,7 +4714,7 @@ static DFControlPlan findSurfaces(int hollow,const char *name,int item,bool paid
             dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
             DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
             for (int left=0;left<2;left++) {
-                plan=dfControlPreset(space,left!=0);
+                plan=settledControls(space,left!=0,!paid && !lens && hollow==OLD_HARROW);
                 dfHostSetControlFrames(&plan);
                 draw();
                 if (!paid && !left && !k) {
@@ -4890,6 +4951,63 @@ static void harrowChecks(void) {
     printf("PASS two dodged rushes, one hay impact, wheels stationary for all %d ticks\n",STUCK);
 }
 
+// Let the live encounter advance past two hits before closing the
+// door. The narrow edge passes behind its post several times. On the
+// third hit the traveler is still facing the door but out of reach.
+static void lateGate(void) {
+    const int id=HOLLOW_DOOR;
+    dfHostSetSurfaceSize(678,466,2034,1398,3,84,0,0,34);
+    DFControlSpace space={dfHostLayout(),84,0,594,432};
+    DFPlayState state=dfHostPlayState();
+    DFControlPlan plan=dfControlVisible(dfControlPreset(space,false),space.hud,false);
+    dfControlEquipment(&plan,&state,false);
+    dfHostSetControlFrames(&plan);
+    int before=g->p.hp,atSlam=0,open=0,latched=0,away=0;
+    DFSceneTarget stale={0};
+    float sx=0,sy=0;
+    for (int t=0;t<760;t++) {
+        draw();
+        assert(g->page==PLAY && !dfHostPlayState().settledHollow);
+        DFSceneTarget found={0};
+        float x=0,y=0;
+        for (int j=0;j<dfHostSceneCount();j++) {
+            DFSceneTarget option;
+            DFMenuItem item;
+            if (dfHostSceneItem(j,&plan,&option,&item) && option.subject==id+1) {
+                assert(!found.subject && item.w==44 && item.h==44);
+                x=item.x+item.w*.5f;
+                y=item.y+item.h*.5f;
+                found=option;
+            }
+        }
+        bool offered=dfOfferedSite(g)==id;
+        assert(!!found.subject==offered);
+        if (offered) {
+            assert(g->target==id && !g->hollow.door[0]);
+            open++;
+        } else {
+            assert(stale.subject && !dfHostSceneLift(stale,sx,sy));
+            if (g->hollow.door[0]) {
+                assert(g->enemy[HOLLOW_FOES+THE_DRAUGHT].stun==g->hollow.door[0]);
+                latched++;
+            } else {
+                assert(g->p.hp<atSlam && g->target!=id);
+                away++;
+            }
+        }
+        if (t==452) {
+            assert(dfHostSceneLift(found,x,y));
+            stale=found;
+            sx=x; sy=y;
+            atSlam=g->p.hp;
+        }
+        if (t==131 || t==643) saveFrame(t==131 ? "corrie-post" : "corrie-wave");
+    }
+    assert(atSlam<before && open==548 && latched==DOOR_SHUT && away==42);
+    printf("PASS late slam, %d reachable, %d latched, %d out of reach, health %d to %d to %d\n",
+           open,latched,away,before,atSlam,g->p.hp);
+}
+
 static void sceneChecks(const char *visit) {
     bool harrow=!strcmp(visit,"harrow");
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
@@ -4901,7 +5019,7 @@ static void sceneChecks(const char *visit) {
     int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
              !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(harrow || theatre || coffer || corrie || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    assert(harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4914,6 +5032,7 @@ static void sceneChecks(const char *visit) {
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
     if (harrow) return harrowChecks();
+    if (!strcmp(visit,"lategate")) return lateGate();
     if (corrie) return corrieChecks();
     if (find>=0) return hollowFindChecks(find);
     if (coffer) return riverChestChecks();

@@ -487,6 +487,11 @@ static NSString *preferenceKey(NSString *name) {
         _expanded = NO;
     }
     DFPlayState state=now.screen==DFPlay ? dfHostPlayState() : DFPlayState{};
+    // Let the player finish the attack or draw that settled a hollow.
+    // Only fold shortcuts away between touches. An arriving threat
+    // always gets its full layout immediately.
+    if (state.settledHollow && !_state.settledHollow && _contacts.count)
+        state.settledHollow=false;
     BOOL seatChange=!changed && state.riding!=_state.riding;
     if (seatChange) {
         // Keep the traveling fingers down. None of the replaced buttons
@@ -502,7 +507,7 @@ static NSString *preferenceKey(NSString *name) {
         }
         if (state.riding && _state.callRowan) [self selectionCue:DFGearCue];
     }
-    if (changed || seatChange || state.callRowan!=_state.callRowan ||
+    if (changed || seatChange || state.callRowan!=_state.callRowan || state.settledHollow!=_state.settledHollow ||
         state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
@@ -591,6 +596,7 @@ static NSString *preferenceKey(NSString *name) {
         target:_layout.target expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
     if (slot==DFGear) b.accessibilityHint=_expanded ? @"Close Gear." :
+        _state.settledHollow ? @"Show every attack shortcut, or drag to a weapon and lift." :
         _state.riding ? @"Show Face and Item." : _state.callRowan ? @"Open Gear or slide to a weapon or Rowan and lift." :
         @"Tap to show equipment or drag to a weapon and lift.";
     if (dfControlWeapon(slot)) b.accessibilityHint=@"Equip this weapon and close Gear.";

@@ -93,7 +93,7 @@ typedef struct {
     int skill[DFControlCount];
     int tool, bowDrop, chargeCue;
     bool walkButton, toggleRun, stickRun, steady, maul, rail, canLook;
-    bool riding, callRowan;
+    bool riding, callRowan, settledHollow;
 } DFPlayState;
 DFPlayState dfHostPlayState(void);
 typedef struct {

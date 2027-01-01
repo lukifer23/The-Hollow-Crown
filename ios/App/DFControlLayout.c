@@ -266,8 +266,15 @@ void dfControlEquipment(DFControlPlan *plan,const DFPlayState *state,bool expand
     // Keep Draw separate. Releasing a held shot and firing successive
     // arrows on hold are different gestures. Likewise, a learned Heal
     // still needs a stable target when sliding from Guard.
-    if (state->tool==DFBowTool) at[DFShoot]=(DFControlFrame){0};
-    if (state->tool==DFStaffTool && !state->skill[DFCast]) at[DFCast]=(DFControlFrame){0};
+    // After the enchanted machine comes to rest there is no second
+    // enemy. Gear still reveals all three shortcuts in their saved
+    // positions. The current weapon keeps every gesture, including
+    // bow aim, and Guard keeps the slide into Mend.
+    bool quiet=state->settledHollow;
+    if (quiet || state->tool==DFBowTool) at[DFShoot]=(DFControlFrame){0};
+    if (quiet && state->tool!=DFBowTool) at[DFDraw]=(DFControlFrame){0};
+    if ((quiet || state->tool==DFStaffTool) && !state->skill[DFCast])
+        at[DFCast]=(DFControlFrame){0};
 }
 
 DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double width,

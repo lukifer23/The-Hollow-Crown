@@ -329,6 +329,11 @@ DFPlayState dfHostPlayState(void) {
     else if (g.shield && f->brace) m[DFGuard]=(DFActionMeter){DFCharge,f->brace/(float)BRACE_TICKS};
     if (!s.tool || g.p.area==HOME) return s;
     guardSkills(&s);
+    int k=hollowOf(g.p.area);
+    if (k>=0 && settledIt(&g.p,k)) {
+        const Enemy *foe=g.enemy+HOLLOW_FOES+k;
+        s.settledHollow=foe->hp<=0 && !foe->fading;
+    }
     if (g.attack) {
         const Technique *move=forms+a->form;
         int age=move->duration-g.attack;
@@ -487,10 +492,14 @@ bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,D
         {.76f,.68f},{.76f,-.68f},{.29f,.68f},{.29f,-.68f},
         {.92f,0},{.92f,-.54f},{.92f,.54f}
     };
-    for (int i=0;i<COUNT(points);++i) {
+    int samples=COUNT(points);
+    for (int i=0;i<samples;++i) {
         Point p;
-        int id=dfWorldCenter(index,layout.screenWidth,layout.screenHeight,points[i][0],points[i][1],&p);
+        int id=i<COUNT(points) ?
+            dfWorldCenter(index,layout.screenWidth,layout.screenHeight,points[i][0],points[i][1],&p) :
+            dfWorldJamb(index,layout.screenWidth,layout.screenHeight,i-COUNT(points),&p);
         if (!i && (!id || !sceneName(id))) return false;
+        if (!i && id>HOLLOW_DOOR && id<=HOLLOW_DOOR+LAIR_PROPS) samples+=DFJambSamples;
         if (!id || p.x<22 || p.x>layout.screenWidth-22 || p.z<22 || p.z>layout.screenHeight-22 ||
             (plan && dfControlHit(plan,p.x,p.z)>=0)) continue;
         DFSceneTarget tap=dfHostSceneHit(p.x,p.z);

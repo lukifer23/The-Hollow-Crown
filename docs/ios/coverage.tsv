@@ -48,3 +48,6 @@ site/899	Look in the pool	interaction	improved	docs/ios/VALIDATION.md	The stone 
 site/900	Open the picnic basket	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	The lid carries snow, leaving the seal in place. Check the view with Steady Camera.
 site/901	Look in the stool	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	Hinge at the back of the drum. Try the top edge on a short display.
 site/901	Look in the stool	interaction	improved	docs/ios/VALIDATION.md	Tested the raised front edge after collecting the glass. Check comfort.
+site/906	Shut the door	accessibility	improved	docs/ios/VALIDATION.md	A continuous scene target for the reachable panel and frame in the delayed slam. Check VoiceOver on the phone.
+area/89	The Dripping Pool	interaction visibility	improved	docs/ios/gallery/hollow-shortcuts.jpg	The right side clears once the machine settles. Check the stick on the rim.
+area/91	The Humming Hollow	visibility	improved	docs/ios/gallery/hollow-shortcuts.jpg	The traveler still blocks the seat. Check first person.

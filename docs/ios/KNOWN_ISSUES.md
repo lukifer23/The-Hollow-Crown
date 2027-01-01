@@ -7,7 +7,11 @@
   dragon catch-up. Steady mode still uses the original outdoor entry view.
   In the [Corrie](gallery/README.md#seven-turns-on-the-ice) check the
   hands over the [four finds](VALIDATION.md#four-hidden-finds), camera cutaway and grounded shadow at the jamb. Check the stool lid at the shortest safe height.
-  Review the two other door swings and the distant Gully silhouettes.
+  The [moving red door](VALIDATION.md#space-after-a-fight) now accepts
+  taps on the frame. Review the other two swings and distant Gully
+  silhouettes. The stick still covers the near rim of the pool. Check
+  the [quieter layout](gallery/README.md#space-after-a-fight) with a
+  finger held through the end of combat, custom placements and VoiceOver.
   Check [Old Harrow](VALIDATION.md#old-harrow) on both displays.
   Look for breakup along a fading stack, the first rush with assist
   off, and routes near the returning machine after Dot's song.

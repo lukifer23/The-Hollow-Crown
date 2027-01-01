@@ -32,8 +32,10 @@ keeps the full earlier handoff, including installation chronology.
   rolls on two irons and the camera clears the west stack. Signed
   Release `748c5b345c0a4515` stays local. All four [hidden finds](VALIDATION.md#four-hidden-finds)
   support direct touch, animated rewards and a second read. Signed
-  Release `4175523013df057e` stays local. Check the controls over the
-  pool on the cover, the Spout's foot and bucket, the sleeping plow,
+  Release `4175523013df057e` stays local. [Settled hollows](VALIDATION.md#space-after-a-fight)
+  put secondary attacks in Gear. The door frame stays tappable while
+  the leaf turns away. Signed Release `33b123579d08a872` is local only.
+  Check the stick over the pool, the Spout's foot and bucket, the sleeping plow,
   Tangle Harp and the Briar approaches.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.

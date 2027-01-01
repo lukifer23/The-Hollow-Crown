@@ -114,6 +114,10 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             fi
         fi
         build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
+        if [[ $scene == corrie ]]; then
+            cp -R "$testdir/corrie" "$testdir/lategate"
+            build/ios-host/check "$testdir/lategate" build/ios-host/gallery --scene lategate
+        fi
         build/ios-host/check "$testdir/$scene" build/ios-host/gallery --scene "$scene"
     done
     if [[ ${1:-} == --scene ]]; then exit; fi
