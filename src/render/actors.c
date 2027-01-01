@@ -188,15 +188,21 @@ static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
     bool outdoors=outside(p->area);
-    if (g->page != PLAY || (!outdoors && (openAir(p->area) || p->area==KITE_SEA)) ||
+    // Small outdoor maps can put an arrival right against the edge of
+    // the playable area. Keep the ordinary camera on a clear boom, in
+    // the boat and on mounts, but give the short boom room to see.
+    bool local=openAir(p->area) && !outdoors;
+    bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
+    if (g->page != PLAY || p->area==KITE_SEA ||
+        (local && (rowing(g) || p->riding || g->opt.steady)) ||
         g->opt.firstPerson || g->cart.active || g->line.active || arm < .1f) return;
     if (p->riding) {
         pastCanopies(g);
         return;
     }
-    bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
     if (!outdoors) dfHallEye(g,&eye,&arm);
     if (switchSide) crossShoulder(g,arm);
+    if (local && arm>=3.6f) return;
     float lift=0;
     if (outdoors) {
         arm = overLowFixtures(g,arm,&lift);
@@ -238,6 +244,16 @@ static void nearShoulder(const Game *g) {
     }
     float shoulder = (switchSide ? -.45f : .45f)*weight*clamp(arm/1.4f,0,1);
     float rise = (.59f*weight+.40f*room)*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
+    // At the low reef a high pitch hides the horizon under the
+    // objective. Use more of the space to the side instead.
+    if (local) {
+        // The game may already have moved away from a low prop. Aim for
+        // a projected offset, rather than adding two full side steps.
+        float side=(eye.x-p->x)*cosf(yaw)-(eye.z-p->z)*sinf(yaw);
+        float target=(switchSide ? -.46f : .46f)*fminf(arm,1.92f);
+        shoulder=weight*clamp(target-side,-.72f,.72f);
+        rise*=.63f;
+    }
     if (g->opt.steady) rise = 0;
     float dx = shoulder*cosf(yaw), dz = -shoulder*sinf(yaw);
     float requested=rise;
@@ -274,7 +290,7 @@ static void nearShoulder(const Game *g) {
     // On a short boom a post can enter the line to the shoulder
     // before it reaches the lens. Ease the sideways step out across
     // the entire ray. Keep the height when there's room overhead.
-    if (outdoors && fabsf(shoulder)>.001f) {
+    if ((outdoors || local) && fabsf(shoulder)>.001f) {
         float clearance=1, base=origin.y-arm*tanf(pitch);
         int count=(int)ceilf(arm/.14f);
         float lead=1+.22f/fmaxf(.12f,fabsf(shoulder));
@@ -313,7 +329,7 @@ static void nearShoulder(const Game *g) {
             return;
         }
     }
-    pitch += (eye.y-origin.y)*(.167f+.139f*room)+.067f*low;
+    pitch += (eye.y-origin.y)*(.167f+(local ? .036f : .139f)*room)+.067f*low;
 }
 #endif
 static float viewSin, viewCos;
@@ -1063,7 +1079,7 @@ void scene(Game *g) {
                 !g->opt.firstPerson && !sketch;
     if (onFoot) {
         room=1.04f;
-        if (a==CRYPT && !g->opt.steady)
+        if ((a==CRYPT || openAir(a)) && !g->opt.steady)
             room-=.54f*clamp(eye.y-gy-g->y-1.72f,0,.76f)*(1-g->view.aim);
     }
 #endif

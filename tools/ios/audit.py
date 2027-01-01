@@ -49,6 +49,13 @@ def frames(path):
                 if len(values) != 23 or "house" in row or not row["label"].startswith("house-"):
                     raise ValueError(f"Bad village view at {path} {row['label']}")
                 row["house"] = tuple(values[1:])
+            elif values[0] in ("ARRIVE", "TRAVELER"):
+                key = values[0].lower()
+                label = row["label"]
+                if (len(values) != (23 if key == "arrive" else 8) or key in row or
+                        label not in {f"room{row['area']:03d}", f"approach{row['area']:03d}"}):
+                    raise ValueError(f"Bad arrival sample at {path} {label}")
+                row[key] = tuple(values[1:])
             elif values[0] == "DUST":
                 hour, particles = map(int, values[1:])
                 counts = row.setdefault("windowDust", {})

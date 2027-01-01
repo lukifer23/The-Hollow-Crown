@@ -1,5 +1,11 @@
 # Open issues
 
+* [Ten entrance and scene reviews](CANVAS.md#ten-views-to-improve)
+  cover the short outdoor camera, repeated silhouettes, exposed paths,
+  washed-out snow and the last seat. The [new camera](VALIDATION.md#the-reef-and-the-road)
+  needs live thumb and companion clearance checks, especially during
+  dragon catch-up. Steady mode still uses the original view.
+
 * The [gesture index](pilot-actions.tsv) has 155 open cases after the
   [shutter repair](VALIDATION.md#three-peaceful-catches). Check direct
   recap exits, keepsake turns and leaving the pot exchange. Review

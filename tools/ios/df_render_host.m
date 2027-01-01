@@ -50,7 +50,7 @@ static const unsigned islandSkies[AREAS]={
 };
 static bool sawIsland[AREAS];
 static FILE *report;
-static bool shots, audit, checkedPlaces, interiors, visitedRoom[AREAS];
+static bool shots, audit, checkedPlaces, interiors, arrivals, visitedRoom[AREAS];
 static size_t peakMetal;
 static double leftEdge,topEdge,rightEdge,bottomEdge;
 static int repetitions, repeatCheck, fixedPictures;
@@ -2885,11 +2885,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     return true;
 }
 
-static void houseLens(const Game *g) {
+static void recordLens(const Game *g,const char *mode) {
     Weather sky=weatherAt(&g->p);
-    fprintf(report,"HOUSE\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.6f\t%.6f\t%.6f\t%.6f\t%d"
+    fprintf(report,"%s\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.6f\t%.6f\t%.6f\t%.6f\t%d"
                    "\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\n",
-            localMinute(&g->p),appleDisplay.quality,eye.x,eye.y,eye.z,yaw,pitch,
+            mode,localMinute(&g->p),appleDisplay.quality,eye.x,eye.y,eye.z,yaw,pitch,
             lensScale,day,stats.actors,g->p.weapon,g->p.coat,sky.sun,sky.mist,
             sky.cloud,sky.rain,sky.snow,sky.wind,sky.fog,sky.rumble,sky.lying,sky.bow);
 }
@@ -2958,7 +2958,7 @@ static bool reviewHouses(const Game *g, int tick) {
         else snprintf(name,sizeof name,"house-%d-%s",i,poses[j].name);
         ++count;
         if (!show(&photo,tick,name,true)) return false;
-        houseLens(&photo);
+        recordLens(&photo,"HOUSE");
     }
     printf("PASS %d Hearthvale views on review copies at tick %d\n",count,tick);
     return true;
@@ -2982,7 +2982,7 @@ static bool reviewPlanter(const Game *g,int tick) {
         char name[48];
         snprintf(name,sizeof name,"house-%s-%d",high ? "rim" : "pot",a);
         if (!show(&photo,tick,name,true)) return false;
-        houseLens(&photo);
+        recordLens(&photo,"HOUSE");
     }
     return true;
 }
@@ -3011,7 +3011,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, sceneOnly, threads, sailback, rime;
+    bool eyes, steady, sceneOnly, threads, sailback, rime;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -3055,6 +3055,15 @@ static bool beginMotion(FILE *index) {
     const char *lens=getenv("REVIEW_FIRST_PERSON");
     if (lens && strcmp(lens,"1") && strcmp(lens,"0")) return false;
     motion.eyes=lens && *lens=='1';
+    const char *steady=getenv("REVIEW_STEADY");
+    if (steady && strcmp(steady,"0") && strcmp(steady,"1")) return false;
+    motion.steady=steady && *steady=='1';
+    const char *stick=getenv("REVIEW_STICK");
+    if (stick && strcmp(stick,"left") && strcmp(stick,"right")) return false;
+    appleDisplay.overlay.movementRight=stick && !strcmp(stick,"right");
+    if (stick || steady)
+        printf("Camera test, movement %s, steady %d, first person %d\n",
+               appleDisplay.overlay.movementRight ? "right" : "left",motion.steady,motion.eyes);
     const char *clean=getenv("REVIEW_SCENE_ONLY");
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
@@ -3273,7 +3282,8 @@ static void alternateCamera(const Game *g, bool cut) {
     Camera before=eyes.view;
     cut |= eyes.p.area!=g->p.area || eyes.page!=PLAY;
     eyes=*g;
-    eyes.opt.firstPerson=1;
+    eyes.opt.firstPerson=motion.eyes;
+    if (motion.steady) eyes.opt.steady=1;
     if (!cut) eyes.view=before;
     if (eyes.page==PLAY) updateCamera(&eyes,cut);
 }
@@ -3726,7 +3736,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                 char name[48];
                 snprintf(name,sizeof name,"house-%s-%d",inside ? "exit" : "entry",SWEET_SHOP+house);
                 if (g->p.area!=(inside ? SWEET_SHOP+house : FIELD) || !show(g,tick,name,true)) return 3;
-                houseLens(g);
+                recordLens(g,"HOUSE");
                 if (inside && (!checkApertures(g->p.area,dfInteriorInfo(g->p.area)) ||
                     (getenv("REVIEW_SUNLIGHT") && !windowReview(g,true)))) {
                     fprintf(stderr,"House %d failed the return light check\n",g->p.area);
@@ -3757,7 +3767,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         looking = look;
         held = c.held;
         bool clip = motion.stream && tick+1>=motion.first-motion.warm && tick+1<motion.stop;
-        bool alternate=clip && motion.eyes;
+        bool alternate=clip && (motion.eyes || motion.steady);
         if (alternate && tick+1==motion.first-motion.warm) alternateCamera(g,true);
         Game *picture=alternate ? &eyes : g;
         if (clip) dfMotionBeforeStep(picture);
@@ -3775,17 +3785,23 @@ static int replay(const char *route, FILE *commands, FILE *index) {
             // camera edits or made-up room states. Every pilot marker
             // and final result still has to match.
             int a=g->p.area;
-            if (!visitedRoom[a] && !outside(a) && !openAir(a) && a!=KITE_SEA) {
+            bool indoor=!outside(a) && !openAir(a) && a!=KITE_SEA;
+            if (!visitedRoom[a] && (indoor || arrivals)) {
                 char id[32];
-                snprintf(id,sizeof id,"room%03d",a);
+                snprintf(id,sizeof id,"%s%03d",indoor ? "room" : "approach",a);
                 if (!show(g,tick,id,true)) return 3;
-                if (getenv("REVIEW_SUNLIGHT") && !windowReview(g,false)) {
+                if (arrivals) {
+                    recordLens(g,"ARRIVE");
+                    fprintf(report,"TRAVELER\t%.6f\t%.6f\t%.6f\t%d\t%d\t%d\t%d\n",
+                            g->p.x,g->p.z,g->p.yaw,g->p.outfit,g->p.style,g->p.xp,g->p.gold);
+                }
+                if (indoor && getenv("REVIEW_SUNLIGHT") && !windowReview(g,false)) {
                     fprintf(stderr,"Daylight review failed for room %d\n",a);
                     return 3;
                 }
                 visitedRoom[a]=true;
-                printf("INTERIOR %d %s at %s %d from %.2f %.2f %.2f arm %.2f to %.2f %.2f yaw %.2f\n",
-                       a,places[a].name,route,tick,g->view.x,g->view.y,g->view.z,
+                printf("%s %d %s at %s %d from %.2f %.2f %.2f arm %.2f to %.2f %.2f yaw %.2f\n",
+                       indoor ? "INTERIOR" : "APPROACH",a,places[a].name,route,tick,g->view.x,g->view.y,g->view.z,
                        g->view.arm,g->p.x,g->p.z,g->p.yaw);
             }
         }
@@ -3968,6 +3984,7 @@ int main(int argc, char **argv) {
         shots = strchr(argv[4],'s') != NULL;
         audit = strchr(argv[4],'a') != NULL;
         interiors = strchr(argv[4],'i') != NULL;
+        arrivals = strchr(argv[4],'c') != NULL;
         selection = getenv("REVIEW_MARKS");
         const char *count = getenv("REVIEW_BENCH");
         repetitions = count ? atoi(count) : 0;
@@ -3988,14 +4005,14 @@ int main(int argc, char **argv) {
         if (!rc && interiors) {
             int n=0,missing=0;
             for (int a=0;a<AREAS;++a) {
-                if (outside(a) || openAir(a) || a==KITE_SEA) continue;
+                if (!arrivals && (outside(a) || openAir(a) || a==KITE_SEA)) continue;
                 if (visitedRoom[a]) ++n;
                 else if (strchr(argv[4],'r')) {
                     fprintf(stderr,"No visit to %s (%d)\n",places[a].name,a);
                     ++missing;
                 }
             }
-            printf("Measured %d interiors, %d missing visits\n",n,missing);
+            printf("Measured %d %s, %d missing visits\n",n,arrivals ? "areas" : "interiors",missing);
             if (!n || missing) rc=7;
         } else if (!rc && strchr(argv[4],'r')) {
             if (!completedTouchChecks()) {

@@ -2,6 +2,9 @@
 
 Actual game output only. Host captures are not phone captures.
 
+[Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
+[Review priorities](../CANVAS.md#ten-views-to-improve)
+
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
 | `host-macos-title.jpg` | macOS arm64, Metal GL-subset backend, offscreen host runner | iOS 0.1.0 (pre-release) | 1.106 | 960 × 720 | Original title, generated title background. Host-only evidence, no on-screen window. |
@@ -1696,3 +1699,38 @@ the unfilled brass pipes at low brightness.
 Rattlefin clear of the card. The chair back still has a square edge
 and the bright rails compete with the slip. Inspect Rattlefin's
 silhouette against the hanging lights while she crosses the stage.
+
+## Arrivals
+
+First playable views in game area order. Mac Metal, High, 960 × 660 at
+`6ff0936c`, with the iOS game HUD. Each sheet uses the same thumbnail
+width. Use the [route and tick table](../arrivals-6ff0936c.tsv) to
+recover the source frame. A location's entry does not establish the
+quality of everything in that area.
+
+| Area IDs | Area IDs |
+|---|---|
+| [000–015](arrivals/areas-000-015.jpg) | [016–031](arrivals/areas-016-031.jpg) |
+| [032–047](arrivals/areas-032-047.jpg) | [048–063](arrivals/areas-048-063.jpg) |
+| [064–079](arrivals/areas-064-079.jpg) | [080–095](arrivals/areas-080-095.jpg) |
+| [096–111](arrivals/areas-096-111.jpg) | [112–127](arrivals/areas-112-127.jpg) |
+| [128–143](arrivals/areas-128-143.jpg) | [144–159](arrivals/areas-144-159.jpg) |
+
+## Over the reef
+
+[Watch both arrivals](arrival-shoulder.mp4) · [First frame of each arrival](arrival-shoulder.jpg)
+
+Left is the `6ff0936c` camera. Right is the short outdoor camera
+in the same change as this comparison. Mac Metal, High, 960 × 660
+per view before scaling. Both clips start before the cut, at 60 Hz
+with the game HUD and without the UIKit thumb controls. High Tide
+starts at `hereicome` 145384. The Old Post Road starts at `warmrock`
+29822. Sound is omitted. The traveler, gear, light, sky, destination
+and input match across the pair. The camera is the change.
+
+The pufferfish no longer shows through the back of the traveler's
+head. The second view keeps the lantern and the mountain pass above
+the cloak. The shoulder still crops part of the traveler this close
+to a wall. On the road the young dragon can cross behind the head
+when catching up. Check its wing against the lamp and the action
+prompt on both grips. See the [measurements](../VALIDATION.md#the-reef-and-the-road).

@@ -58,6 +58,24 @@ weapon() {
     python3 ./tools/ios/motion.py --weapons "$2" --continuous --hz30 "$root/$1-$2-30Hz."* \
         "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
+if [[ ${1:-} == --arrivals ]]; then
+    for mode in left right steady eyes; do
+        export REVIEW_DIR="$suite/$mode" REVIEW_STICK=left REVIEW_FIRST_PERSON=0 REVIEW_STEADY=0
+        rates=(30 60 120)
+        case "$mode" in
+            right) export REVIEW_STICK=right ;;
+            steady) export REVIEW_STEADY=1; rates=(60) ;;
+            eyes) export REVIEW_FIRST_PERSON=1; rates=(60) ;;
+        esac
+        mkdir "$REVIEW_DIR"
+        for hz in "${rates[@]}"; do
+            ./tools/ios/motion.sh hereicome highTide 260 4 "$hz"
+            ./tools/ios/motion.sh warmrock notMuchOfIt 66 48 "$hz"
+        done
+    done
+    python3 ./tools/ios/arrival_motion.py "$suite"
+    exit
+fi
 if [[ ${1:-} == --weapons ]]; then
     for lens in 0 1; do
         export REVIEW_FIRST_PERSON="$lens"
@@ -284,7 +302,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--arrivals|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

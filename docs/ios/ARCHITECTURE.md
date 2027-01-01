@@ -314,6 +314,16 @@ and the arrangement. Controller input follows the existing game path.
 
 ## Close camera and interactions
 
+The [local open-air areas](CANVAS.md) can have an invisible boundary
+close behind an entry. On foot the renderer measures how far the
+existing eye is already off center. It aims for a lateral displacement
+of 46% of the short boom, capped at 1.92 m of arm, with at most 72 cm
+of adjustment. Reduced rise and pitch leave room under the objective
+for the horizon. The same clearance sweep protects both grips. On a
+raised view the traveler and attached gear stay opaque closer to the
+eye. Steady, first person, rowing, carts, line travel and mounted
+views keep their own framing.
+
 A short outdoor camera arm leaves very little space between the cloak and
 the wall. The Apple renderer sweeps an offset from the existing eye, then
 checks the line back to the traveler. If space permits, the view moves

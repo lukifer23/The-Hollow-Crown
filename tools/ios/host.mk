@@ -111,6 +111,8 @@ build/ios-host/return-shot: build/ios-host/ios/Tests/ReturnShot.o
 build/ios-host/stride: build/ios-host/ios/Tests/Stride.o build/ios-host/ios/Platform/DFInput.o build/ios-host/ios/Platform/DFTravelCamera.o
 build/ios-host/loadout build/ios-host/return-shot build/ios-host/stride: $(filter-out build/native/tests/adventure.o,$(native_test)) $(call native,tests/observe.c) build/ios-host/pilot-adventure.o
 	$(CC) $(OPT) $(CFLAGS) $(LDFLAGS) $^ -lm -o $@
+build/ios-host/canvas: $(IOS_CORE) build/ios-host/tools/ios/Canvas.o | build/ios-host/layout.ok
+	$(CC) $(OPT) $^ -o $@
 build/ios-host/traveler: $(IOS_CORE) build/ios-host/ios/Tests/Traveler.o
 	$(CC) $(OPT) $^ -o $@
 build/ios-host/journey: $(IOS_CORE) build/native/src/platform/replay.o build/ios-host/ios/Platform/DFInput.o build/ios-host/ios/Platform/DFTravelCamera.o build/ios-host/ios/Tests/Journey.o

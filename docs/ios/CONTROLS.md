@@ -62,6 +62,11 @@ view gives you time to look before following again. On a steady walk, it
 eases toward the slope of the path. Steady camera slows turns and leaves
 the tilt to you.
 
+If a wall is right behind you when you step out onto a short road or
+through the waterspout, the camera looks past your shoulder until
+there's room to pull back. Switching hands also changes the shoulder.
+Steady camera keeps the original height and zoom on these roads.
+
 Tap **Pause → Touch controls → Camera follows** to switch to **Free camera**.
 Tap it again to restore following. The game remembers your choice for both
 grips. With Reduce Motion enabled on first use, it starts in Free camera.

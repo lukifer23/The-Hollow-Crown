@@ -20,9 +20,12 @@ keeps the full earlier handoff, including installation chronology.
   visible after collection. Recheck the sword over the tray and the
   boulder nearby. The chest passed the cover simulator. Signed Release
   `a99081275b2ffd0c` is local only.
-* Index the game tables and link each review to the specific subject,
-  scene and dimension it covers. Rank ten weak experiences and replace
-  them as improvements earn new evidence. Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
+* [All 160 entrances](CANVAS.md) have first-view samples. The short
+  outdoor camera has [matched motion](VALIDATION.md#the-reef-and-the-road)
+  on both grips. Signed Release `ad4b09aca5a2324e` is local only.
+  Extend the table index to named subjects and individual review dimensions.
+  Work through the ten priorities, starting with the repeated snow crags.
+  Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has
   working shutter controls on the Mac host and cover simulator.

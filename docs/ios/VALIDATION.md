@@ -2831,3 +2831,46 @@ hint from the in-place action.
   33-entry resource tree, fonts notice, licenses and packaged Metal
   library. Incremental build, 368 compile actions, 681 warnings in
   shared sources and none in the iOS layer. No installation.
+
+## The reef and the road
+
+The Mac host visited every area at the first PLAY frame on the same
+181 journeys and checked all 16,846 markers in each run. See the
+[reproduction steps](CANVAS.md#reproduce-the-entrance-survey),
+[pairs and motion](gallery/README.md#over-the-reef) and
+[measurements](PERFORMANCE.md#first-playable-views).
+The earlier renderer is `6ff0936c`. The new camera is in the source
+change containing this record, signed arm64 Release executable
+`ad4b09aca5a2324e`, retained locally. No phone installation.
+
+The new lens changed exactly 11 first views. Reviewed pairs at the
+back yard, Midwinter Fair, High Tide, Hop Hill, Old Post Road, Long
+Table, Ashbank, Cinder Cut, Grey Mile, Tooth Gate and Hares' Turn.
+At the Cinder Cut the post carrier is visible beside the traveler.
+The first camera trial at High Tide pitched the pufferfish up behind
+the objective, so we reduced the lift and accounted for the original
+lateral shift. The other 149 images matched exactly. This includes
+all 122 interiors with lamp and visibility fields checked.
+
+```sh
+.venv-ios/bin/python tools/ios/arrivals.py "$REVIEW_DIR" --reference "$BASE" \
+    --view 85 104 109 117 119 129 137 138 139 157 159
+.venv-ios/bin/python tools/ios/rooms.py "$REVIEW_DIR" --all --quality 2 \
+    --fields --lamps --reference "$BASE" --pixels exact
+tools/ios/check-motion.sh --arrivals
+```
+
+The 16 underlying motion clips used 864 × 594 High. Across both grips
+all 756 common 60/120 Hz frames and 378 shared 30/60 Hz frames match
+in raw color, camera and simulation samples. In the measured arrival
+intervals, the two 120 Hz samples of each map cut share an image. No
+other sample repeated. The peak 120 Hz step after a cut was 5.73 cm,
+including the mirrored grip. Separate 60 Hz Steady and first-person
+clips on both routes kept the game lens position and pitch. `REVIEW_STICK`
+sets the renderer grip only. These measurements do not include UIKit
+controls or thumb contact.
+
+The full host suite passed including 13,776.91 seconds of mixing.
+The incremental signed build reported one existing enum comparison
+warning in `actors.c`. Verified notices, 33 generated entries, catalog
+and shaders. No new listening, sustained phone or human test.

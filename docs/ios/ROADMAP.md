@@ -21,7 +21,7 @@ good portrait cannot stand in for every character using it.
 
 | Continuing strand | Existing milestones | Next evidence |
 | --- | --- | --- |
-| Every Corner of Avarra | 01, 16 | Enumerate the game tables. Rank ten weak views from the evidence, then replace addressed entries with the next weakest. |
+| Every Corner of Avarra | 01, 16 | [160 entrances and ten priorities](CANVAS.md). Index the remaining subjects individually and keep replacing addressed entries with the next weakest. |
 | The Weight of Things | 02, 12 | Measure planted shoes over terrain, tool and hand contact, posture and cloth after rapid stops. |
 | Teeth, Wings and Claws | 04, 16 | Track anatomy, foot contact, recovery and companion obstruction by species, individual and boss. |
 | The Moment of Impact | 03, 08 | Pair the visible grip, hit, release and reaction with sounds and haptics across the actual contact tick. |

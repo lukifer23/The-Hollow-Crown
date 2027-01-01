@@ -1,5 +1,23 @@
 # Measuring the iOS renderer
 
+## First playable views
+
+[All 160 entries](CANVAS.md) on the Mac, Metal validation on,
+960 × 660 High, eight warm renders per visit. Timings cover the
+frozen first gameplay frames. Streaming on the way in, touch delivery,
+phone refresh and sustained thermals need separate runs.
+
+| Renderer | Submission median ms | Wall median ms | GPU median / p95 ms | Metal peak MiB |
+|---|---:|---:|---:|---:|
+| `6ff0936c` | 0.187 | 1.163 | 0.591 / 1.185 | 114.5 |
+| [Short outdoor camera](VALIDATION.md#the-reef-and-the-road) | 0.187 | 1.176 | 0.592 / 1.072 | 114.5 |
+
+High Tide at `odyssey` 436966 went from 39,011 to 39,060 visible
+triangles, nine draws in both, GPU medians 0.583 and 0.587 ms.
+Old Post Road at 479087 went from 19,208 to 19,332 triangles, eleven
+draws in both, 0.276 and 0.243 ms. The eye changes the visible set.
+These samples cannot establish a speed gain.
+
 ## Footprint on the way to the Choir
 
 On January 1 UTC at 18:18 the same physical cover ran the recorded
