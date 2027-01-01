@@ -22,6 +22,12 @@ typedef struct {
     bool carry, first;
     Point origin;
     float glance, tilt;
+#if defined(__APPLE__)
+    // The reference pilot and iOS host share the in-memory Game layout
+    // on Mac. This turn is discarded on arrival and never serialized.
+    int centering, duration;
+    float startGlance, startTilt;
+#endif
 } HighWind;
 
 bool sailKnown(const Save *p);

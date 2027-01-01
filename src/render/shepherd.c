@@ -53,9 +53,9 @@ void wingCamera(const Game *g) {
         }
         return;
     }
-    SkyPose p = skyPose(g);
+    SkyPose p = wingPath(w->voyage, renderTravel(w->tick));
     bool kid = w->voyage == SKY_RESCUE;
-    float t = w->tick / (float)(kid ? RESCUE_TICKS : CROSS_TICKS), air = sinf(t * PI);
+    float t = renderTravel(w->tick) / (float)(kid ? RESCUE_TICKS : CROSS_TICKS), air = sinf(t * PI);
     float turn =
         kid ? 2.041f - 2.913f * smooth((t - .23f) * 1.4f)
             : .976f * (1 - smooth(t * 3)) + .52f * sinf(t * PI * 2) - .46f * smooth((t - .75f) * 5);
@@ -158,21 +158,28 @@ static void young(V v, float angle, float t, bool carried) {
 }
 
 static void backRide(const Game *g, SkyPose p, Joint *j, float t) {
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    appleDisplay.flight.type=3;
+    appleDisplay.flight.shepherd=p;
+#endif
     if (g->wind.voyage != SKY_RESCUE) {
         skyRider(g, j);
         stats.actors++;
         return;
     }
     V kid = foot(GILT_KID), back = transform(j, (V){0, .637f, .091f});
-    float climb = smooth((g->wind.tick - 61) / 34.f);
+    float climb = smooth((renderTravel(g->wind.tick) - 61) / 34.f);
     V at = addV(scaleV(kid, 1 - climb), scaleV(back, climb));
     at.y += .63f * sinf(climb * PI);
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    appleDisplay.flight.seat=at;
+#endif
     young(at, .98f + (p.yaw - .98f) * climb, t, climb > .005f);
 }
 
 void shepherdHollow(const Game *g) {
     bool ride = g->page == SKY_LIFT, talk = g->page == WIND_TALE, freeKid = g->p.sail & CUT_LOOSE;
-    float t = (g->tick + (talk ? g->wind.tick : 0)) * DT;
+    float t = (renderTick(g) + (talk ? g->wind.tick : 0)) * DT;
     if (!ride) {
         V low = foot(LOW_CALL), high = foot(HIGH_CALL), drum = foot(ROPE_DRUM),
           kid = foot(GILT_KID);
@@ -197,7 +204,8 @@ void shepherdHollow(const Game *g) {
         }
     }
     bool called = talk && g->inspected >= LOW_CALL && (g->p.sail & WING_CALL);
-    SkyPose p = called ? nest(g->inspected, t) : skyPose(g);
+    SkyPose p = ride ? wingPath(g->wind.voyage, renderTravel(g->wind.tick))
+                     : called ? nest(g->inspected, t) : skyPose(g);
     float range = dist(p.x - eye.x, p.z - eye.z);
     if (!ride && !called && (range > 73 || !inView(p.x, p.z, 8)))
         return;

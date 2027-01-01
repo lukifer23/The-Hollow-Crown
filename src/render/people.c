@@ -803,7 +803,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .nod = .085f + .043f * p.breath,
                    .roll = .027f * sinf(p.elapsed * 2.65f)};
     } else if (saddle && g->page == SKY_LIFT) {
-        SkyPose bird = skyPose(g);
+        SkyPose bird = wingPath(g->wind.voyage, renderTravel(g->wind.tick));
         float beat = 1 - bird.fold;
         p = (Pose){.role = -1,
                    .saddle = saddle,
@@ -813,7 +813,12 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .elapsed = p.elapsed,
                    .breath = p.breath,
                    .lean = .182f + beat * (.26f + .049f * sinf(bird.beat)) - .25f * bird.pitch,
+#if defined(DF_IOS_PORT)
+                   // Look toward the horizon before a drag crosses behind the head.
+                   .look = .64f * sinf(g->wind.glance),
+#else
                    .look = clamp(.44f * g->wind.glance, -.64f, .64f),
+#endif
                    .turn = -.19f * bird.roll,
                    .roll = -.316f * bird.roll,
                    .tilt = -.29f * bird.roll};
@@ -1266,7 +1271,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     for (int k = 0; k < 2; k++)
         handsNow[k] = grip(&r, k);
 #if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
-    if (saddle && (g->page==ROUND_PAGE || g->p.area==KITE_SEA))
+    if (saddle && (g->page==ROUND_PAGE || g->page==SKY_LIFT || g->p.area==KITE_SEA))
         appleDisplay.flight.seat=r.pose[WAIST].pos;
     if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY) {
         appleDisplay.pose=(DFPoseTrace){handsNow[0],handsNow[1],transform(r.pose+NECK,(V){0,1.57f,0}),

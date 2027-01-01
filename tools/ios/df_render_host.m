@@ -2920,7 +2920,8 @@ static bool beginMotion(FILE *index) {
             "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak,"
             "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch,row_loads,row_backlog,"
             "first_person,lens_scale,grip_kind,grip_visor,grip_guard,grip_age,draw,nocked,blade,"
-            "hand_x,hand_y,hand_z,bow_x,bow_y,bow_z,point_x,point_y,point_z,reflection,hit_foe,hit_time\n");
+            "hand_x,hand_y,hand_z,bow_x,bow_y,bow_z,point_x,point_y,point_z,reflection,hit_foe,hit_time,"
+            "voyage,wing_age,wing_beat,wing_fold,glance,look_tilt\n");
     return true;
 }
 
@@ -3122,13 +3123,16 @@ static bool captureMotion(Game *g, int tick) {
         V port=mount ? appleDisplay.flight.wing[0] : (V){0};
         V star=mount ? appleDisplay.flight.wing[1] : (V){0};
         WindTrip *w=&view.winds;
-        V root=mount==2 ? (V){view.p.x,view.flight.altitude,view.p.z} : (V){w->x,w->y,w->z};
+        SkyPose bird=appleDisplay.flight.shepherd;
+        V root=mount==3 ? (V){bird.x,bird.y,bird.z} :
+               mount==2 ? (V){view.p.x,view.flight.altitude,view.p.z} : (V){w->x,w->y,w->z};
         fprintf(motion.measure,"%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
                 "%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%d,%.3f,%.7f,%d,%d,",mount,
                 seat.x,seat.y,seat.z,port.x,port.y,port.z,star.x,star.y,star.z,
-                root.x,root.y,root.z,mount==2 ? view.flight.bank : w->bank,
-                mount==2 ? view.flight.angle : w->dive,w->flap+appleDisplay.air.flap,
-                w->loop+appleDisplay.air.loop,w->night.stage,w->night.age-appleDisplay.air.night,
+                root.x,root.y,root.z,mount==3 ? bird.roll : mount==2 ? view.flight.bank : w->bank,
+                mount==3 ? bird.pitch : mount==2 ? view.flight.angle : w->dive,
+                w->flap+appleDisplay.air.flap,w->loop+appleDisplay.air.loop,
+                w->night.stage,w->night.age-appleDisplay.air.night,
                 view.spin,view.page==KEEPSAKES ? view.row : -1,view.page==KEEPSAKES && view.hint);
         DFHairTrace hair=dfReadHair();
         fprintf(motion.measure,"%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f,",
@@ -3145,11 +3149,14 @@ static bool captureMotion(Game *g, int tick) {
         fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d,",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch,stats.rowLoads,stats.waitingRows);
         const DFGripTrace *grip=&appleDisplay.grip;
         fprintf(motion.measure,"%d,%.7f,%d,%d,%d,%.5f,%.5f,%d,%d,"
-                "%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,%d,%d\n",
+                "%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,%d,%d,",
                 view.opt.firstPerson,lensScale,grip->weapon,grip->first,grip->guard,grip->age,grip->draw,
                 grip->nocked,grip->blade,grip->hand.x,grip->hand.y,grip->hand.z,
                 grip->bow.x,grip->bow.y,grip->bow.z,grip->point.x,grip->point.y,grip->point.z,
                 g->fight.reflected,g->fight.lastTarget,g->fight.impactTime);
+        fprintf(motion.measure,"%d,%.4f,%.6f,%.6f,%.6f,%.6f\n",view.wind.voyage,
+                mount==3 ? renderTravel(view.wind.tick) : 0,mount==3 ? bird.beat : 0,
+                mount==3 ? bird.fold : 0,view.wind.glance,view.wind.tilt);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);
         captureWolves(&view,tick);

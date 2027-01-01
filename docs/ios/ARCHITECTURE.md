@@ -1322,3 +1322,16 @@ traveler's parting, fringe and nape. It transports the width axis
 around three asymmetrical curves and binds a separate pair of short
 tails under the band. Each quality level uses the appropriate cut.
 See [the comparison](gallery/README.md#the-mantle-and-knot).
+
+## Sailback camera
+
+`SKY_LIFT` uses the active motion rate. `DFMotion.c` accepts adjacent
+steps from one voyage, origin, slot and area. The fractional flight
+clock drives `wingPath`, the landing fold, the camera, the flint kid's
+climb and the seated traveler. The rescue leaves the traveler in place.
+The view can pan across ±π. On iOS, Center follows a smooth curve for
+at least ten ticks, scaled by the angle to cover. The next drag cancels
+that turn at its current angle. Only the camera and gaze change.
+The voyage clock, arrival, weather, sound and save use whole steps.
+Terrain requests for a crossing use the current step's position
+even when drawing the intermediate sample.

@@ -1243,3 +1243,24 @@ The eye position also repeated once per game step on all three clips.
 The corresponding 60 Hz recordings had no repeats. Peak reported Metal
 allocation was 113,008 KiB per run. The clips measure pose sampling
 and frame contents. Phone display cadence and cost require a device.
+
+## Crossing the valley
+
+Matched Mac runs at the [baseline](#sailback-baseline) settings,
+including GPU readback. The [film](gallery/README.md#above-the-stair)
+shows the return turn. Each 120 Hz capture now has zero adjacent
+repeats. Both runs peaked at 113,008 KiB of reported Metal allocations.
+
+| Leg | Median GPU ms before / after | P95 GPU ms before / after | New peak eye step at 120 Hz | Terrain page uploads each |
+|---|---|---|---|---|
+| Rescue | 1.109 / 1.107 | 3.063 / 3.062 | 0.157 m | 0 |
+| Climb | 0.966 / 0.967 | 2.790 / 2.780 | 0.179 m | 16 |
+| Return | 0.982 / 0.984 | 2.843 / 2.817 | 0.253 m | 9 |
+
+Peak triangle counts were unchanged. Center crossed 18.055 m and
+119.27° in one frame in the original recording. Interpolation alone
+left a 10.451 m jump. The largest yaw step anywhere on the new return
+is 1.64°. The phone may now request a higher refresh during this leg,
+subject to power and thermal limits. Check energy and frame pacing on
+both physical displays. The simulator delivered 396 flight callbacks
+at a requested 60 Hz in the touch check.

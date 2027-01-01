@@ -1,11 +1,9 @@
 # Open issues
 
-* The [sailback baseline](PERFORMANCE.md#sailback-baseline) repeats
-  half of the pictures at 120 Hz in the capture tool. The app also
-  requests at most 60 Hz on this crossing. Check both cameras in
-  motion, including rescue, centering and landing. At the low perch
-  the hooves and wing tips look pointed and the folded wing reads as
-  a few flat panels.
+* The [sailback crossing](VALIDATION.md#crossing-the-valley) passes
+  the Mac cadence and simulator camera checks. Recheck power and feel
+  on both displays. The feet and wing tips still look pointed and the
+  folded wing reads as a few flat panels at the low perch.
 
 * Mac Metal again reported insufficient memory on both the earlier
   and updated renderer. In [48 cold launches](VALIDATION.md#cold-launches-and-shadow-maps)

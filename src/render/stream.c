@@ -543,7 +543,9 @@ bool prepareCountry(const Game *g) {
         for (int i=0; i<PAGE_COUNT; ++i) previous[i] = hills[i].away;
         // A title or menu preview can show a different place from
         // the saved traveler. Keep its own page request on a cut.
-        const Game *scene=g->page==PLAY ? appleDisplay.paging.source : g;
+        // A sailback moves p.x/z between displayed samples. Pick the
+        // upload from the whole tick, as we do when traveling on foot.
+        const Game *scene=(g->page==PLAY || g->page==SKY_LIFT) ? appleDisplay.paging.source : g;
         if (!streamCountry(scene)) return false;
         appleDisplay.paging.rows = stats.waitingRows;
         appleDisplay.paging.cells = stats.waitingCells;

@@ -53,6 +53,9 @@ static void wing(const Joint *j, const SkyPose *p, int s, bool far) {
                                  beam[2]}));
         V shut = pt(j, s * (.593f + .074f * k), .52f - .18f * k, -3.51f + .33f * k);
         V tip = between(shut, open, fly);
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+        if (!k) appleDisplay.flight.wing[s>0]=tip;
+#endif
         V root = k < 3 ? wrist : between(wrist, elbow, (k - 2) * .333f);
         if (k) {
             V prevRoot = k <= 3 ? wrist : between(wrist, elbow, (k - 3) * .333f);

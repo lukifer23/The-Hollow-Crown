@@ -349,6 +349,22 @@ and frame count. Also verify the source build, weather, population,
 time of day, quality, HUD and pilot. Those cannot all be inferred from
 the CSV. Review the actual pictures before accepting a change.
 
+## Sailback camera
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --shepherd`.
+It records nine clips at 30, 60 and 120 Hz. The markers are `gather`,
+`liftOff` and `rideAlong`. Check the [motion comparison](VALIDATION.md#crossing-the-valley)
+and inspect the videos. The cover simulator test also checks the
+actual pan, tilt, Center, earned reward and both early arrivals
+with `mount_report.py`.
+
+The host makefile reuses Mac game objects where the source has
+no iOS-specific behavior. Keep the shared structures identical
+for both sets of Mac compiler flags. `layout-ref` and `layout-ios`
+compare key sizes and offsets before linking either group into a host
+test. If these disagree, correct the declarations. A clean rebuild
+alone will still mix incompatible objects.
+
 ## Comparing motion at 60 and 120 Hz
 
 Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.

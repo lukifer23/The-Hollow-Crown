@@ -110,7 +110,7 @@ typedef struct {
     DFGripTrace grip;
     DFShotTrace shots[PROJECTILES];
     int eyelid;
-    struct { V seat, wing[2]; int type; } flight;
+    struct { V seat, wing[2]; int type; SkyPose shepherd; } flight;
 #endif
     TouchRegion regions[192];
     struct { TouchRegion points[192]; int count, first, current; bool directory; } nearby;

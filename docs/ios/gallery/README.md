@@ -1102,3 +1102,16 @@ The right image keeps both choices on the card and the reward beside
 the title. The close view also exposes the angular shoulder, pointed
 feet and rigid-looking folded wing. Inspect those in motion.
 [Controls and verification](../VALIDATION.md#the-first-whistle).
+
+## Above the stair
+
+[Center after the long pan, before on the left and after on the right](return-to-the-stair.mp4)
+
+The player looks back at the rider, then asks to face forward.
+The original camera jumps from the cliff to the tail in one step.
+On the right it sweeps back across the wings and settles over the
+same path. Mac Metal High, `sail` ticks 8,182–8,270, 178 pairs from
+120 Hz at quarter speed. Both sides use the same pilot, equipment,
+population, weather and view size. The camera turn itself changes.
+Checked the view before and after the turn at shared game ticks.
+The clip is silent. See [the timing measurements](../PERFORMANCE.md#crossing-the-valley).

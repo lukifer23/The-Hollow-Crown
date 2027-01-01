@@ -1344,6 +1344,69 @@ static void travelFolds(Game *road) {
     puts("PASS bounded travel folds, duplicate samples and six cuts back to rest");
 }
 
+// Exercise the fractional camera at the wrap as well as the real
+// flight clock. All three legs keep their authored destinations.
+static void crossingMotion(Game *a,Game *b,Game *stable) {
+    for (int leg=SKY_RESCUE;leg<=SKY_DOWN;++leg) {
+        *a=*g;
+        a->p.area=FIELD;
+        int site=leg==SKY_RESCUE ? GILT_KID : leg==SKY_UP ? LOW_CALL : HIGH_CALL;
+        a->p.x=sites[site].x;
+        a->p.z=sites[site].z;
+        takeWing(a,leg);
+        a->wind.glance=PI-.004f;
+        a->wind.tilt=.45f;
+        assert(dfMotionActivity(a));
+        *b=*a;
+        dfMotionBeforeStep(a);
+        step(b,(Cmd){.turn=1,.tilt=.1f});
+        assert(b->wind.glance<0);
+        *stable=*b;
+        for (int i=1;i<4;++i) {
+            float t=i*.25f;
+            Game *v=dfMotionSample(b,t);
+            assert(v!=b && appleDisplay.ride.age==1-t && appleDisplay.tickBack==1-t);
+            assert(fabsf(remainderf(v->wind.glance-PI,2*PI))<.06f);
+            if (leg==SKY_RESCUE) assert(v->p.x==a->p.x && v->p.z==a->p.z);
+            else {
+                SkyPose p=wingPath(leg,t);
+                assert(v->p.x==p.x && v->p.z==p.z && v->face==p.yaw);
+                assert(fabsf(v->y+ground(p.x,p.z)-1-p.y)<.0001f);
+            }
+        }
+        assert(!memcmp(b,stable,sizeof *b));
+        b->wind.voyage=leg==SKY_UP ? SKY_DOWN : SKY_UP;
+        assert(dfMotionSample(b,.5f)==b && !appleDisplay.ride.age);
+        *b=*stable;
+        b->wind.tick++;
+        assert(dfMotionSample(b,.5f)==b);
+        *b=*stable;
+        dfMotionReset();
+        assert(dfMotionSample(b,.5f)==b);
+        float start=b->wind.glance;
+        step(b,(Cmd){.hit=UP});
+        assert(b->wind.centering && fabsf(b->wind.glance-start)<.01f);
+        for (int i=0;i<12;++i) step(b,(Cmd){0});
+        float now=b->wind.glance;
+        step(b,(Cmd){.turn=-1});
+        assert(!b->wind.centering && b->wind.glance<now && now-b->wind.glance<.06f);
+        int tick=b->wind.tick;
+        for (int i=0;i<80;++i) {
+            float h=fabsf(b->wind.glance),v=fabsf(b->wind.tilt);
+            step(b,(Cmd){.hit=i ? 0 : UP});
+            assert(fabsf(b->wind.glance)<=h && h-fabsf(b->wind.glance)<.064f);
+            assert(fabsf(b->wind.tilt)<=v && v-fabsf(b->wind.tilt)<.064f);
+        }
+        assert(!b->wind.glance && !b->wind.tilt && b->wind.tick==tick+80);
+        dfMotionBeforeStep(b);
+        step(b,(Cmd){.hit=B});
+        assert(b->page==PLAY && !b->wind.voyage && !dfMotionActivity(b));
+        assert(dfMotionSample(b,.5f)==b && !appleDisplay.ride.age);
+        dfMotionReset();
+    }
+    puts("PASS sailback rescue, both crossings, wrapped glance, interrupted Center and early landing");
+}
+
 static void cadence(void) {
     assert(dfHostFastMotion());
     const int rates[] = {30,60,80,90,120};
@@ -1374,6 +1437,7 @@ static void cadence(void) {
     assert(g->tick == before+7 && !appleDisplay.poseBack);
 
     static Game first, second, reference;
+    crossingMotion(&first,&second,&reference);
     travelFolds(&first);
     first = *g;
     first.face = PI-.1f;

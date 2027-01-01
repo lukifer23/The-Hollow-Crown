@@ -59,12 +59,13 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed hound build `5ab0210e2dc59188` has not been installed.
+The signed flight build `c62124490e08f406` has not been installed.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
 passed on the cover simulator. Preserve the Stay and return path.
-Check the sailback's wing joints, perch contact, mid-flight frame
-pacing and landing. Review calling Rowan, changing grip and steering a
+Keep the [nine motion checks](VALIDATION.md#crossing-the-valley)
+and [return pan](gallery/README.md#above-the-stair). Review the sailback's
+wing joints, perch contact and landing. Review calling Rowan, changing grip and steering a
 free-flying dragon next.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 

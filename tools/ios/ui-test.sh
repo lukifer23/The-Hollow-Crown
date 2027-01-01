@@ -116,6 +116,9 @@ fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testOneThumbCamera"* ]]; then
     python3 tools/ios/camera_report.py "$traces"
 fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testSailback"* ]]; then
+    python3 tools/ios/mount_report.py "$traces"
+fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testWeaponsOutsideCottage"* ]]; then
     python3 tools/ios/combat_report.py "$traces"
 fi

@@ -3,12 +3,26 @@
 include Makefile
 IOS_FLAGS := -DDF_REPLAY_AUDIT -DDF_IOS_PORT -DDF_IOS_AUDIO -Iios/App -Iios/Platform -Iios/Rendering -ffp-contract=off -fblocks
 IOS_LIBS := -framework Foundation -framework QuartzCore -framework Metal -framework AudioToolbox
-IOS_PLATFORM_CORE := src/audio/scene.c src/game/world.c src/game/motion.c src/game/combat.c src/game/loop.c src/platform/save.c
+# Rebuild each core file with port-specific behavior the same way as
+# Xcode, including newly added branches. Shared Game layouts must stay
+# identical to the Mac pilot since the other core objects are reused.
+IOS_PLATFORM_CORE := $(shell grep -lE 'DF_IOS_(PORT|AUDIO)|DF_REPLAY_AUDIT' $(CORE))
 IOS_CORE := $(call native,$(filter-out $(IOS_PLATFORM_CORE),$(CORE))) $(patsubst %.c,build/ios-host/%.o,$(IOS_PLATFORM_CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(wildcard src/render/*.c)) ios/Rendering/DFRenderer.c \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFTravelCamera.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
     ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHounds.c ios/Rendering/DFHearth.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
+# Run before linking the host to a mixture of pilot and iOS objects.
+# Do not put either layout probe on the application's link line.
+build/ios-host/layout-ref build/ios-host/layout-ios: ios/Tests/SharedLayout.c tools/ios/host.mk
+	@mkdir -p $(@D)
+	$(CC) $(WARN) $(OPT) $(if $(filter %-ios,$@),$(IOS_FLAGS),$(CFLAGS)) -MMD -MP -MF $@.d -MT $@ "$<" -o "$@"
+build/ios-host/layout.ok: build/ios-host/layout-ref build/ios-host/layout-ios
+	@set -e; ref=$$(build/ios-host/layout-ref); ios=$$(build/ios-host/layout-ios); \
+	    if test "$$ref" != "$$ios"; then echo "Incompatible game layouts" "pilot $$ref" "iOS $$ios" >&2; exit 1; fi; \
+	    echo "PASS shared game layout $$ios"; echo "$$ios" >"$@"
+$(addprefix build/ios-host/,check audio stereo queue bank-readback traveler journey visit loadout return-shot stride replay replay-poses): | build/ios-host/layout.ok
+
 build/DFRibbon.inc: tools/ios/ribbon.py tools/plaits.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/ribbon.py
 build/ios-host/src/render/people.o build/ios-host/pose-checks/people.o: build/DFRibbon.inc

@@ -494,6 +494,7 @@ static Game *roundFlight(const Game *a,Game *b,float t) {
 
 bool dfMotionActivity(const Game *g) {
     switch (g->page) {
+        case SKY_LIFT: return g->wind.voyage>=SKY_RESCUE && g->wind.voyage<=SKY_DOWN;
         case HILL_GLIDE: return g->hill.air>0;
         case POT_FLIGHT: return potFlying(g);
         case TALK: return g->p.area==CHOIR && g->dialog==RIVER_WARDEN;
@@ -517,6 +518,25 @@ static Game *activity(const Game *a,Game *b,float t) {
 #define MIX(field) picture.field=blend(a->field,b->field,t)
 #define COUNTDOWN(field) (a->field==b->field+1 ? back : 0)
     switch (b->page) {
+        case SKY_LIFT: {
+            const HighWind *u=&a->wind,*v=&b->wind;
+            if (u->voyage!=v->voyage || u->tick+1!=v->tick ||
+                u->origin.x!=v->origin.x || u->origin.z!=v->origin.z) return b;
+            // Use the authored arc at the display time, including the
+            // shoulder pulse. A rescue leaves the traveler's feet planted.
+            picture=*b;
+            appleDisplay.ride.age=back;
+            picture.wind.glance=blendAngle(u->glance,v->glance,t);
+            MIX(wind.tilt);
+            if (v->voyage!=SKY_RESCUE) {
+                SkyPose seat=wingPath(v->voyage,v->tick-back);
+                picture.p.x=seat.x;
+                picture.p.z=seat.z;
+                picture.y=seat.y+1-ground(seat.x,seat.z);
+                picture.face=seat.yaw;
+            }
+            break;
+        }
         case HILL_GLIDE:
             if (a->hill.air+1!=b->hill.air || cut(a->hill.x,a->hill.z,b->hill.x,b->hill.z) ||
                 fabsf(a->hill.y-b->hill.y)>1) return b;

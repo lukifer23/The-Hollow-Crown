@@ -122,6 +122,34 @@ static void arrive(Game *g) {
     updateCamera(g, true);
 }
 
+static void lookAcrossPass(Game *g, Cmd c) {
+    HighWind *w = &g->wind;
+#if defined(DF_IOS_PORT)
+    // Center from the angle actually on screen. A new drag takes
+    // over from that angle without completing the rest of the sweep.
+    if (c.hit & UP) {
+        w->startGlance = w->glance;
+        w->startTilt = w->tilt;
+        w->centering = w->duration = (int)ceilf(fmaxf(10, 24 * hypotf(w->glance, w->tilt)));
+    } else if (c.turn || c.tilt)
+        w->centering = 0;
+    if (w->centering) {
+        float left = ease(--w->centering / (float)w->duration);
+        w->glance = w->startGlance * left;
+        w->tilt = w->startTilt * left;
+        return;
+    }
+#else
+    if (c.hit & UP) {
+        w->glance = w->tilt = 0;
+        return;
+    }
+#endif
+    float speed = .016f + .006f * g->opt.speed;
+    w->glance = remainderf(w->glance + c.turn * speed, 2 * PI);
+    w->tilt = clamp(w->tilt + c.tilt * speed * (g->opt.invert ? -1 : 1), -.26f, .68f);
+}
+
 void flyPass(Game *g, Cmd c) {
     HighWind *w = &g->wind;
     g->tick = (g->tick + 1) % 5184000;
@@ -135,11 +163,7 @@ void flyPass(Game *g, Cmd c) {
     }
     if (!rescue)
         rideShoulders(g);
-    float speed = .016f + .006f * g->opt.speed;
-    w->glance = remainderf(w->glance + c.turn * speed, 2 * PI);
-    w->tilt = clamp(w->tilt + c.tilt * speed * (g->opt.invert ? -1 : 1), -.26f, .68f);
-    if (c.hit & UP)
-        w->glance = w->tilt = 0;
+    lookAcrossPass(g, c);
     int launch = rescue ? 110 : 50;
     if (w->tick == launch - 28 && rescue)
         g->sound = IBEX_CALL;

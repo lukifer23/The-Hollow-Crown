@@ -1249,3 +1249,38 @@ and both landings. All 389 flight callbacks in this simulator run
 reported 60 Hz. Recheck flight interpolation above 60 Hz and verify
 the actual speech, sound and thumb reach on a device. The test
 launch silenced output.
+
+## Crossing the valley
+
+Reference `7c7273ef`. The first motion change eliminated the repeated
+pictures but left a large jump at Center. An early camera build diverged
+on `sail` at `firstMolt` tick 4,286 before the first flight. The Mac
+pilot and port differed in their in-memory layout. In an isolated
+reproduction the old pilot saw a 51,240-byte Game with the player at
+offset 18,976. The port expected 51,256 and 18,992. The new host build
+check rejected that combination. After sharing the layout on Mac,
+both probes agreed and all 35 route markers passed. No save fields
+changed. A subsequent comparison caught 22 differences in upload
+timing across the two crossings. Requests now use the current tick.
+
+* Metal validation passed the [nine motion checks](BUILD.md#sailback-camera).
+  All 1,723 whole samples at 60 Hz matched the 120 Hz recordings, and
+  all 862 shared 30 Hz samples matched 60 Hz, including state, camera,
+  raw pixels, terrain work, both wing tips, passenger and flight phase.
+  The traveler remained in place for the rescue. At 120 Hz the
+  greatest wingtip step was 0.353 m, the greatest passenger step
+  0.180 m. See [the camera film](gallery/README.md#above-the-stair)
+  and [cost](PERFORMANCE.md#crossing-the-valley). The close view still
+  needs a more convincing crouch, wing fold and foot contact.
+* `tools/ios/check.sh` passed the shared layout check, three fractional
+  positions on each flight, wrap, cut, interrupted return, early landing
+  and all existing host checks. The mixer processed 13,776.91 seconds.
+* Release `testSailback` on the cover simulator passed the trip again.
+  The gesture measured 46.2° horizontally and 7.5° vertically.
+  Center reached zero on both axes. The 40 XP persisted through both
+  landings. Speech, listening and physical comfort remain open.
+* Signed Release `c62124490e08f406` and separate signed stride
+  measurement `6fb3750e6695c11d` passed signature verification. The
+  device required its passcode. Neither build was installed. Xcode
+  reported 4,923 warnings on the broad rebuild, including repeated
+  enum conversions in common headers. Keep the diagnostics enabled.

@@ -59,9 +59,10 @@ int dfHostProfile(const char *path) {
           "metal_link,budget_ms,touch_to_step_ms,touch_cues,tick_call,tick_feathers,tick_breaths,"
           "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
+          ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
-          ",journey_tick,weapon,riding,moving,brace,jump_y"
+          ",journey_tick,weapon,moving,brace,jump_y"
 #endif
           "\n",profile);
     return 1;
@@ -978,6 +979,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
                 "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d"
+                ",%d,%d,%.6f,%.6f,%d,%d,%d"
 #ifndef DF_MEASURE_JOURNEY
                 "\n"
 #endif
@@ -1008,7 +1010,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 dfTouchCameraFollow(),stick.x,stick.z,g.p.x,g.p.z,
                 g.party.pet[HARE].active,g.party.pet[BELLWING].active,g.p.crypt,g.p.gold,g.p.xp,
                 g.enemy[UNDERTOW].hp,g.enemy[UNDERTOW].wind,g.enemy[UNDERTOW].attacks,
-                g.enemy[UNDERTOW].move);
+                g.enemy[UNDERTOW].move,g.wind.voyage,g.wind.tick,g.wind.glance,g.wind.tilt,
+                g.wind.centering,g.p.riding,g.whistle);
 #ifdef DF_MEASURE_JOURNEY
         int wind=0,pounce=0,retreat=0;
         for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {
@@ -1018,10 +1021,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
             pounce+=!wolf->fading && !!wolf->pounce;
             retreat+=!!wolf->fading;
         }
-        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f\n",dfWolfFrame.actors,dfWolfFrame.triangles,
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.5f\n",dfWolfFrame.actors,dfWolfFrame.triangles,
                 heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
                 heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat,
-                journeyTick,g.p.weapon,g.p.riding,g.moving,g.fight.brace,g.y);
+                journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y);
 #endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);

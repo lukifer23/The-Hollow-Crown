@@ -136,6 +136,17 @@ if [[ ${1:-} == --hill ]]; then
     python3 ./tools/ios/hill_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
     exit
 fi
+if [[ ${1:-} == --shepherd ]]; then
+    for clip in gather:69:351 liftOff:119:534 rideAlong:355:295; do
+        IFS=: read -r name before after <<<"$clip"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh sail "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/sail-$name"
+        python3 ./tools/ios/shepherd_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --hounds ]]; then
     for view in play profile; do
         export REVIEW_HOUNDS="$view" REVIEW_SCENE_ONLY=0
@@ -195,7 +206,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

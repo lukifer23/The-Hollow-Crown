@@ -436,7 +436,8 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
   you learn the whistle. Stay leaves you on the ground with the call
   ready to use again. Fly to the Watch crosses the valley. The sailback
   knows the route. Drag on the camera side to look around, tap Center
-  to look ahead or Land to finish the crossing early. Step back toward
+  to look ahead or Land to finish the crossing early. Drag during the
+  turn to take control again. Step back toward
   the high perch to call for a flight down.
 * During free flight, drag on the movement side to steer and on the camera side to look.
   Hold the elevation or speed controls. Use the destination arrows, then
