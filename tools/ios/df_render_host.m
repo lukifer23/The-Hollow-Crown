@@ -3191,6 +3191,7 @@ static bool beginMotion(FILE *index) {
             "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch,row_loads,row_backlog,"
             "first_person,lens_scale,grip_kind,grip_visor,grip_guard,grip_age,draw,nocked,blade,"
             "hand_x,hand_y,hand_z,bow_x,bow_y,bow_z,point_x,point_y,point_z,reflection,hit_foe,hit_time,"
+            "maul,azure,note,support_x,support_y,support_z,skirt_x,skirt_y,skirt_z,shoe_height,bell_x,bell_z,"
             "voyage,wing_age,wing_beat,wing_fold,glance,look_tilt\n");
     return true;
 }
@@ -3491,6 +3492,13 @@ static bool captureMotion(Game *g, int tick) {
                 grip->nocked,grip->blade,grip->hand.x,grip->hand.y,grip->hand.z,
                 grip->bow.x,grip->bow.y,grip->bow.z,grip->point.x,grip->point.y,grip->point.z,
                 g->fight.reflected,g->fight.lastTarget,g->fight.impactTime);
+        fprintf(motion.measure,"%d,%d,%d,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,",
+                grip->maul,grip->azure,grip->note,grip->support.x,grip->support.y,
+                grip->support.z,grip->skirt.x,grip->skirt.y,grip->skirt.z);
+        float shoe=grip->shoe.y;
+        if (grip->maul==1 && !grip->first)
+            shoe-=renderedFloor(view.p.area,grip->shoe.x,grip->shoe.z);
+        fprintf(motion.measure,"%.7f,%.7f,%.7f,",shoe,g->fight.action.bell.x,g->fight.action.bell.z);
         fprintf(motion.measure,"%d,%.4f,%.6f,%.6f,%.6f,%.6f\n",view.wind.voyage,
                 mount==3 ? renderTravel(view.wind.tick) : 0,mount==3 ? bird.beat : 0,
                 mount==3 ? bird.fold : 0,view.wind.glance,view.wind.tilt);

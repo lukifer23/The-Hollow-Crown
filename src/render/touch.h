@@ -89,9 +89,9 @@ typedef struct {
     int habit, open, detailed, drawn;
 } DFGuestTrace;
 typedef struct {
-    V hand, bow, point;
+    V hand, bow, point, support, skirt, shoe;
     float age, draw;
-    int weapon, first, nocked, blade, guard;
+    int weapon, first, nocked, blade, guard, maul, azure, note;
 } DFGripTrace;
 typedef struct {
     V tip, tail;

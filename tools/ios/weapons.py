@@ -3,8 +3,8 @@ import csv
 from collections import defaultdict
 import math
 
-BOW, STAFF, SWORD, PAN = 22, 33, 11, 44
-MOVES = ("parry", "arrow", "eaststring", "panReturn", "returnShot", "staff", "boltShot")
+BOW, STAFF, SWORD, MAUL = 22, 33, 11, 44
+MOVES = ("clang", "parry", "arrow", "eaststring", "panReturn", "returnShot", "staff", "boltShot")
 
 
 def point(row, prefix):
@@ -30,6 +30,48 @@ def projected(frame, value, local=False):
     return x*.90665*zoom/z, y*.90665*zoom/z
 
 
+def bell_motion(frames, eyes, check):
+    # Canonical dimensions from humanoid.h and tools/smith.py. The
+    # striking plate is tilted on its socket before quantization.
+    miss = 0.
+    swing = []
+    for i, frame in enumerate(frames):
+        check(int(frame["maul"])==1 and int(frame["grip_kind"])==MAUL,
+              f"Expected the bell maul on frame {i}.")
+        hand, rear = point(frame,"hand_"), point(frame,"support_")
+        head, sole = point(frame,"point_"), point(frame,"skirt_")
+        miss = max(miss,abs(math.dist(hand,rear)-.3125),abs(math.dist(hand,head)-.963),
+                   abs(math.dist(rear,head)-1.2755),abs(math.dist(head,sole)-.311),
+                   abs(math.dist(hand,sole)-math.hypot(.963,.311)))
+        check(all(math.isfinite(x) for v in (hand,rear,head,sole) for x in v) and miss<.0001,
+              f"Lost one of the hands or distorted the tool at {i}.")
+        if int(frame["form"])==9 and int(frame["attack"]):
+            swing.append(frame)
+        if not eyes:
+            check(float(frame["shoe_height"])>-.015, f"Bell through the court floor at {i}.")
+    check(swing and all(int(f["contact"])==34 for f in swing), "Missing Great Toll.")
+    by_age={int(age):f for f in swing if (age:=float(f["grip_age"])).is_integer()}
+    check(all(t in by_age for t in (16,18,22,24,28,32,34,36,42,56)),
+          "Need the lift, release window, contact, rebound and recovery.")
+    for age in (16,18,22,24,28,32,34,36,42,56):
+        f=by_age[age]
+        check(int(f["azure"])==(age>=18) and int(f["note"])==(age>=24),
+              f"Wrong release cue at age {age}.")
+    impact=by_age[34]
+    def y(t):
+        return float(by_age[t]["skirt_y"])
+    check(y(28)>y(32)>y(34) and y(34)<y(36) and y(42)<y(56),
+          "Head does not fall, rebound and rise.")
+    print(f"  Bell maul. Worst dimension error {miss*1000:.3f} mm.")
+    if not eyes:
+        wave=tuple(float(impact["bell_"+k]) for k in "xz")
+        center=tuple(float(impact["skirt_"+k]) for k in "xz")
+        gap=math.dist(wave,center)
+        lift=float(impact["shoe_height"])
+        check(abs(lift)<.015 and gap<.022, "Strike missed the ground or the simulation wave.")
+        print(f"  Contact at tick {impact['tick']}. Shoe {lift*1000:+.2f} mm, wave gap {gap*1000:.2f} mm.")
+
+
 def weapon_motion(path, frames, hz, move):
     def check(ok, detail):
         if not ok:
@@ -44,6 +86,9 @@ def weapon_motion(path, frames, hz, move):
               0 <= slot < 16 and slot not in shots[i], f"Invalid shot index at frame {i}.")
         shots[i][slot] = row
     eyes = int(frames[0]["first_person"])
+    if move in ("clang", "panReturn"):
+        check("maul" in frames[0] and "shoe_height" in frames[0],
+              "Re-record with the two-hand maul trace.")
     contact = []
     releases = []
     reflected = []
@@ -60,6 +105,10 @@ def weapon_motion(path, frames, hz, move):
                             point(frame, "hand_") + point(frame, "bow_") + point(frame, "point_") +
                             tuple(tuple(v for k, v in shot.items() if k != "frame")
                                   for shot in shots[i].values()))
+        if move in ("clang", "panReturn"):
+            frame["weapons"] += (tuple(frame[k] for k in ("maul","azure","note","shoe_height",
+                                                          "bell_x","bell_z")) +
+                                  point(frame,"support_") + point(frame,"skirt_"))
         if int(frame["nocked"]):
             length = math.dist(point(frame, "hand_"), point(frame, "point_"))
             check(int(frame["grip_kind"]) == BOW and .885 < length < .887,
@@ -101,6 +150,10 @@ def weapon_motion(path, frames, hz, move):
                 releases.append((frame, shot))
 
     lens = "first person" if eyes else "third person"
+    if move == "clang":
+        print(f"Great Toll at {hz} Hz, {lens}.")
+        bell_motion(frames, eyes, check)
+        return
     print(f"{move} at {hz} Hz, {lens}. {len(flight)} arrows in flight, "
           f"{len(reflected)} return samples. Worst tip error {1000*error:.3f} mm, "
           f"extra tail {1000*tail_error:.1f} mm, duplicate arrow frames {double}.")
@@ -133,7 +186,8 @@ def weapon_motion(path, frames, hz, move):
         check(reflected and all(int(s["damage"]) == (24 if pan else 26) for s in reflected)
               and any(int(f["reflection"]) for f in frames), "Missing return or impact.")
         check(any(int(s["owner"]) >= 0 for s in rows), "Incoming shot missing.")
-        check(any(int(f["grip_kind"]) == PAN and int(f["form"]) == 8 and int(f["attack"])
+        check(any(int(f["grip_kind"]) == MAUL and int(f["maul"]) == 2 and
+                  int(f["form"]) == 8 and int(f["attack"])
                   for f in frames) if pan else any(int(f["grip_guard"]) for f in frames),
               "No pan swing or guard during the deflection.")
         check(tail_error < .0001, "The return streak extends behind the reflection point.")

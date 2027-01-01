@@ -411,6 +411,28 @@ static void ringMaul(Rig *r, const Rig *body, const Pose *p) {
     bool toll = p->attacking && p->form == GREAT_TOLL;
     bool azure =
         toll && (p->clearNote || (!p->released && p->age >= NOTE_OPEN && p->age <= NOTE_CLOSE));
+#if defined(__APPLE__) && defined(DF_REPLAY_AUDIT)
+    // Trace both actual palms and the plane of the bell skirt, including
+    // the last draw before contact. Number Nine shares the action slot
+    // but has a different head and a different reflection test.
+    DFGripTrace *trace=&appleDisplay.grip;
+    trace->maul=p->other ? 2 : 1;
+    trace->support=grip(body,0);
+    trace->azure=azure;
+    trace->note=toll && p->clearNote;
+    if (!p->other) {
+        trace->point=transform(h,(V){0,0,.963f});
+        trace->skirt=transform(h,(V){0,-.311f,.963f});
+        // The model builder seats the bell at an angle on its socket.
+        // The lowest quantized point can change during a single strike.
+        trace->shoe=trace->point;
+        for (int i=0;i<bellMaul.count;++i) {
+            const JointPoint *v=bellMaul.points+i;
+            V corner=transform(h,(V){v->x/1024.f,v->y/1024.f,v->z/1024.f});
+            if (corner.y<trace->shoe.y) trace->shoe=corner;
+        }
+    }
+#endif
     pigment(r, GEMSTONE, azure ? 0xdcffff : 0x59edf7);
     if (azure) {
         pigment(r, GILT, 0x74eafa);

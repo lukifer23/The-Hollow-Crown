@@ -29,7 +29,10 @@ offline, without accounts, ads, payments or tracking.
    Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
    on device. Review the [controls over the warning arc](gallery/README.md#the-crypt-on-the-cover),
    the lantern call, Switch, shadow movement and the new lens.
-2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
+2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
+   including [Great Toll](VALIDATION.md#the-bell-hits-the-court). Shape
+   the palms and fingertips around the grips. Compare both arms through
+   the release, catch and rebound, including Number Nine.
    Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)
    through detail changes and low settings with
    [the four-profile check](VALIDATION.md#the-watch-at-every-distance).

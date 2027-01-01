@@ -1539,3 +1539,15 @@ still need individual art review.
 
 [Room and mesh checks](../VALIDATION.md#something-green-by-the-door)
 and [timings](../PERFORMANCE.md#pots-in-three-rooms).
+
+## The bell hits the court
+
+[Across the training yard](great-toll-yard.mp4) · [Through the traveler's eyes](great-toll-hand.mp4)
+
+Great Toll against Captain Clack, in the same 79 frames at 60 Hz. The
+Mac Metal host ran High at 960 × 660 on `e4be40a5` with the
+[contact audit](../VALIDATION.md#the-bell-hits-the-court). The blue
+lift and floor ring read clearly behind the traveler. In first person
+the hands stay together on the shaft, but the near cuff fills much of
+the lower right and the fingers have flat, squared ends. The sword
+instruction belongs to the unfinished court lesson.

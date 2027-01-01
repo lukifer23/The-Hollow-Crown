@@ -2294,3 +2294,31 @@ rotation. After making it explicit, all 24 High review PNGs matched.
 Signed arm64 Release `284f052975c36936` passed local resource and
 signature checks and the one-file compiler check. The earlier seven
 compiles also showed 14 warnings in shared sources. No device run.
+
+## The bell hits the court
+
+The Mac Metal host at `e4be40a5` plus audit changes follows Great Toll
+through the lift, clear note, floor contact and recovery. The eight
+weapon journeys in `tools/ios/check-motion.sh --weapons` now include
+`foundry clang 39 40`. The first 40/39 trial straddled the hit at 30 Hz
+at ages 33 and 35. Moving the start by one tick puts 34 in every clip.
+The pan route also requires the Number Nine model in the shared slot.
+
+High at 960 × 660 with Metal validation and 30 warmup ticks passed both
+of those routes at 30, 60 and 120 Hz in each view. All 1,290 frames
+were checked. Each clip had zero consecutive RGB repeats. Common ticks
+matched exactly across rates for state, camera, weapons and raw pixels.
+The bell's two hands stayed 312.5 mm apart with the bell center 963 mm
+ahead of the forward grip. Dimensional errors stayed below 0.01 mm.
+The blue cue at 18 preceded the clear note at 24. On age 34, tick
+2,377, the center of the striking plate was 7.60 mm from the wave in
+the ground plane. The lowest vertex was 4.04 mm below the court.
+
+An initial estimate using the upright profile suggested much deeper
+clipping. The smith tilts the head on its socket. The audit now checks
+every vertex of the seated mesh against the court in world view. First
+person uses a separate local view, so it checks the dimensions and
+timing only. No attack pose, contact or damage changed. See the
+[paired clips](gallery/README.md#the-bell-hits-the-court). The large
+angular cuffs and fingers are apparent in the close view. Physical
+readability and touch timing still need review.

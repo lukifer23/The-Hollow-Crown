@@ -64,6 +64,8 @@ if [[ ${1:-} == --weapons ]]; then
         weapon hunt arrow 87 76
         weapon trail eaststring 52 66
         weapon hunt parry 61 59
+        # Put Great Toll's contact on a sampled tick even at 30 Hz.
+        weapon foundry clang 39 40
         weapon spar staff 26 29
         # Tick 1572 is the cut from the menu. Start on the next
         # continuous play tick, before the staff starts to rise.
