@@ -309,10 +309,8 @@ bool dfFigureFits(V at,float scale,int blocks) {
     return blocks<=BlockLimit-used && figureDetail(at,scale)>0;
 }
 
-bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
-    assert(!active);
-    float detail=figureDetail(at,scale);
-    if (!detail) return false;
+static bool begin(const Rig *r,unsigned kind,float detail,float curvature) {
+    assert(!active && rigs<RigLimit);
     active=r;
     shape=kind;
     DFFigurePose *p=poses+rigs++;
@@ -326,10 +324,19 @@ bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
         p->colors[i][3]=r->finish && r->finish[i] ? r->finish[i] : 255;
     }
     p->coverage=16;
-    p->curvature=1;
+    p->curvature=curvature;
     p->clearance=0;
     p->detail=detail;
     return true;
+}
+
+bool dfFigureBeginScaled(const Rig *r,V at,unsigned kind,float scale) {
+    float detail=figureDetail(at,scale);
+    return detail>0 && begin(r,kind,detail,1);
+}
+
+bool dfFigureBeginLinear(const Rig *r,unsigned kind,int blocks) {
+    return rigs<RigLimit && blocks<=BlockLimit-used && begin(r,kind,1,0);
 }
 // Fade the Hermite offsets down to the original edges before dropping
 // the three extra triangles. The color and shadow passes share a pose.

@@ -56,7 +56,14 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
         if (fabsf(away)<1.61f) targetYaw+=clamp(.71f*away,-.79f,.79f);
     }
     float rotation=remainderf(targetYaw-pose->heading,2*PI);
-    pose->heading=remainderf(pose->heading+clamp(rotation,-.111f,.111f),2*PI);
+    // Share a reversal between feet. Let the hips wait for the lifted
+    // boot to turn before twisting the support knee any farther.
+    float pivotStep=clamp(rotation,-.105f,.105f);
+    for (int i=0;i<2;++i) {
+        float twist=remainderf(pose->heading-pose->foot[i].yaw,2*PI);
+        pivotStep=clamp(pivotStep,fminf(0,-1.14f-twist),fmaxf(0,1.14f-twist));
+    }
+    pose->heading=remainderf(pose->heading+pivotStep,2*PI);
     yaw=pose->heading;
     bool pivot=fabsf(rotation)>.09f;
     for (int i=0;i<2;++i) home[i]=rest(at,yaw,i,scale);
@@ -76,12 +83,16 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
             // reversal can require a step with the same foot again.
             side=fabsf(ahead[0]-ahead[1])<.065f ? 1-m->side : ahead[0]<ahead[1] ? 0 : 1;
         }
+        for (int i=0;i<2;++i) {
+            float twist=remainderf(yaw-pose->foot[i].yaw,2*PI);
+            if (fabsf(twist)>.81f && rotation*twist>0) side=i;
+        }
         if (drag[side]>(moving ? .022f : pivot ? .05f : .23f) || (moving && ahead[side]<-.01f)) {
             m->side=side;
             m->start=pose->foot[side];
             float spanTicks=(ahead[1-side]+reach)/fmaxf(.012f,pace);
             m->period=moving ? (int)clamp(spanTicks+.5f,11,22) : 14;
-            if (pivot) m->period=moving ? (int)clamp(spanTicks+.5f,13,17) : 10;
+            if (pivot) m->period=moving ? (int)clamp(spanTicks+.5f,13,17) : 12;
             m->progress=0;
         }
     }
@@ -95,9 +106,10 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
             // If the body accelerates before the sole arrives, finish
             // the step before the other leg runs out of extension.
             float ticks=(.423f+ahead[1-side])/travel;
-            speed=fmaxf(speed,fminf(.127f,(1-m->progress)/fmaxf(1,ticks)));
+            float maxRate=pivot ? .092f : .127f;
+            speed=fmaxf(speed,fminf(maxRate,(1-m->progress)/fmaxf(1,ticks)));
         }
-        if (pivot && speed<.069f) speed=.069f;
+        if (pivot && speed<.079f) speed=.079f;
         bool started=m->progress==0;
         float u=m->progress+speed;
         // Don't leave a sliver of a swing with essentially zero lift.
@@ -133,6 +145,8 @@ void dfMarchStep(DFMarch *m,Point at,float yaw,float scale,bool continuous,bool 
             float dt=remainderf(goal.yaw-m->landing.yaw,2*PI);
             m->landing.yaw+=clamp(dt,-.12f,.12f);
         }
+        float turn=m->landing.yaw-m->start.yaw;
+        m->landing.yaw=m->start.yaw+clamp(turn,-1.58f,1.58f);
         float arc=sinf(PI*u);
         float weightShift=arc*arc;
         float distance=separation(m->start.spot,m->landing.spot)/scale;

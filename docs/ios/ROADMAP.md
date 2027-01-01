@@ -20,7 +20,9 @@ offline, without accounts, ads, payments or tracking.
    the lantern call, Switch, shadow movement and the new lens.
 2. Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras).
    Keep the [new march](gallery/README.md#the-march-in-the-low-crypt)
-   through detail changes and low settings. Next review the River
+   through detail changes and low settings with
+   [the four-profile check](VALIDATION.md#the-watch-at-every-distance).
+   Review the shield from the front on the phone. Next review the River
    Warden, wolves and shared movement by body type.
    Include how the traveler holds a sword, how clothing and hair follow
    a turn, bow tracking and repeat fire, Rowan and dragon controls.

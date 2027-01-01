@@ -899,3 +899,13 @@ without audio, generated frames or camera changes between takes.
 See [the joint checks](../VALIDATION.md#watching-the-boots) for all three
 sentinels, the captain and the discarded trials. The comparison shows
 the host renderer. Verify how well the movement reads at phone size.
+
+[Compare the Low setting at half speed](watch-low.mp4). This repeats
+both cuts at 512 × 352 per side with all 226 real Metal frames. Left
+uses `327e549c` and right uses the lighter watch meshes. Look for
+the gauntlet behind the door, both boots on the way out from the
+column and the captain's coral crest when he lifts the anchor. On
+Low the slats and the bell are easier to pick out now, but the visor
+is very dark and the shield still hides the knee in a frontal guard.
+The scene uses the same illumination and camera either side. See the
+[profile checks](../VALIDATION.md#the-watch-at-every-distance).

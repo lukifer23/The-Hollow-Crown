@@ -367,6 +367,113 @@ def cold_fire():
     return m
 
 
+# For the light profiles and distant figures, keep the same bone names,
+# boot soles, weapon points and door outline. Paint broad metal bands where
+# a separate lip, rivet or barnacle would be smaller than a pixel.
+def distant_watch():
+    m=Mesh("dfWatchMail")
+    m.profile("UChest",["UDark","USteel","URim","USteel","UEdge","UDark"],9,
+              (.84,.28,.24),(1.02,.37,.29),(1.145,.401,.344),(1.22,.42,.352),
+              (1.5,.463,.35),(1.64,.372,.281),(1.78,.202,.176),caps="t")
+    m.profile("UHip",["USteel","ULeather","UBrass"],9,
+              (.557,.437,.371),(.836,.38,.316),(.919,.38,.327),(.946,.361,.304),caps="b")
+    for i,s in enumerate((-1,1)):
+        leg, shin, foot=f"UThigh{i}", f"UShin{i}", f"UBoot{i}"
+        m.profile(leg,"UDark",6,(-.04,.12,.13),(1,.167,.161))
+        m.profile(shin,["UDark","USteel","URim","UEdge"],7,
+                  (-.02,.113,.108),(.18,.131,.13),(.78,.163,.161),(.87,.161,.162),
+                  (1.09,.142,.158,0,.034),caps="t")
+        m.profile(foot,["USeam","UEdge","USteel"],6,(0,.125,.247,0,.094),
+                  (.05,.14,.27,0,.094),(.094,.138,.25,0,.083),(.19,.117,.122),caps="bt")
+        m.profile(f"UArm{i}","UDark",6,(-.085,.108,.106),(1.04,.155,.158),caps="b")
+        m.profile(f"UFore{i}",["URim","USteel","UDark"],6,
+                  (0,.11,.107),(.184,.127,.129),(.718,.153,.164),(1.07,.115,.121),caps="t")
+        m.profile(f"UGrip{i}","ULeather",6,(-.12,.083,.09,0,.03),(0,.145,.142),
+                  (.113,.099,.101),caps="bt")
+        m.profile(f"UShoulder{i}",["UDark","URim","USteel","UEdge"],7,
+                  (-.267,.219,.219,.086*s),(-.194,.225,.24,.087*s),
+                  (-.157,.244,.241,.081*s),(.062,.199,.216,.027*s),(.136,.106,.13),caps="bt")
+    for i in range(6):
+        x=(i-2.5)*.134
+        m.stem(f"UWeed{i//2}","UKelp" if i%2 else "UKelpTip",(x,1.61,-.232),
+               (x*1.29,.31+(i%3)*.11,-.523),.103,.033,5)
+    return m
+
+
+def distant_helm():
+    m=Mesh("dfWatchHelm")
+    m.profile("UHead",["URim","USteel","USeam","URim","USteel","UEdge"],10,
+              (-.223,.128,.187,0,.085),(-.194,.178,.204,0,.087),
+              (-.068,.249,.303,0,.026),(.061,.271,.321,0,.025),
+              (.094,.282,.322,0,.02),(.207,.189,.199),(.251,.091,.099),caps="bt")
+    curve(m,"UHead","URim",[(0,.03,-.27),(0,.27,-.106),(0,.295,.094),(0,.082,.342)],
+          [.027,.04,.048,.047],5)
+    for i in (-1,1):
+        m.poly("UHead","UFire",(.057*i,-.043,.35),(.092*i,.041,.351),(.126*i,.045,.35),
+               (.107*i,-.043,.35),light=13)
+    return m
+
+
+def distant_sentinel():
+    m=Mesh("dfWatchShield")
+    barrel(m,"UChest",["URim","USea"],7,(.321,.14,.14,1.413),
+           (.401,.121,.121,1.413),(.436,.055,.055,1.413))
+    for i in range(5):
+        x=(i-2)*.17
+        def edge(side,back,roof):
+            u=x+.085*side
+            return (u,1.538-abs(u)*.914 if roof else .03,.05*back)
+        for k in (-1,1):
+            m.poly("UShield","UOak" if i%2 else "UWood",edge(-1,k,0),edge(1,k,0),
+                   edge(1,k,1),edge(-1,k,1))
+    for s in (-1,1):
+        m.stem("UShield","UVerdigris",(.418*s,.028,0),(.418*s,1.15,0),.054,.05,5)
+        m.stem("UShield","UBrass",(.429*s,1.14,.019),(0,1.55,.019),.054,.04,5)
+    for i in range(3):
+        y=.173+.435*i
+        m.stem("UShield","UBrass" if i==1 else "UVerdigris",(-.423,y,.055),(.423,y,.055),
+               .047,.047,5)
+    barrel(m,"UShield","URim",7,(.053,.142,.142,.9),(.118,.078,.078,.9),caps="t")
+    curve(m,"UKnocker","UBrass",[(.119*cos(tau*i/8),.799+.119*sin(tau*i/8),.146)
+          for i in range(9)],[.021]*9,4)
+    return m
+
+
+def distant_crest():
+    m=Mesh("dfWatchCrown")
+    for i in range(5):
+        z=(i-2)*.101
+        y=.705-.069*abs(i-2)
+        x=.055*sin(2.38*i)
+        m.stem("UHead","USalmon" if i%2 else "UCoral",(0,.188,z),(x,y,z*1.62),.07,.021,5)
+        side=i%2*2-1
+        m.stem("UHead","UCoral",(x,.36,z*1.2),(x+.13*side,y-.09,z*1.3),.045,.024,4)
+        m.stem("UBeard","UKelp" if i%2 else "UKelpTip",(z,-.14,.219),
+               (z*1.4,-.56+.05*abs(i-2),.336),.058,.019,5)
+    return m
+
+
+def distant_captain():
+    m=Mesh("dfWatchBell")
+    for side,s in enumerate((-1,1)):
+        for i in range(5):
+            angle=(i-2)*.585
+            m.stem(f"UShoulder{side}","UShell" if i%2 else "UPearl",(.05*s,.108,0),
+                   ((.155+.24*cos(angle))*s,.163-.029*abs(i-2),.328*sin(angle)),.066,.116,5,caps="t")
+    m.profile("UBell",["UBrass","UVerdigris","USea","USteel","URim"],9,
+              (-.516,.237,.237),(-.473,.242,.242),(-.419,.18,.18),(-.384,.17,.17),
+              (-.19,.152,.152),(-.121,.048,.048),caps="t")
+    m.stem("UBell","UBrass",(0,-.16,0),(0,.085,0),.035,.027,6)
+    m.stem("UClapper","USeam",(0,-.19,0),(0,-.578,0),.026,.024,5)
+    oval(m,"UClapper","USea",(0,-.557,0),(.085,.092,.085),6,3)
+    barrel(m,"UChest","UBrass",8,(.35,.113,.113,1.33),(.394,.078,.078,1.33),caps="t")
+    oval(m,"UCrab","UCoral",(0,0,0),(.097,.057,.083),6,4)
+    for i,s in enumerate((-1,1)):
+        m.stem(f"UClaw{i}","USalmon",(.048*s,.012,0),(.144*s,.088,.051),.022,.04,5,caps="t")
+    return m
+
+
 if __name__=="__main__":
     export("DFUndertow.inc",[helmet(),cuirass(),drowned_sun(),chausses(),arms(),spaulders(),sword(),door(),kelp(),
-                              crest(),wheel(),shells(),stowaway(),anchor(),bell(),lantern(),cold_fire()])
+                              crest(),wheel(),shells(),stowaway(),anchor(),bell(),lantern(),cold_fire(),
+                              distant_watch(),distant_helm(),distant_sentinel(),distant_crest(),distant_captain()])

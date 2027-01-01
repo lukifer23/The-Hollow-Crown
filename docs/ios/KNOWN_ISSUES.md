@@ -8,7 +8,8 @@
   frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The owner saw guards gliding and a stiff River Warden. Review actual
-  foot contact and transfer of weight, how high the shield hides the
+  [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
+  on the Duo, how high the shield hides the
   knees, the Warden's face and oar grip, wolf strides and the traveler's
   sword, hair and clothing in motion. [Bow evidence](gallery/README.md#string-flight-and-impact)
   leaves target tracking, continuous fire, elevation and thumb comfort

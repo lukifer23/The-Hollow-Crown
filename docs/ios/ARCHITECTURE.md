@@ -1033,7 +1033,11 @@ field views and the text pass keep their own focus.
 Metal instance store as the other figures. A single draw can contain
 linear faces and curved patches. The audit checks each span and counts
 both kinds. The helmet on the reward stand reuses the captain's parts
-with the light extinguished.
+with the light extinguished. Low, Balanced and distant figures draw
+the same moving joints in reduced armor. They keep the weapon, soles,
+bell and shield. The light pass never subdivides them. If the bounded
+instance list fills, the renderer can draw the same compact rig on
+the CPU after checking space for all its triangles.
 
 The game owns the attack counter and timing. `dfCryptAdvance` tracks
 wind-up, release, cancellation, shield and bell once per game tick,
@@ -1048,7 +1052,11 @@ drawing over a tall opponent.
 predict a landing. Each suit keeps its feet in world coordinates and a
 separate hip direction, so turning the shield does not drag both boots
 around a corner. The free foot lifts, clears the planted one and settles
-onto the tiles. A preview samples the two most recent fixed poses.
+onto the tiles. During a reversal, the hip waits for the limiting
+foot to turn and the next step frees the loaded knee. A conversation
+ends the traveler's attack but preserves the enemy pose. The lifted
+foot settles without advancing the combat clock. A preview samples
+the two most recent fixed poses.
 `DFUndertow.c` shifts and lowers the pelvis to keep both legs in reach
 and solves each knee and elbow in its bend plane. The lifted sword
 passes in front of the shoulder. The shield hand follows a point on

@@ -2119,6 +2119,7 @@ void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigur
             fail("Invalid actor instance span");
             return;
         }
+        if (flat && b.shape==DFCarved) metrics.figureCarvedLinear+=n;
         if (flat) linear+=n;
         else rounded+=n;
     }

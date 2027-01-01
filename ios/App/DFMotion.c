@@ -345,7 +345,9 @@ void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
     dfCryptAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
-        dfMotionClearAction();
+        // A conversation can interrupt a step while the watch is
+        // still visible. Only discard the traveler's attack history.
+        action=(ActionPose){0};
         return;
     }
     ActionPose old=action;

@@ -19,7 +19,8 @@ visibility with real thumbs and measure the open display when available. Keep th
 now covers both cameras, including Number Nine. The owner saw gliding.
 The [watch comparison](gallery/README.md#the-march-in-the-low-crypt)
 now covers planted boots, bent knees, the shield and attack carry on
-High. Keep these through distance changes. Next review the Warden's
+[all four profiles](VALIDATION.md#the-watch-at-every-distance).
+Check on both displays. Next review the Warden's
 oar, wolves, traveler movement, clothing and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 

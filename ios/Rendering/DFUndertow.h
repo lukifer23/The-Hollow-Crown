@@ -2,7 +2,7 @@
 #include "rig.h"
 
 // Drowned suits keep their collapsing silhouette, and the wisp goes
-// dark inside a falling cage. Farther figures use the original models.
+// dark inside a falling cage. All profiles use the same joints.
 bool dfCryptRelic(V stand);
 void dfCryptAdvance(const Game *sample);
 bool dfCryptOpponent(const Enemy *enemy,int kind,V pos,float t,const Game *sample);

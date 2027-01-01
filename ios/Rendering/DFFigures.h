@@ -14,6 +14,8 @@ bool dfFigureFits(V origin,float scale,int blocks);
 float dfFigurePixels(V center,float radius,float height);
 void dfFigureContours(float pixels);
 bool dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
+// Batch a reduced mesh across all quality levels without subdividing it.
+bool dfFigureBeginLinear(const Rig *rig,unsigned kind,int blocks);
 void dfFigureShape(unsigned shape);
 void dfFigureHair(const Rig *rig,const Pose *pose);
 void dfFigureEnd(void);

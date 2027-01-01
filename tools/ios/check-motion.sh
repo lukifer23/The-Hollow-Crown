@@ -73,6 +73,15 @@ if [[ ${1:-} == --weapons ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --watch ]]; then
+    paths=()
+    for q in 0 1 2 3; do
+        REVIEW_QUALITY="$q" REVIEW_DIR="$suite/q$q" ./tools/ios/motion.sh lowcrypt anchorSwing 1924 364 60
+        paths+=("$suite/q$q/lowcrypt-anchorSwing-60Hz."*)
+    done
+    python3 ./tools/ios/march.py "${paths[@]}"
+    exit
+fi
 if [[ ${1:-} == --passage ]]; then
     for hz in 30 60 120; do
         ./tools/ios/motion.sh lowcrypt anchorSwing 2460 1550 "$hz"
@@ -82,7 +91,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--weapons]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

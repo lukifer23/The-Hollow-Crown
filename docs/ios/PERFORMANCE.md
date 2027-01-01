@@ -79,6 +79,28 @@ The enemy rigs changed their poses without adding faces. The CPU
 now also advances the feet outside the camera. These Mac GPU timings
 do not measure that work or qualify performance on a phone.
 
+### Keeping the watch in view
+
+Use `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --watch`. The comparison
+below repeats the 2,288 views above, from `327e549c` to the reduced
+armor and pivot revision. This includes every room draw in the window.
+Peak moving geometry includes the traveler. Allocation peaks cover
+the whole host run. The p95 differences are small enough to need
+repeat runs before drawing a conclusion.
+
+| Setting | Median GPU ms | p95 ms | Peak moving triangles | Peak total triangles | Peak Metal KiB |
+|---|---|---|---|---|---|
+| Low before | 0.234 | 0.682 | 8,625 | 48,132 | 105,040 |
+| Low after | 0.291 | 0.675 | 12,156 | 48,132 | 105,296 |
+| High before | 2.169 | 2.840 | 45,773 | 69,225 | 120,032 |
+| High after | 2.199 | 2.832 | 46,208 | 69,658 | 120,032 |
+
+The reduced suit draws 1,413 triangles with the shield and 1,737 with
+the anchor. On High, a nearby sentinel uses 6,262 or 25,048 triangles
+depending on projected size. Changing the profile preserved every
+submitted joint in this approach. Verify frame delivery on both
+displays before carrying forward the old phone numbers.
+
 ### Mac report cost
 
 With the same physical companion trace from the Second Dawn reference

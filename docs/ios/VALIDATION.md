@@ -452,3 +452,37 @@ when both boots bear weight or a lower cadence skips a handoff.
   and contained all three new functions. Its executable SHA-256 begins
   `2c6a791c781fea52`. It excludes the test mute flag. This was a build
   check only. The phone was locked.
+
+## The watch at every distance
+
+Host Metal from `327e549c` plus the lighter watch meshes and pivot
+changes. Use the default 864 × 594 recording size and 30 warmup ticks.
+
+* `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --watch` replays the
+  59,386-tick journey on all four settings. The 2,288 recorded views
+  on each shared the same camera, visibility, joints and timing across
+  12,777 actor records, including the culled ones. High and Ultra
+  crossed the distance boundary for the guard and captain. Low and
+  Balanced used only compact flat instances. The original host check
+  rejected this draw. The revised check counts the actual compact
+  faces and rejects curved geometry, foreign batches and excessive
+  counts on those profiles. See [the cost](PERFORMANCE.md#keeping-the-watch-in-view).
+* On the first full run a sentinel slid 41.03 mm at tick 58,786.
+  Conversation had erased the off-camera step along with the player's
+  action. Keeping that step exposed an over-fast turn by another
+  sentinel on the approach. The toe traveled 276 mm in one tick.
+  Settling a foot at dialogue, freeing the more twisted knee first
+  and spreading the pivot across steps fixed both. The passage now
+  requires samples of guard 22 on either side of that dialogue cut.
+* `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --passage` passed again
+  with 6,015 matching common frames, including original pixels. There
+  were 1,802, 2,599 and 5,203 moving contacts at 30, 60 and 120 Hz.
+  The largest planted shift was 0.001 mm at recording precision. Peak
+  foot turn was 13.0 degrees per tick. These counts now include
+  the distant watch. The short dialogue excerpt alone could not test
+  every suit, so the results above use the full passage.
+* All nine focused attack clips also passed. The 60 and 120 Hz
+  releases remained at 56,339 for the sentinel, 57,577 for the captain
+  and 58,539 for the wisp. Each 30 Hz clip first showed the next tick.
+* The host suite including the 13,776.91-second mixer sweep passed.
+  There was no device install or listening test. The Duo was locked.

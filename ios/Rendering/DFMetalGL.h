@@ -52,7 +52,7 @@ typedef struct {
     unsigned localLights, particles, windowDust, shadowLevels, plants, plantDraws, precipitation;
     unsigned skyDraws, skyTextures, islandSky, impressions, scuffs, crossingTriangles, crossingFaces;
     unsigned figureRigs, figureTriangles, figureStoreKiB, figureUploadBytes;
-    unsigned figureLinear, figureRounded;
+    unsigned figureLinear, figureRounded, figureCarvedLinear;
     double gpuMs, displaySeconds, displayDelayMs;
     double streamWaitMs, drawableWaitMs;
     int presented, gpuFrame, displayFrame;

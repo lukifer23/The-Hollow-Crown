@@ -138,7 +138,7 @@ static Stroke strokeFor(const Enemy *e,int kind,int impact) {
 }
 
 void dfCryptAdvance(const Game *g) {
-    if (!g || g->p.area!=CRYPT || g->page!=PLAY) {
+    if (!g || g->p.area!=CRYPT || g->page<PLAY) {
         tideClock.current=false;
         return;
     }
@@ -154,6 +154,15 @@ void dfCryptAdvance(const Game *g) {
         int kind=encounters[i].kind;
         bool linked=next && w->present;
         w->present=true;
+        if (linked && g->page!=PLAY) {
+            // Finish placing the lifted foot when the room stops for
+            // dialogue. Never advance an attack or replay a bell call.
+            w->last=w->now;
+            if (kind!=WISP)
+                dfMarchStep(&w->walk,(Point){e->x,e->z},w->now.yaw,
+                            kind==DROWNED_CAPTAIN ? 1.42f : 1,true,e->fading!=0);
+            continue;
+        }
         if (e->fading || e->stun || e->wind || !e->wait) w->impact=-1;
         else if (!linked) {
             int age=(e->pulse ? 83 : species[kind].rest)-e->wait;
@@ -185,7 +194,7 @@ void dfCryptAdvance(const Game *g) {
             s.stagger=a.stagger+clamp(s.stagger-a.stagger,-.117f,.16f);
             s.guard=a.guard+clamp(s.guard-a.guard,-.142f,.118f);
             float delta=remainderf(s.yaw-a.yaw,2*PI);
-            float turn=kind==DROWNED_CAPTAIN ? .152f : .192f;
+            float turn=kind==WISP ? .192f : kind==DROWNED_CAPTAIN ? .115f : .12f;
             s.yaw=a.yaw+clamp(delta,-turn,turn);
         }
         if (kind!=WISP)
@@ -197,7 +206,7 @@ void dfCryptAdvance(const Game *g) {
 
 static Stroke sampleStroke(const Game *g,const Enemy *e,int kind,const DFMarch **walk) {
     if (!g || !tideClock.current || tideClock.slot!=g->slot || tideClock.tick!=g->poseTime ||
-        g->p.area!=CRYPT || g->page!=PLAY)
+        g->p.area!=CRYPT || g->page<PLAY)
         return strokeFor(e,kind,-1);
     int id=(int)(e-g->enemy);
     if (id<CRYPT_FOES || id>=CRYPT_END) return strokeFor(e,kind,-1);
@@ -367,6 +376,21 @@ static void arms(Rig *r,const Joint *base,const Enemy *e,float t,Stroke stroke,b
 #endif
 }
 
+static int blocksFor(const Model *const *parts,int n,int span) {
+    int blocks=0;
+    for (int i=0;i<n;++i) blocks+=(parts[i]->triangles+span-1)/span;
+    return blocks;
+}
+
+// Preserve the reduced pose on the CPU even if another group has filled
+// the Metal instance buffer. Never overrun the shared scenery buffer.
+static bool simple(const Rig *r,const Model *const *parts,int n) {
+    if (dfFigureBeginLinear(r,DFCarved,blocksFor(parts,n,DFLinearFaces))) return true;
+    int space=COUNT(verts)-nv;
+    for (int i=0;i<n;++i) space-=3*parts[i]->triangles;
+    return space>=0;
+}
+
 bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
     bool captain=kind==DROWNED_CAPTAIN, wisp=kind==WISP;
     assert(captain || wisp || kind==SENTINEL);
@@ -374,7 +398,6 @@ bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
     float scale=captain ? 1.42f : 1;
     V center=add(pos,(V){0,1,0},scale*(wisp ? 1.28f : 1.19f));
     float pixels=dfFigurePixels(center,scale*(wisp ? 1.4f : 2.36f),scale*(wisp ? 1.04f : 2.26f));
-    if (pixels<=0) return false;
     const Model *parts[12];
     int n=0;
     if (wisp) {
@@ -403,11 +426,25 @@ bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
     // Flat and rounded blocks share a draw. Fade the bevels last,
     // after the original profile is large enough to read.
     float detail=pixels*(wisp ? .95f : .62f);
-    int blocks=0;
     int span=detail>230 ? DFBlockSize : DFLinearFaces;
-    for (int i=0;i<n;++i) blocks+=(parts[i]->triangles+span-1)/span;
     float reach=scale*(wisp ? 1.16f : 1.43f);
-    if (!dfFigureFits(pos,reach,blocks)) return false;
+    bool detailed=pixels>0 && dfFigureFits(pos,reach,blocksFor(parts,n,span));
+    if (!detailed) {
+        span=DFLinearFaces;
+        if (!wisp) {
+            n=0;
+            parts[n++]=&dfWatchMail;
+            parts[n++]=&dfWatchHelm;
+            if (captain) {
+                parts[n++]=&dfWatchBell;
+                parts[n++]=&dfWatchCrown;
+                parts[n++]=&dfCaptainsAnchor;
+            } else {
+                parts[n++]=&dfWakeBlade;
+                parts[n++]=&dfWatchShield;
+            }
+        }
+    }
     Rig r={0};
     dyes(&r,e,captain,wisp);
     const DFMarch *walk=NULL;
@@ -471,8 +508,10 @@ bool dfCryptOpponent(const Enemy *e,int kind,V pos,float t,const Game *sample) {
 #ifdef DF_REPLAY_AUDIT
     dfUndertowTrace.head=r.pose[wisp ? ULamp : UHead].pos;
 #endif
-    if (!dfFigureBeginScaled(&r,pos,DFCarved,reach)) return false;
-    dfFigureContours(detail);
+    if (detailed) {
+        if (!dfFigureBeginScaled(&r,pos,DFCarved,reach)) return false;
+        dfFigureContours(detail);
+    } else if (!simple(&r,parts,n)) return false;
     for (int i=0;i<n;++i) {
         drawModel(&r,parts[i]);
 #ifdef DF_REPLAY_AUDIT
@@ -489,18 +528,22 @@ bool dfCryptRelic(V stand) {
     float scale=1.42f;
     V at=add(stand,(V){0,1,0},.24f*scale);
     float detail=dfFigurePixels(at,scale,scale);
-    if (detail<=0) return false;
     int span=detail>230 ? DFBlockSize : DFLinearFaces;
-    int blocks=(dfDrownedHelm.triangles+span-1)/span+(dfCoralCrown.triangles+span-1)/span;
-    if (!dfFigureFits(at,scale,blocks)) return false;
+    const Model *parts[]={&dfDrownedHelm,&dfCoralCrown};
     Rig r={0};
     dyes(&r,NULL,true,false);
     rootJoint(r.pose+UHead,at,PI,scale);
     r.pose[UBeard]=r.pose[UHead];
-    if (!dfFigureBeginScaled(&r,at,DFCarved,scale)) return false;
-    dfFigureContours(detail);
-    drawModel(&r,&dfDrownedHelm);
-    drawModel(&r,&dfCoralCrown);
+    if (detail>0 && dfFigureFits(at,scale,blocksFor(parts,2,span)) &&
+        dfFigureBeginScaled(&r,at,DFCarved,scale)) {
+        dfFigureContours(detail);
+    } else {
+        parts[0]=&dfWatchHelm;
+        parts[1]=&dfWatchCrown;
+        if (!simple(&r,parts,2)) return false;
+    }
+    drawModel(&r,parts[0]);
+    drawModel(&r,parts[1]);
     dfFigureEnd();
     return true;
 }

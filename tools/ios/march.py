@@ -24,7 +24,7 @@ def march_motion(path, frames, hz):
         raise ValueError("Missing a sentinel or the captain in the march.")
 
     planted = travel = 0
-    fastest = slide = 0.
+    fastest = slide = spin = 0.
     for actor, group in people.items():
         last = None
         bends = [[], []]
@@ -59,6 +59,10 @@ def march_motion(path, frames, hz):
                 if not (abs(thigh-.449)<.001 and abs(shin-.423)<.001 and
                         abs(math.dist(heel,toe)/scale-.494)<.001):
                     raise ValueError(f"Stretched or broken leg on {name}.")
+                heading = math.atan2(-right[2],right[0])
+                aim = math.atan2(toe[0]-heel[0],toe[2]-heel[2])
+                if abs(math.remainder(heading-aim,math.tau)) > 1.15:
+                    raise ValueError(f"Twisted boot on {name}.")
                 reach = math.dist(hip,ankle)/scale
                 cosine = (reach**2-thigh**2-shin**2)/(2*thigh*shin)
                 if not -.34 < cosine < .98:
@@ -68,7 +72,7 @@ def march_motion(path, frames, hz):
                 if not -.0001 < low < .212*scale:
                     raise ValueError(f"Boot left the floor on {name}.")
                 lifts[side] += low > .056*scale
-                contacts.append((low < .0001,heel,toe))
+                contacts.append((low < .0001,heel,toe,aim))
             if not any(c[0] for c in contacts):
                 raise ValueError(f"Both boots airborne on {name}.")
             i = int(row["frame"])
@@ -79,7 +83,11 @@ def march_motion(path, frames, hz):
                     change = math.dist(point(row,joint),point(last[3],joint))
                     if change*hz/60 > .232*scale:
                         raise ValueError(f"Discontinuous {joint} on {name}.")
-                for (down,h,t),(was,u,v) in zip(contacts,last[2]):
+                for (down,h,t,angle),(was,u,v,prior) in zip(contacts,last[2]):
+                    rate = abs(math.remainder(angle-prior,math.tau))*hz/60
+                    spin = max(spin,rate)
+                    if rate > .257:
+                        raise ValueError(f"Boot turned {math.degrees(rate):.1f} degrees per tick on {name}.")
                     change = max(math.dist(h,u),math.dist(t,v))
                     fastest = max(fastest,change/scale*hz/60)
                     if down and was:
@@ -94,4 +102,49 @@ def march_motion(path, frames, hz):
         if walking < hz//2 or min(lifts) < hz//12 or min(max(b)-min(b) for b in bends) < .48:
             raise ValueError(f"Missing alternating steps or knee flexion for {actor}.")
     print(f"Watch at {hz} Hz, {travel} moving intervals, {planted} moving contacts, "
-          f"largest planted shift {1000*slide:.3f} mm, peak scaled step {fastest:.4f} m per tick")
+          f"largest planted shift {1000*slide:.3f} mm, peak scaled step {fastest:.4f} m per tick, "
+          f"peak turn {math.degrees(spin):.1f} degrees per tick")
+
+
+def compare_profiles(paths):
+    """Only the mesh may change when a suit approaches or quality changes."""
+    if len(paths) != 4:
+        raise ValueError("Supply Low, Balanced, High and Ultra recordings.")
+    first = None
+    for quality,path in enumerate(paths):
+        with (path/"frames.csv").open() as stream:
+            frames = list(csv.DictReader(stream))
+        if len(frames) != 2288 or int(frames[0]["tick"]) != 55634:
+            raise ValueError("Expected the same 60 Hz approach to the captain.")
+        march_motion(path,frames,60)
+        samples, armors = [], defaultdict(set)
+        for frame in frames:
+            view = tuple(frame[k] for k in ("tick","x","z","eye_x","eye_y","eye_z","yaw","pitch"))
+            samples.append(view)
+        with (path/"actors.csv").open() as stream:
+            for row in csv.DictReader(stream):
+                faces = int(row.pop("triangles"))
+                samples.append((bool(faces),*row.values()))
+                if not faces or int(row["fading"]):
+                    continue
+                kind = row["kind"]
+                armors[kind].add(faces)
+                limit = {"sentinel":1450,"undertow":1800,"wisp":1050}[kind]
+                if quality < 2 and faces > limit:
+                    raise ValueError(f"Heavy {kind} on light profile at {row['tick']}.")
+        for kind in ("sentinel","undertow","wisp"):
+            if not armors[kind] or (quality >= 2 and kind != "wisp" and
+                                    not min(armors[kind]) < 1800 < max(armors[kind])):
+                raise ValueError(f"Missing {kind} or its distance transition on profile {quality}.")
+        if first is None:
+            first = samples
+        if first != samples:
+            raise ValueError(f"Changing quality altered the camera, action or pose on profile {quality}.")
+    print(f"PASS all four profiles, {len(frames)} common views and "
+          f"{len(first)-len(frames)} matching actor samples.")
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    compare_profiles([Path(p) for p in sys.argv[1:]])

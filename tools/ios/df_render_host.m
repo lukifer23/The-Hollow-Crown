@@ -2701,7 +2701,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
-        if (!rich || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
+        // The light profiles draw the reduced watch on Metal. All other
+        // figures still use their original path. No subdivided faces here.
+        bool compact=g->p.area==CRYPT && m.figureTriangles==m.figureCarvedLinear &&
+                     !m.figureRounded && m.figureTriangles<=10000;
+        if ((!rich && !compact) || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
             m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
             fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
                     name,tick,m.figureLinear,m.figureRounded,m.figureTriangles);

@@ -359,6 +359,12 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
     if passage:
         crypt_passage(frames,hz)
         march_motion(path,frames,hz)
+        # An open conversation once dropped a distant sentinel's pose.
+        # Keep joint coverage across that precise cut even if culling changes.
+        if not any(a["page"] == "2" and b["page"] == "3" and
+                   22 in a["march"] and 22 in b["march"] and int(b["tick"]) == 58786
+                   for a,b in zip(frames,frames[1:])):
+            raise ValueError("Missing the sentinel's step into dialogue at 58786.")
     if weapons:
         weapon_motion(path, frames, hz, weapons)
     return size,frames[samples-1::samples]
