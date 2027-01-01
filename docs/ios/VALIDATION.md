@@ -524,7 +524,7 @@ changes. Use the default 864 × 594 recording size and 30 warmup ticks.
 
 January 1 UTC. Three Mac runs on the wolf work in progress failed at
 tick 1. Command 4 reported Metal error 8 with 109,552 KiB allocated,
-seven draws and the shadow encoder marked faulted. To isolate this,
+seven draws and the shadow encoder still pending. To isolate this,
 built a separate clean archive of `493bce6c` before the wolf changes.
 Ran 48 independent launches in rotating order without overlapping
 compilation or replay, each on High at 1080 × 742, with command
@@ -551,10 +551,21 @@ The new Mac default passed six further cold starts, each 9,406 ticks,
 39 markers and 300 screens. The separate field check passed including
 three rebuilds. With layered shadows and private presentation depth
 requested, command 3 failed in the field check at 640 × 480 and
-105,392 KiB. The scene encoder was marked faulted. The next full build
+105,392 KiB. The scene encoder was pending. The next full build
 used separate shadows and redrew on attempt one with the live game
 unchanged byte for byte at tick zero. The original check failed and
 remains a failure. This local correlation cannot identify the underlying
 driver or memory condition. The Duo fallback is unverified.
 The full Mac host suite passed on the separate path, including the
 13,776.91-second mixer sweep. See [how to repeat](BUILD.md#checking-shadow-passes-on-a-mac).
+
+The first account incorrectly called encoder state 3 faulted. Both
+installed Metal SDKs define 3 as pending and 4 as faulted. Diagnostics
+now print the SDK state and numeric code. After the 48-launch comparison
+and six successful cold checks above, a separate-pass run of the wolf
+changes also failed on command 4 at tick 1 with 109,552 KiB, seven draws
+and all four encoders pending (`ios-clip-pose44d-wolfTrot.log`). The
+same 1,065-frame run passed on its next invocation. The separate path
+does not prevent this class of failure. Four further layered launches
+with private presentation depth passed on the build with named states,
+alongside the field and rebuild checks. Keep exercising both paths.

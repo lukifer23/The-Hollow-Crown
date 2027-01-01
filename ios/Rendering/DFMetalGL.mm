@@ -185,6 +185,16 @@ static Submission submitted() {
             layeredShadows && metrics.shadowDraws>0};
 }
 int dfMetalInterrupted(void) { return interrupted; }
+static const char *encoderStatus(MTLCommandEncoderErrorState state) {
+    switch (state) {
+        case MTLCommandEncoderErrorStateUnknown: return "unknown";
+        case MTLCommandEncoderErrorStateCompleted: return "completed";
+        case MTLCommandEncoderErrorStateAffected: return "affected";
+        case MTLCommandEncoderErrorStatePending: return "pending";
+        case MTLCommandEncoderErrorStateFaulted: return "faulted";
+        default: return "unrecognized";
+    }
+}
 static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
     NSError *e=buffer.error;
     // Even a blit earlier in the same command buffer may be incomplete.
@@ -208,8 +218,9 @@ static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
          e.localizedDescription.UTF8String ?: "No description");
     if (traceGPU) {
         for (id<MTLCommandBufferEncoderInfo> info in e.userInfo[MTLCommandBufferEncoderInfoErrorKey])
-            fprintf(stderr,"DFMetalGL command %u, encoder %s, state %ld\n",s.sequence,
-                    info.label.UTF8String ?: "unlabeled",(long)info.errorState);
+            fprintf(stderr,"DFMetalGL command %u, encoder %s, state %s (%ld)\n",
+                    s.sequence,info.label.UTF8String ?: "unlabeled",encoderStatus(info.errorState),
+                    (long)info.errorState);
     }
 }
 

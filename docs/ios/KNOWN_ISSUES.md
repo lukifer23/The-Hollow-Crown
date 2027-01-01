@@ -2,7 +2,8 @@
 
 * Mac Metal again reported insufficient memory on both the earlier
   and updated renderer. In [48 cold launches](VALIDATION.md#cold-launches-and-shadow-maps)
-  only commands using layered shadow rendering failed. The Mac replay
+  all 11 failures used layered shadows. A subsequent separate-pass
+  run failed too, with all four encoders pending. The Mac replay
   now draws the same cascades separately. The Duo retains layered
   shadows on capable devices and switches after a relevant command
   failure and [renderer rebuild](VALIDATION.md#metal-command-recovery).

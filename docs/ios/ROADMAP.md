@@ -16,7 +16,8 @@ offline, without accounts, ads, payments or tracking.
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check
    [both shadow paths](VALIDATION.md#cold-launches-and-shadow-maps)
-   and record any natural recovery on the Duo. Build on the
+   and record any natural recovery on the Duo. Track pending and
+   faulted encoders separately on every failure. Build on the
    [16½-minute cover run](PERFORMANCE.md#physical-cover-through-the-crypt)
    with repeated crossings and at least 30 minutes of data. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
