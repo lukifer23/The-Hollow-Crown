@@ -19,7 +19,7 @@ def device_report(path, expected, check):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -63,7 +63,29 @@ def crypt_groups(frames, check):
           "missing defeat of Undertow")
     print(f"PASS all 14 crypt flags, 97 coins, 326 XP, 36 health. {len(room)} Low Crypt frames, "
           f"{len(fight)} fighting Undertow, peak {max(f['triangles'] for f in fight):.0f} fight triangles.")
-    return [("Low Crypt", room), ("Undertow", fight)]
+    groups = [("Low Crypt", room), ("Undertow", fight)]
+    if "journey_tick" in end:
+        # Keep these historical tick ranges fixed. Align independent VM
+        # samples, including those in menus, by the command counter.
+        window = [f for f in frames if 59066 <= f["journey_tick"] <= 59178
+                  and f["area"] == CHOIR and f["page"] == PLAY]
+        check(window, "missing late return to the Choir")
+        groups.append(("Late Choir", window))
+        print(f"Choir ticks 59066–59178, {len(window)} play frames. "
+              f"Peak stream wait {max(f.get('stream_wait_ms', 0) for f in window):.3f} ms, "
+              f"maximum interval {max(f['dt_ms'] for f in window):.3f} ms.")
+        samples = [f for f in frames[::60] if f.get("footprint_kib", -1) >= 0]
+        if samples:
+            before = [f for f in samples if f["journey_tick"] < 59046]
+            after = [f for f in samples if f["journey_tick"] > 59178]
+            inspect = [f for f in samples if 59046 <= f["journey_tick"] <= 59178]
+            for f in before[-1:] + inspect + after[:1]:
+                keys = ("rss_kib", "footprint_kib", "internal_kib", "external_kib",
+                        "compressed_kib", "metal_kib")
+                sizes = " ".join(f"{f[key]/1024:.2f}" for key in keys)
+                print(f"  VM at tick {int(f['journey_tick'])}, page {int(f['page'])} "
+                      f"area {int(f['area'])}, {sizes}")
+    return groups
 
 
 def wardens_groups(frames, expected, check):
@@ -95,6 +117,33 @@ def wardens_groups(frames, expected, check):
           f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
           "45 coins, 69 XP and 100 health.")
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+def dotsbook_groups(frames, expected, check):
+    end = frames[-1]
+    check(expected == 75022 and end["page"] == PLAY and end["area"] == 32, "Dot's Owlhold return")
+    check(end["second_book"] == 0x11ffffff and end["thanks"] == 255 and
+          end["coins"] == 747 and end["xp"] == 584 and end["health"] == 100,
+          "four keepsakes, lullaby or rewards")
+    groups = []
+    for name, area, ticks in (("Owlhold", 32, 4423), ("Briar Edge", 36, 10008),
+                              ("Thornwild", 37, 5348), ("Humming Hollow", 91, 1589),
+                              ("Dripping Pool", 89, 1354), ("Crooked Field", 88, 2050),
+                              ("Draughty Corrie", 90, 1845)):
+        visit = [f for f in frames if f["page"] == PLAY and f["area"] == area]
+        # A frame can consume several commands across a transition.
+        check(abs(sum(f["ticks"] for f in visit) - ticks) < 48, f"short or repeated {name} visit")
+        groups.append((name, visit))
+    corrie = groups[-1][1]
+    latched = [f for f in corrie if f["red_door"]]
+    check(latched and any(f["red_door"] >= 166 and f["red_door"] == f["draught_stun"] for f in latched),
+          "missing slam and stun")
+    check(all(f["red_door"] == max(0, 72521 - f["journey_tick"]) *
+              (f["journey_tick"] >= 72351) for f in corrie), "red door cooldown")
+    groups.append(("Slam and recovery", [f for f in corrie if 72292 <= f["journey_tick"] < 72582]))
+    print(f"PASS Dot's book, {len(latched)} latched frames, four hollows and one lullaby, "
+          "four keepsakes, 747 coins, 584 XP and 100 health.")
+    return groups
 
 
 def guard_resize(frames, check):
@@ -311,6 +360,8 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     elif route == "hands":
         groups = vault_groups(frames, expected, check, True)
         groups.extend(hands_groups(frames, expected, check))
+    elif route == "dotsbook":
+        groups = dotsbook_groups(frames, expected, check)
     elif route == "wardens":
         groups = wardens_groups(frames, expected, check)
     else:
@@ -378,6 +429,7 @@ if __name__ == "__main__":
             ("crypt", "lowcrypt", "the Low Crypt route"),
             ("companions", "companions", "the extended homestead route"),
             ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
+            ("dotsbook", "dotsbook", "Dot’s second book and four hollows"),
             ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):
         route.add_argument("--" + flag, action="store_const", const=name, dest="route",

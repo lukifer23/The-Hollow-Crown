@@ -577,6 +577,14 @@ The `wolves` column is a bit set of submitted models. Bits 0–4 identify
 Dumpling and her pups, bit 5 is Kevin on the road, and bits 6–17
 follow the order of the two ash wolves in each den.
 
+Use `MEASURE_ROUTE=dotsbook` for the 75,022-tick trip from a new
+traveler to Dot's four keepsakes in Owlhold. Allow 21 minutes of play.
+Run `python3 tools/ios/journey_report.py "$CAPTURE" --dotsbook --continuous-audio`.
+Only this build adds `DF_MEASURE_BOOK` and the four extra comparisons
+on every tick. The route covers the Briar Edge, Thornwild, all four
+hollows, one sung resolution and a successful door stun. Use the frame
+groups to distinguish each trip from the long approach.
+
 Use `MEASURE_ROUTE=hands` for an earned homestead trip with Reed and
 Cinder, a camera change through Settings and practice with three weapons.
 Allow about seven minutes. Run `journey_report.py "$CAPTURE" --hands`.
@@ -634,7 +642,10 @@ enqueue stall longer than one second. Also read the event markers,
 including device changes and watchdog restarts. A foreground
 interruption invalidates the journey even if the queue later restarts.
 New measurement builds sample VM counters once per 60 frames.
-A negative reading means unavailable.
+A negative reading means unavailable. The crypt report isolates play
+at 59,066–59,178 and shows the independent VM samples bracketing
+59,046–59,178 when present. Compare raw traces at the same tick ranges
+and separate device conditions. Leave the final return free of live copies.
 
 Use `--companions` for the paired walk. With no flag, the report reads
 the recorded route automatically. Interruption, thermal stop and failed

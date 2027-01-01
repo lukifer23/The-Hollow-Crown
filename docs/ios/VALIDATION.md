@@ -6,6 +6,21 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A second book on the clock
+
+The signed measurement Release `6f43412bc5dc5852` adds a [recorded
+route](BUILD.md#real-time-campaign-measurement) from a fresh traveler
+through Dot's second book. The host independently replayed all 75,022
+commands, with one successful red door stun, all four hollows, a lullaby
+for the harp, all four gifts and return to Owlhold at 747 coins, 584 XP
+and 100 HP. Its command table matched the one embedded in the measurement
+build. Regenerating Low Crypt with the new recorder matched the existing
+59,386-command table byte for byte. The additional fields are opt-in
+so measuring one route does not enlarge another route's mapped table.
+The new Choir report read the earlier complete trace, found 205 play
+frames in the late window and reproduced its 15.167 ms p95 drawable
+wait and 6.665 ms p95 GPU time. That recording predates VM samples.
+
 ## Definitive Edition
 
 Integration baseline `844b890a` on 2026-12-31. The 345 campaign

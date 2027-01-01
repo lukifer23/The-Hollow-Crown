@@ -66,6 +66,9 @@ int dfHostProfile(const char *path) {
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
           ",footprint_kib,internal_kib,external_kib,compressed_kib"
+#ifdef DF_MEASURE_BOOK
+          ",second_book,thanks,red_door,draught_stun"
+#endif
 #endif
           "\n",profile);
     return 1;
@@ -124,6 +127,10 @@ typedef struct {
     int weapon,riding,moving,shield,brace;
     float jump,speed;
     int firstPerson;
+#ifdef DF_MEASURE_BOOK
+    unsigned book,thanks;
+    int door,stun;
+#endif
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
@@ -141,6 +148,16 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+#ifdef DF_MEASURE_BOOK
+    if (r->book!=g.p.second || r->thanks!=g.p.thanks || r->door!=g.hollow.door[0] ||
+        r->stun!=g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun) {
+        snprintf(journeyError,sizeof journeyError,
+                 "Tick %d second book %x/%x thanks %x/%x door %d/%d stun %d/%d",
+                 journeyTick,g.p.second,r->book,g.p.thanks,r->thanks,g.hollow.door[0],r->door,
+                 g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun,r->stun);
+        return false;
+    }
+#endif
     if (r->firstPerson!=g.opt.firstPerson) {
         snprintf(journeyError,sizeof journeyError,"Tick %d camera %d/%d",journeyTick,g.opt.firstPerson,r->firstPerson);
         return false;
@@ -1155,8 +1172,13 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 heldJob(&g.p,ESCORT)==KEVIN_HOME ? jobProgress(&g.p,ESCORT) : -1,
                 heldJob(&g.p,HUNT) ? jobProgress(&g.p,HUNT) : -1,wind,pounce,retreat,
                 journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
-        fprintf(profile,",%d,%d,%d,%d\n",vmSample.footprint,vmSample.internal,
+        fprintf(profile,",%d,%d,%d,%d",vmSample.footprint,vmSample.internal,
                 vmSample.external,vmSample.compressed);
+#ifdef DF_MEASURE_BOOK
+        fprintf(profile,",%u,%u,%d,%d",g.p.second,g.p.thanks,
+                g.hollow.door[0],g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun);
+#endif
+        fputc('\n',profile);
 #endif
         touchCues=0;
         if (samples%60 == 59) fflush(profile);

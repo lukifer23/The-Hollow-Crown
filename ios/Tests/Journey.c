@@ -8,6 +8,8 @@
 static Game game;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
+static unsigned hollows,slam;
+static bool book;
 static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
 static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
@@ -43,6 +45,12 @@ static void record(Cmd c) {
             }
         }
     }
+    if (book && game.page==PLAY) {
+        int k=hollowOf(game.p.area);
+        if (k>=0) hollows|=1u<<k;
+        if (k==THE_DRAUGHT && game.hollow.door[0]==DOOR_SHUT &&
+            game.enemy[HOLLOW_FOES+THE_DRAUGHT].stun==DOOR_SHUT) ++slam;
+    }
     const Enemy *captain=game.enemy+UNDERTOW;
     if (game.page==PLAY && game.p.area==CRYPT) {
         ++crypt;
@@ -66,8 +74,11 @@ static void record(Cmd c) {
         (double)game.p.x,(double)game.p.z,game.p.crypt,game.p.gold,game.p.xp,
         captain->hp,captain->wind,captain->attacks,captain->move);
     for (int j=0;j<JOB_SLOTS;j++) printf("%u,",game.p.jobs[j]);
-    printf("},%d,%d,%d,%d,%d,%a,%a,%d},\n",game.p.weapon,game.p.riding,game.moving,
+    printf("},%d,%d,%d,%d,%d,%a,%a,%d",game.p.weapon,game.p.riding,game.moving,
            game.shield,game.fight.brace,(double)game.y,(double)game.gait.speed,game.opt.firstPerson);
+    if (book) printf(",%u,%u,%d,%d",game.p.second,game.p.thanks,
+                     game.hollow.door[0],game.enemy[HOLLOW_FOES+THE_DRAUGHT].stun);
+    puts("},");
 }
 
 static void hold(int ticks) {
@@ -212,8 +223,9 @@ int main(int argc,char **argv) {
     bool friends=hands || (argc==4 && !strcmp(argv[3],"companions"));
     bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
     bool wolves=argc==4 && !strcmp(argv[3],"wardens");
+    book=argc==4 && !strcmp(argv[3],"dotsbook");
     bool road=argc==4 && !strcmp(argv[3],"stride");
-    if ((argc!=3 && !friends && !tide && !wolves && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    if ((argc!=3 && !friends && !tide && !wolves && !book && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -221,7 +233,7 @@ int main(int argc,char **argv) {
     init(&game);
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
-           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : road ? "stride" : "vault");
+           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     while (readCommand(commands,&c)) record(c);
     if (!feof(commands) || ferror(commands) || fclose(commands)) return 3;
@@ -252,6 +264,15 @@ int main(int argc,char **argv) {
             game.page!=PLAY || game.p.area!=FIELD || game.p.weapon!=SWORD || game.p.riding ||
             game.moving || game.shield || game.y || game.gait.speed || fabsf(game.p.x)>.1f ||
             game.p.z<26 || game.p.z>26.5f || !valid(&game.p)) return 10;
+        return 0;
+    }
+    if (book) {
+        fprintf(stderr,"Dot, hollows %x, %u slams, book %x, thanks %x, %d coins, %d XP, %d HP\n",
+                hollows,slam,game.p.second,game.p.thanks,game.p.gold,game.p.xp,game.p.hp);
+        if (count!=75022 || hollows!=(1u<<HOLLOWS)-1 || slam!=1 ||
+            game.page!=PLAY || game.p.area!=OWLHOLD || game.p.thanks!=THANKS_BITS ||
+            nuisancesThanked(&game.p)!=HOLLOWS || !(game.p.second & ((unsigned)SANG_IT<<TANGLE_HARP)) ||
+            !sideDone(&game.p,SIDE_SECOND) || !valid(&game.p)) return 12;
         return 0;
     }
     if (wolves) {

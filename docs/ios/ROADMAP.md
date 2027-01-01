@@ -30,7 +30,7 @@ good portrait cannot stand in for every character using it.
 | Light Through the Kingdom | 05, 13 | Compare conventional local shading with any supported ray path under 05c. Retain fallbacks and record allocation failures. |
 | The Sound Between the Notes | 08, 15 | Index cues, compare planted steps and impact sounds, and verify the stalled queue against device events. |
 | A Kingdom in Your Hands | 09, 10, 11 | Classify pilot differences. Check occlusion, thumb reach, accessibility and interruption on both displays. |
-| Beauty and Endurance | 13 | Compare optional 60 Hz visual quality with high refresh and endurance at the same camera. Keep current defaults until measured. |
+| Beauty and Endurance | 13 | Use [Dot’s route](VALIDATION.md#a-second-book-on-the-clock) and the Choir return. Compare optional 60 Hz visual quality with high refresh and endurance at the same camera. Keep current defaults until measured. |
 | The Unbroken Journey | 14 | Repeat interruption and failure tests with synthetic banks. Verify committed state on reopen. |
 | The Whole Canvas | 15–20 | Follow a new player and a returning one, include peaceful play and qualify release builds independently. |
 

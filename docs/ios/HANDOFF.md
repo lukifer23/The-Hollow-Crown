@@ -47,6 +47,9 @@ availability, identity, closure, fresh backups and the signed rollback
 using [the device procedure](BUILD.md#real-time-campaign-measurement).
 Use isolated test containers. Never restore over newer progress.
 
+* [Dot's second book](VALIDATION.md#a-second-book-on-the-clock) adds a
+  21-minute measurement with four hollow visits. Use the dedicated
+  report and preserve the paired ordinary Release for a safe return.
 * The [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound)
   finished. The [partial descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
   stopped on deactivation before the memory jump. Repeat the full
