@@ -36,9 +36,9 @@ offline, without accounts, ads, payments or tracking.
    the lantern call, Switch, shadow movement and the new lens.
 2. Carry [Millstone's steps and block](VALIDATION.md#the-millstone-imp)
    into the next patrol review. Retain [hostile launch checks](VALIDATION.md#behind-the-caster)
-   for the Glasswing, the two kites and the wisps. Inspect their poses,
-   the charge light, the bright chest at the bend and the fir that
-   covers the first part of the charge. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
+   and [flight checks](VALIDATION.md#lantern-flight) for Glasswing and the kites.
+   Check warning contrast on the phone and review the wisps, the bright
+   chest at the bend and the fir that covers the start of the charge. Repeat the [visor guard](VALIDATION.md#the-sun-disk-at-eye-level)
    in crowds, beside walls and with normal and mirrored grips.
    Keep the [two-camera weapon checks](VALIDATION.md#weapons-in-both-cameras)
    including [Great Toll](VALIDATION.md#the-bell-hits-the-court). Retain

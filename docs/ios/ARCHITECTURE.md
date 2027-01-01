@@ -1714,3 +1714,23 @@ lifetime. The index, position, original color and height guard against
 slot reuse. Game effects, damage, parry windows and saves are unchanged.
 The wheel, sprouts, eyes, boots and hammers share one Metal palette and
 the same defeat mask in both shadow and color passes.
+
+## Lantern flight
+
+`DFGlasswing.c` keeps one presentation clock per flyer. It derives
+bank and pitch from travel, settles over the existing launch point
+and recoils only when the attack count changes with a newly spawned
+missile. On a discontinuity, start at the encounter's heading.
+A ticket uses an independent pose. The story, warning line, collision
+radius, projectile and targeting rules still belong to the game.
+
+The forewing and hindwing have separate spars and hinges, with shared
+rings along the folds. The moth folds its legs under the lantern.
+The kites instead spend those joints on two trailing strips. Both
+edges start on the moving lower spar. Each segment keeps its length
+and turns aft as it approaches the floor. The dots and brass stars
+remain on the smaller mesh. The near camera adds surface curvature,
+cheek tufts and fine accents. The figure batch uses the same pose and
+dissolve mask in the main and shadow passes. Interpolated play also
+samples the common defeat recoil between ticks for the body and contact
+shadow when consecutive fade counts agree.

@@ -669,6 +669,7 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
 #if defined(DF_IOS_PORT)
     if (kind==HOUND && dfDrawHound(sample,e)) return;
     if (kind==COBBLE && dfPatrolDraw(sample,e,kind,pos,t)) return;
+    if (kind==LANTERN_MOTH && dfGlassDraw(sample,e,pos,t)) return;
 #endif
     Rig r;
     buckle(&r, e, kind);

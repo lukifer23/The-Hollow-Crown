@@ -419,7 +419,15 @@ void foes(Game *g) {
         float x = e->x, z = e->z;
         int shadeAlpha = 180;
         if (e->fading && !ashWolf(i)) {
-            float u = clamp((STILL_TICKS - e->fading) / 14.f, 0, 1);
+            float age = STILL_TICKS - e->fading;
+#if defined(DF_IOS_PORT)
+            // When the body dissolves its feet and contact shadow share a
+            // recoil. Sample that slide between ticks, including in the air.
+            const Game *previous = dfPriorPlay(g);
+            if (previous && previous->enemy[i].fading == e->fading + 1)
+                age -= appleDisplay.poseBack;
+#endif
+            float u = clamp(age / 14.f, 0, 1);
             x += e->recoil.x * u * (2 - u);
             z += e->recoil.z * u * (2 - u);
             shadeAlpha = (int)(180 * clamp((e->fading - 18) / 22.f, 0, 1));

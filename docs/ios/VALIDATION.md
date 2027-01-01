@@ -2573,3 +2573,52 @@ at 2085. Hunt leaves the field while one bolt is live. The test now
 requires no battle geometry for that slot on the title and continues
 through reload. This check covers rendering. Contact, projectile
 collision limits and subjective readability still need separate review.
+
+## Lantern flight
+
+January 1 UTC. [Flight checks](BUILD.md#checking-lantern-flight)
+on Mac Metal, 864 × 594 with API validation. Each of the High
+pose-sanitized and minimum-quality runs covered 2,493 frames across
+30, 60 and 120 Hz. Each compared 1,069 shared frame endpoints with
+matching raw Metal images, shot histories and 1,593 actor poses.
+The [tracked cameras](gallery/README.md#the-lantern-and-the-kites)
+also matched all 155 checked gameplay and camera columns and the shot
+ledgers over 2,187 frame pairs against `2afdfb1c`.
+
+* Glasswing fired at 1946 and 2073, Peal and Chime at 2717 and 2790
+  on the parade route and 2401 and 2487 on the visor route. At each
+  recorded launch, including the half-tick at 120 Hz, the new bolt
+  started within 0.05 mm of the lantern and followed its heading.
+  Check the growing trail when a 30 Hz sample falls after launch.
+  Peal's second warning at 2498 ended without a shot at 2511.
+  The 222-tick visor clip follows that drop to the last mask sample.
+* The early ribbon probe suggested roughly half a metre of floor
+  penetration. Its nominal point was also longer than the exported
+  tip. The revised test measures every exported ribbon vertex and
+  reconstructs the strip through the edge midpoints. Minimum clearance
+  was 0.153 m. The initial defeat put the lower spar within 2 mm of
+  the floor. A shallower fold left 0.100 m. The new upper joints
+  swept over 33 degrees on the moth and 26 degrees on the kites.
+  The largest moth wingtip step at 120 Hz decreased from 0.469 to
+  0.388 m per 60 Hz tick after reducing turn speed and easing recoil.
+* The first 960 × 660 visor run during the ribbon change failed on
+  Mac command 6, tick 4, page 1. Error 8 reported 106,320 KiB allocated,
+  67,368 upload bytes, four passes, seven draws, character shadows
+  pending and three encoders complete. The separate-pass retry passed.
+  Keep `hands-WingLift86/run.log` separate from `hands-WingLiftSolo86`.
+  The other failed probe requested 254 ticks where only 238 were
+  available before the end of the pilot. The 222-tick test includes
+  the entire dissolve. See [command recovery](#metal-command-recovery).
+
+Review the [timings](PERFORMANCE.md#the-lantern-and-the-kites),
+sightlines and start of the warning on both displays. Host replay
+does not measure phone input latency.
+
+The full Mac check with Metal validation and interruption probes
+passed, including three renderer rebuilds, the aimed shot, moving
+guard, direct weapon changes, touch and save round trip and 13,776.91
+seconds of offline mixer output. The signed arm64 Release executable
+SHA-256 prefix is `929696d5b307bb9a`. Checked all 33 generated blobs,
+the catalog, shaders and notices. The iOS warning audit passed,
+with 681 existing warnings in shared sources across the 366 compiled
+units. The Duo still has the earlier ordinary app.

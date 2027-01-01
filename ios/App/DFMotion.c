@@ -142,6 +142,7 @@ void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
     dfPatrolAdvance(NULL);
+    dfGlassAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
     dfReinsAdvance(NULL);
@@ -383,6 +384,7 @@ void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
     dfCryptAdvance(g);
     dfPatrolAdvance(g);
+    dfGlassAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
     dfReinsAdvance(g);

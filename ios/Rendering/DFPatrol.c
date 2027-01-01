@@ -336,7 +336,7 @@ static int budget(const Model *const *parts,int count,int span) {
 
 // Small or distant carvings keep the same moving links in a linear
 // batch. At large sizes curve the silhouette and preserve the grooves.
-static bool submit(const Rig *r,const Model *const *parts,int n,V ground,float size,
+int dfPatrolSubmit(const Rig *r,const Model *const *parts,int n,V ground,float size,
                    float contours,int coverage,int kind) {
     int first=dfFigureCheckpoint();
     bool curved=contours>230 && dfFigureFits(ground,size,budget(parts,n,DFBlockSize));
@@ -344,15 +344,14 @@ static bool submit(const Rig *r,const Model *const *parts,int n,V ground,float s
         if (!dfFigureBeginScaled(r,ground,kind,size)) return false;
         dfFigureContours(contours);
     } else if (!dfFigureBeginLinear(r,kind,budget(parts,n,DFLinearFaces))) return false;
+    int faces=0;
     for (int j=0;j<n;j++) {
         drawModel(r,parts[j]);
-#ifdef DF_REPLAY_AUDIT
-        dfMillTrace.faces+=parts[j]->triangles*(curved ? 4 : 1);
-#endif
+        faces+=parts[j]->triangles;
     }
     dfFigureEnd();
     if (coverage<16) dfFigureDissolve(first,coverage);
-    return true;
+    return faces*(curved ? 4 : 1);
 }
 
 bool dfPatrolDraw(const Game *g,const Enemy *e,int kind,V ground,float t) {
@@ -380,7 +379,11 @@ bool dfPatrolDraw(const Game *g,const Enemy *e,int kind,V ground,float t) {
         const Model *parts[]={&dfMillstone,&dfMillBoots,&dfMillHammers,&dfMillFurrows};
         float pixels=dfFigurePixels(rig.pose[PWheel].pos,1.76f,1.94f);
         int count=appleDisplay.quality>=2 && pixels>75 ? 4 : 3;
-        if (!submit(&rig,parts,count,ground,1.09f,pixels*.74f,coverage,DFCarved)) return false;
+        int faces=dfPatrolSubmit(&rig,parts,count,ground,1.09f,pixels*.74f,coverage,DFCarved);
+        if (!faces) return false;
+#ifdef DF_REPLAY_AUDIT
+        dfMillTrace.faces=faces;
+#endif
         if (e->wind) {
             V at=transform(rig.pose+PWheel,(V){0,0,.49f});
             dfFXLight(at.x,at.y,at.z,.93f,0xff6624,.17f+.24f*s.wind);

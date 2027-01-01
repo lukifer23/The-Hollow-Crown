@@ -1611,3 +1611,26 @@ The right starts at the source and grows along the flight. Identical
 492 × 258 crops of the High side camera at ticks 1946, 1949 and 1952,
 from the [hostile trail review](../VALIDATION.md#behind-the-caster).
 The original moth model is used in both halves.
+
+## The lantern and the kites
+
+![Glasswing from the front, side and rear](glasswing-panes.jpg)
+
+[Watch both attacks from the front](glasswing-flight.mp4). The eyes
+and upper panels change together before the shot. Look at the delayed
+outer fold, tucked legs and the swing of the abdomen after it leaves.
+The three still pairs show ticks 1922, 1951 and 1900 on `hunt`.
+
+![Peal front, Chime side and Chime rear](tin-and-silk.jpg)
+
+[Watch Chime bank, fire and settle](chime-over-the-ring.mp4).
+Peal takes a hit at 2703. Chime skims the ring at 2679 and shows the
+turning key from behind at 2781. Look for the two strips streaming
+aft as the lower wing approaches the floor.
+
+In both sets the left is `2afdfb1c` and the right is the flight
+revision. Same Mac Metal route, time, weather, equipment, tracking
+camera and 960 × 660 High viewport. Both films are silent at 60 Hz.
+The fir and the pale sky deserve separate review from the normal
+camera. See [checks](../VALIDATION.md#lantern-flight) and
+[cost](../PERFORMANCE.md#the-lantern-and-the-kites).

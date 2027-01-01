@@ -186,6 +186,18 @@ if [[ ${1:-} == --trails ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --wings ]]; then
+    export REVIEW_SIGNAL=wings REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
+    for clip in hunt:arrow:123:128 parade:kites:12:227 weave:visorLash:61:161; do
+        IFS=: read -r route name before after <<<"$clip"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/$route-$name"
+        python3 ./tools/ios/wing_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --patrol ]]; then
     export REVIEW_SIGNAL=play REVIEW_SCENE_ONLY=0
     for lens in 0 1; do
@@ -260,7 +272,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--trails|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

@@ -5,7 +5,9 @@
   covers one close block. Inspect the sightline during prolonged guard
   in a crowd and during a change of focus.
   A fir covers the imp early in the third-person approach. Check trunk
-  and canopy clearance with touch controls visible.
+  and canopy clearance with touch controls visible. Review the
+  [new flight](gallery/README.md#the-lantern-and-the-kites) by the fir and
+  the kites' charge against the light sky, especially on the cover.
 
 * [Enqueues stopped for 1.867 s](PERFORMANCE.md#a-pause-in-the-queue)
   on the first leg of the weapon lesson. Audio resumed. Repeat with

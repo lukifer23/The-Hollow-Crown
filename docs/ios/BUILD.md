@@ -998,3 +998,19 @@ folder. It checks each hostile tip and tail, the six release slots
 and the return through the title. The first frame sampled at 30 Hz
 can be one tick after the actual launch. Inspect the [side view](gallery/README.md#the-trail-at-release)
 with `REVIEW_SIGNAL=glass-side` on `hunt arrow 123 128 60`.
+
+## Checking lantern flight
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --wings`. Repeat
+with `REVIEW_QUALITY=0` and with `REVIEW_POSE_SANITIZERS=1`.
+This records `hunt arrow 123 128`, `parade kites 12 227` and
+`weave visorLash 61 161` at all three cadences. The extra ticks
+after the visor shot include Peal's last warning and complete dissolve.
+
+For the [gallery](gallery/README.md#the-lantern-and-the-kites), use
+the [patrol](#millstone-imp) recording dimensions and warmup above.
+Set `REVIEW_SIGNAL` to `glass-front`, `peal-side`, `chime-rear` or
+any of those subjects with the other two bearings. For normal play
+use `REVIEW_SIGNAL=wings` without `REVIEW_SCENE_ONLY`. Keep descriptor
+9 free. The separate signal ledger includes joint positions, rendered
+mesh sizes, ribbon measurements, charge, release and dissolve.

@@ -1882,3 +1882,33 @@ kept the peak at 78,981 triangles and 109,904 KiB reported Metal
 allocation. The two 60 Hz passes measured 1.675 and 1.650 ms median
 Mac GPU time and 2.460 and 2.455 ms P95. The small differences in
 this one pair do not establish a speed improvement.
+
+## The lantern and the kites
+
+January 1 UTC. [Paired captures](gallery/README.md#the-lantern-and-the-kites)
+on Mac Metal with validation, two separate shadow passes, 960 × 660,
+High, 60 Hz replay cadence. GPU median and p95 in ms over the full
+251 frames for the moth or 239 for a kite, including scene changes.
+Peak KiB is the renderer's reported Metal allocation over the route.
+Left is `2afdfb1c`, right is the flight revision.
+
+| Camera | Median | p95 | Peak scene triangles | Peak KiB |
+|---|---:|---:|---:|---:|
+| Glasswing front | 1.665 → 1.943 | 2.290 → 2.581 | 67,876 → 84,902 | 109,392 → 109,904 |
+| Glasswing side | 1.738 → 2.116 | 2.521 → 2.896 | 70,459 → 87,485 | 109,392 → 110,368 |
+| Glasswing rear | 1.977 → 2.241 | 2.654 → 2.868 | 90,725 → 107,751 | 109,392 → 109,904 |
+| Peal front | 1.049 → 1.204 | 1.618 → 1.774 | 23,251 → 34,442 | 108,592 → 109,616 |
+| Peal side | 1.024 → 1.168 | 1.699 → 1.682 | 23,584 → 43,270 | 108,592 → 109,616 |
+| Peal rear | 0.986 → 1.148 | 1.594 → 1.611 | 11,927 → 31,546 | 108,592 → 109,616 |
+| Chime front | 0.953 → 1.095 | 1.673 → 1.556 | 23,229 → 42,913 | 108,592 → 109,616 |
+| Chime side | 0.919 → 1.076 | 1.365 → 1.665 | 20,804 → 31,062 | 108,592 → 109,616 |
+| Chime rear | 0.959 → 1.143 | 1.224 → 1.575 | 11,935 → 23,126 | 108,592 → 109,616 |
+
+The compact meshes keep 3,964 triangles on Glasswing and 2,639 on
+each kite. With the detail layer these become 4,604 and 2,831. The
+closest High camera can spend 18,416 and 11,324 with curved edges
+and a fourfold triangle count. In the ordinary 864 × 594 High game
+view the moth stayed at 4,604. In the visor, the kites changed between
+2,639 and 2,831. The visor's first 158 frames peaked at 17,790 scene
+triangles, previously 13,894. Verify GPU cost, shadow stability and
+warning visibility on the actual displays before accepting those budgets.

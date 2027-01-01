@@ -2609,7 +2609,7 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
                !m.figureCarvedLinear && !m.figurePeltLinear &&
                dfLinearRigFaces(0,&shape)==6028 && shape==DFWing;
     }
-    unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,imp=0,total=0;
+    unsigned fawns=0,hart=0,white=0,bride=0,dragon=0,dogs=0,hound=0,imp=0,moth=0,kites=0,total=0;
     for (unsigned i=0;i<m.figureRigs;i++) {
         unsigned shape;
         int n=dfLinearRigFaces(i,&shape);
@@ -2618,6 +2618,8 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
         if (shape==DFCarved && n==3268) hound++;
         else if (shape==DFCarved && n==3544) imp++;
         else if (shape==DFWing && n==4718) dragon++;
+        else if (shape==DFWing && n==3964) moth++;
+        else if (shape==DFWing && n==2639) kites++;
         else if (shape!=DFPelt) return false;
         else if (n==2354) dogs++;
         else if (n==4896) hart++;
@@ -2628,7 +2630,16 @@ static bool compactCountry(const Game *g,DFMetalMetrics m) {
     }
     unsigned carved=3268*hound+3544*imp;
     if (total!=m.figureTriangles || m.figureCarvedLinear!=carved ||
-        m.figurePeltLinear+carved+4718*dragon!=total) return false;
+        m.figurePeltLinear+carved+4718*dragon+3964*moth+2639*kites!=total) return false;
+    if (moth && (area!=FIELD || moth!=1 ||
+        !(g->enemy[WOOD_MOTH].hp>0 || g->enemy[WOOD_MOTH].fading))) return false;
+    if (kites) {
+        if (area!=TRAINING || g->parade.act!=KITES_ACT) return false;
+        unsigned present=0;
+        for (int id=PEAL;id<=CHIME_KITE;id++)
+            if (g->page==PLAYBILL || g->enemy[id].hp>0 || g->enemy[id].fading) present++;
+        if (kites>present || (g->page==PLAYBILL && kites!=2)) return false;
+    }
     if (imp && (area!=FIELD || imp!=1 ||
         !(g->enemy[CACHE_STONE].hp>0 || g->enemy[CACHE_STONE].fading))) return false;
     if (hound && (area!=FIELD || hound!=1 ||
@@ -3046,7 +3057,10 @@ static bool beginMotion(FILE *index) {
         const char *subjects[]={"imp","glass","peal","chime"};
         const int ids[]={CACHE_STONE,WOOD_MOTH,PEAL,CHIME_KITE};
         const char *views[]={"front","rear","side","left"};
-        if (!strcmp(signal,"play")) appleDisplay.signalView=DFSignalPlay;
+        if (!strcmp(signal,"play") || !strcmp(signal,"wings")) {
+            appleDisplay.signalView=DFSignalPlay;
+            appleDisplay.signalFoe=!strcmp(signal,"play") ? CACHE_STONE : WOOD_MOTH;
+        }
         for (int i=0;i<COUNT(ids);i++) for (int k=0;k<COUNT(views);k++) {
             char name[32];
             snprintf(name,sizeof name,"%s-%s",subjects[i],views[k]);
@@ -3058,13 +3072,22 @@ static bool beginMotion(FILE *index) {
         if (!appleDisplay.signalView || (motion.eyes && appleDisplay.signalView!=DFSignalPlay)) return false;
         motion.walk=fdopen(9,"w");
         if (!motion.walk) return false;
-        fputs("frame,tick,id,wind,wait,stun,attacks,fading,faces,coverage,lift,impact,stagger,weight,heading,"
-              "root_x,root_y,root_z,spark_x,spark_y,spark_z",motion.walk);
-        const char *points[]={"eye","hip","knee","ankle","heel","toe","shoulder","elbow","fist","shoot"};
-        for (int i=0;i<2;i++) {
-            fprintf(motion.walk,",contact%d,step%d",i,i);
-            for (int j=0;j<COUNT(points);j++)
+        if (appleDisplay.signalFoe!=CACHE_STONE) {
+            fputs("frame,tick,id,wind,wait,stun,attacks,fading,faces,coverage,charge,kick,drift,heading,"
+                  "slope,opening,aim,clearance0,clearance1,length0,length1,origin_x,origin_y,origin_z,core_x,core_y,core_z,head_x,head_y,head_z,"
+                  "tail_x,tail_y,tail_z",motion.walk);
+            const char *points[]={"fore","wrist","wing","cape","heel","lower","feeler","leg","silk"};
+            for (int i=0;i<2;i++) for (int j=0;j<COUNT(points);j++)
                 fprintf(motion.walk,",%s%d_x,%s%d_y,%s%d_z",points[j],i,points[j],i,points[j],i);
+        } else {
+            fputs("frame,tick,id,wind,wait,stun,attacks,fading,faces,coverage,lift,impact,stagger,weight,heading,"
+                  "root_x,root_y,root_z,spark_x,spark_y,spark_z",motion.walk);
+            const char *points[]={"eye","hip","knee","ankle","heel","toe","shoulder","elbow","fist","shoot"};
+            for (int i=0;i<2;i++) {
+                fprintf(motion.walk,",contact%d,step%d",i,i);
+                for (int j=0;j<COUNT(points);j++)
+                    fprintf(motion.walk,",%s%d_x,%s%d_y,%s%d_z",points[j],i,points[j],i,points[j],i);
+            }
         }
         fputc('\n',motion.walk);
     }
@@ -3269,10 +3292,39 @@ static void saveJoint(FILE *stream,V v) {
     fprintf(stream,",%.6f,%.6f,%.6f",v.x,v.y,v.z);
 }
 
+static void saveFlare(FILE *stream,const Game *g,int tick) {
+    if (g->page==PLAYBILL) return;
+    const int ids[]={WOOD_MOTH,PEAL,CHIME_KITE};
+    for (int n=0;n<COUNT(ids);n++) {
+        const DFFlareTrace *p=dfFlareTrace+n;
+        int id=ids[n];
+        const Enemy *e=g->enemy+id;
+        if (!p->faces || g->p.area!=encounters[id].area) continue;
+        fprintf(stream,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
+                motion.written,tick,id,e->wind,e->wait,e->stun,e->attacks,e->fading,p->faces,p->coverage,
+                p->charge,p->kick,p->drift,p->heading,p->slope,p->opening,e->aim);
+        fprintf(stream,",%.6f,%.6f,%.6f,%.6f",p->clearance[0],p->clearance[1],p->length[0],p->length[1]);
+        saveJoint(stream,(V){e->x,surface(g->p.area,e->x,e->z)+1.23f,e->z});
+        saveJoint(stream,p->core);
+        saveJoint(stream,p->head);
+        saveJoint(stream,p->tail);
+        for (int i=0;i<2;i++) {
+            V points[]={p->fore[i],p->wrist[i],p->wing[i],p->cape[i],p->heel[i],
+                        p->lower[i],p->feeler[i],p->leg[i],p->silk[i]};
+            for (int j=0;j<COUNT(points);j++) saveJoint(stream,points[j]);
+        }
+        fputc('\n',stream);
+    }
+}
+
 static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
     FILE *stream=motion.walk;
     if (!stream) return;
     if (appleDisplay.signalView) {
+        if (appleDisplay.signalFoe!=CACHE_STONE) {
+            saveFlare(stream,g,tick);
+            return;
+        }
         const DFPatrolTrace *p=&dfMillTrace;
         const Enemy *e=g->enemy+CACHE_STONE;
         if (!p->faces || g->p.area!=FIELD) return;
@@ -3453,6 +3505,7 @@ static bool captureMotion(Game *g, int tick) {
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
+        memset(dfFlareTrace,0,sizeof dfFlareTrace);
         dfWardenTrace=(DFWardenTrace){0};
         dfSailTrace=(DFSailTrace){0};
         dfRimeTrace=(DFRimeTrace){0};

@@ -13,8 +13,11 @@ separate planted feet and strikes the guard. Keep the
 camera, chest or patrol encounters. The [first-person shield](VALIDATION.md#the-sun-disk-at-eye-level) now
 meets the spark and lowers as the counter starts. Check sightlines on both displays.
 Hostile [trails](VALIDATION.md#behind-the-caster) now start at the
-caster. Preserve those launch checks when refining the Glasswing and
-the two kites.
+caster. [Glasswing, Peal and Chime](gallery/README.md#the-lantern-and-the-kites)
+have jointed flight, moving feelers, a firing posture and new wing
+markings. Repeat the [flight checks](VALIDATION.md#lantern-flight)
+for caster or lens changes. Review the fir at the turn and the
+Millstone chest with the full touch overlay.
 
 Follow the [current plan](ROADMAP.md) and [obligation register](OBLIGATIONS.md).
 The previous plan is [preserved here](ROADMAP-2.0.md). The first
