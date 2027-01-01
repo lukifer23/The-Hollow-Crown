@@ -3,6 +3,7 @@
 #include "thicket.h"
 #ifdef DF_IOS_PORT
 #include "DFOutcrops.h"
+#include "DFHollows.h"
 #include "DFJoinery.h"
 #endif
 
@@ -258,6 +259,10 @@ static void toadstool(float x, float y, float z, float size, float lean, Color c
 }
 static void rim(int k, float x, float z, float r, float h, int i) {
 #ifdef DF_IOS_PORT
+    if (k==OLD_HARROW) {
+        dfFieldHedge(x,z,r,h,i);
+        return;
+    }
     if (k==THE_DRAUGHT || k==THE_SPOUT) {
         dfCrag(x,z,r,h,i,k==THE_DRAUGHT);
         return;
@@ -280,12 +285,14 @@ static void rim(int k, float x, float z, float r, float h, int i) {
             taper(x * .965f, h * .34f, z * .97f, .34f, .1f, .16f, 7, i % 2 ? 0xe9b23c : 0x9be0e8); // A shelf of fungus
     }
 }
+#ifndef DF_IOS_PORT
 static void hay(float x, float z) {
     taper(x, 0, z, 1.12f, 1.2f, .7f, 12, STRAWDIM);
     taper(x, .7f, z, 1.2f, .95f, .5f, 12, STRAWGOLD);
     taper(x, 1.2f, z, .95f, .12f, .62f, 12, 0xf0d27c);
     taper(x, .5f, z, 1.215f, 1.225f, .07f, 12, 0x9a6a42);
 }
+#endif
 static void drain(float x, float z) {
     taper(x, 0, z, 1.3f, 1.26f, .05f, 14, IRONLIT);
     taper(x, .05f, z, 1.08f, 1.08f, .012f, 14, 0x20262f);
@@ -365,6 +372,7 @@ void hollowRoom(int area) {
     }
 #ifdef DF_IOS_PORT
     if (k==THE_DRAUGHT) dfCorrieFloor(first);
+    if (k==OLD_HARROW) dfFieldFloor(first);
 #endif
     for (int i = 0; i < 44; i++) {
         float side = i % 2 ? 1 : -1, z = -18.4f + 37 * (i / 2) / 21.f;
@@ -376,6 +384,10 @@ void hollowRoom(int area) {
             continue;
         rim(k, x, side * (19.3f + .7f * speckle(i)), 1.4f + .4f * speckle(i + 40), 2.8f + 1.7f * speckle(i + 44), i + 80);
     }
+#ifdef DF_IOS_PORT
+    if (k==OLD_HARROW) dfFieldHills();
+    else
+#endif
     for (int i = 0; i < 16; i++) { // What's beyond
         float a = i * 2 * PI / 16 + .1f, x = 25 * sinf(a), z = 28 * cosf(a);
         Color c = k == OLD_HARROW ? 0x6f9458 : k == THE_SPOUT ? 0x55806a : k == THE_DRAUGHT ? 0xa9bad6 : 0x2c4c46;
@@ -389,6 +401,10 @@ void hollowRoom(int area) {
     }
     for (int s = -1; s <= 1; s += 2) { // Two banks, and the gap between them
 #ifdef DF_IOS_PORT
+        if (k==OLD_HARROW) {
+            dfFieldBank(s);
+            continue;
+        }
         if (k==THE_DRAUGHT) {
             dfSnowBank(9.2f*s,HOLLOW_LINE,4.8f,.60f,2.2f,21+s);
             continue;
@@ -420,13 +436,18 @@ void hollowRoom(int area) {
         limb((V){-6.8f + .22f * i, .86f + .06f * (i % 2), -13.52f}, (V){-6.68f + .22f * i, 1.08f - .06f * (i % 2), -13.52f}, .018f, .018f, 3, scarves[i]);
     campLamp(k);
     // Something to look at underfoot
-    if (k == OLD_HARROW)
+    if (k == OLD_HARROW) {
+#ifdef DF_IOS_PORT
+        dfFurrows();
+        dfHarvestMargin();
+#else
         for (int i = -8; i <= 8; i++) { // Rows, all exactly the same distance apart
             float x = i * 1.05f, half = sqrtf(fmaxf(0, 81 - x * x)) * .98f;
             quad((V){x - .3f, .012f, 4 - half}, (V){x, .1f, 4 - half}, (V){x, .1f, 4 + half}, (V){x - .3f, .012f, 4 + half}, 0x6a4632);
             quad((V){x, .1f, 4 - half}, (V){x + .3f, .012f, 4 - half}, (V){x + .3f, .012f, 4 + half}, (V){x, .1f, 4 + half}, 0xa87c54);
         }
-    else if (k == THE_SPOUT)
+#endif
+    } else if (k == THE_SPOUT)
         for (int ring = 1; ring <= 4; ring++)
             for (int i = 0; i < 4 + 5 * ring; i++) { // Paving, in rings
                 float n = 4 + 5 * ring, a = i * 2 * PI / n, b = (i + .9f) * 2 * PI / n, in = 2.1f * ring - 1.06f, out = 2.1f * ring + .86f;
@@ -452,7 +473,11 @@ void hollowRoom(int area) {
             }
     if (k == OLD_HARROW) {
         for (int i = 0; i < LAIR_PROPS; i++)
+#ifdef DF_IOS_PORT
+            dfHayrick(hollowProps[k][i].x,hollowProps[k][i].z,i);
+#else
             hay(hollowProps[k][i].x, hollowProps[k][i].z);
+#endif
         for (int i = 0; i < 26; i++) { // Turnips, forty to a row if there had been room
             float x = (i % 2 ? 1 : -1) * (10.2f + 1.1f * (i / 2 % 3)), z = -5.6f + 3.5f * (i / 6) + .5f * (i / 2 % 3);
             if (dist(x + 11.6f, z + 3) < 1.7f)

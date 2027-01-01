@@ -1,5 +1,27 @@
 # Measuring the iOS renderer
 
+## The Crooked Field
+
+Mac Metal, 960 × 660 High, validation enabled. CutGlass92 at `d8810b3a`
+to Harvest93. Same [three views](gallery/README.md#the-crooked-field),
+eight warm draws per view. The CPU and GPU columns give medians in ms.
+
+| Tick | Triangles | Calls | CPU | GPU |
+|---|---|---|---|---|
+| 67400 | 23473 → 29839 | 9 → 9 | 0.167 → 0.212 | 0.324 → 0.345 |
+| 67690 | 23335 → 27290 | 9 → 10 | 0.168 → 0.256 | 0.452 → 0.651 |
+| 69160 | 23584 → 23940 | 9 → 10 | 0.172 → 0.236 | 0.621 → 0.678 |
+
+Reported Metal allocation rose from 114832 to 115152 KiB.
+Room 88 rose from 242458 to 548030 of 720896 bytes. The first pass
+used 679870 bytes and had long, sharp straw ends. The smaller version
+also seats the hills against the hedge. Entry took about 0.64 ms to
+build and 0.12 ms to upload in this sample. Across all 366 frames of
+the approach from tick 67396, the median GPU time rose from 1.159 to
+1.302 ms. These figures include the host capture path. Repeat with
+ordinary presentation and UIKit on both displays before drawing
+conclusions about the phone.
+
 ## Dot's four hollows on the cover
 
 January 1, 20:18:44 UTC. Physical Duo, iOS 27.4, 678 × 466 pt,

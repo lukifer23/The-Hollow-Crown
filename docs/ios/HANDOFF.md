@@ -27,7 +27,9 @@ keeps the full earlier handoff, including installation chronology.
   motion or location. Carry the next matched reviews into [coverage](coverage.tsv).
   The [Gully and Corrie pass](VALIDATION.md#the-corrie-crossing)
   includes moving door taps, a camera repair and the frozen picnic.
-  Continue with the harvest, pump, harp and Briar approaches.
+  The [Crooked Field](VALIDATION.md#harvest-at-the-gold-line)
+  now has earthen furrows and hayricks. Review the Harrow's wheels,
+  the hidden lunch, pump, harp and Briar approaches next.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has

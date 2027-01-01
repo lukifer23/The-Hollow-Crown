@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1763,3 +1763,23 @@ the camera cutaway. Review that edge on both phone screens.
 Some distant ridges still repeat a diamond silhouette. The basket
 can overlap a sleeve on approach. [Measured costs](../PERFORMANCE.md#snow-and-ice-on-mac-metal)
 include the additional hardware and foreground work.
+
+## The Crooked Field
+
+![Crossing, rush and return on old and new field surfaces](crooked-field.jpg)
+
+[Walk into the first rush](crooked-field.mp4) · [Cost](../PERFORMANCE.md#the-crooked-field) ·
+[Checks](../VALIDATION.md#harvest-at-the-gold-line)
+
+Left to right, `d8810b3a` and Harvest93, Mac Metal at High, 960 × 660
+per view. The same traveler crosses the same gold line in `dotsbook`.
+The three pairs show ticks 67400, 67690 and 69160. The film slows the
+246 consecutive pictures from 67516 through 67761 by half. Both include
+the game HUD. UIKit and thumbs are absent.
+
+The far bank now has a horizon above the hedge. Each stack has a
+tied waist and a fringe at its foot. Scattered straw gives the gold
+line a visible approach without blurring its edge. The furrows still
+point straight to the old machine. It can disappear behind the
+traveler just as the first rush starts. Check this at full speed
+with the cover controls. The farmer's lunch still deserves a closer look.

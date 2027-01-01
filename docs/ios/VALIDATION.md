@@ -6,6 +6,27 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Harvest at the gold line
+
+`DFHollows.c` shapes earthen margins, hedges and tied hay around the
+original 17 straight furrows, 1.05 m apart. The hay centers, warning
+line, hazards, encounters and simulation are unchanged. High and Ultra
+sample the existing mineral texture for dry soil and straw grain.
+
+Compared `d8810b3a` (CutGlass92) and Harvest93 on Mac Metal with
+validation and diagnostics. `onehotsupper` and `dotsbook` passed 6022
+and 75022 ticks, 12 and 128 markers respectively. The 32 views
+matched on tick, page, player, command, labels and touch regions. Only
+the [three field views](gallery/README.md#the-crooked-field) changed
+pixels. Another 366 consecutive frames matched on all 37 traveler,
+camera and timing fields. See [cost](PERFORMANCE.md#the-crooked-field).
+After fixing nine new enum conversion warnings, Sheaf93 repeated the
+32 frames byte for byte. All four profiles also completed Dot's journey.
+The signed ordinary Release `4e6cb2c309dc2d97` passed the package check
+locally. The incremental rebuild had one compile action and no warnings.
+The previous full build still had 681 shared-source diagnostics.
+No device test here. The cover journeys below predate this work.
+
 ## Two runs on the cover
 
 January 1 UTC. After verifying the authorized idle Duo, ordinary signed

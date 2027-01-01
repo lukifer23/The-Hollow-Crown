@@ -9,6 +9,7 @@ enum { DFBootPrint, DFWetStep, DFGravel, DFGrassStep, DFPowder };
 // foliage bend weights, snow and plain geometry respectively.
 enum {
     DFKiteLight = 1, // unlit and non-casting, including the flight guide
+    DFLoam = 205, DFStraw = 206,
     DFPolishedIce = 207, DFShale = 208, DFWindSnow = 209,
     DFBlownGlass = 210, // Small colored panes whose lead bars are already modeled
     DFFleece = 211, DFFlightFeather = 212, DFScute = 213,

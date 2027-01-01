@@ -85,7 +85,7 @@ static inline float3 dfLit(float4 color, constant U &u) {
     // gain as plain skin. Stained glass and the velvet case stay separate.
     float lit = ((tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5) ||
                  (tag >= DFParquet-.5 && tag <= DFCarving+.5) ||
-                 (tag >= DFPolishedIce-.5 && tag <= DFWindSnow+.5) ||
+                 (tag >= DFLoam-.5 && tag <= DFWindSnow+.5) ||
                  (tag >= DFFleece-.5 && tag <= DFScute+.5)) ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
@@ -2092,6 +2092,25 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
     return mix(color,s.air.rgb,mist);
 }
 
+// The peeled faces of a furrow carry coarse soil. A hayrick takes a much
+// finer vertical comb. Use the stone sheet's filtered channels so neither
+// layer needs a new texture or a high-frequency pattern on distant edges.
+static inline float3 harvest(float3 color,thread float3 &n,float3 p,float3 view,
+                             float distance,float pixel,bool straw,
+                             texture2d<half> strata,sampler tile) {
+    float3 across=straw ? float3(.88,.061,.59) : float3(.44,0.,.037);
+    float3 along=straw ? float3(-.15,.26,.14) : float3(-.059,0.,.331);
+    float grazing=max(.16,saturate(dot(n,-normalize(view))));
+    float mip=log2(max(1.,pixel*distance*(straw ? 1060. : 470.)/grazing));
+    float2 uv=float2(dot(across,p),dot(along,p));
+    float4 grain=float4(strata.sample(tile,uv,level(mip)))-128./255.;
+    float fade=1.-smoothstep(6.,26.,distance);
+    float3 slope=grain.b*across+grain.a*along;
+    n=normalize(n+(slope-n*dot(n,slope))*fade*(straw ? .63 : 1.28));
+    float3 tint=straw ? float3(1.42,1.65,1.57) : float3(1.27,1.15,1.01);
+    return color*(1.+fade*tint*(grain.r+.49*grain.g));
+}
+
 // The original triangle remains the receiver for shadow bias and horizon
 // tests. Only the reflected light follows the grain. An explicit footprint
 // keeps mip choice stable across polygon edges and divergent materials.
@@ -2184,6 +2203,9 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             return half4(mix(half3(glass),half3(s.air.rgb),half(.59*s.chamber.y*smoothstep(4.,28.,distance))),1);
         }
         float3 geometric=n, paint=float3(color);
+        if (s.detail.x>=2 && distance<26. && material>DFLoam-.45 && material<DFStraw+.45)
+            paint=harvest(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,
+                          material>DFStraw-.5,strata,tile);
         if (s.detail.x>=2 && distance<30. && material>DFPolishedIce-.45 && material<DFWindSnow+.45)
             paint=outcrop(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,
                           material,strata,tile);
