@@ -44,6 +44,8 @@
                  self.invocation.selector==@selector(testPerrinsHorn) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testCallForTick) ||
+                 self.invocation.selector==@selector(testTurnTheCrown) ||
+                 self.invocation.selector==@selector(testBorrowedPots) ||
                  self.invocation.selector==@selector(testComingBack) ||
                  self.invocation.selector==@selector(testAllWeapons) ||
                  self.invocation.selector==@selector(testSailback) ||
@@ -433,6 +435,64 @@
     [self button:@"Equip Sunsteel"];
     [self button:@"Equip Longwatch"];
 }
+- (void)testTurnTheCrown {
+    [self tap:@"Continue"];
+    [self tap:@"Pause"];
+    [self tap:@"Story"];
+    [self verifyPanel];
+    [self tap:@"Next memory"];
+    [self capture:@"Story with Resume"];
+    [self tap:@"Resume"];
+    [self tap:@"Book"];
+    [self tap:@"Skills"];
+    [self tap:@"Keepsakes"];
+    [self verifyPanel];
+    XCUIElement *model=[self button:@"Turn model"];
+    XCUIElement *text=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([text waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([text.label containsString:@"boat carved"],@"%@",text.label);
+    [self capture:@"Before the crossing"];
+    XCUICoordinate *left=[model coordinateWithNormalizedOffset:CGVectorMake(.076,.54)];
+    XCUICoordinate *right=[model coordinateWithNormalizedOffset:CGVectorMake(.88,.54)];
+    [left pressForDuration:.08 thenDragToCoordinate:right withVelocity:XCUIGestureVelocitySlow thenHoldForDuration:.08];
+    XCTAssertTrue([text.label containsString:@"Landing V"],@"%@",text.label);
+    [self capture:@"The mark by drag"];
+    [self tap:@"Rime's snowflake"];
+    [self tap:@"The hollow crown"];
+    XCTAssertTrue([text.label containsString:@"boat carved"]);
+    [self tap:@"Turn model"];
+    [self expectationForPredicate:[NSPredicate predicateWithFormat:@"label CONTAINS 'Landing V'"]
+             evaluatedWithObject:text handler:nil];
+    [self waitForExpectationsWithTimeout:4 handler:nil];
+    [self capture:@"The mark by tap"];
+    [self tap:@"Back"];
+    [self tap:@"Close"];
+    [self button:@"Gear"];
+}
+
+- (void)testBorrowedPots {
+    [self tap:@"Continue"];
+    [self tap:@"A boat in the salt"];
+    [self tap:@"Trade pots"];
+    [self tap:@"Old Bell"];
+    [self verifyPanel];
+    [self tap:@"Offer to Old Bell"];
+    [self verifyPanelWithChoices:2];
+    [self capture:@"An empty pot"];
+    [self tap:@"Leave"];
+    [self tap:@"A boat in the salt"];
+    [self tap:@"Trade pots"];
+    XCTAssertTrue([[self button:@"Old Bell"].value containsString:@"Fits 4"]);
+    [self tap:@"Button"];
+    [self tap:@"Offer to Button"];
+    [self tap:@"Take the empty pot"];
+    [self tap:@"Pin"];
+    [self tap:@"Offer to Pin"];
+    [self verifyPanelWithChoices:2];
+    [self capture:@"The little cup"];
+    [self tap:@"Take the empty pot"];
+}
+
 - (void)testComingBack {
     [self tap:@"Continue"];
     [self button:@"What was I doing?"];

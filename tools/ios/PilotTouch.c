@@ -125,6 +125,20 @@ static void compareActions(const Game *g,Cmd pilot,unsigned missing,FILE *out) {
         }
     }
     DFTouchLayout layout=dfHostLayout();
+    // Use the model drag path for a keepsake, even if another control
+    // happens to have a similar label. Match the angular distance of
+    // one steady step. No button or camera displacement is synthesized.
+    if (g->page==KEEPSAKES && layout.rotatable && layout.preview) {
+        for (int dir=-1;dir<=1;dir+=2) {
+            startTrial(g);
+            dfHostTurn(dir*.037);
+            Cmd c=dispatch();
+            const char *match=result(g);
+            if (!match) continue;
+            record(out,missing,match,-1,dir>0 ? "turn-right" : "turn-left",c);
+            return;
+        }
+    }
     if (g->page!=OPTIONS && g->page!=PAUSE && layout.screen==DFMenu) {
         for (int dir=-1;dir<=1;dir+=2) {
             for (int axis=0;axis<(layout.zoom ? 3 : 2);++axis) {

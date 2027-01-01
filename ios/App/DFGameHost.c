@@ -229,7 +229,7 @@ DFTouchLayout dfHostLayout(void) {
     layout.plateY = g.scope.y;
     layout.lesson = !g.pen.open && g.page==MOVES;
     layout.portrait = !g.pen.open && dfFriendPortrait(&g);
-    layout.preview = !g.pen.open && (layout.portrait || g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
+    layout.preview = !g.pen.open && (layout.portrait || g.page==KEEPSAKES || g.page==CREATE || g.page==DRESSING || packView(&g) || outfitView(&g) || g.page==FINERY_BOX);
     layout.rotatable = !g.pen.open && (layout.portrait || g.page==KEEPSAKES || g.page==MOVES || fittingRoom(&g));
     layout.scrollable = appleDisplay.nearby.count > touchNearbyRows() || appleDisplay.list.count > appleDisplay.list.rows;
     layout.rowPitch = appleDisplay.list.pitch*layout.scale;
@@ -416,7 +416,8 @@ DFTapTarget dfHostTapTarget(int hit) {
     if (!ready || paused || hit<=0 || hit>appleDisplay.count) return (DFTapTarget){0};
     const TouchRegion *r=&appleDisplay.regions[hit-1];
     DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? dfOfferedSite(&g) : -1,
-                        .kind=r->target, .value=r->value, .button=r->button};
+                        .kind=r->target, .value=r->value, .button=r->button,
+                        .rotates=r->target==TOUCH_TURN_RELIC};
     _Static_assert(sizeof target.name==sizeof r->name, "A tap keeps the whole action name");
     memcpy(target.name,r->name,sizeof target.name);
     return target;
@@ -636,8 +637,9 @@ bool dfHostTakeLayoutRequest(void) {
     return show;
 }
 void dfHostScroll(int horizontal, int steps) { if (!paused) dfNavScroll(horizontal, steps); }
+void dfHostSetReduceMotion(bool enabled) { appleDisplay.reduceMotion=enabled; }
 void dfHostTurn(double radians) {
-    if (!ready || paused || !appleDisplay.touch || (!fittingRoom(&g) && g.page!=MOVES && !dfFriendPortrait(&g)) || g.pen.open ||
+    if (!ready || paused || !appleDisplay.touch || (!fittingRoom(&g) && g.page!=MOVES && g.page!=KEEPSAKES && !dfFriendPortrait(&g)) || g.pen.open ||
         !isfinite(radians) || !radians) return;
     DFMirrorState *m = &appleDisplay.mirror;
     if (fittingRoom(&g) && m->key && m->offset) {
@@ -647,7 +649,7 @@ void dfHostTurn(double radians) {
         m->offset = 0;
         dfMotionReset();
     }
-    dfNavTurn((float)remainder(radians,2*PI));
+    dfNavTurn(&g,radians);
 }
 void dfHostPoint(float x, float z) { if (!paused) dfNavPoint(x,z); }
 void dfHostSlide(double x,double y,double span,double dx,double dy) {

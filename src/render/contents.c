@@ -408,17 +408,24 @@ void recapPanel(const Game *g) {
         card = activityNotes(p, card.plate);
     int n = printTotal(pages);
     rect(0, 0, 640, 480, INK, 157);
-    panel(17, 13, 606, 454);
-    icon(42, 30, 32, I_BOOK, GOLD);
-    label(85, 33, 0, GOLD, "Story so far");
+    panel(17, TOUCH_UI ? 2 : 13, 606, TOUCH_UI ? 476 : 454);
+    if (TOUCH_UI) {
+        // Back returns to the parent page. Resume goes straight to the
+        // road from either side of the card, including activity notes.
+        touchButton(25,7,105,69,"Resume",START);
+        label(143,33,0,GOLD,"Story so far");
+    } else {
+        icon(42, 30, 32, I_BOOK, GOLD);
+        label(85, 33, 0, GOLD, "Story so far");
+    }
     bool parts = severalParts(pages);
     if (parts)
         label(-331, 33, 0, TEAL, "%s", storyPart(card.plate));
     if (g->storyNotes)
         label(-519, 33, 0, GOLD, "My notes");
     else
-        label(-519, 33, 0, MUTED, n > 1 && !TOUCH_UI ? "<    %d of %d    >" : "%d of %d", g->row + 1, n);
-    rect(42, 72, 555, 1, GOLD, 90);
+        label(TOUCH_UI ? -506 : -519, 33, 0, MUTED, n > 1 && !TOUCH_UI ? "<    %d of %d    >" : TOUCH_UI && n>9 ? "%d / %d" : "%d of %d", g->row + 1, n);
+    rect(42, TOUCH_UI ? 81 : 72, 555, 1, GOLD, 90);
     rect(44, 92, 174, 198, GOLD, 192);
     rect(45, 93, 172, 196, INK, 255);
     int scene = card.plate == THORN_PLATE && !(p->court & SENT_WORD) ? THORN_LAMP_PRINT : card.plate;
@@ -444,8 +451,8 @@ void recapPanel(const Game *g) {
 #if defined(__APPLE__)
     if (TOUCH_UI) {
         if (n > 1) {
-            dfArrowButton(400,10,61,LEFT,"Previous memory");
-            dfArrowButton(561,10,61,RIGHT,"Next memory");
+            dfArrowButton(397,7,69,LEFT,"Previous memory");
+            dfArrowButton(546,7,69,RIGHT,"Next memory");
         }
         label(-320,424,0,CREAM,"%sA   %s%s      B   Back",
               parts ? "Y   Next part      " : "", card.quest < 0 ? "Notes" : "Journal",

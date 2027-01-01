@@ -11,7 +11,8 @@ static struct {
     bool tapped, pointing, openMap, enterMap, horizontal;
     TouchRegion region;
     Point point;
-    float turn;
+    float turn, relicFrom, relicTo;
+    int relicTick;
     int steps, zoom, subject, context;
 } pending;
 
@@ -53,6 +54,9 @@ int dfNavContext(const Game *g) {
     case LOCK_PILOT: mode = g->p.skiff % POOLS; break;
     case ANGLING: mode = (g->rod.mode == SLIPPED || g->rod.mode == LANDED) ? g->rod.mode : 0; break;
     case BOOK: mode = g->bookTab; break;
+    case KEEPSAKES: mode = g->row; break;
+    case RECAP: mode = g->storyNotes ? STORY_PRINTS : g->row; break;
+    case POTTERY: mode = g->clay.mode + 8*g->clay.step + 32*g->clay.row; break;
     case MAP: mode = g->desk.mode + 16 * (g->peopleChart + 2 * g->regionChart + 4 * g->far.look); break;
     case CONTENTS: mode = g->index.leads + 2 * g->index.work + 4 * g->index.letGo +
                           8 * !!g->index.reply + 16 * g->index.filter; break;
@@ -155,6 +159,7 @@ void dfNavQueue(int index, double x, double y) {
     TouchRegion r = appleDisplay.regions[index];
     if (pending.tapped && (pending.region.target != TOUCH_TRACE || r.target != TOUCH_TRACE))
         return;
+    pending.relicTick=0;
     if (r.target == TOUCH_TRACE) {
         if (!isfinite(x)) return;
         double t = (x-r.x-r.value)/(r.w-2.*r.value);
@@ -195,6 +200,7 @@ void dfNavZoom(int steps) { pending.zoom = (int)clamp(pending.zoom + steps, -3, 
 void dfNavScroll(int horizontal, int steps) {
     if (!steps) { pending.steps = 0; return; }
     if (pending.tapped) return;
+    pending.relicTick=0;
     if (pending.horizontal != !!horizontal || (pending.steps < 0) != (steps < 0)) pending.steps = 0;
     pending.steps = (int)clamp(pending.steps + steps, -12, 12);
     pending.horizontal = !!horizontal;
@@ -333,6 +339,17 @@ static unsigned scrollCommand(Game *g) {
 static unsigned pedalKey(const Game *g,int site) {
     if (!dfPedalInReach(g,site)) return 0;
     return DF_SITE_TAP|A|(unsigned)(site-HORN_PEDAL+1)*DF_FOE_UNIT;
+}
+
+// Turn the displayed object on its own axis. End exactly on either
+// face so a player unable to drag can also read the ferryman's mark.
+static void turnRelic(Game *g) {
+    int ticks=18;
+    float t=g->opt.steady || appleDisplay.reduceMotion ? 1.f : pending.relicTick/(float)ticks;
+    float eased=t*t*(3-2*t);
+    g->spin=pending.relicFrom+(pending.relicTo-pending.relicFrom)*eased;
+    if (t>=1) pending.relicTick=0;
+    else ++pending.relicTick;
 }
 
 static unsigned selectTarget(Game *g, TouchRegion r) {
@@ -558,6 +575,13 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_SOCKET:
         if (g->page!=SUNMARKS || g->markGrowth || g->markLesson || (unsigned)i>=2) return 0;
         return g->markSlot==i ? 0 : DOWN;
+    case TOUCH_TURN_RELIC:
+        if (g->page!=KEEPSAKES || g->row!=i || !kept(&g->p,i)) return 0;
+        pending.relicFrom=g->spin;
+        pending.relicTo=fabsf(g->spin)<PI*.5f ? copysignf(PI,g->spin) : 0;
+        pending.relicTick=1;
+        turnRelic(g);
+        return 0;
     case TOUCH_RELIC:
         if (g->page!=KEEPSAKES || (unsigned)i>=KEEPS || !kept(&g->p,i)) return 0;
         if (g->row!=i) {
@@ -759,8 +783,14 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     return r.button;
 }
 
-void dfNavTurn(float radians) {
-    pending.turn = remainderf(pending.turn+radians,2*PI);
+void dfNavTurn(const Game *g, double radians) {
+    pending.relicTick=0;
+    if (g->page==KEEPSAKES && g->row==GOLD_BAND && !g->hint) {
+        // Even a fast stroke across the back must show it for one tick.
+        // Keep the direction of the drag when several events arrive at once.
+        double angle=g->spin+pending.turn+radians;
+        pending.turn=(float)fmax(-PI,fmin(PI,angle))-g->spin;
+    } else pending.turn=remainderf(pending.turn+(float)remainder(radians,2*PI),2*PI);
 }
 void dfNavApply(Game *g, Cmd *cmd) {
     if (cmd->hit) {
@@ -782,8 +812,17 @@ void dfNavApply(Game *g, Cmd *cmd) {
         g->visit.idle=0;
         return;
     }
+    if (pending.relicTick) {
+        if (g->page!=KEEPSAKES || g->pen.open || cmd->held || cmd->turn)
+            pending.relicTick=0;
+        else turnRelic(g);
+    }
     if (pending.turn) {
-        if ((fittingRoom(g) || g->page==MOVES || dfFriendPortrait(g)) && !g->pen.open) {
+        if (g->page==KEEPSAKES && !g->pen.open) {
+            // keepsakeInput handles the reveal and bell as usual.
+            g->spin=remainderf(g->spin+pending.turn,2*PI);
+            g->visit.idle=0;
+        } else if ((fittingRoom(g) || g->page==MOVES || dfFriendPortrait(g)) && !g->pen.open) {
             g->spin = remainderf(g->spin+pending.turn,2*PI);
             appleDisplay.mirror.dragTick = g->poseTime+1;
             g->visit.idle=0;

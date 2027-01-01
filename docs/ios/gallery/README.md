@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1899,3 +1899,21 @@ The cover sheet shows an earned departure on the left and its
 destination on the right in each row, captured with the final cache
 and jamb hits on the simulator. Book can overlap the crests.
 On the Spine the snowy slope fills the right side on arrival.
+
+## The back of the crown
+
+[Swipe comparison](turn-the-crown.mp4) · [Cover simulator](the-back-of-the-crown.jpg) · [Checks](../VALIDATION.md#the-back-of-the-crown) · [Cost](../PERFORMANCE.md#the-back-of-the-crown)
+
+The left shows `cdc63bcd`. The right shows the direct turn. Both
+use one earned Odyssey visitor with two lit windows. Each starts
+from rest with the same tick and pose, on the same inset cover
+layout. The projection now follows that inset. A single 189-point
+rightward stroke runs from sample 16 through 63. The Mac host feeds
+both paths after gesture recognition. All 96 readbacks are shown at
+half speed. The boat and Landing V appear together on the right.
+Some of the stones look paper thin during the turn.
+
+On the simulator, read across each row for the front and the drag,
+the single tap and the story exit, then Old Bell and Pin. The last
+two are snapshots during a trade. The old shell does separate at
+the handoff. Inspect the complete motion before judging it.

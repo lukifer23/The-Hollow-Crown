@@ -55,6 +55,21 @@ void touchWording(const char *source, char *out, size_t capacity) {
     static const struct { const char *from, *to; } terms[] = {
         // Quest directions need the verb for the activity. A letter in a
         // conversation can open a station, a return trip, or a cooking page.
+        // The same shoulder button takes a Needle at the sled and
+        // casts in the field. Resolve the location before single keys.
+        {"Press R1 before a new sled trip.", "Tap Take Needle before a new sled trip."},
+        {"Take the Needle with R1 before a trip.", "Tap Take Needle before you begin."},
+        {"R1 before the next sled trip.", "Tap Take Needle before a trip."},
+        {"X undoes a step. B keeps your place.", "Tap Undo to go back a step. Leave keeps your place."},
+        {"Catch a blow with L1 just as it lands.", "Tap Guard just as the blow lands."},
+        {"The spring lets you answer with X", "The spring lets you attack"},
+        {"press A to wake the lift.", "tap the lift to wake it."},
+        {"Cast Glow with L1 + Y.", "Slide from Guard to Glow."},
+        {"catch a blow just in time with L1.", "tap Guard just as a blow lands."},
+        {"Press A to weave a shelter.", "Tap the tree to weave a shelter."},
+        {"Press A to tuck it under a stone.", "Tap the pip to tuck it under a stone."},
+        {"hold L1. Press Y for Glow, then click a stick for Growing.",
+         "slide from Guard to Glow. Then use Grow."},
         {"Press A on the portrait","Tap Come with me"},
         {"with X on the portrait","in Friends"},
         {"say hello with A","tap Say hello"},
@@ -496,7 +511,8 @@ static void nearbyPlaces(void) {
 // been assigned to every button.
 static void actionBar(Action *items,int count) {
     int height=(int)clamp(appleDisplay.minTap,48,96);
-    if (appleDisplay.page==BOOK && height<61) height=61;
+    if ((appleDisplay.page==BOOK || appleDisplay.page==KEEPSAKES ||
+         appleDisplay.page==POTTERY || appleDisplay.page==RECAP) && height<61) height=61;
     const int gap=6, columns=(608+gap)/(height+gap);
     int rows=(count+columns-1)/columns;
     for (;rows>0;--rows) {

@@ -144,7 +144,8 @@ static void checkPanel(const char *name) {
     };
     int checked=0;
     for (int k=0; k<COUNT(layouts); ++k) {
-        if (layouts[k][1]==310 && g->page!=GREEN_PAGE) continue;
+        if (layouts[k][1]==310 && g->page!=GREEN_PAGE && g->page!=POTTERY &&
+            g->page!=RECAP && g->page!=KEEPSAKES) continue;
         ++checked;
         const int *p = layouts[k];
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
@@ -5383,7 +5384,245 @@ static int entryHollowIndex(const char *visit) {
            !strcmp(visit,"snowpath") ? THE_DRAUGHT : !strcmp(visit,"harppath") ? TANGLE_HARP : -1;
 }
 
+// Keep a saved touch on a real action while another finger changes the
+// subject. Reusing its position must not actuate the new subject.
+static void rejectOldLift(DFTapTarget start,DFMenuItem item) {
+    assert(!dfHostLift(start,item.x+item.w*.5,item.y+item.h*.5));
+    draw();
+}
+
+static void storyAndCrown(void) {
+    assert(g->page==PLAY && kept(&g->p,GOLD_BAND) && keepsakes(&g->p)>=4);
+    action(START);
+    assert(g->page==PAUSE);
+    activate(Y);
+    assert(g->page==RECAP && !g->storyNotes);
+    checkPanel("memory");
+    DFMenuItem key;
+    DFTapTarget stale=stageHold(START,&key);
+    int first=g->row;
+    activate(RIGHT);
+    assert(g->row!=first);
+    rejectOldLift(stale,key);
+    assert(g->page==RECAP && g->row!=first);
+    activate(LEFT);
+    assert(g->row==first);
+    activate(B);
+    assert(g->page==PAUSE);
+    activate(Y);
+    assert(g->page==RECAP);
+    activate(START);
+    assert(g->page==PLAY);
+
+    action(SELECT);
+    assert(g->page==BOOK);
+    chooseRow(TOUCH_TAB,SKILLS,0);
+    activate(Y);
+    assert(g->page==KEEPSAKES && g->row==GOLD_BAND && !g->hint && !g->spin);
+    assert(dfHostLayout().preview && dfHostLayout().rotatable);
+    checkPanel("front-of-the-crown");
+    stale=stageHold(A,&key);
+    chooseRow(TOUCH_RELIC,SNOW_SEAL,0);
+    rejectOldLift(stale,key);
+    assert(g->page==KEEPSAKES && g->row==SNOW_SEAL);
+    chooseRow(TOUCH_RELIC,GOLD_BAND,0);
+    dfHostTurn(PI);
+    dfHostCancel();
+    draw();
+    assert(!g->spin && !g->hint);
+
+    Save before;
+    memcpy(&before,&g->p,sizeof before);
+    for (int hz=30;hz<=120;hz*=2) {
+        dfHostConfigureDisplay(hz,2);
+        for (int sign=-1;sign<=1;sign+=2) {
+            for (int speed=0;speed<2;speed++) {
+                chooseRow(TOUCH_RELIC,SNOW_SEAL,0);
+                chooseRow(TOUCH_RELIC,GOLD_BAND,0);
+                assert(!g->hint && !g->spin);
+                // A half turn over a second or a fast sweep past the back
+                // delivered as three moves before the next simulation step.
+                if (!speed) {
+                    for (int i=0;i<hz;i++) {
+                        dfHostTurn(sign*PI/hz);
+                        frameAt(1./hz);
+                        int shown=(i+1)-(hz==120 && !(i&1));
+                        float want=sign*PI*shown/hz;
+                        assert(fabsf(remainderf(g->spin-want,2*PI))<.0001f);
+                        assert(!!g->hint==(fabsf(want)>PI-.36f));
+                    }
+                } else {
+                    for (int i=0;i<3;i++) dfHostTurn(sign*1.2);
+                    frameAt(1./hz);
+                    if (hz==120) frameAt(1./hz);
+                }
+                assert(fabsf(fabsf(g->spin)-PI)<.0001f && g->hint);
+                assert(g->page==KEEPSAKES && strstr(keepsakeStory(g),"Landing V"));
+                assert(dfHostFastMotion());
+                // The ledger records real foreground time during a drag.
+                assert(g->p.here>=before.here && g->p.active>=before.active);
+                assert(g->p.here-before.here==g->p.active-before.active);
+                before.here=g->p.here;
+                before.active=g->p.active;
+                assert(!memcmp(&g->p,&before,sizeof before));
+            }
+        }
+    }
+    dfHostConfigureDisplay(60,3);
+    checkPanel("ferrymans-mark");
+    chooseRow(TOUCH_TURN_RELIC,GOLD_BAND,0);
+    for (int i=0;i<4;i++) draw();
+    float caught=g->spin;
+    assert(fabsf(caught)>1 && fabsf(caught)<PI);
+    dfHostTurn(-.21);
+    draw();
+    for (int i=0;i<25;i++) draw();
+    assert(fabsf(g->spin-(caught-.21f))<.0001f && !dfHostFastMotion());
+    activate(B);
+    assert(g->page==BOOK && !g->spin && !g->hint);
+    printf("PASS story resume and back, two stale lifts, canceled turn and 12 crown strokes at 30/60/120 Hz\n");
+}
+
+static void keepsakeShelf(bool late) {
+    assert(g->page==PLAY);
+    if (late) {
+        action(START);
+        activate(Y);
+        int n=recapCount(&g->p);
+        assert(n>80 && g->page==RECAP);
+        for (int i=0;i<n && storyCard(&g->p,g->row).quest>=0;i++) activate(RIGHT);
+        assert(storyCard(&g->p,g->row).quest<0);
+        activate(A);
+        assert(g->storyNotes && g->page==RECAP);
+        checkPanel("activity-notes");
+        DFMenuItem button;
+        stageHold(A,&button);
+        assert(!strcmp(button.name,"Back to the picture"));
+        activate(A);
+        assert(!g->storyNotes && g->page==RECAP);
+        activate(A);
+        activate(START);
+        assert(!g->storyNotes && g->page==PLAY);
+    }
+    action(SELECT);
+    chooseRow(TOUCH_TAB,SKILLS,0);
+    activate(Y);
+    assert(g->page==KEEPSAKES);
+    int mask=0;
+    for (int i=0;i<KEEPS;i++) if (kept(&g->p,i)) {
+        chooseRow(TOUCH_RELIC,i,0);
+        assert(g->row==i && !g->hint && !g->spin);
+        char name[40];
+        snprintf(name,sizeof name,"keepsake-%d",i);
+        checkPanel(name);
+        DFMenuItem description;
+        assert(dfHostReadout(DFReading,&description) && description.w>300);
+        chooseRow(TOUCH_TURN_RELIC,i,0);
+        float previous=0;
+        for (int t=1;t<=18;t++) {
+            if (t>1) draw();
+            assert(fabsf(g->spin)>previous && fabsf(g->spin)-previous<.27f);
+            previous=fabsf(g->spin);
+        }
+        assert(fabsf(fabsf(g->spin)-PI)<.0001f);
+        if (i>=SILVER_THREAD) {
+            activate(Y);
+            assert(g->hint && g->page==KEEPSAKES && g->row==i);
+        }
+        snprintf(name,sizeof name,"back-%d",i);
+        checkPanel(name);
+        assert(dfHostReadout(DFReading,&description));
+        if (i==SILVER_THREAD) assert(strstr(description.name,"Tap Take Needle"));
+        if (i==GOLD_BAND) assert(strstr(description.name,"Landing V") || strstr(description.name,"seven names"));
+        dfHostSetReduceMotion(true);
+        chooseRow(TOUCH_TURN_RELIC,i,0);
+        assert(!g->spin);
+        dfHostSetReduceMotion(false);
+        mask|=1<<i;
+    }
+    int required=late ? (1<<GOLD_BAND)|(1<<SNOW_SEAL)|(1<<LEAF_SEAL)|(1<<FOX_SEAL)|
+                           (1<<RETURN_COIL)|(1<<ORCHARD_GATE) :
+                        (1<<SILVER_THREAD)|(1<<VAULT_NOTE);
+    assert((mask&required)==required);
+    printf("PASS earned keepsakes, both sides, mask %x\n",mask);
+}
+
+static void borrowedPots(void) {
+    assert(g->page==PLAY && !tradedPots(&g->p) && potGlaze(&g->p));
+    for (int settled=0;settled<3;settled++) {
+        if (g->page==PLAY) {
+            assert(nearbyPlace(g)==HALF_HULL);
+            DFMenuItem look;
+            stageHold(A,&look);
+            printf("Crab exchange %d, approach %s\n",settled+1,look.name);
+            activate(A);
+            assert(g->page==WAYSIDE && g->inspected==HALF_HULL);
+            activate(Y);
+        }
+        assert(g->page==POTTERY && g->clay.mode==SHARE_POTS && !g->clay.step);
+        assert(tradedPots(&g->p)==settled);
+        if (!settled) checkPanel("crab-shelf");
+        int next=nextBorrower(&g->p);
+        chooseRow(TOUCH_CLAY,(next+1)%3,0);
+        DFMenuItem key;
+        DFTapTarget stale=stageHold(A,&key);
+        chooseRow(TOUCH_CLAY,next,0);
+        rejectOldLift(stale,key);
+        assert(!g->clay.step && g->clay.row==next && tradedPots(&g->p)==settled);
+        activate(A);
+        assert(g->clay.step && tradedPots(&g->p)==settled+1);
+        Save bank;
+        assert(load(0,&bank)>0 && valid(&bank) && bank.borrowers==g->p.borrowers);
+        for (int i=0;i<68;i++) draw();
+        checkPanel(!settled ? "old-bell" : settled==1 ? "button" : "pin");
+        activate(!settled ? B : A);
+        assert(tradedPots(&g->p)==settled+1);
+        if (!settled) assert(g->page==PLAY);
+        else assert(g->page==POTTERY && !g->clay.step);
+    }
+    assert(g->clay.mode==LIGHT_FEAST);
+    printf("PASS all three crab exchanges, saved handoffs, stale lifts, leave and return\n");
+}
+
+// A 210-unit rightward stroke at the center of the actual pedestal.
+// Record the camera path used before direct manipulation as well so the
+// same study can be linked to the pre-change host for a matched read.
+static void crownStroke(void) {
+    assert(g->page==PLAY && kept(&g->p,GOLD_BAND));
+    dfHostSetSurfaceSize(678,466,1356,932,2,84,0,0,34);
+    dfHostConfigureDisplay(60,2);
+    action(SELECT);
+    chooseRow(TOUCH_TAB,SKILLS,0);
+    activate(Y);
+    bool direct=dfHostLayout().preview;
+    assert(dfHostLayout().rotatable && g->page==KEEPSAKES && !g->spin && !g->hint);
+    double dx=210.*dfHostLayout().scale/48.;
+    for (int i=0;i<96;i++) {
+        if (i>=16 && i<64) {
+            if (direct) dfHostTurn(dx*PI/(210*dfHostLayout().scale));
+            else dfTouchAddLook(dx*.135,0);
+        }
+        draw();
+        DFMetalMetrics m=dfMetalMetrics();
+        assert(g->page==KEEPSAKES && g->row==GOLD_BAND && appleDisplay.quality==2);
+        printf("TURN %d %d %d %.7f %d %u %u %u %u %.6f\n",i,g->tick,g->poseTime,g->spin,g->hint,
+               m.draws,m.triangles,m.shadowTriangles,m.allocatedKiB,m.gpuMs);
+        char name[32];
+        snprintf(name,sizeof name,"turn-%03d",i);
+        saveFrame(name);
+    }
+    printf("Crown stroke, %s, %.2f points, %.6f radians, mark %d\n",
+           direct ? "model" : "camera",48*dx,g->spin,g->hint);
+    fflush(stdout);
+    assert(direct && g->hint && fabsf(fabsf(g->spin)-PI)<.0001f);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"stroke")) {
+        loadVisit(false,false);
+        return crownStroke();
+    }
+    bool crown=!strcmp(visit,"crown"),crabs=!strcmp(visit,"crabs");
     bool harrow=!strcmp(visit,"harrow"),pump=!strcmp(visit,"pump") || !strcmp(visit,"coldpump"),bucket=!strcmp(visit,"bucket");
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
@@ -5396,8 +5635,12 @@ static void sceneChecks(const char *visit) {
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
     int path=entryHollowIndex(visit);
     bool leaving=!strcmp(visit,"fieldout") || !strcmp(visit,"poolout") || !strcmp(visit,"snowout") || !strcmp(visit,"harpout");
-    assert(leaving || path>=0 || pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    bool needle=!strcmp(visit,"needle"),orchard=!strcmp(visit,"orchard");
+    assert(needle || orchard || crown || crabs || leaving || path>=0 || pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     loadVisit(false,false);
+    if (needle || orchard) return keepsakeShelf(orchard);
+    if (crown) return storyAndCrown();
+    if (crabs) return borrowedPots();
     if (leaving) {
         int k=hollowOf(g->p.area),id=HOLLOW_OUT+k;
         assert(k>=0 && g->target==id);

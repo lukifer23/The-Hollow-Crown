@@ -1,5 +1,18 @@
 # Measuring the iOS renderer
 
+## The back of the crown
+
+The same 96 Mac Metal readbacks on the [cover layout](BUILD.md#the-back-of-the-crown)
+used High at 1356 × 932. Both issued three draws and 7,372 shadow
+triangles at 113,968 KiB reported Metal allocation. Main-pass triangles
+went from 4,160 to 4,164 before the clue and 4,118 afterward with
+the changed caption. GPU median and P95 were 2.282 / 3.092 ms
+before and 2.300 / 3.118 ms afterward. Single observations with
+Metal validation, offscreen readback and no display. A 189-point
+stroke from rest now reaches the reverse face within one pass.
+The physical distance a thumb can travel comfortably still needs a
+device check.
+
 ## The first submission
 
 Arm64 Mac, macOS 27.4, High, Metal API validation, separate shadow

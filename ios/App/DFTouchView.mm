@@ -462,6 +462,7 @@ static NSString *preferenceKey(NSString *name) {
     [self refreshFeedback];
     _checkRows = YES;
     DFTouchLayout now = dfHostLayout();
+    if (now.preview) dfHostSetReduceMotion(UIAccessibilityIsReduceMotionEnabled());
     if (_editor) {
         // A viewport change may select another stored profile. Never
         // commit a partial drag to either display during the transition.
@@ -1231,6 +1232,16 @@ static NSString *preferenceKey(NSString *name) {
         if (distance>13) c.action = Ignored;
         break;
     case MenuTap: {
+        if (c.tapTarget.rotates) {
+            if (distance<6) break;
+            // The model takes the whole horizontal stroke. Moving back
+            // over its starting position cannot turn the lift into a tap.
+            if (fabs(dx)>=fabs(dy)) {
+                c.action=Rotate;
+                dfHostTurn(dx*M_PI/(210*_layout.scale));
+                break;
+            }
+        }
         if (distance < 10) break;
         if (_layout.screen==DFSkate) {
             // One stroke starts one glide. Leave buttons to normal lift-to-tap.

@@ -10,7 +10,7 @@ import sys
 import audit
 
 RESULTS = ("exact", "cursor", "idle", "sound", "release", "open")
-MOVES = {"left", "right", "up", "down", "zoom-in", "zoom-out"}
+MOVES = {"left", "right", "up", "down", "zoom-in", "zoom-out", "turn-right", "turn-left"}
 CHECKS = audit.root / "docs/ios/pilot-actions.tsv"
 
 
@@ -43,6 +43,14 @@ def branches(f):
             check(index == -1 and (move in MOVES or move == "none"), "unknown gesture")
             label = move
         check((move == "none") == (result in {"idle", "sound", "open"}), "branch without gesture")
+        if move in {"turn-right", "turn-left"}:
+            check(f["page"] == e["page"] == "KEEPSAKES" and pressed == 0
+                  and down == (32 if move == "turn-right" else 16) and result == "exact"
+                  and hit == held == 0, "model drag must match a held turn without buttons")
+        if f["page"] == "RECAP" and text in {"book", "menu"}:
+            check(result == "exact" and move == "tap" and e["page"] == "PLAY"
+                  and label == "Resume" and target == 0 and hit == held == key,
+                  "story did not resume the journey")
         if result == "release":
             check(move == "tap" and f["page"] == "ANGLING" and target == 0 and
                   key == hit == held == 1 and (label, e["page"]) in

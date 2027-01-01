@@ -416,13 +416,18 @@ separately before tapping Test.
 * In Hares’ Turn tap a mirror to select it. Turn left or right to move
   it and its neighbor. At the inns, use the arrows beside the lamp to
   choose a sign. Hang sign or Ring and ride confirms.
-* Tap an earned keepsake at the top of the tray. Drag its model to turn
-  it over. The buttons beneath the tray open its note or story.
+* In **Book → Skills → Keepsakes**, tap a keepsake in the tray.
+  Drag the model sideways, or tap it once to see the other side.
+  Look closely at the back of the hollow crown. The inscription can
+  change where the journal opens. Tap the model again to turn it back.
+  Steady and Reduce Motion make a tap turn the piece immediately.
 * In Sunmarks, pick an inscription and tap Sun or Moon. Wear, Replace,
   Swap or Remove changes your gear. Growth and Lessons are safe to browse.
 * At the kiln use the controls beside Foot, Belly and Lid to shape the
   pot. Choose a glaze and fire it. On the boat select a crab, then
-  offer the pot. You can check its size first.
+  offer the pot. You can check its size first. Once a crab moves in,
+  **Take the empty pot** continues the exchange. **Leave** returns
+  you to the boat. The crab keeps its new home either way.
 * At the furnace tap a room to turn its valve, or a weight to change
   sides. Test checks the whole arrangement. On the White Road the lit
   posts show where you can go. Choose one and check the coal price.
@@ -639,8 +644,10 @@ Tap a number to select it. Say it submits the answer.
 ## Reading and returning
 
 Returning to a traveler brings up What was I doing? in a quiet moment.
-Tap it to see the recap. If you miss it, use the pause menu. A player
-without a clear goal may see What next? after a story or a long quiet
+Tap it to see the recap. If you miss it, open **Story** from pause.
+Use the arrows to go through your memories. **Back** on a picture
+returns to pause. **Resume** on either a picture or its notes goes
+straight to play. A player without a clear goal may see What next? after a story or a long quiet
 stretch. Tap it to open the suggestions. Neither prompt takes over the
 camera or appears in front of an interaction.
 

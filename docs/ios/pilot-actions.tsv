@@ -30,7 +30,7 @@ FURNACE_PAGE	back	2	0	0	0	0	0	2	odyssey	725688	open	none
 GREY_PAGE	back	1	1	0	0	0	0	0	warmbrick	10812	exact	Close
 HAUL_PAGE	back	20	20	0	0	0	0	0	cushion	9222	exact	Skip the ride
 INN_BOOK	accept	3	0	0	0	0	0	3	dinah	59214	open	none
-KEEPSAKES	next	14	0	0	0	0	0	14	odyssey	45070	open	none
+KEEPSAKES	next	14	14	0	0	0	0	0	odyssey	45070	exact	turn-right
 LOCK_PILOT	back	1	0	0	0	0	0	1	school	7062	open	none
 MAP	accept	7	2	0	0	5	0	0	flags	365	exact	Zoom -
 MAP	alternate	5	0	0	0	5	0	0	flags	906	sound	none
@@ -55,7 +55,6 @@ PORTRAIT_PAGE	left-trigger	2	2	0	0	0	0	0	portrait	370	exact	Back
 PORTRAIT_PAGE	next	14	14	0	0	0	0	0	foundry	4556	exact	left
 PORTRAIT_PAGE	previous	6	6	0	0	0	0	0	odyssey	749592	exact	right
 PORTRAIT_PAGE	secondary	1	1	0	0	0	0	0	portrait	380	exact	right
-POTTERY	back	2	0	0	0	0	0	2	kettle	11846	open	none
 QUAY_PAGE	accept	4	0	0	0	0	0	4	buttonline	34088	open	none
 QUAY_PAGE	secondary	4	0	0	4	0	0	0	buttonline	35552	idle	none
 RAIN_PAGE	accept	1	1	0	0	0	0	0	tallrain	23743	exact	Leave
@@ -64,8 +63,7 @@ READING	accept	1	0	0	0	0	0	1	decorator	14834	open	none
 READING	next	6	6	0	0	0	0	0	decorator	13678	exact	down
 READING	previous	2	2	0	0	0	0	0	decorator	13740	exact	down
 RECAP	back	13	13	0	0	0	0	0	captainsround	60808	exact	Back to the picture
-RECAP	book	51	0	0	0	0	0	51	anotherdawn	7698	open	none
-RECAP	menu	21	0	0	0	0	0	21	anotherdawn	115702	open	none
+RECAP	book	51	51	0	0	0	0	0	anotherdawn	7698	exact	Resume
 RECAP	previous	1	1	0	0	0	0	0	odyssey	85608	exact	Previous memory
 ROOT_RUN	back	12	12	0	0	0	0	0	crossing	3072	exact	Pause
 ROSE_WINDOW	back	1	1	0	0	0	0	0	odyssey	70698	exact	Step away from the window

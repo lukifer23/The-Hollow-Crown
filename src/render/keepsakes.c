@@ -421,12 +421,12 @@ void keepsakePanel(const Game *g) {
         // left side stays clear for examining both sides of its model.
         panel(25,8,590,82);
         for (int j=0;j<n;++j) {
-            int x=320-36*n+j*72+4,kind=tray[j];
+            int x=320-36*n+j*72+1,kind=tray[j];
             bool active=kind==k;
-            touchBox(x,17,64,64,13,active ? GOLD : MUTED,255);
-            touchBox(x+2,19,60,60,11,active ? SELECTED : INK,255);
-            icon(x+13,30,38,icons[kind],active ? GOLD : CREAM);
-            touchCell(x,17,64,64,TOUCH_RELIC,kind,0);
+            touchBox(x,14,70,70,13,active ? GOLD : MUTED,255);
+            touchBox(x+2,16,66,66,11,active ? SELECTED : INK,255);
+            icon(x+16,30,38,icons[kind],active ? GOLD : CREAM);
+            touchCell(x,14,70,70,TOUCH_RELIC,kind,0);
             touchName(names[kind]);
             touchStatus("",active);
         }
@@ -438,7 +438,7 @@ void keepsakePanel(const Game *g) {
             label(290, 43, 0, CREAM, "%d / %d", selected + 1, n);
         if (!TOUCH_UI) label(410, 43, 0, CREAM, "L1 / R1   Turn");
     }
-    panel(284, 96, 332, TOUCH_UI ? 312 : 363);
+    panel(284, 96, 332, TOUCH_UI ? 305 : 363);
     label(-450, 110, 1, GOLD, "%s", names[k]);
     if (k >= SILVER_THREAD)
         label(306, 156, 0, TEAL, "%s", g->hint ? "How to use it" : "The Last Watchfire");
@@ -451,12 +451,24 @@ void keepsakePanel(const Game *g) {
                                             : "The second fire";
         label(306, 156, 0, TEAL, "%s", line);
     }
-    paragraph(keepsakeStory(g), 306, 190, 286, CREAM);
+    const char *story=keepsakeStory(g);
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        // The visible pedestal is itself the accessible control. Keep
+        // the item tray, reading pane and lower strip separate.
+        touchCell(12,94,262,306,TOUCH_TURN_RELIC,k,0);
+        touchName("Turn model");
+        touchStatus(names[k],false);
+        char words[768];
+        touchWording(story,words,sizeof words);
+        snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s",names[k],words);
+        appleDisplay.readingFrame=(DFPrompt){284,96,332,305};
+    }
+#endif
+    paragraph(story, 306, 190, 286, CREAM);
     rect(306, 347, 287, 2, GOLD, 131);
     int id = keepsakeLead(g);
     if (TOUCH_UI) {
-        panel(25,353,241,55);
-        label(-145,369,0,TEAL,"Drag to turn");
         if (k==FOX_SEAL) {
             bool pink=wingInk(p)==1;
             icon(304,361,26,I_LEAF,pink ? 0xff9fbc : 0x74f0ca);
@@ -466,7 +478,7 @@ void keepsakePanel(const Game *g) {
             label(306,363,0,TEAL,"%s",g->hint ? "Practical note" : "Keepsake story");
             label(-320,425,0,TEAL,"Y   %s",g->hint ? "Turn over" : "How to use it");
         } else label(306,363,0,TEAL,"%s",questTitle(id));
-        label(-320,425,0,CREAM,"A   %s     B   Back",completed(p,id) ? "Read story" : "Read hint");
+        label(-320,425,0,TEAL,"Drag or tap model     A   %s     B   Back",completed(p,id) ? "Read story" : "Read hint");
         return;
     }
     if (k == FOX_SEAL) {

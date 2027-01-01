@@ -37,8 +37,10 @@ good portrait cannot stand in for every character using it.
 ## What comes next
 
 1. Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
+   Retain the [story and pottery checks](VALIDATION.md#the-back-of-the-crown).
    Follow the remaining [gesture differences](pilot-actions.tsv)
-   through recap exits, the crown's hidden mark and pottery.
+   through alternate job slips, reply choices and payout receipts.
+   Check shell movement and the profile of the crown's settings.
    Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check

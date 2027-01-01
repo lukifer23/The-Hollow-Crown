@@ -6,6 +6,68 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The back of the crown
+
+January 1 UTC after `cdc63bcd`. [Gallery](gallery/README.md#the-back-of-the-crown)
+· [Recording steps](BUILD.md#the-back-of-the-crown) · [Rendering cost](PERFORMANCE.md#the-back-of-the-crown).
+
+* Before the touch changes, the 181-journey arrival pass covered 160
+  areas at High, 960 × 660, eight samples each. Compared with
+  `d8810b3a`, 156 views matched, three changed art (88–90) and
+  the Humming Hollow changed view. The first comparison allowed
+  only art there and rejected it. At tick 58,435 the new gate
+  clearance shifted the eye from (0.436, 1.678, −17.061) to
+  (0.512, 1.717, −17.720), with unchanged yaw 0 and pitch 0.06.
+  Inspected all four pairs. The corrected comparison allowed only
+  that camera difference and the three art changes. Mac medians were
+  0.187 ms CPU, 1.181 ms elapsed and 0.597 ms GPU. GPU P95 was
+  1.136 ms. Peak reported Metal allocation was 114.5 MiB.
+* The old camera input path on `cdc63bcd` ended the 48-step stroke
+  at 1.174 radians with no mark, failing the last assertion. The new
+  path revealed the clue at sample 58 and reached π. The 96 game
+  ticks and pose clocks match pairwise. The angle is the result being
+  tested. A host stroke excludes touch recognition and thumb travel.
+* Reopened four earned visitors. Checked twelve crown turns in
+  both directions at 30, 60 and 120 Hz, including a burst before the
+  next step. Rejected stale lifts on memory, model and crab changes.
+  Checked every earned model across two shelves, easing and reduced
+  motion, reading text and the late story notes. Confirmed all three
+  crab moves in storage. Left after the first and came back. Seven
+  safe areas including 640 × 310 passed bounds, center, separation
+  and 44-point checks. The first assertion on save bytes overlooked
+  two play clocks. Both must advance equally, with every other byte
+  unchanged. The notes test initially looked for a different action.
+  It now checks the visible Back to the picture and its actual result.
+* Both Release cover simulator tests passed. `TurnTheCrown` read
+  Landing V after a continuous drag and again with one tap after a
+  selection change. `BorrowedPots` checked all three handoffs, with
+  Leave and re-entry after Old Bell. Reviewed the six screenshots.
+  Held gestures, VoiceOver and reach on the phone remain open.
+* Full replay with Metal validation at 800 × 550 passed all 181
+  journeys. The strict audit counted 133,472 screens on 130 pages,
+  1,427,380 strings, 1,035,230 targets and 430,893 probes including
+  8,500 holds and releases. All 46 timed transitions advanced.
+  The new selection contexts changed sampling. Compared with the
+  [shutter pass](#three-peaceful-catches), all 14 turns now match
+  a direct model drag and 51 exits match Resume. Another 21 exits
+  and two pot returns now have the command directly. Reviewed the
+  [index](pilot-actions.tsv) diff. Of 1,488 observations in 90 groups,
+  985 matched exactly, 379 differed by parked cursors, 22 matched
+  waiting, 25 differed by cue, ten were fishing releases and 67
+  remain open.
+* In `goodhands` the images at 8,272 and 8,274 show the same slip,
+  even though the second is a choice. At 12,862 the notes and three
+  suspects are missing. At 12,864 the receipt claims 17 coins and
+  the success line when the purse went from 77 to 85 for a wrong
+  answer. On `captainsround`, Another slip is missing at 64,802.
+  The pilot can answer directly. Require an independent touch path.
+* The full host pass with Metal validation, gesture index check,
+  3,867-subject index (196 with some evidence) and 13,776.91 seconds
+  of mixer output passed. Incremental arm64 Release `d6fb7bc5060f064b`
+  passed strict signature, resource and notice checks. 380 compilation
+  actions, 681 warnings in shared code, zero in the iOS layer.
+  No device deployment or listening claim.
+
 ## The first submission
 
 January 1 UTC, after `803fe420`. See the [test procedure](BUILD.md#cold-hollow-entries),

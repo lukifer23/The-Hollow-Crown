@@ -51,9 +51,12 @@ keeps the full earlier handoff, including installation chronology.
   separately from [cold flight entries](VALIDATION.md#which-shadow-runs-first).
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has
   working shutter controls on the Mac host and cover simulator.
-  Signed Release `7700ed57f34154f4` stays local. The [gesture sweep](VALIDATION.md#following-a-menu-tap)
-  now leaves 155 open cases. Start with the 72 recap exits, keepsake
-  rotation and leaving the pot exchange.
+  [Story exits, the crown and the pot exchange](VALIDATION.md#the-back-of-the-crown)
+  passed the simulator. Signed Release `d6fb7bc5060f064b` stays local.
+  The [gesture sweep](pilot-actions.tsv) has 67 open cases. Start
+  with the board. Check another slip, the windmill lunch, Fen’s
+  missing clues and the payment receipt. Revisit the handoff of
+  each pot and the profile of the gold settings as they turn.
   Keep the 310-point stress layout, both grips, screen reader focus and
   [physical display changes](VALIDATION.md#changing-displays) open.
   Recorded guard changes and a simulator resize cannot establish comfort.

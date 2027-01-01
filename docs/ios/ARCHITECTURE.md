@@ -72,6 +72,25 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Turning a keepsake
+
+The pedestal is an accessible menu target. A horizontal drag of at
+least six points claims rotation until lift. `DFTouchView` converts
+210 units in page coordinates to half a turn, including the first
+movement. The preview uses the safe-area projection of the tray.
+`DFNavigation` accumulates turns between simulation steps and limits
+an unrevealed crown to the back face on the first pass. This lets
+`keepsakeInput` observe a crossing even on a very fast swipe. The
+original game owns the inscription, bell and journal destination.
+Further turns can circle freely.
+
+A tap eases to the opposite face over 18 steps. Steady or Reduce Motion
+takes one step. Dragging can take over mid-turn. Cancel, scroll and
+other taps clear the animation. The existing preview refresh window
+follows changes in spin and expires at rest. Story page and side,
+keepsake selection and stage of a pot exchange distinguish otherwise
+identical controls when a second finger changes the page before lift.
+
 ## Four ways back
 
 `DFWayBack.c` owns the camp lantern and wicket of each of Dot's

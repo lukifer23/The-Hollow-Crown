@@ -69,3 +69,8 @@ site/896	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.
 site/893	Out to Blackroot	model detail camera visibility	reviewed	docs/ios/gallery/four-ways-back.mp4	Caps and a pair of notes on the saved approach. Recheck HUD clearance.
 site/893	Out to Blackroot	interaction	improved	docs/ios/gallery/way-back-cover.jpg	Direct departure from a settled hollow and a separate approach before the fight.
 site/897	Rest by the lamp	model camera interaction	improved	docs/ios/VALIDATION.md	Walk, cancel the post, tap the lamp and return to the door in the Humming Hollow.
+page/36	KEEPSAKES	camera interaction	improved	docs/ios/gallery/turn-the-crown.mp4	A single cover stroke reaches the ferryman's mark. Check comfort with either thumb.
+page/36	KEEPSAKES	accessibility	reviewed	docs/ios/gallery/the-back-of-the-crown.jpg	Turn model and the reading pane. Check VoiceOver order and the hardest short frame.
+page/39	RECAP	interaction visibility	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Resume and previous or next. Check long titles and returning players.
+page/43	POTTERY	interaction	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Take or leave after an exchange. Review the kiln independently.
+activity/pottery	Pottery	animation contact	sampled	docs/ios/gallery/the-back-of-the-crown.jpg	Shell crosses the bench without support. Track each pot through the exchange.

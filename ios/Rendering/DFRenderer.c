@@ -1444,11 +1444,17 @@ bool frame(Game *g) {
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
         bool nursery = g->page==CLASS_PAGE || g->page==NEST_PAGE ||
                        g->page==WING_PAGE || g->page==LABEL_PAGE;
-        framing = touchProjection(fitting || dfFriendPage(g) || g->page == LOCK_PILOT ||
+        framing = touchProjection(fitting || dfFriendPage(g) || g->page==KEEPSAKES ||
+                                  (g->page==POTTERY && g->clay.mode==SHARE_POTS) || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
                                   (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (a==KITE_SEA && (g->page==PLAY || g->page==AIRMAIL)))));
         framing.y+=appleDisplay.battleShift;
+        if (TOUCH_UI && g->page==KEEPSAKES) {
+            // Carry the pedestal with its inset tray. Leave the instructions
+            // below the base and keep the tallest hanging pieces clear.
+            framing.y+=.051f*framing.scale;
+        }
         if (dfFriendPage(g)) {
             // The left pane is in HUD coordinates. Include a real margin
             // for flapping wings and leave room for the bookmarks above.

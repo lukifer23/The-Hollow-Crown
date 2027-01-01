@@ -1203,6 +1203,31 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## The back of the crown
+
+`tools/ios/check.sh --scene` includes `crown`, `crabs`, `needle` and
+`orchard`. They use earned visits in Odyssey, Kettle and Warmbrick.
+Use the isolated UI tests `TurnTheCrown` and `BorrowedPots` for actual
+touch delivery on the cover simulator. The separate Mac comparison
+uses 96 Metal readbacks. After building the host tools, run
+
+```sh
+d=$(mktemp -d "$PWD/build/crown.XXXXXX")
+mkdir "$d/pilot" "$d/gallery"
+build/adventure "$d/pilot" odyssey route
+build/ios-host/visit crown "$d/pilot/route" "$d/verify" "$d/visitor"
+MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 DF_PROBE_INTERRUPTION=1 \
+  build/ios-host/check "$d/visitor" "$d/gallery" --scene stroke >"$d/turn.log" 2>&1
+```
+
+Run each build with a fresh visitor. Match the sample number, game
+tick and pose clock in every `TURN` row. The remaining columns give
+the rotation, clue state, draw count, triangles, shadow triangles,
+Metal allocation in KiB and reported GPU milliseconds. Compare
+the end of the stroke with the old camera input path on `cdc63bcd`
+by carrying over just the stroke recorder and its dispatch. The old
+build should fail the final mark assertion after writing all frames.
+
 ## The Drowned Stage
 
 `MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene` stops the earned

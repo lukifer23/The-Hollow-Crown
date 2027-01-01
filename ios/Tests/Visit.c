@@ -29,6 +29,8 @@ int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool rowan=!strcmp(argv[1],"rowan"),harrow=!strcmp(argv[1],"harrow");
     bool pump=!strcmp(argv[1],"pump");
+    bool needle=!strcmp(argv[1],"needle"), orchard=!strcmp(argv[1],"orchard");
+    bool crown=!strcmp(argv[1],"crown"),crabs=!strcmp(argv[1],"crabs");
     int path=!strcmp(argv[1],"fieldpath") ? OLD_HARROW : !strcmp(argv[1],"poolpath") ? THE_SPOUT :
              !strcmp(argv[1],"snowpath") ? THE_DRAUGHT : !strcmp(argv[1],"harppath") ? TANGLE_HARP : -1;
     if (harrow || pump) path=harrow ? OLD_HARROW : THE_SPOUT;
@@ -58,7 +60,7 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
-    if ((!rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!needle && !orchard && !crown && !crabs && !rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
@@ -81,6 +83,19 @@ int main(int argc,char **argv) {
         }
         if (opponents && game.page==PLAY && foesNear(&game,SIGHT_FOE)>=2 &&
             game.target<0 && game.p.hp>65 && !game.y && !game.attack && !game.dodge) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
+        if (((needle && kept(&game.p,SILVER_THREAD) && kept(&game.p,VAULT_NOTE)) ||
+             (orchard && kept(&game.p,RETURN_COIL) && kept(&game.p,ORCHARD_GATE)) ||
+             (crown && kept(&game.p,GOLD_BAND) && keepsakes(&game.p)>=4)) &&
+            game.page==PLAY &&
+            !game.y && game.target<0 && !game.attack && !game.dodge) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
+        if (crabs && game.page==PLAY && potGlaze(&game.p) && !tradedPots(&game.p) &&
+            (c.hit&A) && nearbyPlace(&game)==HALF_HULL) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
         }

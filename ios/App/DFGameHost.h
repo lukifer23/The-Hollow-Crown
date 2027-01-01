@@ -153,6 +153,7 @@ int dfHostReadout(int kind, DFMenuItem *item);
 // interaction, including the current site, without keeping a pointer into a frame.
 typedef struct {
     int hit, context, site, kind, value, button;
+    bool rotates;
     char name[96];
 } DFTapTarget;
 DFTapTarget dfHostTapTarget(int hit);
@@ -178,6 +179,7 @@ void dfHostScroll(int horizontal, int steps);
 void dfHostZoom(int steps);
 void dfHostPoint(float x, float z);
 void dfHostSlide(double x,double y,double span,double dx,double dy);
+void dfHostSetReduceMotion(bool enabled);
 void dfHostTurn(double radians);
 void dfHostMap(void);
 void dfHostCancel(void);

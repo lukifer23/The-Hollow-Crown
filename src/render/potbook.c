@@ -121,27 +121,30 @@ static void tradeNotes(const Game *g) {
         bool moved = size > free;
         label(-x, 50, 0, moved ? TEAL : CREAM, moved ? "Fits   %d" : "Wears   %d", size);
         if (TOUCH_UI && !c->step) {
-            touchCell(x-69,16,138,292,TOUCH_CLAY,i,0);
+            touchCell(x-69,16,138,283,TOUCH_CLAY,i,0);
             touchName(potName(i));
             char info[24];
             snprintf(info,sizeof info,moved ? "Fits %d" : "Wears %d",size);
             touchStatus(info,chosen);
         }
     }
-    panel(23, 313, 594, 150);
+    panel(23, TOUCH_UI ? 301 : 313, 594, TOUCH_UI ? 177 : 150);
     if (c->step) {
         static const char *const answer[] = {
             "Button settles in, then lifts one claw and waves the smallest crab over.",
             "Pin vanishes inside. Two eyes peek out of the spout. One tiny cup left over.",
             "Old Bell folds in one knee. Then another. The lid lets out a very long sigh."};
-        label(48, 322, 1, GOLD, "%s   /   Size %d", potName(c->row), free + 1);
-        paragraph(answer[c->row], 48, 363, 544, CREAM);
-        label(48, 426, 0, TEAL, "A   Take the empty pot");
+        label(48, TOUCH_UI ? 308 : 322, 1, GOLD, "%s   /   Size %d", potName(c->row), free + 1);
+        paragraph(answer[c->row], 48, TOUCH_UI ? 347 : 363, 544, CREAM);
+        if (TOUCH_UI) {
+            touchButton(119,400,262,69,"Take the empty pot",A);
+            touchButton(392,400,129,69,"Leave",B);
+        } else label(48, 426, 0, TEAL, "A   Take the empty pot");
         return;
     }
-    label(48, 325, 1, GOLD, "Spare pot   /   Size %d", free);
+    label(48, TOUCH_UI ? 313 : 325, 1, GOLD, "Spare pot   /   Size %d", free);
     int size = roomFor(p, c->row);
-    label(48, 369, 0, c->message ? RUST : CREAM, "%s",
+    label(48, TOUCH_UI ? 357 : 369, 0, c->message ? RUST : CREAM, "%s",
           c->message ? (size > free ? "Already snug. Try a different crab."
                                     : "Too big! Try a bigger crab.")
           : c->hints ? "Choose the crab one size below the spare."

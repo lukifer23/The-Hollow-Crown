@@ -18,7 +18,7 @@ enum TouchTarget {
     TOUCH_SHUTTER, TOUCH_DIAL_HAND, TOUCH_DIAL_MARK, TOUCH_ROAD, TOUCH_RELIC,
     TOUCH_CLAY, TOUCH_FURNACE, TOUCH_INSCRIPTION, TOUCH_SOCKET,
     TOUCH_VALVE, TOUCH_REED, TOUCH_PANE, TOUCH_WINCH, TOUCH_BEARING, TOUCH_PEDAL,
-    TOUCH_STAGE_WHEEL
+    TOUCH_STAGE_WHEEL, TOUCH_TURN_RELIC
 };
 #if defined(__APPLE__)
 void touchYardPlanks(const Yard *y);
@@ -119,7 +119,7 @@ typedef struct {
     int count, page;
     char vitals[144], objective[164], reading[1536], chart[96];
     DFPrompt readingFrame;
-    bool tapReading;
+    bool tapReading, reduceMotion;
     DFMirrorState mirror;
     int tuneAt, studying;
     // Borrowed while drawing one of several samples of a simulation tick.
