@@ -84,8 +84,8 @@ offline, without accounts, ads, payments or tracking.
    Rowan and dragon controls. Keep [both archery gestures](VALIDATION.md#drawing-between-shots)
    on both grips through changes to tracking, elevation and cover.
    Check the sweep against a moving target with real thumbs.
-   Review settlement roofs, doors, shacks, signs, plants and stone
-   details. Look for the bell-shaped brass keyhole on the Hillside
+   Use the [nine door views](BUILD.md#nine-front-doors) for settlement
+   roofs and doors. Review shacks, signs, plants and stone details. Look for the bell-shaped brass keyhole on the Hillside
    cottage. Revisit the stacked snow cones on the return from Rime
    to the White Spine. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as

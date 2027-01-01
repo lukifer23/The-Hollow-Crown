@@ -45,6 +45,10 @@ def frames(path):
             elif values[0] == "M":
                 row["metrics"] = tuple(map(int, values[1:]))
                 assert row["metrics"][-1] == len(row["hits"])
+            elif values[0] == "HOUSE":
+                if len(values) != 23 or "house" in row or not row["label"].startswith("house-"):
+                    raise ValueError(f"Bad village view at {path} {row['label']}")
+                row["house"] = tuple(values[1:])
             elif values[0] == "DUST":
                 hour, particles = map(int, values[1:])
                 counts = row.setdefault("windowDust", {})

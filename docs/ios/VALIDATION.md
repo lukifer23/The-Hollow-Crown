@@ -2133,3 +2133,23 @@ saddle measurements passed. On the gate approach at 120 Hz maximum
 primary feather travel was .21825 m and maximum lens travel .31600 m
 per sample. These are scripted flight checks. They leave phone pacing
 and human comfort open.
+
+## Nine front doors
+
+On January 1, South Gate `a202b15a` passed 181 Metal journeys,
+7,286,798 ticks and 16,846 markers. The strict audit covered
+132,969 screens on 130 pages, 1,419,495 strings and 1,030,786
+targets with 427,087 action probes, 8,500 of them hold and release.
+46 timed transitions advanced on their own. Keep the 1,511 input
+differences and ten fishing release observations open for review.
+
+The [village inspection](BUILD.md#nine-front-doors) used this same
+renderer with 42 warmed draws per view and Metal validation. All
+3,264 ticks and 13 markers passed. The first approaches lost doors
+behind branches, another house and a boulder. Moved the review lens
+before freezing the reference. The 57 staged views showed stepped
+plank ends, deep triangular gaps and very similar hardware. The
+road views keep normal framing. The benchmark accepted the reference
+and rejected separate copies with a missing, repeated, abbreviated,
+retimed or weather-altered camera record. This run measures neither
+touch usability nor physical display timing.

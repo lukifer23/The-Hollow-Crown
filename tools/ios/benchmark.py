@@ -13,6 +13,8 @@ def measured(directory):
         for row in frames(path):
             if row["samples"]:
                 key = (row["route"], row["label"], row["tick"], *row["metrics"][:2])
+                if row['label'].startswith('house-') and ('house' not in row or key in scenes):
+                    raise ValueError(f"Missing or duplicate village measurement at {key}")
                 scenes[key] = row
     if not scenes:
         raise ValueError(f"No timed pictures under {directory}. Use REVIEW_BENCH with --capture.")
@@ -32,6 +34,10 @@ def report(primary, reference):
     previous = measured(reference) if reference else {}
     if reference and previous.keys() != samples.keys():
         raise ValueError(f"Routes, markers, ticks or scene sizes differ. {previous.keys() ^ samples.keys()}")
+    if previous:
+        for key, row in samples.items():
+            if row.get("house") != previous[key].get("house"):
+                raise ValueError(f"Village time, quality, camera, light, crowd, equipment or weather changed at {key}")
     print("Host Metal, milliseconds per warmed picture. Submission excludes the final GPU wait.")
     print("route/marker                 size       n   cpu50   gpu50   gpu95  wall95  MiB   tris    KB lamps sprites plants weather"
           + ("  delta GPU50" if previous else ""))

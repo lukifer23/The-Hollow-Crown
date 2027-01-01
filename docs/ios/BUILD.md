@@ -266,6 +266,29 @@ last HUD batches during play, wing travel and airborne Kite Sea letters.
 Guidance and touch logic still run. Other menus remain visible. Keep
 ordinary captures for UI and performance comparisons. Other map desk views are `right`, `back` and `field`.
 
+## Nine front doors
+
+Use the same settings before and after a change. Give the second run
+a new directory, then compare the two with the benchmark tool.
+
+```sh
+REVIEW_HOUSES=1 REVIEW_SCENE_ONLY=1 REVIEW_BENCH=42 REVIEW_STABILITY=1 \
+  REVIEW_WIDTH=1152 REVIEW_HEIGHT=792 REVIEW_QUALITY=2 MTL_DEBUG_LAYER=1 \
+  DF_METAL_DIAGNOSTICS=1 REVIEW_DIR=build/doors-first \
+  REVIEW_MARKS=leavingTheBell,besideTheRoad tools/ios/replay.sh --capture stride
+python3 tools/ios/benchmark.py build/doors-next --reference build/doors-first
+```
+
+This keeps the two road pictures and adds 57 views on copies of the
+traveler at tick 2,300. Each home has a doorstep, street, elevated,
+night and first-person view with the current weapon. Only the last
+uses the first-person lens. The cottage adds all six paints with and
+without the porch and boxes. These are staged inspection pictures.
+The replay still has to finish with its own clock, gear and rewards.
+Inspect the actual frames for obstructions. Comparison checks the
+lens, time, preset, light, weather, coat, weapon and actor count.
+Keep stability checks separate from ordinary play timing.
+
 ## From bell to bridge
 
 `stride` starts with the ordinary wolfpack route through the reload and

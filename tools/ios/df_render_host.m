@@ -2850,6 +2850,81 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     return true;
 }
 
+// Path, threshold, roof and evening views of the same traveler and
+// village. These are review cameras on isolated copies, never a way
+// of moving the pilot or writing to its save. The named marker is
+// still captured with the actual player camera.
+static bool reviewHouses(const Game *g, int tick) {
+    if (g->page!=PLAY || g->p.area!=FIELD || g->p.riding || g->cart.active ||
+        g->line.active || !shots || !getenv("REVIEW_SCENE_ONLY") ||
+        strcmp(getenv("REVIEW_SCENE_ONLY"),"1")) {
+        fprintf(stderr,"REVIEW_HOUSES expects a clean on-foot Hearthvale marker.\n");
+        return false;
+    }
+    static const struct {
+        const char *name;
+        float across,forward,height,target;
+        int hour;
+    } poses[]={
+        {"threshold",-.42f,3.644f,1.573f,1.589f,9},
+        {"lane",3.63f,6.121f,1.622f,2.596f,9},
+        {"ridge",-4.21f,5.732f,8.643f,3.984f,9},
+        {"lamp",1.483f,3.638f,1.588f,1.723f,22},
+        {"armed",.54f,2.713f,1.683f,1.576f,9}
+    };
+    static Game photo;
+    int count=0;
+    for (int i=0;i<nhouses;++i) for (int n=0;n<COUNT(poses)+(i==COTTAGE_HOUSE ? 2*SNUG_COLORS : 0);++n)
+    @autoreleasepool {
+        int extra=n-COUNT(poses), j=extra<0 ? n : extra%2;
+        photo=*g;
+        House b=houses[i];
+        float dx=poses[j].across, dz=poses[j].forward;
+        // Take the other approach where the default lens would be in
+        // a pine, a boulder or the roof of the next house.
+        if (j==1 && i>=6) { dx=-2.8f; dz=4.94f; }
+        if (j==1 && i==8) { dx=-.34f; dz=4.15f; }
+        if (j==2 && (i==4 || i>=7)) { dx=3.97f; dz=4.52f; }
+        if (j==3 && i==4) dx=-dx;
+        float h=ground(b.x,b.z);
+        int time=(poses[j].hour-6)*60*MINUTE_TICKS;
+        passTime(&photo.p,(time+DAY_TICKS-photo.p.clock)%DAY_TICKS);
+        if (localMinute(&photo.p)!=poses[j].hour*60) return false;
+        // Rotate through the six purchased paints, with and without
+        // the porch, on copies only. Keep the real weapon on the last
+        // street-level angle and use a close camera for the other views.
+        if (extra>=0) {
+            unsigned bit=CHOICES+3*FRONT_DOOR;
+            photo.p.snug=(photo.p.snug & ~(7u<<bit)) | (unsigned)(extra/2)<<bit;
+            photo.p.cottage&=~((1u<<WORK_BOXES)|(1u<<WORK_PORCH));
+            if (extra%2) photo.p.cottage|=(1u<<WORK_BOXES)|(1u<<WORK_PORCH);
+            if (snugColor(&photo.p,FRONT_DOOR)!=extra/2 || built(&photo.p,WORK_PORCH)!=extra%2)
+                return false;
+        }
+        photo.opt.firstPerson=j==4;
+        photo.p.x=b.x+dx;
+        photo.p.z=b.z-b.d-dz;
+        photo.p.yaw=atan2f(-dx,dz+(j==2 ? b.d : 0));
+        photo.y=0;
+        photo.face=photo.p.yaw;
+        photo.pitch=atan2f(poses[j].height-poses[j].target,hypotf(dx,dz+(j==2 ? b.d : 0)));
+        photo.view=(Camera){.x=photo.p.x,.y=h+poses[j].height,.z=photo.p.z,.pitch=photo.pitch};
+        char name[48];
+        if (extra>=0) snprintf(name,sizeof name,"house-%d-paint%d-%s",i,extra/2,extra%2 ? "porch" : "bare");
+        else snprintf(name,sizeof name,"house-%d-%s",i,poses[j].name);
+        ++count;
+        if (!show(&photo,tick,name,true)) return false;
+        Weather sky=weatherAt(&photo.p);
+        fprintf(report,"HOUSE\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.6f\t%.6f\t%.6f\t%.6f\t%d"
+                       "\t%d\t%d\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\t%.5f\n",
+                localMinute(&photo.p),appleDisplay.quality,eye.x,eye.y,eye.z,yaw,pitch,
+                lensScale,day,stats.actors,photo.p.weapon,photo.p.coat,sky.sun,sky.mist,
+                sky.cloud,sky.rain,sky.snow,sky.wind,sky.fog,sky.rumble,sky.lying,sky.bow);
+    }
+    printf("PASS %d Hearthvale views on review copies at tick %d\n",count,tick);
+    return true;
+}
+
 static bool captureMarker(const char *name) {
     if (!shots || !selection || !*selection) return shots;
     for (const char *p = selection; *p;) {
@@ -3523,6 +3598,8 @@ static int replay(const char *route, FILE *commands, FILE *index) {
                 landed=supper && dfPanLanded(g);
             if ((!interiors || (selection && captureMarker(mark.name))) &&
                 !show(g,tick,mark.name,captureMarker(mark.name))) return 3;
+            if (getenv("REVIEW_HOUSES") && !strcmp(route,"stride") &&
+                !strcmp(mark.name,"leavingTheBell") && !reviewHouses(g,tick)) return 3;
             milestones++;
             lastDraw = tick;
             pending = nextMarker(index,&mark);

@@ -65,8 +65,9 @@ Signed [South Gate build](VALIDATION.md#back-to-the-spine) `4c4a82988199a33e`
 passed identity, resource and signature checks. It has not been installed.
 The Duo needed a passcode at 14:12 UTC. Check [the simulator pictures](gallery/README.md#back-to-the-spine)
 and the gesture on both displays when available.
-The [mill checkpoint](VALIDATION.md#grans-lamps) passed all 181
-journeys and the strict touch audit before the new shells and trees.
+The [South Gate checkpoint](VALIDATION.md#nine-front-doors) passed
+all 181 Metal replays and the strict touch audit. Keep the [village
+cameras](BUILD.md#nine-front-doors) for door, eave and roof work.
 The [Metal recovery history](VALIDATION.md#which-shadow-runs-first)
 remains relevant.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
