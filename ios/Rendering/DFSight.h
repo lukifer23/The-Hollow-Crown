@@ -16,7 +16,7 @@ void dfSightPrints(void);
 
 static inline bool dfSightEnabled(const Game *g) {
     return g->page==PLAY && !g->opt.firstPerson && !g->wild.progress && !g->cart.active &&
-           !g->line.active && !g->p.riding && outside(g->p.area);
+           !g->line.active && outside(g->p.area);
 }
 
 // The original floating marker is 62 cm tall. Keep it attached to

@@ -153,11 +153,49 @@ static void paddles(float angle) {
              spoke(1.66f, a, 3.04f), k % 2 ? 0x985242 : 0x7c4735);
     }
 }
+#if defined(DF_IOS_PORT)
+static V deckAt(float x,float z,float h) {
+    return (V){x,bellwaterDeck(x)+h,z};
+}
+// Cross planks with worn arrises, a pair of iron fasteners and a
+// continuous dark stringer visible through the gaps. The last four
+// planks on either end fall away into the road.
+static void deckBoard(int i) {
+    static const Color oak[]={0xa96944,0xb7784f,0xb16f46,0xa56846,0xaa7048,0xb6744b,0xad704b};
+    Color wood=oak[(i*5+i/7)%COUNT(oak)];
+    float x=(i-15.5f)*.47f;
+    V rim[4],top[4],bottom[4];
+    for (int k=0;k<4;k++) {
+        int s=k==1 || k==2 ? 1 : -1, t=k>=2 ? 1 : -1;
+        top[k]=deckAt(x+.216f*s,12+2.14f*t,0);
+        rim[k]=deckAt(x+.229f*s,12+2.16f*t,-.016f);
+        bottom[k]=up(rim[k],-.278f);
+    }
+    quad(top[0],top[1],top[2],top[3],shade(wood,1.19f));
+    for (int k=0;k<4;k++) {
+        int j=(k+1)&3;
+        quad(rim[k],rim[j],top[j],top[k],shade(wood,k==1 ? 1.11f : .9f));
+        quad(bottom[k],bottom[j],rim[j],rim[k],shade(wood,k%2 ? .65f : .84f));
+    }
+    quad(bottom[3],bottom[2],bottom[1],bottom[0],shade(wood,.55f));
+    for (int s=-1;s<=1;s+=2) {
+        float z=12+s*1.797f;
+        quad(deckAt(x-.043f,z,.006f),deckAt(x,z-.053f,.006f),
+             deckAt(x+.043f,z,.006f),deckAt(x,z+.053f,.006f),0x755349);
+    }
+}
+#endif
 static void riverBridge(void) {
+#if defined(DF_IOS_PORT)
+    for (int i=0;i<32;i++) deckBoard(i);
+    for (int j=-1;j<=1;j+=2)
+        box3(0,-.203f,12+j*1.797f,6.26f,.257f,.156f,WALNUT);
+#else
     for (int i = 0; i < 24; i++) {
         float x = -5.405f + .47f * i;
         box3(x, -.058f, 12, .226f, .328f, 2.16f, i % 2 ? 0xa36640 : 0xb06f49);
     }
+#endif
     for (int j = -1; j <= 1; j += 2) {
         for (int i = -3; i <= 3; i++) {
             if (!i)

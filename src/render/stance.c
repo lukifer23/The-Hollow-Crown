@@ -262,9 +262,9 @@ static Foot roadStep(const Pose *p,Foot f,V feet,float angle) {
     float sx=sinf(angle+pivot),sz=cosf(angle+pivot);
     float heel=0,toe=0,ball=0;
     if (!p->airborne) {
-        heel=clamp(surface(walk->area,x-.0994f*sx,z-.0994f*sz)-walk->floor,-.21f,.21f);
-        toe=clamp(surface(walk->area,x+.2278f*sx,z+.2278f*sz)-walk->floor,-.21f,.21f);
-        ball=clamp(surface(walk->area,x+.1405f*sx,z+.1405f*sz)-walk->floor,-.21f,.21f);
+        heel=clamp(renderedFloor(walk->area,x-.0994f*sx,z-.0994f*sz)-walk->floor,-.21f,.21f);
+        toe=clamp(renderedFloor(walk->area,x+.2278f*sx,z+.2278f*sz)-walk->floor,-.21f,.21f);
+        ball=clamp(renderedFloor(walk->area,x+.1405f*sx,z+.1405f*sz)-walk->floor,-.21f,.21f);
     }
     float flat=.03668f-asinf(clamp((toe-heel)/.32722f,-.52f,.52f));
     float pitch=flat+f.tilt;
@@ -498,7 +498,7 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
     if (p.walk) {
         left=roadStep(&p,left,feet,angle);
         right=roadStep(&p,right,feet,angle);
-        feet.y+=p.walk->floor-surface(p.walk->area,feet.x,feet.z);
+        feet.y+=p.walk->floor-renderedFloor(p.walk->area,feet.x,feet.z);
         drop=p.walk->height-.806f+p.lift+.006f*p.push-.085f*p.land;
     }
 #endif

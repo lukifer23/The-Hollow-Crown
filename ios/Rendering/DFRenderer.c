@@ -1472,6 +1472,8 @@ bool frame(Game *g) {
         return false;
     if (a == FIELD && !fitting && !stage && !prepareCountry(g))
         return false;
+    if ((a==WINDMERE || a==BELLWATER) && !fitting && !stage && !dfApproachCountry(g))
+        return false;
     if (w != width || h != height)
         resize(w, h);
     if (!width) return false;

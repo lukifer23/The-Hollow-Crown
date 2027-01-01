@@ -48,13 +48,80 @@ static void stoneHound(void) {
     puts("PASS chase, warning, guarded bite, recovery and sidestep");
 }
 
+// Keep the earned post uniform, lap, followers, coins and history. Cross
+// the road in both directions after Continue, then qualify the original
+// journey again from the other end of the bridge.
+static void rideStick(float pressure,unsigned held,int ticks) {
+    dfTouchSetStick(0,pressure);
+    dfTouchSetHeld(held);
+    for (int i=0;i<ticks;i++) cmd(dfInputBuild(&g,1));
+    assert(g.p.riding==1 && g.page==PLAY && !g.y && !g.dodge);
+}
+
+static void bridle(void) {
+    rideWalk();
+    assert(verifyRun(&g,"ride"));
+    int best=g.p.bestLap, money=g.p.gold, xp=g.p.xp;
+    dfInputInit();
+    dfTouchSetCameraFollow(1);
+    dfTouchSetHeld(UP);
+    for (int i=0;i<30;i++) cmd(dfInputBuild(&g,1));
+    assert(g.p.riding==1 && g.p.area==BELLWATER);
+    rest(30);
+    look(-33,12,.19f);
+    rideStick(1,0,24);
+    markHeld("westBank",dfInputBuild(&g,1));
+    rideStick(1,SPRINT,48);
+    rest(32);
+    go(-21,10);
+    go(-47,12);
+    use(FALLS_BACK);
+    assert(g.p.area==FIELD);
+    go(0,12);
+    look(-40,12,.20f);
+    rest(44);
+    mark("firstStep");
+    rideStick(.42f,0,84);
+    rideStick(.78f,0,62);
+    markHeld("underTheSun",dfInputBuild(&g,1));
+    rideStick(1,0,58);
+    rideStick(1,SPRINT,66);
+    assert(g.p.x<-22 && fabsf(g.p.z-12)<.4f);
+    markHeld("pullUp",dfInputBuild(&g,1));
+    rest(54);
+    look(0,12,.20f);
+    go(0,12);
+    go(46,12);
+    use(EAST_ROAD);
+    go(-21,10);
+    go(-9,12);
+    go(0,12);
+    press(B);
+    assert(g.page==PLAY && !g.p.riding && !g.dodge && valid(&g.p));
+    press(START);
+    press(UP);
+    press(A);
+    assert(g.page==TITLE);
+    press(A);
+    assert(g.page==PLAY && !g.p.riding && best==g.p.bestLap && money==g.p.gold &&
+           xp==g.p.xp && verifyRun(&g,"ride"));
+    mark("postReturned");
+    stopRecording();
+    puts("PASS west bank, walk, trot, sun sign, gallop, stop, return and Continue");
+}
+
 int main(int argc,char **argv) {
     bool mapmaker=argc==3 && !strcmp(argv[2],"hollis");
     bool hound=argc==3 && !strcmp(argv[2],"hound");
     bool hill=argc==3 && !strcmp(argv[2],"hill");
-    if ((argc!=2 && !mapmaker && !hound && !hill) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
+    bool reins=argc==3 && !strcmp(argv[2],"bridle");
+    if ((argc!=2 && !mapmaker && !hound && !hill && !reins) || mkdir(argv[1],0700) || chdir(argv[1]) || !storage(".")) return 1;
     world();
     if (!startRecording("route")) return 2;
+    if (reins) {
+        bridle();
+        return 0;
+    }
     wolfWalk();
     if (!verifyRun(&g,"wolfpack")) return 3;
     go(0,4);

@@ -26,9 +26,9 @@ void dfTracksReset(void) {
 // Measure the local ground plane once. Large changes in height are
 // ledges. A footprint cannot wrap around the edge of a rock or a bridge.
 static DFStepSource dfMeasureSole(int area,float x,float z,float yaw) {
-    float y = surface(area,x,z);
-    float gx = (surface(area,x+.105f,z)-surface(area,x-.105f,z))*(1.f/.21f);
-    float gz = (surface(area,x,z+.105f)-surface(area,x,z-.105f))*(1.f/.21f);
+    float y = renderedFloor(area,x,z);
+    float gx = (renderedFloor(area,x+.105f,z)-renderedFloor(area,x-.105f,z))*(1.f/.21f);
+    float gz = (renderedFloor(area,x,z+.105f)-renderedFloor(area,x,z-.105f))*(1.f/.21f);
     return (DFStepSource){.x=x,.y=y,.z=z,.yaw=yaw,
                          .gx=clamp(gx,-.86f,.86f),.gz=clamp(gz,-.86f,.86f)};
 }
@@ -46,7 +46,7 @@ static void dfStrikeGround(const Game *g,int sign,bool landing) {
     if (step.lift>.061f) return;
     float x=step.x,z=step.z;
     DFStepSource at=dfMeasureSole(p->area,x,z,step.toe);
-    if (fabsf(at.y-surface(p->area,p->x,p->z))>.36f) return;
+    if (fabsf(at.y-renderedFloor(p->area,p->x,p->z))>.36f) return;
     Weather w = weatherAt(p);
     bool snowy = w.lying>.4f || p->area==SPINE;
     bool path = p->area==FIELD ? onLane(x,z,.06f) || fabsf(x-road(z))<1.66f :

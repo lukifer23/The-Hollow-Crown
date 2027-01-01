@@ -6,6 +6,7 @@
 #include "DFCompanions.h"
 #include "DFUndertow.h"
 #include "DFWolves.h"
+#include "DFRowan.h"
 #include "DFPoseClock.h"
 #endif
 
@@ -788,6 +789,9 @@ Joint sunhart(V origin, float angle, float t, float phase, float speed, float si
     }
     eyelids(r.pose, 1.945f, t, 0);
 #if defined(__APPLE__)
+#if defined(DF_REPLAY_AUDIT)
+    dfRecordHart(r.pose,spring,(far ? hartFar.triangles : sunhartModel.triangles)+courtAntlers.triangles);
+#endif
     dfFigureBegin(&r,origin,DFPelt);
 #endif
     drawModel(&r, far ? &hartFar : &sunhartModel);

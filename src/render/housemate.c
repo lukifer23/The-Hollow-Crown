@@ -383,6 +383,9 @@ void newcomersScene(const Game *g) {
     }
     if (p->area != FIELD)
         return;
+#if defined(DF_IOS_PORT)
+    dfSunShop(g);
+#endif
     if (inView(9.7f, 13.3f, 3.4f))
         pieCart(g, t);
     if (inView(21.2f, 1.6f, 2.6f))

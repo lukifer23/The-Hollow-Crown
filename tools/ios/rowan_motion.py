@@ -1,0 +1,145 @@
+"""Verify Rowan's world-space gait and rider at shared and intermediate display samples."""
+import csv
+from itertools import groupby
+import math
+from pathlib import Path
+import sys
+
+from motion import compare, matching_ticks
+from stride_motion import joint
+
+
+TICKS = {"meadowrace": 226, "newbest": 106, "hartJump": 128, "hartbridge": 115,
+         "homeward": 215, "westBank": 126, "underTheSun": 350}
+
+
+def bend(row, k):
+    # The prominent backwards hinge is a hock. The rear knee (stifle)
+    # is a different joint, forward of it and pivoting from the hip.
+    start = f"socket{k}" if k < 2 else f"stifle{k-2}"
+    a, b, c = (joint(row, x) for x in (start, f"knee{k}", f"ankle{k}"))
+    u, v = math.dist(a, b), math.dist(b, c)
+    if not (.305 < u < .575 and .38 < v < .48):
+        raise ValueError(f"Collapsed or stretched leg {k} at {row['tick']}")
+    cosine = (u*u + v*v - math.dist(a, c)**2) / (2*u*v)
+    return math.degrees(math.acos(min(1, max(-1, cosine))))
+
+
+def check_road(name, frames, rows, hz):
+    gates = {int(r["riding"]) for r in rows}
+    if name == "meadowrace" and gates != {2, 3, 4} or name == "newbest" and gates != {8, 9, 1}:
+        raise ValueError(f"Missing race transition at {name}")
+    if name == "hartJump":
+        flight = [r for r in rows if float(r["y"]) > .002]
+        if (len(flight) < .73*hz or max(float(r["y"]) for r in flight) < 1.7 or
+                any(int(r["held"]) for r in flight) or max(float(r["land"]) for r in rows) < 11):
+            raise ValueError("Missing launch, suspension or landing")
+    if name in ("hartbridge", "westBank"):
+        heights = [float(f["eye_y"]) for f in frames if -5.95 < float(f["x"]) < -5.07]
+        if len(heights) < 2 or max(heights)-min(heights) > .035:
+            raise ValueError("Camera jumped on the old lip of the Bellwater bridge")
+    if name in ("homeward", "underTheSun"):
+        alley = [f for f in frames if -17 < float(f["x"]) < -6]
+        if not alley or min(float(f["arm"]) for f in alley) < 3.25:
+            raise ValueError("Hanging sign shortened the mounted camera")
+        # The lens can be clear while the sign still cuts through the
+        # rider's pack. Use the final coverage of the board and hangers.
+        sign = [int(r["sun_sign"]) for f, r in zip(frames, rows)
+                if abs(float(f["x"])+9.67) <= 1.2]
+        if not sign or any(sign) or not any(0 < int(r["sun_sign"]) < 16 for r in rows):
+            raise ValueError("Sun sign crossed the saddle or disappeared without a fade")
+        if name == "underTheSun":
+            porch = [f for f in alley if abs(float(f["eye_x"])+7) < 1.13]
+            if not porch or max(float(f["eye_z"]) for f in porch) > 11.96:
+                raise ValueError("Mounted camera caught on the porch")
+    if name != "underTheSun":
+        return
+
+    def masks(lo, hi):
+        return [int(r["held"]) for r in rows if lo < float(r["speed"]) < hi]
+
+    walk, trot, gallop = masks(2, 3), masks(6, 8), masks(12, 13)
+    if (not {5, 6, 9, 10}.issubset(walk) or not {0, 6, 9}.issubset(trot) or
+            sum(mask in (0, 6, 9) for mask in trot) < len(trot)*.93):
+        raise ValueError("Missing four-beat walk or diagonal trot")
+    single = [k for k, _ in groupby(gallop) if k in (1, 2, 4, 8)]
+    if (0 not in gallop or not any(single[i:i+4] == [4, 8, 2, 1] for i in range(len(single)-3)) or
+            any(int(r["held"]) != 15 or float(r["speed"]) for r in rows[-hz//4:])):
+        raise ValueError("Missing gallop lead, suspension or settled halt")
+
+
+def inspect(name, path, hz):
+    with (path/"rowan.csv").open() as f, (path/"frames.csv").open() as g:
+        rows, frames = list(csv.DictReader(f)), list(csv.DictReader(g))
+    dt = 60/hz
+    if len(rows) != math.ceil(TICKS[name]/dt) or len(rows) != len(frames):
+        raise ValueError(f"Incomplete recording in {path}")
+    peak = dict(foot=0., knee=0., chest=0., waist=0., nose=0., eye=0., bend=0., slip=0.)
+    pairs, plants = [0]*4, [0]*4
+    for i, (row, frame) in enumerate(zip(rows, frames)):
+        if (frame["page"] != "2" or not int(row["riding"]) or row["frame"] != frame["frame"] or
+                row["tick"] != frame["tick"] or not 1200 <= int(row["faces"]) <= 1500 or
+                any(not math.isfinite(float(v)) for v in row.values()) or
+                float(row["age"]) != float(frame["pose"]) or
+                abs(float(row["age"])-float(rows[0]["age"])-i*dt) > .0001 or
+                (i and not int(frame["changed_pixels"]))):
+            raise ValueError(f"Missing, static or over-budget pose in {path} frame {i}")
+        separation = math.dist(joint(row, "waist"), joint(row, "saddle"))
+        if not .13 < separation < .32:
+            raise ValueError(f"Rider left saddle at {row['tick']}")
+        if i:
+            before = rows[i-1]
+            for key in ("chest", "waist", "nose", "eye"):
+                a, b = (frames[i-1], frame) if key == "eye" else (before, row)
+                step = math.dist(joint(a, key), joint(b, key))
+                if key == "chest":
+                    # Test the thorax in the moving vertical frame of
+                    # the actual jump, including takeoff and touchdown.
+                    x, y, z = joint(row, key)
+                    step = math.dist(joint(before, key), (x, y-float(row["y"])+float(before["y"]), z))
+                peak[key] = max(peak[key], step)
+        for k in range(4):
+            support = int(row["held"]) & (1 << k)
+            height = float(row[f"floor{k}"])
+            if (float(row[f"seam{k}"]) > .00005 or float(row[f"gap{k}"]) > .00005 or
+                    height < -.002 or (support and abs(height) > .00005)):
+                raise ValueError(f"Joint detached or missed ground on leg {k}, frame {i}")
+            angle = bend(row, k)
+            if not 28 < angle < 169:
+                raise ValueError(f"Locked or inverted leg {k}, frame {i}")
+            if not i:
+                continue
+            if support and int(before["held"]) & (1 << k):
+                pairs[k] += 1
+                for part in ("foot", "toe"):
+                    peak["slip"] = max(peak["slip"], math.dist(joint(before, part+str(k)),
+                                                              joint(row, part+str(k))))
+            elif support:
+                plants[k] += 1
+            for key in ("foot", "knee"):
+                peak[key] = max(peak[key], math.dist(joint(before, key+str(k)), joint(row, key+str(k))))
+            peak["bend"] = max(peak["bend"], abs(angle-bend(before, k)))
+    if min(pairs) < 1 or min(plants) < 2 or peak["slip"] > .00005:
+        raise ValueError(f"Missing repeated contact or sliding sole in {path}, {pairs}, {plants}, {peak}")
+    for key, limit in dict(foot=.5, knee=.47, chest=.242, waist=.305, nose=.635,
+                           eye=.39, bend=39).items():
+        if peak[key] > limit*dt:
+            raise ValueError(f"{key} jumped at {hz} Hz in {name}, {peak[key]}")
+    check_road(name, frames, rows, hz)
+    print(f"{hz} Hz {name}, {len(rows)} frames, {sum(pairs)} planted intervals, "
+          + ", ".join(f"{k} {v:.6f}" for k, v in peak.items()))
+    return rows
+
+
+def check(name, slow, normal, fast):
+    a, b, c = (inspect(name, path, hz) for path, hz in zip((slow, normal, fast), (30, 60, 120)))
+    keys = set(a[0])-{"frame"}
+    if (not compare(normal, fast, activity="ride", hz30=slow) or
+            not matching_ticks(a, b[::2], keys) or not matching_ticks(b, c[1::2], keys)):
+        raise ValueError(f"{name} changed with cadence")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 5 or sys.argv[1] not in TICKS:
+        sys.exit("Usage: rowan_motion.py marker 30Hz-dir 60Hz-dir 120Hz-dir")
+    check(sys.argv[1], *(Path(p) for p in sys.argv[2:]))

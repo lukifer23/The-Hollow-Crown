@@ -62,7 +62,7 @@ void partyMembers(Game *g) {
         if (!b->active || d < near || d > 32 || !inView(b->x, b->z, 1.32f))
             continue;
 #endif
-        float y = surface(g->p.area, b->x, b->z);
+        float y = renderedFloor(g->p.area, b->x, b->z);
         if (k == HARE) {
             contact(g->p.area, b->x, b->z, .31, .379, 170);
 #if defined(__APPLE__)

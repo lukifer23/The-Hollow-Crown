@@ -2,7 +2,11 @@
 
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.
-  The whistle uses a free spot around Gear. Very dense custom layouts
+  [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
+  camera and articulated legs. The rider's cape and pack still project
+  stiffly behind the shoulders. Check low doorways beyond Tor's room,
+  off-axis entry beside the rails, slopes with one hoof off the deck and
+  the transition to the far model. The whistle uses a free spot around Gear. Very dense custom layouts
   with no space for a 44-point control retain the hold on Face.
 * The [sailback crossing](VALIDATION.md#crossing-the-valley) passes
   the Mac cadence and simulator camera checks. Recheck power and feel

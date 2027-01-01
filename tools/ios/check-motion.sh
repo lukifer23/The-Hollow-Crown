@@ -136,6 +136,19 @@ if [[ ${1:-} == --hill ]]; then
     python3 ./tools/ios/hill_motion.py "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
     exit
 fi
+if [[ ${1:-} == --rowan ]]; then
+    export REVIEW_ROWAN=play REVIEW_SCENE_ONLY=0
+    for clip in crossing:hartJump:58:70 ride:hartbridge:114:1 ride:meadowrace:112:114 \
+                ride:newbest:105:1 ride:homeward:64:151 bridle:westBank:46:80 bridle:underTheSun:180:170; do
+        IFS=: read -r route name before after <<<"$clip"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh "$route" "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/$route-$name"
+        python3 ./tools/ios/rowan_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --shepherd ]]; then
     for clip in herdSong:0:112 gather:69:351 liftOff:119:534 rideAlong:355:295; do
         IFS=: read -r name before after <<<"$clip"
@@ -206,7 +219,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--passage|--watch|--weapons|--warden|--wolves|--hounds|--rowan|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

@@ -72,7 +72,10 @@ and were discarded.
 Recheck the flint kid, cloth and flight cost on both screens.
 [Rowan's whistle](CONTROLS.md#riding-rowan) now has a place in Gear.
 Preserve [the two rides](VALIDATION.md#riding-rowan) with both grips.
-Check the post course, hooves and rider at speed, then free dragon flight.
+Keep [the post course, jump and return trip](VALIDATION.md#rowan-on-the-road)
+at all three cadences. Recheck the [village and bridge](gallery/README.md#rowan-on-the-road)
+on both displays. Next refine the sunhart's silhouette, seat, reins,
+cloak and tail. Follow with free dragon flight.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open

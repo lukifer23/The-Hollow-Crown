@@ -1426,3 +1426,63 @@ coverage. Aiming can also use a drag on an occupied button.
 The largest footprint is temporary. Check reach and accidental presses
 in the full drawer with human hands. Extending the measurement to scene
 prompts, dialogue, spell aiming and flight remains open.
+
+## Rowan on the road
+
+January 1 UTC, High, Mac Metal at 864 × 594 with validation. The pilot
+for [the mounted checks](BUILD.md#check-mounted-movement) starts from
+a new card. `ride` earns the uniform, clears the eight gates, beats the
+record, travels and reloads. `bridle` completes that same run, calls
+Rowan again, uses the touch stick on the way back through Brindlewick
+and crosses the bridge again. The save after dismount still passes
+the 2.0 ride verifier. `crossing` supplies the jump. No personal card
+was used.
+
+| Passage | 60 Hz tick range | What the check must see |
+|---|---|---|
+| Meadow race | 2018–2243 | Two changes of gate without a duplicated pose |
+| Best lap | 3627–3732 | Through the last flags to ordinary riding |
+| Jump | 16254–16381 | Clear ground, gather feet, load the saddle on landing |
+| Bellwater | 8886–9000 | Reach the deck with a continuous camera |
+| Homeward | 4092–4306 | Return from Windmere and pass Tor's room |
+| West bank | 9114–9239 | Descend from the deck and stop |
+| Under the sun | 9648–9997 | Walk, trot, pass under the sign, gallop, settle |
+
+Keep the earlier failures. Passing a flag repeated the picture at
+120 Hz. At a sharp start an apparently planted foot moved up to
+0.502 m between adjacent samples on the course. After the first fix
+a short transfer could still vanish between 30 Hz samples. On the
+uphill gallop the hind angle once changed 27.0° in a single 120 Hz
+frame. Then a [film review](gallery/README.md#rowan-on-the-road)
+caught the sun sign across the saddle even after the camera stopped
+snapping. The check now reads the final coverage of the whole sign.
+The three original lens probes for the sign no longer pull the
+camera inward. Nearby walls still obstruct it.
+
+Different 30 Hz pixels on Ivi's face and clothing exposed a missed
+resident update while mounted. Off-screen uploads on the approach to
+the paired arch also resolved a different set of rows and close cells
+on the first few valley frames. Retain the original upload cap and
+compare each shared interval, including any intervening tick.
+
+The completed rerun, `check.Hdwy7S`, passed all 21 passages with
+4,432 frames. All 1,266 shared 60/120 ticks and 634 shared 30/60
+ticks match in raw BGRA, state, camera, upload totals and the mounted
+trace. No adjacent frames repeated. Across 5,754 consecutive planted
+intervals the largest measured toe or sole change was 0.000001 m.
+At 120 Hz the largest frame-to-frame knee or hock bend was 18.01°
+across the suite and 14.33° on the uphill return. The common stretch
+at Tor's room went from a 1.605 m camera step to 0.104 m. The
+closest views still show a rigid cape and angular face.
+
+The pose sanitizer build passed `ride` (9,018 ticks, 45 markers),
+`crossing` (20,106, 76) and `bridle` (10,722, 50). The host sweep
+before the final sign clearance change passed 137,016 control layouts,
+seven whistle interruptions, navigation and save round trips, three
+renderer recoveries and the 13,776.91 second mixer check. New physical
+and listening checks remain open.
+
+Both cover simulator cases passed again on the final sign change. Each
+used two whistles, a 7.88 m stick ride, a 7.76 or 7.97 m Gallop drag,
+a 1.01 m jump and two clean dismounts. Both audio traces passed the
+simulator sample check. This run did not exercise audio restoration.

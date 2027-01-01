@@ -1382,3 +1382,34 @@ touch cancellation, a controller switch, focus loss or context change.
 A Down release reaches the original dismount path only while mounted.
 Getting on or off retires old button contacts. No menu preference,
 save data, command size, trial score or controller binding changed.
+
+## Rowan on the road
+
+`dfReinsAdvance` carries each hoof in world coordinates at the game
+rate. The shared `hoofprint` phases still define four walking beats,
+diagonal pairs at a trot and a split gallop. Limit the sweep relative
+to the moving shoulder as the phases change. Retain the location and
+orientation of a loaded foot. Show at least two ticks clear of the
+ground on a new step, so a 30 Hz view still sees the transfer. At rest
+bring the extended feet home on staggered arcs. Use the original
+jump height. A bounded chest pitch, sliding shoulder and yielding
+haunch take up reach before a leg locks. The upper hind bend is the
+stifle, the lower one the hock.
+
+`dfReinsSample` interpolates adjacent targets and suppresses a contact
+shadow during transfer. Keep the same saddle transform for the rider.
+Gate numbers share the riding field. Only getting on or off changes
+rigs. Finish the poses of villagers on skipped ticks even when the
+traveler has no on-foot action. The hanging sun outside Tor's room
+can cross this higher camera. Screen its board, arm and hangers as
+one assembly. The iOS lens skips the old probes for this sign. House
+walls and eaves still stop the camera. Keep lateral clearance under
+cedar canopies, with checks for the entire boom.
+
+`renderedFloor` matches Bellwater's sloping end boards and the terrain
+where it overtakes them. The eye correction removes the blend of
+both original collision heights from a fractional camera sample.
+Movement, saves, targeting, gates and rewards still use the original
+world. On the approaches from Windmere and Bellwater, spend spare
+uploads on the paired gate's arrival point. Skip frames already doing
+district work and share a single request across display samples.

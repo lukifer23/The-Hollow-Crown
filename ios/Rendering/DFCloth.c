@@ -45,7 +45,7 @@ DFSight dfSightBegin(const Game *g,V top,float halfWidth) {
     float side=fabsf(dx*z-dz*x)/reach;
     if (side>halfWidth+.77f) return s;
     float t=clamp(along/reach,0,1);
-    float chest=surface(g->p.area,g->p.x,g->p.z)+g->y+1.12f;
+    float chest=renderedFloor(g->p.area,g->p.x,g->p.z)+g->y+(g->p.riding ? 1.91f : 1.12f);
     float line=eye.y+(chest-eye.y)*t;
     float near=clamp((along+.65f)/.6f,0,1)*clamp((reach-along)/.5f,0,1);
     float high=clamp((top.y+.42f-line)/.39f,0,1);

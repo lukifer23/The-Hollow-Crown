@@ -1,5 +1,12 @@
 #include "wall.h"
 #include "awning.h"
+#if defined(DF_IOS_PORT)
+#include "standing.h"
+#include "DFSight.h"
+#if defined(DF_REPLAY_AUDIT)
+#include "DFRowan.h"
+#endif
+#endif
 
 // Architecture is authored against an outward-facing wall. Flat details are
 // two triangles each. Use solid geometry for the footprint, silhouette and eaves.
@@ -839,6 +846,36 @@ static void signboard(Wall wall, float u, float y, int sign) {
     }
 }
 
+#if defined(DF_IOS_PORT)
+// The middle of the sun plaque used to fill the whole lens, even with
+// the rider hidden. Keep it out of the static district mesh. Fade the
+// arm, both hangers and the painted face together, from either direction.
+void dfSunShop(const Game *g) {
+    Point at=dfSunSign();
+    if (!inView(at.x,at.z,2.3f)) return;
+    House b=houses[DFHouseOfSun];
+    float y=fminf(3.834f,b.h+.05f);
+    Wall w={b.x,ground(b.x,b.z),b.z-b.d,0,-1,b.w};
+    DFSight s=dfSightBegin(g,(V){at.x,w.y+y,at.z},.75f);
+    float dx=fabsf(eye.x-at.x),dz=fmaxf(0,fabsf(eye.z-at.z)-.785f);
+    float dy=fmaxf(0,fabsf(eye.y-(w.y+y-.675f))-.736f);
+    float fade=clamp((sqrtf(dx*dx+dy*dy+dz*dz)-.63f)/1.11f,0,1);
+    if (g->p.riding && g->page==PLAY) {
+        // A sign level with the saddle can already cross an antler or
+        // a rider's back before its center enters the camera segment.
+        float u=g->p.x-at.x, v=fmaxf(0,fabsf(g->p.z-at.z)-.72f);
+        fade=fminf(fade,clamp((hypotf(u,v)-1.27f)/1.24f,0,1));
+    }
+    int level=(int)(.5f+16*fade*fade*(3-2*fade));
+    if (level<s.level) s.level=level;
+#if defined(DF_REPLAY_AUDIT)
+    if (dfReinsView) dfRowanTrace.sign=s.level;
+#endif
+    signboard(w,at.x-b.x,y,PAINTED_SUN);
+    dfSightEnd(s);
+}
+#endif
+
 static void forge(void) {
     for (int i = 0; i < 6; i++) {
         float x = 6.5f + i * .48f;
@@ -884,6 +921,9 @@ void villageDetails(int X, int Z) {
     static const uint8_t trade[] = {[0] = LOLLIPOP, [4] = PAINTED_SUN, [6] = PAW, [7] = UMBRELLA, [8] = CLOCK};
     for (int i = 0; i < (int)COUNT(trade); i++) {
         House b = houses[i];
+#if defined(DF_IOS_PORT)
+        if (i==DFHouseOfSun) continue;
+#endif
         if (trade[i] && WITHIN(b.x, b.z))
             signboard((Wall){b.x, ground(b.x, b.z), b.z - b.d, 0, -1, b.w}, .33f - b.w, fminf(3.834f, b.h + .05f), trade[i]);
     }

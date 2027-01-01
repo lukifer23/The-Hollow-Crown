@@ -79,6 +79,9 @@ typedef struct {
     float tuck, arc, land, turn, side, forward;
     const HoofTracks *tracks;
     const TineRest *rest;
+#if defined(DF_IOS_PORT)
+    const struct DFReins *ride;
+#endif
 } HartSpring;
 HartSpring hartSpring(const Game *g);
 void drawSocks(const Joint *feet);

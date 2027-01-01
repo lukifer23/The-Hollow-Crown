@@ -1443,6 +1443,8 @@ bool lensPost(int area, float x, float z, float height) {
             if (area==FIELD) {
                 Point rim=dfHornRim();
                 if (closeTo(p->x*.5f,p->z*.5f,rim.x,rim.z,.95f)) continue;
+                Point sign=dfSunSign();
+                if (fabsf(p->x*.5f-sign.x)<.42f && fabsf(p->z*.5f-sign.z)<.76f) continue;
             }
 #endif
             return true;

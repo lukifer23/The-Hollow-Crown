@@ -36,6 +36,15 @@ static inline Point dfHornRim(void) {
     return (Point){at.x-.47f,at.z-.82f};
 }
 
+// The sun hanging outside Tor's room crosses the mounted camera path.
+// The same plaque is used to identify its original lens probes and to
+// screen the complete sign. The walls and eaves remain solid.
+enum { DFHouseOfSun=4 };
+static inline Point dfSunSign(void) {
+    House b=houses[DFHouseOfSun];
+    return (Point){b.x-b.w+.33f,b.z-b.d-1.083f};
+}
+
 // A depth of zero indicates a round footprint. Use the same placements
 // for picking as the game uses for walking around a piece of furniture.
 typedef struct { float x,z,w,d,h; } DFObjectBounds;

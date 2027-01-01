@@ -528,7 +528,7 @@ void glowPool(int area, float x, float z, float r, int density, Color tone) {
         pool[count++] = (Contact){x, z, r, r, area, density, tone};
 }
 static V point(const Contact *s, float x, float z) {
-    float h = surface(s->area, x, z);
+    float h = renderedFloor(s->area, x, z);
     if (!outside(s->area) && fabsf(x) < 1.7f)
         h += .025f;
     return (V){x, h + .0255f, z}; // Rugs end at .021 and painted lines at .023

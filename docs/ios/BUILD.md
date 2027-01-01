@@ -629,3 +629,18 @@ the device path. `DF_SEPARATE_SHADOWS=1` still takes precedence.
 `DF_METAL_DIAGNOSTICS=1` records the selected path and encoder status.
 Use `DF_PROBE_INTERRUPTION=1` with the host field check to observe
 recovery after a real interruption. See [the results](VALIDATION.md#cold-launches-and-shadow-maps).
+
+## Check mounted movement
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --rowan`. The suite
+records seven passages on Mac Metal at 30, 60 and 120 Hz. Keep the
+default 30 ticks of warm-up for comparison. For an individual take,
+run `REVIEW_ROWAN=play REVIEW_QUALITY=2 tools/ios/motion.sh bridle underTheSun 180 170 120`.
+Use `side`, `front`, `rear` or `close` instead of `play` and set
+`REVIEW_SCENE_ONLY=1` to inspect a pose. Those tracking views can
+pass behind scenery. Use the play camera for obstruction checks.
+`rowan.csv` contains the actual hoof, leg and rider transforms alongside
+`frames.csv`. `bridle` extends the earned `ride` pilot on isolated
+cards, then verifies the original ride conditions again after Continue.
+These inputs exercise the engine and stick path. Run the separate
+`testRowan` and `testRightRein` for UIKit.

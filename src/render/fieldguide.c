@@ -9,8 +9,8 @@
 Point footing(int area, float x, float z, float yaw, float size) {
     float s = sinf(yaw), c = cosf(yaw);
     float l = .55f * size, w = .26f * size;
-    float forward = surface(area, x + s * l, z + c * l) - surface(area, x - s * l, z - c * l);
-    float side = surface(area, x + c * w, z - s * w) - surface(area, x - c * w, z + s * w);
+    float forward = renderedFloor(area, x + s * l, z + c * l) - renderedFloor(area, x - s * l, z - c * l);
+    float side = renderedFloor(area, x + c * w, z - s * w) - renderedFloor(area, x - c * w, z + s * w);
     return (Point){clamp(side / (2 * w), -.37f, .37f), clamp(forward / (2 * l), -.51f, .51f)};
 }
 
@@ -108,16 +108,16 @@ void showWildlife(const Game *g) {
 #else
         float face = turnTo(g, 4000 + (int)(h->den.x * 97 + h->den.z * 8191), a->face);
 #endif
-        if (stats.census && faunaFramed(x, surface(area, x, z) + a->lift + r * h->size, z))
+        if (stats.census && faunaFramed(x, renderedFloor(area, x, z) + a->lift + r * h->size, z))
             stats.wildFramed++;
         contact(area, x, z, r * 1.46f, r * 1.34f, a->lift > 0 ? 78 : 149);
         if (h->kind >= IVI_PAGES)
-            valleyAnimal(h->kind, (V){x, surface(area, x, z) + a->lift, z}, face,
+            valleyAnimal(h->kind, (V){x, renderedFloor(area, x, z) + a->lift, z}, face,
                          t + h->key * 2.43f, a->phase, a->pace, h->size,
                          h->kind == LOCKET_OWL ? (Point){0} : footing(area, x, z, face, h->size),
                          a->flight, a->forage);
         else
-            wildModel(h->kind, (V){x, surface(area, x, z) + a->lift, z}, face,
+            wildModel(h->kind, (V){x, renderedFloor(area, x, z) + a->lift, z}, face,
                       t + h->key * 2.43f, a->phase, a->pace, h->size,
                       (h->kind == WIND_FAWN || h->kind == FOLD_LAMB || h->kind == MEADOW_HARE)
                           ? footing(area, x, z, face, h->size)
@@ -324,13 +324,13 @@ void sketchView(const Game *g) {
         const Bloom *b = nectarBeds + g->wild.glass - 1;
         float dx = b->at.x - g->p.x, dz = b->at.z - g->p.z;
         float d = dist(dx, dz), r = fminf(d, 2.03f);
-        float y = surface(g->p.area, b->at.x, b->at.z);
+        float y = renderedFloor(g->p.area, b->at.x, b->at.z);
         float focus = y + (b->host == SILVER_REED    ? 1.23f
                            : b->host == HUMMING_FERN ? 1.095f
                                                      : .82f);
         eye.x = b->at.x - dx * r / d;
         eye.z = b->at.z - dz * r / d;
-        eye.y = fmaxf(focus + .61f, surface(g->p.area, eye.x, eye.z) + .63f);
+        eye.y = fmaxf(focus + .61f, renderedFloor(g->p.area, eye.x, eye.z) + .63f);
         yaw = atan2f(dx, dz);
         pitch = atan2f(eye.y - focus, r);
         lensScale = .71f * r;
@@ -355,9 +355,9 @@ void sketchView(const Game *g) {
     lensScale = clamp(r / goal, .47f, 1);
     eye.x = a->at.x - dx * r / d;
     eye.z = a->at.z - dz * r / d;
-    float focus = surface(p->area, a->at.x, a->at.z) + height[k] * size + a->lift;
+    float focus = renderedFloor(p->area, a->at.x, a->at.z) + height[k] * size + a->lift;
     eye.y = fmaxf(focus + size * (k == BARLEY_GOOSE ? 1.06f : .4f),
-                  surface(p->area, eye.x, eye.z) + .76f);
+                  renderedFloor(p->area, eye.x, eye.z) + .76f);
     yaw = atan2f(dx, dz);
     pitch = atan2f(eye.y - focus, r);
 }

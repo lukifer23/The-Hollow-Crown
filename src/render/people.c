@@ -1320,7 +1320,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     if (g->page == PLAY && !p.seated && !p.airborne) {
         for (int k = 0; k < 2; k++) {
             V sole = transform(r.pose + BOOT_L + k, (V){k ? .12f : -.12f, .018f, .054f});
-            float amount = clamp(1 - (sole.y - surface(g->p.area, sole.x, sole.z)) * 6.3f, 0, 1);
+            float amount = clamp(1 - (sole.y - renderedFloor(g->p.area, sole.x, sole.z)) * 6.3f, 0, 1);
             if (amount > .08f)
                 contact(g->p.area, sole.x, sole.z, .192f, .204f, amount * 164);
         }
@@ -1568,7 +1568,7 @@ void dfFinishResidentPoses(const Game *g) {
 void dfFinishTravelerPose(const Game *g) {
     if (!dfTravelerDue(g))
         return;
-    V feet = {g->p.x, surface(g->p.area, g->p.x, g->p.z) + g->y, g->p.z};
+    V feet = {g->p.x, renderedFloor(g->p.area, g->p.x, g->p.z) + g->y, g->p.z};
     modelTraveler(g, feet, dfActorFacing(g), NULL, false);
 }
 #endif

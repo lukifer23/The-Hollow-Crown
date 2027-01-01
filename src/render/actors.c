@@ -14,6 +14,7 @@ void showScene(const Game *g);
 #include "DFSight.h"
 #include "DFWorldTap.h"
 #include "DFPoseClock.h"
+#include "DFRowan.h"
 
 // A short boom at a gate or a wall can leave the player's head over the
 // entire path. Use the space above one shoulder, then give that space
@@ -151,13 +152,46 @@ static float doorwayLift(const Game *g,V start,float dx,float dz,float rise) {
     }
     return rise;
 }
+// A rider's higher sightline travels at the height of the cedar
+// canopies. Move the lens out along the facade normal as the side of
+// the frame brushes past, keeping the hand's yaw and pitch unchanged.
+static void pastCanopies(const Game *g) {
+    if (g->p.area!=FIELD || fabsf(eye.x)>34 || fabsf(eye.z)>27 ||
+        g->opt.steady || g->gait.spread>0) return;
+    float across=clamp((fabsf(sinf(yaw))-.61f)/.37f,0,1);
+    if (!across) return;
+    float shift=0;
+    for (int i=0;i<nhouses;i++) {
+        const House *h=houses+i;
+        float x=fabsf(eye.x-h->x), d=h->z-h->d-eye.z;
+        if (x>=3.84f || d<0 || d>=1.8f) continue;
+        float l=clamp((3.84f-x)/2.64f,0,1), t=clamp((1.8f-d)/1.21f,0,1);
+        float v=clamp((1.29f-fabsf(eye.y-ground(h->x,h->z)-2.86f))/.77f,0,1);
+        shift=fmaxf(shift,.826f*l*l*(3-2*l)*t*t*(3-2*t)*v*v*(3-2*v)*across);
+    }
+    if (shift<.001f) return;
+    V to=eye;
+    to.z-=shift;
+    for (int i=1;i<=6;i++) {
+        V at={eye.x,eye.y,eye.z-shift*i/6};
+        if (!shoulderClear(g,at)) return;
+    }
+    V base={g->p.x,eye.y-tanf(pitch)*g->view.arm,g->p.z};
+    V ray=addV(to,scaleV(base,-1));
+    for (int i=1;i<28;i++)
+        if (!shoulderClear(g,addV(base,scaleV(ray,i/28.f)))) return;
+    eye=to;
+}
 static void nearShoulder(const Game *g) {
     const Save *p = &g->p;
     float arm = g->view.arm;
     bool outdoors=outside(p->area);
     if (g->page != PLAY || (!outdoors && (openAir(p->area) || p->area==KITE_SEA)) ||
-        p->riding || g->opt.firstPerson ||
-        g->cart.active || g->line.active || arm < .1f) return;
+        g->opt.firstPerson || g->cart.active || g->line.active || arm < .1f) return;
+    if (p->riding) {
+        pastCanopies(g);
+        return;
+    }
     bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
     if (!outdoors) dfHallEye(g,&eye,&arm);
     if (switchSide) crossShoulder(g,arm);
@@ -575,7 +609,7 @@ void scene(Game *g) {
     Save p = g->p;
     int a = p.area;
     beholder = g->page > CREATE && g->page != FIELD_GUIDE ? (V){p.x, 0, p.z} : (V){1e6f, 0, 1e6f};
-    float t = renderTick(g) * DT, gy = surface(a, p.x, p.z);
+    float t = renderTick(g) * DT, gy = renderedFloor(a, p.x, p.z);
     day = !outside(a) && !openAir(a)
               ? 1
               : clamp(.62 + .68 * sinf(p.clock * 2 * PI / 51840 + .54), 0, 1);
@@ -614,6 +648,20 @@ void scene(Game *g) {
     yaw = p.yaw - .936f * g->view.orbit;
     pitch = g->view.pitch;
     eye = (V){g->view.x, g->view.y, g->view.z};
+#if defined(DF_IOS_PORT)
+    if (a==BELLWATER && fabsf(p.x)<8 && fabsf(p.z-12)<2.7f) {
+        // The incoming eye already interpolates the two simulation
+        // floors. Subtract that exact blend even at the old vertical
+        // step so a half-tick sample cannot bob above the deck.
+        const Game *from=dfPriorPlay(g), *to=appleDisplay.paging.source;
+        float raw=surface(a,p.x,p.z);
+        if (from && to) {
+            raw=surface(a,to->p.x,to->p.z);
+            raw+=(surface(a,from->p.x,from->p.z)-raw)*appleDisplay.poseBack;
+        }
+        eye.y+=gy-raw;
+    }
+#endif
     if (visiting(g)) {
         if (g->page == KEEPSAKES)
             keepsakePortrait(g);
@@ -912,6 +960,16 @@ void scene(Game *g) {
         eye=(V){p.x-sinf(yaw)*radius,surface(a,p.x,p.z)+height+g->y,
                 p.z-cosf(yaw)*radius};
     }
+    // Follow the same post-road commands with an independent review eye.
+    if (dfReinsView>DFReinsPlay && g->page==PLAY && p.riding && !portrait) {
+        bool close=dfReinsView==DFReinsClose;
+        float radius=close ? 2.43f : 3.98f;
+        yaw=g->face+(dfReinsView==DFReinsSide ? PI*.5f : dfReinsView==DFReinsBack ? .25f :
+                     dfReinsView==DFReinsFront ? PI-.29f : -PI+.823f);
+        pitch=close ? .032f : .049f;
+        eye=(V){p.x-radius*sinf(yaw),surface(a,p.x,p.z)+(close ? 1.945f : 1.588f)+g->y,
+                p.z-radius*cosf(yaw)};
+    }
     if (appleDisplay.houndView>DFHoundPlay && g->page==PLAY && !portrait &&
         (a==FIELD || a==TRAINING)) {
         int lens=appleDisplay.houndView;
@@ -991,14 +1049,20 @@ void scene(Game *g) {
     else if (showPlayer) {
         if (mounted) {
             contact(a, p.x, p.z, .82f, .98f, 156 - g->y * 71);
+            HartSpring spring=hartSpring(g);
+#if defined(DF_IOS_PORT)
+            DFReins reins;
+            dfReinsSample(g,&reins,&spring);
+            if (spring.ride) facing=reins.face;
+#endif
             Joint saddle =
                 sunhart((V){p.x, gy + g->y, p.z}, facing, t, g->walk, fminf(1, g->stride), 1,
                         rowansPost(&p, finerOn(&p, BLANKET_PLACE), finerOn(&p, ANTLER_PLACE)), 0,
-                        footing(a, p.x, p.z, facing, 1), hartSpring(g));
+                        footing(a, p.x, p.z, facing, 1), spring);
             postRider(g, &saddle);
             for (int i = 0; i < 4; i++)
-                if (g->gait.tracks.held & (1u << i)) {
-                    Point at = g->gait.tracks.spot[i];
+                if (spring.tracks->held & (1u << i)) {
+                    Point at = spring.tracks->spot[i];
                     contact(a, at.x, at.z, .136f, .157f, 138);
                 }
         }

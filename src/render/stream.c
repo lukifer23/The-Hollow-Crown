@@ -415,14 +415,10 @@ static bool sharePaint(float x, float z, bool available, bool cover) {
     return true;
 }
 
-static bool streamCountry(const Game *g) {
+static bool streamAt(const Game *g,float x,float z,float dx,float dz) {
     // Recompute priorities. Even a complete reversal cannot leave obsolete
     // work queued. Never ask the graphics thread for two uploads per frame.
     ++serial;
-    float x = g->p.x, z = g->p.z;
-    float lead = clamp(g->gait.speed * 1.13f, 0, 14);
-    float dx = lead * sinf(g->gait.heading) + 4 * sinf(g->p.yaw);
-    float dz = lead * cosf(g->gait.heading) + 4 * cosf(g->p.yaw);
     int u = 0, v = 0;
     float best = 1e7f;
 #if defined(DF_IOS_PORT)
@@ -499,7 +495,33 @@ static bool streamCountry(const Game *g) {
     return buildPatch(victim, u, v);
 }
 
+static bool streamCountry(const Game *g) {
+    float lead = clamp(g->gait.speed * 1.13f, 0, 14);
+    float dx = lead * sinf(g->gait.heading) + 4 * sinf(g->p.yaw);
+    float dz = lead * cosf(g->gait.heading) + 4 * cosf(g->p.yaw);
+    return streamAt(g,g->p.x,g->p.z,dx,dz);
+}
+
 #if defined(DF_IOS_PORT)
+// A district can be resident while the movable band of close terrain
+// is still on the far side of the valley. Spend spare uploads on the
+// actual far end of the gate before the rider sees it. Never compete
+// with a district load or charge the two halves of a fast tick twice.
+bool dfApproachCountry(const Game *g) {
+    if (g->page!=PLAY || stats.gateCells || stats.gatePending || stats.gateMiss ||
+        (appleDisplay.paging.source && appleDisplay.paging.prepared)) return true;
+    if (appleDisplay.paging.source) g=appleDisplay.paging.source;
+    int site=g->p.area==WINDMERE ? WIND_BACK : FALLS_BACK;
+    const Gate *gate=gateAt(site);
+    const Site *arch=sites+site;
+    if (!gate || g->p.area!=arch->area || dist(g->p.x-arch->x,g->p.z-arch->z)>14) return true;
+    const Gate *dest=gateAt(gate->other);
+    if (!dest || sites[dest->site].area!=FIELD) return true;
+    Point road=arrival(dest);
+    if (appleDisplay.paging.source) appleDisplay.paging.prepared=true;
+    return streamAt(g,road.x,road.z,4*dest->dx,4*dest->dz);
+}
+
 // A replacement queue has no detail band. Use the normal residency
 // priorities at the frozen location, before revealing the new surface.
 // Every iteration must supply one missing row, cell or strip of paint.

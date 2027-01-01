@@ -1,5 +1,23 @@
 #pragma once
 #include "game.h"
+
+#if defined(DF_IOS_PORT)
+// Bellwater's abutments sit below the middle of the span. Keep the
+// ends of the sloping boards buried in both banks, even at the corners.
+static inline float bellwaterDeck(float x) {
+    return .27f-.065f*fmaxf(0,fabsf(x)-5.64f);
+}
+#endif
+// A visible contact plane only. Movement, reach and projectile tests use
+// surface(), including the original collision bounds of the bridge.
+static inline float renderedFloor(int area,float x,float z) {
+    float y=surface(area,x,z);
+#if defined(DF_IOS_PORT)
+    if (area==BELLWATER && fabsf(x)<7.52f && fabsf(z-12)<2.16f)
+        y=fmaxf(y,bellwaterDeck(x));
+#endif
+    return y;
+}
 typedef struct {
     float x, y, z;
     unsigned char r, g, b, a;
@@ -142,6 +160,7 @@ void shutdownGL(void);
 #if defined(__APPLE__)
 void dfDiscardTargets(void);
 bool dfRestoreCountry(const Game *g);
+bool dfApproachCountry(const Game *g);
 #endif
 void scene(Game *g);
 Color gemTint(int mark);
@@ -301,6 +320,9 @@ void house(int index);
 extern int upClose[2];
 void watchtower(void);
 void villageDetails(int X, int Z);
+#if defined(DF_IOS_PORT)
+void dfSunShop(const Game *g);
+#endif
 void treerange(int i, int start);
 void plantRange(int i, int start, int full); // The far version comes first
 enum { FAR_TREES = 45 };

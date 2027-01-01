@@ -208,7 +208,7 @@ float dfStrideAdvance(const Game *g) {
         now.yaw=g->face-clamp(delta-step,-1.08f,1.08f);
     }
     now.movingTicks=g->moving ? (linked && prior.movingTicks<10 ? prior.movingTicks+1 : 10) : 0;
-    float floor=surface(now.area,now.x,now.z);
+    float floor=renderedFloor(now.area,now.x,now.z);
     now.floor=linked && fabsf(floor-prior.floor)<.18f ? mix(prior.floor,floor,.37f) : floor;
     float strength=clamp(g->stride*2.76f,0,1);
     float speed=g->gait.speed,run=ease((speed-1.55f)/4.35f);

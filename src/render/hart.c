@@ -1,5 +1,8 @@
 #include "animal.h"
 #include "humanoid.h"
+#if defined(DF_IOS_PORT)
+#include "DFRowan.h"
+#endif
 
 HartSpring hartSpring(const Game *g) {
     float tuck = clamp(g->y * 1.85f, 0, 1);
@@ -10,8 +13,7 @@ HartSpring hartSpring(const Game *g) {
                         g->gait.turn,
                         sinf(direction),
                         cosf(direction),
-                        &g->gait.tracks,
-                        NULL};
+                        .tracks = &g->gait.tracks};
 }
 
 typedef struct {
@@ -58,6 +60,17 @@ static void rear(Joint *j, const Joint *base, int i, V hip, V hock, V target, fl
     calf->pos = addV(knee, scaleV(vector(calf, bend), -1));
 }
 
+HoofStep leapingStep(HoofStep step,int i,HartSpring s) {
+    float side = i % 2 ? 1 : -1;
+    bool hind = i >= 2;
+    float gather = clamp(s.tuck + (hind ? -.44f : .51f) * s.arc, 0, 1);
+    float reach = (hind ? -.318f : .297f) * (1 - gather);
+    step.reach += s.tuck * (reach - .213f * s.arc + side * .052f - step.reach);
+    step.height += s.tuck * (.085f + .357f * gather - step.height);
+    step.tip += s.tuck * (.887f * gather + (hind ? .27f : -.11f) - step.tip);
+    return step;
+}
+
 // Work relative to the road, with each shoulder carried along by the
 // moving chest. A fetlock is distinct from its hoof. The latter keeps
 // its whole sole on the grade while the knee flexes under load.
@@ -70,11 +83,7 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     float scale = legScale(kind);
     step.reach *= scale;
     step.height *= scale;
-    float gather = clamp(s.tuck + (hind ? -.44f : .51f) * s.arc, 0, 1);
-    float reach = (hind ? -.318f : .297f) * (1 - gather);
-    step.reach += s.tuck * (reach - .213f * s.arc + side * .052f - step.reach);
-    step.height += s.tuck * (.085f + .357f * gather - step.height);
-    step.tip += s.tuck * (.887f * gather + (hind ? .27f : -.11f) - step.tip);
+    step = leapingStep(step,i,s);
 
     V strike = {start.x, 0, start.z};
     float across = s.side * (1 - s.tuck);
@@ -82,6 +91,13 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     strike.x += clamp(across * step.reach, -.13f, .13f);
     strike.z += (along + s.tuck * (1 - along)) * step.reach;
     strike.y = grade.x * strike.x + grade.z * strike.z + step.height;
+#if defined(DF_IOS_PORT)
+    if (s.ride) {
+        Point at=s.tracks->spot[i];
+        V anchor={at.x-root->pos.x,s.tracks->height[i]-root->pos.y,at.z-root->pos.z};
+        strike=localVector(root,anchor);
+    } else
+#endif
     if (s.tracks && (s.tracks->held & (1u << i))) {
         Point at = s.tracks->spot[i];
         V anchor = {at.x - root->pos.x, s.tracks->height[i] - root->pos.y, at.z - root->pos.z};
@@ -93,7 +109,13 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     V sole = {start.x, 0, start.z};
     Joint local;
     rootJoint(&local, (V){0}, 0, 1);
-    rotateJoint(&local, &local, (V){0}, step.tip - atanf(grade.z), 0, atanf(grade.x));
+#if defined(DF_IOS_PORT)
+    if (s.ride)
+        rotateJoint(&local,&local,(V){0},s.ride->pitch[i],s.ride->yaw[i]-atan2f(root->z.x,root->z.z),
+                    s.ride->roll[i]);
+    else
+#endif
+        rotateJoint(&local, &local, (V){0}, step.tip - atanf(grade.z), 0, atanf(grade.x));
     V axis = scaleV(local.y, ankle.y);
     V target = addV(strike, axis);
     // The blade slides in the chest as the foreleg extends. Hinds
@@ -108,6 +130,17 @@ static void leg(Joint *j, const Joint *root, StepKind kind, int i, HoofStep step
     bool haunch = hind && kind == HART_STEP;
     float upper = haunch ? start.y - stifleY + shankLength : start.y - knee.y;
     float maximum = upper + tibia - (haunch ? .001f : .0002f);
+#if defined(DF_IOS_PORT)
+    // Ease the last part of the reach into shoulder / haunch travel.
+    // A hard extension stop lets the hock lock in a straight line then
+    // fold by nearly thirty degrees on a single half tick uphill.
+    if (s.ride) {
+        float radius=hind ? .127f : .114f;
+        maximum-=hind ? .022f : .025f;
+        float u=span-maximum+radius;
+        if (u>0 && u<2*radius) maximum=span-u*u/(4*radius);
+    }
+#endif
     if (span > maximum) {
         float excess = span - maximum;
         float travel = fminf(excess, scale * (hind ? .132f : .168f));
@@ -156,6 +189,11 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
     Hoofbeat gait = hoofbeat(speed);
     float tilt = sinf(phase);
     float travel = (1 - s.tuck) * gait.drive;
+#if defined(DF_IOS_PORT)
+    // The original drive reaches full weight at the first step from
+    // rest. Ease the withers onto a grade while the forelegs take load.
+    if (s.ride) travel*=gaitMix(speed/.572f);
+#endif
     float load = -.011f - (.019f + .044f * gait.trot) * cosf(phase * 2);
     float stretch = -.014f - .094f * sinf(phase);
     float breath = .007f * sinf(t * 2.14f);
@@ -167,12 +205,22 @@ void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed
     grade.z *= 1 - s.tuck;
     // The farther hoof needs extra reach to stay on a downhill
     // plant. Lower the withers on a bank before solving either leg.
-    lift -= travel * (.313f * fabsf(grade.z) + .127f * fabsf(grade.x));
+    float descent=.313f * fabsf(grade.z) + .127f * fabsf(grade.x);
+#if defined(DF_IOS_PORT)
+    if (s.ride) {
+        descent=fminf(descent,.076f);
+        lift-=.024f*(1-travel)*(1-s.tuck);
+    }
+#endif
+    lift -= travel * descent;
     Joint root, chest;
     rootJoint(&root, origin, angle, size);
     chest = root;
     chest.pos.y += lift * size;
     float bend = nod - atanf(grade.z) - .238f * s.arc;
+#if defined(DF_IOS_PORT)
+    if (s.ride) bend=nod+s.ride->incline;
+#endif
     rotateJoint(j + BODY, &chest, (V){0, 1.08f, 0}, bend, 0, (rock + atanf(grade.x)) * (1 - reach));
     // Nibble by lowering the whole neck, keeping the ruff and ears attached.
     float browse = clamp(graze, 0, 1) * (1 - gait.drive);

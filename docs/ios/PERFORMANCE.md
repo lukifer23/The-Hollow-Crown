@@ -1285,3 +1285,29 @@ Peak reported Metal allocations increased from 113,008 to 113,776 KiB.
 The silhouette, toes and curved sails cost about 0.09 to 0.21 ms extra
 at the median on this Mac. Check the two shadow passes, refresh during
 the whistle, sustained power draw and display delay on the Duo.
+
+## Rowan on the road
+
+High at 864 × 594 on Mac Metal, validation enabled, 30 warm-up ticks.
+The baseline uses the 96a2765a ride with the new trace attached before
+changing gait or scenery. These are isolated captures at 120 samples/s.
+Each GPU column is the median and 95th percentile in milliseconds.
+Peak reported Metal allocation for the jump was 118,000 KiB on both
+runs. The figures include the scene and HUD. These short captures
+cannot establish a phone frame rate, power draw or thermal limit.
+
+| Sequence | Common samples | Peak triangles before → after | GPU before | GPU after |
+|---|---:|---:|---:|---:|
+| Jump | 256 | 86,439 → 86,419 | 1.630 / 3.265 | 1.640 / 3.314 |
+| Meadow race | 452 | 54,998 → 54,988 | 1.368 / 3.494 | 1.366 / 3.652 |
+| Best lap | 212 | 54,609 → 54,609 | 1.382 / 3.450 | 1.373 / 3.423 |
+| Bellwater approach | 230 | 50,774 → 50,997 | 1.425 / 3.315 | 1.452 / 3.534 |
+| Homeward, old and new camera | 360 | 96,983 → 96,510 | 1.748 / 3.190 | 1.717 / 3.845 |
+
+All jump cameras match. The race and best lap now interpolate two
+formerly repeated samples apiece. The bridge eye follows the added
+deck on 16 samples. The new play camera stays behind the rider on
+50 previously shortened samples of Homeward. Its longer view can
+expose more objects. The increased tail cost needs another measurement
+on the phone. Recheck the rider, both followers and the detailed
+sunhart on both screens.

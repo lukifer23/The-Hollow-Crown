@@ -7,6 +7,7 @@
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFStride.h"
+#include "DFRowan.h"
 #include "standing.h"
 #include "manners.h"
 #include <stdlib.h>
@@ -140,6 +141,7 @@ void dfMotionClearAction(void) {
     dfCryptAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
+    dfReinsAdvance(NULL);
     dfStrideAdvance(NULL);
 }
 
@@ -332,10 +334,13 @@ void dfMotionStep(Game *g, Cmd c) {
     // At 30 Hz, a dropped draw, or a last fractional display sample,
     // the outgoing game is our last chance to finish this pose. Only
     // run the missing joint solve, never an additional render or step.
-    if (inPose(g)) {
+    // Being mounted disables the traveler's on-foot action history.
+    // Residents still track the rider on ticks without a displayed pose.
+    bool walking=inPose(g);
+    if (walking || (g->page==PLAY && g->p.riding)) {
         clearOffsets();
         dfFinishManners(g);
-        if (!action.visor) dfFinishTravelerPose(g);
+        if (walking && !action.visor) dfFinishTravelerPose(g);
         dfFinishResidentPoses(g);
     }
     step(g,c);
@@ -355,6 +360,7 @@ void dfMotionAdvance(const Game *g) {
     dfCryptAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
+    dfReinsAdvance(g);
     float facing=dfStrideAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         // A conversation can interrupt a step while the watch is
@@ -667,16 +673,18 @@ Game *dfMotionSample(Game *current, float t) {
         picture.rod.trout = blend(a->rod.trout,b->rod.trout,t);
         return &picture;
     }
-    // An obstacle can pull the walking camera inward by metres in one
+    // An obstacle can pull the travel camera inward by metres in one
     // tick. Interpolate along the shortened orbit without crossing the solid.
     bool clipped = b->view.arm+.8f < a->view.arm && (outside(b->p.area) || b->p.area==CRYPT) &&
-                   !b->cart.active && !b->line.active && !b->p.riding &&
+                   !b->cart.active && !b->line.active &&
                    !b->opt.firstPerson && fabsf(remainderf(a->p.yaw-b->p.yaw,2*PI)) < .16f &&
                    fabsf(a->view.pitch-b->view.pitch) < .12f;
     // Never sweep through a wall on fast travel, resuming play, mounting,
     // a story transition or a switch between camera rigs.
     if (b->page != PLAY || a->page != PLAY || a->p.area != b->p.area ||
-        a->slot != b->slot || a->p.riding != b->p.riding ||
+        // The course stores its next gate in the riding field. Passing a
+        // flag is continuous motion. Only getting on or off is a cut.
+        a->slot != b->slot || !!a->p.riding != !!b->p.riding ||
         a->cart.active != b->cart.active || a->line.active != b->line.active ||
         a->opt.firstPerson != b->opt.firstPerson || a->opt.steady != b->opt.steady ||
         cut(a->p.x,a->p.z,b->p.x,b->p.z) || fabsf(a->y-b->y) > 1 ||

@@ -49,6 +49,7 @@ static inline float noticed(const Joint *body, float t) {
 }
 void animalFeet(Joint *j, const Joint *root, StepKind kind, float phase, float effort, Point grade,
                 HartSpring spring);
+HoofStep leapingStep(HoofStep step,int leg,HartSpring s);
 void hartPose(Joint *j, V origin, float angle, float t, float phase, float speed, float size,
               float graze, Point grade, HartSpring spring);
 typedef struct {

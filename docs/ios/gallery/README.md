@@ -1157,3 +1157,25 @@ ring lives on the antler button and the drawer closes at mount.
 | Gear with the stick on the left | Gear with the stick on the right |
 |---|---|
 | [![Rowan near the orchard on a left-stick layout](rowan-call.jpg)](rowan-call.jpg) | [![The antlers with the grip reversed](rowan-right.jpg)](rowan-right.jpg) |
+
+## Rowan on the road
+
+[Watch four matched side views](hoofbeats.mp4) at half speed. Each
+pair shows the earlier view on the left. Compare a turn, the start
+from the next flag, a jump and Bellwater's west abutment. All 250
+pairs share the same tracking camera, tick, equipment and action.
+The bridge starts from the first gait pass to isolate the new deck.
+The diagnostic camera is low enough to see beneath a bank on the
+early approach to the jump. The paired passage starts in clear view.
+The cape and parcel still ride too stiffly at shoulder height. The
+legs have separate bends, but the face, eyes and fetlocks still show
+abrupt facets up close.
+
+[Watch the approach to Tor's room](tor-on-the-way-home.mp4) in the
+play camera at half speed. This time the camera is the subject. Same
+125 ticks and input, old view on the left. Watch for the horn, the
+hanging sun and the point where the old view lost the entire mount.
+The ordered fade on a screen crossing can still be seen at close
+range. [Motion results](../VALIDATION.md#rowan-on-the-road) and
+[Mac timings](../PERFORMANCE.md#rowan-on-the-road) are separate from
+physical testing.

@@ -14,6 +14,7 @@
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFShepherd.h"
+#include "DFRowan.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2825,7 +2826,26 @@ static bool beginMotion(FILE *index) {
             (motion.eyes && appleDisplay.houndView!=DFHoundPlay)) return false;
     }
     const char *guest=getenv("REVIEW_GUEST_VIEW");
-    if (getenv("REVIEW_SAILBACK")) {
+    const char *reins=getenv("REVIEW_ROWAN");
+    dfReinsView=0;
+    if (reins) {
+        const char *views[]={"play","side","front","rear","close"};
+        for (int k=0;k<COUNT(views);k++) if (!strcmp(reins,views[k])) dfReinsView=k+1;
+        if (!dfReinsView || guest || hound || getenv("REVIEW_WALK") ||
+            getenv("REVIEW_SAILBACK") || motion.eyes) return false;
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fputs("frame,tick,age,riding,held,faces,effort,speed,phase,y,land,blink,splits,sun_sign",motion.walk);
+        for (int k=0;k<4;k++) fprintf(motion.walk,",gap%d,seam%d,floor%d",k,k,k);
+        const char *names[]={"chest","saddle","withers","nose","tail","ear0","ear1","stifle0","stifle1",
+                            "socket0","socket1","socket2","socket3","knee0","knee1","knee2","knee3",
+                            "ankle0","ankle1","ankle2","ankle3","foot0","foot1","foot2","foot3",
+                            "toe0","toe1","toe2","toe3","waist","rider_knee0","rider_knee1","boot0","boot1",
+                            "hand0","hand1","hem0","hem1"};
+        for (int j=0;j<COUNT(names);j++)
+            fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
+        fputc('\n',motion.walk);
+    } else if (getenv("REVIEW_SAILBACK")) {
         if (guest || getenv("REVIEW_WALK")) return false;
         motion.sailback=true;
         motion.walk=fdopen(9,"w");
@@ -2980,6 +3000,26 @@ static void saveJoint(FILE *stream,V v) {
 static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
     FILE *stream=motion.walk;
     if (!stream) return;
+    if (dfReinsView) {
+        const DFRowanTrace *p=&dfRowanTrace;
+        const DFWalkTrace *w=&appleDisplay.walk;
+        fprintf(stream,"%d,%d,%.4f,%d,%u,%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d",
+                motion.written,tick,renderPose(g),g->p.riding,p->held,p->faces,
+                g->stride,g->gait.speed,g->walk,g->y,g->gait.landing-appleDisplay.landBack,p->blink,w->clothSplits);
+        fprintf(stream,",%d",p->sign);
+        for (int k=0;k<4;k++) fprintf(stream,",%.6f,%.6f,%.6f",p->gap[k],p->seam[k],
+            p->faces ? p->foot[k].y-renderedFloor(g->p.area,p->foot[k].x,p->foot[k].z) : 0);
+        V joints[]={p->chest,p->saddle,p->withers,p->muzzle,p->tail,p->ears[0],p->ears[1],
+                    p->stifle[0],p->stifle[1],p->shoulder[0],p->shoulder[1],p->shoulder[2],p->shoulder[3],
+                    p->knee[0],p->knee[1],p->knee[2],p->knee[3],
+                    p->ankle[0],p->ankle[1],p->ankle[2],p->ankle[3],
+                    p->foot[0],p->foot[1],p->foot[2],p->foot[3],p->toe[0],p->toe[1],p->toe[2],p->toe[3],
+                    w->waist,w->leg[0].knee,w->leg[1].knee,w->leg[0].ankle,w->leg[1].ankle,
+                    appleDisplay.pose.left,appleDisplay.pose.right,w->localHem[0],w->localHem[1]};
+        for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        fputc('\n',stream);
+        return;
+    }
     if (motion.sailback) {
         const DFSailTrace *p=&dfSailTrace;
         fprintf(stream,"%d,%d,%.4f,%d,%d,%.6f,%.6f,%.6f,%d",motion.written,tick,
@@ -3022,8 +3062,8 @@ static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
                 "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
                 motion.written,tick,k,w->airborne,w->seated,w->height,w->breadth,w->speed,w->phase,
                 w->direction,w->gradeX,w->gradeZ,w->pivot,w->landing,w->plant,p->lift,p->pitch,p->turn,
-                surface(area,p->heel.x,p->heel.z),surface(area,p->ball.x,p->ball.z),
-                surface(area,p->toe.x,p->toe.z));
+                renderedFloor(area,p->heel.x,p->heel.z),renderedFloor(area,p->ball.x,p->ball.z),
+                renderedFloor(area,p->toe.x,p->toe.z));
         V joints[]={w->waist,p->hip,p->knee,p->shin,p->ankle,p->heel,p->ball,p->toe,
                     p->shoulder,p->elbow,p->wrist};
         for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
@@ -3096,7 +3136,8 @@ static bool captureMotion(Game *g, int tick) {
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfWardenTrace=(DFWardenTrace){0};
         dfSailTrace=(DFSailTrace){0};
-        if (motion.sailback) appleDisplay.walk=(DFWalkTrace){0};
+        dfRowanTrace=(DFRowanTrace){.sign=-1};
+        if (motion.sailback || dfReinsView) appleDisplay.walk=(DFWalkTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.guest=(DFGuestTrace){0};
@@ -3340,7 +3381,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
     }
     if (!endMotion()) return 4;
     const char *check = !strcmp(route,"adventure") ? "story" : !strcmp(route,"visor") ? "inscribe" :
-                        !strcmp(route,"stride") ? "wolfpack" : route;
+                        !strcmp(route,"stride") ? "wolfpack" : !strcmp(route,"bridle") ? "ride" : route;
     if (!tick || tick%2 || pending || ferror(commands) || ferror(index) ||
         (pan ? !landed || !dfPanLanded(g) : !verifyRun(g,check))) {
         fprintf(stderr,"Incomplete or invalid replay %s at tick %d, pending %d, page %d, area %d\n",
