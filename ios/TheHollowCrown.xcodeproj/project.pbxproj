@@ -401,6 +401,7 @@
 		8FC4A6FB98BE741885F550A6 /* DFPanels.c in Sources */ = {isa = PBXBuildFile; fileRef = B8E4E37295983216CDA21801 /* DFPanels.c */; };
 		905D8D68728DC1991904A65D /* masonry.c in Sources */ = {isa = PBXBuildFile; fileRef = 4EF69748927FB328254B1918 /* masonry.c */; };
 		9091D9EB2C9968B4179E191B /* signals.c in Sources */ = {isa = PBXBuildFile; fileRef = 4DB6E7575E1F1DA4477540B2 /* signals.c */; };
+		90B3F199C900536312CC5472 /* DFStride.c in Sources */ = {isa = PBXBuildFile; fileRef = 524165B8C1A355F9F3C890E3 /* DFStride.c */; };
 		9125C59427C9ECD77F25C979 /* habitat.c in Sources */ = {isa = PBXBuildFile; fileRef = 92922ED61D4E18D2A2925942 /* habitat.c */; };
 		92C453EE5F785ABE90225AD2 /* potshop.c in Sources */ = {isa = PBXBuildFile; fileRef = 5A34B41A46AF3AD621C6969C /* potshop.c */; };
 		92F76155FBECF9CCE93D4863 /* crypt.c in Sources */ = {isa = PBXBuildFile; fileRef = EDF6EDBC92A0FC6BBEACB5CD /* crypt.c */; };
@@ -917,6 +918,7 @@
 		511D9051F551F6D11C454497 /* rig.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rig.c; sourceTree = "<group>"; };
 		51FB339C371386C929E03071 /* weather.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = weather.c; sourceTree = "<group>"; };
 		5238D4EF4E6A5E3173B2BE49 /* deepbook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = deepbook.c; sourceTree = "<group>"; };
+		524165B8C1A355F9F3C890E3 /* DFStride.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFStride.c; sourceTree = "<group>"; };
 		533DAE6057F97D7D0A91E877 /* bucketbook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bucketbook.c; sourceTree = "<group>"; };
 		5378E65402163842D87F580B /* kilnyard.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kilnyard.c; sourceTree = "<group>"; };
 		5396E2EE70FD2FE49C732AF6 /* skyview.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = skyview.c; sourceTree = "<group>"; };
@@ -1881,6 +1883,7 @@
 				B8E4E37295983216CDA21801 /* DFPanels.c */,
 				585C7BDE2A6295C6523343C2 /* DFPaws.c */,
 				91C1383AEC42FE913344D21A /* DFRenderer.c */,
+				524165B8C1A355F9F3C890E3 /* DFStride.c */,
 				4BBA4C8393FCC84500E60E9C /* DFTracks.c */,
 				D5C9129E1159D8FCDBD4627A /* DFUndertow.c */,
 				1FC428F464E384F34C9C0BE7 /* DFWarden.c */,
@@ -2442,6 +2445,7 @@
 				240A1071102B3AA24B712D81 /* DFPaws.c in Sources */,
 				E5A82721F925800AD736B3E0 /* DFRenderer.c in Sources */,
 				C22DBAE8E1FA0D9C6EF449D1 /* DFStereo.c in Sources */,
+				90B3F199C900536312CC5472 /* DFStride.c in Sources */,
 				E0937B906D10D207B0BE6AC9 /* DFTracks.c in Sources */,
 				D27508477B3A9CC3F8D2927D /* DFTravelCamera.c in Sources */,
 				AB7610B1B2DF1152C12CAAD4 /* DFUndertow.c in Sources */,

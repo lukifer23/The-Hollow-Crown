@@ -11,6 +11,7 @@
 #include "DFPoseClock.h"
 #ifdef DF_IOS_PORT
 #include "sight.h"
+#include "DFStride.h"
 #endif
 #include "DFFigures.h"
 #endif
@@ -749,6 +750,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
 #endif
     carryWeapon(&p, g);
+#ifdef DF_IOS_PORT
+    DFWalkPose gait;
+    bool walking=!guestManners && !saddle && dfStrideSample(g,angle,&gait);
+#endif
     if (g->page == READING) {
         float turn = sinf(PI * g->reader.turn / 24.f);
         p = (Pose){.role = -1,
@@ -892,6 +897,12 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.stride = 0;
         p.vertical = clamp(g->vy, -8, 10.3f);
         p.lean = .079f - .039f * p.vertical;
+#ifdef DF_IOS_PORT
+        if (walking && !g->attack && !g->gait.updraft) {
+            p.stride=g->stride*(1-gait.flight);
+            p.lean=p.lean*gait.flight+.212f*p.stride;
+        }
+#endif
         p.soar = sinf(PI * g->gait.updraft / 27.f);
         p.roll -= p.soar * .24f;
         p.turn += p.soar * .39f;
@@ -946,6 +957,15 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.weapon = 0;
         p.leading = true;
     }
+#ifdef DF_IOS_PORT
+    if (walking && !p.seated && !p.evading && !p.skating && !p.surfing &&
+        !p.handrail && !p.saddle && !p.soar && !p.wing &&
+        !(p.attacking && (p.form==KESTREL || p.form==SUNWHEEL)) &&
+        (!p.attacking || fabsf(remainderf(g->face-angle,2*PI))<.38f)) {
+        p.walk=&gait;
+        p.steps=gait.shoe;
+    }
+#endif
     int tray = g->p.area == DRAGON_HOUSE && !guestManners && !p.display ? roostTray(&g->p) : 0;
     bool careful = !guestManners && !p.display && !p.seated && !p.airborne && (fullHands(g) || g->labor.hoist);
     if (tray || careful || (g->p.area == UNDERFAIR && g->caravan.carrying && !p.display)) {
@@ -1204,6 +1224,9 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
+#ifdef DF_IOS_PORT
+    if (p.walk && p.guard && !p.attacking) p.plant*=gait.still;
+#endif
     skeleton(&r, &look, feet, angle, p);
     if (!draw)
         return;

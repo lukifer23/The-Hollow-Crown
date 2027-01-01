@@ -61,6 +61,9 @@ typedef struct {
     int form;
     float age, crosswind, guardTransfer;
     bool fineKit;
+#ifdef DF_IOS_PORT
+    const struct DFWalkPose *walk;
+#endif
 #else
     int form, age;
 #endif

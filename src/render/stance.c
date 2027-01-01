@@ -1,5 +1,8 @@
 #include "humanoid.h"
 #include "manners.h"
+#ifdef DF_IOS_PORT
+#include "DFStride.h"
+#endif
 
 // All targets are local to the pelvis. Straight limbs point down in the
 // author's bind pose. The bend plane follows a chosen direction (the pole).
@@ -179,6 +182,9 @@ static Foot placement(const Pose *p, int sign) {
     if (p->evading) {
         evadeStep(p, sign, &x, &z, &height, &heel);
     } else if (p->airborne) {
+#ifdef DF_IOS_PORT
+        if (p->walk) return (Foot){{x,height,z},heel,facing,0};
+#endif
         float k = clamp(.5f + .0833f * p->vertical, 0, 1), lead = sign * k;
         x = sign * (.17f + p->soar * .119f);
         z = lead * .24f - .109f * k + sign * p->soar * .204f;
@@ -210,12 +216,60 @@ static Foot placement(const Pose *p, int sign) {
         z = sign * .208f * strength;
         height = heel = 0;
     }
+#ifdef DF_IOS_PORT
+    if (p->walk) return (Foot){{x,height,z},heel,facing,0};
+#endif
     float slope = clamp(p->grade.x * x + p->grade.z * z, -.14f, .14f);
     return (Foot){{x, .105f + slope + height + fmaxf(0, heel * .14f), z},
                   heel - atanf(p->grade.z),
                   facing,
                   atanf(p->grade.x)};
 }
+
+#ifdef DF_IOS_PORT
+// The toe is 12 mm higher than the heel in the bind pose. Roll the
+// ankle around the point supporting the boot rather than spinning a
+// planted sole about the ankle. The three heights can straddle a step.
+static Foot roadStep(const Pose *p,Foot f,V feet,float angle) {
+    const DFWalkPose *walk=p->walk;
+    float pivot=f.pivot,sa=sinf(angle),ca=cosf(angle);
+    float x=feet.x+ca*f.at.x+sa*f.at.z,z=feet.z-sa*f.at.x+ca*f.at.z;
+    float sx=sinf(angle+pivot),sz=cosf(angle+pivot);
+    float heel=0,toe=0,ball=0;
+    if (!p->airborne) {
+        heel=clamp(surface(walk->area,x-.0994f*sx,z-.0994f*sz)-walk->floor,-.21f,.21f);
+        toe=clamp(surface(walk->area,x+.2278f*sx,z+.2278f*sz)-walk->floor,-.21f,.21f);
+        ball=clamp(surface(walk->area,x+.1405f*sx,z+.1405f*sz)-walk->floor,-.21f,.21f);
+    }
+    float flat=.03668f-asinf(clamp((toe-heel)/.32722f,-.52f,.52f));
+    float pitch=flat+f.tilt;
+    float cp=cosf(pitch),sp=sinf(pitch),cy=cosf(pivot),sy=sinf(pivot);
+    float roll=atanf(p->grade.x*cy-p->grade.z*sy);
+    float cr=cosf(roll),sr=sinf(roll);
+    float step=heel+.095f*cr*cp-.096f*sp;
+    step=fmaxf(step,ball+.08828f*cr*cp+.14388f*sp);
+    step=fmaxf(step,toe+.083f*cr*cp+.231f*sp);
+    bool back=f.tilt<0;
+    float foot=back ? .095f : .083f;
+    float fore=(back ? -.0994f : .2278f)-(back ? -.096f : .231f)*cp+foot*cr*sp;
+    float side=-foot*sr;
+    f.at.x+=fore*sy+side*cy;
+    f.at.z+=fore*cy-side*sy;
+    f.at.y+=step+.004f;
+    f.tilt=pitch;
+    f.roll=roll;
+    return f;
+}
+
+// Bend before reaching the straight-leg singularity. Ease the last
+// 32 mm of travel so the pelvis never catches abruptly on a stiff knee.
+static float supportLimit(float height,Foot f,int sign) {
+    float x=f.at.x-.12f*sign,z=f.at.z;
+    float top=f.at.y+sqrtf(fmaxf(.0064f,.686f*.686f-x*x-z*z))-.806f;
+    float softness=fmaxf(0,.032f-fabsf(height-top));
+    return fminf(height,top)-softness*softness/.128f;
+}
+#endif
 
 // Lower the pelvis to reach the lowest planted foot. On a slope the
 // uphill knee flexes, while the downhill leg extends.
@@ -368,10 +422,21 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
         p.grade = (Point){p.grade.x * c - p.grade.z * s, p.grade.x * s + p.grade.z * c};
     }
     Foot left = placement(&p, -1), right = placement(&p, 1);
+#ifdef DF_IOS_PORT
+    if (p.walk) {
+        left=roadStep(&p,left,feet,angle);
+        right=roadStep(&p,right,feet,angle);
+        feet.y+=p.walk->floor-surface(p.walk->area,feet.x,feet.z);
+        drop=p.walk->height-.806f+p.lift+.006f*p.push-.085f*p.land;
+    }
+#endif
     if (!p.seated) {
         if (!p.evading && !p.airborne && !p.skating) {
             float strength = clamp(p.stride * 2.76f, 0, 1);
             float side = sinf(p.direction) * strength;
+#ifdef DF_IOS_PORT
+            if (p.walk) side=p.walk->bank;
+#endif
             // Bring the pelvis across while the other foot clears the ground.
             // Shorten the transfer at speed. Take it out of each ankle target
             // before solving the knees, including on a bank or a broad body.
@@ -397,7 +462,10 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
                 p.roll -= 1.15f * shift;
                 p.tilt += .8f * shift;
             }
-            drop -= .066f * side * side;
+#ifdef DF_IOS_PORT
+            if (!p.walk)
+#endif
+                drop -= .066f * side * side;
             p.roll -= .111f * side;
             p.tilt += .077f * side;
         }
@@ -411,8 +479,12 @@ void skeleton(Rig *r, const Look *a, V feet, float angle, Pose p) {
             left.at.z -= advance;
             right.at.z -= advance;
         }
-        float low = fminf(supportHeight(left, -1), supportHeight(right, 1));
-        drop = fminf(drop, low);
+#ifdef DF_IOS_PORT
+        if (p.walk)
+            drop=supportLimit(supportLimit(drop,left,-1),right,1);
+        else
+#endif
+            drop=fminf(drop,fminf(supportHeight(left,-1),supportHeight(right,1)));
     } else
         drop = p.lift;
     if (p.saddle) {

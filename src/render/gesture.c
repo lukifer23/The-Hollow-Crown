@@ -1,5 +1,8 @@
 #include "humanoid.h"
 #include "manners.h"
+#ifdef DF_IOS_PORT
+#include "DFStride.h"
+#endif
 
 // Counter-rotate the forearm's bind slope after solving toward the grip.
 // The thumb closes around the same point used to attach carried objects.
@@ -70,6 +73,29 @@ static bool gesture(Joint *j, const Pose *p, int k) {
 static float along(V axis, V delta) {
     return axis.x * delta.x + axis.y * delta.y + axis.z * delta.z;
 }
+#ifdef DF_IOS_PORT
+// A shield travels in an arc about the elbow. Start from the current
+// free arm, including its walking swing. Interpolate reach separately
+// from direction so the wrist never cuts a chord through the ribs.
+static void liftShield(Joint *j,const Pose *p,float high,float low,float out,float twist) {
+    const Joint *chest=j+RIBS;
+    Joint upper,lower;
+    V shoulder={-.285f,1.216f,0}, elbow={-.285f,.963f,0};
+    rotateJoint(&upper,chest,shoulder,high,twist,out);
+    rotateJoint(&lower,&upper,elbow,low,0,0);
+    V origin=transform(chest,shoulder);
+    V from=localVector(chest,addV(transform(&lower,(V){-.285f,.677f,.094f}),scaleV(origin,-1)));
+    V to=localVector(chest,addV(transform(j+WAIST,p->arms.left),scaleV(origin,-1)));
+    V bone=localVector(chest,addV(transform(&upper,elbow),scaleV(origin,-1)));
+    float t=p->brace;
+    float span=sqrtf(along(from,from))*(1-t)+sqrtf(along(to,to))*t;
+    V line=addV(scaleV(from,1-t),scaleV(to,t));
+    V goal=addV(shoulder,scaleV(line,span/sqrtf(fmaxf(.00001f,along(line,line)))));
+    V pole=addV(scaleV(bone,4*(1-t)),scaleV((V){-.69f,-.94f,-.56f},t));
+    reachHand(j,0,goal,pole,-.07f);
+}
+#endif
+
 static void weaponArm(Joint *j, const Pose *p, int k) {
     const Joint *chest = j + RIBS;
     V to = transform(j + WAIST, k ? p->arms.right : p->arms.left);
@@ -141,6 +167,13 @@ void poseArms(Joint *j, const Pose *p, float step) {
         float twist = -s * .09f;
         if (p->weapon || p->guard) {
             bool right = k != 0;
+#ifdef DF_IOS_PORT
+            if (!right && p->walk && p->guard && p->brace<1 && p->weapon==SWORD &&
+                !p->fold && !p->recover && !p->attacking && !p->firstPerson) {
+                liftShield(j,p,high,low,out,twist);
+                continue;
+            }
+#endif
             if (p->guard || p->attacking || p->fold || p->recover ||
                 (right ? p->weapon != BOW : p->weapon == BOW)) {
                 weaponArm(j, p, k);
@@ -183,9 +216,16 @@ void poseArms(Joint *j, const Pose *p, float step) {
             out += s * (.792f - .281f * lead) * arc;
         } else if (p->airborne) {
             float t = clamp(p->vertical * .161f, -1, 1);
+#ifdef DF_IOS_PORT
+            float fill=p->walk ? p->walk->flight : 1;
+            high+=fill*(s*.53f*t-high);
+            low+=fill*(-.31f-low);
+            out+=fill*(s*(.662f-.483f*t+p->soar*.74f)-out);
+#else
             high = s * .53f * t;
             low = -.31f;
             out = s * (.662f - .483f * t + p->soar * .74f);
+#endif
             high += p->wing * (-.411f - high);
             low += p->wing * (-.348f - low);
             out += p->wing * (s * (1.658f + p->breath * .043f) - out);

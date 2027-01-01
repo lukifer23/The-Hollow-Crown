@@ -16,8 +16,10 @@
   doorways on the phone.
 * The [bell road baseline](VALIDATION.md#bell-road-baseline) found
   stiff knees at speed, a sharp pose change at takeoff and a toe
-  passing into the bridge. Check the sword through the same turn and
-  the arms, hair and cape through the same start and stop.
+  passing into the bridge. The [new stride](VALIDATION.md#weight-on-the-road)
+  clears the recorded crossing. Check stationary guard, other inclines,
+  rapid aim changes and attacks from a pivot. The sword now follows
+  the turn. The cape still looks stiff and the ponytail moves in a clump.
 * The owner saw guards gliding and a stiff River Warden. Review actual
   [foot contact and transfer of weight](VALIDATION.md#the-watch-at-every-distance)
   on the Duo, how high the shield hides the

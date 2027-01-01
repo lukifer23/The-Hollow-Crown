@@ -1,4 +1,5 @@
 #include "DFTracks.h"
+#include "DFStride.h"
 #include <string.h>
 
 enum { Trails=12, Life=44 };
@@ -34,13 +35,17 @@ static DFStepSource dfMeasureSole(int area,float x,float z,float yaw) {
 
 static void dfStrikeGround(const Game *g,int sign,bool landing) {
     const Save *p = &g->p;
-    const float a = sinf(g->face),b = cosf(g->face);
-    GroundStep step = g->gait.steps ? g->gait.shoe[sign>0] :
-        soleStep(g->walk,g->gait.speed,g->stride,g->gait.heading-g->face,sign);
-    float x = p->x+b*step.x+a*step.z;
-    float z = p->z-a*step.x+b*step.z;
-    if (!landing && step.lift>.061f) return;
-    DFStepSource at = dfMeasureSole(p->area,x,z,g->face+step.toe);
+    GroundStep step;
+    if (!dfStrideContact(g,sign>0,&step)) {
+        const float a=sinf(g->face),b=cosf(g->face);
+        GroundStep local=g->gait.steps ? g->gait.shoe[sign>0] :
+            soleStep(g->walk,g->gait.speed,g->stride,g->gait.heading-g->face,sign);
+        step=(GroundStep){p->x+b*local.x+a*local.z,p->z-a*local.x+b*local.z,
+                          local.lift,local.heel,g->face+local.toe};
+    }
+    if (step.lift>.061f) return;
+    float x=step.x,z=step.z;
+    DFStepSource at=dfMeasureSole(p->area,x,z,step.toe);
     if (fabsf(at.y-surface(p->area,p->x,p->z))>.36f) return;
     Weather w = weatherAt(p);
     bool snowy = w.lying>.4f || p->area==SPINE;

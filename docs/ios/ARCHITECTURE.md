@@ -1198,3 +1198,27 @@ for a missing pose in the existing fixed history, for up to eight ticks
 out of view. Use the actual player's position at that tick. Restore
 the start of a fractional preview first. Draw no geometry and advance
 no gameplay on this path. See [the bell road](VALIDATION.md#passing-the-market-stall).
+
+## Keeping a boot on its mark
+
+The iOS traveler advances [two soles](../../ios/Rendering/DFStride.c)
+on each 60 Hz step, before surface impressions. The game owns distance,
+heading, stride clock, contact sounds, jump, attack and hit tests.
+The visual heading eases a reversal. An assisted strike starts its
+turn from that heading and still meets the original contact deadline.
+A skipped draw advances both feet. A second sample interpolates their
+world marks before conversion into the displayed body's frame.
+Break history at a cut, change of slot or area, discontinuous tick,
+large displacement or incompatible action.
+
+The heel, ball and toe use the same dimensions as the boot trace.
+`roadStep` sets pitch from the rise under the sole, rolls through
+contact and solves the ankle around the supporting end. The waist
+transfers weight between legs and eases down before either knee
+straightens completely. One boot stays behind as the other gathers
+when stopping. Takeoff starts at the previous stride with the higher
+knee leading and the legs reach back toward the landing gait on descent.
+Guard raises the shield hand along an arc relative to the shoulder.
+The sword hand and trailing edge respond to effort and the turn of
+the hips. Keep [contact measurements](VALIDATION.md#weight-on-the-road)
+alongside the film. The world marks do not change saves or collisions.

@@ -36,8 +36,8 @@ offline, without accounts, ads, payments or tracking.
    Repeat [the board journey](VALIDATION.md#the-wardens-board) on
    the open display and check real thumb coverage on the cover.
    Extend the motion review by body type, including the stone hound and Bolt.
-   Use [the bell road](VALIDATION.md#bell-road-baseline) to measure
-   gait, weight transfer, landings and the approach to the bridge.
+   Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
+   weight transfer and landings. Extend them to guard at rest, slopes and stairs.
    Keep the [market comparison](VALIDATION.md#passing-the-market-stall)
    and check shoulder clearance near low ceilings and other stalls.
    Include how the traveler holds a sword, how clothing and hair follow

@@ -35,8 +35,10 @@ now have articulated legs on both mesh levels. Keep [the wolf checks](VALIDATION
 through work on other animals. The [bell road](VALIDATION.md#bell-road-baseline)
 now has a repeatable pilot with real stick processing after the wolf
 hunt. Keep [the four camera comparisons](VALIDATION.md#passing-the-market-stall) and
-[the stall clip](gallery/README.md#past-the-market) while fixing the takeoff and bridge defects. Review sword
-carry, clothing, hair, companions and mounted controls. The
+[the stall clip](gallery/README.md#past-the-market). [The traveler](gallery/README.md#weight-on-the-road)
+now lifts the boots through a reversal, bends into takeoff and clears
+the bridge on this route. Keep [the loaded sole checks](VALIDATION.md#weight-on-the-road)
+while testing guard from rest, clothing, hair, companions and mounted controls. The
 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 ## Play today

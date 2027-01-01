@@ -962,3 +962,25 @@ weather and ticks 2480–2588 of `stride`. Only the rendered shoulder
 clearance changes. Captured directly on Mac Metal, High, 864 × 594
 each at 60 Hz. All 109 frames play in order at one-third speed without
 sound. See [camera measurements](../VALIDATION.md#passing-the-market-stall).
+
+## Weight on the road
+
+[Watch the same steps before and after](bell-road.mp4). The left
+half shows the [baseline](../VALIDATION.md#bell-road-baseline).
+On the right, watch the heel come up, the trailing knee fold and the
+shoulders carry Sunsteel through an about-turn. The shield view
+shows the outer foot taking the load. In the last pass look at the
+leg that leaves the ground first and the toe at the bridge.
+
+All 442 pairs use the same earned wolf hunt, sword, light, market
+and camera. From `stride` at High, 1080 × 742 Mac Metal, center crop
+800 × 724, scaled equally. Every 60 Hz frame plays in order within
+each cut at 20 frames/s, silent. Side 2320–2379 and 2574–2678, front
+2681–2771, rear 2810–2866, side 2892–2951 and 2981–3049. The earlier
+run also predates the [market pass](#past-the-market). Fixed tracking
+angles keep the cameras matched through the changes.
+
+The cape still holds a hard fold when she stops. The ponytail swings
+as one section, the shield hides part of the guard, and the point of
+the blade can leave the side crop. Check the [joint measurements](../VALIDATION.md#weight-on-the-road)
+alongside normal play and repeat the turn on the device.

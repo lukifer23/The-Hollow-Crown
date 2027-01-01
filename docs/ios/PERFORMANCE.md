@@ -1092,3 +1092,23 @@ pup during the escort, and friendly first-person greetings clear the
 aiming dot. See [the film](gallery/README.md#dumpling-and-the-ash-wolves)
 and [motion checks](VALIDATION.md#four-paws). Measure the actual Duo
 separately.
+
+## Bell road tracking cameras
+
+January 1 UTC, High at 1080 × 742, Mac Metal with validation.
+The first captures predate the market fix. Compare the three fixed
+tracking views of [the same road](VALIDATION.md#weight-on-the-road).
+All 832 rows per view matched tick, area, location, camera, yaw and
+pitch. The ordinary chase view changed at the post on 52 rows and
+is excluded from this comparison.
+
+| View | GPU median before / after, ms | GPU p95 before / after, ms | Peak Metal KiB before / after |
+|---|---:|---:|---:|
+| Right | 1.841 / 1.865 | 2.537 / 2.882 | 114608 / 114608 |
+| Front | 2.096 / 2.101 | 2.707 / 2.771 | 114608 / 114608 |
+| Rear | 1.812 / 1.810 | 2.480 / 2.502 | 115632 / 115632 |
+
+One pass per camera. The right view p95 rose by 0.345 ms.
+GPU samples include other scene work and cannot isolate the CPU cost
+of the gait. Repeat on the Duo before drawing conclusions about energy
+or frame pacing.

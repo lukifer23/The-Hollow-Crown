@@ -1,6 +1,9 @@
 #include "humanoid.h"
 #if defined(__APPLE__)
 #include "DFPoseClock.h"
+#ifdef DF_IOS_PORT
+#include "DFStride.h"
+#endif
 #endif
 
 // Keys are at simulation ticks. The palm positions, shoulder turn, forward
@@ -425,10 +428,40 @@ static GuardPose carriedBlade(const Pose *p, GuardPose a, float swing, float eff
     run.yaw = 2.62f - .1f * swing;
     run.bend = .19f + .06f * swing;
     run.roll = -1.36f + .12f * swing;
-    a = blend(side, run, p->trail);
+#ifdef DF_IOS_PORT
+    if (p->walk && !p->firstPerson && !p->attacking) {
+        // Carry the hilt beside the hip. At a jog the point opens
+        // away from the advancing boot. Tuck the elbow and let the
+        // point follow the hips through a turn, edge still down.
+        float pace=clamp(p->walk->effort,0,1);
+        float arc=pace*pace;
+        float turn=p->walk->turn;
+        side.right.x=.426f+.029f*pace+.034f*fabsf(turn);
+        side.right.y=.866f+.016f*p->breath+.036f*pace-.039f*swing;
+        side.right.z=.214f-.049f*pace-.138f*swing;
+        side.yaw=.445f+.418f*arc+.081f*swing-.42f*turn;
+        side.yaw=fmaxf(.17f,side.yaw);
+        side.bend=.468f+.016f*p->breath-.216f*pace-.05f*arc+.058f*swing+.17f*fabsf(turn);
+        side.roll=-1.218f-.147f*pace+.116f*swing;
+        run.right=(V){.48f,.922f+.036f*swing,-.079f-.084f*swing};
+        run.yaw=2.745f-.128f*swing-.33f*turn;
+        run.bend=.153f+.071f*swing;
+    }
+#endif
+    float trail = p->trail;
+#ifdef DF_IOS_PORT
+    if (p->walk && !p->attacking) trail=p->walk->trail;
+#endif
+    a = blend(side, run, trail);
     // On the way round it swings out wide and low, not through your knees
-    float across = sinf(PI * p->trail);
-    a.right.x += .09f * across;
+    float across = sinf(PI * trail);
+#ifdef DF_IOS_PORT
+    if (p->walk && !p->attacking) {
+        a.right.x += .037f * across;
+        a.right.y += .019f * across;
+    } else
+#endif
+        a.right.x += .09f * across;
     a.bend -= .1f * across;
     a.right.x += .072f * p->land;
     a.right.y += .087f * p->land;
@@ -554,7 +587,17 @@ void wield(Pose *p) {
         p->turnSpeed *= .56f;
     } else if (p->guard) {
         GuardPose high = raisedGuard(p);
-        a = blend(a, high, p->brace);
+#ifdef DF_IOS_PORT
+        if (p->walk && p->weapon==SWORD && !p->firstPerson) {
+            // Meet the raised position from the current walking grip.
+            // The forearm moves out around the ribcage through the lift.
+            a=carriedBlade(p,a,step,p->stride);
+            a=blend(a,high,p->brace);
+            // liftShield interpolates the other hand in shoulder space.
+            if (!p->fold && !p->recover) a.left=high.left;
+        } else
+#endif
+            a = blend(a, high, p->brace);
         p->plant = p->brace;
     } else {
         // Carry tools clear of the advancing knee. A loaded arm has less

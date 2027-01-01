@@ -228,6 +228,9 @@ Run `MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --stride` for all
 four angles at 30, 60 and 120 Hz. Keep each complete replay and its
 original marker verification. Reuse the twelve output folders in the
 same order with `tools/ios/stride_motion.py` to check existing traces.
+It also checks the traveler's bone lengths, knee and elbow changes,
+sole drift, support overlap, sprint flight, jump, and sword carry
+against the [bell road measurements](VALIDATION.md#weight-on-the-road).
 
 For normal framing leave `REVIEW_WALK_VIEW` unset. With `REVIEW_WALK=1`,
 optional `rear`, `right`, `front` or `left` views track the same road

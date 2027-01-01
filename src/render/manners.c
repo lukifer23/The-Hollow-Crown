@@ -422,7 +422,13 @@ void softenHands(Joint *j, const Pose *p) {
         return;
     Memory *m = memories + p->carry - 1;
 #if defined(__APPLE__)
-    float ticks = timedPose(m,p) ? -1 : (m->seen-m->handed)+m->handsBack-appleDisplay.poseBack;
+    bool timed = timedPose(m,p);
+#ifdef DF_IOS_PORT
+    // A running arm can change speed by more than the threshold
+    // for a sudden gesture. Its drive is already continuous in phase.
+    timed |= p->walk && p->stride > .02f;
+#endif
+    float ticks = timed ? -1 : (m->seen-m->handed)+m->handsBack-appleDisplay.poseBack;
     m->handsBack = appleDisplay.poseBack;
 #else
     int ticks = timedPose(m, p) ? -1 : m->seen - m->handed;

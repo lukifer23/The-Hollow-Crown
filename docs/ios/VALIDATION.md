@@ -774,3 +774,46 @@ the order each pair. One of 24 with the original array views failed
 two. Dropped the separate allocation experiment. Neither a pending
 encoder nor a successful rerun proves cause. Keep investigating the
 Mac failure independently from device memory and thermals.
+
+## Weight on the road
+
+January 1 UTC. [Same 832 samples](#bell-road-baseline) at 60 Hz
+per tracking angle, [Mac timings](PERFORMANCE.md#bell-road-tracking-cameras)
+and [matched film](gallery/README.md#weight-on-the-road).
+Here are the largest single-tick changes in the right view.
+
+| Window | Baseline | With boot marks and weight transfer |
+|---|---:|---:|
+| Walk knee | 23.8° | 10.1° |
+| Run knee and waist height | 55.3° and 47 mm | 16.5° and 7 mm |
+| Sprint knee and waist height | 54.1° and 85 mm | 20.7° and 14 mm |
+| Takeoff knee and ankle travel at 2987 | 108° and 437 mm | 3.1° and 125 mm |
+| Blade point travel at 2898 | 671 mm | 455 mm |
+| Least clearance at the bridge, 3037–3038 | −58 mm | 4 mm |
+
+The [motion check](BUILD.md#from-bell-to-bridge) measures the actual
+hinges and contact samples on the assembled model. A boot bearing
+weight in successive samples needs at least one shared point within
+12 mm of the ground. Of those points, the one with the least horizontal
+travel must stay within 1 mm. This allows heel to toe roll. Applying
+that test to `d8e89176` failed at tick 2302 with 101.056 mm of travel
+at 30 Hz. The new 30, 60 and 120 Hz passes gave 306, 662 and 1,326
+loaded pairs with worst movement 0.030, 0.030 and 0.876 mm. The last
+case was at the start of a guarded step, tick 2689. Test stationary
+guard into and out of motion separately. The check also requires
+both legs to bear weight and swing at each pace, double support in
+slow steps and a flight phase in running. Bent knee angles ran from
+43.1° to 161.5° and elbows from 64.6° to 151.2°. The largest knee
+change on the full road at 60 Hz was 26.2° in a reversal.
+
+The twelve High 864 × 594 Mac captures passed with Metal validation.
+All four angles agreed on every recorded joint. All 3,328 common
+60/120 Hz and 1,664 common 30/60 Hz views matched in state, camera
+and raw BGRA within each angle.
+
+All 42 [weapon windows](#weapons-in-both-cameras) also passed with
+the new poses at High, 864 × 594 with Metal validation, including
+the counter and Number Nine in both cameras. The full Mac Metal
+host check passed, including both grips and the 13,776.91-second
+mixer sweep. Real thumb use, other
+terrain and wardrobes, and the physical displays are separate checks.

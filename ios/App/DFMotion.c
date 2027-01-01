@@ -6,6 +6,7 @@
 #include "DFUndertow.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
+#include "DFStride.h"
 #include "standing.h"
 #include "manners.h"
 #include <stdlib.h>
@@ -139,6 +140,7 @@ void dfMotionClearAction(void) {
     dfCryptAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
+    dfStrideAdvance(NULL);
 }
 
 static float settle(float t) {
@@ -353,6 +355,7 @@ void dfMotionAdvance(const Game *g) {
     dfCryptAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
+    float facing=dfStrideAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         // A conversation can interrupt a step while the watch is
         // still visible. Only discard the traveler's attack history.
@@ -368,7 +371,7 @@ void dfMotionAdvance(const Game *g) {
     int form=g->fight.action.form;
     action=(ActionPose){
         .tick=g->poseTime,.area=g->p.area,.slot=g->slot,.known=true,.visor=!!g->opt.firstPerson,
-        .x=g->p.x,.z=g->p.z,.heading=g->face,.facing=g->face,
+        .x=g->p.x,.z=g->p.z,.heading=g->face,.facing=facing,
         .before=linked ? old.facing : g->face,.attack=g->attack,.form=form,.hp=g->p.hp,
         .brace=settle(g->fight.brace/(float)BRACE_TICKS)
     };
@@ -410,7 +413,7 @@ void dfMotionAdvance(const Game *g) {
     float delta=remainderf(g->face-old.heading,2*PI);
     int length=move->contact<9 ? move->contact : 9;
     if (action.visor || age+1>=length || move->contact<2) return;
-    action.pivot=starting ? fabsf(delta)>.28f : old.pivot;
+    action.pivot=starting ? fabsf(remainderf(g->face-old.facing,2*PI))>.28f : old.pivot;
     if (!action.pivot) return;
     action.origin=starting ? old.facing : old.origin;
     action.arc=(starting ? remainderf(g->face-old.facing,2*PI) : old.arc+delta);
