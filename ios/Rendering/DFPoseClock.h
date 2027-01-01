@@ -11,6 +11,7 @@ void dfFinishResidentPoses(const Game *g);
 float dfActorFacing(const Game *sample);
 float dfThreatSight(const Game *sample,V *center);
 float dfRiverOpening(const Game *sample);
+float dfFindOpening(const Game *sample);
 float dfGuardTransfer(const Game *sample,float *nearby);
 Point dfCombatDrift(const Game *sample);
 float dfRoundOrbit(const Game *sample);

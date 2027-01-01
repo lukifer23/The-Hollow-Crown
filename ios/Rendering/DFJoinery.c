@@ -2,6 +2,7 @@
 // The inside edge of the jamb follows the doorhead all the way down to
 // the step. The wood, setting bed and hardware each have their own depth.
 #include "DFJoinery.h"
+#include "DFHollows.h"
 #include "thicket.h"
 #include "DFInterior.h"
 #include "DFPoseClock.h"
@@ -635,30 +636,38 @@ void dfDiscardedDoor(float x,float z,int index,Color paint) {
 }
 
 void dfFrozenBasket(void) {
-    V at=dfBasketBase();
+    V at=dfHollowFindAt(THE_DRAUGHT);
     Wall w={at.x,0,at.z,0,-1,.51f};
     float x=w.x,z=w.z;
     int first=nv;
-    box3(x,0,z,.48f,.37f,.334f,0x76452f);
+    box3(x,0,z,.48f,.087f,.334f,0x76452f);
+    box3(x,.087f,z,.466f,.012f,.31f,0x883332);
+    for (int k=-1;k<=1;k+=2) {
+        box3(x+.462f*k,.08f,z,.022f,.275f,.334f,0x76452f);
+        box3(x,.08f,z+.309f*k,.458f,.275f,.022f,0x76452f);
+    }
     for (int row=0;row<7;row++) {
         Color reed=row%2 ? 0xaf7340 : 0xc98d4b;
-        box3(x,.042f+row*.045f,z,.492f,.033f,.346f,reed);
+        for (int k=-1;k<=1;k+=2) {
+            box3(x,.042f+row*.045f,z+.331f*k,.492f,.033f,.015f,reed);
+            box3(x+.475f*k,.042f+row*.045f,z,.017f,.033f,.319f,reed);
+        }
     }
     for (int k=-1;k<=1;k+=2) {
-        box3(x+k*.32f,.019f,z,.038f,.39f,.357f,0x74412c);
+        for (int j=-1;j<=1;j+=2)
+            box3(x+k*.32f,.019f,z+.336f*j,.038f,.329f,.021f,0x74412c);
         box3(x+k*.32f,.135f,z-.362f,.042f,.067f,.012f,Honey);
     }
-    box3(x,.35f,z,.513f,.075f,.365f,Oak);
-    V last=pt(w,-.42f,.36f,0);
+    box3(x,.35f,z+.171f,.513f,.075f,.194f,Oak);
+    V last=pt(w,-.42f,.36f,-.043f);
     for (int j=1;j<=12;j++) {
         float a=PI*j/12;
-        V here=pt(w,-.42f*cosf(a),.36f+.454f*sinf(a),.066f*sinf(a));
+        V here=pt(w,-.42f*cosf(a),.36f+.454f*sinf(a),-.043f-.046f*sinf(a));
         limb(last,here,.036f,.036f,7,j>=5 && j<=8 ? 0x563833 : 0xbe804b);
         last=here;
     }
     appleMaterial(first,DFCarving);
     first=nv;
-    limb(pt(w,-.47f,.405f,.282f),pt(w,.469f,.43f,.263f),.092f,.111f,7,0xdde9fc);
     limb(pt(w,-.47f,.417f,-.18f),pt(w,.481f,.42f,-.179f),.102f,.077f,7,0xb6cde9);
     appleMaterial(first,DFWindSnow);
     // A corner of the note under the rim, held by the red seal.

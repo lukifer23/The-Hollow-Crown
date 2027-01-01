@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1812,3 +1812,22 @@ ticks in the first are 67723–67788, 67831–67887, 67907–67964,
 68061–68124, 68257–68306 and 68701–68725. In the second they are
 67646–67730 and 68510–68581. We still need to check the resting
 daisies from up close and the rush under a real thumb.
+
+## Four hidden finds
+
+[Watch the four openings](hidden-finds.mp4) at half speed. Left uses
+the room and joinery from `195fa518` with the new reply camera and
+marker rule. Right uses Turn95. Both follow the same earned Dot
+journey at High, 960 × 660. The paired clips use ticks 68868–68931,
+63578–63641, 72721–72784 and 59373–59436, 64 consecutive frames
+per view, shown at 30 Hz. See [checks](../VALIDATION.md#four-hidden-finds)
+and [cost](../PERFORMANCE.md#four-hidden-finds).
+
+[The four reply cameras on the cover simulator](find-replies.jpg)
+compare Four95 and Open95 at the same earned finds. This pair shows
+the intentional camera change. Both columns use the same pickup texts.
+The clip above isolates changes to the props.
+
+Look for the seal left in the wrapper, the wishes left in the pool,
+the snow going up with the lid and the two brass pins behind the
+velvet. The surrounding trees, turnips and path still need work.

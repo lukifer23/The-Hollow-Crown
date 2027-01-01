@@ -6,6 +6,65 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Four hidden finds
+
+Follow [the film](gallery/README.md#four-hidden-finds),
+[mechanism](ARCHITECTURE.md#four-hidden-finds), [cost](PERFORMANCE.md#four-hidden-finds)
+and [reproduction](BUILD.md#four-hidden-finds).
+
+* At `195fa518` the frozen picnic had a direct surface. The lunch,
+  wishing pool and stool had none on either grip in seven first-person
+  layouts. The named actions worked. All four were hidden by the reply
+  card in the original Dot clips. StillB95 keeps those views.
+  Table95 reframed the old models. Meal95 revealed a detached gold
+  marker, snow through the inside of the lid and barely any space above
+  the velvet. Turn95 clears those problems. Plain95 uses the original
+  joinery and room with the final framing. All 37 pose, action, camera
+  and timing fields matched Turn95 on all 1334 frames.
+* Pin95 at High, 864 × 594, checked 4669 frames. All 1334 shared ticks
+  at 60 and 120 Hz and 667 at 30 and 60 matched on state, camera and
+  raw pixels. The clips include deliberate cuts into and out of the
+  reply. At 120 Hz, 53 of the 58 adjacent repeats fall in the four
+  replies, including 40 at the settled pose. There were no repeats at
+  30 or 60. The test projects one edge, verifies the two pin radii and
+  checks 32 ticks of opening and the still pose after each reward.
+
+| Approach | Reward tick | One credit | Peak moving faces |
+|---|---:|---|---:|
+| Lunch | 68878 | 25 coins and one honeycomb | 677 |
+| Pool | 63588 | 30 coins and two sky glass | 354 |
+| Picnic | 72731 | 30 coins and one cordial | 399 |
+| Stool | 59383 | 35 coins and two sky glass | 416 |
+
+Host touch uses four travelers earned on the same route. On disposable
+copies a full purse or pack leaves the find intact. The third attempt
+pays and the fourth just reads. The 224 surface checks span two grips,
+seven layouts, both lenses, full and empty. Cancelling the lift keeps
+the same inventory. LiftOff missed the open cushion from eye level.
+The shared pivot passes that tap and the probes over and beside both
+open lids. Test the edges under a real thumb. The side and top probes
+check the world ray, independent of overlaid controls.
+
+The Duo cover simulator passed nine UIKit cases in Open95. Each
+find retained a 44-point target, ignored a 570 ms hold, responded
+to a tap and offered another read after dismissal. Also passed the
+river chest, both Clock House directions, the Sugar Mouse and a
+Corrie door. Inspect [the replies](gallery/find-replies.jpg). The
+left stick can overlap the edge of the pool. The fight cluster
+remains prominent after the hollow is quiet. Neither the nine
+simulator audio traces nor the scripts qualify listening or comfort.
+
+Pins95 matched all 128 paired states and touch regions on two routes
+at four profiles against Rows94. Each profile changed six images,
+all in areas 90 and 91. The camera at the other route markers misses
+the pot and wishing pool. Use the pickup clips above to compare them.
+Signed local arm64 Release `4175523013df057e` passed strict signature
+and package checks, including 33 resource entries, notices, asset
+catalog and shaders. Incremental build, 20 C-family compilation
+actions, 50 diagnostics on existing shared lines, none in iOS sources.
+Pickup95 passed the full host check with the interruption probe, Metal
+validation and 13776.91 seconds of mixer coverage.
+
 ## Old Harrow
 
 January 1, Mac Metal, High, validation and diagnostics. [Matched

@@ -1,5 +1,32 @@
 # Measuring the iOS renderer
 
+## Four hidden finds
+
+[Plain95 and Turn95](VALIDATION.md#four-hidden-finds) paired on the
+Mac at High, 960 × 660, Metal validation enabled. Values below span
+walk-up, the reply and the walk away. They include normal culling.
+Both columns use the new camera. Each value runs from old to new.
+
+| Find | Frames | Median scene triangles | Median shadow triangles | GPU median ms | GPU P95 ms |
+|---|---:|---:|---:|---:|---:|
+| Lunch | 300 | 24328 → 24508 | 47860 → 48118 | 1.270 → 1.262 | 1.705 → 1.545 |
+| Wishes | 308 | 19450 → 20303 | 37954 → 39680 | 1.178 → 1.181 | 1.517 → 1.519 |
+| Picnic | 352 | 22287 → 22569 | 43654 → 44212 | 1.259 → 1.270 | 1.606 → 1.620 |
+| Stool | 374 | 21547.5 → 22155 | 42201 → 43466 | 1.231 → 1.240 | 1.577 → 1.531 |
+
+An earlier picnic run, Show95, had 4.429 ms P95 and a 5.188 ms peak.
+The slower samples included several runs of frames after the moving
+lid left the view. Two separate recaptures, Drift95 and Flow95, had
+identical raw output on all 352 frames and 1.635 and 1.661 ms P95.
+Cause unknown. Turn95 shares the hinge with picking and changes three
+of the earlier frames. Peak reported Metal allocation in the four
+paired clips was 117840 → 117648 KiB. These timings do not measure
+phone frame delivery. Repeat the route on both displays.
+
+Static cache bytes for areas 88 through 91 in Rows94 → Pins95 at
+High were 498732 → 497328, 290304 → 320412, 380654 → 392784 and
+365012 → 422766. All four fit the existing 720896-byte budget.
+
 ## Old Harrow
 
 Same 1840 consecutive ticks of `dotsbook` at 960 × 660 High in Mac

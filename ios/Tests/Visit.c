@@ -34,7 +34,10 @@ int main(int argc,char **argv) {
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
              !strcmp(argv[1],"corrie") ? HOLLOW_DOOR :
+             !strcmp(argv[1],"lunch") ? HOLLOW_FIND+OLD_HARROW :
+             !strcmp(argv[1],"wishes") ? HOLLOW_FIND+THE_SPOUT :
              !strcmp(argv[1],"basket") ? HOLLOW_FIND+THE_DRAUGHT :
+             !strcmp(argv[1],"stool") ? HOLLOW_FIND+TANGLE_HARP :
              !strcmp(argv[1],"coffer") ? CHEST :
              !strcmp(argv[1],"shutters") ? PROMPT_BOX :
              !strcmp(argv[1],"stage") ? FOOTLIGHTS :

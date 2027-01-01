@@ -48,7 +48,10 @@ while read -r method; do
         testTouchVillage)   visit=keeper; routes=(start) ;;
         testRiverChest)     visit=coffer; routes=(hunt) ;;
         testCorrieDoor)     visit=corrie; routes=(dotsbook) ;;
+        testLostLunch)      visit=lunch; routes=(dotsbook) ;;
+        testWishes)         visit=wishes; routes=(dotsbook) ;;
         testFrozenPicnic)   visit=basket; routes=(dotsbook) ;;
+        testHarpSeat)       visit=stool; routes=(dotsbook) ;;
         testShutters)       visit=shutters; routes=(footlights) ;;
         testStageRules)     visit=stage; routes=(footlights) ;;
         testLastSeat)       visit=seat; routes=(footlights) ;;

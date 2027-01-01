@@ -3280,7 +3280,8 @@ static bool beginMotion(FILE *index) {
             "harrow_ice,harrow_walk,harrow_x,harrow_z,harrow_yaw,harrow_aim,"
             "plow_faces,plow_heading,plow_rest,rim_a,rim_b,axle_x,axle_y,axle_z,"
             "hub_a_x,hub_a_y,hub_a_z,hub_b_x,hub_b_y,hub_b_z,pin_a_x,pin_a_y,pin_a_z,pin_b_x,pin_b_y,pin_b_z,"
-            "tine_x,tine_y,tine_z,brim_x,brim_y,brim_z,hay_west,hay_east,hay_north\n");
+            "tine_x,tine_y,tine_z,brim_x,brim_y,brim_z,hay_west,hay_east,hay_north,"
+            "find_dialog,find_paid,find_open,find_honey,find_glass,find_cordial,find_faces,find_edge_x,find_edge_y,find_edge_z\n");
     return true;
 }
 
@@ -3535,6 +3536,7 @@ static bool captureMotion(Game *g, int tick) {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
         dfCofferTrace=(struct DFCofferTrace){0};
+        dfFindTrace=(struct DFFindTrace){0};
         dfDoorTrace=(struct DFDoorTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfMillTrace=(DFPatrolTrace){0};
@@ -3675,6 +3677,13 @@ static bool captureMotion(Game *g, int tick) {
         saveJoint(motion.measure,rig->tooth);
         saveJoint(motion.measure,rig->brim);
         for (int h=0;h<LAIR_PROPS;h++) fprintf(motion.measure,",%d",dfHayCoverage[h]);
+        int hollow=hollowOf(view.p.area);
+        fprintf(motion.measure,",%d,%d,%.7f,%d,%d,%d",
+                view.page==TALK ? view.dialog : -1,
+                hollow>=0 && (view.p.thanks & ((unsigned)TUCKED_AWAY<<hollow)),
+                dfFindOpening(&view),view.p.honey,view.p.glass,view.p.cordial);
+        fprintf(motion.measure,",%d",dfFindTrace.faces);
+        saveJoint(motion.measure,dfFindTrace.edge);
         fputc('\n',motion.measure);
         captureShots(&view,g,tick);
         captureWarden(&view,tick);

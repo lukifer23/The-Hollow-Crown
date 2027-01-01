@@ -1,5 +1,6 @@
 #include "DFWorldTap.h"
-#include "DFJoinery.h"
+#include "DFHollows.h"
+#include "DFPoseClock.h"
 #include "standing.h"
 
 // Keep only body bounds while assembling the visible scene. Project these
@@ -15,6 +16,7 @@ static struct {
     bool enabled,air;
     int count,site;
     DFWorldLens lens;
+    DFFindLid lid;
     Body bodies[1+RESIDENTS+ENCOUNTERS+SITES];
 } picks;
 
@@ -48,9 +50,23 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
-    case HOLLOW_FIND+THE_DRAUGHT: {
-        V base=dfBasketBase();
-        object(a,i,(DFObjectBounds){base.x,base.z,.515f,.378f,.49f},0);
+    case HOLLOW_FIND+OLD_HARROW:
+    case HOLLOW_FIND+THE_SPOUT:
+    case HOLLOW_FIND+THE_DRAUGHT:
+    case HOLLOW_FIND+TANGLE_HARP: {
+        int k=i-HOLLOW_FIND;
+        if (hollowOf(a)!=k) return;
+        V base=dfHollowFindAt(k);
+        // A zero half-depth selects a cylinder. Leave the ground near
+        // the curved stone rim outside the wishing pool's hit surface.
+        static const V size[HOLLOWS]={
+            [OLD_HARROW]={.394f,.49f,.353f},[THE_SPOUT]={1.57f,.286f,0},
+            [THE_DRAUGHT]={.5f,.392f,.378f},[TANGLE_HARP]={.44f,.482f,0}
+        };
+        V r=size[k];
+        if (k==OLD_HARROW && (g->p.thanks&TUCKED_AWAY)) r.y=.094f;
+        if (k==TANGLE_HARP || k==THE_DRAUGHT) picks.lid=dfFindLid(k,dfFindOpening(g));
+        object(a,i,(DFObjectBounds){base.x,base.z,r.x,r.z,r.y},0);
         return;
     }
     case WATCH_EXIT:
@@ -159,7 +175,16 @@ int dfWorldCenter(int index,float width,float height,float along,float across,Po
         *pixel=(Point){c.x,c.y};
         return b->subject;
     }
-    if (b->solid && b->height<b->halfDepth) {
+    if (b->solid && !b->halfDepth && b->height<b->radius) {
+        // Look for the visible part of a horizontal disk even if the
+        // traveler is standing over the middle of it.
+        float x=b->feet.x-picks.lens.eye.x,z=b->feet.z-picks.lens.eye.z;
+        float delta=b->radius*(2*along-1)/fmaxf(.01f,dist(x,z));
+        Body disk=*b;
+        disk.feet.x+=x*delta;
+        disk.feet.z+=z*delta;
+        if (!project(&disk,width,height,1,&c)) return 0;
+    } else if (b->solid && b->height<b->halfDepth) {
         // For a floor target, sample along the top rather than down
         // through the floor. Its center can be below the first-person
         // lens even when the far side is clearly on screen.
@@ -213,8 +238,7 @@ static bool slab(float p,float delta,float low,float high,float *front,float *ba
     return *front<=*back;
 }
 
-static float objectDepth(const Body *b,V ray) {
-    V eye=picks.lens.eye;
+static float bodyDepth(const Body *b,V eye,V ray) {
     float x=eye.x-b->feet.x,z=eye.z-b->feet.z;
     float front=picks.lens.near,back=INFINITY;
     if (!slab(eye.y-b->feet.y,ray.y,0,b->height,&front,&back)) return INFINITY;
@@ -241,6 +265,26 @@ static float objectDepth(const Body *b,V ray) {
         if (front>fminf(back,(-d+root)/a)) return INFINITY;
     }
     return front;
+}
+
+// Transform two vectors into the lid's local frame. This gives the
+// tall open seat and the low drum one accessible target while leaving
+// empty space beside the raised cushion clear.
+static V lidLocal(const DFFindLid *q,V v) {
+    float z=v.x*q->s+v.z*q->c,c=cosf(q->angle),s=sinf(q->angle);
+    return (V){v.x*q->c-v.z*q->s,v.y*c+z*s,z*c-v.y*s};
+}
+
+static float objectDepth(const Body *b,V ray) {
+    V eye=picks.lens.eye;
+    float front=bodyDepth(b,eye,ray);
+    bool seat=b->subject==HOLLOW_FIND+TANGLE_HARP+1;
+    if (!seat && b->subject!=HOLLOW_FIND+THE_DRAUGHT+1) return front;
+    const DFFindLid *q=&picks.lid;
+    V rel={eye.x-q->pin.x,eye.y-q->pin.y,eye.z-q->pin.z};
+    Body lid=seat ? (Body){.feet.z=-.418f,.radius=.477f,.height=.136f} :
+                    (Body){.feet.z=-.17f,.radius=.512f,.height=.1f,.halfDepth=.17f};
+    return fminf(front,bodyDepth(&lid,lidLocal(q,rel),lidLocal(q,ray)));
 }
 
 int dfWorldHit(const Game *g,float width,float height,float x,float y) {

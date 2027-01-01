@@ -30,8 +30,11 @@ keeps the full earlier handoff, including installation chronology.
   The [Crooked Field](VALIDATION.md#harvest-at-the-gold-line)
   now has earthen furrows and hayricks. [Old Harrow](VALIDATION.md#old-harrow)
   rolls on two irons and the camera clears the west stack. Signed
-  Release `748c5b345c0a4515` stays local. Review the sleeping pose,
-  hidden lunch, pump, harp and Briar approaches next.
+  Release `748c5b345c0a4515` stays local. All four [hidden finds](VALIDATION.md#four-hidden-finds)
+  support direct touch, animated rewards and a second read. Signed
+  Release `4175523013df057e` stays local. Check the controls over the
+  pool on the cover, the Spout's foot and bucket, the sleeping plow,
+  Tangle Harp and the Briar approaches.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
 * The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has

@@ -25,7 +25,10 @@
                  self.invocation.selector==@selector(testTouchVillage) ||
                  self.invocation.selector==@selector(testRiverChest) ||
                  self.invocation.selector==@selector(testCorrieDoor) ||
+                 self.invocation.selector==@selector(testLostLunch) ||
+                 self.invocation.selector==@selector(testWishes) ||
                  self.invocation.selector==@selector(testFrozenPicnic) ||
+                 self.invocation.selector==@selector(testHarpSeat) ||
                  self.invocation.selector==@selector(testShutters) ||
                  self.invocation.selector==@selector(testStageRules) ||
                  self.invocation.selector==@selector(testLastSeat) ||
@@ -640,10 +643,31 @@
     XCTAssertTrue([scene waitForExistenceWithTimeout:3],@"%@",self.game.debugDescription);
     [self capture:@"Corrie reopened"];
 }
-- (void)testFrozenPicnic {
-    [self openSite:@"Open the picnic basket" destination:@"OK" picture:@"Frozen picnic"];
+- (void)visitFind:(NSString *)name picture:(NSString *)picture {
+    [self openSite:name destination:@"OK" picture:picture];
     [self tap:@"OK"];
-    [self button:@"Open the picnic basket"];
+    [self button:name];
+    [self capture:[picture stringByAppendingString:@" empty"]];
+    NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",name];
+    XCUIElement *again=[self.game.buttons matchingPredicate:match].firstMatch;
+    XCTAssertTrue([again waitForExistenceWithTimeout:4]);
+    [[again coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    [self button:@"OK"];
+    [self capture:[picture stringByAppendingString:@" again"]];
+    [self tap:@"OK"];
+    [self button:name];
+}
+- (void)testLostLunch {
+    [self visitFind:@"Look under the hedge" picture:@"Lost lunch"];
+}
+- (void)testWishes {
+    [self visitFind:@"Look in the pool" picture:@"Pool wishes"];
+}
+- (void)testFrozenPicnic {
+    [self visitFind:@"Open the picnic basket" picture:@"Frozen picnic"];
+}
+- (void)testHarpSeat {
+    [self visitFind:@"Look in the stool" picture:@"Harp seat"];
 }
 - (void)testRiverChest {
     [self openSite:@"Open river chest" destination:@"OK" picture:@"River chest"];

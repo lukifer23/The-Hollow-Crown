@@ -6,7 +6,7 @@
   needs live thumb and companion clearance checks, especially during
   dragon catch-up. Steady mode still uses the original outdoor entry view.
   In the [Corrie](gallery/README.md#seven-turns-on-the-ice) check the
-  hands over the basket, camera cutaway and grounded shadow at the jamb.
+  hands over the [four finds](VALIDATION.md#four-hidden-finds), camera cutaway and grounded shadow at the jamb. Check the stool lid at the shortest safe height.
   Review the two other door swings and the distant Gully silhouettes.
   Check [Old Harrow](VALIDATION.md#old-harrow) on both displays.
   Look for breakup along a fading stack, the first rush with assist

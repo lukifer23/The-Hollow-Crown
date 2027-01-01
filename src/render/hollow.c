@@ -496,11 +496,16 @@ void hollowRoom(int area) {
         limb((V){8.7f, 1.5f, 14.6f}, (V){10.5f, 1.56f, 14.6f}, .06f, .06f, 5, OAKDIM);
         taper(9.6f, .9f, 14.6f, .36f, .28f, .74f, 8, 0x5f7fa8);
         taper(9.6f, 1.78f, 14.6f, .2f, .22f, .36f, 8, STRAWGOLD);
+#ifndef DF_IOS_PORT
         taper(-11.6f, 0, -2.1f, .3f, .32f, .3f, 7, 0xa87048); // Somebody's lunch
         taper(-11.6f, .3f, -2.1f, .3f, .1f, .12f, 7, 0xd8483f);
+#endif
     } else if (k == THE_SPOUT) {
         for (int i = 0; i < LAIR_PROPS; i++)
             drain(hollowProps[k][i].x, hollowProps[k][i].z);
+#ifdef DF_IOS_PORT
+        dfWishingPool();
+#else
         taper(11.6f, 0, -2.6f, 1.6f, 1.56f, .22f, 14, STONELIT); // The wishing pool
 #if defined(__APPLE__)
         int waterStart = nv;
@@ -511,6 +516,7 @@ void hollowRoom(int area) {
 #endif
         for (int i = 0; i < 9; i++)
             taper(11.6f + 1.1f * sinf(i * 2.4f) * speckle(i), .235f, -2.6f + 1.1f * cosf(i * 2.4f) * speckle(i), .06f, .06f, .012f, 6, LAMPGOLD);
+#endif
         for (int i = 0; i < 12; i++) { // Buckets with holes in them. It did try.
             float x = (i % 2 ? 1 : -1) * (9.4f + 2.6f * speckle(i)), z = 3 + 12.6f * speckle(i + 20);
             taper(x, 0, z, .2f, .28f, .4f, 9, i % 3 ? IRONLIT : OAK);
@@ -548,10 +554,14 @@ void hollowRoom(int area) {
                 continue;
             toadstool(x, 0, z, .3f + .3f * speckle(i + 5), i % 4 < 2 ? .1f : -.1f, i % 3 ? 0xe9b23c : 0x9be0e8);
         }
+#ifdef DF_IOS_PORT
+        dfHarpSeat();
+#else
         taper(11.6f, 0, 13.6f, .42f, .4f, .5f, 9, OAKDIM); // The harpist's stool
         taper(11.6f, .5f, 13.6f, .48f, .44f, .12f, 9, 0x9a4a5a);
         limb((V){12.8f, 0, 12.6f}, (V){12.8f, 1.2f, 12.6f}, .05f, .04f, 5, OAK); // And the music, open at the wrong page
         quad((V){12.3f, 1.1f, 12.5f}, (V){13.3f, 1.1f, 12.5f}, (V){13.3f, 1.62f, 12.8f}, (V){12.3f, 1.62f, 12.8f}, 0xf2e2b8);
+#endif
     }
 }
 
@@ -603,6 +613,9 @@ void hollowScene(const Game *g) {
     int first = nv;
     const Site *rest = sites + HOLLOW_LAMP + k;
     lampPool(p->area, rest->x, rest->z, 3.8f, 150);
+#ifdef DF_IOS_PORT
+    dfHollowFind(g,k);
+#endif
     const Enemy *e = g->enemy + HOLLOW_FOES + k;
     const Encounter *home = encounters + HOLLOW_FOES + k;
     bool done = settledIt(p, k), resting = done && !e->fading;

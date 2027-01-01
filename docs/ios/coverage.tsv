@@ -41,3 +41,10 @@ area/91	The Humming Hollow	performance	verified	docs/ios/PERFORMANCE.md	Dot's fo
 foe/118	Old Harrow	model detail animation movement contact	improved	docs/ios/gallery/old-harrow.mp4	Actual wheel travel, tilt and return. Check other finishes and rolls through turns with Frost.
 foe/118	Old Harrow	camera visibility	reviewed	docs/ios/gallery/harrow-lane.mp4	First rush and western stack, assisted view on host. Try both grips.
 area/88	The Crooked Field	camera visibility	improved	docs/ios/gallery/harrow-lane.mp4	The camera can pass through the western hay on the recording. Inspect the other two stacks.
+site/898	Look under the hedge	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	The wrapper opens, leaving a card. Check the traveler in front of the pot.
+site/898	Look under the hedge	interaction	improved	docs/ios/VALIDATION.md	Direct tap, bag and coin limits and a second read at ground level.
+site/899	Look in the pool	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	Rim, glass and scattered wishes. Inspect the hand over the nearest stones.
+site/899	Look in the pool	interaction	improved	docs/ios/VALIDATION.md	The stone circle is distinct from the approach. Keep the named action available.
+site/900	Open the picnic basket	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	The lid carries snow, leaving the seal in place. Check the view with Steady Camera.
+site/901	Look in the stool	model detail animation camera visibility	improved	docs/ios/gallery/hidden-finds.mp4	Hinge at the back of the drum. Try the top edge on a short display.
+site/901	Look in the stool	interaction	improved	docs/ios/VALIDATION.md	Tested the raised front edge after collecting the glass. Check comfort.

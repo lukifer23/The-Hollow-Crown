@@ -14,6 +14,7 @@ void showScene(const Game *g);
 #include "DFSight.h"
 #include "DFWorldTap.h"
 #include "DFCoffer.h"
+#include "DFHollows.h"
 #include "DFPoseClock.h"
 #include "DFRowan.h"
 #include "DFSeat.h"
@@ -818,6 +819,24 @@ void scene(Game *g) {
         boatCamera(g);
     }
 #if defined(DF_IOS_PORT)
+    if (g->page==TALK && g->dialog>=HOLLOW_FIND && g->dialog<HOLLOW_FIND+HOLLOWS &&
+        hollowOf(a)==g->dialog-HOLLOW_FIND) {
+        // The normal close reach is underneath the reply card. Frame
+        // each find in the open part of the scene while reading.
+        portrait=true;
+        if (!g->opt.steady) {
+            static const V from[HOLLOWS]={
+                [OLD_HARROW]={1.02f,1.74f,-1.63f},[THE_SPOUT]={-2.42f,3.18f,-3.46f},
+                [THE_DRAUGHT]={.78f,1.96f,-2.25f},[TANGLE_HARP]={-1.18f,2.23f,-2.08f}
+            };
+            static const float slope[HOLLOWS]={.927f,.836f,.852f,.783f};
+            int k=g->dialog-HOLLOW_FIND;
+            V at=dfHollowFindAt(k);
+            eye=addV(at,from[k]);
+            yaw=atan2f(at.x-eye.x,at.z-eye.z);
+            pitch=slope[k];
+        }
+    }
     if (a==FIELD && g->page==TALK && g->dialog==CHEST) {
         // Frame the lock and the paper above the reply. Leave the play
         // camera alone. In steady mode only clear the traveler.
@@ -1428,6 +1447,17 @@ void scene(Game *g) {
                 diamond(x, y + 1.62f + .06f * sinf(t * 3), z - .9f, b.color);
         } else if (i >= FIRST_CLUE && i <= HOLLOW_LAST && (!hollowOpen(&p, i) || i >= HOLLOW_DOOR || (i >= HOLLOW_REST && i < HOLLOW_REST + HOLLOWS))) {
             // Not yet, or somebody's face, or a door or a peg that speaks for itself
+#if defined(DF_IOS_PORT)
+        } else if (i>=HOLLOW_FIND && i<HOLLOW_FIND+HOLLOWS) {
+            // The old marker pointed to the approach, sometimes a
+            // metre from the find. Clear the view in reach and on reply.
+            int k=i-HOLLOW_FIND;
+            if (g->page==PLAY && g->target!=i && !(p.thanks&((unsigned)TUCKED_AWAY<<k))) {
+                static const float high[HOLLOWS]={.63f,.55f,.96f,.84f};
+                V at=dfHollowFindAt(k);
+                diamond(at.x,at.y+high[k]+.06f*sinf(3*t),at.z,b.color);
+            }
+#endif
         } else if (i != NEST && i != HEARTH && i != BED && i != STORE) {
             // Looking up at the pantry can put Talla's marker against
             // the lens. It still marks the plans when you approach them.

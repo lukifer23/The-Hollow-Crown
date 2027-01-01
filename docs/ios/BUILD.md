@@ -152,6 +152,17 @@ Owlhold. The simulator test equips the named weapons, exits and
 reopens to check that Bodkin and both alternatives are still available.
 The script uses disposable storage separate from the player and Scout.
 
+### Four hidden finds
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --finds`. Dot's full
+journey supplies four short clips at each of 30, 60 and 120 Hz.
+Keep the default 864 × 594 High profile for comparison. The
+[checks](../../tools/ios/find_motion.py) compare common pixels and
+camera state, single credit, clock, visible edges and hinge tracks.
+`tools/ios/check.sh --scene` also exercises the four finds, inventory
+limits, cancellation and return in first and third person. For UIKit
+use the four matching test names under [direct taps](#direct-scene-taps).
+
 ### Old Harrow
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --harrow` at High.
@@ -177,7 +188,10 @@ MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene
 MTL_DEBUG_LAYER=1 tools/ios/check.sh --doors
 tools/ios/ui-test.sh \
   -only-testing:DuoTouchTests/DuoTouchTests/testCorrieDoor \
+  -only-testing:DuoTouchTests/DuoTouchTests/testLostLunch \
+  -only-testing:DuoTouchTests/DuoTouchTests/testWishes \
   -only-testing:DuoTouchTests/DuoTouchTests/testFrozenPicnic \
+  -only-testing:DuoTouchTests/DuoTouchTests/testHarpSeat \
   -only-testing:DuoTouchTests/DuoTouchTests/testRiverChest \
   -only-testing:DuoTouchTests/DuoTouchTests/testSugarDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockDoor \

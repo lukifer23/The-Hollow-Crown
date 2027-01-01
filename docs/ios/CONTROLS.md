@@ -114,7 +114,13 @@ In the Draughty Corrie, bring the Draught close to a door with brass studs.
 Tap the swinging wooden panel or **Shut the door**. The scarves drop
 if the Draught is close enough and ready to be stunned. Wait for the
 door to swing open before trying again. The posts stay solid when the
-camera looks through them. Tap the frozen basket to read the card.
+camera looks through them.
+
+In Dot’s four hollows, step close and tap the wrapped lunch, wishing
+pool, frozen basket or harpist’s stool. You can also tap the named
+action. If your pack or purse is full, make room and come back. Tap
+again after collecting the find to read what’s left. Steady Camera
+keeps your view while you read.
 
 At Perrin’s horn, tap the low, middle or high pedal itself. The named
 buttons do the same thing. You can play a neighboring pedal without

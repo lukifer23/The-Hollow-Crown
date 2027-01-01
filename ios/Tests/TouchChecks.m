@@ -14,6 +14,7 @@
 #include "DFJoinery.h"
 #include "DFHearth.h"
 #include "DFHarrow.h"
+#include "DFHollows.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
 #include "DFTouchInput.h"
@@ -4634,43 +4635,124 @@ static void corrieChecks(void) {
     puts("PASS red door in 28 views, open gap, cancel, full cooldown, no duplicate and fresh slam");
 }
 
-static void basketChecks(void) {
-    const int id=HOLLOW_FIND+THE_DRAUGHT;
-    assert(g->p.area==DRAUGHTY_CORRIE && g->target==id);
-    const int coins=g->p.gold,nectar=stock(&g->p,NECTAR);
-    unsigned bit=TUCKED_AWAY<<THE_DRAUGHT;
-    assert(!(g->p.thanks&bit));
+static DFControlPlan findSurfaces(int hollow,const char *name,int item,bool paid) {
+    int id=HOLLOW_FIND+hollow;
+    int coins=g->p.gold,held=stock(&g->p,item);
+    unsigned bit=(unsigned)TUCKED_AWAY<<hollow;
     DFControlPlan plan;
     ScenePoint finger={0};
-    for (int k=0;k<COUNT(handheldLayouts);k++) {
-        const int *p=handheldLayouts[k];
-        dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
-        DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
-        for (int left=0;left<2;left++) {
-            plan=dfControlPreset(space,left!=0);
-            dfHostSetControlFrames(&plan);
-            draw();
-            if (!left && !k) saveFrame("corrie-picnic");
-            finger=subjectPoint(&plan,id+1);
-            assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
-            dfHostCancel();
-            draw();
-            assert(g->page==PLAY && !(g->p.thanks&bit) && g->p.gold==coins && stock(&g->p,NECTAR)==nectar);
+    const float yaw=g->p.yaw,pitch=g->pitch;
+    const V at=dfHollowFindAt(hollow);
+    for (int lens=1;lens>=0;--lens) {
+        g->opt.firstPerson=lens;
+        g->p.yaw=lens ? atan2f(at.x-g->p.x,at.z-g->p.z) : yaw;
+        g->pitch=lens ? .60f : pitch;
+        updateCamera(g,true);
+        for (int k=0;k<COUNT(handheldLayouts);k++) {
+            const int *p=handheldLayouts[k];
+            dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
+            DFControlSpace space={dfHostLayout(),p[2],p[4],p[0]-p[2]-p[3],p[1]-p[4]-p[5]};
+            for (int left=0;left<2;left++) {
+                plan=dfControlPreset(space,left!=0);
+                dfHostSetControlFrames(&plan);
+                draw();
+                if (!paid && !left && !k) {
+                    char shot[64];
+                    snprintf(shot,sizeof shot,"%s%s",name,lens ? "-close" : "");
+                    saveFrame(shot);
+                }
+                finger=subjectPoint(&plan,id+1);
+                assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && !!(g->p.thanks&bit)==paid && g->p.gold==coins && stock(&g->p,item)==held);
+            }
         }
     }
-    for (int read=0;read<2;read++) {
+    return plan;
+}
+
+static void hollowFindChecks(int hollow) {
+    static const struct Find { const char *name; int money,item,count; } finds[HOLLOWS]={
+        [OLD_HARROW]={"field-lunch",25,COMB,1},
+        [THE_SPOUT]={"pool-wishes",30,SKY_GLASS,2},
+        [THE_DRAUGHT]={"corrie-picnic",30,NECTAR,1},
+        [TANGLE_HARP]={"harp-stool",35,SKY_GLASS,2}
+    };
+    const struct Find *find=&finds[hollow];
+    const int id=HOLLOW_FIND+hollow;
+    assert(g->p.area==nuisances[hollow].area && g->target==id);
+    const int coins=g->p.gold,held=stock(&g->p,find->item);
+    unsigned bit=(unsigned)TUCKED_AWAY<<hollow;
+    assert(!(g->p.thanks&bit));
+    DFControlPlan plan=findSurfaces(hollow,find->name,find->item,false);
+    ScenePoint finger={0};
+    // Force each failure in isolation on this disposable visitor.
+    // A closed pack or a full purse must leave the picture intact.
+    for (int trial=0;trial<4;trial++) {
+        int carry=trial==0 ? 100-find->count : held;
+        int money=trial==1 ? MAX_COINS-find->money+1 : coins;
+        if (trial<3) {
+            assert(changeStock(&g->p,find->item,carry-stock(&g->p,find->item)));
+            g->p.gold=money;
+        }
         finger=subjectPoint(&plan,id+1);
         assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
         draw();
         assert(g->page==TALK && g->dialog==id && !dfHostSceneCount());
         assert(!dfHostSceneLift(finger.tap,finger.x,finger.y));
-        assert((g->p.thanks&bit) && g->p.gold==coins+30 && stock(&g->p,NECTAR)==nectar+1);
-        for (int i=0;i<24;++i) draw();
+        bool paid=trial>=2;
+        assert(!!(g->p.thanks&bit)==paid);
+        assert(g->p.gold==money+paid*find->money && stock(&g->p,find->item)==carry+paid*find->count);
+        float prior=dfFindOpening(g);
+        assert(prior==(trial==3));
+        for (int i=0;i<32;++i) {
+            draw();
+            float open=dfFindOpening(g);
+            if (trial==2) assert(open>prior && open<=1);
+            else assert(open==prior);
+            prior=open;
+        }
+        assert(prior==paid);
         activate(A);
         draw();
-        assert(g->page==PLAY && g->target==id);
+        assert(g->page==PLAY && g->target==id && dfFindOpening(g)==paid);
     }
-    puts("PASS frozen basket across 14 layouts, cancel, one bottle and 30 coins, card read again");
+    dfMotionClearAction();
+    draw();
+    assert(dfFindOpening(g)==1 && (g->p.thanks&bit));
+    findSurfaces(hollow,find->name,find->item,true);
+    char name[64];
+    snprintf(name,sizeof name,"%s-empty",find->name);
+    saveFrame(name);
+    assert(g->p.gold==coins+find->money && stock(&g->p,find->item)==held+find->count);
+    // The front face of the fully raised lid is above the base. Aim
+    // over the rim and either side from the actual pickup position.
+    if (hollow==THE_DRAUGHT || hollow==TANGLE_HARP) {
+        const V at=dfHollowFindAt(hollow);
+        g->opt.firstPerson=true;
+        g->p.yaw=atan2f(at.x-g->p.x,at.z-g->p.z);
+        g->pitch=.382f;
+        updateCamera(g,true);
+        draw();
+        const DFTouchLayout hud=dfHostLayout();
+        V raised=hollow==TANGLE_HARP ? (V){11.681f,1.073f,13.74f} :
+                                       (V){-11.4f,.617f,12.824f};
+        Point over;
+        assert(dfWorldToHUD(raised,&over));
+        double x=hud.x+over.x*hud.scale,y=hud.y+over.z*hud.scale;
+        assert(dfWorldHit(g,hud.screenWidth,hud.screenHeight,x,y)==id+1);
+        for (int n=-1;n<=1;++n) {
+            V beside={raised.x+.78f*n,raised.y+(n ? 0 : .523f),raised.z};
+            assert(dfWorldToHUD(beside,&over));
+            x=hud.x+over.x*hud.scale;
+            y=hud.y+over.z*hud.scale;
+            assert(x>=0 && x<hud.screenWidth && y>=0 && y<hud.screenHeight);
+            assert(dfWorldHit(g,hud.screenWidth,hud.screenHeight,x,y)!=id+1);
+        }
+    }
+    printf("PASS %s, 28 views before and after, cancellation, full purse and bag, reward %d + %d coins once, revisit\n",
+           find->name,find->count,find->money);
 }
 
 // A real hunt save after the parry and before collecting the money.
@@ -4815,9 +4897,11 @@ static void sceneChecks(const char *visit) {
     bool pedal=!strcmp(visit,"pedal");
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
     bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
-    bool coffer=!strcmp(visit,"coffer"), corrie=!strcmp(visit,"corrie"), basket=!strcmp(visit,"basket");
+    bool coffer=!strcmp(visit,"coffer"), corrie=!strcmp(visit,"corrie");
+    int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
+             !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    assert(harrow || theatre || coffer || corrie || basket || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    assert(harrow || theatre || coffer || corrie || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4831,7 +4915,7 @@ static void sceneChecks(const char *visit) {
     assert(g->page==PLAY);
     if (harrow) return harrowChecks();
     if (corrie) return corrieChecks();
-    if (basket) return basketChecks();
+    if (find>=0) return hollowFindChecks(find);
     if (coffer) return riverChestChecks();
     if (theatre) return theatreChecks();
     if (wings) return flightSpace(visit);

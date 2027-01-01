@@ -216,6 +216,18 @@ if [[ ${1:-} == --wings ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --finds ]]; then
+    export REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
+    for row in "harrowAsleep 298" "spoutAsleep 306" "draughtAsleep 350" "harpAsleep 372"; do
+        read -r name lead <<<"$row"
+        for hz in 30 60 120; do
+            ./tools/ios/motion.sh dotsbook "$name" "$lead" 2 "$hz"
+        done
+        d="$suite/dotsbook-$name"
+        python3 ./tools/ios/find_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --harrow ]]; then
     export REVIEW_FIRST_PERSON=0 REVIEW_SCENE_ONLY=0
     for hz in 30 60 120; do
@@ -320,7 +332,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--arrivals|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--harrow|--corrie|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--arrivals|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--finds|--harrow|--corrie|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

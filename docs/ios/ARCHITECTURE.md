@@ -72,6 +72,24 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Four hidden finds
+
+`DFHollows.h` translates each campaign approach to its object. The
+wishing pool, drum and stand are room geometry. `DFJoinery.c` draws
+the basket shell and the sealed card. `DFFinds.c` draws the moving
+parts inside the view and leaves the wishes that belong to other people.
+`DFWorldTap.c` tests a shallow disk or box, with the ray rotated around
+the same pin as the basket lid and the cushion. Each still offers a single
+named target. NPCs and nearer objects keep their usual priority.
+
+`takeHoard` owns credit, capacity and repeat dialogue. The presentation
+clock in `DFMotion.c` starts on the change to a successful reply. A
+fractional tick affects the wrapper, wishes and lids while reading or
+leaving early. Area, traveler and movement resets stop that clock.
+The resting pose reads the four existing `TUCKED_AWAY` bits directly.
+The reply lens in `actors.c` leaves the play camera intact and respects
+Steady Camera. No new record, timer or physics enters the save.
+
 ## The Corrie
 
 The two posts at each working door still stop the traveler. The camera

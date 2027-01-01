@@ -18,10 +18,10 @@
 static Game previous, picture;
 static bool available;
 
-// Only the successful claim can start the river chest. Returning to an
-// existing traveler with FOUND set shows the fully open, empty case.
+// The river chest and Dot's hidden finds use the same claim clock.
+// A revisit or reload shows the resting pose recorded by the save.
 static struct {
-    int slot,start;
+    int slot,area,start;
     float back;
     bool rolling;
 } coffer;
@@ -180,12 +180,25 @@ static float settle(float t) {
     return t*t*(3-2*t);
 }
 
-float dfRiverOpening(const Game *g) {
-    if (!(g->p.flags & FOUND)) return 0;
-    if (!coffer.rolling || coffer.slot!=g->slot || g->p.area!=FIELD || g->poseTime<coffer.start)
+static bool claimed(const Save *p) {
+    if (p->area==FIELD) return (p->flags&FOUND)!=0;
+    int k=hollowOf(p->area);
+    return k>=0 && (p->thanks & ((unsigned)TUCKED_AWAY<<k));
+}
+
+static float opening(const Game *g) {
+    if (!coffer.rolling || coffer.slot!=g->slot || g->p.area!=coffer.area || g->poseTime<coffer.start)
         return 1;
     float age=g->poseTime-coffer.start-coffer.back;
     return settle(age/32.f);
+}
+
+float dfRiverOpening(const Game *g) {
+    return !(g->p.flags & FOUND) ? 0 : g->p.area==FIELD ? opening(g) : 1;
+}
+
+float dfFindOpening(const Game *g) {
+    return hollowOf(g->p.area)>=0 && claimed(&g->p) ? opening(g) : 0;
 }
 
 static void advanceSight(const Game *g) {
@@ -453,14 +466,17 @@ void dfMotionStep(Game *g, Cmd c) {
     int petals=g->flight.petals;
     int sent=g->p.sent;
     bool fire=g->p.firstFire;
-    bool closed=g->page==PLAY && area==FIELD && !(g->p.flags & FOUND);
+    int hollow=hollowOf(area);
+    int box=area==FIELD ? CHEST : hollow>=0 ? HOLLOW_FIND+hollow : -1;
+    bool closed=g->page==PLAY && box>=0 && !claimed(&g->p);
     step(g,c);
-    if (closed && (g->p.flags & FOUND) && g->page==TALK && g->dialog==CHEST) {
+    if (closed && area==g->p.area && g->page==TALK && g->dialog==box && claimed(&g->p)) {
+        coffer.area=area;
         coffer.slot=g->slot;
         coffer.start=g->poseTime;
         coffer.rolling=true;
-    } else if (coffer.rolling && (g->slot!=coffer.slot || g->p.area!=FIELD ||
-               !(g->p.flags & FOUND) || g->poseTime<coffer.start ||
+    } else if (coffer.rolling && (g->slot!=coffer.slot || g->p.area!=coffer.area ||
+               !claimed(&g->p) || g->poseTime<coffer.start ||
                g->poseTime-coffer.start>32 || (g->page!=PLAY && g->page!=TALK))) {
         coffer.rolling=false;
     }
@@ -773,8 +789,8 @@ Game *dfMotionSample(Game *current, float t) {
     const Game *b = current;
     // Let the lid finish while reading the note and on the first
     // frame back in play, without blending the two pages or cameras.
-    if (coffer.rolling && (a->p.flags & FOUND) && a->slot==b->slot &&
-        a->p.area==FIELD && b->p.area==FIELD && a->poseTime+1==b->poseTime)
+    if (coffer.rolling && a->slot==b->slot && a->p.area==coffer.area &&
+        b->p.area==coffer.area && claimed(&a->p) && a->poseTime+1==b->poseTime)
         coffer.back=1-fmaxf(0,t);
     if (b->page==KEEPSAKES && a->page==KEEPSAKES && a->slot==b->slot &&
         a->row==b->row && b->poseTime==a->poseTime+1) {
