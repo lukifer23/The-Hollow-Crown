@@ -2868,6 +2868,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         if (!writeFrame(directory,name,pixels,width,height)) return false;
         snapped++;
     }
+    // The branches below can render additional panels on private
+    // travelers. Probe pilot commands against the exact H rows above.
+    static AppleDisplay shown;
+    if (audit) shown=appleDisplay;
     if (!checkPuzzles(g)) {
         fprintf(stderr,"Touch play failed at tick %d, marker %s, page %d\n",tick,name,g->page);
         return false;
@@ -2876,6 +2880,7 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(stderr,"Map choice failed at tick %d, marker %s\n",tick,name);
         return false;
     }
+    if (audit) appleDisplay=shown;
     reviewed++;
     return true;
 }

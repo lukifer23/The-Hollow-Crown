@@ -132,9 +132,12 @@ static void activate(int button) {
 static void checkPanel(const char *name) {
     const int layouts[][7] = {
         {812,375,50,50,0,21,3}, {678,466,93,0,0,20,3}, {678,466,0,93,0,20,3},
-        {1133,744,0,0,24,20,2}, {667,375,0,0,0,0,2}, {640,480,0,0,0,0,1}
+        {1133,744,0,0,24,20,2}, {667,375,0,0,0,0,2}, {640,310,0,0,0,0,2}, {640,480,0,0,0,0,1}
     };
+    int checked=0;
     for (int k=0; k<COUNT(layouts); ++k) {
+        if (layouts[k][1]==310 && g->page!=GREEN_PAGE) continue;
+        ++checked;
         const int *p = layouts[k];
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
         draw();
@@ -219,7 +222,7 @@ static void checkPanel(const char *name) {
             saveFrame(path);
         }
     }
-    printf("PASS %s, six safe areas, unobstructed 44-point menu targets\n",name);
+    printf("PASS %s, %d safe areas, unobstructed 44-point menu targets\n",name,checked);
 }
 static void chooseRow(enum TouchTarget kind,int value,int key) {
     for (int i=0; i<appleDisplay.count; ++i) {
@@ -4415,6 +4418,157 @@ static void flightSpace(const char *visit) {
     printf("PASS %s flight, seven safe areas, both grips, steering clearance %.1f pt\n",visit,clearance);
 }
 
+static DFTapTarget stageHold(int button,DFMenuItem *item) {
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target==TOUCH_ACTION && r->button==button) {
+            assert(dfHostMenuItem(i,item));
+            return dfHostTapTarget(i+1);
+        }
+    }
+    abort();
+}
+
+static void stagePaper(const char *name,const char *phrase) {
+    checkPanel(name);
+    DFMenuItem sheet;
+    assert(dfHostReadout(DFReading,&sheet) && strstr(sheet.name,phrase));
+    int wheels=0;
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=TOUCH_STAGE_WHEEL) continue;
+        ++wheels;
+        DFMenuItem item;
+        assert(dfHostMenuItem(i,&item) && item.status && strstr(item.status," to "));
+        assert(item.selected==(r->value==g->green.row));
+    }
+    assert(wheels==(g->green.mode==STAGE_PIPES ? ELBOWS : 0));
+}
+
+static void stageSaved(void) {
+    Save p;
+    assert(load(0,&p)>0 && valid(&p));
+    assert(p.curtain==g->p.curtain && p.xp==g->p.xp);
+}
+
+// Begin with a real visitor from the first night under the lake. The
+// original journey chooses combat, so finish every catch by touch here.
+static void stageShutters(void) {
+    const char *paper[]={"first-catch","counterweight","two-reversals"};
+    int xp=g->p.xp;
+    for (int round=0;round<HOUSE_CATCHES;round++) {
+        assert(g->page==PLAY && g->target==PROMPT_BOX);
+        unsigned before=g->p.curtain;
+        assert(houseRound(before)==round && !(before&(SHUNT_BITS|CUT_CHAINS)));
+        activate(A);
+        assert(g->page==GREEN_PAGE && g->green.mode==STAGE_PIPES && !g->green.row);
+        activate(A);
+        assert(g->green.message==1 && g->p.curtain==before && g->p.xp==xp);
+        chooseRow(TOUCH_STAGE_WHEEL,ELBOWS-1,X);
+        assert(wingSetting(g->p.curtain,ELBOWS-1)==1 && g->green.row==ELBOWS-1);
+        stageSaved();
+        stagePaper(paper[round],"Tap a wheel");
+        DFMenuItem key;
+        DFTapTarget held=stageHold(X,&key);
+        activate(Y);
+        assert(g->green.message==2 && !g->green.row);
+        assert(!dfHostLift(held,key.x+key.w*.5,key.y+key.h*.5));
+        assert(!wingSetting(g->p.curtain,0));
+        held=stageHold(SELECT,&key);
+        chooseRow(TOUCH_STAGE_WHEEL,1,X);
+        assert(!dfHostLift(held,key.x+key.w*.5,key.y+key.h*.5));
+        activate(SELECT);
+        assert(g->p.curtain==before);
+        stageSaved();
+        int turns=0;
+        while (stageHint(g->p.curtain)>=0) {
+            int next=stageHint(g->p.curtain);
+            int old=wingSetting(g->p.curtain,next);
+            assert(++turns<=3*ELBOWS);
+            activate(Y);
+            assert(g->green.message==2 && g->green.row==next);
+            if (turns&1) activate(X);
+            else chooseRow(TOUCH_STAGE_WHEEL,next,X);
+            assert(wingSetting(g->p.curtain,next)==((old+1)&3));
+            if (turns==1) {
+                unsigned saved=g->p.curtain;
+                dfHostPause();
+                dfHostResume();
+                draw();
+                assert(g->page==GREEN_PAGE && g->green.mode==STAGE_PIPES && g->p.curtain==saved);
+                activate(B);
+                assert(g->page==PLAY);
+                draw();
+                activate(A);
+                assert(g->green.mode==STAGE_PIPES && g->p.curtain==saved);
+            }
+        }
+        WaterPath path;
+        stageWater(g->p.curtain,&path);
+        assert(path.works && path.hot<0 && g->p.xp==xp);
+        DFMenuItem story;
+        assert(dfHostReadout(DFReading,&story) && strstr(story.name,"Water all the way!"));
+        activate(A);
+        xp+=25;
+        assert(g->green.mode==STAGE_WIN && g->p.xp==xp);
+        assert(g->p.curtain==(before|(LAMP_UP<<round)));
+        stageSaved();
+        if (round==2) stagePaper("the-actors-stair","The stair opens");
+        activate(A);
+        draw();
+        assert(g->page==PLAY && g->p.xp==xp);
+    }
+    puts("PASS three shutters, failed flow, wheel hints, stale turns, reset, suspension, reload and 75 XP without combat");
+}
+
+static void theatreChecks(void) {
+    if (g->target==PROMPT_BOX) return stageShutters();
+    bool seat=g->target==FINAL_SEAT;
+    assert(seat || g->target==FOOTLIGHTS);
+    unsigned before=g->p.curtain;
+    int mode=seat ? STAGE_CHAIR : STAGE_RULES;
+    activate(A);
+    assert(g->page==GREEN_PAGE && g->green.mode==mode && !g->green.row);
+    if (!seat) {
+        activate(Y);
+        assert(g->green.message);
+    }
+    stagePaper(seat ? "the-last-seat" : "how-to-brace",seat ? "Reserved" : "Brace");
+    DFMenuItem key;
+    DFTapTarget held=stageHold(A,&key);
+    chooseRow(TOUCH_ROW,1,0);
+    assert(g->green.row==1 && g->green.mode==mode);
+    double x=key.x+.5*key.w,y=key.y+.5*key.h;
+    assert(dfHostHit(x,y)==held.hit && !dfHostLift(held,x,y));
+    draw();
+    assert(g->p.curtain==before && g->green.mode==mode);
+    chooseRow(TOUCH_ROW,0,0);
+    assert(!g->green.row);
+    activate(B);
+    draw();
+    assert(g->page==PLAY && g->p.curtain==before);
+    activate(A);
+    assert(g->green.mode==mode && !g->green.row);
+    if (seat) {
+        activate(A);
+        assert(g->green.mode==STAGE_BOW && g->p.curtain==(before|LAST_SEAT));
+        stagePaper("waiting-for-rill","You turn the paper over");
+        stageSaved();
+        activate(A);
+        assert(g->page==PLAY && g->p.curtain==(before|LAST_SEAT));
+        puts("PASS last seat, preview, stale choice, leave, return, blank paper and saved decision");
+    } else {
+        chooseRow(TOUCH_ROW,1,0);
+        activate(A);
+        assert(g->green.mode==STAGE_FIGHT);
+        activate(START);
+        assert(g->green.mode==STAGE_STOP);
+        activate(X);
+        assert(g->page==PLAY && g->p.curtain==before);
+        puts("PASS Rattlefin, fighting instructions, stale choice, combat, pause and safe retreat");
+    }
+}
+
 // A real hunt save after the parry and before collecting the money.
 // Only the two inventory ceilings and alternate lenses are staged.
 static void riverChestChecks(void) {
@@ -4507,7 +4661,8 @@ static void sceneChecks(const char *visit) {
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
     bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
     bool coffer=!strcmp(visit,"coffer");
-    assert(coffer || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
+    assert(theatre || coffer || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -4520,6 +4675,7 @@ static void sceneChecks(const char *visit) {
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
     if (coffer) return riverChestChecks();
+    if (theatre) return theatreChecks();
     if (wings) return flightSpace(visit);
     if (pets || companions) return sitterChecks(companions);
     if (duel) {

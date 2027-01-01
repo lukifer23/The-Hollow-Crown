@@ -39,7 +39,12 @@ int dfNavContext(const Game *g) {
     case TALK: mode = g->stories.mode + 32 * !!(teaChoice(g) || tableChoice(g)); break;
     case COTTAGE_BOOK: mode = !!g->drawing.sure; break;
     case SAND_PAGE: mode = g->sand.mode; break;
-    case GREEN_PAGE: mode = g->green.mode; break;
+    case GREEN_PAGE:
+        mode=g->green.mode;
+        // A finger already down on Choose cannot confirm a different
+        // choice made by a second finger in the meantime.
+        if (mode==STAGE_CHAIR || mode==STAGE_RULES) mode+=64*!!g->green.row;
+        break;
     case MILL_PAGE: mode = g->mill.mode; break;
     case LAMP_TABLE: mode = g->road.mode + 2 * g->road.road; break;
     case SLEEVE_PAGE: mode = g->hem.mode + 32 * g->hem.frame.frame; break;
@@ -391,7 +396,14 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             stalls[g->shop].deals[g->row].needs[i].count && g->shopNeeds!=i+1)
             return i ? DOWN : UP;
         return 0;
+    case TOUCH_STAGE_WHEEL:
+        if (g->page!=GREEN_PAGE || g->green.mode!=STAGE_PIPES || (unsigned)i>=ELBOWS ||
+            houseRound(g->p.curtain)>=HOUSE_CATCHES) return 0;
+        g->green.row=i;
+        return X;
     case TOUCH_ROW:
+        if (g->page==GREEN_PAGE && (g->green.mode==STAGE_RULES || g->green.mode==STAGE_CHAIR))
+            return (unsigned)i<2 && g->green.row!=i ? (i ? RIGHT : LEFT) : 0;
         // Changing the destination also cancels a pending confirmation.
         if (g->page==WATER_CHOICE) return (unsigned)i<2 && g->row!=i ? (i ? DOWN : UP) : 0;
         if (g->page==STEWPOT && (g->stew.came || (unsigned)i>=(g->stew.page ? DISHES : LARDER))) return 0;

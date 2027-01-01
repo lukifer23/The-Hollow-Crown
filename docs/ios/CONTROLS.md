@@ -630,3 +630,22 @@ on the side where the Warden raises his paddle. Watch the blue padding
 and the cups at the upper left. A miss repeats that stroke. Seven catches
 complete the lesson. The gentlest difficulty lets you take your time.
 **Put it back** leaves the lesson.
+
+## The Drowned Stage
+
+At the red rail, choose **Shutter board** for a peaceful route or
+**Fight** for the encounter. Tap **How to fight** to check your timing.
+Tap **Choose** to commit. Follow the marker to the left wing if you
+picked the board. You can change sides between catches.
+
+* Tap a numbered wheel to turn it a quarter turn. Start at the arrow on
+  the left. Follow the bright water to the arrow on the right. On the
+  second drawing wheel 1 drives 2 backwards. The third adds a second
+  pair, 3 and 4.
+* Tap **Test flow** to see the blockage or open a finished catch.
+  **Hint** highlights a wheel without turning it. The large Turn
+  button works on that wheel too. **Leave** keeps your turns.
+  **Reset** undoes the turns on this drawing and keeps the catches.
+* At the last seat, tap an answer to see its checkmark. **Leave**
+  keeps the question open. **Choose** makes it part of this journey.
+  After standing up, walk back to the diving hood.

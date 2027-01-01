@@ -1776,3 +1776,22 @@ The simulation selects a nearby site again on its next play tick.
 and queued activation, preserving the pinned resident rule in `nearest`.
 An invalid site uses a render copy with no target. Never search for a
 replacement under a waiting finger.
+
+## The Drowned Stage
+
+`DFTheatre.c` reads each pipe mouth, the flowing path, the blockage
+and the five hinge positions from `stageWater` and `hingeAt`. A wheel
+tap sets the row and passes a single turn through `stagePipes`. The
+original board owns counterweights, hints, saved turns, release, XP
+and the three lamps. Reset clears only this drawing. A held Reset
+or Test flow remembers the drawing. A held Turn remembers its wheel.
+
+At the rail and the last seat, tapping an option moves focus. The
+choice forms part of `dfNavContext` so an earlier press on Choose
+cannot answer a different question. `curtainInput` alone commits the
+decision. `greenCamera` frames the paper and singer above the choices.
+The reply separates what this tap does from where to walk next.
+
+On the host, `show` restores the submitted panel around extra puzzle
+and map probes. Gesture comparison uses the same frame whose regions
+were written to the report.

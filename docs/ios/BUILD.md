@@ -1083,3 +1083,33 @@ Check each change in the app before updating the index. Keep raw
 differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
+
+## The Drowned Stage
+
+`MTL_DEBUG_LAYER=1 tools/ios/check.sh --scene` stops the earned
+`footlights` recording at the prompt box, red rail and last seat in
+separate test cards. Only the branches after reloading use touch.
+Keep the other interaction tests in the same run. For the simulator
+set `SIM_UDID` as above and run
+
+```sh
+tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testShutters \
+  -only-testing:DuoTouchTests/DuoTouchTests/testStageRules \
+  -only-testing:DuoTouchTests/DuoTouchTests/testLastSeat
+```
+
+Check the arrows and fixed pipes on the last board, the empty
+square of paper and the singer above the choices.
+
+Capture the controller-driven reference views with the regular
+iOS renderer in a fresh output directory.
+
+```sh
+REVIEW_WIDTH=800 REVIEW_HEIGHT=550 REVIEW_BENCH=12 \
+  REVIEW_MARKS=thePromptBox,pairedWheels,twoReversals,followTheWater,flowToTheWheel,fullHead,atTheSource,redAndBlue,howToBrace,keepOneEmpty,theLastToArrive,aBoardInTheWings,houseLightsUp,holdTheNote,aFanOfReeds,stageLeft \
+  tools/ios/replay.sh --capture odyssey footlights
+```
+
+Use a full `--capture --all` pass for the gesture index. Do not
+combine partial traces from different builds.

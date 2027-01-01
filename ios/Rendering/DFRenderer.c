@@ -1730,6 +1730,9 @@ bool frame(Game *g) {
                     g->desk.mode>=MOVE_CURSOR && g->desk.mode<=JOURNEY_MAP;
     bool directory = g->page==MAP && g->p.area==FIELD && !g->far.look &&
                      (g->peopleChart || g->desk.mode==PLACE_LIST);
+    bool theatre=g->page==GREEN_PAGE && (g->green.mode==STAGE_RULES || g->green.mode==STAGE_PIPES ||
+                    g->green.mode==STAGE_CHAIR || g->green.mode==STAGE_WIN ||
+                    g->green.mode==STAGE_BOW || g->green.mode==STAGE_BILL);
     if (TOUCH_UI && g->page==TABLE_GAMES && g->table.at==TABLE_APPLES && appleDisplay.minTap>60)
         appleDisplay.panelWidth=appleDisplay.panelLimit<760 ? appleDisplay.panelLimit:760;
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||
@@ -1741,7 +1744,7 @@ bool frame(Game *g) {
                                     (g->page==WAYBILL && !g->deskBook.review) ||
                                     g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||
                                     g->page==WATER_LIGHT || g->page==BAND_PAGE || g->page==SWATCHES ||
-                                    waypoint || directory || dfWingMode(g))) {
+                                    waypoint || directory || theatre || dfWingMode(g))) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }
@@ -1754,7 +1757,7 @@ bool frame(Game *g) {
 #ifdef DF_REPLAY_AUDIT
     // Keep the HUD's navigation and touch queries identical to a
     // regular replay. Only its final sprite batches are optional.
-    skipHudInk=appleDisplay.sceneOnly && (g->page==PLAY || dfWingMode(g) ||
+    skipHudInk=appleDisplay.sceneOnly && (g->page==PLAY || dfWingMode(g) || theatre ||
                                           (g->page==AIRMAIL && g->p.area==KITE_SEA));
 #endif
     drawHud(g, player);

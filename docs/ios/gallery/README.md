@@ -1675,3 +1675,24 @@ during the imp's approach on device. [Cost and build IDs](../PERFORMANCE.md#the-
 2034 × 1398, reloaded at the approach and touched through UIKit.
 The near arm covers the left end. The lock and most of the lid stay
 clear of the controls. The reply fits below the open tray.
+
+## The Drowned Stage
+
+![The old and new shutter drawings at the inlet, the third catch and the outlet](shutter-board.jpg)
+
+Left, `1b2a0548`. Right, the touch board. Same `odyssey` pilot on
+Mac Metal, 800 × 550. Ticks 596438, 597066 and 597146, with the
+same equipment, lens, stage lights and water settings. The old
+prompt asked for an action the player couldn't tap. Follow the
+bright line from left to right and test it. The numbered dials help
+separate moving joints from the fixed return on the right. Check
+the unfilled brass pipes at low brightness.
+[Cost](../PERFORMANCE.md#the-drowned-stage) ·
+[Tests](../VALIDATION.md#three-peaceful-catches).
+
+[The red rail](theatre-rail.jpg) · [Freed](theatre-stair.jpg) ·
+[The last seat](theatre-seat.jpg). Release Duo cover simulator at
+2034 × 1398. The two choices use a new view to keep the paper and
+Rattlefin clear of the card. The chair back still has a square edge
+and the bright rails compete with the slip. Inspect Rattlefin's
+silhouette against the hanging lights while she crosses the stage.

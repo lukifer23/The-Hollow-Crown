@@ -1,5 +1,8 @@
 #include "dungeon.h"
 #include "interface.h"
+#if defined(DF_IOS_PORT)
+#include "DFPanels.h"
+#endif
 
 // On the way down there is no breath bar. Give all that space to
 // the shore line, the turn through the houses and the current.
@@ -16,6 +19,19 @@ static void readBill(const char *title, const char *line, const char *help) {
     panel(23, 291, 594, 126);
     paragraph(line, 42, 304, 557, CREAM);
     keys(help);
+}
+static void stageReturn(const char *title, const char *line, const char *action,
+                        const char *next, const char *help) {
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI) {
+        dfStageAfter(title, line, next, action);
+        return;
+    }
+#else
+    (void)action;
+    (void)next;
+#endif
+    readBill(title, line, help);
 }
 static void decision(int row, const char *text, const char *a, const char *b) {
     panel(19, 257, 602, 158);
@@ -303,12 +319,24 @@ void greenPanel(const Game *g) {
                  "A   Step inside");
         break;
     case STAGE_BILL:
-        readBill("Tonight only",
+        stageReturn("Tonight only",
                  "Every seat one penny except for the river. The curtain pumps the water out. Free "
                  "its three catches. Beware of our singer. She is all brass and teeth.",
+                 "Go on", "The red rail or the left wing",
                  "A   Go on     /     The red rail or the left wing");
         break;
     case STAGE_RULES:
+#if defined(DF_IOS_PORT)
+        if (TOUCH_UI) {
+            dfStageChoice(g,"Rattlefin",
+                u->message ? "Hold Brace just before impact or duck behind a pillar. Tap Cut when she breathes in or is stunned. Lose three lights and step back."
+                : n==0 ? "She's caught in the curtain. Free her with the shutters or follow the pull and tap Cut as she breathes in."
+                : n==1 ? "A rush along the line. Get behind a post or brace late. Run in and tap Cut while she's stunned."
+                       : "Brace just as the ring fills, or dodge out. Two ends to cut. A clean round earns the singer's badge.",
+                "Shutter board","Fight");
+            break;
+        }
+#endif
         caption("Rattlefin    /    Y   How to fight");
         decision(u->row,
                  u->message ? "L1 just before impact. Or duck behind a pillar. X cuts the chain on "
@@ -322,6 +350,12 @@ void greenPanel(const Game *g) {
                  "Shutter board", "Fight");
         break;
     case STAGE_PIPES:
+#if defined(DF_IOS_PORT)
+        if (TOUCH_UI) {
+            dfStageBoard(g);
+            break;
+        }
+#endif
         board(g);
         break;
     case STAGE_FIGHT:
@@ -340,7 +374,7 @@ void greenPanel(const Game *g) {
                  "A   Try again     X   Mark the board     B   Leave");
         break;
     case STAGE_WIN:
-        readBill(n == 1   ? "One light"
+        stageReturn(n == 1   ? "One light"
                  : n == 2 ? "Two lights"
                           : "The actors' stair",
                  n == 1 ? "A step comes out of the wall. Something smaller than your thumb tumbles "
@@ -352,21 +386,28 @@ void greenPanel(const Game *g) {
                        "scratch. And there, at the top, one seat facing the wrong way."
                      : "The stair opens. Rattlefin shakes the last chain off her tail. There is a "
                        "single seat at the back of the stage. It faces the door.",
-                 "A   Step down");
+                 "Step down", NULL, "A   Step down");
         break;
-    case STAGE_CHAIR:
+    case STAGE_CHAIR: {
+        const char *line="'Reserved for the last one in.' One chair facing the door. A little square of "
+                         "paper. All the names have washed away.";
+#if defined(DF_IOS_PORT)
+        if (TOUCH_UI) {
+            dfStageChoice(g,"The last seat",line,"Leave it empty","Put my name");
+            break;
+        }
+#endif
         caption("The last seat");
-        decision(u->row,
-                 "'Reserved for the last one in.' One chair facing the door. A little square of "
-                 "paper. All the names have washed away.",
-                 "Leave it empty", "Put my name");
+        decision(u->row,line,"Leave it empty","Put my name");
         break;
+    }
     case STAGE_BOW:
-        readBill("On the other side",
+        stageReturn("On the other side",
                  k & TOOK_SEAT ? "You sit. You can see every way out of the theatre. 'Last one in "
                                  "waits for the last one out.' On the bank, Rill is calling places."
                                : "You turn the paper over. 'Last one in waits for the last one "
                                  "out.' On the bank, Rill is calling places.",
+                 k & TOOK_SEAT ? "Stand up" : "Go on", "Go back to the hood",
                  k & TOOK_SEAT ? "A   Stand up     /     Go back to the hood"
                                : "A   Go back to the hood");
         break;

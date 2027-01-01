@@ -2025,3 +2025,23 @@ measured 0.417 ms median and 0.443 ms p95 GPU over 132 frames.
 The small play difference falls inside run variation. No new textures,
 render targets or allocation measurements. Check cost, visibility behind
 the imp and shadow stability on both displays before accepting.
+
+## The Drowned Stage
+
+Matched `odyssey` on Mac Metal, 800 × 550, recorded settings.
+Baseline at `1b2a0548`, candidate replay executable SHA-256 prefix
+`ae209fce28ed1937`. Twelve samples per named view after warmup,
+single run per build. Each row compares the same water state, player,
+lighting and camera. The singer and seat have different framing
+and are excluded.
+
+| Tick and marker | Triangles | Draws | Median GPU ms | Median wall ms | Metal KiB, both |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 596438 thePromptBox | 10,623 → 10,709 | 5 → 5 | 0.421 → 0.442 | 0.883 → 0.898 | 122,864 |
+| 597066 twoReversals | 10,841 → 11,069 | 5 → 5 | 0.467 → 0.496 | 0.927 → 0.946 | 123,040 |
+| 597146 atTheSource | 10,839 → 11,173 | 5 → 5 | 0.463 → 0.499 | 0.915 → 0.985 | 123,120 |
+
+Most extra geometry is drawn on the connected third board with
+ten touch targets. Draw count and reported allocation held steady.
+GPU medians were higher on all three boards. Repeat before attributing
+the cost to the new panels. Device timing and battery impact remain open.

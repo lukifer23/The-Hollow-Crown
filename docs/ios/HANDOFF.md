@@ -24,9 +24,11 @@ keeps the full earlier handoff, including installation chronology.
   scene and dimension it covers. Rank ten weak experiences and replace
   them as improvements earn new evidence. Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and test [cold entries](VALIDATION.md#which-shadow-runs-first) separately.
-* The [gesture sweep](VALIDATION.md#following-a-menu-tap) located
-  missing shutter controls. Resolve the peaceful puzzle first. Trace
-  the 72 recap exits, keepsake rotation and remaining menu differences.
+* The [Drowned Stage](VALIDATION.md#three-peaceful-catches) has
+  working shutter controls on the Mac host and cover simulator.
+  Signed Release `7700ed57f34154f4` stays local. The [gesture sweep](VALIDATION.md#following-a-menu-tap)
+  now leaves 155 open cases. Start with the 72 recap exits, keepsake
+  rotation and leaving the pot exchange.
   Keep the 310-point stress layout, both grips, screen reader focus and
   [physical display changes](VALIDATION.md#changing-displays) open.
   Recorded guard changes and a simulator resize cannot establish comfort.

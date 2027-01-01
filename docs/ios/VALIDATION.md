@@ -2782,3 +2782,52 @@ earlier unprobed Adventure trace stopped at map tick 384. A matching
 number of observations alone cannot pass. Scroll probes enter at the
 host boundary. UIKit recognition, VoiceOver and comfort require their
 own checks.
+
+## Three peaceful catches
+
+The [Drowned Stage comparison](gallery/README.md#the-drowned-stage)
+and [procedure](BUILD.md#the-drowned-stage) cover the route without
+the fight. The first simulator attempt failed to open catch three.
+Its input sequence turned the third wheel once instead of three
+times and missed the reversal on the fourth. Corrected the recorded
+test inputs against `stagesluice.c`. A separate test follows the real
+Hint button at each step. The same first run exposed a misleading
+combined “Stand up / Go back to the hood” button. Split the route
+hint from the in-place action.
+
+* Full Mac host check with Metal validation passed. Reloaded three
+  isolated visitors earned on `footlights`. The left wing verifies
+  closed flow, all five wheel targets, hint turns,
+  counterweights, stale Turn and Reset, leaving, suspension, reading
+  the saved state, and three releases worth 25 XP each. Zero chain
+  cuts. The other visitors reject a held Choose after a second
+  selection. One enters combat and retreats from pause. One leaves
+  the seat empty and checks the saved choice. Seven point layouts
+  including 640 × 310 passed bounds, overlap, center and 44-point
+  checks. The mixed audio sweep covered 13,776.91 seconds.
+* All 181 Mac Metal journeys passed at 800 × 550. The strict sweep
+  saw 132,973 screens, 130 pages, 1,419,455 strings, 1,031,156
+  targets and 427,064 action probes including 8,500 holds and
+  releases. All 46 timed transitions advanced. The new selection
+  context accounts for additional transitions. No controller legend
+  findings with the expanded check. The previous board still showed
+  “A tests the flow” on 41 samples.
+* The [gesture index](pilot-actions.tsv) changed by exactly three
+  groups. All six tests, three resets and the fight explanation
+  have matching commands. Of 1,501 remaining differences, 920
+  matched exactly, 379 left parked Pause cursors, 22 matched waiting,
+  25 differed solely by sound and 155 remained open. All ten
+  additional fishing probes retained their release behavior. The
+  original classifications remain [above](#following-a-menu-tap).
+* Release Duo cover simulator, 2034 × 1398, three UIKit tests passed.
+  The direct route through all five wheels opened the stair. At the
+  rail, inspected Fight and chose the peaceful route. At the seat,
+  selected both answers, put a name on the slip, stood up and
+  returned to play. Captured ten frames and checked all three
+  simulator audio traces. No route interruption or listening test
+  was performed. Physical display transitions remain open.
+* The arm64 Release executable SHA-256 prefix is `7700ed57f34154f4`.
+  Strict signature validation passed on the retained app. Matched the
+  33-entry resource tree, fonts notice, licenses and packaged Metal
+  library. Incremental build, 368 compile actions, 681 warnings in
+  shared sources and none in the iOS layer. No installation.

@@ -1,9 +1,10 @@
 # Open issues
 
-* [The shutter board](VALIDATION.md#following-a-menu-tap) lacks Test flow
-  and Reset. This blocks the peaceful route. Check all three releases
-  through touch and both final seat choices. Classify the other open
-  cases in the [gesture index](pilot-actions.tsv).
+* The [gesture index](pilot-actions.tsv) has 155 open cases after the
+  [shutter repair](VALIDATION.md#three-peaceful-catches). Check direct
+  recap exits, keepsake turns and leaving the pot exchange. Review
+  the dry pipe contrast, the last seat's square profile and Rattlefin
+  at the edges of the gameplay camera. Check VoiceOver and live grips.
 
 * The [perfect guard](gallery/README.md#the-millstone-imp) now places
   the world fists on the rim. The [visor check](VALIDATION.md#the-sun-disk-at-eye-level)

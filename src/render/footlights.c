@@ -450,7 +450,13 @@ bool greenCamera(const Game *g) {
         lights(g);
         return true;
     }
-    if (mode == STAGE_BILL)
+    // Leave the singer and the slip of paper in the visible upper
+    // part of the theatre above the touch choices.
+    if (TOUCH_UI && mode == STAGE_RULES)
+        gaze((V){-.671f, 2.053f, -3.431f}, (V){.247f, .31f, 6.84f});
+    else if (TOUCH_UI && mode == STAGE_CHAIR)
+        gaze((V){-2.1f, 2.5f, 4.86f}, (V){0, -1.08f, 9.18f});
+    else if (mode == STAGE_BILL)
         gaze((V){-3.55f, 1.895f, -8.89f}, (V){-3.063f, 1.217f, -5.592f});
     else if (mode == STAGE_BOW && (g->p.curtain & TOOK_SEAT))
         gaze((V){-1.82f, 1.752f, 5.734f}, (V){0, .732f, 8.915f});

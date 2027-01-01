@@ -36,8 +36,9 @@ good portrait cannot stand in for every character using it.
 
 ## What comes next
 
-1. Restore the peaceful route through [the Drowned Stage](VALIDATION.md#following-a-menu-tap).
-   Trace the remaining [gesture differences](pilot-actions.tsv).
+1. Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
+   Follow the remaining [gesture differences](pilot-actions.tsv)
+   through recap exits, the crown's hidden mark and pottery.
    Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check

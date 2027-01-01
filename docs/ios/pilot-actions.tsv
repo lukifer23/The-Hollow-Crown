@@ -27,9 +27,6 @@ FIELD_GUIDE	right-trigger	2	2	0	0	0	0	0	odyssey	220410	exact	Latest
 FINALE	accept	1	1	0	0	0	0	0	odyssey	789008	exact	Meanwhile
 FINALE	secondary	14	14	0	0	0	0	0	anotherdawn	115700	exact	Story so far
 FURNACE_PAGE	back	2	0	0	0	0	0	2	odyssey	725688	open	none
-GREEN_PAGE	accept	6	0	0	0	0	0	6	odyssey	596438	open	none
-GREEN_PAGE	alternate	1	0	0	0	0	0	1	footlights	52168	open	none
-GREEN_PAGE	book	3	0	0	0	0	0	3	odyssey	596477	open	none
 GREY_PAGE	back	1	1	0	0	0	0	0	warmbrick	10812	exact	Close
 HAUL_PAGE	back	20	20	0	0	0	0	0	cushion	9222	exact	Skip the ride
 INN_BOOK	accept	3	0	0	0	0	0	3	dinah	59214	open	none

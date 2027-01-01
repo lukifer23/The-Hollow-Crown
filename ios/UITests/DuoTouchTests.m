@@ -24,6 +24,9 @@
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
                  self.invocation.selector==@selector(testRiverChest) ||
+                 self.invocation.selector==@selector(testShutters) ||
+                 self.invocation.selector==@selector(testStageRules) ||
+                 self.invocation.selector==@selector(testLastSeat) ||
                  self.invocation.selector==@selector(testSugarDoor) ||
                  self.invocation.selector==@selector(testClockDoor) ||
                  self.invocation.selector==@selector(testClockExit) ||
@@ -555,6 +558,67 @@
     [self button:next];
     XCTAssertFalse(scene.exists || prompt.exists);
     [self capture:[picture stringByAppendingString:@" beyond"]];
+}
+- (void)testShutters {
+    [self tap:@"Continue"];
+    [self tap:@"Manage the shutters"];
+    [self button:@"Test flow"];
+    [self capture:@"The prompt box"];
+    [self tap:@"Test flow"];
+    [self capture:@"Where the water stops"];
+    [self tap:@"Turn wheel 4"];
+    [self tap:@"Reset"];
+    XCTAssertFalse(self.game.buttons[@"crown.Reset"].exists);
+    [self tap:@"Hint"];
+    XCTAssertTrue([self button:@"Turn wheel 1"].selected);
+    [self tap:@"Turn highlighted wheel"];
+    [self tap:@"Turn wheel 2"];
+    [self tap:@"Turn wheel 4"];
+    [self capture:@"First shutter flowing"];
+    [self tap:@"Test flow"];
+    [self tap:@"Step down"];
+    // Wheels two and four run backwards on the last drawing. Work
+    // from the inlet just as a player following the hints would.
+    for (NSString *turns in @[@"11133555", @"122233355"]) {
+        [self tap:@"Manage the shutters"];
+        for (NSUInteger i=0;i<turns.length;++i) {
+            NSString *number=[turns substringWithRange:NSMakeRange(i,1)];
+            [self tap:[@"Turn wheel " stringByAppendingString:number]];
+        }
+        [self capture:turns.length==8 ? @"The first counterweight" : @"The two counterweights"];
+        [self tap:@"Test flow"];
+        [self button:@"Step down"];
+        [self capture:turns.length==8 ? @"Second catch" : @"The stair opens"];
+        [self tap:@"Step down"];
+    }
+    [self button:@"Map"];
+}
+- (void)testLastSeat {
+    [self tap:@"Continue"];
+    [self tap:@"The last seat"];
+    [self capture:@"Names washed away"];
+    [self tap:@"Put my name"];
+    XCTAssertTrue([self button:@"Put my name"].selected);
+    [self tap:@"Leave it empty"];
+    XCTAssertTrue([self button:@"Leave it empty"].selected);
+    [self tap:@"Put my name"];
+    [self tap:@"Choose"];
+    [self button:@"Stand up"];
+    [self capture:@"Last to leave"];
+    [self tap:@"Stand up"];
+    [self button:@"Map"];
+}
+- (void)testStageRules {
+    [self tap:@"Continue"];
+    [self tap:@"Rattlefin   /   Danger"];
+    [self tap:@"How to fight"];
+    [self button:@"Story"];
+    [self tap:@"Fight"];
+    XCTAssertTrue([self button:@"Fight"].selected);
+    [self capture:@"The red rail"];
+    [self tap:@"Shutter board"];
+    [self tap:@"Choose"];
+    [self button:@"Map"];
 }
 - (void)testRiverChest {
     [self openSite:@"Open river chest" destination:@"OK" picture:@"River chest"];
