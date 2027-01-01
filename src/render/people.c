@@ -814,6 +814,10 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                    .breath = p.breath,
                    .lean = .182f + beat * (.26f + .049f * sinf(bird.beat)) - .25f * bird.pitch,
 #if defined(DF_IOS_PORT)
+                   .sailback = true,
+                   .phase = bird.beat,
+                   .crosswind = -.86f*bird.roll+.16f*sinf(1.93f*p.elapsed),
+                   .drape = {-.73f*bird.roll,beat},
                    // Look toward the horizon before a drag crosses behind the head.
                    .look = .64f * sinf(g->wind.glance),
 #else
@@ -1390,7 +1394,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
     }
     if (guestFar<2) dfDrawCloth(&r,coatMesh,&cloth);
 #ifdef DF_REPLAY_AUDIT
-    if (g==appleDisplay.actorOwner && !guestManners && g->page==PLAY && !outfit) {
+    if (!guestManners && !outfit &&
+        ((g==appleDisplay.actorOwner && g->page==PLAY) || (g->page==SKY_LIFT && saddle))) {
         // Follow the two lowest corners and the sewn ends of the
         // traveler's actual mantle through the same joint and bend.
         DFWalkTrace *w=&appleDisplay.walk;

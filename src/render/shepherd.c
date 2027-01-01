@@ -3,6 +3,7 @@
 #include "animal.h"
 #if defined(__APPLE__)
 #include "DFPanels.h"
+#include "DFShepherd.h"
 #endif
 
 static SkyPose nest(int perch, float t) {
@@ -132,6 +133,9 @@ static void tether(const Game *g, float t) {
 
 static void quills(int id, float t) {
     V o = foot(id);
+#if defined(DF_IOS_PORT)
+    dfPerchQuills(o,t,id==HIGH_CALL);
+#else
     for (int i = 0; i < 9; i++) {
         float a = i * 2 * PI / 9;
         V start = addV(o, (V){1.23f * sinf(a), 0, 1.23f * cosf(a)});
@@ -144,6 +148,7 @@ static void quills(int id, float t) {
         tri(start, addV(mid, edge), end, GLOSS);
         tri(start, addV(mid, scaleV(edge, -1)), end, COPPER);
     }
+#endif
 }
 
 static void young(V v, float angle, float t, bool carried) {
@@ -179,7 +184,7 @@ static void backRide(const Game *g, SkyPose p, Joint *j, float t) {
 
 void shepherdHollow(const Game *g) {
     bool ride = g->page == SKY_LIFT, talk = g->page == WIND_TALE, freeKid = g->p.sail & CUT_LOOSE;
-    float t = (renderTick(g) + (talk ? g->wind.tick : 0)) * DT;
+    float t = (renderTick(g) + (talk ? renderTravel(g->wind.tick) : 0)) * DT;
     if (!ride) {
         V low = foot(LOW_CALL), high = foot(HIGH_CALL), drum = foot(ROPE_DRUM),
           kid = foot(GILT_KID);
@@ -209,7 +214,11 @@ void shepherdHollow(const Game *g) {
     float range = dist(p.x - eye.x, p.z - eye.z);
     if (!ride && !called && (range > 73 || !inView(p.x, p.z, 8)))
         return;
-    Joint j = sailback(p, t, range > 24);
+    Joint j;
+#if defined(DF_IOS_PORT)
+    if (!dfSailback(g,p,t,range,&j))
+#endif
+        j = sailback(p, t, range > 24);
     float alt = p.y - ground(p.x, p.z);
     float strength = clamp(171 - 5.2f * alt, 0, 155);
     if (strength > 0) {

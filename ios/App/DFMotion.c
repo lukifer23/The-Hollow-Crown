@@ -494,6 +494,7 @@ static Game *roundFlight(const Game *a,Game *b,float t) {
 
 bool dfMotionActivity(const Game *g) {
     switch (g->page) {
+        case WIND_TALE: return g->inspected>=LOW_CALL && (g->p.sail&WING_CALL);
         case SKY_LIFT: return g->wind.voyage>=SKY_RESCUE && g->wind.voyage<=SKY_DOWN;
         case HILL_GLIDE: return g->hill.air>0;
         case POT_FLIGHT: return potFlying(g);
@@ -518,6 +519,12 @@ static Game *activity(const Game *a,Game *b,float t) {
 #define MIX(field) picture.field=blend(a->field,b->field,t)
 #define COUNTDOWN(field) (a->field==b->field+1 ? back : 0)
     switch (b->page) {
+        case WIND_TALE:
+            if (a->inspected!=b->inspected || a->wind.first!=b->wind.first ||
+                a->wind.tick+1!=b->wind.tick) return b;
+            picture=*b;
+            appleDisplay.ride.age=back;
+            break;
         case SKY_LIFT: {
             const HighWind *u=&a->wind,*v=&b->wind;
             if (u->voyage!=v->voyage || u->tick+1!=v->tick ||

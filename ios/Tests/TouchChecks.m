@@ -1404,7 +1404,68 @@ static void crossingMotion(Game *a,Game *b,Game *stable) {
         assert(dfMotionSample(b,.5f)==b && !appleDisplay.ride.age);
         dfMotionReset();
     }
-    puts("PASS sailback rescue, both crossings, wrapped glance, interrupted Center and early landing");
+    *a=*g;
+    a->p.area=FIELD;
+    a->page=WIND_TALE;
+    a->p.sail|=WING_CALL;
+    a->wind=(HighWind){.tick=27,.first=true};
+    a->inspected=LOW_CALL;
+    assert(dfMotionActivity(a));
+    dfMotionBeforeStep(a);
+    *b=*a;
+    step(b,(Cmd){0});
+    *stable=*b;
+    assert(b->sound==TONE_LOW && b->wind.tick==28);
+    Game *sample=dfMotionSample(b,.5f);
+    assert(sample!=b && sample->wind.tick==28 && sample->sound==TONE_LOW &&
+           renderTravel(sample->wind.tick)==27.5f && !memcmp(b,stable,sizeof *b));
+    b->inspected=HIGH_CALL;
+    assert(dfMotionSample(b,.5f)==b && !appleDisplay.ride.age);
+    b->inspected=LOW_CALL;
+    b->wind.tick=0;
+    assert(dfMotionSample(b,.5f)==b && !appleDisplay.ride.age);
+    b->inspected=GILT_KID;
+    assert(!dfMotionActivity(b));
+    dfMotionReset();
+    puts("PASS sailback rescue, both crossings, wrapped glance, interrupted Center, landing and whistle timing");
+}
+
+// A night flight once left the scales at midday brightness while
+// the rest of the roost darkened. Keep the angle and pose fixed,
+// vary the clock and read the shoulder between the neck and web.
+static void roostLight(void) {
+    static Game copy;
+    const int width=1152, height=792;
+    dfHostSetSurfaceSize(576,396,width,height,2,0,0,0,0);
+    dfHostConfigureDisplay(60,2);
+    dfMotionReset();
+    copy=*g;
+    copy.page=WIND_TALE;
+    copy.p.area=FIELD;
+    copy.p.sail|=WING_CALL|CUT_LOOSE;
+    copy.p.x=sites[LOW_CALL].x;
+    copy.p.z=sites[LOW_CALL].z;
+    copy.inspected=LOW_CALL;
+    copy.wind=(HighWind){.first=true,.tick=1};
+    copy.opt.res=2;
+    unsigned char *image=malloc(width*height*4);
+    assert(image);
+    int red[2]={0};
+    for (int i=0;i<2;i++) {
+        copy.p.clock=((i ? 23 : 12)-6)*60*MINUTE_TICKS;
+        @autoreleasepool {
+            assert(dfGLBeginFrame(width,height,NULL) && dfMotionDraw(&copy,g));
+        }
+        dfGLDrain();
+        assert(dfMetalReadBGRA(image,width,height));
+        for (int y=241;y<289;y++) for (int x=649;x<697;x++)
+            red[i]+=image[4*(y*width+x)+2];
+        saveFrame(i ? "perch-night" : "perch-noon");
+    }
+    free(image);
+    printf("Perch red channel means %.2f at noon and %.2f at night\n",red[0]/2304.,red[1]/2304.);
+    fflush(stdout);
+    assert(red[0]>125*2304 && red[1]<red[0]*.78);
 }
 
 static void cadence(void) {
@@ -3314,6 +3375,7 @@ static int runChecks(int argc, char **argv) {
     village();
     controls();
     cadence();
+    roostLight();
     dfGLDrain();
     dfHostStop();
     restart(argv[1]);

@@ -170,7 +170,13 @@ int dfClothSubmit(void) {
 // clasp stays pinned. The low edge is free to twist after the shoulders.
 // Plate, hood and wrist geometry continues to follow its rigid joints.
 DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
-    if (quality<2 || !p->fineKit) return (DFDrape){0};
+    bool fine=p->fineKit;
+#ifdef DF_IOS_PORT
+    // The crossing camera stays outside portrait range. Keep the
+    // moving garment attached without requesting a close-up face.
+    fine|=p->sailback;
+#endif
+    if (quality<2 || !fine) return (DFDrape){0};
     const Joint *cape = r->pose+CAPE;
     float drag = clamp(.55f*p->drape.x+.36f*p->turnSpeed,-1,1);
     float wind = clamp(p->crosswind,-1.6f,1.6f);
@@ -188,6 +194,15 @@ DFDrape dfDrape(const Rig *r,const Pose *p,int quality) {
         .splits=quality>=3 ? 2 : 1
     };
 #ifdef DF_IOS_PORT
+    if (p->sailback) {
+        float flow=clamp(p->drape.z,0,1);
+        cloth.rig=r;
+        cloth.fullness=.346f+.49f*flow;
+        cloth.twist=.28f*wind+.17f*flow*sinf(p->phase-1.25f);
+        cloth.curl=flow*cosf(p->phase-.819f);
+        cloth.lift=.51f*flow;
+        cloth.load=.20f+.67f*flow;
+    }
     if (p->walk) {
         const DFTravelCloth *c=&p->walk->cloth;
         float running=p->walk->effort;

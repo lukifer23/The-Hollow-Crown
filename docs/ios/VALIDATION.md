@@ -1284,3 +1284,86 @@ timing across the two crossings. Requests now use the current tick.
   device required its passcode. Neither build was installed. Xcode
   reported 4,923 warnings on the broad rebuild, including repeated
   enum conversions in common headers. Keep the diagnostics enabled.
+
+## The folded wing
+
+The [twelve Mac Metal clips](BUILD.md#sailback-camera) passed at
+30, 60 and 120 Hz. Of 6,423 sampled frames, all 2,753 shared ticks
+matched at the applicable rates, including whole rendered pixels and
+the animal trace. There were no adjacent repeated pictures. The
+[paired film](gallery/README.md#the-folded-wing) covers four parts of
+the actual journey. It includes both the whistle and the rescue.
+
+* An initial 120 Hz trace repeated the muzzle on 112 of 224 frames
+  during the whistle. After sampling between ticks all 224 positions
+  differed from the preceding sample where present. The jaw moves,
+  the eyelids close and the feet stay planted while the knees move.
+* The near hind foot originally travelled 261 mm in one rescue frame.
+  The new reach reduced that to 191 mm at 120 Hz. Across the four
+  clips all loaded feet held their targets to 0.05 mm. The sampled
+  pad and claw points cleared the surface within the same tolerance.
+  This does not test every skin vertex, the flint kid or distant passes.
+* The flight camera left the mantle outside the portrait threshold.
+  The neckline moved about 18 mm relative to the chest. It now stays
+  within 0.1 mm while the left corner travels over 0.5 m relative to
+  its resting position on both crossings. Keep testing other coats.
+
+### On the low perch
+
+`roostLight` renders a copy of a synthetic traveler with the call
+unlocked at 1152 × 792. Only the time of day changes. A 48 × 48 patch
+over the scales averaged 238.14 red at noon and 234.71 at 23:00
+before the correction. It failed the required drop of 22%. After
+adding fleece, feather and scute to the sun and weather calculation,
+the same patch averaged 180.72 and 134.93. Reviewed the entire frame.
+The animal now darkens with the wing and hillside. This comparison
+is separate from earned flight routes.
+
+Two attempts at the full Mac check with the shader correction ended
+in Metal error 8. The first failed at command 4 in Hearthvale, 640 × 480,
+56 draws and 104,368 KiB. The second was command 72 while restoring
+the Low Crypt, 2034 × 1398, nine draws and 134,832 KiB. The two blits
+and scene had completed. Both separate shadows and presentation were
+pending. These failures occurred before the perch test, without a
+concurrent build. An isolated host journey then passed the perch and
+unchanged controller, cadence and menu checks. Retain the failures
+alongside [the earlier experiments](#independent-depth-targets).
+
+Both `sail` and `odyssey` passed after the shader fix. Across 8,666
+and 789,044 simulation ticks respectively, the runs checked 35 and
+2,014 markers and exported 21 and four images at High, 1,152 × 792.
+Reviewed daylight and night at both perches. Release `testSailback`
+passed on the cover simulator. It covered 304 ascent and 87 return
+frames, one XP grant, a 46.2° pan, 7.5° tilt, Center and both early
+landings. One raised wing fully hides the rider from the side during
+part of the stroke. Check its effect on steering during free flight.
+
+### Separate submissions
+
+Used a disposable copy of the Mac backend and the real `board` and
+`opponents` visits. Kept the scene, lighting, shadow targets, quality
+checks, pressure tests and three renderer rebuilds in the opponent
+visit. Alternated the order of the visits and submissions. Metal API
+validation and encoder diagnostics were enabled. Each result represents
+a new process. The first sweep paired the normal path with a wait after
+the scene eight times per visit. The second compared all four paths
+twelve times per visit.
+
+| Command buffer boundary | Board passed | Opponents passed | Median seconds for a passing opponent run |
+|---|---:|---:|---:|
+| Existing | 20/20 | 19/20 | 0.676 |
+| Wait after scene | 20/20 | 19/20 | 0.706 |
+| Wait between shadow passes | 12/12 | 10/12 | 0.716 |
+| Both waits | 12/12 | 10/12 | 0.728 |
+
+Every passing run produced the same captured bytes for its visit.
+All six failed runs reported Metal error 8. The sequence included
+a scene-only command pending with no shadow pass and a separate
+landscape shadow command pending. Splitting submissions costs time
+and did not remove the failure. No extra waits were retained. These
+measurements concern the Mac and do not identify a root cause.
+
+The subsequent complete `tools/ios/check.sh` passed with both encoder
+diagnostics and Metal validation enabled, including renderer recovery,
+the clock comparison, menus, stereo and 13,776.91 seconds of automated
+mixing. Keep the failed runs above separate from this pass.

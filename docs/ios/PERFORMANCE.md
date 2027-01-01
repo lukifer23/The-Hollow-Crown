@@ -1264,3 +1264,24 @@ is 1.64°. The phone may now request a higher refresh during this leg,
 subject to power and thermal limits. Check energy and frame pacing on
 both physical displays. The simulator delivered 396 flight callbacks
 at a requested 60 Hz in the touch check.
+
+## The folded wing
+
+Mac Metal on High at 864 × 594, with validation and readback. Matched
+time, camera, pose, precipitation and actor count on every pair.
+The whistle compares 112 frames at 60 Hz. The three legs compare
+840, 1,306 and 1,300 frames at 120 Hz. Each row is a single pair of
+runs. See the [motion film](gallery/README.md#the-folded-wing).
+
+| Shot | Median GPU ms, earlier → current | P95 GPU ms | Peak scene triangles | Peak shadow triangles |
+|---|---|---|---|---|
+| Whistle | 1.205 → 1.355 | 3.011 → 3.651 | 23,846 → 36,625 | 46,922 → 72,480 |
+| Rescue | 1.107 → 1.248 | 3.056 → 3.366 | 40,424 → 52,480 | 80,726 → 104,838 |
+| Climb | 0.967 → 1.177 | 2.780 → 3.225 | 32,834 → 45,246 | 65,290 → 90,114 |
+| Return | 0.984 → 1.069 | 2.813 → 3.286 | 38,942 → 51,286 | 77,566 → 102,254 |
+
+The close animal contributes 9,886 body and 3,196 wing triangles.
+Peak reported Metal allocations increased from 113,008 to 113,776 KiB.
+The silhouette, toes and curved sails cost about 0.09 to 0.21 ms extra
+at the median on this Mac. Check the two shadow passes, refresh during
+the whistle, sustained power draw and display delay on the Duo.

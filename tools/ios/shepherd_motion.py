@@ -5,10 +5,65 @@ from pathlib import Path
 import sys
 
 from motion import compare, FLIGHT, matching_ticks
+from stride_motion import joint
 
 
-LEGS = {"gather": (1, 420), "liftOff": (2, 653), "rideAlong": (3, 650)}
+LEGS = {"herdSong": (0, 112), "gather": (1, 420), "liftOff": (2, 653), "rideAlong": (3, 650)}
 FIELDS = FLIGHT + ("voyage", "wing_age", "wing_beat", "wing_fold", "glance", "look_tilt")
+
+
+def anatomy(path, frames, name, hz):
+    with (path/"sailback.csv").open() as f:
+        trace = list(csv.DictReader(f))
+    voyage = LEGS[name][0]
+    if len(trace) != len(frames):
+        raise ValueError("Missing sailback samples")
+    for i, (row, frame) in enumerate(zip(trace, frames)):
+        if (row["frame"] != frame["frame"] or row["tick"] != frame["tick"] or
+                any(not math.isfinite(float(v)) for v in row.values()) or
+                not 0 < int(row["faces"]) <= 10100 or not 0 < int(row["sail_faces"]) <= 3560 or
+                not 0 <= float(row["fold"]) <= 1 or (i and not int(frame["changed_pixels"]))):
+            raise ValueError(f"Missing, repeated or over-budget animal in {path} at frame {i}")
+        age = float(frame["wing_age"]) if voyage else (i+1)*60/hz - (1 if hz==30 else 0)
+        if (abs(float(row["age"])-age) > .0001 or
+                abs(float(row["fold"])-(float(frame["wing_fold"]) if voyage else 1)) > .00001):
+            raise ValueError(f"Wrong fold or pose time at {frame['tick']}")
+    if not voyage:
+        jaw = [float(r["jaw"]) for r in trace]
+        if max(float(r["blink"]) for r in trace) < .91 or max(jaw)-min(jaw) < .058:
+            raise ValueError("Whistle lacks a blink or a listening response")
+    peak = {}
+    for field, count, limit in (("muzzle",1,.41), ("tail",1,.5), ("knee",4,.41),
+                                ("foot",4,.41), ("wrist",2,.45), ("elbow",2,.43)):
+        for k in range(count):
+            key = field+str(k) if count>1 else field
+            points = [joint(row,key) for row in trace]
+            steps = list(map(math.dist, points, points[1:]))
+            speed = max(steps)*hz/60
+            if speed > limit or (field in ("muzzle","tail") and min(steps)==0):
+                raise ValueError(f"Stalled or jumping {key}, {speed:.5f} m/tick")
+            peak[field] = max(peak.get(field,0), speed)
+            if field != "foot":
+                continue
+            weight = [float(row[f"contact{k}"]) for row in trace]
+            if max(weight)!=1 or min(weight)!=(0 if voyage else 1):
+                raise ValueError(f"Missing {key} contact")
+            for i,(row,w) in enumerate(zip(trace,weight)):
+                gap = float(row[f"gap{k}"])
+                if (not 0<=w<=1 or gap < -.00005 or (w==1 and (gap > .00005 or
+                        (i and weight[i-1]==1 and steps[i-1]>.00005)))):
+                    raise ValueError(f"Unstable or buried {key} at {row['tick']}")
+    if voyage>=2:
+        for side in range(2):
+            edges = [joint(r,f"clasp{side}") for r in trace]
+            tips = [joint(r,f"hem{side}") for r in trace]
+            if (min(int(r["splits"]) for r in trace)<1 or
+                    abs(edges[0][1]-1.32)>.001 or max(math.dist(edges[0],e) for e in edges)>.0001 or
+                    max(math.dist(tips[0],e) for e in tips)<.28 or
+                    max(map(math.dist,tips,tips[1:]))*hz/60>.041):
+                raise ValueError("Lost cloak attachment or wind response")
+    print(f"{hz} Hz {name}, peak travel per tick in m " + ", ".join(f"{k} {v:.4f}" for k,v in peak.items()))
+    return trace
 
 
 def inspect(path, name, hz):
@@ -17,6 +72,9 @@ def inspect(path, name, hz):
     voyage, length = LEGS[name]
     if len(rows) != math.ceil(length * hz / 60) or not set(FIELDS).issubset(rows[0]):
         raise ValueError(f"Incomplete sailback trace in {path}")
+    joints = anatomy(path, rows, name, hz)
+    if not voyage:
+        return joints
     first = float(rows[0]["wing_age"])
     points = {key: [] for key in ("seat", "root", "port", "starboard", "eye")}
     spans, glances = [], []
@@ -53,13 +111,14 @@ def inspect(path, name, hz):
         if sweep[0] < 1.5 or sweep[-1] or any(a < b or a-b > .064*60/hz for a, b in zip(sweep, sweep[1:])):
             raise ValueError("Center snapped, reversed or failed to return to the path")
     print(f"{hz} Hz {name}, peak steps in m " + ", ".join(f"{k} {v:.4f}" for k,v in step.items()))
-    return rows
+    return [dict(joint, **{k:row[k] for k in FIELDS}) for joint,row in zip(joints,rows)]
 
 
 def check(name, slow, normal, fast):
     a, b, c = (inspect(path, name, hz) for path, hz in zip((slow, normal, fast), (30, 60, 120)))
+    fields = set(a[0])-{"frame"}
     if (not compare(normal, fast, activity="ride", hz30=slow) or
-            not matching_ticks(a, b[::2], FIELDS) or not matching_ticks(b, c[1::2], FIELDS)):
+            not matching_ticks(a, b[::2], fields) or not matching_ticks(b, c[1::2], fields)):
         raise ValueError(f"{name} changed with cadence")
 
 

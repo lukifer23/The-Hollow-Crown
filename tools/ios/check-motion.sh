@@ -137,7 +137,7 @@ if [[ ${1:-} == --hill ]]; then
     exit
 fi
 if [[ ${1:-} == --shepherd ]]; then
-    for clip in gather:69:351 liftOff:119:534 rideAlong:355:295; do
+    for clip in herdSong:0:112 gather:69:351 liftOff:119:534 rideAlong:355:295; do
         IFS=: read -r name before after <<<"$clip"
         for hz in 30 60 120; do
             ./tools/ios/motion.sh sail "$name" "$before" "$after" "$hz"

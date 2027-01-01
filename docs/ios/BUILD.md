@@ -352,7 +352,9 @@ the CSV. Review the actual pictures before accepting a change.
 ## Sailback camera
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --shepherd`.
-It records nine clips at 30, 60 and 120 Hz. The markers are `gather`,
+It records twelve clips at 30, 60 and 120 Hz. `sailback.csv` tracks
+contact, joints, facial movement and the two corners of the mantle.
+The markers are `herdSong`, `gather`,
 `liftOff` and `rideAlong`. Check the [motion comparison](VALIDATION.md#crossing-the-valley)
 and inspect the videos. The cover simulator test also checks the
 actual pan, tilt, Center, earned reward and both early arrivals

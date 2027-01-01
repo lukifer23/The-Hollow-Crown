@@ -81,8 +81,11 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
     float tag = color.a*255.0;
+    // Scales, feathers and fleece receive the same sun and weather
+    // gain as plain skin. Stained glass and the velvet case stay separate.
     float lit = ((tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5) ||
-                 (tag >= DFParquet-.5 && tag <= DFCarving+.5)) ? 1.0 : 0.0;
+                 (tag >= DFParquet-.5 && tag <= DFCarving+.5) ||
+                 (tag >= DFFleece-.5 && tag <= DFScute+.5)) ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {

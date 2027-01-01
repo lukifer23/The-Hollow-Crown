@@ -42,8 +42,9 @@ offline, without accounts, ads, payments or tracking.
    remaining boss families with the original warnings.
    Keep the [earned whistle and landing](VALIDATION.md#the-first-whistle).
    Keep [three cadences](VALIDATION.md#crossing-the-valley) on the rescue
-   and both crossings. Compare wing strokes, feet, seat and camera,
-   including rescue and early landing. Call Rowan and mount by touch,
+   and both crossings, including [planted claws](VALIDATION.md#the-folded-wing)
+   and the moving hem. Check the shadow, flint kid, wings and seat during
+   an early landing on both displays. Call Rowan and mount by touch,
    then check steering and free dragon landing.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)

@@ -76,6 +76,7 @@ targets:
       - path: Rendering/DFPaws.c
       - path: Rendering/DFWolves.c
       - path: Rendering/DFHounds.c
+      - path: Rendering/DFShepherd.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFNest.c
       - path: Rendering/DFMetalGL.mm

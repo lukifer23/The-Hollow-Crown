@@ -13,6 +13,7 @@
 #include "DFUndertow.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
+#include "DFShepherd.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2768,7 +2769,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, sceneOnly, threads;
+    bool eyes, sceneOnly, threads, sailback;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -2824,7 +2825,20 @@ static bool beginMotion(FILE *index) {
             (motion.eyes && appleDisplay.houndView!=DFHoundPlay)) return false;
     }
     const char *guest=getenv("REVIEW_GUEST_VIEW");
-    if (guest) {
+    if (getenv("REVIEW_SAILBACK")) {
+        if (guest || getenv("REVIEW_WALK")) return false;
+        motion.sailback=true;
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fputs("frame,tick,age,faces,sail_faces,blink,jaw,fold,splits",motion.walk);
+        for (int j=0;j<4;j++) fprintf(motion.walk,",contact%d,gap%d",j,j);
+        const char *names[]={"muzzle","tail","elbow0","elbow1","wrist0","wrist1",
+                             "knee0","knee1","knee2","knee3","foot0","foot1","foot2","foot3",
+                             "clasp0","clasp1","hem0","hem1"};
+        for (int j=0;j<COUNT(names);j++)
+            fprintf(motion.walk,",%s_x,%s_y,%s_z",names[j],names[j],names[j]);
+        fputc('\n',motion.walk);
+    } else if (guest) {
         if (getenv("REVIEW_WALK") || motion.eyes) return false;
         const char *views[]={"front","left","right","back","field"};
         for (int k=0;k<COUNT(views);k++) if (!strcmp(guest,views[k])) appleDisplay.guestView=k+1;
@@ -2966,6 +2980,21 @@ static void saveJoint(FILE *stream,V v) {
 static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
     FILE *stream=motion.walk;
     if (!stream) return;
+    if (motion.sailback) {
+        const DFSailTrace *p=&dfSailTrace;
+        fprintf(stream,"%d,%d,%.4f,%d,%d,%.6f,%.6f,%.6f,%d",motion.written,tick,
+                renderTravel(g->wind.tick),p->faces,p->wingFaces,p->blink,p->jaw,p->fold,
+                appleDisplay.walk.clothSplits);
+        for (int j=0;j<4;j++) fprintf(stream,",%.6f,%.6f",p->contact[j],p->clear[j]);
+        V joints[]={p->muzzle,p->tail,p->elbow[0],p->elbow[1],p->wrist[0],p->wrist[1],
+                    p->knees[0],p->knees[1],p->knees[2],p->knees[3],
+                    p->feet[0],p->feet[1],p->feet[2],p->feet[3],
+                    appleDisplay.walk.clasp[0],appleDisplay.walk.clasp[1],
+                    appleDisplay.walk.localHem[0],appleDisplay.walk.localHem[1]};
+        for (int j=0;j<COUNT(joints);j++) saveJoint(stream,joints[j]);
+        fputc('\n',stream);
+        return;
+    }
     if (appleDisplay.guestView) {
         const DFGuestTrace *p=&appleDisplay.guest;
         if (!p->drawn) return;
@@ -3066,6 +3095,8 @@ static bool captureMotion(Game *g, int tick) {
         dfKeeperTrace=(DFKeeperTrace){0};
         memset(dfCryptTrace,0,sizeof dfCryptTrace);
         dfWardenTrace=(DFWardenTrace){0};
+        dfSailTrace=(DFSailTrace){0};
+        if (motion.sailback) appleDisplay.walk=(DFWalkTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.guest=(DFGuestTrace){0};

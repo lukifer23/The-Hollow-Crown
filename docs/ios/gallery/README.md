@@ -1115,3 +1115,29 @@ same path. Mac Metal High, `sail` ticks 8,182–8,270, 178 pairs from
 population, weather and view size. The camera turn itself changes.
 Checked the view before and after the turn at shared game ticks.
 The clip is silent. See [the timing measurements](../PERFORMANCE.md#crossing-the-valley).
+
+## The folded wing
+
+[Watch the whistle, rescue, takeoff and turn at half speed](the-shadow-shepherd.mp4)
+
+| Earlier | Current |
+|---|---|
+| ![Straight folded panels and angular muzzle on the high perch](shepherd-perch-before.jpg) | ![Swept horns, cheek fans, bent legs and individual claws on the slope](shepherd-perch-after.jpg) |
+| ![Red and yellow panels in the first climb](shepherd-soar-before.jpg) | ![Cambered sails with honey spots and a scalloped claret edge](shepherd-soar-after.jpg) |
+| ![The flint kid waiting below the dragon in darkness](shepherd-night-before.jpg) | ![The moonlit breast, new wing and resting face at the same hour](shepherd-night-after.jpg) |
+
+Matched Mac Metal High views from `33baa4d9` and the new rig.
+The first two pairs are `sail` at `highWhistle` and `liftOff`.
+The last pair is `odyssey` at `herdSong`. Both sides of each pair use
+the same state and camera, captured at 1152 × 792 and shown at 864 × 594.
+
+The silent movie shows 419 pairs on the earned `sail` route. Each
+60 Hz frame appears once at 30 fps. Compare the blink, reach of the
+back feet, folded wrist, trailing hem and wing tips on the turn.
+The whistle uses the earlier recording after the XP fix. The other
+three shots include the Center correction on both sides. Matched ticks
+6,930–7,041, 6,117–6,204, 7,070–7,187 and 8,166–8,266, in that order.
+The ground and folded sail still hide the far claws on the low perch.
+The gate looks flat during the high approach.
+See the [checks](../VALIDATION.md#the-folded-wing) and
+[geometry and cost](../PERFORMANCE.md#the-folded-wing).

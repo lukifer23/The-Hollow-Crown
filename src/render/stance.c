@@ -356,6 +356,14 @@ static void cloth(Joint *j, const Pose *p, float step) {
                      ? .501f + p->speed * .55f - .369f * p->lean + .066f * sinf(p->elapsed * 13)
                      : .87f + .27f * p->speed + .095f * sinf(p->elapsed * 9);
 #ifdef DF_IOS_PORT
+    if (p->sailback) {
+        // At the roost the hem rests just clear of the ridge. The
+        // upstroke picks it up a little after the rider leans in.
+        float flow=clamp(billow,0,1);
+        trail=.389f+.034f*p->breath+flow*(.351f+.097f*sinf(p->phase-.83f));
+        wind+=.19f*flow+.062f*flow*sinf(p->phase-1.14f);
+        drag+=.177f*p->crosswind+.073f*flow*sinf(p->phase-.775f);
+    }
     if (p->walk) {
         const DFTravelCloth *c=&p->walk->cloth;
         float breeze=p->crosswind;
@@ -402,6 +410,10 @@ static void cloth(Joint *j, const Pose *p, float step) {
         // The two free edges follow the pinned clasp with different phases.
         ripple = .071f * p->crosswind * sinf(5.8f*p->elapsed - .94f*s) +
                  .069f * p->stride * sinf(2*p->phase - .74f + .61f*s);
+#ifdef DF_IOS_PORT
+        if (p->sailback)
+            ripple+=.094f*billow*sinf(p->phase-1.317f+.32f*s)+.12f*s*drag;
+#endif
 #endif
         rotateJoint(
             j + HEM_L + k, j + CAPE, (V){0, .748f, -.361f},

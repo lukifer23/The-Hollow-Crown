@@ -1,24 +1,10 @@
 """The ash pack, Dumpling, and the four little potatoes. Front is +Z."""
 from math import cos, sin, tau
-from organic import Mesh, bright_eye, curve, export, oval, plume
+from organic import Mesh, bright_eye, coat, curve, export, oval, plume
 
 
 def part(name, close):
     return Mesh("dfWolf" + name + ("" if close else "Small"))
-
-
-def coat(m, rows, n, paint):
-    """Cross-sections along the spine with a joint on each ring."""
-    rings = [[(w*cos(tau*i/n), y+h*sin(tau*i/n), z) for i in range(n)]
-             for joint,z,y,w,h in rows]
-    for k in range(1,len(rows)):
-        a, b = rings[k-1:k+1]
-        u, v = rows[k-1][0], rows[k][0]
-        for i in range(n):
-            t = sin(tau*(i-.5)/n)
-            m.poly((u,u,v,v),paint(k,t),a[i-1],a[i],b[i],b[i-1])
-    m.poly(rows[0][0],paint(0,0),*reversed(rings[0]))
-    m.poly(rows[-1][0],paint(len(rows),0),*rings[-1])
 
 
 def trunk(close):

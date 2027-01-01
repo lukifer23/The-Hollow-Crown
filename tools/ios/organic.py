@@ -79,3 +79,17 @@ def curve(m, bone, paint, points, widths, n=5):
         side = cross(up, forward)
         rings.append([along(along(p, side, r*cos(tau*k/n)), up, r*sin(tau*k/n)) for k in range(n)])
     m.loft(bone, paint, rings)
+
+
+def coat(m, rows, n, paint):
+    """Cross-sections along the spine with a joint on each ring."""
+    rings = [[(w*cos(tau*i/n), y+h*sin(tau*i/n), z) for i in range(n)]
+             for joint,z,y,w,h in rows]
+    for k in range(1,len(rows)):
+        a, b = rings[k-1:k+1]
+        u, v = rows[k-1][0], rows[k][0]
+        for i in range(n):
+            t = sin(tau*(i-.5)/n)
+            m.poly((u,u,v,v),paint(k,t),a[i-1],a[i],b[i],b[i-1])
+    m.poly(rows[0][0],paint(0,0),*reversed(rings[0]))
+    m.poly(rows[-1][0],paint(len(rows),0),*rings[-1])

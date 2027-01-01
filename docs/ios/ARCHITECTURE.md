@@ -1335,3 +1335,31 @@ that turn at its current angle. Only the camera and gaze change.
 The voyage clock, arrival, weather, sound and save use whole steps.
 Terrain requests for a crossing use the current step's position
 even when drawing the intermediate sample.
+
+## The folded wing
+
+`DFShepherd` shares the existing `SkyPose` and passenger frame. The
+head, eyelids, jaw, cheek quills, tail and four legs use 32 joints.
+`tools/ios/sailback.py` generates two levels of detail. The palette uses
+the existing scute, feather and jewel materials. Six fingers per wing
+bend with the downstroke. Adjacent panels share those curves and their
+sampling positions. A narrow shoulder web carries the leading edge.
+The farthest passes and tight geometry budgets keep the original animal.
+
+At rest the toes fit the grade at each foot. The upper limb and the
+second hinge solve in opposite directions. On the last part of the
+rescue dive the pads aim at the kid's landing site even while the body
+is moving. Takeoff releases the front pair first. Each pad pushes up
+before the claw folds back. The perch quills are separate scenery.
+
+At the two occupied perches `renderTravel` also samples the listening
+pose between adjacent ticks. A different perch or a clock reset cuts
+cleanly. The game still plays the notes and grants the reward on whole
+ticks. On the crossing the rider's cloak and hair follow lift, bank and
+wingbeat. High and Ultra retain the bent cloth at flight camera range
+without keeping the close-up face mesh. The clasp uses the chest frame.
+
+The `dfLit` material test includes the three consecutive animal tags
+from fleece through scute. Keeping them outside the sun and weather
+gain once left the face and breast at noon brightness on a dark slope.
+Stained glass and case velvet retain their own handling.

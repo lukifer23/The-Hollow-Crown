@@ -63,10 +63,14 @@ The signed flight build `c62124490e08f406` has not been installed.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
 passed on the cover simulator. Preserve the Stay and return path.
-Keep the [nine motion checks](VALIDATION.md#crossing-the-valley)
-and [return pan](gallery/README.md#above-the-stair). Review the sailback's
-wing joints, perch contact and landing. Review calling Rowan, changing grip and steering a
-free-flying dragon next.
+The [new animal and rider](gallery/README.md#the-folded-wing) passed
+[twelve motion checks](VALIDATION.md#the-folded-wing). Retain the
+[return pan](gallery/README.md#above-the-stair) and low-perch lighting
+test, including the [two Mac memory failures](VALIDATION.md#on-the-low-perch).
+Additional waits [failed in isolation](VALIDATION.md#separate-submissions)
+and were discarded.
+Recheck the flint kid, cloth and flight cost on both screens. Review
+calling Rowan, changing grip and steering a free-flying dragon next.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).
 
 The [display trials](VALIDATION.md#changing-displays) cover the open

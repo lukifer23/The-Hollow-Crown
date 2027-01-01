@@ -2,8 +2,10 @@
 
 * The [sailback crossing](VALIDATION.md#crossing-the-valley) passes
   the Mac cadence and simulator camera checks. Recheck power and feel
-  on both displays. The feet and wing tips still look pointed and the
-  folded wing reads as a few flat panels at the low perch.
+  on both displays. The [new sailback](gallery/README.md#the-folded-wing)
+  casts a more detailed shadow. Inspect the far transition, the rescue
+  kid's back feet, the rider's grip, reins and wingtip occlusion in motion.
+  The castle gate still looks flat on arrival at the high perch.
 
 * Mac Metal again reported insufficient memory on both the earlier
   and updated renderer. In [48 cold launches](VALIDATION.md#cold-launches-and-shadow-maps)
@@ -13,7 +15,9 @@
   shadows on capable devices and switches after a relevant command
   failure and [renderer rebuild](VALIDATION.md#metal-command-recovery).
   [Independent depth targets](VALIDATION.md#independent-depth-targets)
-  also failed on the Mac. [Command 65](VALIDATION.md#changing-displays)
+  also failed on the Mac. Two more [separate-pass failures](VALIDATION.md#on-the-low-perch)
+  occurred in Hearthvale and the Low Crypt. [Splitting submissions](VALIDATION.md#separate-submissions)
+  did not fix it. [Command 65](VALIDATION.md#changing-displays)
   failed on the open simulator before any display changes. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
