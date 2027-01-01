@@ -519,9 +519,10 @@ void peakPanel(const Game *g) {
         label(30, 22, 0, w->steer ? TEAL : GOLD, "<  %s  >", names[k->goal]);
         label(-312, 22, 0, CREAM, "%dm", metres);
     }
-    panel(436, 12, 188, 46);
+    int inset=touchInset();
+    panel(436+2*inset, 12, 188, 46);
     for (int i = 0; i < PATIENCE; i++) // How much more of this your dragon can take
-        icon(450 + 33 * i, 21, 28, I_PAW, i < k->pips ? k->ouch && i == k->pips - 1 ? CREAM : GOLD : 0x4a5274);
+        icon(450 + 2*inset + 33 * i, 21, 28, I_PAW, i < k->pips ? k->ouch && i == k->pips - 1 ? CREAM : GOLD : 0x4a5274);
     const bool boomUp = (p->peak & (EVERY_MUTTER | BOOM_CALM)) == EVERY_MUTTER;
     static const char *const hit[] = {"Hail! Keep moving, or loop", "Lightning! Watch for where the air glows", "The thunder caught you. Over it, or under"};
     const int warn = boltWarns(g);
@@ -551,8 +552,8 @@ void peakPanel(const Game *g) {
     }
     if (w->gust && !w->near) {
         const float side = w->drift*cosf(w->yaw+w->orbit);
-        panel(436, 65, 188, 38);
-        label(-530, 75, 0, CREAM, "%s", fabsf(side) < .6f ?
+        panel(436+2*inset, 65, 188, 38);
+        label(-530-2*inset, 75, 0, CREAM, "%s", fabsf(side) < .6f ?
               (w->drift*sinf(w->yaw+w->orbit) < 0 ? "Headwind" : "Tailwind") :
               side < 0 ? "<<  Wind left" : "Wind right  >>");
     }
@@ -571,11 +572,11 @@ void peakPanel(const Game *g) {
                       : p->peak & BOOM_CALM             ? "You can see all the way to Hearthvale"
                                                         : TOUCH_UI ? "Breathe or loop. Get close and hold steady." :
                                                           "A: breathe   X: loop   Or go close, and hold steady";
-    panel(16, 426, 608, 42);
-    label(-320, 438, 0, w->near || k->ouch || w->home > 6 || (boomUp && k->act != BOOM_REST) ? GOLD : CREAM, "%s", say);
+    panel(16+inset, 426, 608, 42);
+    label(-320-inset, 438, 0, w->near || k->ouch || w->home > 6 || (boomUp && k->act != BOOM_REST) ? GOLD : CREAM, "%s", say);
     if (w->hold) {
-        panel(230, 386, 180, 26);
-        rect(238, 394, 164 * w->hold / ((w->near == AT_BOOM + 1 ? 1 : 3) * STEADY_FOR), 10, GOLD, 255);
+        panel(230+inset, 386, 180, 26);
+        rect(238+inset, 394, 164 * w->hold / ((w->near == AT_BOOM + 1 ? 1 : 3) * STEADY_FOR), 10, GOLD, 255);
     }
 }
 void countPanel(const Game *g) {

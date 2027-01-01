@@ -79,6 +79,78 @@ def rowan(rows, right):
           f"Gallop drag {distance[1]:.2f} m, jump {jump:.2f} m, two clean dismounts")
 
 
+def dragon(rows, test):
+    right = test == "RightWing"
+    sea = test == "Rime"
+    groups = [(k,list(v)) for k,v in groupby(rows,key=lambda f:f["wing_flight"]) if k]
+    if [k for k,_ in groups] != ([2,2,2] if sea else [1]):
+        raise ValueError("Unexpected flight interruption or missing pause")
+    if sea:
+        for i, expected in enumerate((("PAUSE","HELP","PAUSE"),("AIRMAIL",))):
+            start, end = groups[i][1][-1], groups[i+1][1][0]
+            menus = [int(r["page"]) for r in rows if start["frame"] < r["frame"] < end["frame"]]
+            if [k for k,_ in groupby(menus)] != [pages.index(n) for n in expected]:
+                raise ValueError(f"Missing Rime reading sequence {expected}")
+            if any(abs(end[k]-start[k])>.001 for k in ("wing_altitude","wing_goal","world_x","world_z")):
+                raise ValueError("The dragon moved while reading")
+    air = [f for f in groups[-1][1] if f["ticks"]]
+    if not air or any(r["right_stick"] != right for r in air):
+        raise ValueError("Wrong grip on takeoff")
+    ground = [f for f in rows if f["page"] == pages.index("PLAY") and not f["wing_flight"]]
+    if not ground or rows[-1]["page"] != pages.index("PLAY") or rows[-1]["area"] != ground[0]["area"]:
+        raise ValueError("Expected a landing at the original stop")
+    courses = [list(v) for _,v in groupby(air,key=lambda r:r["wing_goal"])]
+    if sum(r["wing_next"] for r in rows)!=1 or any(r["wing_previous"] for r in rows):
+        raise ValueError("Expected exactly one Next tap and no other direction commands")
+    goals = [leg[0]["wing_goal"] for leg in courses]
+    if goals != ([1,2] if sea else [0,1,0]) or not any(r["wing_guide"] for r in courses[1]):
+        raise ValueError(f"Unexpected route or missing guidance {goals}")
+    if not sea:
+        # Helping the hedgehogs at the blanket returns the pin to the
+        # geese automatically. Only a real pickup may end the guided leg.
+        first = courses[2][0]
+        if (any(r["wing_labels"] for r in courses[0]+courses[1]) or
+                max(r["wing_steady"] for r in courses[1])<78 or
+                first["xp"] != air[0]["xp"]+20 or
+                any(r["wing_labels"] != 2 or r["xp"] != first["xp"] or r["wing_guide"]
+                    for r in courses[2]) or
+                ground[-1]["wing_labels"]!=2 or ground[-1]["xp"] != first["xp"]):
+            raise ValueError("Expected one Rain label and 20 XP through landing")
+    manual = courses[0]
+    if any(r["wing_loop"] or r["wing_flap"] or r["wing_home"] or r["wing_guide"] for r in manual):
+        raise ValueError("A drag fired a separate action")
+    pushes = [list(v) for fast,v in groupby(air,key=lambda f:f["wing_boost"]) if fast]
+    if len(pushes)!=1 or any(f["stick_z"]<.4 for f in pushes[0]):
+        raise ValueError("Boost must engage only on a forward push")
+    fast = pushes[0]
+    speed = max(f["wing_speed"] for f in fast)
+    sign = -1 if right else 1
+    bank = max(-sign*f["wing_bank"] for f in fast)
+    look = max(sign*f["wing_orbit"] for f in manual)
+    if speed < (15 if sea else 16 if right else 18) or bank < .08 or look < .12:
+        raise ValueError(f"Missing boost, bank or look ({speed}, {bank}, {look})")
+    brakes = [f for f in manual if f["frame"]>fast[-1]["frame"] and f["stick_z"]<-.7]
+    if not brakes or min(f["wing_speed"] for f in brakes) > (-2 if sea else 1):
+        raise ValueError("Did not brake with the stick")
+    slides = [(k,list(v)) for k,v in groupby(manual,key=lambda r:r["wing_lift"])]
+    if [k for k,_ in slides] != [0, 1, -1, 0, -1, 0]:
+        raise ValueError("Altitude reversal lost contact, oscillated or stuck")
+    rise = slides[1][1]
+    dive = slides[2][1]
+    gained = rise[-1]["wing_altitude"] - rise[0]["wing_altitude"]
+    lost = max(r["wing_altitude"] for r in dive) - dive[-1]["wing_altitude"]
+    if gained < 2 or lost < 1 or sum(r["ticks"] for r in slides[-1][1])<12:
+        raise ValueError("Altitude slide did not move in both directions and release")
+    if sea:
+        if max(f["wing_home"] for f in air)<54 or abs(ground[-1]["world_z"]-59.2)>.01:
+            raise ValueError("Rime did not complete the journey home")
+    elif not any(r["wing_loop"] for r in air) or not any(r["wing_flap"] for r in air):
+        raise ValueError("Missed Flap or Loop")
+    reward = "" if sea else ", Rain collected with 20 XP"
+    print(f"PASS {test} boost {speed:.2f} m/s, bank {math.degrees(bank):.1f} degrees, brake, "
+          f"rise {gained:.2f} m, dive {lost:.2f} m, one Next tap{reward} and landing")
+
+
 if __name__ == "__main__":
     if len(sys.argv)==2:
         sailback(read(Path(sys.argv[1]), "Sailback"))
@@ -86,5 +158,7 @@ if __name__ == "__main__":
         rowan(read(Path(sys.argv[1]), "Rowan"), False)
     elif len(sys.argv)==3 and sys.argv[2]=="--right-rein":
         rowan(read(Path(sys.argv[1]), "RightRein"), True)
+    elif len(sys.argv)==3 and sys.argv[2] in ("HopHill", "RightWing", "Rime"):
+        dragon(read(Path(sys.argv[1]),sys.argv[2]),sys.argv[2])
     else:
-        sys.exit("Usage: mount_report.py trace-directory [--rowan|--right-rein]")
+        sys.exit("Usage: mount_report.py trace-directory [--rowan|--right-rein|HopHill|RightWing|Rime]")

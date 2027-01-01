@@ -149,7 +149,6 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     NSString *_symbol;
     int _tool;
     BOOL _down, _nav, _equipped, _hart;
-    NSString *_caption;
     CAShapeLayer *_meter, *_glow;
     DFActionMeter _value;
 }
@@ -223,7 +222,6 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         self.accessibilityHint=@"Whistle for Rowan. Tap again to cancel.";
     } else if (_control==DFDodge) {
         label=@"Dismount";
-        _caption=@"Down";
         _symbol=@"arrow.down.to.line";
         self.accessibilityHint=@"Get down from Rowan.";
     } else if (_control==DFRun) {
@@ -340,11 +338,18 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [icon drawInRect:CGRectMake((size-sz.width)/2,center-sz.height*.5,sz.width,sz.height)];
     }
     if (compact) return;
-    NSString *title=technique ?: _caption ?: self.accessibilityLabel;
+    NSString *title=technique ?: self.accessibilityLabel;
     CGFloat fontSize=MIN(14,MAX(10.3,size*.235));
     UIFont *font=[UIFont systemFontOfSize:fontSize weight:UIFontWeightSemibold];
     CGFloat cap=size*(_nav ? .89 : .82);
     CGFloat label=[title sizeWithAttributes:@{NSFontAttributeName:font}].width;
+    // Keep the cap height readable on small controls such as Dismount.
+    // Use the family's narrower shapes before reducing the point size.
+    if (label>cap*1.08) {
+        UIFontWidth width=label>cap*1.24 ? UIFontWidthCompressed : UIFontWidthCondensed;
+        font=[UIFont systemFontOfSize:fontSize weight:UIFontWeightSemibold width:width];
+        label=[title sizeWithAttributes:@{NSFontAttributeName:font}].width;
+    }
     if (label>cap) font=[font fontWithSize:fontSize*cap/label];
     NSDictionary *style=@{NSForegroundColorAttributeName:paint(use ? 0xffedbc : 0xfffaf0,1),
                           NSFontAttributeName:font};
@@ -419,6 +424,11 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     _looking=active;
     [self setNeedsDisplay];
 }
+- (void)setFlight:(BOOL)active {
+    if (_flight==active) return;
+    _flight=active;
+    [self setNeedsDisplay];
+}
 - (void)setSprinting:(BOOL)active {
     if (_sprinting==active) return;
     _sprinting=active;
@@ -470,6 +480,22 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
             CGContextStrokePath(c);
             CGContextRotateCTM(c,M_PI*.5);
         }
+    } else if (!_thumb && _flight) {
+        // The double chevron at the nose points out the fast end.
+        // Keep the braking end open, even after a boost.
+        [paint(_sprinting ? 0xffce61 : 0xffedbb,1) setStroke];
+        CGContextSetLineCap(c,kCGLineCapRound);
+        CGContextSetLineJoin(c,kCGLineJoinRound);
+        CGContextSetLineWidth(c,2);
+        for (int i=0;i<2;i++) {
+            CGFloat y=(-.74+.14*i)*r;
+            CGContextMoveToPoint(c,-.21*r,y);
+            CGContextAddLineToPoint(c,0,y-.12*r);
+            CGContextAddLineToPoint(c,.21*r,y);
+            CGContextStrokePath(c);
+        }
+        for (int side=-1;side<=1;side+=2) gem(c,side*(r-6),0,3,2);
+        gem(c,0,r-6,2,3);
     } else if (_thumb && _sprinting) {
         [paint(0xffefbc,1) setStroke];
         CGContextSetLineCap(c,kCGLineCapRound);

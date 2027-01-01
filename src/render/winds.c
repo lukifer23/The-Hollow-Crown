@@ -784,10 +784,15 @@ void roundPanel(const Game *g) {
         label(27, 22, 0, w->steer ? TEAL : GOLD, "< %s >", dest);
         label(-292, 22, 0, CREAM, "%dm", far);
     }
+    int inset=touchInset(), extra=2*inset;
     if (!timing && !wind) {
-        panel(372, 12, 252, 38);
-        for (int i = 0; i < WIND_LABELS; i++)
-            label((int[]){386, 438, 498, 568}[i], 22, 0, p->winds & (unsigned)LABEL_GOT << i ? labelInk[i] : 0x4a5274, "%s", labelName[i]);
+        panel(372+extra, 12, 252, 38);
+        for (int i = 0; i < WIND_LABELS; i++) {
+            int x = extra + (int[]){386, 438, 498, 568}[i];
+            bool found = p->winds & (unsigned)LABEL_GOT << i;
+            label(x, 22, 0, found ? labelInk[i] : TOUCH_UI ? 0x939fb8 : 0x4a5274, "%s", labelName[i]);
+            if (TOUCH_UI && found) rect(x, 45, textWidth(labelName[i], 0), 2, GOLD, 234);
+        }
     }
     if (timing) {
         char time[20], goal[20];
@@ -801,20 +806,20 @@ void roundPanel(const Game *g) {
         else
             label(28, top+10, 0, w->best ? GOLD : CREAM, "%s    %s",
                   w->practice ? "Practice" : w->best ? "Personal best!" : "Round in", time);
-        panel(408, 12, 216, 38);
-        label(427, 22, 0, w->clock <= targetTime(w->course) && !w->practice ? GOLD : MUTED, "Target   %s", goal);
+        panel(408+extra, 12, 216, 38);
+        label(427+extra, 22, 0, w->clock <= targetTime(w->course) && !w->practice ? GOLD : MUTED, "Target   %s", goal);
     }
     if (wind) {
         float side = w->drift * cosf(w->yaw + w->orbit);
         const char *air = !w->gust ? "Sheltered" : side < -.6f ? "<<   Left" : side > .6f ? "Right   >>"
                           : w->drift * sinf(w->yaw + w->orbit) < 0 ? "Headwind" : "Tailwind";
         const float climb = q.y - w->y;
-        panel(408, timing ? 54 : 12, 216, 38);
+        panel(408+extra, timing ? 54 : 12, 216, 38);
         if (TOUCH_UI) {
             // Wind and target height are readings. A word such as Left
             // in this string must never become a destination command.
-            drawText(418,timing ? 64 : 22,0,CREAM,air,115);
-            drawText(-579,timing ? 64 : 22,0,TEAL,climb>3 ? "Rise" : climb< -3 ? "Dive" : "Level",70);
+            drawText(418+extra,timing ? 64 : 22,0,CREAM,air,115);
+            drawText(-579-extra,timing ? 64 : 22,0,TEAL,climb>3 ? "Rise" : climb< -3 ? "Dive" : "Level",70);
         } else label(418, timing ? 64 : 22, 0, CREAM, "%s    %s", air,
                      climb > 3 ? "Y  Up" : climb < -3 ? "B  Down" : "Level");
     }
@@ -845,13 +850,19 @@ void roundPanel(const Game *g) {
         else if (w->done) say = "Tap a destination arrow to choose another flight";
         else if (w->goal==GO_LOFT && carryingFurl(p) && w->lee<2)
             say=w->direct ? "Tap Guide to fly straight across." : "Tap Guide to follow the white flags.";
-        else if (!w->near && !w->boing && !w->steer) say = "Drag to steer. Pull back to slow. Hold Home to land.";
+        else if (!w->near && !w->boing && !w->steer)
+            say = w->taken < 270 ? "Push forward past the rim. Pull back to slow." :
+                                   "Slide between Rise and Dive. Hold Home to land.";
     }
-    panel(16, 426, 608, 42);
-    label(-320, 438, 0, w->near || w->boing || w->home > 6 ? GOLD : CREAM, "%s", say);
+    panel(16+inset, 426, 608, 42);
+#if defined(__APPLE__)
+    if (TOUCH_UI) touchWindReport(g,say);
+    else
+#endif
+        label(-320-inset, 438, 0, w->near || w->boing || w->home > 6 ? GOLD : CREAM, "%s", say);
     if (w->hold) {
-        panel(230, 386, 180, 26);
-        rect(238, 394, 164 * w->hold / STEADY_FOR, 10, GOLD, 255);
+        panel(230+inset, 386, 180, 26);
+        rect(238+inset, 394, 164 * w->hold / STEADY_FOR, 10, GOLD, 255);
     }
 }
 void wingPanel(const Game *g) {

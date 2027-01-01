@@ -56,9 +56,10 @@ const void *dfHostGame(void);
 int dfHostReady(void);
 const char *dfHostError(void);
 int dfHostPage(void);
+enum DFFlightInput { DFNoFlight, DFCruiseFlight, DFGuardFlight };
 enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand, DFSkate };
 typedef struct {
-    int screen, context, row, target;
+    int screen, context, row, target, flight;
     int armed, home, titleSettings, zoom, analog, rotatable, preview, portrait, lesson, scrollable;
     double x, y, scale;
     // Full bounds for controls that can use the space beside a corner camera.
@@ -107,6 +108,8 @@ DFControlPlan dfPlayLayout(DFTouchLayout hud, double left, double top, double wi
 typedef struct { DFTouchLayout hud; double left, top, width, height; } DFControlSpace;
 // Use the unclamped travel in points to distinguish a full walk from a run.
 bool dfControlSprint(double distance,double radius,bool wasRunning);
+// Only a forward throw requests speed. Turning and braking still use the full disc.
+bool dfControlBoost(double x,double forward,double radius,bool boosted);
 // A Run contact can drive the stick until the movement thumb joins.
 // Its camera role then lasts through release, even if the stick lifts.
 typedef struct {
@@ -161,6 +164,7 @@ int dfHostSceneCount(void);
 bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,DFMenuItem *item);
 int dfHostReadingTap(double x, double y);
 int dfHostPress(double x, double y);
+int dfHostAltitude(int held,double x,double y);
 int dfHostKey(int prior, double x, double y);
 int dfHostScrub(int hit, double x);
 int dfHostSliderPercent(int hit);

@@ -60,6 +60,7 @@ int dfHostProfile(const char *path) {
           "drawable_w,drawable_h,points_w,points_h,safe_left,safe_top,safe_right,safe_bottom,hud_scale,"
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
           ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
+          ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y"
@@ -166,6 +167,8 @@ DFTouchLayout dfHostLayout(void) {
     layout.titleSettings = g.shelf.settings;
     layout.zoom = g.page == MAP && !g.far.look && !appleDisplay.nearby.count && (g.desk.mode == MOVE_CURSOR || g.desk.mode == TRACE_PATH);
     bool riding = g.page == PLAY && (g.cart.active || g.line.active || g.p.area == KITE_SEA);
+    int wings=dfWingMode(&g);
+    layout.flight = !wings ? DFNoFlight : wings==DFGuardWings ? DFGuardFlight : DFCruiseFlight;
     bool crossing = g.page == CASE_PAGE && !g.file.pause &&
                     (g.file.mode == FILE_DUEL || g.file.mode == FILE_CHASE);
     bool fishing = g.page == ANGLING && g.rod.mode != LANDED && g.rod.mode != SLIPPED;
@@ -173,7 +176,7 @@ DFTouchLayout dfHostLayout(void) {
                     (g.page == FARSTEP_PAGE && g.foot.mode == STEP_BOUT) || fishing ||
                     (g.page == ROOT_RUN && (g.leaf.state == CARVING || g.leaf.state == MAP_OF_MARCH)) ||
                     g.page == SKY_LIFT || g.page == HILL_GLIDE || g.page == POT_FLIGHT ||
-                    dfSteeringFlight(&g) ||
+                    layout.flight!=DFNoFlight ||
                     g.page == FAIR_GAME || g.page == LOCK_PILOT || g.page == SURVEY_GLASS ||
                     g.page == STAR_SCOPE;
     layout.plateStep = g.page==STAR_SCOPE && g.p.area!=HOME ? (double)DF_PLATE_STEP*layout.scale : 0;
@@ -454,6 +457,22 @@ int dfHostReadingTap(double x,double y) {
 }
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
+}
+// Rise and Dive form a single track. Keep a four-point seam on each
+// side so a resting thumb can cross the painted gap without oscillating.
+// Use the actual hit frames in points, including mirrored and short layouts.
+int dfHostAltitude(int held,double x,double y) {
+    if ((held!=Y && held!=B) || !isfinite(x) || !isfinite(y)) return 0;
+    DFMenuItem rise={0}, dive={0};
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=TOUCH_PRESS) continue;
+        if (r->button==Y && !dfHostMenuItem(i,&rise)) return 0;
+        if (r->button==B && !dfHostMenuItem(i,&dive)) return 0;
+    }
+    if (!rise.w || !dive.w || x<fmax(rise.x,dive.x) || x>=fmin(rise.x+rise.w,dive.x+dive.w) ||
+        y<rise.y || y>=dive.y+dive.h) return 0;
+    return y>=dive.y+4 ? B : y<rise.y+rise.h-4 ? Y : held;
 }
 // UIKit can coalesce a fast sweep across several keys into one movement.
 // Hit cells cover the entire playing surface, including the key seams.
@@ -853,6 +872,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
     if (measuringJourney && n>dfHostJourneyTotal()-journeyTick)
         n=dfHostJourneyTotal()-journeyTick;
 #endif
+    unsigned flightHeld=0, previousCourse=0, nextCourse=0;
     double touchToStep = -1;
     if (n && touchReceived) {
         touchToStep = nowMs() - touchReceived;
@@ -874,6 +894,12 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
 #ifdef DF_MEASURE_JOURNEY
         if (measuringJourney) c=dfJourney[journeyTick].input;
 #endif
+        if (profile && dfWingMode(&g)) {
+            flightHeld=c.held;
+            // Keep short course taps even if a later tick shares this frame.
+            previousCourse+=!!(c.hit&LEFT);
+            nextCourse+=!!(c.hit&RIGHT);
+        }
         visitInput(&g, c);
         // A tap may be over by the time a queued swing starts. Keep the
         // timing ring on the initiating control through the follow-through.
@@ -988,11 +1014,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         fprintf(profile, "%d,%d,%d,%d,%.3f,%d,%.3f,%.3f,%.3f,%.3f,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%.3f,%d,%u,%d,%d,%.6f,%.3f,%llu,%u,%u,%u,%u,%u,%u,"
                 "%llu,%llu,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.3f,%.4f,%.4f,%d,%d,%d,%d,%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%u,%d,%d,%d,"
                 "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%d,%.4f,%.4f,%.5f,%.5f,%d,%d,%u,%d,%d,%d,%d,%d,%d"
-                ",%d,%d,%.6f,%.6f,%d,%d,%d,%.5f"
-#ifndef DF_MEASURE_JOURNEY
-                "\n"
-#endif
-                ,
+                ",%d,%d,%.6f,%.6f,%d,%d,%d,%.5f",
                 samples, g.page, g.p.area, screenHz, frameMs, n, stats.sim, stats.render,
                 stats.present, m.gpuMs, m.presented, appleDisplay.sceneWidth, appleDisplay.sceneHeight,
                 m.triangles, m.draws, m.uploadBytes, m.residentDraws, m.passes,
@@ -1021,7 +1043,24 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 g.enemy[UNDERTOW].hp,g.enemy[UNDERTOW].wind,g.enemy[UNDERTOW].attacks,
                 g.enemy[UNDERTOW].move,g.wind.voyage,g.wind.tick,g.wind.glance,g.wind.tilt,
                 g.wind.centering,g.p.riding,g.whistle,g.y);
-#ifdef DF_MEASURE_JOURNEY
+        // Report the last delivered command on frames with ticks. A
+        // presentation-only sample carries the pose without fresh input.
+        const WindTrip *w=&g.winds;
+        const Flight *f=&g.flight;
+        int flight=dfWingMode(&g);
+        bool sea=flight==DFRimeWings;
+        if (flight)
+            fprintf(profile,",%d,%.4f,%.4f,%.5f,%.5f,%.5f,%d,%d,%d,%d,%d,%d,%d",
+                    flight,sea ? f->speed : w->speed,sea ? f->altitude : w->y,sea ? f->turn : w->turn,
+                    sea ? f->bank : w->bank,sea ? f->orbit : w->orbit,sea ? f->goal : w->goal,
+                    sea ? f->steer : w->steer,sea ? 0 : w->loop,sea ? 0 : w->flap,sea ? f->recall : w->home,
+                    !!(flightHeld&SPRINT),!!(flightHeld&Y)-!!(flightHeld&B));
+        else fputs(",0,0,0,0,0,0,0,0,0,0,0,0,0",profile);
+        fprintf(profile,",%u,%u,%u,%d",previousCourse,nextCourse,
+                (unsigned)(g.p.winds&EVERY_LABEL)/LABEL_GOT,flight==DFRoundWings ? w->hold : 0);
+#ifndef DF_MEASURE_JOURNEY
+        fputc('\n',profile);
+#else
         int wind=0,pounce=0,retreat=0;
         for (int i=ASH_WOLVES;i<CRYPT_FOES;i++) {
             if (!(dfWolfFrame.actors&(1u<<(6+i-ASH_WOLVES)))) continue;

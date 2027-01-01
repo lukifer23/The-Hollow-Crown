@@ -4,8 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
-if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends ) ) ]]; then
-    echo "Usage: $0 [--field | --scene | --friends]" >&2
+if [[ $# != 0 && ( $# != 1 || ( "$1" != --field && "$1" != --scene && "$1" != --friends && "$1" != --flights ) ) ]]; then
+    echo "Usage: $0 [--field | --scene | --friends | --flights]" >&2
     exit 2
 fi
 ./tools/ios/gen-assets.sh
@@ -13,6 +13,21 @@ fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
+if [[ $# == 0 || ${1:-} == --flights ]]; then
+    for scene in rime hop nightpost; do
+        case "$scene" in
+            rime) route=kite ;;
+            hop) route=wings ;;
+            nightpost) route=nightpost ;;
+        esac
+        from="$testdir/pilot-$scene"
+        mkdir "$from"
+        build/adventure "$from" "$route" route
+        build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
+        build/ios-host/check "$testdir/$scene" build/ios-host/gallery --scene "$scene"
+    done
+    if [[ ${1:-} == --flights ]]; then exit; fi
+fi
 if [[ ${1:-} != --field && ${1:-} != --scene ]]; then
     # Reach the big room, meet all three residents and take two of
     # them for a walk. Their actual save has the first slot occupied.

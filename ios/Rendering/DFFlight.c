@@ -1,5 +1,6 @@
 #include "DFPanels.h"
 #include <stdio.h>
+#include <string.h>
 
 // A sailback already knows the way. Leave both sides of the flight
 // clear to look around. These actions never steer or advance the clock.
@@ -20,55 +21,224 @@ void dfSailbackControls(const Game *g) {
 static void skyArrow(int x,int y,int key,const char *name) {
     dfArrowButton(x,y,60,key,name);
 }
-static void flightMeter(int x,int y,int w,int value,int total) {
+// Shorter ink leaves more of the wings visible. Hit frames still span
+// the whole key and grow with the point minimum on short displays.
+enum { WingWidth=98, WingMargin=8 };
+static int wingHeight(void) {
+    return appleDisplay.minTap>56 ? appleDisplay.minTap : 56;
+}
+static int pilotSide(bool wing) {
+    return TOUCH_MOVE_RIGHT!=wing ? touchWidth()-WingMargin-WingWidth : WingMargin;
+}
+static void wingKey(int x,int y,int w,const char *name,int key) {
+    bool held=key==DOWN || key==SPRINT;
+    int h=wingHeight(), mid=y+h/2;
+    Color face=key==A ? 0x084640 : 0x10283b;
+    touchBox(x+3,mid-22,w-6,44,17,face,221);
+    if (key==SPRINT || key==A)
+        touchBox(x+w/2-14,mid-20,28,2,1,key==A ? TEAL : GOLD,238);
+    drawText(-x-w/2,mid-12,0,key==A ? GOLD : CREAM,name,w-15);
+    touchCell(x,y,w,h,held ? TOUCH_PRESS : TOUCH_ACTION,0,key);
+    touchName(name);
+    if (held) touchStatus(key==DOWN ? "Hold to return" : "Hold and drag to steer",false);
+}
+static void wingMeter(int x,int y,int value,int total) {
     if (value<=0) return;
-    rect(x+10,y+49,w-20,4,INK,242);
-    rect(x+10,y+49,(w-20)*value/total,4,GOLD,255);
+    int width=WingWidth-36, top=y+wingHeight()/2+14;
+    touchBox(x+18,top,width,4,2,INK,255);
+    touchBox(x+18,top,width*value/total,4,2,GOLD,255);
+}
+// A joined track with two discrete directions. There is no dead area
+// between them. dfHostAltitude allows a thumb to rest on the seam.
+static void altitudeTrack(int x,int y,const char *rise) {
+    int h=wingHeight(), cx=x+WingWidth/2, mid=y+h;
+    touchBox(x+3,y+3,WingWidth-6,2*h-6,22,0x10283b,220);
+    touchBox(x+15,mid-1,WingWidth-30,2,1,0x709da4,210);
+    for (int side=-1;side<=1;side+=2) {
+        int head=mid+side*(h-9);
+        inkFace((Point){cx,head},(Point){cx+7,head-6*side},(Point){cx-7,head-6*side},TEAL,242);
+        const char *name=side<0 ? rise : "Dive";
+        drawText(-cx,mid+side*(h/2-4)-12,0,CREAM,name,WingWidth-14);
+        touchCell(x,side<0 ? y : mid,WingWidth,h,TOUCH_PRESS,0,side<0 ? Y : B);
+        touchName(name);
+        touchStatus(side<0 ? "Hold to climb, slide down to dive" : "Hold to dive, slide up to climb",false);
+    }
+}
+static void courseTabs(int x,int w,const char *name,const char *detail,bool guide,bool perch) {
+    int h=wingHeight(),cx=x+w/2;
+    touchBox(x,7,w,h,18,INK,221);
+    for (int i=0;i<2;i++) {
+        int at=i ? x+w-h : x;
+        directionArrow(at+h/2,7+h/2,i ? 1 : -1,0,CREAM);
+        touchCell(at,7,h,h,TOUCH_ACTION,0,i ? RIGHT : LEFT);
+        touchName(perch ? (i ? "Next perch" : "Previous perch") :
+                          (i ? "Next destination" : "Previous destination"));
+    }
+    drawText(-cx,7+h/2-(detail ? 25 : 12),0,guide ? TEAL : GOLD,name,w-2*h-8);
+    if (detail) drawText(-cx,7+h/2,0,CREAM,detail,w-2*h-8);
 }
 void touchFlight(const Game *g,const char *name,int metres) {
     const WindTrip *w=&g->winds;
     bool peak=w->peak.here, kite=!peak && w->near==GO_KITE+1;
-    bool right=appleDisplay.overlay.movementRight;
-    touchBox(16,9,350,60,16,INK,223);
-    skyArrow(16,9,LEFT,"Previous destination");
-    skyArrow(306,9,RIGHT,"Next destination");
-    drawText(-191,12,0,w->steer ? TEAL : GOLD,name,221);
-    label(-191,38,0,CREAM,"%dm",metres);
-
-    int hand=right ? 526 : 16, wing=right ? 16 : 526;
-    touchButton(hand,121,98,60,"Land",START);
-    touchButton(hand,186,98,60,"Guide",UP);
-    touchHoldButton(hand,251,98,60,"Home",DOWN);
-    flightMeter(hand,251,98,w->home,HOME_HOLD);
-    touchHoldButton(hand,353,98,60,"Boost",SPRINT);
-    touchHoldButton(wing,179,98,60,"Rise",Y);
-    touchHoldButton(wing,241,98,60,"Dive",B);
-    touchButton(wing,303,98,60,"Loop",X);
-    flightMeter(wing,303,98,w->loop,LOOP_TICKS);
-    touchButton(wing,365,98,60,peak ? "Breathe" : kite ? "Catch" : "Flap",A);
-    if (!peak && !kite) flightMeter(wing,365,98,w->flap,FLAP_TICKS);
-    if (w->racing) touchButton(right ? 403 : 120,121,117,60,"Practice",L);
-    if (w->racing || w->done)
-        touchButton(wing,117,98,60,w->racing ? "Restart" : "Again",R);
-    else if (!peak && w->goal==GO_LOFT && carryingFurl(&g->p) && w->lee<2)
-        touchButton(right ? 382 : 120,121,138,60,w->direct ? "White flags" : "Fly direct",R);
+    char distance[48];
+    snprintf(distance,sizeof distance,"%dm",metres);
+    courseTabs(12,354,name,distance,w->steer,false);
+    char *read=appleDisplay.reading;
+    size_t size=sizeof appleDisplay.reading;
+    snprintf(read,size,"%s. %d metres.%s",name,metres,w->steer ? " Guide on." : "");
+    if (!peak) {
+        const char *const labels[]={"Sun","Rain","Snow","Fog"};
+        _Static_assert(COUNT(labels)==WIND_LABELS,"weather labels");
+        for (int i=0;i<WIND_LABELS;i++) if (g->p.winds & (unsigned)LABEL_GOT<<i) {
+            size_t at=strlen(read);
+            if (at<size) snprintf(read+at,size-at," %s collected.",labels[i]);
+        }
+    }
+    appleDisplay.readingFrame=(DFPrompt){12+wingHeight(),7,354-2*wingHeight(),wingHeight()};
+    int hand=pilotSide(false),wing=pilotSide(true);
+    int h=wingHeight(),step=h+2, foot=422-h;
+    wingKey(hand,119,WingWidth,"Land",START);
+    wingKey(hand,119+step,WingWidth,"Guide",UP);
+    wingKey(hand,119+2*step,WingWidth,"Home",DOWN);
+    wingMeter(hand,119+2*step,w->home,HOME_HOLD);
+    wingKey(hand,foot,WingWidth,"Boost",SPRINT);
+    altitudeTrack(wing,foot-step-2*h-2,"Rise");
+    wingKey(wing,foot-step,WingWidth,"Loop",X);
+    wingMeter(wing,foot-step,w->loop,LOOP_TICKS);
+    wingKey(wing,foot,WingWidth,peak ? "Breathe" : kite ? "Catch" : "Flap",A);
+    if (!peak && !kite) wingMeter(wing,foot,w->flap,FLAP_TICKS);
+    int next=TOUCH_MOVE_RIGHT ? hand-116 : hand+WingWidth+2;
+    if (w->racing) wingKey(next,119,114,"Practice",L);
+    if (w->racing || w->done) {
+        // Five tall targets leave no room below the race clock on a
+        // very short screen. Move the restart beside practice only then.
+        bool shortView=foot-step-2*h-step-2<115;
+        int at=next+(TOUCH_MOVE_RIGHT ? -100 : 116);
+        wingKey(shortView ? at : wing,shortView ? 119 : foot-step-2*h-step-2,
+                WingWidth,w->racing ? "Restart" : "Again",R);
+    } else if (!peak && w->goal==GO_LOFT && carryingFurl(&g->p) && w->lee<2)
+        wingKey(TOUCH_MOVE_RIGHT ? hand-140 : next,119,138,w->direct ? "White flags" : "Fly direct",R);
 }
 
-void dfWindPost(int post) {
-    bool right=appleDisplay.overlay.movementRight;
-    int hand=right ? 501 : 13, wing=right ? 13 : 525;
-    touchButton(207,10,64,60,"Pause",START);
-    touchButton(hand,94,126,60,"Book",SELECT);
-    touchButton(hand,158,126,60,"Guide",WONDER);
-    skyArrow(hand,222,LEFT,"Previous perch");
-    skyArrow(hand+66,222,RIGHT,"Next perch");
-    touchButton(hand,286,126,60,"Line up",UP);
-    touchHoldButton(hand,350,126,60,"Swift",SPRINT);
-    touchHoldButton(hand,414,126,60,"Home",DOWN);
-    touchHoldButton(wing,162,102,60,"Climb",Y);
-    touchHoldButton(wing,226,102,60,"Dive",B);
-    touchButton(wing,290,102,60,"Letters",X);
-    if (post<0) touchButton(wing,414,102,60,"Check",A);
+// ROUND_PAGE has its own footer. General notices normally appear
+// only in PLAY, losing the message from the rescued passengers.
+void touchWindReport(const Game *g,const char *hint) {
+    const WindTrip *w=&g->winds;
+    bool urgent=w->home>6 || w->boing || (w->near && (w->hold || w->rushed || w->near==GO_KITE+1))
+                || (w->missed && w->racing);
+    bool notice=!urgent && g->notice && *g->msg;
+    char line[256];
+    touchWording(notice ? g->msg : hint,line,sizeof line);
+    drawText(-320-touchInset(),435,0,notice || urgent || w->near ? GOLD : CREAM,line,582);
+    char *read=appleDisplay.reading;
+    size_t n=strlen(read),size=sizeof appleDisplay.reading;
+    if (n<size) snprintf(read+n,size-n," %s",line);
+}
+
+void dfWindPost(const Game *g,int post,int symbol,const char *turn,float distance) {
+    int hand=pilotSide(false),wing=pilotSide(true),h=wingHeight(),step=h+2;
+    const Flight *f=&g->flight;
+    const Perch *to=perches+f->goal;
+    wingKey(203,7,81,"Pause",START);
+    if (storyGuide(g)) {
+        char line[80];
+        if (post<0 && distance<13) snprintf(line,sizeof line,"Dive to land");
+        else snprintf(line,sizeof line,"%s %.0fm",turn,distance);
+        courseTabs(290,touchWidth()-300,to->name,line,f->steer,true);
+        int x=290+h+3;
+        if (x+28+textWidth(to->name,0)/2<290+(touchWidth()-300)/2)
+            icon(x,7+h/2-12,24,symbol,to->paint);
+    } else courseTabs(290,touchWidth()-300,"Perches",NULL,f->steer,true);
+    char *read=appleDisplay.reading;
+    size_t size=sizeof appleDisplay.reading;
+    if (storyGuide(g)) {
+        const char *face=!strcmp(turn,"<<") ? "left" : !strcmp(turn,">>") ? "right" : "ahead";
+        snprintf(read,size,"%s, %.0f metres %s. Height %d metres.%s",to->name,distance,face,
+                 (int)f->altitude,post<0 && distance<13 ? " Dive to land." : "");
+    } else snprintf(read,size,"Perches. Height %d metres.",(int)f->altitude);
+    appleDisplay.readingFrame=(DFPrompt){290+h,7,touchWidth()-300-2*h,h};
+    wingKey(hand,91,WingWidth,"Book",SELECT);
+    wingKey(hand,91+step,WingWidth,"Guide",WONDER);
+    wingKey(hand,91+2*step,WingWidth,"Line up",UP);
+    wingKey(hand,474-h-step,WingWidth,"Swift",SPRINT);
+    wingKey(hand,474-h,WingWidth,"Home",DOWN);
+    wingMeter(hand,474-h,f->recall,CALL_HOME);
+    altitudeTrack(wing,349-3*h,"Climb");
+    wingKey(wing,351-h,WingWidth,"Letters",X);
+    if (post<0) wingKey(wing,474-h,WingWidth,"Check",A);
+}
+
+// Put both paging arrows above the letter so a second finger can never
+// turn a page by touching Offer. The destination stays a puzzle until
+// the player asks to read it or has already delivered this letter.
+void dfPostBag(const Game *g,int post,int symbol) {
+    const Flight *f=&g->flight;
+    const Letter *l=&letters[f->paper];
+    const char *address=perches[l->to].name;
+    bool give=f->card==MAIL_CHOOSER && post>=0;
+    bool sent=g->p.sent & (1u<<l->to);
+    const char *title=give ? perches[post].name : "Letters from the Night";
+    int h=wingHeight(), w=h<62 ? 62 : h;
+    touchBox(36,13,568,85,22,INK,232);
+    dfArrowButton(44,55-w/2,w,LEFT,"Previous letter");
+    dfArrowButton(596-w,55-w/2,w,RIGHT,"Next letter");
+    drawText(-320,22,1,GOLD,title,464-2*w);
+    label(-320,61,0,CREAM,"Letter %d of %d",f->paper+1,POST_BAG);
+
+    const Color brown=0x472b37;
+    touchBox(42,119,560,266,14,INK,96);
+    touchBox(38,113,564,266,14,0xb77848,255);
+    touchBox(40,115,560,261,12,0xffedc0,255);
+    for (int i=0;i<23;++i) {
+        rect(55+i*23,123,9,3,0xbf6145,255);
+        rect(65+i*23,123,9,3,0x418199,255);
+    }
+    icon(60,139,40,symbol,0xb94933);
+    drawText(116,141,1,brown,l->seal,454);
+    paragraph(l->letter,64,195,512,brown);
+    rect(64,320,512,1,0xb47652,255);
+    char note[112]="";
+    if (f->wrong) snprintf(note,sizeof note,"The bell stays quiet. Try another letter.");
+    else if (sent || f->reveal) snprintf(note,sizeof note,"%s   /   %s",sent ? "Delivered" : "For",address);
+    if (*note) drawText(-320,334,0,f->wrong ? 0x992923 : 0x185b53,note,512);
+    else drawText(-320,334,0,0x7d4937,"The address has faded.",512);
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. Letter %d of %d. %s. %s %s",
+             title,f->paper+1,POST_BAG,l->seal,l->letter,note);
+    appleDisplay.readingFrame=(DFPrompt){40,115,560,261};
+
+    int y=469-h;
+    touchButton(38,y,119,h,"Close",B);
+    if (!sent && !f->wrong)
+        touchButton(165,y,210,h,f->reveal ? "Hide address" : "Read address",Y);
+    touchButton(383,y,219,h,give ? "Offer" : "Pin address",A);
+}
+
+void dfFlightNotes(void) {
+    static const char *const lines[]={
+        "Steer on the left. Drag on the right to look around.",
+        "Push forward to fly. Lift to hover. Pull back to reverse.",
+        "Push forward past the rim, or drag from Swift.",
+        "Slide between Climb and Dive to change height.",
+        "Choose a perch with the arrows. Tap Line up to face it.",
+        "Drag forward to fly there. Dive to reach the post.",
+        "Open Letters to read or pin an address.",
+        "Tap the post name to deliver a letter or land.",
+        "Hold Home to return to the White Spine."
+    };
+    dfPanelPaper(640);
+    icon(38,30,36,I_UPDRAFT,GOLD);
+    drawText(88,30,1,GOLD,"Rime's flight notes",516);
+    char *read=appleDisplay.reading;
+    size_t size=sizeof appleDisplay.reading;
+    snprintf(read,size,"Rime's flight notes.");
+    for (int i=0;i<COUNT(lines);++i) {
+        const char *line=i==0 && TOUCH_MOVE_RIGHT ? "Steer on the right. Drag on the left to look around." : lines[i];
+        drawText(38,91+34*i,0,i==8 ? GOLD : CREAM,line,564);
+        size_t n=strlen(read);
+        if (n<size) snprintf(read+n,size-n," %s",line);
+    }
+    appleDisplay.readingFrame=(DFPrompt){30,22,580,370};
+    touchButton(34,406,572,wingHeight(),"Back to pause",B);
 }
 
 // The pilot still goes through plan(), which skips unavailable dragons
@@ -157,21 +327,21 @@ void dfNightLamps(const NightRun *n) {
 }
 void dfNightControls(const NightRun *n,const char *message) {
     bool fight=n->stage==NIGHT_FIGHT;
-    int pilot=TOUCH_MOVE_RIGHT ? 526 : 16, wing=TOUCH_MOVE_RIGHT ? 16 : 526;
-    touchButton(pilot,96,98,60,"Back",L);
-    touchButton(pilot,162,98,60,"Help",SELECT);
-    if (!fight) touchHoldButton(pilot,355,98,62,"Boost",SPRINT);
-    int top=fight ? 160 : 274;
-    touchHoldButton(wing,top,98,60,"Rise",Y);
-    touchHoldButton(wing,top+65,98,60,"Dive",B);
+    int pilot=pilotSide(false),wing=pilotSide(true);
+    int h=wingHeight(),step=h+2,foot=418-h;
+    wingKey(pilot,96,WingWidth,"Back",L);
+    wingKey(pilot,96+step,WingWidth,"Help",SELECT);
+    if (!fight) wingKey(pilot,foot,WingWidth,"Boost",SPRINT);
+    altitudeTrack(wing,fight ? foot-step-2*h-2 : 418-2*h,"Rise");
     if (fight) {
-        touchButton(wing,290,98,60,"Guard",A);
-        touchButton(wing,355,98,60,"Strike",X);
-        flightMeter(wing,290,98,n->guard,DEFLECT_REST+DEFLECT_TICKS);
-        flightMeter(wing,355,98,n->fire,BOLT_TICKS);
+        wingKey(wing,foot-step,WingWidth,"Guard",A);
+        wingKey(wing,foot,WingWidth,"Strike",X);
+        wingMeter(wing,foot-step,n->guard,DEFLECT_REST+DEFLECT_TICKS);
+        wingMeter(wing,foot,n->fire,BOLT_TICKS);
     }
-    touchBox(16,424,608,46,13,INK,236);
-    drawText(-320,435,0,fight ? GOLD : CREAM,message,580);
+    int cx=touchWidth()/2;
+    touchBox(cx-304,424,608,46,13,INK,224);
+    drawText(-cx,435,0,fight ? GOLD : CREAM,message,580);
 }
 
 void dfReplyControls(const NightRun *n) {

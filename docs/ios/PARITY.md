@@ -8,6 +8,7 @@ Compiling every source does not prove that touch can complete every route.
 |---|---|---|
 | Simulation | All 345 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
 | Campaign replays | 181 Metal replays verify 16,846 checkpoints and final game state | Scripted commands cover additional activities beyond the simulator journeys |
+| Dragon post | [Both steering grips, Rime's bag, Rain earned and six night deliveries](VALIDATION.md#two-thumbs-in-the-sky) across host and simulator | Check both physical screens, a real two-thumb landing and the course under a display change |
 | Shadow Shepherd | [Earned first call](VALIDATION.md#the-first-whistle), staying, both flights and landing on the cover simulator | Check camera and perch contact in motion and repeat on physical screens |
 | Hounds | [Guarded and missed bites, interrupt and Bolt’s drive](VALIDATION.md#guarded-bite-and-clockwork-rush) with the original combat ticks | Read warning and reach from both physical displays |
 | Images and Metal | Metal validation, all 448 terrain pages, six safe areas and matched landscape and river views | Compare far terrain, weather, dense towns, combat and interiors |

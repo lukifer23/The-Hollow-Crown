@@ -142,6 +142,9 @@ extern AppleDisplay appleDisplay;
 static inline int touchWidth(void) {
     return appleDisplay.panelWidth > 640 ? appleDisplay.panelWidth : 640;
 }
+// Shared pages may keep a centered 640-unit column while the steering
+// controls move out to the edges of the safe area.
+static inline int touchInset(void) { return (touchWidth()-640)/2; }
 // Camera magnification and the seven tappable pipe mouths move together.
 static inline int touchPipePitch(void) { return appleDisplay.minTap>64 ? appleDisplay.minTap:64; }
 // Gameplay uses the whole drawable. Convert a projected point from
@@ -215,6 +218,7 @@ void touchDuel(const Game *g, const char *hint, int recovery, int total, int fro
 void touchMapCell(int x,int y,enum TouchTarget target,int row);
 void touchLocation(int x, int y, enum TouchTarget target);
 void touchFlight(const Game *g,const char *name,int metres);
+void touchWindReport(const Game *g,const char *hint);
 void touchBeginActions(void);
 void touchStartPrompt(int baseline);
 void touchHornKeys(const Game *g);
@@ -258,6 +262,7 @@ int touchCue(const char *source,char *out,size_t capacity);
 #else
 #define TOUCH_UI false
 #define TOUCH_MOVE_RIGHT false
+#define touchInset() 0
 #define WORLD_WIDE 1.f
 #define touchAimPoint(...) ((void)0)
 #define touchCell(...) ((void)0)

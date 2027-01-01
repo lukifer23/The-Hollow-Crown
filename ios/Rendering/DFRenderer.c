@@ -11,6 +11,7 @@
 #include "DFSight.h"
 #include "DFWorldTap.h"
 #include "DFPanels.h"
+#include "DFInput.h"
 #include "DFCharts.h"
 #include "roster.h"
 #include "manners.h"
@@ -1708,7 +1709,7 @@ bool frame(Game *g) {
                                     (g->page==WAYBILL && !g->deskBook.review) ||
                                     g->page==ALBUM || g->page==TRICKS_PAGE || g->page==LAMP_TABLE ||
                                     g->page==WATER_LIGHT || g->page==BAND_PAGE || g->page==SWATCHES ||
-                                    waypoint || directory)) {
+                                    waypoint || directory || dfWingMode(g))) {
         appleDisplay.panelWidth = appleDisplay.panelLimit;
         if (waypoint) appleDisplay.atlas.right += (touchWidth()-640)*3/5;
     }
@@ -1721,7 +1722,7 @@ bool frame(Game *g) {
 #ifdef DF_REPLAY_AUDIT
     // Keep the HUD's navigation and touch queries identical to a
     // regular replay. Only its final sprite batches are optional.
-    skipHudInk=appleDisplay.sceneOnly && g->page==PLAY;
+    skipHudInk=appleDisplay.sceneOnly && (g->page==PLAY || dfWingMode(g));
 #endif
     drawHud(g, player);
     flush(atlas, 1);

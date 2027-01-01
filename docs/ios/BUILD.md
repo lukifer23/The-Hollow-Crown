@@ -671,3 +671,40 @@ It requires a successful build with compiler actions. The optional
 `--strict-ios` check also fails on compiler warnings under `ios/`.
 Inspect other diagnostics separately. An incremental build does not
 exercise unchanged files. Keep raw logs private.
+
+## Dragon controls and flight coverage
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check.sh --flights` with an idle GPU.
+This earns three journeys, opens the Weather Round, Kite Sea and night
+run, then checks seven safe areas and both stick sides. Rime also
+tests the three letters, address privacy, stale presses and pinning.
+For actual UIKit events on a **dedicated simulator**, use
+
+```sh
+tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testRime \
+  -only-testing:DuoTouchTests/DuoTouchTests/testHopHill \
+  -only-testing:DuoTouchTests/DuoTouchTests/testRightWing \
+  -only-testing:DuoTouchTests/DuoTouchTests/testNightPost
+```
+
+For matched HUD measurements set a fresh output directory in each
+build. Use the same marks, pixel size, quality and default zero insets.
+Capture once before a HUD change, repeat after, then repeat that build
+with `REVIEW_SCENE_ONLY=1`. Keep the three directories separate. Only
+compare builds with the same underlying scene and camera. Review the
+images alongside the counts.
+
+```sh
+export REVIEW_MARKS=wings,profile,hoop,letter,onTopOfAllTheCloud,nobodyToldTheGeese,threadTheNeedle,fiveSqualls,overTheFerry,underTheWing
+export REVIEW_WIDTH=1152 REVIEW_HEIGHT=792 REVIEW_QUALITY=2
+REVIEW_DIR=build/air-after tools/ios/replay.sh --capture kite crosswinds nightpost
+REVIEW_DIR=build/air-clean REVIEW_SCENE_ONLY=1 tools/ios/replay.sh --capture kite crosswinds nightpost
+python3 tools/ios/flight_coverage.py build/air-before build/air-after build/air-clean
+```
+
+ImageMagick reads the original PNGs. Count each pixel whose RGB differs
+from the same clean frame once, even if several layers touched it. The
+central area spans the middle 40% of both axes rounded outward. Hit
+coverage uses the whole drawable even when panel widths differ. UIKit
+and fingers stay outside the Mac measurement. The renderer still emits
+all hit regions during a clean capture.

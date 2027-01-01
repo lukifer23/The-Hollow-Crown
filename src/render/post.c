@@ -28,21 +28,27 @@ void skyHUD(const Game *g) {
     label(125, 19, 0, CREAM, "%d/12", blueFeathers(p));
     if (f->burst)
         rect(12, 51, 187 * f->burst / 105, 5, TEAL, 255);
-    if (storyGuide(g)) {
+    int mid = 320 + touchInset();
+    if (storyGuide(g) || TOUCH_UI) {
         float dx = to->sky.x - p->x, dz = to->sky.z - p->z;
         float a = remainderf(atan2f(dx, dz) - p->yaw, 2 * PI), d = dist(dx, dz);
         const char *turn = d < 13 ? "" : a < -.18f ? "<<" : a > .18f ? ">>" : "^";
-        rect(279, 12, 349, 39, INK, 209);
-        icon(289, 18, 26, postIcon(f->goal), to->paint);
-        label(323, 19, 0, CREAM, "%s", to->name);
-        label(-564, 19, 0, GOLD, "%s %.0fm", turn, d);
-        if (TOUCH_UI && post < 0 && d < 13)
-            label(-538,58,0,INK,"Dive to land");
-        else if (!TOUCH_UI && post < 0 && d < 13)
-            label(-553, 58, 0, INK, "B   Dive");
-        else if (!TOUCH_UI && post < 0 && !f->steer && d > 13) {
-            rect(449, 53, 179, 31, INK, 194);
-            label(-538, 57, 0, CREAM, "Up   Line up");
+#if defined(__APPLE__)
+        if (TOUCH_UI)
+            dfWindPost(g, post, postIcon(f->goal), turn, d);
+        else
+#endif
+        {
+            rect(279, 12, 349, 39, INK, 209);
+            icon(289, 18, 26, postIcon(f->goal), to->paint);
+            label(323, 19, 0, CREAM, "%s", to->name);
+            label(-564, 19, 0, GOLD, "%s %.0fm", turn, d);
+            if (post < 0 && d < 13)
+                label(-553, 58, 0, INK, "B   Dive");
+            else if (post < 0 && !f->steer && d > 13) {
+                rect(449, 53, 179, 31, INK, 194);
+                label(-538, 57, 0, CREAM, "Up   Line up");
+            }
         }
     }
     rect(12, 55, 139, 31, INK, 184);
@@ -52,20 +58,18 @@ void skyHUD(const Game *g) {
         label(20, 93, 0, CREAM, "Hold Down   Home");
     }
     if (g->saved) {
-        int sx=TOUCH_UI ? 390 : 505;
+        int sx=TOUCH_UI ? mid+62 : 505;
         rect(sx, 379, 123, 35, INK, 214);
         label(-sx-60, 385, 0, TEAL, "Saved");
     }
-#if defined(__APPLE__)
-    if (TOUCH_UI) dfWindPost(post);
-#endif
     if (f->recall > 0) {
         int margin=TOUCH_UI ? 147 : 130;
-        panel(margin, 405, 640-2*margin, 61);
-        label(-320, 411, 0, GOLD, "Return to the White Spine");
+        int left=margin+touchInset();
+        panel(left, 405, 640-2*margin, 61);
+        label(-mid, 411, 0, GOLD, "Return to the White Spine");
         int track=614-2*margin;
-        rect(margin+13, 445, track, 9, 0x525075, 255);
-        rect(margin+13, 445, track * f->recall / CALL_HOME, 9, TEAL, 255);
+        rect(left+13, 445, track, 9, 0x525075, 255);
+        rect(left+13, 445, track * f->recall / CALL_HOME, 9, TEAL, 255);
     } else if (post >= 0) {
         const char *verb = post == WIND_DOOR    ? "Land"
                            : post == SKY_HEARTH ? p->firstFire          ? "Listen"
@@ -76,7 +80,10 @@ void skyHUD(const Game *g) {
         if (TOUCH_UI) {
             char name[96];
             snprintf(name,sizeof name,"%s   /   %s",verb,perches[post].name);
-            touchButton(147,410,346,64,name,A);
+#if defined(__APPLE__)
+            int h = appleDisplay.minTap>64 ? appleDisplay.minTap : 64;
+            touchButton(mid-173,474-h,346,h,name,A);
+#endif
         } else {
             panel(101,421,438,44);
             label(-320,431,0,GOLD,"A   %s    /    %s",verb,perches[post].name);
@@ -84,9 +91,10 @@ void skyHUD(const Game *g) {
     } else if (TOUCH_UI && storyGuide(g)) {
         const char *hint = dist(p->x,p->z)>92 ? "Edge of the wind. Tap Line up." :
                            f->steer ? "Drag forward to fly to the pin." :
-                           TOUCH_MOVE_RIGHT ? "Drag on the right to steer." : "Drag on the left to steer.";
-        rect(147,421,346,47,INK,213);
-        drawText(-320,432,0,CREAM,hint,328);
+                           TOUCH_MOVE_RIGHT ? "Drag on the right. Push forward for speed." :
+                                              "Drag on the left. Push forward for speed.";
+        touchBox(mid-199,421,398,47,16,INK,213);
+        drawText(-mid,432,0,CREAM,hint,382);
     } else if (storyGuide(g)) {
         rect(58, 427, 524, 38, INK, 213);
         if (dist(p->x, p->z) > 92)
@@ -139,6 +147,9 @@ void mailPanel(const Game *g) {
         return;
     }
     int post = postAt(p);
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfPostBag(g,post,postIcon(l->to)); return; }
+#endif
     bool handing = f->card == MAIL_CHOOSER && post >= 0;
     Color paper = 0xffedc0, brown = 0x472b37;
     panel(42, 19, 556, 52);
@@ -162,12 +173,15 @@ void mailPanel(const Game *g) {
     else if (f->reveal)
         label(-320, 367, 0, 0x185b53, "For   /   %s", where->name);
     else
-        label(-320, TOUCH_UI ? 431 : 367, 0, 0x7d4834, "Y   Read the faded address");
+        label(-320, 367, 0, 0x7d4834, "Y   Read the faded address");
     rect(49, 422, 540, 43, INK, 236);
     label(-320, 431, 0, CREAM, "Left / Right   Letter     A   %s     B   Close",
           handing ? "Offer" : "Pin address");
 }
 void flightControls(void) {
+#if defined(__APPLE__)
+    if (TOUCH_UI) { dfFlightNotes(); return; }
+#endif
     panel(42, 18, 556, 444);
     icon(68, 42, 32, I_UPDRAFT, GOLD);
     label(117, 42, 1, GOLD, "Rime's flight notes");

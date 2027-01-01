@@ -9,6 +9,9 @@
 // releasing that weapon or activating anything along its path.
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18,
        CallRowan = -19, DismountRowan = -20 };
+static bool altitudeButton(int button) {
+    return button==DF_BIT_Y || button==DF_BIT_B;
+}
 @interface DFContact : NSObject
 @property NSInteger action;
 @property BOOL choosing, bowContact;
@@ -474,7 +477,8 @@ static NSString *preferenceKey(NSString *name) {
         [self arrange];
         return;
     }
-    BOOL changed = now.context != _layout.context || now.screen != _layout.screen || now.analog != _layout.analog;
+    BOOL changed = now.context != _layout.context || now.screen != _layout.screen ||
+                   now.analog != _layout.analog || now.flight != _layout.flight;
     if (changed) {
         _guardFinger=nil;
         [_contacts removeAllObjects];
@@ -630,6 +634,7 @@ static NSString *preferenceKey(NSString *name) {
 }
 
 - (void)setStickRadius:(CGFloat)size {
+    _ring.flight=_layout.flight==DFCruiseFlight;
     _radius=size;
     _ring.bounds=CGRectMake(0,0,2*size,2*size);
     _ring.layer.cornerRadius=size;
@@ -728,8 +733,10 @@ static NSString *preferenceKey(NSString *name) {
     if (span>.21) c.mayLook=NO;
     _ring.looking=_thumb.looking=c.looking;
     BOOL running=c.sprinting;
-    c.sprinting=!c.looking && c.action==Move && _layout.screen==DFPlay && _state.stickRun &&
-        dfControlSprint(span*_radius,_radius,c.sprinting);
+    c.sprinting=!c.looking && c.action==Move &&
+        (_layout.flight==DFCruiseFlight
+            ? dfControlBoost(d.x*_radius,-d.y*_radius,_radius,running)
+            : _layout.screen==DFPlay && _state.stickRun && dfControlSprint(span*_radius,_radius,running));
     if (!running && c.sprinting && !_guardFinger && _state.meter[DFRun].signal!=DFBlocked)
         [self selectionCue:DFStickCue];
     CGFloat m=MAX(1.,span);
@@ -779,12 +786,12 @@ static NSString *preferenceKey(NSString *name) {
             drop=c.bowDrop;
         } else if (c.action > 0) held |= (unsigned)c.action;
         else if (c.action == Press || c.action == ReelDrag) held |= c.button;
-        if (c.sprinting && _state.stickRun) held |= DF_BIT_SPRINT;
+        if (c.sprinting && (_state.stickRun || _layout.flight==DFCruiseFlight)) held |= DF_BIT_SPRINT;
     }
     dfTouchSetContacts(held,draw);
     dfTouchSetLooking(looking || draw);
     dfTouchBowHover(drop);
-    BOOL running=!draw && _layout.screen==DFPlay && _state.stickRun &&
+    BOOL running=!draw && ((_layout.screen==DFPlay && _state.stickRun) || _layout.flight==DFCruiseFlight) &&
                  (held&DF_BIT_SPRINT) && !(held&DF_BIT_L);
     _ring.sprinting=_thumb.sprinting=running;
     DFContact *guard=_guardFinger;
@@ -979,7 +986,10 @@ static NSString *preferenceKey(NSString *name) {
                 } else if (old.action == PlayKey && c.action == PlayKey) {
                     continue;
                 } else if (old.action == Press && c.action == Press && old.button != c.button) {
-                    // Two distinct notes or a held guard and a second action.
+                    // One altitude track has one owner. A stray second
+                    // thumb on the other end must not cancel the climb.
+                    if (_layout.flight && altitudeButton(old.button) && altitudeButton(c.button))
+                        c.action=Ignored;
                     continue;
                 } else if (c.action==Move && old.steering && _layout.screen==DFPlay &&
                            (old.action==DF_BIT_SPRINT || old.action==DF_BIT_L)) {
@@ -1006,7 +1016,7 @@ static NSString *preferenceKey(NSString *name) {
         if (c.action==SceneTap) [self locateSubject:c];
         if (c.action==DF_DRAW_CHORD || (c.action==DF_BIT_X && _state.tool==DFMaulTool))
             [_readyCue prepare];
-        if (c.action==GearChoice || c.action==DF_BIT_L || (c.action==Move && _state.stickRun))
+        if (c.action==GearChoice || c.action==DF_BIT_L || (c.action==Move && (_state.stickRun || _layout.flight==DFCruiseFlight)))
             [_selection prepare];
         [_contacts setObject:c forKey:touch];
     }
@@ -1180,6 +1190,15 @@ static NSString *preferenceKey(NSString *name) {
                 c.steering=YES;
             }
             [self updateStick:c];
+            break;
+        }
+        if (_layout.flight && altitudeButton(c.button)) {
+            int next=dfHostAltitude(c.button,p.x,p.y);
+            if (next!=c.button) {
+                if (!next) c.action=Ignored;
+                c.button=next;
+                [self updateButtons];
+            }
             break;
         }
         if (dfHostPress(p.x,p.y) != c.button || distance > 18) {

@@ -27,6 +27,8 @@ int dfNavContext(const Game *g) {
     case ROOT_RUN: mode = g->leaf.state; break;
     case YARD_PAGE: mode = g->yard.mode; break;
     case ESCORT_PAGE: mode = g->escort.mode; break;
+    // Pin address and Offer keep their position across different letters.
+    case AIRMAIL: mode = g->flight.card*POST_BAG + g->flight.paper; break;
     case ROUND_PAGE: mode = g->winds.night.stage + 16*g->winds.night.help + 32*!!g->winds.peak.here; break;
     case FARSTEP_PAGE: mode = g->foot.mode; break;
     case PORTRAIT_PAGE: mode = g->portrait.tab; break;

@@ -1210,3 +1210,35 @@ the brass studs. At this scale the fine stirrup bars can disappear
 against the gold boot trim. Check other outfits and the fit of the
 shoulder straps on both displays. [Pose checks](../VALIDATION.md#the-post-rider)
 and [Mac timing](../PERFORMANCE.md#the-post-rider).
+
+## Two thumbs in the sky
+
+The same High Metal journeys, 1152 × 792 with zero insets, before
+at `8435f277` and after the flight layout change. All pairs use the
+same original pilot tick. Compare the space around the left wing,
+the opening between the flags and the two ends of the height strip.
+[Measurements and controls](../VALIDATION.md#two-thumbs-in-the-sky).
+
+| Flight and tick | Before | After |
+| --- | --- | --- |
+| Rime, 5624 | ![Buttons beside the wing](rime-above-the-gate-before.jpg) | ![Perch arrows above the wing](rime-above-the-gate-after.jpg) |
+| Shuttle, 77338 | ![Home covers the left wing](between-the-flags-before.jpg) | ![A clearer approach between the flags](between-the-flags-after.jpg) |
+| Night mail, 89176 | ![Separate height buttons](flight-over-the-ferry-before.jpg) | ![Joined height strip and wind dial](flight-over-the-ferry-after.jpg) |
+| Guard duty, 89978 | ![Guard and Strike on the right](night-guard-before.jpg) | ![Slide over both heights above Guard and Strike](night-guard-after.jpg) |
+| Linn's letter, 5904 | ![Small letter counter](linns-letter-before.jpg) | ![Direct arrows and separate address control](linns-letter-after.jpg) |
+
+The destination stays readable above the wings. Rime's right tip
+can still pass under the height strip. The rear legs hang like straight
+sleeves from this angle. On the race, the upper row can still obscure
+part of a flag. The night guard is small against the sky and needs a
+closer motion review. The letter now covers more of the rider while the
+journey is paused, leaving the seal and its clue easier to find.
+
+[Two hedgehogs and a blanket](picnic-aboard.jpg) shows the 640 × 480
+Mac check, with the stick on the right. The underline beside Sun
+and the passenger message remain visible together. The strip goes
+back to steering advice when the notice expires.
+
+The [cover simulator in the orchard](orchard-dismount.jpg) shows
+Dismount in both the prompt and the mounted thumb control. Its
+condensed caption still needs a real reading and reach check.

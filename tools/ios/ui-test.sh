@@ -36,6 +36,8 @@ build/ios-host/traveler "$testdir" "$testdir/scout"
 mkdir "$testdir/cases"
 while read -r method; do
     case "$method" in
+        testHopHill|testRightWing) visit=hop; routes=(wings) ;;
+        testRime)           visit=rime; routes=(kite) ;;
         testSailback)       visit=perch; routes=(sail) ;;
         testRowan|testRightRein) visit=rowan; routes=(ride) ;;
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
@@ -117,6 +119,11 @@ fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testOneThumbCamera"* ]]; then
     python3 tools/ios/camera_report.py "$traces"
 fi
+for flight in HopHill RightWing Rime; do
+    if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/test$flight"* ]]; then
+        python3 tools/ios/mount_report.py "$traces" "$flight"
+    fi
+done
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testSailback"* ]]; then
     python3 tools/ios/mount_report.py "$traces"
 fi

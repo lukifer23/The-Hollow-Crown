@@ -90,7 +90,7 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Room | Open home furnishings inside the cottage. |
 | Gear | Tap a weapon to equip it. Face turns you around. Item uses your quick item. |
 | Rowan | Once you finish the post road, tap the antlers in Gear to whistle. |
-| Gallop, Down | Gallop works like Run. Tap Down to dismount. |
+| Gallop, Dismount | Gallop works like Run. Lift on Dismount to get down. |
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
@@ -134,7 +134,7 @@ or looking around. To cancel, tap Rowan again or close Gear.
 **Gallop** uses your Run setting. With the default setting, push the
 stick through its rim, or drag from Gallop to steer. Pull back to a
 trot. If you always run, hold **Walk** to slow down. **Jump** still
-works. Lift on **Down** to dismount, or slide away to stay in the saddle.
+works. Lift on **Dismount** to dismount, or slide away to stay in the saddle.
 VoiceOver calls that button **Dismount**. Getting down during a timed
 run ends that attempt. Holding **Face** in Gear still works as a
 second way to whistle and also recenters the camera.
@@ -458,8 +458,8 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
   turn to take control again. Step back toward
   the high perch to call for a flight down.
 * During free flight, drag on the movement side to steer and on the camera side to look.
-  Hold the elevation or speed controls. Use the destination arrows, then
-  Line up. On the mail route hold Home to return to the White Spine.
+  [Slide for height and push for speed](#flying-and-night-deliveries).
+  On Rime, hold Home to return to the White Spine.
 * On the hill cart hold the highlighted brake until prompted to release.
   The copper line has separate Brake, Reverse and Face line controls.
 * In the drowned choir, tap doors and ropes directly. The lamp puzzle has
@@ -537,11 +537,27 @@ Hang it up. If it falls off, select another label.
 [See all four screens](gallery/README.md#warm-rock-and-hop-hill).
 
 Steer on the same side you chose for walking. The stick appears under
-your finger as you steer. Hold Boost or Swift and drag to turn with one
-thumb. The other thumb can still hold Rise or Dive. On the weather
-round, the arrows beside the destination change course and leave a
-race. Steering alone stays in the race. Guide heads for the selected
-spot. Land returns immediately. Hold Home to see the return timer.
+your thumb. Push forward beyond the double arrow for speed. Ease
+back inside the ring to slow down. You can also start a turn by
+dragging from Boost or Swift. On the other side, hold Rise or Climb
+and slide down to Dive without lifting. Slide up to climb again.
+Leave the strip or lift your thumb to let go. Drag in the open space
+on that side to look around.
+
+On the Weather Round, tapping the arrows beside the destination
+changes course and leaves a race. Steering alone keeps you in the
+race. Guide heads for the selected spot. Land returns immediately.
+Hold Home to see the return timer. Look for an underline beneath
+each weather label you have collected.
+
+On Rime, lift to hover or pull back to reverse. Tap Letters to open
+your bag. Page with the arrows and try the clues on each seal.
+Read address reveals the destination. Pin address sets your course.
+For a different stop, use the arrows above the wings and tap Line up
+to turn toward it. Fly forward, dive to the bell, tap Deliver and
+choose a letter to Offer. Hold Home to return to the White Spine.
+You can reread Rime's Field notes in Pause.
+[See the controls in flight](gallery/README.md#two-thumbs-in-the-sky).
 
 In the Sorting Office, tap Take the night run. Change dragons with
 the arrows, pick Fly or Relay and turn guard duty on or off. Set out

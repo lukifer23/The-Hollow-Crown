@@ -1600,3 +1600,75 @@ the failure when checking the revised touch guidance. The same run
 covered 132,956 screens, 1,419,434 strings, 1,030,730 targets and 427,031
 action probes, including 8,500 holds. There were still 1,511 differences
 from the pilot's buttons and ten fishing releases.
+
+## Two thumbs in the sky
+
+January 1 UTC on `ios/duo`. Starting at `8435f277`, a steering drag
+from 32% across and 64% down the cover simulator gave zero speed on
+Rime. The old Line up button reached that starting point. That
+XCTest finished the UI sequence. The new speed and input checks
+exposed the failure. The arrows now sit in the header and the controls
+follow the safe edges. See [matched views](gallery/README.md#two-thumbs-in-the-sky)
+and [counts](PERFORMANCE.md#flight-hud-coverage).
+
+* `check.sh --flights` entered three flights on earned journeys and
+  measured both hands at seven sizes. The nearest steering start had
+  45.5 points free for Rime, 48.8 on Hop Hill and 46.6 at night. No
+  two activation frames overlapped. Every target reached 44 points
+  in both dimensions including the 310-point safe height. Rime's
+  letter bag passed six additional size checks. Tapping through
+  all three seals kept addresses hidden until requested, rejected an
+  old Pin at the same position after paging and guided to the chosen
+  letter without changing deliveries.
+* Real command streams from earned states held two simultaneous inputs
+  through a turn, boost, braking, rise, dive and cancellation. Climb
+  velocity changed from +7.92 to −7.51 m/s on Rime, +7.53 to −6.75 on
+  the Weather Round and +7.46 to −7.18 on both night runs. Guard duty
+  rejected boost. These are host contacts. Simulator gestures below
+  use one finger at a time.
+* The original full replay at `8435f277` finished all 181 journeys.
+  Its strict audit failed on ten Rowan prompts, eight in dialogue and
+  two in play. The new Dismount caption, prompt and VoiceOver name
+  agree. The cover simulator on both grips passed the whistle, jump
+  and two dismounts per test. Measured stick travel was 7.88 m and
+  gallop drags travelled 7.79 and 7.76 m, with 1.01 m jumps.
+* The first Rime letter run passed all four UI cases including Night
+  Post but failed the Hop Hill trace check. Rusty reached the picnic,
+  earned 20 XP and changed back to the geese automatically on frame
+  1492. Cinder was still approaching at the tap on Land. After this
+  finding the test waits for the Rain label, counts actual directional
+  hits across every tick and requires the reward to survive landing.
+* A separate full Mac check interrupted on command 2044 at 2034 × 1398
+  during the second Scout restart. Metal reported error 8 with
+  137,520 KiB allocated, 279,856 bytes uploaded and nine draws. The
+  character shadow encoder showed pending. Scene, landscape shadow
+  and presentation showed complete. No other project build or replay
+  ran at the same time. This remains a failed run and the cause is open.
+* A subsequent full host run passed the renderer restarts, three
+  recovery checks, the 11,374,128-byte comparison across both lower
+  tiers and 13,776.91 seconds of mixer output. These checks preceded
+  the final passenger caption. The focused rerun guided the dragon to
+  [the blanket](gallery/picnic-aboard.jpg) through ordinary input and
+  verified the original message while the notice ran and the label
+  after it cleared. Home, timed misses and imminent catches have priority.
+* The cover simulator earned Rain and exactly 20 XP on both grips,
+  with one Next tap, no Previous command, a controlled stop and a
+  landing. Rusty reached 19.97 m/s, banked 11.3°, climbed 5.13 m and
+  descended 3.10 m. Mirrored Cinder reached 17.48 m/s, 14.0°, 6.41 m
+  and 3.09 m. Rime reached 18.22 m/s, 8.1°, 5.64 m and 3.35 m.
+  The simulator opened Field notes, read Linn's address, went back
+  to Tess, closed the bag, steered and returned home. Three simulator
+  mixer traces passed. Speaker output, haptic feel and simultaneous
+  two-thumb comfort remain human checks.
+
+The final 800 × 550 Mac replay passed **181 journeys**, 7,286,798
+ticks and 16,846 markers, with all required touch branches. The
+strict audit with reach checks counted 132,969 screens across 130
+pages, 1,419,554 strings, 1,030,827 targets, 427,128 probes and 8,500
+holds and releases. It reported no Rowan legend failure. The 1,511
+pilot differences and ten fishing releases remain for classification.
+The signed device Release passed strict signature and bundle checks,
+executable SHA-256 prefix `5c7058685878030f`. The incremental compile
+reported 366 compile actions and 681 shared-source warnings, all
+comma and enum/float diagnostics. The Apple-specific warning check
+passed. The Duo required a passcode. No install or device measurement.

@@ -920,6 +920,27 @@ original route logic. Help changes the input context to clear held
 movement and altitude. The pilot's side determines the gesture areas,
 camera offset in the weather round and altitude button positions.
 
+`dfWingMode` adds the Kite Sea while in PLAY. The frame trace records
+1 for the Weather Round, 2 for Rime, 3 for night deliveries and 4 for
+guard duty. Button and stick measurements reflect the last simulated
+tick of the frame. Previous and Next count every directional hit in
+that frame. The four collected label bits and steady timer separate a
+manual direction command from an automatic return after a rescue.
+A frame without a tick cannot establish a release.
+Free flight uses the steering thumb's reach. Boost requires 12–18
+points past the stick and at least 78% of its direction forward. A
+bank can keep it down to 42% forward and 92% of the radius. Guard
+duty keeps altitude and disables the speed gesture. Sailback crossings
+still use their own camera and landing commands.
+
+`dfHostAltitude` follows one contact across adjacent climb and dive
+hit frames with four points of tolerance at their shared edge. Leaving
+the strip ends that contact. Text, accessibility and activation frames
+share a centered surface up to 920 units wide. Rime's bag includes the
+card and letter in `dfNavContext` so a pending Pin or Offer cannot
+survive paging. Revealing the address uses the game's original flag.
+`dfPostBag` gives the reading element only the information on the page.
+
 `DFFlight.c` uses the current dragon, wind, lamp links, attack timing
 and reply state. Selecting one of three lamps is a single step on
 the existing selection ring. The directional readings use plain text
@@ -1370,7 +1391,7 @@ Stained glass and case velvet retain their own handling.
 country. Reserve the entire weapon group before hiding unavailable
 slots. The editor, stored coordinates, cottage Room action and profile
 format stay the same. Mounted plans omit fighting controls. The rider
-keeps the same steering, camera and sprint contacts. Down and Rowan
+keeps the same steering, camera and sprint contacts. Dismount and Rowan
 use independent release actions, including VoiceOver activation.
 
 `DFInput` gives the first tick a held-only `DF_ROWAN_CALL` and then
@@ -1379,7 +1400,7 @@ a Face press which would also snap yaw and pitch. The original game
 still checks the unlock, progress to tick 25 and safe ground. The
 whistle ends on a second tap, closing Gear, another gameplay action,
 touch cancellation, a controller switch, focus loss or context change.
-A Down release reaches the original dismount path only while mounted.
+A Dismount release reaches the original dismount path only while mounted.
 Getting on or off retires old button contacts. No menu preference,
 save data, command size, trial score or controller binding changed.
 

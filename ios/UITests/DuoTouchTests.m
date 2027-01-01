@@ -16,7 +16,10 @@
     // the game's landscape scene has rotated. Align real swipe events.
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     self.game = [[XCUIApplication alloc] init];
-    BOOL visitor=self.invocation.selector==@selector(testNightPost) ||
+    BOOL visitor=self.invocation.selector==@selector(testHopHill) ||
+                 self.invocation.selector==@selector(testRightWing) ||
+                 self.invocation.selector==@selector(testRime) ||
+                 self.invocation.selector==@selector(testNightPost) ||
                  self.invocation.selector==@selector(testBellMaul) ||
                  self.invocation.selector==@selector(testTouchVillage) ||
                  self.invocation.selector==@selector(testBellBoardByTouch) ||
@@ -603,6 +606,106 @@
          withVelocity:453 thenHoldForDuration:.56];
     [self tap:@"Dismount"];
     [self button:@"Guard"];
+}
+- (void)testHopHill {
+    [self flyFromHill:NO];
+}
+- (void)testRightWing {
+    [self flyFromHill:YES];
+}
+- (void)steerDragon:(BOOL)right rise:(NSString *)name {
+    XCUIElement *up=[self button:name], *down=[self button:@"Dive"];
+    XCTAssertEqual(CGRectGetMidX(up.frame)<CGRectGetMidX(self.game.frame),right);
+    // One continuous steering contact reaches cruise, then boosts into a
+    // bank. A long pull aft must still brake. Neither changes the destination.
+    XCUICoordinate *start=[self.game coordinateWithNormalizedOffset:CGVectorMake(right ? .68 : .32,.64)];
+    [start pressForDuration:.10 thenDragToCoordinate:[start coordinateWithOffset:CGVectorMake(right ? -29 : 29,-99)]
+           withVelocity:182 thenHoldForDuration:.61];
+    [self capture:right ? @"Port bank" : @"Starboard bank"];
+    [start pressForDuration:.1 thenDragToCoordinate:[start coordinateWithOffset:CGVectorMake(0,87)]
+           withVelocity:319 thenHoldForDuration:.68];
+    // Cross the seam slowly, with one finger. The new direction must
+    // outlast the handoff, even if UIKit coalesces intermediate points.
+    XCUICoordinate *from=[up coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *to=[down coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [from pressForDuration:.53 thenDragToCoordinate:to withVelocity:122 thenHoldForDuration:.51];
+    // A slide past Dive onto another button must release altitude and
+    // must not perform that action.
+    [to pressForDuration:.18 thenDragToCoordinate:[to coordinateWithOffset:CGVectorMake(0,57)]
+        withVelocity:210 thenHoldForDuration:.33];
+    XCUICoordinate *look=[self.game coordinateWithNormalizedOffset:CGVectorMake(right ? .38 : .62,.50)];
+    [look pressForDuration:.08 thenDragToCoordinate:[look coordinateWithOffset:CGVectorMake(right ? -86 : 86,8)]
+          withVelocity:185 thenHoldForDuration:.12];
+}
+- (void)flyFromHill:(BOOL)right {
+    [self tap:@"Continue"];
+    if (right) {
+        [self openLayout];
+        [self tap:@"Reset"];
+        [self tap:@"Switch sides"];
+        [self tap:@"Done"];
+        [self tap:@"Back"];
+        [self tap:@"Resume"];
+    }
+    [self tap:@"Ring for a ride"];
+    [self verifyPanel];
+    [self tap:right ? @"Cinder" : @"Rusty"];
+    [self capture:right ? @"Choosing Cinder" : @"Choosing Rusty"];
+    [self tap:right ? @"Fly with Cinder" : @"Fly with Rusty"];
+    [self button:@"Boost"];
+    [self capture:right ? @"Cinder on the right grip" : @"Rusty over Hop Hill"];
+    [self steerDragon:right rise:@"Rise"];
+    [self tap:@"Next destination"];
+    [self tap:@"Guide"];
+    [self tap:@"Flap"];
+    [self tap:@"Loop"];
+    [self capture:@"Round the weather course"];
+    // A faster dragon can already have rescued the hedgehogs by the
+    // time XCTest finds Land. Wait for the earned label on both mounts.
+    NSPredicate *rain=[NSPredicate predicateWithFormat:@"identifier == %@ AND label CONTAINS %@",
+                        @"crown.Reading",@"Rain collected."];
+    XCUIElement *reward=[self.game.staticTexts matchingPredicate:rain].firstMatch;
+    XCTAssertTrue([reward waitForExistenceWithTimeout:18],@"The picnic blanket still needs help");
+    [self capture:@"Two hedgehogs and a blanket"];
+    [self tap:@"Land"];
+    [self button:@"Pause"];
+}
+- (void)testRime {
+    [self tap:@"Continue"];
+    [self tap:@"Sanctuary of the Wind"];
+    [self tap:@"Fly with Rime"];
+    [self button:@"Swift"];
+    [self capture:@"Rime at the sanctuary"];
+    [self tap:@"Pause"];
+    [self tap:@"Field notes"];
+    [self button:@"Back to pause"];
+    [self verifyPanelWithChoices:1];
+    [self capture:@"Rime flight notes"];
+    [self tap:@"Back to pause"];
+    [self tap:@"Resume"];
+    [self tap:@"Letters"];
+    [self button:@"Pin address"];
+    [self verifyPanelWithChoices:5];
+    [self tap:@"Next letter"];
+    [self button:@"Read address"];
+    XCUIElement *letter=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([letter.label containsString:@"A tiny scale"]);
+    XCTAssertFalse([letter.label containsString:@"The Gilded Nest"]);
+    [self tap:@"Read address"];
+    [self button:@"Hide address"];
+    XCTAssertTrue([letter.label containsString:@"The Gilded Nest"]);
+    [self capture:@"Linn's letter"];
+    [self tap:@"Previous letter"];
+    [self button:@"Read address"];
+    XCTAssertTrue([letter.label containsString:@"A pinch of flour"]);
+    [self tap:@"Close"];
+    [self button:@"Swift"];
+    [self steerDragon:NO rise:@"Climb"];
+    [self tap:@"Next perch"];
+    [self tap:@"Line up"];
+    [self capture:@"Rime on course"];
+    [[self button:@"Home"] pressForDuration:1.28];
+    [self button:@"Pause"];
 }
 - (void)testSailback {
     [self tap:@"Continue"];

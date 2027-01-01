@@ -59,7 +59,9 @@ The [ford and parade films](gallery/README.md#the-ford-and-the-winding-key)
 show the stone hound, interrupted bite and Bolt. Keep
 [all 18 clips](VALIDATION.md#guarded-bite-and-clockwork-rush) and
 recheck the bright lane warning and its GPU cost on hardware.
-The signed flight build `c62124490e08f406` has not been installed.
+The signed flight controls build `5c7058685878030f` passed the bundle
+and signature checks. It has not been installed. The [new replay](VALIDATION.md#two-thumbs-in-the-sky)
+passed 181 journeys and the strict touch audit.
 [The Shadow Shepherd](gallery/README.md#the-first-whistle) now shows
 its reward before the choice. [Both crossings](VALIDATION.md#the-first-whistle)
 passed on the cover simulator. Preserve the Stay and return path.
@@ -76,7 +78,13 @@ Keep [the post course, jump and return trip](VALIDATION.md#rowan-on-the-road)
 at all three cadences. Recheck the [village and bridge](gallery/README.md#rowan-on-the-road)
 on both displays. Preserve the [four sunharts](gallery/README.md#windmere-sunharts)
 and the six joint folds. Review [the mail, stirrups and reins](gallery/README.md#the-post-rider)
-with each grip and outfit on hardware. Follow with free dragon flight.
+with each grip and outfit on hardware. Keep [both dragon grips and Rime](VALIDATION.md#two-thumbs-in-the-sky).
+The same thumb can now bank and boost while the other slides for
+height. Recheck [control coverage](PERFORMANCE.md#flight-hud-coverage)
+and the [rescue](CONTROLS.md#flying-and-night-deliveries) on both real
+displays. Next examine the dragon feet, wing stroke and rider from
+behind, in profile and on approach. Keep the failure at Mac command
+2044 separate from the subsequent successful renderer rebuilds.
 Repeat the [compiler review](VALIDATION.md#compiler-and-map-review)
 on a fresh device build as shared files change.
 The 310-point stress layout is still open. See [open issues](KNOWN_ISSUES.md).

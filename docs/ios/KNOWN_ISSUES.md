@@ -1,5 +1,11 @@
 # Open issues
 
+* [Dragon flight](VALIDATION.md#two-thumbs-in-the-sky) still needs real
+  thumb reach, banking and landing trials. Exercise a stray contact,
+  guard and emergency return during display changes. Watch the wingtips
+  behind Home and the race buttons. Inspect Rime's dangling feet,
+  stiff wing spars and rider contact through a full bank. The Mac HUD
+  comparisons omit UIKit's moving stick and human thumbs.
 * [Rowan](VALIDATION.md#riding-rowan) needs a physical check of the
   whistle, grip changes at speed, the rider's seat and hoof contact.
   [Road tests](VALIDATION.md#rowan-on-the-road) now include the mounted
@@ -32,7 +38,9 @@
   also failed on the Mac. Two more [separate-pass failures](VALIDATION.md#on-the-low-perch)
   occurred in Hearthvale and the Low Crypt. [Splitting submissions](VALIDATION.md#separate-submissions)
   did not fix it. [Command 65](VALIDATION.md#changing-displays)
-  failed on the open simulator before any display changes. The exact
+  failed on the open simulator before any display changes. On the Mac,
+  [command 2044](VALIDATION.md#two-thumbs-in-the-sky) failed after
+  reloading the cottage. A fresh launch passed. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

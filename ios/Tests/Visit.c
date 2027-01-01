@@ -32,7 +32,8 @@ int main(int argc,char **argv) {
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
-    int site=!strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
+    int site=!strcmp(argv[1],"hop") ? WIND_BOARD : !strcmp(argv[1],"rime") ? AERIE :
+             !strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;

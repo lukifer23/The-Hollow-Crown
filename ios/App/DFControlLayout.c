@@ -13,6 +13,13 @@ bool dfControlSprint(double distance,double radius,bool wasRunning) {
     return distance>=(wasRunning ? .92*radius : radius+bounded(.30*radius,12,18));
 }
 
+bool dfControlBoost(double x,double forward,double radius,bool boosted) {
+    // Arm in a forward cone. Once airborne at speed, allow a wider
+    // banking turn until the thumb comes back inside or pulls aft.
+    double reach=hypot(x,forward);
+    return dfControlSprint(reach,radius,boosted) && forward >= reach*(boosted ? .42 : .78);
+}
+
 DFRunDrag dfControlRunDrag(DFRunDrag c,double x,double y,bool stick) {
     c.turn=c.tilt=0;
     if (!isfinite(x) || !isfinite(y)) return c;

@@ -1356,3 +1356,37 @@ Peak reported Metal allocation stayed at 118,960 KiB. The meadow race
 has the largest P95 change, +0.308 ms, while the median changed by
 +0.002 ms. Repeat under sustained load on each display. These times
 exclude physical input and presentation.
+
+## Flight HUD coverage
+
+High Metal, zero insets on a 1152 × 792 surface. Frame pacing and
+physical comfort need separate assessment. The [flight check](BUILD.md#dragon-controls-and-flight-coverage)
+uses the union of nonoverlapping Metal targets and separately counts
+pixels touched by visible ink, including translucent backgrounds,
+readings and guidance. Each side compares to the same clean scene.
+The baseline uses `8435f277`. The current results use the flight
+layout in [these matched views](gallery/README.md#two-thumbs-in-the-sky).
+
+| Pilot marker | Target area before → after | Pixels changed before → after |
+| --- | --- | --- |
+| wings | 21.88% → 17.96% | 35.22% → 28.48% |
+| profile | 21.88% → 17.96% | 33.93% → 27.19% |
+| hoop | 21.88% → 17.96% | 33.93% → 27.19% |
+| onTopOfAllTheCloud | 16.18% → 14.97% | 31.72% → 27.06% |
+| nobodyToldTheGeese | 20.03% → 18.51% | 38.75% → 32.78% |
+| threadTheNeedle | 20.03% → 18.51% | 41.48% → 35.51% |
+| fiveSqualls | 16.18% → 14.97% | 33.79% → 29.14% |
+| overTheFerry | 8.83% → 8.19% | 30.53% → 28.02% |
+| underTheWing | 10.53% → 9.83% | 32.37% → 29.33% |
+
+For both race views the central 462 × 318 pixels had 5,788 changed
+pixels before and 538 after. The centre stayed clean in the other
+seven samples. This excludes the UIKit stick and any fingers. A
+translucent button and an opaque one count equally.
+
+The separate 678 × 466 host layout with 594 × 432 safe points
+gave 19.00% for Rime, 15.84% on Hop Hill and 8.66% on night delivery.
+At 951 × 669 with a 34-point bottom inset the respective targets
+covered 17.45%, 14.54% and 7.95% of the safe area. These are layout
+checks using those dimensions. No new physical timing follows from
+them.

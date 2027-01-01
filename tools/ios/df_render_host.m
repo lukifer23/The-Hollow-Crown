@@ -943,6 +943,60 @@ static bool checkFlap(Game *play) {
            travel,slew,jump);
     return travel>3 && slew<.49f && jump<.32f && !play->winds.flap;
 }
+// Start from an earned, rendered flight, then keep a second thumb on
+// altitude through the boost, turn, reversal and loss of touch ownership.
+static unsigned checkedFlights;
+static bool flyByTouch(Game *p,int route) {
+    const bool sea=route==DFRimeWings,guard=route==DFGuardWings;
+    DFTouchLayout hud=dfHostLayout();
+    if (!hud.analog || hud.screen==DFPlay ||
+        hud.flight!=(guard ? DFGuardFlight : DFCruiseFlight)) return false;
+    DFMenuItem rise={0},dive={0};
+    bool boost=false;
+    for (int i=0;i<appleDisplay.count;++i) {
+        DFMenuItem b;
+        if (!dfHostMenuItem(i,&b)) return false;
+        int button=dfHostPress(b.x+b.w*.5,b.y+b.h*.5);
+        if (button==Y) rise=b;
+        if (button==B) dive=b;
+        if (button==SPRINT) boost=true;
+    }
+    if (!rise.w || !dive.w || boost==guard || rise.y+rise.h>dive.y+.001) return false;
+    double x=rise.x+.5*rise.w,high=rise.y+.5*rise.h,low=dive.y+.5*dive.h;
+    double seam=.5*(rise.y+rise.h+dive.y);
+    if (dfHostAltitude(Y,x,seam+2)!=Y || dfHostAltitude(B,x,seam-2)!=B ||
+        dfHostAltitude(Y,x,dive.y+dive.h+3) || dfHostAltitude(B,x,rise.y-3) ||
+        dfHostAltitude(Y,rise.x-8,high) || dfHostAltitude(B,x,NAN) ||
+        dfHostAltitude(SPRINT,x,low)) return false;
+    dfNavCancel();
+    dfTouchCancel();
+    dfInputContextChanged();
+    dfInputBuild(p,1);
+    int button=Y;
+    bool fast=false;
+    float up=0;
+    for (int t=0;t<42;++t) {
+        bool rising=t<17;
+        button=dfHostAltitude(button,x,rising ? high : low);
+        fast=!guard && dfControlBoost(18,t<24 ? 70 : 23,44,fast);
+        unsigned held=button|(fast ? SPRINT : 0);
+        dfTouchSetMove(.26f,t<24 ? .94f : -.72f);
+        dfTouchSetContacts(held,false);
+        Cmd c=dfInputBuild(p,1);
+        if (c.held!=(unsigned)((rising ? Y : B) | (!guard && t<24 ? SPRINT : 0)) ||
+            (c.hit&~c.held) || c.x<=0 || (t<24 ? c.z<.7f : c.z>-.4f)) return false;
+        step(p,c);
+        if (t==16) up=sea ? p->flight.climb : p->winds.climb;
+    }
+    dfTouchCancel();
+    Cmd clear=dfInputBuild(p,1);
+    float down=sea ? p->flight.climb : p->winds.climb;
+    if (clear.held || clear.hit || clear.x || clear.z || !(up>0 && down<0)) return false;
+    printf("PASS %s, altitude slide %.2f to %.2f m/s, bank, %s and clean release\n",
+           (const char *[]){"","Weather Round","Kite Sea","night mail","guard duty"}[route],
+           up,down,guard ? "no boost" : "boost to brake");
+    return true;
+}
 static bool checkedSteering;
 static bool steerRace(Game *play) {
     dfNavCancel();
@@ -1954,6 +2008,15 @@ static int automaticTicks(const Game *g) {
 
 static bool checkPuzzles(const Game *g) {
     static Game play;
+    int course=dfWingMode(g);
+    if (course && !(checkedFlights & (1u<<course))) {
+        play=*g;
+        if (!flyByTouch(&play,course)) {
+            fprintf(stderr,"Invalid flight controls on course %d\n",course);
+            return false;
+        }
+        checkedFlights|=1u<<course;
+    }
     if (!checkedRiverFork && g->page==WATER_CHOICE && !g->pilot.confirm) {
         for (int i=0;i<2;++i) {
             play=*g;
@@ -2562,13 +2625,18 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     fprintf(report,"F\t%d\t%d\t%d\t%d\t%d\t%s\n",tick,g->page,g->p.area,g->row,dfNavContext(g),name);
     // Warm the scene and all cache rows before measuring a fixed, named
     // view. Report CPU submission, full wall and Metal timestamps separately.
+    const char *clean=getenv("REVIEW_SCENE_ONLY");
+    bool sceneOnly=save && clean && !strcmp(clean,"1") && (g->page==PLAY || dfWingMode(g));
     int passes = save ? BenchWarmup + repetitions : 1;
     size_t variants = 0, changedBytes = 0, worst = 0;
     int maxChange = 0, changedX = -1, changedY = -1;
     for (int i=1; i<=passes; i++) @autoreleasepool {
         appleDisplay.trace = i == passes ? report : NULL;
         double begin = i>BenchWarmup ? elapsedMilliseconds() : 0;
-        if (!dfGLBeginFrame(width,height,NULL) || !frame(&view)) return false;
+        appleDisplay.sceneOnly=sceneOnly;
+        bool rendered=dfGLBeginFrame(width,height,NULL) && frame(&view);
+        appleDisplay.sceneOnly=false;
+        if (!rendered) return false;
         if (stats.roomBuilt && stats.roomBytes>0) {
             if (stats.roomBytes>ROOM_LIMIT) {
                 fprintf(stderr,"Room %d, %d bytes exceed %d\n",view.p.area,stats.roomBytes,ROOM_LIMIT);
@@ -2843,7 +2911,7 @@ static bool beginMotion(FILE *index) {
     const char *clean=getenv("REVIEW_SCENE_ONLY");
     if (clean && strcmp(clean,"0") && strcmp(clean,"1")) return false;
     motion.sceneOnly=clean && *clean=='1';
-    if (motion.sceneOnly) puts("Scene only during play. HUD logic and interaction regions remain active.");
+    if (motion.sceneOnly) puts("Scene only during play and flight. HUD logic and interaction regions remain active.");
     const char *hound=getenv("REVIEW_HOUNDS");
     if (hound) {
         const char *views[]={"play","profile","front","rear","side"};
@@ -3180,7 +3248,7 @@ static bool captureMotion(Game *g, int tick) {
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
         view = *dfMotionSample(g,phase);
         if (quality>=0) view.opt.res = quality;
-        appleDisplay.sceneOnly=motion.sceneOnly && g->page==PLAY;
+        appleDisplay.sceneOnly=motion.sceneOnly && (g->page==PLAY || dfWingMode(g));
         bool rendered=dfGLBeginFrame(width,height,NULL) && dfMotionDraw(&view,g);
         appleDisplay.sceneOnly=false;
         if (!rendered) return false;
@@ -3515,6 +3583,10 @@ static bool completedTouchChecks(void) {
     if (!allBirthdays || !liftMaud || !clockHands || !rescued[0] || !rescued[1]) return false;
     for (int i=0;i<STATIONS;++i) if (!connectedByHand[i]) return false;
     if (!checkedRiverFork || !checkedTower) return false;
+    if (checkedFlights!=((1u<<DFRoundWings)|(1u<<DFRimeWings)|(1u<<DFMailWings)|(1u<<DFGuardWings))) {
+        fprintf(stderr,"Missing flight control checks, exercised mask %x\n",checkedFlights);
+        return false;
+    }
     if (!signedReceipt || !workedLine[0] || !workedLine[1] || !workedLine[2] || !testedPot) {
         fprintf(stderr,"Missing receipt, cable or pot test %d %d %d %d %d\n",
                 signedReceipt,workedLine[0],workedLine[1],workedLine[2],testedPot);

@@ -34,6 +34,15 @@ static inline bool dfSteeringFlight(const Game *g) {
            (n->stage==NIGHT_OFF || n->stage==NIGHT_FLY || n->stage==NIGHT_FIGHT);
 }
 
+// Stable values for the frame trace. Only the guard bout removes Boost.
+enum DFWingMode { DFOnGround, DFRoundWings, DFRimeWings, DFMailWings, DFGuardWings };
+static inline int dfWingMode(const Game *g) {
+    if (g->page==PLAY && g->p.area==KITE_SEA) return DFRimeWings;
+    if (!dfSteeringFlight(g)) return DFOnGround;
+    return g->winds.night.stage==NIGHT_FIGHT ? DFGuardWings :
+           g->winds.night.stage==NIGHT_FLY ? DFMailWings : DFRoundWings;
+}
+
 // Each simulation tick consumes one bounded portion of camera motion.
 // Latched hits are consumed only once, even during catch-up.
 Cmd dfInputBuild(Game *g, int consumeMotion);

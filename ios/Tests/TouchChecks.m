@@ -1249,6 +1249,18 @@ static void village(void) {
     assert(!strcmp(copy,handwriting));
     touchWording("Start pauses. Check your kit with Y.",copy,sizeof copy);
     assert(strstr(copy,"Pause") && strstr(copy,"Kit") && !strstr(copy,"Jump"));
+    touchWording("Use A beside Rowan to mount.",copy,sizeof copy);
+    assert(!strcmp(copy,"Beside Rowan, tap Ride the post road."));
+    touchWording("Press A beside him to ride through eight gold gates.",copy,sizeof copy);
+    assert(!strcmp(copy,"Tap Ride the post road and head through eight gold gates."));
+    touchWording("Rowan   /   B to dismount",copy,sizeof copy);
+    assert(!strcmp(copy,"Rowan   /   Tap Dismount"));
+    touchWording("B gets you down. B   Dismount before fighting",copy,sizeof copy);
+    assert(!strcmp(copy,"Tap Dismount to hop off. Dismount before fighting"));
+    touchWording("Ride to the habitat, then press B to dismount.",copy,sizeof copy);
+    assert(!strcmp(copy,"Ride to the habitat, then tap Dismount."));
+    touchWording("B   Dismount to sketch",copy,sizeof copy);
+    assert(!strcmp(copy,"Dismount to sketch"));
     checkPanel("notices");
     saveFrame("notices");
     chooseRow(TOUCH_NOTICE,3,0);
@@ -1958,6 +1970,20 @@ static void layoutChecks(void) {
         assert(!dfControlSprint(.91*r,r,true));
         assert(!dfControlSprint(0,r,true));
         assert(!dfControlSprint(INFINITY,r,true));
+        assert(!dfControlBoost(0,r+4,r,false));
+        assert(dfControlBoost(0,r+18,r,false));
+        for (int side=-1;side<=1;side+=2) {
+            assert(dfControlBoost(side*r*.6,r+18,r,false));
+            assert(!dfControlBoost(side*r*1.1,r*.6,r,false));
+            assert(dfControlBoost(side*r*1.1,r*.6,r,true));
+            assert(!dfControlBoost(side*r*1.1,r*.3,r,true));
+            assert(!dfControlBoost(side*r*2,0,r,true));
+            assert(!dfControlBoost(side*r,-2*r,r,false));
+            assert(!dfControlBoost(side*r,-2*r,r,true));
+        }
+        assert(!dfControlBoost(0,.91*r,r,true));
+        assert(!dfControlBoost(NAN,r,r,true));
+        assert(!dfControlBoost(0,INFINITY,r,false));
     }
     // Physical cover bounds in both landscape orientations. In addition
     // to the camera keep four points clear for the stick and menus.
@@ -3239,12 +3265,140 @@ static void sitterChecks(bool companions) {
     puts("PASS household walk and turn in both camera views");
 }
 
+// Use the restored travelers at the actual gate, ride board and post.
+static void readFlightBag(void) {
+    int oldGoal=g->flight.goal;
+    int oldMail=g->p.sent;
+    activate(X);
+    assert(g->page==AIRMAIL && g->flight.card==MAIL_READ);
+    checkPanel("rime-letters");
+    int first=g->flight.paper;
+    DFMenuItem pin={0};
+    DFTapTarget held={0};
+    for (int i=0;i<appleDisplay.count;i++) if (appleDisplay.regions[i].button==A) {
+        assert(dfHostMenuItem(i,&pin));
+        held=dfHostTapTarget(i+1);
+    }
+    assert(held.hit && !strcmp(pin.name,"Pin address"));
+    for (int i=1;i<=POST_BAG;++i) {
+        activate(RIGHT);
+        assert(g->flight.paper==(first+i)%POST_BAG && !g->flight.reveal);
+        if (i==1) {
+            double x=pin.x+pin.w*.5,y=pin.y+pin.h*.5;
+            assert(dfHostHit(x,y)==held.hit && !dfHostLift(held,x,y));
+        }
+        const Letter *l=&letters[g->flight.paper];
+        const char *name=perches[l->to].name;
+        DFMenuItem text;
+        assert(dfHostReadout(DFReading,&text) && strstr(text.name,l->letter) && !strstr(text.name,name));
+        activate(Y);
+        assert(g->flight.reveal && dfHostReadout(DFReading,&text) && strstr(text.name,name));
+        activate(Y);
+        assert(!g->flight.reveal && g->flight.goal==oldGoal && g->p.sent==oldMail);
+    }
+    activate(LEFT);
+    int last=(first+POST_BAG-1)%POST_BAG;
+    assert(g->flight.paper==last);
+    activate(A);
+    assert(dfWingMode(g)==DFRimeWings && g->flight.goal==letters[last].to &&
+           g->flight.steer && g->p.sent==oldMail);
+    puts("PASS letters, both directions, concealed addresses, stale pin rejected, last route pinned");
+}
+
+static void helpThePicnic(void) {
+    const unsigned rain=LABEL_GOT<<BLANKET_LABEL;
+    assert(!(g->p.winds&rain) && !g->winds.steer);
+    int xp=g->p.xp;
+    activate(RIGHT);
+    assert(g->winds.goal==BLANKET_LABEL && g->winds.steer);
+    for (int i=0;i<900 && !(g->p.winds&rain);++i) draw();
+    assert((g->p.winds&rain) && g->p.xp==xp+20 && g->notice);
+    DFMenuItem report;
+    assert(dfHostReadout(DFReading,&report) && strstr(report.name,"Rain collected.") &&
+           strstr(report.name,"Two hedgehogs"));
+    saveFrame("picnic-aboard");
+    for (int i=0;g->notice && i<180;++i) draw();
+    assert(!g->notice && dfHostReadout(DFReading,&report) && !strstr(report.name,"Two hedgehogs") &&
+           strstr(report.name,"Rain collected."));
+    puts("PASS one guided rescue, two passengers, Rain in the readout after the notice clears");
+}
+
+static void flightSpace(const char *visit) {
+    bool sea=!strcmp(visit,"rime"),night=!strcmp(visit,"nightpost");
+    assert(g->target==(sea ? AERIE : night ? ROUND_MAP : WIND_BOARD));
+    activate(A);
+    assert(g->page==(sea ? AIRMAIL : night ? ROUND_PAGE : WING_PAGE));
+    activate(A);
+    assert(dfWingMode(g)==(sea ? DFRimeWings : night ? DFMailWings : DFRoundWings));
+    const int layouts[][7]={
+        {678,466,84,0,0,34,3}, {678,466,0,84,0,34,3}, {951,669,0,0,0,34,3},
+        {812,375,50,50,0,21,3}, {1133,744,0,0,24,20,2}, {568,320,0,0,0,10,2},
+        {640,480,0,0,0,0,1}
+    };
+    double clearance=1000;
+    for (int k=0;k<COUNT(layouts);k++) {
+        const int *p=layouts[k];
+        int w=p[0],h=p[1];
+        double safe=w-p[2]-p[3], high=h-p[4]-p[5];
+        dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFTouchLayout hud=dfHostLayout();
+        DFControlSpace space={hud,p[2],p[4],safe,high};
+        for (int hand=0;hand<2;hand++) {
+            DFControlPlan plan=dfControlPreset(space,hand!=0);
+            dfHostSetControlFrames(&plan);
+            draw();
+            assert(dfHostLayout().flight==DFCruiseFlight);
+            double steering=w*(hand ? .68 : .32), y=.64*h;
+            assert(!dfHostHit(steering,y) && !dfHostPress(steering,y));
+            double area=0,nearest=safe;
+            int found=0;
+            for (int i=0;i<appleDisplay.count;i++) {
+                DFMenuItem b;
+                assert(dfHostMenuItem(i,&b) && b.w>=43.99 && b.h>=43.99);
+                assert(b.x>=p[2]-.001 && b.y>=p[4]-.001);
+                assert(b.x+b.w<=w-p[3]+.001 && b.y+b.h<=h-p[5]+.001);
+                double cx=b.x+b.w*.5, cy=b.y+b.h*.5;
+                assert(dfHostHit(cx,cy)==i+1);
+                for (int j=0;j<i;j++) {
+                    DFMenuItem a;
+                    assert(dfHostMenuItem(j,&a));
+                    assert(a.x+a.w<=b.x+.001 || b.x+b.w<=a.x+.001 ||
+                           a.y+a.h<=b.y+.001 || b.y+b.h<=a.y+.001);
+                }
+                int bit=dfHostPress(cx,cy);
+                if (bit==Y || bit==B || bit==SPRINT) {
+                    assert((cx>w*.5)==(bit==SPRINT ? hand : !hand));
+                    found|=bit;
+                }
+                double dx=fmax(0,fabs(cx-steering)-.5*b.w),dy=fmax(0,fabs(cy-y)-.5*b.h);
+                nearest=fmin(nearest,hypot(dx,dy));
+                area+=b.w*b.h;
+            }
+            assert(found==(Y|B|SPRINT) && nearest>22);
+            clearance=fmin(clearance,nearest);
+            if (!hand) {
+                printf("Air targets %s %d x %d, %d keys, %.2f%% of safe area, clearance %.1f pt\n",
+                       visit,w,h,appleDisplay.count,100*area/(safe*high),nearest);
+            }
+            if (k==0 || k==2 || k==5) {
+                char name[72];
+                snprintf(name,sizeof name,"air-%s-%d-%s",visit,w,hand ? "right" : "left");
+                saveFrame(name);
+            }
+        }
+    }
+    if (sea) readFlightBag();
+    else if (!night) helpThePicnic();
+    printf("PASS %s flight, seven safe areas, both grips, steering clearance %.1f pt\n",visit,clearance);
+}
+
 static void sceneChecks(const char *visit) {
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
-    assert(duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
+    bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
+    assert(wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
     dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
     draw();
@@ -3256,6 +3410,7 @@ static void sceneChecks(const char *visit) {
         }
     for (int i=0;i<15;++i) draw();
     assert(g->page==PLAY);
+    if (wings) return flightSpace(visit);
     if (pets || companions) return sitterChecks(companions);
     if (duel) {
         // Patrol positions reset on load. Walk forward beyond the first

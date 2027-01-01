@@ -49,7 +49,10 @@ offline, without accounts, ads, payments or tracking.
    across the course gates, village and slopes. Keep [the four sunharts](gallery/README.md#windmere-sunharts)
    distinct. Retain [the new seat and reins](VALIDATION.md#the-post-rider).
    Check the rider, hoof placement,
-   steering, jump and Down on both displays, then free dragon landing.
+   steering, jump and Dismount on both displays. Keep [the flight checks](VALIDATION.md#two-thumbs-in-the-sky).
+   Review Rime, the Weather Round dragons and their riders from both
+   sides through banking, braking, glide and landing. Check the new
+   control spacing and letter bag on both physical displays.
    Keep the [bell road checks](VALIDATION.md#weight-on-the-road) for gait,
    weight transfer and landings. Keep [guard at rest](VALIDATION.md#shield-on-the-bridge)
    as the route extends to slopes and stairs. Keep [Hollis at the map desk](VALIDATION.md#at-the-map-desk)

@@ -90,22 +90,23 @@ static void steering(const WindTrip *w) {
     WindSpot to = nightMark(n->stop,n->span);
     float dx = to.x-w->x, dy = to.y-w->y, wind = nightWind(n);
     bool through = dist(dx,dy) <= nightWidth(n);
-    panel(16,12,608,43);
-    label(29,21,0,GOLD,"Lamp  %d / %d      %dm",n->span+1,MAIL_SPANS,(int)ceilf(to.z-w->z));
-    label(-320,21,0,MUTED,"%s",wind < -.5f ? "Wind  <" : wind > .5f ? "Wind  >" : "Still");
+    int inset=touchInset();
+    panel(16+inset,12,608,43);
+    label(29+inset,21,0,GOLD,"Lamp  %d / %d      %dm",n->span+1,MAIL_SPANS,(int)ceilf(to.z-w->z));
+    label(-320-inset,21,0,MUTED,"%s",wind < -.5f ? "Wind  <" : wind > .5f ? "Wind  >" : "Still");
     if (TOUCH_UI) {
         char course[80];
         snprintf(course,sizeof course,"%s%s",through ? "On course" :
                  fabsf(dx)<1.7f ? "" : dx<0 ? "Go left   " : "Go right   ",
                  through || fabsf(dy)<1.7f ? "" : dy<0 ? "Dive" : "Rise");
-        drawText(-511,21,0,through ? TEAL : CREAM,course,203);
+        drawText(-511-inset,21,0,through ? TEAL : CREAM,course,203);
     } else label(-511,21,0,through ? TEAL : CREAM,"%s%s",through ? "On course" :
                  fabsf(dx) < 1.7f ? "" : dx < 0 ? "<  Left  " : "Right  >  ",
                  through || fabsf(dy) < 1.7f ? "" : dy < 0 ? "B  Dive" : "Y  Up");
     // A view straight down the line of flight. The dot follows the
     // dragon, so steering right on the stick moves it right even when
     // the rider banks or the far post leaves the view.
-    const int cx = TOUCH_UI && TOUCH_MOVE_RIGHT ? 92 : 548, cy = TOUCH_UI ? 156 : 351;
+    const int cx = TOUCH_UI && TOUCH_MOVE_RIGHT ? 92 : 548+2*inset, cy = TOUCH_UI ? 156 : 351;
     rect(cx-65,cy-65,130,130,INK,204);
     int r = nightWidth(n)*4;
     rect(cx-58,cy,116,1,CREAM,118);
@@ -135,22 +136,23 @@ static void defending(const WindTrip *w) {
         "Sweep    B  Dive beneath", "Dive at the lamp", "Left hook    Steer right",
         "Right hook    Steer left", "False dive    Y  Rise"
     };
-    panel(16,12,608,71);
-    label(32,21,0,GOLD,"Snaplock     %d / %d",n->passed,nightMoves(n));
-    label(32,49,0,n->hurt ? RUST : CREAM,"Flame    %d / 3",n->flame);
-    if (TOUCH_UI) drawText(-405,21,0,CREAM,
+    int inset=touchInset();
+    panel(16+inset,12,608,71);
+    label(32+inset,21,0,GOLD,"Snaplock     %d / %d",n->passed,nightMoves(n));
+    label(32+inset,49,0,n->hurt ? RUST : CREAM,"Flame    %d / 3",n->flame);
+    if (TOUCH_UI) drawText(-405-inset,21,0,CREAM,
             move==LOW_SWEEP ? "Sweep    Dive beneath" : move==BRASS_FEINT ? "False dive    Rise" :
             attacks[move],364);
     else label(-405,21,0,CREAM,"%s",attacks[move]);
     if (before > 0) {
-        const int width = 343, x = 234;
+        const int width = 343, x = 234+inset;
         rect(x,56,width,9,MUTED,116);
         int last = width * DEFLECT_TICKS / nightWarning(n);
         rect(x+width-last,52,last,17,TEAL,180);
         int at = x + width - width*before/nightWarning(n);
         rect(at-3,48,7,25,CREAM,255);
     } else
-        label(-405,49,0,n->braced ? TEAL : RUST,"%s",n->hit ? "Catch undone!" :
+        label(-405-inset,49,0,n->braced ? TEAL : RUST,"%s",n->hit ? "Catch undone!" :
             !n->braced ? "Lost a flame" : open ? "Strike the spring" :
             -before < HAWK_LIFT ? "Watch the spring" : "He'll try again");
     const char *tip;
