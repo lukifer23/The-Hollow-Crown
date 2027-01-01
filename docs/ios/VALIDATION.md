@@ -6,6 +6,43 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The first submission
+
+January 1 UTC, after `803fe420`. See the [test procedure](BUILD.md#cold-hollow-entries),
+[renderer](ARCHITECTURE.md#the-first-submission) and [allocation comparison](PERFORMANCE.md#the-first-submission).
+
+* The earlier four survey encoders on the same target began after
+  0, 58, 65 and 67 draws. The recorded failures predate these labels,
+  so the specific pending survey remains unknown.
+* Full99, Tiny99, Late99, Lane99 and Stack99 passed 16, 32, 32, 48
+  and 32 paired trials respectively, plus four reference launches
+  each. Compared all 64 RGB images from each new arrangement with
+  Full99. Zero differing pixels. A deliberately mismatched title
+  and first play frame differed at all 307,200 pixels.
+* Earlier99 repeated the vertical layout on 32 tile and 32 private
+  presentation-depth trials with four new references. All 64 final
+  images matched the corresponding current visit. All 64 reference
+  frames also matched Full99. These processes did not reproduce the
+  [earlier errors](#a-failure-before-the-shadows). Keep the cause,
+  system pressure and physical applicability open.
+* Compared actual recovery PNGs from Lamps98 and Arc98 with clean
+  field title frame 0 and Plank98 with clean Corrie frame 2, tick 1.
+  All three matched Earlier99 exactly. The earlier command failures
+  remain failures. There is no recovered image from Stone98 or Turn98.
+
+* Stack99 also passed the full host suite, including three complete
+  renderer rebuilds in each recovery check, 252 town crossings,
+  stereo output reconstruction and 13,776.91 seconds mixed.
+
+* First99 passed four cover simulator cases. These covered audio
+  transitions, leaving the Corrie, fresh creation with map navigation,
+  and travel with save recovery using simulator data. Five audio traces
+  showed seven resumes with continuing samples. Listening remains open.
+* Dawn99 signed an ordinary arm64 Release `c388338abb6bbbab`.
+  Two incremental compile actions reported no warnings. Signing,
+  shader, catalog, 33 data entries and packaged notices checked.
+  No new install or phone measurement.
+
 ## Four ways back
 
 January 1 UTC, after `f6ae1e41`. Compare the [four turns and cover
@@ -81,8 +118,7 @@ shadows were pending on these three. All recovered after one rebuild
 with a byte-identical game at ticks 0, 0 and 1. I inspected the title
 and snowy gate. The two recovered titles were identical. Keep these
 failures alongside the five successful movie runs across Lamps98,
-Plank98 and Shale98. Repeat with a matching reference image at each
-step.
+Plank98 and Shale98. See the later [reference comparison](#the-first-submission).
 
 ## The Spout
 

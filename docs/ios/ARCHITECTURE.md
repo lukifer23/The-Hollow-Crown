@@ -1047,6 +1047,22 @@ A memory warning or a GPU memory failure also limits the next minute to
 A lower player or thermal setting still wins. The temporary limits never
 change the stored options.
 
+### The first submission
+
+The scene renderer warms its real terrain, village and arch materials
+in a 32 × 120 offscreen texture. One clear serves the opening view
+and up to four additional 32 × 24 survey viewports in separate rows.
+Each row starts with untouched depth. The original survey mask must
+still include all four sheets. The first visible scene resizes the
+texture to the chosen quality and display.
+
+`dfGLBeginFrame` drains the warmup command before allocating
+presentation depth. It allocates presentation color only for offline
+frames. UIKit supplies its own drawable. An initial error can therefore
+show 0 × 0 presentation dimensions. Encoder reports include the
+actual survey target, viewport, pass number and preceding draw count.
+See [cold entry checks](BUILD.md#cold-hollow-entries).
+
 ### Aborted uploads and recovery
 
 A command error has different consequences from a memory warning. A

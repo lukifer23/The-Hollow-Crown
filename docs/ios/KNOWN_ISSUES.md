@@ -142,7 +142,9 @@
   reloading the cottage. [Two cold flight visits](VALIDATION.md#cold-entries-at-the-sorting-office-and-hop-hill)
   also failed in separate processes. [Changing the order](VALIDATION.md#which-shadow-runs-first)
   moved the pending label. [Two failures on command 1](VALIDATION.md#a-failure-before-the-shadows)
-  had no shadow draws. Identify the pending scene pass. The exact
+  had no shadow draws. [Combining the surveys](VALIDATION.md#the-first-submission)
+  lowered initial allocation. Three older recovered images matched their
+  clean references. Record the next failure by command and encoder. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

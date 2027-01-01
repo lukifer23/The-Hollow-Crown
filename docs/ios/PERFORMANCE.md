@@ -1,5 +1,30 @@
 # Measuring the iOS renderer
 
+## The first submission
+
+Arm64 Mac, macOS 27.4, High, Metal API validation, separate shadow
+passes. The table records Metal's allocated KiB at submission. The
+first column of measurements includes uploads and warmup. The second
+includes the 640 × 480 title. Hashes identify local host binaries.
+
+| Arrangement | Host check SHA-256 prefix | Initial KiB | Title KiB | Initial render passes |
+|---|---|---:|---:|---:|
+| Full99, earlier 480 × 360 survey target | `3e45186f8edec69f` | 118592 | 102064 | 4 |
+| Tiny99, viewport-sized 32 × 24 | `1899fc249bc1b3eb` | 117024 | 100496 | 4 |
+| Late99, defer the display target too | `ac1b860c7ff88958` | 115728 | 100496 | 4 |
+| Lane99, side by side | `331d885618a59537` | 115824 | 100592 | 1 |
+| Stack99 and Earlier99, vertical rows | `34b6c0d5b3e18a6b` | 115792 | 100560 | 1 |
+
+Keep the vertical arrangement. It uses 64 KiB more than the smallest
+four-pass version on this Mac and saves three encoder starts. Against
+Full99 that saves **2,800 KiB** on the first command and **1,504 KiB**
+on the second. Every arrangement submitted 12 blits, 12,949,472 stream
+bytes, 88 draws, 82,599 triangles and survey mask `f`. The first
+command's GPU median over four reference launches varied from
+4.68 to 5.26 ms on the final binary alone. No speed claim follows.
+[Launch and recovery evidence](VALIDATION.md#the-first-submission)
+covers readbacks. Measure startup separately on each physical display.
+
 ## Four ways back
 
 Mac Metal host, High, 960 × 660. Compared `Lintel98` at `f6ae1e41`

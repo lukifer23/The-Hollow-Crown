@@ -178,6 +178,9 @@ struct Submission {
 };
 static unsigned sequence, blitCount;
 static bool traceGPU, interrupted, disableTileDepth;
+#ifdef DF_REPLAY_AUDIT
+static bool traceStartup;
+#endif
 static bool layeredShadows, avoidLayeredShadows;
 static MTLCommandBufferDescriptor *checkedCommands;
 static Submission submitted() {
@@ -281,6 +284,11 @@ static void commitWait(void) {
         [c waitUntilCompleted];
 #ifdef DF_REPLAY_AUDIT
         if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
+        if (traceStartup && work.sequence<=4)
+            fprintf(stderr,"Startup command %u status %ld, %u KiB, %u bytes, %u passes, %u blits, "
+                    "%u draws, %u triangles, %.4f ms GPU\n",work.sequence,(long)c.status,
+                    work.allocatedKiB,work.uploadBytes,work.passes,work.blits,work.draws,
+                    work.triangles,metrics.gpuMs);
 #endif
         if (c.status == MTLCommandBufferStatusError)
             commandFailure(c,work);
@@ -1874,7 +1882,20 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
         missingEncoder(gCurFbo ? @"Scene" : @"Presentation");
         return;
     }
-    if (traceGPU) enc.label=gCurFbo ? @"Scene" : @"Presentation";
+    if (traceGPU) {
+        // The initial surveys can open several passes on the same
+        // surface. Error reports list encoders in no particular order.
+        // Reuse literal labels for ordinary single-scene frames.
+        if (!gCurFbo) enc.label=@"Presentation";
+        else if (metrics.passes==1 && sequence) enc.label=@"Scene 1";
+        else enc.label=[NSString stringWithFormat:@"Scene %u fbo %u %lux%lu viewport %dx%d after %u draws",
+                        metrics.passes,gCurFbo,(unsigned long)color.width,(unsigned long)color.height,
+                        gVpW,gVpH,metrics.draws];
+#ifdef DF_REPLAY_AUDIT
+        if (traceStartup && !sequence)
+            fprintf(stderr,"Startup encoder %s\n",enc.label.UTF8String);
+#endif
+    }
     [enc setViewport:(MTLViewport){(double)gVpX, (double)gVpY, (double)gVpW, (double)gVpH, 0.0, 1.0}];
     [enc setCullMode:MTLCullModeNone];
     gFboContent[gCurFbo] = 1;
@@ -2409,6 +2430,9 @@ int dfGLInit(void) {
     debugDraws = getenv("DFGL_DEBUG") != NULL;
     interrupted=false;
     traceGPU=getenv("DF_METAL_DIAGNOSTICS")!=NULL;
+#ifdef DF_REPLAY_AUDIT
+    traceStartup=traceGPU && getenv("DF_STARTUP_REPORT");
+#endif
     dev = MTLCreateSystemDefaultDevice();
     memoryPressure=false;
     tileDepth=false;
@@ -2430,13 +2454,9 @@ int dfGLInit(void) {
         dfGLShutdown();
         return 0;
     }
-    defaultColor = makeTexture(640, 480, MTLPixelFormatBGRA8Unorm, NO, MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead, 1);
-    defaultDepth = makeTexture(640, 480, MTLPixelFormatDepth32Float, NO, MTLTextureUsageRenderTarget, 1);
-    if (!defaultColor || !defaultDepth) {
-        fail("could not allocate the default render target");
-        dfGLShutdown();
-        return 0;
-    }
+    // Only the survey framebuffer is bound during warmup. Let dfGLBeginFrame
+    // allocate presentation depth and, for an offline frame, its color target
+    // once we know the dimensions. A layer supplies its own color texture.
     if (!loadMaterials() ||
         !loadBlockTexture(strata,strataSurface,@"Chiselled slate and mineral veins",
                           DF_GROUND_EDGE,DF_GROUND_EDGE,4,0)) {

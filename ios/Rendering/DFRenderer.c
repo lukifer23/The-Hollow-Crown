@@ -132,7 +132,9 @@ void startLap(const char *what) {
     }
     last = SDL_GetPerformanceCounter();
 }
-// The A23 defers substantial static-scene work to the first submission.
+// Size both warmup attachments to the survey viewport. The first visible
+// scene sizes its own targets after we know the actual drawable and profile.
+enum { PrimeWidth = 32, PrimeHeight = 24 };
 // Exercise every terrain material against the real depth attachment while
 // loading. No swap, simulation, near-page requests or user data changes.
 static bool primeField(const Game *start) {
@@ -144,7 +146,7 @@ static bool primeField(const Game *start) {
     day = 1;
     Frustum f = landscapeLens(yaw, pitch, lensScale, eye);
     BindFramebuffer(GL_FRAMEBUFFER, fbo);
-    Viewport(0, 0, 32, 24);
+    Viewport(0, 0, PrimeWidth, PrimeHeight);
     Enable(GL_DEPTH_TEST);
     Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     Uint64 mark = SDL_GetPerformanceCounter();
@@ -155,9 +157,9 @@ static bool primeField(const Game *start) {
     cottageGeometry(&start->p, worldP, &f);
     double village = elapsedMs(mark);
     mark = SDL_GetPerformanceCounter();
-    // Binding the paint alone doesn't force the Mali driver to do the work.
     // Submit each outstanding survey using its real indexed ground, from
     // just inside its south edge. No gameplay pages enter the cache.
+    int lane = 0;
     for (int n = 0; n < SHEETS; n++) {
         if (stats.surveyMask & (1 << n))
             continue;
@@ -166,7 +168,10 @@ static bool primeField(const Game *start) {
         float z = map->bottom * FIELD_CELL + HEART_Z + 8;
         eye = (V){x, ground(x, z) + 18, z};
         f = landscapeLens(yaw, pitch, lensScale, eye);
-        Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Disjoint viewports share one clear. Each survey gets fresh
+        // depth without storing and reloading a hidden render target.
+        ++lane;
+        Viewport(0, PrimeHeight * lane, PrimeWidth, PrimeHeight);
         drawCountry(meadowP, worldP, &f);
     }
     double surveys = elapsedMs(mark);
@@ -224,7 +229,7 @@ bool renderer(const Game *start) {
     texture(&woodtex, 1024, 256, GL_RGB, gloam);
     GenFramebuffers(1, &fbo);
     GenRenderbuffers(1, &depth);
-    resize(resolution[start->opt.res], resolution[start->opt.res] * 3 / 4);
+    resize(PrimeWidth, PrimeHeight * (1 + SHEETS));
     if (!width) return false;
     startLap("paint");
     if (!firstScenery(start))

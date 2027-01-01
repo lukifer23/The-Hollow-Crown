@@ -42,6 +42,10 @@ keeps the full earlier handoff, including installation chronology.
   or Dot's lantern to rest. Signed Release `f8cfe5570585e353` is local only.
   Check the crest under Book, the stick over the pool, the sleeping plow,
   Tangle Harp and the Briar approaches.
+  [The smaller startup pass](VALIDATION.md#the-first-submission)
+  cut 2,800 KiB from the initial Mac submission. Three earlier
+  recovered images matched clean runs. Use [paired launches](BUILD.md#cold-hollow-entries)
+  after renderer changes. Signed Release `c388338abb6bbbab` is local only.
   Keep the [Metal recovery record](VALIDATION.md#metal-command-recovery)
   and investigate [failures before shadow draws](VALIDATION.md#a-failure-before-the-shadows)
   separately from [cold flight entries](VALIDATION.md#which-shadow-runs-first).

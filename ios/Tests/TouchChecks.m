@@ -43,6 +43,8 @@ bool writeFrame(const char *directory, const char *name, unsigned char *pixels, 
 static Game *g;
 static const char *gallery;
 
+static int entryIndex=-1;
+
 // Optional evidence after a real command failure. Keep the original
 // test red even if a fresh queue recovers exactly the same game.
 static void examineInterruption(void) {
@@ -87,6 +89,8 @@ static void frameAt(double dt) {
     bool ok=!*dfHostError();
     if (!ok) {
         fprintf(stderr, "Host error %s\n", dfHostError());
+        if (entryIndex>=0)
+            fprintf(stderr,"Interrupted entry %02d page %d tick %d\n",entryIndex,g->page,g->tick);
         examineInterruption();
     }
     assert(ok);
@@ -5341,6 +5345,44 @@ static void lateGate(void) {
            open,latched,away,before,atSlam,g->p.hp);
 }
 
+// The first frame finishes the renderer's uploads and draws the title.
+// A clean reference process records all 16 images. In a normal trial
+// leave the submission order alone and read only the final frame.
+static void entryFrame(int frame,bool reference,bool trial) {
+    entryIndex=frame;
+    draw();
+    if (reference || (trial && frame==15)) {
+        char name[48];
+        snprintf(name,sizeof name,"entry-%02d-%d-%d",frame,g->page,g->tick);
+        int w=appleDisplay.width,h=appleDisplay.height;
+        unsigned char *pixels=malloc((size_t)w*h*4);
+        assert(w==640 && h==480 && pixels && writeFrame(gallery,name,pixels,w,h));
+        free(pixels);
+    }
+    entryIndex=-1;
+}
+
+static void loadVisit(bool reference,bool trial) {
+    assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    entryFrame(0,reference,trial);
+    DFMenuItem entry;
+    bool tapped=false;
+    for (int i=0;dfHostMenuItem(i,&entry);++i)
+        if (!strcmp(entry.name,"Continue")) {
+            tapped=dfHostTap(entry.x+.5*entry.w,entry.y+.5*entry.h);
+            break;
+        }
+    assert(tapped);
+    for (int i=1;i<=15;++i) entryFrame(i,reference,trial);
+    assert(g->page==PLAY);
+}
+
+static int entryHollowIndex(const char *visit) {
+    return !strcmp(visit,"fieldpath") ? OLD_HARROW : !strcmp(visit,"poolpath") ? THE_SPOUT :
+           !strcmp(visit,"snowpath") ? THE_DRAUGHT : !strcmp(visit,"harppath") ? TANGLE_HARP : -1;
+}
+
 static void sceneChecks(const char *visit) {
     bool harrow=!strcmp(visit,"harrow"),pump=!strcmp(visit,"pump") || !strcmp(visit,"coldpump"),bucket=!strcmp(visit,"bucket");
     bool duel=!strcmp(visit,"opponents"), vault=!strcmp(visit,"vault");
@@ -5352,21 +5394,10 @@ static void sceneChecks(const char *visit) {
     int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
              !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
     bool theatre=!strcmp(visit,"shutters") || !strcmp(visit,"stage") || !strcmp(visit,"seat");
-    int path=!strcmp(visit,"fieldpath") ? OLD_HARROW : !strcmp(visit,"poolpath") ? THE_SPOUT :
-             !strcmp(visit,"snowpath") ? THE_DRAUGHT : !strcmp(visit,"harppath") ? TANGLE_HARP : -1;
+    int path=entryHollowIndex(visit);
     bool leaving=!strcmp(visit,"fieldout") || !strcmp(visit,"poolout") || !strcmp(visit,"snowout") || !strcmp(visit,"harpout");
     assert(leaving || path>=0 || pump || bucket || harrow || theatre || coffer || corrie || !strcmp(visit,"lategate") || find>=0 || wings || duel || vault || bell || owl || pedal || pets || companions || !strcmp(visit,"keeper"));
-    assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
-    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
-    draw();
-    DFMenuItem entry;
-    for (int i=0;dfHostMenuItem(i,&entry);++i)
-        if (!strcmp(entry.name,"Continue")) {
-            assert(dfHostTap(entry.x+.5*entry.w,entry.y+.5*entry.h));
-            break;
-        }
-    for (int i=0;i<15;++i) draw();
-    assert(g->page==PLAY);
+    loadVisit(false,false);
     if (leaving) {
         int k=hollowOf(g->p.area),id=HOLLOW_OUT+k;
         assert(k>=0 && g->target==id);
@@ -5460,6 +5491,7 @@ static void sceneChecks(const char *visit) {
         assert(g->page==PLAY && g->p.puzzle==3 && hostile(g,BRASS_KEEPER));
     } else if (pedal) {
         assert(g->page==PLAY && !g->company.tune && g->notice && strstr(g->msg,"PARP"));
+        DFMenuItem entry;
         for (int note=0;note<2;++note) {
             bool found=false;
             for (int i=0;dfHostMenuItem(i,&entry);++i) {
@@ -5666,11 +5698,18 @@ static int audioRestarts(const char *dir) {
 static int runChecks(int argc, char **argv) {
     if (argc==3 && !strcmp(argv[2],"--audio-restarts"))
         return audioRestarts(argv[1]);
-    if (argc==5 && !strcmp(argv[3],"--scene")) {
+    bool reference=argc==5 && !strcmp(argv[3],"--entry-reference");
+    bool trial=argc==5 && !strcmp(argv[3],"--entry");
+    if (argc==5 && (reference || trial || !strcmp(argv[3],"--scene"))) {
         gallery=argv[2];
         assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
         g=(Game *)dfHostGame();
-        sceneChecks(argv[4]);
+        if (trial || reference) {
+            loadVisit(reference,trial);
+            int k=entryHollowIndex(argv[4]);
+            assert(k>=0 && hollowOf(g->p.area)==k && g->enemy[HOLLOW_FOES+k].hp>0);
+            printf("PASS entry, area %d, tick %d, %s\n",g->p.area,g->tick,reference ? "reference" : "trial");
+        } else sceneChecks(argv[4]);
         dfGLDrain();
         dfHostStop();
         return 0;

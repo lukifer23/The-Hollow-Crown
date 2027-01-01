@@ -626,6 +626,35 @@ the result before exiting. It never induces memory pressure. Use
 [encoder reporting](https://developer.apple.com/documentation/metal/mtlcommandbufferdescriptor/erroroptions)
 can add overhead. See [the design](ARCHITECTURE.md#aborted-uploads-and-recovery).
 
+### Cold hollow entries
+
+From the repository root, with the iOS asset environment installed,
+run each batch by itself. Keep the printed directory from the first
+batch as `baseline`. Run the comparison after a relevant change.
+
+```sh
+.venv-ios/bin/python tools/ios/cold_entries.py 4 --pair-depth
+.venv-ios/bin/python tools/ios/cold_entries.py 8 --pair-depth --baseline "$baseline"
+```
+
+Each round opens four fresh Mac processes, twice that with paired depth.
+Optionally add `--gap-ms 1500` to space the trials. The script builds
+the host and earns four disposable visits via Dot's Book. It rotates
+the starting scene and alternates the order of default and private
+presentation depth. Find the actual mode, command errors, incomplete
+encoders and pixel counts in `report.tsv`. Logs, images, binary hashes
+and local arguments stay under `build/cold-entries.*`.
+
+A trial reads the final frame only. After the trials a reference process
+per scene reads every frame from the title through tick 14. A second
+attempt can supply a missing reference. Every failure still fails the
+batch. Any recovered image must match the corresponding reference
+at the same page, tick and step. A baseline adds an independent
+[64-frame comparison](VALIDATION.md#the-first-submission) between builds.
+Keep API validation, encoder reports and the recovery probe on. The
+reference process also sets `DF_STARTUP_REPORT` on the audit host.
+Do not use these instrumented sessions for phone timing.
+
 ## Real-time campaign measurement
 
 Use a dedicated simulator with no other UI test running. The measurement
