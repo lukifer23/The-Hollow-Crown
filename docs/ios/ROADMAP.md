@@ -13,9 +13,9 @@ offline, without accounts, ads, payments or tracking.
 ## What comes next
 
 1. Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
-   and the player's banks safe. Compare the Low Crypt on the same earned journey. Fix the camera jumps
-   at the posts and the interrupted anchor. Check warnings, taps, shadows,
-   rejected swings and the call for lanterns together.
+   and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
+   through Metal memory recovery. Recheck the earned fight on the phone,
+   including the call for lanterns, Switch, shadow movement and the new lens.
 2. Extend the motion checks through the traveler's feet, grip, strikes,
    ranged attacks and gestures. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as

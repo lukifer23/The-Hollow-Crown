@@ -28,7 +28,7 @@ static inline float dfFloorHeight(DFFloorGrade g,float x,float z) {
 typedef struct {
     int active, area, windows, lamps, textured;
     float tx,tz,roof,extent;
-    float keyX,keyZ,temperature,haze;
+    float keyX,keyZ,temperature,haze,tide;
     unsigned air;
     DFFloorGrade grade;
     DFArch glass[DFPaneLimit];
@@ -55,6 +55,9 @@ void dfInteriorSconce(float x,float y,float z,int side,unsigned glow);
 void dfVaultPlinth(float x,float z);
 void dfVaultSigil(int site,int index,int puzzle,int cleared,unsigned color,
                   float time,float ticks);
+void dfCryptArch(float x,float z,float w,int index);
+void dfCryptLamp(float x,float z,unsigned light);
+void dfCryptPier(float x,float z,int seed);
 void dfInteriorPier(float x,float z,float radius);
 void dfInteriorJoint(float x,float z,float w,float d,unsigned stone);
 const DFInterior *dfInteriorInfo(int area);

@@ -471,7 +471,7 @@ static void release(Game *g, int n, bool line, float distance) {
         float dot = x * sinf(e->aim) + z * cosf(e->aim);
         float height = is(kind, TALL) ? 2.21f : kind == COBBLE ? .94f : 1.33f;
         if (g->y <= height && line && distance < s->reach &&
-            (distance < 1.03f || dot > distance * .26f))
+            (distance < BLOW_NEAR || dot > distance * BLOW_MIN_COS))
             hurt(g, n, false);
         impact(g, e->x + 1.04f * sinf(e->aim), e->z + 1.04f * cosf(e->aim), .19, 0xff886a, 1);
     }

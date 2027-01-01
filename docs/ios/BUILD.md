@@ -209,11 +209,13 @@ reporting differences. Use `--max-changed 0` for a strict equality test.
 ## Comparing motion at 60 and 120 Hz
 
 Install FFmpeg with `ffmpeg` and `ffprobe` for these optional checks.
-The first command captures gameplay at two display cadences from the
-same recorded input. The second makes a single clip around a marker.
+The suite includes 30 Hz for the Low Crypt. Use the second command for a
+longer crossing with doors, dialogue, the title and a reload. The third
+makes a single clip around a marker.
 
 ```sh
 MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh
+MTL_DEBUG_LAYER=1 ./tools/ios/check-motion.sh --passage
 REVIEW_WIDTH=1280 REVIEW_HEIGHT=880 REVIEW_QUALITY=2 \
   ./tools/ios/motion.sh trail goldroad 100 80 120
 ```
@@ -222,6 +224,15 @@ The arguments are route, unique marker, ticks before, ticks starting
 at the marker and frames per game second. The game runs at 60 ticks
 per second. Each directory in `build/motion` contains a silent MP4,
 a measurement CSV, hashes of the original BGRA frames and a replay log.
+The 30 Hz recorder advances every simulation tick and draws alternate
+ticks, including the first. Use `motion.py --hz30 DIR30 DIR60 DIR120`.
+`--crypt` checks the matching enemy rig in `actors.csv`, its attack and
+the lights going out on defeat. `--passage` checks the traveler's
+visibility, the shadow casters and camera motion throughout ordinary
+play in the Low Crypt. Each new scene starts on the new pose. The two
+120 Hz samples on that one tick must agree. The raw comparison includes
+the cuts, menus and the intervening title at every shared tick.
+
 The comparison suite pairs a cold road arrival with ten continuous
 clips covering a walk, rain, a parry, a dodge under a lunging hound,
 a turning bow shot, a charged release, the approach to the hearth,

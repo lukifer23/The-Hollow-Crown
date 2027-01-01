@@ -1,8 +1,14 @@
 # Open issues
 
-* One Metal error during overlapping host replay and simulator build
-  remains under observation. See [the 2.0 reruns](VALIDATION.md#definitive-edition).
-  In a separate extra-short 310-point safe height stress layout, some lists and
+* Mac Metal again reported insufficient memory on both the earlier
+  and updated renderer. This occurred without another build and with
+  the project simulator shut down. See [the observations](VALIDATION.md#the-drowned-watch).
+  A later success cannot establish the cause or prove recovery.
+* Check the [Low Crypt](gallery/README.md#the-low-crypt) on both
+  displays. The nearest part of the floor warning can be below the
+  field of view. Check the hit flash, clarity of the swing and notice
+  placement with default, mirrored and edited controls.
+* In a separate extra-short 310-point safe height stress layout, some lists and
   footers remain smaller than 44 points. The compact iPhone has 354 usable
   points in the standard landscape checks.
 * A signed Release with the updated renderer, navigation and audio launched

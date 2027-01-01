@@ -2,6 +2,9 @@
 #include "render.h"
 #include "masonry.h"
 #include <stdlib.h>
+#ifdef DF_IOS_PORT
+#include "DFUndertow.h"
+#endif
 
 // The low crypt. Warm by the stairs, and cold blue past the brass line. The walls
 // come from the same table that a traveler bumps into.
@@ -46,6 +49,38 @@ static void courses(const Face *f, float from, float to, int seed) {
         plate(f, (from + to) / 2, 1.1f + .6f * k, .07f, (to - from) / 2, .05f, shade(TIDEMARK, k ? .8f : 1.1f));
     plate(f, (from + to) / 2, 0, .06f, (to - from) / 2, .32f, shade(COLDSTONE, .7f));
 }
+#ifdef DF_IOS_PORT
+// Trace across the face in wall coordinates. The backing box is
+// continuous. Carve courses and candle niches only on exposed spans,
+// including the inside of every door jamb and passage.
+static void exposedCourses(const Face *f, float half, int seed) {
+    float x = f->x + .01f * f->nx, z = f->z + .01f * f->nz;
+    if (fabsf(x) > 16 || fabsf(z) > 22)
+        return;
+    float start = -half;
+    while (start < half) {
+        float stop = half, resume = half;
+        for (int i = 0; i < cryptWallCount; i++) {
+            const CryptWall *w = cryptWalls + i;
+            if (f->nx ? fabsf(w->x - x) >= w->wide : fabsf(w->z - z) >= w->deep)
+                continue;
+            float center = f->nz * (w->x - x) + f->nx * (w->z - z);
+            float span = f->nz ? w->wide : w->deep;
+            if (center + span > start && center - span < stop) {
+                stop = center - span;
+                resume = center + span;
+            }
+        }
+        if (stop - start > .04f) {
+            if (half > .6f)
+                courses(f, start, stop, seed);
+            else
+                plate(f, (start + stop) * .5f, 0, .04f, (stop - start) * .5f, CEILING, shade(COLDSTONE, .96f));
+        }
+        start = resume;
+    }
+}
+#endif
 static void walls(void) {
     for (int i = 0; i < cryptWallCount; i++) {
         const CryptWall *w = cryptWalls + i;
@@ -53,17 +88,25 @@ static void walls(void) {
         Face side[4] = {{w->x, w->z - w->deep, 0, -1}, {w->x, w->z + w->deep, 0, 1}, {w->x - w->wide, w->z, -1, 0}, {w->x + w->wide, w->z, 1, 0}};
         for (int k = 0; k < 4; k++) {
             float half = k < 2 ? w->wide : w->deep;
+#ifdef DF_IOS_PORT
+            exposedCourses(side + k, half, i * 71 + k * 17);
+#else
             if (half > .6f)
                 courses(side + k, -half, half, i * 71 + k * 17);
             else
                 plate(side + k, 0, 0, .04f, half, CEILING, shade(COLDSTONE, .96f));
+#endif
         }
     }
     for (int k = 0; k < 4; k++) {
         Face f = inside(k, 16, 22);
         float half = k < 2 ? 22 : 16;
         slab(&f, 0, -.1f, -.3f, half + .3f, CEILING + .1f, .29f, shade(COLDSTONE, .5f));
+#ifdef DF_IOS_PORT
+        exposedCourses(&f, half, 900 + k * 37);
+#else
         courses(&f, -half, half, 900 + k * 37);
+#endif
     }
     // Groined vaults, bay by bay, with a rib where two meet.
     enum { BAYX = 4, BAYZ = 5 };
@@ -77,9 +120,18 @@ static void walls(void) {
                 float t = (const float[]){.8f, 1.05f, 1.2f, .92f}[k];
                 tri(a, h, m, shade(web, t));
                 tri(h, b, m, shade(web, t * 1.07f));
+#ifdef DF_IOS_PORT
+                // Both tips meet inside the polished stone boss.
+                linkBeam(a, m, .13f, .1f, 4, rib);
+#else
                 limb(a, m, .13f, .1f, 4, rib);
+#endif
                 if (k < 2 || (k == 2 && j == BAYZ - 1) || (k == 3 && !i)) {
+#ifdef DF_IOS_PORT
+                    linkBeam(a, h, .15f, .12f, 4, shade(rib, 1.1f));
+#else
                     limb(a, h, .15f, .12f, 4, shade(rib, 1.1f));
+#endif
                     limb(h, b, .12f, .15f, 4, shade(rib, 1.1f));
                 }
             }
@@ -89,6 +141,9 @@ static void walls(void) {
 static void pillars(void) {
     for (int i = 0; i < cryptPillarCount; i++) {
         float x = cryptPillars[i].x, z = cryptPillars[i].z;
+#ifdef DF_IOS_PORT
+        dfCryptPier(x, z, i);
+#else
         taper(x, 0, z, .62f, .5f, .5f, 9, shade(COLDSTONE, .8f));
         taper(x, .5f, z, .43f, .38f, 3.5f, 9, shade(COLDSTONE, 1.12f));
         taper(x, 4, z, .4f, .75f, 1, 9, shade(COLDSTONE, .95f));
@@ -97,23 +152,33 @@ static void pillars(void) {
             limb((V){x + .44f * sinf(a), 2.2f + .3f * k, z + .44f * cosf(a)},
                  (V){x + .5f * sinf(a + .5f), .1f, z + .5f * cosf(a + .5f)}, .07f, .03f, 4, k % 2 ? KELP : 0x568a63);
         }
+#endif
     }
     // Arches over every doorway, so a way through always looks like one.
     static const float door[][3] = {{0, -13, 1.8f}, {0, 5, 2}, {9.25f, 5.5f, 1.25f}};
+#ifdef DF_IOS_PORT
+    for (int i = 0; i < COUNT(door); i++)
+        dfCryptArch(door[i][0], door[i][1], door[i][2], i);
+#else
     for (int i = 0; i < COUNT(door); i++)
         for (int k = -1; k <= 1; k += 2) {
             float x = door[i][0], z = door[i][1], w = door[i][2];
             limb((V){x + w * k, 0, z}, (V){x + w * k, 2.6f, z}, .2f, .17f, 6, i ? VERDIGRIS : 0xb8896a);
             limb((V){x + w * k, 2.6f, z}, (V){x, 3.7f, z}, .18f, .13f, 6, i ? VERDIGRIS : 0xb8896a);
         }
+#endif
 }
 static void lampPost(float x, float z, Color flame) {
+#ifdef DF_IOS_PORT
+    dfCryptLamp(x, z, flame);
+#else
     taper(x, 0, z, .3f, .2f, .16f, 8, OLDBRASS);
     limb((V){x, .1f, z}, (V){x, 1.8f, z}, .06f, .05f, 6, OLDBRASS);
     taper(x, 2.35f, z, .3f, .06f, .2f, 8, OLDBRASS);
     int first = nv;
     taper(x, 1.8f, z, .16f, .22f, .54f, 8, flame);
     aglow(first);
+#endif
 }
 static void chest(float x, float z, float turn, bool open) {
     float s = sinf(turn), c = cosf(turn);
@@ -477,11 +542,16 @@ void cryptScene(const Game *g) {
     if (k & BEAT_UNDERTOW) {
         // His helmet on the stand, looking straight ahead as he liked to.
         V o = {0, 1.25f, 20.5f};
-        taper(o.x, o.y, o.z, .28f, .38f, .34f, 9, 0x415a75);
-        taper(o.x, o.y + .34f, o.z, .38f, .12f, .32f, 9, 0x415a75);
-        for (int i = 0; i < 5; i++)
-            limb((V){0, o.y + .6f, o.z - .2f + .1f * i}, (V){0, o.y + 1.1f - .06f * abs(i - 2), o.z - .3f + .15f * i},
-                 .08f, .02f, 5, CORAL);
+#ifdef DF_IOS_PORT
+        if (!dfCryptRelic(o))
+#endif
+        {
+            taper(o.x, o.y, o.z, .28f, .38f, .34f, 9, 0x415a75);
+            taper(o.x, o.y + .34f, o.z, .38f, .12f, .32f, 9, 0x415a75);
+            for (int i = 0; i < 5; i++)
+                limb((V){0, o.y + .6f, o.z - .2f + .1f * i}, (V){0, o.y + 1.1f - .06f * abs(i - 2), o.z - .3f + .15f * i},
+                     .08f, .02f, 5, CORAL);
+        }
         if (!(k & TIDE_CLASP)) {
             int first = nv;
             limb((V){-.2f, .62f + .03f * sinf(t * 2), 19.95f}, (V){.2f, .7f + .03f * sinf(t * 2), 19.95f}, .07f, .05f, 6, 0xdff6ff);

@@ -4,6 +4,7 @@
 #include "DFFigures.h"
 #include "DFClockwork.h"
 #include "DFCompanions.h"
+#include "DFUndertow.h"
 #include "DFPoseClock.h"
 #endif
 
@@ -554,19 +555,25 @@ void denWolf(V at, const WolfPose *q, float t, float size, Point grade, int pup)
 }
 
 #if defined(DF_IOS_PORT)
-static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior);
+static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior,const Game *sample);
 
 void dfFieldOpponent(const Game *g,int id,V pos,Point grade) {
     const Game *last=dfPriorPlay(g);
     const Enemy *prior=last && last->enemy[id].hp>0 ? last->enemy+id : NULL;
-    poseOpponent(g->enemy+id,encounters[id].kind,pos,renderPose(g)*DT,grade,prior);
+#ifdef DF_REPLAY_AUDIT
+    dfUndertowTrace=(DFUndertowTrace){0};
+#endif
+    poseOpponent(g->enemy+id,encounters[id].kind,pos,renderPose(g)*DT,grade,prior,g);
+#ifdef DF_REPLAY_AUDIT
+    if (id>=CRYPT_FOES && id<CRYPT_END) dfCryptTrace[id-CRYPT_FOES]=dfUndertowTrace;
+#endif
 }
 
 void opponent(const Enemy *e,int kind,V pos,float t,Point grade) {
-    poseOpponent(e,kind,pos,t,grade,NULL);
+    poseOpponent(e,kind,pos,t,grade,NULL,NULL);
 }
 
-static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior) {
+static void poseOpponent(const Enemy *e,int kind,V pos,float t,Point grade,const Enemy *prior,const Game *sample) {
 #else
 void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
 #endif
@@ -647,6 +654,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         return;
     }
     if (kind == SENTINEL || kind == DROWNED_CAPTAIN || kind == WISP) {
+#if defined(DF_IOS_PORT)
+        if (dfCryptOpponent(e,kind,pos,t,sample)) return;
+#endif
         cryptBody(e, kind, pos, t);
         return;
     }

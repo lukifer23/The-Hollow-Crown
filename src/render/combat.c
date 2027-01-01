@@ -134,8 +134,14 @@ static void warning(int area, const Enemy *e, int id, int mode) {
                 V end = at(area, e, plan.angle[j], plan.reach * i / pieces, .089f);
                 if (!missileLine(area, start.x, start.z, end.x, end.z))
                     break;
-                if (i % 3)
-                    limb(start, end, width, width, 4, c);
+                if (i % 3) {
+#ifdef DF_IOS_PORT
+                    if (area == CRYPT)
+                        dfShotMark(start, end, plan.angle[j], width, i, c);
+                    else
+#endif
+                        limb(start, end, width, width, 4, c);
+                }
                 start = end;
             }
         }
@@ -161,6 +167,12 @@ static void warning(int area, const Enemy *e, int id, int mode) {
         }
         return;
     }
+#ifdef DF_IOS_PORT
+    if (area == CRYPT) {
+        dfBlowMark(area, e, r, c);
+        return;
+    }
+#endif
     float width = 1.307f;
     dangerArc(area, e, r, width, c, .069f);
     for (int j = -1; j <= 1; j += 2) {
@@ -547,8 +559,14 @@ static void foeMarker(const Game *g) {
     touchAimPoint(&x,&y);
     if (x < 20 || x > 620)
         return;
-    y = (int)clamp(y, 118, 380);
     Color tint = g->fight.chosen ? GOLD : CREAM;
+#if defined(DF_IOS_PORT)
+    if (TOUCH_UI && appleDisplay.hudHeight) {
+        dfFoePointer(encounters[id].kind,x,y,k*appleDisplay.height/appleDisplay.hudHeight,tint);
+        return;
+    }
+#endif
+    y = (int)clamp(y, 118, 380);
     for (int i = 0; i < 6; i++)
         rect(x - 8 + i, y + 2 * i, 17 - 2 * i, 3, INK, 200);
     for (int i = 0; i < 5; i++)

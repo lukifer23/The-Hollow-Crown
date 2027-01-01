@@ -3,6 +3,9 @@
 #include "render.h"
 #include "DFPanels.h"
 #include "DFPoseClock.h"
+#include "DFUndertow.h"
+#include "standing.h"
+#include <stdlib.h>
 
 static Game previous, picture;
 static bool available;
@@ -84,12 +87,184 @@ float dfRoundOrbit(const Game *g) {
     return blend(orbit.now,orbit.from,appleDisplay.poseBack);
 }
 
-void dfMotionClearAction(void) { action=(ActionPose){0}; }
+void dfMotionClearAction(void) {
+    action=(ActionPose){0};
+    dfCryptAdvance(NULL);
+}
 
 static float settle(float t) {
     t=clamp(t,0,1);
     return t*t*(3-2*t);
 }
+
+// Wall prediction can shorten the game's boom in a single tick even
+// with nothing yet at the lens. Keep a second, visual distance. Plan
+// against the same solids, never extend it through the first obstruction,
+// and move the eye along the current bearing without delaying a turn.
+typedef struct { V eye; float arm; } HallView;
+static struct {
+    HallView present,prior;
+    float bend;
+    int pier;
+    bool valid;
+} hall;
+
+// Pass a round pier on the open shoulder. Commit to the side on
+// approach, then bring the camera in front of the pier as it recedes.
+// Changing shoulders halfway would send the lens through the column.
+// This only offers a longer alternative. Sweep it against every hard
+// blocker below before admitting it.
+static float hallBearing(const Game *g,bool linked,float *dx,float *dz) {
+    const Save *p=&g->p;
+    float a=p->yaw-.936f*g->view.orbit,s=sinf(a),c=cosf(a);
+    float side=*dx*c-*dz*s,back=-*dx*s-*dz*c;
+    if (!linked) hall.pier=0, hall.bend=0;
+    int id=-1;
+    float near=3.7f;
+    for (int i=0;i<cryptPillarCount;++i) {
+        float d=dist(cryptPillars[i].x-p->x,cryptPillars[i].z-p->z);
+        if (d<near) near=d,id=i;
+    }
+    float bend=0,weight=0;
+    float vx=p->x-action.x,vz=p->z-action.z;
+    float advance=vx*s+vz*c;
+    bool forward=linked && advance>.012f && advance>.64f*hypotf(vx,vz);
+    if (id>=0 && back>.75f && !g->view.aim && (forward || abs(hall.pier)==id+1)) {
+        float x=cryptPillars[id].x-p->x,z=cryptPillars[id].z-p->z;
+        float along=-x*s-z*c,across=x*c-z*s;
+        if (abs(hall.pier)!=id+1 || (along<-.88f && forward))
+            hall.pier=(across>0 ? 1 : -1)*(id+1);
+        float sign=hall.pier>0 ? 1 : -1;
+        float angle=atan2f(sign*across,along);
+        float tangent=angle-asinf(fminf(1,.91f/fmaxf(.1f,near)));
+        weight=settle((3.53f-near)/1.17f)*settle((along+2.15f)/1.51f);
+        float target=fminf(-.15f,tanf(clamp(tangent,-.55f,.1f)));
+        bend=weight*(sign*target*back-side);
+    } else {
+        hall.pier=0;
+    }
+    // In the narrow return passage the outer wall can be alongside
+    // the traveler for a long stretch. Move across the shoulder toward
+    // the free side rather than shortening the arm to eye height.
+    if (!hall.pier && fabsf(c)>.72f && !g->view.aim) {
+        float edge=places[p->area].width-.63f;
+        float x=p->x+2.22f*(*dx);
+        bend=clamp((clamp(x,-edge,edge)-x)/(2.22f*c),-.61f,.61f);
+        weight=settle(fabsf(bend)*3.1f);
+    }
+    hall.bend+=clamp(bend-hall.bend,-.048f,.048f);
+    *dx+=hall.bend*c;
+    *dz-=hall.bend*s;
+    return weight;
+}
+
+static bool hallStop(const Game *g,float d,float x,float y,float z,float h) {
+    return h<.45f || y>=4.34f || sideDoor(&g->p,x,z,.322f) ||
+           appleCameraNear(g->p.area,x,z,h,.072f) ||
+           (d>g->view.arm && otherOccupants(g,g->p.area,x,z,.23f));
+}
+
+static void placeHallView(const Game *g,bool linked) {
+    const Camera *v=&g->view;
+    const Save *p=&g->p;
+    if (p->area!=CRYPT || v->arm<.10f || g->opt.steady || g->opt.firstPerson) {
+        hall.valid=false;
+        return;
+    }
+    linked=linked && hall.valid;
+    float desired=v->arm;
+    // The room rig already adds a side step for doorways. The
+    // render shoulder replaces it, including on the tick it retracts.
+    float turn=p->yaw-v->orbit;
+    float dx=(v->x-p->x-v->aside*cosf(turn))/desired;
+    float dz=(v->z-p->z+v->aside*sinf(turn))/desired;
+    float slope=tanf(v->pitch),focus=v->y-slope*desired;
+    // The crypt's learned lens table includes the starting posts of
+    // the drowned watch. A sentinel who has walked away leaves no
+    // masonry there. Keep the table in the desired distance, and use
+    // only real walls and occupants for the hard stop on this sweep.
+    float around=hallBearing(g,linked,&dx,&dz);
+    float distanceGoal=fmaxf(desired,2.3f*around);
+    float range=linked ? fmaxf(distanceGoal,hall.present.arm) : distanceGoal;
+    float hard=range,soft=distanceGoal;
+    float vx=p->x-action.x,vz=p->z-action.z;
+    if (linked && vx*vx+vz*vz<.021f && vx*vx+vz*vz>.00018f && !v->aim) {
+        // Reserve enough ticks to approach a column before walking
+        // through its tangent. The actual ray below always has priority.
+        for (int look=3;look<=27;look+=3) {
+            float x=p->x+vx*look,z=p->z+vz*look;
+            if (solid(p->area,x,z,.24f)) break;
+            for (float d=.1f;d+.058f*look<soft;d+=.16f)
+                if (cryptSolid(x+dx*d,z+dz*d,.4f+.009f*look)) {
+                    soft=fmaxf(.14f,d-.12f)+.058f*look;
+                    break;
+                }
+        }
+    }
+    for (float d=.145f;d<=range+.145f;d+=.145f) {
+        float step=fminf(range,d);
+        float x=p->x+dx*step,z=p->z+dz*step;
+        float y=focus+slope*step, h=y-surface(p->area,x,z);
+        if (hallStop(g,step,x,y,z,h)) {
+            // Refine the last safe distance at a jamb. Quantizing
+            // the eye to whole ray steps can add a visible hitch.
+            float lo=fmaxf(0,step-.145f),hi=step;
+            for (int k=0;k<6;k++) {
+                float m=(lo+hi)*.5f;
+                x=p->x+dx*m; z=p->z+dz*m;
+                y=focus+slope*m; h=y-surface(p->area,x,z);
+                if (hallStop(g,m,x,y,z,h)) hi=m;
+                else lo=m;
+            }
+            hard=fmaxf(.1f,lo-.018f);
+            break;
+        }
+        // Estimate the distance to the nearest wall at each point.
+        // Widen the sweep progressively. The soft edge is independent
+        // of the number of 30, 60 or 120 Hz presentation samples.
+        float width=fminf(.42f+.32f*step,1.51f);
+        if (step>=soft+.2f || !appleCameraNear(p->area,x,z,h,width)) continue;
+        float lo=0,hi=width;
+        for (int k=0;k<7;++k) {
+            float m=(lo+hi)*.5f;
+            if (appleCameraNear(p->area,x,z,h,m)) hi=m;
+            else lo=m;
+        }
+        // Keep room to look down a narrow passage when the camera
+        // travels away from, or parallel to, the nearest wall.
+        if (step<1.45f && !appleCameraNear(p->area,x+.19f*dx,z+.19f*dz,h,hi+.018f))
+            continue;
+        float t=hi/width;
+        float clear=fmaxf(.12f,step-.18f);
+        soft=fminf(soft,clear+(distanceGoal-clear)*settle(t));
+    }
+    soft=fmaxf(soft,fmaxf(fminf(1.185f,desired),2.04f*around));
+    soft=blend(soft,desired,v->aim);
+    if (linked) {
+        float old=hall.present.arm;
+        soft=old+clamp(soft-old,-.134f,.11f);
+    }
+    float distance=fminf(hard,soft);
+    HallView next={{p->x+distance*dx,focus+slope*distance,p->z+distance*dz},distance};
+    hall.prior=linked ? hall.present : next;
+    hall.present=next;
+    hall.valid=true;
+}
+
+bool dfHallEye(const Game *g,V *position,float *length) {
+    if (!hall.valid || !action.known || g->p.area!=action.area || g->slot!=action.slot ||
+        g->poseTime!=action.tick || g->page!=PLAY) return false;
+    HallView a=hall.present,b=hall.prior;
+    float u=appleDisplay.poseBack;
+    V at={blend(a.eye.x,b.eye.x,u),blend(a.eye.y,b.eye.y,u),blend(a.eye.z,b.eye.z,u)};
+    if (sideDoor(&g->p,at.x,at.z,.25f) ||
+        cameraBlocked(g->p.area,at.x,at.z,at.y-surface(g->p.area,at.x,at.z))) return false;
+    *position=at;
+    *length=blend(a.arm,b.arm,u);
+    return true;
+}
+
+static bool inPose(const Game *g);
 
 // A door opened from dialogue or a puzzle can finish the tick before
 // the ordinary play camera runs. A frame with the previous world's eye
@@ -97,6 +272,13 @@ static float settle(float t) {
 void dfMotionStep(Game *g, Cmd c) {
     int area=g->p.area, puzzle=g->p.puzzle;
     Camera from=g->view;
+    // At 30 Hz, a dropped draw, or a last fractional display sample,
+    // the outgoing game is our last chance to finish this pose. Only
+    // run the missing joint solve, never an additional render or step.
+    if (inPose(g) && !action.visor) {
+        clearOffsets();
+        dfFinishTravelerPose(g);
+    }
     step(g,c);
     if (g->p.area!=VAULT || area!=VAULT || g->p.puzzle<3 || g->page<PLAY)
         appleDisplay.vaultOpened=0;
@@ -109,6 +291,7 @@ void dfMotionStep(Game *g, Cmd c) {
 
 void dfMotionAdvance(const Game *g) {
     advanceOrbit(g);
+    dfCryptAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {
         dfMotionClearAction();
         return;
@@ -118,6 +301,7 @@ void dfMotionAdvance(const Game *g) {
         old.known=false;
     if (old.known && old.tick==g->poseTime && old.attack==g->attack) return;
     bool linked=old.known && old.tick+1==g->poseTime;
+    placeHallView(g,linked);
     int form=g->fight.action.form;
     action=(ActionPose){
         .tick=g->poseTime,.area=g->p.area,.slot=g->slot,.known=true,.visor=!!g->opt.firstPerson,
@@ -379,7 +563,7 @@ Game *dfMotionSample(Game *current, float t) {
     }
     // An obstacle can pull the walking camera inward by metres in one
     // tick. Interpolate along the shortened orbit without crossing the solid.
-    bool clipped = b->view.arm+.8f < a->view.arm && outside(b->p.area) &&
+    bool clipped = b->view.arm+.8f < a->view.arm && (outside(b->p.area) || b->p.area==CRYPT) &&
                    !b->cart.active && !b->line.active && !b->p.riding &&
                    !b->opt.firstPerson && fabsf(remainderf(a->p.yaw-b->p.yaw,2*PI)) < .16f &&
                    fabsf(a->view.pitch-b->view.pitch) < .12f;

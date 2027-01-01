@@ -12,6 +12,7 @@
 #include "DFWorldTap.h"
 #include "DFPanels.h"
 #include "DFCharts.h"
+#include "roster.h"
 #include "manners.h"
 static AppleProjection framing = {1,0,0};
 #include "art.h"
@@ -1261,6 +1262,31 @@ static void drawHud(Game *g, Game *player) {
     hud(visiting(player) || onCover(player) ? player : g);
     finishTouches();
 }
+// Leave space for raised weapons and horns above the combatants. Take
+// the tallest nearby threat in front, so tapping to switch foes never
+// snaps the framing. Manual pitch, yaw and the boom stay untouched.
+static float battleRoom(const Game *g) {
+    if (!TOUCH_UI || g->page!=PLAY || g->opt.steady || g->opt.firstPerson ||
+        g->cart.active || g->line.active || g->wild.progress || g->p.riding ||
+        g->p.area==KITE_SEA || g->view.aim>=1) return 0;
+    float a=g->p.yaw-.936f*g->view.orbit, x=sinf(a),z=cosf(a), amount=0;
+    for (FoeList list=foesIn(g->p.area);list.at!=list.end;++list.at) {
+        int id=*list.at;
+        const Encounter *def=encounters+id;
+        const Enemy *e=g->enemy+id;
+        if (def->area!=g->p.area || e->under || (e->hp<=0 && !e->fading)) continue;
+        float height=targetHeight(def->kind);
+        if (height<=1.48f) continue;
+        float dx=e->x-g->p.x,dz=e->z-g->p.z,d=dist(dx,dz);
+        if (d>=11) continue;
+        float front=(x*dx+z*dz)/fmaxf(.38f,d);
+        float near=1-easy(3.f,11.f,d);
+        float life=e->fading ? easy(0,STILL_TICKS,e->fading) : 1;
+        float size=easy(1.48f,1.89f,height);
+        amount=fmaxf(amount,size*near*easy(-.42f,.74f,front)*life);
+    }
+    return amount*(1-easy(0,1,g->view.aim));
+}
 bool timeScenes;
 SceneCosts costs;
 bool frame(Game *g) {
@@ -1313,6 +1339,9 @@ bool frame(Game *g) {
         lensScale += g->view.aim * (g->opt.firstPerson ? .218f : .143f);
     if (g->page == PLAY && !g->opt.firstPerson && !g->opt.steady)
         lensScale -= .32f * g->view.widen;
+    float headroom=battleRoom(g);
+    appleDisplay.battleShift=-.158f*headroom;
+    lensScale*=1-.121f*headroom;
     // A portrait can borrow the cottage set. Its actions still depend on the real location.
     Game *player=g;
     Game preview;
@@ -1372,6 +1401,7 @@ bool frame(Game *g) {
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
                                   (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||
                                                 (g->page==PLAY && a==KITE_SEA))));
+        framing.y+=appleDisplay.battleShift;
         if (dfFriendPage(g)) {
             // The left pane is in HUD coordinates. Include a real margin
             // for flapping wings and leave room for the bookmarks above.

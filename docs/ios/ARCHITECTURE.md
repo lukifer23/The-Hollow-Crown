@@ -349,7 +349,7 @@ higher presets reuse the cloud field for wisps, mist and underwater
 light. The story controls Um's color, the inverted horizon and the
 exact placement and timing of all stars. No extra render target is
 needed. The ten island backgrounds and their fixed story moments are
-covered by [the sky check](VALIDATION.md#island-skies).
+covered by [the sky check](VALIDATION-1.x.md#island-skies).
 
 Rain and snow use a separate allowance of 768 instances in the existing
 depth-tested particle batch. A rolling 40 m cache stores terrain, roof,
@@ -1000,3 +1000,35 @@ The shelter composite uses a second mode only for the Friends camera
 3.3 metres from the hearth. The depth interval from 4.12 to 6.25 metres
 softens distant room detail and rejects foreground taps. Other rooms,
 field views and the text pass keep their own focus.
+
+## The drowned watch
+
+`tools/ios/undertow.py` builds the captain, sentinel and lantern parts.
+`DFUndertow.c` poses them using the same projected detail and bounded
+Metal instance store as the other figures. A single draw can contain
+linear faces and curved patches. The audit checks each span and counts
+both kinds. The helmet on the reward stand reuses the captain's parts
+with the light extinguished.
+
+The game owns the attack counter and timing. `dfCryptAdvance` tracks
+wind-up, release, cancellation, shield and bell once per game tick,
+including when the enemy leaves the frame. It never spends stamina,
+deals damage or creates a wisp. The warning fan shares its close radius
+and forward angle with `encounters.c`. The warning for a lantern follows
+the game's shot plan and stops at walls. The HUD measures whole words
+beside Switch and tries the space below actual thumb controls before
+drawing over a tall opponent.
+
+`DFMotion.c` finishes the outgoing traveler's joints when a display
+interval did not draw the final pose. In ordinary third person in
+the Low Crypt, a separate visual boom follows the open side of a pier
+and sweeps for walls and doors. The shoulder shift tapers against
+the same obstacles. The final projection also places taps and threat
+markers. Steady camera, manual aim and first person keep separate
+rules. The title warms the village-facing terrain rows.
+
+The room uses arched openings, eight fluted piers, twelve lamp
+positions, shadow casters and a wet stone response in
+`Dawnforge.metal`. Only nearby lights enter the active light budget.
+See [the gallery](gallery/README.md#the-low-crypt) for the isolated
+art comparison and the [replay procedure](BUILD.md#comparing-motion-at-60-and-120-hz).

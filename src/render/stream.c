@@ -218,6 +218,9 @@ static bool populateRow(Row *r, int slot) {
     nv = 0;
     return GetError() == GL_NO_ERROR;
 }
+// The opening panorama looks back at the village from the hill.
+static const Point openingSkyline = {0,-27};
+
 static bool prepareRows(float x, float z, bool loading, float patchCost) {
     // Rank the closest strips in two dimensions. Stable ties in page order
     // keep a stationary traveler at a seam from evicting the same row forever.
@@ -293,7 +296,7 @@ bool initCountry(void) {
         rows += side;
         bytes += made;
     }
-    if (!prepareRows(0, -27, true, 0))
+    if (!prepareRows(openingSkyline.x, openingSkyline.z, true, 0))
         return false;
     ink.target = ink.ready = PASS_SHEET;
     ink.offset = INK_SIZE;
@@ -442,7 +445,15 @@ static bool streamCountry(const Game *g) {
                 v = j;
             }
         }
-    if (!prepareRows(x, z, false, best))
+    float rowX = x, rowZ = z;
+#if defined(DF_IOS_PORT)
+    // Keep the warmed skyline in front of the title camera. Ranking
+    // rows at the actor's feet evicts visible trees to load two strips
+    // behind the hill, then fetches those trees again on Continue.
+    if (g->page == TITLE)
+        rowX = openingSkyline.x, rowZ = openingSkyline.z;
+#endif
+    if (!prepareRows(rowX, rowZ, false, best))
         return false;
     // Use only a free upload frame. A nearby page or skyline always wins.
     if (!sharePaint(x, z, !stats.waitingCells && !stats.rowLoads, g->page == TITLE))

@@ -1601,13 +1601,40 @@ static inline float roomVisibility(float3 p,float3 normal,constant DFLighting &s
     return 1.-s.floorField.z*floor*blocked*mix(.56,1.,saturate(normal.y));
 }
 
+// Flagstones in Osier are cut in rows of fifteen by twenty. Pooling
+// follows the stone grain, with a wet bevel at the edge of each slab.
+// Filter the joints in metres so they stay put when the lens changes.
+static inline float tideStone(thread float3 &paint,thread float3 &n,float3 p,float3 view,
+                              float distance,float pixel,texture2d<half> strata,sampler tile) {
+    float2 span=float2(2.133,2.2);
+    float2 stone=(p.xz+float2(14.93,20.9))/span;
+    float2 q=(fract(stone+.5)-.5)*span;
+    float2 bounds=float2(1.05,1.08)-abs(q);
+    float edge=min(bounds.x,bounds.y);
+    float facing=saturate(dot(-normalize(view),n));
+    float footprint=pixel*distance/max(.21,facing);
+    float mip=log2(max(1.,footprint*142.));
+    float4 salt=float4(strata.sample(tile,p.xz*.139,level(mip)))-128./255.;
+    float lip=edge-.018*salt.g;
+    float wet=1.-smoothstep(.0,.71,lip+1.9*salt.r);
+    float weather=smoothstep(-.115,.125,1.61*salt.r-.54*salt.g+.057*salt.b);
+    wet=max(wet,.91*weather);
+    wet=mix(wet*.47,wet,smoothstep(-14.1,-12.5,p.z));
+    float bevel=1.-smoothstep(.009-footprint,.059+footprint,lip);
+    float2 side=bounds.x<bounds.y ? float2(sign(q.x),0.) : float2(0.,sign(q.y));
+    n=normalize(n+float3(side.x,0,side.y)*bevel*.33);
+    paint*=1.-float3(.251,.169,.104)*wet-.21*bevel;
+    paint+=float3(.008,.021,.022)*weather*(1.-bevel);
+    return wet;
+}
+
 // A short reflection of the room on polished floors. Project with
 // the off-centre lens of the primary view. Accept objects above
 // the receiving plane and fade out near the image boundary.
 static inline float3 reflectedFloor(float3 base, float2 uv, float3 view, float distance,
                                  float3 n, int tag, texture2d<float> scene,
                                  depth2d<float> depth, sampler smp, constant DFLighting &s,
-                                 thread float4 &sheen) {
+                                 thread float4 &sheen,float wet) {
     if (s.detail.x<2 || distance>=17.) return base;
     float3 p=view+s.eye.xyz;
     float ramp=dot(p.xz,s.grade.xy)+s.grade.z;
@@ -1618,7 +1645,7 @@ static inline float3 reflectedFloor(float3 base, float2 uv, float3 view, float d
     if (dot(n,plane)<.93 || dot(view,plane)>-.08) return base;
     bool marble=tag==DFMarbleFloor, stone=tag==DFSlateFloor;
     if (!marble && !stone && tag!=DFParquet && tag!=DFFloor) return base;
-    float strength=marble ? .34 : stone ? .135 : .091;
+    float strength=marble ? .34 : stone ? .135+.267*wet : .091;
     float3 polish=normalize(mix(plane,n,marble ? .44 : .16));
     float3 ray=reflect(normalize(view),polish);
     float cosine=dot(ray,plane);
@@ -1668,7 +1695,7 @@ static inline float3 reflectedFloor(float3 base, float2 uv, float3 view, float d
             fade*=1.-smoothstep(1.8,6.8,t);
             if (fade<=0.) break;
             // A rough reflection spreads with the object's height.
-            float blur=(marble ? .0032 : .0073)*min(1.,lift);
+            float blur=(marble ? .0032 : .0073-.0031*wet)*min(1.,lift);
             float2 skew=float2(blur,.29*blur);
             float3 hit=scene.sample(smp,q,level(0)).rgb*.46;
             hit+=scene.sample(smp,q+skew,level(0)).rgb*.27;
@@ -1728,7 +1755,7 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     float occ = s.detail.x>=2 ? contactShade(uv,view,n,distance,depth,s) : 0;
     float3 graded = float3(color)*(1.-occ)*(.965+.047*n.y);
     float4 sheen=0;
-    graded = reflectedFloor(graded,uv,view,distance,n,tag,scene,depth,smp,s,sheen);
+    graded = reflectedFloor(graded,uv,view,distance,n,tag,scene,depth,smp,s,sheen,0.);
     graded *= roomVisibility(p,n,s,field);
     if (tag>=DFCloth && tag<=DFJewel)
         graded = finishGear(tag,graded,n,view,0,s);
@@ -1827,7 +1854,8 @@ static inline float3 hallLighting(float3 color, float3 p, float3 n, float3 view,
     // ceiling-facing floor receives more fill than the underside of a beam.
     float3 fill=float3(.823,.839,.907)+.042*n.y-.047*shadow;
     fill+=s.skyFill.rgb*(.76+.24*facing);
-    color*=fill+key*(.133+.134*glow);
+    fill-=s.air.w*float3(.129,.093,.056)*(.61+.39*shadow);
+    color*=fill+key*(.133+(.134+.048*s.air.w)*glow);
     float3 reflection=reflect(-toEye,n);
     float rim=1.-saturate(dot(toEye,n));
     if (material>DFParquet-.45 && material<DFCarving+.45) {
@@ -1941,6 +1969,10 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             material>DFSlateFloor-.45 && material<DFMetalwork+.45)
             paint=chiseled(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,
                            int(material+.5),strata,tile);
+        float wet=0.;
+        if (s.air.w>0. && s.detail.x>=2 && abs(material-float(DFSlateFloor))<.45 &&
+            p.y<.024 && p.y>-.066 && geometric.y>.96 && distance<24.)
+            wet=tideStone(paint,n,p,view,distance,2.*length(s.up.xyz)/size.y,strata,tile);
         float ndl = saturate(dot(n,s.sun.xyz));
         float blocked = s.sun.w > 0 ? occluded(p,geometric,lightMap,landscape,s) : 0;
         float cloudShade = 0;
@@ -2017,7 +2049,7 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
         }
         float4 sheen=0;
         if (s.chamber.y>0.) {
-            graded=reflectedFloor(graded,pixelCenter,view,distance,n,int(material+.5),scene,depth,smp,s,sheen);
+            graded=reflectedFloor(graded,pixelCenter,view,distance,n,int(material+.5),scene,depth,smp,s,sheen,wet);
             graded*=roomVisibility(p,geometric,s,field);
             graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
         }

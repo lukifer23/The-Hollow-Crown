@@ -62,6 +62,8 @@ void dfPantry(const Game *g);
 void dfConversation(const Game *g);
 void dfAlbum(const Game *g);
 int dfPatchGlyph(int index);
+void dfShotMark(V a,V b,float angle,float width,int piece,Color tone);
+void dfBlowMark(int area,const Enemy *e,float reach,Color tone);
 void dfBattleStrip(const Game *g,int id,const char *equipment,const char *plus);
 
 void dfSaveBadge(int usedWidth);
@@ -75,6 +77,7 @@ void dfReserveMessage(int x,int y,int w,int h);
 void dfGustWarning(const char *message,Color tint,int ticks,int duration);
 void dfStudyMeter(const char *name,const char *status,int ticks,int duration,Color tint,bool pulses);
 bool dfLinkNumber(int *x,int *y);
+void dfFoePointer(int kind,int x,int top,float pixelsPerMeter,Color tint);
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY);
 
 void directionArrow(int x,int y,int dx,int dy,Color tone);

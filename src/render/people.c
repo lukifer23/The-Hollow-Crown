@@ -703,40 +703,13 @@ static void lampCap(const Joint *head) {
     ball(front,.086f,0xffe581);
     ball(transform(head,(V){-.018f,1.903f,.411f}),.039f,0xfffddc);
 }
-static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle) {
+static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle, bool draw) {
     Rig r;
     Tailoring t = g->p.stitching;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
                              complexions[g->p.skin], threads[t.trim]};
-    const Pattern *outfit = design(outfitView(g) && g->row < noutfits ? outfits[g->row].id : g->p.outfit);
-    if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
-        outfit = NULL; // Embroidery belongs to the travel cloak.
-    dyes(&r, &playerLook, coats[g->p.coat], outfit);
     bool keeper = g->p.area == HIGH_WALK && guestManners && guestManners->who == VESKA;
     bool engineer = g->p.area == FIRST_FURNACE && guestManners && guestManners->who == MALKA;
-    if (keeper) {
-        pigment(&r, FABRIC, 0x23233a);
-        pigment(&r, WOOL, 0x362642);
-        pigment(&r, METAL, 0x272239);
-        pigment(&r, LINING, 0x781d32);
-        pigment(&r, DEEP, 0x41162e);
-        pigment(&r, TRIM, 0xc05732);
-        pigment(&r, PIPING, 0xe8a54f);
-        pigment(&r, POLISH, 0xffdc91);
-        pigment(&r, GILT, 0xfcc86c);
-    }
-    if (guestOilskin && outfit && outfit->id == SMITH_APRON) {
-        pigment(&r, LEATHER, 0xffcc40);
-        pigment(&r, FABRIC, 0x2c7083);
-        pigment(&r, GILT, 0xfff2ac);
-        pigment(&r, LINING, 0x347578);
-    }
-    if (t.streak)
-        pigment(&r, HAIRLIGHT, threads[t.streak]);
-    if (t.trim)
-        pigment(&r, TRIM, threads[t.trim]);
-    pigment(&r, SUNSTONE, gemTint(g->p.sunMark));
-    pigment(&r, MOONSTONE, gemTint(g->p.moonMark));
     Pose p = {.role = -1,
               .stride = g->stride,
               .speed = g->gait.speed,
@@ -1223,10 +1196,41 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.drape.z += .19f*fabsf(gust*(.93f*sa + .366f*ca));
     }
 #endif
+    if (!draw && !p.carry)
+        return;
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
     skeleton(&r, &look, feet, angle, p);
+    if (!draw)
+        return;
+    const Pattern *outfit = design(outfitView(g) && g->row < noutfits ? outfits[g->row].id : g->p.outfit);
+    if (g->trims && lookRow(g, g->row) == CLOAK_SIGN)
+        outfit = NULL; // Embroidery belongs to the travel cloak.
+    dyes(&r, &playerLook, coats[g->p.coat], outfit);
+    if (keeper) {
+        pigment(&r, FABRIC, 0x23233a);
+        pigment(&r, WOOL, 0x362642);
+        pigment(&r, METAL, 0x272239);
+        pigment(&r, LINING, 0x781d32);
+        pigment(&r, DEEP, 0x41162e);
+        pigment(&r, TRIM, 0xc05732);
+        pigment(&r, PIPING, 0xe8a54f);
+        pigment(&r, POLISH, 0xffdc91);
+        pigment(&r, GILT, 0xfcc86c);
+    }
+    if (guestOilskin && outfit && outfit->id == SMITH_APRON) {
+        pigment(&r, LEATHER, 0xffcc40);
+        pigment(&r, FABRIC, 0x2c7083);
+        pigment(&r, GILT, 0xfff2ac);
+        pigment(&r, LINING, 0x347578);
+    }
+    if (t.streak)
+        pigment(&r, HAIRLIGHT, threads[t.streak]);
+    if (t.trim)
+        pigment(&r, TRIM, threads[t.trim]);
+    pigment(&r, SUNSTONE, gemTint(g->p.sunMark));
+    pigment(&r, MOONSTONE, gemTint(g->p.moonMark));
     shoulderNow = transform(r.pose + RIBS, (V){.27f, 1.36f, -.03f});
     for (int k = 0; k < 2; k++)
         handsNow[k] = grip(&r, k);
@@ -1398,16 +1402,25 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         dressHands(&r, &p, improved(&g->p, p.weapon));
 }
 
+#if defined(DF_IOS_PORT)
+void dfFinishTravelerPose(const Game *g) {
+    if (!dfTravelerDue(g))
+        return;
+    V feet = {g->p.x, surface(g->p.area, g->p.x, g->p.z) + g->y, g->p.z};
+    modelTraveler(g, feet, dfActorFacing(g), NULL, false);
+}
+#endif
+
 void traveler(const Game *g, V feet, float angle) {
-    modelTraveler(g, feet, angle, NULL);
+    modelTraveler(g, feet, angle, NULL, true);
 }
 
 void postRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, g->face, saddle);
+    modelTraveler(g, (V){0}, g->face, saddle, true);
 }
 
 void skyRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, 0, saddle);
+    modelTraveler(g, (V){0}, 0, saddle, true);
 }
 
 // Recorded figures share the rig but never run resident AI. Reflections keep

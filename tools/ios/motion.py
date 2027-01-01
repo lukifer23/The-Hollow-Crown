@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare raw Metal frames at common ticks of a 60 and 120 Hz replay."""
+"""Compare raw Metal frames at common ticks of 30, 60 and 120 Hz replays."""
 import argparse
 import csv
 import math
@@ -183,8 +183,106 @@ def keeper_motion(frames, samples):
     print(f"Brass keeper at {60*samples} Hz, both releases, peak fist step {1000*peak:.1f} mm")
 
 
+def crypt_motion(path,frames,hz,kind):
+    # Use the same opponent across its wind-up, contact, interruption and
+    # defeat. Another sentinel in the room cannot satisfy this check.
+    target={"undertow":"28","sentinel":"22","wisp":"27"}[kind]
+    seen=[]
+    for f in frames:
+        f["enemy"]=None
+    with (path/"actors.csv").open() as stream:
+        for row in csv.DictReader(stream):
+            if row["id"]!=target:
+                continue
+            i=int(row["frame"])
+            if (not 0<=i<len(frames) or frames[i]["tick"]!=row["tick"] or
+                    frames[i]["enemy"] is not None or row["kind"]!=kind):
+                raise ValueError(f"Invalid {kind} actor trace at frame {i}.")
+            frames[i]["enemy"]={k:v for k,v in row.items() if k!="frame"}
+            if int(row["triangles"]):
+                seen.append(row)
+    if len(seen)<hz or max(float(r["raise"]) for r in seen)<.98:
+        raise ValueError(f"Missing {kind} preparation or visible model.")
+    if (not any(int(r["fading"]) for r in seen) or
+            any(bool(int(r["lit"]))==bool(int(r["fading"])) for r in seen)):
+        raise ValueError(f"Missing or illuminated {kind} collapse.")
+    def position(r,point):
+        return tuple(float(r[point+"_"+axis]) for axis in "xyz")
+    bounds={"helm":.19}
+    if kind!="wisp":
+        bounds.update(hand=.29,grip=.29,tip=.75 if kind=="undertow" else .47)
+    if kind=="undertow":
+        bounds["bell"]=.29
+        if (max(float(r["summon"]) for r in seen)<.98 or
+                any(float(r["drop"])>.01 for r in seen if float(r["summon"])>0)):
+            raise ValueError("Calling the wisps must not replay the canceled strike.")
+        close=[f for f in frames if float(f["arm"])<.5]
+        if not close or any(f["character"]!="1" or f["enemy"] is None or
+                            not int(f["enemy"]["triangles"]) for f in close):
+            raise ValueError("Lost a combatant while passing the column.")
+    if kind=="sentinel" and max(float(r["shield"]) for r in seen)<.99:
+        raise ValueError("The sentinel never raised its shield.")
+    releases=[]
+    peak=0
+    for a,b in zip(seen,seen[1:]):
+        if int(b["frame"])!=int(a["frame"])+1:
+            raise ValueError(f"Missing {kind} rig at tick {b['tick']}.")
+        if a["attacks"]!=b["attacks"]:
+            if not int(a["wind"]) or int(b["wind"]) or float(b["drop"])<.98:
+                raise ValueError(f"Missed {kind} contact at {b['tick']}.")
+            releases.append(b["tick"])
+        for point,limit in bounds.items():
+            step=math.dist(position(a,point),position(b,point))
+            if not math.isfinite(step) or step*hz>limit*60:
+                raise ValueError(f"{kind} {point} discontinuity at {b['tick']}, {step:.4f} m.")
+            peak=max(peak,step)
+    if len(releases)!=1:
+        raise ValueError(f"Expected one visible {kind} release, got {releases}.")
+    print(f"{kind} at {hz} Hz, first displayed release {releases[0]}, largest step {peak:.4f} m")
+
+
+def crypt_passage(frames, hz):
+    """The journey includes doors, a round trip to the title, dialogue and the map."""
+    delta = 60 / hz
+    peak = moving = cuts = 0
+    previous = None
+    for f in frames:
+        if (f["area"], f["page"]) != ("35", "2"):
+            previous = None
+            continue
+        tick = f["tick"]
+        if not int(f["character"]) or not int(f["shadow_triangles"]):
+            raise ValueError(f"Missing traveler or shadow casters in the crypt at {tick}.")
+        if previous is None:
+            # Without an outgoing pose in this scene there is nothing
+            # to interpolate from. Only this first tick can hold still.
+            cut = tick
+            cuts += 1
+        else:
+            step = math.dist([float(f["eye_"+k]) for k in "xyz"],
+                             [float(previous["eye_"+k]) for k in "xyz"])
+            repeated = f["changed_pixels"] == "0"
+            advance = float(f["pose"]) - float(previous["pose"])
+            if tick == cut:
+                if hz != 120 or step or advance or not repeated:
+                    raise ValueError(f"Unstable first frame after a cut at {tick}.")
+            elif repeated or advance != delta or step > .32*delta:
+                raise ValueError(f"Crypt hitch at {tick} phase {f['phase']}, "
+                                 f"{step:.4f} m, {advance} pose ticks, repeat={repeated}.")
+            else:
+                moving += 1
+                peak = max(peak, step)
+        previous = f
+    pages = {r["page"] for r in frames if r["area"] == "35"}
+    if cuts < 11 or not {"0","3","8"} <= pages or moving < hz*55:
+        raise ValueError("Incomplete Low Crypt passage, include the return and reload.")
+    print(f"Low Crypt at {hz} Hz, {cuts} arrivals, {moving} continuous intervals, "
+          f"maximum camera step {peak:.4f} m")
+
+
 def read(path, samples, continuous, combat=None, flight=False, door=False, activity=False,
-         lit_room=None, hair=False, keeper=False):
+         lit_room=None, hair=False, keeper=False, stride=1, crypt=None, passage=False):
+    hz=60*samples//stride
     with (path/"frames.csv").open() as fp:
         frames = list(csv.DictReader(fp))
     records = (path/"raw.txt").read_text().splitlines()
@@ -196,7 +294,7 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
     duplicates = 0
     furthest = 0
     for i,(frame,digest) in enumerate(zip(frames,hashes)):
-        if (int(frame["frame"])!=i or int(frame["tick"])!=start+i//samples or
+        if (int(frame["frame"])!=i or int(frame["tick"])!=start+stride*(i//samples) or
                 float(frame["phase"])!=(1+i%samples)/samples):
             raise ValueError(f"Unexpected sample {i} in {path}.")
         if activity and (frame["page"]!=frames[0]["page"] or frame["area"]!=frames[0]["area"] or
@@ -217,7 +315,7 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
             if not math.isfinite(step):
                 raise ValueError(f"Invalid camera coordinates at frame {i}.")
             furthest = max(furthest,step)
-    print(f"{len(frames)} frames, {duplicates} adjacent RGB repeats at {60*samples} Hz, "
+    print(f"{len(frames)} frames, {duplicates} adjacent RGB repeats at {hz} Hz, "
           f"maximum camera step {furthest:.4f} m")
     if door:
         door_crossing(frames,samples)
@@ -245,26 +343,32 @@ def read(path, samples, continuous, combat=None, flight=False, door=False, activ
                     raise ValueError("Engraving moved away from its original trigger angle.")
     if activity=="city":
         limit=city_orbit(frames,samples)
-    if (continuous or flight) and (duplicates or furthest*samples>limit):
-        raise ValueError(f"Repeated frame or camera jump at {60*samples} Hz.")
+    if (continuous or flight) and (duplicates or furthest*samples>limit*stride):
+        raise ValueError(f"Repeated frame or camera jump at {hz} Hz.")
     if combat and samples==2:
         combat_performance(frames,combat)
     if keeper:
         keeper_motion(frames,samples)
     if hair:
         hair_motion(frames,samples,hair)
+    if crypt:
+        crypt_motion(path,frames,hz,crypt)
+    if passage:
+        crypt_passage(frames,hz)
     return size,frames[samples-1::samples]
 
 
-def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False,keeper=False):
-    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair,keeper=keeper)
-    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair,keeper)
+def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=None,flight=False,door=False,activity=False,lit_room=None,hair=False,keeper=False,hz30=None,crypt=None,passage=False):
+    size,a = read(slow,1,continuous,flight=flight,door=door,activity=activity,lit_room=lit_room,hair=hair,keeper=keeper,crypt=crypt,passage=passage)
+    other,b = read(fast,2,continuous,combat,flight,door,activity,lit_room,hair,keeper,crypt=crypt,passage=passage)
     if size!=other or len(a)!=len(b) or a[0]["tick"]!=b[0]["tick"]:
         raise ValueError("Different dimensions or simulation ticks.")
     checks = ("page","area","pose","x","z","eye_x","eye_y","eye_z","yaw","pitch",
               "triangles","plants","shadow_triangles","uploads","raw")
     if "arm" in a[0] and "arm" in b[0]:
         checks += ("arm","aside","lens_x","lens_y","lens_z","lens_pitch")
+    if crypt:
+        checks += ("enemy",)
     if keeper:
         checks += CLOCKWORK
     if "hair_peak" in a[0] or "hair_peak" in b[0]:
@@ -297,6 +401,16 @@ def compare(slow,fast,continuous=False,footsteps=False,crossing=False,combat=Non
     if "crossing_faces" in checks and any(
             int(row["crossing_faces"]) and not int(row["crossing_triangles"]) for row in a+b):
         raise ValueError("A face uses an ordered mask without a matching body.")
+    aligned = matching_ticks(a,b,checks)
+    if hz30:
+        size30,c=read(hz30,1,continuous,lit_room=lit_room,stride=2,crypt=crypt,passage=passage)
+        if size!=size30 or len(c)!=len(a[::2]) or c[0]["tick"]!=a[0]["tick"]:
+            raise ValueError("Different dimensions or simulation ticks at 30 Hz.")
+        aligned=matching_ticks(c,a[::2],checks) and aligned
+    return aligned
+
+
+def matching_ticks(a,b,checks):
     differences = 0
     for left,right in zip(a,b):
         fields = [f for f in checks if left[f]!=right[f]]
@@ -312,6 +426,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("hz60",type=Path)
     parser.add_argument("hz120",type=Path)
+    parser.add_argument("--hz30",type=Path,
+                        help="Also verify a display draw on alternate simulation ticks.")
+    parser.add_argument("--passage",action="store_true",
+                        help="Check the Low Crypt walk including room changes and save reload.")
+    parser.add_argument("--crypt",choices=("undertow","sentinel","wisp"),
+                        help="Require a live attack, continuous joints and extinguished armor or cage.")
     parser.add_argument("--keeper",action="store_true",
                         help="Require the keeper's visible gears and both kinds of contact.")
     parser.add_argument("--footsteps",action="store_true",
@@ -333,6 +453,6 @@ if __name__ == "__main__":
                         help="Reject repeats or camera steps above 0.32 metres per tick on continuous moves.")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair,args.keeper) else 1)
+        raise SystemExit(0 if compare(args.hz60,args.hz120,args.continuous,args.footsteps,args.crossing,args.combat,args.flight,args.door,args.activity,args.lit_room,args.hair,args.keeper,args.hz30,args.crypt,args.passage) else 1)
     except (ValueError, OSError, StopIteration) as error:
         parser.error(str(error) or "Missing dimensions in raw.txt.")

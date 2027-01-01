@@ -4,6 +4,11 @@
 #include "memories.h"
 #include "fieldcraft.h"
 
+// Ordinary melee strikes cover a forward sector plus the area
+// immediately beside the attacker. Shared with the floor warning.
+#define BLOW_NEAR 1.03f
+#define BLOW_MIN_COS .26f
+
 typedef struct {
     int count, damage;
     float angle[3], reach;

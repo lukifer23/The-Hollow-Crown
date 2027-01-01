@@ -21,7 +21,8 @@ void showScene(const Game *g);
 static bool shoulderClear(const Game *g, V at) {
     const Save *p = &g->p;
     float h = at.y-surface(p->area,at.x,at.z);
-    return h >= .45f && !cameraBlocked(p->area,at.x,at.z,h) &&
+    return h >= .45f && !(p->area==CRYPT && sideDoor(p,at.x,at.z,.25f)) &&
+           !cameraBlocked(p->area,at.x,at.z,h) &&
            (!otherOccupants(g,p->area,at.x,at.z,.23f) ||
             (snowmanBlocks(p,p->area,at.x,at.z,.23f) && h>dfSnowHeight(p)+.03f)) &&
            !(p->area == FIELD && h<6.1f && roostBlock(p,at.x,at.z,.27f));
@@ -158,6 +159,7 @@ static void nearShoulder(const Game *g) {
         p->riding || g->opt.firstPerson ||
         g->cart.active || g->line.active || arm < .1f) return;
     bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
+    if (!outdoors) dfHallEye(g,&eye,&arm);
     if (switchSide) crossShoulder(g,arm);
     float lift=0;
     if (outdoors) {
@@ -165,9 +167,9 @@ static void nearShoulder(const Game *g) {
         arm = easeBoom(g,arm,lift);
     }
     if (lift>0) pitch = atanf(tanf(pitch)+lift/fmaxf(arm,1.7f));
-    if (arm >= 3.6f) {
+    if (arm >= 3.6f || p->area==CRYPT) {
         Point drift=dfCombatDrift(g);
-        float weight=clamp((arm-3.6f)*1.5f,0,1)*(1-g->view.aim);
+        float weight=(p->area==CRYPT ? 1 : clamp((arm-3.6f)*1.5f,0,1))*(1-g->view.aim);
         if ((drift.x || drift.z) && weight>0) {
             V base={p->x,eye.y-arm*tanf(pitch),p->z};
             V to={eye.x+weight*drift.x,eye.y,eye.z+weight*drift.z};
@@ -179,7 +181,7 @@ static void nearShoulder(const Game *g) {
                 if (!shoulderClear(g,addV(base,scaleV(offset,(float)i/steps)))) return;
             eye=to;
         }
-        return;
+        if (arm>=3.6f) return;
     }
     float close = clamp((3.6f-arm)/2.16f,0,1);
     close *= close*(3-2*close);
@@ -192,6 +194,12 @@ static void nearShoulder(const Game *g) {
     float room = weight*clamp((pitch+.19f)/.35f,0,1)*clamp((.65f-pitch)/.34f,0,1);
     if (!g->opt.steady) lensScale *= 1-.202f*weight-.044f*room;
     if (weight <= .001f) return;
+    if (p->area==CRYPT) {
+        // Preserve the space above a tall opponent's weapon as the
+        // camera comes down to shoulder height in front of a pillar.
+        float amount=close*(-appleDisplay.battleShift/.158f);
+        pitch-=amount*.235f*clamp((pitch+.15f)*3,0,1)*clamp((.82f-pitch)*3,0,1);
+    }
     float shoulder = (switchSide ? -.45f : .45f)*weight*clamp(arm/1.4f,0,1);
     float rise = (.59f*weight+.40f*room)*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
     if (g->opt.steady) rise = 0;
@@ -203,13 +211,36 @@ static void nearShoulder(const Game *g) {
     // Check the sweep across the wall and the line back to the player.
     // Keep the last clear position if a post or overhang is in the way.
     V origin = eye;
+    if (p->area==CRYPT) {
+        // A pier can obstruct the side step half way to the traveler.
+        // Reduce the shoulder offset progressively before contact.
+        float clearance=1;
+        for (int i=1;i<=24;i++) {
+            float u=i/24.f;
+            float x=p->x+(origin.x-p->x)*u,z=p->z+(origin.z-p->z)*u;
+            // Expand the probe at the unshifted ray. A test at the
+            // far shoulder alone can pass on the other side of a
+            // pillar and jump an entire step at its tangent.
+            float margin=.27f+.91f*u;
+            if (!cryptSolid(x,z,margin)) continue;
+            float lo=0,hi=clearance;
+            for (int k=0;k<7;k++) {
+                float t=(lo+hi)*.5f;
+                if (cryptSolid(x,z,.27f+(margin-.27f)*t)) hi=t;
+                else lo=t;
+            }
+            clearance=lo;
+        }
+        dx*=clearance; dz*=clearance;
+        rise=fminf(rise,fmaxf(0,4.26f-eye.y));
+    }
     for (int j=1; j<=6; ++j) {
         float t = j/6.f;
         V test = {origin.x+dx*t,origin.y+rise*t,origin.z+dz*t};
         if (!shoulderClear(g,test)) break;
         eye = test;
     }
-    if (eye.x == origin.x && eye.z == origin.z) return;
+    if (eye.x == origin.x && eye.z == origin.z && eye.y == origin.y) return;
     V base = {p->x,origin.y-arm*tanf(pitch),p->z};
     int steps = (int)ceilf(arm/.23f);
     for (int i=1; i<steps; ++i) {
@@ -694,6 +725,16 @@ void scene(Game *g) {
         portrait = true;
         boatCamera(g);
     }
+#if defined(DF_IOS_PORT)
+    if (a==CRYPT && g->page==TALK && g->dialog==CLASP_STAND && (p.crypt & BEAT_UNDERTOW)) {
+        // Give the captain the same quiet study on the return visit.
+        // The note sits below the coral comb, clear of the traveler's hair.
+        portrait=true;
+        eye=(V){-1.85f,1.84f,16.98f};
+        yaw=.484f;
+        pitch=.284f;
+    }
+#endif
     bool readingFrames = g->page == TALK && g->dialog == IVI_FRAMES && a == FIELD;
     if (readingFrames) {
         // Read the actual eight pictures above the text, even on horseback.
@@ -868,7 +909,11 @@ void scene(Game *g) {
     // as the lens actually closes in, including the coat and umbrella.
     bool onFoot=g->page==PLAY && !mounted && !g->cart.active && !g->line.active &&
                 !g->opt.firstPerson && !sketch;
-    if (onFoot) room=1.04f;
+    if (onFoot) {
+        room=1.04f;
+        if (a==CRYPT && !g->opt.steady)
+            room-=.54f*clamp(eye.y-gy-g->y-1.72f,0,.76f)*(1-g->view.aim);
+    }
 #endif
     if (g->page == TITLE)
         coverCompany(g);

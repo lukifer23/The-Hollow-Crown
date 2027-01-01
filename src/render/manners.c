@@ -20,7 +20,13 @@ typedef struct {
     float raw[6], rest[6], speed[6];
     V hand[2], over[2], pace[2];
 } Memory;
+#if defined(DF_IOS_PORT)
+// Reserve the traveler's slot. Their settling history also advances on
+// simulation ticks without a draw, even in a square full of residents.
+static Memory memories[41];
+#else
 static Memory memories[40];
+#endif
 enum { FORGET = 40, WAVE_TICKS = 100, WAVE_AGAIN = 3600 };
 
 static float ease(float t) {
@@ -31,8 +37,15 @@ static int lately(const Game *g, const Memory *m) { // Another game's clock does
     return !m->known || m->seen > g->poseTime || m->area != g->p.area ? -1 : m->seen;
 }
 static Memory *remember(const Game *g, int key, V at) {
-    Memory *old = memories;
-    for (int i = 0; i < COUNT(memories); i++) {
+    int first = 0, end = COUNT(memories);
+#if defined(DF_IOS_PORT)
+    if (key == -1)
+        end = 1;
+    else
+        first = 1;
+#endif
+    Memory *old = memories + first;
+    for (int i = first; i < end; i++) {
         Memory *m = memories + i;
         if (m->known && m->key == key && m->area == g->p.area && dist(m->at.x - at.x, m->at.z - at.z) < .8f)
             return m;
@@ -128,6 +141,17 @@ void appleResetManners(void) {
     memset(settling,0,sizeof settling);
     history.pending = false;
 }
+
+#if defined(DF_IOS_PORT)
+bool dfTravelerDue(const Game *g) {
+    // A 90 Hz display can finish on a partial sample. Commit the
+    // endpoint from the start of the tick, not from that preview.
+    if (history.pending && history.slot == g->slot && history.area == g->p.area &&
+        history.page == g->page && history.pose == g->poseTime)
+        memories[0] = history.people[0];
+    return !memories[0].known || memories[0].area != g->p.area || memories[0].seen != g->poseTime;
+}
+#endif
 
 void appleMannersSample(const Game *g) {
     bool same = history.pending && history.area == g->p.area && history.slot == g->slot &&

@@ -4,6 +4,7 @@
 #include "fieldcraft.h"
 #include "fieldmagic.h"
 #include "warning.h"
+#include "rig.h"
 #include "dungeon.h"
 #include <limits.h>
 #include <stdlib.h>
@@ -361,6 +362,28 @@ static NoticeLines breakNotice(const char *text,int width,int room) {
     return lines;
 }
 
+// A warning may arrive alongside both a skill gain and the Switch
+// target. Use free space below the vitals or beside the far edge
+// instead of covering a tall opponent's face. Respect edited grips.
+static DFPrompt edgeMessage(int w,int h) {
+    const DFPlayOverlay *o=&appleDisplay.overlay;
+    if (w>221) return (DFPrompt){0};
+    DFPrompt best={0};
+    for (int side=0;side<2;++side) {
+        int x=side ? 628-w : 12, y=109;
+        // A single row of Guide buttons commonly sits below the
+        // vitals. Move down to its edge, including a mirrored grip.
+        for (int i=0;i<o->count && y+h<=260;++i) {
+            DFPrompt b=o->occupied[i];
+            if (x+w+4<=b.x || x>=b.x+b.w+4 || y+h+4<=b.y || y>=b.y+b.h+4) continue;
+            y=b.y+b.h+4;
+            i=-1;
+        }
+        if (y+h<=260 && (!best.w || y<best.y)) best=(DFPrompt){x,y,w,h};
+    }
+    return best;
+}
+
 void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int preferredY) {
     DFPlayOverlay *o=&appleDisplay.overlay;
     int lead=symbol<0 ? 13 : 42;
@@ -369,6 +392,14 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
     bool two=detail && *detail;
     int available=o->header ? (int)fmax(0,627-o->header) : 0;
     bool compact=desired<=available || (available>=260 && !two && desired<=available*1.65f);
+    // A skill gain and a target switch can leave a narrow strip beside
+    // the rank. Fit both whole lines there before covering a tall foe's
+    // attack. Keep the same type size and the full touch target.
+    if (!compact && !two && available>=120 && preferredY<150 && o->header>199) {
+        int room=available-lead-13;
+        NoticeLines split=breakNotice(text,width,room);
+        compact=split.width && split.width<=room;
+    }
     bool wrap=compact && desired>available;
     int height=two || wrap ? 51 : 34;
     DFPrompt b=compact ? (DFPrompt){o->header,54,(int)fmin(available,desired),height} :
@@ -380,9 +411,22 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
             wrap=true;
         }
     }
+    bool atEdge=false;
+    if (!compact && !two && preferredY<150 && appleDisplay.battleShift<-.02f) {
+        DFPrompt side=edgeMessage(desired,34);
+        if (!side.w) {
+            NoticeLines split=breakNotice(text,width,221-lead-13);
+            if (split.width) side=edgeMessage(split.width+lead+13,60);
+        }
+        if (side.w) {
+            b=side;
+            atEdge=true;
+            wrap=b.h==60;
+        }
+    }
     if (!b.w) return;
     NoticeLines lines={0};
-    bool nearSight=preferredY<150 && b.y+b.h>174 && b.y<295 && !two;
+    bool nearSight=!atEdge && preferredY<150 && b.y+b.h>174 && b.y<295 && !two;
     if (wrap || nearSight) {
         lines=breakNotice(text,width,b.w-lead-13);
         if (nearSight && lines.width) {
@@ -415,6 +459,58 @@ void dfPlayMessage(int symbol,Color tint,const char *text,const char *detail,int
     }
 }
 
+
+static bool pointerFits(int x,int y) {
+    const DFPlayOverlay *o=&appleDisplay.overlay;
+    if (x<14 || x>626 || y<116 || y>391) return false;
+    for (int i=0;i<o->count;++i) {
+        DFPrompt b=o->occupied[i];
+        if (x+13>b.x && x-13<b.x+b.w && y+13>b.y && y-13<b.y+b.h) return false;
+    }
+    return true;
+}
+
+// A low ceiling can put a helmet behind the battle header. Keep the
+// arrow clear of the face and point inward from beside the upper arm.
+void dfFoePointer(int kind,int x,int top,float scale,Color tint) {
+    float width=fmaxf(.32f,species[kind].radius);
+    float crest=kind==DROWNED_CAPTAIN ? .72f : kind==SENTINEL ? .113f : .057f;
+    int above=top-13-(int)roundf(scale*crest);
+    int cx=x,cy=above,side=0;
+    if (!pointerFits(cx,cy)) {
+        int gap=12+(int)roundf(scale*width*1.32f);
+        int height=(int)roundf(scale*targetHeight(kind));
+        int first=x>320 ? 1 : -1;
+        for (int k=0;k<4 && !side;++k) {
+            int row=(int)clamp(top+height*(.41f+.23f*k),117,386);
+            for (int j=0;j<2;++j) {
+                int dir=j ? -first : first;
+                int u=x+gap*dir;
+                if (!pointerFits(u,row)) continue;
+                cx=u; cy=row; side=dir;
+                break;
+            }
+        }
+        if (!side) {
+            // The foe can span both edges when pressed against a wall.
+            // Look for open space below the helmet along its outline.
+            cx=x;
+            cy=(int)clamp(top+height*1.29f,122,376);
+            if (!pointerFits(cx,cy)) return;
+        }
+    }
+    dfReserveMessage(cx-11,cy-11,22,22);
+    for (int pass=0;pass<2;++pass) {
+        int r=pass ? 6 : 9;
+        Color c=pass ? tint : INK;
+        for (int i=-r;i<=r;++i) {
+            int tip=r-abs(i)-3;
+            int wide=pass ? 4 : 7;
+            if (!side) rect(cx+i,cy+tip-wide/2,1,wide,c,255);
+            else rect(cx-side*tip-wide/2,cy+i,wide,1,c,255);
+        }
+    }
+}
 
 // Move only an auxiliary chain number, never the aiming sight or
 // the spell target. Anchor the number next to the covered creature.
@@ -523,4 +619,75 @@ bool dfRivalMessageShown(const Game *g) {
     return !strncmp(m,"A feather!",10) || !strncmp(m,"She remembers ",14) ||
            !strncmp(m,"Six feathers   /",16) || !strncmp(m,"One breath left",15) ||
            !strcmp(m,"Two breaths left") || !strcmp(m,"Three breaths left");
+}
+
+// The same reach and forward test used when the blow actually lands.
+// The short return arc matters when a player rolls behind the shield.
+static V sweepPoint(int area,const Enemy *e,float a,float reach) {
+    float x=e->x+sinf(a)*reach,z=e->z+cosf(a)*reach;
+    return (V){x,surface(area,x,z)+.052f,z};
+}
+
+static void sweptRim(int area,const Enemy *e,float radius,float middle,float half,
+                     int n,float width,Color tone,Color lip) {
+    float delta=2*half/n,start=middle-half;
+    for (int k=0;k<n;++k) {
+        float a=start+k*delta,b=a+delta;
+        V end=sweepPoint(area,e,(a+b)*.5f,radius);
+        if (!clear(area,e->x,e->z,end.x,end.z)) continue;
+        V v=sweepPoint(area,e,a,radius-width*.31f);
+        V w=sweepPoint(area,e,b,radius-width*.31f);
+        quad(sweepPoint(area,e,a,radius),sweepPoint(area,e,b,radius),w,v,lip);
+        quad(v,w,sweepPoint(area,e,b,radius-width),sweepPoint(area,e,a,radius-width),tone);
+        if ((k%8)==3) {
+            // Points turn inward from the limit. The heavier final
+            // marks are also visible without a change in hue.
+            float mark=width*(e->wind<13 ? 2.44f : 1.78f);
+            tri(sweepPoint(area,e,a,radius-width),sweepPoint(area,e,b,radius-width),
+                sweepPoint(area,e,(a+b)*.5f,radius-mark),lip);
+        }
+    }
+}
+
+void dfBlowMark(int area,const Enemy *e,float reach,Color tone) {
+    int first=nv;
+    float half=acosf(BLOW_MIN_COS),close=fminf(BLOW_NEAR,reach);
+    float width=e->wind<13 ? .105f : .077f;
+    Color lip=e->wind<13 ? 0xfff2d0 : 0xffd485;
+    sweptRim(area,e,reach,e->aim,half,40,width,tone,lip);
+    sweptRim(area,e,close,e->aim+PI,PI-half,24,width,tone,lip);
+    for (int side=-1;side<=1;side+=2) {
+        float a=e->aim+side*half;
+        for (int j=0;j<8;++j) {
+            float r=close+(reach-close)*j/8;
+            float d=close+(reach-close)*(j+.83f)/8;
+            V end=sweepPoint(area,e,a,d);
+            if (!clear(area,e->x,e->z,end.x,end.z)) break;
+            quad(sweepPoint(area,e,a,r),end,sweepPoint(area,e,a-side*width/d,d),
+                 sweepPoint(area,e,a-side*width/r,r),j%3 ? tone : lip);
+        }
+    }
+    // Keep a stable warning color under both warm and cold lamps.
+    for (int i=first;i<nv;++i) verts[i].a=0;
+}
+
+// A sequence of low fletched arrows follows the actual shot plan.
+// Both stroke and tip end at the same collision-tested segment.
+void dfShotMark(V a,V b,float angle,float width,int piece,Color tone) {
+    V side={width*cosf(angle),0,-width*sinf(angle)};
+    V d=addV(b,scaleV(a,-1));
+    int first=nv;
+    if (piece%3==1)
+        quad(addV(a,scaleV(side,.27f)),addV(b,scaleV(side,.42f)),
+             addV(b,scaleV(side,-.42f)),addV(a,scaleV(side,-.27f)),tone);
+    else {
+        V waist=addV(a,scaleV(d,.25f));
+        for (int s=-1;s<=1;s+=2) {
+            V point=addV(a,scaleV(side,1.32f*s));
+            quad(a,addV(a,scaleV(side,.42f*s)),addV(waist,scaleV(side,.42f*s)),waist,tone);
+            tri(point,waist,b,tone);
+            tri(point,b,addV(a,scaleV(side,1.71f*s)),0xffedbc);
+        }
+    }
+    for (int i=first;i<nv;++i) verts[i].a=0;
 }

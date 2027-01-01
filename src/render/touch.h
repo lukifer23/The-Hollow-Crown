@@ -91,7 +91,7 @@ typedef struct {
     DFPrompt prompt;
     DFPlayOverlay overlay;
     int vaultOpened;  // Pose clock plus one, zero when loading a solved room.
-    float wide, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
+    float wide, battleShift, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     struct { float night, fire, loop, flap, takeoff, burst; } air;
     struct { float age, recovery, flash; } ride;
     int qualityCap, quality;
@@ -114,7 +114,7 @@ static inline void touchAimPoint(int *x, int *y) {
     if (!a->hudWidth || !a->hudHeight) return;
     float s = a->height / 480.f;
     float u = .5f*a->width + (*x-320)*s;
-    float v = *y*s;
+    float v = (*y-240*a->battleShift)*s;
     *x = (int)roundf((u-a->x)*640.f/a->hudWidth);
     *y = (int)roundf((v-a->y)*480.f/a->hudHeight);
 }

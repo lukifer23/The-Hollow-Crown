@@ -130,6 +130,14 @@ void dfInteriorBegin(int a) {
     p->temperature=tones[style].warmth;
     p->haze=tones[style].haze;
     p->roof=style==Joinery ? 4.84f : 7.68f;
+    // The Low Crypt has twenty compound vaults rather than a single
+    // horizontal ceiling. Their webs spring at 4.5 m, above the arches.
+    if (a==CRYPT) {
+        p->roof=4.46f;
+        p->tide=1;
+        p->temperature=-.36f;
+        p->air=0x658b9a;
+    }
 }
 
 static void fixture(float x,float y,float z,float range,unsigned color,float power,float halo,bool window);
@@ -325,6 +333,139 @@ void dfInteriorLamps(const DFInterior *p,float seconds,float sky) {
             glow*=1.f+.046f*sinf(7.49f*seconds+s->x)+.027f*sinf(12.16f*seconds-s->z);
         dfFXLight(s->x,s->y,s->z,s->radius,s->color,glow);
         if (s->halo>0) dfFXFlare(s->x,s->y,s->z,s->halo,s->color,.29f*glow);
+    }
+}
+
+// Turned brass and stone. Each rim shares position and tint with
+// the next band. The 16-bit room indexer can reuse every corner,
+// even where the lighting changes direction across the profile.
+typedef struct { float y,r; Color color; } LatheRing;
+static void turnRims(float x,float z,int n,const LatheRing *profile,int levels,int tag) {
+    V row[24];
+    Color paint[24];
+    assert(n>=3 && n<=COUNT(row));
+    int start=nv;
+    for (int i=0;i<levels;++i) {
+        V next[24];
+        Color tint[24];
+        for (int j=0;j<n;++j) {
+            float a=2*PI*j/n;
+            next[j]=(V){x+profile[i].r*sinf(a),profile[i].y,z+profile[i].r*cosf(a)};
+            float k=tag==0 ? 1 : .90f+.14f*sinf(a)-.062f*cosf(a);
+            tint[j]=shade(profile[i].color,k);
+        }
+        if (i) for (int j=0;j<n;++j) {
+            int k=(j+1)%n;
+            quad(row[j],row[k],next[k],next[j],paint[j]);
+            const Color dye[]={paint[j],paint[k],tint[k],tint[k],tint[j],paint[j]};
+            for (int s=0;s<6;++s) {
+                Vertex *v=verts+nv-6+s;
+                v->r=dye[s]>>16;
+                v->g=dye[s]>>8;
+                v->b=dye[s];
+            }
+        }
+        for (int j=0;j<n;++j) { row[j]=next[j]; paint[j]=tint[j]; }
+    }
+    appleMaterial(start,tag);
+}
+
+// The spring line stays above head height. The fronts of the paired
+// doorways have the same carved voussoirs on the way back out.
+void dfCryptArch(float x,float z,float w,int index) {
+    Color stone=index ? 0x416570 : 0x835453;
+    Color edge=index ? 0x84aba4 : 0xd9ab78;
+    float depth=index==1 ? 1.06f : index ? .552f : .458f;
+    for (int side=-1;side<=1;side+=2) {
+        float at=x+side*w;
+        const LatheRing post[]={
+            {-.06f,.248f,0x303041},{.24f,.247f,stone},{.33f,.195f,edge},
+            {.43f,.161f,stone},{2.29f,.176f,stone},{2.31f,.221f,edge},
+            {2.36f,.239f,0xd4a063},{2.405f,.216f,stone},{2.435f,.169f,edge}};
+        turnRims(at,z,8,post,COUNT(post),DFVaultStone);
+    }
+    int first=nv;
+    const int blocks=15;
+    for (int i=0;i<blocks;++i) {
+        bool key=i==blocks/2;
+        float a=PI*(i+.021f)/blocks,b=PI*(i+.979f)/blocks;
+        float deep=depth+(key ? .088f : .008f*(i%2));
+        V corner[2][4];
+        for (int j=0;j<2;++j) {
+            for (int k=0;k<4;++k) {
+                float t=(k==0 || k==3) ? a : b;
+                float r=k>=2 ? (key ? .408f : .217f) : (key ? -.24f : -.132f);
+                corner[j][k]=(V){x+(w+r)*cosf(t),2.404f+(1.31f+r)*sinf(t),z+(j ? deep : -deep)};
+            }
+            V *q=corner[j];
+            quad(q[0],q[1],q[2],q[3],key ? 0xe5a357 : i%3==1 ? edge : shade(stone,1.28f));
+        }
+        for (int k=0;k<4;++k) {
+            int m=(k+1)%4;
+            quad(corner[0][k],corner[0][m],corner[1][m],corner[1][k],
+                 key ? 0xa96c3e : shade(stone,k==2 ? .93f : .72f));
+        }
+    }
+    appleMaterial(first,DFCarving);
+}
+
+void dfCryptLamp(float x,float z,Color light) {
+    const LatheRing stand[]={
+        {-.077f,.291f,0x312d44},{.081f,.301f,0x53505a},{.13f,.236f,0xe19849},
+        {.17f,.239f,0xb47647},{.21f,.137f,0x4e525f},{.34f,.079f,0x826346},
+        {1.36f,.056f,0x4f5a68},{1.42f,.096f,0xf4b65b},{1.49f,.071f,0xb5774c},
+        {1.63f,.082f,0x3b4a56},{1.76f,.234f,0x449384},{1.8f,.216f,0x2e544f},
+        {1.819f,.171f,0xfccb72},{1.82f,.001f,0xa96543}};
+    const LatheRing cap[]={
+        {2.292f,.001f,0x87473c},{2.301f,.244f,0xb67338},{2.35f,.27f,0xffc066},
+        {2.372f,.277f,0x436061},{2.41f,.198f,0x67b4a2},{2.528f,.053f,0x255051},
+        {2.596f,.041f,0xd88441},{2.669f,.001f,0xffde71}};
+    const LatheRing crystal[]={
+        {1.808f,.129f,shade(light,.72f)},{1.886f,.182f,light},
+        {2.08f,.205f,shade(light,1.47f)},{2.31f,.189f,light}};
+    turnRims(x,z,8,stand,COUNT(stand),DFMetalwork);
+    turnRims(x,z,8,cap,COUNT(cap),DFMetalwork);
+    int start=nv;
+    for (int j=0;j<4;++j) {
+        float a=(j+.5f)*(PI/2), dx=sinf(a), dz=cosf(a);
+        V knee={x+dx*.242f,2.065f,z+dz*.242f};
+        linkBeam((V){x+dx*.161f,1.778f,z+dz*.161f},knee,.03f,.014f,4,0x976544);
+        linkBeam(knee,(V){x+dx*.207f,2.344f,z+dz*.207f},.015f,.029f,4,0xda9653);
+    }
+    appleMaterial(start,DFMetalwork);
+    turnRims(x,z,8,crystal,COUNT(crystal),0);
+    dfInteriorFixture(x,2.071f,z,6.76f,light,1.65f,.96f);
+}
+
+void dfCryptPier(float x,float z,int seed) {
+    const LatheRing body[]={
+        {-.076f,.593f,0x21283e},{.151f,.617f,0x37354e},{.261f,.568f,0x53506b},
+        {.294f,.506f,0x333350},{.369f,.523f,0x48425d},{.44f,.523f,0x6c7582},
+        {.513f,.417f,0x263b47},{1.08f,.421f,0x2c5461},{1.21f,.411f,0x397273},
+        {1.68f,.406f,0x31535f},{1.78f,.410f,0x60757b},{3.869f,.393f,0x65667a},
+        {4.09f,.471f,0x37384f},{4.716f,.682f,0x5b6076},{4.77f,.723f,0x4e465b},
+        {5.f,.739f,0x363247}};
+    turnRims(x,z,14,body,COUNT(body),DFVaultStone);
+    int first=nv;
+    for (int j=0;j<7;++j) {
+        float a=j*(2*PI/7)+seed*.671f,dx=cosf(a),dz=sinf(a);
+        V waist={x+dx*.433f,1.72f,z+dz*.433f};
+        V crest={x+dx*.415f,3.973f,z+dz*.415f};
+        linkBeam((V){x+dx*.436f,.48f,z+dz*.436f},waist,.061f,.036f,4,0x367071);
+        linkBeam(waist,crest,.039f,.077f,4,0x54556e);
+        linkBeam(crest,(V){x+dx*.655f,4.73f,z+dz*.655f},.08f,.13f,4,0x595b78);
+    }
+    appleMaterial(first,DFVaultStone);
+    const LatheRing band[]={
+        {-.071f,.369f,0x283843},{-.047f,.484f,0x99704c},{-.024f,.487f,0xffc361},
+        {.027f,.478f,0x509782},{.048f,.489f,0xbe7f4c},{.07f,.374f,0xf3b653}};
+    LatheRing cuff[COUNT(band)];
+    for (int j=0;j<2;++j) {
+        for (int k=0;k<COUNT(band);++k) {
+            cuff[k]=band[k];
+            cuff[k].y+=j ? 3.94f : 1.72f;
+        }
+        turnRims(x,z,14,cuff,COUNT(cuff),DFMetalwork);
     }
 }
 

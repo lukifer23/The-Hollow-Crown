@@ -675,6 +675,7 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
         frameLight.grade={g.dx,g.dz,g.bias,g.top};
         unsigned ink=hall->air;
         frameLight.air=simd_float4{float(ink>>16),float((ink>>8)&255),float(ink&255),0}/255.f;
+        frameLight.air.w=hall->tide;
     }
     simd_float3 sun = simd_normalize(key);
     bool cast = (exterior || studio) && env->quality>=2;
@@ -2066,6 +2067,29 @@ void dfMetalDrawFigures(const DFFigureBlock *blocks,unsigned count,const DFFigur
     }
     if (!enc) startEncoder(NO,NO,YES);
     if (!enc) return;
+#ifdef DF_REPLAY_AUDIT
+    // Check the actual instances, including fully hidden companions
+    // whose separate shadow blocks may have been coalesced.
+    unsigned linear=0, rounded=0;
+    for (unsigned i=0;i<count;++i) {
+        auto b=blocks[i];
+        unsigned n=b.count&(DFLinearBlock-1);
+        bool flat=b.count&DFLinearBlock;
+        if (!n || n>unsigned(flat ? DFLinearFaces : DFBlockSize) ||
+            b.first>storedPoints || n*3>storedPoints-b.first || b.rig>=rigs) {
+            fail("Invalid actor instance span");
+            return;
+        }
+        if (flat) linear+=n;
+        else rounded+=n;
+    }
+    if (triangles!=linear+4*rounded || fading>triangles) {
+        fail("Inconsistent actor draw counts");
+        return;
+    }
+    metrics.figureLinear=linear;
+    metrics.figureRounded=rounded;
+#endif
     size_t poseBytes=rigs*sizeof *poses, blockBytes=count*sizeof *blocks;
     size_t offset;
     id<MTLBuffer> buffer=reserveBytes(poseBytes+blockBytes,&offset);

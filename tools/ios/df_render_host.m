@@ -9,6 +9,7 @@
 #include "DFMetalGL.h"
 #include "DFFigures.h"
 #include "DFClockwork.h"
+#include "DFUndertow.h"
 #include "DFLighting.h"
 #include "DFNavigation.h"
 #include "DFMotion.h"
@@ -2699,8 +2700,12 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         fprintf(report,"WALL\t%u\t%d\n",m.blockerBytes,field.blockerBytes);
     }
     if (m.figureRigs) {
-        if (!rich || !m.figureTriangles || m.figureTriangles%4 || m.figureStoreKiB>16384 ||
-            m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) return false;
+        if (!rich || !m.figureTriangles || m.figureTriangles!=m.figureLinear+4*m.figureRounded ||
+            m.figureStoreKiB>16384 || m.figureUploadBytes>m.uploadBytes || m.figureTriangles>m.triangles) {
+            fprintf(stderr,"Invalid figure batch at %s tick %d, %u flat + 4 x %u curved, %u total\n",
+                    name,tick,m.figureLinear,m.figureRounded,m.figureTriangles);
+            return false;
+        }
         fprintf(report,"J\t%u\t%u\t%u\t%u\n",m.figureRigs,m.figureTriangles,m.figureStoreKiB,m.figureUploadBytes);
     }
     if (m.impressions || m.scuffs)
@@ -2744,8 +2749,8 @@ static int nextMarker(FILE *index, Marker *mark) {
 // for BGRA frames and measurements. Encoder backpressure cannot change
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
-    FILE *stream, *measure;
-    int first, warm, stop, subframes, written;
+    FILE *stream, *measure, *actors;
+    int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
 static bool beginMotion(FILE *index) {
@@ -2755,7 +2760,7 @@ static bool beginMotion(FILE *index) {
     char label[128], extra;
     int before, after, hz;
     if (sscanf(spec,"%127[a-zA-Z0-9_],%d,%d,%d%c",label,&before,&after,&hz,&extra)!=4 ||
-        before<0 || after<=0 || before>36000 || after>36000 || (hz!=60 && hz!=120))
+        before<0 || after<=0 || before>36000 || after>36000 || (hz!=30 && hz!=60 && hz!=120))
         return false;
     Marker m;
     int rc, found = 0, anchor = 0;
@@ -2779,9 +2784,19 @@ static bool beginMotion(FILE *index) {
     motion.first = anchor-before;
     if (motion.warm>=motion.first) motion.warm=motion.first-1;
     motion.stop = anchor+after;
-    motion.subframes = hz/60;
+    // At 30 Hz still simulate and advance animation on every tick.
+    // Sample the first requested tick and every other tick thereafter.
+    motion.stride = hz==30 ? 2 : 1;
+    motion.subframes = hz*motion.stride/60;
     motion.stream = fdopen(3,"wb");
     motion.measure = fdopen(4,"w");
+    if (getenv("REVIEW_ACTORS")) {
+        motion.actors=fdopen(5,"w");
+        if (!motion.actors) return false;
+        fprintf(motion.actors,"frame,tick,id,kind,wind,wait,stun,pulse,attacks,wave,fading,triangles,lit,"
+            "raise,drop,shield,ring,summon,helm_x,helm_y,helm_z,hand_x,hand_y,hand_z,tip_x,tip_y,tip_z,"
+            "grip_x,grip_y,grip_z,bell_x,bell_y,bell_z\n");
+    }
     for (int k=0; k<2; ++k)
         motion.picture[k] = malloc((size_t)width*height*4);
     if (!motion.stream || !motion.measure || !motion.picture[0] || !motion.picture[1]) return false;
@@ -2791,16 +2806,18 @@ static bool beginMotion(FILE *index) {
             "mount,seat_x,seat_y,seat_z,port_x,port_y,port_z,starboard_x,starboard_y,starboard_z,"
             "root_x,root_y,root_z,roll,tilt,flap,loop,mail,stage_age,spin,keepsake,reveal,"
             "hair_style,hair_corners,hair_fixed,hair_tips,hair_x,hair_y,hair_z,hair_peak,"
-            "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch\n");
+            "brass,gear,iris,stroke,lift,blow,core,wind,pulse,attacks,fist0_x,fist0_y,fist0_z,fist1_x,fist1_y,fist1_z,arm,aside,lens_x,lens_y,lens_z,lens_pitch,row_loads,row_backlog\n");
     return true;
 }
 
 static bool captureMotion(Game *g, int tick) {
+    if ((tick-motion.first)%motion.stride) return true;
     static Game view;
     size_t size = (size_t)width*height;
     for (int k=1; k<=motion.subframes; ++k) @autoreleasepool {
         float phase = (float)k/motion.subframes;
         dfKeeperTrace=(DFKeeperTrace){0};
+        memset(dfCryptTrace,0,sizeof dfCryptTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.flight.type=0;
         appleDisplay.flight.seat=(V){NAN,NAN,NAN};
@@ -2871,7 +2888,21 @@ static bool captureMotion(Game *g, int tick) {
                 trace->stroke,trace->windup,trace->impact,trace->light,e->wind,e->pulse,e->attacks,
                 l.x,l.y,l.z,r.x,r.y,r.z);
         const Camera *lens=&view.view;
-        fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch);
+        fprintf(motion.measure,"%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d\n",lens->arm,lens->aside,lens->x,lens->y,lens->z,lens->pitch,stats.rowLoads,stats.waitingRows);
+        if (motion.actors && view.p.area==CRYPT) for (int i=CRYPT_FOES;i<CRYPT_END;++i) {
+            const Enemy *foe=view.enemy+i;
+            if (foe->hp<=0 && !foe->fading) continue;
+            const DFUndertowTrace *p=dfCryptTrace+(i-CRYPT_FOES);
+            int kind=encounters[i].kind;
+            if (p->triangles && p->kind!=kind) return false;
+            const char *name=kind==SENTINEL ? "sentinel" : kind==WISP ? "wisp" : "undertow";
+            fprintf(motion.actors,"%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%u,%d,%.7f,%.7f,%.7f,%.7f,%.7f,"
+                    "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+                    motion.written,tick,i,name,foe->wind,foe->wait,foe->stun,foe->pulse,foe->attacks,
+                    foe->wave,foe->fading,p->triangles,p->lit,p->charge,p->release,p->guard,p->ring,p->call,
+                    p->head.x,p->head.y,p->head.z,p->hand.x,p->hand.y,p->hand.z,p->tip.x,p->tip.y,
+                    p->tip.z,p->grip.x,p->grip.y,p->grip.z,p->bell.x,p->bell.y,p->bell.z);
+        }
         motion.written++;
     }
     return true;
@@ -2880,16 +2911,18 @@ static bool endMotion(void) {
     if (!motion.stream) return true;
     int rc = fclose(motion.stream);
     rc |= fclose(motion.measure);
+    if (motion.actors) rc |= fclose(motion.actors);
+    motion.actors=NULL;
     free(motion.picture[0]);
     free(motion.picture[1]);
     dfMotionReset();
-    int wanted = (motion.stop-motion.first)*motion.subframes;
+    int wanted = ((motion.stop-motion.first+motion.stride-1)/motion.stride)*motion.subframes;
     if (rc || wanted!=motion.written) {
         fprintf(stderr,"Wrote %d of %d requested frames\n",motion.written,wanted);
         return false;
     }
     printf("PASS %d motion frames at %d Hz from ticks %d to %d\n",
-           wanted,motion.subframes*60,motion.first,motion.stop-1);
+           wanted,motion.subframes*60/motion.stride,motion.first,motion.first+(wanted-1)/motion.subframes*motion.stride);
     return true;
 }
 

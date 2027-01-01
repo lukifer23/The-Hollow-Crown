@@ -682,7 +682,7 @@ in the Low Crypt and beneath the workbench in the Boat House.
 The Duo Release simulator captured the [haptics switch](sim-duo-touch-feedback-off.jpg)
 after turning it off. The [paired grips](#switching-sides) and
 [doorway views](#leaving-hillside) now show the direct weapon tray
-and new tree detail. See [the gesture tests](../VALIDATION.md#haptics-cover-and-preserved-saves)
+and new tree detail. See [the gesture tests](../VALIDATION-1.x.md#haptics-cover-and-preserved-saves)
 for timing.
 
 ## Palace walls and stained glass
@@ -702,7 +702,7 @@ the flues. In the vault, look below the bottom edges of the windows.
 | **Sounding well at noon** | **Sounding well at 23:00** |
 | [![Sunlight on the floor](metal-well-noon.jpg)](metal-well-noon.jpg) | [![Night glass](metal-well-night.jpg)](metal-well-night.jpg) |
 
-The new [lighting test](../VALIDATION.md#the-abbey-works-and-palace)
+The new [lighting test](../VALIDATION-1.x.md#the-abbey-works-and-palace)
 also exercises the furnace, the flooded store, the relay room and the
 walks above and below the Abbey.
 
@@ -768,3 +768,58 @@ Tap **Say hello** to see Sasha sit up and greet the traveler.
 | Claude | Sasha | Andarna |
 |---|---|---|
 | [![Claude settling in](metal-friends-claude.jpg)](metal-friends-claude.jpg) | [![Sasha saying hello](metal-friends-sasha.jpg)](metal-friends-sasha.jpg) | [![Andarna by the salt crystals](metal-friends-andarna.jpg)](metal-friends-andarna.jpg) |
+
+## The Low Crypt
+
+On the earned `lowcrypt` journey a level 5 traveler enters the gallery,
+passes three sentinels, meets Undertow and returns by the west passage.
+All three columns use the same campaign, equipment, enemies and ticks.
+The Mac rendered High at 2034 × 1398 with the measured left and bottom
+insets. The gallery reduces the pictures to 1050 pixels across. These
+are offscreen Metal captures. UIKit thumb controls reserve room in the
+HUD but aren't composited into the image.
+
+The middle column isolates the art and warnings. An independent build
+used the new sources with `src/render/actors.c` and
+`ios/Rendering/DFRenderer.c` from `aabd20e0`, retaining its eye and
+projection. Use the final column to judge changes in framing, including
+the post that obscured the second sentinel. The
+[performance comparison](../PERFORMANCE.md#the-low-crypt) uses complete
+builds.
+
+| Encounter | aabd20e0 | Same lens with new art | New camera in play |
+|---|---|---|---|
+| Brass line | ![Original bell](metal-crypt-entry-old.jpg) | ![Warm landing, cold gallery](metal-crypt-entry-art.jpg) | [Walk the entrance](../BUILD.md#comparing-motion-at-60-and-120-hz) |
+| Sentinel | ![Watch at the post](metal-crypt-sentinel-old.jpg) | ![Bolt, knocker and vented helm](metal-crypt-sentinel-art.jpg) | ![Second sentinel visible beyond the arch](metal-crypt-sentinel-play.jpg) |
+| Undertow | ![Captain in the hall](metal-crypt-captain-old.jpg) | ![Bell, coral and reef beard](metal-crypt-captain-art.jpg) | ![Anchor visible over the crest](metal-crypt-captain-play.jpg) |
+| Lantern wisp | ![Original lantern](metal-crypt-wisp-old.jpg) | ![Glass cage and incoming paths](metal-crypt-wisp-art.jpg) | ![Return passage](metal-crypt-wisp-play.jpg) |
+
+The trophy view deliberately changes the camera. The extinguished
+helmet on its peg replaces the view into the back of the traveler's hair.
+
+| Original framing | The Tide Clasp |
+|---|---|
+| ![Original stand](metal-crypt-clasp-old.jpg) | ![The empty helmet](metal-crypt-clasp-play.jpg) |
+
+The sequences below use each build's own framing at the **same ticks**.
+Read each strip left to right. The first row in each pair is the
+reference. These are 864 × 594 High recordings at 120 samples per
+game second. For the full motion use the [replay procedure](../BUILD.md#comparing-motion-at-60-and-120-hz).
+
+The blade crosses the captain's guard. He follows through with the
+anchor on tick 57577. Ticks 57552, 57568, 57577 and 57594 show the
+wind-up, counter, contact and recovery.
+
+![Original stroke](metal-crypt-strike-old.jpg)
+![Anchor and guard](metal-crypt-strike-play.jpg)
+
+Ticks 57700, 57710, 57727 and 57743 show the interrupted second
+wind-up. The bell rises while the lanterns answer. Read the summon
+beside the captain. His anchor stays down after the interruption.
+
+![Original summon](metal-crypt-summon-old.jpg)
+![Ringing the lanterns](metal-crypt-summon-play.jpg)
+
+The near edge of the floor warning can run below the screen at short
+range. Close-hit flashes still wash out some armor detail. Check the
+[open issues](../KNOWN_ISSUES.md) before accepting this fight on touch.

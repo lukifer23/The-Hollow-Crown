@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Continuous stretches of real gameplay. Cuts and static pages are excluded.
+# Continuous stretches of real gameplay and explicit transitions.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$IOS_ROOT"
@@ -16,6 +16,17 @@ pair() {
     ./tools/ios/motion.sh "$@" 60
     ./tools/ios/motion.sh "$@" 120
     local flags=(--continuous)
+    if [[ "$1" == lowcrypt ]]; then
+        local enemy
+        case "$2" in
+            anchorSwing) enemy=undertow ;;
+            sentinelSwing) enemy=sentinel ;;
+            wispSpark) enemy=wisp ;;
+            *) return 2 ;;
+        esac
+        ./tools/ios/motion.sh "$@" 30
+        flags+=(--lit-room 35 --crypt "$enemy" --hz30 "$root/$1-$2-30Hz."*)
+    fi
     case "$1-$2" in
         livingday-noon | snow-ice) flags+=(--footsteps) ;;
         forest-tide) flags+=(--activity city) ;;
@@ -37,6 +48,18 @@ pair() {
     esac
     python3 ./tools/ios/motion.py "${flags[@]}" "$root/$1-$2-60Hz."* "$root/$1-$2-120Hz."*
 }
+if [[ ${1:-} == --passage ]]; then
+    for hz in 30 60 120; do
+        ./tools/ios/motion.sh lowcrypt anchorSwing 2460 1550 "$hz"
+    done
+    dir="$suite/lowcrypt-anchorSwing"
+    python3 ./tools/ios/motion.py --passage --hz30 "$dir"-30Hz.* "$dir"-60Hz.* "$dir"-120Hz.*
+    exit
+fi
+if (( $# )); then
+    echo "Usage: tools/ios/check-motion.sh [--passage]" >&2
+    exit 2
+fi
 # Test the three shared shadow projections as the camera moves through
 # the choir, the willow beds and the galley staircase.
 pair keeper choirFirst 18 131
@@ -57,6 +80,9 @@ pair adventure vault 64 58
 pair adventure clock 2 156
 pair adventure guardian 7 210
 pair adventure archive 13 63
+pair lowcrypt sentinelSwing 112 175
+pair lowcrypt anchorSwing 142 328
+pair lowcrypt wispSpark 80 179
 pair lark inClass 190 8
 pair nightprint shieldRoom 12 32
 pair livingday noon 0 184

@@ -15,6 +15,9 @@ typedef struct Manners {
 // goal is where they'd like to face. A turn of their own is used just as it is.
 Manners mannersOf(const Game *g, int key, V at, float goal, bool turns, bool near);
 #if defined(__APPLE__)
+#if defined(DF_IOS_PORT)
+bool dfTravelerDue(const Game *g);
+#endif
 void appleMannersSample(const Game *g);
 void appleResetManners(void);
 #endif

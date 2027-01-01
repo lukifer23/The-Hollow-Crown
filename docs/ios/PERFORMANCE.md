@@ -1,5 +1,30 @@
 # Measuring the iOS renderer
 
+## The Low Crypt
+
+Mac Metal with validation on, High, 2034 × 1398, scale 3 and insets
+252, 0, 0, 102 in pixels. Both builds ran the earned `lowcrypt` route.
+The reference is `aabd20e0`. The candidate includes the new camera.
+The [gallery](gallery/README.md#the-low-crypt) also retains the
+old lens for separate visual comparison. Each value uses 60 warmed
+offscreen repetitions per marker. Times are GPU milliseconds.
+
+| Marker | Median before | Median after | p95 after | Triangles before → after |
+|---|---:|---:|---:|---:|
+| safeLamp | 1.811 | 2.400 | 2.723 | 36,882 → 41,914 |
+| sentinelSwing | 1.814 | 2.390 | 2.725 | 36,772 → 70,783 |
+| anchorSwing | 1.927 | 2.245 | 2.536 | 33,764 → 67,346 |
+| tideClasp | 2.427 | 2.911 | 3.252 | 32,512 → 31,433 |
+| wispSpark | 1.604 | 2.004 | 2.245 | 34,112 → 39,708 |
+
+The room cache uses 707,844 of 720,896 bytes. Buried wall sections
+and hidden end caps are excluded. Keep checking room 35 as it grows.
+Peak reported Metal allocation on this route increased from 142.9 to
+143.9 MiB. The host has seen intermittent command-buffer failures even
+during isolated runs. See [the log](VALIDATION.md#the-drowned-watch).
+These timings cover successful runs. Recheck the candidate on the Duo
+before drawing conclusions about frame delivery or heat.
+
 ## Second Dawn reference on the cover
 
 On January 1 UTC at 01:57 the paired Duo repeated the
@@ -699,7 +724,7 @@ December 31 Metal host, 2034 × 1398 output. Across 33 checkpoints of
 and Ultra were 0.181, 0.463, 0.936 and 1.204 ms. Each view had eight
 measured frames, ten for High. The figures cover the complete scenes
 in that sample. They do not measure phone presentation or battery use.
-See [sky checks](VALIDATION.md#island-skies).
+See [sky checks](VALIDATION-1.x.md#island-skies).
 
 ### Floor shading in enclosed rooms
 
@@ -713,7 +738,7 @@ Measure frame delivery on the physical cover separately.
 The visibility data used 16,384 to 65,536 bytes per room, median 49,920.
 The mesh takes priority within 720,896 bytes. Hushwater used 672,704
 bytes for geometry and 43,264 for the adapted field. Run the
-[room sweep](VALIDATION.md#interior-coverage) with `DF_REPORT_ROOMS=1`
+[room sweep](VALIDATION-1.x.md#interior-coverage) with `DF_REPORT_ROOMS=1`
 for per-room bytes and construction time.
 
 ## Cottage doorway framing
@@ -788,7 +813,7 @@ a 2.328 ms GPU median and 2.876 ms p95 with 142.4 MiB peak.
 The six dedicated daylight views submitted 3–119 window particles at
 High and 8–193 at Ultra. The shader then applied frame, scene and
 shadow occlusion. Only a subset of the submitted points can be visible.
-The [comparison](VALIDATION.md#december-31--dust-in-the-window-light)
+The [comparison](VALIDATION-1.x.md#december-31--dust-in-the-window-light)
 also checks the rendered pixels.
 
 ### Offscreen obstructions between lights and surfaces

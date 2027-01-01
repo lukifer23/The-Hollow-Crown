@@ -58,7 +58,7 @@ typedef struct {
     DFLightVector chamber;      // warmth, haze (zero outdoors), glazed arches, window intensity
     DFLightVector grade;        // floor slopes along x and z, offset, upper landing
     DFLightVector floorField;   // inverse floor spans, field strength, lamp bias
-    DFLightVector air;          // room air tint
+    DFLightVector air;          // room air tint, wet flagstones
     DFLightVector skyFill;      // RGB reflected daylight, w twilight warmth
     DFLightVector shaft;        // toward the wall, w window head height / radius
     DFLightVector glass[DFPaneLimit];     // daylight tint, w horizontal orientation of a stained panel
