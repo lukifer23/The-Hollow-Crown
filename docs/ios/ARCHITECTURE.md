@@ -318,6 +318,27 @@ other elements when their rows and subjects are unchanged. The
 scene hit test and the prompt retain their separate identity checks.
 [Checks at the cottage](VALIDATION.md#within-reach).
 
+### Crossing a threshold
+
+A play context identifies the visit, including the area. A different
+visit cancels every finger, stick, swipe, guard choice and pending tap.
+The view also discards the old scene targets, advances a revision
+checked by accessibility actions, parks the stick and clears any
+pressed artwork. Holding through an exit cannot choose the prompt
+on the far side. Revisiting the same area does not revive an old action.
+
+The button arrangement has a longer lifetime. With Gear folded, an
+unchanged play layout can continue across the threshold. The cottage,
+riding, changed equipment, a newly quiet hollow or a need for combat
+shortcuts can invalidate that layout. The editor, controller and
+cancelled view invalidate it explicitly. UIKit may request another
+layout while a button is pressed. Keep the grip only if its model,
+bounds, safe insets and Reduce Transparency still match. Always position
+the measurement stop button before that decision. The frame trace
+counts full play layouts in `grip_builds`. The first frame on the new
+side records before UIKit processes the change, so inspect the following
+frames too. [Checks](VALIDATION.md#crossing-a-threshold).
+
 ## Keeping a menu action on its item
 
 `dfHostTapTarget` captures a rendered control and the selection

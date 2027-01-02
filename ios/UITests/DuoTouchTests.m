@@ -974,6 +974,17 @@
 }
 - (void)testClockDoor {
     [self openSite:@"Into the clock house" destination:@"Out to Brindlewick" picture:@"Clock House"];
+    CGRect hand=[self button:@"Use"].frame;
+    // The press outlasts the walk through the door. The same finger
+    // cannot use the opposite prompt and send the traveler back inside.
+    [[self button:@"Use"] pressForDuration:1.2];
+    [self button:@"Into the clock house"];
+    [self assertPlace:@"Use" at:hand];
+    XCTAssertFalse(self.game.buttons[@"crown.Out to Brindlewick"].exists);
+    [self capture:@"Holding through the threshold"];
+    [self tap:@"Use"];
+    [self button:@"Out to Brindlewick"];
+    [self assertPlace:@"Use" at:hand];
 }
 - (void)testClockExit {
     [self openSite:@"Out to Brindlewick" destination:@"Into the clock house" picture:@"Clock House exit"];

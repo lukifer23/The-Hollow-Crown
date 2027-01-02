@@ -26,6 +26,7 @@ const char *dfHostJourneyError(void);
 // offline frame runs). dt is seconds between display targets.
 void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs);
 void dfHostNoteTouch(bool active);
+void dfHostNoteGripBuild(void);
 // Requests made to UIKit since the previous frame, for profile runs.
 enum DFTouchCue {
     DFStickCue=1, DFSkillCue=2, DFGearCue=4, DFLowerCue=8,

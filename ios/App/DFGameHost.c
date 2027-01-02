@@ -32,7 +32,8 @@ static double nowMs(void) { return dfMonotonicTicks() * 1.e-6; }
 // Measure from delivery of the oldest UIKit contact since the last
 // simulation tick. At 120 Hz one display callback may draw without a tick.
 static double touchReceived;
-static unsigned touchCues;
+static unsigned touchCues, gripBuilds;
+void dfHostNoteGripBuild(void) { if (profile) ++gripBuilds; }
 void dfHostNoteCue(enum DFTouchCue cue) { if (profile) touchCues|=cue; }
 void dfHostNoteTouch(bool active) {
     if (!active) touchReceived=0;
@@ -44,6 +45,7 @@ int dfHostProfile(const char *path) {
     dfMetalResetProfile(profile!=NULL);
     touchReceived=0;
     touchCues=0;
+    gripBuilds=0;
     dfAudioProfile(profile!=NULL);
     samples = 0;
     if (!profile) return 0;
@@ -61,7 +63,7 @@ int dfHostProfile(const char *path) {
           "camera_follow,stick_x,stick_z,world_x,world_z,reed,cinder,crypt,coins,xp,undertow_hp,undertow_wind,undertow_attacks,undertow_phase"
           ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
           ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
-          ",audio_events,audio_running,audio_update_us"
+          ",audio_events,audio_running,audio_update_us,grip_builds"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
@@ -1262,8 +1264,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         else fputs(",0,0,0,0,0,0,0,0,0,0,0,0,0",profile);
         fprintf(profile,",%u,%u,%u,%d",previousCourse,nextCourse,
                 (unsigned)(g.p.winds&EVERY_LABEL)/LABEL_GOT,flight==DFRoundWings ? w->hold : 0);
-        fprintf(profile,",%u,%d,%llu",dfAudioTakeEvents(),dfAudioIsRunning(),
-                (unsigned long long)(audioTime/1000));
+        fprintf(profile,",%u,%d,%llu,%u",dfAudioTakeEvents(),dfAudioIsRunning(),
+                (unsigned long long)(audioTime/1000),gripBuilds);
 #ifndef DF_MEASURE_JOURNEY
         fputc('\n',profile);
 #else

@@ -162,6 +162,26 @@ Both runs peaked at 103,599 triangles and 998,026 upload bytes in
 120 Hz play. Repeat peaks in MiB were 171.34 resident, 226.03 footprint
 and 154.39 reported Metal.
 
+### Two gaps in Bellbough
+
+On the January 2 repeat after the hand change, two intervals over
+2.5 periods started within the same area and with the same caption.
+The table uses linked submission IDs and the two adjacent display
+targets. Times in ms.
+
+| First frame | Tick | Shown interval | Estimated host spacing | Estimated submission spacing | Delay before → after | Later GPU |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60,153 | 32,132 | 33.335 | 33.338 | 33.272 | 16.703 → 16.766 | 5.927 |
+| 84,100 | 44,357 | 20.835 | 8.353 | 8.313 | 16.619 → 29.141 | 5.366 |
+
+The first gap spans a 33.336 ms display target interval. The second
+had a normal target interval and an increase in time from submission
+to display. Frame 84,103 then waited 20.222 ms for its drawable. The
+wait came after the delayed pair. Check scheduling before host entry
+for the former, and the queue through presentation for the latter.
+Neither earlier recording exceeded 8.335 ms in either five-tick
+window centered on those ticks. A cause has yet to be established.
+
 ## A refill at tick 107
 
 The [repeat](#within-reach) failed the continuous audio check. The

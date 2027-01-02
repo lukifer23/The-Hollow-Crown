@@ -227,12 +227,19 @@ tools/ios/ui-test.sh \
   -only-testing:DuoTouchTests/DuoTouchTests/testHarpSeat \
   -only-testing:DuoTouchTests/DuoTouchTests/testRiverChest \
   -only-testing:DuoTouchTests/DuoTouchTests/testSugarDoor \
+  -only-testing:DuoTouchTests/DuoTouchTests/testHandInReach \
+  -only-testing:DuoTouchTests/DuoTouchTests/testActionInReach \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockDoor \
   -only-testing:DuoTouchTests/DuoTouchTests/testClockExit \
   -only-testing:DuoTouchTests/DuoTouchTests/testTouchVillage \
   -only-testing:DuoTouchTests/DuoTouchTests/testBellBoardByTouch \
   -only-testing:DuoTouchTests/DuoTouchTests/testCradleHall
 ```
+
+Including `testClockDoor` also runs `tools/ios/layout_report.py --doors`
+on the captured traces. Keep the Use press through the exit and the
+following tap. A repeat layout of an unchanged grip or loss of a Room
+layout on a cottage crossing fails the check.
 
 The host also tests selecting a farther sentinel by identity, changing
 back to the near one and opening the Wardens' board. It uses the
@@ -712,9 +719,31 @@ changed the caption. It separates changes within a visit from the
 first submission after changing area in play. That interval starts at
 the first shown frame of the new area when the submission has a timestamp.
 Keep the gap across the boundary itself out of both visits.
+For adjacent long intervals that start away from both changes, the
+report lists up to three examples per size and refresh rate. Match
+display and GPU records to the original frame and compare [spacing
+and delay](PERFORMANCE.md#two-gaps-in-bellbough). Host spacing requires
+the same clock target for display time and deadline.
 An offer can change between two presentations.
 Use the number of measured pairs for rates. Keep the number of
 changes separate. A recording lacks evidence for the missing pairs.
+
+For the [grip check](VALIDATION.md#crossing-a-threshold) use a fixed
+display and keep the entire trace. Run after the route check. This
+works without physical presentation timestamps.
+
+```sh
+python3 tools/ios/layout_report.py "$CAPTURE" --dotsbook
+```
+
+The route crosses 46 area boundaries in play. Expect one rebuild
+on leaving each of the four settled hollows to restore the attacks.
+Keep the other 42 layouts. When the last submission in the old area
+is the first after dialogue, count that restore separately. The report
+also checks every pair of play submissions inside a visit. The only
+four changes should follow the 48-tick fades in the four hollows.
+Recheck the settlement ticks against the command sequence if the
+route changes.
 
 Use `MEASURE_ROUTE=hammer` for a 111,916-tick run (31 min 5 s at
 60 ticks per second). The reference starts with a new traveler,

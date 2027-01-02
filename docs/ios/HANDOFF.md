@@ -14,8 +14,11 @@ keeps the full earlier handoff, including installation chronology.
 
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
-  12.503 ms. Investigate the first frame in a new area, two Bellbough
-  gaps and [the audio warning](PERFORMANCE.md#a-refill-at-tick-107).
+  12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)
+  passed on the cover simulator. Signed Release `1c8eded2ecaaede5` is
+  local only. Compare the first frame in a new area on the Duo. Keep
+  [two Bellbough gaps](PERFORMANCE.md#two-gaps-in-bellbough) and
+  [the audio warning](PERFORMANCE.md#a-refill-at-tick-107) separate.
   Check VoiceOver on adjacent objects.
 * Check the [Millstone block](VALIDATION.md#the-millstone-imp),
   [visor](VALIDATION.md#the-sun-disk-at-eye-level),
@@ -115,7 +118,7 @@ Use isolated test containers. Never restore over newer progress.
 
 * [Dot's second book](VALIDATION.md#a-second-book-on-the-clock) adds a
   21-minute measurement with four hollow visits. Compare the approach
-  to each hollow and frame gaps in Blackroot. Plan an hour including
+  to each hollow after the control changes. Plan an hour including
   repeated visits, flight and combat. Keep an ordinary Release for safe return.
 * The [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound)
   finished. The [partial descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir)

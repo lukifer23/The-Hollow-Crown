@@ -6,6 +6,56 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Crossing a threshold
+
+[Layout lifetime](ARCHITECTURE.md#crossing-a-threshold) · [Physical baseline](PERFORMANCE.md#within-reach)
+
+* Cover simulator, clock house. Before the change, three crossings
+  produced five complete play layouts including the initial one.
+  Skipping a rebuild on the area change alone left one at frame 563.
+  UIKit had requested another layout with the same grip during the
+  press. The [door check](BUILD.md#direct-scene-taps) rejects both
+  earlier recordings at frames 342 and 563 respectively.
+* With the unchanged views retained, one layout lasted across all
+  three crossings. Holding Use for 1.2 seconds exited once. The fresh
+  tap went back inside. The hand stayed in place. The reverse start
+  and Sugar Mouse entry also reused their controls. The two cottage
+  journeys each changed layout once per crossing to add or remove
+  Room, including icons with the movement stick on the right.
+  Reviewed the [clock house sequence](gallery/README.md#crossing-a-threshold)
+  and shop entrance. All eight tests passed on the second run after
+  extending the stale activation checks to scene targets, menu
+  actions, trace sliders and Guard skills.
+  The opening grip, active VoiceOver focus and physical pacing at
+  these doors still need human and device review.
+* A separate ten-test UIKit run passed with 13 audio traces. It
+  exercised the opening and map, Guard cancellation then Starweave,
+  one-thumb turns, Rowan on both sides, right-handed flight and
+  landing, switched grips, layout editing, rotation and the weapons
+  outside the cottage. Both bow draws reached full strength in
+  1.97 s and the slide to roll fired no arrow on either grip.
+* Release journey `156fc6ba6ea36436` on the fixed cover simulator,
+  High, 60 Hz, muted. Both the 75,022 commands and the interaction
+  table matched the physical repeat byte for byte. Of 46 crossings
+  during play, 12 unarmed and 34 armed, 42 reused the same buttons
+  and four restored attacks on leaving a settled hollow. The first
+  play submission after dialogue at tick 33,207 restored the old
+  area's buttons before the move to Briar Edge at 33,209.
+  The only changes during continuous play within a visit came
+  exactly 48 ticks after each settlement, as the last enemy
+  faded, at 59,187, 63,391, 68,752 and 72,517. No extra build on any
+  of 380 changes between Action and Use within an area. The full
+  trip took 1,250.79 s. The strict audio report passed with one
+  start, no errors and a longest active interval of 21.916 ms.
+  The build had 1,986 warnings across 993 shared source sites and
+  none in iOS files. Recheck displayed intervals on the phone.
+* The full host tests passed with Metal validation, interruption
+  probes and 13,776.91 s mixed. Ordinary signed Release `1c8eded2ecaaede5`
+  passed the incremental build check, with six compile actions and no
+  warnings. Compared four notices and the generated tree with its
+  33-line manifest. Verified the catalog and shader library are present.
+  The phone retains `7963ccceac1d534d`.
+
 ## Three trips on the cover
 
 January 2 UTC, physical Duo, iOS 27.4. High, 2034 × 1398. Three separate

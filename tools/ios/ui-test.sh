@@ -137,6 +137,9 @@ fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testCradleHall"* ]]; then
     python3 tools/ios/vault_report.py "$traces"
 fi
+if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testClockDoor"* ]]; then
+    python3 tools/ios/layout_report.py "$traces" --doors
+fi
 if [[ $# == 0 || "$*" == *"-only-testing:DuoTouchTests/DuoTouchTests/testThumbLayout"* ]]; then
     python3 tools/ios/layout_report.py "$traces"
 fi

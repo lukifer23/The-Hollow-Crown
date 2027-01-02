@@ -52,10 +52,10 @@ static bool altitudeButton(int button) {
     return percent >= 0 ? [NSString stringWithFormat:@"%d%%",percent] : nil;
 }
 - (void)accessibilityIncrement {
-    dfHostAdjustSlider(self.menuIndex+1,1);
+    if (dfHostTapCurrent(self.tapTarget)) dfHostAdjustSlider(self.menuIndex+1,1);
 }
 - (void)accessibilityDecrement {
-    dfHostAdjustSlider(self.menuIndex+1,-1);
+    if (dfHostTapCurrent(self.tapTarget)) dfHostAdjustSlider(self.menuIndex+1,-1);
 }
 @end
 
@@ -81,7 +81,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     // UIAccessibility holds weak references to the elements it discovers.
     // Preserve their identities while the rendered rows remain the same.
     NSArray<DFMenuElement *> *_elements;
-    NSUInteger _namedRows, _reachRevision;
+    NSUInteger _namedRows, _reachRevision, _contextRevision;
     NSArray<DFMenuElement *> *_sceneElements;
     DFMenuElement *_readouts[DFReadoutCount];
     BOOL _checkRows;
@@ -92,6 +92,9 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     DFControlEditor *_editor;
     CGPoint _rest;
     BOOL _expanded, _usingPad, _waitForRest, _iconsOnly;
+    BOOL _gripDirty, _solidGrip;
+    CGRect _gripBounds;
+    UIEdgeInsets _gripInsets;
     BOOL _feedbackLoaded, _feedbackOn, _cameraLoaded, _cameraFollow;
     UISelectionFeedbackGenerator *_selection;
     UIImpactFeedbackGenerator *_readyCue;
@@ -149,7 +152,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             element.activate=^BOOL {
                 DFTouchView *view=weakSelf;
                 DFMenuElement *target=weakElement;
-                if (!view || !target || view->_expanded) return NO;
+                if (!view || !target || view->_expanded || ![view->_sceneElements containsObject:target])
+                    return NO;
                 CGRect box=target.accessibilityFrameInContainerSpace;
                 double x=CGRectGetMidX(box),y=CGRectGetMidY(box);
                 if (dfControlHit(&view->_plan,x,y)>=0 || !dfHostSceneLift(target.scene,x,y)) return NO;
@@ -171,7 +175,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
 - (DFMenuElement *)elementForButton:(DFActionButton *)button {
     __weak DFTouchView *weakSelf=self;
     int context=_layout.context;
-    NSUInteger revision=_reachRevision;
+    NSUInteger revision=_reachRevision, visit=_contextRevision;
     DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
     element.control=button;
     element.accessibilityLabel = button.accessibilityLabel;
@@ -184,7 +188,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             [choices addObject:[[UIAccessibilityCustomAction alloc] initWithName:name
                 actionHandler:^BOOL(UIAccessibilityCustomAction *action) {
                     DFTouchView *view=weakSelf;
-                    if (!view || view->_layout.context!=context || view->_state.skill[slot]!=skill)
+                    if (!view || view->_layout.context!=context || view->_contextRevision!=visit ||
+                        view->_state.skill[slot]!=skill || ![view->_buttons containsObject:button])
                         return NO;
                     dfTouchTap(DF_BIT_L|dfGuardButton(skill));
                     return YES;
@@ -199,7 +204,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         button.center.y-button.bounds.size.height*.5,button.bounds.size.width,button.bounds.size.height);
     element.activate = ^BOOL{
         DFTouchView *view = weakSelf;
-        if (!view || view->_layout.context != context || ![view->_buttons containsObject:button] ||
+        if (!view || view->_layout.context!=context || view->_contextRevision!=visit ||
+            ![view->_buttons containsObject:button] ||
             (button.control==DFUse && view->_reachRevision!=revision))
             return NO;
         if (button.tag==CallRowan || button.tag==DismountRowan) return [view useRowan:button.tag];
@@ -208,7 +214,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         else if (button.tag == More) {
             view->_expanded = !view->_expanded;
             if (!view->_expanded) dfTouchStopWhistle();
-            [view setNeedsLayout];
+            [view invalidateGrip];
         } else dfTouchTap((unsigned)button.tag);
         return YES;
     };
@@ -277,6 +283,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     NSMutableArray *items = [NSMutableArray array];
     __weak DFTouchView *weakSelf = self;
     int context = _layout.context;
+    NSUInteger visit=_contextRevision;
     for (int i=0; dfHostMenuItem(i, &item); ++i) {
         if (!*item.name) continue;
         BOOL slider = dfHostSliderPercent(i+1)>=0;
@@ -299,7 +306,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         element.activate = ^BOOL{
             DFTouchView *view=weakSelf;
             DFMenuElement *button=weakElement;
-            if (!view || !button || view->_layout.context!=context) return NO;
+            if (!view || !button || view->_layout.context!=context || view->_contextRevision!=visit)
+                return NO;
             return dfHostLift(button.tapTarget,x,y);
         };
         [items addObject:element];
@@ -361,7 +369,9 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     _usingPad = NO;
     _expanded = NO;
     _layout.context = -1;
-    [self setNeedsLayout];
+    _sceneElements=nil;
+    _elements=nil;
+    [self invalidateGrip];
 }
 
 - (void)pollController {
@@ -394,7 +404,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     if (!moving) _waitForRest = NO;
     if (moving && !_usingPad && !_waitForRest && !_contacts.count) {
         _usingPad = YES;
-        [self setNeedsLayout];
+        [self invalidateGrip];
     }
     if (_usingPad) dfHostSetController(1,bits,lx,ly,rx,ry,lt,rt);
     else dfHostSetController(0,0,0,0,0,0,0,0);
@@ -420,7 +430,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         if (!view) return;
         view->_editor=nil;
         [view cancelInput];
-        [view setNeedsLayout];
+        [view invalidateGrip];
     };
     [self.superview addSubview:_editor];
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification,_editor);
@@ -504,9 +514,18 @@ static NSString *preferenceKey(NSString *name) {
         [self arrange];
         return;
     }
-    BOOL changed = now.context != _layout.context || now.screen != _layout.screen ||
-                   now.analog != _layout.analog || now.flight != _layout.flight;
+    BOOL modeChanged=now.screen!=_layout.screen || now.analog!=_layout.analog ||
+                     now.flight!=_layout.flight;
+    BOOL changed=modeChanged || now.context!=_layout.context;
+    // A doorway cancels every command on the old side. It may leave the
+    // same arrangement on the new side. Never keep an expanded tray,
+    // a cancelled layout, or a controller's hidden grip.
+    BOOL crossing=changed && !modeChanged && now.screen==DFPlay && _layout.context>=0 &&
+                  !_expanded && !_usingPad && _buttons.count;
     if (changed) {
+        ++_contextRevision;
+        _elements=nil;
+        _sceneElements=nil;
         _guardFinger=nil;
         [_contacts removeAllObjects];
         [_locator removeAllAnimations];
@@ -536,14 +555,15 @@ static NSString *preferenceKey(NSString *name) {
     }
     BOOL newReach=now.screen==DFPlay && now.target!=_layout.target;
     if (newReach) ++_reachRevision;
-    if (changed || seatChange || state.callRowan!=_state.callRowan || state.settledHollow!=_state.settledHollow ||
+    BOOL rebuild=(changed && !crossing) || state.riding!=_state.riding ||
+        state.callRowan!=_state.callRowan || state.settledHollow!=_state.settledHollow ||
         state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
         state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun ||
         now.armed != _layout.armed || now.home != _layout.home ||
-        now.scale != _layout.scale ||
-        now.x != _layout.x || now.y != _layout.y)
-        [self setNeedsLayout];
+        now.scale != _layout.scale || now.x != _layout.x || now.y != _layout.y ||
+        now.screenWidth!=_layout.screenWidth || now.screenHeight!=_layout.screenHeight;
+    if (rebuild) [self invalidateGrip];
     else if (newReach) [self refreshReach:now.target];
     if (_readyCue && !changed && !_usingPad && state.chargeCue && state.chargeCue!=_state.chargeCue) {
         // An attack in the save or an interrupted touch must never buzz.
@@ -581,7 +601,9 @@ static NSString *preferenceKey(NSString *name) {
             if (c.action==DF_DRAW_CHORD)
                 c.bowDrop=dfBowTarget(&_plan,&_state,c.bowDrop,c.last.x,c.last.y);
     }
-    if (seatChange || bowChanged || (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
+    if (crossing && !rebuild) [self parkStick];
+    if ((crossing && !rebuild) || seatChange || bowChanged ||
+        (_guardFinger && (skillsChanged || [self offerGuardSkills:_guardFinger])))
         [self updateButtons];
     if (!_usingPad && now.screen==DFPlay && _contacts.count) {
         for (DFContact *c in _contacts.objectEnumerator) {
@@ -618,7 +640,7 @@ static NSString *preferenceKey(NSString *name) {
     dfTouchTap((unsigned)button.tag);
     _expanded=NO;
     _elements=nil;
-    [self setNeedsLayout];
+    [self invalidateGrip];
 }
 
 - (void)add:(int)slot bit:(NSInteger)bit frame:(DFControlFrame)frame {
@@ -690,13 +712,13 @@ static NSString *preferenceKey(NSString *name) {
     _thumb.alpha=UIAccessibilityIsReduceTransparencyEnabled() ? 1 : .73*_visibility;
 }
 
+- (void)invalidateGrip {
+    _gripDirty=YES;
+    [self setNeedsLayout];
+}
+
 - (void)layoutSubviews {
     [super layoutSubviews];
-    _elements = nil;
-    for (DFActionButton *b in _buttons) [b removeFromSuperview];
-    [_buttons removeAllObjects];
-    _ring.hidden = _thumb.hidden = YES;
-    _plan={};
 #ifdef DF_MEASURE_JOURNEY
     UIButton *stop = self.measurementStop;
     if (stop) {
@@ -705,9 +727,26 @@ static NSString *preferenceKey(NSString *name) {
         stop.frame = [self convertRect:frame toView:stop.superview];
     }
 #endif
+    // A pressed button can cause UIKit to lay out its parent while
+    // the control frames stay put. Preserve the views and finger feedback.
+    BOOL solid=UIAccessibilityIsReduceTransparencyEnabled();
+    if (!_gripDirty && _buttons.count && _layout.screen==DFPlay &&
+        CGRectEqualToRect(_gripBounds,self.bounds) &&
+        UIEdgeInsetsEqualToEdgeInsets(_gripInsets,self.safeAreaInsets) &&
+        _solidGrip==solid) return;
+    _gripDirty=NO;
+    _gripBounds=self.bounds;
+    _gripInsets=self.safeAreaInsets;
+    _solidGrip=solid;
+    _elements = nil;
+    for (DFActionButton *b in _buttons) [b removeFromSuperview];
+    [_buttons removeAllObjects];
+    _ring.hidden = _thumb.hidden = YES;
+    _plan={};
     if (_usingPad || !_layout.scale) return;
     switch (_layout.screen) {
         case DFPlay: {
+            dfHostNoteGripBuild();
             DFControlProfile profile=[DFControlEditor profileForSpace:[self playSpace]];
             _visibility=profile.visibility*.01;
             _iconsOnly=profile.iconsOnly;
@@ -954,7 +993,7 @@ static NSString *preferenceKey(NSString *name) {
                 if (!_expanded) dfTouchStopWhistle();
                 c.action=_expanded ? GearChoice : Ignored;
                 c.hit=-1;
-                [self setNeedsLayout];
+                [self invalidateGrip];
             } else {
                 c.action=GearChoice;
                 c.hit=slot;

@@ -79,7 +79,8 @@
   even when the final GPU work fits the requested period. After the
   [hand change](PERFORMANCE.md#within-reach) both Blackroot peaks
   fell to 12.501 ms. Investigate the 31 long intervals on area
-  arrivals and two in Bellbough. Measure actual finger timing separately.
+  arrivals and [two in Bellbough](PERFORMANCE.md#two-gaps-in-bellbough).
+  Measure actual finger timing separately.
 
 * [Twenty-five West Yard rounds](PERFORMANCE.md#the-cost-of-reading-commands)
   show a close match between external memory changes and the command

@@ -380,6 +380,7 @@ def reach_report(frames, reference, captured, check):
     print(f"Hand caption changed {len(flips)} times between play submissions.")
     groups = defaultdict(lambda: ([], [], []))
     by_event = defaultdict(list)
+    residual = defaultdict(list)
     for (_, _, hz, w, h), a, b, gap in shown_pairs(frames):
         if hz <= 0:
             continue
@@ -396,9 +397,19 @@ def reach_report(frames, reference, captured, check):
         # but never pretend the last dt describes all of them.
         if b["frame"] != a["frame"] + 1:
             continue
-        submissions.append(gap + a["delay"] - b["delay"])
+        submitted = gap + a["delay"] - b["delay"]
+        submissions.append(submitted)
+        entered = None
         if a.get("metal_link") == b.get("metal_link") == 0:
-            entries.append(b["dt_ms"] + a["budget_ms"] - b["budget_ms"])
+            entered = b["dt_ms"] + a["budget_ms"] - b["budget_ms"]
+            entries.append(entered)
+        if gap > 2500/hz and not changed and a["frame"] not in arrivals:
+            # Keep the worst adjacent pairs for which neither the hand
+            # nor arrival explains a change to the controls.
+            heap = residual[hz, w, h]
+            heapq.heappush(heap, (gap, a["frame"], a, b, entered, submitted))
+            if len(heap) > 3:
+                heapq.heappop(heap)
     for (hz, w, h, changed), (gaps, entries, submissions) in sorted(groups.items()):
         label = "after caption change" if changed else "other play"
         print(f"  {hz} Hz, {w}x{h}, {label}, {len(gaps)} shown intervals, "
@@ -414,6 +425,13 @@ def reach_report(frames, reference, captured, check):
               f"{sum(x > 2500/hz for x in gaps)} over 2.5 periods, "
               f"median {percentile(gaps, .5):.3f} ms, p95 {percentile(gaps, .95):.3f} ms, "
               f"peak {max(gaps):.3f} ms.")
+    for (hz, w, h), pairs in sorted(residual.items()):
+        for gap, number, a, b, entered, submitted in sorted(pairs, reverse=True):
+            entry = f"{entered:.3f}" if entered is not None else "unavailable"
+            print(f"  {hz} Hz, {w}x{h}, same area {a['area']:.0f} and caption, "
+                  f"frame {number:.0f}, tick {a['journey_tick']:.0f}, {gap:.3f} ms. "
+                  f"Estimated host spacing {entry}, submission {submitted:.3f}, "
+                  f"delay {a['delay']:.3f} to {b['delay']:.3f} ms.")
 
 
 def show_gaps(frames):

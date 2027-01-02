@@ -84,7 +84,7 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 |---|---|
 | Movement stick | Press the rim to move right away. Drag elsewhere on the left to put the stick under your thumb. |
 | Drag on the right | Turn and tilt the camera. |
-| Tap a nearby person or object | Tap the person, board, furnishing or stone when its action appears. You can also tap the prompt or the hand. The hand changes from **Action** to **Use** in reach. |
+| Tap a nearby person or object | Tap the person, board, furnishing or stone when its action appears. You can also tap the prompt or the hand. The hand changes from **Action** to **Use** in reach. After passing through a door, lift and tap again to go back. |
 | Tap a foe in a group | Focus attacks on that foe. Look for a gold arrow and their health bar. |
 | Jump and Dodge | Leap or roll away from a hit. Dodge can also cancel a held arrow. |
 | Run | Hold with the stick to sprint. Slide Run and hold to turn the view. With the stick free, drag Run to steer. In tap mode it toggles running. In automatic mode it becomes Walk. |
