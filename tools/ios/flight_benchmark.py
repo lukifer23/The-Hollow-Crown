@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alternate built Mac Metal replays over earned Kite Sea or Last Watch flights."""
+"""Alternate Mac Metal replays over earned Kite Sea flights, Last Watch and its perches."""
 import argparse
 import csv
 import hashlib
@@ -18,6 +18,11 @@ from benchmark import median, p95
 APPROACHES = (("sails", 176, 78), ("eggs", 178, 5), ("pears", 171, 34),
               ("fire", 32, 84), ("gate", 215, 1))
 WATCH = (("gilded", 116, 98), ("rideAlong", 355, 295))
+# The pilot saves and reloads on the high path, then opens a map
+# just after returning to the Stair. Time only the walk in each case.
+PERCHES = (("thePerch", 138, 1), ("highShelf", 37, 27), ("twoPerches", 113, 1))
+WALKS = {"thePerch": range(6790, 6929), "highShelf": [7723, *range(7730, 7787)],
+         "twoPerches": range(8449, 8559)}
 MATCH = ("frame tick phase page area pose x z eye_x eye_y eye_z yaw pitch lens_scale "
          "first_person precipitation character tool form mount wing_beat wing_fold").split()
 
@@ -84,7 +89,7 @@ def summary(tag, name, rows):
             f" {median(gpu):8.4f} {p95(gpu):8.4f} {max(gpu):8.4f}")
 
 
-def compare(reference, watch=False):
+def compare(reference, watch=False, perches=False):
     # This experiment isolates a renderer change. Both binaries read the
     # same verified data tree and input. Rebuild each host before running.
     current = Path.cwd()
@@ -107,12 +112,14 @@ def compare(reference, watch=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith("REVIEW_")}
     env.update(MTL_DEBUG_LAYER="1", DF_METAL_DIAGNOSTICS="1", REVIEW_WARMUP="30",
                REVIEW_SCENE_ONLY="1", REVIEW_ACTORS="1", REVIEW_SHOTS="1")
-    if watch:
+    sail = watch or perches
+    if sail:
         env.update(REVIEW_SAILBACK="1", REVIEW_SCENE_ONLY="0")
-        report.append("Last Watch, Sailback at 2034x1398 High, with HUD")
-    legs = WATCH if watch else APPROACHES
+        scene = "Perches on foot" if perches else "Last Watch in flight"
+        report.append(f"{scene}, Sailback at 2034x1398 High, with HUD")
+    legs = PERCHES if perches else WATCH if watch else APPROACHES
     active = pages.index("SKY_LIFT" if watch else "PLAY")
-    run_logged(["build/adventure", pilot, "sail" if watch else "kite", "route"], env, out/"pilot.log")
+    run_logged(["build/adventure", pilot, "sail" if sail else "kite", "route"], env, out/"pilot.log")
     report.append(f"Pilot {digest(pilot/'route')}")
     # Persist provenance even when a failed process invalidates the comparison.
     (out/"inputs.txt").write_text("\n".join(report)+"\n")
@@ -130,15 +137,17 @@ def compare(reference, watch=False):
             for spec in legs[offset:]+legs[:offset]:
                 name = spec[0]
                 path = out/key/name
-                frames = capture(out/version/"replay", pilot, path, spec, env, watch)
+                frames = capture(out/version/"replay", pilot, path, spec, env, sail)
                 state = [tuple(frame[k] for k in MATCH) for frame in frames]
-                if watch:
+                if sail:
                     state.append(digest(path/"sailback.csv"))
                 if state != matched.setdefault(name, state):
                     raise ValueError(f"Camera or gameplay mismatch in {path}")
                 playing = [row for row in frames if int(row["page"]) == active]
                 if watch and len(playing) != len(frames):
                     raise ValueError(f"Sailback stopped flying in {path}")
+                if perches and [int(r["tick"]) for r in playing] != list(WALKS[name]):
+                    raise ValueError(f"Missing or unexpected ground frames in {path}")
                 report.append(summary(key, name, playing))
                 samples.extend(playing)
             report.append(summary(key, "all", samples))
@@ -153,9 +162,11 @@ def compare(reference, watch=False):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("reference", type=Path, help="Source directory of the previous built version")
-    cli.add_argument("--watch", action="store_true", help="Sailback climbs and descents at cover resolution")
+    scene = cli.add_mutually_exclusive_group()
+    scene.add_argument("--perches", action="store_true", help="Earned approach and both arrivals on foot")
+    scene.add_argument("--watch", action="store_true", help="Sailback climbs and descents at cover resolution")
     args = cli.parse_args()
     try:
-        compare(args.reference.resolve(), args.watch)
+        compare(args.reference.resolve(), args.watch, args.perches)
     except ValueError as error:
         raise SystemExit(str(error)) from error

@@ -1,5 +1,31 @@
 # Measuring the iOS renderer
 
+## A clear path at the perches
+
+January 2. M3 Pro, High, 2034 × 1398. [Two sets](BUILD.md#limestone-over-the-laurel-stair)
+of four alternating pairs, [matched cameras and pilot](VALIDATION.md#a-clear-path-at-the-perches).
+GPU times in milliseconds.
+
+| On foot | Samples per build | Median before → after | P95 before → after |
+| --- | ---: | ---: | ---: |
+| First approach | 1,112 | 1.6428 → 1.6467 | 2.1493 → 2.1290 |
+| Watch | 464 | 1.3769 → 1.3788 | 1.8885 → 1.9358 |
+| Stair | 880 | 1.6120 → 1.6126 | 2.1866 → 2.1825 |
+| All | 2,456 | 1.6104 → 1.6121 | 2.1594 → 2.1404 |
+
+Six frames over 3 ms before, four after. The new peak was 4.9458
+at 6901, 2.2391 or less on seven repeats. At 7785 one sample
+reached 4.6512, the other seven stayed under 1.45. The previous
+peak was 4.4180 at 6892. No repeatable stall identified. Peak
+Metal 133,152 KiB on both builds.
+
+Timed the actual mesh calls separately with a local `clock()`
+probe, four interleaved batches each. At 4 m, 2,700 builds
+per batch, median batch averages rose from 3.53–3.54 µs per
+perch to 5.65–5.73 µs. At 19 m, 8,200 per batch, 1.13–1.15
+to 1.10–1.11 µs. Extra slope samples cost CPU time up close.
+Check on the phone before inferring an effect on frame delivery.
+
 ## The shepherd in real time
 
 January 2. [Real-time coverage](VALIDATION.md#the-shepherd-in-real-time)

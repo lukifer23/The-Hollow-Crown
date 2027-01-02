@@ -6,6 +6,40 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A clear path at the perches
+
+January 2. [Stills and film](gallery/README.md#a-clear-path-at-the-perches)
+· [Measurements](PERFORMANCE.md#a-clear-path-at-the-perches)
+· [Construction](ARCHITECTURE.md#a-clear-path-at-the-perches)
+
+* Reproduced the apparent tail on the high path and horn tips at
+  the Stair at 7723 and 8449. Changing only the shed quills' paint
+  in an isolated replay identified both shapes. The shepherd was
+  already circling above the hollow. Kept the camera, landing and
+  creature unchanged. Diagnostic paint excluded from comparisons.
+* Mac `3477f1582a2fd276` → `ec9ce68a7e927460`, same Metal library
+  `1535fe5ac80f6445`. Sampled 256 wind phases at each distance
+  on each bank. The closest vertices to the trail centre moved
+  from 0.3883 m to 1.1276 m on the low bank and from zero to
+  1.1071 m above. A first pass buried a vane by 118 mm. Now the
+  deepest point is within 10 mm, and every quill has ground
+  contact. Removed sixteen collapsed triangles per group. Near
+  768 → 704 faces, far 128 → 96. All 448 pages passed.
+* Checked 6,423 Shepherd frames at 30, 60 and 120 Hz. The
+  6,031 rescue and flight images matched. All 392 lesson views
+  lost 64 ordinary and 256 shadow triangles. All joint traces,
+  camera and game fields matched. Passed 8,559 shadow checks
+  and the mist check. Inspected both landings, reload and turn
+  toward the kid in the matched 164-frame film and stills.
+* Signed regular Release `1f4928446045e282` verified locally
+  with notices and matching generated data. No iOS warnings in
+  the two recompiled files. The simulator passed both early
+  landings, one reward, 46.2° pan, 7.5° tilt and recentering.
+  One silent audio trace without a restart. Inspected all four
+  attachments. A small tip remains at the bottom left at the
+  Stair. Both boots were clear at each landing. Duo
+  disconnected, no installation.
+
 ## The shepherd in real time
 
 January 2. [Procedure](BUILD.md#real-time-campaign-measurement)

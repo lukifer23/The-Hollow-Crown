@@ -3,6 +3,9 @@
 #endif
 #include "fieldmesh.h"
 #include "horizon.h"
+#if defined(DF_IOS_PORT)
+#include "DFShepherd.h"
+#endif
 #include <assert.h>
 #include <stdlib.h>
 
@@ -220,6 +223,52 @@ static void ridges(void) {
 #if defined(DF_IOS_PORT)
 static bool sameTip(Vertex a, Vertex b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+// The two arrival views look along the x axis. A loose feather
+// across that path can look like a spike through the traveler.
+static void perchClearance(void) {
+    V saved = eye;
+    for (int high = 0; high < 2; high++) {
+        const Site *s = sites + (high ? HIGH_CALL : LOW_CALL);
+        V center = {s->x, ground(s->x, s->z), s->z};
+        for (int near = 0; near < 2; near++) {
+            eye = center;
+            eye.x -= near ? 4 : 19;
+            float lane = 3, deepest = 0, highest = 0;
+            int peak = 0, bad = 0;
+            for (int i = 0; i < 256; i++) {
+                nv = 0;
+                dfPerchQuills(center, .137f * i, high);
+                assert(nv > 0 && nv % 24 == 0);
+                int n = nv / 8;
+                if (nv / 3 > peak) peak = nv / 3;
+                for (int k = 0; k < 8; k++) {
+                    float anchor = 1;
+                    for (int j = 0; j < n; j++) {
+                        Vertex p = verts[n*k + j];
+                        float h = p.y - ground(p.x, p.z);
+                        assert(isfinite(h) && fabsf(p.x - s->x) < 4 && fabsf(p.z - s->z) < 4);
+                        lane = fminf(lane, fabsf(p.z - s->z));
+                        deepest = fminf(deepest, h);
+                        highest = fmaxf(highest, h);
+                        anchor = fminf(anchor, fabsf(h));
+                        if (!(j % 3)) {
+                            Vertex b = verts[n*k + j+1], c = verts[n*k + j+2];
+                            if (sameTip(p, b) || sameTip(p, c) || sameTip(b, c)) bad++;
+                        }
+                    }
+                    assert(anchor < .03f);
+                }
+            }
+            assert(lane > 1.05f && deepest > -.012f && highest < .5f && highest > .3f);
+            assert(!bad && peak <= (near ? 768 : 128));
+            printf("PASS %s perch %s, lane %.4f m, height %.4f to %.4f m, %d faces, %d collapsed\n",
+                   high ? "High" : "Low", near ? "near" : "far", lane, deepest, highest, peak, bad);
+        }
+    }
+    nv = 0;
+    eye = saved;
 }
 
 // Count directed edges on the actual painted triangles. A chord
@@ -461,6 +510,7 @@ static void measureWatch(WatchCheck *watch) {
 void meshChecks(void) {
     world();
 #if defined(DF_IOS_PORT)
+    perchClearance();
     treetops();
     treeRows();
     WatchCheck watch = {0};

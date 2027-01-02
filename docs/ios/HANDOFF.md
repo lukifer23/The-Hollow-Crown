@@ -12,6 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [The perch paths](gallery/README.md#a-clear-path-at-the-perches)
+  now clear the traveler. Both apparent dragon parts were shed
+  feathers. Signed Release `1f4928446045e282` is local only.
+  Next inspect the gate at the Last Watch and keep all five
+  suns, including the missing bite. Check the low bank in snow.
 * The [real-time Sailback build](VALIDATION.md#the-shepherd-in-real-time)
   passed 8,666 ticks on the cover simulator. Separate page 45
   presentation counts are still needed on hardware. Measurement
@@ -21,7 +26,7 @@ keeps the full earlier handoff, including installation chronology.
   joins the mountain range to the valley. [Eight Mac pairs](PERFORMANCE.md#the-mist-below-the-watch)
   added 0.011 ms median GPU time. Full host suite and three cover
   simulator tests passed. Signed Release `127c3dd60d7ae958`
-  is local only. Inspect the pointed shapes on landing.
+  is local only.
 * [The roots of the Watch](gallery/README.md#the-roots-of-the-watch)
   meet the playable surface at 357 tree and 194 boulder centres.
   Peak Metal rose 400 KiB in [four flight pairs](PERFORMANCE.md#the-roots-of-the-watch).

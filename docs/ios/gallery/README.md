@@ -14,6 +14,22 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## A clear path at the perches
+
+[Landing and return](perch-lane.jpg) · [The walk back](perch-lane.mp4) · [Checks](../VALIDATION.md#a-clear-path-at-the-perches) · [Cost](../PERFORMANCE.md#a-clear-path-at-the-perches)
+
+Look just below the traveler's cloak at the high perch. One
+of the shepherd's shed feathers seemed to grow out of it.
+Now the traveler steps between two banks of swept gold quills.
+Turn back toward the flint kid and watch the split edges lift.
+
+Mac Metal High, 864 × 594, ordinary replay HUD. Left `800152a3`,
+right `ec9ce68a7e927460`. Same world, rider, clothes, camera,
+light and time. Stills at 7723, 8449 and 7773. The half-speed
+film plays the matched 60 Hz walks from 7730–7783 after reload
+and 8449–8558 on descent. Some tips still enter the corners
+on a turn. The arch over the path needs its own review.
+
 ## The mist below the Watch
 
 [The pass and the valley](watch-mist.jpg) · [Watch the descent](watch-mist.mp4) · [Tests](../VALIDATION.md#the-mist-below-the-watch) · [GPU cost](../PERFORMANCE.md#the-mist-below-the-watch)

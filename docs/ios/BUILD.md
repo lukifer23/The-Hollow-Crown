@@ -1411,6 +1411,14 @@ pixels of width, the shepherd check also decodes seven 60 Hz
 frames to check [mist and snow contrast](VALIDATION.md#the-mist-below-the-watch).
 Inspect the camera before changing those windows.
 
+For the [walks at the perches](VALIDATION.md#a-clear-path-at-the-perches)
+use `python3 tools/ios/flight_benchmark.py --perches "$REFERENCE_TREE"`.
+Same route and resolution. Checks the walk to the whistle,
+landing and reload above the gate and the return below it.
+Only field play at 6790–6928, 7723, 7730–7786 and 8449–8558
+contributes GPU times. Inspect the turn back toward the gold
+feathers. The mesh check covers both detail levels at both perches.
+
 The [Watch check](VALIDATION.md#the-roots-of-the-watch) also
 interpolates the actual distant triangles at every recorded trunk
 and boulder. Confirm the valley seam at both detail thresholds.

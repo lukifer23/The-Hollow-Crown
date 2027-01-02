@@ -417,44 +417,97 @@ bool dfSailback(const Game *g,SkyPose bird,float t,float range,Joint *shoulders)
 }
 
 
-// The shed quills mark both roosts. Long shafts lie along the bank
-// in small windrows. A few catch in the ground by the pointed end.
+// The shepherd lands across the path. Keep a lane between the fallen
+// feathers for the walk away from the perch. At the Stair the flint
+// kid waits on the east bank, between two smaller fans.
+typedef struct { float x,z,angle,length,lift,curl; } Quill;
+static const Quill banks[2][8]={
+    {
+        {-.18f, 1.14f,-1.17f,1.22f,.22f, .17f},
+        { .24f, 1.36f, -.62f,1.06f,.33f,-.12f},
+        { .51f, 1.21f, 1.39f,1.12f,.18f,-.19f},
+        {1.19f, 1.45f,  .94f, .83f,.12f,-.16f},
+        { .13f,-1.16f,-2.24f,1.38f,.35f, .17f},
+        {-.39f,-1.43f,-1.71f,1.18f,.16f, .09f},
+        { .78f,-1.23f, 2.53f,1.14f,.40f,-.18f},
+        { .65f,-1.14f, 1.87f,1.52f,.19f,-.11f}
+    },{
+        { .13f, 1.12f, 1.31f,1.25f,.19f,-.32f},
+        { .28f, 1.57f,  .48f, .89f,.42f, .13f},
+        {-.16f, 1.12f,-1.42f,1.42f,.23f, .19f},
+        {-.35f, 1.25f, -.74f,1.12f,.36f,-.14f},
+        { .08f,-1.27f, 2.12f,1.21f,.14f, .18f},
+        {-.18f,-1.58f, 2.74f,1.12f,.31f,-.11f},
+        {-.41f,-1.12f,-2.63f,1.04f,.18f, .21f},
+        {-.54f,-1.18f,-1.89f, .92f,.34f, .12f}
+    }
+};
+
+static V splitEdge(V p,V along,float shift) {
+    V edge=add(p,along,shift);
+    edge.y=fmaxf(edge.y,ground(edge.x,edge.z)+.014f);
+    return edge;
+}
+
 void dfPerchQuills(V center,float t,bool high) {
-    static const struct { float azimuth,radius,sweep,length,rise; } fan[]={
-        {.12f,1.02f,.64f,1.11f,.24f},{.47f,1.21f,.35f,1.39f,.68f},
-        {1.95f,1.36f,.84f,1.44f,.43f},{2.17f,1.32f,1.17f,1.16f,.22f},
-        {3.57f,1.09f,.42f,1.34f,.75f},{4.32f,1.31f,-.74f,1.24f,.29f},
-        {5.06f,1.18f,.35f,1.47f,.57f},{5.27f,1.05f,.94f,1.15f,.19f}
-    };
-    static const float width[]={0,.021f,.082f,.107f,.098f,.105f,.079f,.044f,.004f};
-    static const Color rim[]={0x552544,0x87334a,0xc34b36,0xf79633,0xffc452,0xffde77,0xc54a3b,0x682747};
+    static const float width[]={0,0,.006f,.029f,.072f,.097f,.135f,.144f,.156f,
+                                .152f,.141f,.128f,.103f,.085f,.058f,.031f,0};
+    static const Color vane[]={0x8f3447,0x8f3447,0x8f3447,0xac4133,0xd55731,0xe5672b,0xef7525,0xf58928,
+                               0xffb52f,0xffca55,0xffcc5c,0xffb135,0xf7842a,0xe06530,0x922a3f,0x60213d};
     bool near=length3(add(center,eye,-1))<16;
-    if (COUNT(verts)-nv<3*(near ? 784 : 128)) return;
-    for (int k=0;k<COUNT(fan);k++) {
-        float a=fan[k].azimuth+(high ? .89f : 0);
-        V base=add(center,(V){sinf(a),0,cosf(a)},fan[k].radius);
-        float turn=a+fan[k].sweep,stand=fan[k].rise;
-        V along={sinf(turn),0,cosf(turn)},side={along.z,0,-along.x};
-        float wave=.049f*sinf(t*2.09f+a)+.017f*sinf(t*3.82f+3*a);
-        float len=fan[k].length;
-        V ridge=base,left=base,right=base;
-        int step=near ? 1 : 2;
-        for (int j=0;j<=8;j+=step) {
-            float f=j*.125f;
-            V mid=add(add(base,along,f*len*(1-stand*.289f)),side,f*f*(.18f+wave));
-            mid.y=ground(mid.x,mid.z)+f*stand+f*f*wave+.131f*f*(1-f);
-            V cross=add(side,along,-.217f*f);
-            cross.y=.248f-.61f*f;
-            V edge=mid;
-            edge.y-=width[j]*.212f;
-            V l=add(edge,cross,-width[j]),r=add(edge,cross,width[j]*.839f);
-            if (near && j==5 && k%3==1) l=add(edge,cross,-.044f);
-            if (j) {
-                quad(left,ridge,mid,l,rim[j-1]);
-                quad(ridge,right,r,mid,shade(rim[j-1],.77f));
-                if (near) linkBeam(ridge,mid,.018f-.0019f*(j-1),.018f-.0019f*j,4,scales[SCream]);
+    int step=near ? 1 : 4;
+    if (COUNT(verts)-nv<3*COUNT(banks[0])*(near ? 88 : 12)) return;
+    for (int k=0;k<COUNT(banks[0]);k++) {
+        const Quill *q=&banks[high][k];
+        float a=q->angle;
+        V base=addV(center,(V){q->x,0,q->z});
+        V along={sinf(a),0,cosf(a)},side={along.z,0,-along.x};
+        float wave=.035f*sinf(t*2.09f+a)+.014f*sinf(t*3.82f+3*a);
+        V last[4];
+        for (int j=0;j<=16;j+=step) {
+            float f=j*.0625f;
+            V mid=add(add(base,along,f*q->length),side,f*f*(q->curl+wave));
+            mid.y=ground(mid.x,mid.z)+f*q->lift+f*f*wave+.218f*f*(1-f);
+            // One ribbon down the spine, with swept barbs on either
+            // side. A split on one edge catches a thread of light.
+            V cross=add(side,along,-2*f*q->curl/q->length);
+            cross.y=.39f-.62f*f+.18f*(k%3-1);
+            float stem=near ? .013f*(1-.86f*f) : 0;
+            float l=width[j]*(.83f+.085f*(k%3)),r=l*(.69f+.13f*f);
+            V sweep=along;
+            sweep.y=-.12f;
+            V p[]={add(add(mid,cross,-stem-l),sweep,1.36f*l),add(mid,cross,-stem),
+                   add(mid,cross,stem),add(add(mid,cross,stem+r),sweep,1.32f*r)};
+            // The eastern rim of the gully rises across the blade.
+            // Rest only the low edge against the slope. The other
+            // side is free to lift with the shaft.
+            if (l>0) {
+                p[0].y=fmaxf(p[0].y,ground(p[0].x,p[0].z)+.014f);
+                p[3].y=fmaxf(p[3].y,ground(p[3].x,p[3].z)+.014f);
             }
-            left=l; right=r; ridge=mid;
+            if (j) {
+                Color dye=vane[near ? j-1 : j-2];
+                V l0=last[0],r0=last[3];
+                // Offset just the barbs, leaving the stem continuous.
+                if (near && (j==6+k%3 || j==10+k%3 || j==13))
+                    l0=splitEdge(l0,along,.059f*q->length);
+                if (near && (j==5 || j==8+k%3 || j==12))
+                    r0=splitEdge(r0,along,.046f*q->length);
+                Color left=k%3==1 ? shade(dye,.88f) : dye;
+                Color right=shade(dye,.69f+.07f*(k%3));
+                if (j==(near ? 2 : 4)) {
+                    tri(l0,p[1],p[0],left);
+                    tri(r0,p[3],p[2],right);
+                } else if (j==16) {
+                    tri(l0,last[1],p[1],left);
+                    tri(last[2],r0,p[2],right);
+                } else if (j>1) {
+                    quad(l0,last[1],p[1],p[0],left);
+                    quad(last[2],r0,p[3],p[2],right);
+                }
+                if (near) quad(last[1],last[2],p[2],p[1],j>12 ? scales[SHoney] : scales[SCream]);
+            }
+            for (int i=0;i<4;i++) last[i]=p[i];
         }
     }
 }

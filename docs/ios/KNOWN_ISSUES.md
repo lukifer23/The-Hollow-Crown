@@ -204,7 +204,9 @@
   on both displays. The [new sailback](gallery/README.md#the-folded-wing)
   casts a more detailed shadow. Inspect the far transition, the rescue
   kid's back feet, the rider's grip, reins and wingtip occlusion in motion.
-  The castle gate still looks flat on arrival at the high perch.
+  [The arrival obstructions](VALIDATION.md#a-clear-path-at-the-perches)
+  were loose feathers. Review their new edges in snow and when
+  circling the perch. The castle gate still looks flat on arrival.
 
 * The [clean Release build](VALIDATION.md#compiler-and-map-review)
   still emits 1,001 shared compiler warnings. Verify control flow before

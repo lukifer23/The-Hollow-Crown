@@ -98,6 +98,15 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## A clear path at the perches
+
+Both approaches run across the perch on the x axis. Each of the
+eight fallen feathers on a bank has an anchored stem, asymmetrical
+vanes and a flexible tip. The sides share the pale central strip.
+Only the ragged edges split. They follow the hillside when wind
+would tuck them into the ground. Geometry stays in the usual draw
+and shadow batches. No per-frame camera correction.
+
 ## The shepherd in real time
 
 Only a `DF_MEASURE_SAIL` build adds the HighWind comparison
