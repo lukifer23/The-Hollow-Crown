@@ -1,5 +1,27 @@
 # Measuring the iOS renderer
 
+## The shepherd in real time
+
+January 2. [Real-time coverage](VALIDATION.md#the-shepherd-in-real-time)
+in the isolated 2034 × 1398 simulator, Release `08ec77930e45cea1`,
+Metal `8935bdd0bf311fc2`, encoder diagnostics. 8,648 callbacks
+over 144.47 seconds of device sampling. 1,746 flight submissions
+with matching GPU times. The simulator returned no presentation
+timestamps. Actual frame delivery and submission delay remain open.
+
+| Sailback | Samples | P95 draw ms | P95 GPU ms | P95 drawable wait ms |
+| --- | ---: | ---: | ---: | ---: |
+| Rescue | 426 | 2.595 | 0.845 | 0.053 |
+| Ascent | 660 | 2.663 | 0.942 | 0.054 |
+| Descent | 660 | 2.832 | 0.872 | 0.054 |
+| Climb comparison within ascent | 214 | 2.688 | 0.977 | 0.054 |
+| Valley comparison within descent | 650 | 2.836 | 0.872 | 0.054 |
+
+Peak RSS 281.4 MiB. Audio started once with silent output. Zero
+queue errors or over-budget gaps. Longest refill interval 21.767 ms,
+peak game-thread update 255 µs including a 230 µs wait. Repeat
+on both physical displays. Keep each flight separate from field play.
+
 ## The mist below the Watch
 
 January 2. Two [alternating sets](BUILD.md#limestone-over-the-laurel-stair)

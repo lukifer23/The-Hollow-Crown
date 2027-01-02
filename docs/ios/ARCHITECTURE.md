@@ -98,6 +98,21 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## The shepherd in real time
+
+Only a `DF_MEASURE_SAIL` build adds the HighWind comparison
+to the measured journey. The host requires three full flights,
+an earned call after the rescue, both dismount positions and a
+valid final traveler. On the phone the same pilot commands pass
+through the game step. The host checks discoveries, quest status,
+loop, brace, gust, lesson, flight phase, pan, tilt and centering
+after every tick. The ordinary Release contains no journey table.
+
+`journey_report.py` uses the active page for presentation timing.
+The three visits to Sky Lift, page 45, have their own gaps and
+costs. The two shorter windows are subsets of those visits.
+Flight frames never contribute intervals to ordinary field play.
+
 ## The mist below the Watch
 
 The far field fogged to a flat colour while the mountains behind

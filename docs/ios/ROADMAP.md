@@ -183,6 +183,7 @@ good portrait cannot stand in for every character using it.
    on the same routes. Check [the limestone over the Laurel Stair](VALIDATION.md#limestone-over-the-laurel-stair)
    during the turn and on foot in rain. Compare distant
    shadows and [the slope under the trees](VALIDATION.md#the-roots-of-the-watch)
+   using the [real-time Sailback route](BUILD.md#real-time-campaign-measurement)
    on both displays. Inspect the downhill roots and check
    [the mist](VALIDATION.md#the-mist-below-the-watch) at night and in a storm.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).

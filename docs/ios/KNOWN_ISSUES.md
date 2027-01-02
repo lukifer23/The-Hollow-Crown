@@ -199,7 +199,8 @@
   the transition to the far model. The whistle uses a free spot around Gear. Very dense custom layouts
   with no space for a 44-point control retain the hold on Face.
 * The [sailback crossing](VALIDATION.md#crossing-the-valley) passes
-  the Mac cadence and simulator camera checks. Recheck power and feel
+  the Mac cadence, simulator camera and [real-time checks](VALIDATION.md#the-shepherd-in-real-time).
+  Recheck power and feel
   on both displays. The [new sailback](gallery/README.md#the-folded-wing)
   casts a more detailed shadow. Inspect the far transition, the rescue
   kid's back feet, the rider's grip, reins and wingtip occlusion in motion.

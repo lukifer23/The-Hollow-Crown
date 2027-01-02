@@ -14,7 +14,7 @@ class CommandPages(unittest.TestCase):
 
     def test_first_and_last_byte(self):
         # Check the last byte of each row against a separate page-index calculation.
-        for step, ticks in ((132, 3264), (148, 75022), (172, 111916)):
+        for step, ticks in ((132, 3264), (148, 75022), (172, 111916), (184, 8666)):
             for page in (4096, 16384):
                 for first in (4, step, page):
                     sizes = step, page, first

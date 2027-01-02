@@ -18,10 +18,51 @@ static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
 static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
 
+static bool shepherd;
+static unsigned flights[SKY_DOWN+1], landings, discoveries;
+static int previousXP;
+
+// Require the complete crossings even if the reference and device both
+// skip a leg. The whistle lesson must follow the rescue, once, at Low Call.
+static bool watchFlight(void) {
+    const HighWind *w=&game.wind;
+    unsigned bits=game.p.sail;
+    if ((bits & discoveries)!=discoveries || !validWind(&game.p)) return false;
+    if ((bits & WING_CALL) && !(discoveries & WING_CALL)) {
+        if (landings!=1 || !(discoveries & CUT_LOOSE) || game.page!=WIND_TALE ||
+            game.inspected!=LOW_CALL || !w->first || game.p.xp!=previousXP+40) return false;
+    }
+    previousXP=game.p.xp;
+    discoveries=bits;
+    if (game.page==SKY_LIFT) {
+        unsigned v=w->voyage;
+        if (v<SKY_RESCUE || v>SKY_DOWN || v!=landings+1 ||
+            flights[v]!=(unsigned)w->tick || game.p.area!=FIELD ||
+            bits!=(v==SKY_RESCUE ? (SKY_BITS & ~WING_CALL) : SKY_BITS)) return false;
+        flights[v]++;
+    } else if (landings<SKY_DOWN && flights[landings+1]) {
+        if (game.page!=PLAY || w->voyage || game.y ||
+            flights[landings+1]!=(landings ? CROSS_TICKS : RESCUE_TICKS)) return false;
+        if (landings) {
+            bool up=landings==SKY_RESCUE;
+            const Site *perch=sites+(up ? HIGH_CALL : LOW_CALL);
+            if (!(fabsf(game.p.x-perch->x-(up ? 3.05f : -3.05f))<.001f &&
+                  fabsf(game.p.z-perch->z)<.001f)) return false;
+        }
+        landings++;
+    }
+    return true;
+}
+
 static void record(Cmd c) {
     step(&game,c);
     if (game.save) finishSave(&game);
     ++count;
+    if (shepherd && !watchFlight()) {
+        fprintf(stderr,"Sailback tick %u, page %d, leg %d at %d, flags %x, %u landings, %d XP\n",
+                count,game.page,game.wind.voyage,game.wind.tick,game.p.sail,landings,game.p.xp);
+        exit(15);
+    }
     if (offers) fprintf(offers,"%u,%d,%d,%d\n",count,game.page,game.p.area,dfOfferedSite(&game));
     if (game.page==PLAY && game.p.area==FIELD && game.p.weapon==SWORD) {
         if (game.shield && game.moving) ++movingGuard;
@@ -92,6 +133,12 @@ static void record(Cmd c) {
                    b->cog,b->brake,b->draw,b->arrow,b->latch,b->guard,b->shield,b->wheel,b->stop,
                    b->hit,b->won,b->claimed,b->note);
         else printf(",{0}");
+    }
+    if (shepherd) {
+        const HighWind *w=&game.wind;
+        printf(",{%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%a,%a}",game.p.sail,w->voyage,w->tick,
+               w->race,w->brace,w->missed,w->pulse,w->carry,w->first,w->centering,
+               completed(&game.p,Q_WINGS),(double)w->glance,(double)w->tilt);
     }
     puts("},");
 }
@@ -280,9 +327,10 @@ int main(int argc,char **argv) {
     bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
     bool wolves=argc==4 && !strcmp(argv[3],"wardens");
     book=argc==4 && !strcmp(argv[3],"dotsbook");
+    shepherd=argc==4 && !strcmp(argv[3],"sail");
     yard=argc==4 && !strcmp(argv[3],"hammer");
     bool road=argc==4 && !strcmp(argv[3],"stride");
-    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !shepherd && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -296,7 +344,8 @@ int main(int argc,char **argv) {
     init(&game);
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
-           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" : yard ? "hammer" : road ? "stride" : "vault");
+           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" :
+           yard ? "hammer" : shepherd ? "sail" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     bool repeated=false;
     while (readCommand(commands,&c)) {
@@ -331,6 +380,18 @@ int main(int argc,char **argv) {
                 visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts);
         if (!visorTicks || !walkGuard || !swings || !quick || !fullDraw || !loosed || !bolts) return 12;
     }
+    if (shepherd) {
+        fprintf(stderr,"Sailback %u legs, %u rescue, %u up, %u down, flags %x, %d coins, %d XP, %d HP\n",
+                landings,flights[SKY_RESCUE],flights[SKY_UP],flights[SKY_DOWN],
+                game.p.sail,game.p.gold,game.p.xp,game.p.hp);
+        if (count!=8666 || landings!=3 || flights[SKY_RESCUE]!=RESCUE_TICKS ||
+            flights[SKY_UP]!=CROSS_TICKS || flights[SKY_DOWN]!=CROSS_TICKS ||
+            game.p.hp!=100 || game.p.gold!=0 || game.p.xp!=43 ||
+            game.page!=PLAY || game.p.area!=FIELD || game.p.sail!=SKY_BITS ||
+            !completed(&game.p,Q_WINGS) || !valid(&game.p)) return 15;
+        return 0;
+    }
+
     if (road) {
         fprintf(stderr,"Bell road, %u moving guard ticks, %u at rest, %u airborne, %u sprint, %d coins, %d XP, %d HP\n",
                 movingGuard,restGuard,airborne,fastRun,game.p.gold,game.p.xp,game.p.hp);

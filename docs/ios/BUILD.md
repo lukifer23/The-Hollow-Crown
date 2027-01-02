@@ -941,6 +941,23 @@ The `wolves` column is a bit set of submitted models. Bits 0–4 identify
 Dumpling and her pups, bit 5 is Kevin on the road, and bits 6–17
 follow the order of the two ash wolves in each den.
 
+Use `MEASURE_ROUTE=sail` to record The Shadow Shepherd from the
+opening, with a loop from the reel, one rescue and both crossings.
+Allow about 145 seconds plus load time. Check the saved capture with
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --sail --continuous-audio
+```
+
+Keep the usual play and Sailback summaries separate. The second
+uses page 45 and splits the rescue, ascent and descent. Compare
+the shorter Watch groups with the [Mac windows](#limestone-over-the-laurel-stair)
+at 7262–7475 and 7795–8444, inclusive. A real-time callback can
+submit two views of a tick or skip a view. Compare presentation
+intervals within each view and retain counts of reported GPU
+and display times. The command table checks the intermediate ticks
+even when the display cannot show them all.
+
 Use `MEASURE_ROUTE=dotsbook` for the 75,022-tick trip from a new
 traveler to Dot's four keepsakes in Owlhold. Allow 21 minutes of play.
 Run `python3 tools/ios/journey_report.py "$CAPTURE" --dotsbook --continuous-audio`.

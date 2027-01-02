@@ -77,7 +77,7 @@ def device_report(path, expected, check, supplied=None):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer", "sail"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -175,6 +175,55 @@ def wardens_groups(frames, expected, check):
           f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
           "45 coins, 69 XP and 100 health.")
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+WIND_TALE, SKY_LIFT = 44, 45
+SAIL_LEGS = (("Kid rescue", 6089, 426), ("To the Watch", 7063, 660),
+             ("To the Stair", 7789, 660))
+
+
+def sail_groups(frames, expected, check):
+    """The pilot earns the whistle once and takes both full rides."""
+    end = frames[-1]
+    check(expected == 8666 and "sail_flags" in end and end["journey_tick"] == expected and
+          (end["page"], end["area"], end["health"], end["coins"], end["xp"]) ==
+          (PLAY, WORLD, 100, 0, 43), "Sailback return or payment")
+    check(end["sail_flags"] == 15 and end["sail_complete"] and not end["sail_carry"] and
+          not end["sail_voyage"] and not end["travel_y"], "Sailback final state")
+    check(any(f["sail_carry"] and f["sail_brace"] for f in frames), "no braced loop")
+    changes = [f for i, f in enumerate(frames) if i and f["sail_flags"] != frames[i-1]["sail_flags"]]
+    check([f["sail_flags"] for f in changes] == [1, 3, 7, 15], "kid, reel, rescue and whistle order")
+    for f in frames:
+        t = f["journey_tick"]
+        bits = (t >= 4641) + 2*(t >= 5211) + 4*(t >= 6089) + 8*(t >= 6929)
+        check(f["sail_flags"] == bits and f["sail_complete"] == (t >= 6929),
+              f"Sailback discoveries at {int(t)}")
+    lesson = changes[-1]
+    check(lesson["page"] == WIND_TALE and lesson["sail_first"] and
+          lesson["xp"] == frames[int(lesson["frame"])-1]["xp"]+40 and lesson["sail_complete"],
+          "first call or its 40 XP")
+    groups = []
+    for leg, samples in groupby(frames, lambda f: f["sail_voyage"]):
+        flight = list(samples)
+        if not leg:
+            check(all(f["page"] != SKY_LIFT for f in flight), "unidentified flight")
+            continue
+        check(len(groups) < 3 and leg == len(groups)+1, "repeated or out of order flight")
+        label, start, duration = SAIL_LEGS[int(leg)-1]
+        check(all(f["page"] == SKY_LIFT and f["area"] == WORLD and
+                  f["sail_flags"] == (7 if leg == 1 else 15) and
+                  f["journey_tick"] - f["sail_tick"] == start and 0 <= f["sail_tick"] < duration
+                  for f in flight), label + " phase")
+        # A menu can present at a lower rate, and one callback may step
+        # more than once. Each underlying simulation tick was verified.
+        check(flight[0]["sail_tick"] < 6 and flight[-1]["sail_tick"] >= duration-6, label + " span")
+        i = int(flight[-1]["frame"])+1
+        check(i < len(frames) and frames[i]["page"] == PLAY and frames[i]["area"] == WORLD
+              and not frames[i]["travel_y"], label + " arrival")
+        groups.append((label, flight))
+    check(len(groups) == 3, "Sailback rescue, climb and descent")
+    print("PASS flint kid, one 40 XP award and both perches, 43 XP, 100 health.")
+    return groups
 
 
 def hammer_report(frames, expected, check, layout=None):
@@ -434,11 +483,11 @@ def reach_report(frames, reference, captured, check):
                   f"delay {a['delay']:.3f} to {b['delay']:.3f} ms.")
 
 
-def show_gaps(frames):
+def show_gaps(frames, *, page=PLAY, label="Play"):
     """Locate late presentations using original submission IDs and the requested period."""
     worst = {}
     totals = {}
-    for (_, area, hz, w, h), a, b, gap in shown_pairs(frames):
+    for (_, area, hz, w, h), a, b, gap in shown_pairs(frames, page=page):
         if hz <= 0:
             continue
         view = (hz, w, h)
@@ -465,7 +514,7 @@ def show_gaps(frames):
     for (hz, w, h), stats in sorted(totals.items()):
         rate = (f"{1000 * stats['count'] / stats['elapsed']:.2f} displayed/s"
                 if stats["elapsed"] > 0 else "display rate unavailable")
-        print(f"Play at {hz} Hz, {w}x{h}, {stats['count']} presentation intervals, {rate}. "
+        print(f"{label} at {hz} Hz, {w}x{h}, {stats['count']} presentation intervals, {rate}. "
               f"{stats['late']} over 1.5 periods, {stats['long']} over 2.5.")
         if stats["long"]:
             print(f"  On frames ending gaps over 2.5 periods, target interval over 1.5 periods "
@@ -605,6 +654,15 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     if offers:
         reach_report(frames, *offers, check)
     memory_report(frames, layout)
+    if route == "sail":
+        groups = sail_groups(frames, expected, check)
+        for label, start, end in (("Watch climb", 7262, 7475), ("Watch descent", 7795, 8444)):
+            window = [f for f in frames if start <= f["journey_tick"] <= end]
+            check(window and all(f["page"] == SKY_LIFT for f in window), label + " samples")
+            groups.append((label, window))
+        show_gaps(frames, page=SKY_LIFT, label="Sailback")
+        report_groups(groups, frames, page=SKY_LIFT)
+        return
     if route == "hammer":
         hammer_report(frames, expected, check, layout)
         return
@@ -670,6 +728,13 @@ def report_groups(groups, frames, *, page=PLAY):
         # separate visits or refresh-rate changes out of both samples.
         selected = {f["frame"] for f in group}
         visits = play_intervals(frames, lambda f: f["frame"] in selected, page=page)
+        if page == SKY_LIFT:
+            shown = [r["delay"] for r in group if r.get("shown_at", 0) > 0]
+            gpu = sum(r["gpu_ms"] > 0 for r in group)
+            print(f"  {len(group)} submitted, {gpu} GPU samples, {len(shown)} timed presentations" +
+                  (f", p95 submission to display {percentile(shown,.95):.3f} ms" if shown else ""))
+            if not visits:
+                print("  Display cadence unavailable.")
         for (_, _, hz, width, height), values in visits.items():
             seconds = sum(values) / 1000
             if seconds <= 0:
@@ -689,6 +754,7 @@ if __name__ == "__main__":
             ("companions", "companions", "the extended homestead route"),
             ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
             ("dotsbook", "dotsbook", "Dot’s second book and four hollows"),
+            ("sail", "sail", "the flint kid rescue and both crossings"),
             ("hammer", "hammer", "Talla and the two repeated floor drills"),
             ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):

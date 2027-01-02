@@ -43,10 +43,10 @@ case "$route" in
         "$MAKE_BIN" -j4 -f tools/ios/host.mk CFLAGS=-ffp-contract=off build/ios-host/stride
         build/ios-host/stride "$scratch/pilot"
         ;;
-    lowcrypt|wardens|dotsbook|hammer)
+    lowcrypt|wardens|dotsbook|hammer|sail)
         build/adventure "$scratch/pilot" "$route" route
         ;;
-    *) echo "Use MEASURE_ROUTE=vault, companions, hands, lowcrypt, wardens, dotsbook, hammer or stride" >&2; exit 2 ;;
+    *) echo "Use MEASURE_ROUTE=vault, companions, hands, lowcrypt, wardens, dotsbook, hammer, sail or stride" >&2; exit 2 ;;
 esac
 DF_JOURNEY_OFFERS="$scratch/DFMeasuredOffers.csv" \
     build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
@@ -55,6 +55,7 @@ mv "$scratch/DFMeasuredJourney.h" "$scratch/DFMeasuredOffers.csv" "$IOS_ROOT/bui
 # comparing repeated journeys like the late return to the Choir.
 flags='$(inherited) -DDF_MEASURE_JOURNEY=1'
 if [[ $route == dotsbook ]]; then flags+=' -DDF_MEASURE_BOOK=1'; fi
+if [[ $route == sail ]]; then flags+=' -DDF_MEASURE_SAIL=1'; fi
 if [[ $route == hammer ]]; then flags+=' -DDF_MEASURE_YARD=1'; fi
 xcodebuild -project ios/TheHollowCrown.xcodeproj -scheme TheHollowCrown \
     -configuration Release -destination "$dest" -derivedDataPath "$IOS_ROOT/build/JourneyData" \

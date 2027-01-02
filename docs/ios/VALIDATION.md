@@ -6,6 +6,33 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The shepherd in real time
+
+January 2. [Procedure](BUILD.md#real-time-campaign-measurement)
+· [Run](PERFORMANCE.md#the-shepherd-in-real-time)
+· [Route checks](ARCHITECTURE.md#the-shepherd-in-real-time)
+
+The command table `108234a3ccccdc33` and offer table
+`0b0a8d0ea1d8a92d` matched across the independent pilot,
+simulator and signed device builds. The Bell road's 3,264-step
+table and offers still match the earlier build byte for byte.
+Page size tests include 184-byte Sailback steps.
+
+The simulator verified all 8,666 ticks. The traveler heard the
+kid at 4641, found the reel at 5211, released the loop at 6089,
+learned the whistle and earned 40 XP at 6929. Both full rides
+and the return on foot ended with 43 XP, 0 coins and 100 HP.
+Ten separate in-memory changes to the captured frame records
+were rejected, covering discoveries, missing or wrong flight,
+first call, double XP, flight phase, both landings, story completion
+and money. The original still passed, including continuous audio.
+
+Device measurement Release `bdd9ce966c31f679` passed strict signing
+and identity checks locally. Data and Metal library `e0562b46a65c16c5`
+match regular Release `127c3dd60d7ae958`. Both measurement builds
+reported the same 963 shared source warning sites, none in the
+iOS layer. The paired phone remained disconnected. No install.
+
 ## The mist below the Watch
 
 January 2. [Pictures and motion](gallery/README.md#the-mist-below-the-watch)

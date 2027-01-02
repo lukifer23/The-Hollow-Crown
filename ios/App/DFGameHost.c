@@ -72,6 +72,9 @@ int dfHostProfile(const char *path) {
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
           ",footprint_kib,internal_kib,external_kib,compressed_kib"
+#ifdef DF_MEASURE_SAIL
+          ",sail_flags,sail_carry,sail_brace,sail_first,sail_complete"
+#endif
 #ifdef DF_MEASURE_BOOK
           ",second_book,thanks,red_door,draught_stun"
 #endif
@@ -151,6 +154,13 @@ typedef struct {
     unsigned book,thanks;
     int door,stun;
 #endif
+#ifdef DF_MEASURE_SAIL
+    struct {
+        unsigned flags;
+        int voyage,tick,race,brace,missed,pulse,carry,first,centering,complete;
+        float glance,tilt;
+    } sail;
+#endif
 } DFJourneyStep;
 #include "DFMeasuredJourney.h"
 static int journeyTick;
@@ -207,6 +217,28 @@ static bool verifyJourney(void) {
                      journeyTick,b->x,r->yard.x,b->z,r->yard.z);
             return false;
         }
+    }
+#endif
+#ifdef DF_MEASURE_SAIL
+    const HighWind *w=&g.wind;
+    if (r->sail.flags!=g.p.sail || r->sail.complete!=completed(&g.p,Q_WINGS)) {
+        snprintf(journeyError,sizeof journeyError,"Tick %d discoveries %x/%x story %d/%d",
+                 journeyTick,g.p.sail,r->sail.flags,completed(&g.p,Q_WINGS),r->sail.complete);
+        return false;
+    }
+#define CHECK_WIND(field) do { if (w->field!=r->sail.field) { \
+            snprintf(journeyError,sizeof journeyError,"Tick %d Sailback " #field " %d/%d", \
+                     journeyTick,w->field,r->sail.field); \
+            return false; \
+        } } while (0)
+    CHECK_WIND(voyage); CHECK_WIND(tick); CHECK_WIND(race); CHECK_WIND(brace);
+    CHECK_WIND(missed); CHECK_WIND(pulse); CHECK_WIND(carry); CHECK_WIND(first);
+    CHECK_WIND(centering);
+#undef CHECK_WIND
+    if (!(fabsf(w->glance-r->sail.glance)<.0001f && fabsf(w->tilt-r->sail.tilt)<.0001f)) {
+        snprintf(journeyError,sizeof journeyError,"Tick %d Sailback glance %.5f/%.5f tilt %.5f/%.5f",
+                 journeyTick,w->glance,r->sail.glance,w->tilt,r->sail.tilt);
+        return false;
     }
 #endif
     if (r->firstPerson!=g.opt.firstPerson) {
@@ -1299,6 +1331,10 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
         fprintf(profile,",%d,%d,%d,%d",vmSample.footprint,vmSample.internal,
                 vmSample.external,vmSample.compressed);
+#ifdef DF_MEASURE_SAIL
+        fprintf(profile,",%u,%d,%d,%d,%d",g.p.sail,g.wind.carry,g.wind.brace,
+                g.wind.first,completed(&g.p,Q_WINGS));
+#endif
 #ifdef DF_MEASURE_BOOK
         fprintf(profile,",%u,%u,%d,%d",g.p.second,g.p.thanks,
                 g.hollow.door[0],g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun);
