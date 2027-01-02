@@ -98,6 +98,7 @@ targets:
       - path: Rendering/DFRowan.c
       - path: Rendering/DFSeat.c
       - path: Rendering/DFHearth.c
+      - path: Rendering/DFSweetShop.c
       - path: Rendering/DFNest.c
       - path: Rendering/DFMetalGL.mm
         compilerFlags: "-fno-objc-arc -std=c++17"

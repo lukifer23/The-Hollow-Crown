@@ -36,7 +36,10 @@ good portrait cannot stand in for every character using it.
 
 ## What comes next
 
-1. Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
+1. Follow [the shop inspection](VALIDATION.md#the-sugar-mouse) through
+   the six kittens. Compare what can actually be seen and tapped from
+   both cameras with the original conditions of discovery.
+   Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
    Retain the [story and pottery checks](VALIDATION.md#the-back-of-the-crown).
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)

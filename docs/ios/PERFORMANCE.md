@@ -1,5 +1,45 @@
 # Measuring the iOS renderer
 
+## The Sugar Mouse
+
+[Pictures](gallery/README.md#the-sugar-mouse) · [Checks](VALIDATION.md#the-sugar-mouse)
+
+Same 8,166-step recording in both builds. Mac Metal, validation,
+High, 1152 × 792, no HUD, 42 warm samples per picture. First
+`499542ce` art (`6f860539bd6cc8d4`) then new (`19193ebd63100bbd`),
+then repeat in reverse. Same shader `deae1419abb969c0`.
+Measurements in ms. Compare before and after within each pair.
+
+| View | Order | Median CPU | Median GPU | P95 GPU | Triangles |
+|---|---|---:|---:|---:|---:|
+| Inside at tick 238 | Original first | 0.158 → 0.161 | 0.805 → 0.818 | 0.836 → 0.880 | 40,625 → 43,298 |
+| Inside at tick 238 | New first | 0.163 → 0.167 | 0.806 → 0.809 | 0.834 → 0.866 | 40,625 → 43,298 |
+| Facing the way out | Original first | 0.178 → 0.164 | 0.793 → 0.789 | 0.835 → 0.836 | 40,334 → 43,112 |
+| Facing the way out | New first | 0.166 → 0.181 | 0.793 → 0.794 | 0.857 → 0.834 | 40,334 → 43,112 |
+
+Peak reported Metal use over the route rose from 106,544 to
+106,688 KiB. The shop is part of one cached mesh, so its triangles
+still count on the way out. The identical street view before entry
+varied from 0.763 to 1.062 ms median GPU across the four launches.
+Small differences at the counter need a hardware repeat. These are
+warm offscreen pictures. Time cold entry and presentation separately.
+
+The 2034 × 1398 Scout check showed the following cache cost in bytes.
+The first pass retained the mesh at the expense of the floor field and
+local light blockers. The revision shortened the jar profiles, used
+six faces on the narrow cordial bottles and removed hidden interior
+caps in the candy trays. Kept the 720,896 byte limit.
+
+| Shop | Mesh plus maps | Floor | Blockers |
+|---|---:|---:|---:|
+| Original | 538,292 | 18,432 | 2,304 |
+| Rejected | 719,746 | 2,304 | 256 |
+| Reviewed | 691,120 | 18,432 | 2,304 |
+
+The same arrival took seven draws, 41,529 → 44,202 triangles,
+130,280 → 125,240 dynamic bytes. Humbug sleeps curled up in this
+view. Recheck the stream cost as the six kittens change.
+
 ## A half hour in the workshop campaign
 
 January 2, 02:54:27 UTC. Physical Duo cover, iOS 27.4, 678 × 466 pt,

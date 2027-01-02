@@ -4,6 +4,7 @@
 #include "thicket.h"
 #if defined(DF_IOS_PORT)
 #include "DFHearth.h"
+#include "DFSweetShop.h"
 #endif
 #include <stdlib.h>
 
@@ -84,12 +85,21 @@ static void sweetMore(void) {
             float z = -4 + .84f * i, x = -5.62f + .52f * s, y = .92f - .36f * s;
             box3(x, 0, z, .25f, y, .39f, s ? 0xe58fa6 : 0xd97f98);
             box3(x + .02f, y, z, .27f, .09f, .41f, LINEN);
+#if defined(DF_IOS_PORT)
+            int flavor = i * 2 + s;
+            dfSweetsByWeight((V){x + .02f, y + .09f, z}, flavor, bright[flavor % 6], bright[(flavor + 1) % 6]);
+#else
             for (int j = 0; j < 7; j++)
                 ball((V){x - .12f + .13f * (j % 3), y + .13f + .015f * (j % 2), z - .24f + .08f * j}, .075f, bright[(i * 2 + s + j % 2) % 6]);
+#endif
         }
+#if defined(DF_IOS_PORT)
+    dfMixSign(&west);
+#else
     slab(&west, -2.74f, 1.3f, .05f, 1.2f, .34f, .05f, 0xb8434f);
     for (int i = 0; i < 7; i++) // MIX A BAG, more or less
         facing(&west, -3.6f + .28f * i, 1.4f, .11f, .08f, .06f + .06f * (i % 3), LINEN);
+#endif
     // Gingerbread houses under the window
     box3(5.52f, 0, -2.4f, .4f, .62f, 1.45f, 0xe58fa6);
     box3(5.5f, .62f, -2.4f, .46f, .06f, 1.5f, LINEN);
@@ -98,13 +108,19 @@ static void sweetMore(void) {
         box3(5.5f, .68f, z, .24f, h, .28f, 0xb87a4e);
         for (int k = -1; k <= 1; k += 2) {
             quad((V){5.2f, .68f + h - .03f, z + .36f * k}, (V){5.8f, .68f + h - .03f, z + .36f * k}, (V){5.8f, 1.02f + h, z}, (V){5.2f, 1.02f + h, z}, LINEN);
+#if !defined(DF_IOS_PORT)
             facing(&(Face){5.26f, z, -1, 0}, .15f * k, .68f + h * .5f, .012f, .055f, .11f, 0xfff0a8);
+#endif
         }
         for (int k = 0; k < 2; k++)
             tri((V){5.24f + .52f * k, .68f + h, z - .28f}, (V){5.24f + .52f * k, .68f + h, z + .28f}, (V){5.24f + .52f * k, .98f + h, z}, 0xc98a5c);
         facing(&(Face){5.26f, z, -1, 0}, 0, .685f, .012f, .06f, .18f, 0x7a4a3a);
+#if defined(DF_IOS_PORT)
+        dfGingerTrim(z, .68f + h, i, bright[i + 1]);
+#else
         for (int j = 0; j < 5; j++)
             ball((V){5.2f, .69f + h + .07f * (2 - abs(j - 2)), z - .28f + .14f * j}, .045f, bright[(i + j) % 6]);
+#endif
     }
     // Lollipops as big as your head, in barrels
     for (int b = 0; b < 2; b++) {

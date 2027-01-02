@@ -113,3 +113,6 @@ site/1352	The second hammer	animation movement contact	reviewed	docs/ios/gallery
 area/125	The West Yard	camera	improved	docs/ios/gallery/the-foot-of-the-board.jpg	Inspection and loose hammer start, warning and second sweep. The bar still covers part of the raised arm.
 site/506	Into the clock house	interaction	reviewed	docs/ios/gallery/clock-house-hold.jpg	Visible door, press across the exit and fresh tap. Check spoken focus at a busy entrance.
 site/512	Out to Brindlewick	interaction visibility	reviewed	docs/ios/gallery/clock-house-hold.jpg	Exiting with one 1.2 s hold. The prompt still covers the coat when outside.
+area/58	The Sugar Mouse	materials detail lighting	reviewed	docs/ios/gallery/the-sugar-mouse.jpg	Noon entry, shelving and west jars. Recheck the kitten by lamplight.
+area/58	The Sugar Mouse	performance	sampled	docs/ios/PERFORMANCE.md	Two matched pairs on Mac Metal. Check the cold cache and presentation on device.
+counter/0	The Sugar Mouse	model contact	reviewed	docs/ios/gallery/biscuits-and-boiled-sweets.jpg	Side seam, tray rims, icing and counter clearance. Check investment levels.

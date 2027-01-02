@@ -8,6 +8,7 @@
 #endif
 #if defined(DF_IOS_PORT)
 #include "DFJoinery.h"
+#include "DFSweetShop.h"
 #endif
 #include <stdio.h>
 
@@ -184,6 +185,10 @@ void pane(const Face *f, float u, Color curtain) {
 static const Color sugar[] = {0xff7f9a, 0xffd25a, 0x7fd8b0, 0x9fb8ff, 0xffa65a, 0xd99cf0, 0xfff4f0};
 static void sweetRoom(void) {
     Face north = inside(NORTH_WALL, 6, 5), west = inside(WEST_WALL, 6, 5), east = inside(EAST_WALL, 6, 5);
+#if defined(DF_IOS_PORT)
+    dfSweetShelves(&north, &west, sugar, COUNT(sugar));
+    dfSugarMouse();
+#else
     for (int s = 0; s < 3; s++) {
         ledge(&north, 0, 1.5f + .85f * s, 5, OAK);
         for (int i = 0; i < 17; i++) {
@@ -191,16 +196,22 @@ static void sweetRoom(void) {
             jar(m, .17f, .34f + .1f * ((i * 3 + s) % 3), sugar[(i + 2 * s) % COUNT(sugar)]);
         }
     }
+#endif
     box3(0, 0, 1.9f, 3, .95f, .42f, 0xe58fa6);
     box3(0, .95f, 1.9f, 3.1f, .09f, .5f, LINEN);
     for (int i = 0; i < 12; i++) // A frill
         taper(-2.8f + .51f * i, .74f, 1.44f, .02f, .24f, .2f, 5, i % 2 ? LINEN : 0xff9fb4);
     for (int i = 0; i < 5; i++) {
+#if defined(DF_IOS_PORT)
+        float x = i < 2 ? -2.137f + .571f * i : .9f + .7f * (i - 2);
+#else
         float x = i < 2 ? -2.5f + .7f * i : .9f + .7f * (i - 2);
+#endif
         taper(x, 1.04f, 1.9f, .1f, .24f, .1f, 9, LINEN);
         for (int j = 0; j < 7; j++)
             taper(x + .13f * sinf(j * 1.05f) * (j > 0), 1.13f + (j ? 0 : .07f), 1.9f + .13f * cosf(j * 1.05f) * (j > 0), .07f, .04f, .09f, 6, sugar[(i + j) % COUNT(sugar)]);
     }
+#if !defined(DF_IOS_PORT)
     // The big jars by the west wall. One of them is a different sort of stripy.
     ledge(&west, 1, .62f, 2.5f, OAK);
     for (int i = 0; i < 5; i++) {
@@ -217,6 +228,7 @@ static void sweetRoom(void) {
     for (int k = -1; k <= 1; k += 2)
         part(&q, (V){.09f * k, .24f, .02f}, (V){.09f * k, .3f, .02f}, .07f, .06f, 7, 0xff9fb4);
     part(&q, (V){0, .06f, -.2f}, (V){.2f, .1f, -.5f}, .02f, .015f, 4, 0xe58fa6);
+#endif
     pane(&east, -2.4f, 0xff9fb4);
     painting(&west, -2.8f, 1.9f, .6f, .8f, 1, OAK);
     rug(0, -1.3f, 1.5f, 0xff9fb4, LINEN);
@@ -263,7 +275,13 @@ static void sweetScene(const Game *g, float t) {
         }
     }
     if (!hasKitten(&g->p, SWEET_HOUSE)) {
+#if defined(DF_IOS_PORT)
+        V nest = dfSweetJarPlace(2);
+        nest.y += .68f;
+        kitten(nest, PI / 2 + .22f, SWEET_HOUSE, t, true);
+#else
         kitten((V){-5.55f, 1.52f, .1f}, PI / 2, 0, t, false);
+#endif
     }
 }
 

@@ -4,15 +4,7 @@
 
 enum { Honey=0xffbf54, Wax=0xffedbd, Walnut=0x703242, Iron=0x392432 };
 
-// A turned section belongs to the lower ring. Follow the profile back
-// down inside the lip, so even a view from above sees the hollow neck.
-typedef struct {
-    float y, radius;
-    Color dye;
-    unsigned char finish;
-} Section;
-
-static void turn(float x,float y,float z,float size,int sides,const Section *rings,int count) {
+void dfTurn(float x,float y,float z,float size,int sides,const DFLatheRing *rings,int count) {
     assert(sides>=3 && sides<=24 && count>=2);
     V layer[2][25];
     float sine[25],cosine[25];
@@ -28,7 +20,7 @@ static void turn(float x,float y,float z,float size,int sides,const Section *rin
             next[i] = (V){x+r*sine[i],y+size*rings[j].y,z+r*cosine[i]};
         next[sides] = next[0];
         if (!j) continue;
-        Section base = rings[j-1];
+        DFLatheRing base = rings[j-1];
         int first = nv;
         for (int i=0;i<sides;i++) {
             float height = rings[j].y - base.y;
@@ -46,7 +38,7 @@ static void turn(float x,float y,float z,float size,int sides,const Section *rin
 }
 
 void dfEarthenware(float x,float y,float z,float size,Color clay) {
-    const Section shape[] = {
+    const DFLatheRing shape[] = {
         {0,.596,Honey,DFBrass},{.105,.644,clay,DFGlaze},
         {.374,.854,clay,DFGlaze},{.677,.976,Wax,DFGlaze},
         {.762,.99,clay,DFGlaze},{1.053,1,Honey,DFBrass},
@@ -56,7 +48,7 @@ void dfEarthenware(float x,float y,float z,float size,Color clay) {
         {2.416,.584,Wax,DFGlaze},{2.45,.428,Walnut,DFGlaze},
         {2.063,.392,Iron,DFGlaze},{2.047,0,0,0}
     };
-    turn(x,y,z,size,size>.2f ? 16 : 12,shape,COUNT(shape));
+    dfTurn(x,y,z,size,size>.2f ? 16 : 12,shape,COUNT(shape));
 }
 
 // The soil, leaves and flowers share one root and stay attached to the
@@ -184,7 +176,7 @@ void dfHousePlant(float x,float z,float size,enum DFPlanting form,Color glaze) {
     bool flowers=form==DFPrimroses || form==DFViolets;
     bool fern=form==DFIndoorFern;
     Color band=shade(glaze,.53f);
-    const Section bowl[]={
+    const DFLatheRing bowl[]={
         {0,.157f,band,DFGlaze},{.045f,.176f,glaze,DFGlaze},{.079f,.177f,Wax,DFGlaze},
         {.093f,.19f,glaze,DFGlaze},{.168f,.249f,glaze,DFGlaze},
         {.259f,.276f,glaze,DFGlaze},{.303f,.276f,Wax,DFGlaze},
@@ -194,7 +186,7 @@ void dfHousePlant(float x,float z,float size,enum DFPlanting form,Color glaze) {
         {.389f,.198f,0x654131,DFCarving},{.386f,.098f,0x402137,DFCarving},
         {.386f,0,0,0}
     };
-    turn(x,0,z,size,14,bowl,COUNT(bowl));
+    dfTurn(x,0,z,size,14,bowl,COUNT(bowl));
     // A ring of painted diamonds on the belly. Each lies on one face
     // of the wheel-thrown body, safely below the white slip line.
     int first=nv;
@@ -241,7 +233,7 @@ void dfHousePlant(float x,float z,float size,enum DFPlanting form,Color glaze) {
 void dfCopperPot(void) {
     // Stay below the handle and inside the fire irons. The darker
     // surface inside the rolled copper rim belongs to the stew.
-    const Section shape[] = {
+    const DFLatheRing shape[] = {
         {.644,.243,0x672721,DFBrass},{.683,.368,0x952c1c,DFBrass},
         {.791,.482,0xb53717,DFBrass},{.874,.512,0xd67829,DFBrass},
         {.931,.509,0xaa411c,DFBrass},{1.061,.486,0xad451e,DFBrass},
@@ -249,7 +241,7 @@ void dfCopperPot(void) {
         {1.268,.474,0xfec46b,DFBrass},{1.266,.413,0x751e15,DFBrass},
         {1.219,.395,0x751b19,DFGlaze},{1.219,0,0,0}
     };
-    turn(0,0,2.741f,1,24,shape,COUNT(shape));
+    dfTurn(0,0,2.741f,1,24,shape,COUNT(shape));
     int first = nv;
     for (int k=-3;k<=3;k++) {
         float a = k*.428f;
@@ -271,7 +263,7 @@ void dfCopperPot(void) {
 }
 
 void dfStool(float x,float z) {
-    static const Section seat[] = {
+    static const DFLatheRing seat[] = {
         {0,.19,0x683439,DFPost},{.055,.204,0xa55428,DFPost},
         {.103,.145,Walnut,DFPost},{.168,.119,0x8f442c,DFPost},
         {.357,.093,0xb06030,DFPost},{.414,.162,0xa75529,DFPost},
@@ -280,7 +272,7 @@ void dfStool(float x,float z) {
         {.613,.342,0xe79a49,DFBeam},{.632,.32,0xb5683a,DFFloor},
         {.632,0,0,0}
     };
-    turn(x,0,z,1,12,seat,COUNT(seat));
+    dfTurn(x,0,z,1,12,seat,COUNT(seat));
 }
 
 // The top and sides of a wrapped textile or board need different

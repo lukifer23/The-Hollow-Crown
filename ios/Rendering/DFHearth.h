@@ -2,6 +2,15 @@
 #include "render.h"
 #include "masonry.h"
 
+// A turned section belongs to the lower ring. Follow the profile back
+// down inside the lip, so even a view from above sees the hollow neck.
+typedef struct {
+    float y, radius;
+    Color dye;
+    unsigned char finish;
+} DFLatheRing;
+void dfTurn(float x,float y,float z,float size,int sides,const DFLatheRing *rings,int count);
+
 // Built in place with the original rooms. Static pieces share the room's
 // resident vertex buffer. Only the moving fire uses the frame stream.
 void dfEarthenware(float x,float y,float z,float radius,Color clay);

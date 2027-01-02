@@ -13,6 +13,8 @@
 #include "DFMeadow.h"
 #include "DFJoinery.h"
 #include "DFHearth.h"
+#include "DFSweetShop.h"
+#include "dungeon.h"
 #include "DFHarrow.h"
 #include "DFYard.h"
 #include "YardRun.h"
@@ -4129,6 +4131,119 @@ static void checkHandView(void) {
     puts("PASS 32 visor draws, four tools and shield at four world positions");
 }
 
+// Inspect the same geometry as the room cache. Measure the glazed
+// bottles against the shelf planes before the first frame is packed.
+static void checkSugarMouse(void) {
+    nv=0;
+    dfSugarMouse();
+    bool counter=false,body=false,ears=false;
+    assert(nv>0 && nv%3==0);
+    for (int j=0;j<nv;j+=3) {
+        simd_float3 p[3];
+        for (int k=0;k<3;++k) {
+            Vertex v=verts[j+k];
+            p[k]=(simd_float3){v.x,v.y,v.z};
+            assert(v.a==verts[j].a);
+            assert(v.x>=-3.1f && v.x<-2.39f && v.z>=1.4f && v.z<=2.4f && v.y>=1.04f);
+            counter|=v.a==DFCloth && v.y==1.04f;
+            body|=v.a==DFGlaze && v.y<=1.158f;
+            ears|=v.a==DFGlaze && v.y>1.42f;
+        }
+        assert(simd_length(simd_cross(p[1]-p[0],p[2]-p[0]))>1e-8f);
+    }
+    assert(counter && body && ears);
+    int spun=nv/3;
+    nv=0;
+    homeRoom(SWEET_SHOP);
+    float top[3][17]={0};
+    bool feet[3][17]={0},large[5]={0};
+    for (int k=0;k<nv;++k) {
+        Vertex v=verts[k];
+        if (v.a==DFBrass && v.y==.67f && v.x<-5) {
+            for (int j=0;j<5;++j) {
+                V m=dfSweetJarPlace(j);
+                if (dist(m.x-v.x,m.z-v.z)<.33f) {
+                    assert(v.x>=-6 && v.x<=-5.126f && fabsf(v.z-1.38f)<2.144f);
+                    large[j]=true;
+                }
+            }
+        }
+        if (v.a!=DFGlaze || v.z<4.4f || v.y<1.5f) continue;
+        int row=(int)((v.y-1.54f)/.85f),col=(int)roundf(v.x/.583f)+8;
+        assert(row>=0 && row<3 && col>=0 && col<17);
+        float h=v.y-(1.55f+.85f*row);
+        assert(h>=0 && h<.8f && fabsf(v.x)<5 && v.z>=4.498f && v.z<=5);
+        feet[row][col]|=h==0;
+        top[row][col]=fmaxf(top[row][col],h);
+    }
+    for (int row=0;row<3;++row) {
+        float lo=1,hi=0;
+        for (int i=0;i<17;++i) {
+            assert(feet[row][i] && top[row][i]>.23f);
+            lo=fminf(lo,top[row][i]);
+            hi=fmaxf(hi,top[row][i]);
+        }
+        assert(hi-lo>.2f);
+    }
+    for (int j=0;j<5;++j) assert(large[j]);
+    nv=0;
+    printf("PASS 56 jars sit on their shelves, sugar mouse and cushion on the counter (%d triangles)\n",spun);
+}
+
+// The earned cottage traveler has just opened this door. Leave room
+// state, investment, clothing and pose untouched and borrow the camera
+// on a copy. Include both the first sight and the view from the counter.
+static void sweetShopViews(void) {
+    assert(g->page==PLAY && g->p.area==sites[HOUSE_OUT+SWEET_HOUSE].area);
+    DFRoomShade shade=dfActiveRoomShade(g->p.area);
+    printf("Sugar cache %d bytes, %d shade, %d blockers, new %d\n",
+           stats.roomBytes,shade.bytes,shade.blockerBytes,stats.roomBuilt);
+    assert(stats.roomBuilt && stats.roomBytes>0 && stats.roomBytes<=ROOM_LIMIT);
+    // Do not let an overfull shelf silently shrink either lighting map.
+    assert(shade.blockerBytes>=48*48 && shade.bytes-shade.blockerBytes>=144*128);
+    const int w=appleDisplay.width, h=appleDisplay.height;
+    static const struct { const char *name; float x,z,yaw,pitch; int hour; } views[]={
+        {"entry",0,0,0,0,12},
+        {"shelves",1.85f,.84f,.10f,-.26f,12},
+        {"lamps",1.85f,.84f,.10f,-.26f,23},
+        {"mouse",-2.38f,.52f,-.06f,.44f,12},
+        {"stripes",-3.82f,1.12f,-PI/2,.05f,12},
+        {"mix",-3.21f,-2.49f,-PI/2-.071f,.35f,12},
+        {"cakes",3.22f,-1.96f,PI/2+.25f,.28f,12},
+        {"coins",-.39f,.12f,.07f,.18f,12},
+        {"whiskers",-3.94f,1.835f,PI/2,.31f,12}
+    };
+    bool scene=appleDisplay.sceneOnly;
+    appleDisplay.sceneOnly=true;
+    static Game room;
+    for (int i=0;i<COUNT(views);++i) @autoreleasepool {
+        room=*g;
+        room.opt.res=2;
+        int tick=(views[i].hour-6)*60*MINUTE_TICKS;
+        passTime(&room.p,(tick+DAY_TICKS-room.p.clock)%DAY_TICKS);
+        assert(localMinute(&room.p)==views[i].hour*60);
+        if (i) {
+            room.opt.firstPerson=1;
+            room.p.x=views[i].x;
+            room.p.z=views[i].z;
+            room.p.yaw=room.face=views[i].yaw;
+            room.pitch=views[i].pitch;
+        }
+        updateCamera(&room,true);
+        assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&room,g));
+        dfGLDrain();
+        DFMetalMetrics m=dfMetalMetrics();
+        assert(!m.skyDraws && !m.precipitation && appleDisplay.quality==2);
+        char name[48];
+        snprintf(name,sizeof name,"sugar-%s",views[i].name);
+        saveFrame(name);
+        printf("Sugar %s, %u shadows, %u uploaded bytes, %u lights\n",
+               views[i].name,m.shadowLevels,m.uploadBytes,m.localLights);
+    }
+    appleDisplay.sceneOnly=scene;
+    draw(); // Return the real view and picks before tapping the exit.
+}
+
 static void doorChecks(void) {
     static const int ways[][2]={
         {COTTAGE,LEAVE},{DOOR,RETURN},{WATCH_DOOR,WATCH_EXIT},
@@ -4145,6 +4260,7 @@ static void doorChecks(void) {
     checkFronts();
     checkReturns();
     checkPlantings();
+    checkSugarMouse();
     enter(g,FIELD,10,-17);
     draw();
     int trips=0;
@@ -4173,6 +4289,7 @@ static void doorChecks(void) {
                 assert(dfHostSceneLift(door.tap,door.x,door.y));
                 draw();
                 assert(g->page==PLAY && g->p.area==sites[out].area);
+                if (in==HOUSE_DOOR+SWEET_HOUSE && !k && !hand && !camera) sweetShopViews();
                 ScenePoint back=doorPoint(out,&plan,w,h);
                 if (!k && !hand && i>=2) {
                     char name[48];

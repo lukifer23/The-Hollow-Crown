@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Within reach](#within-reach) · [Clock house](#crossing-a-threshold) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[The Sugar Mouse](#the-sugar-mouse) · [Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Within reach](#within-reach) · [Clock house](#crossing-a-threshold) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -13,6 +13,24 @@ Actual game output only. Host captures are not phone captures.
 
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
+
+## The Sugar Mouse
+
+[From the door, up at the jars, beside the mouse and facing the west wall](the-sugar-mouse.jpg).
+On the left the mouse disappears into a dish, its cushion floats beyond
+the counter and Humbug sits on the lemon jar. On the right, look for
+the ears just above the striped rim. It is still easy to miss them.
+
+[Pick and mix, the gingerbread street and a side view of the mouse](biscuits-and-boiled-sweets.jpg).
+The left column here is the intermediate pass with the shelf already
+in place. The little mouse split at the belly in profile. The right
+column connects the body and tail, puts different sweets into shallow
+trays and pipes icing onto all three houses.
+
+Mac Metal, 2034 × 1398, High, Scout at noon. Both columns use the
+same views and gear. First sheet `8f57d1e798a46385`, second
+`87ae978521849ec8`, both compared with `397f0352c681bf56`.
+[Validation](../VALIDATION.md#the-sugar-mouse) · [Cost](../PERFORMANCE.md#the-sugar-mouse).
 
 ## Crossing a threshold
 

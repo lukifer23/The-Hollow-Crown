@@ -6,6 +6,39 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The Sugar Mouse
+
+[Matching views](gallery/README.md#the-sugar-mouse) · [Cache and GPU](PERFORMANCE.md#the-sugar-mouse) · [Run the checks](BUILD.md#the-sugar-mouse)
+
+* The old height selector advanced three places modulo three in each
+  row. The large jars also stood beyond the edge and the mouse's
+  cushion missed the counter. Measured all 56 supports, clearance
+  against the wall, height variation in every row, the 935-triangle
+  mouse display and both lighting maps. Inspected arrival, noon,
+  lamplight, the investment space, the side view, trays, gingerbread
+  and the jar with the armed cottage traveler.
+* Repeated the Open Doors route in two orders. All four replays
+  passed the 28 markers and 12 live approaches. All 18 pictures
+  per replay held through 12 extra same-tick observations. Each
+  build reproduced its pictures byte for byte. Between builds
+  only the two inside the Sugar Mouse changed. All four quality
+  profiles also passed 42 pictures each with return, floor and
+  lamp checks. Reviewed the first sight of the counter and the
+  return to the door at 23:00 on each profile.
+* Full Mac checks passed under Metal validation and interruption
+  probes, including 252 doorway trips in two views on both grips,
+  seven layouts and 13,776.91 s of mixed audio. The cover simulator
+  passed the shop, the held clock house door and the reverse visit.
+  All five crossings reused controls. Inspected the shop with UIKit
+  present. The coat still falls behind the exit prompt.
+* The first signed build flagged two implicit conversions on the
+  sugar mouse. Made the side count conversion explicit. Rebuilt the
+  host (`46605a902101fdce`), repeated the door and Humbug views,
+  matched 44 images byte for byte. The final signed Release
+  `29e799b4ccf79ba3` passed one incremental compile without warnings,
+  all four notices, 33 manifest lines, catalog and shaders. Shared
+  warnings remain. No phone installation with these art changes.
+
 ## Between refills
 
 [Two earlier warnings](PERFORMANCE.md#a-refill-at-tick-107) · [Reproduce](BUILD.md#reading-a-refill-interval)

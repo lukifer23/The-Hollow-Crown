@@ -962,6 +962,22 @@ linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
 
+## The Sugar Mouse
+
+`DFHearth.c` turns profiles of colored rings into a stationary mesh.
+`DFSweetShop.c` shares the same construction for Dilly's jars. Each
+seal follows the facets of the glass. The shop uses the original
+candy colors and counter. The cushion sits beside the dishes, clear
+of the scales and a possible investment payout. The icing body and
+sugar thread use continuous rings. The figure, toffee, savings and
+kitten still come from the current game state. The shop never puts a
+live cat into the room cache.
+
+The [first pass](PERFORMANCE.md#the-sugar-mouse) showed why the
+lighting fields need their own checks. The room can fit in the cache
+while the baker has to scale down its contact field and blockers.
+Keep both at the original density when adding fixtures.
+
 ## Chambers, towers, workshops and homes
 
 `DFInterior.c` records a lighting plan for each enclosed area while the

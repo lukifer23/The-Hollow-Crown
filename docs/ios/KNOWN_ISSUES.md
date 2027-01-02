@@ -1,5 +1,11 @@
 # Open issues
 
+* In [the Sugar Mouse](gallery/README.md#the-sugar-mouse) the
+  striped jar reads clearly but Humbug's ear tips barely clear it.
+  Recheck the six kittens in both cameras. The wardrobe hides
+  Upstairs and the original fixture targets cover entire shelves.
+  Shadow and Cuckoo have no direct target.
+
 * The [shoreline test](VALIDATION.md#the-coast-and-the-pass)
   now holds full paint from the first draw. Rows and near geometry
   still settle on a cold jump. Inspect those transitions on both

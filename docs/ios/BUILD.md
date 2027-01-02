@@ -437,6 +437,17 @@ scale the scene before adding the HUD. The hour changes run on isolated copies. 
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 
+### The Sugar Mouse
+
+`tools/ios/check.sh --doors` checks the support and clearance of the
+jars, the counter, the cushion and both lighting fields. It retains
+`sugar-*.png` in `build/ios-host/gallery`. The first view is from the
+door. The other eight use a first-person lens on a copy. Check the
+shelf both at noon and by lamplight and look along the counter from
+the west. Use [the six returns](#back-through-the-shop) for the live
+arrival, exit and four quality settings. Compare the two camera
+types separately. Keep the equipment identical within each pair.
+
 ### Plants by the door
 
 For a matched review add `REVIEW_FLOWERS=1` to the six-house

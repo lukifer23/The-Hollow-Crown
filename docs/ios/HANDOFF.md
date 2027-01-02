@@ -12,6 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [The Sugar Mouse](gallery/README.md#the-sugar-mouse) has a new
+  counter display, stocked shelves and the correct jar for Humbug.
+  [Lighting and cost](PERFORMANCE.md#the-sugar-mouse) checked on the
+  Mac. Signed Release `29e799b4ccf79ba3` is local only. Follow the
+  six kittens through discovery, return home and the cottage.
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
   12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)
