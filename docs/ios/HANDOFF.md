@@ -22,7 +22,12 @@ keeps earlier handoffs and the installation history.
   [two splits](VALIDATION.md#a-lamp-for-three-shadows). Pose resets,
   labels and health passed on Mac. Check with a second projectile
   and VoiceOver. Local signed Release `65a5cd6823dfa546` includes this
-  and the board fix. The shelf, crystals and Hum still need work.
+  and the board fix.
+* [Quiet pans, crystals and Hum](VALIDATION.md#on-the-hooks)
+  passed the full Mac suite, all 181 replays and four simulator
+  tests. Local signed Release `a756497319b18d7a` includes those changes.
+  Test an off-center hold and a missed breath with VoiceOver. The
+  sleeper's lashes jump at 82,220 and 82,425 in the earned journey.
 * [The small shadows and candle caps](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
   now land after a chase. [Film and warnings](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
   include the spent light. Check the [jump](VALIDATION.md#the-big-dims-wave),
@@ -61,7 +66,7 @@ steps. The last failed the strict audio check. All six private files
 matched after each install. The app is closed and the phone is back
 with the owner. Keep the earlier apps and backups outside Git.
 
-The 13:50 UTC USB check on January 2 found the Duo disconnected.
+The 14:12 UTC USB check on January 2 found the Duo disconnected.
 No new installation. Verify availability, identity, closure, fresh
 backups and the matching signed rollback before touching the app.
 Use [the device procedure](BUILD.md#real-time-campaign-measurement)

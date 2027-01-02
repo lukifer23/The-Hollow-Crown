@@ -1588,6 +1588,29 @@ buttons in view when dragging the sky. In `testSkyCourier` both must
 survive the first lift, followed by Keep flying, a new Land and a
 deliberate Return to the pass.
 
+## On the hooks
+
+On a dedicated simulator with its UDID set as described above,
+use the earned visits for [the shore](VALIDATION.md#on-the-hooks).
+
+```sh
+tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testQuietPans \
+  -only-testing:DuoTouchTests/DuoTouchTests/testCrystals \
+  -only-testing:DuoTouchTests/DuoTouchTests/testLowSong
+```
+
+The host check shares a single Underdeep command recording for
+`pans`, `crystals`, `hum` and `wave`. Keep each visit's private save
+directory separate. To reproduce the [matched views](gallery/README.md#on-the-hooks)
+use a fresh capture directory.
+
+```sh
+REVIEW_DIR="$(mktemp -d)" REVIEW_WIDTH=1280 REVIEW_HEIGHT=880 \
+REVIEW_QUALITY=2 REVIEW_MARKS=caughtIt,quietPans,lakePatch,lowSong,goldEye \
+MTL_DEBUG_LAYER=1 tools/ios/replay.sh --capture underdeep
+```
+
 ## A lamp for three shadows
 
 Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --shades`

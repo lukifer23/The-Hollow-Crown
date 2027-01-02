@@ -8,10 +8,10 @@
 * A [cold Mac start](VALIDATION.md#papers-on-the-bell-tower) hit
   code 8 with no simulator running. Compare GPU work admitted
   during initial uploads and redraws across launches and devices.
-* [The quiet puzzles](VALIDATION.md#the-lamp-in-hushwater) depend on
-  swiping to select a hook or crystal. Check direct taps,
-  display changes, old moves waiting on a new puzzle and
-  accidental restarts. Hum still has a mismatched instruction.
+* [The quiet puzzles](VALIDATION.md#on-the-hooks) now take direct
+  taps. Check finger reach on the far hook, the hint on a bright
+  crystal and accidental restarts on a real display change. Try
+  Hum with VoiceOver, especially during a missed exhale.
 * [Both splits](VALIDATION.md#a-lamp-for-three-shadows) now
   conceal the old hit and keep the boss's health. Test a second
   arrow during relocation, losing focus behind the lens, a

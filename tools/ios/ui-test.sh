@@ -80,6 +80,9 @@ while read -r method; do
         testPerrinsHorn)    visit=pedal; routes=(newcomers) ;;
         testBellBoardByTouch) visit=board; routes=(bounties) ;;
         testCradleHall)     visit=vault; routes=(start finish) ;;
+        testQuietPans)      visit=pans; routes=(underdeep) ;;
+        testCrystals)       visit=crystals; routes=(underdeep) ;;
+        testLowSong)        visit=hum; routes=(underdeep) ;;
         testMirrorLake)     visit=lake; routes=(playtime) ;;
         testTucksMirrors)   visit=mirrors; routes=(millrace) ;;
         testRiverCompass)   visit=river; routes=(homestead) ;;

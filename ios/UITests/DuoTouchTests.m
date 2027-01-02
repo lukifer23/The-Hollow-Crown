@@ -69,6 +69,9 @@
                  self.invocation.selector==@selector(testSailback) ||
                  self.invocation.selector==@selector(testRowan) ||
                  self.invocation.selector==@selector(testRightRein) ||
+                 self.invocation.selector==@selector(testQuietPans) ||
+                 self.invocation.selector==@selector(testCrystals) ||
+                 self.invocation.selector==@selector(testLowSong) ||
                  self.invocation.selector==@selector(testMirrorLake) ||
                  self.invocation.selector==@selector(testTucksMirrors) ||
                  self.invocation.selector==@selector(testRiverCompass) ||
@@ -431,6 +434,94 @@
     XCTAssertEqualObjects([self button:@"Flash"].value,@"Current");
     XCTAssertTrue([self button:@"Flash"].selected);
     [self capture:@"Flash after reload"];
+}
+// All three travelers come from the same uninterrupted Underdeep
+// recording. Begin in the world and finish through the game dialogue.
+- (void)testQuietPans {
+    [self tap:@"Continue"];
+    [self tap:@"The pan shelf"];
+    [self button:@"Lift pan 1"];
+    [self verifyPanelWithChoices:5];
+    [self capture:@"Breakfast on the hob"];
+    [self tap:@"Hob"];
+    [self button:@"Put back"];
+    [self verifyPanelWithChoices:7];
+    [self tap:@"Hob"];
+    [self button:@"Lift pan 1"];
+    [self tap:@"Hob"];
+    [self tap:@"Drainer"];
+    [self tap:@"Hob"];
+    [self tap:@"Drainer"];
+    XCTAssertEqualObjects([self button:@"Drainer"].value,@"Pan 2 is too big for pan 1");
+    [self capture:@"Caught before the clang"];
+    [self tap:@"Put back"];
+    [self button:@"Lift pan 2"];
+    [self tap:@"Start again"];
+    [self tap:@"Hint"];
+    NSArray *hooks=@[@"Hob",@"Drainer",@"Shelf"];
+    NSArray *boards=@[@"010212",@"0102101202",@"210212102012010212"];
+    for (NSUInteger i=0;i<boards.count;i++) {
+        NSString *moves=boards[i];
+        if (i) {
+            [self button:@"Hint"];
+            if (i==1) XCUIDevice.sharedDevice.orientation=UIDeviceOrientationLandscapeRight;
+            [self capture:i==1 ? @"The dinner pans" : @"Birthday pans"];
+        }
+        for (NSUInteger j=0;j<moves.length;j++)
+            [self tap:hooks[[moves characterAtIndex:j]-'0']];
+    }
+    [self button:@"OK"];
+    XCTAssertTrue([self.game.staticTexts[@"crown.Reading"].label containsString:@"last pan"]);
+    [self tap:@"OK"];
+}
+- (void)testCrystals {
+    [self tap:@"Continue"];
+    [self tap:@"The edge of the lake"];
+    [self button:@"Nudge it"];
+    [self verifyPanelWithChoices:8];
+    [self capture:@"Still water"];
+    XCUIElement *one=[self button:@"Crystal 1"], *two=[self button:@"Crystal 2"];
+    NSString *start=[one.value copy];
+    [one pressForDuration:.20 thenDragToElement:two];
+    XCTAssertEqualObjects(one.value,start);
+    [two tap];
+    XCTAssertTrue([one.value hasPrefix:@"Awake"]);
+    [self tap:@"Start again"];
+    XCTAssertEqualObjects(one.value,start);
+    NSArray *boards=@[@"24",@"234",@"1234"];
+    for (NSUInteger i=0;i<boards.count;i++) {
+        [self button:@"Hint"];
+        if (i) [self verifyPanelWithChoices:i==1 ? 9 : 11];
+        if (i==2) {
+            [self tap:@"Hint"];
+            XCTAssertTrue([[self button:@"Crystal 1"].value containsString:@"Hint"]);
+            [self capture:@"A star on the lake"];
+        }
+        NSString *moves=boards[i];
+        for (NSUInteger j=0;j<moves.length;j++) {
+            [self tap:[NSString stringWithFormat:@"Crystal %C",[moves characterAtIndex:j]]];
+            if (i==1 && !j) [self capture:@"Five on the water"];
+        }
+    }
+    [self button:@"OK"];
+    [self capture:@"Awake at last"];
+    [self tap:@"OK"];
+}
+- (void)testLowSong {
+    [self tap:@"Continue"];
+    [self tap:@"Sit by the sleeper"];
+    XCTAssertTrue([[self button:@"Hum"].value containsString:@"once per breath"]);
+    [self verifyPanelWithChoices:2];
+    NSPredicate *out=[NSPredicate predicateWithFormat:@"label CONTAINS 'Hold Hum'"];
+    XCUIElement *cue=[self.game.staticTexts matchingPredicate:out].firstMatch;
+    XCTAssertTrue([cue waitForExistenceWithTimeout:7]);
+    [self capture:@"Hold Hum"];
+    [self tap:@"Stop for now"];
+    [self tap:@"Sit by the sleeper"];
+    [[self button:@"Hum"] pressForDuration:21.5];
+    [self button:@"OK"];
+    XCTAssertTrue([self.game.staticTexts[@"crown.Reading"].label containsString:@"gold eye"]);
+    [self tap:@"OK"];
 }
 - (void)testMirrorLake {
     [self tap:@"Continue"];

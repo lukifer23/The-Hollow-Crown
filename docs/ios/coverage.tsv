@@ -160,9 +160,9 @@ foe/76	Snuffer	model materials animation movement contact interaction	reviewed	d
 foe/77	Snuffer	movement contact detail	sampled	docs/ios/VALIDATION.md	Nozzle and floor contact. Check the distance switch from closer to the door.
 foe/81	Dimling	animation contact	sampled	docs/ios/VALIDATION.md	Arrives and rises away. Approach from the west before the split.
 foe/82	Dimling	animation contact	reviewed	docs/ios/gallery/candle-cap.mp4	Right wall in the dark. Give it time to chase on a longer fight.
-page/70	PAN_STACK	visibility	sampled	docs/ios/gallery/hushwater.jpg	The dinner pans safely on the shelf. Check the hook targets and a held pan.
-page/71	LAKE_LIGHTS	visibility	sampled	docs/ios/gallery/hushwater.jpg	Five awake crystals. Test all boards and the last nudge.
-page/72	LOW_SONG	visibility	sampled	docs/ios/gallery/hushwater.jpg	One breath in the Pillow. Match the instruction to Hum.
+page/70	PAN_STACK	visibility interaction	improved	docs/ios/gallery/on-the-hooks.jpg	Three lots, held pans, star and Put back. Check reach and small numerals on the cover.
+page/71	LAKE_LIGHTS	visibility interaction	improved	docs/ios/gallery/on-the-hooks.jpg	Direct taps and linked eyes on all boards. Check the hint on a lit crystal outdoors.
+page/72	LOW_SONG	visibility interaction	improved	docs/ios/gallery/on-the-hooks.jpg	Hum beside the meter, drift and single-breath activation. Try a missed exhale with VoiceOver.
 page/2	PLAY	interaction visibility	improved	docs/ios/gallery/watch-shortcuts.jpg	Travel shortcuts above the stick at 43 m from the flag. Both grips exercised in the cottage on the cover simulator. Physical thumb clearance pending.
 waymark/42	Citadel of the Last Watch	visibility	reviewed	docs/ios/gallery/watch-shortcuts.jpg	More of the dial is visible through the gate. Check the left pier and fir on approach and departure.
 foe/79	The Big Dim	animation visibility	improved	docs/ios/gallery/lamp-shadows.mp4	Facing through both splits in the earned fight. Recheck from the far side and during flight of a second arrow.

@@ -327,6 +327,32 @@ The door has a recessed panel, two jambs and a header under one action.
 Both require the existing offer and an unobstructed ray. Turning the
 camera can leave the prompt available after hiding the model.
 
+## On the hooks
+
+`DFHushwater.c` draws a hook or a crystal in the same rectangle
+it registers. The footer follows the selection and leaves a gap when
+there is nothing to lift. On a blocked placement Put back targets
+the original hook. The actual move still belongs to `panShelf` or
+`wakeLake`. Both respond to the selected index plus a single action
+in the next fixed step. The footer and the drawing share the same
+game state, including a hint that changes after lifting.
+
+`dfHostTapTarget` binds the lifted finger to the stack or lake
+configuration, cursor, count, held pan, origin and hint state.
+`dfNavContext` also changes on the solved interval and the next
+board. A departing board has no active controls. `automaticTicks`
+validates the solved state and runs each remaining step on a copy
+through the next board or the learned reply. `checkLakeBoard`
+separately exercises every available hook and crystal at its UIKit
+center on copies of the displayed board.
+
+A physical Hum press retains ownership inside its own rectangle.
+The accessibility element sends one activation, so `dfNavApply`
+can latch that press for one line. `dfNavAfterStep` stops at the
+required count or at the end of the exhale, including a miss.
+Another activation cancels. Input cancellation clears the latch.
+`lowSong` still owns the timing, assistance and five-line outcome.
+
 ## A lamp for three shadows
 
 After `hideAndSeek` moves the Big Dim, the hit counter still

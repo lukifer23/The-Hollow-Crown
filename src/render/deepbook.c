@@ -1,4 +1,7 @@
 #include "interface.h"
+#if defined(__APPLE__)
+#include "DFPanels.h"
+#endif
 
 // Three pages for Hushwater. Sizes, joining lines and words carry every answer.
 enum { QUILTBG = 0x232b52, WOODY = 0x6b4a52, TIN = 0x9aa0b8, COPPERY = 0xc07a4a, NIGHTINK = 0x262a4a, DOZING = 0x3c4674, AWAKE = 0x9ff4ea };
@@ -111,6 +114,17 @@ static void songPage(const Game *g) {
     const SongPanel *t = &g->song;
     bool out = sleeperOut(t);
     int need = humNeeded(t);
+    const char *line = t->done                    ? "It's turning over. Hold very still."
+                       : t->missed && !out        ? t->tries >= 2 ? "Eider's carrying it with you. Same line again." : "Nearly! We'll sing that line again."
+                       : out && t->hum >= need    ? "Lovely. Now let it breathe in."
+                       : out                      ? TOUCH_UI ? "Breathing out   /   Hold Hum" : "Breathing out   /   Hold A and hum"
+                                                  : "Breathing in   /   Shh";
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfLowSong(t, out, need, line);
+        return;
+    }
+#endif
     panel(146, 12, 348, 62);
     label(-320, 19, 0, GOLD, "The low song");
     for (int i = 0; i < LOW_LINES; i++)
@@ -121,11 +135,6 @@ static void songPage(const Game *g) {
     if (out && !t->done) // How much of this line is sung, and how much breath is left
         rect(96, 394, full, 18, 0x2f8a80, 255);
     rect(96, 414, (int)(448 * t->out), 4, out ? GOLD : MUTED, 255);
-    const char *line = t->done                    ? "It's turning over. Hold very still."
-                       : t->missed && !out        ? t->tries >= 2 ? "Eider's carrying it with you. Same line again." : "Nearly! We'll sing that line again."
-                       : out && t->hum >= need    ? "Lovely. Now let it breathe in."
-                       : out                      ? "Breathing out   /   Hold A and hum"
-                                                  : "Breathing in   /   Shh";
     label(-320, 364, 0, t->done || out ? TEAL : t->missed ? GOLD : CREAM, "%s", line);
     label(-320, 429, 0, MUTED, "Hold A   Hum      B   Stop for now");
 }
@@ -134,6 +143,12 @@ void deepPanel(const Game *g) {
         songPage(g);
         return;
     }
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        dfHushwater(g);
+        return;
+    }
+#endif
     bool pans = g->page == PAN_STACK;
     rect(0, 0, 640, 480, INK, 113);
     panel(20, 13, 600, 454);

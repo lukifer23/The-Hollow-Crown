@@ -564,6 +564,18 @@ DFTapTarget dfHostTapTarget(int hit) {
     DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? dfOfferedSite(&g) : -1,
                         .kind=r->target, .value=r->value, .button=r->button,
                         .rotates=r->target==TOUCH_TURN_RELIC};
+    // A second finger must not put down the first finger's pan or
+    // toggle crystals after a neighbor changed. Also protect the footer.
+    if (g.page==PAN_STACK) {
+        const PanPanel *p=&g.pans;
+        target.row=p->state;
+        target.choice=p->moves;
+        target.variant=p->hook+3*(p->from+3*(p->holding+5*p->help));
+    } else if (g.page==LAKE_LIGHTS) {
+        target.row=g.lake.state;
+        target.choice=g.lake.touches;
+        target.variant=g.lake.at+8*g.lake.help;
+    }
     // Keep the selection on the action itself. Putting the row in the
     // page context would cancel the finger scrolling through the list.
     if (r->target==TOUCH_ACTION || r->target==TOUCH_ORDER ||
@@ -739,7 +751,8 @@ int dfHostPress(double x, double y) {
 // Crossing a boundary (including Brake becoming Turn) drops ownership.
 bool dfHostKeepPress(int button,double x,double y,double distance) {
     if (!button || dfHostPress(x,y)!=button) return false;
-    return distance<=18 || button==SHOT || (g.page==WORKSHOP && onActionFloor(&g));
+    return distance<=18 || button==SHOT || (g.page==LOW_SONG && button==A) ||
+           (g.page==WORKSHOP && onActionFloor(&g));
 }
 // Rise and Dive form a single track. Keep a four-point seam on each
 // side so a resting thumb can cross the painted gap without oscillating.

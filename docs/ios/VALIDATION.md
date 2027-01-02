@@ -6,6 +6,53 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## On the hooks
+
+January 2. [Matched views](gallery/README.md#on-the-hooks) ·
+[Input](ARCHITECTURE.md#on-the-hooks) · [Repeat](BUILD.md#on-the-hooks) ·
+[Cost](PERFORMANCE.md#on-the-hooks)
+
+The original shelf and lake accepted actions on a cursor. Touching
+the object itself did nothing. On the song page the cue said Action,
+the button said Hum, and activating the accessibility element
+delivered just one step of a sustained note.
+
+* Earned Underdeep visits on the Mac (`794149f5a0d4ad96`) took
+  17 pan moves to finish three lots and cleared the three lake boards
+  in nine nudges. Also checked returning a pan, a near clang, resets,
+  hints, changed neighbors, stale fingers and new boards in the
+  same place. The five lines passed with a held contact, including
+  24 points of drift, sliding off the target and stopping. Checked
+  one activation, a second to cancel and no carry to the next line.
+  Six panel states each passed seven layouts at 44 points or more.
+* The first replay stopped at 77,811. Tuck's finished stack had
+  no buttons during a timed turn. Check every intervening step and
+  the earned outcome before allowing such a screen. On Mac High
+  at 1280 × 880, 1,477 samples now include nine verified waits,
+  12,946 targets and 5,141 action probes. Of those, 265 used hook
+  targets and 117 tapped crystals. The same 15 pilot differences
+  were on Pause, Options and Recap.
+* The first simulator run completed all six boards and the song.
+  It exposed a useless repeat of a failed move. Changed that action
+  to Put back. The second run passed QuietPans, Crystals, LowSong
+  and MirrorLake, including the retry, rotation and actual onscreen
+  hold. Inspected the screenshots. All four muted traces passed.
+  Verify a real thumb, spoken feedback and display changes on hardware.
+* All 181 earned command recordings completed with Metal validation,
+  strict audit, reach and gesture checks at 800 × 550 on the host.
+  Across 133,681 screens and 130 pages the replay registered
+  1,045,590 targets, 441,174 action probes, 8,478 holds and
+  230 timed transitions. The 1,449 pilot differences plus ten
+  releases still include 33 open observations. Keep the
+  [classification](pilot-actions.tsv) separate from a human playtest.
+* The full Mac check with Metal validation and interruption probes
+  passed. The mixer processed 13,776.91 seconds. The signed phone
+  Release `a756497319b18d7a` passed signature and package checks. The
+  build recorded 650 warnings at 648 shared source sites across
+  383 compile actions, all comma or enum conversion diagnostics.
+  Strict iOS warning checks passed. The Duo was disconnected.
+  Hardware and listening checks remain open.
+
 ## A lamp for three shadows
 
 January 2. [Film](gallery/README.md#a-lamp-for-three-shadows) ·

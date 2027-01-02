@@ -116,7 +116,8 @@ def inspect(frame):
                         for a,b,c,d,text in texts if text != caption)):
                 yield "perch-reward", f"{caption!r} overlaps the story or action row"
     if not hits and page not in overlays:
-        limit = {"WATER_LIGHT": 80, "ROUND_PAGE": 50}.get(page, 0)
+        limit = {"WATER_LIGHT": 80, "ROUND_PAGE": 50, "PAN_STACK": 80,
+                 "LAKE_LIGHTS": 80, "LOW_SONG": 260}.get(page, 0)
         if not 0 < frame.get("delay", 0) <= limit:
             yield "no-target", " ".join(t[-1] for t in texts[:2])
     if "command" in frame and (page not in overlays or page == "PLAY"):

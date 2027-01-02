@@ -8,7 +8,7 @@
 #include <limits.h>
 
 static struct {
-    bool tapped, pointing, openMap, enterMap, horizontal;
+    bool tapped, pointing, openMap, enterMap, horizontal, oneBreath;
     TouchRegion region;
     Point point;
     float turn, relicFrom, relicTo;
@@ -29,6 +29,11 @@ int dfNavContext(const Game *g) {
     case ROOT_RUN: mode = g->leaf.state; break;
     case YARD_PAGE: mode = g->yard.mode; break;
     case WORKSHOP: mode = g->bench.mode; break;
+    // The next board can have a button in exactly the same place.
+    // Release old contacts before the automatic turn of the page.
+    case PAN_STACK: mode = g->pans.round + 4*!!g->pans.wait; break;
+    case LAKE_LIGHTS: mode = g->lake.round + 4*!!g->lake.wait; break;
+    case LOW_SONG: mode = !!g->song.done; break;
     case ESCORT_PAGE: mode = g->escort.mode; break;
     // Pin address and Offer keep their position across different letters.
     case AIRMAIL: mode = g->flight.card*POST_BAG + g->flight.paper; break;
@@ -670,6 +675,20 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
         v->wrong=0;
         return 0;
     }
+    case TOUCH_HOOK: {
+        PanPanel *t=&g->pans;
+        if (g->page!=PAN_STACK || t->wait || (unsigned)t->round>=PAN_BOARDS ||
+            (unsigned)i>=PAN_HOOKS) return 0;
+        // An empty hook can take a pan but has nothing to lift.
+        if (!t->holding && topPan(panBoards+t->round,t->state,i)<0) return 0;
+        t->hook=i;
+        return A;
+    }
+    case TOUCH_CRYSTAL:
+        if (g->page!=LAKE_LIGHTS || g->lake.wait || (unsigned)g->lake.round>=LAKE_BOARDS ||
+            (unsigned)i>=(unsigned)lakeBoards[g->lake.round].crystals) return 0;
+        g->lake.at=i;
+        return A;
     case TOUCH_PAN:
         if (g->page!=MILL_PAGE || g->mill.mode!=MILL_PUZZLE || g->mill.hand!=BRIGHT_HAND ||
             (unsigned)i>=(unsigned)mirrorCount(&g->mill) || g->mill.done) return 0;
@@ -824,6 +843,21 @@ void dfNavApply(Game *g, Cmd *cmd) {
         dfNavCancel();
         return;
     }
+    // A finger holds Hum directly. VoiceOver and Switch Control
+    // activate the same element once, with no stream of held bits.
+    // A second activation cancels it. Never continue to another line.
+    if (pending.oneBreath && (g->page!=LOW_SONG || cmd->held)) pending.oneBreath=false;
+    if (g->page==LOW_SONG && !g->song.done) {
+        if (pending.tapped && pending.region.target==TOUCH_PRESS && pending.region.button==A) {
+            pending.oneBreath=!pending.oneBreath && g->song.hum<humNeeded(&g->song);
+            pending.tapped=false;
+            g->visit.idle=0;
+        }
+        if (pending.oneBreath && !pending.tapped) {
+            cmd->held|=A;
+            return;
+        }
+    }
     int subject=pending.subject;
     pending.subject=0;
     if (subject && !pending.openMap && !pending.tapped && g->page==PLAY &&
@@ -896,6 +930,9 @@ void dfNavApply(Game *g, Cmd *cmd) {
     cmd->held |= action&DF_SITE_TAP ? A : action;
 }
 void dfNavAfterStep(Game *g) {
+    if (pending.oneBreath && (g->page!=LOW_SONG || g->song.done ||
+        g->song.clock==LONG_OUT || g->song.hum>=humNeeded(&g->song)))
+        pending.oneBreath=false;
     // Enter through the book so the game's existing camera, weapon and
     // journal return-point handling is shared with physical input.
     if (pending.enterMap && g->page == BOOK && g->bookTab == QUESTS)

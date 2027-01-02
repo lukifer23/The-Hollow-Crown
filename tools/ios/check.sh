@@ -83,7 +83,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown roots pip wave valve crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown roots pip wave pans crystals hum valve crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
         from="$testdir/bell"
         if [[ $scene == tread || $scene == fitting ]]; then
             from="$testdir/hammer"
@@ -91,10 +91,12 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 mkdir "$from"
                 build/adventure "$from" hammer route
             fi
-        elif [[ $scene == wave ]]; then
+        elif [[ $scene == wave || $scene == pans || $scene == crystals || $scene == hum ]]; then
             from="$testdir/underdeep"
-            mkdir "$from"
-            build/adventure "$from" underdeep route
+            if [[ ! -d $from ]]; then
+                mkdir "$from"
+                build/adventure "$from" underdeep route
+            fi
         elif [[ $scene == valve ]]; then
             from="$testdir/millrace"
             mkdir "$from"

@@ -49,6 +49,7 @@ targets:
       - path: Rendering/DFMeadow.c
       - path: Rendering/DFTracks.c
       - path: Rendering/DFPanels.c
+      - path: Rendering/DFHushwater.c
       - path: Rendering/DFBattleHUD.c
       - path: Rendering/DFActivities.c
       - path: Rendering/DFTheatre.c

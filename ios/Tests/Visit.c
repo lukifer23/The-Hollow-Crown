@@ -85,6 +85,9 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"bucket") ? HOLLOW_REST+THE_SPOUT :
              !strcmp(argv[1],"basket") ? HOLLOW_FIND+THE_DRAUGHT :
              !strcmp(argv[1],"stool") ? HOLLOW_FIND+TANGLE_HARP :
+             !strcmp(argv[1],"pans") ? PAN_SHELF :
+             !strcmp(argv[1],"crystals") ? LAKE_STONE :
+             !strcmp(argv[1],"hum") ? LOW_SEAT :
              !strcmp(argv[1],"wave") ? UNLIT_WALL :
              !strcmp(argv[1],"coffer") ? CHEST :
              !strcmp(argv[1],"shutters") ? PROMPT_BOX :
@@ -188,6 +191,9 @@ int main(int argc,char **argv) {
             return exportVisit(argv[4],site);
         }
         if (site>=0 && game.page==PLAY && game.target==site && (c.hit&A) &&
+            (site!=PAN_SHELF || (game.p.deep&(MET_TUCK|HUNG_PANS))==MET_TUCK) &&
+            (site!=LAKE_STONE || (game.p.deep&(KNOWS_GLOW|LIT_LAKE))==KNOWS_GLOW) &&
+            (site!=LOW_SEAT || !(game.p.deep&SANG_LOW)) &&
             (site!=SMITH || (rollEarned(&game.p) && game.p.glass>=2 && !game.p.hammer)) &&
             (!cargo || (!heldJob(&game.p,DELIVER) && offeredJob(&game.p,DELIVER)==RIGHT_BASKET &&
                         offeredJob(&game.p,LOOKOUT)==WASHING_THIEF)) &&

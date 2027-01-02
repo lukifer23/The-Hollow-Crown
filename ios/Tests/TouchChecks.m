@@ -157,7 +157,8 @@ static void checkPanel(const char *name) {
         if (layouts[k][1]==310 && g->page!=GREEN_PAGE && g->page!=POTTERY &&
             g->page!=RECAP && g->page!=KEEPSAKES && g->page!=CONTENTS &&
             g->page!=MONEY && g->page!=SUPPLIES && g->page!=MOVES &&
-            g->page!=WORKSHOP && g->page!=ALBUM) continue;
+            g->page!=WORKSHOP && g->page!=ALBUM && g->page!=PAN_STACK &&
+            g->page!=LAKE_LIGHTS && g->page!=LOW_SONG) continue;
         ++checked;
         const int *p = layouts[k];
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
@@ -7999,7 +8000,174 @@ static void boardGrips(int id) {
            sites[id-1].name,tested);
 }
 
+// Use the visible, translated hit regions. A second touch can change
+// a board while the first one is still down on the same named target.
+static DFTapTarget keepMove(enum TouchTarget kind,int value,DFMenuItem *item) {
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=kind || r->value!=value) continue;
+        assert(dfHostMenuItem(i,item) && *item->name && *r->status);
+        DFTapTarget saved=dfHostTapTarget(i+1);
+        assert(dfHostTapCurrent(saved));
+        return saved;
+    }
+    abort();
+}
+
+static void quietPans(void) {
+    assert(g->p.area==UNDERDEEP && g->target==PAN_SHELF && !(g->p.deep&HUNG_PANS));
+    activate(A);
+    assert(g->page==PAN_STACK);
+    checkPanel("quiet-pans");
+    DFMenuItem item;
+    DFTapTarget first=keepMove(TOUCH_HOOK,0,&item);
+    chooseRow(TOUCH_HOOK,0,A);
+    rejectOldLift(first,item);
+    assert(g->pans.holding==1 && !g->pans.moves);
+    checkPanel("lifted-pan");
+    chooseRow(TOUCH_HOOK,0,A);
+    assert(!g->pans.holding && !g->pans.moves);
+    chooseRow(TOUCH_HOOK,0,A);
+    chooseRow(TOUCH_HOOK,1,A);
+    chooseRow(TOUCH_HOOK,0,A);
+    chooseRow(TOUCH_HOOK,1,A);
+    assert(g->pans.clang==80 && g->pans.moves==1 && g->pans.holding==2 && g->pans.state==1);
+    assert(dfHostMenuItem(3,&item) && !strcmp(item.name,"Put back"));
+    assert(dfHostLift(dfHostTapTarget(4),item.x+item.w*.5,item.y+item.h*.5));
+    draw();
+    assert(!g->pans.holding && g->pans.hook==0 && g->pans.state==1 && g->pans.moves==1);
+    chooseRow(TOUCH_HOOK,0,A);
+    assert(g->pans.holding==2);
+    activate(X);
+    assert(!g->pans.clang && !g->pans.holding && !g->pans.moves && !g->pans.state);
+    int count=0;
+    for (int round=0;round<PAN_BOARDS;round++) {
+        const PanBoard *b=panBoards+round;
+        const PanPanel *p=&g->pans;
+        assert(g->page==PAN_STACK && p->round==round && !p->wait && p->state==b->start);
+        activate(Y);
+        assert(p->help);
+        int from,to;
+        while (panHint(b,p->state,&from,&to)) {
+            int next=panMove(b,p->state,from,to);
+            assert(next>=0 && ++count<=17);
+            chooseRow(TOUCH_HOOK,from,A);
+            assert(p->holding && p->from==from);
+            first=keepMove(TOUCH_HOOK,to,&item);
+            chooseRow(TOUCH_HOOK,to,A);
+            assert(!p->holding && p->state==next && !dfHostTapCurrent(first));
+        }
+        assert(p->wait==80 && !appleDisplay.count);
+        for (int j=0;j<80;j++) draw();
+        rejectOldLift(first,item);
+    }
+    assert(count==17 && g->page==TALK && (g->p.deep&HUNG_PANS));
+    puts("PASS 17 direct pan moves, put back, clang, reset, stale fingers and all three lots");
+}
+
+static void lakeLights(void) {
+    assert(g->p.area==UNDERDEEP && g->target==LAKE_STONE && !(g->p.deep&LIT_LAKE));
+    activate(A);
+    assert(g->page==LAKE_LIGHTS);
+    int count=0;
+    static const char *const labels[]={"sleeping-lake","lake-five","lake-seven"};
+    for (int round=0;round<LAKE_BOARDS;round++) {
+        const LakeBoard *b=lakeBoards+round;
+        const LakePanel *t=&g->lake;
+        assert(g->page==LAKE_LIGHTS && t->round==round && t->state==b->start);
+        checkPanel(labels[round]);
+        DFMenuItem item;
+        DFTapTarget first=keepMove(TOUCH_CRYSTAL,0,&item);
+        chooseRow(TOUCH_CRYSTAL,1,A);
+        rejectOldLift(first,item);
+        assert(t->state==lakeTouch(b,b->start,1) && t->touches==1 && t->at==1);
+        activate(X);
+        assert(t->state==b->start && !t->touches);
+        activate(Y);
+        assert(t->help);
+        while (!lakeAwake(b,t->state)) {
+            int tip=-1;
+            assert(lakeHint(b,t->state,&tip)>0 && ++count<=9);
+            int next=lakeTouch(b,t->state,tip);
+            first=keepMove(TOUCH_CRYSTAL,tip,&item);
+            chooseRow(TOUCH_CRYSTAL,tip,A);
+            assert(t->at==tip && t->state==next && !dfHostTapCurrent(first));
+        }
+        assert(t->wait==80 && !appleDisplay.count);
+        for (int j=0;j<80;j++) draw();
+        rejectOldLift(first,item);
+    }
+    assert(count==9 && g->page==TALK && (g->p.deep&LIT_LAKE));
+    puts("PASS 4, 5 and 7 crystals, all neighbors, hints, reset and stale lifts");
+}
+
+static void humByTouch(void) {
+    assert(g->p.area==PILLOW && g->target==LOW_SEAT && !(g->p.deep&SANG_LOW));
+    activate(A);
+    assert(g->page==LOW_SONG);
+    checkPanel("the-low-song");
+    // Accessibility activation has no physical finger sending a held
+    // bit. Test the same release path used by the UIKit element.
+    DFMenuItem item;
+    assert(dfHostMenuItem(0,&item) && !strcmp(item.name,"Hum"));
+    double x=item.x+item.w*.5,y=item.y+item.h*.5;
+    DFTapTarget tap=dfHostTapTarget(dfHostHit(x,y));
+    assert(dfHostLift(tap,x,y));
+    draw();
+    assert(dfHostLift(tap,x,y));
+    draw();
+    for (int i=0;i<LONG_IN+3;++i) draw();
+    assert(!g->song.humming && !g->song.hum);
+    assert(dfHostLift(tap,x,y));
+    draw();
+    assert(g->song.humming && g->song.hum==1);
+    dfHostCancel();
+    draw();
+    assert(!g->song.humming && g->song.hum==1);
+    assert(dfHostLift(tap,x,y));
+    for (int i=0;i<LONG_IN+2*LONG_OUT && (!g->song.line || !sleeperOut(&g->song));++i)
+        draw();
+    for (int i=0;i<4;++i) draw();
+    assert(g->song.line==1 && sleeperOut(&g->song) && !g->song.humming && !g->song.hum);
+    assert(dfHostLift(tap,x,y));
+    draw();
+    assert(g->song.humming);
+    activate(B);
+    assert(g->page==PLAY && !(g->p.deep&SANG_LOW));
+    activate(A);
+    assert(g->page==LOW_SONG);
+    for (int i=0;i<LONG_IN;++i) draw();
+    assert(!g->song.humming && !g->song.hum);
+    int lines=0,pressed=0;
+    for (int j=0;j<1800 && g->page==LOW_SONG;j++) {
+        const SongPanel *s=&g->song;
+        bool sing=!s->done && sleeperOut(s) && s->hum<humNeeded(s);
+        if (sing && !s->hum) {
+            assert(strstr(appleDisplay.reading,"Hold Hum") && !strstr(appleDisplay.reading,"Hold Action"));
+            DFMenuItem hum,stop;
+            assert(dfHostMenuItem(0,&hum) && !strcmp(hum.name,"Hum"));
+            assert(dfHostMenuItem(1,&stop) && !strcmp(stop.name,"Stop for now"));
+            double x=hum.x+hum.w*.5,y=hum.y+hum.h*.5;
+            pressed=dfHostPress(x,y);
+            assert(pressed==A && dfHostKeepPress(pressed,x+24,y,24));
+            assert(!dfHostKeepPress(pressed,stop.x+5,stop.y+5,stop.x-x));
+            ++lines;
+        }
+        dfTouchSetHeld(sing ? pressed:0);
+        draw();
+    }
+    dfTouchSetHeld(0);
+    assert(lines==LOW_LINES && g->page==TALK && (g->p.deep&SANG_LOW));
+    puts("PASS the low song, single-breath activation, cancellation, return, drift and five breaths on cue");
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"pans") || !strcmp(visit,"crystals") || !strcmp(visit,"hum")) {
+        loadVisit(false,false);
+        if (!strcmp(visit,"pans")) return quietPans();
+        if (!strcmp(visit,"crystals")) return lakeLights();
+        return humByTouch();
+    }
     if (!strcmp(visit,"Stew")) {
         loadVisit(false,false);
         return tasteStew();

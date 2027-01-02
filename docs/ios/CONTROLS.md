@@ -448,6 +448,22 @@ Back to map restores the original zoom and cursor.
 
 ## Activities
 
+### Hushwater
+
+* **Quiet pans**. Tap a stack to pick up the top pan. Tap a hook
+  to move it. If it won't fit, tap **Put back** or the original hook.
+  Only a smaller pan fits on a larger one. **Hint** marks the next
+  hook with a star. **Start again** resets this lot.
+* **The dark lake**. Tap a crystal to change it and its linked
+  neighbors. Look for open eyes. The gold lines show which
+  neighbors go with the outlined crystal. **Nudge it** changes
+  that group again.
+* **The low song**. Hold **Hum** while the sleeper breathes out.
+  Let go when the blue bar fills. The gold bar follows the breath.
+  With an accessibility switch or VoiceOver, activate **Hum** once
+  for that breath and again to cancel. Each line needs a fresh
+  activation. **Stop for now** leaves the song.
+
 ### River compass and survey tower
 
 Tap a destination in the river compass to read its benefit. Tap Review

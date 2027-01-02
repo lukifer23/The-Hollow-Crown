@@ -1,5 +1,23 @@
 # Measuring the iOS renderer
 
+## On the hooks
+
+Matched Mac High captures at 1280 × 880 from the [gallery](gallery/README.md#on-the-hooks).
+Both Underdeep passes reached the same 158 markers over 89,672
+steps and peaked at 120,368 KiB reported Metal allocations.
+
+| Step | Scene | Triangles before → after | Uploaded bytes before → after | Draws both |
+| ---: | --- | ---: | ---: | ---: |
+| 77,778 | Too big | 45,578 → 45,815 | 172,384 → 186,604 | 8 |
+| 78,092 | Birthday pans | 45,748 → 46,047 | 173,264 → 191,204 | 8 |
+| 78,862 | Seven crystals | 45,989 → 46,267 | 184,928 → 201,608 | 8 |
+| 81,592 | Hum | 19,347 → 19,319 | 157,424 → 155,744 | 7 |
+| 82,274 | Eye | 19,546 → 19,502 | 166,856 → 164,216 | 7 |
+
+Four passes in each case. The panels reuse the existing ink batch.
+The largest added upload among these five frames is 17,940 bytes.
+Recheck presentation, audio and touch response on the Duo.
+
 ## A lamp for three shadows
 
 Mac Metal with validation, High, 864 × 594, 30 warmup steps.

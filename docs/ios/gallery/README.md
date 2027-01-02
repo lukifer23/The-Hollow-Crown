@@ -14,6 +14,29 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## On the hooks
+
+[The shelf, the dark lake and the Pillow](on-the-hooks.jpg) ·
+[Validation](../VALIDATION.md#on-the-hooks) ·
+[Cost](../PERFORMANCE.md#on-the-hooks)
+
+Read across each pair. The Mac replay of `underdeep` uses
+High at 1280 × 880, on `607601e5` (executable `97858d037033aa24`)
+and `c5512d3f4bac00c6`. The steps and view match. From top to bottom
+
+* At 77,778 the copper pan nearly crushed the small one. Put back
+  returns it to the hob. The drainer has a wire rack.
+* At 78,092 a star marks the shelf for the next pan. Look for
+  the pan sizes and the different handles.
+* At 78,862 two sleepy neighbors share the gold threads with an
+  awake crystal. The facets and closed lids help distinguish them.
+* At 81,592 the third bell is gold. Hold Hum and watch the blue
+  bar fill between the two controls.
+
+The smallest numerals and the star against an open eye need
+another look in bright light on the physical cover. See also
+[the earlier Hushwater walk](#the-lamp-in-hushwater).
+
 ## A lamp for three shadows
 
 [Both splits and the next real hit](lamp-shadows.mp4) ·

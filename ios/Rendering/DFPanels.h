@@ -17,6 +17,8 @@ static inline bool dfFriendPortrait(const Game *g) {
 // on displays with fewer than 341 usable landscape points.
 static inline int dfShelfLift(void) { return TOUCH_UI && appleDisplay.minTap>62 ? 26 : 0; }
 static inline int dfShelfPitch(void) { return dfShelfLift() ? 69 : 62; }
+void dfLowSong(const SongPanel *song,bool out,int need,const char *line);
+void dfHushwater(const Game *g);
 void dfPanelPadding(void);
 void dfPanelPaper(int width);
 void dfPanelDivider(int width,int y);

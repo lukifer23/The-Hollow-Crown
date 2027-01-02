@@ -1753,6 +1753,8 @@ bool frame(Game *g) {
     bool theatre=g->page==GREEN_PAGE && (g->green.mode==STAGE_RULES || g->green.mode==STAGE_PIPES ||
                     g->green.mode==STAGE_CHAIR || g->green.mode==STAGE_WIN ||
                     g->green.mode==STAGE_BOW || g->green.mode==STAGE_BILL);
+    if (TOUCH_UI && (g->page==PAN_STACK || g->page==LAKE_LIGHTS))
+        appleDisplay.panelWidth=appleDisplay.panelLimit<800 ? appleDisplay.panelLimit:800;
     if (TOUCH_UI && g->page==TABLE_GAMES && g->table.at==TABLE_APPLES && appleDisplay.minTap>60)
         appleDisplay.panelWidth=appleDisplay.panelLimit<760 ? appleDisplay.panelLimit:760;
     if (TOUCH_UI && !g->pen.open && (g->page==PAUSE || g->page==OPTIONS || g->page==CONTENTS ||

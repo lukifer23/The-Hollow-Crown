@@ -56,9 +56,9 @@ good portrait cannot stand in for every character using it.
    through both splits, then let both late visitors chase in a
    longer fight. Verify [all three shadows](VALIDATION.md#a-lamp-for-three-shadows)
    with the lamp, an arrow in flight, fresh hits and a pause.
-   Bring the [quiet puzzles](VALIDATION.md#the-lamp-in-hushwater)
-   to direct touch. Verify every board and the song, including
-   stale touches between rounds and waiting for the sleeper.
+   Repeat [the quiet puzzles](VALIDATION.md#on-the-hooks) on the
+   cover and open display. Check a held pan during resize, the
+   seven-crystal star and a whole verse with VoiceOver.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.

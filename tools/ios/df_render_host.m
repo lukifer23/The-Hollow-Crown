@@ -91,6 +91,42 @@ static bool checkAction(Game *view, const TouchRegion *r, double x, double y) {
     return tap.hit == (unsigned)r->button && tap.held == tap.hit;
 }
 
+// Probe the *displayed* hook or crystal, including non-solution taps.
+// Run only the active puzzle handler on a private copy. The final
+// countdown (which grants the quest fact) is never stepped here.
+static bool checkLakeBoard(const Game *view,const TouchRegion *r,double x,double y) {
+    static Game probe;
+    probe=*view;
+    int i=r->value;
+    if (r->button!=A || !checkAction(&probe,r,x,y)) return false;
+    Cmd touch={.hit=A,.held=A};
+    if (r->target==TOUCH_CRYSTAL) {
+        const LakePanel *p=&view->lake, *t=&probe.lake;
+        if (view->page!=LAKE_LIGHTS || p->wait || (unsigned)p->round>=LAKE_BOARDS ||
+            t->at!=i) return false;
+        const LakeBoard *b=lakeBoards+p->round;
+        if ((unsigned)i>=(unsigned)b->crystals) return false;
+        int next=lakeTouch(b,p->state,i);
+        wakeLake(&probe,touch);
+        return t->state==next && t->touches==p->touches+1 &&
+               t->wait==(lakeAwake(b,next) ? 80 : 0);
+    }
+    const PanPanel *p=&view->pans, *t=&probe.pans;
+    if (view->page!=PAN_STACK || p->wait || (unsigned)p->round>=PAN_BOARDS ||
+        (unsigned)i>=PAN_HOOKS || t->hook!=i) return false;
+    const PanBoard *b=panBoards+p->round;
+    panShelf(&probe,touch);
+    bool unchanged=t->moves==p->moves && t->state==p->state && !t->wait;
+    if (!p->holding)
+        return unchanged && t->from==i && t->holding && t->holding==topPan(b,p->state,i)+1;
+    if (i==p->from) return unchanged && !t->holding;
+    int next=panMove(b,p->state,p->from,i);
+    if (next<0) return unchanged && t->holding==p->holding && t->clang==80;
+    int from,to;
+    return !t->holding && t->state==next && t->moves==p->moves+1 &&
+           t->wait==(panHint(b,next,&from,&to) ? 0 : 80);
+}
+
 static bool captureMarker(const char *name);
 
 // Exercise an actual crowded map at the first opportunity in each run.
@@ -2001,6 +2037,21 @@ static int automaticTicks(const Game *g) {
     if (g->page==WATER_LIGHT && g->light.wait>0) {
         remaining=g->light.wait;
         if (remaining>80) return 0;
+    } else if (g->page==PAN_STACK) {
+        const PanPanel *t=&g->pans;
+        int from,to;
+        if (t->wait<1 || t->wait>80 || t->holding || (unsigned)t->round>=PAN_BOARDS ||
+            !panValid(panBoards+t->round,t->state) || panHint(panBoards+t->round,t->state,&from,&to))
+            return 0;
+        remaining=t->wait;
+    } else if (g->page==LAKE_LIGHTS) {
+        const LakePanel *t=&g->lake;
+        if (t->wait<1 || t->wait>80 || (unsigned)t->round>=LAKE_BOARDS ||
+            !lakeAwake(lakeBoards+t->round,t->state)) return 0;
+        remaining=t->wait;
+    } else if (g->page==LOW_SONG) {
+        if (g->song.line!=LOW_LINES || g->song.done<1 || g->song.done>260) return 0;
+        remaining=g->song.done;
     } else if (g->page==ROUND_PAGE && g->winds.night.stage==NIGHT_PERCH) {
         remaining=50-g->winds.night.age;
         if (remaining<1 || remaining>50) return 0;
@@ -2008,6 +2059,31 @@ static int automaticTicks(const Game *g) {
     p=*g;
     for (int i=1;i<=remaining;++i) {
         step(&p,(Cmd){0});
+        // A finished board has no live buttons. Require each tick of
+        // its transition and the actual next board or earned dialogue.
+        if (g->page==PAN_STACK) {
+            int round=g->pans.round+1;
+            if (i==remaining)
+                return (round==PAN_BOARDS ? p.page==TALK && p.dialog==PAN_SHELF && (p.p.deep&HUNG_PANS) :
+                        p.page==PAN_STACK && p.pans.round==round && !p.pans.wait &&
+                        p.pans.state==panBoards[round].start) ? i : 0;
+            if (p.page!=PAN_STACK || p.pans.wait!=remaining-i || p.pans.round!=g->pans.round) return 0;
+            continue;
+        }
+        if (g->page==LAKE_LIGHTS) {
+            int round=g->lake.round+1;
+            if (i==remaining)
+                return (round==LAKE_BOARDS ? p.page==TALK && p.dialog==LAKE_STONE && (p.p.deep&LIT_LAKE) :
+                        p.page==LAKE_LIGHTS && p.lake.round==round && !p.lake.wait &&
+                        p.lake.state==lakeBoards[round].start) ? i : 0;
+            if (p.page!=LAKE_LIGHTS || p.lake.wait!=remaining-i || p.lake.round!=g->lake.round) return 0;
+            continue;
+        }
+        if (g->page==LOW_SONG) {
+            if (i==remaining) return p.page==TALK && p.dialog==LOW_SEAT && (p.p.deep&SANG_LOW) ? i : 0;
+            if (p.page!=LOW_SONG || p.song.done!=remaining-i) return 0;
+            continue;
+        }
         bool next=g->page==WATER_LIGHT ?
             ((p.page==WATER_LIGHT && !p.light.wait && p.light.round==g->light.round+1) ||
              (p.page==TALK && (p.p.choir&READ_WATERLIGHT))) :
@@ -2827,8 +2903,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
         int pick = dfHostHit(x,y)-1;
         if (pick != k) {
             fprintf(report,"O\t%d\t%d\n",k,pick);
-        } else if (r->target == TOUCH_ACTION || r->target == TOUCH_PRESS) {
-            if (!checkAction(&view,r,x,y)) {
+        } else if (r->target == TOUCH_ACTION || r->target == TOUCH_PRESS ||
+                   r->target == TOUCH_HOOK || r->target == TOUCH_CRYSTAL) {
+            bool board=r->target==TOUCH_HOOK || r->target==TOUCH_CRYSTAL;
+            if (!(board ? checkLakeBoard(&view,r,x,y) : checkAction(&view,r,x,y))) {
                 fprintf(stderr,"Bad touch at %s tick %d page %d target %d %s\n",name,tick,g->page,k,r->name);
                 return false;
             }
