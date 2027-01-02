@@ -10,6 +10,12 @@ bool dfUnlitDraw(const Game *g,int id,const Enemy *e,int kind,V ground,float t,b
 
 #ifdef DF_REPLAY_AUDIT
 typedef struct {
+    int state,flash,faces,health,live,impact;
+    float heading;
+    bool lit,gather;
+} DFDimTrace;
+extern DFDimTrace dfDimTrace[3];
+typedef struct {
     V foot,other,hinge,tip;
     float lift,heading,wind,release,gap,low,heel,rim;
     int tick,faces,warning;

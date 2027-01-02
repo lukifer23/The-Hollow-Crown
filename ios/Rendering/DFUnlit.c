@@ -27,13 +27,21 @@ typedef struct {
     int age,duration,attacks,release;
     bool active;
 } Hopper;
+typedef struct {
+    float prev,now;
+    bool watching,last;
+} Gaze;
 static struct {
+    Gaze gaze[3];
+    int hp,flash,split;
+    bool gather,oldHit;
     Hopper actors[DEEP_END-DEEP_FOES];
     int tick,slot;
     bool active;
 } unlitClock;
 #ifdef DF_REPLAY_AUDIT
 DFUnlitTrace dfUnlitTrace[DEEP_END-DEEP_FOES];
+DFDimTrace dfDimTrace[3];
 #endif
 
 static float ease(float a,float b,float x) {
@@ -136,6 +144,59 @@ static void advance(Hopper *p,const Game *g,int id,bool same) {
     p->now=s;
 }
 
+// A hit can split the Big Dim on the next step. Its old flash
+// still matters to target selection but the white silhouette
+// mustn't follow it to its hiding place.
+static void onSplit(const Game *g,bool linked) {
+    const Enemy *e=g->enemy+BIG_DIM_FOE;
+    bool fresh=!linked || unlitClock.split!=e->toy;
+    if (fresh) {
+        unlitClock.gather=e->toy && e->wait &&
+            (g->enemy[SHADE_FOES].wait==e->wait || g->enemy[SHADE_FOES+1].wait==e->wait);
+        // A second arrow can arrive as they move. Hide only the
+        // previous impact. With no prior pose (e.g. after restoring
+        // Metal), the 9-tick hit and 96-tick pause counters have
+        // already spent two and one ticks respectively at the split.
+        bool carried=linked ? e->hp==unlitClock.hp && e->flash+1==unlitClock.flash :
+                              e->flash==e->wait-(96-9+1);
+        unlitClock.oldHit=unlitClock.gather && e->flash && carried && !e->stun;
+    } else if (e->hp!=unlitClock.hp || !e->flash || e->stun || e->flash>unlitClock.flash) {
+        unlitClock.oldHit=false;
+    }
+    if (e->hp<=0 || e->state!=RECOVER || e->wind || e->wave) unlitClock.gather=false;
+    unlitClock.split=e->toy;
+    unlitClock.hp=e->hp;
+    unlitClock.flash=e->flash;
+
+    // During the shared pause the real one used to keep its
+    // previous bearing and sometimes the end of a swipe. Have
+    // all three watch the traveler. Keep a dissolving copy looking
+    // the same way even after a reset. Blend into the first step.
+    for (int i=0;i<3;i++) {
+        const Enemy *actor=e+i;
+        Gaze *p=unlitClock.gaze+i;
+        bool watching=(unlitClock.gather && actor->hp>0) || (i && actor->fading);
+        bool turn=watching && !actor->wind && !actor->speed;
+        float yaw=actor->yaw;
+        if (turn) {
+            float dx=g->p.x-actor->x,dz=g->p.z-actor->z;
+            yaw=dx*dx+dz*dz>.01f ? atan2f(dx,dz) : PI;
+        }
+        *p=(Gaze){fresh ? yaw : p->now,yaw,turn,!fresh && p->watching};
+    }
+}
+
+static Enemy dimPose(const Game *g,int id,const Enemy *e) {
+    Enemy out=*e;
+    if (!g || !unlitClock.active || g->slot!=unlitClock.slot ||
+        g->poseTime!=unlitClock.tick || g->p.area!=UNLIT_ROOMS) return out;
+    if (id==BIG_DIM_FOE && unlitClock.gather && unlitClock.oldHit) out.flash=0;
+    const Gaze *p=unlitClock.gaze+(id-BIG_DIM_FOE);
+    if (p->watching) out.state=CHASE;
+    if (p->watching || p->last) out.yaw=p->now+appleDisplay.poseBack*remainderf(p->prev-p->now,2*PI);
+    return out;
+}
+
 void dfUnlitAdvance(const Game *g) {
     if (!g || g->page<PLAY || g->p.area!=UNLIT_ROOMS) {
         unlitClock.active=false;
@@ -147,6 +208,7 @@ void dfUnlitAdvance(const Game *g) {
     unlitClock.tick=g->poseTime;
     unlitClock.slot=g->slot;
     unlitClock.active=true;
+    onSplit(g,linked);
     for (int id=DEEP_FOES;id<DEEP_END;id++) {
         if (encounters[id].kind==BIG_DIM) continue;
         Hopper *p=&unlitClock.actors[id-DEEP_FOES];
@@ -397,6 +459,19 @@ static void contactTrace(DFUnlitTrace *tr,const Rig *r,const Model *const *kit,i
 #endif
 
 bool dfUnlitDraw(const Game *g,int id,const Enemy *e,int kind,V ground,float t,bool lit) {
+    if (kind==BIG_DIM && g && id>=BIG_DIM_FOE && id<CURIOUS_FOES) {
+        Enemy look=dimPose(g,id,e);
+        int start=nv;
+        dimBody(&look,kind,ground,t,lit);
+#ifdef DF_REPLAY_AUDIT
+        dfDimTrace[id-BIG_DIM_FOE]=(DFDimTrace){
+            .faces=(nv-start)/3,.state=look.state,.flash=look.flash,.heading=look.yaw,
+            .lit=lit,.gather=unlitClock.gather
+        };
+#endif
+        (void)start;
+        return true;
+    }
     if (kind!=DIMLING && kind!=SNUFFER) return false;
     bool cap=kind==SNUFFER;
     Hop s=sample(g,id,e);

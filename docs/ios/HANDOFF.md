@@ -15,13 +15,14 @@ keeps earlier handoffs and the installation history.
 * [Travel shortcuts](VALIDATION.md#papers-on-the-bell-tower) now
   clear the [Bell board and hall](gallery/README.md#papers-on-the-bell-tower).
   Check both grips on the Duo, a sprint past Book, the corner
-  above Guide and the older saved row. Use the corrected local
-  signed Release `90a5cce9229be3c7`. The previous candidate
-  `e4d20ce7a193992d` can miss a direct tap on the Bell board.
-* [Hushwater](VALIDATION.md#the-lamp-in-hushwater) now has a 25-minute
-  isolated journey. Check the copies after both splits, especially
-  the residual hit flash and false full bar. The pans and lake
-  have no direct targets. Match the low song cue to Hum.
+  above Guide and the older saved row. Avoid build
+  `e4d20ce7a193992d` which can miss the board. Signed Release
+  `90a5cce9229be3c7` was the first to fix it.
+* Run [Hushwater](VALIDATION.md#the-lamp-in-hushwater) with the
+  [two splits](VALIDATION.md#a-lamp-for-three-shadows). Pose resets,
+  labels and health passed on Mac. Check with a second projectile
+  and VoiceOver. Local signed Release `65a5cd6823dfa546` includes this
+  and the board fix. The shelf, crystals and Hum still need work.
 * [The small shadows and candle caps](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
   now land after a chase. [Film and warnings](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
   include the spent light. Check the [jump](VALIDATION.md#the-big-dims-wave),
@@ -60,7 +61,7 @@ steps. The last failed the strict audio check. All six private files
 matched after each install. The app is closed and the phone is back
 with the owner. Keep the earlier apps and backups outside Git.
 
-The 13:40 UTC USB check on January 2 found the Duo disconnected.
+The 13:50 UTC USB check on January 2 found the Duo disconnected.
 No new installation. Verify availability, identity, closure, fresh
 backups and the matching signed rollback before touching the app.
 Use [the device procedure](BUILD.md#real-time-campaign-measurement)

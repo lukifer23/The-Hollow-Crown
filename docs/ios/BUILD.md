@@ -1588,6 +1588,18 @@ buttons in view when dragging the sky. In `testSkyCourier` both must
 survive the first lift, followed by Keep flying, a new Land and a
 deliberate Return to the pass.
 
+## A lamp for three shadows
+
+Run `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --shades`
+for the two splits, genuine follow-up strikes, visible health
+and the text used for accessibility. This uses the same motion
+tools as the next section. A fourth 60 Hz pass drops the
+Unlit Rooms pose history midway through four hit flashes.
+The [check](../../tools/ios/shades_motion.py) compares submitted
+poses, health and hit records as well as raw frame hashes, actors
+and projectile traces. The extra pass tests a loss of pose
+history. Only an actual Metal failure can test driver recovery.
+
 ## A bit of dark and a candle cap
 
 Use the same `underdeep` commands and the default High profile.

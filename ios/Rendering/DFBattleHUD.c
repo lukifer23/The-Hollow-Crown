@@ -6,6 +6,9 @@
 #include "warning.h"
 #include "rig.h"
 #include "dungeon.h"
+#ifdef DF_REPLAY_AUDIT
+#include "DFUnlit.h"
+#endif
 #include <limits.h>
 #include <stdlib.h>
 
@@ -239,11 +242,16 @@ static void messageReadout(DFPrompt b,const char *text,const char *detail) {
 // A hit report shares the top line with the incoming move. Health and
 // the time to impact have separate tracks during a windup.
 void dfOpponentBar(const Game *g,int id,const char *message,const char *move) {
-    const Encounter *definition=encounters+id;
-    const Enemy *enemy=g->enemy+id;
+    // The Big Dim has one health bar. A newly selected copy has
+    // one hit point of its own. Showing 1/1 here looks like a heal
+    // and gives away the answer before the traveler makes light.
+    // Keep the warning and its clock tied to the actual opponent.
+    int owner=decoy(id) ? BIG_DIM_FOE : id;
+    const Encounter *definition=encounters+owner;
+    const Enemy *enemy=g->enemy+id,*life=g->enemy+owner;
     const Fight *f=&g->fight;
-    int health=(int)clamp(ceilf(100.f*enemy->hp/definition->hp),0,100);
-    bool impact=f->impactTime && f->lastTarget==id;
+    int health=(int)clamp(ceilf(100.f*life->hp/definition->hp),0,100);
+    bool impact=f->impactTime && f->lastTarget==owner;
     char cue[160],status[96];
     int button=touchCue(message,cue,sizeof cue);
     if (impact) snprintf(status,sizeof status,"%s   %d",move,f->amount);
@@ -262,7 +270,15 @@ void dfOpponentBar(const Game *g,int id,const char *message,const char *move) {
     // Health keeps a fixed scale. The gold clock builds above it.
     int bar=404;
     touchBox(211,42,bar,5,2,0x5b384e,255);
-    int live=(int)clamp(bar*(float)enemy->hp/definition->hp,0,bar);
+    int live=(int)clamp(bar*(float)life->hp/definition->hp,0,bar);
+#ifdef DF_REPLAY_AUDIT
+    if (owner==BIG_DIM_FOE) {
+        DFDimTrace *tr=dfDimTrace+(id-BIG_DIM_FOE);
+        tr->health=health;
+        tr->live=live;
+        tr->impact=impact ? f->amount : 0;
+    }
+#endif
     if (live) touchBox(211,42,live,5,2,enemy->stun ? TEAL : 0xf47563,255);
     if (enemy->wind) {
         int filled=(int)clamp(warningStrip(g,id)*bar/218.f,0,bar);

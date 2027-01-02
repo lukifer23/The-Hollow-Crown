@@ -327,6 +327,24 @@ The door has a recessed panel, two jambs and a header under one action.
 Both require the existing offer and an unobstructed ray. Turning the
 camera can leave the prompt available after hiding the model.
 
+## A lamp for three shadows
+
+After `hideAndSeek` moves the Big Dim, the hit counter still
+influences the opponent chosen by `advanceEnemy` and the combat
+loop. Leave it intact. In `dfUnlitAdvance` recognize the two
+splits by the change in the boss's toy count and the shared
+wait. Track the previous hit and health. Only the remaining
+frames of that impact disappear from the new body's pose.
+Restoring without history uses the relative age of the hit
+and wait counters. During the shared pause all three turn
+toward the traveler, interpolating angles over the shortest
+arc. A dissolving copy keeps watching through its last frame.
+
+`dfOpponentBar` uses the boss for health, damage text and
+accessible health when either copy has focus. Warnings,
+wind-up, auto-aim and direct selection stay with the chosen
+actor. These are rendering changes only.
+
 ## A bit of dark and a candle cap
 
 `DFUnlit.c` keeps the small shadows and candle caps in the

@@ -6,6 +6,46 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A lamp for three shadows
+
+January 2. [Film](gallery/README.md#a-lamp-for-three-shadows) ·
+[Mechanism](ARCHITECTURE.md#a-lamp-for-three-shadows) ·
+[Repeat](BUILD.md#a-lamp-for-three-shadows) ·
+[Timing](PERFORMANCE.md#a-lamp-for-three-shadows)
+
+* The earned Underdeep route moves the Big Dim after a hit
+  at steps 87,684 and 87,811. Before the change, seven frames
+  of white remained on the new body both times. Selection moved
+  to copy 80 on the second split. Its one point out of one filled
+  the bar for 47 steps. The boss had 56 of 230 left.
+* Replay `97858d037033aa24` with validation. All 89,672 commands,
+  158 markers and 1,470 sampled screens on each of four journeys.
+  Matched focus, health label, 98 of 404 bar units and the 33
+  damage from Sunfall until step 87,844 exclusive. At 30, 60
+  and 120 Hz the copy held focus over 23, 47 and 94 frames.
+  Checked all frames of the old flash and both new eight-step
+  impacts. State, camera, pose and raw pixels matched on all
+  275 and 550 common frames. Fifteen separate damaged trace
+  variants were rejected.
+* Dropped pose history at 87,687, 87,762, 87,814 and 87,903.
+  In the first test, a dissolving copy briefly returned to its
+  initial heading at the last reset. Following the traveler
+  through dissolution fixed that. All 550 frames, actor and
+  projectile records matched the uninterrupted pass. This
+  verifies the objective text supplied to UIKit. Listening
+  with VoiceOver and recovery from actual suspension still
+  require the phone.
+* Followed both exchanges in the gameplay camera and sampled
+  the old and revised poses from a fixed bearing. The white
+  body disappears at the split, the second copy turns to the
+  traveler and a fresh strike lights the body again. The
+  neighboring snuffer and late visitor checks passed at all
+  three rates, 936 and 531 common frames respectively.
+* The full Mac suite passed. Device Release `65a5cd6823dfa546`
+  passed local signing and bundle checks. Five compiler actions,
+  ten inherited source warnings at nine sites, none in iOS
+  sources. The Duo was disconnected. There was no installation.
+
 ## Papers on the bell tower
 
 January 2. [Reach](PERFORMANCE.md#papers-on-the-bell-tower) ·

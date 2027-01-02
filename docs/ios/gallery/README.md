@@ -14,6 +14,27 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## A lamp for three shadows
+
+[Both splits and the next real hit](lamp-shadows.mp4) ·
+[Checks](../VALIDATION.md#a-lamp-for-three-shadows) ·
+[Cost](../PERFORMANCE.md#a-lamp-for-three-shadows)
+
+Sunfall lands just before the first split. On the left, watch
+the white flash move to a new hiding place. On the right, all
+three watch the traveler in the dark. At the second split the
+left bar fills completely. The right remains at 56 of 230 and
+keeps the last blow visible. The later Crosscut still lights
+up the real one.
+
+Same recorded fight on Mac Metal, High, 864 × 594 per view.
+Previous replay `473ddc378327f2db`, revised `97858d037033aa24`,
+steps 87,665–87,916, 60 Hz shown at half speed. Both views
+include the in-game messages. Touch buttons are a separate
+UIKit layer. The worried eyebrows and crooked patches are
+readable, but the shoulder and fingers are still angular.
+Watch the copy by the lens as the traveler raises the staff.
+
 ## Papers on the bell tower
 
 [Before and after at the board](bell-papers.jpg) ·

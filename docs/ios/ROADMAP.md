@@ -54,8 +54,8 @@ good portrait cannot stand in for every character using it.
    on both displays. Check the landing, warning, light and nozzle
    while moving. Repeat the [Hushwater journey](VALIDATION.md#the-lamp-in-hushwater)
    through both splits, then let both late visitors chase in a
-   longer fight. Keep the identity of the boss unclear among
-   the copies until they enter the light.
+   longer fight. Verify [all three shadows](VALIDATION.md#a-lamp-for-three-shadows)
+   with the lamp, an arrow in flight, fresh hits and a pause.
    Bring the [quiet puzzles](VALIDATION.md#the-lamp-in-hushwater)
    to direct touch. Verify every board and the song, including
    stale touches between rounds and waiting for the sleeper.

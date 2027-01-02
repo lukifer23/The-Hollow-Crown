@@ -3078,7 +3078,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, steady, sceneOnly, threads, sailback, rime, unlit;
+    bool eyes, steady, sceneOnly, threads, sailback, rime, unlit, shades, coldShades, dropped;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -3307,7 +3307,13 @@ static bool beginMotion(FILE *index) {
         }
         motion.walk=fdopen(9,"w");
         if (!motion.walk) return false;
-        fputs("frame,tick,id,cap,curious,faces,windup,wait,attacks,stagger,fade,"
+        const char *shades=getenv("REVIEW_SHADES");
+        motion.shades=shades!=NULL;
+        motion.coldShades=shades && !strcmp(shades,"restart");
+        if (motion.shades)
+            fputs("frame,tick,id,hp,wind,wait,wave,attacks,fade,split,faces,state,pose,flash,shown,lit,"
+                  "gather,x,z,at_x,at_z,yaw,heading,back,focus,health,live,impact,announced,dropped\n",motion.walk);
+        else fputs("frame,tick,id,cap,curious,faces,windup,wait,attacks,stagger,fade,"
               "x,z,speed,heading,wind,release,lift,ground,other_ground,gap,back,low,heel,rim,warning,glow,broken,"
               "foot_x,foot_y,foot_z,other_x,other_y,other_z,hinge_x,hinge_y,hinge_z,"
               "tip_x,tip_y,tip_z\n",motion.walk);
@@ -3462,8 +3468,22 @@ static void captureUnlit(const Game *g,int tick) {
     FILE *stream=motion.walk;
     if (g->p.area!=UNLIT_ROOMS) return;
     for (int id=DEEP_FOES;id<DEEP_END;id++) {
-        const DFUnlitTrace *p=&dfUnlitTrace[id-DEEP_FOES];
         const Enemy *e=g->enemy+id;
+        if (motion.shades) {
+            if (id<BIG_DIM_FOE || id>=CURIOUS_FOES) continue;
+            const DFDimTrace *a=&dfDimTrace[id-BIG_DIM_FOE];
+            if (!a->faces && !a->health) continue;
+            int announced=0;
+            if (a->health && sscanf(appleDisplay.objective,"The Big Dim, %d%% health",&announced)!=1)
+                announced=-1;
+            fprintf(stream,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%.7f,%d,%d,%d,%d,%d,%d\n",
+                    motion.written,tick,id,e->hp,e->wind,e->wait,e->wave,e->attacks,e->fading,
+                    g->enemy[BIG_DIM_FOE].toy,a->faces,e->state,a->state,e->flash,a->flash,a->lit,a->gather,
+                    g->p.x,g->p.z,e->x,e->z,e->yaw,a->heading,appleDisplay.poseBack,
+                    frameOpponent(g),a->health,a->live,a->impact,announced,motion.dropped);
+            continue;
+        }
+        const DFUnlitTrace *p=&dfUnlitTrace[id-DEEP_FOES];
         if (!p->faces) continue;
         fprintf(stream,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
                 "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
@@ -3684,7 +3704,10 @@ static bool captureMotion(Game *g, int tick) {
         dfRowanTrace=(DFRowanTrace){.sign=-1};
         if (motion.sailback || motion.rime || dfReinsView) appleDisplay.walk=(DFWalkTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
-        if (motion.unlit) memset(dfUnlitTrace,0,sizeof dfUnlitTrace);
+        if (motion.unlit) {
+            memset(dfUnlitTrace,0,sizeof dfUnlitTrace);
+            memset(dfDimTrace,0,sizeof dfDimTrace);
+        }
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.guest=(DFGuestTrace){0};
         appleDisplay.grip=(DFGripTrace){0};
@@ -3966,6 +3989,13 @@ static int replay(const char *route, FILE *commands, FILE *index) {
         if (clip) dfMotionBeforeStep(picture);
         dfMotionStep(g,c);
         if (alternate) alternateCamera(g,false);
+        // Lose only the presentation history midway through a carried
+        // flash or a new hit. Replay every original combat command.
+        if (clip && motion.coldShades) {
+            const Enemy *big=picture->enemy+BIG_DIM_FOE;
+            motion.dropped=big->toy && big->state==RECOVER && big->flash==4;
+            if (motion.dropped) dfUnlitAdvance(NULL);
+        }
         dfMotionAdvance(picture);
         dfTracksStep(g);
         if (g->save) finishSave(g);

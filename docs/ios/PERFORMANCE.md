@@ -1,5 +1,17 @@
 # Measuring the iOS renderer
 
+## A lamp for three shadows
+
+Mac Metal with validation, High, 864 × 594, 30 warmup steps.
+A matched 550-frame passage at 60 Hz used replay
+`473ddc378327f2db` and then `97858d037033aa24`. Median GPU time
+1.952 → 1.948 ms, P95 2.629 → 2.583 ms, peak reported Metal
+110.89 MiB both times. One pair gives no evidence of a speed
+change. The extra damage text changed triangle totals on the
+47 affected frames only. Peak 25,774 → 25,790 triangles.
+Shadow counts, actors, camera, page and route agreed. Measure
+the whole [journey](#the-lamp-in-hushwater) on the phone.
+
 ## Papers on the bell tower
 
 Using the 594 × 432 safe rectangle and sampling rule below, the
