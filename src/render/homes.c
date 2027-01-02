@@ -24,8 +24,10 @@ static const Decor decor6[HOUSEHOLDS] = {
     {0x8fa6b4, 0x466074, 0xd9b46a, 0x875a48}  // The clock house
 };
 static const Color fur[KITTENS] = {0xf4efe6, 0xe89a4a, 0x4a4660, 0xf3ddb0, 0x9aa0b0, 0x9a6a44};
+#if !defined(DF_IOS_PORT)
 static const Color bib[KITTENS] = {0x2f2b3c, 0xfff0d8, 0x6a6684, 0xffffff, 0xffffff, 0x5f3a2a};
-enum { CEILING = CEILING_AT };
+#endif
+static const float CEILING = CEILING_AT;
 
 // A room with its own exits must not inherit a second threshold below
 // its door. In particular, the walk over the bellows has no south exit.
@@ -140,6 +142,7 @@ static V dfKittenPerch(int house) {
     return feet[house];
 }
 
+#if !defined(DF_IOS_PORT)
 // Half the size of the quay's cat, and twice as busy.
 void kitten(V at, float turn, int who, float t, bool asleep) {
     float breath = 1 + .04f * sinf(t * 2 + who);
@@ -178,15 +181,20 @@ void kitten(V at, float turn, int who, float t, bool asleep) {
         for (int i = 0; i < 3; i++)
             part(&q, (V){-.1f, .16f + .06f * i, -.06f + .03f * i}, (V){.1f, .16f + .06f * i, -.06f + .03f * i}, .02f, .02f, 4, pale);
 }
+#endif
 // Two warm lamps in every room, and somewhere for the light to land.
 void roomLamps(int area, Color shadeColor) {
     for (int k = -1; k <= 1; k += 2) {
         float x = 2.7f * k;
+#if defined(DF_IOS_PORT)
+        dfPendant(x, shadeColor);
+#else
         limb((V){x, CEILING, -.4f}, (V){x, 3.5f, -.4f}, .02f, .02f, 4, INKY);
         taper(x, 3.3f, -.4f, .34f, .1f, .26f, 9, shadeColor);
         int first = nv;
         taper(x, 3.18f, -.4f, .12f, .14f, .14f, 7, 0xffdf9a);
         aglow(first);
+#endif
         lampPool(area, x, -.4f, 2.5f, 110);
     }
 }
@@ -514,6 +522,11 @@ static void torScene(const Game *g, float t) {
 
 // The Sleepy Paw. A hotel. Nobody has ever paid.
 static const Point beds[KITTENS] = {{-6, -1.4f}, {-6, -.4f}, {-6, .6f}, {-6, 1.6f}, {-6, 2.6f}, {-4.9f, 3.6f}};
+#if defined(DF_IOS_PORT)
+V dfKittenBed(int who) {
+    return (V){beds[who].x, (who < 5 ? .26f : 0) + .23f, beds[who].z};
+}
+#endif
 static void catRoom(void) {
     Face north = inside(NORTH_WALL, 7, 5), west = inside(WEST_WALL, 7, 5), east = inside(EAST_WALL, 7, 5);
     box3(-6, 0, .6f, .6f, .26f, 2.6f, OAK);
@@ -566,11 +579,14 @@ static void catRoom(void) {
 }
 static void catScene(const Game *g, float t) {
     const Save *p = &g->p;
-    bool home = p->homes & CATS_HOME;
     figure(g, (Guest){5, 4, 2, 1, 3, 0}, (V){0, 0, 1.9f}, PI, 5, 71);
+#if defined(DF_IOS_PORT)
+    dfHotelGuests(g);
+#else
     for (int i = 0; i < KITTENS; i++)
-        if (home && i != houseCat(p))
+        if ((p->homes & CATS_HOME) && i != houseCat(p))
             kitten((V){beds[i].x, i < 5 ? .44f : .18f, beds[i].z}, PI / 2 + .3f * i, i, t, i != (int)(t * .1f) % KITTENS);
+#endif
     if (!hasKitten(p, CAT_HOUSE)) // It has been there the whole time
         kitten(dfKittenPerch(CAT_HOUSE), -PI / 2 - .4f, CAT_HOUSE, t, false);
 }
@@ -807,7 +823,7 @@ void homeRoom(int area) {
 void homeScene(const Game *g) {
     static void (*const live[HOUSEHOLDS])(const Game *, float) = {sweetScene, kitchenScene, torScene, catScene, lostScene, clockScene};
     int house = houseOf(g->p.area);
-    float t = g->poseTime * DT;
+    float t = renderPose(g) * DT;
     live[house](g, t);
     furnishScene(g, house, t);
     roomLamps(g->p.area, decor6[house].panel);

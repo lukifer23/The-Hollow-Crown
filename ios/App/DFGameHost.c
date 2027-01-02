@@ -584,7 +584,7 @@ bool dfHostSceneItem(int index,const DFControlPlan *plan,DFSceneTarget *target,D
     // a door. Try each side of the upper panel before giving up. Every
     // candidate must still pass the normal game, control and ray checks.
     static const float points[][2]={
-        {.63f,0},{.81f,0},{.4f,0},{.53f,.55f},{.53f,-.55f},{.23f,0},
+        {DF_SCENE_FOCUS,0},{.81f,0},{.4f,0},{.53f,.55f},{.53f,-.55f},{.23f,0},
         {.76f,.68f},{.76f,-.68f},{.29f,.68f},{.29f,-.68f},
         {.92f,0},{.92f,-.54f},{.92f,.54f}
     };

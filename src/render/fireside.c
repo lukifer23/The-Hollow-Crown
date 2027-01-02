@@ -30,7 +30,7 @@ Color choiceInk(int k, int c) {
 
 // Outside, at the back corner. It's round, because Talla had always wanted to.
 static void roundWall(float x, float y, float z, float r, float s, float h, Color c) {
-    enum { N = 10 }; // No top or bottom, because there's always something on it
+    const int N = 10; // No top or bottom, because there's always something on it
     for (int i = 0; i < N; i++) {
         float a = i * 2 * PI / N, b = a + 2 * PI / N;
         quad((V){x + r * sinf(a), y, z + r * cosf(a)}, (V){x + r * sinf(b), y, z + r * cosf(b)}, (V){x + s * sinf(b), y + h, z + s * cosf(b)}, (V){x + s * sinf(a), y + h, z + s * cosf(a)},
@@ -305,7 +305,9 @@ static void flamesUp(const Game *g, float t) {
 static void seated(const Game *g, float x, float z, float face) {
     static Game you;
     you.p = g->p;
-    you.p.x = x, you.p.z = z, you.p.yaw = face;
+    you.p.x = x;
+    you.p.z = z;
+    you.p.yaw = face;
     you.p.riding = you.p.weapon = 0;
     you.page = PLAY;
     you.sitting = true;

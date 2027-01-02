@@ -36,10 +36,12 @@ good portrait cannot stand in for every character using it.
 
 ## What comes next
 
-1. Follow the [six hiding places](VALIDATION.md#six-hiding-places)
-   through the Sleepy Paw, feather game and adoption. Make each
-   guest identifiable at room distance. Verify the same guest
-   cannot be in a basket, a chair and the cottage at the same time.
+1. Follow [Tibb's guests](VALIDATION.md#the-sleepy-paw) back to their
+   [six hiding places](VALIDATION.md#six-hiding-places). Replace the
+   solid bin and clock case, support the hatbox and check the lip
+   under each pair of paws. Check the cottage, the quay and the play
+   in motion. Walk between the hunters, try both grips, follow a
+   second wave and watch for detail changes on both Duo displays.
    Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
    Retain the [story and pottery checks](VALIDATION.md#the-back-of-the-crown).
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)

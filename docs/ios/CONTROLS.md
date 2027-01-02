@@ -159,6 +159,12 @@ jar leaves the sleeper alone. Upstairs waits for the other five.
 With **Aim assist** on, you get a view past your shoulder near
 these shelves. Switch on **Steady camera** to frame them yourself.
 
+At the Sleepy Paw, tap the feathers or their blue pot beside the
+hearth. Tap **Wave the feather** to keep the game going. Try giving
+the kittens room to run. Once everyone is back, tap the row of
+baskets to invite a guest home. Each visit to the baskets cycles
+to the next kitten. You can change your choice.
+
 A wall or a character can hide a target. Turn the view or
 use the action prompt if the object is covered. The ordinary reach
 and line of sight rules still apply.

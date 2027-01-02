@@ -26,6 +26,28 @@ static int exportVisit(const char *folder,int target) {
     return 0;
 }
 
+// Leave the original campaign recording at the baskets, before
+// adopting anyone. Walk the short distance to the pot and turn to
+// face it. The title screen restores the normal pitch on reload.
+static int toyVisit(const char *folder) {
+    for (int i=0;i<90;i++) {
+        float dx=-1.57f-game.p.x,dz=-1.95f-game.p.z;
+        float d=dist(dx,dz);
+        if (d<.082f) break;
+        float c=cosf(game.p.yaw)*.8f/d,s=sinf(game.p.yaw)*.8f/d;
+        step(&game,(Cmd){.x=dx*c-dz*s,.z=dx*s+dz*c});
+    }
+    for (int i=0;i<280;i++) {
+        float angle=atan2f(-2.08f-game.p.x,-3.55f-game.p.z);
+        float left=remainderf(angle-game.p.yaw,2*PI);
+        if (fabsf(left)<.011f) break;
+        step(&game,(Cmd){.turn=clamp(26*left,-.97f,.97f)});
+    }
+    for (int i=0;i<15;i++) step(&game,(Cmd){0});
+    if (game.target!=HOMELY+CAT_HOUSE || houseCat(&game.p)>=0) return 7;
+    return exportVisit(folder,game.target);
+}
+
 int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool rowan=!strcmp(argv[1],"rowan"),harrow=!strcmp(argv[1],"harrow");
@@ -42,6 +64,7 @@ int main(int argc,char **argv) {
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"fitting") ? SMITH : !strcmp(argv[1],"tread") ? HAMMER_TREAD :
+             (!strcmp(argv[1],"nursery") || !strcmp(argv[1],"feather")) ? CAT_BASKETS :
              !strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
              !strcmp(argv[1],"fieldout") ? HOLLOW_OUT+OLD_HARROW :
              !strcmp(argv[1],"poolout") ? HOLLOW_OUT+THE_SPOUT :
@@ -141,6 +164,7 @@ int main(int argc,char **argv) {
             (site!=STIR_POT || (game.p.herbs==3 && game.p.honey>=2 &&
                                game.p.storedHerbs && wantedNow(&game.p,STAR_JAM)))) {
             fclose(commands);
+            if (!strcmp(argv[1],"feather")) return toyVisit(argv[4]);
             return exportVisit(argv[4],site);
         }
         // Stop before activating the stone. The test must wake the

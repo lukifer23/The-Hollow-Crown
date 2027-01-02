@@ -12,13 +12,16 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
-* [Six hiding places](VALIDATION.md#six-hiding-places) now have
-  direct taps. A [bookcase jump](gallery/README.md#six-hiding-places)
-  and a view through the roof are fixed. Signed Release
-  `b6fccde63753670c` stays local. Follow [the Sugar Mouse](gallery/README.md#the-sugar-mouse)
-  through all six guests, basket and chair ownership at the
-  Sleepy Paw, play with the feather and the cottage. Keep the
-  discovery order. Check the jar and wardrobe at playing distance.
+* [The Sleepy Paw](VALIDATION.md#the-sleepy-paw) gives Tibb's
+  guests one place each. The [film](gallery/README.md#the-sleepy-paw)
+  shows Crumb heading out and back. All six guests, adoption and
+  the feather passed the cover simulator. Signed Release
+  `833f484e590ce3ba` stays local. Check moving boot clearance,
+  the first-person prompt, bread bin, hatbox and little clock.
+  Two Mac reruns failed at the first Metal submission and four
+  of 48 [cold entries](BUILD.md#cold-hollow-entries) failed.
+  Preserve the images and compare the two titles with matching
+  travelers. Check command memory across the whole frame.
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
   12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)

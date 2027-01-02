@@ -11,6 +11,7 @@
 #include "DFYard.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
+#include "DFKittens.h"
 #include "DFStride.h"
 #include "DFRowan.h"
 #include "DFRime.h"
@@ -177,6 +178,7 @@ void dfMotionClearAction(void) {
     dfGlassAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
+    dfHotelAdvance(NULL);
     dfReinsAdvance(NULL);
     dfStrideAdvance(NULL);
 }
@@ -534,6 +536,7 @@ void dfMotionAdvance(const Game *g) {
     dfGlassAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
+    dfHotelAdvance(g);
     dfReinsAdvance(g);
     float facing=dfStrideAdvance(g);
     if (g->page!=PLAY || g->p.riding || g->cart.active || g->line.active) {

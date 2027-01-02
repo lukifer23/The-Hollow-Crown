@@ -1,6 +1,10 @@
 #pragma once
 #include "render.h"
 
+// Put a scene action and its finger-sized hit area at the same
+// fractional height above the lower end of the subject.
+#define DF_SCENE_FOCUS .63f
+
 // The same clip-space columns sent to Metal. The hands in first person
 // have their own lens and must never replace the world camera.
 typedef struct {

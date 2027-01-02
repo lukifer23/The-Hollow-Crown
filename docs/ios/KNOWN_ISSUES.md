@@ -1,12 +1,25 @@
 # Open issues
 
+* [Two Mac starts](VALIDATION.md#the-sleepy-paw) failed before
+  the first visible frame. Four of 48 isolated trials failed too.
+  The driver logged unsuccessful GPU memory reclamation. Check
+  allocations, launch working set and the exact recovery image
+  for each traveler. Physical applicability remains open.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct
   taps. The wardrobe lip covered part of Upstairs. The shifted
-  perch exposes more of the face. Humbug's ears are easy to miss,
-  the bread bin is a solid block and Button's box overhangs its
-  shelf. Check small targets with real thumbs and VoiceOver.
-  Verify turns around other overhead fittings. At the Sleepy Paw
-  the basket and feather scenes can draw the same guest twice.
+  perch exposes more of the face. Check the angle of the head.
+  Crumb's bin and Cuckoo's clock are blocks. Button's paws sink
+  into a hatbox that overhangs its shelf. Check the rim of the
+  striped jar and small targets with real thumbs and VoiceOver.
+* [The Sleepy Paw](VALIDATION.md#the-sleepy-paw) gives each guest
+  one place. The clearance grid covers stationary travelers.
+  A player walking into a running kitten or the path home can
+  still intersect it. Check first-person framing of the nearest
+  paw behind the prompt, the climb down from the bed, the nearer
+  detail transition and repeat taps when the feather is moving.
+  Check Cuckoo's ears behind the red chair. Review other pendant
+  clearances. Recheck the [tail of GPU times](PERFORMANCE.md#the-sleepy-paw)
+  on hardware before qualifying performance.
 
 * The [shoreline test](VALIDATION.md#the-coast-and-the-pass)
   now holds full paint from the first draw. Rows and near geometry

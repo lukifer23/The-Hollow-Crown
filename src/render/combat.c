@@ -860,7 +860,7 @@ void danger(const Game *g) {
                           : throwsBlots(def->kind) && e->wind && e->move == BLOTS ? "Stand in a gap!"
                           : def->kind == SNUFFER && e->wind                ? "Shield your light!"
                           : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
-                          : def->kind == TIN_GUARD && !e->wind && g->p.z > ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
+                          : def->kind == TIN_GUARD && !e->wind && g->p.z > (float)ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
                           : showingOff(g, id)                              ? "Showing off!   Now!"
                           : def->kind == GRUMBLE && !e->wind               ? "Stand by a wall!"
                           : def->kind == HARROW && !e->wind && !e->drive   ? "Stand by the hay!"
@@ -1037,7 +1037,7 @@ void danger(const Game *g) {
                 does = "Lure into stone";
         }
         if (does) {
-            Color tint=ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff;
+            Color tint=ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < (float)GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff;
 #if defined(__APPLE__)
             if (TOUCH_UI) dfOpponentCue(does,tint);
             else

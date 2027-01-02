@@ -962,6 +962,41 @@ linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
 
+## The Sleepy Paw
+
+`kittens.py` authors two meshes per part for a common 30-joint
+pose. `DFKittens.c` moves the chest, hips, weighted forelegs, hocks,
+toes, eyelids, ears and eight tail rings. The ink and irises follow
+the same blink. `dfFigurePixels` and the current pose budget select
+detail. Both versions use the linear Metal figure pass, with the
+smaller carving available to the existing CPU skinning path.
+The other appearances on the quay and in the play use the same
+model. Check their posing separately.
+
+`DFSleepyPaw.c` assigns one place per guest at the fixed step.
+`CATS_HOME` and `houseCat` still come from the game. The quest
+does not save movement. Crumb, Shadow, Upstairs and Button usually
+play. Humbug fills a vacancy in basket order. Cuckoo watches from
+the chair. Four paths share two narrow gaps. Each hunter checks
+the landing, the gap and then the next steps before advancing.
+A repeat wave extends the game from the current positions. The
+animation clock stops with the game. `DFPaws` supplies world-space
+support positions. Unplanted paws lift to clear the boards through
+the last tick of a bound. The fast display samples both ends of
+each step, including the moving feather.
+
+`dfCatToy` supplies the wand end and loose feathers to drawing and
+direct touch. A near miss on empty space has to clear both the
+actual finger ray and the projected anchor. The weighted pot
+also works. `DF_SCENE_FOCUS` locates the touch and accessibility
+anchor at the same height. The original seven-second action,
+notices, rewards and order of cottage visits are unchanged.
+
+The assisted shoulder turns towards the floor show with the same
+distance and heading inputs before, during and after a wave.
+`dfPendant` fades a nearby cord, shade and globe together using
+the existing sight pass. The pool of light stays on the floor.
+
 ## Six hiding places
 
 `DFKittens.h` exposes the perch used by the room, marker and

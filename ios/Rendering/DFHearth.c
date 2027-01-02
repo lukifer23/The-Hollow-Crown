@@ -1,5 +1,6 @@
 #include "DFHearth.h"
 #include "thicket.h"
+#include "DFSight.h"
 #include <assert.h>
 
 enum { Honey=0xffbf54, Wax=0xffedbd, Walnut=0x703242, Iron=0x392432 };
@@ -484,4 +485,32 @@ void dfSeatPads(float x,float z,float turn,Color fabric) {
     Stand q={{x,0,z},sinf(turn),cosf(turn),1,1};
     padded(&q,false,fabric);
     padded(&q,true,fabric);
+}
+
+// The lamps are in the moving stream. Moving onto the high shoulder
+// sometimes puts a shade between the viewer and the traveler. Withdraw
+// the cord, globe and shade together. Leave the light in the room.
+void dfPendant(float x,Color c) {
+    float dx=x-eye.x,dz=-.4f-eye.z,dy=fmaxf(0,3.177f-eye.y);
+    float d=sqrtf(dx*dx+dy*dy+dz*dz);
+    float u=clamp((d-1.48f)/.99f,0,1);
+    int level=(int)(16*u*u*(3-2*u)+.5f);
+    if (!level) return;
+    DFSight group=dfSightGroup();
+    group.level=level;
+    limb((V){x,5,-.4f},(V){x,3.564f,-.4f},.015f,.015f,5,Iron);
+    DFLatheRing shade[]={
+        {0,.206,0xffd676,DFBrass},{.014,.331,0x773b27,DFBrass},
+        {.047,.323,c,DFCloth},{.086,.268,c,DFCloth},
+        {.249,.147,0xffcc62,DFBrass},{.258,.154,0x643637,DFBrass},
+        {.287,.105,0xd49446,DFBrass},{.324,.032,Iron,DFMetalwork},{.361,.022,0,0}
+    };
+    dfTurn(x,3.272f,-.4f,1,12,shade,COUNT(shade));
+    int first=nv;
+    static const DFLatheRing globe[]={
+        {0,0,0xffefbd,0},{.043,.107,0xffe299,0},{.112,.168,0xffc35b,0},{.169,.151,0,0}
+    };
+    dfTurn(x,3.168f,-.4f,1,10,globe,COUNT(globe));
+    aglow(first);
+    dfSightEnd(group);
 }

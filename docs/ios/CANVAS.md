@@ -15,7 +15,7 @@ only the dimensions actually examined. A missing dimension means
 stride at the garden gate. A shared rig review cannot qualify a boss.
 
 The index has 3,876 records in 84 groups, including the six
-[kittens](gallery/README.md#six-hiding-places) and three
+[kittens](gallery/README.md#the-sleepy-paw) and three
 [borrowers](gallery/README.md#a-house-with-legs) by name. Groups overlap by
 design. For instance an encounter, its species and its illustrated
 plate are separate. The register covers the 160 areas, 26 districts,

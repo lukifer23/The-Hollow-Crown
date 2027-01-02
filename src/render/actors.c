@@ -1276,7 +1276,7 @@ void scene(Game *g) {
         if (g->page == TALK && g->dialog == SHOW_JUDGE && i >= SHOW_JUDGE && i <= SHOW_BENCH + 2)
             continue;
         Site b = liveSite(g, i);
-        if (a != b.area || dist(b.x - p.x, b.z - p.z) > SITE_RADIUS || !inView(b.x, b.z, 2.2f))
+        if (a != b.area || dist(b.x - p.x, b.z - p.z) > (float)SITE_RADIUS || !inView(b.x, b.z, 2.2f))
             continue;
         float x = b.x, z = b.z, y = surface(a, x, z);
         if (i >= SALT_TENDER && i <= BUILDERS) {
@@ -1515,6 +1515,9 @@ void scene(Game *g) {
         } else if (i >= FIRST_CLUE && i <= HOLLOW_LAST && (!hollowOpen(&p, i) || i >= HOLLOW_DOOR || (i >= HOLLOW_REST && i < HOLLOW_REST + HOLLOWS))) {
             // Not yet, or somebody's face, or a door or a peg that speaks for itself
 #if defined(DF_IOS_PORT)
+        } else if (i==HOMELY+CAT_HOUSE) {
+            if (g->page==PLAY && g->target!=i && !g->household.feather)
+                diamond(dfCatPot.x,1.771f+.06f*sinf(t*3),dfCatPot.z,b.color);
         } else if (i>=KITTEN && i<KITTEN+KITTENS) {
             // The marker used to float in front of the face at ankle
             // height, including on the far side of the clock case.

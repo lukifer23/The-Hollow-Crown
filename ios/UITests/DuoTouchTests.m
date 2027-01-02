@@ -37,6 +37,8 @@
                  self.invocation.selector==@selector(testShutters) ||
                  self.invocation.selector==@selector(testStageRules) ||
                  self.invocation.selector==@selector(testLastSeat) ||
+                 self.invocation.selector==@selector(testBaskets) ||
+                 self.invocation.selector==@selector(testFeather) ||
                  self.invocation.selector==@selector(testHumbug) ||
                  self.invocation.selector==@selector(testCrumb) ||
                  self.invocation.selector==@selector(testShadow) ||
@@ -983,6 +985,32 @@
     NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",place];
     XCTAssertEqual([self.game.buttons matchingPredicate:match].count,0U);
     [self capture:[name stringByAppendingString:@" away"]];
+}
+- (void)testBaskets {
+    [self openSite:@"Look in the baskets" destination:@"OK" picture:@"The six guests"];
+    [self tap:@"OK"];
+    [self button:@"Look in the baskets"];
+    [self capture:@"Humbug visits the cottage"];
+}
+- (void)testFeather {
+    [self tap:@"Continue"];
+    [self button:@"Wave the feather"];
+    NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS 'Wave the feather'"];
+    XCUIElement *toy=[self.game.buttons matchingPredicate:match].firstMatch;
+    XCTAssertTrue([toy waitForExistenceWithTimeout:4]);
+    XCTAssertGreaterThanOrEqual(CGRectGetWidth(toy.frame),43.9);
+    XCTAssertGreaterThanOrEqual(CGRectGetHeight(toy.frame),43.9);
+    NSPredicate *words=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Alert.' AND (label CONTAINS 'awake' OR label CONTAINS 'Pounce')"];
+    XCUIElement *alert=[self.game.staticTexts matchingPredicate:words].firstMatch;
+    [self capture:@"The feather"];
+    [[toy coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] pressForDuration:.58];
+    XCTAssertFalse(alert.exists);
+    [[toy coordinateWithNormalizedOffset:CGVectorMake(.5,.5)] tap];
+    XCTAssertTrue([alert waitForExistenceWithTimeout:4]);
+    [self capture:@"Everybody is awake"];
+    [self tap:@"Wave the feather"];
+    [self checkPlayControls];
+    [self capture:@"A second wave"];
 }
 - (void)testHumbug {
     [self collectKitten:@"Humbug" at:@"That jar is purring"];

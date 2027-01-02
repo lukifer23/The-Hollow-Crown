@@ -14,6 +14,35 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The Sleepy Paw
+
+[Watch the feather game in both views](the-feather-game.mp4) ·
+[Cost and settings](../PERFORMANCE.md#the-sleepy-paw) ·
+[What we tested](../VALIDATION.md#the-sleepy-paw)
+
+![Six matched pairs from the original hiding places](tibbs-six-guests.jpg)
+
+First-person crops at the same position, angle, time and pixel scale
+for each pair. Read across each name. Look for Humbug's closed eyes,
+Shadow's gold irises, Button's ears and Cuckoo's stripes. The rim still
+swallows Button's socks. The bread bin and clock case need their own
+pass, and Upstairs could give the traveler a better look down from
+the wardrobe.
+
+In the [motion comparison](the-feather-game.mp4), watch the orange
+kitten on the right of the screen. Crumb used to appear by the
+feather while still asleep in the row. Now the guests come running
+from the baskets, take turns and hurry back. Cuckoo keeps the red
+chair. The same camera input shows the new shoulder offset in the
+first half. The second half holds the first-person lens fixed.
+Both halves play at game speed. These are silent Mac Metal captures.
+
+[![The baskets before and after adoption, the feather and a repeat tap](the-sleepy-paw.jpg)](the-sleepy-paw.jpg)
+
+Cover simulator with UIKit controls. The top row shows the vacancy
+in the first basket after choosing Humbug. At the bottom, compare
+the resting wand beside the plant with the second wave.
+
 ## Six hiding places
 
 [Watch the bookcase turn and the two shop visits](the-bookcase-turn.mp4).

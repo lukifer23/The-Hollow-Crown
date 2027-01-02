@@ -437,6 +437,41 @@ scale the scene before adding the HUD. The hour changes run on isolated copies. 
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 
+### The Sleepy Paw
+
+Run `tools/ios/check.sh --scene` for the baskets, the feather,
+the floor sweep and all three cadences. For the two UIKit checks
+on the isolated simulator, pass these filters to `tools/ios/ui-test.sh`.
+
+```sh
+-only-testing:DuoTouchTests/DuoTouchTests/testBaskets
+-only-testing:DuoTouchTests/DuoTouchTests/testFeather
+```
+
+To inspect a separate 60 Hz film after the checks, use a private,
+new directory. This creates an earned traveler from the campaign.
+No phone or personal save is involved. Substitute `nose` for `eye`
+for first person. Use `3>/dev/null` without the pipe and command
+after it for a run with readback and no encoder.
+
+```sh
+set -o pipefail
+d=$(mktemp -d build/paw.XXXXXX)
+mkdir "$d/route" "$d/frames"
+build/adventure "$d/route" opendoors route
+build/ios-host/visit nursery "$d/route/route" "$d/card" "$d/guest"
+MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 DF_PROBE_INTERRUPTION=1 \
+  DF_PAW_FILM=eye build/ios-host/check "$d/guest" "$d/frames" --scene paw60 \
+  3>&1 >"$d/results" 2>&1 | ffmpeg -v error -f rawvideo -pix_fmt bgra \
+  -s 960x660 -r 60 -i - -c:v libx264 -pix_fmt yuv420p -crf 16 "$d/play.mp4"
+```
+
+Use Bash or turn off zsh multios for the stream. Check for
+`PASS feather` in the results. Each invocation needs a fresh card.
+`PAW` records frame, pose tick, remaining time, interpolation offset,
+draws, triangles, reported KiB and GPU milliseconds. `HUNT` and
+`FEET` record paths and joint positions in metres.
+
 ### Six hiding places
 
 Each case is the first eligible pickup on the earned `opendoors`

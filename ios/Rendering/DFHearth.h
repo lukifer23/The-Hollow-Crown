@@ -24,6 +24,7 @@ void dfPull(float x,float y,float z);
 void dfBolster(void);
 void dfCoverlet(Color cloth,Color border);
 void dfKindling(float seconds);
+void dfPendant(float x,Color fabric);
 
 void dfDrapes(const Face *wall,float u,Color cloth);
 void dfSeatPads(float x,float z,float turn,Color fabric);

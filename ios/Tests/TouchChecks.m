@@ -7022,7 +7022,307 @@ static void kittenVisit(int house) {
     printf("PASS kitten %s %d views and cancellations, %d of %d\n",name,probes,count+1,KITTENS);
 }
 
+
+// Probe the reachable floor around the real pot on disposable copies
+// of this visit. The actual stick approach and tap are exercised below.
+static void hotelFloor(void) {
+    const int site=HOMELY+CAT_HOUSE;
+    int starts=0,blocked=0,lost=0,minimum=4;
+    float closest=99,peak=0,separation=99;
+    static Game copy;
+    for (int away=-1;away<KITTENS;away++) for (int z=-7;z<=10;z++) for (int x=-10;x<=10;x++) {
+        copy=*g;
+        for (int i=0;i<=away;i++) assert(homesVisit(&copy,CAT_BASKETS));
+        assert(houseCat(&copy.p)==away);
+        copy.p.x=sites[site].x+.246f*x;
+        copy.p.z=sites[site].z+.246f*z;
+        if (solid(CAT_HOTEL,copy.p.x,copy.p.z,.32f) || nearest(&copy)!=site) continue;
+        copy.target=site;
+        ++starts;
+        assert(!homesVisit(&copy,site) && copy.household.feather==420);
+        dfHotelAdvance(NULL);
+        V last[KITTENS];
+        float gap=99,nearby=99;
+        int pair=0,tick=0;
+        unsigned leaps=0;
+        for (int i=0;i<=420;i++) {
+            if (i) {
+                ++copy.poseTime;
+                --copy.household.feather;
+            }
+            dfHotelAdvance(&copy);
+            for (int j=0;j<KITTENS;j++) {
+                if (j==away) continue;
+                float bat;
+                V pos=dfHotelPosition(j,&bat);
+                if (bat>.93f) leaps|=1<<j;
+                if (i) peak=fmaxf(peak,betweenJoints(pos,last[j]));
+                last[j]=pos;
+                gap=fminf(gap,dist(pos.x-copy.p.x,pos.z-copy.p.z));
+                for (int k=0;k<j;k++) if (k!=away && betweenJoints(pos,last[k])<nearby) {
+                    nearby=betweenJoints(pos,last[k]);
+                    pair=10*k+j;
+                    tick=i;
+                }
+                if (!i || i==420) {
+                    V bed=j==5 ? dfKittenChair() : dfKittenBed(j);
+                    assert(betweenJoints(pos,bed)<.001f);
+                }
+            }
+        }
+        int jumped=__builtin_popcount(leaps);
+        if (jumped<minimum) minimum=jumped;
+        if (!jumped) ++lost;
+        if (nearby<.37f) printf("Pair %.2f %.2f %d gap %.4f at %d away %d\n",copy.p.x,copy.p.z,pair,nearby,tick,away);
+        separation=fminf(separation,nearby);
+        if (gap<.43f) ++blocked;
+        closest=fminf(gap,closest);
+    }
+    printf("Hotel %d starts, %d crossed the boots, %d lost all jumps, %d minimum, closest %.5f pairs %.5f peak %.5f\n",
+           starts,blocked,lost,minimum,closest,separation,peak);
+    assert(starts>=1000 && !blocked && !lost && peak<.115f && separation>.385f);
+    dfHotelAdvance(NULL);
+    dfHotelAdvance(g);
+}
+
+// Direct hits cycle the original choice. No guest can also be
+// sleeping here while visiting the cottage.
+static void basketChoices(void) {
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    dfHostConfigureDisplay(60,2);
+    DFControlSpace space={dfHostLayout(),84,0,594,432};
+    DFControlPlan plan=dfControlVisible(dfControlPreset(space,0),space.hud,false);
+    dfHostSetControlFrames(&plan);
+    draw();
+    for (int j=0;j<=KITTENS;j++) {
+        assert(g->target==CAT_BASKETS);
+        ScenePoint bed=subjectPoint(&plan,CAT_BASKETS+1);
+        int was=houseCat(&g->p),who=j%KITTENS;
+        assert(dfHostSceneLift(bed.tap,bed.x,bed.y));
+        dfHostCancel();
+        draw();
+        assert(houseCat(&g->p)==was);
+        assert(dfHostSceneLift(bed.tap,bed.x,bed.y));
+        draw();
+        assert(g->page==TALK && houseCat(&g->p)==who && strstr(g->msg,kittenNames[who]));
+        assert(!dfHostSceneLift(bed.tap,bed.x,bed.y));
+        activate(A);
+        draw();
+        assert(g->page==PLAY && valid(&g->p));
+        assert(dfHotelTrace.active==(((1<<KITTENS)-1)^(1<<who)));
+        for (int k=0;k<KITTENS;k++) assert(dfHotelTrace.draws[k]==(k!=who));
+    }
+    puts("PASS six cottage guests, a second turn, seven cancellations and seven selections");
+}
+
+static void featherViews(void) {
+    int site=HOMELY+CAT_HOUSE,spots=0,edge=0;
+    dfHostConfigureDisplay(60,2);
+    g->opt.res=2;
+    float initial=g->pitch;
+    shelfTurn();
+    DFControlPlan plan={0};
+    for (int k=0;k<COUNT(handheldLayouts);k++) {
+        const int *p=handheldLayouts[k];
+        int w=p[0],h=p[1];
+        dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFControlSpace space={dfHostLayout(),p[2],p[4],w-p[2]-p[3],h-p[4]-p[5]};
+        for (int hand=0;hand<2;hand++) {
+            plan=dfControlVisible(dfControlPreset(space,hand),space.hud,false);
+            dfHostSetControlFrames(&plan);
+            for (int view=0;view<3;view++) {
+                g->opt.firstPerson=view==2;
+                g->pitch=view ? .53f : initial;
+                updateCamera(g,true);
+                draw();
+                draw();
+                assert(g->target==site && !g->household.feather);
+                ScenePoint toy=subjectPoint(&plan,site+1);
+                assert(dfHostSceneLift(toy.tap,toy.x,toy.y));
+                dfHostCancel();
+                for (int i=0;i<8;i++) {
+                    double x=toy.x+21.75*cos(2*PI*i/8),y=toy.y+21.75*sin(2*PI*i/8);
+                    if (dfHostSceneHit(x,y).subject==site+1) ++edge;
+                    else fprintf(stderr,"Edge miss layout %d hand %d view %d offset %d at %.3f,%.3f scene %d control %d\n",
+                                 k,hand,view,i,x,y,dfWorldHit(g,w,h,x,y),dfControlHit(&plan,x,y));
+                }
+                draw();
+                assert(!g->household.feather);
+                ++spots;
+            }
+        }
+    }
+    printf("Cover feather %d views and cancellations, %d/%d hits at 21.75 points\n",spots,edge,spots*8);
+    assert(edge==8*spots);
+    // While the first four are still racing home, issue a second
+    // tap. Stopping the host must also drop a queued tap and preserve
+    // the current pose. This is a separate test from the film.
+    g->opt.firstPerson=false;
+    updateCamera(g,true);
+    draw();
+    draw();
+    ScenePoint start=subjectPoint(&plan,site+1);
+    assert(dfHostSceneLift(start.tap,start.x,start.y));
+    draw();
+    assert(g->household.feather==420);
+    float peak=0;
+    for (int i=1;i<=748;i++) {
+        DFHotelTrace before=dfHotelTrace;
+        if (i==116 || i==368) {
+            ScenePoint press=subjectPoint(&plan,site+1);
+            assert(dfHostSceneLift(press.tap,press.x,press.y));
+            int left=g->household.feather;
+            dfHostPause();
+            draw();
+            assert(g->household.feather==left);
+            dfHostResume();
+        }
+        if (i==328) {
+            ScenePoint tap=subjectPoint(&plan,site+1);
+            assert(dfHostSceneLift(tap.tap,tap.x,tap.y));
+        }
+        draw();
+        assert(g->household.feather==420-(i<328 ? i : i-328));
+        assert(dfHotelTrace.active==before.active);
+        for (int j=0;j<KITTENS;j++) {
+            const DFKittenPose *now=dfHotelTrace.traveler+j,*was=before.traveler+j;
+            peak=fmaxf(peak,betweenJoints(now->feet,was->feet));
+        }
+    }
+    printf("Waves two plays, two interruptions, repeated while returning, max step %.4f m\n",peak);
+    assert(!g->household.feather && peak<.115f);
+}
+
+// An earned pause at the baskets, before choosing anybody. Walk to
+// the pot with the stick and let the entire seven-second action finish.
+static void sleepyPaw(int hz) {
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    dfHostConfigureDisplay(hz,2);
+    DFControlSpace space={dfHostLayout(),84,0,594,432};
+    DFControlPlan plan=dfControlVisible(dfControlPreset(space,0),space.hud,false);
+    dfHostSetControlFrames(&plan);
+    g->opt.res=2;
+    draw();
+    assert(g->p.area==CAT_HOTEL && g->target==CAT_BASKETS &&
+           (g->p.homes&CATS_HOME) && houseCat(&g->p)<0);
+    if (hz==60) hotelFloor();
+    saveFrame("before-choosing");
+    const char *film=getenv("DF_PAW_FILM");
+    int site=HOMELY+CAT_HOUSE;
+    g->p.yaw=g->face=atan2f(-1.57f-g->p.x,-1.95f-g->p.z);
+    updateCamera(g,true);
+    for (int i=0;i<84 && dist(g->p.x+1.57f,g->p.z+1.95f)>.083f;i++) {
+        dfTouchSetMove(0,.8f);
+        draw();
+    }
+    dfTouchSetMove(0,0);
+    draw();
+    printf("Paw %.3f %.3f target %d expected %d\n",g->p.x,g->p.z,g->target,site);
+    assert(g->target==site && !g->household.feather);
+    g->p.yaw=g->face=atan2f(-2.08f-g->p.x,-3.55f-g->p.z);
+    g->pitch=.53f;
+    g->opt.firstPerson=film && !strcmp(film,"nose");
+    updateCamera(g,true);
+    draw();
+    draw();
+    saveFrame("before-feather");
+    printf("Lens %d at %.4f %.4f %.4f range %.4f yaw %.4f pitch %.4f\n",g->opt.firstPerson,eye.x,eye.y,eye.z,
+           dist(eye.x+2.7f,eye.z+.4f),g->p.yaw,g->pitch);
+    ScenePoint toy=subjectPoint(&plan,site+1);
+    assert(dfHostSceneLift(toy.tap,toy.x,toy.y));
+    draw();
+    assert(g->page==PLAY && g->household.feather==420);
+    dfCheckPadContact=true;
+    int touches=0;
+    float contact[KITTENS]={9,9,9,9,9,9},minY=9,minSole=9,slide=0,bodyStep=0;
+    DFHotelTrace last={0};
+    // The fast display first reuses the last whole pose and presents
+    // the final half step before the resting sample. Include both.
+    const int frames=7*hz+1+(hz==120);
+    int firstTick=g->poseTime,recorded=0;
+    const char *points=getenv("DF_PAW_POINTS");
+    FILE *shared=points ? fopen(points,"wb") : NULL;
+    assert(!points || shared);
+    for (int i=0;i<frames;i++) {
+        if (i) frameAt(1./hz);
+        if (!i || i*2==3*hz || i==3*hz || i==6*hz || i==7*hz) {
+            char frame[40];
+            snprintf(frame,sizeof frame,"pounce-%03d",i*60/hz);
+            saveFrame(frame);
+        }
+        const DFHotelTrace *trace=&dfHotelTrace;
+        assert(trace->active==(1<<KITTENS)-1);
+        for (int j=0;j<KITTENS;j++) {
+            const DFKittenPose *k=trace->traveler+j;
+            assert(trace->draws[j]==1);
+            if (i) bodyStep=fmaxf(bodyStep,betweenJoints(k->feet,last.traveler[j].feet));
+            minY=fminf(minY,trace->floorHeight[j]);
+            minSole=fminf(minSole,trace->toeHeight[j]);
+            if (k->bat>.93f) {
+                V touch=trace->tip;
+                touch.x+=.026f; touch.y-=.100f; touch.z+=.041f;
+                contact[j]=fminf(contact[j],betweenJoints(touch,trace->toe[j][k->lead]));
+            }
+            if (i) for (int n=0;n<4;n++) {
+                V at=trace->sole[j][n],was=last.sole[j][n];
+                if (at.y<.005f && was.y<.005f) {
+                    ++touches;
+                    slide=fmaxf(slide,dist(at.x-was.x,at.z-was.z));
+                }
+            }
+        }
+        if (!appleDisplay.poseBack && g->poseTime-firstTick==2*recorded) {
+            if (shared) {
+                assert(fwrite(&trace->tip,sizeof(V),1,shared)==1);
+                assert(fwrite(trace->sole,sizeof trace->sole,1,shared)==1);
+                assert(fwrite(trace->toe,sizeof trace->toe,1,shared)==1);
+            }
+            ++recorded;
+        }
+        last=*trace;
+        if (film) {
+            DFMetalMetrics m=dfMetalMetrics();
+            printf("PAW %d %d %d %.3f %u %u %u %.5f\n",i,g->poseTime,
+                   g->household.feather,appleDisplay.poseBack,m.draws,m.triangles,m.allocatedKiB,m.gpuMs);
+            printf("HUNT %d %d %d %.5f %.5f %.5f",i,trace->active,trace->travel,
+                   trace->tip.x,trace->tip.y,trace->tip.z);
+            for (int j=0;j<KITTENS;j++) {
+                const DFKittenPose *k=trace->traveler+j;
+                printf(" %.5f %.5f %.5f %.5f %.4f %.4f",k->feet.x,k->feet.y,k->feet.z,k->stride.yaw,k->air,k->bat);
+            }
+            puts("");
+            printf("FEET %d",i);
+            for (int j=0;j<KITTENS;j++) for (int k=0;k<4;k++) {
+                V s=trace->sole[j][k],t=trace->toe[j][k];
+                printf(" %.5f %.5f %.5f %.5f %.5f %.5f",s.x,s.y,s.z,t.x,t.y,t.z);
+            }
+            puts("");
+            sceneFilm("DF_PAW_FILM",i,frames);
+        }
+        assert(g->page==PLAY && g->p.area==CAT_HOTEL && g->target==site && houseCat(&g->p)<0);
+    }
+    dfCheckPadContact=false;
+    assert(recorded==211);
+    if (shared) assert(!fclose(shared));
+    printf("Soles %d pairs, slide %.6f min %.5f paws %.5f body %.5f\n",touches,slide,minY,minSole,bodyStep);
+    printf("Swat %.4f %.4f %.4f %.4f\n",contact[1],contact[2],contact[3],contact[4]);
+    assert(touches>30*hz && slide<.0002f && minY>=-.0001f && minSole>=-.0001f);
+    assert(bodyStep*hz<7 && bodyStep>0);
+    for (int j=1;j<=4;j++) assert(contact[j]<.006f);
+    assert(!g->household.feather && valid(&g->p));
+    printf("PASS feather at %d Hz, %d frames\n",hz,frames);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"feather") || !strcmp(visit,"nursery")) {
+        loadVisit(false,false);
+        if (!strcmp(visit,"feather")) return featherViews();
+        return basketChoices();
+    }
+    if (!strcmp(visit,"paw30") || !strcmp(visit,"paw60") || !strcmp(visit,"paw120")) {
+        loadVisit(false,false);
+        return sleepyPaw(atoi(visit+3));
+    }
     for (int i=0;i<KITTENS;++i) if (!strcmp(visit,kittenNames[i])) {
         loadVisit(false,false);
         return kittenVisit(i);

@@ -69,6 +69,8 @@ while read -r method; do
         testLastSeat)       visit=seat; routes=(footlights) ;;
         testHumbug|testCrumb|testShadow|testUpstairs|testButton|testCuckoo)
             visit=${method#test}; routes=(opendoors) ;;
+        testBaskets)        visit=nursery; routes=(opendoors) ;;
+        testFeather)        visit=feather; routes=(opendoors) ;;
         testSugarDoor)      visit=sugardoor; routes=(opendoors) ;;
         testClockDoor)      visit=clockdoor; routes=(opendoors) ;;
         testClockExit)      visit=clockexit; routes=(opendoors) ;;

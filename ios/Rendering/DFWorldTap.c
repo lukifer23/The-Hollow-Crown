@@ -89,6 +89,14 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
+    case HOMELY+CAT_HOUSE: {
+        // Keep one focus on the feathers as they follow the reed.
+        // The weighted pot below remains a second place to tap.
+        if (a!=CAT_HOTEL) return;
+        V p=dfCatToy(g).tip;
+        object(a,i,(DFObjectBounds){p.x,p.z,.163f,0,p.y+.038f},p.y-.315f);
+        return;
+    }
     case HOLLOW_LAMP+OLD_HARROW: case HOLLOW_LAMP+THE_SPOUT:
     case HOLLOW_LAMP+THE_DRAUGHT: case HOLLOW_LAMP+TANGLE_HARP:
         return; // Only register the visible lamp. The walking solid is offset.
@@ -379,6 +387,10 @@ static float objectDepth(const Body *b,V ray) {
         }
         return fminf(front,bodyDepth(&box,eye,ray));
     }
+    if (b->subject==HOMELY+CAT_HOUSE+1) {
+        Body pot={.feet={dfCatPot.x,0,dfCatPot.z},.height=.431f,.radius=.214f};
+        return fminf(front,bodyDepth(&pot,eye,ray));
+    }
     if (b->subject>HOLLOW_OUT && b->subject<=HOLLOW_OUT+HOLLOWS) {
         // One action covers the leaves and common frame. Keep the
         // daylight beside the roof and between its ornaments clear.
@@ -435,7 +447,7 @@ static float objectDepth(const Body *b,V ray) {
     return fminf(front,bodyDepth(&lid,lidLocal(q,rel),lidLocal(q,ray)));
 }
 
-int dfWorldHit(const Game *g,float width,float height,float x,float y) {
+static int surfaceHit(const Game *g,float width,float height,float x,float y,bool *empty) {
     if (!picks.enabled || g->page!=PLAY || !picks.lens.focal ||
         !(x>=0 && x<width && y>=0 && y<height)) return 0;
     // Exact silhouettes take priority over the extra space that keeps
@@ -471,6 +483,7 @@ int dfWorldHit(const Game *g,float width,float height,float x,float y) {
         along=inset+t*(1-2*inset);
         pick=b;
     }
+    if (empty) *empty=!pick && !isfinite(covered);
     if (!pick || !pick->subject || covered<best) return 0;
     if (pick->solid) {
         V eye=picks.lens.eye;
@@ -485,4 +498,29 @@ int dfWorldHit(const Game *g,float width,float height,float x,float y) {
             return 0;
     } else if (!visible(g,pick,along)) return 0;
     return pick->subject;
+}
+
+// Loose feathers are much smaller than a fingertip from behind the
+// traveler. Accept a near miss only over empty space. The exact ray
+// through the tassel must still hit it, and the finger's own ray must
+// reach the same depth before it hits a chair or another fixture.
+int dfWorldHit(const Game *g,float width,float height,float x,float y) {
+    bool empty=false;
+    int id=surfaceHit(g,width,height,x,y,&empty);
+    if (!empty || picks.site!=HOMELY+CAT_HOUSE) return id;
+    for (int i=0;i<picks.count;i++) {
+        const Body *b=picks.bodies+i;
+        if (b->subject!=picks.site+1) continue;
+        Circle c;
+        // Use the same point on the visible plumes as the first
+        // VoiceOver anchor. Halfway up gives a different hit circle
+        // on the larger canvas, particularly above the feather.
+        if (!project(b,width,height,DF_SCENE_FOCUS,&c) || dist(x-c.x,y-c.y)>22) continue;
+        if (surfaceHit(g,width,height,c.x,c.y,NULL)!=b->subject) continue;
+        V e=picks.lens.eye;
+        V r=sightRay(2*x/width-1,1-2*y/height);
+        Point to={e.x+r.x*c.z,e.z+r.z*c.z};
+        if (dfSiteRay(g->p.area,picks.site,(Point){e.x,e.z},e.y,to,e.y+r.y*c.z)) return b->subject;
+    }
+    return 0;
 }

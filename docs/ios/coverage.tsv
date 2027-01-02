@@ -122,3 +122,19 @@ kitten/2	Shadow	camera visibility interaction	reviewed	docs/ios/gallery/six-hidi
 kitten/3	Upstairs	camera visibility interaction	reviewed	docs/ios/gallery/six-hiding-places.jpg	Wardrobe lip and final discovery. Recheck at room distance and after adoption.
 kitten/4	Button	camera visibility interaction	reviewed	docs/ios/gallery/six-hiding-places.jpg	Hat box beside the stacks. Recheck at room distance and after adoption.
 kitten/5	Cuckoo	camera visibility interaction	reviewed	docs/ios/gallery/six-hiding-places.jpg	Clock case with no walking solid. Recheck at room distance and after adoption.
+kitten/0	Humbug	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Closed eyes above the jar.
+kitten/1	Crumb	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Socks and stripes above the bin.
+kitten/2	Shadow	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Amber irises at the skirting.
+kitten/3	Upstairs	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Eye line from below the shelf.
+kitten/4	Button	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Whiskers and ears. Check hidden paws.
+kitten/5	Cuckoo	model detail	improved	docs/ios/gallery/tibbs-six-guests.jpg	First-person study. Green eyes and walnut stripes.
+kitten/0	Humbug	animation	reviewed	docs/ios/gallery/the-feather-game.mp4	Waking on the first cushion. Other appearances open.
+kitten/1	Crumb	animation movement contact	reviewed	docs/ios/gallery/the-feather-game.mp4	First reach from the blue chair side. Other appearances open.
+kitten/2	Shadow	animation movement contact	reviewed	docs/ios/gallery/the-feather-game.mp4	Second jump towards the pot. Other appearances open.
+kitten/3	Upstairs	animation movement contact	reviewed	docs/ios/gallery/the-feather-game.mp4	Third reach from the door side. Other appearances open.
+kitten/4	Button	animation movement contact	reviewed	docs/ios/gallery/the-feather-game.mp4	Fourth pounce, partly under the prompt. Other appearances open.
+kitten/5	Cuckoo	animation	reviewed	docs/ios/gallery/the-feather-game.mp4	A turn from the best chair. Other appearances open.
+area/61	The Sleepy Paw	camera visibility	improved	docs/ios/gallery/the-feather-game.mp4	Shoulder and pendant near the blue pot. Review moving approaches.
+site/532	Look in the baskets	interaction	reviewed	docs/ios/gallery/the-sleepy-paw.jpg	First cottage invitation. All six selections checked on the host.
+site/597	Wave the feather	interaction visibility	reviewed	docs/ios/gallery/the-sleepy-paw.jpg	Cover simulator tap and repeat. Thumb comfort still open.
+site/597	Wave the feather	animation contact performance	improved	docs/ios/PERFORMANCE.md	Feather and paws in the Sleepy Paw comparison. Host GPU only.

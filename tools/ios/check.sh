@@ -83,7 +83,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Humbug Crumb Shadow Upstairs Button Cuckoo; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
         from="$testdir/bell"
         if [[ $scene == tread || $scene == fitting ]]; then
             from="$testdir/hammer"
@@ -129,7 +129,7 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 mkdir "$from"
                 build/adventure "$from" footlights route
             fi
-        elif [[ $scene =~ ^(Humbug|Crumb|Shadow|Upstairs|Button|Cuckoo)$ ]]; then
+        elif [[ $scene =~ ^(Humbug|Crumb|Shadow|Upstairs|Button|Cuckoo|nursery|feather)$ ]]; then
             from="$testdir/kitten"
             if [[ ! -d $from ]]; then
                 mkdir "$from"
@@ -159,6 +159,15 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 cp -R "$testdir/crabs" "$testdir/pots$speed"
                 build/ios-host/check "$testdir/pots$speed" build/ios-host/gallery --scene "pots$speed"
             done
+        elif [[ $scene == nursery ]]; then
+            for speed in 30 60 120; do
+                cp -R "$testdir/nursery" "$testdir/paw$speed"
+                DF_PAW_POINTS="$testdir/contact$speed" \
+                    build/ios-host/check "$testdir/paw$speed" build/ios-host/gallery --scene "paw$speed"
+            done
+            cmp "$testdir/contact30" "$testdir/contact60"
+            cmp "$testdir/contact60" "$testdir/contact120"
+            echo "PASS 211 common poses of the feather and 24 feet at 30, 60 and 120 Hz"
         elif [[ $scene == tread ]]; then
             for speed in 30 60 120; do
                 cp -R "$testdir/tread" "$testdir/yard$speed"

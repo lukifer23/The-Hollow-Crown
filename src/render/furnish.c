@@ -5,6 +5,7 @@
 #if defined(DF_IOS_PORT)
 #include "DFHearth.h"
 #include "DFSweetShop.h"
+#include "DFKittens.h"
 #endif
 #include <stdlib.h>
 
@@ -52,7 +53,7 @@ void papered(float w, float d, Color wall, Color sprig) {
         for (int i = 0; i < n; i++) {
             float u = -half + (2 * i + 1) * half / n;
             if (i % 2) {
-                facing(&f, u, 1.15f, .012f, half / n * .92f, CEILING_AT - 1.36f, shade(wall, lit * .945f));
+                facing(&f, u, 1.15f, .012f, half / n * .92f, (float)CEILING_AT - 1.36f, shade(wall, lit * .945f));
                 continue;
             }
             for (int k = 0; k < 4; k++) { // A flower and two leaves
@@ -200,7 +201,7 @@ static void kitchenMore(void) {
     stool(4.7f, -2.45f, .62f, 0xc4574a);
     // Pans, over the bench, biggest first
     for (int k = -1; k <= 1; k += 2)
-        limb((V){2.6f * k, CEILING_AT - .3f, 3.3f}, (V){2.6f * k, 3.7f, 3.3f}, .02f, .02f, 4, INKY);
+        limb((V){2.6f * k, (float)CEILING_AT - .3f, 3.3f}, (V){2.6f * k, 3.7f, 3.3f}, .02f, .02f, 4, INKY);
     limb((V){-2.8f, 3.7f, 3.3f}, (V){2.8f, 3.7f, 3.3f}, .04f, .04f, 6, OAKDARK);
     for (int i = 0; i < 6; i++) {
         float x = -2.3f + .92f * i, r = .32f - .032f * i;
@@ -326,6 +327,11 @@ static void torMore(void) {
 }
 // The Sleepy Paw: five stars, all of them for cushions.
 static const Point armchairs[] = {{-5.1f, -2.6f}, {-3.3f, -2.6f}};
+#if defined(DF_IOS_PORT)
+V dfKittenChair(void) {
+    return (V){armchairs[0].x, .38f, armchairs[0].z - .06f};
+}
+#endif
 static void catMore(void) {
     Face north = inside(NORTH_WALL, 7, 5), south = inside(SOUTH_WALL, 7, 5), east = inside(EAST_WALL, 7, 5);
     // Reception
@@ -396,7 +402,7 @@ static void catMore(void) {
     box3(-4.2f, 0, -4.66f, 1.15f, 1.5f, .3f, 0xb9a08c);
     box3(-4.2f, 0, -4.37f, .72f, 1, .02f, INKY);
     box3(-4.2f, 1.5f, -4.6f, 1.3f, .11f, .4f, OAK);
-    box3(-4.2f, 1.61f, -4.7f, .8f, CEILING_AT - 1.94f, .24f, 0xa8907c);
+    box3(-4.2f, 1.61f, -4.7f, .8f, (float)CEILING_AT - 1.94f, .24f, 0xa8907c);
     for (int k = -1; k <= 1; k += 2)
         for (int i = 0; i < 4; i++)
             box3(-4.2f + .94f * k, .06f + .36f * i, -4.352f, .17f, .32f, .012f, shade(0xcbb29c, .92f + .06f * ((i + k + 4) % 3)));
@@ -452,7 +458,11 @@ static void catMore(void) {
     taper(5.75f, 0, .5f, .2f, .27f, .1f, 10, 0x5fa8b8);
     taper(5.75f, .07f, .5f, .22f, .22f, .04f, 10, 0xffffff);
     // The feather, in the pot it lives in
+#if defined(DF_IOS_PORT)
+    dfFeatherPot();
+#else
     taper(-2.2f, 0, -3.9f, .17f, .22f, .42f, 9, 0x5f93a8);
+#endif
     // Do not disturb
     slab(&south, 4.6f, 1.7f, .04f, 1.1f, 1.1f, .06f, OAK);
     facing(&south, 4.6f, 1.78f, .11f, 1, .94f, 0x3f4a44);
@@ -657,7 +667,6 @@ void cogwheel(V c, float r, int teeth, float turn, Color col) {
     limb((V){c.x, c.y, c.z - .05f}, (V){c.x, c.y, c.z - .12f}, r * .16f, r * .12f, 8, 0x5a5670);
 }
 void furnishScene(const Game *g, int house, float t) {
-    const Save *p = &g->p;
     int area = SWEET_SHOP + house;
     if (house == TALLA_HOUSE) {
         steam(3.7f, 1.12f, -3.4f, t, .22f);
@@ -676,6 +685,10 @@ void furnishScene(const Game *g, int house, float t) {
         for (int k = -1; k <= 1; k += 2)
             limb((V){-4.2f - .4f * k, .08f, -4.3f}, (V){-4.2f + .4f * k, .16f, -4.18f}, .07f, .06f, 6, 0x5f3a34);
         glowPool(area, -4.2f, -3.2f, 2.3f + .06f * sinf(t * 7), 130, 0xffa04a);
+#if defined(DF_IOS_PORT)
+        dfFeatherWand(g);
+#else
+        const Save *p = &g->p;
         // Everyone is asleep until there's a feather in it.
         bool play = g->household.feather > 0;
         float s = play ? t * 5 : 0;
@@ -694,6 +707,7 @@ void furnishScene(const Game *g, int house, float t) {
             }
         else if ((p->homes & CATS_HOME) && houseCat(p) != 5)
             kitten((V){armchairs[0].x, .37f, armchairs[0].z - .04f}, PI + .3f, 5, t, true); // The best chair
+#endif
     } else if (house == CLOCK_HOUSE) {
         // They turn whether or not anybody agrees about the time.
         float a = t * .5f;

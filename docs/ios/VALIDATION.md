@@ -6,6 +6,70 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The Sleepy Paw
+
+[Pictures and film](gallery/README.md#the-sleepy-paw) · [Cost](PERFORMANCE.md#the-sleepy-paw) · [Reproduce](BUILD.md#the-sleepy-paw)
+
+* The room drew six guests in their usual places and drew some
+  of them again around the feather. Cuckoo could keep the chair
+  and play at the same time. The baskets put the old paws 5 cm
+  inside the bedding. The hotel now draws each guest once and
+  uses the actual top of the cushion. An earned `opendoors`
+  traveler opens the guest list, cancels and chooses each kitten,
+  then brings Humbug home again. Seven cancellations, seven
+  choices. At each step the absent guest stays absent.
+* Early paths crossed the boots in 52 of 81 stationary trials.
+  Stopping the lead cat compressed a pair to 5.9 cm. With ordered
+  paths, landing and corner checks, 156 fixed travelers on copies
+  of the visit for each of seven occupancies gave 1,092 starts,
+  minimum boot distance 0.476 m and 0.408 m between centers.
+  At least one kitten played in every case. This grid doesn't
+  clear a player walking through a jump or the return.
+* Sampling planted paws alone missed a swinging paw traveling
+  14.4 cm close to the ground. Mesh samples also found a cuff
+  3.09 mm and toe 1.09 mm below the boards. After lifting the
+  swing and pivoting the toes, neither sampled minimum went below
+  zero. For origins within 5 mm of the boards in consecutive
+  frames, peak horizontal displacement was 0.033, 0.053 and
+  0.066 mm at 30, 60 and 120 Hz. The closest pass to the vane
+  reference point was within 2.4 mm for each hunter. All 211
+  shared samples of the toy and 24 feet matched byte for byte.
+  Contact is visual and has no effect on quest state.
+* The first feather target missed two outer probes on a large
+  layout. Its focus now matches the visible plume. Across seven
+  layouts, both grips and three views, 42 cancellations and
+  336/336 probes 21.75 points out passed. The visit repeated
+  the wave during the return and interrupted two active touches.
+  The largest step was 0.1094 m in one simulation tick.
+* The Mac Metal suite with diagnostics, API validation and an
+  interruption probe passed including 137,016 control layouts,
+  252 door round trips and 13,776.91 seconds through the mixer.
+  The 181 journeys passed 7,286,798 ticks and 16,846 markers.
+  All 122 interiors reported visibility fields and lamp volumes.
+  Of 24,288 camera positions, 4,137 were shortened. No phone
+  install, physical measurements or listening are claimed here.
+* The cover simulator passed eight UIKit cases. One retrieval
+  per house, the basket choice and a second wave. All eight audio
+  traces had output. The first signed build `d08d582dd4b83e29`
+  warned about seven enum conversions in the new movement.
+  The cleanup also made conversions and assignments explicit in
+  the shared code compiled here. Local arm64 Release
+  `833f484e590ce3ba` passed signature and bundle checks. The seven
+  recompiled units had zero warnings. This was an incremental build.
+* Post-cleanup Mac checker `7e29fa262efb53f0` matched all 36
+  earlier kitten PNGs and the three contact traces byte for byte.
+  The 252 crossings, six visits, baskets and feather passed. Two
+  full reruns **failed** at command 1 on the White Spine and
+  Friends titles, code 8. Both recovered once at tick zero.
+  The only pending encoder was the 32 × 120 warmup, 88 draws,
+  82,599 triangles, 12,949,472 upload bytes and 108,208 KiB
+  allocated at submission. All 12 blits had completed. The earlier
+  suite pass predates this cleanup. Six rounds of paired cold
+  entries on the same binary had four failures in 48 trials,
+  commands 1, 4, 5 and 6. Four reconstructed frames matched clean
+  references. Keep [the older failures](#a-failure-before-the-shadows)
+  and investigate the pressure across passes.
+
 ## Six hiding places
 
 [Pictures and film](gallery/README.md#six-hiding-places) · [Steps and cost](PERFORMANCE.md#six-hiding-places) · [Reproduce](BUILD.md#six-hiding-places)

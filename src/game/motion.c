@@ -574,6 +574,18 @@ void updateCamera(Game *g, bool snap) {
             orbit=(house==CAT_HOUSE ? .21f : .55f)*near;
             lift=(house==TOR_HOUSE ? .73f : house==CAT_HOUSE ? .15f : .46f)*near;
             rise=(house==CAT_HOUSE ? .68f : .29f)*near;
+            if (house==CAT_HOUSE) {
+                // Keep the whole floor show beside the cloak from both
+                // grips. Looking at the wardrobe still gives its lip
+                // priority. A second wave does not move the camera.
+                float dx=-2.1f-p->x,dz=-3.56f-p->z;
+                float range=dist(dx,dz);
+                float front=(s*dx+c*dz)/fmaxf(.8f,range);
+                float room=clamp((4.2f-range)*.59f,0,1);
+                float angle=room*room*(3-2*room)*clamp((front-.06f)/.94f,0,1);
+                orbit=fmaxf(orbit,.738f*angle);
+                lift=fmaxf(lift,1.21f*angle);
+            }
         } else if (p->area==DRIPPING_POOL && settledIt(p,THE_SPOUT) &&
             !g->enemy[HOLLOW_FOES+THE_SPOUT].fading && !drawing(g)) {
             const Site *bucket=sites+HOLLOW_REST+THE_SPOUT;
@@ -753,7 +765,7 @@ void updateCamera(Game *g, bool snap) {
     float turnRoom = 0;
     if (!g->opt.steady && g->attack && g->fight.action.form == SUNWHEEL) {
         float t = forms[SUNWHEEL].duration - g->attack;
-        turnRoom = clamp(t / 16, 0, 1) * clamp((WHEEL_LAND - t) / 12, 0, 1);
+        turnRoom = clamp(t / 16, 0, 1) * clamp(((float)WHEEL_LAND - t) / 12, 0, 1);
         turnRoom = turnRoom * turnRoom * (3 - 2 * turnRoom);
         wanted += turnRoom * .711f;
     }
@@ -811,7 +823,8 @@ void updateCamera(Game *g, bool snap) {
             // They'll be stopped by whatever it is, so there's no use asking what's behind it
             for (int k = 0; k < 3 && far > .3f && (solid(p->area, x, z, .3f) || occupied(g, p->area, x, z, .3f)); k++) {
                 far = k < 2 ? far / 2 : 0;
-                x = p->x + sinf(g->gait.heading) * far, z = p->z + cosf(g->gait.heading) * far;
+                x = p->x + sinf(g->gait.heading) * far;
+                z = p->z + cosf(g->gait.heading) * far;
             }
             float climb = surface(p->area, x, z) - surface(p->area, p->x, p->z); // Up the hill with them
             view->near[(view->now + ahead) % LOOK_AHEAD] =
@@ -869,7 +882,7 @@ void updateCamera(Game *g, bool snap) {
 // A low leap with two push-off ticks and a two-tick catch. Both the
 // displacement and boot placement are evaluated from this curve.
 float evadeDistance(float age) {
-    float t = clamp(age / EVADE_TICKS, 0, 1);
+    float t = clamp(age / (float)EVADE_TICKS, 0, 1);
     return 2.674f * t * t * (3 - 2 * t);
 }
 

@@ -1,5 +1,38 @@
 # Measuring the iOS renderer
 
+## The Sleepy Paw
+
+[Matched frames](gallery/README.md#the-sleepy-paw) ·
+[Verification](VALIDATION.md#the-sleepy-paw)
+
+Mac Metal validation on, High, 960 × 660, 678 × 466 point canvas,
+60 Hz input to the host. Three runs per view and binary, ordered
+old, new, new, old, old, new. Each used 421 samples of the same
+`opendoors` traveler from pose 70 to 490 before adoption. The
+earlier checker at `3d913161` plus the recording harness
+(`9f7b015c099772c6`) used the context action. The new checker
+(`bd2bb106bb5ed873`) tapped the visible feathers. Both used
+`deae1419abb969c0` shaders. The player stood at (−1.609, −1.909)
+with yaw −2.862 and pitch 0.53. The third-person camera adjustment
+is part of the change. Use first person for the fixed lens.
+
+| View and build | Peak triangles | Peak draws | Median GPU ms | Run P95 GPU ms | Worst GPU ms |
+|---|---:|---:|---:|---|---:|
+| Behind, earlier | 37,155 | 8 | 0.642 | 1.059, 1.045, 0.911 | 2.819 |
+| Behind, new | 44,605 | 8 | 0.703 | 1.428, 2.667, 1.177 | 4.906 |
+| First person, earlier | 12,287 | 5 | 0.636 | 1.286, 0.913, 1.287 | 2.792 |
+| First person, new | 25,264 | 6 | 0.661 | 1.344, 1.115, 1.058 | 2.429 |
+
+The median column uses the middle of three run medians. Peak
+reported allocations went from 97,504 to 97,776 KiB. The 272 KiB
+increase is for the scene as a whole. Every frame was read back, with
+the stream sent to the null device. During separate captures with a
+video encoder the new third-person run reached 5.224 ms and a median
+of 2.643 ms. Keep capture load separate. The third-person tail
+varied appreciably even without encoding. Recheck the shoulder,
+the close mesh switch, memory and presentation on the Duo. These
+figures do not measure phone battery use, CPU cost or displayed rate.
+
 ## Six hiding places
 
 [Watch the change](gallery/README.md#six-hiding-places) · [Checks](VALIDATION.md#six-hiding-places)
