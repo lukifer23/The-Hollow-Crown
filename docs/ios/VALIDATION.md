@@ -6,6 +6,35 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Within reach
+
+[Frame measurements](PERFORMANCE.md#within-reach) · [Hand and focus](ARCHITECTURE.md#the-hand-in-reach)
+
+* The January 2 cover trip at 02:33 UTC ran Dot's 75,022 commands,
+  including all four hollows, a sung resolution and a latch stun.
+  The traveler returned to Owlhold with all four keepsakes, 747 coins,
+  584 XP and 100 health. The previous and current captures passed the
+  strict audio check. The host rejected a different campaign header,
+  a missing command, a truncated offer table and a wrong first page.
+* At `88aecd56`, walking past an interaction rebuilt the entire grip.
+  The new branch of `refreshControls` changes only the hand. The Corrie
+  door test checks the exact site ID in both lenses and both grips,
+  absence during cooldown and return of the same ID. The full Mac suite
+  passed with Metal validation, interruption probes, the canvas checks
+  and 13,776.91 seconds mixed.
+* On the cover simulator, `testActionInReach` walked out of the cottage,
+  past its reach and back. Use, Action and Use replaced one another
+  at one center. Attack stayed in place and the hand opened the cottage.
+  `testWeaponsOutsideCottage` passed, including the charged release,
+  cancellation into a roll, moving guard, walk, sprint and stop. Inspect
+  retained VoiceOver focus with a human. XCTest sees element labels
+  and bounds but cannot establish a comfortable spoken experience.
+* [Both layouts](gallery/README.md#within-reach) passed on a repeat,
+  including `testHandInReach` with the stick on the right and names hidden.
+  Clock house, Corrie latch, layout persistence and the haptics toggle
+  passed. Ordinary signed Release `7963ccceac1d534d` passed the package
+  and incremental warning checks.
+
 ## Under the hammer
 
 [West Yard comparison](gallery/README.md#under-the-hammer) · [Reproduce](BUILD.md#under-the-hammer) · [Timing](PERFORMANCE.md#under-the-hammer)

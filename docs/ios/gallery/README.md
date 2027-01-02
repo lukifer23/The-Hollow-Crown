@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Within reach](#within-reach) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -13,6 +13,16 @@ Actual game output only. Host captures are not phone captures.
 
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
+
+## Within reach
+
+[At the cottage, away and back](within-reach.jpg) on the cover simulator.
+The upper row uses the default grip. The lower row puts the stick on
+the right and hides names. Both walk out of the same saved cottage
+with Reed and Cinder. The hand stays put while the prompt disappears
+and returns. The camera follows each grip, so these are interaction
+sequences, not matched views for art or timing. Check how the prompt
+covers Reed near the door. [Measurements](../PERFORMANCE.md#within-reach).
 
 ## Release on the iPhone Duo simulator
 

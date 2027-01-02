@@ -12,6 +12,7 @@
 @property(nonatomic, readonly) NSString *meterText;
 - (instancetype)initWithControl:(int)control frame:(DFControlFrame)frame tool:(int)tool
                          target:(BOOL)target expanded:(BOOL)expanded walk:(BOOL)walk;
+- (void)setSiteInReach:(BOOL)inReach;
 - (void)ridingAction;
 - (void)press:(BOOL)pressed animated:(BOOL)animated;
 - (void)show:(DFActionMeter)meter;

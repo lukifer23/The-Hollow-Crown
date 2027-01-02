@@ -81,7 +81,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     // UIAccessibility holds weak references to the elements it discovers.
     // Preserve their identities while the rendered rows remain the same.
     NSArray<DFMenuElement *> *_elements;
-    NSUInteger _namedRows;
+    NSUInteger _namedRows, _reachRevision;
     NSArray<DFMenuElement *> *_sceneElements;
     DFMenuElement *_readouts[DFReadoutCount];
     BOOL _checkRows;
@@ -168,6 +168,70 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     }
 }
 
+- (DFMenuElement *)elementForButton:(DFActionButton *)button {
+    __weak DFTouchView *weakSelf=self;
+    int context=_layout.context;
+    NSUInteger revision=_reachRevision;
+    DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
+    element.control=button;
+    element.accessibilityLabel = button.accessibilityLabel;
+    if (button.control==DFGuard) {
+        NSMutableArray *choices=[NSMutableArray array];
+        for (int slot=0;slot<DFJoystick;++slot) {
+            int skill=_state.skill[slot];
+            if (!skill || !_plan.controls[slot].size) continue;
+            NSString *name=[DFActionButton skillName:skill];
+            [choices addObject:[[UIAccessibilityCustomAction alloc] initWithName:name
+                actionHandler:^BOOL(UIAccessibilityCustomAction *action) {
+                    DFTouchView *view=weakSelf;
+                    if (!view || view->_layout.context!=context || view->_state.skill[slot]!=skill)
+                        return NO;
+                    dfTouchTap(DF_BIT_L|dfGuardButton(skill));
+                    return YES;
+                }]];
+        }
+        element.accessibilityCustomActions=choices;
+    }
+    element.accessibilityHint = button.accessibilityHint;
+    element.accessibilityIdentifier = button.accessibilityIdentifier;
+    element.accessibilityTraits = UIAccessibilityTraitButton | (button.accessibilityTraits & UIAccessibilityTraitSelected);
+    element.accessibilityFrameInContainerSpace = CGRectMake(button.center.x-button.bounds.size.width*.5,
+        button.center.y-button.bounds.size.height*.5,button.bounds.size.width,button.bounds.size.height);
+    element.activate = ^BOOL{
+        DFTouchView *view = weakSelf;
+        if (!view || view->_layout.context != context || ![view->_buttons containsObject:button] ||
+            (button.control==DFUse && view->_reachRevision!=revision))
+            return NO;
+        if (button.tag==CallRowan || button.tag==DismountRowan) return [view useRowan:button.tag];
+        if (dfControlWeapon(button.control)) [view chooseWeapon:button];
+        else if (button.tag == OpenMap) dfHostMap();
+        else if (button.tag == More) {
+            view->_expanded = !view->_expanded;
+            if (!view->_expanded) dfTouchStopWhistle();
+            [view setNeedsLayout];
+        } else dfTouchTap((unsigned)button.tag);
+        return YES;
+    };
+    return element;
+}
+
+// Walking past a door changes the hand's caption, never the grip. Retire
+// its old activation even when two adjacent sites both say “Use”.
+- (void)refreshReach:(int)target {
+    for (DFActionButton *button in _buttons) {
+        if (button.control!=DFUse) continue;
+        if (!target || !_layout.target) [button setSiteInReach:target!=0];
+        for (NSUInteger i=0;i<_elements.count;i++) {
+            if (_elements[i].control!=button) continue;
+            NSMutableArray *items=[_elements mutableCopy];
+            items[i]=[self elementForButton:button];
+            _elements=[items copy];
+            break;
+        }
+        break;
+    }
+}
+
 - (NSArray *)accessibilityElements {
     if (_usingPad || _editor) return @[];
     if (_elements && !_checkRows) return _elements;
@@ -243,48 +307,8 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
     _namedRows = items.count;
     for (int kind=0; kind<DFReadoutCount; ++kind)
         if (_readouts[kind]) [items addObject:_readouts[kind]];
-    for (DFActionButton *button in _buttons) {
-        DFMenuElement *element = [[DFMenuElement alloc] initWithAccessibilityContainer:self];
-        element.control=button;
-        element.accessibilityLabel = button.accessibilityLabel;
-        if (button.control==DFGuard) {
-            NSMutableArray *choices=[NSMutableArray array];
-            for (int slot=0;slot<DFJoystick;++slot) {
-                int skill=_state.skill[slot];
-                if (!skill || !_plan.controls[slot].size) continue;
-                NSString *name=[DFActionButton skillName:skill];
-                [choices addObject:[[UIAccessibilityCustomAction alloc] initWithName:name
-                    actionHandler:^BOOL(UIAccessibilityCustomAction *action) {
-                        DFTouchView *view=weakSelf;
-                        if (!view || view->_layout.context!=context || view->_state.skill[slot]!=skill)
-                            return NO;
-                        dfTouchTap(DF_BIT_L|dfGuardButton(skill));
-                        return YES;
-                    }]];
-            }
-            element.accessibilityCustomActions=choices;
-        }
-        element.accessibilityHint = button.accessibilityHint;
-        element.accessibilityIdentifier = button.accessibilityIdentifier;
-        element.accessibilityTraits = UIAccessibilityTraitButton | (button.accessibilityTraits & UIAccessibilityTraitSelected);
-        element.accessibilityFrameInContainerSpace = CGRectMake(button.center.x-button.bounds.size.width*.5,
-            button.center.y-button.bounds.size.height*.5,button.bounds.size.width,button.bounds.size.height);
-        element.activate = ^BOOL{
-            DFTouchView *view = weakSelf;
-            if (!view || view->_layout.context != context || ![view->_buttons containsObject:button])
-                return NO;
-            if (button.tag==CallRowan || button.tag==DismountRowan) return [view useRowan:button.tag];
-            if (dfControlWeapon(button.control)) [view chooseWeapon:button];
-            else if (button.tag == OpenMap) dfHostMap();
-            else if (button.tag == More) {
-                view->_expanded = !view->_expanded;
-                if (!view->_expanded) dfTouchStopWhistle();
-                [view setNeedsLayout];
-            } else dfTouchTap((unsigned)button.tag);
-            return YES;
-        };
-        [items addObject:element];
-    }
+    for (DFActionButton *button in _buttons)
+        [items addObject:[self elementForButton:button]];
     if (_layout.screen==DFPlay && _radius>0) {
         DFMenuElement *stick=[[DFMenuElement alloc] initWithAccessibilityContainer:self];
         stick.accessibilityLabel=@"Movement stick";
@@ -510,14 +534,17 @@ static NSString *preferenceKey(NSString *name) {
         }
         if (state.riding && _state.callRowan) [self selectionCue:DFGearCue];
     }
+    BOOL newReach=now.screen==DFPlay && now.target!=_layout.target;
+    if (newReach) ++_reachRevision;
     if (changed || seatChange || state.callRowan!=_state.callRowan || state.settledHollow!=_state.settledHollow ||
         state.rail!=_state.rail || state.tool!=_state.tool || state.maul!=_state.maul || state.skill[DFCast]!=_state.skill[DFCast] ||
         state.walkButton!=_state.walkButton ||
-        state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun || now.target != _layout.target ||
+        state.toggleRun!=_state.toggleRun || state.stickRun!=_state.stickRun ||
         now.armed != _layout.armed || now.home != _layout.home ||
         now.scale != _layout.scale ||
         now.x != _layout.x || now.y != _layout.y)
         [self setNeedsLayout];
+    else if (newReach) [self refreshReach:now.target];
     if (_readyCue && !changed && !_usingPad && state.chargeCue && state.chargeCue!=_state.chargeCue) {
         // An attack in the save or an interrupted touch must never buzz.
         for (DFContact *c in _contacts.objectEnumerator) {
@@ -596,7 +623,7 @@ static NSString *preferenceKey(NSString *name) {
 
 - (void)add:(int)slot bit:(NSInteger)bit frame:(DFControlFrame)frame {
     DFActionButton *b=[[DFActionButton alloc] initWithControl:slot frame:frame tool:_state.tool
-        target:_layout.target expanded:_expanded walk:_state.walkButton];
+        target:(_layout.target!=0) expanded:_expanded walk:_state.walkButton];
     b.tag=bit;
     if (slot==DFGear) b.accessibilityHint=_expanded ? @"Close Gear." :
         _state.settledHollow ? @"Show every attack shortcut, or drag to a weapon and lift." :

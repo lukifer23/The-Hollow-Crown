@@ -1833,6 +1833,56 @@
     [self tap:@"Pause"];
     [self tap:@"Resume"];
 }
+- (void)walkOutAndBack:(BOOL)icons {
+    [self button:@"Room"];
+    [self holdCourse:0 forward:-1 duration:1.8];
+    [self tap:@"Back to Brindlewick"];
+    [self verifySite:@"Hillside cottage"];
+    CGRect hand=[self button:@"Use"].frame;
+    CGRect attack=[self button:@"Attack"].frame;
+    [self capture:icons ? @"Hand at the door" : @"At the door"];
+    [self holdCourse:0 forward:1 duration:.84];
+    [self capture:icons ? @"Hand past the door" : @"Past the door"];
+    [self assertPlace:@"Action" at:hand];
+    XCTAssertEqualObjects([self button:@"Action"].label,@"Action");
+    XCTAssertFalse(self.game.buttons[@"crown.Use"].exists);
+    XCTAssertFalse(self.game.buttons[@"crown.Hillside cottage"].exists);
+    [self assertPlace:@"Attack" at:attack];
+    [self holdCourse:0 forward:-1 duration:.90];
+    [self capture:icons ? @"Hand back in reach" : @"Back in reach"];
+    [self assertPlace:@"Use" at:hand];
+    XCTAssertEqualObjects([self button:@"Use"].label,@"Use");
+    XCTAssertFalse(self.game.buttons[@"crown.Action"].exists);
+    [self assertPlace:@"Attack" at:attack];
+    [self verifySite:@"Hillside cottage"];
+    [self tap:@"Use"];
+    [self button:@"Room"];
+}
+
+- (void)testActionInReach {
+    [self tap:@"Continue"];
+    [self walkOutAndBack:NO];
+}
+
+- (void)testHandInReach {
+    [self tap:@"Continue"];
+    [self openLayout];
+    [self tap:@"Reset"];
+    [self tap:@"Switch sides"];
+    [self tap:@"Button names"];
+    XCTAssertEqualObjects([self button:@"Button names"].value,@"Hidden");
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+    XCTAssertGreaterThan(CGRectGetMidX([self movementStick].frame),CGRectGetMidX(self.game.frame));
+    [self walkOutAndBack:YES];
+    [self openLayout];
+    [self tap:@"Reset"];
+    [self tap:@"Done"];
+    [self tap:@"Back"];
+    [self tap:@"Resume"];
+}
+
 - (void)testWeaponsOutsideCottage {
     [self button:@"Slot 3, Scout"];
     [self tap:@"Continue"];

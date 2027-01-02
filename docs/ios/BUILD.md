@@ -686,12 +686,31 @@ groups to distinguish each trip from the long approach.
 
 On timed routes the report lists the three longest gaps above 1.5
 requested periods for each refresh and drawable size. Read the frame
-and command numbers on both sides. The callback interval, draw time,
+and command numbers on both sides. The display target interval, draw time,
 GPU duration, drawable wait and delay describe the later submission.
 The gap can include unshown work in between. It does not assign a
 cause. Comparisons never cross a page, area, refresh, drawable size or
 audio restart. The total can include pairs across five-minute window
 edges, which the individual windows exclude.
+
+For the [hand caption comparison](PERFORMANCE.md#within-reach), keep
+`build/DFMeasuredJourney.h` with each private capture before the next
+measurement build. The host writes `DFMeasuredOffers.csv` beside it.
+Neither file belongs in Git. To analyze an older recording, preserve
+the original header and regenerate the same route with today's host.
+The last argument below is the original header from that build.
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --dotsbook --continuous-audio \
+    --offers build "$ORIGINAL/DFMeasuredJourney.h"
+```
+
+The headers must match byte for byte. The report also checks the
+command count and each recorded page and area against the host.
+It groups displayed intervals by whether the earlier submission
+changed the caption. An offer can change between two presentations.
+Use the number of measured pairs for rates. Keep the number of
+changes separate. A recording lacks evidence for the missing pairs.
 
 Use `MEASURE_ROUTE=hammer` for a 111,916-tick run (31 min 5 s at
 60 ticks per second). The reference starts with a new traveler,

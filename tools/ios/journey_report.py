@@ -2,9 +2,10 @@
 """Verify the real-time story route and report frame costs by encounter."""
 import argparse
 import csv
+import filecmp
 import heapq
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import groupby
 from pathlib import Path
 
@@ -76,7 +77,7 @@ def crypt_groups(frames, check):
         groups.append(("Late Choir", window))
         print(f"Choir ticks 59066–59178, {len(window)} play frames. "
               f"Peak stream wait {max(f.get('stream_wait_ms', 0) for f in window):.3f} ms, "
-              f"maximum interval {max(f['dt_ms'] for f in window):.3f} ms.")
+              f"maximum target interval {max(f['dt_ms'] for f in window):.3f} ms.")
         samples = [f for f in frames[::60] if f.get("footprint_kib", -1) >= 0]
         if samples:
             before = [f for f in samples if f["journey_tick"] < 59046]
@@ -293,6 +294,57 @@ def memory_report(frames):
                   f"{sizes(a)} to {sizes(b)}")
 
 
+def reach_report(frames, reference, captured, check):
+    """Join the host's offered sites to submissions, then to actual presentations."""
+    check(filecmp.cmp(reference / "DFMeasuredJourney.h", captured, shallow=False),
+          "different recorded commands or outcomes")
+    offers = [None]  # Before the first command there is no offer.
+    with (reference / "DFMeasuredOffers.csv").open(newline="") as stream:
+        rows = csv.reader(stream)
+        check(next(rows, []) == ["journey_tick", "page", "area", "site"], "offers header")
+        for row in rows:
+            tick, page, area, site = map(int, row)
+            check(tick == len(offers), "offers tick order")
+            offers.append((page, area, site))
+    check(len(offers) == 1 + frames[-1]["journey_tick"], "offers length")
+    flips = set()
+    previous = None
+    for f in frames:
+        state = offers[int(f["journey_tick"])]
+        if state is not None:
+            check(state[:2] == (f["page"], f["area"]), f"offers state at frame {int(f['frame'])}")
+            if previous and previous[0] == state[0] == PLAY and (state[2] >= 0) != (previous[2] >= 0):
+                flips.add(f["frame"])
+        previous = state
+    print(f"Hand caption changed {len(flips)} times between play submissions.")
+    groups = defaultdict(lambda: ([], [], []))
+    for (_, _, hz, w, h), a, b, gap in shown_pairs(frames):
+        if hz <= 0:
+            continue
+        key = (hz, w, h, a["frame"] in flips)
+        gaps, entries, submissions = groups[key]
+        gaps.append(gap)
+        # The budget is sampled immediately before dfHostFrame. Only
+        # CADisplayLink uses the same clock target for dt and deadline.
+        # A skipped submission can span several intervals. Keep its gap
+        # but never pretend the last dt describes all of them.
+        if b["frame"] != a["frame"] + 1:
+            continue
+        submissions.append(gap + a["delay"] - b["delay"])
+        if a.get("metal_link") == b.get("metal_link") == 0:
+            entries.append(b["dt_ms"] + a["budget_ms"] - b["budget_ms"])
+    for (hz, w, h, changed), (gaps, entries, submissions) in sorted(groups.items()):
+        label = "after caption change" if changed else "other play"
+        print(f"  {hz} Hz, {w}x{h}, {label}, {len(gaps)} shown intervals, "
+              f"{sum(x > 1500/hz for x in gaps)} over 1.5 periods, "
+              f"{sum(x > 2500/hz for x in gaps)} over 2.5, "
+              f"p95 {percentile(gaps, .95):.3f} ms, peak {max(gaps):.3f} ms.")
+        for name, times in (("host entry", entries), ("submission", submissions)):
+            if times:
+                print(f"    {len(times)} adjacent {name} intervals, "
+                      f"estimated p95 {percentile(times, .95):.3f} ms, peak {max(times):.3f} ms.")
+
+
 def show_gaps(frames):
     """Locate late presentations using original submission IDs and the requested period."""
     worst = {}
@@ -311,7 +363,7 @@ def show_gaps(frames):
         stats["late"] += 1
         if gap > 2500 / hz:
             stats["long"] += 1
-            stats["callback"] += b["dt_ms"] > 1500 / hz
+            stats["target"] += b["dt_ms"] > 1500 / hz
             stats["draw"] += b["draw_ms"] > 1000 / hz
             stats["gpu"] += b["gpu_ms"] > 1000 / hz
             stats["unreported"] += b["gpu_ms"] <= 0
@@ -327,8 +379,8 @@ def show_gaps(frames):
         print(f"Play at {hz} Hz, {w}x{h}, {stats['count']} presentation intervals, {rate}. "
               f"{stats['late']} over 1.5 periods, {stats['long']} over 2.5.")
         if stats["long"]:
-            print(f"  On frames ending gaps over 2.5 periods, callback interval over 1.5 periods "
-                  f"{stats['callback']}, draw over one period {stats['draw']}, "
+            print(f"  On frames ending gaps over 2.5 periods, target interval over 1.5 periods "
+                  f"{stats['target']}, draw over one period {stats['draw']}, "
                   f"GPU over one period {stats['gpu']}, unreported GPU {stats['unreported']}.")
         for gap, _, area, a, b in sorted(worst.get((hz, w, h), ()), reverse=True):
             ticks = ""
@@ -337,7 +389,7 @@ def show_gaps(frames):
             gpu = f"{b['gpu_ms']:.3f}" if b["gpu_ms"] > 0 else "unreported"
             wait = f"{b['drawable_wait_ms']:.3f}" if "drawable_wait_ms" in b else "unreported"
             print(f"  {gap:.3f} ms in area {area}, frames {a['frame']:.0f}–{b['frame']:.0f}{ticks}. "
-                  f"Later submission in ms, callback interval {b['dt_ms']:.3f}, "
+                  f"Later submission in ms, target interval {b['dt_ms']:.3f}, "
                   f"draw {b['draw_ms']:.3f}, GPU {gpu}, "
                   f"drawable wait {wait}, display delay {b['delay']:.3f}.")
 
@@ -411,7 +463,7 @@ def hands_groups(frames, expected, check):
     return groups
 
 
-def report(directory, required_route=None, require_resize=False, continuous_audio=False):
+def report(directory, required_route=None, require_resize=False, continuous_audio=False, offers=None):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -454,6 +506,8 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     check(match_timings(frames), "frame IDs")
     play_windows(frames)
     show_gaps(frames)
+    if offers:
+        reach_report(frames, *offers, check)
     memory_report(frames)
     if route == "hammer":
         hammer_report(frames, expected, check)
@@ -548,5 +602,7 @@ if __name__ == "__main__":
                        help="require a bell road display change under a raised shield")
     parser.add_argument("--continuous-audio", action="store_true",
                         help="fail on active refill gaps or a one-second enqueue stall")
+    parser.add_argument("--offers", nargs=2, type=Path, metavar=("REFERENCE_DIR", "CAPTURE_HEADER"),
+                        help="match offline hand caption changes to the exact captured journey")
     args = parser.parse_args()
-    report(args.directory, args.route, args.guard_resize, args.continuous_audio)
+    report(args.directory, args.route, args.guard_resize, args.continuous_audio, args.offers)

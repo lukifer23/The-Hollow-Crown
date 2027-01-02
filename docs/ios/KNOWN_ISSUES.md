@@ -75,9 +75,10 @@
 
 * [Long gameplay gaps](PERFORMANCE.md#longest-gameplay-gaps) remain
   even when the final GPU work fits the requested period. Check the
-  Blackroot gap on Dot's route at ticks 17,881–17,882. Compare
-  display link intervals, queue pressure and preceding drawables
-  around the recorded frame IDs. Keep actual finger timing separate.
+  [hand changes](PERFORMANCE.md#within-reach) at both Blackroot
+  peaks, ticks 17,881–17,882 and 3,451–3,452. Repeat with the grip
+  intact. Track the remaining long intervals separately and keep
+  actual finger timing distinct.
 
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on

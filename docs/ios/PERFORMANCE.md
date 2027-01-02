@@ -1,5 +1,53 @@
 # Measuring the iOS renderer
 
+## Within reach
+
+[Run the comparison](BUILD.md#real-time-campaign-measurement) · [Touch checks](VALIDATION.md#within-reach)
+
+On January 2 the same physical cover repeated [Dot's route](#dots-four-hollows-on-the-cover).
+Both recordings used High, 678 × 466 pt, 594 × 432 safe, 2034 × 1398
+and requested 120 Hz in play. Signed measurement `298646a11b572419`
+began at 02:33 UTC. USB power, 95% to full, brightness 35–50%, Low
+Power off. All 252 readings were nominal across 1,250.42 seconds.
+No condition file copies after tick 59,602. The original route ran
+unplugged at a different brightness.
+
+142,408 callbacks, 142,399 drawable times, one zero, eight
+unreported. 113.90 displayed/s including menus. Gameplay submission
+delay median 16.78 ms, p95 16.88, p99 16.96. Gameplay p95 GPU 6.144 ms.
+Peak resident 171.9 MiB, peak reported Metal 154.4 MiB. Of 2,374 VM
+samples the first and last had 70.16 and 101.58 MiB external, 90.50 and
+67.75 internal. The mapped command table and file residency complicate
+RSS comparisons. One audio start, zero queue errors, longest active
+refill interval 21.335 ms. Speaker quality needs listening.
+
+Both command tables matched the host byte for byte and the game
+completed all 75,022 steps. At 67,996 gameplay ticks sampled by both
+runs, area, XP, coins, health, weapon, Dot's book, thanks, latch and
+stun agreed. Each run had 423 changes between Action and Use on
+consecutive play submissions. The table counts displayed intervals
+within visits, grouped by whether the earlier submission changed that
+caption. Some changes fall on visit boundaries or lack a measured pair.
+Long means over 2.5 requested periods (20.833 ms at 120 Hz).
+
+| Signed measurement | Intervals | Displayed/s | After change, long / pairs | Other long | P95 after change / other, ms |
+|---|---:|---:|---:|---:|---:|
+| `6f43412bc5dc5852` | 135,187 | 119.29 | 301 / 414 | 5 | 25.003 / 8.335 |
+| `298646a11b572419` | 135,285 | 119.36 | 271 / 418 | 5 | 25.002 / 8.334 |
+
+Both 37.503 ms peaks came in Blackroot. In the second run, frame 6,824
+offered a site at tick 3,451. Frame 6,825 had a 22.998 ms target
+interval, 0.398 ms draw, 0.015 ms drawable wait, 5.442 ms GPU and
+37.938 ms submission delay. Across the 418 pairs after a caption change,
+[estimated P95 host entry spacing](ARCHITECTURE.md#reading-the-frame-clock)
+was 32.382 ms against 8.638 elsewhere. The display target interval was
+previously labeled callback interval in reports. Neither is finger latency.
+
+`refreshControls` scheduled a full rebuild after submission whenever
+the caption changed. The hand's location, symbol and action all stayed
+the same. Repeat with only the hand redrawn and compare the other five
+long intervals separately.
+
 ## Under the hammer
 
 [Two visits](gallery/README.md#under-the-hammer) on the Mac Metal host.

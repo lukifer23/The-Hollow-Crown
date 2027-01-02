@@ -246,7 +246,8 @@ static double paperLeft(void) {
 DFTouchLayout dfHostLayout(void) {
     layout.context = context();
     layout.row = g.row;
-    layout.target = dfOfferedSite(&g) >= 0;
+    int offered = dfOfferedSite(&g);
+    layout.target = offered < 0 ? 0 : offered+1;
     layout.armed = (g.p.weapon && !g.p.riding) || (g.bout.running && g.bout.rail);
     layout.home = g.p.area == HOME;
     layout.titleSettings = g.shelf.settings;

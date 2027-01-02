@@ -11,7 +11,7 @@ EVENTS = ("request", "active", "denied", "open", "resume", "unavailable",
 def queue_progress(frames):
     """Return the longest interval observed with a stationary enqueue count.
 
-    Times are sums of callback intervals. Time spent in the background
+    Times are sums of display target intervals. Time spent in the background
     with the display link stopped is invisible. Never reset at a new
     audio_starts value. The same sample count can span multiple starts.
     """

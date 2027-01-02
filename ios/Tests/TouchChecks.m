@@ -4679,7 +4679,7 @@ static void corrieChecks(void) {
                 dfHostSetControlFrames(&plan);
                 draw();
                 DFTouchLayout hud=dfHostLayout();
-                assert(g->target==id && !g->hollow.door[0] && hud.target);
+                assert(g->target==id && !g->hollow.door[0] && hud.target==id+1);
                 finger=subjectPoint(&plan,id+1);
                 if (!left && !k) saveFrame(lens ? "corrie-close" : "corrie-approach");
                 // Pass through the middle of the opening, beside the swung leaf.
@@ -4692,7 +4692,7 @@ static void corrieChecks(void) {
                 assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
                 dfHostCancel();
                 draw();
-                assert(g->page==PLAY && !g->hollow.door[0] && dfHostLayout().target);
+                assert(g->page==PLAY && !g->hollow.door[0] && dfHostLayout().target==id+1);
             }
         }
     }
@@ -4712,7 +4712,7 @@ static void corrieChecks(void) {
         }
         draw();
     }
-    assert(!g->hollow.door[0] && dfHostLayout().target && dfOfferedSite(g)==id);
+    assert(!g->hollow.door[0] && dfHostLayout().target==id+1 && dfOfferedSite(g)==id);
     finger=subjectPoint(&plan,id+1);
     assert(dfHostSceneLift(finger.tap,finger.x,finger.y));
     draw();
@@ -5223,7 +5223,7 @@ static void wayBackChecks(int k) {
     g->p.yaw=0;
     updateCamera(g,true);
     draw();
-    assert(g->target==id && dfHostLayout().target && dfBackCoverage==0);
+    assert(g->target==id && dfHostLayout().target==id+1 && dfBackCoverage==0);
     assert(!dfHostSceneLift(hit.tap,hit.x,hit.y));
     g->p.yaw=yaw;
     updateCamera(g,true);

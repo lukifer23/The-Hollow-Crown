@@ -64,6 +64,8 @@ good portrait cannot stand in for every character using it.
    and gather at least 30 minutes in a single session. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
+   Repeat [walks through reach](PERFORMANCE.md#within-reach) after
+   removing the full interface rebuild. Track remaining gaps separately.
    Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut)
    and [warm hill return](VALIDATION.md#the-title-hill-and-continue).
    Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)

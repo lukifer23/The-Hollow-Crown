@@ -62,6 +62,7 @@ int dfHostPage(void);
 enum DFFlightInput { DFNoFlight, DFCruiseFlight, DFGuardFlight };
 enum DFScreen { DFMenu, DFPlay, DFTalk, DFPause, DFOptions, DFReel, DFBand, DFSkate };
 typedef struct {
+    // target is the offered site plus one, or zero when nothing is in reach.
     int screen, context, row, target, flight;
     int armed, home, titleSettings, zoom, analog, rotatable, preview, portrait, lesson, scrollable;
     double x, y, scale;

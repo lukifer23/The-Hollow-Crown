@@ -2,10 +2,14 @@
 // records commands on the host. No save, renderer state or clock is canned.
 #include "platform.h"
 #include "DFInput.h"
+#include "DFMotion.h"
 #include "YardRun.h"
+#include <stdlib.h>
 #include <sys/stat.h>
 
 static Game game;
+// Offline only. Keep the reference table and measured binary unchanged.
+static FILE *offers;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
 static unsigned hollows,slam;
@@ -18,6 +22,7 @@ static void record(Cmd c) {
     step(&game,c);
     if (game.save) finishSave(&game);
     ++count;
+    if (offers) fprintf(offers,"%u,%d,%d,%d\n",count,game.page,game.p.area,dfOfferedSite(&game));
     if (game.page==PLAY && game.p.area==FIELD && game.p.weapon==SWORD) {
         if (game.shield && game.moving) ++movingGuard;
         if (game.shield && !game.moving) ++restGuard;
@@ -281,6 +286,12 @@ int main(int argc,char **argv) {
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
+    const char *path=getenv("DF_JOURNEY_OFFERS");
+    if (path && *path) {
+        offers=fopen(path,"wx");
+        if (!offers) { perror(path); return 4; }
+        fputs("journey_tick,page,area,site\n",offers);
+    }
     world();
     init(&game);
     Cmd c;
@@ -312,6 +323,7 @@ int main(int argc,char **argv) {
     }
     puts("};");
     if (fflush(stdout) || ferror(stdout)) return 4;
+    if (offers && (ferror(offers) || fclose(offers))) return 4;
     fprintf(stderr,"Reference journey, %u ticks, %u in vault, %u attacking, final page %d area %d puzzle %d\n",
             count,vault,strikes,game.page,game.p.area,game.p.puzzle);
     if (hands) {

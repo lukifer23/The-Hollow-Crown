@@ -181,7 +181,7 @@ def play_summary(frames, require_play):
     late = statistics.median(row["rss_kib"] for row in play[-n:])
     slow = sum(r["dt_ms"] > 1500/max(1,r["hz"]) for r in play)
     print(f"Play {seconds:.2f}s, {submitted:.0f} scheduled, {submitted/seconds:.2f}/s, "
-          f"{slow} intervals above 1.5x target. "
+          f"{slow} target intervals above 1.5 periods. "
           f"Median RSS early {early/1024:.1f} MiB, late {late/1024:.1f} MiB.")
 
 

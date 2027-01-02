@@ -159,7 +159,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
     // their VoiceOver names and artwork for each equipped weapon.
     static NSString *const names[]={
         [DFGuide]=@"Guide", [DFGear]=@"Gear", [DFBook]=@"Book", [DFPauseButton]=@"Pause",
-        [DFMapButton]=@"Map", [DFUse]=@"Use", [DFDodge]=@"Dodge", [DFJump]=@"Jump",
+        [DFMapButton]=@"Map", [DFDodge]=@"Dodge", [DFJump]=@"Jump",
         [DFRun]=@"Run", [DFGuard]=@"Guard", [DFRoom]=@"Room", [DFAttack]=@"Attack",
         [DFCast]=@"Cast", [DFShoot]=@"Shoot", [DFFace]=@"Face", [DFItem]=@"Item",
         [DFBladeSlot]=@"Sword", [DFBowSlot]=@"Bow", [DFDraw]=@"Draw",
@@ -173,16 +173,19 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [DFFace]=@"scope", [DFItem]=@"cross.case.fill", [DFDraw]=@"scope"
     };
     NSParameterAssert(control>=0 && control<DFJoystick);
-    NSString *label=control==DFGear && expanded ? @"Hide" : control==DFRun && walk ? @"Walk" :
-                    control==DFUse && !target ? @"Action" : names[control];
     CGFloat size=frame.size;
     self=[super initWithFrame:CGRectMake(frame.x-size*.5,frame.y-size*.5,size,size)];
     if (self) {
         self.opaque=NO;
         self.userInteractionEnabled=NO;
-        self.accessibilityLabel=label;
-        self.accessibilityIdentifier=[@"crown." stringByAppendingString:label];
         _control=control;
+        if (control==DFUse) [self setSiteInReach:target];
+        else {
+            NSString *label=control==DFGear && expanded ? @"Hide" :
+                            control==DFRun && walk ? @"Walk" : names[control];
+            self.accessibilityLabel=label;
+            self.accessibilityIdentifier=[@"crown." stringByAppendingString:label];
+        }
         _restingAlpha=1;
         _symbol=control==DFGear && expanded ? @"chevron.up" :
                 control==DFRun && walk ? @"figure.walk" : badges[control];
@@ -212,6 +215,13 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         [self.layer addSublayer:_meter];
     }
     return self;
+}
+
+- (void)setSiteInReach:(BOOL)inReach {
+    NSAssert(_control==DFUse,@"Only the hand follows an offered site");
+    self.accessibilityLabel=inReach ? @"Use" : @"Action";
+    self.accessibilityIdentifier=inReach ? @"crown.Use" : @"crown.Action";
+    if (!_iconsOnly) [self setNeedsDisplay];
 }
 
 - (void)ridingAction {

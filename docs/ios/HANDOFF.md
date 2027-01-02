@@ -12,6 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [Within reach](PERFORMANCE.md#within-reach) ties almost all long
+  presentation gaps on two physical trips to rebuilding every button
+  as the hand changes. The [new path](ARCHITECTURE.md#the-hand-in-reach)
+  keeps the grip alive. Repeat the same route on the cover and inspect
+  the remaining gaps. Check VoiceOver on adjacent objects.
 * Check the [Millstone block](VALIDATION.md#the-millstone-imp),
   [visor](VALIDATION.md#the-sun-disk-at-eye-level),
   [flying casters](VALIDATION.md#lantern-flight) and
@@ -95,8 +100,9 @@ recording completed Dot's 75,022 ticks. At 02:54:27 UTC the
 [extended workshop measurement](BUILD.md#real-time-campaign-measurement)
 started under signed Release `0db656fa0a83fa40`. Let it finish.
 Check the result, process, paused marker and private files before
-returning to signed ordinary `94030fa060b0c2c2`. The previous app and
-backups are retained outside Git.
+repeating Dot's trip with the hand change. Signed ordinary Release
+`7963ccceac1d534d` is ready for the return. Retain the previous app
+and backups outside Git.
 
 At 20:40 UTC on January 1 the Duo returned to ordinary signed Release
 `63096f0a982f0760` with the Gully and Corrie changes in `d8810b3a`.

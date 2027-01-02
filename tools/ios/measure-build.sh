@@ -48,8 +48,9 @@ case "$route" in
         ;;
     *) echo "Use MEASURE_ROUTE=vault, companions, hands, lowcrypt, wardens, dotsbook, hammer or stride" >&2; exit 2 ;;
 esac
-build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
-mv "$scratch/DFMeasuredJourney.h" "$IOS_ROOT/build/"
+DF_JOURNEY_OFFERS="$scratch/DFMeasuredOffers.csv" \
+    build/ios-host/journey "$scratch/pilot/route" "$scratch/check" "$route" >"$scratch/DFMeasuredJourney.h"
+mv "$scratch/DFMeasuredJourney.h" "$scratch/DFMeasuredOffers.csv" "$IOS_ROOT/build/"
 # Do not enlarge other command tables or their mapped footprint when
 # comparing repeated journeys like the late return to the Choir.
 flags='$(inherited) -DDF_MEASURE_JOURNEY=1'

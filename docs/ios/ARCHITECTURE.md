@@ -300,6 +300,24 @@ or a miss. The arrow keeps its shaft length, turns through its first
 two ticks and reaches the near face at tick 11. The range diagram
 and field missiles remain separate.
 
+## The hand in reach
+
+`dfHostLayout` encodes the offered site as its ID plus one, with
+zero for an unavailable action. `dfOfferedSite` also rejects a spent
+object or a latched door. The reach value does not change any frame
+in `dfControlVisible`. While walking through a prompt, the touch
+view keeps every face, shadow, meter, contact and stick. It redraws
+just the hand on a change between Action and Use, and skips even
+that draw in icon mode. A change of stance, display or gear can
+still require the full layout.
+
+The accessibility element for the hand captures the reach revision.
+Even a change between two doors that both say Use retires the old
+activation. Returning to the first door does not revive it. Reuse
+other elements when their rows and subjects are unchanged. The
+scene hit test and the prompt retain their separate identity checks.
+[Checks at the cottage](VALIDATION.md#within-reach).
+
 ## Keeping a menu action on its item
 
 `dfHostTapTarget` captures a rendered control and the selection
@@ -1472,6 +1490,19 @@ positions, shadow casters and a wet stone response in
 `Dawnforge.metal`. Only nearby lights enter the active light budget.
 See [the gallery](gallery/README.md#the-low-crypt) for the isolated
 art comparison and the [replay procedure](BUILD.md#comparing-motion-at-60-and-120-hz).
+
+## Reading the frame clock
+
+For CADisplayLink, `dt_ms` is a difference of target timestamps.
+`budget_ms` is the time left until that same target at the call to
+`dfHostFrame`. For adjacent submissions inside a continuous visit,
+estimate host entry spacing as the later target interval plus the
+earlier budget minus the later budget. CAMetalDisplayLink supplies
+distinct presentation and deadline timestamps, so skip that estimate.
+Submission spacing uses the displayed interval plus the earlier
+submission delay minus the later delay. Both estimates use original
+submission IDs. Skip estimates across missing or reordered frames.
+They cannot time a physical finger or isolate UIKit's draw cost.
 
 ## Timed campaign measurements
 
