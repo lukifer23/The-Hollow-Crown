@@ -99,6 +99,7 @@ targets:
       - path: Rendering/DFSeat.c
       - path: Rendering/DFHearth.c
       - path: Rendering/DFSweetShop.c
+      - path: Rendering/DFKitchen.c
       - path: Rendering/DFKittens.c
       - path: Rendering/DFSleepyPaw.c
       - path: Rendering/DFNest.c

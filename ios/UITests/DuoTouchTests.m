@@ -40,6 +40,7 @@
                  self.invocation.selector==@selector(testBaskets) ||
                  self.invocation.selector==@selector(testFeather) ||
                  self.invocation.selector==@selector(testHumbug) ||
+                 self.invocation.selector==@selector(testStew) ||
                  self.invocation.selector==@selector(testCrumb) ||
                  self.invocation.selector==@selector(testShadow) ||
                  self.invocation.selector==@selector(testUpstairs) ||
@@ -1014,6 +1015,12 @@
 }
 - (void)testHumbug {
     [self collectKitten:@"Humbug" at:@"That jar is purring"];
+}
+- (void)testStew {
+    [self openSite:@"Taste the stew" destination:@"OK" picture:@"Talla's stew"];
+    [self tap:@"OK"];
+    [self button:@"Taste the stew"];
+    [self checkPlayControls];
 }
 - (void)testCrumb {
     [self collectKitten:@"Crumb" at:@"Something in the bread bin"];

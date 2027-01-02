@@ -37,8 +37,9 @@ good portrait cannot stand in for every character using it.
 ## What comes next
 
 1. Follow [Tibb's guests](VALIDATION.md#the-sleepy-paw) back to their
-   [six hiding places](VALIDATION.md#six-hiding-places). Replace the
-   solid bin and clock case, support the hatbox and check the lip
+   [six hiding places](VALIDATION.md#six-hiding-places). Review
+   [Talla's kitchen](gallery/README.md#tallas-table) on both displays.
+   Fit Cuckoo's clock case, support the hatbox and check the lip
    under each pair of paws. Check the cottage, the quay and the play
    in motion. Walk between the hunters, try both grips, follow a
    second wave and watch for detail changes on both Duo displays.
@@ -55,7 +56,9 @@ good portrait cannot stand in for every character using it.
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Repeat
    [the earlier texture submission](VALIDATION.md#maps-before-the-hills)
-   on both displays, including a pause during a cold start. Check
+   on both displays, including a pause during a cold start. Compare
+   [Orrin's skyline](VALIDATION.md#remembering-the-hills) and a moving
+   view at the edge of the detail band after recovery. Check
    [both shadow paths](VALIDATION.md#cold-launches-and-shadow-maps)
    and the [first commands before shadow draws](VALIDATION.md#a-failure-before-the-shadows).
    Record any natural recovery on the Duo. Track pending and

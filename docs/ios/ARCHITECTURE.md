@@ -962,6 +962,23 @@ linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
 
+## Talla's table
+
+`DFKitchen.c` builds the room furniture once. The pot, the bowls
+and the torn crust have explicit profiles. A warm flat surface this
+size would otherwise pick up the floor material. `DFWorldTap.c` uses
+the pot, its handles and the sloping ladle as one action. The tabletop
+stops a tap. The camera takes the larger of the two shoulder offsets
+as the traveler looks from the table to the bin. The orbit depends
+on distance and facing. Changing the prompt cannot switch it off.
+
+The shared `steam` function submits one source to `DFEffects.cpp`.
+Six to twelve sprites rise with the scene clock. Pots curl in two
+threads, the pool spreads low over the water and only outdoor sources
+feel the wind. The existing Metal pass sorts the sprites and reads
+scene depth. `dfFXColdFrame` on the host omits steam for one batch,
+keeping lamps and other particles for a comparison.
+
 ## The Sleepy Paw
 
 `kittens.py` authors two meshes per part for a common 30-joint
@@ -1377,6 +1394,16 @@ live game, pose history, loaded art, mixer and save directory lock stay
 in place. No save is opened, replayed or written for recovery. A memory
 error applies the temporary quality policy. A memoryless failure also
 keeps private depth on subsequent attempts.
+
+The 448 distance bands in `DFCountryBands` belong to the last
+camera, including the eight metres of hysteresis on the way back
+through each detail boundary. The host copies one byte per page
+on release and restores those bytes after a successful rebuild.
+The warmup cameras cannot change the snapshot during a retry.
+The same helpers keep intermediate poses on a single simulation
+tick consistent. Buffers, indices, visibility and edge joins
+are rebuilt. [Orrin's skyline](VALIDATION.md#remembering-the-hills)
+exercises the difference between these bands and pending page loads.
 
 Callbacks retry from 250 ms up to eight seconds apart while active.
 The new renderer completes initial uploads and refills the nearby

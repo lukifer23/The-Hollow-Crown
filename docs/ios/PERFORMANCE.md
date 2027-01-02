@@ -1,5 +1,37 @@
 # Measuring the iOS renderer
 
+## Talla's table
+
+[Film and still](gallery/README.md#tallas-table) · [Tests](VALIDATION.md#tallas-table)
+
+Mac Metal, High, API validation and encoder diagnostics, 960 × 660
+offscreen. The same commands and view passed through the two
+replay programs. Each comparison used four pairs. The previous build
+ran first in pairs one and three. Timing columns show the median of
+the four per-run medians or P95s in milliseconds.
+
+| Route, grip and sampling rate | Frames per run | Peak triangles | GPU median | GPU P95 |
+|---|---:|---:|---:|---:|
+| Crumb, left 60 Hz | 106 | 24,216 → 28,981 | 2.158 → 2.204 | 2.515 → 2.552 |
+| Crumb, right 30 Hz | 53 | 24,224 → 28,987 | 2.168 → 2.221 | 2.558 → 2.562 |
+| Footbath, left 60 Hz | 179 | 63,263 → 63,263 | 2.393 → 2.497 | 2.744 → 2.896 |
+
+One unpaired right-grip run went from 1.192 to 2.209 ms.
+Individual medians in the repeated pairs ranged from 1.466 to
+2.178 before and 2.215 to 2.227 after on that view. A single
+comparison can overstate the cost. The largest sample at the
+spring went from 5.675 to 5.778 ms.
+
+The left-grip kitchen added 4,763 to 4,765 triangles per frame
+including up to ten steam sprites. Shadow geometry peaked at
+47,488 → 56,978 triangles. The spring gave back up to 190
+triangles, drew up to 27 sprites and kept the same peak shadow
+count of 125,538. Reported peak Metal allocations for
+`opendoors` rose by 176 KiB, from 102,112 to 102,288 KiB.
+`emberfall` stayed at 111,984 KiB.
+The depth composite and extra shadow work need a device trace.
+The sampling rates above describe the replay clock.
+
 ## Maps before the hills
 
 [Validation and failures](VALIDATION.md#maps-before-the-hills) · [Run the comparison](BUILD.md#maps-before-the-hills)

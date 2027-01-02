@@ -564,6 +564,18 @@ bool dfRestoreCountry(const Game *g) {
 }
 #endif
 
+#if defined(__APPLE__)
+// The eight-metre detail hysteresis belongs to the camera that got here.
+// Only the bands survive a queue change. Every index, edge and visibility
+// decision still comes from the new meshes and current frustum.
+void dfRememberCountryBands(DFCountryBands *bands) {
+    for (int i=0; i<PAGE_COUNT; ++i) bands->away[i] = hills[i].away;
+}
+void dfResumeCountryBands(const DFCountryBands *bands) {
+    for (int i=0; i<PAGE_COUNT; ++i) hills[i].away = bands->away[i];
+}
+#endif
+
 bool prepareCountry(const Game *g) {
 #if defined(__APPLE__)
     if (appleDisplay.paging.source) {
@@ -572,9 +584,9 @@ bool prepareCountry(const Game *g) {
         // The far bands use eight metres of hysteresis. Every sample of
         // this tick must measure from the last tick, including the pages
         // across a seam which the intermediate lens alone could see.
-        static unsigned char previous[PAGE_COUNT];
+        static DFCountryBands previous;
         if (appleDisplay.paging.prepared) {
-            for (int i=0; i<PAGE_COUNT; ++i) hills[i].away = previous[i];
+            dfResumeCountryBands(&previous);
             stats.waitingRows = appleDisplay.paging.rows;
             stats.waitingCells = appleDisplay.paging.cells;
 #if defined(DF_IOS_PORT)
@@ -585,7 +597,7 @@ bool prepareCountry(const Game *g) {
 #endif
             return true;
         }
-        for (int i=0; i<PAGE_COUNT; ++i) previous[i] = hills[i].away;
+        dfRememberCountryBands(&previous);
         // A title or menu preview can show a different place from
         // the saved traveler. Keep its own page request on a cut.
         // A sailback moves p.x/z between displayed samples. Pick the

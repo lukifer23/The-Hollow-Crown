@@ -2,6 +2,9 @@
 #include "DFHollows.h"
 #include "DFSpout.h"
 #include "DFKittens.h"
+#include "DFKitchen.h"
+#include "pelt.h"
+#include "DFKitchen.h"
 #include "DFSweetShop.h"
 #include "DFPoseClock.h"
 #include "standing.h"
@@ -89,6 +92,14 @@ static void furniture(const Game *g) {
         return;
     }
     switch (i) {
+    case HOMELY+TALLA_HOUSE:
+        // Focus on the serving pot. Don't let the walking solid
+        // turn the table and every place setting into a button.
+        if (a==TALLA_KITCHEN) {
+            object(a,i,(DFObjectBounds){DF_STEW_X,DF_STEW_Z,.328f,0,1.111f},.821f);
+            object(a,-1,(DFObjectBounds){DF_STEW_X,DF_STEW_Z,1.15f,.72f,.81f},.72f);
+        }
+        return;
     case HOMELY+CAT_HOUSE: {
         // Keep one focus on the feathers as they follow the reed.
         // The weighted pot below remains a second place to tap.
@@ -374,9 +385,15 @@ static float objectDepth(const Body *b,V ray) {
         case SWEET_HOUSE:
             box=(Body){.feet=dfSweetJarPlace(2),.height=dfSweetJarHeight(2),.radius=.337f};
             break;
-        case TALLA_HOUSE:
-            box=(Body){.feet={5.45f,.96f,-1.8f},.height=.46f,.radius=.36f,.halfDepth=.5f};
+        case TALLA_HOUSE: {
+            // Test the curved silhouette in the plane of the two
+            // end boards. Neither the jars nor the worktop are a hit.
+            V p=dfBreadArc;
+            Body lid={.feet={p.x,p.z-.495f,p.y},.height=.99f,.radius=.348f};
+            front=fminf(front,bodyDepth(&lid,(V){eye.x,eye.z,eye.y},(V){ray.x,ray.z,ray.y}));
+            box=(Body){.feet={p.x,.96f,p.z},.height=p.y-.96f,.radius=.373f,.halfDepth=.522f};
             break;
+        }
         case LOST_HOUSE:
             box=(Body){.feet={5.8f,.5f,-1.6f},.height=.20f,.radius=.314f};
             break;
@@ -386,6 +403,21 @@ static float objectDepth(const Body *b,V ray) {
         default: return front;
         }
         return fminf(front,bodyDepth(&box,eye,ray));
+    }
+    if (b->subject==HOMELY+TALLA_HOUSE+1) {
+        // Project both vectors into the actual diagonal ladle's frame.
+        V v=add(dfLadleTip,dfLadleBase,-1);
+        V up=unit(v),x=unit(cross3(up,(V){0,1,0})),z=cross3(x,up);
+        V e=add(eye,dfLadleBase,-1);
+        Body handle={.height=sqrtf(dot3(v,v)),.radius=.046f};
+        front=fminf(front,bodyDepth(&handle,(V){dot3(e,x),dot3(e,up),dot3(e,z)},
+                                    (V){dot3(ray,x),dot3(ray,up),dot3(ray,z)}));
+        for (int s=-1;s<=1;s+=2) {
+            Body lug={.feet={DF_STEW_X+s*.382f,.996f,DF_STEW_Z},
+                      .height=.09f,.radius=.098f,.halfDepth=.131f};
+            front=fminf(front,bodyDepth(&lug,eye,ray));
+        }
+        return front;
     }
     if (b->subject==HOMELY+CAT_HOUSE+1) {
         Body pot={.feet={dfCatPot.x,0,dfCatPot.z},.height=.431f,.radius=.214f};

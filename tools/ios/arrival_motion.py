@@ -67,7 +67,8 @@ def inspect(path, name, mode, hz):
 # Area and tick range of the actual kitten reply. Include both page
 # changes. Looking only at the PLAY samples misses a shoulder swap.
 SHELVES = {"humbugKitten": (58, 321, 352), "shadowKitten": (60, 3642, 3674),
-           "wardrobeKitten": (61, 7108, 7140)}
+           "wardrobeKitten": (61, 7108, 7140), "hatboxKitten": (62, 1364, 1395),
+           "breadKitten": (59, 4730, 4761), "cuckooKitten": (63, 6069, 6100)}
 
 
 def shelf_turn(path, name, mode, hz):
@@ -75,8 +76,11 @@ def shelf_turn(path, name, mode, hz):
     with (path / "frames.csv").open() as f:
         frames = list(csv.DictReader(f))
     info = f"Camera test, movement {mode}, steady 0, first person 0"
+    # The pilot labels a complete two-tick replay frame, so a reply
+    # ending on an odd tick still has one tick to run after the mark.
+    marker = last - last % 2
     if (info not in (path / "log").read_text().splitlines() or len(frames) != 106 * hz // 60 or
-            int(frames[0]["tick"]) != last - 97):
+            int(frames[0]["tick"]) != marker - 97):
         raise ValueError(f"Wrong approach at {path}")
     keys = "tick page area x z pitch eye_x eye_y eye_z first_person changed_pixels".split()
     rows = [{k: float(frame[k]) for k in keys} for frame in frames]
@@ -120,7 +124,7 @@ def main():
                     paths[hz] = path
                 if not compare(paths[60], paths[120], hz30=paths[30]):
                     raise ValueError(f"Different shared ticks on {name} with {mode} grip")
-        print("PASS three earned approaches and replies on both grips")
+        print(f"PASS {len(SHELVES)} earned approaches and replies on both grips")
         return
     for name in ENTRIES:
         for mode in ("left", "right", "steady", "eyes"):

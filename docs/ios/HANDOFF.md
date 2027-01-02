@@ -12,19 +12,22 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
-* [The Sleepy Paw](VALIDATION.md#the-sleepy-paw) gives Tibb's
-  guests one place each. The [film](gallery/README.md#the-sleepy-paw)
-  shows Crumb heading out and back. All six guests, adoption and
-  the feather passed the cover simulator. Signed Release
-  `833f484e590ce3ba` stays local. Check moving boot clearance,
-  the first-person prompt, bread bin, hatbox and little clock.
-* [Maps before the hills](PERFORMANCE.md#maps-before-the-hills)
-  cuts Mac startup peak resident by about 13 MiB. [Six interrupted
-  starts](VALIDATION.md#maps-before-the-hills) have exact recovered
-  frames. Some failures came after terrain. Keep those open.
-  The [cold start tool](BUILD.md#maps-before-the-hills) covers both
-  sets of travelers. Signed Release `f0ec1f458c0723ed` is local.
-  Check launch, early suspension and room crossings on both displays.
+* [Remembering the hills](VALIDATION.md#remembering-the-hills)
+  preserves the skyline after a renderer rebuild. Two more
+  Mac Metal commands failed **after** the earlier
+  [startup savings](PERFORMANCE.md#maps-before-the-hills).
+  Keep the allocation investigation open. See the
+  [cold entry tool](BUILD.md#maps-before-the-hills) for the
+  new Hearthvale set and play-frame rebuild checks. Check the
+  changing trees across the road in Friends. Repeat launch,
+  suspension and room crossings on both real displays.
+* [Talla's table](VALIDATION.md#tallas-table) adds a pot you
+  can tap by the ladle, a furnished bread bin for Crumb and
+  [steam over the stew and the spring](gallery/README.md#tallas-table).
+  All six [guests](VALIDATION.md#the-sleepy-paw) have motion
+  checks on the way home. Check Cuckoo's clock, Button's
+  hatbox, moving boot clearance and the first-person prompt.
+  Signed Release `06f53807597aa648` stays local.
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
   12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)

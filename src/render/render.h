@@ -162,6 +162,9 @@ void capture(const char *name);
 void shutdownGL(void);
 #if defined(__APPLE__)
 void dfDiscardTargets(void);
+typedef struct { unsigned char away[PAGE_COUNT]; } DFCountryBands;
+void dfRememberCountryBands(DFCountryBands *bands);
+void dfResumeCountryBands(const DFCountryBands *bands);
 bool dfRestoreCountry(const Game *g);
 bool dfApproachCountry(const Game *g);
 #endif

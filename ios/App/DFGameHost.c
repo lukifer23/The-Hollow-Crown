@@ -25,6 +25,7 @@
 #include <stdbool.h>
 
 static Game g;
+static DFCountryBands savedBands;
 static unsigned queuedControl, strikeControl;
 static FILE *profile;
 static int samples, screenHz = 60, fastFrames, previewFrames;
@@ -980,6 +981,7 @@ void dfHostSetSurfaceSize(double pointW, double pointH, double drawableW, double
 // storage lock, loaded art and mixer remain owned by this host.
 void dfHostReleaseRenderer(void) {
     if (!ready || !hasRenderer) return;
+    dfRememberCountryBands(&savedBands);
     dfNavCancel();
     dfInputFocusLost();
     padX=padY=0;
@@ -1008,6 +1010,9 @@ int dfHostRestoreRenderer(void) {
         dfGLShutdown();
         return 0;
     }
+    // Prime views travel across every district. Bring back the player's
+    // horizon only after a successful rebuild, including on a later retry.
+    dfResumeCountryBands(&savedBands);
     hasRenderer=true;
     errorText[0]=0;
     dfInputContextChanged();

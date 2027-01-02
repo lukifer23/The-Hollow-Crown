@@ -1464,6 +1464,13 @@ fragment half4 particleF(ParticleOut in [[stage_in]], constant DFLighting &s [[b
         float lit = phase < .5 ? west.sample_compare(shadowCompare,uv,q.z,level(0))
                                 : east.sample_compare(shadowCompare,uv,q.z,level(0));
         mask = lit*saturate(1.-r2)*saturate(1.-r2);
+    } else if (kind == DFSteam) {
+        // Bending the center line keeps the wisps narrow at the spout.
+        // Spread the edges gradually as the air above the pot cools.
+        float u = p.x + phase*(.37*p.y*p.y-.105);
+        float radius2 = u*u*(1.52-.45*p.y)+p.y*p.y;
+        mask = saturate(1.-radius2);
+        mask *= mask*saturate((1.-r2)*2.7);
     } else if (kind == DFSmoke) {
         // Eddies are sampled in the puff's own moving coordinates.
         float2 uv = p*.138 + float2(.31*phase,-.27*phase);

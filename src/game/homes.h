@@ -4,6 +4,12 @@
 // Six houses in Brindlewick that used to be shut. Nothing in any of them is
 // needed for a story, and there's nothing in them to be afraid of.
 enum { SWEET_HOUSE, TALLA_HOUSE, TOR_HOUSE, CAT_HOUSE, LOST_HOUSE, CLOCK_HOUSE, HOUSEHOLDS };
+#if defined(DF_IOS_PORT)
+// The stew sits at the centre of the table. Its approach marker is
+// beside the table so the traveler can still reach it on foot.
+#define DF_STEW_X 3.7f
+#define DF_STEW_Z (-3.4f)
+#endif
 enum { KITTENS = HOUSEHOLDS, LOST_THINGS = 3, CLOCKS = 3, SHADES = 3, LEVERS = 3 };
 enum {
     SAW_HOUSE = 1,         // One bit for each household, in the order above

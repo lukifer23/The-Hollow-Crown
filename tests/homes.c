@@ -19,9 +19,14 @@ static void hear(int site, const char *word, const char *frame) {
     if (g.page != TALK || !strstr(g.msg, word))
         fprintf(stderr, "%s says: %s\n", sites[site].name, g.msg);
     assert(g.page == TALK && g.dialog == site && strstr(g.msg, word) && valid(&g.p));
-    pauseSteps(30);
+    // Fit the three added labels inside the original wait. mark can
+    // advance one step to reach an even replay frame.
+    bool added = site == KITTEN + LOST_HOUSE || site == KITTEN + TALLA_HOUSE || site == KITTEN + CLOCK_HOUSE;
+    int tail = added && (routeTicks() & 1);
+    pauseSteps(30 - tail);
     if (frame)
         mark(frame);
+    pauseSteps(tail);
     sayGoodbye();
 }
 static void at(float x, float z, int site, const char *word, const char *frame) {
@@ -71,7 +76,7 @@ void homesWalk(void) {
     at(1.5f, 2, MABEL, "I'm Mabel", "lostAndFound");
     go(4.3f, 2);
     go(4.3f, -1.8f);
-    at(4.8f, -2.6f, KITTEN + LOST_HOUSE, "FOUND TUESDAY", NULL);
+    at(4.8f, -2.6f, KITTEN + LOST_HOUSE, "FOUND TUESDAY", "hatboxKitten");
     at(0, -2, LOST_THING + 1, "HALT", "tinWhistle");
     assert(carrying(&g.p) == 1);
     at(2.4f, -2, LOST_THING + 2, "One thing at a time", NULL);
@@ -99,7 +104,7 @@ void homesWalk(void) {
     leaveHouse(TOR_HOUSE);
     // Breakfast, the wrong way round and then the right way
     enterHouse(TALLA_HOUSE, "tallasKitchen");
-    at(3.4f, -2, KITTEN + TALLA_HOUSE, "bread bin", NULL);
+    at(3.4f, -2, KITTEN + TALLA_HOUSE, "bread bin", "breadKitten");
     at(2, 1.7f, EGG_LEVER + 1, "ceiling", NULL);
     at(0, 1.7f, EGG_LEVER, "So far, so good", NULL);
     at(2, 1.7f, EGG_LEVER + 1, "Boing", "toastJumps");
@@ -111,7 +116,7 @@ void homesWalk(void) {
     // Three clocks with three opinions
     enterHouse(CLOCK_HOUSE, "clockHouse");
     at(0, -.6f, COBB, "round one goes back", "askCobb");
-    at(-3.6f, -2.6f, KITTEN + CLOCK_HOUSE, "three o'clock", NULL);
+    at(-3.6f, -2.6f, KITTEN + CLOCK_HOUSE, "three o'clock", "cuckooKitten");
     static const int turns[CLOCKS] = {2, 3, 3};
     for (int k = 0; k < CLOCKS; k++) {
         go(sites[CLOCK_DIAL + k].x, 2.4f);

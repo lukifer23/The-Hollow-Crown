@@ -26,6 +26,18 @@ static int exportVisit(const char *folder,int target) {
     return 0;
 }
 
+// Face a prop using recorded-game turns, preserving its normal
+// approach distance, reach, camera limits and idle steps.
+static void faceProp(float x,float z) {
+    for (int i=0;i<280;i++) {
+        float angle=atan2f(x-game.p.x,z-game.p.z);
+        float left=remainderf(angle-game.p.yaw,2*PI);
+        if (fabsf(left)<.011f) break;
+        step(&game,(Cmd){.turn=clamp(26*left,-.97f,.97f)});
+    }
+    for (int i=0;i<15;i++) step(&game,(Cmd){0});
+}
+
 // Leave the original campaign recording at the baskets, before
 // adopting anyone. Walk the short distance to the pot and turn to
 // face it. The title screen restores the normal pitch on reload.
@@ -37,13 +49,7 @@ static int toyVisit(const char *folder) {
         float c=cosf(game.p.yaw)*.8f/d,s=sinf(game.p.yaw)*.8f/d;
         step(&game,(Cmd){.x=dx*c-dz*s,.z=dx*s+dz*c});
     }
-    for (int i=0;i<280;i++) {
-        float angle=atan2f(-2.08f-game.p.x,-3.55f-game.p.z);
-        float left=remainderf(angle-game.p.yaw,2*PI);
-        if (fabsf(left)<.011f) break;
-        step(&game,(Cmd){.turn=clamp(26*left,-.97f,.97f)});
-    }
-    for (int i=0;i<15;i++) step(&game,(Cmd){0});
+    faceProp(-2.08f,-3.55f);
     if (game.target!=HOMELY+CAT_HOUSE || houseCat(&game.p)>=0) return 7;
     return exportVisit(folder,game.target);
 }
@@ -65,6 +71,7 @@ int main(int argc,char **argv) {
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
     int site=!strcmp(argv[1],"fitting") ? SMITH : !strcmp(argv[1],"tread") ? HAMMER_TREAD :
              (!strcmp(argv[1],"nursery") || !strcmp(argv[1],"feather")) ? CAT_BASKETS :
+             !strcmp(argv[1],"Stew") ? HOMELY+TALLA_HOUSE :
              !strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
              !strcmp(argv[1],"fieldout") ? HOLLOW_OUT+OLD_HARROW :
              !strcmp(argv[1],"poolout") ? HOLLOW_OUT+THE_SPOUT :
@@ -150,6 +157,11 @@ int main(int argc,char **argv) {
             game.target==ODD_PLACE+armTrails[NUMBER_NINE].steps[0]) {
             fclose(commands);
             return exportVisit(argv[4],game.target);
+        }
+        if (site==HOMELY+TALLA_HOUSE && game.page==PLAY && game.target==site) {
+            fclose(commands);
+            faceProp(3.7f,-3.4f);
+            return exportVisit(argv[4],site);
         }
         if (site>=0 && game.page==PLAY && game.target==site && (c.hit&A) &&
             (site!=SMITH || (rollEarned(&game.p) && game.p.glass>=2 && !game.p.hammer)) &&

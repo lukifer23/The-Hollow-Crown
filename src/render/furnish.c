@@ -6,6 +6,7 @@
 #include "DFHearth.h"
 #include "DFSweetShop.h"
 #include "DFKittens.h"
+#include "DFKitchen.h"
 #endif
 #include <stdlib.h>
 
@@ -187,6 +188,9 @@ static void kitchenMore(void) {
             facing(&north, -3.1f + .413f * i, 1.18f + .37f * j, .125f, .19f, .34f, (i + j) % 2 ? 0x7fb0c0 : (i * 3 + j) % 5 ? LINEN : 0xe8a24a);
     box3(3.7f, .72f, -3.4f, 1.15f, .09f, .72f, HONEYPINE); // The table
     legs(3.7f, -3.4f, 1, .58f, .72f, OAKDARK);
+#if defined(DF_IOS_PORT)
+    dfStewTable();
+#else
     box3(3.7f, .812f, -3.4f, .28f, .008f, .7f, 0xc4574a);
     taper(3.7f, .824f, -3.4f, .24f, .32f, .26f, 11, 0x3f3a50); // Stew
     taper(3.7f, 1.06f, -3.4f, .28f, .28f, .035f, 11, 0xc8743a);
@@ -196,6 +200,7 @@ static void kitchenMore(void) {
         taper(x, .812f, z, r * .6f, r, .09f, 9, cloth[i]);
         limb((V){x + r + .05f, .83f, z - .12f}, (V){x + r + .05f, .83f, z + .12f}, .018f, .018f, 4, BRASSY);
     }
+#endif
     stool(2.75f, -2.4f, .5f, 0x7fa85a);
     stool(3.7f, -2.3f, .42f, 0xffd25a);
     stool(4.7f, -2.45f, .62f, 0xc4574a);

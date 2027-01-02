@@ -289,6 +289,7 @@
 		5BC82FD35ECE5E0F6E6CB229 /* friends.c in Sources */ = {isa = PBXBuildFile; fileRef = 88BDB1C1DA1E8E3030D1FCDA /* friends.c */; };
 		5BE517E904611D16BA40E387 /* fieldguide.c in Sources */ = {isa = PBXBuildFile; fileRef = 8E7052D15DCE587E3318B2FD /* fieldguide.c */; };
 		5BE669FF81109217027E7284 /* stagmask.c in Sources */ = {isa = PBXBuildFile; fileRef = D030965FF057490F04AE08B5 /* stagmask.c */; };
+		5C6FA0F15F505CE5EEAB4937 /* DFKitchen.c in Sources */ = {isa = PBXBuildFile; fileRef = 29DEC811DFCB725F6B3DC5DC /* DFKitchen.c */; };
 		5C768785E0742B169794A40D /* folio.c in Sources */ = {isa = PBXBuildFile; fileRef = 14E2145532D9021D2C65D6EA /* folio.c */; };
 		5D3B21EDDEDA89E1AE105C64 /* treadmill.c in Sources */ = {isa = PBXBuildFile; fileRef = 99A704DB6C550DF5B6E7A329 /* treadmill.c */; };
 		5D56C7472B8D8A4494D4BC92 /* skies.c in Sources */ = {isa = PBXBuildFile; fileRef = BC55E1B7D344DB284525B614 /* skies.c */; };
@@ -820,6 +821,7 @@
 		273A45E567E5E3C3BB971847 /* pockets.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = pockets.c; sourceTree = "<group>"; };
 		27B2410DA052480A54C17B6A /* milestones.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = milestones.c; sourceTree = "<group>"; };
 		284A3C30EF504497D135B921 /* shelter.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = shelter.c; sourceTree = "<group>"; };
+		29DEC811DFCB725F6B3DC5DC /* DFKitchen.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFKitchen.c; sourceTree = "<group>"; };
 		2A23394AC0FB8217BB96D6C6 /* roadside.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = roadside.c; sourceTree = "<group>"; };
 		2A4973CBA976337F07ABD9A2 /* dims.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dims.c; sourceTree = "<group>"; };
 		2A53A8497F252045418D6822 /* dungeon.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dungeon.c; sourceTree = "<group>"; };
@@ -1932,6 +1934,7 @@
 				451E667F5B959773B6D7645C /* DFInterior.c */,
 				A576A1E8631F2935840AB5E2 /* DFJoinery.c */,
 				D19679158960377D864ACD9F /* DFKettles.c */,
+				29DEC811DFCB725F6B3DC5DC /* DFKitchen.c */,
 				532408E67C98A606E9F4C6CD /* DFKite.c */,
 				606660E8CDC8A9B5213B9DC3 /* DFKittens.c */,
 				E0954C998A77B7D6245BCADD /* DFLandings.c */,
@@ -2518,6 +2521,7 @@
 				D30524BD13B5968292E56452 /* DFInterior.c in Sources */,
 				6B349386B3BEDEB3C54F829F /* DFJoinery.c in Sources */,
 				4FA9DA5E89EB9C9B04BA269F /* DFKettles.c in Sources */,
+				5C6FA0F15F505CE5EEAB4937 /* DFKitchen.c in Sources */,
 				2E4440EFD9F13A52CA499ECC /* DFKite.c in Sources */,
 				A510AF7A4FC95370640BFD0B /* DFKittens.c in Sources */,
 				2C32436126C958F65E7CAE6B /* DFLandings.c in Sources */,

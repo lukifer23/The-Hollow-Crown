@@ -2,7 +2,7 @@
 
 Actual game output only. Host captures are not phone captures.
 
-[By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
+[By subject and dimension](../CANVAS.md#subject-index) · [Talla's table](#tallas-table) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
 [The Sugar Mouse](#the-sugar-mouse) · [Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Within reach](#within-reach) · [Clock house](#crossing-a-threshold) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
@@ -13,6 +13,29 @@ Actual game output only. Host captures are not phone captures.
 
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
+
+## Talla's table
+
+[Crumb in the bread bin](tallas-table.jpg) · [The walk past the stew and the spring](tallas-table.mp4) · [Cost](../PERFORMANCE.md#tallas-table) · [Checks](../VALIDATION.md#tallas-table)
+
+The still puts the previous kitchen above the new one. Look for
+the trail from the rolls to the open bin, the torn crust and Pip's
+dumpling. Both views use the first earned pickup, the original
+camera and the cover layout on Mac Metal. Each 2034 × 1398 frame
+is reduced to 960 × 660.
+
+The silent film runs the old view on the left and the new view on
+the right. In the first 106 frames the kitten disappears exactly
+as the reply opens. At Emberfall, watch the far rim as the traveler
+turns. Three opaque columns used to cut across it. The new
+mist sits close to the water. The pool edge and the stair
+treads on the far wall still look mechanical.
+
+High, left grip, 60 Hz replay with the game HUD, no UIKit.
+Each 960 × 660 view is scaled to 736 × 506. The two pairs use
+identical per-frame camera positions, inputs and ticks. The
+new shoulder view for a player looking *at* the pot needs a
+separate check. Neither clip aims directly at the stew.
 
 ## The Sleepy Paw
 

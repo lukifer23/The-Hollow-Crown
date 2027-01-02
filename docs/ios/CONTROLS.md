@@ -155,7 +155,10 @@ If the door is locked the traveler still needs the key.
 
 When a hiding place has a name on screen, tap the kitten or its
 container. Try the striped jar in the Sugar Mouse. Tapping another
-jar leaves the sleeper alone. Upstairs waits for the other five.
+jar leaves the sleeper alone. In Talla's kitchen, tap Crumb or the
+bread bin. The rolls on the board are safe to touch. When **Taste
+the stew** appears, tap the pot or ladle. Upstairs waits for the
+other five.
 With **Aim assist** on, you get a view past your shoulder near
 these shelves. Switch on **Steady camera** to frame them yourself.
 

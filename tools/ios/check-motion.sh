@@ -62,7 +62,7 @@ if [[ ${1:-} == --shelves ]]; then
     for mode in left right; do
         export REVIEW_DIR="$suite/$mode" REVIEW_STICK="$mode" REVIEW_FIRST_PERSON=0 REVIEW_STEADY=0
         mkdir "$REVIEW_DIR"
-        for mark in humbugKitten shadowKitten wardrobeKitten; do
+        for mark in humbugKitten shadowKitten wardrobeKitten hatboxKitten breadKitten cuckooKitten; do
             for hz in 30 60 120; do
                 ./tools/ios/motion.sh opendoors "$mark" 97 9 "$hz"
             done

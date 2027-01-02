@@ -63,7 +63,8 @@ void sprite(P at, float r, P tint, float alpha, DFKind kind,
     P ray = view/depth - camera.forward;
     float x = simd_dot(ray,camera.x), y = simd_dot(ray,camera.y);
     float w = r*camera.scaleX/depth, h = r*camera.scaleY/depth;
-    if (fabsf(x) > 1.f+w*stretch || fabsf(y) > 1.f+h*stretch) return;
+    float reach = std::max(stretch,1.f); // pool wisps are wider than they are tall
+    if (fabsf(x) > 1.f+w*reach || fabsf(y) > 1.f+h*reach) return;
     float c = cosf(angle), s = sinf(angle);
     alpha *= unit((46.f-depth)/13.f)*unit((depth-.23f)/(.4f+r));
     if (alpha < .003f) return;
@@ -88,6 +89,39 @@ void plume(const Source &src, const DFLighting &frame) {
             age*(.17f+.25f*cosf(4*age+phase))};
         float opacity = unit(age*11.f)*powf(1.f-age,1.24f)*(3.36f/n);
         sprite(position,r,color*(.98f+.045f*wobble),opacity,DFSmoke,age+phase,1.21f,.36f*wobble);
+    }
+}
+
+// Small pots give off a pair of curling threads. A spring spreads
+// lower and wider. Follow the moving air only in an exterior.
+void vapor(const Source &src, const DFLighting &frame) {
+    float r=src.size;
+    float spread=unit((r-.24f)*2.1f);
+    // Three vents share the pool at Emberfall. Viewed from the steps
+    // their axes nearly coincide. A thin layer should drift across the
+    // water there without stacking up to a white pillar.
+    float pool=unit((r-.5f)*5.f);
+    float height=std::min(1.86f,.10f+3.97f*r)-.83f*pool;
+    float wind=frame.forward.w*frame.ambience.w;
+    int n=6+camera.quality*2;
+    float seed=.62f*src.center.x+.13f*src.center.z;
+    float time=src.t*(.49f-.18f*spread)+.22f*seed;
+    P color=src.tint*(.76f+.24f*frame.ambience.x);
+    for (int i=0;i<n;++i) {
+        float t=time+float(i)/n;
+        float age=t-floorf(t),side=i%2 ? -1.f : 1.f;
+        float drift=seed+age*5.1f+time*2.4f+side;
+        float curl=sinf(drift),bend=cosf(drift);
+        float width=r*(.355f+.76f*age+.34f*spread+.71f*pool);
+        P pos=src.center+P{
+            r*(side*(.27f+spread*.45f)+.46f*age*curl+1.35f*wind*age*age),
+            height*(age*.74f+age*age*.26f),
+            r*(.13f*side+.28f*bend*age+pool*(.76f*side+.81f*curl))};
+        // The ends of each cycle are transparent, even after a long
+        // pause. Normalise density across all four graphics settings.
+        float rise=unit(9*age),fall=1-age;
+        float opacity=rise*rise*(3-2*rise)*fall*fall*(1+1.6f*age)*(4.03f-1.43f*spread-1.41f*pool)/n;
+        sprite(pos,width,color,opacity,DFSteam,curl,1.92f-.7f*spread-.52f*pool,.24f*bend);
     }
 }
 
@@ -411,6 +445,9 @@ void dfFXLight(float x,float y,float z,float radius,unsigned color,float energy)
     if (radius > 0 && energy > 0)
         lights.append({{x,y,z},radius,rgb(color)*energy});
 }
+void dfFXSteam(float x,float y,float z,float size,float time) {
+    sources.append({{x,y,z},size,P{1.f,.964f,.914f},time,DFSteam});
+}
 void dfFXSmoke(float x,float y,float z,float size,float time,unsigned color) {
     sources.append({{x,y,z},size,rgb(color),time,DFSmoke});
 }
@@ -426,6 +463,10 @@ void dfFXImpact(float x,float y,float z,float power,unsigned color,float life) {
     sources.append({{x,y,z},power,rgb(color),age,DFImpact});
     dfFXLight(x,y,z,power*2.47f,color,1.34f*unit(life)*unit(life));
 }
+#ifdef DF_REPLAY_AUDIT
+static bool cold;
+void dfFXColdFrame(void) { cold=true; }
+#endif
 const DFEffectBatch &dfFXPrepare(DFLighting &frame, const DFInterior *hall) {
     P x = frame.right.xyz, y = frame.up.xyz;
     camera = {frame.eye.xyz,simd_normalize(simd_cross(x,y)),
@@ -437,8 +478,12 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame, const DFInterior *hall) {
     capacity = DFEffectCapacity;
     for (unsigned i=0; i<sources.count; ++i) {
         const Source &e = sources.data[i];
+#ifdef DF_REPLAY_AUDIT
+        if (cold && e.kind==DFSteam) continue;
+#endif
         switch (e.kind) {
         case DFSmoke: plume(e,frame); break;
+        case DFSteam: vapor(e,frame); break;
         case DFFire: flame(e,frame); break;
         case DFHalo: sprite(e.center,e.size,e.tint,e.t,DFHalo); break;
         case DFImpact: impact(e); break;
@@ -446,6 +491,9 @@ const DFEffectBatch &dfFXPrepare(DFLighting &frame, const DFInterior *hall) {
         case DFDust: case DFWindowDust: case DFEmber: case DFRain: case DFSnow: case DFSplash: break;
         }
     }
+#ifdef DF_REPLAY_AUDIT
+    cold=false;
+#endif
     motes(frame);
     batch.prints = 0;
     unsigned before = batch.count;

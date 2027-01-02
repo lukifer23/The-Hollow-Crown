@@ -437,6 +437,20 @@ scale the scene before adding the HUD. The hour changes run on isolated copies. 
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 
+### Talla's table
+
+Run [Six hiding places](#six-hiding-places) with fresh cards. For the
+matched film, keep a copy of the `opendoors` pilot and its points.
+The three extra marks in this pilot are compatible with the earlier
+Metal program. Keep each program beside its own `default.metallib`.
+Record `breadKitten` with 97 ticks before and nine after, and
+`emberfall footbath` with 120 before and 59 after. Use High, 960 × 660,
+60 Hz, left grip, third person, normal camera, API validation and
+encoder reports. Also repeat `breadKitten` at 30 Hz on the right.
+Alternate which build runs first. Check the eye, lens, position,
+command tick, pose time and page on every frame before comparing
+GPU statistics. Compare the raw output of repeated runs of each build.
+
 ### The Sleepy Paw
 
 Run `tools/ios/check.sh --scene` for the baskets, the feather,
@@ -474,7 +488,14 @@ draws, triangles, reported KiB and GPU milliseconds. `HUNT` and
 
 ### Six hiding places
 
-Each case is the first eligible pickup on the earned `opendoors`
+Use the same checks for **Taste the stew** with `testStew`.
+The traveler stops on the earned approach to the bin, turns towards
+the pot and saves on a new card. `serve-0` through `serve-2` keep
+the three views. `stew` looks back along the ladle in a copy of
+the kitchen. Check both sides of the wood for steam and the handle
+itself for sharp edges.
+
+Each kitten case is the first eligible pickup on the earned `opendoors`
 journey. Use `tools/ios/check.sh --scene` for the seven-layout tests.
 On the disposable simulator run `tools/ios/ui-test.sh` with
 `-only-testing:DuoTouchTests/DuoTouchTests/testHumbug`. Add a flag
@@ -492,8 +513,9 @@ REVIEW_RAFTERS=1 REVIEW_QUALITY=2 REVIEW_WIDTH=960 REVIEW_HEIGHT=660 \
 ```
 
 Use a fresh output directory per run. The motion check keeps the
-walk, reply and first steps afterwards on both grips at 30, 60 and
-120 Hz. The second command sweeps a copy of each first visit under
+walk, reply and first steps afterwards for all six kittens on both
+grips at 30, 60 and 120 Hz. Use `breadKitten` to inspect the handoff
+from the stew to the bread bin. The second command sweeps a copy of each first visit under
 a timber roof. Inspect the first live view separately from the
 additional camera positions, which produce measurements only.
 
@@ -756,7 +778,7 @@ Do not use these instrumented sessions for phone timing.
 
 Use the [cold entry tool](#cold-hollow-entries). `--travelers` uses
 the earned White Spine, Hop Hill, night post and Friends saves.
-Without it the four hollows are unchanged. Keep separate baseline
+The default group is the four hollows. Keep separate baseline
 folders for each set. Use the checkout's own resources and
 unchanged camera, quality and display settings between builds.
 
@@ -766,7 +788,26 @@ unchanged camera, quality and display settings between builds.
 .venv-ios/bin/python tools/ios/cold_entries.py 2 --travelers --before-title rebuild --pair-depth
 ```
 
-Repeat without `--travelers` for the hollows. Pass
+Use `--village` for Orrin, Talla's stew, Crumb and Cuckoo. To
+release and recreate the renderer after play frames 1, 9 and
+15, each in a fresh process, run
+
+```sh
+.venv-ios/bin/python tools/ios/cold_entries.py 1 --village --pair-depth --after-entry 1 9 15
+```
+
+Pass all 15 numbers to test every callback. Keep the original
+`arrival.png` and compare it with the corresponding frame from a
+clean process. The game stays frozen while the host fills any
+missing country pages (`resident.png`) and then releases and
+restarts Metal (`rebuilt.png`). Both resident views must match
+in scene and shadow triangle counts and every BGRA byte.
+With no outstanding pages the arrival must match too.
+`report.tsv` records pending pages and changed RGB pixels
+during refill separately from recovery differences. The last
+frame of play must still match the uninterrupted process.
+
+Repeat without `--travelers` or `--village` for the hollows. Pass
 `--baseline "$previous"` to compare all 64 reference pictures from
 an earlier run of the same set. A bad or missing frame fails
 the comparison. Do not reuse a different traveler's title.

@@ -6,6 +6,114 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Remembering the hills
+
+[Cold launches](BUILD.md#maps-before-the-hills) · [Renderer](ARCHITECTURE.md#aborted-uploads-and-recovery) · [Earlier failures](#maps-before-the-hills)
+
+Two more Mac commands failed with Metal error 8 and all four
+encoders pending. M3 Pro, macOS 27.4, 640 × 480 High offscreen,
+API validation, separate 1024² shadows. Neither command contained
+a blit. The scheduler logged unsuccessful reclamation followed
+by four resource errors promoted to memory errors in each
+window. The source of the pressure remains unknown.
+
+| Host SHA-256 prefix | Site, play frame and tick | Depth | Command | Draws | Upload bytes | Metal KiB | Scene / shadow triangles |
+|---|---|---|---:|---:|---:|---:|---:|
+| `7e35a27bc6865095` | Orrin 9, 8 | Tile | 12 | 58 | 612,332 | 94,816 | 67,263 / 132,672 |
+| `38bbf750871c6226` | Stew 1, 0 | Private | 4 | 9 | 639,802 | 94,768 | 28,946 / 56,916 |
+
+The full host run stopped at Orrin. The isolated four-visit
+sweep had one failure in 48 trials, at the stew. Both games
+survived in memory and drew on the first fresh queue. The
+kitchen matched its independent reference. The skyline at
+Orrin differed in 296 RGB pixels, all in rows 6–36. Both
+launches remain failures.
+
+* Releasing a healthy queue on the same tick reproduced the
+  recovered picture exactly. Filling all pending pages on the
+  original queue made no difference. Eight cells and 24 rows
+  were already resident. The camera, actors, village and number
+  of visible pages stayed identical.
+* Only distant ground changed. Rebuilding discarded the
+  approach through the terrain detail bands. Clearing those
+  bands alone increased the horizon index stream from 26,190
+  to 27,282 bytes. This added the same 182 triangles, twice
+  more across the two shadow passes. Resetting just this
+  history on the live renderer reproduced the rebuilt view
+  at frames 1, 9 and 15.
+* The host now keeps 448 bytes of camera history across release.
+  In `bfc106c8e1a8c0f3` all 120 independent village trials
+  passed. Four visits × 15 play frames × two depth options.
+  All 64 uninterrupted reference frames matched the earlier
+  executable. At Orrin's first seven callbacks, filling the
+  last pages changed seven pixels per view. From callback
+  eight onward the arrival, filled view and rebuild matched.
+  At tick eight the rebuild drew 67,263 and 132,672 triangles.
+* Additional checks at 1, 9 and 15 passed on all three groups,
+  72 trials. At Friends, eight pending pages at frame one made
+  a visible difference on the far side of the crossroads
+  (21,747 pixels). The angular tree crowns change to rounded
+  canopies. The filled and restored views matched. Review that
+  first impression separately from recovery. In every trial the
+  original arrival and last frame matched an independent
+  uninterrupted process. The rebuilt game matched the frozen
+  game byte for byte.
+
+The release and restore tests exercise real rendering resources.
+They do not reproduce or rule out another allocation failure
+on the Mac or either Duo display.
+
+## Talla's table
+
+[Matched views](gallery/README.md#tallas-table) · [Cost](PERFORMANCE.md#tallas-table) · [Controls](CONTROLS.md)
+
+* The new pot exposed a reach problem. At the saved `opendoors`
+  approach, seven layouts, two grips and three camera settings
+  yielded 28 missed pots, 42 missed ladle handles and 28 false
+  hits on the table in 42 views (`2f78ecd14e4efe5e`). The shoulder
+  and silhouette changes in `027c24e71f35b580` cleared all
+  three counts. Air above the pot stayed clear. All 42
+  cancellations left the state alone. A real lift served one
+  helping and the stale lift could not repeat it.
+* Host `7e35a27bc6865095`, 2034 × 1398. Move a copy of the
+  traveler to look along the ladle. Keep the pose and room
+  fixed and suppress steam on the middle draw. Ten sprites
+  changed 63,543 blue samples by more than eight levels with
+  a peak of 76. Around the handle the counts were 861 and
+  769 on either side. All 49 centre pixels kept their original
+  blue value. Crumb's feet met the new liner within 6 mm.
+* The extra hatbox, bread and clock markers left the original
+  commands and earlier markers byte-identical. The Metal
+  interior sweep passed 181 journeys, 7,286,798 ticks and
+  16,849 markers. It reached all 122 interiors with the
+  expected fields and lamps. The clearance test checked 24,288
+  positions in 46 rooms. It shortened 4,145 camera arms.
+* The motion check covered six guests in two grips at 30, 60
+  and 120 Hz before and after. All 36 takes per build matched
+  on shared ticks. Peak movement at the reply reached 1.8 mm
+  for Crumb, 3.5 mm for Cuckoo and 17.4 mm for Button.
+  Replay programs `3040fb8943f98ad1` and `9e3a05694f1c3f7d`
+  used Metal libraries `deae1419abb969c0` and `0d8ea3d8e9a7893c`.
+  The 24 timed runs gave 2,704 frames. Repeat runs of each
+  matched view were identical within a build.
+
+The first full host run [failed at Orrin](#remembering-the-hills).
+The repeat on `bfc106c8e1a8c0f3` passed the full Mac suite with API
+validation, including the touch checks, both three-rebuild tests
+and 13,776.91 seconds through the mixer. On the cover simulator
+Stew and Crumb passed. I checked the before and after screens.
+The shoulder view clears the pot and Crumb leaves the open
+bin. The two simulator traces contained nonzero samples with
+peak refills of 21.55 and 21.68 ms against a 34.83 ms queue.
+Neither test resumed the audio session.
+
+Signed arm64 Release `06f53807597aa648` passed packaging,
+signature, the 33 generated resources, notices, shader and
+catalog checks. Across 678 compile actions the 973 diagnostics
+came from shared sources (545 comma and 428 enum conversions).
+No iOS source warnings. The signed build stays local.
+Both Duo layouts and hand comfort still need review.
+
 ## Maps before the hills
 
 [Measurements](PERFORMANCE.md#maps-before-the-hills) · [Reproduce](BUILD.md#maps-before-the-hills) · [Renderer](ARCHITECTURE.md#the-first-submission)

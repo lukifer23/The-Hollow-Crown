@@ -10,6 +10,7 @@
 #include "DFJoinery.h"
 #include "DFSweetShop.h"
 #include "DFKittens.h"
+#include "DFKitchen.h"
 #endif
 #include <stdio.h>
 
@@ -130,6 +131,8 @@ static V dfKittenPerch(int house) {
         {6.2f, 2.6f, 2.6f}, {5.8f, .6f, -1.6f}, {-5.4f, .9f, -1.9f}
     };
 #if defined(DF_IOS_PORT)
+    if (house == TALLA_HOUSE)
+        return dfCrumbPlace;
     // Rest the forepaws near the lip, so the face clears it from below.
     if (house == CAT_HOUSE)
         return (V){6.015f, 2.6f, 2.6f};
@@ -359,15 +362,23 @@ static void kitchenRoom(void) {
             slab(&west, .3f + .5f * i, 1.9f, .12f, .12f, .3f, .04f, 0xff9fb4);
         }
     }
+#if defined(DF_IOS_PORT)
+    dfBreadBin();
+#else
     box3(5.45f, 0, -1.4f, .5f, .9f, 1.6f, 0xa8553c);
     box3(5.45f, .9f, -1.4f, .56f, .06f, 1.66f, HONEYPINE);
     box3(5.45f, .96f, -1.8f, .36f, .46f, .5f, 0xd9c08a); // The bread bin
     for (int i = 0; i < 3; i++)
         taper(5.4f, .96f, -.7f + .32f * i, .15f, .1f, .18f, 7, 0xd99a52);
+#endif
     ledge(&east, 2.2f, 2, 1.5f, OAK);
     for (int i = 0; i < 6; i++) {
         V m = upon(&east, 1 + .46f * i, 2.05f, .15f);
+#if defined(DF_IOS_PORT)
+        dfSpiceJar(m, i);
+#else
         jar(m, .13f, .22f, i % 2 ? 0xc87a5a : 0x7fa0b0);
+#endif
     }
     ledge(&north, -4.7f, 2.2f, 1, OAK);
     for (int i = 0; i < 3; i++)

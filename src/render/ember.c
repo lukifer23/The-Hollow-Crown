@@ -400,10 +400,14 @@ void emberTown(void) {
     skyDoor(EMBER_OUT, false);
 }
 void steam(float x, float y, float z, float t, float r) {
+#if defined(DF_IOS_PORT)
+    dfFXSteam(x, y, z, r, t);
+#else
     for (int j = 0; j < 4; j++) {
         float k = fmodf(t * .6f + j, 4), a = sinf(PI * k / 4);
         taper(x + .2f * sinf(t + j) + .06f * k, y + k * .6f, z + .1f * cosf(t + j * 2), r * (.4f + .2f * k) * a, r * (.5f + .2f * k) * a, .4f * r * (a + .1f), 6, 0xd9c8c4);
     }
+#endif
 }
 static void flame(float x, float y, float z, float size, float t, int seed) {
     int first = nv;

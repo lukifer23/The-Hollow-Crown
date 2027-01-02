@@ -14,6 +14,7 @@
 #include "DFJoinery.h"
 #include "DFHearth.h"
 #include "DFSweetShop.h"
+#include "DFKitchen.h"
 #include "dungeon.h"
 #include "DFHarrow.h"
 #include "DFYard.h"
@@ -5542,11 +5543,53 @@ static void lateGate(void) {
 }
 
 // The first frame finishes the renderer's uploads and draws the title.
+// A title can leave both a different set of pages and a different
+// horizon detail history. Freeze the same earned arrival through both
+// a normal refill and a complete queue replacement.
+static void entryRestore(int frame) {
+    static Game frozen;
+    frozen=*g;
+    assert(g->page==PLAY && g->tick==frame-1 && !dfHostGraphicsInterrupted());
+    int w=appleDisplay.width,h=appleDisplay.height;
+    size_t bytes=(size_t)w*h*4;
+    unsigned char *pixels=malloc(bytes),*reference=malloc(bytes);
+    assert(pixels && reference);
+    int pending=stats.waitingRows+stats.waitingCells;
+    assert(writeFrame(gallery,"arrival",pixels,w,h));
+    memcpy(reference,pixels,bytes);
+    assert(dfRestoreCountry(g));
+    sameView(pixels,w,h);
+    assert(writeFrame(gallery,"resident",pixels,w,h));
+    assert(pending || !memcmp(reference,pixels,bytes));
+    assert(!memcmp(&frozen,g,sizeof frozen));
+    memcpy(reference,pixels,bytes);
+    DFMetalMetrics before=dfMetalMetrics();
+    dfHostReleaseRenderer();
+    assert(!dfGLDevice() && dfHostGraphicsInterrupted());
+    dfHostFrame(.1,NULL,NULL,0);
+    assert(!memcmp(&frozen,g,sizeof frozen));
+    assert(dfHostRestoreRenderer());
+    sameView(pixels,w,h);
+    assert(writeFrame(gallery,"rebuilt",pixels,w,h));
+    assert(!memcmp(&frozen,g,sizeof frozen));
+    DFMetalMetrics after=dfMetalMetrics();
+    printf("Reentry %d tick %d pending %d, triangles %u to %u, shadow %u to %u\n",
+           frame,g->tick,pending,before.triangles,after.triangles,before.shadowTriangles,after.shadowTriangles);
+    fflush(stdout);
+    assert(before.triangles==after.triangles && before.shadowTriangles==after.shadowTriangles);
+    assert(!memcmp(reference,pixels,bytes));
+    free(pixels);
+    free(reference);
+    printf("PASS rebuild after entry %d\n",frame);
+}
+
 // A clean reference process records all 16 images. In a normal trial
 // leave the submission order alone and read only the final frame.
 static void entryFrame(int frame,bool reference,bool trial) {
     entryIndex=frame;
     draw();
+    const char *retry=trial && frame>0 ? getenv("DF_RELOAD_ENTRY") : NULL;
+    if (retry && frame==atoi(retry)) entryRestore(frame);
     if (reference || (trial && frame==15)) {
         char name[48];
         snprintf(name,sizeof name,"entry-%02d-%d-%d",frame,g->page,g->tick);
@@ -6981,6 +7024,141 @@ static void missPerch(int house,ScenePoint good) {
     assert(x>=0 && x<l.screenWidth && y>=0 && y<l.screenHeight);
     assert(dfWorldHit(g,l.screenWidth,l.screenHeight,x,y)!=KITTEN+house+1);
     assert(!dfHostSceneLift(good.tap,x,y));
+    if (house==TALLA_HOUSE) {
+        const V spot[]={{5.072f,1.128f,-1.55f},{5.45f,1.639f,-2.269f},
+                        {5.37f,1.117f,-.86f},{5.45f,1.806f,-1.83f}};
+        for (int i=0;i<COUNT(spot);i++) {
+            assert(dfWorldToHUD(spot[i],&uv));
+            x=l.x+l.scale*uv.x; y=l.y+l.scale*uv.z;
+            assert(x>=0 && x<l.screenWidth && y>=0 && y<l.screenHeight);
+            int subject=dfWorldHit(g,l.screenWidth,l.screenHeight,x,y);
+            assert((subject==KITTEN+house+1)==(i<2));
+        }
+    }
+}
+
+// Look along the ladle from a walkable spot beyond Talla's table.
+// The stem crosses the plume. A billboard drawn over the handle will
+// brighten the wood as well as the air on either side of it.
+static void stew(void) {
+    static Game room;
+    room=*g;
+    room.p.x=5.4f;
+    room.p.z=-4.19f;
+    assert(!solid(TALLA_KITCHEN,room.p.x,room.p.z,.32f));
+    room.opt.firstPerson=true;
+    room.face=room.p.yaw=atan2f(3.7f-room.p.x,-3.4f-room.p.z);
+    room.pitch=.142f;
+    updateCamera(&room,true);
+    int w=appleDisplay.width,h=appleDisplay.height;
+    size_t bytes=(size_t)w*h*4;
+    unsigned char *cool=malloc(bytes),*hot=malloc(bytes);
+    assert(cool && hot);
+    unsigned low=0,n=0;
+    for (int i=0;i<3;i++) {
+        @autoreleasepool {
+            assert(dfGLBeginFrame(w,h,NULL));
+            if (i==1) dfFXColdFrame();
+            assert(dfMotionDraw(&room,g));
+            assert(dfMetalReadBGRA(i==1 ? cool : hot,w,h));
+            DFMetalMetrics m=dfMetalMetrics();
+            if (!i) n=m.particles;
+            if (i==1) low=m.particles;
+            if (i==2) {
+                assert(n==m.particles);
+                saveFrame("stew");
+            }
+        }
+    }
+    int mist=0,peak=0,left=0,right=0,stem=0;
+    Point uv;
+    assert(dfWorldToHUD((V){3.83f,1.24f,-3.46f},&uv));
+    int x=appleDisplay.x+lroundf(uv.x*appleDisplay.hudWidth/640);
+    int y=appleDisplay.y+lroundf(uv.z*appleDisplay.hudHeight/480);
+    for (int j=0;j<h;j++) for (int i=0;i<w;i++) {
+        size_t p=((size_t)j*w+i)*4;
+        int diff=abs(hot[p]-cool[p]);
+        if (diff>peak) peak=diff;
+        if (diff>8) {
+            ++mist;
+            if (abs(j-y)<8 && abs(i-x)<107) {
+                if (i<x) ++left;
+                else ++right;
+            }
+        }
+        if (abs(j-y)<=3 && abs(i-x)<=3 && diff) ++stem;
+    }
+    printf("Talla's stew %u extra sprites, %d pixels, peak %d, ladle (%d,%d) %d | %d | %d\n",
+           n-low,mist,peak,x,y,left,stem,right);
+    fflush(stdout);
+    assert(n>=low+5 && n<=low+10 && mist>1000 && peak>21 && peak<=155);
+    assert(left>40 && right>40 && !stem);
+    free(hot);
+    free(cool);
+}
+
+// An earned stop on the way to Crumb. Approach in third person,
+// then look down into the pot. A spoonful should never come from a
+// corner of the table or from the air above the pot.
+static void tasteStew(void) {
+    const int site=HOMELY+TALLA_HOUSE;
+    assert(g->p.area==TALLA_KITCHEN && g->target==site);
+    dfHostConfigureDisplay(60,2);
+    g->opt.res=2;
+    float initial=g->pitch;
+    shelfTurn();
+    int turn=g->household.again,coins=g->p.gold;
+    ScenePoint tap={0};
+    int failure[4]={0},checks=0;
+    for (int k=0;k<COUNT(handheldLayouts);k++) {
+        const int *p=handheldLayouts[k];
+        int w=p[0],h=p[1];
+        dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFControlSpace space={dfHostLayout(),p[2],p[4],w-p[2]-p[3],h-p[4]-p[5]};
+        for (int hand=0;hand<2;hand++) {
+            DFControlPlan plan=dfControlVisible(dfControlPreset(space,hand),space.hud,false);
+            dfHostSetControlFrames(&plan);
+            for (int angle=0;angle<3;angle++) {
+                g->opt.firstPerson=angle==2;
+                g->pitch=angle ? .31f : initial;
+                updateCamera(g,true);
+                draw();
+                draw();
+                if (!k && !hand) {
+                    char shot[24];
+                    snprintf(shot,sizeof shot,"serve-%d",angle);
+                    saveFrame(shot);
+                }
+                tap=subjectPoint(&plan,site+1);
+                assert(dfHostSceneLift(tap.tap,tap.x,tap.y));
+                dfHostCancel();
+                static const V spot[]={
+                    {3.7f,1.078f,-3.4f},{3.913f,1.355f,-3.498f},
+                    {2.661f,.775f,-3.853f},{3.7f,1.615f,-3.4f}
+                };
+                for (int i=0;i<COUNT(spot);i++) {
+                    Point uv;
+                    assert(dfWorldToHUD(spot[i],&uv));
+                    double x=space.hud.x+space.hud.scale*uv.x,y=space.hud.y+space.hud.scale*uv.z;
+                    assert(x>=0 && x<w && y>=0 && y<h);
+                    if ((dfWorldHit(g,w,h,x,y)==site+1)!=(i<2)) failure[i]++;
+                }
+                draw();
+                assert(g->page==PLAY && g->target==site && g->household.again==turn);
+                checks++;
+            }
+        }
+    }
+    printf("Taste %d views, misses at pot %d handle %d, unwanted table %d air %d\n",
+           checks,failure[0],failure[1],failure[2],failure[3]);
+    fflush(stdout);
+    for (int i=0;i<COUNT(failure);i++) assert(!failure[i]);
+    assert(dfHostSceneLift(tap.tap,tap.x,tap.y));
+    draw();
+    assert(g->page==TALK && g->dialog==site && g->household.again==turn+1);
+    assert(g->p.hp==100 && g->energy==100 && g->mana==100 && g->p.gold==coins);
+    assert(!dfHostSceneLift(tap.tap,tap.x,tap.y));
+    printf("PASS taste the stew %d views and cancellations, one serving\n",checks);
 }
 
 // Each visit is an actual save immediately before taking the kitten
@@ -6996,6 +7174,10 @@ static void kittenVisit(int house) {
     g->opt.res=2;
     const float initial=g->p.yaw,level=g->pitch;
     shelfTurn();
+    if (house==TALLA_HOUSE) {
+        dfHostSetSurfaceSize(678,466,2034,1398,3,84,0,0,34);
+        stew();
+    }
     ScenePoint tap={0};
     int probes=0;
     for (int k=0;k<COUNT(handheldLayouts);++k) {
@@ -7012,7 +7194,13 @@ static void kittenVisit(int house) {
                 g->pitch=!angle ? level : atan2f(1.61f-face.y,dist(face.x-g->p.x,face.z-g->p.z));
                 updateCamera(g,true);
                 draw();
+                dfCheckPadContact=house==TALLA_HOUSE;
                 draw();
+                if (dfCheckPadContact) {
+                    dfCheckPadContact=false;
+                    assert(fabsf(dfHotelTrace.toeHeight[house]-dfCrumbPlace.y)<.003f);
+                    assert(dfHotelTrace.floorHeight[house]>dfCrumbPlace.y-.006f);
+                }
                 assert(g->target==site && !hasKitten(&g->p,house));
                 assert(eye.y<4.55f && eye.y+fabsf(eye.x)<places[g->p.area].width+3.67f);
                 int offered=0;
@@ -7344,6 +7532,10 @@ static void sleepyPaw(int hz) {
 }
 
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"Stew")) {
+        loadVisit(false,false);
+        return tasteStew();
+    }
     if (!strcmp(visit,"feather") || !strcmp(visit,"nursery")) {
         loadVisit(false,false);
         if (!strcmp(visit,"feather")) return featherViews();
@@ -7732,6 +7924,10 @@ static int runChecks(int argc, char **argv) {
             if (interruption) interruptTitle(interruption);
             loadVisit(reference || interruption,trial);
             int k=entryHollowIndex(argv[4]),target=flightTarget(argv[4]);
+            if (!strcmp(argv[4],"keeper")) target=KEEPER;
+            if (!strcmp(argv[4],"Stew")) target=HOMELY+TALLA_HOUSE;
+            for (int i=0;i<KITTENS;i++)
+                if (!strcmp(argv[4],kittenNames[i])) target=KITTEN+i;
             if (target>=0) {
                 assert(g->target==target && g->p.area==sites[target].area);
             } else if (!strcmp(argv[4],"friends")) {

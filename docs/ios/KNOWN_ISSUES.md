@@ -4,16 +4,24 @@
   the first visible frame. Four of 48 isolated trials failed too.
   The driver logged unsuccessful GPU memory reclamation. Check
   [the earlier transfers](PERFORMANCE.md#maps-before-the-hills)
-  on hardware and track pressure on the later commands. Both
-  recovered titles and four other frames matched clean references.
+  on hardware and track pressure on the later commands. Two more
+  [failures in Hearthvale and Talla's kitchen](VALIDATION.md#remembering-the-hills)
+  occurred after the change. Recovery dropped the distant terrain
+  detail history in Hearthvale. Rebuild tests now cover that case.
   Repeated starts also passed before the change. Physical
   applicability and the underlying pressure source remain open.
+* At the [Friends crossroads](VALIDATION.md#remembering-the-hills)
+  on a cold Continue, treetops behind the sign change shape across
+  the first few frames. Compare the far crowns with the loaded
+  grove. Keep one page per tick and check uploads at 30/60/120 Hz.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct
   taps. The wardrobe lip covered part of Upstairs. The shifted
   perch exposes more of the face. Check the angle of the head.
-  Crumb's bin and Cuckoo's clock are blocks. Button's paws sink
-  into a hatbox that overhangs its shelf. Check the rim of the
-  striped jar and small targets with real thumbs and VoiceOver.
+  Cuckoo's clock is a block. Button's paws sink into a hatbox
+  that overhangs its shelf. Check the rim of the striped jar,
+  [Crumb's bin](gallery/README.md#tallas-table) and the ladle
+  with real thumbs and VoiceOver. Check the plank behind Pip's
+  tools and the far side of the kitchen from a low angle.
 * [The Sleepy Paw](VALIDATION.md#the-sleepy-paw) gives each guest
   one place. The clearance grid covers stationary travelers.
   A player walking into a running kitten or the path home can

@@ -23,7 +23,9 @@ HOLLOWS = {"fieldpath": 88, "poolpath": 89, "snowpath": 90, "harppath": 91}
 # A different traveler changes the title's clothes, elapsed time and text.
 # Check the actual area here as well as the target and party in the game.
 TRAVELERS = {"rime": 10, "hop": 117, "nightpost": 118, "friends": 0}
-ROUTES = {"rime": "kite", "hop": "wings", "nightpost": "nightpost"}
+VILLAGE = {"keeper": 0, "Stew": 59, "Crumb": 59, "Cuckoo": 63}
+ROUTES = {"rime": "kite", "hop": "wings", "nightpost": "nightpost",
+          "keeper": "start", "Stew": "opendoors", "Crumb": "opendoors", "Cuckoo": "opendoors"}
 CHECK = ROOT / "build/ios-host/check"
 FRAME = re.compile(r"entry-(\d+)-(\d+)-(\d+)\.png")
 INTERRUPTED = re.compile(r"Interrupted entry (\d+) page (\d+) tick (\d+)")
@@ -61,7 +63,7 @@ def prepare(out, scenes):
             run("build/ios-host/visit", name, pilot / "route", out / f"verify-{name}", out / name)
 
 
-def launch(out, name, depth, label, reference=False, profile=False, interrupt=None):
+def launch(out, name, depth, label, reference=False, profile=False, interrupt=None, after=None):
     folder = out / label
     folder.mkdir()
     card = folder / "visitor"
@@ -71,6 +73,10 @@ def launch(out, name, depth, label, reference=False, profile=False, interrupt=No
         env["DF_BEFORE_TITLE"] = interrupt
     else:
         env.pop("DF_BEFORE_TITLE", None)
+    if after:
+        env["DF_RELOAD_ENTRY"] = str(after)
+    else:
+        env.pop("DF_RELOAD_ENTRY", None)
     if depth == "private":
         env["DF_PRIVATE_PRESENT_DEPTH"] = "1"
     else:
@@ -92,12 +98,13 @@ def launch(out, name, depth, label, reference=False, profile=False, interrupt=No
     role = "reference" if reference else "trial"
     ok = (result.returncode == 0 and finished and finished[3] == role and actual
           and (not interrupt or f"PASS cold {interrupt} before the first display callback" in lines)
-          and int(finished[1]) == (HOLLOWS | TRAVELERS)[name] and int(finished[2]) == 14
+          and (not after or f"PASS rebuild after entry {after}\n" in lines)
+          and int(finished[1]) == (HOLLOWS | TRAVELERS | VILLAGE)[name] and int(finished[2]) == 14
           and not COMMAND.search(lines) and (depth != "private" or actual[1] == "private"))
     if not ok:
         print(f"FAILED {label}, see {log}", flush=True)
     return dict(visit=label, scene=name, role=role, start_ns=start, end_ns=finish, interrupt=interrupt or "",
-                request=depth, actual=actual[1] if actual else "", code=result.returncode,
+                after=after or "", pending="", refillPixels="", request=depth, actual=actual[1] if actual else "", code=result.returncode,
                 launch_ok=bool(ok), command="", error="", size="", passes="", draws="",
                 upload="", allocatedKiB="", blits="", triangles="", shadows="", shadowTriangles="", staged="",
                 incomplete="", recovery="", frames=0, mismatch="", differentPixels="")
@@ -164,6 +171,20 @@ def evaluate(folder, row, expected):
             return
         pixels += difference(path, expected[index][2])
         row["frames"] += 1
+    if row["launch_ok"] and row["after"]:
+        index = row["after"]
+        detail = re.search(r"^Reentry (\d+) tick (\d+) pending (\d+),", lines, re.M)
+        if not detail or (int(detail[1]), int(detail[2])) != (index, expected[index][1]):
+            row["mismatch"] = "entry state"
+            return
+        row["pending"] = int(detail[3])
+        arrival, resident, rebuilt = (folder / f"{name}.png" for name in ("arrival", "resident", "rebuilt"))
+        pixels += difference(arrival, expected[index][2])
+        row["refillPixels"] = difference(arrival, resident)
+        if not row["pending"]:
+            pixels += row["refillPixels"]
+        pixels += difference(resident, rebuilt)
+        row["frames"] += 2
     row["differentPixels"] = pixels
     if pixels:
         row["mismatch"] = "image"
@@ -251,18 +272,24 @@ def startup_report(out, rows):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("rounds", type=int, help="one fresh process per visit per round")
-    p.add_argument("--travelers", action="store_true", help="use the three flights and Friends instead of hollows")
+    visits = p.add_mutually_exclusive_group()
+    visits.add_argument("--travelers", action="store_true", help="use the three flights and Friends instead of hollows")
+    visits.add_argument("--village", action="store_true", help="use Orrin, the stew, Crumb and Cuckoo")
     p.add_argument("--gap-ms", type=int, default=0, help="quiet time before each trial")
     variant = p.add_mutually_exclusive_group()
     variant.add_argument("--profile-start", action="store_true", help="measure startup memory and time in trials")
     variant.add_argument("--before-title", choices=["pause", "rebuild"],
                          help="interrupt before the first frame and compare the full 16-frame series")
+    variant.add_argument("--after-entry", type=int, nargs="+", choices=range(1, 16), metavar="FRAME",
+                         help="rebuild after each specified play frame (1 to 15) in separate trials")
     p.add_argument("--pair-depth", action="store_true", help="also run private presentation depth")
     p.add_argument("--baseline", type=Path, help="compare all reference frames to an earlier run directory")
     args = p.parse_args()
     if not 1 <= args.rounds <= 99 or not 0 <= args.gap_ms <= 60000:
         p.error("use 1 to 99 rounds and 0 to 60000 ms between processes")
-    scenes = tuple(TRAVELERS if args.travelers else HOLLOWS)
+    if args.after_entry and len(set(args.after_entry)) != len(args.after_entry):
+        p.error("list each play frame once per round")
+    scenes = tuple(TRAVELERS if args.travelers else VILLAGE if args.village else HOLLOWS)
     baseline = reference_set(args.baseline, scenes) if args.baseline else None
     os.chdir(ROOT)
     resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
@@ -287,10 +314,14 @@ def main():
             if j % 2:
                 depths.reverse()
             for depth in depths:
-                if args.gap_ms:
-                    time.sleep(args.gap_ms / 1000)
-                rows.append(launch(out, scene, depth, f"{i+1:02d}-{scene}-{depth}",
-                                   profile=args.profile_start, interrupt=args.before_title))
+                for after in args.after_entry or [None]:
+                    if args.gap_ms:
+                        time.sleep(args.gap_ms / 1000)
+                    label = f"{i+1:02d}-{scene}-{depth}"
+                    if after:
+                        label += f"-frame-{after:02d}"
+                    rows.append(launch(out, scene, depth, label, profile=args.profile_start,
+                                       interrupt=args.before_title, after=after))
     # Keep the readback runs after the trials. A failed reference is
     # still a failure, even if the next process supplies the images.
     for scene in scenes:

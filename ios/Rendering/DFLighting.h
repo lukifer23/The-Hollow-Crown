@@ -16,7 +16,7 @@ typedef struct {
     DFLightVector scale;    // map width, reciprocal width, radius, metres per texel
     DFLightVector motion;   // time and wind for shared motion, z depth range, w oblique projection cosine
 } DFShadowView;
-enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact, DFRain, DFSnow, DFSplash, DFDust, DFGrain, DFClod, DFFlake, DFWindowDust };
+enum DFKind { DFSmoke, DFHalo, DFFire, DFEmber, DFImpact, DFRain, DFSnow, DFSplash, DFDust, DFGrain, DFClod, DFFlake, DFWindowDust, DFSteam };
 typedef struct {
     DFLightVector center; // xyz centre in metres, w inverse squared range
     DFLightVector tint;   // rgb radiance, w camera depth

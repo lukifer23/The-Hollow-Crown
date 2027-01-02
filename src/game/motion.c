@@ -574,17 +574,18 @@ void updateCamera(Game *g, bool snap) {
             orbit=(house==CAT_HOUSE ? .21f : .55f)*near;
             lift=(house==TOR_HOUSE ? .73f : house==CAT_HOUSE ? .15f : .46f)*near;
             rise=(house==CAT_HOUSE ? .68f : .29f)*near;
-            if (house==CAT_HOUSE) {
-                // Keep the whole floor show beside the cloak from both
-                // grips. Looking at the wardrobe still gives its lip
-                // priority. A second wave does not move the camera.
-                float dx=-2.1f-p->x,dz=-3.56f-p->z;
+            if (house==CAT_HOUSE || house==TALLA_HOUSE) {
+                // Clear the cloak for the feather and the stew. Keep
+                // both assists continuous when the prompt changes from
+                // the table to the bread bin or back to the wardrobe.
+                bool toy=house==CAT_HOUSE;
+                float dx=(toy ? -2.1f : DF_STEW_X)-p->x,dz=(toy ? -3.56f : DF_STEW_Z)-p->z;
                 float range=dist(dx,dz);
                 float front=(s*dx+c*dz)/fmaxf(.8f,range);
                 float room=clamp((4.2f-range)*.59f,0,1);
                 float angle=room*room*(3-2*room)*clamp((front-.06f)/.94f,0,1);
                 orbit=fmaxf(orbit,.738f*angle);
-                lift=fmaxf(lift,1.21f*angle);
+                lift=fmaxf(lift,(toy ? 1.21f : .74f)*angle);
             }
         } else if (p->area==DRIPPING_POOL && settledIt(p,THE_SPOUT) &&
             !g->enemy[HOLLOW_FOES+THE_SPOUT].fading && !drawing(g)) {
