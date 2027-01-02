@@ -1540,6 +1540,35 @@ buttons in view when dragging the sky. In `testSkyCourier` both must
 survive the first lift, followed by Keep flying, a new Land and a
 deliberate Return to the pass.
 
+## A bit of dark and a candle cap
+
+Use the same `underdeep` commands and the default High profile.
+The two markers cover the walk between the door and the crystals,
+then the visit during the Big Dim's second split.
+
+```sh
+MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --unlit
+```
+
+The first recording uses the play camera. `unlit_motion.py` compares
+the joint positions, planted soles, handle seam, tip at launch,
+visible warnings, landing surfaces and common Metal frames at
+30, 60 and 120 Hz. The second holds the camera by the right wall
+from before the extra dimlings appear through their departure.
+`unlit.csv` records submitted actors. An entry can be out of sight
+and still contribute to a shadow.
+
+For a single shot use a new folder and a fixed bearing. Choose
+`front`, `side`, `left` or `rear` after an encounter ID in this
+room. The creature can turn away from the camera. Use
+`REVIEW_UNLIT=1` without scene-only for play.
+
+```sh
+REVIEW_DIR=build/puff-front REVIEW_WARMUP=30 REVIEW_QUALITY=2 \
+REVIEW_WIDTH=1016 REVIEW_HEIGHT=698 REVIEW_UNLIT=76-front REVIEW_SCENE_ONLY=1 \
+MTL_DEBUG_LAYER=1 tools/ios/motion.sh underdeep snufferPuff 64 109 60
+```
+
 ## Millstone imp
 
 Use `MTL_DEBUG_LAYER=1 tools/ios/check-motion.sh --patrol` in a fresh

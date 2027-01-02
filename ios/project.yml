@@ -74,6 +74,7 @@ targets:
       - path: Rendering/DFUndertow.c
       - path: Rendering/DFPatrol.c
       - path: Rendering/DFGlasswing.c
+      - path: Rendering/DFUnlit.c
       - path: Rendering/DFMarch.c
       - path: Rendering/DFStride.c
       - path: Rendering/DFWarden.c

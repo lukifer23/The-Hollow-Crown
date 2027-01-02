@@ -118,7 +118,7 @@ void demonstration(const Game *g) {
                                   .charged = f == SUNSTRING,
                                   .owner = -1,
                                   .left = w->reach - range,
-                                  .rise = (w->height - 1.23f) * clamp(1 - flight / 3, 0, 1)});
+                                  .rise = (w->height - MISSILE_HEIGHT) * clamp(1 - flight / 3, 0, 1)});
     }
     stats.actors = 1;
 }

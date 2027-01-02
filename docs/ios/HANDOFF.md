@@ -12,11 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
-* [The Big Dim's wave](VALIDATION.md#the-big-dims-wave) now
-  keeps one jump target across three attackers. The
-  [movie](gallery/README.md#the-big-dims-wave) exposes the frozen
-  hop at rest. Check the landing and the left edge of the fight.
-  Current ordinary signed Release `78028996c3bd3221` is local.
+* [The small shadows and candle caps](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
+  now land after a chase. [Film and warnings](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
+  include the spent light. Check the [jump](VALIDATION.md#the-big-dims-wave),
+  the two late visitors, the boss and its copies on hardware.
+  Ordinary signed Release `e1fd0348d6b7b208` is local.
 * [Field magic](VALIDATION.md#cress-and-the-missing-light) fixes
   Guide spending mana and gives Guard the two gestures for the
   Windmere pip. Inspect the seed and leaf from behind the traveler.

@@ -197,6 +197,9 @@ typedef struct {
     bool hopped, firefly;
     signed char hops, home; // Hopscotch has two left. Come-Back is on its way out (1), or home (2).
 } Missile;
+
+// Missile.rise is measured from this height above the surface.
+#define MISSILE_HEIGHT 1.23f
 typedef struct {
     int life, strength;
     float x, z, height;

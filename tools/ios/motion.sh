@@ -61,6 +61,8 @@ out=$(mktemp -d "$root/$1-$2-${rate}Hz.XXXXXX")
 mv "$scratch/metal.mp4" "$scratch/frames.csv" "$scratch/actors.csv" "$scratch/shots.csv" "$scratch/raw.txt" "$scratch/log" "$out/"
 if [[ -n ${REVIEW_SIGNAL:-} ]]; then
     mv "$scratch/walk.csv" "$out/signal.csv"
+elif [[ -n ${REVIEW_UNLIT:-} ]]; then
+    mv "$scratch/walk.csv" "$out/unlit.csv"
 elif [[ -n ${REVIEW_GUEST_VIEW:-} ]]; then
     mv "$scratch/walk.csv" "$out/guest.csv"
 elif [[ -n ${REVIEW_ROWAN:-} ]]; then

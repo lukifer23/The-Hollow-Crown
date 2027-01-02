@@ -12,6 +12,7 @@
 #include "DFClockwork.h"
 #include "DFUndertow.h"
 #include "DFPatrol.h"
+#include "DFUnlit.h"
 #include "DFHarrow.h"
 #include "DFSpout.h"
 #include "DFHollows.h"
@@ -3077,7 +3078,7 @@ static int nextMarker(FILE *index, Marker *mark) {
 // the simulation, and only the untouched pilot game reaches verifyRun.
 static struct {
     FILE *stream, *measure, *actors, *shots, *warden, *wolves, *walk;
-    bool eyes, steady, sceneOnly, threads, sailback, rime;
+    bool eyes, steady, sceneOnly, threads, sailback, rime, unlit;
     int first, warm, stop, stride, subframes, written;
     unsigned char *picture[2];
 } motion;
@@ -3285,6 +3286,32 @@ static bool beginMotion(FILE *index) {
         }
         fputc('\n',motion.walk);
     }
+    const char *unlit=getenv("REVIEW_UNLIT");
+    motion.unlit=unlit!=NULL;
+    if (motion.unlit) {
+        if (motion.walk || hollow || hound) return false;
+        if (strcmp(unlit,"1")) {
+            // Observe a single resident along a fixed bearing. Leave
+            // combat, navigation and the recorded camera alone.
+            if (!motion.sceneOnly || motion.eyes) return false;
+            const char *views[]={"front","rear","side","left"};
+            for (int i=DEEP_FOES;i<DEEP_END;i++) for (int k=0;k<COUNT(views);k++) {
+                char name[32];
+                snprintf(name,sizeof name,"%d-%s",i,views[k]);
+                if (!strcmp(name,unlit)) {
+                    appleDisplay.signalFoe=i;
+                    appleDisplay.signalView=DFSignalFront+k;
+                }
+            }
+            if (!appleDisplay.signalView) return false;
+        }
+        motion.walk=fdopen(9,"w");
+        if (!motion.walk) return false;
+        fputs("frame,tick,id,cap,curious,faces,windup,wait,attacks,stagger,fade,"
+              "x,z,speed,heading,wind,release,lift,ground,other_ground,gap,back,low,heel,rim,warning,glow,broken,"
+              "foot_x,foot_y,foot_z,other_x,other_y,other_z,hinge_x,hinge_y,hinge_z,"
+              "tip_x,tip_y,tip_z\n",motion.walk);
+    }
     if (hound || getenv("REVIEW_WOLVES")) {
         motion.wolves=fdopen(8,"w");
         if (!motion.wolves) return false;
@@ -3382,7 +3409,7 @@ static void alternateCamera(const Game *g, bool cut) {
 }
 
 static float missileY(int area,const Missile *b) {
-    return surface(area,b->x,b->z)+1.23f+b->rise;
+    return surface(area,b->x,b->z)+MISSILE_HEIGHT+b->rise;
 }
 static void captureShots(const Game *view,const Game *g,int tick) {
     if (!motion.shots) return;
@@ -3418,7 +3445,7 @@ static void saveFlare(FILE *stream,const Game *g,int tick) {
                 motion.written,tick,id,e->wind,e->wait,e->stun,e->attacks,e->fading,p->faces,p->coverage,
                 p->charge,p->kick,p->drift,p->heading,p->slope,p->opening,e->aim);
         fprintf(stream,",%.6f,%.6f,%.6f,%.6f",p->clearance[0],p->clearance[1],p->length[0],p->length[1]);
-        saveJoint(stream,(V){e->x,surface(g->p.area,e->x,e->z)+1.23f,e->z});
+        saveJoint(stream,(V){e->x,surface(g->p.area,e->x,e->z)+MISSILE_HEIGHT,e->z});
         saveJoint(stream,p->core);
         saveJoint(stream,p->head);
         saveJoint(stream,p->tail);
@@ -3431,7 +3458,32 @@ static void saveFlare(FILE *stream,const Game *g,int tick) {
     }
 }
 
+static void captureUnlit(const Game *g,int tick) {
+    FILE *stream=motion.walk;
+    if (g->p.area!=UNLIT_ROOMS) return;
+    for (int id=DEEP_FOES;id<DEEP_END;id++) {
+        const DFUnlitTrace *p=&dfUnlitTrace[id-DEEP_FOES];
+        const Enemy *e=g->enemy+id;
+        if (!p->faces) continue;
+        fprintf(stream,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
+                "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
+                motion.written,tick,id,encounters[id].kind==SNUFFER,id>=CURIOUS_FOES,
+                p->faces,e->wind,e->wait,e->attacks,e->stagger,e->fading,
+                e->x,e->z,e->speed,p->heading,p->wind,p->release,p->lift,
+                surface(g->p.area,p->foot.x,p->foot.z),surface(g->p.area,p->other.x,p->other.z),
+                p->gap,appleDisplay.poseBack);
+        fprintf(stream,",%.6f,%.6f,%.6f",p->low,p->heel,p->rim);
+        fprintf(stream,",%d,%d,%d",p->warning,g->fight.glow,g->fight.broken);
+        saveJoint(stream,p->foot);
+        saveJoint(stream,p->other);
+        saveJoint(stream,p->hinge);
+        saveJoint(stream,p->tip);
+        fputc('\n',stream);
+    }
+}
+
 static void captureWalk(const Game *g,int tick,const DFHairTrace *hair) {
+    if (motion.unlit) return captureUnlit(g,tick);
     FILE *stream=motion.walk;
     if (!stream) return;
     if (appleDisplay.signalView) {
@@ -3632,6 +3684,7 @@ static bool captureMotion(Game *g, int tick) {
         dfRowanTrace=(DFRowanTrace){.sign=-1};
         if (motion.sailback || motion.rime || dfReinsView) appleDisplay.walk=(DFWalkTrace){0};
         memset(dfWolfTrace,0,sizeof dfWolfTrace);
+        if (motion.unlit) memset(dfUnlitTrace,0,sizeof dfUnlitTrace);
         appleDisplay.pose=(DFPoseTrace){0};
         appleDisplay.guest=(DFGuestTrace){0};
         appleDisplay.grip=(DFGripTrace){0};

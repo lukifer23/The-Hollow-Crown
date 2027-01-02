@@ -311,6 +311,18 @@ if [[ ${1:-} == --hounds ]]; then
     done
     exit
 fi
+if [[ ${1:-} == --unlit ]]; then
+    for clip in snufferPuff:284:340:1:0 smallDim:342:12:82-left:1; do
+        IFS=: read -r name before after lens clean <<<"$clip"
+        for hz in 30 60 120; do
+            REVIEW_UNLIT="$lens" REVIEW_SCENE_ONLY="$clean" \
+              ./tools/ios/motion.sh underdeep "$name" "$before" "$after" "$hz"
+        done
+        d="$suite/underdeep-$name"
+        python3 ./tools/ios/unlit_motion.py "$name" "$d"-30Hz.* "$d"-60Hz.* "$d"-120Hz.*
+    done
+    exit
+fi
 if [[ ${1:-} == --wolves ]]; then
     export REVIEW_WOLVES=1
     for clip in wardens:kevinWalks:152:166:0 wardens:eastWolf:141:119:0 \
@@ -354,7 +366,7 @@ if [[ ${1:-} == --passage ]]; then
     exit
 fi
 if (( $# )); then
-    echo "Usage: tools/ios/check-motion.sh [--arrivals|--shelves|--passage|--watch|--weapons|--warden|--wolves|--trails|--wings|--finds|--spout|--harrow|--corrie|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
+    echo "Usage: tools/ios/check-motion.sh [--arrivals|--shelves|--passage|--watch|--weapons|--warden|--wolves|--unlit|--trails|--wings|--finds|--spout|--harrow|--corrie|--coffer|--patrol|--hounds|--rowan|--rime|--shepherd|--stride|--guests|--threads|--hill]" >&2
     exit 2
 fi
 # Test the three shared shadow projections as the camera moves through

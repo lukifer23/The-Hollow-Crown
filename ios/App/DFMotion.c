@@ -6,6 +6,7 @@
 #include "DFUndertow.h"
 #include "DFPatrol.h"
 #include "DFHarrow.h"
+#include "DFUnlit.h"
 #include "DFSpout.h"
 #include "DFKettles.h"
 #include "DFYard.h"
@@ -176,6 +177,7 @@ void dfMotionClearAction(void) {
     dfHarrowAdvance(NULL);
     dfSpoutAdvance(NULL);
     dfGlassAdvance(NULL);
+    dfUnlitAdvance(NULL);
     dfWardenAdvance(NULL);
     dfWolvesAdvance(NULL);
     dfHotelAdvance(NULL);
@@ -534,6 +536,7 @@ void dfMotionAdvance(const Game *g) {
     dfHarrowAdvance(g);
     dfSpoutAdvance(g);
     dfGlassAdvance(g);
+    dfUnlitAdvance(g);
     dfWardenAdvance(g);
     dfWolvesAdvance(g);
     dfHotelAdvance(g);

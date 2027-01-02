@@ -6,6 +6,7 @@
 #include "DFCompanions.h"
 #include "DFUndertow.h"
 #include "DFPatrol.h"
+#include "DFUnlit.h"
 #include "DFWolves.h"
 #include "DFRowan.h"
 #include "DFPoseClock.h"
@@ -593,6 +594,9 @@ void opponent(const Enemy *e, int kind, V pos, float t, Point grade) {
         return;
     }
     if (kind >= DIMLING && kind <= BIG_DIM) {
+#if defined(DF_IOS_PORT)
+        if (dfUnlitDraw(NULL,-1,e,kind,pos,t,true)) return;
+#endif
         dimBody(e, kind, pos, t, true);
         return;
     }

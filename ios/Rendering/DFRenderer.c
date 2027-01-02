@@ -609,6 +609,11 @@ static bool outsidePlane(float x,float z,float focal,float side,float r) {
     float margin=x*focal-z*side;
     return margin>0 && margin*margin>r*r*(focal*focal+side*side);
 }
+float dfFigureAtRange(V center,float meters) {
+    float x=center.x-eye.x, y=center.y-eye.y, z=center.z-eye.z;
+    float distance=sqrtf(x*x+y*y+z*z);
+    return .5f*height*meters*1.8133f*lensScale*framing.scale/fmaxf(distance,.15f);
+}
 float dfFigurePixels(V center,float radius,float meters) {
     V d={center.x-eye.x,center.y-eye.y,center.z-eye.z};
     float c=cosf(yaw),s=sinf(yaw),cp=cosf(pitch),sp=sinf(pitch);

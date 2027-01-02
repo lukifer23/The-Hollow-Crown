@@ -1099,21 +1099,28 @@ void scene(Game *g) {
         eye=(V){x-radius*sinf(yaw),surface(a,x,z)+1.79f,z-radius*cosf(yaw)};
         portrait=true;
     }
-    // Review the patrol flares without steering the simulation or
+    // Review the patrol and Unlit Rooms without steering the simulation or
     // spinning the lens with a turning creature.
     if (appleDisplay.signalView>DFSignalPlay && g->page==PLAY && !portrait &&
         a==encounters[appleDisplay.signalFoe].area) {
         int lens=appleDisplay.signalView, id=appleDisplay.signalFoe;
         const Enemy *e=g->enemy+id;
-        if (e->hp>0 || e->fading) {
+        // Hold the review lens on the side door before and after the
+        // second split. These guests can disappear within three seconds.
+        bool guest=id>=CURIOUS_FOES && id<DEEP_END;
+        if (guest || e->hp>0 || e->fading) {
+            float x=guest ? encounters[id].x : e->x, z=guest ? encounters[id].z : e->z;
             bool imp=id==CACHE_STONE;
-            float radius=imp ? 3.04f : 3.26f;
+            int kind=encounters[id].kind;
+            float radius=imp ? 3.04f : kind==DIMLING ? 1.94f :
+                         kind==SNUFFER ? 2.68f : kind==BIG_DIM ? 4.52f : 3.26f;
+            float height=imp ? 1.21f : kind==DIMLING ? .834f :
+                         kind==SNUFFER ? 1.25f : kind==BIG_DIM ? 1.88f : 1.53f;
             float heading=imp ? -.52f : id==WOOD_MOTH ? .42f : 0;
             yaw=heading+(lens==DFSignalFront ? .46f : lens==DFSignalRear ? PI-.18f :
                          lens==DFSignalSide ? PI*.5f : -PI*.5f);
             pitch=.088f;
-            eye=(V){e->x-radius*sinf(yaw),surface(a,e->x,e->z)+(imp ? 1.21f : 1.53f),
-                    e->z-radius*cosf(yaw)};
+            eye=(V){x-radius*sinf(yaw),surface(a,x,z)+height,z-radius*cosf(yaw)};
         }
     }
     if (appleDisplay.guestView && g->page==PLAY && a==FIELD && !portrait) {

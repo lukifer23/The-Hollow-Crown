@@ -213,7 +213,7 @@ static void pose(Rig *r,V ground,int id,float t,WingPose s) {
     // back from it. Do not carry a moving muzzle into the shot.
     Joint axis;
     float rise=.069f*sinf(t*3.63f+seed)-.052f*cosf(beat+.52f)+.077f*s.wind;
-    ground.y+=1.23f+loose*rise+.118f*s.kick-.246f*drop;
+    ground.y+=MISSILE_HEIGHT+loose*rise+.118f*s.kick-.246f*drop;
     rootJoint(&axis,ground,s.heading,1);
     axis.pos=add(axis.pos,axis.z,-recoil);
     rotateJoint(p+FChest,&axis,(V){0},s.lean-.29f*s.kick+.091f*s.wind-.13f*s.flash,0,bank);

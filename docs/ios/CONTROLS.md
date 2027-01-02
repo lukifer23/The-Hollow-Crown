@@ -279,6 +279,9 @@ Guard's Actions menu.
   the next skill.
 * With Hearthfire, Cast offers **Mend**. Watch for **Glow** on Jump and
   **Frost** or **Dot's song** on Use when the situation calls for them.
+  When a snuffer draws breath, hold **Guard** to keep Glow
+  alight. If the light has gone out or your guard is broken,
+  step sideways to dodge the puff.
   In the Unlit Rooms, watch for **Wave forming!**. Tap
   **Jump the wave!** when it appears, even if another foe has
   your attention. Jump still works with Guard held. To choose

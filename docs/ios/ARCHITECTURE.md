@@ -307,6 +307,33 @@ The door has a recessed panel, two jambs and a header under one action.
 Both require the existing offer and an unobstructed ray. Turning the
 camera can leave the prompt available after hiding the model.
 
+## A bit of dark and a candle cap
+
+`DFUnlit.c` keeps the small shadows and candle caps in the
+Unlit Rooms on the pose clock. The old distance phase could
+freeze at the top of a hop when a creature stopped for an attack.
+Travel starts the next hop. A timer finishes it. The pads keep the
+previous floor position and bearing between hops. The body can
+turn, compress and spring back over them. The snuffer's handle
+joins the pad and the moving bell. Separate envelopes for drawing
+breath and aiming keep the nozzle on the missile line at release.
+`MISSILE_HEIGHT` names the existing 1.23 m reference above ground.
+
+The same clock runs out of view. A new game, a gap or a large
+relocation starts at rest. The field book uses an independent
+rest pose. Shadow opacity and the heel use the displayed lift.
+The light test still comes from `inLight`. Dimlings rise and
+shrink on defeat. The snuffer folds its arm and soft wax inward,
+pivots about its foot and settles on heel and rim. Only that
+short roll needs the lowest transformed vertex of every part.
+
+`dfFigureAtRange` estimates height on the optical axis at the
+distance to the center of the standing model. The smaller
+bodies keep the face, paws, ear or loop, and nozzle. A turn near
+the edge of the view no longer inflates them because of small
+camera depth. Close contours still use `dfFigurePixels` for the
+actual projection. The falling cap keeps its contact mesh.
+
 ## The Spout
 
 `DFMotion` advances the one-footed pump once per pose tick.

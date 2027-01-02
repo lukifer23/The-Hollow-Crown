@@ -454,8 +454,8 @@ static void pressure(const Game *g,const Enemy *e,V mouth) {
         float power=1-ramp(0,19,e->wind);
         for (int i=0;i<salvo.count;i++) {
             float a=salvo.angle[i],x=sinf(a),z=cosf(a);
-            V root={e->x+.19f*x,1.23f,e->z+.19f*z};
-            V end={e->x+.44f*x,1.23f,e->z+.44f*z};
+            V root={e->x+.19f*x,MISSILE_HEIGHT,e->z+.19f*z};
+            V end={e->x+.44f*x,MISSILE_HEIGHT,e->z+.44f*z};
             limb(root,end,.057f*power,.074f*power,7,0xff9955);
         }
     } else {

@@ -152,5 +152,11 @@ skill/DFGuardFrost	Frost	interaction	improved	docs/ios/VALIDATION.md	Freeze the 
 site/1349	A windfall	visibility	sampled	docs/ios/gallery/field-spells.jpg	The pip and sprouting leaf hide behind the cloak from this angle. Review the same path from the road.
 site/1350	The scalding valve	interaction	verified	docs/ios/VALIDATION.md	Two orders through the host, one UIKit slide sequence and one saved Sky glass per visit. Try a cold start without Glow.
 foe/78	The Big Dim	interaction visibility	improved	docs/ios/gallery/big-dim-wave.mp4	Jump stays in reach across focus changes. Review moving approaches with a thumb.
-foe/75	Dimling	movement	sampled	docs/ios/VALIDATION.md	One hop stopped above the floor for 73 steps. Check landing.
-foe/76	Snuffer	movement	sampled	docs/ios/VALIDATION.md	A planted handle hovered above the floor for 160 steps. Check the turn.
+foe/72	Dimling	model animation movement contact	reviewed	docs/ios/gallery/candle-cap.mp4	The first attack and the lift into the light, in play and at eye level.
+foe/73	Dimling	movement contact	sampled	docs/ios/VALIDATION.md	Planted intervals, launch and landing along the west wall. Inspect from behind.
+foe/74	Dimling	movement contact	sampled	docs/ios/VALIDATION.md	Shorter hops during the approach. Check the east side with the camera turned.
+foe/75	Dimling	movement contact	improved	docs/ios/VALIDATION.md	The new hop finishes at rest. Replay the old 73-step hold on the phone.
+foe/76	Snuffer	model materials animation movement contact interaction	reviewed	docs/ios/gallery/candle-cap.mp4	Sprung handle, puff, spent light and fall. Check the step from behind Guard.
+foe/77	Snuffer	movement contact detail	sampled	docs/ios/VALIDATION.md	Nozzle and floor contact. Check the distance switch from closer to the door.
+foe/81	Dimling	animation contact	sampled	docs/ios/VALIDATION.md	Arrives and rises away. Approach from the west before the split.
+foe/82	Dimling	animation contact	reviewed	docs/ios/gallery/candle-cap.mp4	Right wall in the dark. Give it time to chase on a longer fight.

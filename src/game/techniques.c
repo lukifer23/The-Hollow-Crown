@@ -217,7 +217,7 @@ static void batAway(Game *g, int age) {
             x = (e->x - b->x) / far, z = (e->z - b->z) / far;
         }
         *b = (Missile){.owner = -1, .weapon = STAFF, .damage = 24, .x = b->x, .z = b->z, .dx = x, .dz = z, .left = 20, .reflected = true, .origin = {b->x, b->z}};
-        impact(g, b->x, b->z, 1.23f, 0xffd66e, 2);
+        impact(g, b->x, b->z, MISSILE_HEIGHT, 0xffd66e, 2);
         note(g, "Dong!   /   Return to sender");
         g->sound = PAN_DONG;
     }

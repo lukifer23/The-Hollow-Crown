@@ -12,6 +12,9 @@ bool dfFigureFits(V origin,float scale,int blocks);
 // Projected height in the current off-axis view, or zero for a
 // bounding sphere entirely outside the color pass.
 float dfFigurePixels(V center,float radius,float height);
+// Height at the same range on the optical axis. Stable through a turn,
+// including when only the actor's shadow remains in the color pass.
+float dfFigureAtRange(V center,float meters);
 void dfFigureContours(float pixels);
 bool dfFigureBeginScaled(const Rig *rig,V origin,unsigned kind,float scale);
 // Batch a reduced mesh across all quality levels without subdividing it.

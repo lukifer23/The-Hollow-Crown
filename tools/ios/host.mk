@@ -10,7 +10,7 @@ IOS_PLATFORM_CORE := $(shell grep -lE 'DF_IOS_(PORT|AUDIO)|DF_REPLAY_AUDIT' $(CO
 IOS_CORE := $(call native,$(filter-out $(IOS_PLATFORM_CORE),$(CORE))) $(patsubst %.c,build/ios-host/%.o,$(IOS_PLATFORM_CORE))
 IOS_RENDER := $(patsubst %.c,build/ios-host/%.o,$(filter-out src/render/gpu.c,$(wildcard src/render/*.c)) ios/Rendering/DFRenderer.c \
     ios/Platform/DFArt.c ios/Platform/DFInput.c ios/Platform/DFTravelCamera.c ios/Platform/DFAudio.c ios/Platform/DFStereo.c ios/App/DFNavigation.c \
-    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFTheatre.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFHands.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFPatrol.c ios/Rendering/DFGlasswing.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHounds.c ios/Rendering/DFShepherd.c ios/Rendering/DFRime.c ios/Rendering/DFKite.c ios/Rendering/DFLandings.c ios/Rendering/DFJoinery.c ios/Rendering/DFOutcrops.c ios/Rendering/DFHollows.c ios/Rendering/DFWayBack.c ios/Rendering/DFFinds.c ios/Rendering/DFHarrow.c ios/Rendering/DFSpout.c ios/Rendering/DFPail.c ios/Rendering/DFKettles.c ios/Rendering/DFYard.c ios/Rendering/DFCoffer.c ios/Rendering/DFRowan.c ios/Rendering/DFSeat.c ios/Rendering/DFHearth.c ios/Rendering/DFSweetShop.c ios/Rendering/DFKitchen.c ios/Rendering/DFKittens.c ios/Rendering/DFSleepyPaw.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
+    ios/App/DFGameHost.c ios/App/DFControlLayout.c ios/App/DFMotion.c ios/Rendering/DFMeadow.c ios/Rendering/DFTracks.c ios/Rendering/DFPanels.c ios/Rendering/DFBattleHUD.c ios/Rendering/DFActivities.c ios/Rendering/DFTheatre.c ios/Rendering/DFCasebook.c ios/Rendering/DFInterior.c ios/Rendering/DFCasements.c ios/Rendering/DFOcclusion.c ios/Rendering/DFFlight.c ios/Rendering/DFMapPanels.c ios/Rendering/DFWardrobe.c ios/Rendering/DFBook.c ios/Rendering/DFMarket.c ios/Rendering/DFAccounts.c ios/Rendering/DFConversation.c ios/Rendering/DFWorldMap.c ios/Rendering/DFFigures.c ios/Rendering/DFCloth.c ios/Rendering/DFHands.c ios/Rendering/DFWorldTap.c ios/Rendering/DFClockwork.c ios/Rendering/DFCompanions.c ios/Rendering/DFGroom.c ios/Rendering/DFUndertow.c ios/Rendering/DFPatrol.c ios/Rendering/DFGlasswing.c ios/Rendering/DFUnlit.c ios/Rendering/DFMarch.c ios/Rendering/DFStride.c ios/Rendering/DFWarden.c ios/Rendering/DFWolves.c ios/Rendering/DFPaws.c ios/Rendering/DFHounds.c ios/Rendering/DFShepherd.c ios/Rendering/DFRime.c ios/Rendering/DFKite.c ios/Rendering/DFLandings.c ios/Rendering/DFJoinery.c ios/Rendering/DFOutcrops.c ios/Rendering/DFHollows.c ios/Rendering/DFWayBack.c ios/Rendering/DFFinds.c ios/Rendering/DFHarrow.c ios/Rendering/DFSpout.c ios/Rendering/DFPail.c ios/Rendering/DFKettles.c ios/Rendering/DFYard.c ios/Rendering/DFCoffer.c ios/Rendering/DFRowan.c ios/Rendering/DFSeat.c ios/Rendering/DFHearth.c ios/Rendering/DFSweetShop.c ios/Rendering/DFKitchen.c ios/Rendering/DFKittens.c ios/Rendering/DFSleepyPaw.c ios/Rendering/DFNest.c src/audio/mixer.c) build/ios-host/DFMetalGL.o build/ios-host/DFEffects.o
 -include $(wildcard build/ios-host/*.d build/ios-host/*/*/*.d)
 # Run before linking the host to a mixture of pilot and iOS objects.
 # Do not put either layout probe on the application's link line.
@@ -65,6 +65,10 @@ build/ios-host/ios/Rendering/DFKettles.o: build/DFKettles.inc
 build/DFWarden.inc: tools/ios/warden.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/warden.py
 build/ios-host/ios/Rendering/DFWarden.o: build/DFWarden.inc
+
+build/DFUnlit.inc: tools/ios/unlit.py tools/ios/organic.py tools/sculpt.py
+	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/unlit.py
+build/ios-host/ios/Rendering/DFUnlit.o: build/DFUnlit.inc
 
 build/DFGlasswing.inc: tools/ios/glasswing.py tools/ios/organic.py tools/sculpt.py
 	"$(if $(IOS_PY),$(IOS_PY),python3)" tools/ios/glasswing.py
@@ -134,12 +138,13 @@ build/ios-host/replay.o: tools/ios/df_render_host.m tools/ios/host.mk
 	$(CC) $(WARN) $(OPT) $(IOS_FLAGS) -MMD -MP -c "$<" -o "$@"
 # Keep instrumented actor objects outside the normal replay and profiler.
 pose_objects := $(addsuffix .o,manners lodge people stance gesture occupation band homecoming jobs)
-pose_animals := DFWayBack.o DFHarrow.o DFSpout.o DFPail.o DFPatrol.o DFGlasswing.o DFMarch.o DFPaws.o DFWolves.o DFHounds.o DFKittens.o DFSleepyPaw.o DFShepherd.o DFRime.o DFRowan.o DFSeat.o
+pose_animals := DFWayBack.o DFHarrow.o DFSpout.o DFPail.o DFPatrol.o DFGlasswing.o DFUnlit.o DFMarch.o DFPaws.o DFWolves.o DFHounds.o DFKittens.o DFSleepyPaw.o DFShepherd.o DFRime.o DFRowan.o DFSeat.o
 pose_checks := $(addprefix build/ios-host/pose-checks/,$(pose_objects) $(pose_animals))
 pose_normal := $(addprefix build/ios-host/src/render/,$(pose_objects)) $(addprefix build/ios-host/ios/Rendering/,$(pose_animals))
 pose_flags := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 -include $(pose_checks:.o=.d)
 build/ios-host/pose-checks/DFGlasswing.o: build/DFGlasswing.inc
+build/ios-host/pose-checks/DFUnlit.o: build/DFUnlit.inc
 build/ios-host/pose-checks/DFPatrol.o: build/DFPatrol.inc
 build/ios-host/pose-checks/DFHounds.o: build/DFHounds.inc
 build/ios-host/pose-checks/DFWolves.o: build/DFWolves.inc

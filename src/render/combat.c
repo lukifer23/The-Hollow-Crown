@@ -8,6 +8,7 @@
 #include "thicket.h"
 #if defined(DF_IOS_PORT)
 #include "DFPatrol.h"
+#include "DFUnlit.h"
 #include "DFHarrow.h"
 #include "DFSpout.h"
 #endif
@@ -226,7 +227,7 @@ static void traceShot(const Game *g, const Missile *b, V tip, V tail) {
 #endif
 void projectile(const Game *g, float base, const Missile *b) {
     float x = b->x, z = b->z;
-    float h = base + 1.23f + b->rise;
+    float h = base + MISSILE_HEIGHT + b->rise;
     V tip = {x, h, z};
     if (b->home) {
         traceShot(g,b,tip,tip);
@@ -467,6 +468,11 @@ void foes(Game *g) {
         if (i==ROAD_HOUND || i==BOLT) dfHoundShadow(g,i,&x,&z,&shadeAlpha);
         if (ashWolf(i) && e->fading>0 && e->fading<24)
             shadeAlpha = (shadeAlpha * e->fading + 12) / 24;
+        if (def->kind==DIMLING || def->kind==SNUFFER) {
+            float padX=x,padZ=z,radius;
+            dfUnlitShadow(g,i,&padX,&padZ,&radius,&shadeAlpha);
+            if (shadeAlpha) contact(a,padX,padZ,radius,radius,shadeAlpha);
+        } else
 #endif
         if (shadeAlpha)
             contact(a, x, z, guard ? 1.432f : .827f, 1, shadeAlpha);
@@ -482,9 +488,14 @@ void foes(Game *g) {
             dfHarrowDraw(g,e,(V){x,surface(a,x,z),z},e->yaw,0,renderPose(g)*DT);
         else
 #endif
-        if (deepFoe(i))
-            dimBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, inLight(g, e->x, e->z));
-        else if (winterFoe(i))
+        if (deepFoe(i)) {
+            V ground={x,surface(a,x,z),z};
+            bool lit=inLight(g,e->x,e->z);
+#if defined(DF_IOS_PORT)
+            if (!dfUnlitDraw(g,i,e,def->kind,ground,renderPose(g)*DT,lit))
+#endif
+                dimBody(e,def->kind,ground,renderPose(g)*DT,lit);
+        } else if (winterFoe(i))
             winterBody(e, def->kind, (V){x, surface(a, x, z), z}, renderPose(g) * DT, g->winterCold);
         else
             if (g->bout.remembers && def->kind == BRASS_OWL)
@@ -529,7 +540,7 @@ static void bowSight(const Game *g) {
     const Save *p = &g->p;
     int n = bowTarget(g);
     float d = arrowReach(g), a = g->face;
-    float x = p->x + d * sinf(a), z = p->z + d * cosf(a), y = 1.23f;
+    float x = p->x + d * sinf(a), z = p->z + d * cosf(a), y = MISSILE_HEIGHT;
     bool blocked = false;
     const Signal *vane = n < 0 ? signalAim(g) : NULL;
     if (vane) {
@@ -692,7 +703,7 @@ static int flyingRisk(const Game *g, const Missile *b, int edges) {
     if (along <= 0 || along > b->left + .6f || fabsf(dx * b->dz - dz * b->dx) > 1.2f)
         return 0;
     int x, y;
-    float h = surface(p->area, b->x, b->z) + 1.23f + b->rise;
+    float h = surface(p->area, b->x, b->z) + MISSILE_HEIGHT + b->rise;
     int edge = edgeOfView(b->x, b->z, h, &x, &y);
     if (!edge || (edges & edge) || !missileLine(p->area, b->x, b->z, p->x, p->z))
         return 0;
@@ -882,6 +893,10 @@ void danger(const Game *g) {
                           : e->drive || (e->wind && e->move == CLOCK_RUSH) ? "Dodge the rush!"
                           : e->wind && e->move == KING_TOSS                ? "Stand in a gap!"
                           : throwsBlots(def->kind) && e->wind && e->move == BLOTS ? "Stand in a gap!"
+#if defined(DF_IOS_PORT)
+                          : def->kind == SNUFFER && e->wind && TOUCH_UI    ?
+                              g->fight.glow && !g->fight.broken ? "Guard your Glow!" : incoming(g, id)
+#endif
                           : def->kind == SNUFFER && e->wind                ? "Shield your light!"
                           : (def->kind == DIMLING || def->kind == BIG_DIM) && !e->wind ? inLight(g, e->x, e->z) ? "It's lit!   Now!" : "Make some light!"
                           : def->kind == TIN_GUARD && !e->wind && g->p.z > (float)ARMORY_LINE ? trayUp(g, id) ? "Go round it, or wait" : "No tray!   Now!"
@@ -944,6 +959,11 @@ void danger(const Game *g) {
     const char *wave = dimPulse ? unlitWave(g) : NULL;
     if (TOUCH_UI && id == BIG_DIM_FOE && e->pulse && (e->wave || e->wind))
         message = def->name; // Keep the jump on the same row across focus changes.
+#endif
+#if defined(DF_IOS_PORT) && defined(DF_REPLAY_AUDIT)
+    if (def->kind==SNUFFER && e->wind && !e->stun && TOUCH_UI)
+        dfUnlitTrace[id-DEEP_FOES].warning=!strcmp(message,"Guard your Glow!") ? 1 :
+                !strcmp(message,"Move sideways!") ? 2 : -1;
 #endif
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
 #if defined(__APPLE__)

@@ -155,6 +155,7 @@
 		2C32436126C958F65E7CAE6B /* DFLandings.c in Sources */ = {isa = PBXBuildFile; fileRef = E0954C998A77B7D6245BCADD /* DFLandings.c */; };
 		2C7C90ECE43C66B9BAFB4938 /* DFAudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 1FE778DE6DD146ACA3DFD1B1 /* DFAudio.c */; };
 		2C9184C45BF68ECD6F5036AA /* yardbook.c in Sources */ = {isa = PBXBuildFile; fileRef = A78A1F2FE8AF14C5A59AC420 /* yardbook.c */; };
+		2D675656AD01188FFD2EC29C /* DFUnlit.c in Sources */ = {isa = PBXBuildFile; fileRef = DB58679959702714445E33AA /* DFUnlit.c */; };
 		2D70686E1FCAA49B7A06683F /* DFMeadow.c in Sources */ = {isa = PBXBuildFile; fileRef = 902F1C7996A175D432EAF75C /* DFMeadow.c */; };
 		2D788D6FFC3E846C09E63FCB /* DFWorldMap.c in Sources */ = {isa = PBXBuildFile; fileRef = 78F2EC1B21798BE2F0D01838 /* DFWorldMap.c */; };
 		2E01721F7D25B041C0A68D3B /* bellrope.c in Sources */ = {isa = PBXBuildFile; fileRef = 33F7E92AF09B656BE8C36EAF /* bellrope.c */; };
@@ -1053,6 +1054,7 @@
 		74788E3B598C1DE172DB16A1 /* timekeeper.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = timekeeper.c; sourceTree = "<group>"; };
 		74F474E936F32FEF03A9BA77 /* boats.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = boats.c; sourceTree = "<group>"; };
 		74F707B7BDAFD98DEFCCEF9A /* hareturn.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hareturn.c; sourceTree = "<group>"; };
+		7519D19F2C2AD0A08DFB8A92 /* DFWatchVisit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFWatchVisit.h; sourceTree = "<group>"; };
 		75C33E476E661552FE221BCD /* frostwork.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = frostwork.c; sourceTree = "<group>"; };
 		75CB9A69C5A9020F8213F4CE /* farstep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = farstep.c; sourceTree = "<group>"; };
 		7668336A960C7D6C7612462B /* ember.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ember.c; sourceTree = "<group>"; };
@@ -1346,6 +1348,7 @@
 		DA0FFA4792417E850AAC7006 /* aqueduct.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = aqueduct.c; sourceTree = "<group>"; };
 		DA51E99F85A32148D389269C /* DFHollows.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFHollows.c; sourceTree = "<group>"; };
 		DA57D6AD7D1183047FE99111 /* later.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = later.c; sourceTree = "<group>"; };
+		DB58679959702714445E33AA /* DFUnlit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFUnlit.c; sourceTree = "<group>"; };
 		DB7E6801CC27F510F0AB447F /* bellcrew.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bellcrew.c; sourceTree = "<group>"; };
 		DC4040E1A3BF6E2E730C1A8C /* DFInput.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFInput.c; sourceTree = "<group>"; };
 		DCB4131ED0C414D9E2953C78 /* thornwild.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = thornwild.c; sourceTree = "<group>"; };
@@ -1962,6 +1965,7 @@
 				46C37021FA6C1BB04BF8E64A /* DFTheatre.c */,
 				4BBA4C8393FCC84500E60E9C /* DFTracks.c */,
 				D5C9129E1159D8FCDBD4627A /* DFUndertow.c */,
+				DB58679959702714445E33AA /* DFUnlit.c */,
 				1FC428F464E384F34C9C0BE7 /* DFWarden.c */,
 				0BA17BC9FE9B05AD9B72AE88 /* DFWardrobe.c */,
 				6F6B52DD15703A7FF2F52785 /* DFWayBack.c */,
@@ -2333,6 +2337,7 @@
 				82A970E7D6B632FEEB1C5F3B /* DFTouchView.mm */,
 				B8DE2D5F354833C02F865579 /* DFViewController.h */,
 				36E1AA5816F6EC2F8FD95B55 /* DFViewController.mm */,
+				7519D19F2C2AD0A08DFB8A92 /* DFWatchVisit.h */,
 				360E5467581F8ED55EC0EE12 /* main.m */,
 			);
 			path = App;
@@ -2551,6 +2556,7 @@
 				E0937B906D10D207B0BE6AC9 /* DFTracks.c in Sources */,
 				D27508477B3A9CC3F8D2927D /* DFTravelCamera.c in Sources */,
 				AB7610B1B2DF1152C12CAAD4 /* DFUndertow.c in Sources */,
+				2D675656AD01188FFD2EC29C /* DFUnlit.c in Sources */,
 				28E85DA26B4EC683C9080814 /* DFWarden.c in Sources */,
 				1236E5613F7F2D90FD6AD7C1 /* DFWardrobe.c in Sources */,
 				542CDEEC15F66BCEF956CBA6 /* DFWayBack.c in Sources */,

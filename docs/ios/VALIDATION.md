@@ -6,6 +6,64 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A bit of dark and a candle cap
+
+January 2. [Seven paired views](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
+· [Procedure](BUILD.md#a-bit-of-dark-and-a-candle-cap)
+· [Cost](PERFORMANCE.md#a-bit-of-dark-and-a-candle-cap)
+
+* Before changing the creatures, `52159ab7` completed all 181
+  journeys under Metal validation at 800 × 550. The 7,286,798
+  steps and 16,849 markers yielded 133,520 screens, 1,037,241
+  targets, 432,825 probes including 8,501 holds and releases,
+  and 46 timed transitions. Strict reach and the gesture register
+  passed. The 85 groups still include 33 open observations and
+  10 reel releases.
+* The real-time movement phase once froze when a chase stopped.
+  In the [jump approach](#the-big-dims-wave) the dimling and
+  snuffer now stood for 121 and 160 consecutive steps at 60 Hz.
+  Neither retained lift for more than 20. The jump still cleared
+  the ring at 0.568 m with 100 mana.
+* With `--unlit` under Metal validation at 864 × 594 High, all
+  six ordinary foes landed in the play camera run. Each cadence
+  saw 80 landings. Peak measured displacement of either flat
+  sole center during consecutive planted samples was 0.0022 mm.
+  The first roll caught on an arm, then on wax. After tucking the
+  arm and letting the wax fold, the late samples at 60 Hz showed
+  heel on the floor and rim within 1.04 mm, including every
+  attachment in the floor check.
+* A second inhale at launch pulled the nozzle off line. The draw
+  and the return to the shot line now have separate timing.
+  All 1, 3 and 6 observed release frames at 30, 60 and 120 Hz
+  met the 0.1 mm tip tolerance. The old warning also told the
+  traveler to protect a light that was already out. The new
+  heading tracked the flame for 56, 112 and 224 frames and
+  offered a sidestep for 35, 70 and 141. Check a broken guard
+  separately.
+* The right-wall camera now holds its position before the second
+  split and after the small guests leave. Previously the review
+  cut 13.36 m back to play. Both guests remained planted and
+  rose away. The fight ended before they could hop. Across both
+  sequences all 1,467 common frames agreed on state, camera and
+  raw BGRA. All 3,971 common actor poses matched.
+* The half-speed movie compares the prior models and heading with
+  the new ones at 1016 × 698 High on the host. For 787 pairs,
+  `paired_motion.py` checked the tick, camera, weather sample,
+  player, equipment and action. Both builds used the same
+  `underdeep` commands, lighting and encounter population. The
+  first and fourth shots use the play camera. See the cost table
+  for executable identities.
+* The first full check stopped at a missing film in the coverage
+  index. After the encode, the index checked 3,877 subjects
+  including 248 with attached evidence. The full Metal validation
+  and interruption run on host `d166fe0b989ffc43` passed, including
+  three renderer rebuilds, the interruption path and 13,776.91
+  seconds mixed. Signed Release `e1fd0348d6b7b208` passed local
+  signature, generated resource and notice checks. Its log had
+  970 shared-source warnings at 963 sites and none in iOS files.
+  The Duo remained disconnected. Physical and listening checks
+  remain open.
+
 ## The Big Dim's wave
 
 January 2. [Four seconds of combat](gallery/README.md#the-big-dims-wave)

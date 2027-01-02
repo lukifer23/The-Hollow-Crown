@@ -44,7 +44,7 @@ void fire(Game *g, int n, int weaponId, float x, float z, float yaw, float reach
                        cosf(yaw),
                        reach,
                        w ? w->release : 0,
-                       w ? w->height - 1.23f + g->y : 0,
+                       w ? w->height - MISSILE_HEIGHT + g->y : 0,
                        g->p.area == TRAINING &&
                            dist(x - g->enemy[CAPTAIN].x, z - g->enemy[CAPTAIN].z) >= BOW_RING,
                        n < 0 && weaponId == BOW && bears(&g->p, AMBER_EYE),
@@ -552,14 +552,14 @@ static void turnBack(Game *g, Missile *b) {
     b->left = 30;
     b->freeFlight = false;
     b->rise = 0;
-    impact(g, b->x, b->z, 1.23f, 0xc9b6ff, 1);
+    impact(g, b->x, b->z, MISSILE_HEIGHT, 0xc9b6ff, 1);
 }
 static void homing(Game *g, Missile *b) {
     float x = g->p.x - b->x, z = g->p.z - b->z, d = dist(x, z);
     if (d < .7f) { // Caught. It says thank you.
         b->left = 0;
         g->mana = fminf(100, g->mana + 5);
-        impact(g, b->x, b->z, 1.23f, 0xe6dcff, 1);
+        impact(g, b->x, b->z, MISSILE_HEIGHT, 0xe6dcff, 1);
         return;
     }
     b->dx = x / d;
@@ -571,10 +571,10 @@ static void projectileStep(Game *g, Missile *b, float length) {
     float worldY=0;
     bool pass;
     if(b->freeFlight) {
-        worldY=surface(p->area,b->x,b->z)+1.23f+b->rise;
+        worldY=surface(p->area,b->x,b->z)+MISSILE_HEIGHT+b->rise;
         float end=worldY+b->gradient*length;
         pass=sweptShot(p->area,(Point){b->x,b->z},worldY,(Point){x,z},end);
-        if(pass) b->rise=end-1.23f-surface(p->area,x,z);
+        if(pass) b->rise=end-MISSILE_HEIGHT-surface(p->area,x,z);
     } else
         pass=missileLine(p->area,b->x,b->z,x,z);
     if (!pass) {
@@ -597,14 +597,14 @@ static void projectileStep(Game *g, Missile *b, float length) {
             return;
         }
         if (clipSpark(g, x, z)) {
-            impact(g, x, z, 1.23f + b->rise, 0xffea7e, 2);
+            impact(g, x, z, MISSILE_HEIGHT + b->rise, 0xffea7e, 2);
             g->sound = CHIME;
             b->left = 0;
             return;
         }
         if (g->fight.ward && dist(x - p->x, z - p->z) < 2.23f &&
             missileLine(p->area, x, z, p->x, p->z)) {
-            impact(g, x, z, 1.23f + b->rise, 0x95fffe, 2);
+            impact(g, x, z, MISSILE_HEIGHT + b->rise, 0x95fffe, 2);
             b->left = 0;
             return;
         }

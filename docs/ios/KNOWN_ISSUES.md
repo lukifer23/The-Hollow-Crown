@@ -2,8 +2,10 @@
 
 * [The Big Dim's crossing](VALIDATION.md#the-big-dims-wave)
   covers one stationary approach. Measure late taps on both
-  displays with a real thumb. Watch the snuffer's foot and
-  the boss's face during the change in light.
+  displays with a real thumb. In [the Unlit Rooms](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
+  the small visitors retire before they can chase. Check the
+  right wall on a longer fight, the older Big Dim model and its
+  copies, snuffer landings on both displays and the book view.
 * [Field magic](VALIDATION.md#cress-and-the-missing-light) still
   needs physical thumb and VoiceOver checks. At Windmere, the pip
   and the first leaf can hide behind the traveler. Check both hands

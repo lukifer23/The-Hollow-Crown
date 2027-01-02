@@ -1,5 +1,34 @@
 # Measuring the iOS renderer
 
+## A bit of dark and a candle cap
+
+January 2. Four ABBA sets on the Mac GPU at 864 × 594 High,
+30 warm-up steps, `underdeep` 84704–85327. Every pass used the
+same 624 frames at a scripted 60 Hz. The reference links the
+`52159ab7` motion and combat draws to the same recorder.
+Executable prefixes `3c9b4a0b53c550d6` and `1fee3b243af839ac`,
+Metal library `1535fe5ac80f6445`. See the
+[film](gallery/README.md#a-bit-of-dark-and-a-candle-cap) at higher resolution.
+
+| Median of eight runs | Prior | New |
+| --- | ---: | ---: |
+| Mean submitted triangles | 24,252 | 26,359 |
+| Peak submitted triangles | 25,679 | 29,063 |
+| Mean shadow triangles | 47,364 | 51,581 |
+| Peak reported Metal KiB | 112,992 | 112,992 |
+| Mean GPU ms | 0.5449 | 0.5512 |
+| P95 GPU ms | 0.5872 | 0.5910 |
+
+Paired differences for the mean ranged from −0.0080 to +0.0110 ms,
+median +0.0053. The earlier mesh at full detail throughout this
+crossing added 4,063 triangles per frame and a paired median
+0.0231 ms across six pairs. Keeping a simpler body in the distance
+roughly halved the extra triangles. Turning without approaching
+ceased to toggle the far cap on consecutive steps. The new cap
+still uses full detail as it falls. Retain the 0.6611 ms reference
+P95 outlier. These short, offscreen GPU samples do not measure
+frame pacing, CPU cost, phone memory or sustained load.
+
 ## The Big Dim's wave
 
 January 2. Metal host, 1017 × 699, same earned traveler, camera,

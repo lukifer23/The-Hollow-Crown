@@ -50,7 +50,10 @@ good portrait cannot stand in for every character using it.
    at Windmere from the arriving view and after stepping back.
    Repeat [the wave](VALIDATION.md#the-big-dims-wave) with the
    Big Dim chilled, while changing distance and during a roll.
-   Check the dimling's hop and the boss's silhouette in motion.
+   Follow the [Unlit Rooms](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
+   on both displays. Check the landing, warning, light and nozzle
+   while moving. Let both late visitors chase. Keep the identity
+   of the boss unclear among the copies until they enter the light.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.

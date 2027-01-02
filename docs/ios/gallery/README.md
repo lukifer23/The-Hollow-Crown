@@ -14,6 +14,24 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## A bit of dark and a candle cap
+
+[Watch the seven paired shots](candle-cap.mp4) · [Contact and timing](../VALIDATION.md#a-bit-of-dark-and-a-candle-cap) · [GPU cost](../PERFORMANCE.md#a-bit-of-dark-and-a-candle-cap)
+
+![The dimling comes to rest, a snuffer draws breath, the warning changes after Glow goes out and the cap lands on its rim.](candle-cap.jpg)
+
+Old on the left, new on the right. Watch the dimling's ears and
+paws as it gathers itself. The cap draws back, blows through its
+nozzle, folds an arm and catches the floor. Its old repair is on
+the back. At the very end, the visitor at the right wall drifts
+towards the ceiling. The play view includes the game HUD. UIKit
+adds the thumb controls on iOS.
+
+The fixed views catch things easy to miss during combat. With the
+play camera the brass reads more clearly in the dark. The tiny
+stars and rivets are mostly visible in close-up. The older Big
+Dim still has a sharp ridge across its middle.
+
 ## The Big Dim's wave
 
 [Watch the crossing](big-dim-wave.mp4) · [Open both pairs](big-dim-wave.jpg)

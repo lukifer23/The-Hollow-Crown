@@ -21,6 +21,7 @@
 #include "DFYard.h"
 #include "YardRun.h"
 #include "DFSpout.h"
+#include "DFUnlit.h"
 #include "DFKettles.h"
 #include "warning.h"
 #include "DFHollows.h"
@@ -5495,6 +5496,7 @@ static void waveChecks(int hz) {
     DFGuardAim aim={0};
     bool stood=false,lit=false,warning=false,leaping=false,crossed=false;
     int offers=0,focus=0;
+    int held[2]={0},longest[2]={0},floating[2]={0};
     double x=0,y=0;
     float low=2,mana=g->mana;
     dfTouchSetHeld(SPRINT);
@@ -5510,8 +5512,21 @@ static void waveChecks(int hz) {
                 dfTouchSetMove((cosf(yaw)*dx-sinf(yaw)*dz)/d,(sinf(yaw)*dx+cosf(yaw)*dz)/d);
             }
         }
+        memset(dfUnlitTrace,0,sizeof dfUnlitTrace);
         frameAt(warning ? 1./hz : 1./60);
         assert(g->page==PLAY && g->p.area==UNLIT_ROOMS);
+        // This approach used to freeze both attackers in midair for
+        // over a second. Follow the actual mesh through the long hold.
+        if (hz==60) for (int j=0;j<2;j++) {
+            int k=3+j;
+            const Enemy *foe=&g->enemy[DEEP_FOES+k];
+            const DFUnlitTrace *tr=dfUnlitTrace+k;
+            bool still=tr->faces && !foe->fading && foe->speed==0;
+            held[j]=still ? held[j]+1 : 0;
+            if (held[j]>longest[j]) longest[j]=held[j];
+            floating[j]=still && tr->lift>0 ? floating[j]+1 : 0;
+            assert(floating[j]<=20);
+        }
         if (!stood) continue;
         DFPlayState state=dfHostPlayState();
         aim=dfGuardAim(&plan,&state,aim,jump.x,jump.y);
@@ -5559,6 +5574,11 @@ static void waveChecks(int hz) {
             printf("Big Dim at %d Hz, %d frames, focus %d, clearance %.3f m, mana %.2f\n",
                    hz,offers,focus,low,g->mana);
             fflush(stdout);
+            if (hz==60) {
+                printf("Stopped dimling and snuffer, %d and %d steps\n",longest[0],longest[1]);
+                fflush(stdout);
+                assert(longest[0]>=60 && longest[1]>=120);
+            }
             assert(offers>=8 && focus==3);
             puts("PASS same Jump target across focus, wave cleared and Glow disarmed until lift");
             return;
