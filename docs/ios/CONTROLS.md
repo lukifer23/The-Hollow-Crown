@@ -102,7 +102,10 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 ### Finding Guide, Map and Book
 
 On the cover, find **Guide**, **Map** and **Book** in that order
-above the stick. Tap and lift on the same button. If you start
+above the stick. The column follows the outer edge so the notices
+on the bell tower stay in view. To read the board, walk up to the
+papers and tap a sheet or use the hand. To use a shortcut, tap
+and lift on the same button. If you start
 to drag, the shortcut lets go. A sprint that starts on the stick
 stays yours, even if your thumb reaches Book.
 

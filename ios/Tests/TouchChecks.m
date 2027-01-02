@@ -7958,6 +7958,47 @@ static void sleepyPaw(int hz) {
     printf("PASS feather at %d Hz, %d frames\n",hz,frames);
 }
 
+// The bell tower and Owlhold boards face along X. Recheck the
+// camera strip with an older row or column saved in the inner margin.
+// Every point must be on the visible noticeboard, clear of controls.
+static void boardGrips(int id) {
+    static const int insets[][3]={{93,0,20},{0,93,20},{84,0,34},{0,84,34}};
+    int tested=0;
+    for (int v=0;v<COUNT(insets);v++) {
+        int l=insets[v][0],r=insets[v][1],bottom=insets[v][2];
+        dfHostSetSurfaceSize(678,466,2034,1398,3,l,r,0,bottom);
+        draw();
+        DFTouchLayout hud=dfHostLayout();
+        DFControlSpace space={hud,l,0,678-l-r,466-bottom};
+        for (int hand=0;hand<2;hand++) for (int style=0;style<3;style++) {
+            DFControlPlan plan=dfControlPreset(space,hand);
+            double d=plan.controls[DFGuide].size;
+            int slots[]={DFGuide,DFMapButton,DFBook};
+            if (style) for (int j=0;j<3;j++) {
+                double x=.705*d+(style==1 ? j*(d+7):0);
+                double y=hud.y+105*hud.scale+.5*d+4+(style==2 ? j*(d+7):0);
+                plan.controls[slots[j]]=(DFControlFrame){hand ? 678-r-x : l+x,y,d};
+            }
+            DFControlPlan saved=plan;
+            assert(dfControlValid(space,&plan) && dfControlSwitchSides(space,&plan) &&
+                   dfControlSwitchSides(space,&plan));
+            for (int j=0;j<DFControlCount;j++) {
+                DFControlFrame a=plan.controls[j],b=saved.controls[j];
+                assert(hypot(a.x-b.x,a.y-b.y)<.001 && a.size==b.size);
+            }
+            plan=dfControlVisible(plan,hud,false);
+            dfHostSetControlFrames(&plan);
+            draw();
+            ScenePoint point=subjectPoint(&plan,id);
+            assert(point.tap.subject==id && dfHostSceneLift(point.tap,point.x,point.y));
+            dfHostCancel();
+            ++tested;
+        }
+    }
+    printf("PASS %s, %d board approaches with both hands, cover insets, saved rows and columns\n",
+           sites[id-1].name,tested);
+}
+
 static void sceneChecks(const char *visit) {
     if (!strcmp(visit,"Stew")) {
         loadVisit(false,false);
@@ -8098,6 +8139,7 @@ static void sceneChecks(const char *visit) {
     };
     int id=duel ? -(CRYPT_FOES+2) : (vault ? SUN : bell ? NOTICEBOARD : owl ? WARDEN_BOARD :
                                   pedal ? HORN_PEDAL+1 : KEEPER)+1;
+    if (bell || owl) boardGrips(id);
     ScenePoint tapped={0};
     DFControlPlan plan;
     for (int k=0;k<COUNT(layouts);++k) {

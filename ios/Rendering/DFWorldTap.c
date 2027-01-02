@@ -4,7 +4,6 @@
 #include "DFKittens.h"
 #include "DFKitchen.h"
 #include "pelt.h"
-#include "DFKitchen.h"
 #include "DFSweetShop.h"
 #include "DFPoseClock.h"
 #include "standing.h"
@@ -266,6 +265,18 @@ int dfWorldCenter(int index,float width,float height,float along,float across,Po
     const Body *b=&picks.bodies[index];
     Circle c;
     if (!b->subject) return 0;
+    // These papers run along Z. Seen almost edge-on, the far
+    // right sheet is much farther from the projected center than
+    // a flat screen-space radius suggests. Sample the real panel.
+    // dfWorldHit still tests the ray, approach side and occluders.
+    if (b->subject==NOTICEBOARD+1 || b->subject==WARDEN_BOARD+1) {
+        Body sample=*b;
+        sample.feet.x+=copysignf(b->radius,picks.lens.eye.x-b->feet.x);
+        sample.feet.z+=across*b->halfDepth;
+        if (!project(&sample,width,height,along,&c)) return 0;
+        *pixel=(Point){c.x,c.y};
+        return b->subject;
+    }
     if (b->axis.x || b->axis.z) {
         Body sample=*b;
         sample.feet.x+=across*b->axis.x*b->radius;
@@ -293,8 +304,7 @@ int dfWorldCenter(int index,float width,float height,float along,float across,Po
     } else if (!project(b,width,height,along,&c)) return 0;
     float r=c.r;
     if (b->solid && b->halfDepth>0) {
-        // Width of a vertical panel in this particular view, including
-        // a noticeboard whose long edge runs along the world Z axis.
+        // Project the extent of the remaining world-aligned fixtures.
         const DFWorldLens *l=&picks.lens;
         r=.5f*width*(fabsf(l->x[0])*b->radius+fabsf(l->x[2])*b->halfDepth)/c.z;
     }

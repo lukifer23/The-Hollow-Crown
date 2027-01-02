@@ -378,10 +378,20 @@ and a separate reply shot that respects Steady Camera.
 `dfControlPreset` keeps Guide, Map and Book on the movement side.
 Use a column when a row would cross into the scene and the lower
 button clears the forward throw. Short screens need the row to leave
-room for Gear. Both grips keep the same inset for the three buttons.
-`dfControlSwitchSides` reflects each saved offset about its own
-reference. A previous row survives a round trip without a new
-vertical adjustment.
+room for Gear. On the measured cover move the column to the edge
+only if it can clear both camera positions and leave at least
+30 points above the stick. Both hands share the resulting height.
+`dfControlSwitchSides` normally mirrors offsets from each preset.
+If a saved shortcut crosses the camera band, reflect the three
+within the safe area together. Validate the whole result before
+committing a switch.
+
+To locate reachable papers on the Bell and Wardens' boards,
+`dfWorldCenter` samples the face in world coordinates along the
+Z axis at each height. Projecting at just the center depth misses
+the sheet closest to the camera at an oblique angle. The ordinary
+ray and obstruction checks still run on each candidate. No permanent
+screen rectangle belongs to the board.
 
 `DFTouchView` reserves one shortcut finger. Keep the initial slot and
 command through release. Once the finger leaves the original target

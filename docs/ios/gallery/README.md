@@ -14,6 +14,27 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## Papers on the bell tower
+
+[Before and after at the board](bell-papers.jpg) ·
+[Before and after at the gate](watch-edge.jpg) ·
+[Verification](../VALIDATION.md#papers-on-the-bell-tower)
+
+In Hearthvale, Map and Book sat over the two left sheets. All
+five papers are now in the open. The upper picture comes from
+the failed direct tap, the lower one from the same saved approach
+immediately before opening the board. The blue pin is a useful
+landmark. The planks and lettering still look flat.
+
+Cover simulator, 2034 × 1398. UIKit builds `d843df46579c9d70`
+and `d0322bcaea71d53a` used the same visitor and camera. These
+are separate real-time launches, with small differences in idle
+movement. The second pair uses the exact step instead. Compare
+the original row `fb0cfb316123131f` to `1d9ead4344b1db2c` on
+the same road at step 7,161. Guide, Map and Book now sit along
+the outside of the pier. Both comparisons include the whole
+screen and both are scaled to fit.
+
 ## A clear path to the Watch
 
 [Matched cover views](watch-shortcuts.jpg) · [Gesture checks](../VALIDATION.md#a-clear-path-to-the-watch)

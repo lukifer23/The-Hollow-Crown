@@ -1,9 +1,13 @@
 # Open issues
 
-* [The shortcuts](PERFORMANCE.md#a-clear-path-to-the-watch)
-  free the road but take up more room above the stick. Try diagonal
-  sprints and short camera turns on the movement side with real
-  thumbs. Check the older custom row and the new column on each grip.
+* [The board](VALIDATION.md#papers-on-the-bell-tower) now opens
+  with the new column. Check the camera corner, the edge of Guide
+  and simultaneous diagonal sprints on the physical cover. Compare
+  a saved row and inner column with both grips on the road to
+  [the hall](gallery/README.md#eight-inscriptions-and-a-red-flag).
+* A [cold Mac start](VALIDATION.md#papers-on-the-bell-tower) hit
+  code 8 with no simulator running. Compare GPU work admitted
+  during initial uploads and redraws across launches and devices.
 * [The quiet puzzles](VALIDATION.md#the-lamp-in-hushwater) depend on
   swiping to select a hook or crystal. Check direct taps,
   display changes, old moves waiting on a new puzzle and
@@ -23,9 +27,6 @@
   and the first leaf can hide behind the traveler. Check both hands
   against the quick beacon and the shorter shelter, including a
   draw crossing the leaf and a third finger during a fold.
-* On the [approach to the gate](gallery/README.md#eight-inscriptions-and-a-red-flag)
-  the horizontal travel shortcuts cover the front of the hall.
-  Check thumb clearance, custom grips and both orientations.
 * [Two Mac starts](VALIDATION.md#the-sleepy-paw) failed before
   the first visible frame. Four of 48 isolated trials failed too.
   The driver logged unsuccessful GPU memory reclamation. Check

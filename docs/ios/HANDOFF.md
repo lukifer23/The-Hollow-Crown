@@ -12,11 +12,12 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
-* [Travel shortcuts](VALIDATION.md#a-clear-path-to-the-watch) clear
-  the [hall](gallery/README.md#a-clear-path-to-the-watch). On both
-  displays try the sprint past Book and camera turns near the
-  column. Repeat with an old row and the mirrored grip. Current
-  ordinary signed Release `e4d20ce7a193992d` is local.
+* [Travel shortcuts](VALIDATION.md#papers-on-the-bell-tower) now
+  clear the [Bell board and hall](gallery/README.md#papers-on-the-bell-tower).
+  Check both grips on the Duo, a sprint past Book, the corner
+  above Guide and the older saved row. Use the corrected local
+  signed Release `90a5cce9229be3c7`. The previous candidate
+  `e4d20ce7a193992d` can miss a direct tap on the Bell board.
 * [Hushwater](VALIDATION.md#the-lamp-in-hushwater) now has a 25-minute
   isolated journey. Check the copies after both splits, especially
   the residual hit flash and false full bar. The pans and lake
@@ -59,7 +60,7 @@ steps. The last failed the strict audio check. All six private files
 matched after each install. The app is closed and the phone is back
 with the owner. Keep the earlier apps and backups outside Git.
 
-The 13:04 UTC USB check on January 2 found the Duo disconnected.
+The 13:40 UTC USB check on January 2 found the Duo disconnected.
 No new installation. Verify availability, identity, closure, fresh
 backups and the matching signed rollback before touching the app.
 Use [the device procedure](BUILD.md#real-time-campaign-measurement)

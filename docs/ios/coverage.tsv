@@ -80,8 +80,8 @@ job/68	Who had the washing?	interaction visibility	improved	docs/ios/gallery/the
 job/71	One box for the night	interaction	verified	docs/ios/VALIDATION.md	All nine synthetic prompt and answer combinations in Owlhold using pre-completed stops. Check the earned route by touch.
 job/73	Somebody went by	interaction	verified	docs/ios/VALIDATION.md	Three sets of clues and all answers on isolated branches. Check acquisition and return by touch.
 job/76	The captain's round	interaction	reviewed	docs/ios/gallery/the-washing-line.jpg	Eleven requests for another slip and final acceptance. The hunt and its return remain separate.
-site/167	Bell board   /   Leads + work	interaction	reviewed	docs/ios/VALIDATION.md	Earned Hearthvale visits. Verify longer journal sequences and grip changes.
-site/290	Wardens' board   /   Work	interaction	improved	docs/ios/gallery/the-washing-line.jpg	Another slip on the Warden board. Verify notice and work navigation on open display.
+site/167	Bell board   /   Leads + work	interaction visibility	improved	docs/ios/gallery/bell-papers.jpg	Hearthvale cover. Tap a sheet, scroll and follow a lead after moving the shortcuts. Check old grips on the phone.
+site/290	Wardens' board   /   Work	interaction	improved	docs/ios/gallery/the-washing-line.jpg	Another slip on the Warden board. Direct lift across 24 grip variants. Verify notice and work navigation on open display.
 wildlife/7	Kettle crab	model movement contact	reviewed	docs/ios/gallery/pass-the-pots.mp4	Shoreline sketch and straight stride tests at all eleven den sizes. Inspect turns and slopes separately.
 borrower/0	Button	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Button moves into Old Bell’s purple pot and waves Pin over. Check a quick dismissal on the phone.
 borrower/1	Pin	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two eyes above the red spout and folded legs below. Inspect the transition as well as the held pose.

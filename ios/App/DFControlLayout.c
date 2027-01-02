@@ -86,6 +86,8 @@ bool dfControlSquare(int slot) {
     }
 }
 
+static const double cameraEnd=102;
+
 // On the Duo's 678 x 466 cover the camera sits at (48,48) or its
 // half-turn. A full-height inset wastes most of the open edge below
 // or above it. Only relax the thumb controls on this measured display.
@@ -97,6 +99,12 @@ static double cornerMargin(DFControlSpace s) {
     if (inset<77 || inset>96 || fmin(l,r)>5 || s.height<420) return 0;
     // Positive on the leading edge, negative on the trailing edge.
     return l>r ? inset-20 : -(inset-32);
+}
+
+static bool clearOfCamera(DFControlSpace space,double margin,DFControlFrame b) {
+    if (margin>0) return b.y-.5*b.size>=space.top+cameraEnd;
+    if (margin<0) return b.y+.5*b.size<=space.hud.screenHeight-cameraEnd;
+    return true;
 }
 
 // Keep the movement half free of holds. The right thumb rests on Attack.
@@ -167,13 +175,21 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
     double guide=menuRoom>=3*pitch ? high : fmax(high,status);
     double pause=bookRoom>=pitch ? high : fmax(high,status);
-    // Keep three travel shortcuts on the movement side, clear of the
-    // forward sprint. Keep their left/right margins symmetric so an
-    // older saved row still switches hands without a vertical offset.
-    // Compact phones need the row for Gear. Wide margins hide it from
-    // the road already.
+    // Compact phones need the row for Gear. Where a side margin
+    // already fits all three, the row stays clear of the scenery.
     bool column=!compact && menuRoom<3*pitch &&
                 guide+2*pitch+nav*.5<=ys-1.5*d;
+    // The Bell board is behind the column at the inner edge of the
+    // cover's safe area. Use the same clear strip beside the camera
+    // as the stick. Keep a common height when switching hands and
+    // reserve the forward throw plus the gap above the stick.
+    if (column && margin) {
+        double y=fmax(guide,top+cameraEnd+4+.5*nav);
+        if (y+2*pitch+.5*nav<=ys-.9*d-30) {
+            guide=y;
+            l+=movementRight ? right-fromRight : fromLeft-left;
+        }
+    }
     double across=column ? 0 : pitch, down=column ? pitch : 0;
     at[DFGuide]=(DFControlFrame){l,guide,nav};
     at[DFMapButton]=(DFControlFrame){l+across,guide+down,nav};
@@ -229,11 +245,23 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
 bool dfControlSwitchSides(DFControlSpace space, DFControlPlan *plan) {
     DFControlPlan before=dfControlPreset(space,plan->movementRight);
     DFControlPlan after=dfControlPreset(space,!plan->movementRight);
+    // A saved row can cross the camera's height. Mirror such a group
+    // within the safe rectangle in both directions. This also covers
+    // a user who moved a single shortcut higher in the editor.
+    const int travel[]={DFGuide,DFMapButton,DFBook};
+    double margin=cornerMargin(space);
+    bool inside=false;
+    for (int i=0;i<3;i++)
+        if (!clearOfCamera(space,margin,plan->controls[travel[i]])) inside=true;
     for (int i=0;i<DFControlCount;++i) {
         DFControlFrame f=plan->controls[i];
         after.controls[i].x-=f.x-before.controls[i].x;
         after.controls[i].y+=f.y-before.controls[i].y;
         after.controls[i].size=f.size;
+    }
+    if (inside) for (int i=0;i<3;i++) {
+        int k=travel[i];
+        after.controls[k].x=2*space.left+space.width-plan->controls[k].x;
     }
     if (!dfControlValid(space,&after)) return false;
     *plan=after;
@@ -318,8 +346,10 @@ static bool validExcept(DFControlSpace space, const DFControlPlan *plan, unsigne
         }
         double margin=cornerMargin(space);
         double l=space.left, u=l+space.width;
-        if (margin>0 && b.y-r>=space.top+102) l-=margin;
-        if (margin<0 && b.y+r<=space.hud.screenHeight-102) u-=margin;
+        if (clearOfCamera(space,margin,b)) {
+            if (margin>0) l-=margin;
+            if (margin<0) u-=margin;
+        }
         if (!isfinite(b.x) || !isfinite(b.y) || !isfinite(r) ||
             r<(i==DFJoystick ? 35 : 22) || r>(i==DFJoystick ? 76 : 50) ||
             b.x-r<l || b.x+r>u ||

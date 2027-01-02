@@ -1,5 +1,19 @@
 # Measuring the iOS renderer
 
+## Papers on the bell tower
+
+Using the 594 × 432 safe rectangle and sampling rule below, the
+move from `e256580c` to the outer column preserves every central
+count in the table. Exploring empty-handed, the left grip now
+catches 23,373 of 256,608 safe points (9.11%) and the right grip
+33,316 (12.98%). Most of that difference comes from placing
+buttons in the usable strip outside the left inset. They still
+occupy screen space. In the lower 55% on the stick side the
+corresponding counts change from 8,436 to 4,588 and from
+11,576 to 12,027. Stick to Book measures 109 points between
+centers with either grip. Confirm reach and interference with
+a real hand before judging the trade.
+
 ## A clear path to the Watch
 
 The shortcut change moves touch targets out of the middle of the
@@ -7,7 +21,7 @@ view. It changes the total area very little. Sample each whole
 point of the safe area at its center through `dfControlHit`, with
 the same inventory and visibility. Count hits between 20% and
 80% of the width and 20% and 70% of the height. Compare
-`01c4bbfc` to the new preset on a 678 × 466 cover with an 84-point
+`01c4bbfc` to `e256580c` on a 678 × 466 cover with an 84-point
 left inset and 594 × 432 safe area. Each pair shows row → column.
 
 | State | Central points taken, stick left | Stick right |

@@ -6,6 +6,73 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Papers on the bell tower
+
+January 2. [Reach](PERFORMANCE.md#papers-on-the-bell-tower) ·
+[Comparisons](gallery/README.md#papers-on-the-bell-tower) ·
+[Touch checks](ARCHITECTURE.md#travel-shortcuts)
+
+* On the way to the Last Watch, cover simulator build
+  `082ef0f2ea83c30b` completed 40,192 steps in 669.96 s. All eight
+  inscriptions, six accounts, two map views, flag and 24 XP at
+  home passed. One muted start, zero errors, longest active audio
+  refill interval 21.780 ms, peak game thread update 1.151 ms
+  including 1.133 ms waiting. Peak RSS 283.38 MiB. There were 761
+  GPU samples over four gate windows and no timed presentations. That build
+  still missed the Bell board.
+* The full Mac suite then stopped on subject 168. A separate
+  launch hit Metal code 8, detailed below. Repeating the scene
+  reached the original assertion again. The previous simulator
+  executable `d843df46579c9d70` also missed the board after
+  Continue. The runner waited eight seconds for `crown.Scene.168`.
+  The inner column covered the papers and the remaining points
+  fell outside the old projection samples. Moving the column alone
+  passed the original sizes but failed with a saved column.
+* With both changes, the host found and released the Bell and
+  Wardens' boards in all 48 approaches on earned visits. Four
+  cover insets, two hands, the new preset, saved rows and saved
+  columns. Each case also switched hands twice and returned to
+  the original position. The full Metal validation run passed
+  including 137,016 safe areas and the 13,776.91 s mixer sweep.
+  A separate comparison against both the row and first column
+  passed all 25,638 layouts including 2,800 cover variants. Each
+  of the 16,406 columns cleared five forward throws, with 30.58
+  points minimum between the stick and Book.
+* Release `d0322bcaea71d53a` on the 27.3 cover simulator passed
+  eight UIKit tests in 419.16 s. Bell board, tap through the
+  village, Guard, right wing, switched sides, editor, rotation
+  and shortcuts. Reviewed both grips, the open board, the lead
+  about three pink sheep and the route to Golden Fields. All ten
+  simulator audio traces and six editor launches passed with the
+  longest editor visit 35.12 s. Gesture traces include a 4.40 m/s
+  walk, release, 7.30 m/s sprint, stop, cancellation onto Dodge,
+  charged arrow with aim and bank, dive and landing with Rain.
+* The initial compile reported three enum arithmetic warnings in
+  the camera bounds. Using a double for the distance eliminated
+  them. Separate arm64 iPhoneOS and simulator object comparisons
+  against that exact control source were byte-identical with
+  `-O2 -ffp-contract=off`.
+* Replayed the road at step 7,161 with the outer column on
+  `1d9ead4344b1db2c`. Compared to `fb0cfb316123131f`, journey,
+  offers and shader matched. Both drew 48,677 triangles. All
+  changed pixels in the 2034 × 1398 captures fell within
+  x 75–793 and y 286–832. The command to check a complete trip
+  rejected the picture run. Neither still measures cadence.
+* Separate cold failure on the Mac, simulator shut down, January 2
+  13:21:26 UTC. Check `d4071d1ae66cd0fe` command 4 at step zero,
+  640 × 480, 96,368 KiB Metal reported at submission. Seven blits,
+  53 draws, 85,699 triangles, 867,398 upload bytes, 59 shadow
+  draws and 110,885 shadow triangles. Geometry transfers, both
+  separate shadow passes and presentation marked complete, Scene 1
+  pending. Six failed kernel reclaims from .193 through .216,
+  scheduler promotion from NoResources to NoMemory at .216 and
+  Metal code 8 at .235. The harness stopped. This excludes a
+  running simulator as a necessary condition. The trigger for the
+  scheduler failure and any relationship to the phone remain open.
+* Ordinary device Release `90a5cce9229be3c7` signed locally and passed
+  bundle identity, signature, license, catalog, shader presence
+  and generated data checks. No device update in this run.
+
 ## A clear path to the Watch
 
 [Both views](gallery/README.md#a-clear-path-to-the-watch) ·
