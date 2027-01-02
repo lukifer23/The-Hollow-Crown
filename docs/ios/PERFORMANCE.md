@@ -1,5 +1,25 @@
 # Measuring the iOS renderer
 
+## Under the hammer
+
+[Two visits](gallery/README.md#under-the-hammer) on the Mac Metal host.
+Both runs use 678 × 466 points with an 84-point left and 34-point bottom
+inset, High, 960 × 660, validation and readback. The table includes
+all 720 frames at 60 Hz. The middle column of measurements isolates
+the interface and camera. The [motion film](gallery/under-the-hammer.mp4)
+pairs that pass with the last.
+
+| Host readings | Original | New view | New view and motion |
+|---|---:|---:|---:|
+| Draws | 5 | 5 | 5 |
+| Triangles, median / peak | 7,285 / 7,587 | 7,287.5 / 7,587 | 7,285 / 7,587 |
+| Reported Metal KiB | 97,360 | 97,360 | 97,360 |
+| GPU median / P95 ms | 2.132 / 2.734 | 2.148 / 2.810 | 2.143 / 2.599 |
+
+The moving shot uses the existing broadhead. Only a release needs the
+second skeleton calculation. A single comparison cannot resolve small
+differences in GPU time. [Checks and limits](VALIDATION.md#under-the-hammer).
+
 ## From the string
 
 The [range film](gallery/README.md#from-the-string) compares two Mac

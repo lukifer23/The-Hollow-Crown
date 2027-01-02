@@ -2,14 +2,14 @@
 // records commands on the host. No save, renderer state or clock is canned.
 #include "platform.h"
 #include "DFInput.h"
-#include "DFTouchInput.h"
+#include "YardRun.h"
 #include <sys/stat.h>
 
 static Game game;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
 static unsigned hollows,slam;
-static bool book;
+static bool book,yard;
 static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
 static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
@@ -78,6 +78,16 @@ static void record(Cmd c) {
            game.shield,game.fight.brace,(double)game.y,(double)game.gait.speed,game.opt.firstPerson);
     if (book) printf(",%u,%u,%d,%d",game.p.second,game.p.thanks,
                      game.hollow.door[0],game.enemy[HOLLOW_FOES+THE_DRAUGHT].stun);
+    if (yard) {
+        const Workshop *b=&game.bench;
+        printf(",%u,%u",game.p.hammer,game.p.spare);
+        if (game.page==WORKSHOP)
+            printf(",{%a,%a,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}",
+                   (double)b->x,(double)b->z,b->time,b->mode,b->phase,b->clock,b->step,b->lane,b->lives,
+                   b->cog,b->brake,b->draw,b->arrow,b->latch,b->guard,b->shield,b->wheel,b->stop,
+                   b->hit,b->won,b->claimed,b->note);
+        else printf(",{0}");
+    }
     puts("},");
 }
 
@@ -132,6 +142,47 @@ static void tap(unsigned command) {
     dfTouchTap(command);
     hold(1);
     hold(1);
+}
+
+// Continue from the first earned clean catch. Use actual choice, rules
+// and result pages between visits. Finish on the same result, so the
+// original pilot can earn the one payment, save and see Dot again.
+static void yardPress(int bit) { dfTouchSetContacts(bit,false); }
+static void yardTap(int bit) { dfTouchTap(bit); }
+static bool practiceYard(void) {
+    const Workshop *b=&game.bench;
+    int gold=game.p.gold,xp=game.p.xp,craft=game.p.crafting;
+    unsigned roll=game.p.spare;
+    if (!b->won || !b->fighting || !b->claimed || b->hit || !(game.p.hammer&CLEAN_HAMMER))
+        return false;
+    dfInputInit();
+    // Keep every result legible even when one callback consumes
+    // multiple steps. Leave enough time to sample the resting rate.
+    hold(60);
+    for (int i=0;i<24;i++) {
+        bool fight=i%2;
+        tap(A);
+        if (b->mode!=FLOOR_CHOICE) return false;
+        tap(DOWN);
+        if (b->row!=fight) return false;
+        tap(A);
+        if (b->mode!=FLOOR_RULES) return false;
+        yardTap(A);
+        hold(1);
+        if (b->mode!=(fight ? FLOOR_FIGHT : FLOOR_ROUTE) || b->time) return false;
+        int duration=fight ? HammerTicks : InspectionTicks;
+        for (int tick=0;tick<duration;tick++) {
+            if (fight) hammerInput(tick,yardPress,yardTap);
+            else inspectionInput(tick,yardPress,yardTap);
+            hold(1);
+            if (b->hit || b->lives!=3 || game.page!=WORKSHOP) return false;
+        }
+        hold(60);
+        if (b->mode!=FLOOR_RESULT || !b->won || b->claimed ||
+            game.p.gold!=gold || game.p.xp!=xp || game.p.crafting!=craft ||
+            game.p.spare!=roll || !valid(&game.p)) return false;
+    }
+    return (game.p.hammer&MEND_HAMMER)==MEND_HAMMER;
 }
 
 static bool switchLens(void) {
@@ -224,8 +275,9 @@ int main(int argc,char **argv) {
     bool tide=argc==4 && !strcmp(argv[3],"lowcrypt");
     bool wolves=argc==4 && !strcmp(argv[3],"wardens");
     book=argc==4 && !strcmp(argv[3],"dotsbook");
+    yard=argc==4 && !strcmp(argv[3],"hammer");
     bool road=argc==4 && !strcmp(argv[3],"stride");
-    if ((argc!=3 && !friends && !tide && !wolves && !book && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -233,9 +285,20 @@ int main(int argc,char **argv) {
     init(&game);
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
-           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" : road ? "stride" : "vault");
+           hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" : yard ? "hammer" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
-    while (readCommand(commands,&c)) record(c);
+    bool repeated=false;
+    while (readCommand(commands,&c)) {
+        record(c);
+        if (yard && !repeated && game.page==WORKSHOP && game.bench.mode==FLOOR_RESULT) {
+            if (!practiceYard()) {
+                fprintf(stderr,"Yard failed after %u ticks, page %d mode %d step %d phase %d time %d lives %d\n",
+                        count,game.page,game.bench.mode,game.bench.step,game.bench.phase,game.bench.time,game.bench.lives);
+                return 13;
+            }
+            repeated=true;
+        }
+    }
     if (!feof(commands) || ferror(commands) || fclose(commands)) return 3;
     if (friends && !walkWithFriends()) {
         fprintf(stderr,"Failed companion walk on page %d in area %d, at %.2f, %.2f\n",
@@ -264,6 +327,14 @@ int main(int argc,char **argv) {
             game.page!=PLAY || game.p.area!=FIELD || game.p.weapon!=SWORD || game.p.riding ||
             game.moving || game.shield || game.y || game.gait.speed || fabsf(game.p.x)>.1f ||
             game.p.z<26 || game.p.z>26.5f || !valid(&game.p)) return 10;
+        return 0;
+    }
+    if (yard) {
+        fprintf(stderr,"Yard hammer %x roll %x, %d coins, %d XP, %d HP\n",
+                game.p.hammer,game.p.spare,game.p.gold,game.p.xp,game.p.hp);
+        if (!repeated || count!=111916 || game.page!=PLAY || game.p.area!=FIELD ||
+            game.p.hammer!=0x1ffe || game.p.spare!=0x780001 || game.p.gold!=44 || game.p.xp!=686 ||
+            !completed(&game.p,Q_HAMMER) || !valid(&game.p)) return 14;
         return 0;
     }
     if (book) {

@@ -37,8 +37,10 @@
   Back at the court, unavailable purchases, the map and the quay.
   On the phone, verify VoiceOver focus during row changes. Verify
   [interrupted practice shots](VALIDATION.md#from-the-string) across
-  a real resize. The instruction strip can hide the starting position
-  on the drill floor. Check the longest answers and the
+  a real resize. [The starting board is visible](VALIDATION.md#under-the-hammer).
+  At the second catch the crossbar can still overlap the raised arm.
+  Check the ordinary pin opening, Sasha's help and the decoy on the
+  hardest setting. Check the longest answers and the
   half-pay explanation on the Duo. Check [the crabs](VALIDATION.md#a-house-with-legs)
   during a turn, the change of model from shore and the clasp against
   the mast rope. [Glaze follows the light](VALIDATION.md#glaze-and-fire)

@@ -278,6 +278,28 @@ The draw counter determines the chosen limb's reach. Only the tip
 reaching that mark changes the label to **Reached**. The readout
 follows that same event. See [From the string](VALIDATION.md#from-the-string).
 
+## Under the hammer
+
+The live drills use the safe rectangle for projection. The instruction
+band stays just above the wheels. The lower corner on the movement side
+stays free. `dfHostKeepPress` follows the original control until a finger
+crosses its bounds or the action changes. The brake readout follows the
+active hold. The last workshop message can outlive it by 109 ticks.
+
+The simulation decides which board is in reach, the direction of an
+attack, the parry window and the exact catch. `DFYard` samples the
+traveler, boards and press together. The height underfoot blends
+across a board edge. A fixed 14-byte history of changed gears lets a
+second click carry through the first. Facing follows the shorter arc.
+The two samples survive a pause and clear on a new visit.
+
+On release `dfYardPrepare` solves the traveler's nock and tip before
+the command consumes the draw. This also works when a 30 Hz callback
+skips the last pull. After the command, the latch determines the pin
+or a miss. The arrow keeps its shaft length, turns through its first
+two ticks and reaches the near face at tick 11. The range diagram
+and field missiles remain separate.
+
 ## Keeping a menu action on its item
 
 `dfHostTapTarget` captures a rendered control and the selection

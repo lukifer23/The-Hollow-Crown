@@ -8,6 +8,7 @@
 #include "DFHarrow.h"
 #include "DFSpout.h"
 #include "DFKettles.h"
+#include "DFYard.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFStride.h"
@@ -170,6 +171,7 @@ void dfMotionClearAction(void) {
     action=(ActionPose){0};
     dfCryptAdvance(NULL);
     dfPatrolAdvance(NULL);
+    dfYardAdvance(NULL,0);
     dfHarrowAdvance(NULL);
     dfSpoutAdvance(NULL);
     dfGlassAdvance(NULL);
@@ -473,7 +475,12 @@ void dfMotionStep(Game *g, Cmd c) {
     int hollow=hollowOf(area);
     int box=area==FIELD ? CHEST : hollow>=0 ? HOLLOW_FIND+hollow : -1;
     bool closed=g->page==PLAY && box>=0 && !claimed(&g->p);
+    if (g->page==WORKSHOP && g->bench.draw) {
+        clearOffsets();
+        dfYardPrepare(g,c);
+    }
     step(g,c);
+    if (g->page==WORKSHOP) dfYardAdvance(g,c.held);
     if (g->page!=POTTERY || g->clay.mode!=SHARE_POTS || !g->clay.step)
         appleDisplay.potMoved=0;
     else if (g->clay.flash==DFKettlePass)
@@ -675,7 +682,7 @@ bool dfMotionActivity(const Game *g) {
     switch (g->page) {
         case WORKSHOP: {
             const Workshop *w=&g->bench;
-            if (w->mode!=BENCH_TRY) return false;
+            if (w->mode!=BENCH_TRY) return onActionFloor(g);
             int limb=w->choice==LIMBS ? (int)(g->p.hammer&LIMB_MASK) : w->choice;
             return w->arrow ? w->arrow>=38 : w->draw>0 && w->draw<NOCKED+pullTime(limb);
         }
@@ -709,7 +716,14 @@ static Game *activity(const Game *a,Game *b,float t) {
     switch (b->page) {
         case WORKSHOP: {
             const Workshop *u=&a->bench,*v=&b->bench;
-            if (u->mode!=v->mode || u->choice!=v->choice || u->age+1!=v->age) return b;
+            if (u->mode!=v->mode) return b;
+            if (v->mode==FLOOR_FIGHT || v->mode==FLOOR_ROUTE) {
+                // Interpolate the floor and traveler together. Leave the
+                // original positions in the HUD's reach and cue tests.
+                if ((u->time+1)%180000==v->time) appleDisplay.poseBack=back;
+                return b;
+            }
+            if (u->choice!=v->choice || u->age+1!=v->age) return b;
             // The diagram needs only a fractional tick. No second
             // game copy and no change to the fitted limb or charge.
             if (v->arrow) appleDisplay.ride.age=COUNTDOWN(bench.arrow);

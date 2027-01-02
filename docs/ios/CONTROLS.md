@@ -570,10 +570,18 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
   confirm. On a paired spare roll, use the same arrows to choose a
   swap, a new list or forgetting the old list. In
   **Sunmarks**, tap **Roll** for your spare kit. In Owlhold, tap
-  **Pause** to stop the floor. On the inspection walk, hold **Brake**
-  or tap **Call Sasha** when she is with you. Tap **Turn** at a
-  wheel or the return spring. In the loose hammer drill, tap **Guard**
-  as the blow lands or **Dodge** to roll clear.
+  **Pause** to stop the floor. **Leave** takes you back to the rail.
+* On the **Inspection walk**, stand on the striped brake and hold
+  **Brake** until the middle board sinks. It can take a couple of
+  seconds. Sasha can help with **Call Sasha**. Walk up to the wheels,
+  tap **Turn** to line up the arrows and turn the spring at the foot
+  of the left board. Leave space on the stick side to steer.
+* In **Loose hammer**, move onto the stripes and hold **Guard** just
+  before contact. Keep it down through the blow. An early lift can
+  cost a bell. Tap **Dodge** to roll clear. From behind the line,
+  hold **Shoot**, lift on it to fire or slide off to lower the bow.
+  With Firefly, watch the prompt above the wheels. The combat buttons
+  mirror when you change the movement hand.
 
 Touch mode uses action words. A connected controller takes over after deliberate
 input and returns to the original controller prompts. Touch once to return to

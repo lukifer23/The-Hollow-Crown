@@ -152,6 +152,11 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 cp -R "$testdir/crabs" "$testdir/pots$speed"
                 build/ios-host/check "$testdir/pots$speed" build/ios-host/gallery --scene "pots$speed"
             done
+        elif [[ $scene == tread ]]; then
+            for speed in 30 60 120; do
+                cp -R "$testdir/tread" "$testdir/yard$speed"
+                build/ios-host/check "$testdir/yard$speed" build/ios-host/gallery --scene "yard$speed"
+            done
         elif [[ $scene == fitting ]]; then
             for speed in 30 60 120; do
                 cp -R "$testdir/fitting" "$testdir/range$speed"

@@ -31,9 +31,9 @@ fi
 SIMCTL_CHILD_DF_MEASURE_TOKEN="$key" SIMCTL_CHILD_DF_PROFILE=1 SIMCTL_CHILD_DF_AUDIO_SILENT=1 \
     SIMCTL_CHILD_DF_METAL_LINK="${DF_METAL_LINK:-0}" \
     xcrun simctl "${launch[@]}" "$sim" "$bundle" --df-measure-journey
-# Allow the 59,386-tick Low Crypt journey to reach the Choir at real time
-# with headroom for slower simulator hosts. Stop as soon as a result exists.
-for ((i=0; i<1500; ++i)); do
+# The 111,916-tick workshop recording alone needs 1,866 seconds.
+# Allow slower simulator hosts some headroom. Stop on the first result.
+for ((i=0; i<2400; ++i)); do
     [[ ! -f "$capture/status" ]] || break
     sleep 1
 done

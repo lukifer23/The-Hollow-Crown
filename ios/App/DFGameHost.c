@@ -69,6 +69,10 @@ int dfHostProfile(const char *path) {
 #ifdef DF_MEASURE_BOOK
           ",second_book,thanks,red_door,draught_stun"
 #endif
+#ifdef DF_MEASURE_YARD
+          ",hammer,spare,bench_mode,bench_time,bench_phase,bench_step,bench_note"
+          ",bench_lives,bench_arrow,bench_stop,bench_won,bench_claimed"
+#endif
 #endif
           "\n",profile);
     return 1;
@@ -127,6 +131,16 @@ typedef struct {
     int weapon,riding,moving,shield,brace;
     float jump,speed;
     int firstPerson;
+#ifdef DF_MEASURE_YARD
+    unsigned hammer,spare;
+    // Keep the extra comparison out of the other embedded recordings.
+    struct {
+        float x,z;
+        int time;
+        uint8_t mode,phase,clock,step,lane,lives,cog,brake,draw,arrow,latch;
+        uint8_t guard,shield,wheel,stop,hit,won,claimed,note;
+    } yard;
+#endif
 #ifdef DF_MEASURE_BOOK
     unsigned book,thanks;
     int door,stun;
@@ -156,6 +170,32 @@ static bool verifyJourney(void) {
                  journeyTick,g.p.second,r->book,g.p.thanks,r->thanks,g.hollow.door[0],r->door,
                  g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun,r->stun);
         return false;
+    }
+#endif
+#ifdef DF_MEASURE_YARD
+    if (r->hammer!=g.p.hammer || r->spare!=g.p.spare) {
+        snprintf(journeyError,sizeof journeyError,"Tick %d work %x/%x spare %x/%x",
+                 journeyTick,g.p.hammer,r->hammer,g.p.spare,r->spare);
+        return false;
+    }
+    if (g.page==WORKSHOP) {
+        const Workshop *b=&g.bench;
+#define CHECK_FLOOR(field) do { if (b->field!=r->yard.field) { \
+            snprintf(journeyError,sizeof journeyError,"Tick %d workshop " #field " %d/%d", \
+                     journeyTick,b->field,r->yard.field); \
+            return false; \
+        } } while (0)
+        CHECK_FLOOR(mode); CHECK_FLOOR(time); CHECK_FLOOR(phase); CHECK_FLOOR(clock);
+        CHECK_FLOOR(step); CHECK_FLOOR(lane); CHECK_FLOOR(lives); CHECK_FLOOR(cog);
+        CHECK_FLOOR(brake); CHECK_FLOOR(draw); CHECK_FLOOR(arrow); CHECK_FLOOR(latch);
+        CHECK_FLOOR(guard); CHECK_FLOOR(shield); CHECK_FLOOR(wheel); CHECK_FLOOR(stop);
+        CHECK_FLOOR(hit); CHECK_FLOOR(won); CHECK_FLOOR(claimed); CHECK_FLOOR(note);
+#undef CHECK_FLOOR
+        if (!(fabsf(b->x-r->yard.x)<.001f && fabsf(b->z-r->yard.z)<.001f)) {
+            snprintf(journeyError,sizeof journeyError,"Tick %d press x %.4f/%.4f z %.4f/%.4f",
+                     journeyTick,b->x,r->yard.x,b->z,r->yard.z);
+            return false;
+        }
     }
 #endif
     if (r->firstPerson!=g.opt.firstPerson) {
@@ -587,6 +627,13 @@ int dfHostReadingTap(double x,double y) {
 }
 int dfHostPress(double x, double y) {
     return localPoint(&x, &y) ? dfNavPress(&g,x,y) : 0;
+}
+// No scrolling on the maintenance floor. Keep a resting thumb on
+// Brake or Guard anywhere inside its target, even after a long drift.
+// Crossing a boundary (including Brake becoming Turn) drops ownership.
+bool dfHostKeepPress(int button,double x,double y,double distance) {
+    if (!button || dfHostPress(x,y)!=button) return false;
+    return distance<=18 || button==SHOT || (g.page==WORKSHOP && onActionFloor(&g));
 }
 // Rise and Dive form a single track. Keep a four-point seam on each
 // side so a resting thumb can cross the painted gap without oscillating.
@@ -1232,6 +1279,12 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
 #ifdef DF_MEASURE_BOOK
         fprintf(profile,",%u,%u,%d,%d",g.p.second,g.p.thanks,
                 g.hollow.door[0],g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun);
+#endif
+#ifdef DF_MEASURE_YARD
+        const Workshop *b=&g.bench;
+        fprintf(profile,",%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",g.p.hammer,g.p.spare,
+                g.page==WORKSHOP ? b->mode : -1,b->time,b->phase,b->step,b->note,
+                b->lives,b->arrow,b->stop,b->won,b->claimed);
 #endif
         fputc('\n',profile);
 #endif

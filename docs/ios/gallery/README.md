@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -2003,3 +2003,18 @@ keeps the full menu and shows two pulls. On the right the arrow
 leaves the string, crosses the scale and lights its final mark. Look
 at the timing of **Reached** and at the arrowhead beside the sun.
 This measures the trial diagram. Check the same motions in the yard.
+
+## Under the hammer
+
+[The foot of the board](the-foot-of-the-board.jpg) · [Matched motion](under-the-hammer.mp4) · [Checks](../VALIDATION.md#under-the-hammer) · [Cost](../PERFORMANCE.md#under-the-hammer)
+
+At the West Yard, follow the striped board, the shot and the second
+catch from top to bottom. The stills compare the previous view on the
+left with the new controls and safe framing on the right. Look where the
+hint used to cross the traveler. The landscape cutout is on the left.
+
+The film keeps the new camera and controls on both sides to isolate
+motion. The right side shows the new steps, overlapping wheel turns,
+arrow and shield. The blue arrow is easiest to see just after the bow
+reaches **Full**. Six passages at half speed, with all controls visible.
+The bar still crosses the raised arm on the middle sweep.

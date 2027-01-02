@@ -5,6 +5,7 @@ import csv
 import heapq
 import math
 from collections import Counter
+from itertools import groupby
 from pathlib import Path
 
 from profile import match_timings, percentile, play_intervals, read_frames, shown_pairs
@@ -21,7 +22,7 @@ def device_report(path, expected, check):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -119,6 +120,59 @@ def wardens_groups(frames, expected, check):
           f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
           "45 coins, 69 XP and 100 health.")
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+def hammer_report(frames, expected, check):
+    """One earned journey and 24 alternating repeats before the same claim."""
+    workshop, drill_yard = 106, 125
+    fight, walk, paused, result = 12, 13, 14, 15
+    end = frames[-1]
+    check(expected == 111916 and (end["page"], end["area"]) == (PLAY, WORLD), "hammer return")
+    check("bench_mode" in end and end["hammer"] == 0x1ffe and end["spare"] == 0x780001 and
+          end["coins"] == 44 and end["xp"] == 686 and end["health"] == 100,
+          "repaired hammer, Horn bow, spare roll, Dot or payment")
+    first = next((i for i, f in enumerate(frames) if f["bench_mode"] == fight), None)
+    last = next((i for i in reversed(range(len(frames))) if frames[i]["bench_mode"] == result), None)
+    check(first is not None and last is not None and first < last, "missing yard visits")
+    yard = frames[first:last+1]
+    check(all(f["page"] == workshop and f["area"] == drill_yard and
+              f["xp"] == yard[0]["xp"] and f["coins"] == yard[0]["coins"] for f in yard),
+          "left the drill or received an early reward")
+    check(end["xp"] == yard[0]["xp"] + 75, "Talla's payment")
+    rounds = []
+    for card, block in groupby(yard, lambda f: f["bench_mode"] == result):
+        group = list(block)
+        if card:
+            check(all(f["bench_won"] and f["bench_claimed"] == (len(rounds) == 1) for f in group),
+                  "missed result or repeated credit")
+            continue
+        live = [f for f in group if f["bench_mode"] in (fight, walk)]
+        is_walk = len(rounds) % 2
+        check(live and all(f["bench_mode"] == (walk if is_walk else fight) and
+                           f["bench_lives"] == 3 for f in live), "round type or lost bell")
+        check(live[0]["bench_time"] < 6 and live[-1]["bench_time"] >= (300 if is_walk else 378),
+              "incomplete motion trace")
+        notes = {int(f["bench_note"]) for f in live}
+        if is_walk:
+            check({17, 19, 20} <= notes, "brake, wheel or spring")
+        else:
+            check({26, 15, 24, 27} <= notes and any(f["bench_arrow"] for f in live) and
+                  any(f["bench_stop"] for f in live), "Firefly, Guard or frozen strike")
+        rounds.append(live)
+    check(len(rounds) == 25 and any(f["bench_mode"] == paused for f in yard),
+          "expected 13 clean catches, 12 walks and the mid-round pause")
+    print("PASS 13 clean rounds, 12 inspection walks, one credit, one 75 XP payment, "
+          "44 coins, 686 XP, 100 health.")
+    for start, stop, name in ((1, 9, "First"), (17, 25, "Last")):
+        subset = [f for visit in rounds[start:stop] for f in visit]
+        rss = [f["rss_kib"] for f in subset if f["rss_kib"] > 0]
+        print(f"{name} four pairs, {len(subset)} active frames, median RSS "
+              f"{percentile(rss, .5)/1024:.2f} MiB, peak Metal "
+              f"{max(f['metal_kib'] for f in subset)/1024:.2f} MiB.")
+    report_groups([("Inspection", [f for f in yard if f["bench_mode"] == walk]),
+                   ("Loose hammer", [f for f in yard if f["bench_mode"] == fight]),
+                   ("Result card", [f for f in yard if f["bench_mode"] == result])],
+                  yard, page=workshop)
 
 
 def dotsbook_groups(frames, expected, check):
@@ -401,6 +455,9 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     play_windows(frames)
     show_gaps(frames)
     memory_report(frames)
+    if route == "hammer":
+        hammer_report(frames, expected, check)
+        return
     if route == "stride":
         groups = stride_groups(frames, expected, check)
         if require_resize:
@@ -451,7 +508,7 @@ def vault_groups(frames, expected, check, require_companions):
     return groups
 
 
-def report_groups(groups, frames):
+def report_groups(groups, frames, *, page=PLAY):
     for label, group in groups:
         print(label, end="")
         for key in ("dt_ms", "sim_ms", "draw_ms", "gpu_ms", "drawable_wait_ms"):
@@ -462,7 +519,7 @@ def report_groups(groups, frames):
         # Split the fight from the approach, and keep gaps between
         # separate visits or refresh-rate changes out of both samples.
         selected = {f["frame"] for f in group}
-        visits = play_intervals(frames, lambda f: f["frame"] in selected)
+        visits = play_intervals(frames, lambda f: f["frame"] in selected, page=page)
         for (_, _, hz, width, height), values in visits.items():
             seconds = sum(values) / 1000
             if seconds <= 0:
@@ -482,6 +539,7 @@ if __name__ == "__main__":
             ("companions", "companions", "the extended homestead route"),
             ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
             ("dotsbook", "dotsbook", "Dot’s second book and four hollows"),
+            ("hammer", "hammer", "Talla and the two repeated floor drills"),
             ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):
         route.add_argument("--" + flag, action="store_const", const=name, dest="route",

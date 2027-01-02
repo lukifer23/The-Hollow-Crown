@@ -47,6 +47,7 @@
                  self.invocation.selector==@selector(testWindmillLunch) ||
                  self.invocation.selector==@selector(testWashingLine) ||
                  self.invocation.selector==@selector(testAnotherSlip) ||
+                 self.invocation.selector==@selector(testOwlholdFloor) ||
                  self.invocation.selector==@selector(testTallasBench) ||
                  self.invocation.selector==@selector(testTurnTheCrown) ||
                  self.invocation.selector==@selector(testBorrowedPots) ||
@@ -505,6 +506,38 @@
     [self capture:@"The last slip"];
     [self tap:@"Accept + follow"];
     [self button:@"Give back"];
+}
+
+- (void)testOwlholdFloor {
+    [self tap:@"Continue"];
+    [self tap:@"The second hammer"];
+    [self verifyPanel];
+    [self tap:@"Look"];
+    [self tap:@"Take the walk"];
+    XCUIElement *brake=[self button:@"Brake"];
+    [self verifyPanelWithChoices:2];
+    [self capture:@"The brake"];
+    // UIKit may arrive anywhere on the .041 rad/tick oscillation.
+    // Span a full cycle, including a start just after the low point.
+    XCUICoordinate *down=[brake coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *drift=[brake coordinateWithNormalizedOffset:CGVectorMake(.8,.5)];
+    [down pressForDuration:.05 thenDragToCoordinate:drift withVelocity:400 thenHoldForDuration:2.8];
+    [self button:@"Turn"];
+    [self capture:@"Ready to turn"];
+    [self tap:@"Pause"];
+    [self tap:@"Leave"];
+    [self tap:@"Loose hammer"];
+    XCTAssertTrue([self button:@"Loose hammer"].selected);
+    [self tap:@"Look"];
+    [self capture:@"Through contact"];
+    [self tap:@"Begin"];
+    [self button:@"Shoot"];
+    [self verifyPanelWithChoices:6];
+    [self capture:@"Under the hammer"];
+    [self tap:@"Pause"];
+    [self verifyPanelWithChoices:2];
+    [self tap:@"Leave"];
+    [self button:@"Inspection walk"];
 }
 
 - (void)testTallasBench {

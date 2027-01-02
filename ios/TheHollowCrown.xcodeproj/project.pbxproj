@@ -685,6 +685,7 @@
 		F22F7051256D57E61F32A7D8 /* lodge.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE5B57B8E03901502C300C8 /* lodge.c */; };
 		F231EA7AB8A5AFFC222629C3 /* horizon.c in Sources */ = {isa = PBXBuildFile; fileRef = 392E92B2180E0E111A553EFA /* horizon.c */; };
 		F2C146CDAB2232DF96358D78 /* dawdle.c in Sources */ = {isa = PBXBuildFile; fileRef = 3C11ED2C83D64C35DFE0C374 /* dawdle.c */; };
+		F34BB8552ABCF3225781C929 /* DFYard.c in Sources */ = {isa = PBXBuildFile; fileRef = 0DD152D691596B5609176476 /* DFYard.c */; };
 		F3A46D2B5B230CDC2ABE23DF /* fleet.c in Sources */ = {isa = PBXBuildFile; fileRef = C5F49B43F27E3EB54D406C39 /* fleet.c */; };
 		F400AAE153B1D8633199055B /* handbook.c in Sources */ = {isa = PBXBuildFile; fileRef = F8F10F5CC5949E72B81DDB8A /* handbook.c */; };
 		F4CB9C42DA5E80A846F190A9 /* quaypanel.c in Sources */ = {isa = PBXBuildFile; fileRef = DF22274CF6CA6687016832C0 /* quaypanel.c */; };
@@ -767,6 +768,7 @@
 		0C282C27CC9AEEEF4674849D /* skyful.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = skyful.c; sourceTree = "<group>"; };
 		0D9E08C59533EC6979E0D3F8 /* shiftbook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = shiftbook.c; sourceTree = "<group>"; };
 		0DA9A9A3F0EFF5762C4433A0 /* coastplan.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = coastplan.c; sourceTree = "<group>"; };
+		0DD152D691596B5609176476 /* DFYard.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DFYard.c; sourceTree = "<group>"; };
 		0E1E8D63584F9A453EEB4B0B /* kestrel.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kestrel.c; sourceTree = "<group>"; };
 		0EA87E3476272AF0AF58F731 /* sluice.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sluice.c; sourceTree = "<group>"; };
 		0EC5CFAF29186434B058F16B /* footbridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = footbridge.c; sourceTree = "<group>"; };
@@ -1954,6 +1956,7 @@
 				6F6FEF36CF8AFD33EA7D6FC5 /* DFWolves.c */,
 				78F2EC1B21798BE2F0D01838 /* DFWorldMap.c */,
 				777800E3D0EC62FD46CD5207 /* DFWorldTap.c */,
+				0DD152D691596B5609176476 /* DFYard.c */,
 			);
 			path = Rendering;
 			sourceTree = "<group>";
@@ -2538,6 +2541,7 @@
 				AE97F2845DA1ACDAE80A5E9B /* DFWolves.c in Sources */,
 				2D788D6FFC3E846C09E63FCB /* DFWorldMap.c in Sources */,
 				70D126BAA823D01BB6360588 /* DFWorldTap.c in Sources */,
+				F34BB8552ABCF3225781C929 /* DFYard.c in Sources */,
 				F10915BC6F7BDBB6720FEE7F /* abbey.c in Sources */,
 				E144A8A16212A4AA670CE3D8 /* abbey.c in Sources */,
 				467D9D6CC0B820B28FB98819 /* actors.c in Sources */,

@@ -127,7 +127,7 @@ def delivery_summary(frames):
               f"p99 {percentile(delays, .99):.2f} ms, {p95*hz/1000:.2f} requested intervals at p95.")
 
 
-def shown_pairs(frames, include=None):
+def shown_pairs(frames, include=None, *, page=2):
     # A title frame can target 60 Hz while walking targets 120 Hz. Never
     # charge a room for a menu or the load of another scene. Keep missed
     # presentations inside the interval between two actual drawables.
@@ -138,16 +138,16 @@ def shown_pairs(frames, include=None):
                 int(r.get("audio_starts", 0)), include is None or include(r))
 
     for (key, _, selected), visit in groupby(frames, key=group):
-        if key[0] != 2 or not selected:
+        if key[0] != page or not selected:
             continue
         shown = sorted((r for r in visit if r.get("shown_at", 0) > 0), key=lambda f: f["shown_at"])
         for a, b in zip(shown, shown[1:]):
             yield key, a, b, (b["shown_at"] - a["shown_at"]) * 1000
 
 
-def play_intervals(frames, include=None):
+def play_intervals(frames, include=None, *, page=2):
     by_area = defaultdict(list)
-    for key, _, _, ms in shown_pairs(frames, include):
+    for key, _, _, ms in shown_pairs(frames, include, page=page):
         by_area[key].append(ms)
     return by_area
 

@@ -1,5 +1,8 @@
 #include "dungeon.h"
 #include "interface.h"
+#ifdef DF_IOS_PORT
+#include "DFYard.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 
@@ -445,7 +448,7 @@ static void floorRules(const Game *g) {
     } else {
         title("Loose hammer", I_SHIELD);
         label(46, 86, 0, TEAL, "Three hits end practice. Keep all three bells.");
-        paragraph(TOUCH_UI ? "Move onto the stripes. Tap Guard just before the blow lands to catch it, or tap Dodge to roll clear." :
+        paragraph(TOUCH_UI ? "Move onto the stripes. Hold Guard just before the blow lands to catch it, or tap Dodge to roll clear." :
                   "Move onto the striped wood. Tap L1 just before the blow lands to catch it. B "
                   "dodges away.",
                   46, 131, 539, CREAM);
@@ -469,6 +472,13 @@ static const char *guide(const Game *g) {
     const Workshop *b = &g->bench;
     if (!b->fighting) {
         if (!b->brake) {
+#ifdef DF_IOS_PORT
+            if (TOUCH_UI) {
+                if (dfYard.braking && b->note==WORK_LOW) return "Keep holding until the board drops.";
+                if (dfYard.braking && b->note==WORK_STEP) return "Move back to the striped brake.";
+                return "Hold Brake at the foot of the middle tread.";
+            }
+#endif
             if (b->until && b->note == WORK_LOW)
                 return "Keep holding A until the board drops.";
             return g->p.pets & WALKIES ? "Hold A here or call Sasha with Y."
@@ -492,7 +502,8 @@ static const char *guide(const Game *g) {
                : b->note == WORK_CATCH ? "Caught it with the rim!"
                                        : "The pin slides home!";
     if (b->stop)
-        return "Frozen! Hit the pin with X or a full shot.";
+        return TOUCH_UI ? "Frozen! Attack the pin or take a full shot." :
+                          "Frozen! Hit the pin with X or a full shot.";
     if (b->blank)
         return "No pin! Step clear. Watch the gold stripe.";
     if (b->draw == NOCKED + pullTime(bowLimb(&g->p)) && fireflyWindow(g))
@@ -514,10 +525,19 @@ static const char *guide(const Game *g) {
         }
     }
     if (b->phase == TREAD_OPEN)
-        return "Pin open!   X   Strike close    /    R2   Full shot";
+        return TOUCH_UI ? "Pin open! Attack up close or take a full shot." :
+                          "Pin open!   X   Strike close    /    R2   Full shot";
     if (b->phase == TREAD_BACK)
         return "Stand clear or catch it on your guard.";
     if (b->phase == TREAD_FALL) {
+        if (TOUCH_UI) {
+            if (b->shield && treadHit(b))
+                return b->guard>b->clock ? "Hold Guard to catch it!" : "Keep holding Guard to block.";
+            if (b->clock<=parryWindow(g) && treadHit(b) && !b->cool && !b->guard &&
+                !b->block && !b->draw && !b->recoil && !b->dodge && !b->shield)
+                return "Hold Guard now to catch it!";
+            return "Hold Guard as it lands or dodge.";
+        }
         return b->clock <= parryWindow(g) && treadHit(b) ? "L1   Catch it!"
                : g->p.school & TUB_LESSON && !b->frost
                    ? "L1 + A   Freeze    /    L1   Catch    /    B   Dodge"
@@ -528,22 +548,63 @@ static const char *guide(const Game *g) {
            : b->side      ? "Here comes the second blow!"
                           : "Two quick blows. Watch both treads.";
 }
+#if defined(DF_IOS_PORT)
+// Preserve the full square below the movement thumb. The actions keep
+// their positions across warning, contact and recovery, even without Frost.
+static int handX(int x,int w) {
+    return TOUCH_MOVE_RIGHT ? 640-x-w : x;
+}
+static void floorControls(const Game *g) {
+    const Workshop *b=&g->bench;
+    const char *line=guide(g);
+    bool armed=b->fighting;
+    if (armed) {
+        if (g->p.school & TUB_LESSON)
+            touchButton(handX(173,86),408,86,62,"Freeze",L|A);
+        touchButton(handX(265,86),408,86,62,"Dodge",B);
+        touchButton(handX(357,86),408,86,62,"Attack",X);
+        touchHoldButton(handX(449,86),408,86,62,"Guard",L);
+        touchStatus(b->shield ? "Raised" : "Hold through contact",b->shield);
+        touchHoldButton(handX(541,86),408,86,62,"Shoot",SHOT);
+        touchStatus(b->draw ? "Lift to fire, slide off to lower" : "Hold to draw",b->draw>0);
+    } else if (!b->brake) {
+        touchHoldButton(handX(460,158),408,158,62,"Brake",A);
+        touchStatus(dfYard.braking ? "Holding" : "Hold as the middle board sinks",dfYard.braking);
+        if (g->p.pets & WALKIES)
+            touchButton(handX(285,158),408,158,62,"Call Sasha",Y);
+    } else {
+        if (line[0]=='A' && line[1]==' ') {
+            ++line;
+            while (*line==' ') ++line;
+        }
+        touchButton(handX(460,158),408,158,62,"Turn",A);
+    }
+    // Put the changing line above the far wheels. The player's first
+    // position, the brake and the return spring are all near the foot.
+    rect(24,71,592,34,INK,230);
+    drawText(-320,76,0,CREAM,line,570);
+    appleDisplay.readingFrame=(DFPrompt){24,71,592,34};
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s",line);
+}
+#endif
+
 static void floorHud(const Game *g) {
     const Workshop *b = &g->bench;
     panel(12, 9, 616, 49);
     if (b->fighting) {
         label(32, 21, 0, GOLD, "Catch   %d / 3", b->step + 1);
         for (int j = 0; j < 3; ++j)
-            icon(226 + 35 * j, 20, 27, I_BELL, j < b->lives ? GOLD : 0x575873);
+            icon((TOUCH_UI ? 174 : 226) + 35 * j, 20, 27, I_BELL, j < b->lives ? GOLD : 0x575873);
         if (TOUCH_UI) touchButton(490,6,126,62,"Pause",START);
         else label(431, 21, 0, CREAM, "Start   Pause");
         if (b->draw) {
             int full = NOCKED + pullTime(bowLimb(&g->p));
-            rect(199, 60, 150, 29, INK, 235);
-            label(-274, 63, 0, b->draw == full ? TEAL : GOLD, "%s",
+            int x=TOUCH_UI ? 301 : 199, y=TOUCH_UI ? 14 : 60;
+            rect(x, y, 150, 29, INK, 235);
+            label(-x-75, y+3, 0, b->draw == full ? TEAL : GOLD, "%s",
                   b->draw == full ? "Full" : "Draw");
-            rect(199, 89, 150, 7, INK, 245);
-            rect(199, 89, 150 * b->draw / full, 7, TEAL, 255);
+            rect(x, y+29, 150, 7, INK, 245);
+            rect(x, y+29, 150 * b->draw / full, 7, TEAL, 255);
         }
     } else {
         label(32, 21, 0, GOLD, "%s",
@@ -553,36 +614,9 @@ static void floorHud(const Game *g) {
         if (TOUCH_UI) touchButton(490,6,126,62,"Pause",START);
         else label(432, 21, 0, CREAM, "Start   Pause");
     }
-#if defined(__APPLE__)
+#if defined(DF_IOS_PORT)
     if (TOUCH_UI) {
-        // Keep the press targets stationary as the pin changes phase.
-        const char *line = guide(g);
-        if (b->fighting) {
-            if (b->stop) line = "Frozen! Attack the pin or take a full shot.";
-            else if (b->phase == TREAD_OPEN) line = "Pin open! Attack up close or take a full shot.";
-            else if (b->phase == TREAD_FALL && !b->blank) line = "Guard as it lands or dodge.";
-            touchHoldButton(24,408,100,62,"Guard",L);
-            if (g->p.school & TUB_LESSON)
-                touchButton(133,408,106,62,"Freeze",L|A);
-            touchButton(300,408,100,62,"Dodge",B);
-            touchButton(409,408,100,62,"Attack",X);
-            touchHoldButton(518,408,100,62,"Shoot",SHOT);
-        } else if (!b->brake) {
-            line = b->until && b->note == WORK_LOW ? "Keep holding until the board drops." :
-                   "Hold Brake at the foot of the middle tread.";
-            touchHoldButton(460,408,158,62,"Brake",A);
-            if (g->p.pets & WALKIES) touchButton(285,408,158,62,"Call Sasha",Y);
-        } else {
-            if (line[0] == 'A' && line[1] == ' ') {
-                ++line;
-                while (*line == ' ') ++line;
-            }
-            touchButton(460,408,158,62,"Turn",A);
-        }
-        char hint[192];
-        touchWording(line,hint,sizeof hint);
-        rect(57,362,526,35,INK,225);
-        drawText(-320,367,0,CREAM,hint,514);
+        floorControls(g);
         return;
     }
 #endif

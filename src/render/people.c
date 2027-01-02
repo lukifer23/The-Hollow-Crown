@@ -9,6 +9,7 @@
 #if defined(__APPLE__)
 #include "DFCloth.h"
 #include "DFPoseClock.h"
+#include "DFYard.h"
 #ifdef DF_IOS_PORT
 #include "sight.h"
 #include "DFStride.h"
@@ -439,7 +440,7 @@ static void neighborly(const Game *g, int id, V feet, float angle, float distanc
     if (g->page == ESCORT_PAGE && g->escort.relief.time && id == reliefWarden(&g->p)) {
         // Watch the approaching handles. Boots stay planted during the lift.
         const CartRelief *r = &g->escort.relief;
-        float bend = sinf(PI * r->reach / RELIEF_TICKS);
+        float bend = sinf(PI * r->reach / (float)RELIEF_TICKS);
         p.nod += .18f + .142f * bend;
         p.lean += .11f + .21f * bend;
         p.lift -= .12f * bend;
@@ -718,7 +719,7 @@ static void lampCap(const Joint *head) {
     ball(transform(head,(V){-.018f,1.903f,.411f}),.039f,0xfffddc);
 }
 static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddle, bool draw,
-                          const HartSpring *mount) {
+                          const HartSpring *mount, V *line) {
     Rig r;
     Tailoring t = g->p.stitching;
     const Look playerLook = {g->page == SKATING ? 1.46f : 1, 1, hairDyes[g->p.hair],
@@ -1086,7 +1087,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
             p.form = SUNSTRING;
             p.limb = bowLimb(&g->p);
             p.tension = clamp(d->draw / (float)pullTime(p.limb), 0, 1);
-            p.age = d->bolt ? TAUT + (ridge ? 12 : wood ? 14 : 13) - d->bolt : NOCKED + (int)(STRING_POWER * p.tension);
+            p.age = d->bolt ? TAUT + (ridge ? 12 : wood ? 14 : 13) - d->bolt : NOCKED + (int)((float)STRING_POWER * p.tension);
         } else if (d->swung) {
             p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE : SWEEP_OUT;
             int length = p.weapon == MAUL ? (ridge ? 24 : 26) : 16;
@@ -1099,10 +1100,25 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         wield(&p);
         if (d->dodge) {
             float ticks = ridge ? 14 : wood ? 16 : 17;
-            evadePose(&p, (ticks - d->dodge) * (EVADE_TICKS / ticks), atan2f(d->dx, d->dz) - angle);
+            evadePose(&p, (ticks - d->dodge) * ((float)EVADE_TICKS / ticks), atan2f(d->dx, d->dz) - angle);
         }
     } else if (g->page == WORKSHOP && g->p.area == DRILL_YARD && g->bench.mode >= FLOOR_FIGHT) {
         const Workshop *b = &g->bench;
+#ifdef DF_IOS_PORT
+        p.stride=dfYard.pace;
+        p.speed=5.76f*p.stride;
+        p.phase=dfYard.stride;
+        p.direction=dfYard.direction;
+        p.turnSpeed=dfYard.lean;
+        p.turn=.24f*dfYard.lean;
+        p.look=.32f*dfYard.lean;
+        p.roll=-.10f*dfYard.lean;
+        p.lean=.17f*p.stride-.32f*clamp(dfYard.recoil*.113f,0,1);
+        p.guard=b->shield || (!b->draw && !b->arrow && !b->wheel && dfYard.guard>.02f);
+        p.brace=dfYard.guard;
+        p.parrying=b->guard>0;
+        float pull=dfYard.draw,wheel=dfYard.wheel,dodge=dfYard.dodge;
+#else
         p.stride = b->moved ? .81f : 0;
         p.speed = 5 * p.stride;
         p.phase = b->stride;
@@ -1111,6 +1127,8 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.guard = b->shield;
         p.brace = p.guard;
         p.parrying = b->guard > 0;
+        int pull=b->draw,wheel=b->wheel,dodge=b->dodge;
+#endif
         p.weapon = b->draw || b->arrow ? BOW : b->fighting ? g->p.weapon : 0;
         p.other = holds(&g->p, p.weapon);
         p.longwatch = p.weapon == SWORD && longReady(&g->p);
@@ -1118,21 +1136,21 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.attacking = b->wheel || b->draw || b->arrow;
         if (b->draw || b->arrow) {
             p.form = SUNSTRING;
-            p.tension = clamp((b->draw - NOCKED) / (float)pullTime(p.limb), 0, 1);
-            p.age = b->arrow ? TAUT + 12 - b->arrow : b->draw < NOCKED ? b->draw :
-                    NOCKED + (int)(STRING_POWER * p.tension);
+            p.tension = clamp((pull - (RenderAge)NOCKED) / (float)pullTime(p.limb), 0, 1);
+            p.age = b->arrow ? TAUT + 12 - b->arrow : pull < (RenderAge)NOCKED ? pull :
+                    (RenderAge)NOCKED + (RenderAge)((float)STRING_POWER * p.tension);
         } else {
             p.form = p.weapon == MAUL ? SWING_BELL : p.weapon == STAFF ? KINDLE :
                      p.weapon == BOW ? DRAW_BOW : SWEEP_OUT;
             int start = p.weapon == MAUL ? 18 : p.weapon == SWORD && p.fitting == QUICK_GRIP ? 6 : 10;
             const Technique *f = forms + p.form;
-            p.age = b->wheel > 8 ? (start+8-b->wheel)*f->contact/start :
-                    f->contact + (8-b->wheel)*(f->duration-f->contact)/8;
+            p.age = b->wheel > 8 ? (start+8-wheel)*f->contact/start :
+                    f->contact + (8-wheel)*(f->duration-f->contact)/8;
         }
         if (p.weapon)
             wield(&p);
         if (b->dodge)
-            evadePose(&p,(11-b->dodge)*(EVADE_TICKS/11.f),atan2f(b->dx,b->dz)-angle);
+            evadePose(&p,(11-dodge)*((float)EVADE_TICKS/11.f),atan2f(b->dx,b->dz)-angle);
     } else if (g->page == MILL_PAGE && g->p.area == NURSERY) {
         const Whorl *w = &g->shell;
         p.stride = clamp(w->spin * .011f, 0, 1);
@@ -1157,7 +1175,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                                      (17 - contact);
         wield(&p);
         if (w->dodge)
-            evadePose(&p, (16 - w->dodge) * (.0625f * EVADE_TICKS), atan2f(w->dx, w->dz) - angle);
+            evadePose(&p, (16 - w->dodge) * (.0625f * (float)EVADE_TICKS), atan2f(w->dx, w->dz) - angle);
     } else if (g->page == GREEN_PAGE && g->p.area == DROWNED_STAGE) {
         // Use the equipped model. The first contact in each pose should
         // land as the reeds sound, including a slow blow with the maul.
@@ -1181,7 +1199,7 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
                                 : f->contact + (elapsed-start)*(f->duration-f->contact)/(15-start);
         wield(&p);
         if (s->dodge)
-            evadePose(&p,(16-s->dodge)*(.0625f*EVADE_TICKS),atan2f(s->dx,s->dz)-angle);
+            evadePose(&p,(16-s->dodge)*(.0625f*(float)EVADE_TICKS),atan2f(s->dx,s->dz)-angle);
     } else if (g->page == YARD_PAGE)
         drillPose(g, &p, g->yard.actor);
     else if (onPlank(g))
@@ -1256,12 +1274,21 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
         p.drape.z += .19f*fabsf(gust*(.93f*sa + .366f*ca));
     }
 #endif
-    if (!draw && !p.carry)
+    if (!draw && !p.carry && !line)
         return;
     p.cut = t.cut;
     Look look = playerLook;
     look.height *= guestHeight;
     skeleton(&r, &look, feet, angle, p);
+    if (line) {
+        // The same shelf and finger joints as dressHands and bow.
+        // A release between frames needs no mesh or material work.
+        Joint shelf;
+        rotateJoint(&shelf,r.pose+WAIST,(V){0},p.arms.bend,p.arms.yaw,p.arms.roll);
+        shelf.pos=grip(&r,0);
+        line[0]=grip(&r,1);
+        line[1]=bowArrowTip(bowLine(&shelf,line[0]),line[0]);
+    }
     if (!draw)
         return;
     const Pattern *outfit = design(outfitView(g) && g->row < noutfits ? outfits[g->row].id : g->p.outfit);
@@ -1575,8 +1602,14 @@ static void modelTraveler(const Game *g, V feet, float angle, const Joint *saddl
 }
 
 #if defined(DF_IOS_PORT)
+void dfYardNock(const Game *g, DFYardArrow *arrow) {
+    V line[2];
+    modelTraveler(g,dfYard.feet,dfYard.yaw,NULL,false,NULL,line);
+    *arrow=(DFYardArrow){line[0],line[1]};
+}
+
 void dfGuestBones(const Game *g, V feet, float angle) {
-    modelTraveler(g, feet, angle, NULL, false, NULL);
+    modelTraveler(g, feet, angle, NULL, false, NULL, NULL);
 }
 
 void dfFinishResidentPoses(const Game *g) {
@@ -1589,7 +1622,7 @@ void dfFinishResidentPoses(const Game *g) {
     for (int j = 0; j < RESIDENTS; j++) {
         int id = actorSite(j);
         Site b = liveSite(g, id);
-        if (b.area != g->p.area || dist(b.x - g->p.x, b.z - g->p.z) > SITE_RADIUS ||
+        if (b.area != g->p.area || dist(b.x - g->p.x, b.z - g->p.z) > (float)SITE_RADIUS ||
             !dfResidentDue(g, id, b.x, b.z) || onTheStand(g, id))
             continue;
         float angle = g->folk[j].facing;
@@ -1602,26 +1635,26 @@ void dfFinishTravelerPose(const Game *g) {
     if (!dfTravelerDue(g))
         return;
     V feet = {g->p.x, renderedFloor(g->p.area, g->p.x, g->p.z) + g->y, g->p.z};
-    modelTraveler(g, feet, dfActorFacing(g), NULL, false, NULL);
+    modelTraveler(g, feet, dfActorFacing(g), NULL, false, NULL, NULL);
 }
 #endif
 
 void traveler(const Game *g, V feet, float angle) {
-    modelTraveler(g, feet, angle, NULL, true, NULL);
+    modelTraveler(g, feet, angle, NULL, true, NULL, NULL);
 }
 
 #ifdef DF_IOS_PORT
 void dfMountedTraveler(const Game *g,const Joint *saddle,const HartSpring *mount) {
-    modelTraveler(g,(V){0},g->face,saddle,true,mount);
+    modelTraveler(g,(V){0},g->face,saddle,true,mount, NULL);
 }
 #endif
 
 void postRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, g->face, saddle, true, NULL);
+    modelTraveler(g, (V){0}, g->face, saddle, true, NULL, NULL);
 }
 
 void skyRider(const Game *g, const Joint *saddle) {
-    modelTraveler(g, (V){0}, 0, saddle, true, NULL);
+    modelTraveler(g, (V){0}, 0, saddle, true, NULL, NULL);
 }
 
 // Recorded figures share the rig but never run resident AI. Reflections keep

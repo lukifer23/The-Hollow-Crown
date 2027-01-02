@@ -145,9 +145,10 @@ good portrait cannot stand in for every character using it.
    to the White Spine. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.
-3. Carry [the practice bow](VALIDATION.md#from-the-string) through
-   the moving floor. Check the loose hammer, the warning over the
-   first board, both grips and the Firefly strike.
+3. [The West Yard](VALIDATION.md#under-the-hammer) now keeps the starting
+   position clear, mirrors the controls and carries the practice arrow
+   from the bow to the moving pin. Check the shield against the second
+   bar, the ordinary raised pin and the hardest decoy with both grips.
    Extend [menu selection protection](VALIDATION.md#return-to-play)
    to other reused actions. Check VoiceOver focus and stale activation
    on the phone. Resolve the 310-point stress findings and classify the remaining

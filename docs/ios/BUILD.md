@@ -693,6 +693,36 @@ cause. Comparisons never cross a page, area, refresh, drawable size or
 audio restart. The total can include pairs across five-minute window
 edges, which the individual windows exclude.
 
+Use `MEASURE_ROUTE=hammer` for a 111,916-tick run (31 min 5 s at
+60 ticks per second). The reference starts with a new traveler,
+visits Talla, tries and pays for equipment, swaps the spare, and earns
+the first clean round in Owlhold. It then uses `YardRun.h` and the
+real input adapter to alternate 12 inspections with 12 more clean
+rounds before returning to the same reward, save, reload and visit to
+Dot. Each result stays up at least one second. No card is preloaded.
+Only this reference includes `DF_MEASURE_YARD`. The added fields
+increase its executable and trace size. Use the same route when
+comparing memory measurements.
+
+```sh
+MEASURE_ROUTE=hammer tools/ios/measure-build.sh simulator
+tools/ios/measure-sim.sh "$SIM_UDID"
+python3 tools/ios/journey_report.py "$CAPTURE" --hammer --continuous-audio
+```
+
+The simulator uses muted output. Its timeout is 40 minutes. Read
+`CAPTURE` from the printed journey directory. A queue trace there
+measures refill continuity. Evaluate listening separately on hardware.
+
+The device checks the original traveler and economy fields on every
+tick, plus hammer progress and the spare roll. On workshop ticks it
+also checks position, the mechanism, hands, outcome and credit.
+Inspect the result cards, the first and last four pairs and both live
+activities separately. The per-page interval check excludes other
+panels, rate changes and restarts. The ordinary play total excludes
+the workshop. Use the separate [touch checks](#under-the-hammer) for
+gesture drift and cancellation.
+
 Use `MEASURE_ROUTE=hands` for an earned homestead trip with Reed and
 Cinder, a camera change through Settings and practice with three weapons.
 Allow about seven minutes. Run `journey_report.py "$CAPTURE" --hands`.
@@ -1202,6 +1232,18 @@ Check each change in the app before updating the index. Keep raw
 differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
+
+## Under the hammer
+
+Run the [bench checks](#from-the-string) with separate copies of the
+`tread` traveler for `yard30`, `yard60`, `yard120` and `tread`.
+The first three run the same 320 inspection and 400 fight ticks
+through actual touch regions. The last checks pauses, both grips,
+two panels at seven sizes and an early shield lift. Use
+`DF_TREAD_FILM=1` with descriptor 3 for 960 × 660 BGRA frames at
+the named rate. Save stdout separately. Compare the first 18 values
+after `TREAD` at equal refresh before comparing motion or timing.
+Run `OwlholdFloor` for the cover simulator test.
 
 ## From the string
 

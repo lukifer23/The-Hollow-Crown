@@ -1444,7 +1444,8 @@ bool frame(Game *g) {
         appleDisplay.wide = appleDisplay.width * .75f / appleDisplay.height;
         bool nursery = g->page==CLASS_PAGE || g->page==NEST_PAGE ||
                        g->page==WING_PAGE || g->page==LABEL_PAGE;
-        framing = touchProjection(fitting || dfFriendPage(g) || g->page==KEEPSAKES ||
+        bool drill=g->page==WORKSHOP && g->p.area==DRILL_YARD && g->bench.mode>=FLOOR_FIGHT;
+        framing = touchProjection(fitting || dfFriendPage(g) || g->page==KEEPSAKES || (TOUCH_UI && drill) ||
                                   (g->page==POTTERY && g->clay.mode==SHARE_POTS) || g->page == LOCK_PILOT ||
                                   g->page == ROSE_WINDOW || g->page == SURVEY_GLASS ||
                                   (TOUCH_UI && (nursery || (g->page==CABLE && !g->line.active) || g->page==SKATING || g->page==MOVES || g->page==ROUND_PAGE || g->page==YARD_PAGE ||

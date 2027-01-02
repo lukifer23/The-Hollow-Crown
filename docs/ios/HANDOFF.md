@@ -66,8 +66,12 @@ keeps the full earlier handoff, including installation chronology.
   practice shots on cancellation. Talla's bench, both lists and
   range passed host and cover simulator checks. The three-rate
   range and five cancelled Firefly catches passed on the Mac.
-  Signed Release `e8fc456e8fde6004` stays local. Next check Guard through
-  contact, the hidden starting position and the live yard at speed.
+  Signed Release `e8fc456e8fde6004` stays local.
+* [Under the hammer](VALIDATION.md#under-the-hammer) clears the starting
+  board, keeps in-bounds holds and lines the arrow up with the moving
+  pin. Both grips passed on the host. The cover simulator passed a
+  deliberate thumb slide inside Brake. Recheck the second bar against
+  the arm and the raised pin.
 * [Kettle crabs](VALIDATION.md#a-house-with-legs) now step, exchange
   real shells and hang Pin's cup. Signed Release `4d9b6062b7e9a3b5`
   stays local. [Glaze and fire](VALIDATION.md#glaze-and-fire) fixed the
@@ -86,13 +90,21 @@ keeps the full earlier handoff, including installation chronology.
 
 ## Play today
 
+The January 2 cover session started at 02:33 UTC. The first
+recording completed Dot's 75,022 ticks. At 02:54:27 UTC the
+[extended workshop measurement](BUILD.md#real-time-campaign-measurement)
+started under signed Release `0db656fa0a83fa40`. Let it finish.
+Check the result, process, paused marker and private files before
+returning to signed ordinary `94030fa060b0c2c2`. The previous app and
+backups are retained outside Git.
+
 At 20:40 UTC on January 1 the Duo returned to ordinary signed Release
 `63096f0a982f0760` with the Gully and Corrie changes in `d8810b3a`.
 The [descent](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace) and
 [Dot's book](PERFORMANCE.md#dots-four-hollows-on-the-cover) both passed.
 [All private files](VALIDATION.md#two-runs-on-the-cover) matched after
-all three installs and the game was closed. The phone is back with
-the owner. Leave it alone between authorized runs. Before another measurement verify
+all three installs and the game was closed. Leave the phone alone
+between authorized runs. Before another measurement verify
 availability, identity, closure, fresh backups and the signed rollback
 using [the device procedure](BUILD.md#real-time-campaign-measurement).
 Use isolated test containers. Never restore over newer progress.

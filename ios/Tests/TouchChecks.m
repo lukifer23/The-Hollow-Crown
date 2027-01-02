@@ -14,6 +14,8 @@
 #include "DFJoinery.h"
 #include "DFHearth.h"
 #include "DFHarrow.h"
+#include "DFYard.h"
+#include "YardRun.h"
 #include "DFSpout.h"
 #include "DFKettles.h"
 #include "warning.h"
@@ -6343,7 +6345,7 @@ static void returnToGame(void) {
 }
 
 // A lost touch is a cancellation even if the practice arrow can trip a latch.
-static void holdPractice(int button) {
+static void pressPractice(int button) {
     for (int i=0;i<appleDisplay.count;i++) {
         const TouchRegion *r=appleDisplay.regions+i;
         if (r->target!=TOUCH_PRESS || r->button!=button) continue;
@@ -6352,11 +6354,14 @@ static void holdPractice(int button) {
         int press=dfHostPress(item.x+item.w*.5,item.y+item.h*.5);
         assert(press==button);
         dfTouchSetContacts(press,false);
-        draw();
         return;
     }
     fprintf(stderr,"No hold %d, page %d mode %d\n",button,g->page,g->bench.mode);
     abort();
+}
+static void holdPractice(int button) {
+    pressPractice(button);
+    draw();
 }
 static void loadDrill(void) {
     Workshop *b=&g->bench;
@@ -6384,10 +6389,65 @@ static void leaveDrill(void) {
     activate(X);
     assert(g->bench.mode==FLOOR_CHOICE);
 }
+static void floorHands(const char *name) {
+    checkPanel(name);
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    draw();
+    DFControlSpace space={dfHostLayout(),84,0,594,432};
+    for (int hand=1;hand>=0;--hand) {
+        DFControlPlan plan=dfControlPreset(space,hand);
+        dfHostSetControlFrames(&plan);
+        draw();
+        int holds=0;
+        for (int i=0;i<appleDisplay.count;i++) {
+            const TouchRegion *r=appleDisplay.regions+i;
+            if (r->target!=TOUCH_PRESS) continue;
+            DFMenuItem item;
+            assert(dfHostMenuItem(i,&item));
+            double x=item.x+.5*item.w,y=item.y+.5*item.h;
+            assert((x<381)==plan.movementRight && dfHostPress(x,y)==r->button);
+            assert(!dfHostHit(762-x,y));
+            double drift=.41*item.w;
+            assert(drift>18 && dfHostKeepPress(r->button,x+drift,y,drift));
+            assert(!dfHostKeepPress(r->button,x,y-item.h,item.h));
+            holds|=r->button;
+        }
+        assert(holds==(g->bench.fighting ? L|SHOT : A));
+    }
+}
+
+static void guardLift(void) {
+    const Workshop *b=&g->bench;
+    activate(A);
+    activate(A);
+    assert(b->mode==FLOOR_ROUTE);
+    floorHands("inspection");
+    holdPractice(A);
+    assert(!b->brake && b->note==WORK_LOW && strstr(appleDisplay.reading,"Keep holding"));
+    dfTouchSetContacts(0,false);
+    draw();
+    assert(!b->brake && strstr(appleDisplay.reading,"Hold Brake"));
+    leaveDrill();
+    loadDrill();
+    floorHands("hammer");
+    for (int i=0;i<125 && !(b->phase==TREAD_FALL && b->clock==5);i++) draw();
+    assert(b->phase==TREAD_FALL && b->clock==5 && treadHit(b));
+    assert(strstr(appleDisplay.reading,"Hold Guard now"));
+    holdPractice(L);
+    assert(b->guard && b->shield && strstr(appleDisplay.reading,"Hold Guard to catch"));
+    // A tap can raise the shield but cannot intercept a later blow.
+    dfTouchSetContacts(0,false);
+    for (int i=0;i<4;++i) draw();
+    assert(b->lives==2 && b->hit && !b->shield && b->recoil && b->note==WORK_BREAK);
+    leaveDrill();
+    puts("PASS both grips, exposed steering side, early Guard release takes the blow");
+}
+
 static void practiceFloor(void) {
     Workshop *b=&g->bench;
     assert(g->p.area==DRILL_YARD && g->target==HAMMER_TREAD);
     activate(A);
+    guardLift();
     // Cancel in a real scoring window, then follow the would-be shot
     // all the way past contact. Repeat with a deliberate release below.
     for (int k=0;k<5;++k) {
@@ -6613,7 +6673,126 @@ static void practiceLine(int hz) {
     printf("PASS four shots at %d Hz, %d frames, unchanged purse, sky glass and bow\n",hz,4*frames);
 }
 
+static void floorTap(int bit) {
+    DFMenuItem item;
+    DFTapTarget t=stageHold(bit,&item);
+    assert(dfHostLift(t,item.x+item.w*.5,item.y+item.h*.5));
+}
+
+static void rehearse(bool fight,int tick) {
+    const Workshop *b=&g->bench;
+    if (!fight) {
+        if (tick==52) assert(b->brake==1);
+        if (tick==240) assert(!b->cog);
+        inspectionInput(tick,pressPractice,floorTap);
+        return;
+    }
+    switch (tick) {
+        case 18: assert(b->z==TREAD_HOME); break;
+        case 66:
+            assert(fireflyWindow(g) && b->clock==18 && b->draw==NOCKED+pullTime(bowLimb(&g->p)));
+            break;
+        case 90: assert(b->phase==TREAD_LOCK && b->note==WORK_FLASH); break;
+        case 208: assert(b->step==1 && b->phase==TREAD_FALL && treadHit(b)); break;
+        case 216: assert(b->phase==TREAD_LOCK && b->note==WORK_CATCH && !b->hit); break;
+        case 328: assert(b->step==2 && b->phase==TREAD_FALL); break;
+        case 334: assert(b->stop && b->z>.22f && treadReady(b,b->lane)); break;
+    }
+    hammerInput(tick,pressPractice,floorTap);
+}
+
+static void checkFloorPose(int hz,int f,bool fight,DFYardArrow *release) {
+    const Workshop *b=&g->bench;
+    int tick=(f+1)*60/hz;
+    bool active=b->mode==(fight ? FLOOR_FIGHT : FLOOR_ROUTE);
+    assert(dfHostFastMotion()==active);
+    if (!active) {
+        assert(b->mode==FLOOR_RESULT && b->won && !dfYardTrace.flying);
+        return;
+    }
+    assert(tick==b->time);
+    float half=hz==120 && f%2;
+    if (!half) {
+        assert(dist(dfYard.feet.x-b->x,dfYard.feet.z-b->z)<.0001f);
+        for (int k=0;k<TREAD_POSTS;k++) {
+            assert(fabsf(dfYard.height[k]-treadHeight(b,k))<.0001f);
+            if (!fight && !b->spark)
+                assert(fabsf(remainderf(dfYard.turn[k]-treadGear(b,k)*.5f*PI,2*PI))<.0001f);
+        }
+    }
+    if (!fight) return;
+    if (tick==66 && !half) {
+        assert(appleDisplay.grip.nocked);
+        *release=(DFYardArrow){appleDisplay.grip.hand,appleDisplay.grip.point};
+        assert(fabsf(betweenJoints(release->tail,release->tip)-.886f)<.0001f);
+    }
+    assert(dfYardTrace.flying==(tick>=67 && tick<=78));
+    if (!dfYardTrace.flying) return;
+    float age=fmaxf(0,tick-67-(half ? .5f : 0));
+    V end=dfYardTrace.end;
+    V path=addV(end,scaleV(release->tip,-1));
+    V actual=dfYardTrace.tip;
+    V expected=addV(release->tip,scaleV(path,age/(float)TREAD_FLIGHT));
+    if (betweenJoints(actual,expected)>.0001f)
+        fprintf(stderr,"Floor %d Hz frame %d tick %d back %.3f age %.3f tip error %.5f\n",
+                hz,f,tick,appleDisplay.poseBack,dfYardTrace.flight,betweenJoints(actual,expected));
+    assert(fabsf(dfYardTrace.flight-age)<.0001f && betweenJoints(actual,expected)<.0001f);
+    assert(fabsf(betweenJoints(actual,dfYardTrace.tail)-.886f)<.0001f);
+    if (!age) assert(betweenJoints(dfYardTrace.tail,release->tail)<.0001f);
+    if (tick==78) {
+        assert(b->phase==TREAD_LOCK && b->note==WORK_FLASH && !b->arrow);
+        assert(fabsf(dist(end.x-treadDot(1),end.z-TREAD_LATCH)-.33f)<.001f);
+        assert(fabsf(end.y-treadHeight(b,1)-.477f)<.001f);
+    }
+}
+
+static void bothFloors(int hz) {
+    const Workshop *b=&g->bench;
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    dfHostConfigureDisplay(hz,2);
+    draw();
+    assert(g->target==HAMMER_TREAD);
+    activate(A);
+    assert(g->page==WORKSHOP && b->mode==FLOOR_CHOICE && !b->row);
+    activate(A);
+    assert(b->mode==FLOOR_RULES);
+    activate(A);
+    assert(b->mode==FLOOR_ROUTE);
+    bool film=getenv("DF_TREAD_FILM");
+    DFYardArrow release={0};
+    int frames=(InspectionTicks+HammerTicks)*hz/60,split=InspectionTicks*hz/60;
+    for (int j=0;j<frames;j++) {
+        if (j==split) {
+            assert(b->mode==FLOOR_RESULT && b->won && (g->p.hammer&BRAKED_HAMMER));
+            activate(A);
+            loadDrill();
+        }
+        int f=j<split ? j : j-split;
+        if (!(f*60%hz)) {
+            int tick=f*60/hz;
+            rehearse(j>=split,tick);
+        }
+        frameAt(1./hz);
+        assert(g->page==WORKSHOP && !b->hit && b->lives==3);
+        checkFloorPose(hz,f,j>=split,&release);
+        if (film) {
+            DFMetalMetrics m=dfMetalMetrics();
+            printf("TREAD %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %.6f %.6f %.6f %u %u %u %.5f\n",
+                   j,g->poseTime,b->mode,b->time,b->phase,b->step,b->lane,b->clock,b->draw,b->arrow,b->wheel,
+                   b->guard,b->stop,b->cog,b->spark,b->x,b->z,b->stride,m.draws,m.triangles,m.allocatedKiB,m.gpuMs);
+            sceneFilm("DF_TREAD_FILM",j,frames);
+        }
+    }
+    assert(b->mode==FLOOR_RESULT && b->won && (g->p.hammer&CLEAN_HAMMER) &&
+           (g->p.hammer&MEND_HAMMER) && valid(&g->p));
+    printf("PASS inspection and three clean catches at %d Hz, %d frames\n",hz,frames);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"yard30") || !strcmp(visit,"yard60") || !strcmp(visit,"yard120")) {
+        loadVisit(false,false);
+        return bothFloors(atoi(visit+4));
+    }
     if (!strcmp(visit,"range30") || !strcmp(visit,"range60") || !strcmp(visit,"range120")) {
         loadVisit(false,false);
         return practiceLine(atoi(visit+5));

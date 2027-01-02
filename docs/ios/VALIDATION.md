@@ -6,6 +6,60 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Under the hammer
+
+[West Yard comparison](gallery/README.md#under-the-hammer) · [Reproduce](BUILD.md#under-the-hammer) · [Timing](PERFORMANCE.md#under-the-hammer)
+
+* At `72c9ad41` a traveler at the brass rail with six stories, three
+  weapons and a Horn bow disappeared behind the floor hint as soon
+  as the brake or string was held. The camera used the full drawable
+  while controls used the safe area. The strip crossed the home row.
+  Moving it above the wheels and using the safe center fixes both
+  starts. The first comparison changes framing on purpose.
+* The motion comparison keeps that alignment on both sides. Examined
+  the brake, repeated gear clicks, spring, nock, eleven flight ticks,
+  second blow and frost in the full HUD. In the old view the shot
+  appeared on a fixed horizontal line away from the drawn arrow.
+  On the new rig the release endpoints and shaft length matched the
+  nocked arrow to 0.1 mm. The tip reached the front of the descending
+  pin on the scoring tick. The arrow also survived a pause in flight.
+  Read the [remaining visual limits](KNOWN_ISSUES.md).
+* Both routes passed 360, 720 and 1,440 frames at 30, 60 and 120 Hz.
+  All 720 gameplay rows at 60 Hz matched the baseline, including
+  position, stride, gear, clock, draw and arrow. Three clean catches
+  earned all three bells. A one-tick Guard five ticks before contact
+  lost a bell on early lift. Seven layouts per live panel including
+  640 × 310 passed 44-point center, separation and safe bounds checks.
+  Tested both movement hands on the cover layout.
+* The first simulator check expected more than two actions on the
+  brake. The yard visitor has Brake and Pause. The next test lifted
+  after 1.32 s and missed the drop. A full cycle lasts about 2.55 s.
+  The 2.8 s hold passed in 29.980 s. A separate host check reproduced
+  a stale **Keep holding** on the tick after a lift. The workshop note
+  lives for 110 ticks, so it cannot represent the active finger.
+  UIKit also discarded a press after 18 points of motion inside the
+  target. In-bounds drift now preserves the hold here. Leaving it
+  or changing action releases ownership. The revised cover test
+  moved through 30% of the button width and held. It checked Turn,
+  Pause, Leave, the loose hammer card and six combat controls in
+  30.074 s. One simulator audio trace passed.
+* Local Mac capture `ad847478f8df2c90` with library `deae1419abb969c0`.
+  Retained signed arm64 Release `94030fa060b0c2c2`, catalog, Metal
+  library, notices and all 33 manifest entries checked.
+* All 181 replays completed. The reach audit read 133,518 screens,
+  1,037,239 targets and 432,823 probes including 8,501 holds and
+  releases. [All 85 groups](pilot-actions.tsv) matched, with 33 open
+  cases and ten fishing releases. Reviewed the full inspection and
+  fight sequence at the recorded Hammer and Odyssey markers too.
+* The longer [measurement route](BUILD.md#real-time-campaign-measurement)
+  extends the original 101,608 commands to 111,916. The host completed
+  the 24 additional rounds, with just one yard credit, one later payment,
+  an intact spare, 44 coins and 686 XP. A one-tick result could be lost
+  between callbacks. Every repeat now includes a full second on its card.
+  The full Mac checks passed, including 13,776.91 seconds through the mixer.
+  The earlier 1,500-second simulator timeout was shorter than the route.
+  The new ceiling allows 2,400 seconds. Physical results are separate.
+
 ## From the string
 
 [Comparison](gallery/README.md#from-the-string) · [Reproduce](BUILD.md#from-the-string) · [Timing](PERFORMANCE.md#from-the-string)
