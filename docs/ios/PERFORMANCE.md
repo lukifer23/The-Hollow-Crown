@@ -1,5 +1,52 @@
 # Measuring the iOS renderer
 
+## Shadows at the tree line
+
+[Depth audit](VALIDATION.md#shadows-at-the-tree-line) · [Run it](BUILD.md#shadows-at-the-tree-line)
+
+M3 Pro, macOS 27.4, High, 2034 × 1398 offscreen, API validation
+and command diagnostics. Host `6786bb09c8264673`, Metal library
+`0d8ea3d8e9a7893c`. Each row covers 12 alternating process pairs
+starting from the same earned save. Both sides use the same binary.
+The reference keeps every shadow draw. The candidate skips terrain
+that cannot reach a layer. Continue directly, take 240 steps as
+the game loads the pages, then save one picture. All 48 final images
+matched their reference in RGB. Tick, camera, scene triangles, main
+draws and upload bytes agreed on all 11,520 pairs of steps.
+
+Each timing in ms is the median of the 12 individual run medians
+or P95s. CPU covers frame construction before presentation. GPU
+uses Metal command timestamps. Draws and shadow triangles are
+totals for one 240-step visit.
+
+| Visit and mode | Shadow draws | Shadow triangles | CPU median / P95 | GPU median / P95 |
+|---|---:|---:|---:|---:|
+| Friends separate | 25,892 → 11,294 | 29,655,344 → 22,233,661 | .772 / .820 → .697 / .755 | 1.452 / 1.930 → 1.448 / 1.524 |
+| Keeper separate | 23,586 → 12,570 | 33,010,592 → 23,274,800 | .719 / .762 → .653 / .703 | 1.425 / 1.721 → 1.421 / 1.988 |
+| Friends layered | 12,946 → 6,487 | 29,655,344 → 23,500,300 | .679 / .738 → .645 / .704 | 1.445 / 1.896 → 1.443 / 2.013 |
+| Keeper layered | 11,793 → 8,205 | 33,010,592 → 27,053,120 | .625 / .669 → .606 / .650 | 1.418 / 1.972 → 1.417 / 1.961 |
+
+Median CPU time fell in 48 of 48 pairs. Peak reported Metal
+allocation per scene held at 125,616 KiB for Friends and 125,104
+for the keeper. Median GPU shifts were under .005 ms in either
+direction across the four rows. The separate keeper GPU P95 rose
+in 10 of 12 pairs. Friends went the other way in 10 of 12.
+The layered path had five and six lower GPU P95s respectively for
+Friends and the keeper. No consistent gain in GPU tails.
+
+An earlier run of four pairs per condition used host
+`eeeb9574f57fd23d` and 60 steps after a photo at refill. All
+64 photo pairs matched. The Friends separate GPU P95 went
+2.120 → 2.742 ms. Frames above 2.2 ms clustered in steps 1–6.
+Removing that photo and forced reload gave 1.886 → 2.028 over
+240 steps in the first four new pairs. The twelve-pair repeat
+above had the opposite result. Even without intermediate photos,
+five layered visits and three separate visits exceeded 2.2 ms
+after step 10. One bounded keeper visit had 46 such frames in
+a row, steps 195–240. The photo alone cannot explain the spread.
+Keep the outliers. Repeat in gameplay on the phone before drawing
+conclusions about display pacing, thermal cost or device memory.
+
 ## Talla's table
 
 [Film and still](gallery/README.md#tallas-table) · [Tests](VALIDATION.md#tallas-table)

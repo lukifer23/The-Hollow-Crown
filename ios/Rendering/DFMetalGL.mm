@@ -586,6 +586,7 @@ static id<MTLBuffer> reserveBytes(size_t bytes, size_t *offset) {
 struct Caster {
     id<MTLBuffer> vertices, indices;
     size_t vertexOffset, vertexCount, indexOffset, indexCount;
+    unsigned maps;
 };
 static std::vector<Caster> casters;
 static_assert(sizeof(DFPlantPoint)==16 && sizeof(DFGroundPlant)==48);
@@ -678,10 +679,18 @@ void dfMetalDarkLamps(int keepPositions) { darkLamps=keepPositions ? 1 : -1; }
 static unsigned floorField, roomBlockers;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
+#ifdef DF_REPLAY_AUDIT
+static bool compareTerrainShadows;
+static id<MTLBuffer> shadowCheck;
+#endif
 static id<MTLRenderPipelineState> shadowPipe, compositePipe, shelterPipe, particlePipe, impressionPipe, studioPipe, fabricPipe, crossingPipe;
 static const DFEffectBatch *effectBatch;
 
 static void releaseShadowMaps() {
+#ifdef DF_REPLAY_AUDIT
+    [shadowCheck release];
+    shadowCheck=nil;
+#endif
     for (auto &map : lightDepth) { [map release]; map = nil; }
     [shadowLayers release];
     shadowLayers = nil;
@@ -959,20 +968,45 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     metrics.localLights = (unsigned)frameLight.local.x;
 }
 
-void dfMetalFinishWorld(void) {
-    if (!lightingWorld) {
-        if (enc) [enc setDepthStoreAction:MTLStoreActionDontCare];
-        return;
-    }
-    lightingWorld = false;
-    endEncoder();
-    compositePending = frameLight.detail.x > 0;
-    if ((casters.empty() && plantRanges.empty() && !figures.instances) || frameLight.sun.w <= 0) {
-        frameLight.sun.w = 0;
-        return;
-    }
-    metrics.shadowSize = (unsigned)shadowLayers.width;
-    metrics.shadowLevels = DFShadowLevels;
+// Matrices are the exact snapped orthographic views used by casterPosition.
+// Reject only if the entire expanded block is outside a single clip plane.
+// Each axis is affine, so dot(abs(axis),halfSize) bounds every corner.
+static bool reachesMap(const DFShadowView &view,simd_float3 center,simd_float3 extent) {
+    // dfBend: the strongest grass bend is .089*(.4+wind)*1.6.
+    // Cover gusts, leaf lift, and rounding at a shared edge as well.
+    extent += .25f*(1.f+fabsf(view.motion.y));
+    auto beyond=[&](simd_float4 axis,float lo,float hi) {
+        float x=simd_dot(axis.xyz,center)+axis.w;
+        float r=simd_dot(simd_abs(axis.xyz),extent);
+        return x-r>hi || x+r<lo;
+    };
+    return !beyond(view.x,-1,1) && !beyond(view.y,-1,1) && !beyond(view.z,0,1);
+}
+
+#ifdef DF_REPLAY_AUDIT
+static bool allTerrainShadows;
+#endif
+unsigned dfMetalCasterMark(void) {
+    return (unsigned)casters.size();
+}
+unsigned dfMetalShadowMask(float x0,float y0,float z0,float x1,float y1,float z1) {
+    constexpr unsigned all=(1u<<DFShadowLevels)-1;
+    if (!lightingWorld || frameLight.sun.w<=0 || x1<x0 || y1<y0 || z1<z0) return all;
+#ifdef DF_REPLAY_AUDIT
+    if (allTerrainShadows) return all;
+#endif
+    simd_float3 lo={x0,y0,z0}, hi={x1,y1,z1};
+    unsigned maps=0;
+    for (int i=0;i<DFShadowLevels;++i)
+        if (reachesMap(frameLight.shadow[i],(lo+hi)*.5f,(hi-lo)*.5f)) maps |= 1u<<i;
+    return maps;
+}
+void dfMetalBoundCasters(unsigned first,unsigned maps) {
+    if (first>=casters.size()) return;
+    for (size_t k=first;k<casters.size();++k) casters[k].maps &= maps;
+}
+
+static bool encodeShadows(bool includeAll) {
     unsigned layers = layeredShadows ? DFShadowLevels : 1;
     for (int i=0; i<DFShadowLevels; i+=layers) {
         MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
@@ -984,8 +1018,7 @@ void dfMetalFinishWorld(void) {
         auto shadow = [command() renderCommandEncoderWithDescriptor:pass];
         if (!shadow) {
             missingEncoder(pass.depthAttachment.texture.label);
-            casters.clear();
-            return;
+            return false;
         }
         shadow.label = pass.depthAttachment.texture.label;
         [shadow setRenderPipelineState:shadowPipe];
@@ -993,7 +1026,10 @@ void dfMetalFinishWorld(void) {
         [shadow setDepthBias:1.f slopeScale:.68f clamp:.001f];
         [shadow setVertexBytes:&frameLight.shadow[i] length:sizeof(DFShadowView)*layers atIndex:1];
         metrics.passes++;
+        // A layered draw submits both instances together.
+        unsigned views=layeredShadows ? (1u<<DFShadowLevels)-1 : 1u<<i;
         for (const auto &draw : casters) {
+            if (!includeAll && !(draw.maps & views)) continue;
             [shadow setVertexBuffer:draw.vertices offset:draw.vertexOffset atIndex:0];
             if (draw.indices)
                 [shadow drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:draw.indexCount
@@ -1020,6 +1056,78 @@ void dfMetalFinishWorld(void) {
         }
         [shadow endEncoding];
     }
+    return true;
+}
+
+#ifdef DF_REPLAY_AUDIT
+// Offscreen qualification only. Render the same casters, in the same
+// order, with unchanged camera, wind, clothing and poses. Read all the
+// stored D16 samples, including shadows hidden behind other geometry.
+// These commands and their forced wait must stay out of timing runs.
+static void checkTerrainShadows(void) {
+    const NSUInteger side=shadowLayers.width;
+    const NSUInteger layer=side*side*sizeof(uint16_t), bytes=layer*DFShadowLevels;
+    if (!shadowCheck) {
+        shadowCheck=[dev newBufferWithLength:bytes*2 options:MTLResourceStorageModeShared];
+        shadowCheck.label=@"Terrain shadow comparison";
+    }
+    if (!shadowCheck || shadowCheck.length!=bytes*2) {
+        fail("Missing storage for shadow comparison");
+        return;
+    }
+    unsigned triangles[2],draws[2];
+    for (int k=0;k<2;++k) {
+        unsigned t=metrics.shadowTriangles, d=metrics.shadowDraws;
+        if (!encodeShadows(k==0)) return;
+        triangles[k]=metrics.shadowTriangles-t;
+        draws[k]=metrics.shadowDraws-d;
+        auto blit=beginUpload(k ? @"Bounded shadows" : @"Reference shadows");
+        if (!blit) return;
+        for (NSUInteger i=0;i<DFShadowLevels;++i) {
+            [blit copyFromTexture:shadowLayers sourceSlice:i sourceLevel:0
+                     sourceOrigin:MTLOriginMake(0,0,0) sourceSize:MTLSizeMake(side,side,1)
+                         toBuffer:shadowCheck destinationOffset:k*bytes+i*layer
+             destinationBytesPerRow:side*sizeof(uint16_t) destinationBytesPerImage:layer];
+        }
+        [blit endEncoding];
+    }
+    commitWait();
+    if (*lastError || interrupted) return;
+    const uint16_t *a=(const uint16_t *)shadowCheck.contents;
+    const uint16_t *b=a+bytes/sizeof(*a);
+    if (memcmp(a,b,bytes)) {
+        NSUInteger i=0;
+        while (a[i]==b[i]) ++i;
+        fail("Shadow map %u differs at %u,%u: %u to %u",
+             unsigned(i/(side*side)),unsigned(i%side),unsigned(i/side%side),a[i],b[i]);
+        return;
+    }
+    assert(draws[0]>=draws[1] && triangles[0]>=triangles[1]);
+    fprintf(stderr,"Depth check %u %s %u to %u draws %u to %u triangles\n",
+            unsigned(side),layeredShadows ? "layered" : "separate",draws[0],draws[1],triangles[0],triangles[1]);
+}
+#endif
+
+void dfMetalFinishWorld(void) {
+    if (!lightingWorld) {
+        if (enc) [enc setDepthStoreAction:MTLStoreActionDontCare];
+        return;
+    }
+    lightingWorld = false;
+    endEncoder();
+    compositePending = frameLight.detail.x > 0;
+    if ((casters.empty() && plantRanges.empty() && !figures.instances) || frameLight.sun.w <= 0) {
+        frameLight.sun.w = 0;
+        return;
+    }
+    metrics.shadowSize = (unsigned)shadowLayers.width;
+    metrics.shadowLevels = DFShadowLevels;
+#ifdef DF_REPLAY_AUDIT
+    if (compareTerrainShadows && !displayLayer)
+        checkTerrainShadows();
+    else
+#endif
+        encodeShadows(false);
     casters.clear();
 }
 
@@ -2168,7 +2276,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     if (kind==K_FACES && p->u.mode[3]>0) metrics.crossingFaces+=(unsigned)vertexCount/3;
     if (lightingWorld && frameLight.sun.w > 0 && gDepthTest && gDepthWrite && !gBlend &&
         kind != K_QUAD && kind != K_FACES) {
-        casters.push_back({vb,ib,vo,vertexCount,io,icount});
+        casters.push_back({vb,ib,vo,vertexCount,io,icount,(1u<<DFShadowLevels)-1});
     }
     U u = p->u;
     u.fb[2] = gCurFbo != 0;
@@ -2566,6 +2674,9 @@ int dfGLInit(void) {
 #ifdef DF_REPLAY_AUDIT
     traceStartup=traceGPU && getenv("DF_STARTUP_REPORT");
     traceFirstFrame=traceStartup;
+    allTerrainShadows=getenv("DF_ALL_TERRAIN_SHADOWS")!=NULL;
+    compareTerrainShadows=getenv("DF_CHECK_TERRAIN_SHADOWS")!=NULL;
+    assert(!compareTerrainShadows || !allTerrainShadows);
     if (traceFirstFrame) startupBegan=CACurrentMediaTime();
 #endif
     dev = MTLCreateSystemDefaultDevice();

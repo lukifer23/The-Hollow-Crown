@@ -12,6 +12,13 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [Shadows at the tree line](VALIDATION.md#shadows-at-the-tree-line)
+  keeps all depth samples on 3,314 paired frames. [CPU render
+  medians](PERFORMANCE.md#shadows-at-the-tree-line) fell in 48
+  of 48 Mac timing pairs. GPU tails varied. The two cover simulator
+  tests passed. Signed Release `63a272302feb4da8` is local.
+  Repeat on hardware and keep the one-page budget when addressing
+  the 42,124 high-contrast pixels changing at the Friends crossroads.
 * [Remembering the hills](VALIDATION.md#remembering-the-hills)
   preserves the skyline after a renderer rebuild. Two more
   Mac Metal commands failed **after** the earlier

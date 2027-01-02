@@ -5601,10 +5601,8 @@ static void entryFrame(int frame,bool reference,bool trial) {
     entryIndex=-1;
 }
 
-static void loadVisit(bool reference,bool trial) {
+static void continueVisit(void) {
     assert(g->slotState[0] && !g->slotState[1] && !g->slotState[2]);
-    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
-    entryFrame(0,reference,trial);
     DFMenuItem entry;
     bool tapped=false;
     for (int i=0;dfHostMenuItem(i,&entry);++i)
@@ -5613,6 +5611,106 @@ static void loadVisit(bool reference,bool trial) {
             break;
         }
     assert(tapped);
+}
+
+// Move the eye, the sun and the tree tips across the shadow edges.
+// Use copies of the arrival and the game's own weather for each date.
+static void treelineWeather(void) {
+    static const struct { int sunrise,hour,minute; } times[]={
+        {2,6,9},{0,13,15},{3,12,0},{8,11,0},{13,9,0},{1,19,20}
+    };
+    static Game view,untouched;
+    untouched=*g;
+    dfMotionReset();
+    int w=960,h=660;
+    dfHostSetSurfaceSize(678,466,w,h,960./678,84,0,0,34);
+    dfHostConfigureDisplay(60,3);
+    int checked=0;
+    for (int quality=2;quality<=3;++quality) {
+        for (int k=0;k<COUNT(times);++k) {
+            view=*g;
+            view.opt.res=quality;
+            view.p.sunrises=times[k].sunrise;
+            view.p.clock=((times[k].hour-6)*60+times[k].minute)*MINUTE_TICKS;
+            Weather sky=weatherAt(&view.p);
+            if (k==0) assert(sky.mist>0);
+            if (k==1) assert(sky.rain>.9f && sky.wind>.9f);
+            if (k==2) assert(sky.wind>.85f && sky.rain==0);
+            if (k==3) assert(sky.snow>.7f && sky.lying>.9f);
+            if (k==4) assert(sky.fog>.7f);
+            if (k==5) assert(sky.sun<.35f);
+            for (int j=0;j<8;++j) {
+                view.p.yaw=g->p.yaw+j*(PI/4);
+                view.pitch=.065f+.15f*(j%3);
+                updateCamera(&view,true);
+                @autoreleasepool {
+                    assert(dfGLBeginFrame(w,h,NULL) && dfMotionDraw(&view,&view));
+                    dfGLDrain();
+                    DFMetalMetrics m=dfMetalMetrics();
+                    assert(!dfMetalInterrupted() && !*dfGLLastError());
+                    assert(m.shadowLevels==2 && m.shadowSize==(quality==3 ? 1536 : 1024));
+                    assert(stats.cellLoads+stats.rowLoads<=1 && m.shadowDraws && m.shadowTriangles);
+                    ++checked;
+                }
+            }
+        }
+    }
+    assert(!memcmp(&untouched,g,sizeof untouched));
+    printf("PASS treeline weather, %d views, dawn, rain, wind, snow, fog and dusk\n",checked);
+}
+
+// Continue directly from the first title frame. Compare that arrival
+// with its own fully resident view, with no extra step, turn or blink.
+static void treeline(bool friends) {
+    bool direct=getenv("DF_TIME_TREELINE")!=NULL;
+    int w=2034,h=1398,steps=direct ? 240 : 60;
+    dfHostSetSurfaceSize(678,466,w,h,3,84,0,0,34);
+    unsigned char *pixels=malloc((size_t)w*h*4);
+    assert(pixels);
+    draw();
+    assert(g->page==TITLE);
+    if (!direct) assert(writeFrame(gallery,"hill",pixels,w,h));
+    continueVisit();
+    draw();
+    assert(g->tick==0 && g->page==PLAY && g->p.area==FIELD);
+    if (friends) assert((g->p.pets&WALKIES) && (g->p.pets&ON_SHOULDER));
+    else assert(g->target==KEEPER);
+    assert(stats.cellLoads+stats.rowLoads<=1);
+    DFMetalMetrics m=dfMetalMetrics();
+    printf("Arrival %d pending, %d cells, %d rows, %u triangles, %u shadows, %u KiB, %.4f ms GPU\n",
+           stats.waitingCells+stats.waitingRows,stats.cellLoads,stats.rowLoads,m.triangles,
+           m.shadowTriangles,m.allocatedKiB,m.gpuMs);
+    // In a continuous run let the game stream its own pages. No readback
+    // or image encoding until the very last timing sample has been taken.
+    if (!direct) {
+        assert(writeFrame(gallery,"arrival",pixels,w,h));
+        static Game frozen;
+        frozen=*g;
+        assert(dfRestoreCountry(g));
+        sameView(pixels,w,h);
+        assert(writeFrame(gallery,"resident",pixels,w,h));
+        assert(!memcmp(&frozen,g,sizeof frozen) && !stats.waitingRows && !stats.waitingCells);
+    }
+    for (int i=1;i<=steps;++i) {
+        draw();
+        assert(g->page==PLAY && g->tick==i && stats.cellLoads+stats.rowLoads<=1);
+        m=dfMetalMetrics();
+        printf("Grove %d %.7f %.7f %.7f %.7f %.7f %.7f %d %u %u %u %u %u %.4f %.4f %u\n",
+               i,eye.x,eye.y,eye.z,yaw,pitch,lensScale,stats.horizonTris,
+               m.triangles,m.shadowTriangles,m.draws,m.uploadBytes,m.allocatedKiB,m.gpuMs,stats.render,
+               m.shadowDraws);
+    }
+    assert(!stats.waitingRows && !stats.waitingCells);
+    assert(writeFrame(gallery,"settled",pixels,w,h));
+    free(pixels);
+    printf("PASS treeline, %s after %d steps\n",friends ? "friends" : "keeper",steps);
+    if (getenv("DF_CHECK_TERRAIN_SHADOWS")) treelineWeather();
+}
+
+static void loadVisit(bool reference,bool trial) {
+    dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+    entryFrame(0,reference,trial);
+    continueVisit();
     for (int i=1;i<=15;++i) entryFrame(i,reference,trial);
     assert(g->page==PLAY);
 }
@@ -7915,11 +8013,15 @@ static int runChecks(int argc, char **argv) {
         return audioRestarts(argv[1]);
     bool reference=argc==5 && !strcmp(argv[3],"--entry-reference");
     bool trial=argc==5 && !strcmp(argv[3],"--entry");
-    if (argc==5 && (reference || trial || !strcmp(argv[3],"--scene"))) {
+    bool valley=argc==5 && !strcmp(argv[3],"--treeline");
+    if (argc==5 && (reference || trial || valley || !strcmp(argv[3],"--scene"))) {
         gallery=argv[2];
         assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
         g=(Game *)dfHostGame();
-        if (trial || reference) {
+        if (valley) {
+            assert(!strcmp(argv[4],"friends") || !strcmp(argv[4],"keeper"));
+            treeline(!strcmp(argv[4],"friends"));
+        } else if (trial || reference) {
             const char *interruption=trial ? getenv("DF_BEFORE_TITLE") : NULL;
             if (interruption) interruptTitle(interruption);
             loadVisit(reference || interruption,trial);

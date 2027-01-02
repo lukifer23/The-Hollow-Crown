@@ -2,6 +2,7 @@
 #include "art.h"
 #if defined(__APPLE__)
 #include "DFMeadow.h"
+#include "DFTerrain.h"
 #endif
 #include <stdlib.h>
 
@@ -372,11 +373,16 @@ static void piece(int start, int count) {
 // Next to each other goes in one piece, up to the first that's too far off to need all of itself.
 static struct {
     int start, count;
+    unsigned maps;
 } joined;
 static void sendJoined(void) {
-    if (joined.count)
+    if (joined.count) {
+        unsigned mark = dfMetalCasterMark();
         piece(joined.start, joined.count);
+        dfMetalBoundCasters(mark,joined.maps);
+    }
     joined.count = 0;
+    joined.maps = 0;
 }
 static void join(const Cell *c) {
     if (joined.count && joined.start + joined.count != c->start)
@@ -384,6 +390,7 @@ static void join(const Cell *c) {
     if (!joined.count)
         joined.start = c->start;
     joined.count += worthSeeing(c);
+    joined.maps |= dfTerrainMaps(c->bounds);
 }
 #else
 // Things in the haze wait until everything nearer has been drawn, so that the
@@ -1112,7 +1119,9 @@ static void submitCells(const Cell *cells, const bool *visible, const Leave *ski
         }
         int start = cells[i].start;
         int end = start;
+        unsigned mark = dfMetalCasterMark(), maps = 0;
         do {
+            maps |= dfTerrainMaps(cells[i].bounds);
             end += cells[i].count;
             i++;
         } while (i < CHUNKS && visible[i]);
@@ -1124,6 +1133,7 @@ static void submitCells(const Cell *cells, const bool *visible, const Leave *ski
             j++;
         }
         piece(start, end - start);
+        dfMetalBoundCasters(mark,maps);
     }
 }
 #else

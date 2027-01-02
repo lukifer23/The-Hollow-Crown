@@ -10,6 +10,10 @@
   detail history in Hearthvale. Rebuild tests now cover that case.
   Repeated starts also passed before the change. Physical
   applicability and the underlying pressure source remain open.
+* [Shadows at the tree line](PERFORMANCE.md#shadows-at-the-tree-line)
+  reduced Mac encoding work. GPU tails went in both directions.
+  Repeat on the Duo in the usual layered mode and after recovery.
+  Keep this separate from the memory investigation.
 * At the [Friends crossroads](VALIDATION.md#remembering-the-hills)
   on a cold Continue, treetops behind the sign change shape across
   the first few frames. Compare the far crowns with the loaded

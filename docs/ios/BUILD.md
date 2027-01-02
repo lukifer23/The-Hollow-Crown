@@ -828,6 +828,34 @@ the comparison. Do not reuse a different traveler's title.
   Compare pressure events within a launch interval. System logs
   can include other work and must stay private.
 
+## Shadows at the tree line
+
+From the project root with the host and Pillow set up, run
+
+```sh
+.venv-ios/bin/python tools/ios/treeline.py
+.venv-ios/bin/python tools/ios/treeline.py --layered
+.venv-ios/bin/python tools/ios/treeline.py --pairs 4 --direct
+.venv-ios/bin/python tools/ios/treeline.py --pairs 4 --direct --layered
+```
+
+The first two compare every stored depth sample with and without
+bounds. The extra passes, readbacks, 8 or 18 MiB buffer and waits
+are for the Mac audit only. The program requires the requested
+shadow mode. In `build/treeline.*`, see `build.txt`, the two
+`run.log` files and the four photos for each earned save. Compare
+`arrival` with `resident` for streaming changes at the same tick.
+For motion use `DF_CHECK_TERRAIN_SHADOWS=1 tools/ios/check-motion.sh --hill`
+and repeat with `DF_LAYERED_SHADOWS=1 REVIEW_QUALITY=3`.
+
+Run timing separately with the GPU free. `--pairs` alternates
+which process goes first. With `--direct` each plays 240 steps
+without an intervening photo or forced refill, checks that the
+pages have arrived and saves the final view. Without it the timing
+covers 60 steps following the resident image. Compare within the
+same mode. Inspect `timings.tsv` alongside the per-run median and
+P95 printed in the terminal. These are offscreen command times.
+
 ## Real-time campaign measurement
 
 Use a dedicated simulator with no other UI test running. The measurement

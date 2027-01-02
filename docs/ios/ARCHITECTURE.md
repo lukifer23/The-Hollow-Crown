@@ -1704,6 +1704,23 @@ cadence after the Warden finishes speaking.
 
 ## Shadow passes and command recovery
 
+[Shadows at the tree line](VALIDATION.md#shadows-at-the-tree-line)
+checks the whole depth array. For static field, terrain and village
+batches, `DFTerrain.h` projects the existing bounds onto the three
+rows of each snapped orthographic light. For any axis the largest
+displacement from the projected centre is the dot product of the
+absolute row and the half sizes. Expand all three dimensions for the
+largest possible grass and leaf bends in `Dawnforge.metal`. Keep a
+batch on any plane contact, unknown bounds or uncertain visibility.
+
+A joined run keeps the union of its pages' two-bit masks. Mark the
+first caster before issuing the run so a split across index buffers
+covers every part. This changes only depth submissions. Each separate
+pass tests its own bit. For a layered pass either bit keeps the draw
+and both instances. Characters, moving props and instanced plants
+keep their original shadow draws. Check the wind margin whenever
+changing `dfBend` or the vertex positions.
+
 The Mac audit runner renders into the two existing depth array views
 in successive passes. A capable iOS device normally writes the two
 layers together. Both paths share light transforms, casters, depth

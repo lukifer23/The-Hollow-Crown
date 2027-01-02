@@ -6,6 +6,56 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Shadows at the tree line
+
+[Reproduce](BUILD.md#shadows-at-the-tree-line) · [Work and timing](PERFORMANCE.md#shadows-at-the-tree-line) · [Caster bounds](ARCHITECTURE.md#shadow-passes-and-command-recovery)
+
+January 2 UTC on the M3 Pro, macOS 27.4, API validation and
+command diagnostics. The audit encodes all recorded shadow casters,
+copies both depth layers, repeats with terrain bounds and compares
+every 16-bit sample. This covers occluded shadows as well as the
+ones visible through the camera. The two draws use one recording,
+including the same animated meshes. Matched pairs compare within
+each Metal path.
+
+| Frames with both maps equal | Shadow path | Draws before → after | Triangles before → after |
+|---|---|---:|---:|
+| 318, two visits | Separate | 37,810 → 16,502 | 43,427,468 → 31,499,800 |
+| 318, two visits | Layered | 18,905 → 10,331 | 43,427,468 → 34,789,118 |
+| 1,339, on the hill | Separate | 173,806 → 61,310 | 168,908,060 → 100,941,034 |
+| 1,339, on the hill | Layered | 87,860 → 36,994 | 185,328,992 → 123,971,178 |
+
+* In the keeper and two-companion visits use Continue from the
+  first title frame, check the arrival, refill at tick zero, then
+  take 60 steps at High, 2034 × 1398. At 960 × 660 sweep eight
+  bearings through dawn, rain, wind, snow, fog and dusk. Test both
+  1024² and 1536² maps. The game remained unchanged by the sweep.
+* The hill used the 3,556-step stride recording with 15 markers at
+  864 × 594. The counts include the approach and title. High ran
+  separate passes and Ultra ran layered. At each quality all 296
+  common samples with 120 Hz and all 148 with 30 Hz agreed with
+  60 Hz in state, camera and BGRA. Compare within a row only.
+* Replacing distant tree shapes is a separate question. With the
+  game and camera frozen at the Friends crossroads, 42,124 pixels
+  changed by more than 64 in a channel as the pages arrived. That
+  happened in **both** shadow paths. The keeper view had none at
+  that threshold. Keep the one-page limit.
+* The full host suite passed including scripted menu gestures, room
+  entries, saving, interrupted activity and 13,776.91 seconds of
+  mixer output. The depth comparison and these timings do not
+  establish an explanation for [previous command failures](#remembering-the-hills).
+* Cover simulator, iOS 27.3, 2034 × 1398. Fresh journey and map
+  passed in 155.212 s. Travel, background, save, relaunch, erase
+  confirmation and recovery passed in 59.041 s with synthetic
+  travelers. All three simulator audio traces passed including
+  continued samples on resume.
+* Signed arm64 Release `63a272302feb4da8` passed local signature,
+  identity, catalog, shader, generated data and notice checks.
+  The incremental build reported 15 existing shared-source
+  warnings in 16 compilation actions. The iOS warning check
+  passed. Device timing and visual review on both displays
+  remain open.
+
 ## Remembering the hills
 
 [Cold launches](BUILD.md#maps-before-the-hills) · [Renderer](ARCHITECTURE.md#aborted-uploads-and-recovery) · [Earlier failures](#maps-before-the-hills)

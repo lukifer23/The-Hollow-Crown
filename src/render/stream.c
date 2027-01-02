@@ -3,7 +3,7 @@
 #include "fieldmesh.h"
 #include "horizon.h"
 #if defined(DF_IOS_PORT)
-#include "DFMetalGL.h"
+#include "DFTerrain.h"
 #endif
 
 // Two scale bands share the same immutable collision pages and the same
@@ -768,6 +768,9 @@ static bool farOff(int i, int j) {
 // scratch space. At the join its neighbor can be on a different texture.
 static void drawHorizon(int sheet, bool seams) {
     int n = 0;
+#if defined(DF_IOS_PORT)
+    unsigned maps = 0;
+#endif
     const Sheet *map = landscape + sheet;
     const Panorama *view = vista + sheet;
     for (int row = 0; row < map->side; row++) {
@@ -784,6 +787,9 @@ static void drawHorizon(int sheet, bool seams) {
             if (!mask == seams)
                 continue;
             GroundPlan *g = &p[col].ground;
+#if defined(DF_IOS_PORT)
+            maps |= dfTerrainMaps(g->bounds);
+#endif
             if (p[col].away == 2) // Both sides have to say the same about an edge
                 mask |= ((farOff(i, j - 1) ? SOUTH : 0) | (farOff(i, j + 1) ? NORTH : 0) |
                          (farOff(i - 1, j) ? WEST : 0) | (farOff(i + 1, j) ? EAST : 0)) << FAR_EDGES;
@@ -816,11 +822,30 @@ static void drawHorizon(int sheet, bool seams) {
         VertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, 1, sizeof(Vertex), &few->r);
     } else
         linkBuffer(view->ground);
+#if defined(DF_IOS_PORT)
+    unsigned mark = dfMetalCasterMark();
+#endif
     DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, elements);
+#if defined(DF_IOS_PORT)
+    dfMetalBoundCasters(mark,maps);
+#endif
     ++stats.calls;
     stats.tris += n / 3;
     stats.horizonBytes += n * sizeof(uint16_t);
     stats.surveyMask |= 1 << sheet;
+}
+
+static void treeSpan(const Distant *p, int first, int end, bool trunks) {
+    int start = trunks ? p[first].trunk : p[first].start;
+    int last = trunks ? p[end - 1].trunkEnd : p[end - 1].end;
+#if defined(DF_IOS_PORT)
+    unsigned mark = dfMetalCasterMark(), maps = 0;
+    for (int i = first; i < end; ++i) maps |= dfTerrainMaps(p[i].bounds);
+#endif
+    batch(start, last - start);
+#if defined(DF_IOS_PORT)
+    dfMetalBoundCasters(mark,maps);
+#endif
 }
 
 static void farTrees(int sheet) {
@@ -840,22 +865,22 @@ static void farTrees(int sheet) {
                 linkBuffer(r->buffer);
                 bound = true;
             }
-            int start = p[i].start;
+            int first = i;
             do {
                 i++;
             } while (i < map->side && p[i].visible);
-            batch(start, p[i - 1].end - start);
+            treeSpan(p, first, i, false);
         }
         for (int i = 0; i < map->side;) {
             if (!p[i].visible || p[i].bare) {
                 i++;
                 continue;
             }
-            int start = p[i].trunk;
+            int first = i;
             do {
                 i++;
             } while (i < map->side && p[i].visible && !p[i].bare);
-            batch(start, p[i - 1].trunkEnd - start);
+            treeSpan(p, first, i, true);
         }
     }
 }
@@ -870,7 +895,13 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         Patch *p = cache + k;
         if (!p->visible[1]) continue;
         linkBuffer(p->buffer);
+#if defined(DF_IOS_PORT)
+        unsigned mark = dfMetalCasterMark();
+#endif
         closeTrees(p, f, s, c);
+#if defined(DF_IOS_PORT)
+        dfMetalBoundCasters(mark,dfTerrainMaps(p->mesh.bounds[1]));
+#endif
     }
 #else
     for (int haze = 0; haze < 2; haze++) {
@@ -915,8 +946,14 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
             if (!p->visible[0] || surveyAt(p->i, p->j) != n)
                 continue;
             linkBuffer(p->buffer);
+#if defined(DF_IOS_PORT)
+            unsigned mark = dfMetalCasterMark();
+#endif
             int start = plots(&p->mesh, 0, 0, p->mesh.soilCount, f);
             batch(start, p->mesh.land - start);
+#if defined(DF_IOS_PORT)
+            dfMetalBoundCasters(mark,dfTerrainMaps(p->mesh.bounds[0]));
+#endif
         }
         stats.closeTris += stats.tris - first;
         first = stats.tris;

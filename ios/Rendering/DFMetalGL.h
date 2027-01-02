@@ -32,6 +32,10 @@ typedef struct {
 } DFEnvironment;
 void dfMetalBeginWorld(const DFEnvironment *environment);
 void dfMetalFinishWorld(void);
+// Constrain only the opaque terrain ranges issued after the mark.
+unsigned dfMetalCasterMark(void);
+unsigned dfMetalShadowMask(float x0,float y0,float z0,float x1,float y1,float z1);
+void dfMetalBoundCasters(unsigned first,unsigned maps);
 int dfMetalPrepareSky(int quality, int kite);
 int dfMetalDrawSky(void);
 int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount);
