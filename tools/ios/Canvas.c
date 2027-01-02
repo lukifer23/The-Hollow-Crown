@@ -95,6 +95,8 @@ static void inhabitants(void) {
     for (int i=0;i<ALL_TRICKS;i++)
         row("trick",i,petTricks[i].name,-1,"%s/%d",animals[i/TRICKS_EACH],petTricks[i].mood);
     for (int i=0;i<OUTINGS;i++) row("outing",i,spied[i].name,outings[i].area,"site/%d",spied[i].near);
+    for (int i=0;i<3;i++)
+        row("borrower",i,potName(i),FIELD,"story/%d waymark/%d",Q_POTS,HALF_HULL);
     for (int i=0;i<KINDS;i++) row("wildlife",i,kinds[i].name,kinds[i].area,"%s",kinds[i].habitat);
     for (int i=0;i<denCount;i++) {
         const Habitat *p=habitat+i;

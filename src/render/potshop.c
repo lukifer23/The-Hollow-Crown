@@ -1,5 +1,8 @@
 #include "animal.h"
 #include "dungeon.h"
+#if defined(DF_IOS_PORT)
+#include "DFKettles.h"
+#endif
 
 // The shelf, the kiln wheel and the little lamps share the same profile.
 // Shorten the band above the foot when the pot is still on the wheel.
@@ -179,6 +182,7 @@ static Color houseColor(const Save *p, int n) {
     return n == 4 ? bowls[potGlaze(p)] : old[n];
 }
 
+#if !defined(DF_IOS_PORT)
 static void lampOnMast(V center, int glaze, float t, bool detail) {
     V top = addV(center, (V){2.521f, 4.815f, 1.544f});
     limb(addV(center, (V){1.603f, 5.314f, -1.036f}), top, .064f, .033f, 6, 0xd59c55);
@@ -186,14 +190,20 @@ static void lampOnMast(V center, int glaze, float t, bool detail) {
     V base = addV(top, (V){0, -.919f, 0});
     pot(base, .504f, 1.23f, clayForm, bowls[glaze], detail, true, .5f + .5f * sinf(t * 4));
 }
+#endif
 
 static void onBoard(const Game *g, float t, V center) {
     const Pottery *c = &g->clay;
     const Save *p = &g->p;
     float d = dist(eye.x - center.x, eye.z - center.z);
     bool close = g->page == POTTERY && c->mode != THROW_POT;
-    if (p->borrowers & HULL_LIT)
+    if (p->borrowers & HULL_LIT) {
+#if defined(DF_IOS_PORT)
+        dfKettleLamp(g, t, center, houseColor(p, 1), d);
+#else
         lampOnMast(center, potGlaze(p), t, d < 14);
+#endif
+    }
     if (d >= 16)
         return;
     if (close && c->mode == KNOCK_TWICE && c->step < 2) {
@@ -204,6 +214,12 @@ static void onBoard(const Game *g, float t, V center) {
     }
     if (!(p->borrowers & POT_TAPPED))
         return;
+#if defined(DF_IOS_PORT)
+    Color colors[5] = {0};
+    for (int k = 1; k <= 4; ++k)
+        colors[k] = houseColor(p, k);
+    dfKettleTable(g, t, center, colors);
+#else
     const float size[] = {.643f, .462f, .81f};
     const float turn[] = {-.364f, -.109f, .361f};
     int n = tradedPots(p);
@@ -251,6 +267,7 @@ static void onBoard(const Game *g, float t, V center) {
         if (s > .069f)
             pot(bench, s, 1.744f, clayForm, houseColor(p, free), true, false, 0);
     }
+#endif
 }
 void firedClay(const Game *g) {
     float t = g->poseTime * DT;
@@ -259,5 +276,5 @@ void firedClay(const Game *g) {
         furnace(g, t, where(SHELL_KILN));
     if ((g->p.borrowers || g->page == POTTERY) && dist(eye.x - ship->x, eye.z - ship->z) < 65 &&
         inView(ship->x, ship->z, 6))
-        onBoard(g, t, where(HALF_HULL));
+        onBoard(g, renderPose(g) * DT, where(HALF_HULL));
 }

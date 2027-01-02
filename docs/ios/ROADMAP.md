@@ -41,7 +41,8 @@ good portrait cannot stand in for every character using it.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.
-   Check shell movement and the profile of the crown's settings.
+   Recheck the [boat](VALIDATION.md#a-house-with-legs) in darkness.
+   Follow crab turns and the profile of the crown's settings.
    Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
    and [renderer recovery](VALIDATION.md#metal-command-recovery). Check

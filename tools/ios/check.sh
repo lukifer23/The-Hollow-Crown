@@ -138,6 +138,11 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             if [[ $scene == captain ]]; then jobs=owljobs; fi
             cp -R "$testdir/$scene" "$testdir/$jobs"
             build/ios-host/check "$testdir/$jobs" build/ios-host/gallery --scene "$jobs"
+        elif [[ $scene == crabs ]]; then
+            for speed in 30 60 120 quiet; do
+                cp -R "$testdir/crabs" "$testdir/pots$speed"
+                build/ios-host/check "$testdir/pots$speed" build/ios-host/gallery --scene "pots$speed"
+            done
         elif [[ $scene == pump ]]; then
             cp -R "$testdir/pump" "$testdir/coldpump"
             build/ios-host/check "$testdir/coldpump" build/ios-host/gallery --scene coldpump

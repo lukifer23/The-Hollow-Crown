@@ -15,6 +15,7 @@
 #include "DFHearth.h"
 #include "DFHarrow.h"
 #include "DFSpout.h"
+#include "DFKettles.h"
 #include "warning.h"
 #include "DFHollows.h"
 #include "DFCloth.h"
@@ -5558,7 +5559,32 @@ static void keepsakeShelf(bool late) {
     printf("PASS earned keepsakes, both sides, mask %x\n",mask);
 }
 
+static void potDirections(void) {
+    // Ask the real journal at each milestone with a private copy of
+    // the earned visitor. Verify the wording against the actual offers.
+    Save p=g->p;
+    p.borrowers=POT_TRACK;
+    p.hillside&=~kinds[KETTLE_CRAB].stamp;
+    char text[512];
+    touchWording(potsChapter(&p)->hint,text,sizeof text);
+    assert(strstr(text,"hold the sketch prompt"));
+    p.hillside|=kinds[KETTLE_CRAB].stamp;
+    for (int i=0;i<4;i++) {
+        if (i==1) p.borrowers|=POT_TAPPED;
+        if (i==2) p.borrowers=g->p.borrowers;
+        if (i==3) p.borrowers|=SWAP_MASK;
+        static Game visit;
+        visit.p=p;
+        visit.inspected=potteryLead(&p);
+        touchWording(potsChapter(&p)->hint,text,sizeof text);
+        assert(strstr(text,potHint(&visit)) && !strstr(text,"Jump") && !strstr(text,"Action"));
+        if (i==0) assert(strstr(text,"'Tap the cup' twice"));
+        if (i==3) assert(strstr(text,"'Light the lamp'"));
+    }
+}
+
 static void borrowedPots(void) {
+    potDirections();
     assert(g->page==PLAY && !tradedPots(&g->p) && potGlaze(&g->p));
     for (int settled=0;settled<3;settled++) {
         if (g->page==PLAY) {
@@ -5832,7 +5858,263 @@ static void commissionMatrix(bool east) {
            east ? "Owlhold" : "Hearthvale",tested);
 }
 
+// Compare anchors in the world frame used by the actual figure batch.
+// Test the spout, round belly and handle separately. A good centerline
+// does not prevent the tip from catching another pot.
+static float betweenJoints(V a,V b);
+static void exchangeProof(const DFKettleTrace *tr,int index,int hz,int tick,int frame) {
+    bool active=tick>0 && tick<=DFKettleEnd;
+    float age=active ? tick-1 : DFKettleEnd;
+    if (active && age>0 && hz==120 && frame%2) age-=.5f;
+    assert(dfHostFastMotion()==active && fabsf(tr->age-age)<.001f);
+    static const V checks[]={{0,.243f,0},{.694f,.586f,0},{-.611f,.33f,0}};
+    static const float width[]={.41f,.125f,.051f};
+    static const float house[]={0,.378f,.514f,.682f,.835f};
+    static const float shell[]={.643f,.462f,.81f};
+    for (int n=1;n<=4;n++) {
+        const Joint *a=tr->pot+n;
+        assert(tr->seen[n]==1);
+        for (int k=0;k<3;k++) {
+            V axis=k==0 ? a->x : k==1 ? a->y : a->z;
+            assert(fabsf(betweenJoints((V){0},axis)-house[n])<.0001f);
+            for (int j=1;j<n;j++) for (int m=0;m<3;m++) {
+                V u=transform(a,checks[k]),v=transform(tr->pot+j,checks[m]);
+                assert(betweenJoints(u,v)>width[k]*house[n]+width[m]*house[j]);
+            }
+        }
+    }
+    const DFCrabTrace *c=tr->crab+index;
+    for (int i=0;i<6;i++) {
+        float upper=betweenJoints(c->hip[i],c->knee[i]);
+        float lower=betweenJoints(c->knee[i],c->ankle[i]);
+        assert(fabsf(upper-.277f*shell[index])<.0002f && fabsf(lower-upper)<.0002f);
+        assert(c->knee[i].y>c->ankle[i].y && c->ankle[i].y>c->toe[i].y);
+    }
+    if (index==2) {
+        if (age>=35 && age<=43) assert(c->fold[0]>.87f && c->fold[1]==0);
+        if (age>=78 && age<=81) assert(c->fold[0]>.99f && c->fold[1]>.99f);
+        if (age>=74 && age<=77) assert(tr->lid[4]>.159f);
+    } else if (index==0 && age>=72 && age<=103) {
+        assert(c->call==1 && c->palm[0].y>c->palm[1].y+.074f);
+        assert(betweenJoints(c->palm[0],c->eyes[0])>.166f);
+    } else if (index==1 && age>=76 && age<=96) {
+        V rim=transform(tr->pot+2,checks[1]);
+        assert(c->peek==1 && tr->clearance>=0 && tr->clearance<1);
+        assert(c->eyes[0].y>rim.y+.095f && c->eyes[1].y>rim.y+.095f);
+        assert(betweenJoints(c->eyes[0],c->eyes[1])>.091f);
+    }
+}
+
+
+// Sample the actual articulated shore rig during a sideways walk,
+// escape and stop in both directions, for every den on the salt pans.
+// Pace decays after the simulation has stopped advancing the phase.
+static void shoreSteps(int hz) {
+    int planted=0,ranges=0;
+    float drift=0;
+    for (int den=0;den<denCount;den++) {
+        if (habitat[den].kind!=KETTLE_CRAB) continue;
+        float size=habitat[den].size;
+        ++ranges;
+        for (int sign=-1;sign<=1;sign+=2) {
+            V last[6];
+            float d=0,pace=0,phase=0,high[6]={0};
+            for (int n=0;n<3*hz;n++) {
+                bool moving=n>0 && n<hz*2;
+                if (moving) {
+                    float dx=sign*kinds[KETTLE_CRAB].speed*(n<hz ? .276f : 1)/hz;
+                    d+=dx;
+                    phase=remainderf(phase+dx*PI/(.31f*size),2*PI);
+                }
+                pace+=(moving-pace)*(1-powf(.82f,60.f/hz));
+                Joint base;
+                rootJoint(&base,(V){d,0,0},0,size);
+                dfTestShoreStep(&base,phase,pace,n<hz*2 ? 0 : 1-pace);
+                const DFCrabTrace *c=&dfShoreTrace;
+                int support=0;
+                for (int k=0;k<6;k++) {
+                    V toe=c->toe[k];
+                    float upper=betweenJoints(c->hip[k],c->knee[k]);
+                    float lower=betweenJoints(c->ankle[k],c->knee[k]);
+                    assert(fabsf(upper-.277f*size)<.0002f && fabsf(upper-lower)<.0002f);
+                    assert(toe.y>-.00001f && toe.y<=.105f*size);
+                    high[k]=fmaxf(toe.y,high[k]);
+                    bool down=toe.y<.00001f;
+                    support+=down;
+                    if (n && (!moving || (down && last[k].y<.00001f))) {
+                        float step=dist(toe.x-last[k].x,toe.z-last[k].z);
+                        drift=fmaxf(drift,step);
+                        planted++;
+                    }
+                    last[k]=toe;
+                }
+                assert(support>=3);
+            }
+            for (int k=0;k<6;k++) assert(high[k]>.088f*size);
+        }
+    }
+    printf("Shore steps at %d Hz, %d dens, %d planted pairs, max drift %.8f m\n",hz,ranges,planted,drift);
+    assert(planted>0 && drift<.00001f);
+}
+
+// Turn each comfort setting on before an offer. A fast dismissal must
+// never re-arm the old transfer on the next borrower's shelf.
+static void quietPots(void) {
+    assert(g->page==PLAY && !tradedPots(&g->p) && potGlaze(&g->p));
+    dfHostConfigureDisplay(120,2);
+    draw();
+    activate(A);
+    activate(Y);
+    for (int i=0;i<3;i++) {
+        dfHostSetReduceMotion(i==0);
+        g->opt.steady=i==1;
+        int crab=nextBorrower(&g->p);
+        chooseRow(TOUCH_CLAY,crab,0);
+        activate(A);
+        for (int j=0;j<4;j++) {
+            frameAt(1./120);
+            assert(g->clay.mode==SHARE_POTS && g->clay.step && g->clay.flash);
+            assert(dfHostFastMotion()==(i==2));
+            assert((dfKettleTrace.age==DFKettleEnd)==(i!=2));
+        }
+        activate(A);
+        assert(!g->clay.step && !dfHostFastMotion() && tradedPots(&g->p)==i+1);
+    }
+    assert(g->clay.mode==LIGHT_FEAST);
+    dfHostSetReduceMotion(true);
+    activate(A);
+    frameAt(1./120);
+    assert((g->p.borrowers&HULL_LIT) && dfLampTrace.warm==1);
+    assert(!dfHostFastMotion() && dfLampTrace.age==DFLampTicks);
+    dfHostSetReduceMotion(false);
+    activate(A);
+    assert(g->page==PLAY);
+    printf("PASS reduced motion, Steady, early dismissal and instant lamp\n");
+}
+
+// Three separate offers in one visit. Film the entire exchange from
+// the playing camera, including both pauses and a saved shell check.
+static void passingPots(int hz) {
+    shoreSteps(hz);
+    bool shellFilm=getenv("DF_SHELL_FILM"),lampFilm=getenv("DF_LAMP_FILM");
+    assert(g->page==PLAY && !tradedPots(&g->p) && potGlaze(&g->p));
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    dfHostConfigureDisplay(hz,2);
+    draw();
+    assert(nearbyPlace(g)==HALF_HULL);
+    activate(A);
+    assert(g->page==WAYSIDE && g->inspected==HALF_HULL);
+    activate(Y);
+    float inside=1;
+    int frames=hz*5/2;
+    for (int i=0;i<3;i++) {
+        int crab=nextBorrower(&g->p);
+        assert(g->page==POTTERY && !g->clay.step && g->clay.mode==SHARE_POTS);
+        chooseRow(TOUCH_CLAY,crab,0);
+        int between=0;
+        V last[5],home[3][6];
+        for (int j=0;j<frames;j++) {
+            if (j==hz*3/10) {
+                DFMenuItem item;
+                DFTapTarget offer=stageHold(A,&item);
+                assert(dfHostLift(offer,item.x+item.w*.5,item.y+item.h*.5));
+            }
+            frameAt(1./hz);
+            int tick=(j+1)*60/hz-18;
+            assert(g->page==POTTERY && g->clay.row==crab && g->clay.mode==SHARE_POTS);
+            assert(!!g->clay.step==(tick>0) && tradedPots(&g->p)==i+(tick>0));
+            assert(g->clay.flash==(tick>0 && tick<=66 ? 67-tick : 0));
+            DFMetalMetrics m=dfMetalMetrics();
+            if (shellFilm) printf("POTS %d %d %d %d %d %u %u %u %u %.6f\n",i*frames+j,g->poseTime,crab,
+                   g->clay.flash,g->p.borrowers,m.draws,m.triangles,m.shadowTriangles,m.allocatedKiB,m.gpuMs);
+            const DFKettleTrace *tr=&dfKettleTrace;
+            exchangeProof(tr,crab,hz,tick,j);
+            for (int n=1;n<=4;n++) {
+                if (j) assert(betweenJoints(last[n],tr->pot[n].pos)<.164f*60/hz);
+                last[n]=tr->pot[n].pos;
+            }
+            if (tr->age<DFKettleEnd && tr->age!=floorf(tr->age)) ++between;
+            if (tr->clearance<1) inside=fminf(inside,tr->clearance);
+            for (int n=0;n<3;n++) for (int k=0;k<6;k++) {
+                const DFCrabTrace *c=tr->crab+n;
+                if (!j) home[n][k]=c->toe[k];
+                if (c->fold[k]==0)
+                    assert(betweenJoints(c->toe[k],home[n][k])<.0001f);
+                if (c->fold[k]>0 && c->fold[k]<1)
+                    assert(c->toe[k].y>=home[n][k].y-.0001f);
+            }
+            sceneFilm("DF_SHELL_FILM",i*frames+j,3*frames);
+        }
+        assert(between==(hz==120 ? DFKettleEnd-1 : 0));
+        Save bank;
+        assert(load(0,&bank)>0 && valid(&bank) && bank.borrowers==g->p.borrowers);
+        activate(A);
+    }
+    assert(g->clay.mode==LIGHT_FEAST);
+    printf("Minimum folded clearance %.6f m\n",inside);
+    if (getenv("DF_LAMP_NIGHT")) {
+        // An isolated copy at the same table after dark. Never apply
+        // this to a physical journey or use it to assert earned time.
+        int end=(23-6)*60*MINUTE_TICKS;
+        passTime(&g->p,(end+DAY_TICKS-g->p.clock)%DAY_TICKS);
+        assert(localMinute(&g->p)==23*60 && valid(&g->p));
+    }
+    printf("Supper start minute %d\n",localMinute(&g->p));
+    unsigned saved=timesSaved(0);
+    int start=g->p.xp;
+    V seat={0};
+    float previous=0;
+    for (int j=0;j<2*hz;j++) {
+        if (j==hz*3/10) {
+            DFMenuItem item;
+            DFTapTarget light=stageHold(A,&item);
+            assert(dfHostLift(light,item.x+item.w*.5,item.y+item.h*.5));
+        }
+        frameAt(1./hz);
+        int tick=(j+1)*60/hz-18;
+        assert(g->page==POTTERY && g->clay.mode==LIGHT_FEAST);
+        assert(!!(g->p.borrowers&HULL_LIT)==(tick>0) && tradedPots(&g->p)==3);
+        assert(g->clay.flash==(tick>0 && tick<=60 ? 61-tick : 0));
+        DFMetalMetrics m=dfMetalMetrics();
+        assert(dfHostFastMotion()==(tick>0 && tick<=DFLampTicks));
+        if (tick<1) {
+            assert(dfKettleTrace.seen[1]==1);
+            seat=dfKettleTrace.pot[1].pos;
+        } else {
+            const DFLampTrace *lamp=&dfLampTrace;
+            float age=fminf(tick-1,DFLampTicks);
+            if (hz==120 && j%2 && tick>1 && tick<=DFLampTicks) age-=.5f;
+            assert(fabsf(age-lamp->age)<.001f && !dfKettleTrace.seen[1]);
+            assert(fabsf(betweenJoints(lamp->lamp.y,(V){0})-.378f)<.0001f);
+            V eyelet=transform(&lamp->lamp,(V){0,.844f,0});
+            if (age<=10) assert(betweenJoints(seat,lamp->lamp.pos)<.0001f);
+            if (age>=10) assert(betweenJoints(eyelet,lamp->knot)<.0001f);
+            assert(lamp->warm>=previous && lamp->warm<=1);
+            if (age<=33) assert(!lamp->warm);
+            if (age>=52) assert(lamp->warm==1 && m.localLights>0);
+            previous=lamp->warm;
+        }
+        if (lampFilm) printf("LIGHT %d %d %d %d %d %u %u %u %u %.6f\n",j,g->poseTime,g->clay.row,
+               g->clay.flash,g->p.borrowers,m.draws,m.triangles,m.shadowTriangles,m.allocatedKiB,m.gpuMs);
+        sceneFilm("DF_LAMP_FILM",j,2*hz);
+    }
+    Save bank;
+    assert(timesSaved(0)==saved+1 && load(0,&bank)>0 && valid(&bank));
+    assert(bank.borrowers==g->p.borrowers && completed(&bank,Q_POTS));
+    assert(bank.xp==g->p.xp && g->p.xp==start+30);
+    printf("PASS supper, one lamp and 30 XP at %d Hz\n",hz);
+    printf("PASS three exchanges at %d Hz, %d frames, three saved moves\n",hz,frames*3);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"potsquiet")) {
+        loadVisit(false,false);
+        return quietPots();
+    }
+    if (!strcmp(visit,"pots30") || !strcmp(visit,"pots60") || !strcmp(visit,"pots120")) {
+        loadVisit(false,false);
+        return passingPots(atoi(visit+4));
+    }
     if (!strcmp(visit,"belljobs") || !strcmp(visit,"owljobs")) {
         loadVisit(false,false);
         return commissionMatrix(!strcmp(visit,"owljobs"));

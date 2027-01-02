@@ -56,8 +56,11 @@ keeps the full earlier handoff, including installation chronology.
   [Notice board replies and pay](VALIDATION.md#the-washing-line)
   passed five simulator cases. Signed Release `087923ebc4295f1a` stays
   local. The [gesture sweep](pilot-actions.tsv) has 52 open cases.
-  Check memory selection and the missing exits. Revisit the handoff
-  of each pot and the profile of the gold settings as they turn.
+  Check memory selection, missing exits and the thin gold settings.
+* [Kettle crabs](VALIDATION.md#a-house-with-legs) now step, exchange
+  real shells and hang Pin's cup. Signed Release `4d9b6062b7e9a3b5`
+  stays local. Address the delayed coastal ground paint in `Stable102`
+  first. Then check glaze lighting at 23:00, moving turns and the far rig.
   Keep the 310-point stress layout, both grips, screen reader focus and
   [physical display changes](VALIDATION.md#changing-displays) open.
   Recorded guard changes and a simulator resize cannot establish comfort.

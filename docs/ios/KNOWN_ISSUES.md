@@ -1,5 +1,10 @@
 # Open issues
 
+* [Fixed shoreline test](VALIDATION.md#a-house-with-legs) failed when
+  the full coast paint arrived after the first 40 frames. Check the
+  shared texture slot and both directions of travel before judging
+  further lighting differences on the bank.
+
 * [Ten entrance and scene reviews](CANVAS.md#ten-views-to-improve)
   cover the short outdoor camera, repeated silhouettes, exposed paths,
   washed-out snow and the last seat. The [new camera](VALIDATION.md#the-reef-and-the-road)
@@ -30,9 +35,11 @@
   [the notice board](VALIDATION.md#the-washing-line). Check exits from
   Gear, supplies and workshops, memory selection, Back at the court
   and unavailable purchases. Check the longest answers and the
-  half-pay explanation on the Duo. The animated handoff
-  changes the pot in midair. Check contact and the thin gold settings
-  on turning the crown, including with reduced motion. Review
+  half-pay explanation on the Duo. Check [the crabs](VALIDATION.md#a-house-with-legs)
+  during a turn, the change of model from shore and the clasp against
+  the mast rope. The large honey shell stays unusually bright at night.
+  Check the thin gold settings on turning the crown with reduced motion.
+  Review
   the dry pipe contrast, the last seat's square profile and Rattlefin
   at the edges of the gameplay camera. Check VoiceOver and live grips.
 

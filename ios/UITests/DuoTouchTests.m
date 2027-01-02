@@ -562,6 +562,11 @@
     [self verifyPanelWithChoices:2];
     [self capture:@"The little cup"];
     [self tap:@"Take the empty pot"];
+    [self tap:@"Light the lamp"];
+    [self verifyPanelWithChoices:2];
+    [self capture:@"Supper aboard"];
+    [self tap:@"Back"];
+    [self button:@"Gear"];
 }
 
 - (void)testComingBack {

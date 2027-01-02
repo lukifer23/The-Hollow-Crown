@@ -91,6 +91,7 @@ targets:
       - path: Rendering/DFFinds.c
       - path: Rendering/DFHarrow.c
       - path: Rendering/DFSpout.c
+      - path: Rendering/DFKettles.c
       - path: Rendering/DFPail.c
       - path: Rendering/DFCoffer.c
       - path: Rendering/DFRowan.c

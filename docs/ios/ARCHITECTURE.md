@@ -72,6 +72,28 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## A House with Legs
+
+The save already records a changed owner on the first frame of the
+exchange. During its 66 ticks `DFKettles.c` draws the newly free pot
+leaving the selected seat and the new owner's pot coming from the shelf.
+Each keeps its own glaze, dimensions, bail and lid. The receipt can
+stay open for a one-second reaction. `DFMotion.c` records the starting
+pose tick outside the save. It clears on a change of page or step.
+Fractional poses require consecutive ages, the same owner bits, mode
+and seat. There is no input lock. Steady and Reduce Motion cut to the
+settled state. The last cup hangs from its own bail and admits one
+local light and flare at close range.
+
+`kettles.py` builds the shell, body, pincers and legs at two resolutions.
+Each figure shares its pose with both shadow ranges. At the boat the
+crabs move their bodies relative to the bench. On the salt pans a
+half-cycle covers the game's signed travel of 0.31 times the den scale.
+Pace affects lift. Applying it to reach as well would slide the planted
+feet. Below 31 projected pixels the old silhouette remains. Tor's
+lantern always uses the stream geometry so its paper cutout can still
+be flattened and tinted.
+
 ## The washing line
 
 The Work panel renders `jobAsk` using the current variant. During

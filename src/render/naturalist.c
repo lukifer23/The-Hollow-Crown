@@ -1,5 +1,8 @@
 #include "animal.h"
 #include "naturalist.h"
+#if defined(DF_IOS_PORT)
+#include "DFKettles.h"
+#endif
 
 // Legs swing around a fixed hip. Pace drives the step through the
 // travelled phase. A separate slow cycle survives when a grazer stops.
@@ -150,9 +153,13 @@ void valleyAnimal(int kind, V origin, float angle, float t, float phase, float p
         cornBird(&r, t, phase, pace, forage);
     else if (kind == LOCKET_OWL)
         hollowOwl(&r, t, flight, forage);
-    else if (kind == KETTLE_CRAB)
+    else if (kind == KETTLE_CRAB) {
+#if defined(DF_IOS_PORT)
+        if (dfShoreCrab(r.pose + BODY, t, phase, pace, size, flight, forage))
+            return;
+#endif
         potteryHermit(&r, t, phase, pace, flight, forage, 0, 1, (V){0});
-    else
+    } else
         cragGoat(&r, &base, grade, size, t, phase, pace, forage);
 }
 

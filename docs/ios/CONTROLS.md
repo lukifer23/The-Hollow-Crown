@@ -440,6 +440,9 @@ separately before tapping Test.
   offer the pot. You can check its size first. Once a crab moves in,
   **Take the empty pot** continues the exchange. **Leave** returns
   you to the boat. The crab keeps its new home either way.
+  You can move on while the crabs settle. After Pin moves, choose
+  **Light the lamp**. If you left the boat, return and choose **Hang
+  lamp** first. Steady and Reduce Motion skip the lifts.
 * At the furnace tap a room to turn its valve, or a weight to change
   sides. Test checks the whole arrangement. On the White Road the lit
   posts show where you can go. Choose one and check the coal price.

@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1930,3 +1930,21 @@ order (8,274), Fen's three clues (12,862), the wrong answer receipt
 Captain's Round route). The purse changes from 77 to 85 on both
 sides. The new receipt explains why. Check the longest replies
 and the highlighted answer at actual phone size.
+
+## A House with Legs
+
+[Watch the exchange](pass-the-pots.mp4) · [Earlier cover stills](the-back-of-the-crown.jpg) · [Motion tests](../VALIDATION.md#a-house-with-legs) · [Cost](../PERFORMANCE.md#a-house-with-legs)
+
+Mac Metal at 60 Hz, High, 960 × 660 per source. Left is `bafc898d`.
+Right uses the new articulated bodies, double hoist and hanging light.
+The 13.5-second silent film retains the playing camera on both sides.
+The last lighting pass uses a separate test clock.
+
+| Start | Watch for |
+|---|---|
+| 0 s | The sketch on the salt pans. Legs bend below the pot. The grass still crosses a claw. |
+| 2 s | Old Bell puts one set of knees down, then the other. Watch the purple pot all the way back to the shelf. |
+| 4.5 s | Button waves Pin over. The upper claw clears the eye. |
+| 7 s | Pin hides under the red pot. Two eyes look out above its spout. |
+| 9.5 s | Pin's blue cup leaves the shelf on a cord. The first glow comes through the lid. |
+| 11.5 s | The same lamp at 23:00. The large honey glaze needs a lighting review. |

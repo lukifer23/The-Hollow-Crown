@@ -6,6 +6,68 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A House with Legs
+
+[Film](gallery/README.md#a-house-with-legs) · [Reproduce](BUILD.md#a-house-with-legs) · [Measurements](PERFORMANCE.md#a-house-with-legs)
+
+* On `bafc898d` the loose pot shrank out of sight. The pot on the
+  crab changed identity midway through its arc and a different lamp
+  appeared on the mast. Followed the trade in `sharePot` and the old
+  drawing code in `onBoard`. The owner bit changes immediately. Drawing
+  both numbered houses from the same state keeps all four visible.
+  At supper the freed blue cup rises to the hook. The lamp lights
+  the bench without changing the earned cottage gift.
+* Compared the original and revised phases at 30, 60 and 120 Hz on
+  Mac Metal, High. For each rate the pose clock, offer, flash and save
+  bits match throughout. Across 1,575 offer frames, checked each
+  vessel's axes and three clearance samples at the bowl, handle and
+  spout, leg lengths, table contact, staggered kneel, lid, raised claw
+  and Pin's peep. A draft exposed orange toes under the shell. The
+  tucked body, claws and legs now clear the lower wall by at least
+  24 mm at full peek. The eyes are outside that test. The checks
+  sample the path and cannot rule out every mesh intersection.
+* All 420 daytime lamp frames kept one size, caught the brass bail
+  before pulling, increased the light and returned to ordinary
+  cadence after one second. Checked a single new save and 30 XP
+  on readback per visit. Repeated the 60 Hz light at 23:00 on an
+  isolated time-shifted copy. The honey pot looks too bright then.
+  Test real darkness on the phone as well. Both Steady and Reduce
+  Motion skipped the handoff. Rapid dismissal kept the saved owners.
+* The original limb shear could not hold a tripod in place. The first
+  articulated draft also moved the feet as the pace decayed. Signed
+  stride now determines horizontal position. Tested the scale from
+  each of 11 habitats on a plane, both directions through walk,
+  escape and rest. The greatest horizontal shift across 51,420
+  adjacent planted or stopped pairs was below 0.000001 m. Turns,
+  terrain contact and changes of detail are separate checks.
+* Matched 37 fields across all 470 bank frames at ticks 6,882–7,351.
+  Reviewed the approach and sketch, all three exchanges and both
+  lamps. The first retained figure bypassed the paper effect in Tor's
+  Window. Restored the paper stream. The final `lanternPot` host
+  capture matches the earlier PNG byte for byte. The cover simulator
+  passed `BorrowedPots` through leaving, return, light and Back.
+* Full host and Metal validation passed, including all 3,870 subjects
+  in the register, 210 with evidence, and 13,776.91 seconds of mixer
+  output. All 181 campaign routes passed at 800 × 550. Strict audit
+  counted 133,475 samples, 130 pages, 1,428,818 strings, 1,036,662
+  targets and 432,318 probes, of which 8,500 covered holds and
+  releases. The [gesture classifications](pilot-actions.tsv) stayed
+  unchanged. 52 still need investigation.
+* The first arm64 build reported four enum conversions in the new
+  animation. Made the tick conversions explicit. All three rates and
+  the comfort case passed again. Signed incremental Release
+  `4d9b6062b7e9a3b5` passed the warning check on the rebuilt file,
+  signature, 33 resources, shaders, catalog and notices. The earlier
+  376-action build had 681 warnings in shared sources. No installation.
+* **Additional stability failure.** The same bank in a short cold
+  replay had fewer terrain draws and shadows. `Stable102` failed the
+  fixed-picture test at tick 7,012. With 42 repetitions, frames 50–52
+  differed from frame 40 by up to 113 values per channel. The last
+  row arrived at 39. The shared outer paint then loaded 699,050 bytes
+  in eleven steps. The switch to the full coast texture at frame 50
+  changed the ground under an otherwise fixed crab. See the
+  [residency trace procedure](BUILD.md#a-house-with-legs).
+
 ## The washing line
 
 [Four comparisons](gallery/README.md#the-washing-line) · [Procedure](BUILD.md#the-washing-line)

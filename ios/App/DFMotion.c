@@ -7,6 +7,7 @@
 #include "DFPatrol.h"
 #include "DFHarrow.h"
 #include "DFSpout.h"
+#include "DFKettles.h"
 #include "DFWarden.h"
 #include "DFWolves.h"
 #include "DFStride.h"
@@ -163,6 +164,7 @@ static struct {
 } sight;
 
 void dfMotionClearAction(void) {
+    appleDisplay.potMoved=0;
     coffer.rolling=false;
     sight.active=false;
     action=(ActionPose){0};
@@ -472,6 +474,10 @@ void dfMotionStep(Game *g, Cmd c) {
     int box=area==FIELD ? CHEST : hollow>=0 ? HOLLOW_FIND+hollow : -1;
     bool closed=g->page==PLAY && box>=0 && !claimed(&g->p);
     step(g,c);
+    if (g->page!=POTTERY || g->clay.mode!=SHARE_POTS || !g->clay.step)
+        appleDisplay.potMoved=0;
+    else if (g->clay.flash==DFKettlePass)
+        appleDisplay.potMoved=g->poseTime+1;
     if (closed && area==g->p.area && g->page==TALK && g->dialog==box && claimed(&g->p)) {
         coffer.area=area;
         coffer.slot=g->slot;
@@ -673,6 +679,9 @@ bool dfMotionActivity(const Game *g) {
         case POT_FLIGHT: return potFlying(g);
         case TALK: return g->p.area==CHOIR && g->dialog==RIVER_WARDEN;
         case OAR_BOUT: return g->p.area==CHOIR;
+        case POTTERY:
+            if (g->clay.mode==LIGHT_FEAST) return g->clay.step && dfKettleAge(g)<DFLampTicks;
+            return g->clay.mode==SHARE_POTS && g->clay.step && dfKettleAge(g)<DFKettleEnd;
         case FERRY: return true;
         case SKATING: return g->skater.duration>0;
         case ROOT_RUN: return g->leaf.state==CARVING || g->leaf.state==MAP_OF_MARCH;
@@ -752,6 +761,14 @@ static Game *activity(const Game *a,Game *b,float t) {
             appleDisplay.ride.age=back;
             break;
         }
+        case POTTERY:
+            // A changed offer, an early dismissal or a reload is a cut.
+            // The exchange has no fractional game state to copy.
+            if (a->p.borrowers==b->p.borrowers && a->clay.mode==b->clay.mode &&
+                a->clay.row==b->clay.row &&
+                dfKettleAge(a)+1==dfKettleAge(b))
+                appleDisplay.ride.flash=appleDisplay.poseBack=back;
+            return b;
         case FERRY:
             if (a->crossing+1!=b->crossing || a->passage.x!=b->passage.x ||
                 a->passage.z!=b->passage.z || a->p.x!=b->p.x || a->p.z!=b->p.z) return b;

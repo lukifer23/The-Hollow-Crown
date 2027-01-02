@@ -211,6 +211,9 @@ bite/4	IN_WIND	-	-	src/game/tackle.h
 bite/5	AT_NIGHT	-	-	src/game/tackle.h
 bite/6	AT_DAWN	-	-	src/game/tackle.h
 bite/7	LAST_OF_ALL	-	-	src/game/tackle.h
+borrower/0	Button	area/0	story/24 waymark/32	tools/ios/Canvas.c
+borrower/1	Pin	area/0	story/24 waymark/32	tools/ios/Canvas.c
+borrower/2	Old Bell	area/0	story/24 waymark/32	tools/ios/Canvas.c
 character/dumpling	Dumpling	-	dumplingAt	ios/Rendering/DFWolves.c
 character/kevin	Kevin	-	Kevin	ios/Rendering/DFWolves.c
 character/plimsoll	Captain Plimsoll, cartographer	-	tinyChart	src/render/sailpanel.c

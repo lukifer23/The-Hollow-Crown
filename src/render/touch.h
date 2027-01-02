@@ -130,6 +130,7 @@ typedef struct {
     DFPrompt prompt;
     DFPlayOverlay overlay;
     int vaultOpened;  // Pose clock plus one, zero when loading a solved room.
+    int potMoved;     // Same convention for a guest settling in.
     float wide, battleShift, poseBack, tickBack, strikeBack, dodgeBack, landBack, lessonBack;
     struct {
         float night, fire, loop, flap, takeoff, burst, carriedThrust;

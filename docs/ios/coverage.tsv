@@ -73,7 +73,7 @@ page/36	KEEPSAKES	camera interaction	improved	docs/ios/gallery/turn-the-crown.mp
 page/36	KEEPSAKES	accessibility	reviewed	docs/ios/gallery/the-back-of-the-crown.jpg	Turn model and the reading pane. Check VoiceOver order and the hardest short frame.
 page/39	RECAP	interaction visibility	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Resume and previous or next. Check long titles and returning players.
 page/43	POTTERY	interaction	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Take or leave after an exchange. Review the kiln independently.
-activity/pottery	Pottery	animation contact	sampled	docs/ios/gallery/the-back-of-the-crown.jpg	Shell crosses the bench without support. Track each pot through the exchange.
+activity/pottery	Pottery	animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	The double lift at the boat, followed by the mast hook. The wheel and firing still need review.
 page/38	CONTENTS	accessibility interaction	improved	docs/ios/gallery/the-washing-line.jpg	Select an offered job or answer, read a clue, confirm separately or cancel. VoiceOver focus needs review.
 job/65	Which basket?	interaction visibility	improved	docs/ios/gallery/the-washing-line.jpg	Windmill lunch. The basket selection is visible before accepting. Inspect cold weather and birthday variants on the phone.
 job/68	Who had the washing?	interaction visibility	improved	docs/ios/gallery/the-washing-line.jpg	Three clues and three suspects. Correct and mistaken receipts now show the saved payment.
@@ -82,3 +82,9 @@ job/73	Somebody went by	interaction	verified	docs/ios/VALIDATION.md	Three sets o
 job/76	The captain's round	interaction	reviewed	docs/ios/gallery/the-washing-line.jpg	Eleven requests for another slip and final acceptance. The hunt and its return remain separate.
 site/167	Bell board   /   Leads + work	interaction	reviewed	docs/ios/VALIDATION.md	Earned Hearthvale visits. Verify longer journal sequences and grip changes.
 site/290	Wardens' board   /   Work	interaction	improved	docs/ios/gallery/the-washing-line.jpg	Another slip on the Warden board. Verify notice and work navigation on open display.
+wildlife/7	Kettle crab	model movement contact	reviewed	docs/ios/gallery/pass-the-pots.mp4	Shoreline sketch and straight stride tests at all eleven den sizes. Inspect turns and slopes separately.
+borrower/0	Button	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Button moves into Old Bell’s purple pot and waves Pin over. Check a quick dismissal on the phone.
+borrower/1	Pin	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two eyes above the red spout and folded legs below. Inspect the transition as well as the held pose.
+borrower/2	Old Bell	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two sets of knees, settling weight and a raised lid. Inspect the other fired glazes at night.
+waymark/32	A boat in the salt	lighting vfx	reviewed	docs/ios/gallery/pass-the-pots.mp4	The last kettle gives light. The honey pot still looks overly bright at 23:00.
+story/24	A House with Legs	interaction	improved	docs/ios/VALIDATION.md	Follow the five touch directions. Verify offers, permanent trades and one lamp reward.

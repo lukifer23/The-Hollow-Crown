@@ -2671,6 +2671,7 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     const char *clean=getenv("REVIEW_SCENE_ONLY");
     bool sceneOnly=save && clean && !strcmp(clean,"1");
     int passes = save ? BenchWarmup + repetitions : 1;
+    bool countryLog=save && view.p.area==FIELD && getenv("REVIEW_RESIDENCY");
     size_t variants = 0, changedBytes = 0, worst = 0;
     int maxChange = 0, changedX = -1, changedY = -1;
     for (int i=1; i<=passes; i++) @autoreleasepool {
@@ -2696,6 +2697,17 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             DFMetalMetrics sample = dfMetalMetrics();
             fprintf(report,"P\t%d\t%.4f\t%.4f\t%.4f\t%u\n",
                     i-BenchWarmup,encoded-begin,end-begin,sample.gpuMs,sample.allocatedKiB);
+        }
+        if (countryLog) {
+            // Separate actual pose changes from a still settling after
+            // a map jump. Keep the diagnostic out of the timing sample.
+            DFMetalMetrics m=dfMetalMetrics();
+            fprintf(stderr,"Country %s %d cells %d+%d waiting %d rows %d+%d waiting %d "
+                           "ink %d+%d waiting %d draws %u geometry %u shadows %u\n",
+                    name,i,stats.cachedCells,stats.cellLoads,stats.waitingCells,
+                    stats.cachedRows,stats.rowLoads,stats.waitingRows,
+                    stats.inkSheet,stats.inkBytes,stats.inkPending,
+                    m.residentDraws,m.triangles,m.shadowTriangles);
         }
         if (repeatCheck && save && i>=SettleFrames) {
             size_t size = (size_t)width*height*4;

@@ -38,7 +38,14 @@ static void lampDial(int k, V center, float size, float t) {
                   size;
     float turn =
         k == LOCKET_OWL || k == KETTLE_CRAB ? PI + .29f * sinf(t) : PI * .48f + .18f * sinf(t);
-    valleyAnimal(k, animal, turn, t, t, 0, scale, (Point){0}, 0, 0);
+#if defined(DF_IOS_PORT)
+    // The paper dial flattens and recolors ordinary stream vertices.
+    // A retained live figure would bypass both operations.
+    if (k == KETTLE_CRAB)
+        suppingCrab(animal, scale, turn, t, 0, 1, (V){0}, 0, 0);
+    else
+#endif
+        valleyAnimal(k, animal, turn, t, t, 0, scale, (Point){0}, 0, 0);
     for (int i = first; i < nv; i++) {
         Vertex *v = verts + i;
         v->z = animal.z + (v->z - animal.z) * .17f;
@@ -146,8 +153,13 @@ void guidePortrait(Game *g) {
     static const float sizes[KINDS] = {1.559f, 1.224f, .59f, .833f, 1.145f, 1.35f, .742f, .966f};
     V at = {kind == KETTLE_CRAB ? -.373f : -.456f, kind == SKIMMER ? .981f : 0, 0};
     contact(HOME, at.x, at.z, .741f, .561f, 149);
-    wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, t, .0f, sizes[kind], (Point){0},
-              0);
+    float phase = t;
+#if defined(DF_IOS_PORT)
+    if (kind == KETTLE_CRAB)
+        phase = 0; // This sitter does not travel sideways.
+#endif
+    wildModel(kind, at, PI - .675f + .283f * sinf(t * 1.11f), t, phase, .0f, sizes[kind],
+              (Point){0}, 0);
     stats.actors++;
 }
 static const char *pattern(const Save *p, int k) {

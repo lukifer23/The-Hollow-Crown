@@ -1,5 +1,29 @@
 # Measuring the iOS renderer
 
+## A House with Legs
+
+[Matched movie](gallery/README.md#a-house-with-legs) from Apple Silicon
+host Metal readbacks. High, 960 × 660, diagnostics and validation on.
+One run per sample, original `bafc898d` then two sizes of retained
+figures, articulated legs and lamp. At 60 Hz the reported GPU times
+in ms were
+
+| View | Frames per build | Median before → after | P95 before → after | Peak triangles before → after |
+|---|---:|---:|---:|---:|
+| Bank and sketch | 470 | 1.599 → 1.603 | 2.223 → 2.269 | 55,480 → 55,480 |
+| Three exchanges | 450 | 1.295 → 1.419 | 1.984 → 2.100 | 12,792 → 23,806 |
+| Lamp at 11:06 | 120 | 1.255 → 1.481 | 2.011 → 1.968 | 12,573 → 23,459 |
+| Lamp at 23:00 | 120 | 1.245 → 1.469 | 1.944 → 2.131 | 12,573 → 23,459 |
+
+On the boat, trade draws rose from 29 to 30 and peak shadow triangles
+from 24,898 to 46,902. Reported Metal allocation peaked at 107,872
+then 108,128 KiB. With the lamp the new peak was 31 draws and
+107,872 KiB. The 30 and 120 Hz runs had median trade costs of 1.420
+and 1.421 ms after the change, up from 1.296 ms in both series.
+The bank keeps the original rig at distance. Check that transition
+and the extra shadow geometry on the Duo. The phone hasn't run this build. The samples include
+a synchronous capture path and don't establish playable frame rate.
+
 ## The washing line
 
 Repeated the [eight board views](BUILD.md#the-washing-line) on

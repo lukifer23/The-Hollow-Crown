@@ -1203,6 +1203,51 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## A House with Legs
+
+`tools/ios/check.sh --scene` runs the normal `crabs` visit and four
+fresh copies. `pots30`, `pots60` and `pots120` step through all offers,
+the lamp and reload checks at each display rate. `potsquiet` covers
+both comfort settings and quick dismissal. On the isolated cover
+simulator run `BorrowedPots` through Back after lighting the lamp.
+For a matched movie, first build the host tools and then run
+
+```sh
+d=$(mktemp -d "$PWD/build/pots.XXXXXX")
+mkdir "$d/pilot" "$d/gallery"
+build/adventure "$d/pilot" kettle route
+build/ios-host/visit crabs "$d/pilot/route" "$d/verify" "$d/visitor"
+set -o pipefail
+for film in SHELL LAMP; do
+  cp -R "$d/visitor" "$d/$film"
+  env DF_METAL_DIAGNOSTICS=1 MTL_DEBUG_LAYER=1 DF_PROBE_INTERRUPTION=1 \
+    "DF_${film}_FILM=1" build/ios-host/check "$d/$film" "$d/gallery" \
+    --scene pots60 3>&1 >"$d/$film.log" 2>&1 |
+    ffmpeg -v error -f rawvideo -pix_fmt bgra -s 960x660 -r 60 -i - \
+      -an -c:v libx264 -crf 10 -pix_fmt yuv444p "$d/$film.mp4"
+done
+```
+
+Use a fresh directory per build. Compare the first five values after
+`POTS` or `LIGHT` for every frame. These identify frame, pose tick,
+seat, countdown and borrower bits. The rest give draws, triangles,
+shadow triangles, Metal allocation in KiB and GPU milliseconds.
+`DF_LAMP_NIGHT=1` advances this disposable host copy to 23:00 before
+lighting. Keep that series separate. The shore film uses
+`tools/ios/motion.sh kettle kettleBank 130 340 60` at High, 960 × 660,
+30 warmup frames. On `bafc898d` carry over only the visit recorder,
+film and dispatch, omitting checks that require the new rig.
+
+To trace a change during a stationary capture, use a fresh directory
+with `REVIEW_RESIDENCY=1 REVIEW_STABILITY=1 REVIEW_BENCH=42`,
+`REVIEW_WIDTH=800 REVIEW_HEIGHT=550` and
+`REVIEW_MARKS=byTheBells,kettleBank,shellEyes` on
+`tools/ios/replay.sh --capture kettle`. The country log prints the
+current cell and row counts paired with loads, the current sheet
+paired with bytes sent and each backlog. It also prints resident
+draws, triangles and shadow triangles. Time another run without
+logging. Keep the frame-40 baseline.
+
 ## The washing line
 
 Run `tools/ios/check.sh --scene` for touch visits and synthetic

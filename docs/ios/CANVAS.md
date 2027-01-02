@@ -14,7 +14,8 @@ only the dimensions actually examined. A missing dimension means
 **inventoried**. A picture of Sasha in Friends says nothing about her
 stride at the garden gate. A shared rig review cannot qualify a boss.
 
-The first issue includes 3,867 records in 82 groups. They overlap by
+The index has 3,870 records in 83 groups, including the three
+[borrowers](gallery/README.md#a-house-with-legs) by name. Groups overlap by
 design. For instance an encounter, its species and its illustrated
 plate are separate. The register covers the 160 areas, 26 districts,
 1,618 sites, individual houses, landmarks, roads, gates and trails,
