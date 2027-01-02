@@ -59,7 +59,11 @@ keeps the full earlier handoff, including installation chronology.
   Check memory selection, missing exits and the thin gold settings.
 * [Kettle crabs](VALIDATION.md#a-house-with-legs) now step, exchange
   real shells and hang Pin's cup. Signed Release `4d9b6062b7e9a3b5`
-  stays local. Check glaze lighting at 23:00, moving turns and the far rig.
+  stays local. [Glaze and fire](VALIDATION.md#glaze-and-fire) fixed the
+  bright honey pot at night and reflections from powerless lamps.
+  The pot and weapons checks passed on the simulator. Signed Release
+  `887afdd0c8bea826` stays local. Check the cupboard, moving turns
+  and the far rig.
 * [Both outer textures](VALIDATION.md#the-coast-and-the-pass) stay
   ready. Native Metal uses 565 on supported hardware. Keep the
   simulator on RGBA8 after its format-40 launch failure. Signed Release

@@ -1203,6 +1203,17 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## Glaze and fire
+
+Run `MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh`
+for both regressions. [Crabs](#a-house-with-legs) includes
+`eveningPaint` on the 60 Hz daytime journey. It draws noon and
+23:00 on disposable copies at each graphics preset. Look for
+`PASS honey glaze`. The cottage check in `sunlight` compares four
+powered lamps, an empty list and four lights at zero energy on the
+same pose at 23:00. Look for `Cottage lamp test`. The light override
+and per-material readback only compile in the offline review build.
+
 ## The coast and the pass
 
 The full `tools/ios/check.sh` compares the two terrain paths on the

@@ -6,6 +6,48 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Glaze and fire
+
+[Comparison](gallery/README.md#glaze-and-fire) · [Reproduce](BUILD.md#glaze-and-fire) · [Timing](PERFORMANCE.md#glaze-and-fire)
+
+* In the 23:00 replay of supper the large honey pot looked lit
+  before the wick caught. On `574d148d` the 6,772 visible glaze
+  pixels in the lowest preset had exactly the same mean RGB at noon
+  and 23:00 before the lighting pass, 132.3, 93.7, 83.1. Brass changed
+  with the sky. The pot used tag 224, outside all the gain ranges.
+* After including glaze, at High the 18,324 glaze pixels averaged
+  115.9, 84.2, 79.0 at noon and 73.5, 55.5, 63.6 at 23:00. All
+  129 wick pixels kept their average color. At all four graphics
+  settings the change in red tracked brass within two percentage
+  points. Each pair used the same pose, clock-adjusted copies of
+  the same earned traveler and the same cover camera. Confirmed
+  the original save in memory stayed unchanged.
+* At home the old specular loop used lamp position alone. Keeping
+  all four lamps and setting their power to zero changed 13,517
+  pixels by up to 67 levels compared with taking them out. After
+  sharing the reflection and diffuse light pass, the two 2034 × 1398
+  RGB images at 23:00 matched exactly. Restoring the lights raised
+  red by more than five levels in 37,635 pixels. The shelf still
+  showed the same six silhouettes. Reviewed the jars in daylight
+  and darkness and kept the cool reflection on the shoulder.
+* Compared 23 checkpoints on Hunt, Low Crypt, Homestead, Dot's Book
+  and Kettle. The tick, page, area, focus, draws and geometry agreed.
+  Eight views changed. Inspected the Warden's cup, Undertow's shell,
+  Glasswing and the lamp. The kettle film holds all 240 pairs at
+  60 Hz. Also passed the trades and lighting at 30 and 120 Hz for
+  both clocks. The full host suite passed with Metal validation,
+  3,870 indexed subjects and 13,776.91 seconds mixed.
+* Signed incremental arm64 Release `887afdd0c8bea826` passed the
+  strict iOS warning check and the bundle checks for notices,
+  shaders, catalog and 33 entries. Seven existing enum arithmetic
+  warnings in `stream.c` remain. The signed app stays local.
+* `China104` passed `BorrowedPots` and `WeaponsOutsideCottage`
+  on the cover simulator. Inspected the little cup, the start of
+  supper, the cupboard from the exit, Gear, bow and release. The
+  latter test recorded two quick shots, staff, 1.98 s charged draw,
+  dodge, moving guard and a 7.30 m/s sprint. Both automated audio
+  traces passed. No route interruption or listening check here.
+
 ## The coast and the pass
 
 [Matching draws](gallery/README.md#the-coast-and-the-pass) · [Procedure](BUILD.md#the-coast-and-the-pass) · [Memory and timing](PERFORMANCE.md#the-coast-and-the-pass)

@@ -86,7 +86,7 @@ wildlife/7	Kettle crab	model movement contact	reviewed	docs/ios/gallery/pass-the
 borrower/0	Button	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Button moves into Old Bell’s purple pot and waves Pin over. Check a quick dismissal on the phone.
 borrower/1	Pin	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two eyes above the red spout and folded legs below. Inspect the transition as well as the held pose.
 borrower/2	Old Bell	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two sets of knees, settling weight and a raised lid. Inspect the other fired glazes at night.
-waymark/32	A boat in the salt	lighting vfx	reviewed	docs/ios/gallery/pass-the-pots.mp4	The last kettle gives light. The honey pot still looks overly bright at 23:00.
+waymark/32	A boat in the salt	lighting vfx	reviewed	docs/ios/gallery/glaze-and-fire.mp4	Pin's lamp at 11:06 and 23:00. On the host the honey glaze now responds to the clock and the wick stays bright.
 story/24	A House with Legs	interaction	improved	docs/ios/VALIDATION.md	Follow the five touch directions. Verify offers, permanent trades and one lamp reward.
 area/0	Hearthvale	materials	improved	docs/ios/gallery/salt-on-arrival.mp4	Salt Reach bank and the Last Watch approach. Full textures from the first draw. Near geometry still streams.
 area/7	Windmere	materials	sampled	docs/ios/VALIDATION.md	Matched ground at the summit arch and return to the bell arch.
@@ -95,3 +95,7 @@ area/10	The White Spine	materials	sampled	docs/ios/VALIDATION.md	Terrain under t
 area/13	Blackroot	materials	sampled	docs/ios/VALIDATION.md	Trail under the arch at wickWest. Inspect night contrast.
 area/31	Bellbough	materials	sampled	docs/ios/VALIDATION.md	Opening forest path at oneLamp after four other districts.
 area/33	The Drowned March	materials	sampled	docs/ios/VALIDATION.md	Road by the water at marchFirst. Review rain and reflections independently.
+area/3	Hillside cottage	lighting	reviewed	docs/ios/VALIDATION.md	Five times from the door. At 23:00 zero-energy lamps match the empty light list. Check views from the hearth and loom.
+site/296	The River Warden	materials	sampled	docs/ios/VALIDATION.md	Trim and cup at riverWarden and smallCup. Check a moving camera with a light passing the chair.
+foe/28	Undertow	materials	sampled	docs/ios/VALIDATION.md	anchorSwing shoulders. Inspect the moving glint through the full swing.
+foe/3	Glasswing	materials	sampled	docs/ios/VALIDATION.md	Wing and crest at glasswing and spitfire. Revisit with the sun down.

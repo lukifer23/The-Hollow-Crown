@@ -69,6 +69,11 @@ int dfMetalTileDepth(void);
 #ifdef DF_REPLAY_AUDIT
 // Only the offscreen host owns a readable surface at drawable resolution.
 int dfMetalReadBGRA(void *out, int width, int height);
+// Opaque paint by material before postprocessing, bloom and UI.
+typedef struct { unsigned count; double red, green, blue; } DFPaint;
+int dfMetalReadPaint(DFPaint colors[256]);
+// Next offline draw only. Compare zero radiance to an empty light list.
+void dfMetalDarkLamps(int keepPositions);
 #endif
 const char *dfGLLastError(void);
 const char *dfGLRendererName(void);

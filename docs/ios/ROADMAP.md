@@ -152,8 +152,9 @@ good portrait cannot stand in for every character using it.
    Keep the [simulator guard and keeper crossings](VALIDATION.md#changing-displays).
    Extend these to held touch, an interrupted shot, choices and trade.
    Repeat the changes on both physical displays.
-4. Compare indirect light and reflection options in a cottage, a glazed
-   hall and an underground fight. Check whether selective Metal ray
+4. Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
+   Review the cottage pantry from the door and at arm's length. Compare
+   indirect light in a glazed hall and an underground fight. Check whether selective Metal ray
    tracing earns its cost on capable devices. Retain the existing path
    across all four quality settings until the evidence supports a change.
 5. Track [compiler diagnostics](BUILD.md#compiler-warnings) when touching

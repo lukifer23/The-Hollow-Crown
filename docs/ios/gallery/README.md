@@ -1947,7 +1947,7 @@ The last lighting pass uses a separate test clock.
 | 4.5 s | Button waves Pin over. The upper claw clears the eye. |
 | 7 s | Pin hides under the red pot. Two eyes look out above its spout. |
 | 9.5 s | Pin's blue cup leaves the shelf on a cord. The first glow comes through the lid. |
-| 11.5 s | The same lamp at 23:00. The large honey glaze needs a lighting review. |
+| 11.5 s | The same lamp at 23:00. See the [glaze follow-up](#glaze-and-fire). |
 
 ## The coast and the pass
 
@@ -1965,3 +1965,16 @@ On the right those streaks are present as the scene opens.
 This shows a cold jump in the capture tool. Ordinary travel can warm
 these pages earlier. The landscape still needs work on the angular
 tree, hard edges beneath the water and repetitive cliff texture.
+
+## Glaze and fire
+
+[Watch the wick catch](glaze-and-fire.mp4) · [Checks](../VALIDATION.md#glaze-and-fire) · [Cost](../PERFORMANCE.md#glaze-and-fire)
+
+Left is `574d148d`, right is the revised glaze. High, Mac Metal,
+960 × 660 each before reduction, 60 Hz. Compare the honey pot before
+the blue kettle lights, then the light across the lid as the wick
+catches. In the first two seconds the clock on each isolated copy is
+23:00. The second pair uses the earned 11:06 visit. The quiet dark
+blues on the right let the wick stand out. The warmth belongs to the
+light. The right edge of the pot and the thin bail still look angular
+on a close look.

@@ -607,6 +607,10 @@ static void drawPlants(id<MTLRenderCommandEncoder> encoder, const MeadowRange &r
                       indexBuffer:form.indices indexBufferOffset:0 instanceCount:range.count*layers];
 }
 static DFLighting frameLight;
+#ifdef DF_REPLAY_AUDIT
+static int darkLamps;
+void dfMetalDarkLamps(int keepPositions) { darkLamps=keepPositions ? 1 : -1; }
+#endif
 static unsigned floorField, roomBlockers;
 static bool lightingWorld, compositePending;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
@@ -880,6 +884,14 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     }
     // Dust needs the current room's projected glass and shadow axes.
     effectBatch = &dfFXPrepare(frameLight,hall);
+#ifdef DF_REPLAY_AUDIT
+    if (darkLamps && !displayLayer) {
+        if (darkLamps<0) frameLight.local.x=0;
+        else for (int i=0;i<int(frameLight.local.x);i++)
+            frameLight.lights[i].tint.xyz=simd_float3{0,0,0};
+    }
+    darkLamps=0;
+#endif
     metrics.localLights = (unsigned)frameLight.local.x;
 }
 
@@ -2381,6 +2393,34 @@ void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *indices
 
 // Readback and frame ---------------------------------------------------------
 #ifdef DF_REPLAY_AUDIT
+int dfMetalReadPaint(DFPaint colors[256]) {
+    if (!colors || displayLayer || !worldSurface ||
+        worldSurface.pixelFormat!=MTLPixelFormatBGRA8Unorm ||
+        worldSurface.storageMode!=MTLStorageModeShared) return 0;
+    dfGLDrain();
+    if (*lastError) return 0;
+    NSUInteger w=worldSurface.width,h=worldSurface.height;
+    std::vector<uint8_t> pixels(w*h*4);
+    [worldSurface getBytes:pixels.data() bytesPerRow:w*4
+               fromRegion:MTLRegionMake2D(0,0,w,h) mipmapLevel:0];
+    memset(colors,0,256*sizeof(*colors));
+    for (NSUInteger i=0;i<pixels.size();i+=4) {
+        DFPaint &paint=colors[pixels[i+3]];
+        paint.count++;
+        paint.red+=pixels[i+2];
+        paint.green+=pixels[i+1];
+        paint.blue+=pixels[i];
+    }
+    for (int i=0;i<256;i++) {
+        DFPaint &paint=colors[i];
+        if (!paint.count) continue;
+        paint.red/=paint.count;
+        paint.green/=paint.count;
+        paint.blue/=paint.count;
+    }
+    return 1;
+}
+
 int dfMetalReadBGRA(void *out, int w, int h) {
     if (!out || displayLayer || !defaultColor || w <= 0 || h <= 0 ||
         defaultColor.width != (NSUInteger)w || defaultColor.height != (NSUInteger)h)

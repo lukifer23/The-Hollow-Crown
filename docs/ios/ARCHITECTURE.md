@@ -72,6 +72,22 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## Glaze and fire
+
+`DFGlaze` marks pottery, shell, enamel and some small costume
+details. `dfLit` applies the same sun and weather gain as the brass
+next to it. An emissive wick has its own material. `glazeReflection`
+returns the view reflected about the depth normal and a polish weight
+that rises at a grazing angle and fades between nine and sixteen metres.
+
+The cottage and inn add a broad cool sky reflection. The narrow, warm
+one uses the same window projection and blocker test as the sunbeam.
+Outdoors the highlight follows the key light, cloud and shadow. Both
+paths use the existing local light loop in `bounce`. This gives
+the reflected glint the lamp's actual color, energy, falloff and the
+same occlusion checks as the diffuse pool at that quality level.
+No second list of lamps or extra render target.
+
 ## The coast and the pass
 
 The original renderer can share the 512² outer paint slot because

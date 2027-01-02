@@ -594,6 +594,46 @@ static void checkPantry(void) {
     puts("PASS inn quotes, inventory, refused and successful pantry transfers");
 }
 
+static void darkPorcelain(Game *room,int w,int h,unsigned char *pixels) {
+    DFPaint paint[256];
+    assert(dfMetalReadPaint(paint) && paint[DFGlaze].count>500);
+    size_t bytes=(size_t)w*h*4;
+    unsigned char *unlit=malloc(bytes);
+    unsigned count=dfMetalMetrics().localLights;
+    assert(unlit && count>0);
+    size_t bright=0;
+    // Leave the room, meshes, window light and particles in place.
+    // A zero-energy lamp should leave no visible highlight at all.
+    for (int keep=0;keep<=1;keep++) {
+        @autoreleasepool {
+            assert(dfGLBeginFrame(w,h,NULL));
+            dfMetalDarkLamps(keep);
+            assert(dfMotionDraw(room,g) && dfMetalReadBGRA(keep ? pixels : unlit,w,h));
+            assert(dfMetalMetrics().localLights==(keep ? count : 0));
+        }
+        if (!keep) {
+            // The ordinary, powered lamps must actually light this view.
+            for (size_t i=0;i<bytes;i+=4) if (pixels[i+2]>unlit[i+2]+5) bright++;
+            assert(bright>1000);
+        }
+    }
+    int changed=0,maxDelta=0;
+    for (size_t i=0;i<bytes;i+=4) {
+        int delta=0;
+        for (int k=0;k<3;k++) {
+            int d=abs(unlit[i+k]-pixels[i+k]);
+            if (d>delta) delta=d;
+        }
+        if (delta>maxDelta) maxDelta=delta;
+        if (delta) changed++;
+    }
+    printf("Cottage lamp test, %u lamps, %zu lit, %u glaze pixels, %d changed, peak %d\n",
+           count,bright,paint[DFGlaze].count,changed,maxDelta);
+    fflush(stdout);
+    assert(!changed);
+    free(unlit);
+}
+
 // Advance only a copy of the actual earned journey. Keep the camera,
 // furnishings and animation identical, and use the real day/season rules.
 static void sunlight(void) {
@@ -628,6 +668,7 @@ static void sunlight(void) {
         char file[32];
         snprintf(file,sizeof file,"cottage-%s",names[i]);
         saveFrame(file);
+        if (hours[i]==23) darkPorcelain(&room,w,h,pixels);
         printf("Indoor %s, %u layers, %u particles, green sum %lu\n",names[i],m.shadowLevels,m.particles,total[i]);
     }
     assert(total[1] > total[4] + total[4]/10);
@@ -5992,6 +6033,48 @@ static void quietPots(void) {
     printf("PASS reduced motion, Steady, early dismissal and instant lamp\n");
 }
 
+// Keep the camera, pose, pot ownership and wick fixed, and change only
+// the clock on disposable copies. Read the scene texture before local
+// lighting and bloom so the test measures the paint on the pottery.
+static void eveningPaint(void) {
+    static Game scene;
+    const int hours[]={12,23};
+    const int width=960,height=660;
+    DFPaint samples[2][256];
+    assert(g->clay.mode==LIGHT_FEAST && !g->clay.flash && (g->p.borrowers&HULL_LIT));
+    Save save=g->p;
+    dfHostConfigureDisplay(60,3);
+    for (int quality=0;quality<4;quality++) {
+        for (int j=0;j<2;j++) {
+            scene=*g;
+            scene.opt.res=quality;
+            int tick=(hours[j]-6)*60*MINUTE_TICKS;
+            passTime(&scene.p,(tick+DAY_TICKS-scene.p.clock)%DAY_TICKS);
+            assert(localMinute(&scene.p)==hours[j]*60);
+            @autoreleasepool {
+                assert(dfGLBeginFrame(width,height,NULL) && dfMotionDraw(&scene,g));
+                assert(dfMetalReadPaint(samples[j]));
+            }
+            DFPaint glaze=samples[j][DFGlaze],brass=samples[j][DFBrass],wick=samples[j][DFKiteLight];
+            printf("Supper %d at %d, glaze %u %.1f %.1f %.1f, brass %u %.1f %.1f %.1f, wick %u %.1f %.1f %.1f\n",
+                   quality,hours[j],glaze.count,glaze.red,glaze.green,glaze.blue,
+                   brass.count,brass.red,brass.green,brass.blue,wick.count,wick.red,wick.green,wick.blue);
+            fflush(stdout);
+        }
+        DFPaint a=samples[0][DFGlaze],b=samples[1][DFGlaze];
+        DFPaint x=samples[0][DFKiteLight],y=samples[1][DFKiteLight];
+        DFPaint c=samples[0][DFBrass],d=samples[1][DFBrass];
+        assert(a.count>1000 && a.count==b.count && a.red>40 && b.red<a.red*.75);
+        assert(c.count>500 && c.count==d.count && c.red>40 && d.red<c.red*.75);
+        assert(fabs(b.red/a.red-d.red/c.red)<.02 && b.blue>a.blue*.70);
+        assert(x.count>0 && x.count==y.count && y.red>200 && fabs(x.red-y.red)<1);
+        assert(fabs(x.green-y.green)<1 && fabs(x.blue-y.blue)<1);
+    }
+    assert(!memcmp(&save,&g->p,sizeof save));
+    dfHostConfigureDisplay(60,2);
+    puts("PASS honey glaze in darkness and the light under the lid");
+}
+
 // Three separate offers in one visit. Film the entire exchange from
 // the playing camera, including both pauses and a saved shell check.
 static void passingPots(int hz) {
@@ -6102,6 +6185,7 @@ static void passingPots(int hz) {
     assert(timesSaved(0)==saved+1 && load(0,&bank)>0 && valid(&bank));
     assert(bank.borrowers==g->p.borrowers && completed(&bank,Q_POTS));
     assert(bank.xp==g->p.xp && g->p.xp==start+30);
+    if (hz==60 && !getenv("DF_LAMP_NIGHT")) eveningPaint();
     printf("PASS supper, one lamp and 30 XP at %d Hz\n",hz);
     printf("PASS three exchanges at %d Hz, %d frames, three saved moves\n",hz,frames*3);
 }

@@ -81,12 +81,13 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
     float tag = color.a*255.0;
-    // Scales, feathers and fleece receive the same sun and weather
-    // gain as plain skin. Stained glass and the velvet case stay separate.
+    // Glazed surfaces share the sun and weather with scales and skin.
+    // The wick, stained glass and the velvet case keep their own light.
     float lit = ((tag >= DFCloth-.5 && abs(tag-float(DFWindow)) > .5) ||
                  (tag >= DFParquet-.5 && tag <= DFCarving+.5) ||
                  (tag >= DFLoam-.5 && tag <= DFWindSnow+.5) ||
-                 (tag >= DFFleece-.5 && tag <= DFScute+.5)) ? 1.0 : 0.0;
+                 (tag >= DFFleece-.5 && tag <= DFScute+.5) ||
+                 abs(tag-float(DFGlaze)) < .5) ? 1.0 : 0.0;
     return c + c * u.gain.rgb * lit;
 }
 static inline float3 dfSettled(float4 color, constant U &u) {
@@ -1751,7 +1752,16 @@ static inline float airborne(float3 p, float3 eye, depth2d<float> lightMap,
     }
     return step*sum;
 }
-static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view,
+// A thin slip of enamel with a brighter edge at grazing angles. Let
+// bounce() share the lamp's color, range and occlusion with the body.
+static inline float4 glazeReflection(float3 view,float3 n,float distance) {
+    float3 ray=normalize(view);
+    float edge=saturate(1.+dot(ray,n));
+    float strength=(.32+.26*edge*edge)*(1.-smoothstep(9.,16.,distance));
+    return float4(reflect(ray,n),strength);
+}
+
+static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view, bool glazed,
                                  depth2d<float> west, depth2d<float> east,
                                  constant DFLighting &s) {
     float direct = s.sun.w;
@@ -1762,7 +1772,9 @@ static inline float3 shelterLight(float3 color, float3 p, float3 n, float3 view,
     float3 sun = mix(float3(1.,.851,.582),float3(1.,.612,.311),s.detail.w);
     float3 along = normalize(view);
     float sheen = powr(saturate(dot(reflect(along,n),s.sun.xyz)),14.);
-    float3 lit = (color*.44+(.41+.23*sheen)) * light;
+    // A high, narrow reflection can only appear inside the window beam.
+    float porcelain = glazed ? .58*sheen*sheen : 0.;
+    float3 lit = (color*.44+(.41+.23*sheen+porcelain)) * light;
     int taps = s.detail.x>2.5 ? 5 : 3;
     float air = airborne(p,s.eye.xyz,west,s.shadow[0],taps) + airborne(p,s.eye.xyz,east,s.shadow[1],taps);
     float shaft = air*length(view)*(.051+.108*powr(saturate(dot(along,s.sun.xyz)),3.));
@@ -1947,19 +1959,13 @@ fragment half4 shelterF(QOut in [[stage_in]], texture2d<float> scene [[texture(0
     if (tag>=DFCloth && tag<=DFJewel)
         graded = finishGear(tag,graded,n,view,0,s);
     if (tag==DFGlaze) {
-        // Two broad porcelain highlights follow the actual lamps and
-        // the windows as the observer walks around a curved vessel.
-        float3 reflected = reflect(normalize(view),n);
-        float sky = powr(saturate(dot(reflected,s.sun.xyz)),31.)*s.local.w;
-        float warm = 0;
-        for (int i=0; i<int(s.local.x); i++) {
-            float3 delta = s.lights[i].center.xyz-p;
-            float gloss = powr(saturate(dot(normalize(delta),reflected)),26.);
-            warm += gloss*.67/(1.+dot(delta,delta)*.137);
-        }
-        graded += float3(.55,.65,.715)*sky+float3(.92,.684,.377)*warm;
+        sheen=glazeReflection(view,n,distance);
+        // Broad, cool skylight above the shoulder of the jar. The
+        // narrow warm reflection belongs to the real pane below.
+        float sky=smoothstep(.06,.74,sheen.y)*sheen.w*s.local.w;
+        graded+=float3(.21,.27,.32)*sky*(1.-.48*s.ambience.y);
     }
-    graded = shelterLight(graded,p,n,view,west,east,s);
+    graded = shelterLight(graded,p,n,view,tag==DFGlaze,west,east,s);
     if (s.local.x>0)
         graded = bounce(graded,p,n,uv,distance,depth,blockers,s,sheen);
     if (sitting) {
@@ -2296,6 +2302,11 @@ fragment half4 compositeF(QOut in [[stage_in]], texture2d<float> scene [[texture
             graded=reflectedFloor(graded,pixelCenter,view,distance,n,int(material+.5),scene,depth,smp,s,sheen,wet);
             graded*=roomVisibility(p,geometric,s,field);
             graded=hallLighting(graded,p,n,view,distance,material,blocked,landscape,s);
+        }
+        if (abs(material-float(DFGlaze))<.45 && distance<16.) {
+            sheen=glazeReflection(view,n,distance);
+            float glint=powr(saturate(dot(sheen.xyz,s.sun.xyz)),28.);
+            graded+=keyColor*(glint*sheen.w*s.sun.w*direct);
         }
         if (s.local.x > 0)
             graded = bounce(graded,p,n,pixelCenter,distance,depth,blockers,s,sheen);

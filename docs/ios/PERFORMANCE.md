@@ -1,5 +1,24 @@
 # Measuring the iOS renderer
 
+## Glaze and fire
+
+Matched two-second lamp sequences on Mac Metal at 960 × 660, High,
+with validation and offline readback. Each 60 Hz pair held all 120
+poses, selections, flash times, borrower bits, draw counts, triangle
+counts, shadow counts and reported allocation. The peaks were 31
+draws, 23,459 triangles, 46,408 shadow triangles and 100,288 KiB
+in all four runs.
+
+| Clock | GPU ms median / p95 at `574d148d` | GPU ms median / p95 with the new glaze |
+|---|---|---|
+| 23:00, isolated copy | 1.471 / 2.077 | 1.485 / 2.018 |
+| 11:06, earned visit | 1.477 / 2.079 | 1.496 / 1.790 |
+
+A single short sample per condition cannot establish a speed change.
+The cottage loses a separate loop over the lamps. Directional light
+on enamel costs extra work in the world pass. Measure on both Duo
+displays before drawing conclusions about refresh or thermals.
+
 ## The coast and the pass
 
 [Cold arrival film](gallery/README.md#the-coast-and-the-pass) · [Reproduce](BUILD.md#the-coast-and-the-pass)
