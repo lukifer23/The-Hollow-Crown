@@ -34,7 +34,7 @@ typedef struct {
     float early[4], late[4], frost[4], sward[4], opening[4], cam[4], rot[4], survey[4], mode[4];
     float fb[4];
     float back;
-    float pad[3];
+    float highAir, pad[2];
 } U;
 
 // Keep in sync with U in Dawnforge.metal.
@@ -678,6 +678,7 @@ void dfMetalDarkLamps(int keepPositions) { darkLamps=keepPositions ? 1 : -1; }
 #endif
 static unsigned floorField, roomBlockers;
 static bool lightingWorld, compositePending;
+static float highAir;
 static id<MTLTexture> shadowLayers, lightDepth[DFShadowLevels], worldDepth, worldSurface;
 #ifdef DF_REPLAY_AUDIT
 static bool compareTerrainShadows;
@@ -803,6 +804,8 @@ void dfMetalBeginWorld(const DFEnvironment *env) {
     casters.clear();
     plantRanges.clear();
     lightingWorld = true;
+    highAir = env->valley && env->quality>=2 ?
+        std::max(0.f,1.f-.79f*env->mist-.94f*env->fog-.61f*env->cloud) : 0.f;
     compositePending = false;
     worldDepth = gRbo[gFbo[gCurFbo].depthRbo].tex;
     worldSurface = gTex[gFbo[gCurFbo].colorTex].tex;
@@ -2184,10 +2187,15 @@ static int skyPass(const DFLighting &light) {
     return 1;
 }
 
-int dfMetalDrawSky(void) {
+int dfMetalDrawSky(unsigned haze) {
     if (!lightingWorld || frameLight.detail.x < 2 || frameLight.ambience.w < .5f) return 0;
     frameLight.sky.w=1;
-    if (!skyPass(frameLight)) return 0;
+    // Only this draw needs the far colour. Leave room air and cloud
+    // shadows in the world lighting state untouched.
+    DFLighting palette=frameLight;
+    palette.air={float((haze>>16)&255)/255.f,float((haze>>8)&255)/255.f,
+                 float(haze&255)/255.f,haze ? 1.f : 0.f};
+    if (!skyPass(palette)) return 0;
     metrics.skyDraws++;
     return 1;
 }
@@ -2215,6 +2223,7 @@ unsigned dfMetalDrawMeadow(unsigned form, const DFGroundPlant *plants, unsigned 
     u.fb[2] = 1;
     u.fb[3] = frameLight.eye.w;
     u.gain[3] = frameLight.forward.w;
+    u.highAir = lightingWorld ? highAir : 0;
     if (form>=DFMeadowForms) {
         u.mode[3]=frameLight.detail.x;
         [enc setFragmentTexture:craft atIndex:3];
@@ -2282,6 +2291,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
     u.fb[2] = gCurFbo != 0;
     u.fb[3] = frameLight.eye.w;
     u.gain[3] = frameLight.forward.w;
+    u.highAir = lightingWorld ? highAir : 0;
     if (kind == K_WORLD || kind == K_WORLD_SNOW || kind == K_LEAVES) {
         // Transparent particles use ordinary alpha, never material codes.
         u.mode[3] = lightingWorld && !gBlend ? frameLight.detail.x : 0;

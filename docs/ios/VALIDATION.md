@@ -6,6 +6,43 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The mist below the Watch
+
+January 2. [Pictures and motion](gallery/README.md#the-mist-below-the-watch)
+· [Implementation](ARCHITECTURE.md#the-mist-below-the-watch)
+· [Eight pairs](PERFORMANCE.md#the-mist-below-the-watch)
+
+* `59fc556c` replay `f74cf7f093c1c070`, Metal `5db9ec92a0683a4c`.
+  New replay `cf5d6a63e686e5f6`, Metal `1535fe5ac80f6445`.
+  Matched the manifest, pilot, camera, poses and geometry.
+  At tick 8010, the old edge was 79 levels in uncompressed
+  luma and the new one was 1. Inspected the two banks and
+  moving skyline from launch down to the birches.
+* The [new check](BUILD.md#limestone-over-the-laurel-stair)
+  rejected the old sequence. At 8007–8013 it measures each
+  column's largest vertical luma jump in two bands. Their
+  medians fell from 81–85 to 2 below the ridges, 61–67 to 5–6
+  on the shoulder. In the top 41 rows the 5th–95th percentile
+  range increased from 71–78 to 106–107 with the snow still
+  visible. These values come from the decoded High films.
+* Mac Metal 864 × 594. Across 30, 60 and 120 Hz, 5,247 of
+  6,423 Shepherd frames changed. All 2,072 hill frames changed
+  on High and Ultra. Only GPU and image differences appeared
+  in frame records. Passed 11,237 shadow comparisons. On a
+  separate 194-frame descent all Low and Balanced images
+  matched, all Ultra images changed.
+* Full host suite with interruption and Metal validation passed.
+  The mixer processed 13,776.91 seconds. Local signed Release
+  `127c3dd60d7ae958` passed strict signature, notices, 33-entry
+  data tree and packaging checks. No warnings in 11 recompiled files.
+* Cover simulator passed Cradle Hall (1,264 playable frames,
+  392 facing the keeper), RightWing (14° bank, Rain, landing)
+  and both Sailback landings with one reward, 46.2° pan and
+  7.5° tilt. Three audio traces with continued samples and
+  no resumes. Inspected the keeper, bank, lesson, side view
+  and landings. Tail and horns still enter the arrival views.
+  No new physical results.
+
 ## The roots of the Watch
 
 January 2. [Pictures and motion](gallery/README.md#the-roots-of-the-watch)

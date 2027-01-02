@@ -30,8 +30,9 @@
   snow and during a fast turn. Trees and flowers can appear to
   stand in bare rock. [The new surface](VALIDATION.md#the-roots-of-the-watch)
   meets the centre of each trunk. Check its downhill corners,
-  boulder bases and the hard boundary between the distant mist
-  and the mountain panorama at tick 8010.
+  boulder bases and slope colour at detail transitions. The
+  [mist edge](VALIDATION.md#the-mist-below-the-watch) passed at
+  8010. Check it again after dark, during weather and on both displays.
   On the orchard approach in the right-stick grip, Gear covers
   the attendant's face. Check the small Dismount caption in both grips.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct

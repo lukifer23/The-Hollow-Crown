@@ -1389,6 +1389,11 @@ python3 tools/ios/flight_benchmark.py --watch "$REFERENCE_TREE"
 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 REVIEW_QUALITY=2 tools/ios/check-motion.sh --shepherd
 ```
 
+At High or Ultra with the cover proportions and at least 864
+pixels of width, the shepherd check also decodes seven 60 Hz
+frames to check [mist and snow contrast](VALIDATION.md#the-mist-below-the-watch).
+Inspect the camera before changing those windows.
+
 The [Watch check](VALIDATION.md#the-roots-of-the-watch) also
 interpolates the actual distant triangles at every recorded trunk
 and boulder. Confirm the valley seam at both detail thresholds.

@@ -1,5 +1,25 @@
 # Measuring the iOS renderer
 
+## The mist below the Watch
+
+January 2. Two [alternating sets](BUILD.md#limestone-over-the-laurel-stair)
+of four pairs on the M3 Pro. Same 35 markers, High, 2034 × 1398.
+Peaks of 133,008 KiB Metal on the climb and 133,120 on the descent
+matched on all eight pairs. These are Mac GPU times in milliseconds.
+
+| Window | Samples per side | Median before → after | P95 before → after |
+| --- | ---: | ---: | ---: |
+| Climb | 1,712 | 1.2811 → 1.2872 | 1.7996 → 1.8597 |
+| Descent | 5,200 | 1.3188 → 1.3282 | 1.8923 → 1.9150 |
+| Both | 6,912 | 1.3099 → 1.3209 | 1.8741 → 1.9038 |
+
+Pooled maximum 3.8044 → 3.8635. P95 rose in the first set
+(1.8778 → 1.9800) and fell in the second (1.8731 → 1.8315).
+A separate branch to skip the tint at close range changed median
+1.3186 → 1.3201 and P95 1.9500 → 1.9283. Dropped that branch.
+[Build identifiers and visual checks](VALIDATION.md#the-mist-below-the-watch).
+Measure the same crossing on the Duo before estimating a phone cost.
+
 ## The roots of the Watch
 
 January 2. [Four alternating pairs](BUILD.md#limestone-over-the-laurel-stair)

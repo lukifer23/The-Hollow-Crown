@@ -98,6 +98,22 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## The mist below the Watch
+
+The far field fogged to a flat colour while the mountains behind
+it stayed dark all the way down. From the pass, even the treetops
+outlined the bottom of the panorama. On High and Ultra, the valley
+passes its packed haze colour into a copy of the sky light. The
+mountains dip with eye height and dissolve into that same colour
+along a broken mist line. The tops of the nearby ridges rise into
+cooler, clearer air as the clouds lift.
+
+Apply this last tint to haze at each vertex. Applying a tint after
+the depth composite left a bright fringe where the depth filter
+met the sky. The vertex path uses one spare uniform, with the same
+targets, shadows and sky draw. Interior air, other skies, sun
+direction and travel cameras retain their existing inputs.
+
 ## The roots of the Watch
 
 The Last Watch is the one field survey with three metres of

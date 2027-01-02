@@ -1,7 +1,10 @@
 """Check the flint kid's rescue and both crossings from rendered world coordinates."""
 import csv
 import math
+import os
 from pathlib import Path
+import subprocess
+from statistics import median
 import sys
 
 from motion import compare, FLIGHT, matching_ticks
@@ -114,12 +117,56 @@ def inspect(path, name, hz):
     return [dict(joint, **{k:row[k] for k in FIELDS}) for joint,row in zip(joints,rows)]
 
 
+def check_horizon(path):
+    # On the descent the valley floor crosses the bottom of the painted
+    # peaks. Scan adjacent lines through the mist below the treetops and
+    # again at the right shoulder. A missing panorama would also be flat,
+    # so keep the snowy caps in a separate upper strip.
+    with (path/"frames.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    first, count = 212, 7
+    if len(rows) < first+count:
+        raise ValueError("Missing descent samples")
+    center = rows[first+count//2]
+    if (int(center["tick"]) != 8010 or abs(float(center["eye_y"])-87.25439) > .01
+            or abs(float(center["pitch"])-.464832) > .001
+            or abs(float(center["yaw"])+1.121903) > .001):
+        raise ValueError("Recheck the ridge windows at this camera")
+    w, h = 864, 594
+    filters = f"select='between(n,{first},{first+count-1})',scale={w}:{h}:flags=area,format=gray"
+    frames = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-loglevel", "error", "-xerror", "-i", path/"metal.mp4",
+        "-vf", filters, "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1"])
+    if len(frames) != count*w*h:
+        raise ValueError("Incomplete ridge sequence")
+    floor, slope, caps = [], [], []
+    for i in range(count):
+        image = frames[i*w*h:(i+1)*w*h]
+
+        def jump(x0, x1, y0, y1):
+            return median(max(abs(image[y*w+x]-image[(y+1)*w+x]) for y in range(y0, y1))
+                          for x in range(x0, x1))
+
+        floor.append(jump(10, 307, 148, 209))
+        slope.append(jump(422, 537, 52, 143))
+        band = sorted(image[:w*41])
+        caps.append(band[len(band)*19//20]-band[len(band)//20])
+    print(f"Valley at 8007–8013, median luma jumps {floor} and {slope}, peaks {caps}")
+    if max(floor)>16 or max(slope)>32 or min(caps)<20:
+        raise ValueError("Inspect the valley mist, eastern shoulder and snow line at ticks 8007–8013")
+
+
 def check(name, slow, normal, fast):
     a, b, c = (inspect(path, name, hz) for path, hz in zip((slow, normal, fast), (30, 60, 120)))
     fields = set(a[0])-{"frame"}
     if (not compare(normal, fast, activity="ride", hz30=slow) or
             not matching_ticks(a, b[::2], fields) or not matching_ticks(b, c[1::2], fields)):
         raise ValueError(f"{name} changed with cadence")
+    if name == "rideAlong" and os.getenv("REVIEW_QUALITY") in ("2", "3"):
+        width = int(os.getenv("REVIEW_WIDTH", "0"))
+        height = int(os.getenv("REVIEW_HEIGHT", "0"))
+        if width >= 864 and height > 0 and abs(width/height - 864/594) < .003:
+            check_horizon(normal)
 
 
 if __name__ == "__main__":

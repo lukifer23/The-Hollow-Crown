@@ -12,13 +12,16 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [The mist below the Watch](gallery/README.md#the-mist-below-the-watch)
+  joins the mountain range to the valley. [Eight Mac pairs](PERFORMANCE.md#the-mist-below-the-watch)
+  added 0.011 ms median GPU time. Full host suite and three cover
+  simulator tests passed. Signed Release `127c3dd60d7ae958`
+  is local only. Duo still disconnected. Extend real-time
+  measurement to both flights and inspect the tail and horns on landing.
 * [The roots of the Watch](gallery/README.md#the-roots-of-the-watch)
   meet the playable surface at 357 tree and 194 boulder centres.
   Peak Metal rose 400 KiB in [four flight pairs](PERFORMANCE.md#the-roots-of-the-watch).
-  All three cover simulator tests passed. Signed Release
-  `f3ae6899ea7bd292` is local only. Duo still disconnected.
-  Next inspect the blue edge below the mountains on the descent,
-  the downhill roots and the dragon's tail on landing.
+  Inspect downhill roots and the colour change at close range.
 * [Four of 48 fresh Mac starts](VALIDATION.md#before-the-descent)
   failed before the descent. All 36 following shutdown passed,
   including 12 after booting the project simulator again. Monitor

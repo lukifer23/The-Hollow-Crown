@@ -9,7 +9,7 @@ struct U {
     float4 early, late, frost, sward, opening, cam, rot, survey, mode;
     float4 fb;
     float back;
-    float pad0, pad1, pad2;
+    float highAir, pad1, pad2;
 };
 struct WIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
 struct WSIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; float2 pattern [[attribute(2)]]; };
@@ -81,6 +81,11 @@ static inline float4 dfPlace(float3 pos, constant U &u, thread float &v) {
     float t = clamp(p.w * u.fog.w - 0.333333, 0.0, 1.0);
     v = t * t * (3.0 - 2.0 * t);
     return p;
+}
+static inline float3 ridgeAir(float elevation, float fog, constant U &u) {
+    // High shoulders sit above the layer of mist that blankets the plain.
+    float air = u.highAir*smoothstep(9.,71.,elevation)*fog;
+    return u.fog.rgb*(1.-air*float3(.226,.145,.059));
 }
 static inline float3 dfLit(float4 color, constant U &u) {
     float3 c = color.rgb;
@@ -222,7 +227,7 @@ vertex WOut worldV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     int tag = int(in.color.a*255.+.5);
     if (u.mode.x>.5 && (tag==DFBlownGlass || tag==DFStainedGlass))
         tint*=1.+u.gain.rgb;
-    o.tint = float4(mix(tint, u.fog.rgb, v), in.color.a);
+    o.tint = float4(mix(tint, ridgeAir(in.pos.y,v,u), v), in.color.a);
     return o;
 }
 fragment float4 tintF(CraftFrag in [[stage_in]],texture2d<half> craft [[texture(3)]],
@@ -268,7 +273,7 @@ vertex WOut worldSnowV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     o.position = dfPlace(dfBend(in.pos,in.color.a,u.fb.w,u.gain.w), u, v);
     o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     float3 c = dfSettled(in.color, u);
-    o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
+    o.tint = float4(mix(c, ridgeAir(in.pos.y,v,u), v), in.color.a);
     return o;
 }
 
@@ -284,7 +289,7 @@ vertex LOut leavesV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     o.position = dfPlace(branch,u,v);
     o.coord = craftUV(in.pos,in.color.a,o.position.w,u);
     float3 c = dfSettled(in.color, u);
-    o.tint = float4(mix(c, u.fog.rgb, v), in.color.a);
+    o.tint = float4(mix(c, ridgeAir(in.pos.y,v,u), v), in.color.a);
     float2 p = in.pos.xz - u.cam.xz;
     float d = dot(p, u.rot.xy);
     // The leaves program uses the survey vector for a second, bounded
@@ -340,7 +345,7 @@ static inline EarthOut earthVertex(WIn in,constant U &u) {
     EarthOut o; float v;
     o.position = dfPlace(in.pos, u, v);
     o.uv = float3((in.pos.xz + float2(64.0, 40.0)) / 128.0,in.pos.y);
-    o.haze = float4(u.fog.rgb, v);
+    o.haze = float4(ridgeAir(in.pos.y,v,u), v);
     // dfCliff packs the horizontal normal in GB on the Watch sheet.
     // The original shade in R remains available to all four profiles.
     o.face = half2((in.color.gb*255.-128.)/127.);
@@ -474,7 +479,7 @@ vertex EarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
     EarthOut o = earthVertex(in,u);
     float v = o.haze.a;
     float a = 1.0 - (1.0 - u.frost.a) * (1.0 - v);
-    o.haze = float4(mix(u.frost.rgb, u.fog.rgb, v / max(a, 0.001)), a);
+    o.haze = float4(mix(u.frost.rgb, o.haze.rgb, v / max(a, 0.001)), a);
     o.tint.rgb *= u.sward.rgb;
     return o;
 }
@@ -812,7 +817,11 @@ fragment half4 skyF(SkyOut in [[stage_in]], constant DFLighting &s [[buffer(1)]]
     float cover = edge*altitude*mix(.92,.98,storm);
     blue = mix(blue,tint,cover);
 
-    float2 uv = float2(.5+atan2(ray.x,ray.z)*.159154943,.61-1.28*up);
+    // At an elevated perch a distant line of peaks sits lower in the
+    // view. Taper the offset to zero overhead and retain the wrap at south.
+    float dip = s.air.w*clamp((s.eye.y-5.)/687.,0.,.18);
+    float looking = up + dip*(1.-smoothstep(0.,.51,up));
+    float2 uv = float2(.5+atan2(ray.x,ray.z)*.159154943,.61-1.28*looking);
     uv.y = clamp(uv.y,.012,.988);
     float2 az = float2(ray.z,-ray.x)*(.159154943/max(.015,dot(ray.xz,ray.xz)));
     float2 dx = float2(dot(az,dfdx(ray.xz)),dfdx(uv.y));
@@ -827,6 +836,12 @@ fragment half4 skyF(SkyOut in [[stage_in]], constant DFLighting &s [[buffer(1)]]
     hills = mix(hills,stormTint,.35*storm);
     float3 sky = mix(blue,hills,ridge.y);
     sky = mix(sky,mix(horizon,stormTint,storm),mist*(.48*low+.23*ridge.y));
+    // Continue the valley's distant haze below the painted tree line.
+    // A downward view from the pass otherwise shows the panorama's base.
+    float mistLine = up + .73*dip + .038*(density-.49);
+    float weight = smoothstep(-.129,.109,mistLine);
+    float treeLine = .54+.21*smoothstep(.15,.72,value);
+    sky = mix(sky,s.air.rgb,s.air.w*(1.-mix(weight*treeLine,1.,smoothstep(.039,.228,mistLine))));
     return half4(half3(sky),1);
 }
 

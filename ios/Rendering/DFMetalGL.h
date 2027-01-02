@@ -26,7 +26,7 @@ typedef struct {
     float seconds, day, minute, cloud, rain, wind;
     int quality, exterior;
     float mist, fog, snow, lying;
-    int studio, shelter, kite;
+    int studio, shelter, kite, valley;
     const DFInterior *interior;
     DFRoomShade roomShade;
 } DFEnvironment;
@@ -37,7 +37,8 @@ unsigned dfMetalCasterMark(void);
 unsigned dfMetalShadowMask(float x0,float y0,float z0,float x1,float y1,float z1);
 void dfMetalBoundCasters(unsigned first,unsigned maps);
 int dfMetalPrepareSky(int quality, int kite);
-int dfMetalDrawSky(void);
+// Pass the field's fully opaque haze colour, or zero for another region.
+int dfMetalDrawSky(unsigned haze);
 int dfMetalPaintSky(enum DFIslandSky kind, float level, float amount);
 void dfMetalPrintCoverage(unsigned level);
 void dfMetalDrawCrossing(const void *corners,unsigned count);

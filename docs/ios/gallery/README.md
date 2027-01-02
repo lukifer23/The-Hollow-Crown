@@ -14,6 +14,20 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The mist below the Watch
+
+[The pass and the valley](watch-mist.jpg) · [Watch the descent](watch-mist.mp4) · [Tests](../VALIDATION.md#the-mist-below-the-watch) · [GPU cost](../PERFORMANCE.md#the-mist-below-the-watch)
+
+Follow the birches below the dark blue range, then look past
+the wing at the snow line. The range now recedes in layers and
+the mist rolls over the tops of the distant trees. There is still
+a change in the colour of some nearby slopes as detail comes in.
+
+Left `59fc556c`, right Mac replay `cf5d6a63e686e5f6`. Matched High
+864 × 594, full controls, camera, equipment, time and weather.
+Stills at 7795 and 8010. Silent film from 7895 through 8087,
+640 × 440 per side at half the original 60 Hz.
+
 ## The roots of the Watch
 
 [Leave the perch](cliff-footing.jpg) · [Two turns in flight](cliff-footing.mp4) · [Cost](../PERFORMANCE.md#the-roots-of-the-watch) · [Tests](../VALIDATION.md#the-roots-of-the-watch)

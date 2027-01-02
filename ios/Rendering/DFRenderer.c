@@ -1136,7 +1136,7 @@ static void topsySky(bool over) {
 }
 // The far plane goes in last. Whatever already stands in front of it costs
 // nothing here, and most views of a valley have very little sky in them.
-static void backdrop(const Game *g, int a, bool fitting) {
+static void backdrop(const Game *g, int a, bool fitting, bool valley) {
     behind = true;
     DepthFunc(GL_LEQUAL);
     if (fitting) {
@@ -1172,7 +1172,7 @@ static void backdrop(const Game *g, int a, bool fitting) {
         if (g->page==MOVES || (!lensShift && (a == FIELD || a == WINDMERE || a == BELLWATER ||
             a == SPINE || a == MARCH || a == GULLY || hollowOf(a)>=0) &&
             g->page != KEEPSAKES && g->page != ROUND_PAGE))
-            layeredSky = dfMetalDrawSky();
+            layeredSky = dfMetalDrawSky(valley ? hazed : 0);
         if (!layeredSky) {
             sprite(0, 0, 640, 480, .5f - halfSky + yaw / (2 * PI), top, 2 * halfSky, .806f / lensScale,
                    a == FIELD ? skyColour(weather) : shade(0xffffff, .35f + day * .65f), 255);
@@ -1598,6 +1598,7 @@ bool frame(Game *g) {
         cabinet ? DFKeepsakeStudio : fittingRoom(g) ? DFPortraitStudio : 0,
         shelterLight ? (dfFriendPage(g) ? 2 : 1) : 0,
         skyLens && !fitting && !cabinet && g->page!=MOVES,
+        valleyLens && !fitting && !cabinet && g->page!=MOVES && g->page!=ROUND_PAGE,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
             dfInteriorInfo(a) : NULL,
         (!stage && !fitting && g->page>CREATE && g->page!=KEEPSAKES && g->page!=MOVES) ?
@@ -1688,7 +1689,7 @@ bool frame(Game *g) {
     stats.townTris =
         stats.tris - before - stats.movingTris - stats.closeTris - stats.horizonTris;
     if (g->page != THURSDAY) // The toy theatre fills the frame.
-        backdrop(g, a, fitting);
+        backdrop(g, a, fitting, environment.valley);
     Uint64 hillsDone = SDL_GetPerformanceCounter();
     before = stats.tris;
     nearLight = a == FIELD && day < 1;
