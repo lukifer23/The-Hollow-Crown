@@ -110,6 +110,7 @@ Long means over 2.5 requested periods (20.833 ms at 120 Hz).
 |---|---:|---:|---:|---:|---:|
 | `6f43412bc5dc5852` | 135,187 | 119.29 | 301 / 414 | 5 | 25.003 / 8.335 |
 | `298646a11b572419` | 135,285 | 119.36 | 271 / 418 | 5 | 25.002 / 8.334 |
+| `35bf29c5da1df2cf` | 135,799 | 119.82 | 28 / 423 | 5 | 20.835 / 8.335 |
 
 Both 37.503 ms peaks came in Blackroot. In the second run, frame 6,824
 offered a site at tick 3,451. Frame 6,825 had a 22.998 ms target
@@ -121,8 +122,64 @@ previously labeled callback interval in reports. Neither is finger latency.
 
 `refreshControls` scheduled a full rebuild after submission whenever
 the caption changed. The hand's location, symbol and action all stayed
-the same. Repeat with only the hand redrawn and compare the other five
-long intervals separately.
+the same. On the [third trip](VALIDATION.md#three-trips-on-the-cover),
+`e5f85ec2` updated just the hand. The two Blackroot peaks each fell to
+12.501 ms. Intervals over 1.5 periods fell from 739 to 252, those over
+2.5 from 276 to 33. P95 host entry spacing after caption changes fell
+from 32.382 to 24.988 ms and submission spacing from 24.888 to 18.608 ms.
+
+| Long / measured pairs | Caption only | Area and caption | Area only |
+|---|---:|---:|---:|
+| January 1 | 279 / 371 | 22 / 43 | 3 / 3 |
+| January 2 before | 253 / 375 | 18 / 43 | 3 / 3 |
+| January 2 after | 0 / 380 | 28 / 43 | 3 / 3 |
+
+On 411 changes matched across all three trips by tick, area and reach,
+median spacing was 20.835, 20.835 and 8.334 ms respectively. The third
+trip changed power state at tick 27,552. Of 141 matched intervals before
+that tick, 56, 51 and 6 ran long. Of the other 270, 245, 218 and 22 ran
+long. All three recordings share the same command table. On 68,070
+gameplay ticks sampled by both January 2 runs, all nine fields above
+matched. These are scripted steps. Actual touch latency remains open.
+
+The third trip peaked at 12.502 ms on a caption change within a single
+area. Of 33 remaining long pairs, 31 began on the first submission
+in a different area, including three returns to the March without a
+caption change. The other two began in Bellbough at ticks 32,132 and
+44,357. No frame ending a long interval took a whole period to draw,
+one took longer on the GPU. Investigate the area transition separately
+from work inside a visit.
+
+The cover held the same settings on the repeat at 03:26:06 UTC.
+All 252 readings nominal, Low Power off, brightness 35–50%. Power
+reported full for 92 readings then unplugged for 160, battery at
+100% throughout. No battery-life inference. Last live copy at tick
+56,006. 142,923 callbacks, 142,904 positive timestamps, 11 zero, eight
+unreported. 114.30 displayed/s including menus. Of 135,978 timed
+120 Hz play submissions, delay median 16.77 ms, p95 16.89, p99 16.94.
+P95 GPU held at 6.144 ms, drawable wait went from 7.702 to 7.683 ms.
+Both runs peaked at 103,599 triangles and 998,026 upload bytes in
+120 Hz play. Repeat peaks in MiB were 171.34 resident, 226.03 footprint
+and 154.39 reported Metal.
+
+## A refill at tick 107
+
+The [repeat](#within-reach) failed the continuous audio check. The
+active refill interval reached 37.208 ms against a 34.829 ms buffer
+budget. Frame 148 in the field, tick 107, reported an audio update of
+9.245 ms in a 9.468 ms step. The update includes the wait for the
+serial queue. The enqueue counter went from 32,512 to 33,024 samples
+between frames 147 and 148. The reported mix peak then was 0.266 ms,
+and 0.876 ms for the full trip. The I/O interval was 10 ms. No route
+change, interruption, restart or queue error was recorded.
+
+One start, one long refill, 27,564,288 samples enqueued. Longest
+unchanged count across frame observations was 33.336 ms, with a change
+at 50.004 ms from that first reading. This measures different boundaries
+from callback starts. Separate serial wait, game update, mix and enqueue
+before assigning cause. Check speaker output independently. The trace
+cannot establish an audible dropout or link the warning to the earlier
+[1.867-second pause](#a-pause-in-the-queue).
 
 ## Under the hammer
 

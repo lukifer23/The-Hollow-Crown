@@ -708,7 +708,11 @@ python3 tools/ios/journey_report.py "$CAPTURE" --dotsbook --continuous-audio \
 The headers must match byte for byte. The report also checks the
 command count and each recorded page and area against the host.
 It groups displayed intervals by whether the earlier submission
-changed the caption. An offer can change between two presentations.
+changed the caption. It separates changes within a visit from the
+first submission after changing area in play. That interval starts at
+the first shown frame of the new area when the submission has a timestamp.
+Keep the gap across the boundary itself out of both visits.
+An offer can change between two presentations.
 Use the number of measured pairs for rates. Keep the number of
 changes separate. A recording lacks evidence for the missing pairs.
 

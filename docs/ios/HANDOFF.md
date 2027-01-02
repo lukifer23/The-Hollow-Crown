@@ -12,11 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
-* [Within reach](PERFORMANCE.md#within-reach) ties almost all long
-  presentation gaps on two physical trips to rebuilding every button
-  as the hand changes. The [new path](ARCHITECTURE.md#the-hand-in-reach)
-  keeps the grip alive. Repeat the same route on the cover and inspect
-  the remaining gaps. Check VoiceOver on adjacent objects.
+* [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
+  gaps on the cover. All 380 changes within an area stayed below
+  12.503 ms. Investigate the first frame in a new area, two Bellbough
+  gaps and [the audio warning](PERFORMANCE.md#a-refill-at-tick-107).
+  Check VoiceOver on adjacent objects.
 * Check the [Millstone block](VALIDATION.md#the-millstone-imp),
   [visor](VALIDATION.md#the-sun-disk-at-eye-level),
   [flying casters](VALIDATION.md#lantern-flight) and
@@ -95,13 +95,12 @@ keeps the full earlier handoff, including installation chronology.
 
 ## Play today
 
-The January 2 cover session started at 02:33 UTC. The first
-recording completed Dot's 75,022 ticks. The [31-minute workshop journey](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign)
-passed with 375 nominal thermal readings. At 03:26:06 UTC a repeat
-of Dot's trip began with the hand change in signed measurement
-`35bf29c5da1df2cf`. Let it finish. Check the result, process, paused
-marker and private files before returning to ordinary Release
-`7963ccceac1d534d`. Keep the earlier app and backups outside Git.
+At 03:47:40 UTC on January 2 the Duo returned to ordinary signed
+Release `7963ccceac1d534d` from `e5f85ec2` with the hand change.
+[Three trips](VALIDATION.md#three-trips-on-the-cover) completed 261,960
+steps. The last failed the strict audio check. All six private files
+matched after each install. The app is closed and the phone is back
+with the owner. Keep the earlier apps and backups outside Git.
 
 At 20:40 UTC on January 1 the Duo returned to ordinary signed Release
 `63096f0a982f0760` with the Gully and Corrie changes in `d8810b3a`.

@@ -365,22 +365,30 @@ def reach_report(frames, reference, captured, check):
             check(tick == len(offers), "offers tick order")
             offers.append((page, area, site))
     check(len(offers) == 1 + frames[-1]["journey_tick"], "offers length")
-    flips = set()
+    flips, arrivals = set(), set()
     previous = None
     for f in frames:
         state = offers[int(f["journey_tick"])]
         if state is not None:
             check(state[:2] == (f["page"], f["area"]), f"offers state at frame {int(f['frame'])}")
-            if previous and previous[0] == state[0] == PLAY and (state[2] >= 0) != (previous[2] >= 0):
-                flips.add(f["frame"])
+            if previous and previous[0] == state[0] == PLAY:
+                if (state[2] >= 0) != (previous[2] >= 0):
+                    flips.add(f["frame"])
+                if state[1] != previous[1]:
+                    arrivals.add(f["frame"])
         previous = state
     print(f"Hand caption changed {len(flips)} times between play submissions.")
     groups = defaultdict(lambda: ([], [], []))
+    by_event = defaultdict(list)
     for (_, _, hz, w, h), a, b, gap in shown_pairs(frames):
         if hz <= 0:
             continue
-        key = (hz, w, h, a["frame"] in flips)
-        gaps, entries, submissions = groups[key]
+        changed = a["frame"] in flips
+        if a["frame"] in arrivals:
+            by_event[hz, w, h, "arrival with change" if changed else "arrival only"].append(gap)
+        elif changed:
+            by_event[hz, w, h, "caption only"].append(gap)
+        gaps, entries, submissions = groups[hz, w, h, changed]
         gaps.append(gap)
         # The budget is sampled immediately before dfHostFrame. Only
         # CADisplayLink uses the same clock target for dt and deadline.
@@ -401,6 +409,11 @@ def reach_report(frames, reference, captured, check):
             if times:
                 print(f"    {len(times)} adjacent {name} intervals, "
                       f"estimated p95 {percentile(times, .95):.3f} ms, peak {max(times):.3f} ms.")
+    for (hz, w, h, label), gaps in sorted(by_event.items()):
+        print(f"  {hz} Hz, {w}x{h}, {label}, {len(gaps)} shown intervals, "
+              f"{sum(x > 2500/hz for x in gaps)} over 2.5 periods, "
+              f"median {percentile(gaps, .5):.3f} ms, p95 {percentile(gaps, .95):.3f} ms, "
+              f"peak {max(gaps):.3f} ms.")
 
 
 def show_gaps(frames):

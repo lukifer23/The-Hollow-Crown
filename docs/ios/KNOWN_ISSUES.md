@@ -71,14 +71,15 @@
   address errors on close and a restarted score. The cause of the
   initial stall remains open. The [escort with audio](PERFORMANCE.md#the-escort-with-sound)
   and [Dot's book with audio](PERFORMANCE.md#dots-four-hollows-on-the-cover)
-  had no long gaps on different routes.
+  had no long gaps on different routes. A later [repeat](PERFORMANCE.md#a-refill-at-tick-107)
+  had one 37.208 ms refill interval at tick 107. Isolate the serial
+  wait, mix and enqueue before attributing the delay.
 
 * [Long gameplay gaps](PERFORMANCE.md#longest-gameplay-gaps) remain
-  even when the final GPU work fits the requested period. Check the
-  [hand changes](PERFORMANCE.md#within-reach) at both Blackroot
-  peaks, ticks 17,881–17,882 and 3,451–3,452. Repeat with the grip
-  intact. Track the remaining long intervals separately and keep
-  actual finger timing distinct.
+  even when the final GPU work fits the requested period. After the
+  [hand change](PERFORMANCE.md#within-reach) both Blackroot peaks
+  fell to 12.501 ms. Investigate the 31 long intervals on area
+  arrivals and two in Bellbough. Measure actual finger timing separately.
 
 * [Twenty-five West Yard rounds](PERFORMANCE.md#the-cost-of-reading-commands)
   show a close match between external memory changes and the command

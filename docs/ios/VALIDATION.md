@@ -6,6 +6,30 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Three trips on the cover
+
+January 2 UTC, physical Duo, iOS 27.4. High, 2034 × 1398. Three separate
+recordings totalled 261,960 simulation steps in 4,366.14 s. All 879
+thermal readings were nominal. This leaves a continuous hour, the open
+display, transitions, independent listening and manual play to check.
+
+* [Dot before and after](PERFORMANCE.md#within-reach). Measurements
+  `298646a11b572419` and `35bf29c5da1df2cf` both finished 75,022 steps,
+  four hollows, four keepsakes, one lullaby, 747 coins, 584 XP and
+  100 health. The [workshop](#a-half-hour-in-the-workshop-campaign)
+  ran between the two. The first two recordings passed continuous
+  audio. The last failed at [tick 107](PERFORMANCE.md#a-refill-at-tick-107).
+  Retained the failure and ran the route and presentation analysis
+  separately with the original headers and hand offers. No threshold
+  changes. The final trip ended at 03:46:56.
+* All three used isolated travelers, with player files checked across
+  all four in-place installs. Verified each measurement had finished
+  and paused before stopping that process. Returned to the ordinary
+  signed Release `7963ccceac1d534d` from `e5f85ec2` at 03:47:40.
+  Confirmed installation, app closed, and six files including four
+  traveler banks identical byte for byte to the private baseline.
+  Kept the matched rollback and private data outside Git.
+
 ## A half hour in the workshop campaign
 
 [Physical readings](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign) · [Reading the command array](ARCHITECTURE.md#timed-campaign-measurements)

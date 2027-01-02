@@ -67,8 +67,9 @@ good portrait cannot stand in for every character using it.
    separately from the scene. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
-   Repeat [walks through reach](PERFORMANCE.md#within-reach) after
-   removing the full interface rebuild. Track remaining gaps separately.
+   Separate [area changes](PERFORMANCE.md#within-reach) from two
+   Bellbough gaps. Track the wait, mix and enqueue on the
+   [late refill](PERFORMANCE.md#a-refill-at-tick-107).
    Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut)
    and [warm hill return](VALIDATION.md#the-title-hill-and-continue).
    Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
