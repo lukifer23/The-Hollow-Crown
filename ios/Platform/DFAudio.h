@@ -13,7 +13,20 @@ int dfAudioOpen(int rate, DFFillAudio fill);
 void dfAudioMeasurement(int active);
 float dfAudioQueueVolume(void);
 #endif
-void dfAudioSync(void *context, void (*update)(void *));
+// The peak covers the interval from the start of one active fill to
+// the start of the next. The previous fill and any game updates ran on
+// the same serial queue. Unobserved time includes Core Audio scheduling.
+typedef struct {
+    uint32_t intervalUS, previousUS, mixUS, enqueueUS, gameUS, updates;
+} DFAudioGap;
+typedef struct {
+    uint64_t waitNS, workNS;
+    uint32_t calls, maxEnqueueUS;
+    DFAudioGap gap;
+} DFAudioStep;
+// Pass a zeroed accumulator per displayed frame only during profiling.
+// A tick with no audio update leaves it alone.
+void dfAudioSync(void *context, void (*update)(void *), DFAudioStep *timing);
 int dfAudioResume(void);
 void dfAudioPause(void);
 void dfAudioClose(void);

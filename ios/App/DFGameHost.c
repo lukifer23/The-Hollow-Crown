@@ -64,6 +64,9 @@ int dfHostProfile(const char *path) {
           ",sail_voyage,sail_tick,sail_glance,sail_tilt,sail_centering,riding,whistle,travel_y"
           ",wing_flight,wing_speed,wing_altitude,wing_turn,wing_bank,wing_orbit,wing_goal,wing_guide,wing_loop,wing_flap,wing_home,wing_boost,wing_lift,wing_previous,wing_next,wing_labels,wing_steady"
           ",audio_events,audio_running,audio_update_us,grip_builds"
+          ",audio_syncs,audio_wait_us,audio_work_us,audio_enqueue_peak_us"
+          ",audio_interval_us,audio_previous_us,audio_previous_mix_us,audio_previous_enqueue_us"
+          ",audio_between_game_us,audio_between_updates"
 #ifdef DF_MEASURE_JOURNEY
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
@@ -1071,6 +1074,8 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
     unsigned flightHeld=0, previousCourse=0, nextCourse=0;
     double touchToStep = -1;
     uint64_t audioTime = 0;
+    DFAudioStep audioStep;
+    if (profile) audioStep=(DFAudioStep){0};
     if (n && touchReceived) {
         touchToStep = nowMs() - touchReceived;
         touchReceived = 0;
@@ -1143,7 +1148,7 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
         else if (previewFrames>0) --previewFrames;
         if (!j || g.sound) {
             uint64_t begin = profile ? dfMonotonicTicks() : 0;
-            dfAudioSync(&g, updateAudio);
+            dfAudioSync(&g, updateAudio, profile ? &audioStep : NULL);
             if (profile) audioTime += dfMonotonicTicks() - begin;
         }
         if (g.save) finishSave(&g);
@@ -1266,6 +1271,11 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 (unsigned)(g.p.winds&EVERY_LABEL)/LABEL_GOT,flight==DFRoundWings ? w->hold : 0);
         fprintf(profile,",%u,%d,%llu,%u",dfAudioTakeEvents(),dfAudioIsRunning(),
                 (unsigned long long)(audioTime/1000),gripBuilds);
+        DFAudioGap gap=audioStep.gap;
+        fprintf(profile,",%u,%llu,%llu,%u,%u,%u,%u,%u,%u,%u",audioStep.calls,
+                (unsigned long long)(audioStep.waitNS/1000),(unsigned long long)(audioStep.workNS/1000),
+                audioStep.maxEnqueueUS,gap.intervalUS,gap.previousUS,gap.mixUS,gap.enqueueUS,
+                gap.gameUS,gap.updates);
 #ifndef DF_MEASURE_JOURNEY
         fputc('\n',profile);
 #else

@@ -13,6 +13,10 @@ static void render(int16_t *pcm,unsigned count) {
     dfStereoFrames(&mixer,pcm,count);
 }
 
+static void update(void *context) {
+    mixGame(&mixer,context);
+}
+
 static bool play(bool measuring) {
     dfAudioMeasurement(measuring);
     dfAudioProfile(1);
@@ -22,16 +26,33 @@ static bool play(bool measuring) {
     mixGame(&mixer,&traveler);
     if (!dfAudioOpen(MIX_HZ,render)) return false;
     // Require actual callbacks beyond the three prefilled buffers.
-    for (int i=0;i<200 && dfAudioSamples()<4096 && !dfAudioHasFailed();++i)
+    DFAudioStep step={0};
+    unsigned calls=0;
+    for (int i=0;i<200 && dfAudioSamples()<4096 && !dfAudioHasFailed();++i) {
+        dfAudioSync(&traveler,update,&step);
+        ++calls;
         nanosleep(&(struct timespec){.tv_nsec=10000000},NULL);
+    }
+    dfAudioSync(&traveler,update,&step);
+    ++calls;
     float gain=dfAudioQueueVolume();
     DFAudioMetrics m=dfAudioMetrics();
-    bool ok=dfAudioSamples()>=4096 && dfAudioIsRunning() && !dfAudioHasFailed() &&
+    DFAudioGap gap=step.gap;
+    bool ok=step.calls==calls && step.workNS && gap.intervalUS &&
+            gap.intervalUS<=m.maxGapUS && gap.previousUS+gap.gameUS<=gap.intervalUS &&
+            gap.mixUS+gap.enqueueUS<=gap.previousUS && gap.mixUS<=m.maxMixUS &&
+            gap.enqueueUS<=step.maxEnqueueUS && gap.updates<=calls &&
+            dfAudioSamples()>=4096 && dfAudioIsRunning() && !dfAudioHasFailed() &&
             !m.failures && (measuring ? gain==0 && m.audible>0 : gain==1 && !m.audible);
     fprintf(stderr,"%s, queue gain %.3f, %llu frames, %llu nonzero before queue volume\n",
             measuring ? "Journey" : "Title",gain,(unsigned long long)dfAudioSamples(),
             (unsigned long long)m.audible);
+    fprintf(stderr,"  %u updates, gap %u us, prior callback %u (%u mix, %u enqueue), "
+            "%u between (%u updates), peak enqueue %u us\n",calls,gap.intervalUS,gap.previousUS,
+            gap.mixUS,gap.enqueueUS,gap.gameUS,gap.updates,step.maxEnqueueUS);
     dfAudioClose();
+    dfAudioSync(&traveler,update,&step);
+    if (step.calls!=calls) return false;
     // Core Audio also returns outstanding buffers during synchronous stop.
     return ok && !dfAudioHasFailed() && !dfAudioMetrics().failures && !dfAudioIsRunning();
 }

@@ -201,6 +201,20 @@ before assigning cause. Check speaker output independently. The trace
 cannot establish an audible dropout or link the warning to the earlier
 [1.867-second pause](#a-pause-in-the-queue).
 
+Reread both original files. The table measures the first change in
+cumulative enqueued stereo pairs seen after each warning became visible
+to the game. It uses display targets. Keep the observation separate
+from the duration of the late refill itself.
+
+| Recording | Warning frame | Pairs | Next change | More pairs | Target time ms | Queue starts |
+|---|---:|---:|---:|---:|---:|---:|
+| Weapon lesson | 8,818 | 1,678,080 | 8,929 | 768 | 1,866.816 | 1 → 2 |
+| Dot's repeat | 148 | 33,024 | 150 | 512 | 16.668 | 1 → 1 |
+
+Only the lesson crossed the watchdog threshold. Neither recording
+has [separate serial timings](BUILD.md#reading-a-refill-interval).
+Keep both for comparison with a new physical sample.
+
 ## Under the hammer
 
 [Two visits](gallery/README.md#under-the-hammer) on the Mac Metal host.

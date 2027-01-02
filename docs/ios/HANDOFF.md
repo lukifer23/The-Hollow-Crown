@@ -19,6 +19,9 @@ keeps the full earlier handoff, including installation chronology.
   local only. Compare the first frame in a new area on the Duo. Keep
   [two Bellbough gaps](PERFORMANCE.md#two-gaps-in-bellbough) and
   [the audio warning](PERFORMANCE.md#a-refill-at-tick-107) separate.
+  [Between refills](VALIDATION.md#between-refills) adds profile
+  timings to separate game work from time waiting. Seven simulator
+  resumes passed. Signed Release `c78eb25ce54c8205` is local only.
   Check VoiceOver on adjacent objects.
 * Check the [Millstone block](VALIDATION.md#the-millstone-imp),
   [visor](VALIDATION.md#the-sun-disk-at-eye-level),

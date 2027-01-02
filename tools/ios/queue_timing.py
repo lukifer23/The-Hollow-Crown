@@ -8,6 +8,83 @@ EVENTS = ("request", "active", "denied", "open", "resume", "unavailable",
           "app resigned", "app active")
 
 
+def update_timing(frames, slowest):
+    """Break down only measured work, including the callback before the gap."""
+    if "audio_syncs" not in frames[0]:
+        return
+    wait = work = enqueue = interval = 0
+    peak = None
+    for row in frames:
+        calls = int(row["audio_syncs"])
+        span = int(row["audio_interval_us"])
+        if not calls:
+            if span or int(row["audio_wait_us"]) or int(row["audio_work_us"]):
+                raise ValueError(f"Audio timing without a game update on frame {row['frame']}")
+            continue
+        wait = max(wait, int(row["audio_wait_us"]))
+        work = max(work, int(row["audio_work_us"]))
+        high = int(row["audio_enqueue_peak_us"])
+        if high < enqueue or span < interval or span > int(row["audio_gap_us"]):
+            raise ValueError(f"Inconsistent serial queue peaks on frame {row['frame']}")
+        enqueue = high
+        if span > interval:
+            peak = row
+            interval = span
+            previous, mix, submit, game = (int(row["audio_" + key]) for key in
+                ("previous_us", "previous_mix_us", "previous_enqueue_us", "between_game_us"))
+            if mix + submit > previous or previous + game > span or submit > enqueue:
+                raise ValueError(f"Inconsistent audio timing on frame {row['frame']}")
+    print(f"    At that frame, sync count {int(slowest['audio_syncs'])}, "
+          f"{int(slowest['audio_wait_us'])} us waiting to enter, "
+          f"{int(slowest['audio_work_us'])} us in game updates.")
+    print(f"    Observed peaks in us, wait {wait}, update {work} per frame, "
+          f"enqueue {enqueue} per active buffer.")
+    gap = int(frames[-1]["audio_gap_us"])
+    if not gap:
+        return
+    # The snapshot rides back on a game update. A final callback may
+    # have set a new record with no update left to collect its details.
+    if peak is None or interval != gap:
+        print("    No matching handoff for the longest refill interval.")
+        return
+    calls = int(peak["audio_between_updates"])
+    print(f"    In the {gap} us gap, prior fill through enqueue {previous} us "
+          f"(mix {mix}, enqueue {submit}), {game} us across {calls} game update{'s' if calls != 1 else ''}, "
+          f"unattributed {gap-previous-game} us.")
+
+
+def refill_recovery(frames):
+    """Find the first observed progress after the recorder reported a gap.
+
+    Enqueued pairs can arrive in a batch. Keep the target intervals and
+    the start numbers separate from callback timing and audible output.
+    """
+    last = 0
+    shown = 0
+    for index, row in enumerate(frames):
+        gaps = int(row["audio_long_gaps"])
+        if gaps <= last:
+            continue
+        last = gaps
+        shown += 1
+        start = int(row["audio_starts"])
+        queued = int(row["audio_samples"])
+        elapsed = 0.
+        detail = "no later count change"
+        for j in range(index + 1, len(frames)):
+            after = frames[j]
+            elapsed += float(after["dt_ms"])
+            change = int(after["audio_samples"]) - queued
+            if change:
+                detail = (f"{change:+d} pairs at frame {int(after['frame'])}, "
+                          f"{elapsed:.3f} ms by display targets, start {int(after['audio_starts'])}")
+                break
+        print(f"  After refill warning at frame {int(row['frame'])}, start {start}, "
+              f"{queued} pairs, {detail}.")
+        if shown == 3:
+            break
+
+
 def queue_progress(frames):
     """Return the longest interval observed with a stationary enqueue count.
 
@@ -46,6 +123,9 @@ def queue_progress(frames):
         peak_update = max(frames, key=lambda row: float(row["audio_update_us"]))
         print(f"  Peak game-thread audio update {float(peak_update['audio_update_us'])/1000:.3f} ms "
               f"at frame {int(peak_update['frame'])}, including serial wait.")
+        update_timing(frames, peak_update)
+    if int(frames[-1].get("audio_long_gaps", 0)):
+        refill_recovery(frames)
     if event_frames > 24:
         print(f"  Another {event_frames-24} frames with audio events in the recording.")
     if peak is not None:

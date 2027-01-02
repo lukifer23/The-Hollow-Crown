@@ -24,6 +24,16 @@ static _Atomic bool failed, profiling;
 static bool playing;
 static unsigned events;
 
+// Accessed on the serial queue only, including the copy to the game's
+// synchronous update. No locks, synchronous reads from the UI or logging
+// on the callback. Priming runs before AudioQueueStart and is excluded.
+typedef struct {
+    uint64_t gameNS;
+    uint32_t previousUS, mixUS, enqueueUS, maxEnqueueUS, updates;
+    DFAudioGap gap;
+} RefillHistory;
+static RefillHistory interval;
+
 // Give a new route extra time to start. After the first real progress,
 // respond in about half a second. A single slow display callback cannot
 // prove that the independent audio thread has stopped.
@@ -113,8 +123,17 @@ static void activity(uint64_t start, uint32_t state, const int16_t *pair, int ra
             peakRun=run;
             peakCall=ordinal;
             peakPhase=state;
-            maxGapUS=(uint32_t)(gap/1000);
+            interval.gap=(DFAudioGap){
+                (uint32_t)(gap/1000), interval.previousUS, interval.mixUS,
+                interval.enqueueUS, (uint32_t)(interval.gameNS/1000), interval.updates
+            };
+            maxGapUS=interval.gap.intervalUS;
         }
+    }
+    if (active) {
+        interval.mixUS=elapsed;
+        interval.updates=0;
+        interval.gameNS=0;
     }
     int audible = 0, distinct = 0;
     for (int i=0; i<frames; ++i) {
@@ -172,7 +191,16 @@ int dfAudioOpen(int rate, DFFillAudio fill) {
         fill(b->mAudioData, frames);
         if (start) activity(start,state,b->mAudioData,rate);
         b->mAudioDataByteSize = frames * frameBytes;
-        if (AudioQueueEnqueueBuffer(queue, b, 0, NULL)) {
+        bool timed = start && (state==Running || state==Starting);
+        uint64_t enqueue = timed ? clock_gettime_nsec_np(CLOCK_UPTIME_RAW) : 0;
+        OSStatus status = AudioQueueEnqueueBuffer(queue, b, 0, NULL);
+        if (timed) {
+            uint64_t end=clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+            interval.enqueueUS=(uint32_t)((end-enqueue)/1000);
+            interval.previousUS=(uint32_t)((end-start)/1000);
+            if (interval.enqueueUS>interval.maxEnqueueUS) interval.maxEnqueueUS=interval.enqueueUS;
+        }
+        if (status) {
             ++failures;
             failed = true;
         } else samples += frames;
@@ -203,14 +231,45 @@ error:
     return 0;
 }
 
-void dfAudioSync(void *context, void (*update)(void *)) {
-    if (playing) dispatch_sync_f(serial, context, update);
+typedef struct {
+    void *context;
+    void (*update)(void *);
+    DFAudioStep *timing;
+    uint64_t submitted;
+} GameUpdate;
+
+static void timedUpdate(void *arg) {
+    GameUpdate *request=arg;
+    uint64_t start=clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    request->update(request->context);
+    uint64_t work=clock_gettime_nsec_np(CLOCK_UPTIME_RAW)-start;
+    interval.gameNS+=work;
+    ++interval.updates;
+    DFAudioStep *step=request->timing;
+    step->waitNS+=start-request->submitted;
+    step->workNS+=work;
+    ++step->calls;
+    step->gap=interval.gap;
+    step->maxEnqueueUS=interval.maxEnqueueUS;
+}
+
+void dfAudioSync(void *context, void (*update)(void *), DFAudioStep *timing) {
+    if (!playing) return;
+    if (!timing) {
+        dispatch_sync_f(serial,context,update);
+        return;
+    }
+    // Never pass the live game to an asynchronous job. The snapshot
+    // crosses back on this existing handoff, sometimes a frame later.
+    GameUpdate request={context,update,timing,clock_gettime_nsec_np(CLOCK_UPTIME_RAW)};
+    dispatch_sync_f(serial,&request,timedUpdate);
 }
 int dfAudioResume(void) {
     if (output && !playing && !failed) {
         if (profiling) {
             dispatch_sync(serial,^{
                 previousCallback=refill=firstUS=0;
+                if (!run) interval=(RefillHistory){0};
                 ++run;
                 phase=Starting;
                 startedAt=clock_gettime_nsec_np(CLOCK_UPTIME_RAW);

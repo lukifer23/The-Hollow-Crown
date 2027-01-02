@@ -72,8 +72,10 @@
   initial stall remains open. The [escort with audio](PERFORMANCE.md#the-escort-with-sound)
   and [Dot's book with audio](PERFORMANCE.md#dots-four-hollows-on-the-cover)
   had no long gaps on different routes. A later [repeat](PERFORMANCE.md#a-refill-at-tick-107)
-  had one 37.208 ms refill interval at tick 107. Isolate the serial
-  wait, mix and enqueue before attributing the delay.
+  had one 37.208 ms refill interval at tick 107. Another 512 pairs
+  reached the queue by frame 150 with the same start number. Repeat
+  both recordings with [timed callbacks](BUILD.md#reading-a-refill-interval).
+  The cause and audible impact remain open.
 
 * [Long gameplay gaps](PERFORMANCE.md#longest-gameplay-gaps) remain
   even when the final GPU work fits the requested period. After the

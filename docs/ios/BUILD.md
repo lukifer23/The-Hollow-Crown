@@ -142,6 +142,25 @@ reports where it would request a restart. Earlier files lack the
 running flag, so it assumes each start remained active. These results
 do not predict output during an actual phone call or route change.
 
+### Reading a refill interval
+
+Use `audio_report.py` for UIKit traces and `journey_report.py` for
+journeys. In either case retain the original recording and apply the
+strict gap check. For a late refill check the start count and how
+quickly another enqueue reached the game. This is time by display
+targets, independent of the interval between callback starts.
+
+A recording with `audio_syncs` separates the sum of waits to enter the
+serial queue from the work inside each frame's game updates. Zero
+calls means there was no handoff on that frame. For the longest
+active refill interval, look for a matching `audio_interval_us` on
+the next available update. The previous fill includes its mix and
+enqueue. Add only the intervening game work. The remaining time can
+include dispatch, scheduling, driver pacing, preemption and rounding.
+The statistics exclude priming. An interruption or a stop can leave
+the final interval without a matching update. Repeat the measurement
+if the report says it lacks that handoff.
+
 ### Three swords and a cold launch
 
 `tools/ios/ui-test.sh -only-testing:DuoTouchTests/DuoTouchTests/testAllWeapons`

@@ -60,6 +60,16 @@ iOS build. Native campaign tests retain the console preference rules.
    waiting for the serial queue. It excludes the driver's session
    activation and the time to open or dispose of a queue.
 
+   A profile times entry to the existing synchronous dispatch and
+   the game update separately. Each active fill records its mix and
+   enqueue durations. At a new peak interval between fill starts,
+   keep the preceding fill through enqueue and all intervening game
+   updates on that serial queue. The next synchronous update brings
+   back a copy. No extra wait, allocation or file access in the audio
+   callback. The game pointer is valid only during the synchronous
+   call. The regular game keeps the untimed update. See [reading
+   intervals](BUILD.md#reading-a-refill-interval).
+
    The mixer lives from host startup to host shutdown. During a
    queue rebuild, finish any active fill, ignore buffers returned by
    stop, then dispose the queue before touching the mixer. Reopen

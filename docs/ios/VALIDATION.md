@@ -6,6 +6,42 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Between refills
+
+[Two earlier warnings](PERFORMANCE.md#a-refill-at-tick-107) · [Reproduce](BUILD.md#reading-a-refill-interval)
+
+* On the Mac, five real queue openings returned the preceding fill
+  and all serial updates inside the longest interval. Checked each
+  duration against its enclosing interval. The closed queue ignored a
+  further update. The muted measurement and return to ordinary queue
+  gain passed. Six more opens on the game host preserved the score
+  through a rebuild and reset it on a new host.
+* Cover simulator, muted. Six switches to Settings and back alternated
+  between play and Pause. A new traveler named Rio ran, jumped, opened
+  Gear, switched out and saved. Relaunch, return to the game, a short
+  hold on Erase, removal of the test traveler and recovery passed.
+  Across three recordings all seven resumptions delivered new nonzero
+  samples. No active refill exceeded 34.829 ms. The longest, 21.681 ms,
+  followed a 49 µs fill including 35 µs mixing and 13 µs enqueueing.
+  One game update used 10 µs. The remaining 21.622 ms includes normal
+  queue pacing. The three recordings peaked at 182 µs to enter the
+  serial queue, 64 µs of game audio updates per frame and 200 µs to
+  enqueue a single active buffer.
+* Muted Release `c15f14ae60f13799`, High at 60 Hz on the cover
+  simulator. The 3,264 steps covering five paces, moving guard, turn,
+  jump and both guarded steps completed in 54.49 s. Strict audio
+  passed. At frame 280 the 249 µs game-thread update included 227 µs
+  waiting to enter and 14 µs inside. The longest refill interval was
+  21.682 ms. As on the longer trip, all 1,986 warnings came from the
+  shared sources.
+* On the two physical recordings the watchdog replay examined
+  189,403 frames. Only frame 8,853 in the old lesson reached the
+  alarm. The strict continuous audio test still rejects Dot's repeat
+  on its 37.208 ms warning. No new phone or listening result.
+  Ordinary signed Release `c78eb25ce54c8205` is local only. Three
+  incremental compile actions, no warnings. The generated tree,
+  33-line manifest, four notices, catalog and shader checks passed.
+
 ## Crossing a threshold
 
 [Layout lifetime](ARCHITECTURE.md#crossing-a-threshold) · [Physical baseline](PERFORMANCE.md#within-reach)

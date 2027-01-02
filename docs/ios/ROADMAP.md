@@ -69,8 +69,8 @@ good portrait cannot stand in for every character using it.
    and investigate delayed drawables, particularly on the title screen.
    Repeat the [door check](VALIDATION.md#crossing-a-threshold) on
    the cover. Separate [area changes](PERFORMANCE.md#within-reach) from two
-   [Bellbough gaps](PERFORMANCE.md#two-gaps-in-bellbough). Track the wait, mix and enqueue on the
-   [late refill](PERFORMANCE.md#a-refill-at-tick-107).
+   [Bellbough gaps](PERFORMANCE.md#two-gaps-in-bellbough). Use the [queue timings](BUILD.md#reading-a-refill-interval)
+   on a physical repeat of the [late refill](PERFORMANCE.md#a-refill-at-tick-107).
    Retain the [country cache check](VALIDATION.md#country-cache-on-a-cut)
    and [warm hill return](VALIDATION.md#the-title-hill-and-continue).
    Check the cold panorama on each device. Repeat the [measurement audio handoff](VALIDATION.md#returning-from-a-muted-measurement)
