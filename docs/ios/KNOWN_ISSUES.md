@@ -10,6 +10,9 @@
   detail history in Hearthvale. Rebuild tests now cover that case.
   Repeated starts also passed before the change. Physical
   applicability and the underlying pressure source remain open.
+  [Another 48 starts](VALIDATION.md#before-the-descent) saw four
+  failures in the first group and none after a simulator restart.
+  Keep Mac measurements isolated and record pressure before launch.
 * [Shadows at the tree line](PERFORMANCE.md#shadows-at-the-tree-line)
   reduced Mac encoding work. GPU tails went in both directions.
   Repeat on the Duo in the usual layered mode and after recovery.

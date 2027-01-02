@@ -26,6 +26,22 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def failure_detail(path):
+    # Keep the first failing submission and the game tick together.
+    # Even a process that dies before its first capture has a log.
+    lines = path.read_text(errors="replace").splitlines()
+    failure = next((s for s in lines if s.startswith("DFMetalGL: command ")), "")
+    reason = next((s for s in lines if s.startswith("Failed ")), "")
+    return "\n".join(s for s in (failure, reason) if s) or "\n".join(lines[-3:])
+
+
+def run_logged(command, env, path):
+    with path.open("w") as log:
+        status = subprocess.run(command, env=env, stdout=log, stderr=log).returncode
+    if status:
+        raise ValueError(f"Exit {status}, see {path}\n{failure_detail(path)}")
+
+
 def capture(binary, pilot, path, spec, env, watch):
     name, before, after = spec
     path.mkdir(parents=True)
@@ -40,8 +56,7 @@ def capture(binary, pilot, path, spec, env, watch):
     command = ["/bin/bash", "-c", redirect, "flight", binary, width, height, "2", "a",
                "sail" if watch else "kite", pilot/"route", pilot/"points.txt", path/"play", path, path/"frames.tsv"]
     run = dict(env, REVIEW_DIR=str(path), REVIEW_MOTION=f"{name},{before},{after},60")
-    with (path/"log").open("w") as log:
-        subprocess.run(command, env=run, stdout=log, stderr=log, check=True)
+    run_logged(command, run, path/"log")
     with (path/"frames.csv").open() as source:
         rows = list(csv.DictReader(source))
     if len(rows) != before+after:
@@ -97,10 +112,10 @@ def compare(reference, watch=False):
         report.append("Last Watch, Sailback at 2034x1398 High, with HUD")
     legs = WATCH if watch else APPROACHES
     active = pages.index("SKY_LIFT" if watch else "PLAY")
-    with (out/"pilot.log").open("w") as log:
-        subprocess.run(["build/adventure", pilot, "sail" if watch else "kite", "route"], env=env,
-                       stdout=log, stderr=log, check=True)
+    run_logged(["build/adventure", pilot, "sail" if watch else "kite", "route"], env, out/"pilot.log")
     report.append(f"Pilot {digest(pilot/'route')}")
+    # Persist provenance even when a failed process invalidates the comparison.
+    (out/"inputs.txt").write_text("\n".join(report)+"\n")
     report.append("Run       Leg   Frames     Tris    GPU50    GPU95   GPUmax  (Mac Metal ms)")
     matched = {}
     totals = {version: [] for version in bins}
@@ -140,4 +155,7 @@ if __name__ == "__main__":
     cli.add_argument("reference", type=Path, help="Source directory of the previous built version")
     cli.add_argument("--watch", action="store_true", help="Sailback climbs and descents at cover resolution")
     args = cli.parse_args()
-    compare(args.reference.resolve(), args.watch)
+    try:
+        compare(args.reference.resolve(), args.watch)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error

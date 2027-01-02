@@ -1420,7 +1420,12 @@ video encoder. It compares the tick, pose, character, camera, equipment,
 mount and flight phase across runs. A missing sample, zero GPU time
 or different resource manifest fails the comparison. The private
 `build/flight-pair.*` directory contains executables, shaders, hashes,
-CSV files, logs and a timing report. Inspect every pass, including
+CSV files and logs. `inputs.txt` records the pilot, manifest,
+executable and shader hashes before the first pair. `report.txt` is
+written only for a complete comparison. On failure preserve the
+printed log and directory. Match the failed submission and tick to
+the [startup investigation](VALIDATION.md#before-the-descent).
+Inspect every pass, including
 spikes, alongside the [motion comparison](#a-wing-over-the-mills).
 
 ## Reading from the saddle

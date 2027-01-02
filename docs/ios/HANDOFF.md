@@ -12,6 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [Four of 48 fresh Mac starts](VALIDATION.md#before-the-descent)
+  failed before the descent. All 36 following shutdown passed,
+  including 12 after booting the project simulator again. Monitor
+  resource lifetimes and driver pressure. Preserve `inputs.txt`
+  and the first failing process log from the flight benchmark.
 * [Last Watch limestone](gallery/README.md#limestone-over-the-laurel-stair)
   now follows elevation on High and Ultra. [Four Mac pairs](PERFORMANCE.md#limestone-over-the-laurel-stair)
   cost 0.042 ms more at the GPU median over all samples. Both

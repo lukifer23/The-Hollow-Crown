@@ -6,6 +6,49 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Before the descent
+
+January 2, Mac Metal, `b820ac6d` host `35441040f47365d8`,
+shaders `5db9ec92a0683a4c`. Two [flight comparisons](BUILD.md#limestone-over-the-laurel-stair)
+stopped in the reference build before recording the descent. Both
+returned Metal code 8. Command 7, tick 46 left character shadows
+pending. Command 4, tick 42 left all four encoders pending. Keep
+both attempts separate from completed timings.
+
+Repeated just the reference descent in 48 new processes with
+identical data and input (`884c6fcffdc9c7cf`), API validation,
+diagnostics, High, 2034 × 1398, 30 warmups, tile depth and separate
+shadows. No compiler or other project run. Changed only the state
+of the idle project simulator between groups. Each successful run
+verified all 8,666 ticks and 35 markers. All 650 frames matched
+the reference camera and body trace on each of 44 completions.
+
+| Simulator state in order | Successful | Failed | Median wired MiB | Median compressor MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Left booted after UI tests | 8 | 4 | 3,963 | 5,342 |
+| Shut down | 12 | 0 | 3,148 | 4,601 |
+| Still shut down | 12 | 0 | 2,972 | 4,550 |
+| Booted again | 12 | 0 | 3,149 | 5,856 |
+
+Memory columns use Mac-wide `vm_stat` immediately before successful
+starts, 16 KiB pages. The three failed starts with retained page
+samples overlapped successful starts in wired memory. One early
+parser missed the transition row. Its complete process log survived.
+
+Two failures on command 4 at tick 42 (125,136 KiB Metal), two
+on command 5 at tick 43 (125,392 KiB). All four encoders pending
+each time. No staged uploads. Each failed process coincided with
+a kernel GPU scheduler promotion from NoResources to NoMemory,
+also seen [earlier](#the-sleepy-paw). No such promotion in the last
+36 runs. Boot state alone does not explain this. Keep collecting
+pressure and resource lifetime evidence on cold entry. Phone
+incidence is unknown.
+
+The benchmark now writes input identities before starting the pairs
+and reports the failing command and tick from the process log.
+Checked the diagnostic against all six failures above and an invalid
+pilot in isolation. A failed process still stops the comparison.
+
 ## Limestone over the Laurel Stair
 
 [Gallery](gallery/README.md#limestone-over-the-laurel-stair) · [Method](BUILD.md#limestone-over-the-laurel-stair) · [Measured cost](PERFORMANCE.md#limestone-over-the-laurel-stair)
