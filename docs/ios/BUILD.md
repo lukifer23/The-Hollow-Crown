@@ -938,6 +938,23 @@ MEASURE_ROUTE=lowcrypt tools/ios/measure-build.sh simulator
 tools/ios/measure-sim.sh "$SIM_UDID"
 ```
 
+For an exact simulator comparison on the road to the Last Watch, run
+
+```sh
+MEASURE_ROUTE=watch tools/ios/measure-build.sh simulator
+REVIEW_TICK=7161 REVIEW_DISPLAY=1 tools/ios/measure-sim.sh "$SIM_UDID"
+```
+
+Choose the active screen from `xcrun simctl io "$SIM_UDID" enumerate`.
+Omit `REVIEW_DISPLAY` with a single default. The review runs one
+simulation step per callback from the beginning, then drains Metal
+and saves the UIKit and game view together as `tick-7161.png` in
+the printed result directory. Keep the same starting grip, settings
+and screen. Compare the status, final frame and campaign reference
+across builds before judging an image. A review stops at **PICTURE**,
+keeps the Stop control and is ineligible for timing or audio reports.
+Omit `REVIEW_TICK` to measure the complete journey in real time.
+
 Use `vault` for the 5,340-tick Cradle Hall trip, `companions` for
 23,434 ticks ending with both companions, or `lowcrypt` for 59,386
 ticks through Undertow and back. Allow about 17 minutes for Low Crypt.
@@ -1241,6 +1258,20 @@ Check that the signed app bundle contains LICENSE, NOTICE, THIRD_PARTY.md
 and FONT-LICENSE from this branch. Xcode copies them directly as resources.
 The two Liberation faces in the generated game atlas use the license
 in `ios/ThirdParty/fonts`.
+
+## Travel shortcuts
+
+Check both grips on a dedicated simulator with
+
+```sh
+tools/ios/ui-test.sh \
+  -only-testing:DuoTouchTests/DuoTouchTests/testTravelShortcuts \
+  -only-testing:DuoTouchTests/DuoTouchTests/testTravelOrientation \
+  -only-testing:DuoTouchTests/DuoTouchTests/testThumbLayout
+```
+
+Drag off each shortcut towards the stick and check that the room
+stays visible. Tap each, return to the room, switch sides and repeat.
 
 ## Archery on both grips
 

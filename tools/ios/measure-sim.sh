@@ -6,6 +6,16 @@ source "$(dirname "$0")/env.sh"
 source "$(dirname "$0")/xcode-env.sh"
 cd "$IOS_ROOT"
 sim=${1:?Supply one simulator UDID}
+# Optional stills are deliberately ineligible for journey reports.
+picture=${REVIEW_TICK:-}
+unset SIMCTL_CHILD_DF_PICTURE_TICK
+if [[ -n $picture ]]; then
+    if [[ ! $picture =~ ^[1-9][0-9]{0,5}$ ]]; then
+        echo "REVIEW_TICK must be a positive campaign step" >&2
+        exit 2
+    fi
+    export SIMCTL_CHILD_DF_PICTURE_TICK="$picture"
+fi
 bundle=com.lukifer23.thehollowcrown.journey
 app="$IOS_ROOT/build/JourneyData/Build/Products/Release-iphonesimulator/TheHollowCrown.app"
 if [[ $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") != "$bundle" ]]; then
@@ -43,6 +53,18 @@ if [[ ! -f "$capture/status" ]]; then
 fi
 cp "$capture/status" "$capture/frames.csv" "$capture/device.csv" "$result"
 cat "$result/status"
+if [[ -n $picture ]]; then
+    rc=1
+    if grep -Eq "^PICTURE $picture/[0-9]+$" "$result/status"; then
+        display=()
+        if [[ -n ${REVIEW_DISPLAY:-} ]]; then display+=("--display=$REVIEW_DISPLAY"); fi
+        # The GPU is drained. Allow the final UIKit transaction to settle.
+        sleep .25
+        if xcrun simctl io "$sim" screenshot ${display[@]+"${display[@]}"} "$result/tick-$picture.png"; then rc=0; fi
+    fi
+    xcrun simctl terminate "$sim" "$bundle"
+    exit "$rc"
+fi
 xcrun simctl terminate "$sim" "$bundle"
 python3 tools/ios/journey_report.py "$result"
 python3 tools/ios/profile.py "$result/frames.csv"

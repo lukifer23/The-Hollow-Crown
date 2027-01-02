@@ -2004,13 +2004,50 @@ static void gearReach(DFControlSpace space, DFControlPlan plan) {
         assert(hypot(gear.x-b.x,gear.y-b.y)<=2*(gear.size+7)+.001);
     }
 }
+// Guide, Map and Book used to share a row. Saved controls are absolute.
+// A grip change must preserve even that older arrangement on the two
+// sides of the cover, whose camera insets are quite different.
+static void travelSpace(DFControlSpace space,DFControlPlan plan,bool cover) {
+    DFControlFrame g=plan.controls[DFGuide],m=plan.controls[DFMapButton];
+    DFControlFrame k=plan.controls[DFBook],j=plan.controls[DFJoystick];
+    assert(g.size>=44 && g.size==m.size && g.size==k.size);
+    if (g.x!=m.x) {
+        assert(!cover && g.y==m.y && m.y==k.y);
+        return;
+    }
+    assert(m.x==k.x && m.y-g.y>=g.size+6 && k.y-m.y>=k.size+6);
+    double r=.5*j.size, reach=r+fmin(18,fmax(.30*r,12));
+    assert(j.y-r-k.y-.5*k.size>=reach-r+8);
+    if (cover) assert(j.y-r-k.y-.5*k.size>=30);
+    for (int i=-2;i<=2;i++)
+        assert(dfControlHit(&plan,j.x+reach*sin(.4*i),j.y-reach*cos(.4*i))<0);
+
+    double step=(plan.movementRight ? -1 : 1)*(g.size+7);
+    plan.controls[DFMapButton]=(DFControlFrame){g.x+step,g.y,g.size};
+    plan.controls[DFBook]=(DFControlFrame){g.x+2*step,g.y,g.size};
+    assert(dfControlValid(space,&plan));
+    DFControlPlan old=plan;
+    assert(dfControlSwitchSides(space,&plan) && plan.movementRight!=old.movementRight);
+    assert(fabs(plan.controls[DFBook].y-g.y)<.001);
+    assert(dfControlSwitchSides(space,&plan) && plan.movementRight==old.movementRight);
+    for (int i=0;i<DFControlCount;i++) {
+        DFControlFrame a=plan.controls[i],b=old.controls[i];
+        assert(hypot(a.x-b.x,a.y-b.y)<.001 && a.size==b.size);
+    }
+}
+
 // Sample the actual hit paths at the center of each safe-area point.
 // Keep the result separate from the visible HUD. Rounded corners and
 // capture slop are relevant to camera pans even with dimmed icons.
-static int thumbArea(const DFControlPlan *plan,int left,int width,int height) {
+static int thumbArea(const DFControlPlan *plan,int left,int width,int height,int *center) {
     int n=0;
-    for (int y=0;y<height;y++) for (int x=0;x<width;x++)
-        n+=dfControlHit(plan,left+x+.5,y+.5)>=0;
+    *center=0;
+    for (int y=0;y<height;y++) for (int x=0;x<width;x++) {
+        if (dfControlHit(plan,left+x+.5,y+.5)<0) continue;
+        ++n;
+        if (x+.5>=.2*width && x+.5<=.8*width && y+.5>=.2*height && y+.5<=.7*height)
+            ++*center;
+    }
     return n;
 }
 
@@ -2032,7 +2069,15 @@ static void ridingSpace(void) {
             DFPlayState state={.riding=mode==3,.maul=true,
                 .tool=mode==2 ? DFBowTool : hud.armed ? DFBladeTool : DFNoTool};
             dfControlEquipment(&visible,&state,gear);
-            area[mode]=thumbArea(&visible,left,w,h);
+            int center;
+            area[mode]=thumbArea(&visible,left,w,h,&center);
+            if (!mode) {
+                DFControlFrame k=visible.controls[DFBook],j=visible.controls[DFJoystick];
+                double reach=hypot(k.x-j.x,k.y-j.y);
+                assert(center<700 && reach<(open ? 240 : 120));
+                printf("PASS %s %s, %d central points taken, stick to Book %.1f pt\n",
+                       open?"open":"cover",right?"right":"left",center,reach);
+            }
         }
         assert(area[3]<area[0] && area[0]<area[2] && area[2]<area[1] && area[1]<area[4]);
         double pc=100./(w*h);
@@ -2106,6 +2151,7 @@ static void layoutChecks(void) {
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==!grip);
             assert(dfControlSwitchSides(space,&plan) && plan.movementRight==grip);
             gearReach(space,plan);
+            travelSpace(space,plan,true);
             assert(plan.promptWidth>=245);
             assert((plan.controls[DFRun].x<339)==grip && (plan.controls[DFGuard].x<339)==grip);
             double stick=plan.controls[DFJoystick].x,attack=plan.controls[DFAttack].x;
@@ -2143,6 +2189,7 @@ static void layoutChecks(void) {
                 abort();
             }
             gearReach(space,all);
+            travelSpace(space,all,false);
             DFControlPlan collision=all;
             collision.controls[DFJump]=all.controls[DFDodge];
             assert(!dfControlValid(space,&collision));

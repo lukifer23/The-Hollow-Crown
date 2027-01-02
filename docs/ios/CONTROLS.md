@@ -99,6 +99,20 @@ or lift to stop. A short drag lets you creep. This applies to Hold mode.
 | Guide | Open the next-step guide. |
 | Book, Map, Pause | Open the journal, go directly to the map or pause. |
 
+### Finding Guide, Map and Book
+
+On the cover, find **Guide**, **Map** and **Book** in that order
+above the stick. Tap and lift on the same button. If you start
+to drag, the shortcut lets go. A sprint that starts on the stick
+stays yours, even if your thumb reaches Book.
+
+Short layouts keep the row so you can still reach Gear. When
+all three fit in a wide side margin, they stay in a row there.
+Switch sides to move all three with the stick. If you've saved
+an arrangement, it stays where you put it. To preview the new
+positions, open **Touch controls → Arrange controls → Reset**.
+Use **Undo** to go back or **Done** to keep the change.
+
 ### Pointing in the world
 
 Walk up until the action appears. Tap **Orrin himself** to talk or

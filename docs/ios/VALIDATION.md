@@ -6,6 +6,52 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A clear path to the Watch
+
+[Both views](gallery/README.md#a-clear-path-to-the-watch) ·
+[Camera and reach](PERFORMANCE.md#a-clear-path-to-the-watch) ·
+[Capture method](BUILD.md#real-time-campaign-measurement) ·
+[Controls](CONTROLS.md#finding-guide-map-and-book)
+
+* Release cover simulator 27.3, High, 678 × 466, safe 594 × 432,
+  2034 × 1398 pixels. The old row is `01c4bbfc` with the
+  simulator still support. After a failed compile with two paths
+  to an interior header, the comparison used its own clean source
+  copy. The two apps differed in the preset and touch view. The
+  commands `55dff7e450c881b7`, offers `3b5b871c352331d1`
+  and shaders `8935bdd0bf311fc2` matched.
+* At step 7,161 both submitted 48,677 triangles. I inspected the
+  original frames and the pair in the gallery. All changed pixels
+  fall between x 270–793 and y 286–809, under the moved controls
+  and their shadow. The gold ring and high windows are visible
+  where the row stood. The gate still needs depth and the fir
+  needs a closer look. Both traces advanced exactly one step per
+  callback and the timing report rejected both as **PICTURE**.
+  The shell rejected `4bad`. Step 40,193 on a 40,192-step route
+  stopped at zero without a picture.
+* `TouchChecks` covers 137,016 arrangements. A separate paired
+  sweep ran the prior and current presets for 25,638 spaces and grips,
+  including 2,800 cover cases. All stayed valid and switched sides
+  twice. A previous row also returned to its original position.
+  16,406 used columns. The narrowest edge gap between the stick and
+  Book was 30.58 points. Five forward throws per column reached
+  sprint clear of the actions. An earlier trial used extra width
+  beside the safe area and blocked 275 switches of saved layouts.
+  The final rule keeps equal shortcut margins.
+* All ten isolated Release UIKit tests passed. They covered a fresh
+  traveler and map, Growing, Guard, garden, two flight trips, mirrored
+  archery, layout persistence, orientation and the new shortcut check.
+  On each grip the latter pulled from Guide, Map and Book to the stick,
+  checked Room each time, then opened and closed the guide, journal
+  and pack by tapping. Seven editor launches passed the queue check.
+  The longest visit was 35.18 seconds. Physical thumb reach, comfortable
+  camera turns and VoiceOver still need a player.
+* Ordinary device Release `e4d20ce7a193992d` passed strict code
+  signature, bundle identity, license, catalog, shader presence
+  and generated data comparison. Its incremental build had no
+  warnings. The simulator builds passed the iOS warning check
+  with inherited source warnings still logged. No new install.
+
 ## The lamp in Hushwater
 
 January 2. [Procedure](BUILD.md#real-time-campaign-measurement)

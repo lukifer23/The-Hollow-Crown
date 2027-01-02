@@ -1,5 +1,34 @@
 # Measuring the iOS renderer
 
+## A clear path to the Watch
+
+The shortcut change moves touch targets out of the middle of the
+view. It changes the total area very little. Sample each whole
+point of the safe area at its center through `dfControlHit`, with
+the same inventory and visibility. Count hits between 20% and
+80% of the width and 20% and 70% of the height. Compare
+`01c4bbfc` to the new preset on a 678 × 466 cover with an 84-point
+left inset and 594 × 432 safe area. Each pair shows row → column.
+
+| State | Central points taken, stick left | Stick right |
+| --- | ---: | ---: |
+| Exploring without a weapon | 3,745 → 551 | 3,357 → 163 |
+| Sword | 7,933 → 4,739 | 5,360 → 2,166 |
+| Bow | 5,930 → 2,736 | 3,357 → 163 |
+| Riding | 3,593 → 399 | 3,301 → 107 |
+| Gear with Rowan and maul | 22,254 → 19,060 | 17,674 → 14,480 |
+
+Each state gives **3,194** central points back to the camera
+drag area. The whole safe area gains 11 captured points after
+rounding. Without a weapon this means 32,551 → 32,562 on
+the left and 33,302 → 33,313 on the right. The lower 55% on
+the movement side gains 3,883 captured points, the trade for
+putting Book closer to the thumb. At 951 × 635 safe the same
+five states gain 157 central points of camera drag and lose
+four captured points overall, on both sides. These are hit
+paths including slop. They exclude finger size, text, enemy
+motion, contrast and the opacity of a resting control.
+
 ## The lamp in Hushwater
 
 January 2. [Underdeep simulator route](VALIDATION.md#the-lamp-in-hushwater),

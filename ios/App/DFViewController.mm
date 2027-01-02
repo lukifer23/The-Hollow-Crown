@@ -36,6 +36,9 @@
     FILE *_conditions;
     NSProcessInfoThermalState _measuredHeat;
     CFTimeInterval _startMeasurement, _nextCondition;
+#if TARGET_OS_SIMULATOR
+    int _pictureTick;
+#endif
 #endif
 }
 
@@ -86,6 +89,15 @@
     _savedIdlePolicy = UIApplication.sharedApplication.idleTimerDisabled;
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     dfHostBeginJourney();
+#if TARGET_OS_SIMULATOR
+    NSString *frame=NSProcessInfo.processInfo.environment[@"DF_PICTURE_TICK"];
+    if (frame) {
+        NSInteger n=frame.integerValue;
+        BOOL valid=n>0 && n<=dfHostJourneyTotal() &&
+                   [frame isEqualToString:[NSString stringWithFormat:@"%ld",(long)n]];
+        _pictureTick=valid ? (int)n : -1;
+    }
+#endif
     _startMeasurement=CACurrentMediaTime();
     _savedBatteryPolicy=UIDevice.currentDevice.batteryMonitoringEnabled;
     UIDevice.currentDevice.batteryMonitoringEnabled=YES;
@@ -125,7 +137,7 @@
     if (_conditions && fclose(_conditions)!=0) recorded=NO;
     _conditions=NULL;
     UIDevice.currentDevice.batteryMonitoringEnabled=_savedBatteryPolicy;
-    if ([status isEqualToString:@"PASS"]) {
+    if ([status isEqualToString:@"PASS"] || [status isEqualToString:@"PICTURE"]) {
         if (dfHostGraphicsInterrupted()) status=@"Final GPU submission failed";
         else if (!recorded) status=@"Device recording failed";
         else if (_measuredHeat>=NSProcessInfoThermalStateSerious) status=@"Thermal stop";
@@ -133,6 +145,15 @@
     UIApplication.sharedApplication.idleTimerDisabled = _savedIdlePolicy;
     NSString *result = [NSString stringWithFormat:@"%@ %d/%d\n",status,
                          dfHostJourneyTicks(),dfHostJourneyTotal()];
+#if TARGET_OS_SIMULATOR
+    // Keep the exact Metal frame and the UIKit grip, including Stop.
+    // A picture has no paused token and can never pass a timing run.
+    if ([status isEqualToString:@"PICTURE"]) {
+        [result writeToFile:[_journey stringByAppendingPathComponent:@"status"] atomically:YES
+                   encoding:NSUTF8StringEncoding error:NULL];
+        return;
+    }
+#endif
     [_stop setTitle:@"Back to title" forState:UIControlStateNormal];
     _stop.accessibilityLabel = @"Back to title";
     _stop.accessibilityHint = nil;
@@ -607,6 +628,16 @@
     }
 #ifdef DF_MEASURE_JOURNEY
     if (!_journey) [_controls pollController];
+#if TARGET_OS_SIMULATOR
+    else if (_pictureTick<0) {
+        [self endJourney:@"Invalid picture tick"];
+        return;
+    } else if (_pictureTick) {
+        // One real step and one draw per callback. No skipping the
+        // requested step, including during a change in menu cadence.
+        dt=1./60.;
+    }
+#endif
 #else
     [_controls pollController];
 #endif
@@ -624,6 +655,10 @@
     if (_journey) {
         if (err && *err) [self endJourney:@(err)];
         else if (*dfHostJourneyError()) [self endJourney:@(dfHostJourneyError())];
+#if TARGET_OS_SIMULATOR
+        else if (_pictureTick && dfHostJourneyTicks()>=_pictureTick)
+            [self endJourney:dfHostJourneyTicks()==_pictureTick ? @"PICTURE" : @"Missed picture tick"];
+#endif
         else if (dfHostJourneyTicks()==dfHostJourneyTotal()) [self endJourney:@"PASS"];
         return;
     }

@@ -1,5 +1,9 @@
 # Open issues
 
+* [The shortcuts](PERFORMANCE.md#a-clear-path-to-the-watch)
+  free the road but take up more room above the stick. Try diagonal
+  sprints and short camera turns on the movement side with real
+  thumbs. Check the older custom row and the new column on each grip.
 * [The quiet puzzles](VALIDATION.md#the-lamp-in-hushwater) depend on
   swiping to select a hook or crystal. Check direct taps,
   display changes, old moves waiting on a new puzzle and

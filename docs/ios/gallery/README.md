@@ -14,6 +14,22 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## A clear path to the Watch
+
+[Matched cover views](watch-shortcuts.jpg) · [Gesture checks](../VALIDATION.md#a-clear-path-to-the-watch)
+· [Space for the camera](../PERFORMANCE.md#a-clear-path-to-the-watch)
+
+Guide, Map and Book crossed the windows on the road to the red flag.
+The top view uses the old row. The lower one puts the shortcuts
+above the stick, revealing the dial through the gate. The left pier
+still cuts across it. The fir to the right looks stiff from here.
+Inspect the tower masonry and silhouetted branches on the way back.
+
+These are full simulator views at step 7,161 with the Stop button,
+the same traveler, incoming light, camera and distance of 43 m.
+Release builds `fb0cfb316123131f` and `082ef0f2ea83c30b`, High,
+2034 × 1398 pixels each, shown at half size.
+
 ## The lamp in Hushwater
 
 [Cover simulator journey](hushwater.jpg) · [Checks](../VALIDATION.md#the-lamp-in-hushwater)

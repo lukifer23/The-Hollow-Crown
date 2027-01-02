@@ -12,6 +12,11 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
+* [Travel shortcuts](VALIDATION.md#a-clear-path-to-the-watch) clear
+  the [hall](gallery/README.md#a-clear-path-to-the-watch). On both
+  displays try the sprint past Book and camera turns near the
+  column. Repeat with an old row and the mirrored grip. Current
+  ordinary signed Release `e4d20ce7a193992d` is local.
 * [Hushwater](VALIDATION.md#the-lamp-in-hushwater) now has a 25-minute
   isolated journey. Check the copies after both splits, especially
   the residual hit flash and false full bar. The pans and lake
@@ -20,16 +25,14 @@ keeps earlier handoffs and the installation history.
   now land after a chase. [Film and warnings](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
   include the spent light. Check the [jump](VALIDATION.md#the-big-dims-wave),
   the two late visitors, the boss and its copies on hardware.
-  Ordinary signed Release `e1fd0348d6b7b208` is local.
 * [Field magic](VALIDATION.md#cress-and-the-missing-light) fixes
   Guide spending mana and gives Guard the two gestures for the
   Windmere pip. Inspect the seed and leaf from behind the traveler.
   Try the quick beacon on both grips and test VoiceOver on hardware.
 * [Eight inscriptions and a red flag](VALIDATION.md#eight-inscriptions-and-a-red-flag)
   verified the full 11-minute walk on the simulator. The
-  [screens](gallery/README.md#eight-inscriptions-and-a-red-flag)
-  show the travel buttons covering the hall. Check thumb
-  clearance above the stick.
+  [earlier views](gallery/README.md#eight-inscriptions-and-a-red-flag)
+  record the original obstruction.
 * [Five suns through the gate](gallery/README.md#five-suns-through-the-gate)
   restores the hall from the pass and the far banner from the
   lookout. The gate itself needs depth. Protect the notch in the
@@ -56,7 +59,7 @@ steps. The last failed the strict audio check. All six private files
 matched after each install. The app is closed and the phone is back
 with the owner. Keep the earlier apps and backups outside Git.
 
-The later USB check on January 2 found the Duo disconnected.
+The 13:04 UTC USB check on January 2 found the Duo disconnected.
 No new installation. Verify availability, identity, closure, fresh
 backups and the matching signed rollback before touching the app.
 Use [the device procedure](BUILD.md#real-time-campaign-measurement)

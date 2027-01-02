@@ -167,9 +167,17 @@ DFControlPlan dfControlPreset(DFControlSpace space, bool movementRight) {
     double bookRoom=movementRight ? hud.x-left : right-hud.x-640*scale;
     double guide=menuRoom>=3*pitch ? high : fmax(high,status);
     double pause=bookRoom>=pitch ? high : fmax(high,status);
+    // Keep three travel shortcuts on the movement side, clear of the
+    // forward sprint. Keep their left/right margins symmetric so an
+    // older saved row still switches hands without a vertical offset.
+    // Compact phones need the row for Gear. Wide margins hide it from
+    // the road already.
+    bool column=!compact && menuRoom<3*pitch &&
+                guide+2*pitch+nav*.5<=ys-1.5*d;
+    double across=column ? 0 : pitch, down=column ? pitch : 0;
     at[DFGuide]=(DFControlFrame){l,guide,nav};
-    at[DFMapButton]=(DFControlFrame){l+pitch,guide,nav};
-    at[DFBook]=(DFControlFrame){l+2*pitch,guide,nav};
+    at[DFMapButton]=(DFControlFrame){l+across,guide+down,nav};
+    at[DFBook]=(DFControlFrame){l+2*across,guide+2*down,nav};
     at[DFPauseButton]=(DFControlFrame){r,pause,nav};
     if (compact) {
         at[DFGear]=(DFControlFrame){r-3*pitch,gearY,nav};

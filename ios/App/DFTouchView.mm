@@ -886,7 +886,8 @@ static NSString *preferenceKey(NSString *name) {
         BOOL down=b.bowDrop || (running && b.control==DFRun) ||
                   (b.guardSkill && b.guardSkill==guard.guardAim.skill);
         for (DFContact *c in _contacts.objectEnumerator)
-            if (c.action==b.tag || ((c.action==GearChoice || c.action==TapGrow) && c.hit==b.control)) { down=YES; break; }
+            if (c.action==b.tag || ((c.action==GearChoice || c.action==TapGrow ||
+                                    c.action==MenuButton) && c.hit==b.control)) { down=YES; break; }
         [b press:down animated:animated];
     }
 }
@@ -971,9 +972,15 @@ static NSString *preferenceKey(NSString *name) {
                     dfTouchTap((unsigned)b.tag);
                     c.action=Ignored;
                 }
-                if (_layout.screen != DFPlay && _layout.screen != DFReel) {
-                    c.action = MenuButton;
-                    c.button = (int)b.tag;
+                // The three travel shortcuts sit above the stick. A
+                // brush on the way to movement should never interrupt
+                // play. Keep the first shortcut finger through lift.
+                if (slot==DFGuide || slot==DFBook || slot==DFMapButton) {
+                    c.action=MenuButton;
+                    c.hit=slot;
+                    c.button=(int)b.tag;
+                    for (DFContact *other in _contacts.objectEnumerator)
+                        if (other.action==MenuButton) c.action=Ignored;
                 }
                 break;
             }
@@ -1319,8 +1326,10 @@ static NSString *preferenceKey(NSString *name) {
         }
         break;
     case MenuButton:
-    case OpenMap:
-        if (distance>13) c.action = Ignored;
+        if (distance>13 || dfControlHit(&_plan,p.x,p.y)!=c.hit) {
+            c.action=Ignored;
+            [self updateButtons];
+        }
         break;
     case MenuTap: {
         if (c.tapTarget.rotates) {
@@ -1419,9 +1428,10 @@ static NSString *preferenceKey(NSString *name) {
                 int extra = (int)round(MAX(-8.,MIN(8.,c.velocity*.19)));
                 if (extra) dfHostScroll(0, extra);
             }
-        } else if (c.action == MenuButton) dfTouchTap(c.button);
-        else if (c.action == OpenMap) dfHostMap();
-        else if (c.action == MapCursor) [self moveCursor:c];
+        } else if (c.action == MenuButton) {
+            if (c.button==OpenMap) dfHostMap();
+            else dfTouchTap((unsigned)c.button);
+        } else if (c.action == MapCursor) [self moveCursor:c];
         else if (c.action == MenuTap) {
             if (c.hit) dfHostLift(c.tapTarget,p.x,p.y);
             else if (!c.hit && dfHostReadingTap(c.origin.x,c.origin.y) && dfHostReadingTap(p.x,p.y))

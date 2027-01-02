@@ -1904,6 +1904,49 @@
     XCTAssertTrue([stick waitForExistenceWithTimeout:5]);
     return stick;
 }
+- (void)testTravelShortcuts {
+    [self tap:@"Continue"];
+    for (int right=0;right<2;right++) {
+        [self openLayout];
+        [self tap:@"Reset"];
+        if (right) [self tap:@"Switch sides"];
+        [self tap:@"Done"];
+        [self tap:@"Back"];
+        [self tap:@"Resume"];
+        XCUIElement *stick=[self movementStick];
+        XCTAssertEqual(CGRectGetMidX(stick.frame)>CGRectGetMidX(self.game.frame),right);
+        CGRect guide=[self button:@"Guide"].frame, map=[self button:@"Map"].frame;
+        CGRect book=[self button:@"Book"].frame;
+        if (fabs(self.game.frame.size.width-678)<1 && fabs(self.game.frame.size.height-466)<1) {
+            XCTAssertEqualWithAccuracy(CGRectGetMidX(guide),CGRectGetMidX(map),1);
+            XCTAssertEqualWithAccuracy(CGRectGetMidX(map),CGRectGetMidX(book),1);
+            XCTAssertGreaterThan(CGRectGetMinY(map)-CGRectGetMaxY(guide),5);
+            XCTAssertGreaterThan(CGRectGetMinY(book)-CGRectGetMaxY(map),5);
+            XCTAssertGreaterThan(CGRectGetMinY(stick.frame)-CGRectGetMaxY(book),27);
+        }
+        [self capture:right ? @"Cottage shortcuts right" : @"Cottage shortcuts left"];
+        for (NSString *name in @[@"Guide",@"Map",@"Book"]) {
+            XCUICoordinate *from=[[self button:name] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+            XCUICoordinate *to=[stick coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+            [from pressForDuration:.20 thenDragToCoordinate:to withVelocity:425 thenHoldForDuration:.12];
+            [self button:@"Room"];
+        }
+        [self tap:@"Guide"];
+        [self button:@"What next?"];
+        [self tap:@"Back"];
+        [self tap:@"Map"];
+        [self tap:@"Journal"];
+        [self tap:@"Close"];
+        [self tap:@"Book"];
+        [self button:@"Pack"];
+        [self tap:@"Close"];
+        [self button:@"Room"];
+    }
+    // Scout cases share one preference domain.
+    [self openLayout];
+    [self tap:@"Reset"];
+    [self tap:@"Done"];
+}
 - (void)verifySteering:(BOOL)right {
     XCUIElement *stick=[self movementStick];
     CGFloat middle=CGRectGetMidX(self.game.frame);

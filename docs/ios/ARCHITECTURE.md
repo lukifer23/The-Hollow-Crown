@@ -373,6 +373,23 @@ the bucket swings upright. The 500-tick cycle is local to presentation.
 rest interaction can use it. The camera uses shoulder assist in play
 and a separate reply shot that respects Steady Camera.
 
+## Travel shortcuts
+
+`dfControlPreset` keeps Guide, Map and Book on the movement side.
+Use a column when a row would cross into the scene and the lower
+button clears the forward throw. Short screens need the row to leave
+room for Gear. Both grips keep the same inset for the three buttons.
+`dfControlSwitchSides` reflects each saved offset about its own
+reference. A previous row survives a round trip without a new
+vertical adjustment.
+
+`DFTouchView` reserves one shortcut finger. Keep the initial slot and
+command through release. Once the finger leaves the original target
+or travels more than 13 points, the press is gone. Another finger
+already on the stick keeps moving. A valid release calls `dfHostMap`
+or sends a single tap for Guide or Book. VoiceOver activates the
+command directly.
+
 ## Field magic
 
 `glowAvailable` shares the existing decision in `deep.c` between
