@@ -6,6 +6,72 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The road to Gannet
+
+[Pictures and film](gallery/README.md#the-road-to-gannet) · [Memory and timing](PERFORMANCE.md#the-road-to-gannet) · [Reproduce](BUILD.md#the-road-to-gannet)
+
+January 2, Mac Metal. The old cold-entry path drew a cone over
+each distant tree until its page arrived. The horizon now makes
+the same middle tree, with its trunk in a separate range. The
+first all-area pass caught a [capacity failure in Windmere](PERFORMANCE.md#windmere-at-the-packing-limit).
+After correcting the shared corner colours and packing, the
+following checks passed.
+
+* Mapped 6,252 field trees and rocks between both representations,
+  comparing position, colour and material. Checked 224,940 directed
+  leaf edges, including 234 distant broadleaves in the districts.
+  Each has an opposite edge. Surveyed 448 pages, 16 neighbour masks
+  and 192 lenses. The largest close patch used 7,945 of 8,000
+  triangles. The largest row including trunks used 9,653 of 30,000.
+  All six outdoor districts reloaded twelve times. Every packed
+  corner matched its source after resolving its index base.
+* At 2034 × 1398 freeze the arrival and fill the nearby cache.
+  At Friends, pixels changing by more than 64 in any channel fell
+  from 42,124 to 657. 7,736 exceeded 16 and 62,978 changed at all.
+  At the keeper only 36 changed and none exceeded 16. Both shadow
+  paths agreed. In motion, the peak per-step change above 64 in
+  the sign crop (340,20)–(640,125) of the first 15 game frames
+  at 640 × 480 fell from 3,395 to 54. The rest of the picture
+  includes actors, wind and nearby plants still arriving.
+* Full against bounded shadows again matched both depth layers on
+  3,314 frames. The two visits contributed 318 frames per path.
+  The stride run contributed 1,339 at High separate and 1,339 at
+  Ultra layered. Each path still matched the 296 shared samples
+  at 120 Hz and 148 at 30 Hz against 60 Hz in state, camera and
+  raw BGRA. This includes the cut between visits.
+* Compared all 160 arrivals with `48361318` at 960 × 660 High,
+  eight timing samples each. All game and camera columns matched.
+  154 images were unchanged. Inspected all six differences.
+  Hearthvale, Windmere and Bellwater Falls show the new trees.
+  Blackroot and Bellbough have very small texture changes. The
+  Crooked Field uses the shared leaves on its elms and hedges.
+  The way through and the hay are still clear from the entrance.
+* Recorded 1,879 pairs of frames at 60 Hz with `underTheSun`,
+  `meadowrace`, `liftOff` and `rideAlong`. The old replay
+  used the previous render sources and Metal library. The current
+  replay is `8effdae9ee379815`. No difference in player, camera,
+  actor, rider, mount or page-load columns. The film is a subset.
+* Repeated all seven Rowan and four Shepherd clips at 30, 60
+  and 120 Hz. Of 10,855 frames, 3,101 at 120 Hz and 1,552 at
+  30 Hz share ticks with 60 Hz. State, lens and pixels agreed
+  at every such sample. The full host suite passed including
+  three renderer rebuilds and 13,776.91 seconds of mixer output.
+* On the 2034 × 1398 cover simulator both riding grips passed.
+  Each whistled twice (tap and slide), moved 7.88 m on the stick
+  and 7.76 m on the Gallop drag, jumped 1.01 m and dismounted
+  twice. Sailback earned one reward, landed twice, panned 46.2°,
+  tilted 7.5° and centred. Inspected all twelve XCTest images.
+  The middle is clear while mounted. On foot, Gear can cover the
+  attendant in the right-stick grip. Review the small Dismount
+  label. Flight makes the stretched cliff texture easy to see.
+  All three audio traces passed without a resume. These are
+  scripted gestures. Thumb comfort and listening remain open.
+* Signed arm64 Release `2fb4672f08e5c75f` passed signature,
+  bundle identity, notices and 33-resource checks. Incremental
+  build with 15 shared-source warnings (12 enum/float, three
+  comma), no other warnings. Local only. The paired Duo was
+  disconnected.
+
 ## Shadows at the tree line
 
 [Reproduce](BUILD.md#shadows-at-the-tree-line) · [Work and timing](PERFORMANCE.md#shadows-at-the-tree-line) · [Caster bounds](ARCHITECTURE.md#shadow-passes-and-command-recovery)

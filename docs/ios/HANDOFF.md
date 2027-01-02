@@ -12,21 +12,28 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [The road to Gannet](gallery/README.md#the-road-to-gannet)
+  keeps the grove in place during Continue. High-contrast changes
+  fell from 42,124 pixels to 657 with the camera held. All 160
+  areas loaded after [fixing a Windmere overflow](PERFORMANCE.md#windmere-at-the-packing-limit).
+  Measure the distant trees' memory and GPU cost on the Duo.
+  The dragon film shows streaks on the cliffs over the birches.
+  Both grips and Sailback passed on the cover simulator. Check
+  Dismount and Gear over the attendant. Signed Release
+  `2fb4672f08e5c75f` is local only.
 * [Shadows at the tree line](VALIDATION.md#shadows-at-the-tree-line)
   keeps all depth samples on 3,314 paired frames. [CPU render
   medians](PERFORMANCE.md#shadows-at-the-tree-line) fell in 48
   of 48 Mac timing pairs. GPU tails varied. The two cover simulator
   tests passed. Signed Release `63a272302feb4da8` is local.
-  Repeat on hardware and keep the one-page budget when addressing
-  the 42,124 high-contrast pixels changing at the Friends crossroads.
+  Repeat on hardware and keep the one-page budget.
 * [Remembering the hills](VALIDATION.md#remembering-the-hills)
   preserves the skyline after a renderer rebuild. Two more
   Mac Metal commands failed **after** the earlier
   [startup savings](PERFORMANCE.md#maps-before-the-hills).
   Keep the allocation investigation open. See the
   [cold entry tool](BUILD.md#maps-before-the-hills) for the
-  new Hearthvale set and play-frame rebuild checks. Check the
-  changing trees across the road in Friends. Repeat launch,
+  new Hearthvale set and play-frame rebuild checks. Repeat launch,
   suspension and room crossings on both real displays.
 * [Talla's table](VALIDATION.md#tallas-table) adds a pot you
   can tap by the ladle, a furnished bread bin for Crumb and

@@ -855,6 +855,37 @@ the bind buffer limit (16 MiB), 512 cached models, 64 rigs or 1,536
 blocks in a frame, it can still draw through the original path.
 The cache resets with the Metal host. Saved games contain no mesh data.
 
+## The road to Gannet
+
+`fieldmesh.c` keeps a horizon row available while the detailed
+ground loads. Before the page arrives the same broadleaf crown,
+spray, bent tip, rock or mushroom now comes from `standingTree`
+in `grove.c`. The row stores stems separately so very distant
+trees can still skip them. A nearby patch calls the builder once
+for both parts. This preserves colour and wind anchors across
+the handoff. The one-page limit, close-tree selection, collision,
+canopy opening and actor placement are unchanged.
+
+On the hills, long fir tips come from the close shape at every
+other fold. The cedar keeps its lower and upper tiers. Village
+sprays follow the same four rotations on both sides of the road.
+A closed lower edge follows the inward fold of each distant
+broadleaf. `leafLight` bakes the vertical colour change when
+building the mesh. High and Ultra let the existing three-way
+leaf pattern fade to zero over 22–72 and 22–92 units of view
+depth respectively. Simpler profiles retain their shorter range.
+
+In the district loader, neighbouring broadleaf faces share painted
+corners by exact position, colour and material. Adjacent folds may
+only have a single corner in common. Use the same bounded lookup as
+the ground for leaves, including snow, and keep the preceding-edge
+check for ordinary panels. Never share across the 16-bit base
+change or outside a piece. The 128 KiB upload burst, two 3.5 MiB
+vertex buffers and 320 Ki corner limit per district stay fixed.
+
+See [mesh checks](BUILD.md#the-road-to-gannet) and
+[cache costs](PERFORMANCE.md#the-road-to-gannet).
+
 ## Filtering the landscape
 
 The survey, road grain, triplanar canopy, architecture and garment

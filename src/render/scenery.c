@@ -311,7 +311,13 @@ static int weld(Welded *w, const Vertex *v, int count, int at, int start, Vertex
             first = i;
             w->run[w->runs++] = (Run){at + i, at + i, base};
         }
-        if (panels) {
+        // A folded crown can share a painted corner with several
+        // earlier faces. Panels otherwise want just the previous edge.
+        bool panel = panels;
+#if defined(DF_IOS_PORT)
+        if (v[i].a == DFLeaves || v[i].a == DFLeavesSnow) panel = false;
+#endif
+        if (panel) {
             kept += packFace(v + i, index + i, i - first, kept - base, out + (kept - start));
             continue;
         }
@@ -758,7 +764,10 @@ static bool advance(int area) {
         int kept = progress.corners + nv > REMOTE_CORNERS ? -1
             : weld(&writing->welded, verts, nv, progress.corners, first, tail, part < CHUNKS);
         if (kept < 0 || kept > REMOTE_VERTICES) {
-            fprintf(stderr, "District %d exceeded the static vertex budget\n", area);
+            fprintf(stderr, "District %d exceeded the static vertex budget in part %d "
+                    "(%d of %d corners, %d of %d packed vertices, %d runs)\n",
+                    area, part, progress.corners + nv, REMOTE_CORNERS, kept, REMOTE_VERTICES,
+                    writing->welded.runs);
 #ifndef TEKKO
             abort(); // Or the next frame carries on without this piece, and leaves a hole
 #endif
@@ -767,6 +776,23 @@ static bool advance(int area) {
         if (stats.census) {
             report->weldMs += elapsedMs(then);
             report->kept += kept - first;
+#if defined(DF_REPLAY_AUDIT)
+            // The district upload has an independent source and output.
+            // Resolve indices against the correct 16-bit base before
+            // either staging space can be reused on the next piece.
+            const Welded *w = &writing->welded;
+            int run = 0;
+            for (int k = 0; k < nv; ++k) {
+                int at = progress.corners + k;
+                while (run < w->runs && at >= w->run[run].end) ++run;
+                if (run == w->runs || at < w->run[run].first) return false;
+                int vertex = w->run[run].base + w->corner[at];
+                if (vertex < first || vertex >= kept || !twins(verts+k, tail+(vertex-first))) {
+                    fprintf(stderr, "District %d packed corner %d differs in part %d\n", area, at, part);
+                    return false;
+                }
+            }
+#endif
         }
         progress.corners += nv;
         progress.waiting = kept - progress.used;

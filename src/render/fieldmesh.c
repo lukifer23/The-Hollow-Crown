@@ -1,6 +1,9 @@
 #include "fieldmesh.h"
 
 static void outline(Tree t, bool trunk) {
+#if defined(DF_IOS_PORT)
+    dfHorizonTree(t, trunk);
+#else
     static const Color leaves[] = {0x2b5d57, 0x266e58, 0xd98334, 0x719b39, 0x706d7f,
                                    0x78a23b, 0xb8a638, 0x276d6b, 0xd18487, 0xbfeefa,
                                    0x819fed, 0x30828b, 0x236472};
@@ -23,6 +26,7 @@ static void outline(Tree t, bool trunk) {
         tri((V){x + width, y - .55f, z - width}, (V){x - width, y - .55f, z + width},
             (V){x, y + 3.01f * h, z}, 0x4d3a3b);
     }
+#endif
 }
 
 // Kept apart from the crowns. From far enough away they're thinner than a
@@ -106,7 +110,7 @@ static void rootFan(Tree t, float y, float height, float a, float b, Color bark)
 
 // Fold the hem of each spray into five uneven branch tips. Offsets
 // depend only on the tree, so a patch can be evicted and rebuilt.
-static void hillPine(Tree t, float y) {
+static void hillPine(Tree t, float y, bool close) {
     float x = t.x, z = t.z, h = t.size;
     bool cedar = t.kind == TREE_CEDAR;
     float seed = x * .239f - z * .774f;
@@ -120,11 +124,14 @@ static void hillPine(Tree t, float y) {
 #if defined(__APPLE__)
     int trunk = nv;
 #endif
-    rootFan(t, y, height, a, b, cedar ? 0x643a42 : 0x764638);
+    if (close) rootFan(t, y, height, a, b, cedar ? 0x643a42 : 0x764638);
 #if defined(__APPLE__)
     appleMaterial(trunk,DFPost);
     int spray = nv;
 #endif
+    // Each of the five long tips survives at a distance. Join them
+    // directly, retaining the twist, hanging skirt and crown colours.
+    // The central tier on a cedar fits under its neighbours at distance.
     for (int j = 0; j < layers; j++) {
         float f = (float)j / (layers - 1);
         float r = (cedar ? 2.31f : 1.88f) * h * (1.f - (cedar ? .52f : .42f) * f);
@@ -133,21 +140,22 @@ static void hillPine(Tree t, float y) {
         Color green = shade(base, 1 + .46f * f + .093f * a);
         V first = {0}, prev = {0};
         float u = a, v = b;
-        for (int k = 0; k <= 10; k++) {
+        bool visible = close || !cedar || j != 2;
+        for (int k = 0; visible && k <= 10; k++) {
             float l = k % 2 ? .724f : 1.f;
             float drop = (k % 2 ? .23f : -.117f) + .084f * u;
             V rim = k == 10 ? first : (V){x + l * r * u, y + lift + drop * h, z + l * r * v};
 #if defined(__APPLE__)
-            if (k < 10 && !(k&1)) dfTreeTip(rim,shade(green,1.05f+.137f*v+.047f*u));
+            if (close && k < 10 && !(k&1)) dfTreeTip(rim,shade(green,1.05f+.137f*v+.047f*u));
 #endif
             if (k == 0)
                 first = rim;
-            else {
+            else if (close || !(k & 1)) {
                 tri(prev, rim, tip,
                     shade(green, .996f + .137f * v + .047f * u + (k % 2 ? -.032f : .06f)));
                 brush(nv - 1, shade(green, j == layers - 1 ? 1.37f : .68f));
             }
-            prev = rim;
+            if (close || !(k & 1)) prev = rim;
             float old = u;
             u = u * .809017f - v * .587785f;
             v = old * .587785f + v * .809017f;
@@ -161,6 +169,12 @@ static void hillPine(Tree t, float y) {
 #endif
 }
 
+#if defined(DF_IOS_PORT)
+void dfHillBoughs(Tree t, float y) {
+    hillPine(t, y, false);
+}
+#endif
+
 static void youngTree(Tree t) {
     float x = t.x, z = t.z, h = t.size, y = ground(x, z);
     if (t.kind == TREE_BOULDER) {
@@ -170,7 +184,7 @@ static void youngTree(Tree t) {
     } else if (t.kind == TREE_FERN || t.kind == TREE_FAN) {
         canopy(t, y, FIELD);
     } else if (t.kind < 2 || t.kind == TREE_CEDAR) {
-        hillPine(t, y);
+        hillPine(t, y, true);
     } else {
         static const Color colors[] = {0,        0,        0xd88540, 0x79a23f, 0,
                                        0x86b946, 0xc9ae46, 0,        0xe48c99};

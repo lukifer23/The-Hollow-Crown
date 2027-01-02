@@ -828,6 +828,51 @@ the comparison. Do not reuse a different traveler's title.
   Compare pressure events within a launch interval. System logs
   can include other work and must stay private.
 
+## The road to Gannet
+
+Build the host with `tools/ios/check.sh --field` and run
+
+```sh
+build/ios-host/check --mesh
+.venv-ios/bin/python tools/ios/treeline.py
+.venv-ios/bin/python tools/ios/treeline.py --layered
+```
+
+The field check also loads all six outdoor districts in both
+replaceable slots for twelve cycles. The host unpacks all the
+16-bit indices against their original vertices. To repeat just
+that part, pass a fresh private test directory as in
+`build/ios-host/check "$(mktemp -d build/packing.XXXXXX)" --districts`.
+Each `Packed` line gives cycle, area, source corners, packed
+vertices, uploaded vertex bytes, props, ground, landmarks and
+packing times in ms. The corner verification follows the packing
+timer. The district buffer has 229,376 vertex slots.
+
+The mesh command measures every terrain row including the trunk
+pass. It compares the actual vertices of each tree or rock against
+the two horizon passes and checks paired leaf edges in the valley
+and other outdoor surveys. The other commands include the
+[shadow checks](#shadows-at-the-tree-line). They also freeze the
+arrival before filling in the nearby pages. A change above 64 in
+any RGB channel on at least 0.1% of this frame fails either visit.
+
+For a change to the scenery itself, retain both files from the
+previous host **before** recompiling. Use the same generated assets
+and pilot. After the new build, run the two timing commands.
+
+```sh
+prior=$(mktemp -d build/earlier-grove.XXXXXX)
+cp build/ios-host/check build/ios-host/default.metallib "$prior/"
+# Switch to the new iOS sources here.
+.venv-ios/bin/python tools/ios/treeline.py --prior "$prior" --pairs 6 --direct
+.venv-ios/bin/python tools/ios/treeline.py --prior "$prior" --pairs 6 --direct --layered
+```
+
+`--prior` uses ordinary bounded shadows on both revisions. The
+report requires matching ticks, camera and lens, then counts RGB
+changes. Keep the separate full-depth and single-build timing
+comparisons when changing the renderer.
+
 ## Shadows at the tree line
 
 From the project root with the host and Pillow set up, run

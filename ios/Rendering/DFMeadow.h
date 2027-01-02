@@ -44,6 +44,10 @@ typedef struct {
     unsigned count;
     DFTreeTip tip[2*11+3*4+2*5];
 } DFTreeTips;
+void dfHorizonTree(Tree tree, bool trunk);
+void dfHillBoughs(Tree tree, float ground);
+void dfVillageFir(Tree tree, float ground, bool close);
+void dfMiddleLeaves(Tree tree, float ground, bool village, Color leaf);
 void dfTreeBegin(DFTreeTips *tips, Tree tree, float ground);
 void dfVillageBegin(int id, Tree tree, float ground);
 void dfTreeTip(V p, Color color);

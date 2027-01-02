@@ -25,6 +25,25 @@ static float leafRand(int i) {
     }
     return v;
 }
+#if defined(DF_IOS_PORT)
+// Cool beneath the branches, warm at the top. Use the same colour
+// at a shared corner so the district packer can keep it once, even
+// when the two faces have different slopes.
+static void leafLight(int first, float x, float y, float z, float r, float h, Color c) {
+    float up = 1.f / h, side = 1.f / r;
+    for (int k = first; k < nv; ++k) {
+        Vertex *v = verts + k;
+        float u = clamp((v->y - y) * up, 0, 1);
+        float light = (.126f * (v->x - x) - .093f * (v->z - z)) * side;
+        float tint = .52f + .73f*u + light;
+        v->r = fminf(255, (c >> 16) * (tint + .09f*u));
+        v->g = fminf(255, ((c >> 8) & 255) * tint);
+        v->b = fminf(255, (c & 255) * tint + (1 - u) * 14);
+        v->a = DFLeaves;
+    }
+}
+#endif
+
 // Boughs reach out unevenly and hang at different heights, so no two sides of
 // a crown match. Each bough has a dark belly, a lit face and a brighter top.
 void foliage(float x, float y, float z, float r, float h, int n, Color c) {
@@ -55,13 +74,19 @@ void foliage(float x, float y, float z, float r, float h, int n, Color c) {
         tri(mid[m], high[m], high[k], shade(c, .87f * light));
         tri(high[k], high[m], tip, shade(c, 1.19f * light));
     }
-#if defined(__APPLE__)
+#if defined(DF_IOS_PORT)
+    leafLight(first, x, y, z, r, h, c);
+#elif defined(__APPLE__)
     appleMaterial(first,DFLeaves);
 #endif
 }
 // The same crown from across a valley: the same boughs in the same places, with
 // two of them sharing each bright top and a plain belly nobody can see into.
 static void farFoliage(float x, float y, float z, float r, float h, int n, Color c) {
+#if defined(DF_IOS_PORT)
+    int first = nv;
+    V low[8];
+#endif
     V mid[8], high[8];
     n &= ~1;
     int seed = abs((int)(x * 7.3f) + (int)(z * 13.1f));
@@ -72,19 +97,74 @@ static void farFoliage(float x, float y, float z, float r, float h, int n, Color
         side[k] = sinf(a);
         float out = r * (k % 2 ? .80f : 1.02f) * (.92f + .18f * leafRand(seed + k));
         float up = h * ((k % 2 ? .47f : .33f) + .09f * leafRand(seed * 3 + k));
+#if defined(DF_IOS_PORT)
+        if (!(k & 1)) {
+            float lower = r * (.48f + .24f * leafRand(seed * 7 + k));
+            low[k] = (V){x + lower*side[k], y + up*.187f, z + lower*cosf(a)};
+        }
+#endif
         mid[k] = (V){x + out * side[k], y + up, z + out * cosf(a)};
         high[k] = (V){x + .66f * r * sinf(b), y + h * (.74f + .1f * leafRand(seed * 5 + k)), z + .66f * r * cosf(b)};
     }
     for (int k = 0; k < n; k += 2) {
         int m = k + 1, o = (k + 2) % n;
         float light = .93f + .15f * leafRand(seed * 7 + k) + .08f * side[k];
+#if defined(DF_IOS_PORT)
+        // The middle tip folds inwards. Run the lower edge through it
+        // so the sky can't show through every second fold.
+        tri(low[k], mid[m], mid[k], c);
+        tri(low[o], mid[o], mid[m], c);
+        tri(low[k], low[o], mid[m], c);
+#else
         tri((V){x, y, z}, mid[o], mid[k], shade(c, .66f * light));
+#endif
         tri(mid[k], mid[m], high[k], shade(c, .98f * light));
         tri(mid[m], mid[o], high[k], shade(c, .94f * light));
         tri(mid[o], high[o], high[k], shade(c, .87f * light));
         tri(high[k], high[o], tip, shade(c, 1.19f * light));
     }
+#if defined(DF_IOS_PORT)
+    for (int k = 2; k+2 < n; k += 2)
+        tri(low[0], low[k+2], low[k], c);
+    leafLight(first, x, y, z, r, h, c);
+#endif
 }
+#if defined(DF_IOS_PORT)
+// A small folded spray grows out of the main crown. The same apple,
+// plum and birch branches will carry the second cluster up close.
+void dfMiddleLeaves(Tree tree, float y, bool village, Color leaf) {
+    float x = tree.x, z = tree.z, h = tree.size;
+    bool birch = tree.kind == TREE_BIRCH;
+    float bottom = village ? 1.85f : 2.09f;
+    float r = h * (birch ? 1.41f : village ? 2.26f : 2.21f);
+    farFoliage(x, y + bottom*h, z, r, (village ? 3.52f : 3.31f)*h, 6, leaf);
+
+    float angle = x + z, a = sinf(angle), b = cosf(angle);
+    float cx = x + h * (village ? 1.02f : birch ? .2f*a : a);
+    float cz = z + h * (village || birch ? .1f : .67f);
+    float base = y + h * (village ? 3.48f : birch ? 3.85f : 3.23f);
+    float rise = h * (village ? 2.12f : birch ? 2.77f : 2.5f);
+    float width = h * (village ? 1.18f : birch ? .98f : 1.13f);
+    V low = {cx, base, cz};
+    V high = {cx + width*.38f*b, base + rise, cz - width*.28f*a};
+    V rim[5];
+    for (int k = 0; k < 5; ++k) {
+        float spread = k & 1 ? .94f*width : 1.07f*width;
+        rim[k] = (V){cx + spread*a, base + rise*(.43f + .15f*a*b), cz + spread*b};
+        float old = a;
+        a = a * .309017f - b * .951057f;
+        b = old * .951057f + b * .309017f;
+    }
+    int first = nv;
+    for (int k = 0; k < 5; ++k) {
+        V p = rim[k], q = rim[(k+1)%5];
+        tri(low, q, p, leaf);
+        tri(p, q, high, leaf);
+    }
+    leafLight(first, cx, base, cz, width, rise, shade(leaf, 1.09f));
+}
+#endif
+
 static void crown(float x, float y, float z, float h, Color color) {
     foliage(x, y - .06f * h, z, 1.42f * h, 2.38f * h, 6, color);
 }

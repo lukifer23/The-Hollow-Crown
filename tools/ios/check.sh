@@ -196,7 +196,10 @@ if [[ $# == 0 || ${1:-} == --doors ]]; then
     build/ios-host/check "$testdir/doors" build/ios-host/gallery --doors
     if [[ ${1:-} == --doors ]]; then exit; fi
 fi
+mkdir "$testdir/districts"
+build/ios-host/check "$testdir/districts" --districts
 if [[ ${1:-} == --field ]]; then
+    build/ios-host/check --mesh
     build/ios-host/check "$testdir/check" build/ios-host/gallery --field
     exit
 fi

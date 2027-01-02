@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check both Metal depth layers or time unmodified and bounded shadow draws."""
+"""Compare both Metal depth layers, time the shadow paths or compare grove revisions."""
 
 import argparse
 from collections import Counter
@@ -57,7 +57,7 @@ def check_maps(log, path, mode):
           f"{draws} to {retained} draws, {full} to {kept} shadow triangles")
 
 
-def visit(root, name, mode, index, test, direct=False):
+def visit(root, name, mode, index, test, direct=False, binary=CHECK):
     path = root / f"{index:02d}-{name}-{test}"
     path.mkdir()
     shutil.copytree(root / name, path / "card")
@@ -76,7 +76,7 @@ def visit(root, name, mode, index, test, direct=False):
         env["DF_ALL_TERRAIN_SHADOWS"] = "1"
     output = path / "run.log"
     with output.open("wb") as f:
-        result = subprocess.run([CHECK, path / "card", path, "--treeline", name],
+        result = subprocess.run([binary, path / "card", path, "--treeline", name],
                                 env=env, stdout=f, stderr=subprocess.STDOUT)
     log = output.read_text()
     if (result.returncode or f"PASS treeline, {name} after {steps} steps" not in log
@@ -84,8 +84,12 @@ def visit(root, name, mode, index, test, direct=False):
         raise ValueError(f"Visit failed, see {output}")
     if test == "audit":
         check_maps(log, path, mode)
-        print(f"{name} changed pixels at refill (any, >16, >64) "
-              f"{delta(path / 'arrival.png', path / 'resident.png')}")
+        changes = delta(path / "arrival.png", path / "resident.png")
+        print(f"{name} changed pixels at refill (any, >16, >64) {changes}")
+        # At this fixed view the held scene must keep the high-contrast
+        # part of the transition below 0.1 percent of the image.
+        if changes[2]*1000 >= 2034*1398:
+            raise ValueError(f"Large change at refill, see {path}")
         return
     if "Depth check" in log:
         raise ValueError(f"Readback during timing in {output}")
@@ -102,7 +106,7 @@ def visit(root, name, mode, index, test, direct=False):
     return path, samples
 
 
-def compare(pair, path, writer, direct):
+def check_shadows(pair, path, direct):
     left, before = pair["full"]
     right, after = pair["bounded"]
     for name in (("settled",) if direct else IMAGES):
@@ -113,6 +117,21 @@ def compare(pair, path, writer, direct):
             raise ValueError(f"Changed scene in {path} at {a['tick']}")
         if b["shadow_draws"] > a["shadow_draws"] or b["shadow_triangles"] >= a["shadow_triangles"]:
             raise ValueError(f"Unexpected shadow cost at {path}, {a['tick']}")
+
+
+def check_revision(pair):
+    # Unlike the shadow comparison, two revisions can change meshes,
+    # materials and pixels. Require identical steps and camera tracks.
+    left, before = pair["before"]
+    right, after = pair["after"]
+    for a, b in zip(before, after, strict=True):
+        if any(a[k] != b[k] for k in COLUMNS[:7]):
+            raise ValueError(f"Changed view in {left} and {right} at {a['tick']}")
+    print(left.name, right.name, "final pixels (any, >16, >64)",
+          delta(left / "settled.png", right / "settled.png"))
+
+
+def report(pair, writer):
     for folder, samples in pair.values():
         writer.writerows(dict(visit=folder.name, **s) for s in samples)
         timings = []
@@ -127,7 +146,17 @@ def main():
     p.add_argument("--layered", action="store_true", help="require a layered shadow pass")
     p.add_argument("--pairs", type=int, default=0, help="time 1 to 20 alternating pairs instead of depth checks")
     p.add_argument("--direct", action="store_true", help="time 240 steps with natural streaming and no mid-run photos")
+    p.add_argument("--prior", type=Path, help="compare scenery with a previous check and default.metallib directory")
     args = p.parse_args()
+    prior = None
+    if args.prior:
+        prior = args.prior.resolve() / "check"
+        if not args.pairs or not args.direct:
+            p.error("--prior requires --direct and --pairs")
+        if not prior.is_file() or not prior.with_name("default.metallib").is_file():
+            p.error("preserve both the previous check and default.metallib")
+        if CHECK.exists() and prior.samefile(CHECK):
+            p.error("keep the previous check outside the current build directory")
     if args.direct and not args.pairs:
         p.error("--direct needs --pairs")
     if not 0 <= args.pairs <= 20:
@@ -142,8 +171,10 @@ def main():
     with (root / "build.txt").open("w") as f:
         print(mode, args.pairs, "direct" if args.direct else "refill",
               subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), file=f)
-        for binary in (CHECK, CHECK.with_name("default.metallib")):
-            print(binary.name, hashlib.sha256(binary.read_bytes()).hexdigest(), file=f)
+        for version, check in (("current", CHECK), ("previous", prior)):
+            if check:
+                for binary in (check, check.with_name("default.metallib")):
+                    print(version, binary.name, hashlib.sha256(binary.read_bytes()).hexdigest(), file=f)
     if not args.pairs:
         for name in VISITS:
             visit(root, name, mode, 0, "audit")
@@ -153,9 +184,16 @@ def main():
         writer.writeheader()
         for index in range(1, args.pairs+1):
             for name in VISITS:
-                order = ["full", "bounded"] if index % 2 else ["bounded", "full"]
-                pair = {test: visit(root, name, mode, index, test, args.direct) for test in order}
-                compare(pair, root, writer, args.direct)
+                order = ["before", "after"] if prior else ["full", "bounded"]
+                if index % 2 == 0:
+                    order.reverse()
+                pair = {test: visit(root, name, mode, index, test, args.direct,
+                                    prior if test == "before" else CHECK) for test in order}
+                if prior:
+                    check_revision(pair)
+                else:
+                    check_shadows(pair, root, args.direct)
+                report(pair, writer)
 
 
 if __name__ == "__main__":

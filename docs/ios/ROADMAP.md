@@ -177,7 +177,9 @@ good portrait cannot stand in for every character using it.
    Extend these to held touch, an interrupted shot, choices and trade.
    Repeat the changes on both physical displays.
 4. Repeat [shadow timing](PERFORMANCE.md#shadows-at-the-tree-line)
-   on the Duo. Review moving shadows in the grove and across the road.
+   on the Duo. Check the [Gannet grove](VALIDATION.md#the-road-to-gannet)
+   on Continue, from the saddle and in flight. Compare distant
+   shadows and the coarse-to-fine transition on both displays.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
    Review the cottage pantry from the door and at arm's length. Compare
    indirect light in a glazed hall and an underground fight. Check whether selective Metal ray

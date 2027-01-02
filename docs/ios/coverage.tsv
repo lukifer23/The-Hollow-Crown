@@ -142,3 +142,6 @@ area/59	Talla's Kitchen	materials detail	improved	docs/ios/gallery/tallas-table.
 site/514	Something in the bread bin	model contact interaction	improved	docs/ios/VALIDATION.md	Crumb on the liner. Tray, lid and misses. Review on both displays.
 site/595	Taste the stew	interaction visibility	improved	docs/ios/VALIDATION.md	Tap the ladle or pot. Avoid the table. Simulator cover and seven host layouts.
 site/365	Put your feet in the spring	vfx performance	reviewed	docs/ios/gallery/tallas-table.mp4	Three steam sources over the water in the earned footbath. Check the fishing view.
+area/0	Hearthvale	model detail	improved	docs/ios/gallery/the-road-to-gannet.mp4	Trees across the sign at Continue and from the air. Check distant stems on steep slopes.
+area/0	Hearthvale	shadow	verified	docs/ios/VALIDATION.md	Matched both depth layers during the two arrivals and on the hill. Check self-shadowing on moving foliage on the Duo.
+area/7	Windmere	model detail	sampled	docs/ios/gallery/the-road-to-gannet.mp4	The Windmere entrance and the first gates of Sunhart meadow. Repeat at dusk.

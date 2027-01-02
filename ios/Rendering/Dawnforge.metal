@@ -131,6 +131,8 @@ static inline float4 craftUV(float3 p, float a, float depth, constant U &u) {
         // The canopy folds in every direction. Carry all three rest
         // coordinates to avoid smearing a design across a steep fold.
         float3 scale = tag >= DFFir ? float3(.57,.32,.57) : float3(.411);
+        if (u.mode.w >= 2)
+            density = 1.0-smoothstep(22.f,u.mode.w >= 3 ? 92.f : 72.f,depth);
         if (tag == DFLeavesSnow || tag == DFFirSnow)
             density *= 1.0-u.frost.a*.76;
         return float4(p*scale,density);

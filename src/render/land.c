@@ -84,11 +84,11 @@ void meadowFlower(V base, float height, float lift, Color color) {
 
 // Form a scalloped bough with an underside and a folded outer edge.
 // Adjacent layers rotate independently around the trunk.
-static void pineSpray(float x, float y, float z, float r, float h, float seed, Color col) {
+static void pineSpray(float x, float y, float z, float r, float h, float seed, Color col, bool close) {
     int first = nv;
-    const int sides = 16;
+    const int sides = 16, step = close ? 1 : 2;
     V rim[sides], crown[sides], top = {x+.034f*h*sinf(seed),y+h,z+.04f*h*cosf(seed)};
-    for (int k=0;k<sides;++k) {
+    for (int k=0;k<sides;k+=step) {
         float angle = seed + k*(2.f*PI/sides), dx = cosf(angle), dz = sinf(angle);
         float wave = sinf(angle*3 + seed);
         float radius = r*((k & 1 ? .73f : 1.f)+wave*.056f);
@@ -96,15 +96,33 @@ static void pineSpray(float x, float y, float z, float r, float h, float seed, C
         rim[k] = (V){x+radius*dx,y+drop,z+radius*dz};
         crown[k] = (V){x+radius*.59f*dx,y+h*.325f+drop*.4f,z+radius*.59f*dz};
     }
-    for (int k=0;k<sides;++k) {
-        int j=(k+1)%sides;
+    for (int k=0;k<sides;k+=step) {
+        int j=(k+step)%sides;
         float light = .94f + .105f*(rim[k].x-x)/r + (k & 1 ? .07f : -.04f);
+        if (!close) {
+            tri(rim[k], rim[j], top, shade(col, light));
+            Color tip = shade(col, 1.27f);
+            verts[nv-1].r = tip >> 16;
+            verts[nv-1].g = tip >> 8;
+            verts[nv-1].b = tip;
+            continue;
+        }
         if (!(k&1)) dfTreeTip(rim[k],shade(col,light));
         tri(rim[k],rim[j],(V){x,y+.15f*h,z},shade(col, .62f*light));
         quad(rim[k],crown[k],crown[j],rim[j],shade(col,light));
         tri(crown[k],top,crown[j],shade(col,light*1.13f));
     }
     appleMaterial(first,DFFir);
+}
+
+// Keep the long branch tips, tier heights and twist while streaming.
+// Only the near tree carries the folded hem and underside.
+void dfVillageFir(Tree b, float y, bool close) {
+    float x = b.x, z = b.z, h = b.size;
+    Color base = b.kind ? 0x236252 : 0x265356;
+    for (int j=0; j<4; ++j)
+        pineSpray(x,y+h*(1.24f+j*1.01f),z,h*(1.88f-.29f*j),3.08f*h,
+                  x*.17f+z*.31f+j*.44f,shade(base,.94f+.135f*j),close);
 }
 
 // The broad crowns in the valley have room for a second layer of
@@ -557,10 +575,7 @@ void terrain(int area, int X, int Z, bool middle) {
         if (b.kind < 2) {
 #if defined(__APPLE__)
             if (area == FIELD) {
-                Color base = b.kind ? 0x236252 : 0x265356;
-                for (int j=0; j<4; ++j)
-                    pineSpray(x,y+h*(1.24f+j*1.01f),z,h*(1.88f-.29f*j),3.08f*h,
-                               x*.17f+z*.31f+j*.44f,shade(base,.94f+.135f*j));
+                dfVillageFir(b, y, true);
                 plantRange(i, begin, full);
                 continue;
             }

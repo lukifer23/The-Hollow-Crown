@@ -14,6 +14,34 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The road to Gannet
+
+[The sign, the bell and the hill](the-road-to-gannet.jpg) · [Continue, Rowan and the flight](the-road-to-gannet.mp4) · [Validation](../VALIDATION.md#the-road-to-gannet) · [Performance](../PERFORMANCE.md#the-road-to-gannet)
+
+On the left is `48361318`, on the right the new grove. Look above
+the sign just after Continue. The trees beyond it used to change
+species in a single frame. Look for the same pale bark and autumn
+colours from the saddle in Sunhart meadow and on the descent from
+the mountains.
+
+* The still starts with the entire 2034 × 1398 arrival scaled to
+  672 × 462. Below are three native crops from the same size
+  frames. The two travelers have different journeys. Compare
+  across each row. The last pair is the title panorama.
+* The silent film starts with the first 15 gameplay frames at
+  640 × 480, one twelfth speed. Watch the top right corner and
+  the verge on the left. At three seconds Rowan takes the first
+  gates (ride, ticks 2018–2243). The flight follows (sail,
+  ticks 7883–8366). Both play at 60 Hz with each 864 × 594 view
+  scaled to 640 × 440. The two sides match in state, route,
+  equipment, time, weather and camera. High, Mac Metal with the
+  game HUD. UIKit and real thumbs are outside these captures.
+
+The verge still fills in. The near sprays on a fir have more
+folds than its distant shape. Some trees on the steep banks look
+precarious. The streaks in the cliff stand out as the dragon
+banks over the valley.
+
 ## Talla's table
 
 [Crumb in the bread bin](tallas-table.jpg) · [The walk past the stew and the spring](tallas-table.mp4) · [Cost](../PERFORMANCE.md#tallas-table) · [Checks](../VALIDATION.md#tallas-table)

@@ -217,8 +217,86 @@ static void ridges(void) {
     printf("PASS ridges screen %d boxes behind both terrain meshes, %d visible\n", hits, clear);
 }
 
+#if defined(DF_IOS_PORT)
+static bool sameTip(Vertex a, Vertex b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+// Count directed edges on the actual painted triangles. A chord
+// skipping a folded tip can reveal the sky through a distant crown.
+static int closedLeaves(int count) {
+    int edges = 0;
+    for (int i = 0; i < count; ++i) {
+        if (verts[i].a != DFLeaves) continue;
+        Vertex a = verts[i], b = verts[i - i%3 + (i+1)%3];
+        assert(b.a == DFLeaves && !sameTip(a, b));
+        int reversed = 0;
+        for (int j = 0; j < count; ++j)
+            if (verts[j].a == DFLeaves && sameTip(b, verts[j]) &&
+                sameTip(a, verts[j - j%3 + (j+1)%3]))
+                ++reversed;
+        assert(reversed == 1);
+        ++edges;
+    }
+    assert(edges > 0);
+    return edges;
+}
+
+static bool broad(Tree t) {
+    return t.kind == TREE_AMBER_TREE || t.kind == TREE_ASH || t.kind == TREE_BIRCH ||
+           t.kind == TREE_APPLE_TREE || t.kind == TREE_PLUM;
+}
+
+static void treetops(void) {
+    int trees = 0, edges = 0, distant = 0;
+    const Grove *field = grove(FIELD);
+    for (int n = 0; n < SHEETS; ++n) {
+        const Sheet *sheet = landscape + n;
+        for (int j = sheet->bottom; j < sheet->bottom + sheet->side; ++j)
+            for (int i = sheet->left; i < sheet->left + sheet->side; ++i) {
+                bool village = villageBlock(i, j);
+                for (int k = 0; k < (village ? field->count : 64); ++k) {
+                    Tree tree;
+                    if (village) {
+                        tree = field->trees[k];
+                        if (blockX(tree.x) != i || blockZ(tree.z) != j) continue;
+                    } else if (!plantedTree(i, j, k, &tree)) continue;
+                    nv = 0;
+                    middleTree(tree, village);
+                    int count = nv;
+                    dfHorizonTree(tree, true);
+                    dfHorizonTree(tree, false);
+                    assert(count > 0 && nv == 2*count);
+                    assert(!memcmp(verts, verts+count, count * sizeof *verts));
+                    if (broad(tree)) edges += closedLeaves(count);
+                    ++trees;
+                }
+            }
+    }
+    for (int area = 0; area < AREAS; ++area) {
+        if (area == FIELD || !outside(area)) continue;
+        const Grove *v = grove(area);
+        for (int k = 0; k < v->count; ++k) {
+            Tree t = v->trees[k];
+            if (!broad(t)) continue;
+            nv = 0;
+            farTree(t, countryGround(area,t.x,t.z), area);
+            edges += closedLeaves(nv);
+            ++distant;
+        }
+    }
+    assert(trees && distant);
+    nv = 0;
+    printf("PASS %d matching field trees and rocks, %d distant broadleaf trees, "
+           "%d directed leaf edges paired\n", trees, distant, edges);
+}
+#endif
+
 void meshChecks(void) {
     world();
+#if defined(DF_IOS_PORT)
+    treetops();
+#endif
     cameras();
     walls();
     wagon();
@@ -292,6 +370,9 @@ void meshChecks(void) {
                     assert(off.starts[h] == basic.starts[h]);
                 nv = 0;
                 silhouette(i, j);
+#if defined(DF_IOS_PORT)
+                trunks(i, j);
+#endif
                 row += nv;
                 assert(row <= COUNT(verts));
                 if (row > high)

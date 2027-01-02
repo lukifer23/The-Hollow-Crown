@@ -14,10 +14,16 @@
   reduced Mac encoding work. GPU tails went in both directions.
   Repeat on the Duo in the usual layered mode and after recovery.
   Keep this separate from the memory investigation.
-* At the [Friends crossroads](VALIDATION.md#remembering-the-hills)
-  on a cold Continue, treetops behind the sign change shape across
-  the first few frames. Compare the far crowns with the loaded
-  grove. Keep one page per tick and check uploads at 30/60/120 Hz.
+* [The road to Gannet](gallery/README.md#the-road-to-gannet)
+  retains its trees on Continue. Verge plants, terrain and the
+  nearest tree detail can still change as pages arrive. Check thin
+  stems on slopes and the new leaf texture at speed on the Duo.
+  [Mac measurements](PERFORMANCE.md#the-road-to-gannet) show about
+  3.3 to 3.6 MiB of extra peak Metal allocation here. The cliff
+  above the birches shows vertical streaks in flight. Check the
+  material coordinates and the underlying colour survey.
+  On the orchard approach in the right-stick grip, Gear covers
+  the attendant's face. Check the small Dismount caption in both grips.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct
   taps. The wardrobe lip covered part of Upstairs. The shifted
   perch exposes more of the face. Check the angle of the head.
@@ -138,8 +144,9 @@
   different door. Try taps past the shoulder, moving wings, stair
   rails and the first-person weapon on the real displays. The body
   bounds approximate companions. Check boot contact on the four
-  sloping approaches. The [field cache](PERFORMANCE.md#all-nine-entrances)
-  has 29,835 unused corners before roof work.
+  sloping approaches. The [field cache](PERFORMANCE.md#the-road-to-gannet)
+  has 24,696 unused corners before roof work. The busiest nearby
+  page has 55 triangles of room.
 
 * [Dragon flight](VALIDATION.md#two-thumbs-in-the-sky) still needs real
   thumb reach, banking and landing trials. Exercise a stray contact,

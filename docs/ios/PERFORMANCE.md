@@ -1,5 +1,57 @@
 # Measuring the iOS renderer
 
+## The road to Gannet
+
+[Validation](VALIDATION.md#the-road-to-gannet) · [Paired views](gallery/README.md#the-road-to-gannet) · [Repeat the comparison](BUILD.md#the-road-to-gannet)
+
+January 2, M3 Pro, High, 2034 × 1398 offscreen. Same two saves
+and 240-step route as [the shadow comparison](#shadows-at-the-tree-line).
+Reference `48361318` against host `c06fe9f7aaf8d9be` and library
+`b63a9c36ad71d603`. Bounded shadows throughout. Each row shows the
+median of six run medians and of their P95s in milliseconds.
+Alternate the earlier and current build at every pair.
+
+| Scene and shadow pass | Peak main triangles | CPU median / P95 | GPU median / P95 |
+|---|---:|---:|---:|
+| Friends separate | 65,764 → 79,897 | .697 / .747 → .696 / .807 | 1.449 / 1.607 → 1.495 / 2.059 |
+| Keeper separate | 69,751 → 94,394 | .651 / .699 → .642 / .697 | 1.423 / 1.832 → 1.469 / 1.936 |
+| Friends layered | 65,764 → 79,897 | .645 / .688 → .646 / .701 | 1.443 / 2.006 → 1.488 / 1.644 |
+| Keeper layered | 69,751 → 94,394 | .603 / .643 → .594 / .635 | 1.417 / 1.886 → 1.463 / 2.029 |
+
+The GPU medians grew by .045–.046 ms. Three of four tails
+rose. Peak Metal grew from 125,616 to 129,040 KiB with Friends
+and 125,104 to 128,752 KiB with the keeper. The initial horizon
+itself went from 1,904 to 5,901 KiB. The new shapes cost memory
+even as the packed field drops from 433,858 to 392,996 vertices
+(190,055 → 191,768 triangles, 24,696 source corners left).
+Look for repeated corners in the distant rows. Check both costs
+again on the phone.
+
+### Windmere at the packing limit
+
+The first pass through every district failed at Windmere, piece
+126. It needed 229,482 packed vertices in a 229,376-vertex slot.
+The survey had only used 296,073 of 327,680 source corners.
+Adjacent faces kept their own shades and many shared only a point.
+Painting corners by height and position brought the same face
+packer under the limit. Sharing those corners reduced the transfer
+further. The district before the art change used 216,315 vertices.
+
+| Packing on the new mesh | Host | Vertices | Median / P95 ms |
+|---|---|---:|---:|
+| Previous edge for panels | `7e3c605a64390b3e` | 219,050 | .250 / .336 |
+| Search the window throughout | `f5ce41334d19d57c` | 166,702 | .567 / .683 |
+| Search for leaves, keep ordinary panels | `97abcb24db51eb72` | 170,893 | .401 / .500 |
+
+Use the last row. Relative to the first it saves 770,512 bytes
+at a cost of .151 ms for the full district. The full search costs
+another .166 ms to save just 67,056 more bytes. All three packed
+the same 296,709 input corners. The Windmere image matched in all
+three. Each variant ran 72 loads over six launches in all six
+orders. Sum packing time across pieces. This excludes drawing
+and the audit that reads every indexed corner back. The shipping
+path still spreads the load over multiple frames.
+
 ## Shadows at the tree line
 
 [Depth audit](VALIDATION.md#shadows-at-the-tree-line) · [Run it](BUILD.md#shadows-at-the-tree-line)

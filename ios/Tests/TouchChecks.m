@@ -42,6 +42,7 @@
 #include <sys/file.h>
 #include <unistd.h>
 #include "art.h"
+#include "gl.h"
 #include "DFSight.h"
 
 void meshChecks(void);
@@ -8008,7 +8009,62 @@ static int audioRestarts(const char *dir) {
     return 0;
 }
 
+// The two replaceable Metal buffers must hold every outdoor survey.
+// Enter each one cold, return through the pinned field and repeat
+// after eviction. The renderer checks every vertex against its source.
+static void districtChecks(int repeats) {
+    static Game view;
+    view = *g;
+    int packed[AREAS] = {0}, corners[AREAS] = {0};
+    for (int pass = 0; pass < repeats; ++pass) {
+        int checked = 0;
+        for (int area = 0; area < AREAS; ++area) {
+            if (area == FIELD || !outside(area)) continue;
+            stats.district = (DistrictWork){0};
+            stats.census = true;
+            int prepared = stats.prepared;
+            view.p.area = area;
+            @autoreleasepool {
+                assert(dfGLBeginFrame(640,480,NULL));
+                assert(prepareScenery(&view));
+                dfGLDrain();
+                assert(!dfMetalInterrupted() && !*dfGLLastError());
+            }
+            DistrictWork d = stats.district;
+            assert(stats.prepared == prepared+1 && !stats.gatePending);
+            assert(d.district == area && d.corners >= d.kept && d.kept > 0);
+            assert(d.vertexBytes == d.kept * sizeof(Vertex));
+            if (pass) assert(d.kept == packed[area] && d.corners == corners[area]);
+            packed[area] = d.kept;
+            corners[area] = d.corners;
+            printf("Packed %d %d %d %d %d %.4f %.4f %.4f %.4f\n", pass, area, d.corners, d.kept,
+                   d.vertexBytes, d.propsMs, d.groundMs, d.landmarksMs, d.weldMs);
+            fflush(stdout);
+            ++checked;
+        }
+        assert(checked == OUTDOORS-1);
+        view.p.area = FIELD;
+        assert(prepareScenery(&view));
+    }
+    view.p.area = g->p.area;
+    assert(!memcmp(&view, g, sizeof view));
+    printf("PASS %d outdoor districts, %d cycles through both slots, all packed corners matched\n",
+           OUTDOORS-1, repeats);
+}
+
 static int runChecks(int argc, char **argv) {
+    if (argc==3 && !strcmp(argv[2],"--districts")) {
+        assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
+        g=(Game *)dfHostGame();
+        districtChecks(12);
+        dfHostStop();
+        return 0;
+    }
+    if (argc==2 && !strcmp(argv[1],"--mesh")) {
+        appleDisplay.wide=1.f;
+        meshChecks();
+        return 0;
+    }
     if (argc==3 && !strcmp(argv[2],"--audio-restarts"))
         return audioRestarts(argv[1]);
     bool reference=argc==5 && !strcmp(argv[3],"--entry-reference");
