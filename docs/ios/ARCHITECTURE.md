@@ -98,6 +98,16 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## Five suns through the gate
+
+At the Last Watch, the two beacon towers, gate and hall project
+well beyond their own cells. The lookout can see the gate in
+detail and one tower at reduced detail at the same time. The
+hall can fill the arch before its court loads. Both meshes now
+share the landmarks' full silhouettes, windows, banners and dials.
+Other towers, curtain walls, library and postern keep their
+distance rules. The stream radius and simulation stay the same.
+
 ## A clear path at the perches
 
 Both approaches run across the perch on the x axis. Each of the

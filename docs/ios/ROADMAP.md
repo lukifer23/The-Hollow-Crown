@@ -185,7 +185,8 @@ good portrait cannot stand in for every character using it.
    shadows and [the slope under the trees](VALIDATION.md#the-roots-of-the-watch)
    using the [real-time Sailback route](BUILD.md#real-time-campaign-measurement)
    on both displays. Inspect [the approach on foot](gallery/README.md#a-clear-path-at-the-perches),
-   the castle gate and the downhill roots and check
+   the [gate and hall](gallery/README.md#five-suns-through-the-gate)
+   and the downhill roots. Check
    [the mist](VALIDATION.md#the-mist-below-the-watch) at night and in a storm.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
    Review the cottage pantry from the door and at arm's length. Compare

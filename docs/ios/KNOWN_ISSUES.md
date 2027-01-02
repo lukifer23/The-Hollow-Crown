@@ -206,7 +206,8 @@
   kid's back feet, the rider's grip, reins and wingtip occlusion in motion.
   [The arrival obstructions](VALIDATION.md#a-clear-path-at-the-perches)
   were loose feathers. Review their new edges in snow and when
-  circling the perch. The castle gate still looks flat on arrival.
+  circling the perch. The [missing hall and banner](VALIDATION.md#five-suns-through-the-gate)
+  are back. The gate still looks flat up close.
 
 * The [clean Release build](VALIDATION.md#compiler-and-map-review)
   still emits 1,001 shared compiler warnings. Verify control flow before
@@ -230,7 +231,9 @@
   moved the pending label. [Two failures on command 1](VALIDATION.md#a-failure-before-the-shadows)
   had no shadow draws. [Combining the surveys](VALIDATION.md#the-first-submission)
   lowered initial allocation. Three older recovered images matched their
-  clean references. Record the next failure by command and encoder. The exact
+  clean references. [Command 5 on the Watch route](VALIDATION.md#five-suns-through-the-gate)
+  failed on the Mac with the simulator off. Record the next
+  failure by command and encoder. The exact
   trigger and physical frequency are unknown. Exercise the foreground and control lifecycle
   after recovery on a phone if it occurs naturally.
 * The [market post](gallery/README.md#past-the-market) no longer

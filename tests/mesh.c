@@ -271,6 +271,62 @@ static void perchClearance(void) {
     eye = saved;
 }
 
+// Through the lookout frame the two towers can be in different
+// streaming cells. The five panes on each dial include one bite
+// missing at lower right. Keep that clue at both distances.
+static void watchLandmarks(void) {
+    for (int small = 0; small < 2; small++) {
+        int dials = 0, banners = 0;
+        for (int i = 0; i < nWorks; i++) {
+            const WatchWork *w = watchWorks + i;
+            bool hall = w->kind == WARD_HALL;
+            if (!hall && w->kind != WARD_ARCH && w->kind != WARD_BEACON) continue;
+            nv = 0;
+            watchPage(blockX(w->x), blockZ(w->z), small);
+            if (w->kind == WARD_BEACON) {
+                bool cloth = false;
+                for (int j = 0; j < nv; j++) {
+                    Vertex p = verts[j];
+                    if (p.x < w->x-w->w && fabsf(p.z-w->z) <= 1.2f &&
+                        p.y > COURT_Y+7 && p.y < COURT_Y+18 && p.r > 2*p.g)
+                        cloth = true;
+                }
+                assert(cloth);
+                ++banners;
+                continue;
+            }
+            float radius = hall ? 4.23f : 1.86f;
+            float y = COURT_Y + (hall ? 12 : w->h+.26f);
+            int whole = 0, bitten = 0;
+            for (int k = 0; k < 5; k++) {
+                float angle = 2*PI*k/5;
+                float cy = y+.526f*radius*cosf(angle), cz = w->z+.526f*radius*sinf(angle);
+                int pieces = 0;
+                bool missing = false;
+                for (int j = 0; j < nv; j += 3) {
+                    const Vertex *v = verts+j;
+                    if (v->r!=255 || v->g!=222 || v->b!=134 ||
+                        fabsf(v->y-cy)>.001f || fabsf(v->z-cz)>.001f) continue;
+                    ++pieces;
+                    for (int n = 1; n <= 2; n++) {
+                        float r = dist(v[n].y-cy, v[n].z-cz)/radius;
+                        assert(r>.02f && r<.2f);
+                        if (r<.10f) missing = true;
+                    }
+                }
+                assert(pieces>=8 && missing==(k==3));
+                if (missing) ++bitten;
+                else ++whole;
+            }
+            assert(whole==4 && bitten==1);
+            ++dials;
+        }
+        assert(banners==2 && dials==2);
+    }
+    nv = 0;
+    puts("PASS both Last Watch banners and both five-sun clues at two distances");
+}
+
 // Count directed edges on the actual painted triangles. A chord
 // skipping a folded tip can reveal the sky through a distant crown.
 static int closedLeaves(int count) {
@@ -510,6 +566,7 @@ static void measureWatch(WatchCheck *watch) {
 void meshChecks(void) {
     world();
 #if defined(DF_IOS_PORT)
+    watchLandmarks();
     perchClearance();
     treetops();
     treeRows();

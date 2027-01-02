@@ -403,22 +403,30 @@ void watchPage(int i, int j, bool small) {
         const WatchWork *a = watchWorks + n;
         if (blockX(a->x) != i || blockZ(a->z) != j)
             continue;
+        // The lookout sees both beacons through its broken lens.
+        // Across the pass the hall fills the arch while its own cell
+        // is still distant. Share these landmarks across both meshes.
+        bool distant = small;
+#if defined(DF_IOS_PORT)
+        if (a->kind == WARD_ARCH || a->kind == WARD_BEACON || a->kind == WARD_HALL)
+            distant = false;
+#endif
         switch (a->kind) {
         case WARD_WALL:
-            rampart(a, small);
+            rampart(a, distant);
             break;
         case WARD_TURRET:
         case WARD_BELFRY:
         case WARD_BEACON:
-            turret(a, small);
+            turret(a, distant);
             break;
         case WARD_ARCH:
         case WARD_SALLY:
-            entrance(a, small);
+            entrance(a, distant);
             break;
         default:
-            wardHouse(a, small);
-            if (!small)
+            wardHouse(a, distant);
+            if (!distant)
                 livery(a);
             break;
         }

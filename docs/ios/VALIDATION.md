@@ -6,6 +6,49 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Five suns through the gate
+
+January 2. [Review](gallery/README.md#five-suns-through-the-gate)
+· [Construction](ARCHITECTURE.md#five-suns-through-the-gate)
+· [Timings](PERFORMANCE.md#five-suns-through-the-gate)
+
+* Replayed the earned `watch` journey, 40,192 ticks, 44 markers
+  and 372 screens. On the approach at 7257 the hall was a blank
+  wall. At 7258 the camera crossed the 79 m threshold for cell
+  (14, −2). The distant model omitted the whole front. In the
+  lookout lens the right tower likewise lost its banner.
+* Inspected the five suns in both locations. Mesh checks keep
+  four complete panes and a single bitten pane in the proper
+  sector at both distances, plus banners on both towers. A
+  lighter version saved 38,192 bytes but lost slits and part of
+  the right crown. Kept the complete model.
+* Mac High at 864 × 594, matched the 162-frame walk and
+  inspected the lens and switch. In a 134 × 144 crop at
+  (188, 114), mean absolute RGB change at 7258 fell from 33.5
+  to 10.8, between 10.5 and 11.6 on adjacent steps. Grayscale
+  standard deviation at 7257 rose from 0.2 to 43.4, then 43.5.
+  Computed on the two encoded walks before pairing. The last
+  39 raw frames match. Both host builds of the fix had identical
+  text sections and shader library `1535fe5ac80f6445`.
+* The [gate repeat](PERFORMANCE.md#five-suns-through-the-gate)
+  on `7bd191b8acb749e6` failed before the walk, command 5 at
+  tick 21. Metal code 8, all four encoders pending, 125,872 KiB
+  allocated, seven draws, 224,280 upload bytes, no blits. The kernel
+  recorded eight failed reclamations and four promotions from
+  NoResources to NoMemory 74 ms after validation began. Project simulator shut down. Preserve
+  the [earlier record](#before-the-descent). The failing request
+  and physical applicability are still unknown.
+* Repeated that leg alone in 32 fresh processes with the same
+  shaders, pilot `1d5baf71a43148a0`, encoder reports and
+  warmups. Alternated Metal validation in blocks of on, off,
+  off, on. Each process verified all markers. All 6,528 camera
+  and game samples agreed. No promotions in the observation
+  window. Both settings passed 16 of 16. Still unresolved.
+* Signed ordinary Release `7e3f7fe97ee399a3` verified locally.
+  The 33-entry manifest, data and notices matched. The single
+  recompiled source had three existing conversions between enum
+  and float in the turret. No device installation.
+
 ## A clear path at the perches
 
 January 2. [Stills and film](gallery/README.md#a-clear-path-at-the-perches)

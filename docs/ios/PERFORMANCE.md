@@ -1,5 +1,30 @@
 # Measuring the iOS renderer
 
+## Five suns through the gate
+
+January 2. M3 Pro, 2034 × 1398, High with HUD. [Four alternating pairs](BUILD.md#limestone-over-the-laurel-stair),
+`ec9ce68a7e927460` → `d4c5a2f8a34af9a6`. GPU milliseconds.
+
+| Watch on foot | Samples per side | Median before → after | P95 before → after |
+| --- | ---: | ---: | ---: |
+| Last mist | 408 | 1.4425 → 1.4535 | 2.0084 → 2.0434 |
+| Through the gate | 816 | 1.3636 → 1.3708 | 1.8738 → 1.9163 |
+| Hall | 1,544 | 1.3468 → 1.3463 | 1.9176 → 1.8002 |
+| Return | 276 | 1.4408 → 1.3697 | 2.1042 → 1.9070 |
+| All | 3,044 | 1.3657 → 1.3653 | 1.9368 → 1.8937 |
+
+Median triangles on approach increased by 1,366. GPU medians
+rose in all four pairs there. The return had equal triangle
+counts and a large timing swing. No overall speedup established.
+Peak Metal 134,256 → 134,336 KiB. The 40 packed rows grew by
+89,432 bytes to 5,888,894. All 448 terrain pages passed. Peak
+near 7,945 of 8,000 triangles and peak distant row 9,653.
+
+A [second set](VALIDATION.md#five-suns-through-the-gate)
+stopped before its third pair finished. Excluded all its
+samples here, including the first pair's 8.8340 ms peak.
+Repeat the run on the phone before assessing play.
+
 ## A clear path at the perches
 
 January 2. M3 Pro, High, 2034 × 1398. [Two sets](BUILD.md#limestone-over-the-laurel-stair)

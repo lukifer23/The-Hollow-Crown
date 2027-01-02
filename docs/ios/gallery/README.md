@@ -14,6 +14,22 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## Five suns through the gate
+
+[Lookout and arrival](five-suns.jpg) · [Walking up the pass](five-suns.mp4) · [Checks](../VALIDATION.md#five-suns-through-the-gate) · [Cost](../PERFORMANCE.md#five-suns-through-the-gate)
+
+Look through the blue glass. Follow the right banner to the
+plate between the towers. Count the suns. The little bite out
+of one of them is there on purpose. Look ahead through the
+arch on the approach. The hall's windows and doors used to
+appear together in a single step.
+
+Mac Metal High, 864 × 594, replay HUD. Left `5630ebfb`, right
+`d4c5a2f8a34af9a6`. Same traveler, gear, weather, camera,
+pilot and time. Stills at 6340 and 7256. Half speed at 30 fps
+from 7135 through 7296. The old hall changes at 7258. Both
+views agree from there. The gate still looks flat up close.
+
 ## A clear path at the perches
 
 [Landing and return](perch-lane.jpg) · [The walk back](perch-lane.mp4) · [Checks](../VALIDATION.md#a-clear-path-at-the-perches) · [Cost](../PERFORMANCE.md#a-clear-path-at-the-perches)

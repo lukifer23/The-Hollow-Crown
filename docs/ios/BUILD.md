@@ -1419,6 +1419,15 @@ Only field play at 6790–6928, 7723, 7730–7786 and 8449–8558
 contributes GPU times. Inspect the turn back toward the gold
 feathers. The mesh check covers both detail levels at both perches.
 
+For [the gate](VALIDATION.md#five-suns-through-the-gate)
+use `python3 tools/ios/flight_benchmark.py --gate "$REFERENCE_TREE"`.
+This uses the earned `watch` route on foot. Time 6686–6787,
+7093–7296, 7909–8294 and 8550–8618 at 2034 × 1398 on High.
+Require field play for every sample. Inspect `gateGlass` at
+6340 separately for both banners. Look through the arch at
+7257 and 7258 on `theWayIn`. The full hall should be in view
+on both steps. Run the mesh test for the missing bite.
+
 The [Watch check](VALIDATION.md#the-roots-of-the-watch) also
 interpolates the actual distant triangles at every recorded trunk
 and boulder. Confirm the valley seam at both detail thresholds.
