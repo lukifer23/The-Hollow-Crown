@@ -6342,7 +6342,290 @@ static void returnToGame(void) {
     puts("PASS return to play from supplies, paused move, two account pages and both paths through the workshop");
 }
 
+// A lost touch is a cancellation even if the practice arrow can trip a latch.
+static void holdPractice(int button) {
+    for (int i=0;i<appleDisplay.count;i++) {
+        const TouchRegion *r=appleDisplay.regions+i;
+        if (r->target!=TOUCH_PRESS || r->button!=button) continue;
+        DFMenuItem item;
+        assert(dfHostMenuItem(i,&item));
+        int press=dfHostPress(item.x+item.w*.5,item.y+item.h*.5);
+        assert(press==button);
+        dfTouchSetContacts(press,false);
+        draw();
+        return;
+    }
+    fprintf(stderr,"No hold %d, page %d mode %d\n",button,g->page,g->bench.mode);
+    abort();
+}
+static void loadDrill(void) {
+    Workshop *b=&g->bench;
+    assert(g->page==WORKSHOP && b->mode==FLOOR_CHOICE);
+    if (!b->row) chooseRow(TOUCH_BENCH_ROW,1,0);
+    assert(b->row==1);
+    activate(A);
+    assert(b->mode==FLOOR_RULES);
+    activate(A);
+    assert(b->mode==FLOOR_FIGHT && dfHostLayout().analog);
+}
+static void drawFirefly(void) {
+    Workshop *b=&g->bench;
+    dfTouchSetMove(0,-1);
+    for (int i=0;i<23 && b->z>TREAD_HOME;i++) draw();
+    dfTouchSetMove(0,0);
+    assert(b->z==TREAD_HOME);
+    holdPractice(SHOT);
+    while (b->clock>18 && b->phase==TREAD_WARN) draw();
+    assert(fireflyWindow(g) && b->draw==NOCKED+pullTime(bowLimb(&g->p)) && !b->arrow);
+}
+static void leaveDrill(void) {
+    activate(START);
+    assert(g->bench.mode==FLOOR_REST && !dfHostLayout().analog);
+    activate(X);
+    assert(g->bench.mode==FLOOR_CHOICE);
+}
+static void practiceFloor(void) {
+    Workshop *b=&g->bench;
+    assert(g->p.area==DRILL_YARD && g->target==HAMMER_TREAD);
+    activate(A);
+    // Cancel in a real scoring window, then follow the would-be shot
+    // all the way past contact. Repeat with a deliberate release below.
+    for (int k=0;k<5;++k) {
+        loadDrill();
+        if (!k) {
+            holdPractice(SHOT);
+            dfTouchSetMove(0,-1);
+            float z=b->z;
+            dfTouchCancelShot();
+            draw();
+            assert(!b->draw && !b->arrow && b->z<z && !b->cool);
+        }
+        drawFirefly();
+        int clock=b->clock;
+        switch (k) {
+        case 0: dfTouchCancel(); break;
+        case 1: dfTouchCancelShot(); break;
+        case 2: dfHostPause(); dfHostResume(); break;
+        case 3: // The pause can arrive just as the last finger lifts.
+        case 4:
+            if (k==3) dfTouchSetContacts(0,false);
+            activate(START);
+            assert(b->mode==FLOOR_REST && b->clock==clock);
+            dfTouchCancel();
+            if (k==4) draw();
+            activate(A);
+            assert(b->mode==FLOOR_FIGHT && b->clock==clock);
+            break;
+        }
+        draw();
+        assert(!b->draw && !b->arrow && !b->latch && !b->cool && !b->bolt && g->sound!=LOOSE);
+        for (int i=0;i<TREAD_FLIGHT;i++) draw();
+        assert(!b->arrow && !b->latch && !b->draw && !b->cool && !b->bolt &&
+               b->phase==TREAD_WARN && b->clock==clock-1-TREAD_FLIGHT);
+        leaveDrill();
+    }
+    loadDrill();
+    drawFirefly();
+    dfTouchSetContacts(0,false);
+    draw();
+    assert(b->arrow==TREAD_FLIGHT && b->latch==2 && b->bolt==SHAFT_DELAY && g->sound==LOOSE);
+    dfTouchCancel();
+    activate(START);
+    assert(b->mode==FLOOR_REST && b->arrow==TREAD_FLIGHT);
+    draw();
+    activate(A);
+    assert(b->mode==FLOOR_FIGHT);
+    for (int i=TREAD_FLIGHT;i>0;i--) {
+        assert(b->arrow==i && b->phase==TREAD_WARN);
+        draw();
+    }
+    assert(b->phase==TREAD_LOCK && b->note==WORK_FLASH && !b->latch && !b->arrow);
+    leaveDrill();
+    puts("PASS five cancelled draws, movement kept on slide off, released Firefly caught at tick 11 across pause");
+}
+
+static void fittingBench(void) {
+    Workshop *b=&g->bench;
+    assert(g->target==SMITH && g->p.glass>=2 && !g->p.hammer && !g->p.spare);
+    activate(A);
+    assert(g->page==SHOP && g->shop==ANVIL);
+    activate(Y);
+    assert(g->page==WORKSHOP && b->mode==BENCH_CARD);
+    checkPanel("talla-bench");
+    int purse=g->p.gold,glass=g->p.glass;
+    unsigned writes=timesSaved(g->slot);
+    // All nine row transitions, including repeat taps on the story
+    // row. Merely selecting a task must not start Talla's story.
+    for (int i=0;i<3;i++) {
+        for (int j=0;j<3;j++) {
+            chooseRow(TOUCH_BENCH_ROW,i,0);
+            chooseRow(TOUCH_BENCH_ROW,j,0);
+            assert(!g->p.hammer && b->mode==BENCH_CARD && b->row==j);
+        }
+    }
+    assert(writes==timesSaved(g->slot));
+    chooseRow(TOUCH_BENCH_ROW,1,0);
+    activate(A);
+    assert(b->mode==BENCH_ORDER && b->choice==ASH_BOW);
+    activate(LEFT);
+    assert(b->choice==LIMBS);
+    checkPanel("talla-glow");
+    activate(RIGHT);
+    activate(RIGHT);
+    assert(b->choice==WILLOW_BOW);
+    checkPanel("talla-willow");
+    activate(X);
+    assert(b->mode==BENCH_TRY && !b->draw && !b->arrow);
+    checkPanel("talla-range");
+    holdPractice(SHOT);
+    dfTouchCancelShot();
+    draw();
+    assert(!b->draw && !b->arrow && g->sound!=LOOSE);
+    holdPractice(SHOT);
+    int full=NOCKED+pullTime(WILLOW_BOW);
+    for (int i=1;i<full;i++) draw();
+    assert(b->draw==full);
+    dfTouchCancel();
+    draw();
+    assert(!b->draw && !b->arrow && g->sound!=LOOSE);
+    holdPractice(SHOT);
+    for (int i=1;i<full;i++) draw();
+    dfTouchSetContacts(0,false);
+    draw();
+    assert(b->draw==full && b->arrow==55 && g->sound==LOOSE);
+    holdPractice(SHOT);
+    dfTouchCancel();
+    draw();
+    assert(b->draw==full && b->arrow==53);
+    for (int i=0;i<53;i++) draw();
+    assert(!b->draw && !b->arrow);
+    activate(B);
+    DFMenuItem button;
+    DFTapTarget review=stageHold(A,&button);
+    activate(RIGHT);
+    assert(b->mode==BENCH_ORDER && b->choice==HORN_BOW && !dfHostTapCurrent(review));
+    activate(LEFT);
+    assert(b->choice==WILLOW_BOW);
+    activate(A);
+    assert(b->mode==BENCH_PAY);
+    checkPanel("talla-quote");
+    activate(B);
+    assert(g->p.gold==purse && g->p.glass==glass && !g->p.hammer && writes==timesSaved(g->slot));
+    activate(B);
+    chooseRow(TOUCH_BENCH_ROW,2,0);
+    activate(A);
+    assert(b->mode==BENCH_ROLL && !rollTrouble(g));
+    activate(A);
+    assert(b->mode==BENCH_WRITE);
+    activate(A);
+    unsigned previous=g->p.spare;
+    assert(previous && previous==tieRoll(&g->p));
+    checkPanel("talla-paired");
+    activate(LEFT);
+    assert(b->row==2);
+    activate(A);
+    assert(b->mode==BENCH_UNDO && g->p.spare==previous);
+    activate(B);
+    assert(g->p.spare==previous && b->mode==BENCH_ROLL && b->row==2);
+    activate(RIGHT);
+    assert(!b->row);
+    activate(B);
+    chooseRow(TOUCH_BENCH_ROW,1,0);
+    activate(A);
+    assert(b->choice==WILLOW_BOW);
+    activate(A);
+    assert(b->mode==BENCH_PAY);
+    activate(A);
+    assert(b->mode==BENCH_ORDER && bowLimb(&g->p)==WILLOW_BOW &&
+           g->p.gold==purse-LIMB_COST && g->p.glass==glass-1 && g->p.spare==previous);
+    activate(B);
+    chooseRow(TOUCH_BENCH_ROW,2,0);
+    activate(A);
+    activate(X);
+    assert(b->mode==BENCH_ROLL && b->page==1);
+    activate(X);
+    activate(A);
+    assert(b->mode==BENCH_SWAP);
+    activate(A);
+    assert(b->mode==BENCH_ROLL && bowLimb(&g->p)==ASH_BOW && previous!=g->p.spare &&
+           g->p.gold==purse-LIMB_COST && g->p.glass==glass-1 && valid(&g->p));
+    puts("PASS Talla, direct rows, cancelled and released trial, paid once, kept and swapped spare");
+}
+
+// Sample every limb and the firefly binding in the same earned outfit.
+static void practiceLine(int hz) {
+    Workshop *b=&g->bench;
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    dfHostConfigureDisplay(hz,2);
+    draw();
+    activate(A);
+    activate(Y);
+    chooseRow(TOUCH_BENCH_ROW,1,0);
+    activate(A);
+    int frames=2*hz,purse=g->p.gold,glass=g->p.glass;
+    bool film=getenv("DF_RANGE_FILM");
+    for (int i=0;i<=LIMBS;i++) {
+        if (i) activate(RIGHT);
+        assert(g->page==WORKSHOP && b->mode==BENCH_ORDER && b->choice==i);
+        activate(X);
+        assert(b->mode==BENCH_TRY && !b->draw && !b->arrow);
+        int full=NOCKED+pullTime(i==LIMBS ? ASH_BOW : i);
+        for (int j=0;j<frames;j++) {
+            if (!j) dfTouchSetContacts(SHOT,false);
+            if (j==hz) dfTouchSetContacts(0,false);
+            frameAt(1./hz);
+            int tick=(j+1)*60/hz,elapsed=tick-61;
+            assert(b->draw==(elapsed>=55 ? 0 : tick<full ? tick : full));
+            assert(b->arrow==(elapsed<0 || elapsed>=55 ? 0 : 55-elapsed));
+            bool moving=b->arrow ? elapsed<=17 : b->draw>0 && b->draw<full;
+            assert(dfHostFastMotion()==moving);
+            if (b->arrow) {
+                // On a 120 Hz callback the completed fixed step is
+                // presented half a tick behind. The next callback
+                // draws that step at its exact endpoint.
+                float time=hz==120 ? fmaxf(0,(j+1)*60.f/hz-61.5f) : elapsed;
+                int limb=i==LIMBS ? ASH_BOW : i;
+                float end=156+14*(weapon(BOW)->reach+stringExtra(limb));
+                float tip=128+(end-128)*fminf(1,time/17);
+                if (fabsf(appleDisplay.range.tip-tip)>=.001f)
+                    fprintf(stderr,"Limb %d frame %d tick %d flight %.2f back %.2f tip %.3f expected %.3f\n",
+                            i,j,tick,time,appleDisplay.ride.age,appleDisplay.range.tip,tip);
+                assert(fabsf(appleDisplay.range.tip-tip)<.001f);
+                assert(fabsf(appleDisplay.range.nock-fminf(tip-69,87))<.001f);
+                bool arrived=strstr(appleDisplay.reading,"Reached")!=NULL;
+                assert(arrived==(time>=17));
+                assert(arrived || strstr(appleDisplay.reading,"In flight"));
+            } else {
+                assert(appleDisplay.range.nock==appleDisplay.range.tail);
+                assert(!strstr(appleDisplay.reading,"Reached"));
+                if (b->draw==full) assert(appleDisplay.range.tip==128);
+            }
+            if (film) {
+                DFMetalMetrics m=dfMetalMetrics();
+                printf("RANGE %d %d %d %d %d %d %u %u %u %.5f\n",i*frames+j,g->poseTime,i,
+                       tick,b->draw,b->arrow,m.draws,m.triangles,m.allocatedKiB,m.gpuMs);
+                sceneFilm("DF_RANGE_FILM",i*frames+j,(LIMBS+1)*frames);
+            }
+        }
+        activate(B);
+        assert(g->p.gold==purse && g->p.glass==glass && !g->p.hammer);
+    }
+    printf("PASS four shots at %d Hz, %d frames, unchanged purse, sky glass and bow\n",hz,4*frames);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"range30") || !strcmp(visit,"range60") || !strcmp(visit,"range120")) {
+        loadVisit(false,false);
+        return practiceLine(atoi(visit+5));
+    }
+    if (!strcmp(visit,"fitting")) {
+        loadVisit(false,false);
+        return fittingBench();
+    }
+    if (!strcmp(visit,"tread")) {
+        loadVisit(false,false);
+        return practiceFloor();
+    }
     if (!strcmp(visit,"returngame")) {
         assert(!g->slotState[0] && !g->slotState[1] && dfHostSelectScout());
         dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);

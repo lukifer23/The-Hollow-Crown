@@ -21,6 +21,9 @@ static void option(int i, const char *name, const char *detail, int symbol, int 
     icon(59, y + 19, 34, symbol, row == i ? GOLD : TEAL);
     label(112, y + 6, 0, row == i ? GOLD : CREAM, "%s", name);
     label(112, y + 35, 0, MUTED, "%s", detail);
+    touchCell(42, y, 556, 71, TOUCH_BENCH_ROW, i, 0);
+    touchName(name);
+    touchStatus(detail, row == i);
 }
 static void card(const Game *g) {
     const Workshop *b = &g->bench;
@@ -79,12 +82,107 @@ static void stroke(float x, float y, float ex, float ey, float w, Color c) {
 static int fitting(const Workshop *b, const Save *p) {
     return b->choice == LIMBS ? (int)(p->hammer & LIMB_MASK) : b->choice;
 }
+#if defined(__APPLE__)
+// The string follows the nock up to the brace point. Bend each limb
+// around the wrapped grip and keep the two horn tips tied to the cord.
+static void practiceBow(float pull, float nock, Color wood, bool lantern) {
+    for (int s=-1;s<=1;s+=2) {
+        float x=111, y=201+s*9;
+        for (int j=1;j<=10;j++) {
+            float u=j*.1f;
+            float a=111+6*u-(24+16*pull)*u*u+4*u*u*u*u*u;
+            float b=201+s*(9+u*(57-10*pull));
+            float r=4.6f-2.9f*u;
+            stroke(x,y,a,b,r+1,0x502f29);
+            stroke(x,y,a,b,r,j==6||j>=9 ? GOLD : wood);
+            stroke(x+r*.4f,y,a+r*.4f,b,.74f,CREAM);
+            x=a;
+            y=b;
+        }
+        stroke(x,y,nock,201,.85f,CREAM);
+        stroke(x-2,y,x+3,y+2*s,1.7f,GOLD);
+        if (lantern) icon(98,192+34*s,18,I_SUN,GOLD);
+    }
+    rect(105,187,13,28,0x77472c,255);
+    for (int i=190;i<=211;i+=5)
+        stroke(106,i,117,i+2,1.35f,0xd38349);
+    rect(104,185,15,4,GOLD,255);
+    rect(104,214,15,4,GOLD,255);
+}
+
+static void trialShaft(float x) {
+    stroke(x,201,x+58,201,2.4f,0xc98747);
+    stroke(x,200,x+58,200,.88f,CREAM);
+    stroke(x+53,201,x+57,201,3,0xf2c785);
+    for (int s=-1;s<=1;s+=2) {
+        inkFace((Point){x+4,201+s*9},(Point){x+9,201+s*1},(Point){x+24,201+s*1},TEAL,255);
+        inkFace((Point){x+4,201+s*9},(Point){x+15,201+s*9},(Point){x+24,201+s*1},0x49b9ac,255);
+        inkFace((Point){x+55,201+s*7},(Point){x+58,201},(Point){x+69,201},s<0?CREAM:GOLD,255);
+    }
+}
+
+static void practiceLine(const Workshop *b, int limb, bool lantern, int limit) {
+    float back=appleDisplay.ride.age;
+    float u=clamp((b->draw-NOCKED-(b->arrow ? 0 : back))/pullTime(limb),0,1);
+    bool full=b->draw==limit;
+    float length=weapon(BOW)->reach+stringExtra(limb)*u;
+    float range=156+14*length;
+    float flight=b->arrow ? 55-b->arrow-back : 0;
+    float start=87-28*u;
+    float x=start+(range-69-start)*clamp(flight/17,0,1);
+    float nock=fminf(x,87);
+    bool arrived=flight>=17;
+    Color wood=limb==HORN_BOW ? RUST : limb==WILLOW_BOW ? 0xb5db67 : 0xedc991;
+    rect(47,120,548,173,0x142033,244);
+    rect(156,241,421,2,0x526280,255);
+    for (int i=0;i<=30;i++) {
+        int at=156+14*i;
+        if (i%5) {
+            rect(at,242,1,6,0x667692,255);
+            continue;
+        }
+        rect(at,240,2,15,MUTED,255);
+        label(-at,259,0,arrived && length==i ? GOLD : MUTED,"%d",i);
+    }
+    if (arrived) {
+        int end=(int)roundf(range);
+        rect(end-1,212,3,31,GOLD,255);
+        inkFace((Point){end-5,233},(Point){end+5,233},(Point){end,241},GOLD,255);
+        if (full && lantern) icon(end-16,148,32,I_SUN,GOLD);
+    }
+    practiceBow((87-nock)/28,nock,wood,lantern);
+    trialShaft(x);
+    char message[96];
+    if (arrived) snprintf(message,sizeof message,"Reached %.0f steps",length);
+    else snprintf(message,sizeof message,"%s",b->arrow ? "In flight" : full ?
+                  "Full pull. Release Shoot." : "Hold Shoot until the bell.");
+    label(-320,307,0,full ? GOLD : TEAL,"%s",message);
+    label(-320,357,0,MUTED,"%s",b->arrow ? "In the field, hold Draw. Drag to aim and lift to fire." :
+                                          "Slide off Shoot to lower the bow.");
+    appleDisplay.readingFrame=(DFPrompt){47,82,548,301};
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s trial. %s%s Slide off Shoot to cancel.",
+             limbName(limb),message,b->arrow ? "." : "");
+#ifdef DF_REPLAY_AUDIT
+    appleDisplay.range.nock=nock;
+    appleDisplay.range.tail=x;
+    appleDisplay.range.tip=x+69;
+#endif
+}
+#endif
+
 static void sample(const Game *g) {
     const Workshop *b = &g->bench;
     int limb = fitting(b, &g->p), limit = NOCKED + pullTime(limb);
     bool lantern = b->choice == LIMBS ? !(g->p.hammer & ARROW_LIGHT) : g->p.hammer & ARROW_LIGHT;
     title(lantern ? "Firefly range" : "The practice line", I_BOW);
     label(48, 84, 0, TEAL, "%s   /   Try it free", limbName(limb));
+#if defined(__APPLE__)
+    if (TOUCH_UI) {
+        practiceLine(b,limb,lantern,limit);
+        keys("Hold R2    Shoot      B    Back without paying");
+        return;
+    }
+#endif
     float u = clamp((b->draw - NOCKED) / (float)pullTime(limb), 0, 1);
     float tension = b->arrow ? 0 : u;
     bool full = b->draw == limit;
@@ -117,17 +215,24 @@ static void sample(const Game *g) {
         label(-320, 307, 0, full ? GOLD : CREAM, "Reached %.0f steps", length);
     else
         label(-320, 307, 0, full ? GOLD : TEAL, "%s",
-              TOUCH_UI ? (full ? "Full pull. Release Shoot." : "Hold Shoot until the bell.") :
               full ? "Full pull. Release R2." : "Hold R2 until the bell.");
-    label(-320,357,0,MUTED, TOUCH_UI ? "In the field, hold Draw. Drag to aim and lift to fire." :
-                                       "In the field hold L1 and R2. Let R2 go.");
-    keys(TOUCH_UI ? "Hold R2    Shoot      B    Back without paying" :
-                    "R2    Try a shot        B    Back without paying");
+    label(-320,357,0,MUTED,"In the field hold L1 and R2. Let R2 go.");
+    keys("R2    Try a shot        B    Back without paying");
 }
 static const char *limbWords(int limb) {
     return limb == HORN_BOW     ? "Longest shot. Needs room to pull."
            : limb == WILLOW_BOW ? "Quick to draw. Best at close range."
                                 : "The old reach and a steady pull.";
+}
+// Keep both arrows clear of the footer even at 310 safe points.
+// An equipment review or confirmation shows only the chosen value.
+static void picker(int top, const char *choice) {
+    touchButton(45,top,115,69,"Previous",LEFT);
+    touchStatus(choice,false);
+    rect(165,top+6,307,57,SELECTED,255);
+    label(-319,top+22,0,GOLD,"%s",choice);
+    touchButton(477,top,116,69,"Next",RIGHT);
+    touchStatus(choice,false);
 }
 static void ordering(const Game *g) {
     const Workshop *b = &g->bench;
@@ -142,11 +247,13 @@ static void ordering(const Game *g) {
     label(48, 92, 0, MUTED, "%s",
           holds(p, BOW) ? "Hopscotch stays in hand. Fit the other bow."
                         : "Pick the limbs and the binding separately.");
-    rect(45, 130, 548, 48, SELECTED, 255);
-    label(-320, 141, 0, GOLD, "<    %s    >",
-          remove  ? "Lift the glass"
-          : glass ? "Bind Glow"
-                  : limbName(limb));
+    const char *name = remove ? "Lift the glass" : glass ? "Bind Glow" : limbName(limb);
+    if (TOUCH_UI && b->mode == BENCH_ORDER) {
+        picker(119,name);
+    } else {
+        rect(45, 130, 548, 48, SELECTED, 255);
+        label(-320, 141, 0, GOLD, TOUCH_UI ? "%s" : "<    %s    >", name);
+    }
     if (!glass) {
         int reach = weapon(BOW)->reach;
         label(50, 192, 0, MUTED, "Now     %s", limbName(old));
@@ -286,8 +393,12 @@ static void roll(const Game *g) {
               : b->until && b->note == WORK_FORGOT ? "Roll empty. Pack unchanged."
               : b->until && b->note == WORK_SAME   ? "These are the same."
                                                    : "Look over both lists before changing.");
-        rect(47, 345, 546, 43, SELECTED, 255);
-        label(-320, 354, 0, CREAM, paired ? "<    %s    >" : "%s", actions[row]);
+        if (paired && TOUCH_UI) {
+            picker(332,actions[row]);
+        } else {
+            rect(47, 345, 546, 43, SELECTED, 255);
+            label(-320, 354, 0, CREAM, paired ? "<    %s    >" : "%s", actions[row]);
+        }
     }
     keys(trouble                 ? "B    Back"
          : b->mode != BENCH_ROLL ? "A    Confirm        B    Cancel"

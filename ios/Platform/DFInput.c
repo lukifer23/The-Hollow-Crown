@@ -303,6 +303,13 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
             --keyCount;
         }
     }
+    // The bench and the loose hammer read their own draw counter.
+    // A missing held bit releases it, even on the first tick after a
+    // pause. Leave a shot already in flight (including the bench's
+    // retained tension for its range readout) entirely alone.
+    if (g && g->page==WORKSHOP && g->bench.draw && !g->bench.arrow &&
+        (interruptedBow || g->bench.mode==FLOOR_REST))
+        g->bench.draw=0;
     if (interruptedBow) {
         if (g && !g->fight.action.released) lowerBow(g);
         interruptedBow=false;
@@ -437,6 +444,15 @@ void dfTouchSetRunLook(float turn,float tilt) {
     bool active=(srcHeld[DF_SOURCE_TOUCH]&SPRINT) && !(blocked&SPRINT) && !controllerActive;
     runTurn=active && isfinite(turn) ? clamp(turn,-1,1) : 0;
     runTilt=active && isfinite(tilt) ? clamp(tilt,-1,1) : 0;
+}
+void dfTouchCancelShot(void) {
+    ensure();
+    // The finger left Shoot. Drop even a press shorter than one tick.
+    // Other contacts, especially a moving thumb, still own their input.
+    if (!(srcHeld[DF_SOURCE_TOUCH]&SHOT)) return;
+    edges[DF_SOURCE_TOUCH]&=~SHOT;
+    if (!(srcHeld[DF_SOURCE_CONTROLLER]&SHOT)) interruptedBow=true;
+    dfInputSetHeld(srcHeld[DF_SOURCE_TOUCH]&~SHOT,DF_SOURCE_TOUCH);
 }
 void dfTouchCancel(void) {
     dfInputCancelSource(DF_SOURCE_TOUCH);

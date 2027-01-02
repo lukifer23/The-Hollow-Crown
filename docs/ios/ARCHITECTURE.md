@@ -258,6 +258,26 @@ surfaces in front and the nearest usable site still limit the action.
 `dfOfferedSite` suppresses the action until the latch resets. The slam,
 sound, distance, resistance and stun still belong to `shutDoor`.
 
+## Trial bows
+
+The field action, spare roll, trial counter and loose hammer belong
+to different systems. A contact that leaves **Shoot** drops only the
+touch trigger and its queued edge. On the next input build discard
+an interrupted practice draw before routing the command. A paused
+fight also clears an unspent pull, including a lift in the same tick.
+After release the bench still uses the charge to calculate the range.
+Leave both the charge and the flying arrow intact.
+
+Rows at the bench and on the rail turn into a single wrapped step.
+Only **Open** can ask Talla for the next story or give the reward.
+The two gear selectors use the existing arrows. Only the review can
+lead to payment.
+
+For the diagram, borrow a fraction of the draw or flight counter.
+The draw counter determines the chosen limb's reach. Only the tip
+reaching that mark changes the label to **Reached**. The readout
+follows that same event. See [From the string](VALIDATION.md#from-the-string).
+
 ## Keeping a menu action on its item
 
 `dfHostTapTarget` captures a rendered control and the selection

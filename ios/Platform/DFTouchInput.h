@@ -38,6 +38,7 @@ void dfTouchTap(unsigned bit);
 void dfTouchGuardRelease(unsigned action);
 void dfTouchAddLook(float turn, float tilt);
 void dfTouchSetRunLook(float turn,float tilt);
+void dfTouchCancelShot(void);
 void dfTouchCancel(void);
 void dfControllerSetActive(int active);
 void dfControllerSetMove(float x, float z);

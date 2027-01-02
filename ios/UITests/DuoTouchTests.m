@@ -47,6 +47,7 @@
                  self.invocation.selector==@selector(testWindmillLunch) ||
                  self.invocation.selector==@selector(testWashingLine) ||
                  self.invocation.selector==@selector(testAnotherSlip) ||
+                 self.invocation.selector==@selector(testTallasBench) ||
                  self.invocation.selector==@selector(testTurnTheCrown) ||
                  self.invocation.selector==@selector(testBorrowedPots) ||
                  self.invocation.selector==@selector(testComingBack) ||
@@ -504,6 +505,50 @@
     [self capture:@"The last slip"];
     [self tap:@"Accept + follow"];
     [self button:@"Give back"];
+}
+
+- (void)testTallasBench {
+    [self tap:@"Continue"];
+    [self tap:@"Talla  /  Smith"];
+    [self tap:@"Talla's bench"];
+    [self verifyPanel];
+    [self tap:@"Fit the bow"];
+    XCTAssertTrue([self button:@"Fit the bow"].selected);
+    [self capture:@"At the forge"];
+    [self tap:@"Open"];
+    [self tap:@"Next"];
+    XCTAssertEqualObjects([self button:@"Next"].value,@"Willow");
+    [self verifyPanel];
+    [self capture:@"A quicker bow"];
+    [self tap:@"Try"];
+    [self verifyPanel];
+    XCUIElement *report=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([report waitForExistenceWithTimeout:5]);
+    XCTAssertTrue([report.label containsString:@"Willow trial"],@"%@",report.label);
+    XCUIElement *shoot=[self button:@"Shoot"];
+    XCUICoordinate *here=[shoot coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *away=[here coordinateWithOffset:CGVectorMake(0,-85)];
+    [here pressForDuration:.76 thenDragToCoordinate:away withVelocity:440 thenHoldForDuration:.08];
+    XCTAssertTrue([report.label containsString:@"Hold Shoot"],@"%@",report.label);
+    [self capture:@"Lowered at the range"];
+    [shoot pressForDuration:.76];
+    [self capture:@"A willow shot"];
+    [self tap:@"Back without paying"];
+    [self tap:@"Review"];
+    [self tap:@"Cancel"];
+    [self tap:@"Back"];
+    [self tap:@"Spare roll"];
+    [self tap:@"Open"];
+    [self tap:@"Review"];
+    [self tap:@"Confirm"];
+    [self verifyPanel];
+    [self tap:@"Previous"];
+    XCTAssertEqualObjects([self button:@"Next"].value,@"Forget the spare");
+    [self capture:@"Keep the list"];
+    [self tap:@"Review"];
+    [self tap:@"Cancel"];
+    [self tap:@"Resume game"];
+    [self button:@"Gear"];
 }
 
 - (void)testTurnTheCrown {

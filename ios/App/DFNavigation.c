@@ -458,6 +458,14 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_NOTICE:
         if ((unsigned)i < (unsigned)g->index.count) g->index.cursor = i;
         break;
+    case TOUCH_BENCH_ROW: {
+        // Preview a choice with a single step. Opening the smith's
+        // first row can pay a reward, so keep Open a separate tap.
+        const Workshop *b=&g->bench;
+        int count=b->mode==BENCH_CARD ? 3 : b->mode==FLOOR_CHOICE ? 2 : 0;
+        if (g->page!=WORKSHOP || i<0 || i>=count || i==b->row) return 0;
+        return i==(b->row+1)%count ? DOWN : UP;
+    }
     case TOUCH_JOB_ANSWER: {
         // All three replies are one move from each other. Keep the
         // board's own answer handler, including its rustle and wrapping.

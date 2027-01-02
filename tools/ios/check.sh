@@ -82,9 +82,15 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat; do
         from="$testdir/bell"
-        if [[ $scene == vault ]]; then
+        if [[ $scene == tread || $scene == fitting ]]; then
+            from="$testdir/hammer"
+            if [[ ! -d $from ]]; then
+                mkdir "$from"
+                build/adventure "$from" hammer route
+            fi
+        elif [[ $scene == vault ]]; then
             build/adventure "$from" finish route
         elif [[ $scene == harrow || $scene == pump || $scene == bucket || $scene == corrie || $scene == lunch ||
                 $scene == wishes || $scene == basket || $scene == stool || $scene == fieldpath ||
@@ -145,6 +151,11 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             for speed in 30 60 120 quiet; do
                 cp -R "$testdir/crabs" "$testdir/pots$speed"
                 build/ios-host/check "$testdir/pots$speed" build/ios-host/gallery --scene "pots$speed"
+            done
+        elif [[ $scene == fitting ]]; then
+            for speed in 30 60 120; do
+                cp -R "$testdir/fitting" "$testdir/range$speed"
+                build/ios-host/check "$testdir/range$speed" build/ios-host/gallery --scene "range$speed"
             done
         elif [[ $scene == pump ]]; then
             cp -R "$testdir/pump" "$testdir/coldpump"

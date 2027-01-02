@@ -35,8 +35,10 @@
 * The [gesture index](pilot-actions.tsv) has 33 open cases after
   [menu exits and quilt turns](VALIDATION.md#return-to-play). Check
   Back at the court, unavailable purchases, the map and the quay.
-  On the phone, verify VoiceOver focus during row changes. Check a
-  held arrow and the instruction strip at the foot of the drill floor. Check the longest answers and the
+  On the phone, verify VoiceOver focus during row changes. Verify
+  [interrupted practice shots](VALIDATION.md#from-the-string) across
+  a real resize. The instruction strip can hide the starting position
+  on the drill floor. Check the longest answers and the
   half-pay explanation on the Duo. Check [the crabs](VALIDATION.md#a-house-with-legs)
   during a turn, the change of model from shore and the clasp against
   the mast rope. [Glaze follows the light](VALIDATION.md#glaze-and-fire)

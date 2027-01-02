@@ -563,7 +563,12 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
 * In Room to grow, scroll to a project and tap it to see the cost and
   preview. Pay opens the confirmation. Wall and roof color arrows are
   available after buying paint.
-* At Talla's bench, hold **Shoot** and lift to try a bow. In
+* At Talla's bench, tap a row and **Open**. In **Fit the bow**, use
+  **Previous** and **Next** to compare limbs and the Firefly binding.
+  **Try** is free. Hold **Shoot** and lift on it to try a bow. Slide
+  off it to lower the bow. **Review** shows the terms before you
+  confirm. On a paired spare roll, use the same arrows to choose a
+  swap, a new list or forgetting the old list. In
   **Sunmarks**, tap **Roll** for your spare kit. In Owlhold, tap
   **Pause** to stop the floor. On the inspection walk, hold **Brake**
   or tap **Call Sasha** when she is with you. Tap **Turn** at a

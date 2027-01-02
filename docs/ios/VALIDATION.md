@@ -6,6 +6,48 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## From the string
+
+[Comparison](gallery/README.md#from-the-string) · [Reproduce](BUILD.md#from-the-string) · [Timing](PERFORMANCE.md#from-the-string)
+
+* In the West Yard, the ordinary input cancellation path put away
+  the field bow. The practice floor reads its own draw state. Losing
+  Shoot released an arrow for 11 ticks with an 18-tick cooldown.
+  At the foot of the middle tread on the first warning, a 46-tick
+  draw with 18 ticks left even counted as a Firefly catch. The
+  marker locked and 349 ticks of recharge remained. Both failures
+  reproduced on the Mac with a visitor from the earned hammer route.
+* The same draw now cancels without a projectile, sound, lock or
+  cooldown on touch cancellation, sliding off, app pause and two
+  orders of lift and pause. Moving stays live on slide-off. A
+  deliberate release survived a pause in flight and caught on tick
+  11. The trial also keeps the charge for an arrow already released.
+* At the smith, nine row transitions left the story and write count
+  alone. Selecting another limb invalidated a held Review. Trying
+  willow and cancelling the quote kept 52 coins and two glass.
+  Confirming spent eight coins and one glass. Swapping the spare
+  back to ash kept the payment and the new kit. Six panels passed
+  seven 44-point checks each, including 640 × 310.
+* The first cover run (41.876 s) showed **Reached 20 steps** while
+  the arrow was still moving. The old drawing put the arrow 30 units
+  ahead of its drawn string at release and reported the result 17 ticks
+  early. The replacement carries the string forward behind the nock
+  and only marks arrival when the tip reaches the scale position.
+  The second run (41.905 s) passed with a named range readout and
+  the new pictures. A real VoiceOver session is still due.
+* Ash, willow, horn and Firefly passed 240, 480 and 960 frame checks at
+  30, 60 and 120 Hz respectively. The first 120 Hz expectation assigned
+  the intermediate picture to the wrong callback. At frame 123 the
+  clock was half a tick behind and the tip at 138.706, halfway from
+  128 to 149.412. The test now computes elapsed time from the display
+  frame and checks every tip within 0.001 diagram units.
+* The full host suite passed including 13,776.91 mixer seconds.
+  Hammer, Odyssey and Portrait passed 2,258 checkpoints and the
+  reach audit. Across 20,930 screens they exposed 193,968 targets
+  and 77,221 probes, with seven open gesture cases on these routes.
+  The [full index](pilot-actions.tsv) still describes Return to play.
+  Signed arm64 Release `e8fc456e8fde6004` was retained locally.
+
 ## Return to play
 
 [Compact comparison](gallery/README.md#return-to-play) · [Reproduce](BUILD.md#return-to-play)

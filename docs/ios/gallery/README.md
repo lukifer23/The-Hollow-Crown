@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1990,3 +1990,16 @@ kitchen garden selected. **Play** in the paused lesson restarts
 the demonstration. **Resume game** exits it. The cover simulator
 also checked the inn and an estimate for the stable. Test the two
 meanings of play with a new reader.
+
+## From the string
+
+[Watch willow and Firefly at half speed](from-the-string.mp4) · [Checks](../VALIDATION.md#from-the-string) · [Cost](../PERFORMANCE.md#from-the-string)
+
+Talla's bench at 960 × 660 on the Mac. The left half uses the
+`be27a9b3` practice drawing with the new harness and picker in place.
+The right half uses the new drawing. Same camera, earned archer, bow,
+binding, hold, four pulls and release times in both runs. The clip
+keeps the full menu and shows two pulls. On the right the arrow
+leaves the string, crosses the scale and lights its final mark. Look
+at the timing of **Reached** and at the arrowhead beside the sun.
+This measures the trial diagram. Check the same motions in the yard.

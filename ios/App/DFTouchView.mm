@@ -1224,7 +1224,10 @@ static NSString *preferenceKey(NSString *name) {
             }
             break;
         }
-        if (dfHostPress(p.x,p.y) != c.button || distance > 18) {
+        // A slight drift within Shoot is still a held bow. Moving off
+        // the button lowers it. Only an intentional lift inside fires.
+        if (dfHostPress(p.x,p.y) != c.button || (c.button!=DF_BIT_SHOT && distance>18)) {
+            if (c.button==DF_BIT_SHOT) dfTouchCancelShot();
             c.action = Ignored;
             [self updateButtons];
         }

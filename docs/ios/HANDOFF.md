@@ -61,8 +61,13 @@ keeps the full earlier handoff, including installation chronology.
   quilt and exits passed host checks, both UIKit routes and the full
   campaign sweep passed. Signed Release `e34bf30642750888` stays local.
   There are 33 [open cases](pilot-actions.tsv). Inspect the court,
-  unavailable purchases, the workshop's live drills and a held arrow
-  across interruption.
+  unavailable purchases and the quay.
+* [From the string](VALIDATION.md#from-the-string) fixed accidental
+  practice shots on cancellation. Talla's bench, both lists and
+  range passed host and cover simulator checks. The three-rate
+  range and five cancelled Firefly catches passed on the Mac.
+  Signed Release `e8fc456e8fde6004` stays local. Next check Guard through
+  contact, the hidden starting position and the live yard at speed.
 * [Kettle crabs](VALIDATION.md#a-house-with-legs) now step, exchange
   real shells and hang Pin's cup. Signed Release `4d9b6062b7e9a3b5`
   stays local. [Glaze and fire](VALIDATION.md#glaze-and-fire) fixed the

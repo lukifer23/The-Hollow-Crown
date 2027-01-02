@@ -106,3 +106,6 @@ page/24	MOVES	interaction visibility	improved	docs/ios/gallery/return-to-play.jp
 page/28	ALBUM	interaction sound	reviewed	docs/ios/VALIDATION.md	All 26 readers. A turn fires one cue and tapping the open side stays quiet. Listening pending.
 page/77	MONEY	interaction visibility	improved	docs/ios/gallery/return-to-play.jpg	Accounts and estimates return directly. Check the paid repairs on a device.
 page/106	WORKSHOP	interaction	sampled	docs/ios/VALIDATION.md	Menu levels and instructions at the bench. Exercise both moving floors with a finger.
+page/106	WORKSHOP	animation contact accessibility	reviewed	docs/ios/gallery/from-the-string.mp4	Talla's range only. Tips, release, arrow, marker and trial label. Check live focus while drawing.
+site/1	Talla  /  Smith	interaction	improved	docs/ios/VALIDATION.md	Bench and spare gear direct taps. Confirmed bow choice and cancelled a quote. Verify an interrupted payment separately.
+site/1352	The second hammer	interaction	sampled	docs/ios/VALIDATION.md	Withhold a Firefly catch on interruption. The real scoring window, plus a shot paused in flight.

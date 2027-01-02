@@ -673,6 +673,12 @@ static Game *roundFlight(const Game *a,Game *b,float t) {
 
 bool dfMotionActivity(const Game *g) {
     switch (g->page) {
+        case WORKSHOP: {
+            const Workshop *w=&g->bench;
+            if (w->mode!=BENCH_TRY) return false;
+            int limb=w->choice==LIMBS ? (int)(g->p.hammer&LIMB_MASK) : w->choice;
+            return w->arrow ? w->arrow>=38 : w->draw>0 && w->draw<NOCKED+pullTime(limb);
+        }
         case WIND_TALE: return g->inspected>=LOW_CALL && (g->p.sail&WING_CALL);
         case SKY_LIFT: return g->wind.voyage>=SKY_RESCUE && g->wind.voyage<=SKY_DOWN;
         case HILL_GLIDE: return g->hill.air>0;
@@ -701,6 +707,15 @@ static Game *activity(const Game *a,Game *b,float t) {
 #define MIX(field) picture.field=blend(a->field,b->field,t)
 #define COUNTDOWN(field) (a->field==b->field+1 ? back : 0)
     switch (b->page) {
+        case WORKSHOP: {
+            const Workshop *u=&a->bench,*v=&b->bench;
+            if (u->mode!=v->mode || u->choice!=v->choice || u->age+1!=v->age) return b;
+            // The diagram needs only a fractional tick. No second
+            // game copy and no change to the fitted limb or charge.
+            if (v->arrow) appleDisplay.ride.age=COUNTDOWN(bench.arrow);
+            else if (u->draw+1==v->draw) appleDisplay.ride.age=back;
+            return b;
+        }
         case WIND_TALE:
             if (a->inspected!=b->inspected || a->wind.first!=b->wind.first ||
                 a->wind.tick+1!=b->wind.tick) return b;

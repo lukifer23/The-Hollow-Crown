@@ -1203,6 +1203,16 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## From the string
+
+Run `tools/ios/check.sh --scene`. The `hammer` route supplies the
+`fitting` visitor at Talla and `tread` at Owlhold. Use separate
+copies of the former for `range30`, `range60` and `range120`.
+For a film set `DF_RANGE_FILM=1` on the host check and pipe descriptor
+3 as 960 × 660 BGRA at that scene's rate. Each two-second trial holds
+Shoot for one second. Compare the frame rows prefixed `RANGE` before
+comparing the pictures. Run `TallasBench` for the UIKit visit.
+
 ## Return to play
 
 The full `tools/ios/check.sh` makes a new copy of the Homestead

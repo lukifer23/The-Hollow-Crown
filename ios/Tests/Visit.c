@@ -41,7 +41,8 @@ int main(int argc,char **argv) {
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
-    int site=!strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
+    int site=!strcmp(argv[1],"fitting") ? SMITH : !strcmp(argv[1],"tread") ? HAMMER_TREAD :
+             !strcmp(argv[1],"sugardoor") ? HOUSE_DOOR+SWEET_HOUSE :
              !strcmp(argv[1],"fieldout") ? HOLLOW_OUT+OLD_HARROW :
              !strcmp(argv[1],"poolout") ? HOLLOW_OUT+THE_SPOUT :
              !strcmp(argv[1],"snowout") ? HOLLOW_OUT+THE_DRAUGHT :
@@ -126,6 +127,7 @@ int main(int argc,char **argv) {
             return exportVisit(argv[4],game.target);
         }
         if (site>=0 && game.page==PLAY && game.target==site && (c.hit&A) &&
+            (site!=SMITH || (rollEarned(&game.p) && game.p.glass>=2 && !game.p.hammer)) &&
             (!cargo || (!heldJob(&game.p,DELIVER) && offeredJob(&game.p,DELIVER)==RIGHT_BASKET &&
                         offeredJob(&game.p,LOOKOUT)==WASHING_THIEF)) &&
             (!pay || (heldJob(&game.p,LOOKOUT)==WASHING_THIEF && jobReady(&game.p,LOOKOUT) &&

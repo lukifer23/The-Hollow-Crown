@@ -1,5 +1,25 @@
 # Measuring the iOS renderer
 
+## From the string
+
+The [range film](gallery/README.md#from-the-string) compares two Mac
+host draws of the same four trials. All 480 pairs at 60 Hz agree in
+frame, pose time, choice, tick, pull and time of flight. Figures
+include the world behind the range and Metal validation. Capture streams
+use readback. Timings here cannot establish physical latency or energy.
+
+| Host at 960 × 660 | Before | After |
+|---|---:|---:|
+| Draws each frame | 70 | 70 |
+| Triangles median / max | 69,793 / 69,812 | 69,952 / 69,986 |
+| Reported Metal KiB | 98,816 | 98,816 |
+| GPU median / P95 ms | 2.304 / 3.043 | 2.302 / 3.106 |
+
+The extra detail cost 159 triangles at the median. The small timing
+difference needs repeat measurements on the device. Fast cadence
+applies during draw and flight. At rest, full draw or after arrival
+the trial uses the normal menu ceiling.
+
 ## Glaze and fire
 
 Matched two-second lamp sequences on Mac Metal at 960 × 660, High,
