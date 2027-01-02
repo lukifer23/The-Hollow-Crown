@@ -8,6 +8,7 @@ Compiling every source does not prove that touch can complete every route.
 |---|---|---|
 | Simulation | All 345 host routes and checks including migration | Repeat after engine changes and verify movement with touch |
 | Campaign replays | 181 Metal replays verify 16,849 checkpoints and final game state | Scripted commands cover additional activities beyond the simulator journeys |
+| Hushwater | [Pans, lake, low song and the Big Dim](VALIDATION.md#the-lamp-in-hushwater) | Verify direct taps, split clues, both display transitions and manual Jump timing |
 | The Drowned Stage | [Three catches without combat, the red rail and both choices at the seat](VALIDATION.md#three-peaceful-catches) | Check the trip from Osier to Rill and back with uninterrupted device gestures |
 | Dragon post | [Both steering grips, Rime's bag, Rain earned and six night deliveries](VALIDATION.md#two-thumbs-in-the-sky) across host and simulator | Check both physical screens, a real two-thumb landing and the course under a display change |
 | Shadow Shepherd | [Earned first call](VALIDATION.md#the-first-whistle), staying, both flights and landing on the cover simulator | Check camera and perch contact in motion and repeat on physical screens |

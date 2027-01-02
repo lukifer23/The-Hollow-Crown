@@ -1,5 +1,13 @@
 # Open issues
 
+* [The quiet puzzles](VALIDATION.md#the-lamp-in-hushwater) depend on
+  swiping to select a hook or crystal. Check direct taps,
+  display changes, old moves waiting on a new puzzle and
+  accidental restarts. Hum still has a mismatched instruction.
+* In [Hushwater](VALIDATION.md#the-lamp-in-hushwater), the real Big Dim
+  flashes for seven steps after each split. In the second split
+  its health appears to refill for 47 steps when focus moves to
+  a copy. Preserve the original target and wind-up logic.
 * [The Big Dim's crossing](VALIDATION.md#the-big-dims-wave)
   covers one stationary approach. Measure late taps on both
   displays with a real thumb. In [the Unlit Rooms](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)

@@ -14,6 +14,24 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The lamp in Hushwater
+
+[Cover simulator journey](hushwater.jpg) · [Checks](../VALIDATION.md#the-lamp-in-hushwater)
+
+Quiet pans, the lake, the low song, two puffs and the
+second split. The first three are activities on the way
+to the optional rooms. The last view catches a misleading
+full health bar after the Big Dim has already taken six
+blows.
+
+Isolated simulator Release `1ba4a2fd0519c859` with the Stop
+button, High at 2034 × 1398. The first pan could use a proper
+rolled rim. At the lake, look for the difference between the
+little open eyes and the selection. Both puzzles need direct
+taps. The snuffer warnings already follow the light. Check them
+with a real thumb. These are six different moments on the same
+journey.
+
 ## A bit of dark and a candle cap
 
 [Watch the seven paired shots](candle-cap.mp4) · [Contact and timing](../VALIDATION.md#a-bit-of-dark-and-a-candle-cap) · [GPU cost](../PERFORMANCE.md#a-bit-of-dark-and-a-candle-cap)

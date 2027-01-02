@@ -79,7 +79,7 @@ def device_report(path, expected, check, supplied=None):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer", "sail", "watch"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer", "sail", "watch", "underdeep"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -177,6 +177,103 @@ def wardens_groups(frames, expected, check):
           f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
           "45 coins, 69 XP and 100 health.")
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+def deep_groups(frames, expected, check):
+    """Independent checks on the recorded journey, even if pilot and app agree."""
+    end = frames[-1]
+    columns = ("deep_bits glow_left deep_alive dim_hp first_waker wakers_up wakers_down "
+               "dim_splits dim_wave snuffer_puffs dim_blots snuffer_wind dim_lit").split()
+    check(expected == 89672 and all(k in end for k in columns), "Underdeep recording")
+    check((end["page"], end["area"], end["deep_bits"], end["glow_left"],
+           end["health"], end["coins"], end["xp"]) ==
+          (PLAY, 42, (1 << 26)-1, 0, 38, 184, 559), "return to the mine after reload")
+
+    # Events on this earned route. Keep the one-step transitions exact
+    # without assuming that there will be one displayed frame per tick.
+    discoveries = ((75933, 0), (77113, 1), (77348, 2), (78235, 3), (78353, 4),
+                   (78953, 5), (79576, 6), (79797, 11), (80328, 7), (80538, 8),
+                   (82451, 9), (82686, 25), (83443, 10), (83971, 12), (84015, 13),
+                   (84016, 14), (84430, 23), (84654, 15), (84777, 17), (85027, 18),
+                   (85741, 20), (86175, 21), (87530, 16), (87951, 19), (88202, 22),
+                   (89601, 24))
+    bits = seen = 0
+    visit = []
+    for f in frames:
+        t = int(f["journey_tick"])
+        while seen < len(discoveries) and discoveries[seen][0] <= t:
+            bits |= 1 << discoveries[seen][1]
+            seen += 1
+        check(f["deep_bits"] == bits, f"Underdeep discoveries at {t}")
+        check((f["area"] == 46) == (84015 <= t < 88886), f"Unlit Rooms at {t}")
+        if f["area"] == 46:
+            visit.append(f)
+        else:
+            check(all(f[k] == 0 for k in columns[2:]), f"stale combat state at {t}")
+
+    # Hushwater and the Pillow come before the optional fight.
+    for page, first, stop, name in ((70, 77738, 78235, "quiet pans"),
+                                     (71, 78634, 78953, "lake"),
+                                     (72, 80691, 82451, "low song")):
+        rows = [f for f in frames if first <= f["journey_tick"] < stop]
+        check(rows and rows[0]["journey_tick"] < first+6 and
+              rows[-1]["journey_tick"] >= stop-6 and
+              all(r["page"] == page for r in rows), name)
+
+    def crystal(t):
+        # The first and last visits both see the near crystal wake,
+        # shine for 330 steps and begin its 150-step rest.
+        for arrival in (84820, 88473):
+            age = t-arrival
+            if 0 <= age < 480:
+                return 330-age if age < 330 else age-480
+        return 0
+
+    # Three sets of three strikes. The last cut takes the boss
+    # below zero, then the reload removes the boss and both copies.
+    strikes = (87631, 87656, 87683, 87758, 87783, 87810, 87899, 87924, 87951, 88252)
+    health = (230, 204, 176, 143, 117, 89, 56, 30, 2, -31, 0)
+    for f in visit:
+        t = int(f["journey_tick"])
+        awake, asleep = int(f["wakers_up"]), int(f["wakers_down"])
+        first = crystal(t)
+        check(f["first_waker"] == first and 0 <= awake < 64 and 0 <= asleep < 64 and
+              not awake & asleep and bool(awake & 1) == (first > 0) and
+              bool(asleep & 1) == (first < 0), f"crystal or rest at {t}")
+        if 84682 <= t < 85123:
+            check(f["glow_left"] == (420-(t-84682) if t < 84920 else 0),
+                  f"snuffer and Glow at {t}")
+        if 84811 <= t < 85022:
+            cap = 16 if t < 84867 or 84952 <= t < 85008 else 0
+            puff = int(84867 <= t < 84920 or t >= 85008)
+            check((f["snuffer_wind"], f["snuffer_puffs"]) == (cap, puff),
+                  f"first two puffs at {t}")
+        splits = (int(t >= 87684) + int(t >= 87811)) if t < 88252 else 0
+        lit = 87524 <= t < 87684 or 87719 <= t < 87811 or 87857 <= t < 87951
+        check(f["dim_splits"] == splits and f["dim_lit"] == lit and not f["dim_wave"],
+              f"Big Dim light or phase at {t}")
+        check(f["dim_hp"] == health[bisect_right(strikes, t)], f"Big Dim health at {t}")
+        if 87504 <= t < 88252:
+            # Bits 0..5 are the original occupants. Bit 6 is the Big
+            # Dim, 7 and 8 are its copies and 9 and 10 the visitors.
+            alive = (64 if t < 87684 else 448 if t < 87802 else 192 if t < 87811
+                     else 1984 if t < 87858 else 1728 if t < 87951 else 0)
+            blots = (3 if t < 87532 or 87641 <= t < 87657 else
+                     2 if t < 87616 or 87657 <= t < 87746 else int(87746 <= t < 87753))
+            check(f["deep_alive"] == alive and f["dim_blots"] == blots, f"copies or blots at {t}")
+            check((f["coins"], f["xp"]) == ((104, 479) if t < 87951 else (164, 559)),
+                  f"one shadow reward at {t}")
+    groups = []
+    for name, first, last in (("First Glow", 78410, 78633), ("Gold line", 84480, 84624),
+                              ("Two puffs", 84704, 85327), ("Return fight", 86625, 87376),
+                              ("Big Dim", 87504, 87950), ("At the lamp", 87951, 88199),
+                              ("Last glimmer", 88652, 88846)):
+        rows = [f for f in frames if first <= f["journey_tick"] <= last]
+        check(rows and rows[0]["journey_tick"] < first+6 and rows[-1]["journey_tick"] > last-6
+              and all(f["page"] == PLAY for f in rows), name+" span")
+        groups.append((name, rows))
+    print("PASS Underdeep, 26 discoveries, light and darkness, two splits, one reward and a reload.")
+    return groups
 
 
 def watch_groups(frames, expected, check):
@@ -706,6 +803,9 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     if offers:
         reach_report(frames, *offers, check)
     memory_report(frames, layout)
+    if route == "underdeep":
+        report_groups(deep_groups(frames, expected, check), frames, coverage=True)
+        return
     if route == "watch":
         report_groups(watch_groups(frames, expected, check), frames, coverage=True)
         return
@@ -811,6 +911,7 @@ if __name__ == "__main__":
             ("dotsbook", "dotsbook", "Dot’s second book and four hollows"),
             ("sail", "sail", "the flint kid rescue and both crossings"),
             ("watch", "watch", "the eight inscriptions and the journey home"),
+            ("underdeep", "underdeep", "Hushwater, the two splits and return to the mine"),
             ("hammer", "hammer", "Talla and the two repeated floor drills"),
             ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):

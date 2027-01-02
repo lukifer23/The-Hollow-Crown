@@ -965,6 +965,23 @@ intervals within each view and retain counts of reported GPU
 and display times. The command table checks the intermediate ticks
 even when the display cannot show them all.
 
+Use `MEASURE_ROUTE=underdeep` for [the lamp in Hushwater](VALIDATION.md#the-lamp-in-hushwater).
+The 89,672 steps take nearly 25 minutes. Allow time to restore
+the regular signed app and compare all private files. With a
+complete isolated capture, run
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --underdeep --continuous-audio
+python3 tools/ios/test_journey.py --underdeep "$CAPTURE/frames.csv"
+```
+
+The first command checks timing and the recorded route. The
+second changes one observation at a time in memory to check
+the verifier. Retain the original log even on failure. Compare
+the two puffs at 84,704–85,327 with the [matched motion study](#a-bit-of-dark-and-a-candle-cap).
+The Big Dim splits twice here. For its wave, use the separate
+[Jump test](VALIDATION.md#the-big-dims-wave).
+
 Use `MEASURE_ROUTE=watch` for the [Last Watch on foot](VALIDATION.md#eight-inscriptions-and-a-red-flag).
 It takes about 11 minutes 10 seconds. The traveler places a
 red flag, finds the eight inscriptions, reads two map sheets,

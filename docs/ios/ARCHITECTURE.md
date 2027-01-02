@@ -98,6 +98,26 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## The lamp in Hushwater
+
+`DF_MEASURE_DEEP` adds a 20-byte record to each `underdeep`
+step. Only that measurement build includes it in the table.
+`DFDeepVisit.h` follows the 26 discoveries and the traveler's
+remaining light. Inside the Unlit Rooms, two masks distinguish
+an active crystal from one that cannot wake again yet. A
+signed timer follows the nearest one on the way in. Keep the
+alive mask indexed from `DEEP_FOES`, including the two copies
+and two late dimlings. The first six residents include both
+snuffers. Their wind-up and the puffs already in flight can
+overlap. The boss's own light test uses `inLight`.
+
+A separate host run supplies the game's expected state on
+every tick. The report checks the discovery times, three quiet
+activities, the first crystal, two puffs, the nine blows and one
+reward directly against submitted samples. A frame can span
+several steps or repeat one. Use tick numbers for these checks,
+and presentation callbacks for delivery on the phone.
+
 ## Eight inscriptions and a red flag
 
 The `watch` measurement follows the flag, current pin, two

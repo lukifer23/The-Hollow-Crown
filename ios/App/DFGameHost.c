@@ -13,6 +13,9 @@
 #include "DFMotion.h"
 #ifdef DF_MEASURE_JOURNEY
 #include "DFWolves.h"
+#ifdef DF_MEASURE_DEEP
+#include "DFDeepVisit.h"
+#endif
 #ifdef DF_MEASURE_WATCH
 #include "DFWatchVisit.h"
 #endif
@@ -76,6 +79,10 @@ int dfHostProfile(const char *path) {
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
           ",footprint_kib,internal_kib,external_kib,compressed_kib"
+#ifdef DF_MEASURE_DEEP
+          ",deep_bits,glow_left,deep_alive,dim_hp,first_waker,wakers_up,wakers_down"
+          ",dim_splits,dim_wave,snuffer_puffs,dim_blots,snuffer_wind,dim_lit"
+#endif
 #ifdef DF_MEASURE_WATCH
           ",watch_marks,watch_pin,flag_x,flag_z,flag_set,guard_accounts,trader_accounts"
           ",sage_accounts,bess_accounts,pass_map,pass_pan"
@@ -148,6 +155,9 @@ typedef struct {
     int weapon,riding,moving,shield,brace;
     float jump,speed;
     int firstPerson;
+#ifdef DF_MEASURE_DEEP
+    DFDeepVisit deep;
+#endif
 #ifdef DF_MEASURE_WATCH
     DFWatchVisit pass;
 #endif
@@ -194,6 +204,18 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+#ifdef DF_MEASURE_DEEP
+    const DFDeepVisit d=dfDeepVisit(&g);
+#define CHECK_DEEP(field) do { if (d.field!=r->deep.field) { \
+        snprintf(journeyError,sizeof journeyError,"Tick %d Underdeep " #field " %d/%d", \
+                 journeyTick,(int)d.field,(int)r->deep.field); \
+        return false; \
+    } } while (0)
+    CHECK_DEEP(bits); CHECK_DEEP(glow); CHECK_DEEP(alive); CHECK_DEEP(hp);
+    CHECK_DEEP(first); CHECK_DEEP(awake); CHECK_DEEP(dozing); CHECK_DEEP(splits);
+    CHECK_DEEP(wave); CHECK_DEEP(puffs); CHECK_DEEP(blots); CHECK_DEEP(inhale); CHECK_DEEP(lit);
+#undef CHECK_DEEP
+#endif
 #ifdef DF_MEASURE_WATCH
     const DFWatchVisit v=dfWatchVisit(&g);
     if (r->pass.marks!=v.marks || r->pass.pin!=v.pin || r->pass.set!=v.set ||
@@ -1371,6 +1393,12 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
         fprintf(profile,",%d,%d,%d,%d",vmSample.footprint,vmSample.internal,
                 vmSample.external,vmSample.compressed);
+#ifdef DF_MEASURE_DEEP
+        DFDeepVisit v=dfDeepVisit(&g);
+        fprintf(profile,",%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
+                v.bits,v.glow,v.alive,v.hp,v.first,v.awake,v.dozing,
+                v.splits,v.wave,v.puffs,v.blots,v.inhale,v.lit);
+#endif
 #ifdef DF_MEASURE_WATCH
         DFWatchVisit visit=dfWatchVisit(&g);
         fprintf(profile,",%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",visit.marks,visit.pin,visit.x,visit.z,

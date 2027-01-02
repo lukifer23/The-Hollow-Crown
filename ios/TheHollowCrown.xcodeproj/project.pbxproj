@@ -947,6 +947,7 @@
 		4FB055FD96C55A9E842AC291 /* ledger.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ledger.c; sourceTree = "<group>"; };
 		4FCC37309181109C3A9B7CA1 /* thirdcup.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = thirdcup.c; sourceTree = "<group>"; };
 		5023CB9038DE4A41FB04E3E2 /* Dawnforge.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Dawnforge.metal; sourceTree = "<group>"; };
+		50B7D595687F0435D39F7458 /* DFDeepVisit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DFDeepVisit.h; sourceTree = "<group>"; };
 		50C5FE5B8450FDA286D3790C /* touch.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = touch.c; sourceTree = "<group>"; };
 		50F918185066106BFD9E32D1 /* rollcall.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rollcall.c; sourceTree = "<group>"; };
 		511D9051F551F6D11C454497 /* rig.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rig.c; sourceTree = "<group>"; };
@@ -2323,6 +2324,7 @@
 				FEF1DB49193C74F0B7AE2398 /* DFControlEditor.h */,
 				D707C49DD08544CD99A1F6C2 /* DFControlEditor.m */,
 				FA07D64BED7AC5293B7642DF /* DFControlLayout.c */,
+				50B7D595687F0435D39F7458 /* DFDeepVisit.h */,
 				C57DDCA260879E2515B53260 /* DFGameHost.c */,
 				880B45B27169E1D7EAA15BA5 /* DFGameHost.h */,
 				B699CF5D7116764CEF523647 /* DFMetalView.h */,

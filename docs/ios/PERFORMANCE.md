@@ -1,5 +1,33 @@
 # Measuring the iOS renderer
 
+## The lamp in Hushwater
+
+January 2. [Underdeep simulator route](VALIDATION.md#the-lamp-in-hushwater),
+High, 678 × 466 points, 594 × 432 safe, 2034 × 1398 drawable,
+60 Hz request, muted. 89,507 frame records including menus,
+89,504 GPU readings over 1,494.65 s of route time. Took eleven
+screenshots during play. Zero timed presentations. Use the
+following windows to reproduce the workload on both physical
+displays. These measurements describe the simulator only.
+
+| View | First to last step | Submitted | GPU samples | Peak triangles |
+| --- | --- | ---: | ---: | ---: |
+| First Glow | 78,410–78,633 | 224 | 224 | 57,086 |
+| Gold line | 84,480–84,624 | 145 | 145 | 29,866 |
+| Two puffs | 84,704–85,327 | 624 | 624 | 36,894 |
+| Return fight | 86,625–87,376 | 752 | 752 | 37,691 |
+| Big Dim | 87,504–87,950 | 447 | 447 | 26,298 |
+| At the lamp | 87,951–88,199 | 249 | 249 | 24,508 |
+| Last glimmer | 88,652–88,846 | 195 | 195 | 30,445 |
+
+Peak RSS 273.86 MiB at tick 192. Across 1,492 samples,
+footprint rose from 43.64 to 67.96 MiB. Compressed memory
+rose by 28 MiB and external pages fell by 16.91 MiB while
+the 152-byte reference records reached 13 MiB. There were no
+Metal allocation readings here. Keep memory categories
+separate on device. These observations cannot resolve the
+Choir growth on the phone.
+
 ## A bit of dark and a candle cap
 
 January 2. Four ABBA sets on the Mac GPU at 864 × 594 High,

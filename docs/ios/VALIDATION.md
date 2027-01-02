@@ -6,6 +6,59 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The lamp in Hushwater
+
+January 2. [Procedure](BUILD.md#real-time-campaign-measurement)
+· [Recorder](ARCHITECTURE.md#the-lamp-in-hushwater)
+· [Coverage](PERFORMANCE.md#the-lamp-in-hushwater)
+
+* Repeated the full suite on `435da22f` after the small shadow
+  changes. Mac Metal validation at 800 × 550, pilot
+  `d83ba6c8633b2b4c`, replay `1fee3b243af839ac`, shader
+  `1535fe5ac80f6445`. All 181 journeys reached their expected
+  end state after 7,286,798 steps and 16,849 markers. The
+  audit matched the [prior run](#a-bit-of-dark-and-a-candle-cap)
+  byte for byte. Still 33 open observations and 10 reel releases.
+* The `underdeep` pilot contributed 89,672 steps and 158
+  markers (`035ea1aded310a45` and `d926f42fc3f539f2`).
+  The original host run, simulator and signed build produced
+  identical command and offer files (`7474236cf3710cac` and
+  `b285619599cf6f50`). Checked the independent verifier
+  against nine variants of the command sampling, including
+  every sixth tick at each starting offset.
+* Release cover simulator `1ba4a2fd0519c859`, High, completed
+  all 89,672 steps in 1,494.65 seconds, including all 26 flags,
+  one 60-coin and 80-XP boss reward, and the return to the
+  Listening Mine after reload with 38 health, 184 coins and
+  559 XP. Both splits occurred. This route interrupts the wave.
+  Keep the [separate crossing test](#the-big-dims-wave).
+* The strict muted queue check passed. One start, no errors,
+  maximum active refill interval 21.834 ms. All three command
+  layout tests passed. The verifier rejected twenty independent
+  changes to the real trace, including the first crystal's rest,
+  the second puff, a false wave, duplicated rewards and stale
+  encounter state after leaving the room.
+* Read the actual touch regions in the Mac log. No hook
+  or crystal had its own target on the 100 pan screens or
+  21 lake screens. Both pages offer four bottom controls and
+  rely on horizontal navigation. The song says “Hold Action”
+  while the held control says “Hum”. Direct taps, waiting states
+  and cancellation need their own tests.
+* The [recording](gallery/README.md#the-lamp-in-hushwater)
+  led to a second look at the combat film and a host trace.
+  A hit leaves the real Big Dim white for seven steps from
+  87,684 and 87,811. At the latter split the bar follows copy
+  80 for 47 steps and appears full at 56/230 boss health.
+  `advanceEnemy` and combat focus still use the flash counter.
+  Correct the presentation without resetting that counter.
+* Before installation, simulator 27.3 reported **Data Migration
+  Failed** again. A second boot status query found the device up
+  with 35 successful plugin results. Migration and simulator bridge
+  logs reported success. Keep the first warning open. Neither
+  the cause nor phone migration follows from the later result.
+* The phone remained disconnected. Measured Release
+  `2c15191f6758d2c1` and regular `e1fd0348d6b7b208` stayed local.
+
 ## A bit of dark and a candle cap
 
 January 2. [Seven paired views](gallery/README.md#a-bit-of-dark-and-a-candle-cap)

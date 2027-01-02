@@ -52,8 +52,13 @@ good portrait cannot stand in for every character using it.
    Big Dim chilled, while changing distance and during a roll.
    Follow the [Unlit Rooms](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
    on both displays. Check the landing, warning, light and nozzle
-   while moving. Let both late visitors chase. Keep the identity
-   of the boss unclear among the copies until they enter the light.
+   while moving. Repeat the [Hushwater journey](VALIDATION.md#the-lamp-in-hushwater)
+   through both splits, then let both late visitors chase in a
+   longer fight. Keep the identity of the boss unclear among
+   the copies until they enter the light.
+   Bring the [quiet puzzles](VALIDATION.md#the-lamp-in-hushwater)
+   to direct touch. Verify every board and the song, including
+   stale touches between rounds and waiting for the sleeper.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.

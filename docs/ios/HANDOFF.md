@@ -12,6 +12,10 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
+* [Hushwater](VALIDATION.md#the-lamp-in-hushwater) now has a 25-minute
+  isolated journey. Check the copies after both splits, especially
+  the residual hit flash and false full bar. The pans and lake
+  have no direct targets. Match the low song cue to Hum.
 * [The small shadows and candle caps](VALIDATION.md#a-bit-of-dark-and-a-candle-cap)
   now land after a chase. [Film and warnings](gallery/README.md#a-bit-of-dark-and-a-candle-cap)
   include the spent light. Check the [jump](VALIDATION.md#the-big-dims-wave),

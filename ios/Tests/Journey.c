@@ -5,6 +5,7 @@
 #include "DFMotion.h"
 #include "YardRun.h"
 #include "DFWatchVisit.h"
+#include "DFDeepVisit.h"
 #include <stdlib.h>
 #include <sys/stat.h>
 
@@ -14,7 +15,7 @@ static FILE *offers;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
 static unsigned hollows,slam;
-static bool book,yard,pass;
+static bool book,yard,pass,underdeep;
 static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
 static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
@@ -134,6 +135,12 @@ static void record(Cmd c) {
                    b->cog,b->brake,b->draw,b->arrow,b->latch,b->guard,b->shield,b->wheel,b->stop,
                    b->hit,b->won,b->claimed,b->note);
         else printf(",{0}");
+    }
+    if (underdeep) {
+        DFDeepVisit v=dfDeepVisit(&game);
+        printf(",{%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}",
+               v.bits,v.glow,v.alive,v.hp,v.first,v.awake,v.dozing,
+               v.splits,v.wave,v.puffs,v.blots,v.inhale,v.lit);
     }
     if (pass) {
         DFWatchVisit v=dfWatchVisit(&game);
@@ -335,9 +342,10 @@ int main(int argc,char **argv) {
     book=argc==4 && !strcmp(argv[3],"dotsbook");
     shepherd=argc==4 && !strcmp(argv[3],"sail");
     pass=argc==4 && !strcmp(argv[3],"watch");
+    underdeep=argc==4 && !strcmp(argv[3],"underdeep");
     yard=argc==4 && !strcmp(argv[3],"hammer");
     bool road=argc==4 && !strcmp(argv[3],"stride");
-    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !shepherd && !pass && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !shepherd && !pass && !underdeep && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -352,7 +360,7 @@ int main(int argc,char **argv) {
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
            hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" :
-           yard ? "hammer" : shepherd ? "sail" : pass ? "watch" : road ? "stride" : "vault");
+           underdeep ? "underdeep" : yard ? "hammer" : shepherd ? "sail" : pass ? "watch" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     bool repeated=false;
     while (readCommand(commands,&c)) {
@@ -415,6 +423,13 @@ int main(int argc,char **argv) {
         if (!repeated || count!=111916 || game.page!=PLAY || game.p.area!=FIELD ||
             game.p.hammer!=0x1ffe || game.p.spare!=0x780001 || game.p.gold!=44 || game.p.xp!=686 ||
             !completed(&game.p,Q_HAMMER) || !valid(&game.p)) return 14;
+        return 0;
+    }
+    if (underdeep) {
+        fprintf(stderr,"Underdeep %u steps, flags %x, %d coins, %d XP, %d HP, page %d area %d\n",
+                count,game.p.deep,game.p.gold,game.p.xp,game.p.hp,game.page,game.p.area);
+        if (count!=89672 || game.page!=PLAY || game.p.area!=LISTENING_MINE ||
+            game.p.deep!=DEEP_BITS || !valid(&game.p)) return 17;
         return 0;
     }
     if (pass) {
