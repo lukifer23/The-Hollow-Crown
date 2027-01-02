@@ -12,6 +12,13 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [The roots of the Watch](gallery/README.md#the-roots-of-the-watch)
+  meet the playable surface at 357 tree and 194 boulder centres.
+  Peak Metal rose 400 KiB in [four flight pairs](PERFORMANCE.md#the-roots-of-the-watch).
+  All three cover simulator tests passed. Signed Release
+  `f3ae6899ea7bd292` is local only. Duo still disconnected.
+  Next inspect the blue edge below the mountains on the descent,
+  the downhill roots and the dragon's tail on landing.
 * [Four of 48 fresh Mac starts](VALIDATION.md#before-the-descent)
   failed before the descent. All 36 following shutdown passed,
   including 12 after booting the project simulator again. Monitor

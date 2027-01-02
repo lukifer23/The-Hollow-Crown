@@ -6,6 +6,47 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The roots of the Watch
+
+January 2. [Pictures and motion](gallery/README.md#the-roots-of-the-watch)
+· [Implementation](ARCHITECTURE.md#the-roots-of-the-watch)
+· [Mac measurements](PERFORMANCE.md#the-roots-of-the-watch)
+
+* In `b820ac6d` the distant Watch used 6,295 triangles before
+  further simplification. Checked the actual triangles at the
+  centre of every trunk. 35 of 357 centres were over 61 cm
+  above grade, 46 more than 61 cm below. Extremes were 3.0956
+  and 3.3468 m. The old builder remains in the mesh test with
+  the new valley seam. It gives 6,312 triangles and the same misses.
+* The retained mesh uses 32,768 triangles across 64 pages. All
+  357 tree centres and 194 boulder centres now match within 0.1 mm. The mesh
+  check compares the normals across 16,641 corners and tests the
+  valley boundary at both detail thresholds. All 448 pages and
+  16 masks passed. A 10 cm tolerance in a trial of merging 4 m
+  squares still required 31,208 triangles before protecting plant
+  sites. Kept the exact surface.
+* High, Mac Metal 864 × 594. Compared 6,423 Shepherd frames at
+  30, 60 and 120 Hz. Camera, joints, gameplay and load schedule
+  matched. 6,046 raw frames changed. Inspected the launch, road
+  and bank toward the birches. Two hill tests retained 2,072
+  identical images. All 11,237 shadow map checks passed across
+  the three runs, including Ultra with layered shadows on the hill.
+  The complete host suite passed, including command recovery and
+  13,776.91 seconds mixed.
+* Measured Mac replay `0202dce2323c0b32`. Rechecked the mesh
+  after extending seam coverage and spelling out the float
+  conversion at the ridge. Final replay `f74cf7f093c1c070`
+  has the same executable text (`otool -t`, excluding the file
+  name) and shader library. Signed Release `f3ae6899ea7bd292`
+  verified locally, with notices, catalog and 33-entry data tree.
+* The cover simulator passed Cradle Hall (1,296 playable frames,
+  392 facing the keeper), RightWing (14° bank, Rain, landing)
+  and both Sailback landings with one reward, 46.2° pan and
+  7.5° tilt before recentering. Three audio traces passed with
+  no resumes. Inspected the valley, perches, dragon prompt,
+  bank and keeper. A tail and horn tips still enter the camera
+  at the two landings. Physical checks remain open.
+
 ## Before the descent
 
 January 2, Mac Metal, `b820ac6d` host `35441040f47365d8`,

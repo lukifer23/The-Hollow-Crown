@@ -51,7 +51,7 @@ void frameRidges(Frustum *f) {
     if (sheet >= SHEETS)
         sheet = SHEETS - 1;
     const Sheet *map = landscape + sheet;
-    float bin[] = {(e.z - HEART_Z - map->bottom * FIELD_CELL) * .125f,
+    float bin[] = {(e.z - (float)HEART_Z - map->bottom * FIELD_CELL) * .125f,
                    (e.x - map->left * FIELD_CELL) * .125f};
     const uint8_t offsets[RIDGE_LINES] = {2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 21, 26};
     for (int i = 0; i < 4; i++) {

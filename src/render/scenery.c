@@ -504,7 +504,7 @@ static bool sortWalls(int index, int start, int total, Cell *part) {
     return true;
 }
 static bool partShows(const Cell *part, int k, const Frustum *f) {
-    if (!part[k].count || (k && k % 2 == 0 && dist(part->x - eye.x, part->z - eye.z) > SMALL_THINGS))
+    if (!part[k].count || (k && k % 2 == 0 && dist(part->x - eye.x, part->z - eye.z) > (float)SMALL_THINGS))
         return false;
     return inFrustum(f, &part[k].bounds);
 }
@@ -1253,7 +1253,7 @@ void staticGeometry(const Game *g, int a, GLuint soilP, GLuint worldP, const Fru
             float x = t.x - eye.x, z = t.z - eye.z, d = x * s + z * c;
             int start = spans[i].start;
             if (spans[i].full > start) {
-                if (dist(x, z) > FAR_TREES) {
+                if (dist(x, z) > (float)FAR_TREES) {
                     skip[skips++] = (Leave){spans[i].full, spans[i].end};
                     continue; // Much too far off to be in the way
                 }

@@ -28,7 +28,10 @@
   uses height on High and Ultra. The lower profiles retain the
   stretched survey. Check the new material on a wet road, in
   snow and during a fast turn. Trees and flowers can appear to
-  stand in bare rock.
+  stand in bare rock. [The new surface](VALIDATION.md#the-roots-of-the-watch)
+  meets the centre of each trunk. Check its downhill corners,
+  boulder bases and the hard boundary between the distant mist
+  and the mountain panorama at tick 8010.
   On the orchard approach in the right-stick grip, Gear covers
   the attendant's face. Check the small Dismount caption in both grips.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct

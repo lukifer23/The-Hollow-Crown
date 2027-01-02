@@ -1,5 +1,26 @@
 # Measuring the iOS renderer
 
+## The roots of the Watch
+
+January 2. [Four alternating pairs](BUILD.md#limestone-over-the-laurel-stair)
+on M3 Pro using the same 35-marker Sailback route, High, 2034 × 1398.
+3,456 complete gameplay samples per side. Both builds use Metal
+library `5db9ec92a0683a4c`. The [two rejected pairs](VALIDATION.md#before-the-descent)
+precede these runs. The project simulator was shut down for this set.
+
+| Mac Metal, GPU ms | Median | P95 | Maximum | Median triangles | Peak Metal KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `35441040f47365d8` | 1.3047 | 1.8752 | 4.4168 | 42,960 | 132,720 |
+| `0202dce2323c0b32` | 1.3074 | 1.8841 | 4.9069 | 49,907 | 133,120 |
+
+The distant ground now takes one immutable indexed draw per
+visible row span. Total retained horizon data went from 4,493 to
+4,886 KiB. The largest visible increase was 9,634 horizon triangles
+at tick 7386. The close mesh and the schedule of page loads
+stayed the same. Three GPU medians rose, one fell. Two P95s rose,
+two fell. Measure frame construction, GPU time and queue delay
+on both Duo displays before drawing conclusions about cadence.
+
 ## Limestone over the Laurel Stair
 
 [Matched flight](gallery/README.md#limestone-over-the-laurel-stair) · [Repeat](BUILD.md#limestone-over-the-laurel-stair) · [Checks](VALIDATION.md#limestone-over-the-laurel-stair)

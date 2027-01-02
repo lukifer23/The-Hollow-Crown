@@ -44,3 +44,14 @@ typedef struct {
 void horizonVertices(const Sheet *sheet, Vertex *data);
 void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, int row);
 void joinGround(const Sheet *sheet, GroundPlan *p, int col, int row, unsigned adjacent);
+
+#if defined(DF_IOS_PORT)
+enum {
+    WATCH_STEPS = FIELD_CELL / 2,
+    WATCH_EDGE = SOUTH_SIDE * WATCH_STEPS + 1,
+    WATCH_POINTS = WATCH_EDGE * WATCH_EDGE,
+    WATCH_INDICES = 6 * WATCH_STEPS * WATCH_STEPS
+};
+void dfWatchVertices(Vertex *data);
+int dfWatchPage(int col, int row, const Vertex *v, uint16_t *out, Bounds *bounds);
+#endif

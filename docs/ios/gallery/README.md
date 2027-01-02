@@ -14,6 +14,22 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The roots of the Watch
+
+[Leave the perch](cliff-footing.jpg) · [Two turns in flight](cliff-footing.mp4) · [Cost](../PERFORMANCE.md#the-roots-of-the-watch) · [Tests](../VALIDATION.md#the-roots-of-the-watch)
+
+Watch the blue fir just right of the rider against the central
+peak. Then follow the tips of the dark rock past the yellow
+birches. The distant rock keeps its creases and reaches the feet
+of trees that previously stood clear of the slope. Some of the
+trunks still meet the rock awkwardly at their downhill edges.
+
+Mac Metal High, 864 × 594. The left side is `b820ac6d`, the
+right is replay `0202dce2323c0b32`. Same shader library, route,
+camera, gear, time, weather and game HUD. Stills at 7795 and
+8247. The silent 60 Hz pair plays at half speed, 640 × 440 per
+side, ticks 7796–7875 and 8281–8364.
+
 ## Limestone over the Laurel Stair
 
 [The two perches](laurel-stair.jpg) · [Climb and bank](laurel-stair.mp4) · [GPU cost](../PERFORMANCE.md#limestone-over-the-laurel-stair) · [Checks](../VALIDATION.md#limestone-over-the-laurel-stair)

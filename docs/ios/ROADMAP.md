@@ -182,7 +182,9 @@ good portrait cannot stand in for every character using it.
    transfers and [row storage](PERFORMANCE.md#one-buffer-per-tree-row)
    on the same routes. Check [the limestone over the Laurel Stair](VALIDATION.md#limestone-over-the-laurel-stair)
    during the turn and on foot in rain. Compare distant
-   shadows and the coarse-to-fine transition on both displays.
+   shadows and [the slope under the trees](VALIDATION.md#the-roots-of-the-watch)
+   on both displays. Inspect the downhill roots and match the
+   skyline to the valley haze.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
    Review the cottage pantry from the door and at arm's length. Compare
    indirect light in a glazed hall and an underground fight. Check whether selective Metal ray

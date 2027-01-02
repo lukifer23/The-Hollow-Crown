@@ -142,10 +142,48 @@ static int seatRows(int sheet, unsigned mask, int taken, bool *seated, Vertex *o
     return taken;
 }
 
+#if defined(DF_IOS_PORT)
+static bool prepareWatch(Row *rows) {
+    const Sheet *map = &landscape[PASS_SHEET];
+    Panorama *view = &vista[PASS_SHEET];
+    _Static_assert(WATCH_POINTS <= UINT16_MAX, "Watch vertex indices");
+    _Static_assert(sizeof verts >= WATCH_POINTS * sizeof(Vertex) +
+                   SOUTH_COUNT * WATCH_INDICES * sizeof(uint16_t), "Watch staging");
+    dfWatchVertices(verts);
+    view->bounds = measure(verts, WATCH_POINTS);
+    int total = 0;
+    for (int r = 0; r < map->side; ++r) {
+        Row *row = &rows[r];
+        row->sheet = PASS_SHEET;
+        row->j = map->bottom + r;
+        Distant *pages = hills + pageIndex(map->left, row->j);
+        for (int c = 0; c < map->side; ++c) {
+            Distant *p = &pages[c];
+            p->ground.count = dfWatchPage(c, r, verts, elements, &p->ground.bounds);
+            memcpy((char *)(verts + WATCH_POINTS) + total * sizeof *elements, elements,
+                   p->ground.count * sizeof *elements);
+            total += p->ground.count;
+            if (!c) row->bounds = p->ground.bounds;
+            else expand(&row->bounds, p->ground.bounds);
+        }
+    }
+    GenBuffers(1, &view->ground);
+    BindBuffer(GL_ARRAY_BUFFER, view->ground);
+    int bytes = WATCH_POINTS * sizeof(Vertex) + total * sizeof *elements;
+    BufferData(GL_ARRAY_BUFFER, bytes, verts, GL_STATIC_DRAW);
+    farBytes += bytes;
+    nv = 0;
+    return GetError() == GL_NO_ERROR;
+}
+#endif
+
 static bool prepareSheet(int sheet, Row *rows) {
     const Sheet *map = landscape + sheet;
     Panorama *view = vista + sheet;
     view->rows = rows;
+#if defined(DF_IOS_PORT)
+    if (sheet == PASS_SHEET) return prepareWatch(rows);
+#endif
     horizonVertices(map, verts);
     view->bounds = measure(verts, map->vertices);
     for (int row = 0; row < map->side; row++) {
@@ -779,6 +817,45 @@ static bool farOff(int i, int j) {
     return n >= 0 && hills[n].away == 2;
 }
 
+#if defined(DF_IOS_PORT)
+// Every Watch boundary already carries all of the close mesh corners.
+// Submit each visible run from the same immutable buffer as the vertices.
+static void drawWatch(void) {
+    const Sheet *map = &landscape[PASS_SHEET];
+    const Panorama *view = &vista[PASS_SHEET];
+    bool bound = false;
+    for (int row = 0; row < map->side; row++) {
+        if (!view->rows[row].visible) continue;
+        const Distant *p = hills + pageIndex(map->left, map->bottom + row);
+        for (int col = 0; col < map->side;) {
+            if (!p[col].land) {
+                ++col;
+                continue;
+            }
+            if (!bound) {
+                linkBuffer(view->ground);
+                BindBuffer(GL_ELEMENT_ARRAY_BUFFER, view->ground);
+                stats.surveyMask |= 1 << PASS_SHEET;
+                bound = true;
+            }
+            int start = col;
+            unsigned mark = dfMetalCasterMark(), maps = 0;
+            do {
+                maps |= dfTerrainMaps(p[col].ground.bounds);
+            } while (++col < map->side && p[col].land);
+            int n = (col - start) * WATCH_INDICES;
+            int first = (row * map->side + start) * WATCH_INDICES;
+            size_t offset = WATCH_POINTS * sizeof(Vertex) + first * sizeof(uint16_t);
+            DrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, (void *)offset);
+            dfMetalBoundCasters(mark, maps);
+            ++stats.calls;
+            stats.tris += n / 3;
+        }
+    }
+    if (bound) BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}
+#endif
+
 // Each sheet owns a single 16-bit index stream assembled in the same
 // scratch space. At the join its neighbor can be on a different texture.
 static void drawHorizon(int sheet, bool seams) {
@@ -990,8 +1067,15 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         stats.closeTris += stats.tris - first;
         first = stats.tris;
         if (view->visible) {
-            drawHorizon(n, false);
-            drawHorizon(n, true);
+#if defined(DF_IOS_PORT)
+            if (n == PASS_SHEET)
+                drawWatch();
+            else
+#endif
+            {
+                drawHorizon(n, false);
+                drawHorizon(n, true);
+            }
         }
         stats.horizonTris += stats.tris - first;
     }

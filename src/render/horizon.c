@@ -34,6 +34,44 @@ static Vertex sample(const Sheet *sheet, int i, int j) {
     return (Vertex){x, y, z, col, col, col, 255};
 }
 
+#if defined(DF_IOS_PORT)
+// The Watch has three-metre height changes inside a single distant
+// triangle. Retain its two-metre lattice all the way to the skyline.
+// The sheet fits in 16-bit indices. Pages share all of their borders.
+void dfWatchVertices(Vertex *data) {
+    const Sheet *watch = &landscape[PASS_SHEET];
+    for (int z = 0; z < WATCH_EDGE; ++z)
+        for (int x = 0; x < WATCH_EDGE; ++x)
+            data[z * WATCH_EDGE + x] = sample(watch, x * 2, z * 2);
+}
+
+int dfWatchPage(int col, int row, const Vertex *v, uint16_t *out, Bounds *bounds) {
+    int start = (row * WATCH_EDGE + col) * WATCH_STEPS;
+    Vertex corner = v[start];
+    Bounds b = {{corner.x, corner.y, corner.z},
+                {corner.x + (float)FIELD_CELL, corner.y, corner.z + (float)FIELD_CELL}};
+    int n = 0;
+    for (int z = 0; z <= WATCH_STEPS; ++z) {
+        for (int x = 0; x <= WATCH_STEPS; ++x) {
+            int a = start + z * WATCH_EDGE + x;
+            b.lo.y = fminf(b.lo.y, v[a].y);
+            b.hi.y = fmaxf(b.hi.y, v[a].y);
+            if (x == WATCH_STEPS || z == WATCH_STEPS) continue;
+            int d = a + WATCH_EDGE;
+            out[n++] = a;
+            out[n++] = a + 1;
+            out[n++] = d + 1;
+            out[n++] = a;
+            out[n++] = d + 1;
+            out[n++] = d;
+        }
+    }
+    *bounds = b;
+    assert(n == WATCH_INDICES);
+    return n;
+}
+#endif
+
 void horizonVertices(const Sheet *sheet, Vertex *data) {
     Vertex *v = data;
     for (int z = 0; z <= sheet->tiles; z++)
@@ -157,5 +195,17 @@ void planGround(const Sheet *sheet, GroundPlan *p, const Vertex *data, int col, 
                 }
             }
         }
+#if defined(DF_IOS_PORT)
+    // Match the permanent two-metre seam on the eastern spur.
+    bool shared = (sheet == landscape && col == sheet->side - 1 &&
+                   row + sheet->bottom >= PASS_ROW && row + sheet->bottom < PASS_ROW + SOUTH_SIDE);
+    if (shared || (sheet == &landscape[PASS_SHEET] && !col)) {
+        int edge = shared ? 1 : 3;
+        for (int k = 0; k < TILE_SIDE; ++k) {
+            p->fine |= segment(0, k, edge);
+            p->bumpy |= segment(0, k, edge);
+        }
+    }
+#endif
     joinGround(sheet, p, col, row, 0);
 }

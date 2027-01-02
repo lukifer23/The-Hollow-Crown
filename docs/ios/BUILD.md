@@ -1389,6 +1389,9 @@ python3 tools/ios/flight_benchmark.py --watch "$REFERENCE_TREE"
 REVIEW_WIDTH=864 REVIEW_HEIGHT=594 REVIEW_QUALITY=2 tools/ios/check-motion.sh --shepherd
 ```
 
+The [Watch check](VALIDATION.md#the-roots-of-the-watch) also
+interpolates the actual distant triangles at every recorded trunk
+and boulder. Confirm the valley seam at both detail thresholds.
 The mesh check samples the playable grade at each unique point and
 compares the packed direction at every shared corner. The benchmark
 replays all 8,666 ticks and reads back ticks 7262–7475 and 7795–8444

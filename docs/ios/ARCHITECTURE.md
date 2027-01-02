@@ -98,6 +98,24 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## The roots of the Watch
+
+The Last Watch is the one field survey with three metres of
+vertical error inside an eight-metre fan. Trunks and rocks
+use the playable surface at every distance. `dfWatchVertices`
+builds its matching 129 × 129 lattice once. `dfWatchPage`
+emits 16-bit indices using the playable diagonal. All 64 pages
+share the same 16,641 vertices. The 98,304 indices follow them
+in the same buffer. They share the existing staging space during
+construction.
+
+`drawWatch` submits visible runs between close patches, retaining
+caster bounds per run. The valley keeps every two-metre corner
+on its shared eastern edge even at the coarsest detail. Other
+surveys continue using adaptive fans. The closer surface retains
+its faceted tint. Collision, plant placement and cache limits
+are unchanged.
+
 ## Limestone over the Laurel Stair
 
 The original Watch survey paints two-metre squares on an overhead

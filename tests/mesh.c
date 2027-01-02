@@ -351,6 +351,45 @@ static void treetops(void) {
 #endif
 
 #if defined(DF_IOS_PORT)
+// Sample the actual resident triangles at each trunk centre, not just
+// the 2 m source heights. The largest misses are inside the 8 m squares.
+static float floorUnder(const Vertex *v, int count, float x, float z) {
+    for (int k = 0; k < count; k += 3) {
+        Vertex a = v[k], b = v[k+1], c = v[k+2];
+        float u = x-a.x, w = z-a.z;
+        float det = (b.x-a.x)*(c.z-a.z) - (b.z-a.z)*(c.x-a.x);
+        float s = u*(c.z-a.z) - w*(c.x-a.x);
+        float t = w*(b.x-a.x) - u*(b.z-a.z);
+        if (s >= 0 && t >= 0 && s+t <= det)
+            return a.y + ((b.y-a.y)*s + (c.y-a.y)*t)/det;
+    }
+    assert(!"root outside the page");
+    return 0;
+}
+typedef struct {
+    int trees, boulders, exposed, buried, triangles, peak;
+    float below, above, stoneError;
+} Footing;
+static void watchFooting(Footing *f, int i, int j, int count) {
+    f->triangles += count/3;
+    if (count/3 > f->peak) f->peak = count/3;
+    for (int slot = 0; slot < 64; slot++) {
+        Tree t;
+        if (!plantedTree(i, j, slot, &t)) continue;
+        float gap = ground(t.x, t.z) - floorUnder(verts, count, t.x, t.z);
+        if (t.kind == TREE_BOULDER) {
+            f->boulders++;
+            f->stoneError = fmaxf(f->stoneError, fabsf(gap));
+            continue;
+        }
+        f->trees++;
+        if (gap > .61f) f->exposed++;
+        if (gap < -.61f) f->buried++;
+        f->above = fmaxf(f->above,gap);
+        f->below = fmaxf(f->below,-gap);
+    }
+}
+
 // Reconstruct the normal from the playable height surface independently.
 // Duplicated corners (including the distant joins) must agree to the byte.
 enum { WATCH_DIM = SOUTH_SIDE * FIELD_CELL / 2 + 1 };
@@ -389,6 +428,34 @@ static void inspectWatch(WatchCheck *check, const Vertex *data, int count, int s
             check->steep++;
     }
 }
+
+static void measureWatch(WatchCheck *watch) {
+    Footing feet = {0};
+    static Vertex data[WATCH_POINTS];
+    dfWatchVertices(data);
+    inspectWatch(watch, data, WATCH_POINTS, PASS_SHEET);
+    for (int i = 0; i < SOUTH_SIDE; ++i) {
+        for (int j = 0; j < SOUTH_SIDE; ++j) {
+            uint16_t indices[WATCH_INDICES];
+            Bounds b;
+            int count = dfWatchPage(i, j, data, indices, &b);
+            assert(count == WATCH_INDICES);
+            for (int k = 0; k < count; ++k) {
+                assert(indices[k] < WATCH_POINTS);
+                Vertex v = data[indices[k]];
+                assert(b.lo.y <= v.y && b.hi.y >= v.y);
+                verts[k] = v;
+            }
+            inspectSurface((int)b.lo.x,(int)b.lo.z,count,true,15);
+            watchFooting(&feet,i+COUNTRY_SIDE,j+PASS_ROW,count);
+        }
+    }
+    assert(feet.trees == 357 && feet.boulders == 194);
+    assert(feet.above < .0001f && feet.below < .0001f && feet.stoneError < .0001f);
+    assert(feet.triangles == SOUTH_COUNT * WATCH_INDICES / 3);
+    printf("PASS Last Watch %d trees and %d boulders on grade, %d resident triangles, peak %d\n",
+           feet.trees, feet.boulders, feet.triangles, feet.peak);
+}
 #endif
 
 void meshChecks(void) {
@@ -397,6 +464,8 @@ void meshChecks(void) {
     treetops();
     treeRows();
     WatchCheck watch = {0};
+    measureWatch(&watch);
+    Footing feet = {0};
 #endif
     cameras();
     walls();
@@ -431,6 +500,9 @@ void meshChecks(void) {
                     }
                     Seams here = inspectSurface(x, z, plan.count, false, mask);
                     if (!mask) {
+#if defined(DF_IOS_PORT)
+                        if (n == PASS_SHEET) watchFooting(&feet, i, j, plan.count);
+#endif
                         basic = here;
                         if (r)
                             assert(above[col].starts[3] == here.starts[2]);
@@ -460,6 +532,12 @@ void meshChecks(void) {
                 for (int k = 0; k < plan.count; k++)
                     verts[k] = data[plan.indices[k]];
                 Seams off = inspectSurface(x, z, plan.count, false, 0);
+#if defined(DF_IOS_PORT)
+                // Both detail thresholds on the valley side must meet
+                // the fixed 2 m Watch boundary, including the last page.
+                if (!n && i == COUNTRY_SIDE - 1 && j >= PASS_ROW && j < PASS_ROW + SOUTH_SIDE)
+                    assert(basic.starts[1] == 0xffff && off.starts[1] == 0xffff);
+#endif
                 if (r)
                     assert(wasAbove[col].starts[3] == off.starts[2]);
                 if (col)
@@ -514,6 +592,8 @@ void meshChecks(void) {
     }
     assert(pages == PAGE_COUNT);
 #if defined(DF_IOS_PORT)
+    printf("Coarse comparison %d trees, %d exposed +%.4f m, %d buried -%.4f m, %d triangles, peak %d\n",
+           feet.trees, feet.exposed, feet.above, feet.buried, feet.below, feet.triangles, feet.peak);
     assert(watch.unique == WATCH_DIM * WATCH_DIM && watch.steep > 0 && watch.steep < watch.unique);
     printf("PASS %d Last Watch ground normals across both meshes, %d above 45 degrees\n",
            watch.unique, watch.steep);
