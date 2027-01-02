@@ -947,8 +947,7 @@ static void jump(Game *g, Cmd c, bool vault) {
         --g->gait.landing;
     if (g->gait.updraft)
         g->gait.updraft--;
-    if (g->attack && (g->fight.action.form == GREAT_TOLL || g->fight.action.form == STARWEAVE ||
-                      g->fight.action.form == SUNWHEEL)) {
+    if (attackLocksJump(g)) {
         c.hit &= ~Y;
         g->gait.queueJump = 0;
     }

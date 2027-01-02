@@ -39,7 +39,7 @@ static void dangerArc(int area, const Enemy *e, float radius, float span, Color 
 static void warning(int area, const Enemy *e, int id, int mode) {
     int kind = encounters[id].kind;
     if (e->wave)
-        dangerArc(area, e, (26 - e->wave) * ringReach(kind) / 26 + .13f, PI, 0xffcc59, .118f);
+        dangerArc(area, e, pulseRadius(kind, PULSE_STEPS - e->wave) + .13f, PI, 0xffcc59, .118f);
     if (!e->wind)
         return;
     float near = species[kind].radius, r = species[kind].reach;
@@ -739,6 +739,30 @@ static void pennant(int x, int y, int dx, int dy) {
     rect(x - 2, y + 5, 5, 5, INK, 255);
 }
 
+#if defined(__APPLE__)
+// A snuffer can own the health strip while a wave crosses the room.
+// The warning must not identify the original among its copies.
+static const char *unlitWave(const Game *g) {
+    const Enemy *e = g->enemy + BIG_DIM_FOE;
+    if ((e->wave && e->hitWave) || behindLine(g, BIG_DIM_FOE)) return NULL;
+    float d = dist(e->x - g->p.x, e->z - g->p.z);
+    float reach = ringReach(BIG_DIM);
+    if (d > reach + PULSE_EDGE || !clear(g->p.area, e->x, e->z, g->p.x, g->p.z))
+        return NULL;
+    // First possible contact at the current range. The wave advances
+    // one step before the collision test. Ice delays the release.
+    int arrival = (int)ceilf((d - PULSE_EDGE) * PULSE_STEPS / reach);
+    int lead = releaseDelay(e) + (arrival < 1 ? 1 : arrival)
+               - (e->wave ? PULSE_STEPS - e->wave : 0);
+    if (lead < 1) return NULL;
+    // A flat-ground jump clears .35 m from step 4 through 37.
+    // Leave room for motion and re-evaluate until contact.
+    if (lead > 31) return "Wave forming!";
+    if (lead < 6 || g->y || g->dodge || attackLocksJump(g)) return "Wave!";
+    return "Y   Jump the wave!";
+}
+#endif
+
 // Keep the special warnings for waves, volleys and heavy swings. A
 // Greenwright inside a live shelter can stay put for one ordinary hit.
 // Do not tell a real attacker from its copies in the Unlit Rooms.
@@ -915,6 +939,12 @@ void danger(const Game *g) {
 #endif
         message = rivalBanner(g);
     }
+#if defined(__APPLE__)
+    bool dimPulse = TOUCH_UI && deepFoe(id) && blocksGlow(g, BIG_DIM_FOE);
+    const char *wave = dimPulse ? unlitWave(g) : NULL;
+    if (TOUCH_UI && id == BIG_DIM_FOE && e->pulse && (e->wave || e->wind))
+        message = def->name; // Keep the jump on the same row across focus changes.
+#endif
     int top = combatBanner(g) || g->parade.active ? 12 : 57;
 #if defined(__APPLE__)
     bool heading=TOUCH_UI && top==12 && id!=CAPTAIN && !g->parade.active;
@@ -1018,8 +1048,14 @@ void danger(const Game *g) {
         if (ice)
             does = ice == ROLL_ON_ICE ? "B   Ice step!" : "Ice   /   Wait...";
         // In the dark rooms the light matters more than anything else.
-        if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse)
+        if ((g->p.deep & KNOWS_GLOW) && g->p.weapon && !g->fight.glow && deepFoe(id) && !e->pulse &&
+            (!TOUCH_UI || glowAvailable(g)))
             does = g->shield ? "Y   Glow" : "L1 + Y   Glow";
+#if defined(__APPLE__)
+        // Once the wave has passed, leave the spot empty until the
+        // ring dies so a late jump cannot immediately switch targets.
+        if (dimPulse) does = wave;
+#endif
         // A chosen foe keeps its health strip. An attack by the other
         // two still gets an explicit warning, even with sound turned off.
         if (watchFoe(id) && g->reedWatch.calling && id != g->reedWatch.next) {
@@ -1039,7 +1075,7 @@ void danger(const Game *g) {
         if (does) {
             Color tint=ice == ROLL_ON_ICE ? GOLD : ice ? 0xbdf3ff : does[4] == 'S' ? TEAL : strstr(does, "song") ? g->mana < lullCost(&g->p) ? MUTED : 0xffd9f0 : strstr(does, "Glow") ? g->mana < (float)GLOW_COST ? MUTED : 0xffe6a0 : g->mana < frostCost(&g->p) ? MUTED : 0xbdf3ff;
 #if defined(__APPLE__)
-            if (TOUCH_UI) dfOpponentCue(does,tint);
+            if (TOUCH_UI) dfOpponentCue(does,dimPulse ? GOLD : tint);
             else
 #endif
             {

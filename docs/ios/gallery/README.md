@@ -14,6 +14,20 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## The Big Dim's wave
+
+[Watch the crossing](big-dim-wave.mp4) · [Open both pairs](big-dim-wave.jpg)
+· [Reproduce the fight](../VALIDATION.md#the-big-dims-wave)
+
+![The same attack from behind the traveler. The left column offers Glow during the wave. The right column warns first and then offers a jump.](big-dim-wave.jpg)
+
+The left capture uses `08bb1751`. The right uses the new timing.
+Watch the second row under the health strip. A dimling starts an
+attack, the Big Dim takes focus, then a snuffer calls for the shield.
+The gold ring reaches the traveler seven steps after takeoff.
+Offscreen Metal host, four seconds at game speed. The thumb controls
+are separate UIKit views. These pictures show the game HUD only.
+
 ## Cress and the missing light
 
 [Guide, Glow and Grow on the cover simulator](field-spells.jpg)

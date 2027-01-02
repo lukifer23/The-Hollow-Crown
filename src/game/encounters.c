@@ -459,7 +459,7 @@ static void release(Game *g, int n, bool line, float distance) {
         return;
     }
     if (end == END_RING) {
-        e->wave = 26;
+        e->wave = PULSE_STEPS;
         e->hitWave = 0;
         impact(g, e->x, e->z, .1f, 0xffbc56, 2);
     } else if (end == END_LID) {
@@ -599,15 +599,15 @@ void advanceEnemy(Game *g, int n) {
     bool overhead = (p->area==FIELD && g->y>=5) || (lairFoe(n) && !inDanger(p));
     bool line = !overhead && d <= s->alert + 4 && clear(p->area, e->x, e->z, p->x, p->z);
     if (e->wave) {
-        float r = (27 - e->wave) * ringReach(spawn->kind) / 26;
-        if (!e->hitWave && fabsf(d - r) <= .484f && line) {
+        float r = pulseRadius(spawn->kind, PULSE_STEPS + 1 - e->wave);
+        if (!e->hitWave && fabsf(d - r) <= PULSE_EDGE && line) {
             hurt(g, n, true);
             e->hitWave = 1;
         }
         // Lampwick hiccups, and there's always a second one.
         if (!--e->wave && e->toy < echoesOf(g, n)) {
             e->toy++;
-            e->wave = 26;
+            e->wave = PULSE_STEPS;
             e->hitWave = 0;
             impact(g, e->x, e->z, .1f, 0xffbc56, 2);
         }

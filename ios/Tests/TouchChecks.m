@@ -5469,6 +5469,104 @@ static DFControlPlan fieldControls(bool right) {
     return plan;
 }
 
+// The Big Dim shares a room with several smaller attackers.
+// Test every offered takeoff on copies of the live encounter.
+static float tryLeap(void) {
+    static Game leap;
+    leap=*g;
+    const Enemy *boss=leap.enemy+BIG_DIM_FOE;
+    float mana=leap.mana;
+    for (int k=1;k<=40;k++) {
+        step(&leap,k==1 ? (Cmd){.held=L|Y,.hit=Y} : (Cmd){0});
+        assert(!leap.fight.glow && leap.mana==mana);
+        if (boss->hitWave) {
+            assert(leap.y>=.35f);
+            return leap.y;
+        }
+    }
+    abort();
+}
+
+static void waveChecks(int hz) {
+    assert(g->p.area==UNLIT_ROOMS && (g->p.deep&KNOWS_GLOW));
+    DFControlPlan plan=fieldControls(hz==120);
+    DFControlFrame jump=plan.controls[DFJump];
+    const Enemy *e=&g->enemy[BIG_DIM_FOE];
+    DFGuardAim aim={0};
+    bool stood=false,lit=false,warning=false,leaping=false,crossed=false;
+    int offers=0,focus=0;
+    double x=0,y=0;
+    float low=2,mana=g->mana;
+    dfTouchSetHeld(SPRINT);
+    for (int i=0;i<1300;i++) {
+        if (!stood) {
+            float dx=-g->p.x,dz=9.f-g->p.z,d=hypotf(dx,dz);
+            if (dist(g->p.x-e->x,g->p.z-e->z)<4.8f || d<.28f) {
+                stood=true;
+                dfTouchSetMove(0,0);
+                dfTouchSetHeld(L);
+            } else {
+                float yaw=g->p.yaw;
+                dfTouchSetMove((cosf(yaw)*dx-sinf(yaw)*dz)/d,(sinf(yaw)*dx+cosf(yaw)*dz)/d);
+            }
+        }
+        frameAt(warning ? 1./hz : 1./60);
+        assert(g->page==PLAY && g->p.area==UNLIT_ROOMS);
+        if (!stood) continue;
+        DFPlayState state=dfHostPlayState();
+        aim=dfGuardAim(&plan,&state,aim,jump.x,jump.y);
+        if (aim.skill==DFGuardGlow) lit=true;
+        if (e->pulse && (e->wind || e->wave)) {
+            assert(!state.skill[DFJump] && !glowAvailable(g) && !g->fight.glow);
+            if (!warning) {
+                assert(lit && aim.expired && !aim.skill);
+                if (hz==60) saveFrame("dim-warning");
+                warning=true;
+            }
+            for (int k=0;k<appleDisplay.count;k++) {
+                TouchRegion r=appleDisplay.regions[k];
+                assert(strcmp(r.name,"Glow"));
+                if (strcmp(r.name,"Jump the wave!")) continue;
+                DFMenuItem item;
+                assert(dfHostMenuItem(k,&item));
+                double cx=item.x+item.w*.5,cy=item.y+item.h*.5;
+                assert(item.w>=44 && item.h>=44 && dfHostPress(cx,cy)==Y);
+                assert(dfControlHit(&plan,cx,cy)<0);
+                if (!offers) { x=cx; y=cy; }
+                assert(cx==x && cy==y);
+                if (leaping) {
+                    assert(!g->y && !e->hitWave); // A second frame before the next tick.
+                    continue;
+                }
+                focus|=frameOpponent(g)==BIG_DIM_FOE ? 1 : 2;
+                low=fminf(low,tryLeap());
+                offers++;
+                if (e->wave && e->wave<=17) {
+                    if (hz==60) saveFrame("dim-takeoff");
+                    dfTouchSetHeld(L|dfHostPress(cx,cy));
+                    leaping=true;
+                }
+            }
+            if (e->wave && e->hitWave) assert(!dfHostHit(x,y));
+            if (leaping && g->y) dfTouchSetHeld(0);
+            if (!crossed && e->hitWave) {
+                assert(leaping && g->y>=.35f && g->mana==mana);
+                if (hz==60) saveFrame("dim-jump");
+                crossed=true;
+            }
+        } else if (crossed && !g->y) {
+            assert(g->mana==mana && state.skill[DFJump]==DFGuardGlow && !aim.skill && aim.expired);
+            printf("Big Dim at %d Hz, %d frames, focus %d, clearance %.3f m, mana %.2f\n",
+                   hz,offers,focus,low,g->mana);
+            fflush(stdout);
+            assert(offers>=8 && focus==3);
+            puts("PASS same Jump target across focus, wave cleared and Glow disarmed until lift");
+            return;
+        }
+    }
+    abort();
+}
+
 static void valveChecks(bool lightFirst) {
     assert(g->page==PLAY && g->target==STEAM_VALVE && !(g->p.school&VALVE_GLASS));
     int glass=stock(&g->p,SKY_GLASS);
@@ -7855,6 +7953,10 @@ static void sceneChecks(const char *visit) {
     if (!strcmp(visit,"stroke")) {
         loadVisit(false,false);
         return crownStroke();
+    }
+    if (!strcmp(visit,"wave") || !strcmp(visit,"wave30") || !strcmp(visit,"wave120")) {
+        loadVisit(false,false);
+        return waveChecks(visit[4] ? atoi(visit+4) : 60);
     }
     if (!strcmp(visit,"valve") || !strcmp(visit,"lightfirst")) {
         loadVisit(false,false);

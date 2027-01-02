@@ -12,10 +12,14 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
+* [The Big Dim's wave](VALIDATION.md#the-big-dims-wave) now
+  keeps one jump target across three attackers. The
+  [movie](gallery/README.md#the-big-dims-wave) exposes the frozen
+  hop at rest. Check the landing and the left edge of the fight.
+  Current ordinary signed Release `78028996c3bd3221` is local.
 * [Field magic](VALIDATION.md#cress-and-the-missing-light) fixes
   Guide spending mana and gives Guard the two gestures for the
   Windmere pip. Inspect the seed and leaf from behind the traveler.
-  Ordinary signed Release `13cbb81d23937e52` is ready locally.
   Try the quick beacon on both grips and test VoiceOver on hardware.
 * [Eight inscriptions and a red flag](VALIDATION.md#eight-inscriptions-and-a-red-flag)
   verified the full 11-minute walk on the simulator. The

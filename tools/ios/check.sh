@@ -83,7 +83,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown roots pip valve crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown roots pip wave valve crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
         from="$testdir/bell"
         if [[ $scene == tread || $scene == fitting ]]; then
             from="$testdir/hammer"
@@ -91,6 +91,10 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 mkdir "$from"
                 build/adventure "$from" hammer route
             fi
+        elif [[ $scene == wave ]]; then
+            from="$testdir/underdeep"
+            mkdir "$from"
+            build/adventure "$from" underdeep route
         elif [[ $scene == valve ]]; then
             from="$testdir/millrace"
             mkdir "$from"
@@ -158,6 +162,11 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             if [[ $scene == captain ]]; then jobs=owljobs; fi
             cp -R "$testdir/$scene" "$testdir/$jobs"
             build/ios-host/check "$testdir/$jobs" build/ios-host/gallery --scene "$jobs"
+        elif [[ $scene == wave ]]; then
+            for speed in 30 120; do
+                cp -R "$testdir/wave" "$testdir/wave$speed"
+                build/ios-host/check "$testdir/wave$speed" build/ios-host/gallery --scene "wave$speed"
+            done
         elif [[ $scene == valve ]]; then
             cp -R "$testdir/valve" "$testdir/lightfirst"
             build/ios-host/check "$testdir/lightfirst" build/ios-host/gallery --scene lightfirst

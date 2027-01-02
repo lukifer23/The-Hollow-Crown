@@ -14,6 +14,14 @@
 #define OLD_VALVE_X 6.86f
 #define OLD_VALVE_Z (-.74f)
 
+// Jump and Glow share an input. A wave can come from a different
+// opponent than the one whose health bar is on screen.
+static inline bool blocksGlow(const Game *g, int n) {
+    const Enemy *e = g->enemy + n;
+    return hostile(g, n) && e->pulse && (e->wind || e->wave) &&
+           dist(e->x - g->p.x, e->z - g->p.z) < 9;
+}
+
 // A lit valve stays cold for one visit. Only removing the glass is
 // permanent. Use the same reach for the input and for the actual cast.
 enum { VENT_LIT = -1 };

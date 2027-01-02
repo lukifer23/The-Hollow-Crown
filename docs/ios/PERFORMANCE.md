@@ -1,5 +1,27 @@
 # Measuring the iOS renderer
 
+## The Big Dim's wave
+
+January 2. Metal host, 1017 × 699, same earned traveler, camera,
+attacks and 60 Hz input as the [film](gallery/README.md#the-big-dims-wave).
+Built the baseline from the affected sources at `08bb1751` with
+the same capture harness as the candidate. Executable hashes
+`16a836c62e91c787` and `a02e82f2a105ef49`. Three ABBA sets,
+six pairs, no image writes during timing. Compare 45 steps from
+tick 829 to 873 per run, from the windup through the last contact
+window. The 241-step state logs matched across timing and capture.
+
+| Median of six means | Before | After |
+| --- | ---: | ---: |
+| Host frame call, ms | 1.0485 | 1.0488 |
+| GPU work, ms | 0.6035 | 0.6012 |
+| Submitted triangles | 24,583 | 24,586 |
+| Peak reported Metal KiB | 100,672 | 100,672 |
+
+The paired change in frame call time ranged from −0.0105 to
++0.0148 ms, median −0.0030 ms. Treat this as parity. UIKit,
+presentation delay and real touch latency need the phone.
+
 ## Cress and the missing light
 
 January 2, M3 Mac, optimized host code. Compared the eligibility

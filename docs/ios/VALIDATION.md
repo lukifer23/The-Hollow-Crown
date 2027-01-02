@@ -6,6 +6,48 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The Big Dim's wave
+
+January 2. [Four seconds of combat](gallery/README.md#the-big-dims-wave)
+· [Cost](PERFORMANCE.md#the-big-dims-wave)
+· [Player controls](CONTROLS.md#skills-without-a-third-finger)
+
+* `underdeep` matched all 89,672 reference commands and the 158
+  checkpoint lines from `08bb1751` byte for byte. The older Glow
+  decision agreed at 3,682 sampled steps across three routes and
+  4,631 armed steps in the Unlit Rooms. All 75 nearby wave samples
+  on the recorded path already had a light. That missed the bug.
+* `tools/ios/check.sh --scene` now saves the earned visitor at
+  `UNLIT_WALL`. Approach the boss without a light and hold Guard.
+  The health strip used to offer Glow when a smaller attacker took
+  focus even though that command would jump. The Guard slide already
+  recognized the wave. Both now check the same threat. The first
+  warning retires an armed slide. It stays retired through landing.
+* At 30, 60 and 120 Hz the host tried 13, 25 and 49 displayed
+  opportunities through takeoff on copies of the encounter. The
+  smallest heights at contact were 0.501, 0.568 and 0.568 m. The
+  threshold is 0.35 m. The main run hit the actual target through
+  the input path, kept 100 mana and found no actionable Switch under
+  the jump point for the rest of the ring. The target held still
+  across focus changes with both grips, mirrored at 120 Hz.
+* For the film, fixed the command after tick 857 in each build.
+  Matched tick, position, height, yaw, health, mana, focus and
+  boss windup, wave and contact at all 241 samples from 706
+  through 946. At tick 864 the ring reached the traveler at
+  0.568 m with 62 health. Other attackers still hit. Review
+  moving and chilled approaches and the real thumb overlay.
+* The full Metal validation and interruption run passed with
+  host `6664c826da27ea04`, including 13,776.91 seconds of mixer
+  input. Signed ordinary Release `78028996c3bd3221` passed local
+  signature, resource and notice checks. Its incremental log
+  has 29 shared source warnings and none in iOS files. The Duo
+  remained disconnected. No upgrade or listening test here.
+* Movement finding from the same approach. Snuffer 76 held a
+  constant position at 0.197 m above the floor for 160 steps.
+  Dimling 75 held 0.176 m of hop lift for 73 steps. Both derive
+  lift from a distance phase which stays constant at rest.
+  Recheck the actual foot at takeoff, turns, landing and rest.
+
 ## Cress and the missing light
 
 January 2. [Six views](gallery/README.md#cress-and-the-missing-light)

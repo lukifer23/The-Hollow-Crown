@@ -4,6 +4,19 @@
 #include "memories.h"
 #include "fieldcraft.h"
 
+// The floor warning and contact sample the same expanding ring.
+enum { PULSE_STEPS = 26 };
+#define PULSE_EDGE .484f
+static inline float pulseRadius(int kind, int elapsed) {
+    return elapsed * ringReach(kind) / PULSE_STEPS;
+}
+
+// These windups also clear any buffered jump in motion.c.
+static inline bool attackLocksJump(const Game *g) {
+    int form = g->fight.action.form;
+    return g->attack && (form == GREAT_TOLL || form == STARWEAVE || form == SUNWHEEL);
+}
+
 // Ordinary melee strikes cover a forward sector plus the area
 // immediately beside the attacker. Shared with the floor warning.
 #define BLOW_NEAR 1.03f

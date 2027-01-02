@@ -85,6 +85,7 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"bucket") ? HOLLOW_REST+THE_SPOUT :
              !strcmp(argv[1],"basket") ? HOLLOW_FIND+THE_DRAUGHT :
              !strcmp(argv[1],"stool") ? HOLLOW_FIND+TANGLE_HARP :
+             !strcmp(argv[1],"wave") ? UNLIT_WALL :
              !strcmp(argv[1],"coffer") ? CHEST :
              !strcmp(argv[1],"shutters") ? PROMPT_BOX :
              !strcmp(argv[1],"stage") ? FOOTLIGHTS :

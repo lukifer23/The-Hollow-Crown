@@ -603,12 +603,9 @@ bool glowAvailable(const Game *g) {
         ((!outside(p->area) && p->area != VAULT && !signedDanger(p->area)) || !foesNear(g, GLOW_REACH + 2)) &&
         propNear(g, ASKS_GLOW, GLOW_REACH) < 0)
         return false;
-    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at) {
-        int n = *local.at;
-        if (hostile(g, n) && g->enemy[n].pulse && (g->enemy[n].wind || g->enemy[n].wave) &&
-            dist(g->enemy[n].x - p->x, g->enemy[n].z - p->z) < 9)
+    for (FoeList local = foesIn(g->p.area); local.at != local.end; ++local.at)
+        if (blocksGlow(g, *local.at))
             return false;
-    }
     return true;
 }
 bool askGlow(Game *g, Cmd *c) {
@@ -618,10 +615,10 @@ bool askGlow(Game *g, Cmd *c) {
     int area = g->p.area;
     bool dark = area >= LISTENING_MINE && area <= UNLIT_ROOMS;
     if (canReflect(g) || (dark && !signedDanger(area))) { // No staff needed in town.
-        if (g->mana < GLOW_COST)
+        if (g->mana < (float)GLOW_COST)
             note(g, "Glow needs 16 mana");
         else {
-            g->mana -= GLOW_COST;
+            g->mana -= (float)GLOW_COST;
             glowSpell(g);
         }
         return true;

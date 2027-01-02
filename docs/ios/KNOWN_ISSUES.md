@@ -1,5 +1,9 @@
 # Open issues
 
+* [The Big Dim's crossing](VALIDATION.md#the-big-dims-wave)
+  covers one stationary approach. Measure late taps on both
+  displays with a real thumb. Watch the snuffer's foot and
+  the boss's face during the change in light.
 * [Field magic](VALIDATION.md#cress-and-the-missing-light) still
   needs physical thumb and VoiceOver checks. At Windmere, the pip
   and the first leaf can hide behind the traveler. Check both hands

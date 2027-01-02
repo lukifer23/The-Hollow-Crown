@@ -279,7 +279,10 @@ Guard's Actions menu.
   the next skill.
 * With Hearthfire, Cast offers **Mend**. Watch for **Glow** on Jump and
   **Frost** or **Dot's song** on Use when the situation calls for them.
-  A wave you need to leap over leaves Jump free.
+  In the Unlit Rooms, watch for **Wave forming!**. Tap
+  **Jump the wave!** when it appears, even if another foe has
+  your attention. Jump still works with Guard held. To choose
+  Glow again once the ring has passed, lift and slide afresh.
 * After Cress's lesson, slide from **Guard** to the **Grow** leaf over
   Dodge and lift. You can grow roots with an empty hand. Put away a
   drawn arrow first. **Guide** still opens your travel ideas.

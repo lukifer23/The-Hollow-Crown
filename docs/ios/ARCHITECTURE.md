@@ -329,8 +329,18 @@ and a separate reply shot that respects Steady Camera.
 ## Field magic
 
 `glowAvailable` shares the existing decision in `deep.c` between
-`askGlow` and the Guard menu. A leap over a pulse still takes
-priority. A valve uses the same `canCool` radius and cold timer as
+`askGlow`, the Guard menu and the touch combat banner. A leap
+over a pulse still takes priority. The Big Dim shares a room with
+other attackers. Check the source of the wave independently of
+`frameOpponent`. In `combat.c`, estimate the first contact from
+the current distance, `PULSE_EDGE`, `PULSE_STEPS`, reach and
+`releaseDelay` including ice. The contact test itself stays in
+`advanceEnemy`. Offer a jump 6 to 31 simulation steps before
+contact when grounded, clear of a wall, outside a roll and free
+to jump. Reserve the same row through changes of opponent and
+keep Switch off that spot until the last wave step.
+
+A valve uses the same `canCool` radius and cold timer as
 the interaction. Cress's lesson enables Grow even without a weapon.
 A drawn bow keeps first claim on the Dodge slot.
 

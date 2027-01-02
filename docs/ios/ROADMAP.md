@@ -48,6 +48,9 @@ good portrait cannot stand in for every character using it.
    Check [the three field spells](VALIDATION.md#cress-and-the-missing-light)
    with one thumb and in Guard's Actions menu. Check visibility
    at Windmere from the arriving view and after stepping back.
+   Repeat [the wave](VALIDATION.md#the-big-dims-wave) with the
+   Big Dim chilled, while changing distance and during a roll.
+   Check the dimling's hop and the boss's silhouette in motion.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.

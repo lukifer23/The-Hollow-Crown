@@ -151,3 +151,6 @@ skill/DFGuardGlow	Glow	interaction	improved	docs/ios/VALIDATION.md	The field sli
 skill/DFGuardFrost	Frost	interaction	improved	docs/ios/VALIDATION.md	Freeze the vent and combine with a light in either order. Check thumb clearance on the pipe.
 site/1349	A windfall	visibility	sampled	docs/ios/gallery/field-spells.jpg	The pip and sprouting leaf hide behind the cloak from this angle. Review the same path from the road.
 site/1350	The scalding valve	interaction	verified	docs/ios/VALIDATION.md	Two orders through the host, one UIKit slide sequence and one saved Sky glass per visit. Try a cold start without Glow.
+foe/78	The Big Dim	interaction visibility	improved	docs/ios/gallery/big-dim-wave.mp4	Jump stays in reach across focus changes. Review moving approaches with a thumb.
+foe/75	Dimling	movement	sampled	docs/ios/VALIDATION.md	One hop stopped above the floor for 73 steps. Check landing.
+foe/76	Snuffer	movement	sampled	docs/ios/VALIDATION.md	A planted handle hovered above the floor for 160 steps. Check the turn.
