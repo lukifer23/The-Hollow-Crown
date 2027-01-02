@@ -98,6 +98,19 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## Eight inscriptions and a red flag
+
+The `watch` measurement follows the flag, current pin, two
+sheets, inscription bits and the accounts collected from four
+speakers. The game compares these to the command table on every
+step. The frame report checks the original route's deadlines
+for each discovery and answer, including the second visit to
+Crook Rest and Bess repeating herself after reload. The expected
+reward stays at 24 XP. `watch_windows.py` supplies four sets of
+inclusive tick bounds for the desktop comparison and device
+report. Keep the same camera input and the field page throughout
+each window. No comparison fields enter a save.
+
 ## Five suns through the gate
 
 At the Last Watch, the two beacon towers, gate and hall project

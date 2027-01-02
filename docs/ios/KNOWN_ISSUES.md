@@ -1,5 +1,8 @@
 # Open issues
 
+* On the [approach to the gate](gallery/README.md#eight-inscriptions-and-a-red-flag)
+  the horizontal travel shortcuts cover the front of the hall.
+  Check thumb clearance, custom grips and both orientations.
 * [Two Mac starts](VALIDATION.md#the-sleepy-paw) failed before
   the first visible frame. Four of 48 isolated trials failed too.
   The driver logged unsuccessful GPU memory reclamation. Check

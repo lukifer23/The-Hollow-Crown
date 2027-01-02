@@ -6,6 +6,41 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Eight inscriptions and a red flag
+
+January 2. [Screens](gallery/README.md#eight-inscriptions-and-a-red-flag)
+· [Coverage](PERFORMANCE.md#eight-inscriptions-and-a-red-flag)
+· [Reproduce](BUILD.md#real-time-campaign-measurement)
+
+* Generated the `watch` reference from the original pilot,
+  including eight returns through the title. Verified the
+  152-byte command layout and matched all four reporting
+  windows against the 6,088 samples in the earlier Mac pairs.
+  The reference and offer table SHA-256 prefixes are
+  `55dff7e450c881b7` and `3b5b871c352331d1`.
+* Release cover simulator `3e430609789defcb` completed all
+  40,192 steps. The red flag stayed at (425, −34) after arrival.
+  Found all eight inscriptions, collected 24 XP and six answers,
+  and came home with 100 health. Repeated readings kept the same
+  totals. Both map sheets and all four shadow windows passed.
+  Muted queue, one start, no errors or active gaps over budget,
+  maximum interval 26.327 ms. Listening still needs speakers.
+* Independently altered 13 fields or samples in memory, removed
+  four windows and ended one frame early. The Watch checks rejected
+  all 18. The original trace stayed untouched. Three layout
+  tests passed. The simulator build reported 963 shared-code
+  warning sites across two architectures and no iOS warnings.
+* Simulator boot reported **Data Migration Failed** before
+  the separate test app installed and launched. The error
+  [predates this run](#the-wardens-board). It is unresolved.
+  No claim about system migration or phone performance.
+* Rechecked the earlier 8,666-step Sailback recording. Both
+  sets of flight windows still passed. The new signed Sailback
+  `9e16cbcb4b27227a` and Watch `70fa67d210e96cf9` shared the
+  shader library and data of regular `7e3f7fe97ee399a3` and
+  matched the command and offer tables from their reference
+  runs. The paired phone was offline. No install.
+
 ## Five suns through the gate
 
 January 2. [Review](gallery/README.md#five-suns-through-the-gate)

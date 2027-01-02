@@ -5,12 +5,14 @@ import csv
 import filecmp
 import heapq
 import math
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from itertools import groupby
 from pathlib import Path
 
 from profile import match_timings, percentile, play_intervals, read_frames, shown_pairs
 from queue_timing import queue_progress
+from watch_windows import GATE_WINDOWS
 
 PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 
@@ -77,7 +79,7 @@ def device_report(path, expected, check, supplied=None):
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
     route = data[0]["route"]
-    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer", "sail"} and
+    check(route in {"vault", "companions", "lowcrypt", "wardens", "stride", "hands", "dotsbook", "hammer", "sail", "watch"} and
           all(d["route"] == route for d in data), "inconsistent route")
     ticks = [int(d["tick"]) for d in data]
     times = [float(d["elapsed"]) for d in data]
@@ -175,6 +177,56 @@ def wardens_groups(frames, expected, check):
           f"{len(fight)} pack, {max(f['wolf_faces'] for f in road):.0f} peak wolf faces, "
           "45 coins, 69 XP and 100 health.")
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
+
+
+def watch_groups(frames, expected, check):
+    """Validate the earned route independently of the per-step command table."""
+    end = frames[-1]
+    check(expected == 40192 and end.get("journey_tick") == expected and
+          (end["page"], end["area"], end["health"], end["coins"], end["xp"]) ==
+          (PLAY, WORLD, 100, 0, 24) and abs(end["world_x"]) < 2 and abs(end["world_z"]) < 2,
+          "Last Watch return to the bell")
+    fields = ("watch_marks", "watch_pin", "flag_x", "flag_z", "flag_set", "guard_accounts",
+              "trader_accounts", "sage_accounts", "bess_accounts", "pass_map", "pass_pan")
+    check(all(k in end for k in fields), "missing Last Watch recording")
+    marks = (4130, 6338, 7707, 8906, 9634, 10954, 13571, 15209)
+    replies = (21277, 21440, 21940, 22355, 30883, 31046)
+    # XP is awarded once for each new inscription. The second stop at
+    # Crook Rest and Bess repeating her answer must leave the totals alone.
+    for f in frames:
+        t = f["journey_tick"]
+        n = bisect_right(marks, t)
+        check(f["watch_marks"] == (1 << n)-1 and f["xp"] == n*3,
+              f"Watch discoveries or XP at {int(t)}")
+        flag = (1, 425, -34) if t >= 447 else (0, 0, 0)
+        check((f["flag_set"], f["flag_x"], f["flag_z"]) == flag, f"red flag at {int(t)}")
+        # Leave the flag on the map after arrival, with navigation free
+        # for visits to readers on the long journey home.
+        if t < 20543 or t >= 40129:
+            check(f["watch_pin"] == (-2048 if 447 <= t < 8138 else 0), f"pin at {int(t)}")
+        chart = 10198 <= t < 10327
+        check((f["pass_map"], f["pass_pan"]) == (chart, -1 if 10263 <= t < 10327 else 0)
+              and (not chart or f["page"] == 8), f"pass map at {int(t)}")
+        n = bisect_right(replies, t)
+        check((f["guard_accounts"], f["trader_accounts"], f["sage_accounts"], f["bess_accounts"]) ==
+              (min(n, 2), int(n >= 3), int(n >= 4), max(n-4, 0)), f"Watch accounts at {int(t)}")
+
+    for t in marks:
+        check(any(f["page"] == 31 and t <= f["journey_tick"] < t+199 for f in frames),
+              f"missing inscription at {t}")
+    for t in replies+(31215,):
+        check(any(f["page"] == 3 and t <= f["journey_tick"] < t+56 for f in frames),
+              f"missing conversation at {t}")
+    check({f["pass_pan"] for f in frames if f["pass_map"]} == {0, -1}, "missing map view")
+    groups = []
+    for name, first, _, last in GATE_WINDOWS:
+        rows = [f for f in frames if first <= f["journey_tick"] <= last]
+        check(rows and rows[0]["journey_tick"] < first+6 and rows[-1]["journey_tick"] > last-6
+              and all(f["page"] == PLAY and f["area"] == WORLD and f["shadow_draws"] > 0 and
+                      f["shadow_triangles"] > 0 for f in rows), f"Watch window or shadows at {name}")
+        groups.append((name, rows))
+    print("PASS Last Watch, 8 discoveries, 6 accounts, two map views, red flag and 24 XP at home.")
+    return groups
 
 
 WIND_TALE, SKY_LIFT = 44, 45
@@ -654,6 +706,9 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     if offers:
         reach_report(frames, *offers, check)
     memory_report(frames, layout)
+    if route == "watch":
+        report_groups(watch_groups(frames, expected, check), frames, coverage=True)
+        return
     if route == "sail":
         groups = sail_groups(frames, expected, check)
         for label, start, end in (("Watch climb", 7262, 7475), ("Watch descent", 7795, 8444)):
@@ -716,7 +771,7 @@ def vault_groups(frames, expected, check, require_companions):
     return groups
 
 
-def report_groups(groups, frames, *, page=PLAY):
+def report_groups(groups, frames, *, page=PLAY, coverage=False):
     for label, group in groups:
         print(label, end="")
         for key in ("dt_ms", "sim_ms", "draw_ms", "gpu_ms", "drawable_wait_ms"):
@@ -728,7 +783,7 @@ def report_groups(groups, frames, *, page=PLAY):
         # separate visits or refresh-rate changes out of both samples.
         selected = {f["frame"] for f in group}
         visits = play_intervals(frames, lambda f: f["frame"] in selected, page=page)
-        if page == SKY_LIFT:
+        if page == SKY_LIFT or coverage:
             shown = [r["delay"] for r in group if r.get("shown_at", 0) > 0]
             gpu = sum(r["gpu_ms"] > 0 for r in group)
             print(f"  {len(group)} submitted, {gpu} GPU samples, {len(shown)} timed presentations" +
@@ -755,6 +810,7 @@ if __name__ == "__main__":
             ("wardens", "wardens", "Owlhold, Kevin and the ash wolves"),
             ("dotsbook", "dotsbook", "Dot’s second book and four hollows"),
             ("sail", "sail", "the flint kid rescue and both crossings"),
+            ("watch", "watch", "the eight inscriptions and the journey home"),
             ("hammer", "hammer", "Talla and the two repeated floor drills"),
             ("hands", "hands", "the companion walk and first-person weapon practice"),
             ("stride", "stride", "walking and guard to the bridge")):

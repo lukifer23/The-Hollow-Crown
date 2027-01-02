@@ -14,6 +14,20 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## Eight inscriptions and a red flag
+
+[On the cover simulator](watch-screens.jpg) · [Checks](../VALIDATION.md#eight-inscriptions-and-a-red-flag)
+
+Walking in, the gate, the fallen door, five cups at the table,
+the Valley sheet and Bess at dusk. The first view shows the
+shortcuts across the hall. Look for the same little bite
+in one of the five circles on the table.
+
+Six stills from the real-time `watch` test. Release
+`3e430609789defcb`, 2034 × 1398 cover simulator with the
+ordinary touch layout and the measurement Stop control.
+These are different moments on one journey.
+
 ## Five suns through the gate
 
 [Lookout and arrival](five-suns.jpg) · [Walking up the pass](five-suns.mp4) · [Checks](../VALIDATION.md#five-suns-through-the-gate) · [Cost](../PERFORMANCE.md#five-suns-through-the-gate)

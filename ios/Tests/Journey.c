@@ -4,6 +4,7 @@
 #include "DFInput.h"
 #include "DFMotion.h"
 #include "YardRun.h"
+#include "DFWatchVisit.h"
 #include <stdlib.h>
 #include <sys/stat.h>
 
@@ -13,7 +14,7 @@ static FILE *offers;
 static unsigned count,strikes,vault,companions,crypt,anchor,summon;
 static unsigned escort,arrived,wolfWind,departed;
 static unsigned hollows,slam;
-static bool book,yard;
+static bool book,yard,pass;
 static int payBefore=-1;
 static unsigned movingGuard,restGuard,airborne,fastRun;
 static unsigned visorTicks,walkGuard,swings,quick,fullDraw,loosed,bolts;
@@ -133,6 +134,11 @@ static void record(Cmd c) {
                    b->cog,b->brake,b->draw,b->arrow,b->latch,b->guard,b->shield,b->wheel,b->stop,
                    b->hit,b->won,b->claimed,b->note);
         else printf(",{0}");
+    }
+    if (pass) {
+        DFWatchVisit v=dfWatchVisit(&game);
+        printf(",{%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}",v.marks,v.pin,v.x,v.z,v.set,
+               v.guard,v.trader,v.sage,v.bess,v.chart,v.pan);
     }
     if (shepherd) {
         const HighWind *w=&game.wind;
@@ -328,9 +334,10 @@ int main(int argc,char **argv) {
     bool wolves=argc==4 && !strcmp(argv[3],"wardens");
     book=argc==4 && !strcmp(argv[3],"dotsbook");
     shepherd=argc==4 && !strcmp(argv[3],"sail");
+    pass=argc==4 && !strcmp(argv[3],"watch");
     yard=argc==4 && !strcmp(argv[3],"hammer");
     bool road=argc==4 && !strcmp(argv[3],"stride");
-    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !shepherd && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
+    if ((argc!=3 && !friends && !tide && !wolves && !book && !yard && !shepherd && !pass && !road && !(argc==4 && !strcmp(argv[3],"vault"))) ||
         mkdir(argv[2],0700) || !storage(argv[2])) return 1;
     FILE *commands=fopen(argv[1],"r");
     if (!commands) return 2;
@@ -345,7 +352,7 @@ int main(int argc,char **argv) {
     Cmd c;
     printf("static const char dfJourneyName[] = \"%s\";\n",tide ? "lowcrypt" :
            hands ? "hands" : friends ? "companions" : wolves ? "wardens" : book ? "dotsbook" :
-           yard ? "hammer" : shepherd ? "sail" : road ? "stride" : "vault");
+           yard ? "hammer" : shepherd ? "sail" : pass ? "watch" : road ? "stride" : "vault");
     puts("static const DFJourneyStep dfJourney[] = {");
     bool repeated=false;
     while (readCommand(commands,&c)) {
@@ -408,6 +415,15 @@ int main(int argc,char **argv) {
         if (!repeated || count!=111916 || game.page!=PLAY || game.p.area!=FIELD ||
             game.p.hammer!=0x1ffe || game.p.spare!=0x780001 || game.p.gold!=44 || game.p.xp!=686 ||
             !completed(&game.p,Q_HAMMER) || !valid(&game.p)) return 14;
+        return 0;
+    }
+    if (pass) {
+        DFWatchVisit v=dfWatchVisit(&game);
+        fprintf(stderr,"Last Watch mark bits %x, %d/%d/%d/%d accounts, flag %d at %d,%d pin %d, %d XP, %d HP\n",
+                v.marks,v.guard,v.trader,v.sage,v.bess,v.set,v.x,v.z,v.pin,game.p.xp,game.p.hp);
+        if (count!=40192 || game.page!=PLAY || game.p.area!=FIELD || v.marks!=255 ||
+            v.guard!=2 || v.trader!=1 || v.sage!=1 || v.bess!=2 || v.pin || !v.set ||
+            v.x!=425 || v.z!=-34 || game.p.flags || game.p.xp!=24 || !valid(&game.p)) return 16;
         return 0;
     }
     if (book) {

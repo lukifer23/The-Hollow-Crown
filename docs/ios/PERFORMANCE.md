@@ -1,5 +1,27 @@
 # Measuring the iOS renderer
 
+## Eight inscriptions and a red flag
+
+January 2. [Release cover simulator](VALIDATION.md#eight-inscriptions-and-a-red-flag),
+678 × 466 points, 594 × 432 safe, 2034 × 1398 drawable.
+The 40,192 steps took 669.93 s. Received 40,157 frame records
+including menus and 40,154 GPU readings. Peak RSS 269.9 MiB.
+No Metal allocation readings or display callbacks in this trace.
+The simulator had a 60 Hz request and muted audio. Screenshots
+were taken during play. Treat these as coverage checks only.
+
+| [Matched windows](#five-suns-through-the-gate) | Submitted | GPU samples | Timed presentations | Peak triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Last mist | 102 | 102 | 0 | 53,387 |
+| Through the gate | 204 | 204 | 0 | 51,725 |
+| Hall | 386 | 386 | 0 | 53,241 |
+| Return | 69 | 69 | 0 | 82,175 |
+
+The 152-byte records use 5.83 MiB at 40,192 commands before
+page rounding. Keep this separate from the [flight table](#the-shepherd-in-real-time).
+Repeat on both displays with physical input, audio, presentation
+timestamps and thermal readings.
+
 ## Five suns through the gate
 
 January 2. M3 Pro, 2034 × 1398, High with HUD. [Four alternating pairs](BUILD.md#limestone-over-the-laurel-stair),

@@ -958,6 +958,23 @@ intervals within each view and retain counts of reported GPU
 and display times. The command table checks the intermediate ticks
 even when the display cannot show them all.
 
+Use `MEASURE_ROUTE=watch` for the [Last Watch on foot](VALIDATION.md#eight-inscriptions-and-a-red-flag).
+It takes about 11 minutes 10 seconds. The traveler places a
+red flag, finds the eight inscriptions, reads two map sheets,
+collects six answers, reloads and returns to the bell. Run
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --watch --continuous-audio
+```
+
+Check the [four gate windows](#limestone-over-the-laurel-stair)
+against Mac replay at the same ticks. Keep submissions, GPU
+samples and displayed intervals separate. `DF_MEASURE_WATCH`
+adds the flag, map view, discoveries and four readers' counts
+to this route only. Use its own command layout for memory
+comparisons. As with Sailback, restore the ordinary app after
+the measured run and check private files again.
+
 Use `MEASURE_ROUTE=dotsbook` for the 75,022-tick trip from a new
 traveler to Dot's four keepsakes in Owlhold. Allow 21 minutes of play.
 Run `python3 tools/ios/journey_report.py "$CAPTURE" --dotsbook --continuous-audio`.

@@ -12,6 +12,9 @@
 #include "DFMotion.h"
 #ifdef DF_MEASURE_JOURNEY
 #include "DFWolves.h"
+#ifdef DF_MEASURE_WATCH
+#include "DFWatchVisit.h"
+#endif
 #endif
 #include "DFTracks.h"
 #include "manners.h"
@@ -72,6 +75,10 @@ int dfHostProfile(const char *path) {
           ",wolves,wolf_faces,kevin,hunt,wolf_wind,wolf_pounce,wolf_retreat"
           ",journey_tick,weapon,moving,brace,jump_y,first_person,visor_triangles"
           ",footprint_kib,internal_kib,external_kib,compressed_kib"
+#ifdef DF_MEASURE_WATCH
+          ",watch_marks,watch_pin,flag_x,flag_z,flag_set,guard_accounts,trader_accounts"
+          ",sage_accounts,bess_accounts,pass_map,pass_pan"
+#endif
 #ifdef DF_MEASURE_SAIL
           ",sail_flags,sail_carry,sail_brace,sail_first,sail_complete"
 #endif
@@ -140,6 +147,9 @@ typedef struct {
     int weapon,riding,moving,shield,brace;
     float jump,speed;
     int firstPerson;
+#ifdef DF_MEASURE_WATCH
+    DFWatchVisit pass;
+#endif
 #ifdef DF_MEASURE_YARD
     unsigned hammer,spare;
     // Keep the extra comparison out of the other embedded recordings.
@@ -183,6 +193,24 @@ void dfHostBeginJourney(void) {
 }
 static bool verifyJourney(void) {
     const DFJourneyStep *r=dfJourney+journeyTick++;
+#ifdef DF_MEASURE_WATCH
+    const DFWatchVisit v=dfWatchVisit(&g);
+    if (r->pass.marks!=v.marks || r->pass.pin!=v.pin || r->pass.set!=v.set ||
+        r->pass.x!=v.x || r->pass.z!=v.z || r->pass.chart!=v.chart || r->pass.pan!=v.pan) {
+        snprintf(journeyError,sizeof journeyError,
+                 "Tick %d marks %x/%x pin %d/%d red flag %d:%d,%d/%d:%d,%d map %d:%d/%d:%d",
+                 journeyTick,v.marks,r->pass.marks,v.pin,r->pass.pin,v.set,v.x,v.z,
+                 r->pass.set,r->pass.x,r->pass.z,v.chart,v.pan,r->pass.chart,r->pass.pan);
+        return false;
+    }
+    if (r->pass.guard!=v.guard || r->pass.trader!=v.trader ||
+        r->pass.sage!=v.sage || r->pass.bess!=v.bess) {
+        snprintf(journeyError,sizeof journeyError,
+                 "Tick %d Watch accounts %d/%d %d/%d %d/%d %d/%d",journeyTick,
+                 v.guard,r->pass.guard,v.trader,r->pass.trader,v.sage,r->pass.sage,v.bess,r->pass.bess);
+        return false;
+    }
+#endif
 #ifdef DF_MEASURE_BOOK
     if (r->book!=g.p.second || r->thanks!=g.p.thanks || r->door!=g.hollow.door[0] ||
         r->stun!=g.enemy[HOLLOW_FOES+THE_DRAUGHT].stun) {
@@ -1331,6 +1359,11 @@ void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs) {
                 journeyTick,g.p.weapon,g.moving,g.fight.brace,g.y,g.opt.firstPerson,stats.visorTris);
         fprintf(profile,",%d,%d,%d,%d",vmSample.footprint,vmSample.internal,
                 vmSample.external,vmSample.compressed);
+#ifdef DF_MEASURE_WATCH
+        DFWatchVisit visit=dfWatchVisit(&g);
+        fprintf(profile,",%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",visit.marks,visit.pin,visit.x,visit.z,
+                visit.set,visit.guard,visit.trader,visit.sage,visit.bess,visit.chart,visit.pan);
+#endif
 #ifdef DF_MEASURE_SAIL
         fprintf(profile,",%u,%d,%d,%d,%d",g.p.sail,g.wind.carry,g.wind.brace,
                 g.wind.first,completed(&g.p,Q_WINGS));

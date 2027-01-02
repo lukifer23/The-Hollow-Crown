@@ -12,13 +12,13 @@ import tempfile
 
 from audit import pages
 from benchmark import median, p95
+from watch_windows import GATE_WINDOWS
 
 # Same windows as the motion album. Keep reading frames for matching but
 # do not time a page of stationary text as if it were a moving approach.
 APPROACHES = (("sails", 176, 78), ("eggs", 178, 5), ("pears", 171, 34),
               ("fire", 32, 84), ("gate", 215, 1))
-GATE = (("lastMist", 88, 14), ("theWayIn", 203, 1),
-        ("solarHall", 385, 1), ("roadOut", 42, 27))
+GATE = tuple((name, mark-first, last-mark+1) for name, first, mark, last in GATE_WINDOWS)
 WATCH = (("gilded", 116, 98), ("rideAlong", 355, 295))
 # The pilot saves and reloads on the high path, then opens a map
 # just after returning to the Stair. Time only the walk in each case.
@@ -69,6 +69,8 @@ def capture(binary, pilot, path, spec, env, route):
     if len(rows) != before+after:
         raise ValueError(f"Incomplete approach in {path}")
     start = int(rows[0]["tick"])
+    if route == "watch" and (name, start, start+before, start+len(rows)-1) not in GATE_WINDOWS:
+        raise ValueError(f"Unexpected real-time window for {name} at {start}")
     for i, row in enumerate(rows):
         if (int(row["frame"]) != i or int(row["tick"]) != start+i or float(row["phase"]) != 1
                 or not math.isfinite(float(row["gpu_ms"])) or float(row["gpu_ms"]) <= 0):

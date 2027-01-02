@@ -12,11 +12,17 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
+* [Eight inscriptions and a red flag](VALIDATION.md#eight-inscriptions-and-a-red-flag)
+  verified the full 11-minute walk on the simulator. The
+  [screens](gallery/README.md#eight-inscriptions-and-a-red-flag)
+  show the travel buttons covering the hall. Check thumb
+  clearance above the stick. Test Growing with Guard and Guide.
 * [Five suns through the gate](gallery/README.md#five-suns-through-the-gate)
   restores the hall from the pass and the far banner from the
   lookout. The gate itself needs depth. Protect the notch in the
   lower right sun and the fallen door. Check both paths on foot.
-  Signed Release `7e3f7fe97ee399a3` is local only.
+  Ordinary `7e3f7fe97ee399a3`, Watch `70fa67d210e96cf9`
+  and Sailback `9e16cbcb4b27227a` are signed locally.
 * [Another Mac command](VALIDATION.md#five-suns-through-the-gate)
   failed in a fresh process with the project simulator off. Record
   allocation and resource lifetime through startup. Keep [the cold
