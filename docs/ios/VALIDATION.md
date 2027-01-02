@@ -6,6 +6,49 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## One buffer per tree row
+
+[Memory and timing](PERFORMANCE.md#one-buffer-per-tree-row) · [Run the checks](BUILD.md#one-buffer-per-tree-row)
+
+January 2, M3 Pro with Metal API validation. No art change from
+[the road to Gannet](gallery/README.md#the-road-to-gannet).
+Reference `6a996b1e`, host `1a519444ccb00155`, replay
+`b443cf97a63304db`.
+
+* Before upload, resolved all 40 snow-treated rows through the
+  CPU vertex and index ranges of the combined buffer. All 481,707
+  original corners matched in all 16 bytes. Of 874 nonempty page
+  and stem spans, 442 start at an odd index. Empty, unprofitable
+  and oversized inputs keep the raw path.
+* Ran `--resident` on 16 new process pairs. Every final image
+  matched. At all 3,840 steps the camera, triangles and draws
+  matched and uploads never rose. The peak was lower on each
+  visit. Reapplying the checks to the first version rejected
+  16 of 16 pairs at step one. All 32 intermediate pairs with the
+  corrected alignment passed.
+* The hill at High and Ultra, then Shepherd's four clips at
+  High, matched all 8,495 earlier raw frames at 30, 60 and
+  120 Hz. Every motion column except GPU time agreed. Full
+  and bounded depth layers agreed on all 2,678 hill frames.
+* Ran both cold sets, village and travelers, with ordinary and
+  private depth. Each build ran 32 trials and eight clean
+  references. All passed. All eight 16-frame series matched.
+  On the new build, repeated the travelers with rebuilds after
+  play frames 1, 9 and 15. All 24 interrupted visits and four
+  fresh references passed. Keep [the earlier failures](#remembering-the-hills)
+  open.
+* The full host suite passed with the renderer rebuilds, district
+  checks, stored options and 13,776.91 seconds of audio. The
+  cover simulator passed Cradle Hall, Sailback and Travel, Save
+  and Recover. The hall recorded 1,261 play frames, 556 facing
+  the keeper with two shadow maps and local lighting. Both
+  landings and the single reward passed. Four audio traces
+  included one resume with continued samples.
+* Ordinary signed arm64 Release `6fe6b361eff8ebaa` passed the
+  signature, bundle identity, notices and generated resource
+  checks. Seven existing enum/float warnings in `stream.c`
+  on the incremental build. The Duo remained disconnected.
+
 ## The road to Gannet
 
 [Pictures and film](gallery/README.md#the-road-to-gannet) · [Memory and timing](PERFORMANCE.md#the-road-to-gannet) · [Reproduce](BUILD.md#the-road-to-gannet)

@@ -178,7 +178,9 @@ good portrait cannot stand in for every character using it.
    Repeat the changes on both physical displays.
 4. Repeat [shadow timing](PERFORMANCE.md#shadows-at-the-tree-line)
    on the Duo. Check the [Gannet grove](VALIDATION.md#the-road-to-gannet)
-   on Continue, from the saddle and in flight. Compare distant
+   on Continue, from the saddle and in flight. Measure load time,
+   transfers and [row storage](PERFORMANCE.md#one-buffer-per-tree-row)
+   on the same routes. Compare distant
    shadows and the coarse-to-fine transition on both displays.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
    Review the cottage pantry from the door and at arm's length. Compare

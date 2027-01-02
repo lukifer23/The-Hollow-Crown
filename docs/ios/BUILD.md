@@ -828,6 +828,25 @@ the comparison. Do not reuse a different traveler's title.
   Compare pressure events within a launch interval. System logs
   can include other work and must stay private.
 
+## One buffer per tree row
+
+For a storage change that should preserve every tree, use the
+[previous host](#the-road-to-gannet) with the additional
+`--resident` check. Start with `tools/ios/check.sh --field`.
+It now checks the complete rows, offsets, index values and both
+size fallbacks as part of `--mesh`.
+
+```sh
+.venv-ios/bin/python tools/ios/treeline.py --prior "$prior" --direct --resident --pairs 4
+.venv-ios/bin/python tools/ios/treeline.py --prior "$prior" --direct --resident --pairs 4 --layered
+```
+
+Each pair must have an identical final image, unchanged camera,
+triangle and draw counts throughout, no added upload bytes at
+any tick and a smaller peak Metal allocation. To cover first
+entry and interrupted loads, keep the earlier full series and
+use [the cold-entry comparison](#maps-before-the-hills).
+
 ## The road to Gannet
 
 Build the host with `tools/ios/check.sh --field` and run

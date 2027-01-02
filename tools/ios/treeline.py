@@ -119,7 +119,7 @@ def check_shadows(pair, path, direct):
             raise ValueError(f"Unexpected shadow cost at {path}, {a['tick']}")
 
 
-def check_revision(pair):
+def check_revision(pair, resident):
     # Unlike the shadow comparison, two revisions can change meshes,
     # materials and pixels. Require identical steps and camera tracks.
     left, before = pair["before"]
@@ -127,8 +127,24 @@ def check_revision(pair):
     for a, b in zip(before, after, strict=True):
         if any(a[k] != b[k] for k in COLUMNS[:7]):
             raise ValueError(f"Changed view in {left} and {right} at {a['tick']}")
-    print(left.name, right.name, "final pixels (any, >16, >64)",
-          delta(left / "settled.png", right / "settled.png"))
+    pixels = delta(left / "settled.png", right / "settled.png")
+    print(left.name, right.name, "final pixels (any, >16, >64)", pixels)
+    if not resident:
+        return
+    # Keep every span, its shadow and the final picture. An odd start
+    # must not push indices into the per-frame upload buffer.
+    if pixels[0]:
+        raise ValueError(f"Changed image in {right}")
+    for a, b in zip(before, after, strict=True):
+        if any(a[k] != b[k] for k in ("horizon", "triangles", "shadow_triangles", "draws", "shadow_draws")):
+            raise ValueError(f"Changed draw in {right} at {a['tick']}")
+        if b["upload_bytes"] > a["upload_bytes"]:
+            raise ValueError(f"Extra upload in {right} at {a['tick']}")
+    peak = max(s["metal_KiB"] for s in before)
+    saving = peak - max(s["metal_KiB"] for s in after)
+    if saving <= 0:
+        raise ValueError(f"No reduction in peak Metal allocation in {right}")
+    print(f"{right.name} saved {saving:g} KiB at peak")
 
 
 def report(pair, writer):
@@ -147,7 +163,11 @@ def main():
     p.add_argument("--pairs", type=int, default=0, help="time 1 to 20 alternating pairs instead of depth checks")
     p.add_argument("--direct", action="store_true", help="time 240 steps with natural streaming and no mid-run photos")
     p.add_argument("--prior", type=Path, help="compare scenery with a previous check and default.metallib directory")
+    p.add_argument("--resident", action="store_true",
+                   help="require the same scene, no extra uploads and lower peak allocation than --prior")
     args = p.parse_args()
+    if args.resident and not args.prior:
+        p.error("--resident needs --prior")
     prior = None
     if args.prior:
         prior = args.prior.resolve() / "check"
@@ -190,7 +210,7 @@ def main():
                 pair = {test: visit(root, name, mode, index, test, args.direct,
                                     prior if test == "before" else CHECK) for test in order}
                 if prior:
-                    check_revision(pair)
+                    check_revision(pair, args.resident)
                 else:
                     check_shadows(pair, root, args.direct)
                 report(pair, writer)

@@ -855,6 +855,27 @@ the bind buffer limit (16 MiB), 512 cached models, 64 rigs or 1,536
 blocks in a frame, it can still draw through the original path.
 The cache resets with the Metal host. Saved games contain no mesh data.
 
+## One buffer per tree row
+
+The horizon has 24 resident slots for 40 rows. The CPU retains
+separate crown and trunk ranges, along with each patch's bounds.
+Before drawing, `dfPackTreeRow` runs the room packer over the
+row after snow. It writes full vertices into unused space beyond
+the original row. The ground's index workspace is free until the
+view assembles its ground draws. Copy those 16-bit indices just
+after the unique vertices. If a row needs more than half the
+staging array, or indexing would make it larger, upload the raw
+geometry. No additional long-lived staging array or Metal object.
+
+Bind the same buffer in both slots when indexed. Spans use the
+original corner count and order. The renderer keeps any whole
+16-bit offset resident in the colour and shadow passes. See
+Apple's [draw](https://developer.apple.com/documentation/metal/mtlrendercommandencoder/drawindexedprimitives%28type%3Aindexcount%3Aindextype%3Aindexbuffer%3Aindexbufferoffset%3A%29) and
+[instanced draw](https://developer.apple.com/documentation/metal/mtlrendercommandencoder/drawindexedprimitives%28type%3Aindexcount%3Aindextype%3Aindexbuffer%3Aindexbufferoffset%3Ainstancecount%3A%29)
+alignment requirements. Unbind before the country submits
+its own changing ground indices. Eviction still replaces the
+entire buffer. An in-flight command keeps its old storage alive.
+
 ## The road to Gannet
 
 `fieldmesh.c` keeps a horizon row available while the detailed

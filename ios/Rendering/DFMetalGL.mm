@@ -2402,7 +2402,10 @@ static void drawRange(int kind, uint32_t firstVertex, uint32_t vertexCount, cons
     if (elements && gBoundBuf[1] && !firstVertex && indexBytes == 2) {
         const Buf &buffer = gBuf[gBoundBuf[1]];
         io = (size_t)(elements - buffer.data);
-        if (!(io & 3)) {
+        // drawIndexedPrimitives requires the index size as alignment.
+        // After an odd number of triangles a UInt16 span starts two
+        // bytes into a word. Keep that span resident for both passes.
+        if (io % sizeof(uint16_t) == 0) {
             ib = buffer.metal;
             elements = NULL;
         }

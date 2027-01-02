@@ -33,5 +33,10 @@ typedef struct {
 bool fieldMesh(FieldMesh *page, int i, int j);
 void silhouette(int i, int j);
 void trunks(int i, int j);
+#if defined(DF_IOS_PORT)
+// Provide nv indices. A positive return is the vertex count at verts+nv,
+// followed by the indices. Zero keeps the original row.
+int dfPackTreeRow(uint16_t *indices);
+#endif
 void verge(FieldMesh *p, int i, int j);
 void endPlot(FieldMesh *p, int start);

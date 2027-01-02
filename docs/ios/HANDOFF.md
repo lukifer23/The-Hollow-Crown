@@ -12,6 +12,13 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [One buffer per tree row](VALIDATION.md#one-buffer-per-tree-row)
+  keeps the [same pictures](gallery/README.md#the-road-to-gannet)
+  while saving [about 1.4 MiB](PERFORMANCE.md#one-buffer-per-tree-row).
+  Repeat the launch and row evictions on hardware. Check the
+  alignment in both shadow passes on the device. Cradle Hall,
+  Sailback and Travel, Save and Recover passed on the cover
+  simulator. Signed Release `6fe6b361eff8ebaa` is local only.
 * [The road to Gannet](gallery/README.md#the-road-to-gannet)
   keeps the grove in place during Continue. High-contrast changes
   fell from 42,124 pixels to 657 with the camera held. All 160

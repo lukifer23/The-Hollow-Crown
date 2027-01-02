@@ -31,6 +31,9 @@ typedef struct {
     GLuint buffer;
     Bounds bounds;
     int bytes;
+#if defined(DF_IOS_PORT)
+    int indexOffset;
+#endif
     int sheet, j;
     float distance;
     bool visible;
@@ -212,10 +215,21 @@ static bool populateRow(Row *r, int slot) {
     snowCaps(0);
     owners[slot] = r;
     r->bytes = nv * sizeof(Vertex);
+    const Vertex *data = verts;
+#if defined(DF_IOS_PORT)
+    // The view assembles the ground indices after all row loads.
+    // Reuse that scratch here, before drawing begins.
+    _Static_assert(COUNT(elements) >= COUNT(verts)/2, "room for one tree row");
+    r->indexOffset = dfPackTreeRow(elements) * sizeof(Vertex);
+    if (r->indexOffset) {
+        data += nv;
+        r->bytes = r->indexOffset + nv * sizeof *elements;
+    }
+#endif
     stats.rowCpuMs += elapsedMs(begin);
     begin = SDL_GetPerformanceCounter();
     BindBuffer(GL_ARRAY_BUFFER, r->buffer);
-    BufferData(GL_ARRAY_BUFFER, r->bytes, verts, GL_STATIC_DRAW);
+    BufferData(GL_ARRAY_BUFFER, r->bytes, data, GL_STATIC_DRAW);
     stats.rowUploadMs += elapsedMs(begin);
     stats.rowBytes += r->bytes;
     ++stats.rowLoads;
@@ -835,16 +849,25 @@ static void drawHorizon(int sheet, bool seams) {
     stats.surveyMask |= 1 << sheet;
 }
 
-static void treeSpan(const Distant *p, int first, int end, bool trunks) {
+static void treeSpan(const Row *row, const Distant *p, int first, int end, bool trunks) {
     int start = trunks ? p[first].trunk : p[first].start;
     int last = trunks ? p[end - 1].trunkEnd : p[end - 1].end;
+    if (last == start) return;
 #if defined(DF_IOS_PORT)
     unsigned mark = dfMetalCasterMark(), maps = 0;
     for (int i = first; i < end; ++i) maps |= dfTerrainMaps(p[i].bounds);
-#endif
-    batch(start, last - start);
-#if defined(DF_IOS_PORT)
+    if (row->indexOffset) {
+        size_t at = row->indexOffset + start * sizeof(uint16_t);
+        DrawElements(GL_TRIANGLES, last - start, GL_UNSIGNED_SHORT, (void *)at);
+        stats.calls++;
+        stats.tris += (last - start) / 3;
+    } else {
+        batch(start, last - start);
+    }
     dfMetalBoundCasters(mark,maps);
+#else
+    (void)row;
+    batch(start, last - start);
 #endif
 }
 
@@ -863,13 +886,16 @@ static void farTrees(int sheet) {
             }
             if (!bound) {
                 linkBuffer(r->buffer);
+#if defined(DF_IOS_PORT)
+                BindBuffer(GL_ELEMENT_ARRAY_BUFFER, r->indexOffset ? r->buffer : 0);
+#endif
                 bound = true;
             }
             int first = i;
             do {
                 i++;
             } while (i < map->side && p[i].visible);
-            treeSpan(p, first, i, false);
+            treeSpan(r, p, first, i, false);
         }
         for (int i = 0; i < map->side;) {
             if (!p[i].visible || p[i].bare) {
@@ -880,7 +906,7 @@ static void farTrees(int sheet) {
             do {
                 i++;
             } while (i < map->side && p[i].visible && !p[i].bare);
-            treeSpan(p, first, i, true);
+            treeSpan(r, p, first, i, true);
         }
     }
 }
@@ -920,6 +946,9 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
     for (int n = 0; n < SHEETS; n++)
         if (vista[n].visible)
             farTrees(n);
+#if defined(DF_IOS_PORT)
+    BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+#endif
     stats.horizonTris += stats.tris - first;
     ActiveTexture(GL_TEXTURE1);
     BindTexture(GL_TEXTURE_2D, brush);

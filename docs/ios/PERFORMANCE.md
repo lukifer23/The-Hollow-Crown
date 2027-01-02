@@ -1,5 +1,63 @@
 # Measuring the iOS renderer
 
+## One buffer per tree row
+
+[How it works](ARCHITECTURE.md#one-buffer-per-tree-row) · [Rerun](BUILD.md#one-buffer-per-tree-row) · [Checks](VALIDATION.md#one-buffer-per-tree-row)
+
+January 2, M3 Pro, same High settings and two routes as
+[the Gannet grove](#the-road-to-gannet). `6a996b1e` against
+`1a519444ccb00155`. Both used library `b63a9c36ad71d603`.
+Four alternating pairs per row, 240 steps per visit. The table
+shows the median of run medians and the median of run P95s in ms.
+
+| Scene and shadow pass | Peak Metal, KiB | CPU median / P95 | GPU median / P95 |
+|---|---:|---:|---:|
+| Friends separate | 129,040 → 127,616 | .735 / .912 → .732 / .807 | 1.509 / 2.098 → 1.499 / 2.020 |
+| Keeper separate | 128,752 → 127,312 | .646 / .740 → .660 / .755 | 1.475 / 1.847 → 1.460 / 1.944 |
+| Friends layered | 129,040 → 127,616 | .646 / .738 → .656 / .749 | 1.492 / 2.062 → 1.485 / 2.012 |
+| Keeper layered | 128,752 → 127,312 | .598 / .688 → .602 / .708 | 1.467 / 1.918 → 1.452 / 1.715 |
+
+The GPU medians moved down slightly. CPU medians moved by up
+to .014 ms in either direction. Both tails varied. Each
+Friends visit kept the upload size at every step. The keeper
+saved 45,288 bytes in a single step with all others unchanged.
+The total for 40 rows went from 7,707,312 to 5,799,462 bytes.
+Only 24 fit at a time. The opening horizon went from 5,901 to
+4,493 KiB.
+
+The first attempt (`af9b7a8a2ffb3e5b`) saved storage but
+transferred **6,256,170 extra bytes** in a Friends visit and
+**12,642,552** in a keeper visit. The renderer copied 16-bit
+indices whenever a span followed an odd number of triangles.
+The smaller resident allocation hid that work. After correcting
+the alignment test, eight alternating pairs per condition with
+`1da302e11369c761` showed the same savings as the final build.
+
+### Cost at launch
+
+An initial unpaired village batch reached the title in 71.62 →
+77.29 ms. Paint alone moved from 38.36 to 40.78 ms before the
+trees loaded. To measure the change more closely, alternate the
+two builds on Friends and the keeper. Use 16 launches of each
+save per build. Split evenly between layered and separate shadows
+and swap order under each mode. Check every final image against
+the earlier clean capture. All 64 launches matched.
+
+| Stage | Earlier | Packed | Median paired difference |
+|---|---:|---:|---:|
+| Paint to terrain, ms | 23.120 | 24.322 | +1.029 |
+| Terrain to ready, ms | 4.459 | 4.285 | −.138 |
+| Ready to title, ms | 5.576 | 5.482 | −.154 |
+| Metal setup through title, ms | 71.46 | 71.97 | +.266 |
+
+Columns two and three are medians across launches. The last
+column takes differences within each pair first. At the terrain
+sample the median footprint fell from 200,480 to 199,216 KiB.
+At the title median peak RSS fell from 149,104 to 147,856 KiB.
+Allow for the extra work when building the opening panorama.
+Repeat on the phone. The intermittent command failures remain
+a separate investigation.
+
 ## The road to Gannet
 
 [Validation](VALIDATION.md#the-road-to-gannet) · [Paired views](gallery/README.md#the-road-to-gannet) · [Repeat the comparison](BUILD.md#the-road-to-gannet)

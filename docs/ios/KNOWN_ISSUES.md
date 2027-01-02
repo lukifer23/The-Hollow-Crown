@@ -18,8 +18,9 @@
   retains its trees on Continue. Verge plants, terrain and the
   nearest tree detail can still change as pages arrive. Check thin
   stems on slopes and the new leaf texture at speed on the Duo.
-  [Mac measurements](PERFORMANCE.md#the-road-to-gannet) show about
-  3.3 to 3.6 MiB of extra peak Metal allocation here. The cliff
+  [Mac measurements](PERFORMANCE.md#the-road-to-gannet) showed
+  3.3 to 3.6 MiB more peak Metal here. [Packing rows](PERFORMANCE.md#one-buffer-per-tree-row)
+  saved about 1.4 MiB. Repeat the launch and evictions on hardware. The cliff
   above the birches shows vertical streaks in flight. Check the
   material coordinates and the underlying colour survey.
   On the orchard approach in the right-stick grip, Gear covers

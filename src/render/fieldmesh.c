@@ -1,5 +1,20 @@
 #include "fieldmesh.h"
 
+#if defined(DF_IOS_PORT)
+// A row is immutable. Reuse the interior packer and keep both the
+// vertices and their indices in one buffer. Leave the source intact
+// when the row is too large or sharing would cost more than it saves.
+int dfPackTreeRow(uint16_t *indices) {
+    if (!nv || nv > COUNT(verts)/2) return 0;
+    Vertex *out = verts + nv;
+    int kept = packRoom(verts, nv, out, indices);
+    if (!kept || kept * sizeof *out + nv * sizeof *indices >= nv * sizeof *out)
+        return 0;
+    memcpy(out + kept, indices, nv * sizeof *indices);
+    return kept;
+}
+#endif
+
 static void outline(Tree t, bool trunk) {
 #if defined(DF_IOS_PORT)
     dfHorizonTree(t, trunk);

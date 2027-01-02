@@ -247,6 +247,64 @@ static bool broad(Tree t) {
            t.kind == TREE_APPLE_TREE || t.kind == TREE_PLUM;
 }
 
+// Rebuild the actual row order, including the separate stem ranges.
+// The upload contains the unique vertices followed by native uint16
+// indices. Check what the GPU will see, even at odd span starts.
+static void treeRows(void) {
+    uint16_t *indices = malloc(COUNT(verts)/2 * sizeof *indices);
+    assert(indices);
+    int rows = 0, smaller = 0, bytes = 0, packed = 0, odd = 0, offsets = 0;
+    nv = 0;
+    assert(!dfPackTreeRow(indices));
+    tri((V){0,0,0}, (V){1,0,0}, (V){0,0,1}, 0xa48532);
+    Vertex face[3];
+    memcpy(face, verts, sizeof face);
+    assert(!dfPackTreeRow(indices) && !memcmp(face, verts, sizeof face));
+    for (int n = 0; n < SHEETS; ++n) {
+        const Sheet *map = landscape + n;
+        for (int row = 0; row < map->side; ++row) {
+            nv = 0;
+            for (int stems = 0; stems < 2; ++stems)
+                for (int col = 0; col < map->side; ++col) {
+                    int first = nv;
+                    int i = map->left + col, j = map->bottom + row;
+                    if (stems) trunks(i, j);
+                    else silhouette(i, j);
+                    if (nv > first) {
+                        odd += first & 1;
+                        ++offsets;
+                    }
+                }
+            snowCaps(0);
+            int full = nv * sizeof *verts;
+            int kept = dfPackTreeRow(indices);
+            ++rows;
+            bytes += full;
+            if (!kept) {
+                packed += full;
+                continue;
+            }
+            ++smaller;
+            Vertex *out = verts + nv;
+            int used = kept * sizeof *out + nv * sizeof *indices;
+            assert(used < full && nv <= COUNT(verts)/2);
+            packed += used;
+            assert(!memcmp(out + kept, indices, nv * sizeof *indices));
+            for (int k = 0; k < nv; ++k) {
+                assert(indices[k] < kept);
+                assert(!memcmp(out + indices[k], verts + k, sizeof *out));
+            }
+        }
+    }
+    assert(smaller > 0 && packed < bytes);
+    nv = COUNT(verts)/2 + 3;
+    assert(!dfPackTreeRow(indices));
+    nv = 0;
+    free(indices);
+    printf("PASS %d of %d tree rows packed, %d to %d bytes, %d of %d odd span starts\n",
+           smaller, rows, bytes, packed, odd, offsets);
+}
+
 static void treetops(void) {
     int trees = 0, edges = 0, distant = 0;
     const Grove *field = grove(FIELD);
@@ -296,6 +354,7 @@ void meshChecks(void) {
     world();
 #if defined(DF_IOS_PORT)
     treetops();
+    treeRows();
 #endif
     cameras();
     walls();
