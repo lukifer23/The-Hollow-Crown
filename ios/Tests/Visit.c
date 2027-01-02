@@ -21,7 +21,8 @@ static int exportVisit(const char *folder,int target) {
         return 6;
     }
     printf("PASS visitor, %d stories, %d weapons, %s, target %d\n",
-           pageCount(finishedStories(&verify)),weaponCount(&verify),places[verify.area].name,target);
+           pageCount(finishedStories(&verify)),verify.weapon ? weaponCount(&verify) : 0,
+           places[verify.area].name,target);
     return 0;
 }
 

@@ -1203,6 +1203,18 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## Return to play
+
+The full `tools/ios/check.sh` makes a new copy of the Homestead
+traveler as Scout for `--scene returngame`. It tries the old Buy, Sell,
+Use, quick item and pantry controls after a row change. Then it tries
+fresh commands, leaves a lesson mid-turn and checks the workshop
+pages. The workshop modes here isolate layout and exits. The
+`hammer` and `odyssey` routes reach the actual yard. The normal
+navigation suite also checks the quilt's page turns and sound cues.
+Run `CombatGuideAndSupplies` on the cover simulator to test the
+return paths with UIKit.
+
 ## Glaze and fire
 
 Run `MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 tools/ios/check.sh`

@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1978,3 +1978,15 @@ catches. In the first two seconds the clock on each isolated copy is
 blues on the right let the wick stand out. The warmth belongs to the
 light. The right edge of the pot and the thin bail still look angular
 on a close look.
+
+## Return to play
+
+[![Supplies, Draw, Money and the inn](return-to-play.jpg)](return-to-play.jpg)
+
+Left is `7af7bba1`, right is [Return to play](../VALIDATION.md#return-to-play).
+Four compact Mac views use the same Scout in the cottage, with
+honey cordial, the fifth lesson, the Brindlewick wagon and the
+kitchen garden selected. **Play** in the paused lesson restarts
+the demonstration. **Resume game** exits it. The cover simulator
+also checked the inn and an estimate for the stable. Test the two
+meanings of play with a new reader.

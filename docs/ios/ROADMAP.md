@@ -145,7 +145,9 @@ good portrait cannot stand in for every character using it.
    to the White Spine. Inspect movement at normal speed and in
    slow motion. Improve expressions and behavior in the world as well as
    the portrait view. Recheck Sasha on the move and Cinder in flight.
-3. Resolve the 310-point stress findings and classify the remaining
+3. Extend [menu selection protection](VALIDATION.md#return-to-play)
+   to other reused actions. Check VoiceOver focus and stale activation
+   on the phone. Resolve the 310-point stress findings and classify the remaining
    differences between taps and recorded commands. Audit interface
    coverage, input delivery and gestures on each actual display. Take
    opportunities for open-display and fold checks whenever available.

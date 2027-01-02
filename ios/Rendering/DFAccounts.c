@@ -134,9 +134,10 @@ static void overview(const Game *g,const Business *b,Columns c) {
         }
     } else dfPanelWrap(x,318,room,2,"Buy shares and collect coins in person.",MUTED);
     bool orders = completed(p,Q_ADDRESS), fixing = g->row==INN_TRADE && !(p->inn&INN_OPENED);
-    int n = 2+orders+b->known;
+    int n = 3+orders+b->known;
     at = 0;
     dfFooterButton(w,at++,n,"Back",B);
+    dfFooterButton(w,at++,n,"Resume game",SELECT);
     if (orders) dfFooterButton(w,at++,n,"Orders",X);
     if (b->known) dfFooterButton(w,at++,n,fixing ? "Repairs" : "Details",Y);
     const char *dest = b->known ? "Show the way" : heardOf(p,g->row,b) && g->row>=FIRST_SHOP ? "Find door" : "Ask about it";
@@ -189,8 +190,9 @@ static void repairsPanel(const Game *g,const Business *b,Columns c) {
     char offer[200];
     snprintf(offer,sizeof offer,"%s or %d coins.",supplies,job->coins);
     readout(job->job,offer,summary);
-    dfFooterButton(c.width,0,2,"Back",B);
-    dfFooterButton(c.width,1,2,b->owned ? "Find this job" : "Find sale board",A);
+    dfFooterButton(c.width,0,3,"Back",B);
+    dfFooterButton(c.width,1,3,"Resume game",SELECT);
+    dfFooterButton(c.width,2,3,b->owned ? "Find this job" : "Find sale board",A);
 }
 
 static void businessDetails(const Game *g,const Business *b,Columns c) {
@@ -249,9 +251,10 @@ static void businessDetails(const Game *g,const Business *b,Columns c) {
     }
     readout(where,current,project);
     appleDisplay.readingFrame = (DFPrompt){30,92,w-60,291};
-    int actions = 2+(inn && b->next);
+    int actions = 3+(inn && b->next);
     dfFooterButton(w,0,actions,"Back",B);
-    if (actions==3) dfFooterButton(w,1,actions,"Repairs",X);
+    dfFooterButton(w,1,actions,"Resume game",SELECT);
+    if (actions==4) dfFooterButton(w,2,actions,"Repairs",X);
     dfFooterButton(w,actions-1,actions,inn ? "Find desk" : "Show the way",A);
 }
 

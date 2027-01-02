@@ -113,9 +113,10 @@ static void supplyCard(const Game *g,const MarketLayout *c,int row) {
     dfPanelWrap(x,293,w,3,status,g->notice ? GOLD : MUTED);
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. In pack %d. %s %s",
              name,stock(p,id),text,status);
-    int n = 1+2*usable+!!kit;
+    int n = 2+2*usable+!!kit;
     dfFooterButton(c->width,0,n,"Pack",B);
-    if (kit) dfFooterButton(c->width,1,n,kit,Y);
+    dfFooterButton(c->width,1,n,"Resume game",SELECT);
+    if (kit) dfFooterButton(c->width,2,n,kit,Y);
     if (usable) {
         dfFooterButton(c->width,n-2,n,"Set quick item",X);
         dfFooterButton(c->width,n-1,n,"Use",A);

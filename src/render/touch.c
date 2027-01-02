@@ -558,6 +558,12 @@ static void actionBar(Action *items,int count) {
     }
 }
 
+void touchResumeGame(void) {
+    if (!TOUCH_UI) return;
+    Action resume=commandName(SELECT,"Resume game",false);
+    actionLine(-320,431,&resume,1);
+}
+
 void touchOrderBar(const char *accept,const char *other,bool enabled) {
     int span=other ? 189 : 286;
     touchButton(30,395,span,64,"Cancel",B);

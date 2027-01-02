@@ -35,6 +35,7 @@ static bool altitudeButton(int button) {
 @interface DFMenuElement : UIAccessibilityElement
 @property (nonatomic, copy) BOOL (^activate)(void);
 @property (nonatomic) int menuIndex;
+@property (nonatomic) DFTapTarget tapTarget;
 @property (nonatomic) DFSceneTarget scene;
 @property(nonatomic, weak) DFActionButton *control;
 @end
@@ -198,7 +199,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             if (!*item.name) continue;
             if (row >= _namedRows ||
                 _elements[row].menuIndex != i ||
-                strcmp(_elements[row].accessibilityLabel.UTF8String,item.name) ||
+                !dfHostTapCurrent(_elements[row].tapTarget) ||
                 !CGRectEqualToRect(_elements[row].accessibilityFrameInContainerSpace,
                     CGRectMake(item.x,item.y,item.w,item.h))) {
                 _elements = nil;
@@ -218,6 +219,7 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
         DFMenuElement *element = slider ? [[DFSliderElement alloc] initWithAccessibilityContainer:self] :
                                         [[DFMenuElement alloc] initWithAccessibilityContainer:self];
         element.menuIndex = i;
+        element.tapTarget=dfHostTapTarget(i+1);
         NSString *name = [NSString stringWithUTF8String:item.name];
         element.accessibilityLabel = name;
         element.accessibilityIdentifier = [@"crown." stringByAppendingString:name];
@@ -229,12 +231,12 @@ static void updateMenuState(DFMenuElement *element,const DFMenuItem &item) {
             continue;
         }
         CGFloat x = item.x+item.w*.5, y = item.y+item.h*.5;
+        __weak DFMenuElement *weakElement=element;
         element.activate = ^BOOL{
-            DFTouchView *view = weakSelf;
-            DFMenuItem current;
-            if (!view || view->_layout.context != context || !dfHostMenuItem(i,&current) ||
-                strcmp(name.UTF8String,current.name)) return NO;
-            return dfHostTap(x,y) != 0;
+            DFTouchView *view=weakSelf;
+            DFMenuElement *button=weakElement;
+            if (!view || !button || view->_layout.context!=context) return NO;
+            return dfHostLift(button.tapTarget,x,y);
         };
         [items addObject:element];
     }

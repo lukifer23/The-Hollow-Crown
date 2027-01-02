@@ -28,6 +28,7 @@ int dfNavContext(const Game *g) {
     case FIELD_GUIDE: mode = g->folioView; break;
     case ROOT_RUN: mode = g->leaf.state; break;
     case YARD_PAGE: mode = g->yard.mode; break;
+    case WORKSHOP: mode = g->bench.mode; break;
     case ESCORT_PAGE: mode = g->escort.mode; break;
     // Pin address and Offer keep their position across different letters.
     case AIRMAIL: mode = g->flight.card*POST_BAG + g->flight.paper; break;
@@ -545,7 +546,12 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
             openAlbum(g);
         }
         return 0;
-    case TOUCH_MEMORY: g->stories.question = i; break;
+    case TOUCH_MEMORY:
+        // The album has two sides. Turn the page through the game so
+        // it plays the normal cue. Story conversations also allow Skip.
+        if (g->page==ALBUM) return (unsigned)i<2 && i!=g->stories.question ? A : 0;
+        g->stories.question=i;
+        break;
     case TOUCH_STAMP: g->stories.stamp = i; break;
     case TOUCH_BEATS:
         if (g->page==COUNT_PAGE && !g->winds.peak.right && i>=1 && i<=COUNT_MOST &&

@@ -8,7 +8,7 @@ int main(int argc, char **argv) {
     if (argc != 3 || !storage(argv[1])) return 1;
     world();
     if (load(0, &traveler) <= 0 || !valid(&traveler) ||
-        weaponCount(&traveler) < 3 || pageCount(finishedStories(&traveler)) < 2 ||
+        !traveler.weapon || weaponCount(&traveler) < 3 || pageCount(finishedStories(&traveler)) < 2 ||
         !completed(&traveler, Q_BELL)) return 2;
     packName("Scout", traveler.name);
     if (mkdir(argv[2], 0700) || !storage(argv[2])) return 3;

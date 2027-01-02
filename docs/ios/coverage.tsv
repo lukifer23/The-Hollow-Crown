@@ -99,3 +99,10 @@ area/3	Hillside cottage	lighting	reviewed	docs/ios/VALIDATION.md	Five times from
 site/296	The River Warden	materials	sampled	docs/ios/VALIDATION.md	Trim and cup at riverWarden and smallCup. Check a moving camera with a light passing the chair.
 foe/28	Undertow	materials	sampled	docs/ios/VALIDATION.md	anchorSwing shoulders. Inspect the moving glint through the full swing.
 foe/3	Glasswing	materials	sampled	docs/ios/VALIDATION.md	Wing and crest at glasswing and spitfire. Revisit with the sun down.
+page/11	SHOP	interaction	improved	docs/ios/VALIDATION.md	Hold Buy or Sell, change the row and lift. Fresh purchase and sale conserve coins. Check on the device with VoiceOver.
+page/12	SUPPLIES	interaction visibility	improved	docs/ios/gallery/return-to-play.jpg	Compact list and exit from Pack. Check remapped grip and item activation during an interruption.
+page/14	PANTRY	interaction	improved	docs/ios/VALIDATION.md	Reject a stale transfer after changing item or direction. Check interrupted deliveries separately.
+page/24	MOVES	interaction visibility	improved	docs/ios/gallery/return-to-play.jpg	Keep demonstration playback separate from returning to the world. Recheck on the open display.
+page/28	ALBUM	interaction sound	reviewed	docs/ios/VALIDATION.md	All 26 readers. A turn fires one cue and tapping the open side stays quiet. Listening pending.
+page/77	MONEY	interaction visibility	improved	docs/ios/gallery/return-to-play.jpg	Accounts and estimates return directly. Check the paid repairs on a device.
+page/106	WORKSHOP	interaction	sampled	docs/ios/VALIDATION.md	Menu levels and instructions at the bench. Exercise both moving floors with a finger.

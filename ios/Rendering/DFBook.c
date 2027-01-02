@@ -407,11 +407,12 @@ void dfLesson(const Game *g,const char *name) {
     touchBox(mark-8,373,16,23,7,still ? CREAM : GOLD,255);
     touchCell(20,340,w-40,62,TOUCH_TRACE,18,0);
     touchName("Move timeline");
-    int stride = (w-24)/4;
+    int stride = (w-24)/5;
     touchButton(15,405,stride-6,62,"Back",B);
-    touchButton(15+stride,405,stride-6,62,"Replay",A);
-    touchButton(15+stride*2,405,stride-6,62,g->lesson.slow ? "Normal speed" : "Slow motion",Y);
-    touchChoiceButton(15+stride*3,405,stride-6,62,still ? "Play" : "Pause",TOUCH_PLAYBACK,0,0);
+    touchButton(15+stride,405,stride-6,62,"Resume game",SELECT);
+    touchButton(15+stride*2,405,stride-6,62,"Replay",A);
+    touchButton(15+stride*3,405,stride-6,62,g->lesson.slow ? "Normal speed" : "Slow motion",Y);
+    touchChoiceButton(15+stride*4,405,stride-6,62,still ? "Play" : "Pause",TOUCH_PLAYBACK,0,0);
     snprintf(appleDisplay.reading,sizeof appleDisplay.reading,
              "%s, move %d of %d. %s Drag the character to turn. Drag the timeline to pause.",
              name,f+1,FORMS+1,tip);

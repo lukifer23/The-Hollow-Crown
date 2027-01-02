@@ -258,6 +258,23 @@ surfaces in front and the nearest usable site still limit the action.
 `dfOfferedSite` suppresses the action until the latch resets. The slam,
 sound, distance, resistance and stun still belong to `shutDoor`.
 
+## Keeping a menu action on its item
+
+`dfHostTapTarget` captures a rendered control and the selection
+that gives it meaning. The shop includes its recipe component, the
+pantry includes direction or delivery terms, the ledger includes the
+repair and the workshop includes the row, choice and kit page.
+`dfHostTapCurrent` compares that information on lift and when UIKit
+checks cached accessibility elements. A stale activation fails.
+`dfHostLift` also checks the actual hit at the point of release.
+Keep changing list rows out of `dfNavContext` so the finger scrolling
+the list stays in control. A workshop mode change really does replace
+the controls, including when a practice session pauses.
+
+The story quilt uses absolute side choices. Turning to the other side
+uses the game's own page turn once. Tapping the active side is quiet.
+The conversation's separate story selector keeps its third choice.
+
 ## Touch in the scene
 
 `DFWorldTap` collects bounds for rendered characters and active sites.

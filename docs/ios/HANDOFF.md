@@ -55,8 +55,14 @@ keeps the full earlier handoff, including installation chronology.
   passed the simulator. Signed Release `d6fb7bc5060f064b` stays local.
   [Notice board replies and pay](VALIDATION.md#the-washing-line)
   passed five simulator cases. Signed Release `087923ebc4295f1a` stays
-  local. The [gesture sweep](pilot-actions.tsv) has 52 open cases.
-  Check memory selection, missing exits and the thin gold settings.
+  local.
+* [Return to play](VALIDATION.md#return-to-play) protects held
+  actions and VoiceOver elements after row changes. The shop, pantry,
+  quilt and exits passed host checks, both UIKit routes and the full
+  campaign sweep passed. Signed Release `e34bf30642750888` stays local.
+  There are 33 [open cases](pilot-actions.tsv). Inspect the court,
+  unavailable purchases, the workshop's live drills and a held arrow
+  across interruption.
 * [Kettle crabs](VALIDATION.md#a-house-with-legs) now step, exchange
   real shells and hang Pin's cup. Signed Release `4d9b6062b7e9a3b5`
   stays local. [Glaze and fire](VALIDATION.md#glaze-and-fire) fixed the

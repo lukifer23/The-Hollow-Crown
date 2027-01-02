@@ -146,7 +146,9 @@ static void checkPanel(const char *name) {
     int checked=0;
     for (int k=0; k<COUNT(layouts); ++k) {
         if (layouts[k][1]==310 && g->page!=GREEN_PAGE && g->page!=POTTERY &&
-            g->page!=RECAP && g->page!=KEEPSAKES && g->page!=CONTENTS) continue;
+            g->page!=RECAP && g->page!=KEEPSAKES && g->page!=CONTENTS &&
+            g->page!=MONEY && g->page!=SUPPLIES && g->page!=MOVES &&
+            g->page!=WORKSHOP && g->page!=ALBUM) continue;
         ++checked;
         const int *p = layouts[k];
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
@@ -679,6 +681,18 @@ static void sunlight(void) {
     puts("PASS indoor light over five hours, thermal limits, night cut and unchanged save");
 }
 
+// One 60 Hz frame on an active menu. Reading time is part of the save
+// and can advance on this very frame. Predict it from the old remainder
+// so the comparison covers the counters too, even at the 100 ms edge.
+static Save afterMenuTick(void) {
+    Save expected=g->p;
+    assert(g->visit.idle<3000 && g->visit.remainder>=0 && g->visit.remainder<100);
+    unsigned tenth=(g->visit.remainder+(1./60.)*1000.)>=100.;
+    expected.here+=tenth;
+    expected.active+=tenth;
+    return expected;
+}
+
 static void navigation(void) {
     assert(g->page == PLAY && g->slot == 2 && g->p.area == HOME);
     assert(weaponCount(&g->p) == 3 && pageCount(finishedStories(&g->p)) == 3);
@@ -856,11 +870,15 @@ static void navigation(void) {
     assert(g->bookTab==FRIENDS);
     checkPanel("friends");
     assert(dfHostLayout().portrait && !g->spin);
-    Save beforeTurn=g->p;
+    Save beforeTurn=afterMenuTick();
+    uint32_t previousTime=g->p.here;
+    double turnRemainder=g->visit.remainder;
     dfHostTurn(-1.38);
     draw();
     assert(fabsf(g->spin+1.38f)<.001f && dfHostFastMotion());
     assert(!memcmp(&beforeTurn,&g->p,sizeof beforeTurn));
+    printf("Friends clock %u to %u tenths, remainder %.6f to %.6f ms\n",
+           previousTime,g->p.here,turnRemainder,g->visit.remainder);
     saveFrame("reed-turn");
     chooseRow(TOUCH_ROW,BELLWING,0);
     assert(g->row==BELLWING && !g->spin);
@@ -906,8 +924,12 @@ static void navigation(void) {
         assert(g->stories.reader==i && g->stories.question==patchSide(&g->p,i));
         assert(strstr(appleDisplay.reading,memories[i].name)==appleDisplay.reading);
         for (int d=0; d<2; ++d) {
+            int old=g->stories.question;
             chooseRow(TOUCH_MEMORY,d,0);
             assert(g->stories.question==d && g->p.bySun==stitched);
+            assert(g->sound==(old==d ? 0 : UI));
+            chooseRow(TOUCH_MEMORY,d,0);
+            assert(g->stories.question==d && !g->sound && g->p.bySun==stitched);
             if (heardStory(&g->p,i,d)) assert(strstr(appleDisplay.reading,memories[i].story[d]));
         }
     }
@@ -6190,7 +6212,145 @@ static void passingPots(int hz) {
     printf("PASS three exchanges at %d Hz, %d frames, three saved moves\n",hz,frames*3);
 }
 
+// Exercise the actual menu commands on a disposable, equipped traveler.
+// A return from a quote or a workshop review must never agree to it.
+static void resumeGame(const char *name) {
+    checkPanel(name);
+    Save saved=afterMenuTick();
+    int pin=g->pin;
+    unsigned writes=timesSaved(g->slot);
+    DFMenuItem button;
+    DFTapTarget exit=stageHold(SELECT,&button);
+    assert(!strcmp(button.name,"Resume game"));
+    assert(dfHostLift(exit,button.x+button.w*.5,button.y+button.h*.5));
+    draw();
+    assert(g->page==PLAY && g->pin==pin && timesSaved(g->slot)==writes);
+    assert(!memcmp(&saved,&g->p,sizeof saved));
+}
+
+// A second finger can scroll the list underneath an already-held
+// footer button. Its slot, bounds, caption and key can all survive.
+static void staleFooter(int button,int row) {
+    DFMenuItem control;
+    DFTapTarget stale=stageHold(button,&control);
+    assert(dfHostTapCurrent(stale) && row!=g->row);
+    chooseRow(TOUCH_ROW,row,0);
+    assert(g->row==row);
+    double x=control.x+control.w*.5,y=control.y+control.h*.5;
+    assert(dfHostHit(x,y)==stale.hit);
+    DFTapTarget fresh=dfHostTapTarget(stale.hit);
+    assert(!strcmp(fresh.name,stale.name) && fresh.button==stale.button);
+    assert(!dfHostTapCurrent(stale) && dfHostTapCurrent(fresh));
+    Save before=afterMenuTick();
+    unsigned writes=timesSaved(g->slot);
+    int coins=g->p.gold;
+    bool applied=dfHostLift(stale,x,y);
+    draw();
+    if (applied) fprintf(stderr,"Stale %s after switching to row %d, coins %d to %d\n",
+                          stale.name,row,coins,g->p.gold);
+    assert(!applied && timesSaved(g->slot)==writes);
+    assert(!memcmp(&before,&g->p,sizeof before));
+}
+
+static void returnToGame(void) {
+    assert(g->page==PLAY && g->p.weapon);
+    openShop(g,BUY);
+    draw();
+    int purse=g->p.gold,held=stock(&g->p,COMB);
+    staleFooter(A,2);
+    activate(A);
+    assert(stock(&g->p,COMB)==held+1 && g->p.gold==purse-5);
+    activate(RIGHT);
+    assert(g->shop==SELL && g->row==0);
+    staleFooter(A,2);
+    activate(A);
+    assert(stock(&g->p,COMB)==held && g->p.gold==purse-3);
+    activate(B);
+    assert(g->page==PLAY);
+    openPantry(g);
+    draw();
+    staleFooter(A,1);
+    staleFooter(X,0);
+    int tea=stock(&g->p,SUN_TEA);
+    assert(tea>0);
+    activate(A);
+    assert(stock(&g->p,SUN_TEA)==tea-1);
+    DFMenuItem control;
+    DFTapTarget deposit=stageHold(X,&control);
+    activate(RIGHT);
+    assert(g->take && !dfHostTapCurrent(deposit));
+    activate(A);
+    assert(stock(&g->p,SUN_TEA)==tea);
+    activate(B);
+    assert(g->page==PLAY);
+    for (int i=0;i<4;i++) {
+        action(SELECT);
+        assert(g->page==BOOK);
+        chooseRow(TOUCH_TAB,PACK,0);
+        activate(i==0 ? Y : i==1 ? X : SPRINT);
+        if (!i) {
+            assert(g->page==SUPPLIES);
+            staleFooter(A,1);
+            staleFooter(X,0);
+            resumeGame("return-supplies");
+        } else if (i==1) {
+            assert(g->page==MOVES);
+            chooseRow(TOUCH_PLAYBACK,0,0);
+            dfHostTurn(.4);
+            draw();
+            assert(g->lesson.paused && g->spin>.3f);
+            resumeGame("return-lesson");
+            assert(!g->spin && !g->lesson.paused && !g->lesson.stageTime);
+        } else {
+            assert(g->page==MONEY);
+            if (i==3) {
+                chooseRow(TOUCH_ROW,INN_TRADE,0);
+                activate(Y);
+                assert(g->money.details);
+            }
+            resumeGame(i==2 ? "return-money" : "return-repairs");
+        }
+    }
+    static const char *const titles[]={"bench","order","review","trial","tale","reply",
+                                       "roll","swap","write","undo","choice","rules"};
+    _Static_assert(COUNT(titles)==FLOOR_FIGHT,"workbench pages");
+    for (int mode=BENCH_CARD;mode<FLOOR_FIGHT;mode++) {
+        visitBench(g,mode);
+        draw();
+        char name[48];
+        snprintf(name,sizeof name,"return-%s",titles[mode]);
+        assert(g->page==WORKSHOP && g->bench.mode==mode);
+        if (mode==FLOOR_CHOICE) {
+            checkPanel(name);
+            for (int i=0;i<appleDisplay.count;i++)
+                assert(appleDisplay.regions[i].button!=SELECT);
+            activate(B);
+            assert(g->page==PLAY);
+        } else resumeGame(name);
+        assert(!g->bench.draw && !g->bench.age);
+    }
+    visitBench(g,FLOOR_CHOICE);
+    draw();
+    DFTapTarget walk=stageHold(A,&control);
+    dfHostScroll(0,1);
+    draw();
+    assert(g->bench.row==1 && !dfHostTapCurrent(walk));
+    assert(!dfHostLift(walk,control.x+control.w*.5,control.y+control.h*.5));
+    activate(A);
+    assert(g->bench.mode==FLOOR_RULES && g->bench.row==1);
+    resumeGame("return-fight");
+    puts("PASS return to play from supplies, paused move, two account pages and both paths through the workshop");
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"returngame")) {
+        assert(!g->slotState[0] && !g->slotState[1] && dfHostSelectScout());
+        dfHostSetSurfaceSize(640,480,640,480,1,0,0,0,0);
+        draw();
+        tap(142,288);
+        assert(g->slot==2 && g->p.area==HOME);
+        return returnToGame();
+    }
     if (!strcmp(visit,"potsquiet")) {
         loadVisit(false,false);
         return quietPots();

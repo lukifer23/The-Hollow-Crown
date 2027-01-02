@@ -168,6 +168,8 @@ if [[ ${1:-} == --field ]]; then
     build/ios-host/check "$testdir/check" build/ios-host/gallery --field
     exit
 fi
+cp -R "$testdir/check" "$testdir/returngame"
+build/ios-host/check "$testdir/returngame" build/ios-host/gallery --scene returngame
 build/ios-host/stereo "$testdir/check"
 build/ios-host/check "$testdir/check" build/ios-host/gallery
 build/ios-host/audio

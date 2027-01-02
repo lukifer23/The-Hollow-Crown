@@ -1,6 +1,6 @@
 page	pilot difference	total	exact	cursor	idle	sound	release	open	example	tick	result	gesture
 AIRMAIL	back	6	6	0	0	0	0	0	kite	6627	exact	Fold the reply
-ALBUM	accept	5	0	0	0	0	0	5	quilt	4460	open	none
+ALBUM	accept	5	5	0	0	0	0	0	quilt	4460	exact	First morning
 ALBUM	secondary	1	0	0	0	1	0	0	quilt	4583	sound	none
 ANGLING	answer requires a fresh tap	10	0	0	0	0	10	0	hinges	1033	release	Return
 ARRANGE	accept	2	0	0	0	2	0	0	decorator	11550	sound	none
@@ -37,8 +37,6 @@ MAP	book	11	10	0	0	0	0	1	flags	1422	open	none
 MAP	next	2	2	0	0	0	0	0	signs	1504	exact	Road signs
 MAP	previous	2	2	0	0	0	0	0	signs	224	exact	Read
 MAP	secondary	5	0	0	0	5	0	0	flags	908	sound	none
-MONEY	book	3	0	0	0	0	0	3	merchant	13924	open	none
-MOVES	book	2	0	0	0	0	0	2	crossing	9475	open	none
 MUDDY_KNEES	accept	2	0	0	0	0	0	2	muddyknees	404	open	none
 OPTIONS	accept	359	359	0	0	0	0	0	anotherdawn	4578	exact	Increase View, Third person
 PALACE_PAGE	accept	4	3	0	0	0	0	1	warmbrick	33770	open	none
@@ -73,7 +71,6 @@ SAND_PAGE	next	5	0	0	5	0	0	0	buttonline	31369	idle	none
 SHIP_PAGE	menu	7	7	0	0	0	0	0	buttonline	13610	exact	Pause
 SUNMARKS	alternate	1	1	0	0	0	0	0	foundry	4546	exact	Sunmarks
 SUPPER_PAGE	back	2	2	0	0	0	0	0	odyssey	704112	exact	Look around
-SUPPLIES	book	4	0	0	0	0	0	4	inscribe	2930	open	none
 THURSDAY	back	3	3	0	0	0	0	0	odyssey	635428	exact	Back    Music box in your cottage pantry
 WAYBILL	accept	3	0	0	1	0	0	2	merchant	9348	open	none
 WAYBILL	secondary	7	0	0	7	0	0	0	merchant	13886	idle	none
@@ -84,7 +81,6 @@ WHAT_NEXT	previous	1	1	0	0	0	0	0	whatnow	7045	exact	Where's...?
 WIND_TALE	alternate	1	0	0	0	0	0	1	odyssey	128372	open	none
 WIND_TALE	back	3	3	0	0	0	0	0	notices	5292	exact	Close
 WORKSHOP	accept	1	0	0	1	0	0	0	portrait	466	idle	none
-WORKSHOP	book	5	0	0	0	0	0	5	hammer	97212	open	none
 YARD_PAGE	accept	2	0	0	2	0	0	0	shortstraw	9864	idle	none
 YARD_PAGE	back	6	6	0	0	0	0	0	odyssey	565538	exact	Put it back
 YARD_PAGE	book	2	2	0	0	0	0	0	shortstraw	9960	exact	Rest

@@ -271,7 +271,8 @@ static void roll(const Game *g) {
     int row = paired ? b->row : 1;
     if (trouble) {
         paragraph(trouble, 53, 309, 529, RUST);
-        label(53, 362, 0, MUTED, "Back here from Sunmarks with X.");
+        label(53, 362, 0, MUTED, TOUCH_UI ? "To return, tap Roll in Sunmarks." :
+              "Back here from Sunmarks with X.");
     } else if (b->mode != BENCH_ROLL) {
         label(-320, 303, 0, GOLD, "%s?", actions[row]);
         label(-320, 346, 0, CREAM, "%s",
@@ -309,37 +310,45 @@ static void floorRules(const Game *g) {
                : k & CAUGHT_HAMMER ? "Caught. Try a clean round."
                                    : "Three catches. No harm outside.",
                I_SHIELD, b->row);
-        paragraph("You can step off and try the other way. Start stops the floor.", 44, 302, 540,
+        paragraph(TOUCH_UI ? "Tap Pause to stop the floor. Leave to try the other way." :
+                  "You can step off and try the other way. Start stops the floor.", 44, 302, 540,
                   MUTED);
         keys("Up / Down   Choose       A   Look       B   Leave");
     } else if (b->row == 0) {
         title("Inspection walk", I_MEND);
-        paragraph("Stand at the foot of the middle tread. Hold A until it sinks. The brake will "
+        paragraph(TOUCH_UI ? "Stand at the foot of the middle tread. Hold Brake until it sinks." :
+                  "Stand at the foot of the middle tread. Hold A until it sinks. The brake will "
                   "take the weight.",
                   48, 94, 540, CREAM);
-        paragraph("Walk up to the wheels. A turns the one in front of you and its neighbours. Lead "
+        paragraph(TOUCH_UI ? "Walk up to a wheel and tap Turn. Its neighbours move too. Lead the light from left to right." :
+                  "Walk up to the wheels. A turns the one in front of you and its neighbours. Lead "
                   "the light from left to right.",
                   48, 192, 540, CREAM);
         paragraph(
             g->p.pets & WALKIES
-                ? "Y calls Sasha to the brake. She knows just where to sit."
+                ? (TOUCH_UI ? "Tap Call Sasha to let her hold the brake. She knows just where to sit." :
+                   "Y calls Sasha to the brake. She knows just where to sit.")
                 : "Find the return spring at the foot of the left tread. Nothing here is timed.",
             48, 305, 540, TEAL);
         keys("A    Take the walk        B    Back");
     } else {
         title("Loose hammer", I_SHIELD);
         label(46, 86, 0, TEAL, "Three hits end practice. Keep all three bells.");
-        paragraph("Move onto the striped wood. Tap L1 just before the blow lands to catch it. B "
+        paragraph(TOUCH_UI ? "Move onto the stripes. Tap Guard just before the blow lands to catch it, or tap Dodge to roll clear." :
+                  "Move onto the striped wood. Tap L1 just before the blow lands to catch it. B "
                   "dodges away.",
                   46, 131, 539, CREAM);
-        paragraph("Or step clear. Hit the open pin up close with X or line up with it, hold R2 to "
+        paragraph(TOUCH_UI ? "When the pin opens, tap Attack up close. Or line up, hold Shoot until the bell and let go." :
+                  "Or step clear. Hit the open pin up close with X or line up with it, hold R2 to "
                   "the bell and release.",
                   46, 227, 539, CREAM);
         const char *tip =
             g->opt.mode == 2           ? "Last pair. Dodge the empty arm. Catch the one with a pin."
             : fireflyBow(&g->p)        ? "Firefly can trip a falling arm. Stand behind the line."
-            : g->p.school & TUB_LESSON ? "L1 + A holds a falling arm still. Get the pin."
-            : g->p.weapon == MAUL      ? "The maul can stop a falling arm with X."
+            : g->p.school & TUB_LESSON ? (TOUCH_UI ? "Tap Freeze to hold the falling arm still. Get the pin." :
+                                            "L1 + A holds a falling arm still. Get the pin.")
+            : g->p.weapon == MAUL      ? (TOUCH_UI ? "Tap Attack with the maul to stop a falling arm." :
+                                            "The maul can stop a falling arm with X.")
                                        : "Watch for a second blow on the last catch.";
         paragraph(tip, 46, 331, 540, GOLD);
         keys("A    Begin        B    Back");
@@ -365,7 +374,7 @@ static const char *guide(const Game *g) {
                 return i == 0   ? "A   Turn the left and middle wheels"
                        : i == 1 ? "A   Turn the middle and right wheels"
                                 : "A   Turn all three wheels";
-        return "Stand below any wheel. A turns the pair.";
+        return TOUCH_UI ? "Stand below a wheel and tap Turn." : "Stand below any wheel. A turns the pair.";
     }
     if (b->phase == TREAD_LOCK)
         return b->note == WORK_FLASH   ? "Firefly! You caught it on the way down."
@@ -376,13 +385,13 @@ static const char *guide(const Game *g) {
     if (b->blank)
         return "No pin! Step clear. Watch the gold stripe.";
     if (b->draw == NOCKED + pullTime(bowLimb(&g->p)) && fireflyWindow(g))
-        return "Firefly    Release R2!";
+        return TOUCH_UI ? "Firefly! Release Shoot!" : "Firefly    Release R2!";
     if (b->until > 70) {
         switch (b->note) {
         case WORK_AIM:
             return "Line up below the raised pin.";
         case WORK_WAIT:
-            return "Hold R2 until the bell. Then let go.";
+            return TOUCH_UI ? "Hold Shoot until the bell. Then let go." : "Hold R2 until the bell. Then let go.";
         case WORK_MISSED:
             return "The pin is hidden. Wait for it to open.";
         case WORK_BREAK:
@@ -527,4 +536,9 @@ void hammerPanel(const Game *g) {
     default:
         roll(g);
     }
+#if defined(DF_IOS_PORT)
+    // The active drill has its own pause, retry and leave controls.
+    // At the rail, Leave already goes straight back to play.
+    if (b->mode<FLOOR_FIGHT && b->mode!=FLOOR_CHOICE) touchResumeGame();
+#endif
 }

@@ -6,6 +6,48 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Return to play
+
+[Compact comparison](gallery/README.md#return-to-play) · [Reproduce](BUILD.md#return-to-play)
+
+* On the Mac, hold **Buy one**, change the row to the comb and lift
+  over the same button. Scout's purse fell from 71 to 66 on the
+  uncorrected host. The action still had the same name, region,
+  command and page. The selection was missing from the comparison.
+  The host test injected the change. UIKit already ignores an extra
+  finger in ordinary menus. This establishes the stale command hazard
+  at the host boundary. It says nothing about its frequency on a phone.
+* [Selections now travel with the pending action](ARCHITECTURE.md#keeping-a-menu-action-on-its-item).
+  The six old taps across the shop, pantry and pack all failed safely.
+  The test compares the saved state and write count on each refusal.
+  A new buy and sale left 68 coins and the original comb count.
+  Tea returned to its original stock after a round trip. Switching
+  transfer direction or scrolling to a different drill invalidated
+  the old button. UIKit checks saved accessibility elements on reuse
+  and on activation. VoiceOver focus and live interruption remain open.
+* **Resume game** passed through Supplies, a paused and rotated move,
+  two account views and Talla's bench. The inspection and fight
+  choices share one direct exit. All 17 views passed unobstructed
+  44-point checks at seven sizes including 640 × 310. These isolate
+  pages and do not exercise a running drill. A second tap on an open
+  quilt side stayed quiet for both sides of all 26 readers. Turning
+  the page raises the UI cue once. Listening remains open.
+* An extra layout pass moved the Friends rotation check across a
+  playtime tenth. It used to compare to the save one tick too early.
+  Predicting the exact next tick gave 140 to 141 tenths and a remainder
+  of 83.333333 to 0 ms. The check still compares the entire record.
+  The host suite passed including 13,776.91 s of mixer output.
+* All 181 campaign replays passed. The audit covered 133,518
+  screens, 1,037,091 targets, 432,747 action probes and 8,501 holds
+  and releases. Fourteen exits now have direct controls. Five quilt
+  turns reproduce the pilot state exactly. The [index](pilot-actions.tsv)
+  retains 1,449 command differences and ten fishing releases, including
+  33 open cases, down from 52. The gesture check reads the command
+  frames for the exits, which no longer appear as differences.
+* The cover simulator passed CombatGuideAndSupplies (78.350 s)
+  and ScoutJournalAndNotices (107.001 s). Signed arm64 Release
+  `e34bf30642750888` stayed local. The phone was untouched.
+
 ## Glaze and fire
 
 [Comparison](gallery/README.md#glaze-and-fire) · [Reproduce](BUILD.md#glaze-and-fire) · [Timing](PERFORMANCE.md#glaze-and-fire)

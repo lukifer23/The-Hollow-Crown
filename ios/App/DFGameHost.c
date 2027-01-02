@@ -418,28 +418,62 @@ DFTapTarget dfHostTapTarget(int hit) {
     DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? dfOfferedSite(&g) : -1,
                         .kind=r->target, .value=r->value, .button=r->button,
                         .rotates=r->target==TOUCH_TURN_RELIC};
-    // The footer can stay put when a different slip, story or offer
-    // slides underneath. Keep its identity for a two-finger lift without
-    // canceling the finger that owns a scrolled list.
-    if (g.page==CONTENTS && r->target==TOUCH_ACTION) {
-        const QuestList *q=&g.index;
-        if (q->work) {
-            int job=q->reply ? q->reply : shownJob(&g.p,q->slip);
-            target.value=job*VARIANTS+jobVariant(&g.p,q->slip);
-        } else if (q->count) target.value=q->ids[q->cursor];
+    // Keep the selection on the action itself. Putting the row in the
+    // page context would cancel the finger scrolling through the list.
+    if (r->target==TOUCH_ACTION || r->target==TOUCH_ORDER ||
+        r->target==TOUCH_INGREDIENT || r->target==TOUCH_MEMORY ||
+        r->target==TOUCH_PLAYBACK) {
+        switch (g.page) {
+        case CONTENTS: {
+            const QuestList *q=&g.index;
+            if (q->work) {
+                int job=q->reply ? q->reply : shownJob(&g.p,q->slip);
+                target.value=job*VARIANTS+jobVariant(&g.p,q->slip);
+            } else if (q->count) target.value=q->ids[q->cursor];
+            break;
+        }
+        case SUPPLIES: case BOOK: case FINERY_BOX: target.row=g.row; break;
+        case SHOP: target.row=g.row; target.choice=g.shopNeeds; break;
+        case MONEY: target.row=g.row; target.choice=g.money.repair; break;
+        case PANTRY:
+            target.row=g.hamper.count ? g.hamper.run : g.row;
+            target.choice=g.hamper.count;
+            target.variant=g.hamper.count ? g.hamper.wagon : g.take;
+            break;
+        case WAYBILL: target.row=g.row; target.choice=g.deskBook.working; break;
+        case INN_BOOK:
+            target.row=g.row;
+            target.choice=g.lodge.repair;
+            target.variant=g.lodge.barter;
+            break;
+        case COTTAGE_BOOK: target.row=g.drawing.row; break;
+        case WORKSHOP:
+            if (g.bench.mode<FLOOR_FIGHT) {
+                target.row=g.bench.row;
+                target.choice=g.bench.choice;
+                target.variant=g.bench.page;
+            }
+            break;
+        case MOVES: target.row=g.lesson.form; break;
+        case ALBUM: target.row=g.stories.reader; target.choice=g.stories.question; break;
+        }
     }
     _Static_assert(sizeof target.name==sizeof r->name, "A tap keeps the whole action name");
     memcpy(target.name,r->name,sizeof target.name);
     return target;
 }
 
-bool dfHostLift(DFTapTarget start,double x,double y) {
-    if (!start.hit || dfHostHit(x,y)!=start.hit) return false;
+bool dfHostTapCurrent(DFTapTarget start) {
+    if (!start.hit) return false;
     DFTapTarget end=dfHostTapTarget(start.hit);
-    if (end.context!=start.context || end.kind!=start.kind || end.site!=start.site ||
-        end.value!=start.value || end.button!=start.button || strcmp(end.name,start.name))
-        return false;
-    return dfHostTap(x,y);
+    return end.hit && end.context==start.context && end.kind==start.kind &&
+           end.site==start.site && end.value==start.value && end.button==start.button &&
+           end.row==start.row && end.choice==start.choice && end.variant==start.variant &&
+           !strcmp(end.name,start.name);
+}
+
+bool dfHostLift(DFTapTarget start,double x,double y) {
+    return dfHostHit(x,y)==start.hit && dfHostTapCurrent(start) && dfHostTap(x,y);
 }
 
 static const char *sceneName(int subject) {

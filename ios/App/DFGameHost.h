@@ -153,10 +153,13 @@ int dfHostReadout(int kind, DFMenuItem *item);
 // interaction, including the current site, without keeping a pointer into a frame.
 typedef struct {
     int hit, context, site, kind, value, button;
+    // A fixed action can apply to a different purchase or pack entry.
+    int row, choice, variant;
     bool rotates;
     char name[96];
 } DFTapTarget;
 DFTapTarget dfHostTapTarget(int hit);
+bool dfHostTapCurrent(DFTapTarget start);
 bool dfHostLift(DFTapTarget target, double x, double y);
 int dfHostTap(double x, double y);
 int dfHostHit(double x, double y);

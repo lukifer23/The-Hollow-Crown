@@ -32,10 +32,11 @@
   [slow frames](PERFORMANCE.md#the-spout) also appeared on the old build.
   Repeat on the phone before judging sustained cost.
 
-* The [gesture index](pilot-actions.tsv) has 52 open cases after
-  [the notice board](VALIDATION.md#the-washing-line). Check exits from
-  Gear, supplies and workshops, memory selection, Back at the court
-  and unavailable purchases. Check the longest answers and the
+* The [gesture index](pilot-actions.tsv) has 33 open cases after
+  [menu exits and quilt turns](VALIDATION.md#return-to-play). Check
+  Back at the court, unavailable purchases, the map and the quay.
+  On the phone, verify VoiceOver focus during row changes. Check a
+  held arrow and the instruction strip at the foot of the drill floor. Check the longest answers and the
   half-pay explanation on the Duo. Check [the crabs](VALIDATION.md#a-house-with-legs)
   during a turn, the change of model from shore and the clasp against
   the mast rope. [Glaze follows the light](VALIDATION.md#glaze-and-fire)

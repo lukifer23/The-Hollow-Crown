@@ -221,6 +221,7 @@ static inline int touchNearbyRows(void) {
     int limit = appleDisplay.minTap ? 360/appleDisplay.minTap : NEARBY_ROWS;
     return limit>=NEARBY_ROWS ? NEARBY_ROWS : limit>=3 ? limit : 3;
 }
+void touchResumeGame(void);
 void touchOrderBar(const char *accept,const char *other,bool enabled);
 void touchDuel(const Game *g, const char *hint, int recovery, int total, int frost, int glow, int vine);
 void touchMapCell(int x,int y,enum TouchTarget target,int row);

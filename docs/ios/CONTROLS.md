@@ -304,6 +304,14 @@ Give back asks once more. Tap Keep job to stay on the same slip. Selecting a
 different slip cancels that prompt too. **Resume** goes straight
 back to play when the list came from another menu.
 
+In **Supplies**, **Moves**, **Money** and at Talla's bench, tap
+**Resume game** to leave the menus. **Pack** or **Back** takes you up
+one page. In a paused lesson, **Play** restarts the demonstration.
+Changing the selected item cancels a pending tap on **Buy one**,
+**Sell one**, **Use** or **Set quick item**. Tap again to act on the
+new selection. On the story quilt, tap **Long night** or **First
+morning** to read that side. Turning the page gives one sound cue.
+
 * For deliveries that offer a choice, tap **Choose cargo**. Read the
   request, tap a cargo and confirm with **Take this one**.
 * When a job asks who passed by, return to the board after visiting
@@ -555,8 +563,12 @@ want a suggestion. [See the boards](gallery/README.md#gold-corners-and-emberfall
 * In Room to grow, scroll to a project and tap it to see the cost and
   preview. Pay opens the confirmation. Wall and roof color arrows are
   available after buying paint.
-* The workshop lets you draw and release an arrow, hold the tread brake,
-  or guard while moving. Swipe between pages and tap the listed actions.
+* At Talla's bench, hold **Shoot** and lift to try a bow. In
+  **Sunmarks**, tap **Roll** for your spare kit. In Owlhold, tap
+  **Pause** to stop the floor. On the inspection walk, hold **Brake**
+  or tap **Call Sasha** when she is with you. Tap **Turn** at a
+  wheel or the return spring. In the loose hammer drill, tap **Guard**
+  as the blow lands or **Dodge** to roll clear.
 
 Touch mode uses action words. A connected controller takes over after deliberate
 input and returns to the original controller prompts. Touch once to return to

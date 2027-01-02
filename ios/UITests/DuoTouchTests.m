@@ -1325,6 +1325,25 @@
     [self tap:@"Back"];
     [self tap:@"Back"];
     [self button:@"Moves"];
+    // Preserve the one-page returns above and exercise the separate
+    // exit to the field with a paused lesson and a repair quote open.
+    for (NSString *section in @[@"Moves", @"Supplies", @"Money"]) {
+        if (![section isEqualToString:@"Moves"]) {
+            [self tap:@"Book"];
+            [self tap:@"Pack"];
+        }
+        [self tap:section];
+        if ([section isEqualToString:@"Moves"]) {
+            [self tap:@"Pause"];
+            [self button:@"Play"];
+        } else if ([section isEqualToString:@"Money"]) {
+            [self tap:@"An inn for sale"];
+            [self tap:@"Repairs"];
+            [self tap:@"The stable"];
+        }
+        [self tap:@"Resume game"];
+        [self button:@"Room"];
+    }
 }
 - (void)testScoutJournalAndNotices {
     [self button:@"Slot 3, Scout"];

@@ -23,6 +23,11 @@ def branches(f):
         if not ok:
             raise ValueError(f"{where}: {what}")
 
+    # Direct exits no longer produce a pilot difference. Inspect the
+    # actual command frame so a missing or renamed button cannot pass.
+    if f["page"] in {"SUPPLIES", "MOVES", "MONEY", "WORKSHOP"} and f["command"][0] == 8192:
+        exits = [h[4:] for h in f["hits"] if h[6] == 8192]
+        check(exits == [(0, 0, 8192, "Resume game")], "missing direct return to play")
     check(len(issues) == len(edges), "missing or extra gesture probe, rerun the Metal replay")
     for (kind, text), e in zip(issues, edges):
         result, move, index = e["result"], e["move"], e["index"]
@@ -47,6 +52,10 @@ def branches(f):
             check(f["page"] == e["page"] == "KEEPSAKES" and pressed == 0
                   and down == (32 if move == "turn-right" else 16) and result == "exact"
                   and hit == held == 0, "model drag must match a held turn without buttons")
+        if f["page"] == "ALBUM" and text == "accept":
+            check(result == "exact" and move == "tap" and e["page"] == "ALBUM" and
+                  label in {"Long night", "First morning"} and key == 0 and hit == held == 1,
+                  "memory side did not use the normal page turn")
         if f["page"] == "RECAP" and text in {"book", "menu"}:
             check(result == "exact" and move == "tap" and e["page"] == "PLAY"
                   and label == "Resume" and target == 0 and hit == held == key,
