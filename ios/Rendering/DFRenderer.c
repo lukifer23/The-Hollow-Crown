@@ -221,6 +221,7 @@ bool renderer(const Game *start) {
         chartTextures[i] = dfMetalChartSheet(i);
         if (!chartTextures[i]) return false;
     }
+    dfMetalSubmitPaint();
     texture(&letterTex, 512, 184, GL_RGB, cards);
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     texture(&skytex, 1024, 256, GL_RGB, sky);

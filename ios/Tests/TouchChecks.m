@@ -5574,6 +5574,36 @@ static void loadVisit(bool reference,bool trial) {
     assert(g->page==PLAY);
 }
 
+// The map upload can be in flight before the first display callback.
+// Exercise real pause and teardown while the original title is still
+// cold. Never allow a successful rebuild to mask a failed submission.
+static void interruptTitle(const char *mode) {
+    bool rebuild=!strcmp(mode,"rebuild");
+    assert(rebuild || !strcmp(mode,"pause"));
+    static Game frozen;
+    frozen=*g;
+    assert(g->tick==0 && dfHostReady() && !dfHostGraphicsInterrupted());
+    if (rebuild) {
+        dfHostReleaseRenderer();
+        assert(!dfGLDevice() && dfHostGraphicsInterrupted());
+    }
+    dfHostPause();
+    dfHostReleaseFrames();
+    assert(!dfMetalInterrupted() && !*dfGLLastError());
+    dfHostFrame(.1,NULL,NULL,0);
+    assert(!memcmp(&frozen,g,sizeof frozen));
+    dfHostResume();
+    if (rebuild) assert(dfHostRestoreRenderer());
+    assert(dfGLDevice() && !dfHostGraphicsInterrupted() && !*dfGLLastError());
+    assert(!memcmp(&frozen,g,sizeof frozen));
+    printf("PASS cold %s before the first display callback\n",mode);
+}
+
+static int flightTarget(const char *visit) {
+    return !strcmp(visit,"hop") ? WIND_BOARD : !strcmp(visit,"rime") ? AERIE :
+           !strcmp(visit,"nightpost") ? ROUND_MAP : -1;
+}
+
 static int entryHollowIndex(const char *visit) {
     return !strcmp(visit,"fieldpath") ? OLD_HARROW : !strcmp(visit,"poolpath") ? THE_SPOUT :
            !strcmp(visit,"snowpath") ? THE_DRAUGHT : !strcmp(visit,"harppath") ? TANGLE_HARP : -1;
@@ -7378,7 +7408,7 @@ static void sceneChecks(const char *visit) {
     bool bell=!strcmp(visit,"board"),owl=!strcmp(visit,"wardens");
     bool pedal=!strcmp(visit,"pedal");
     bool pets=!strcmp(visit,"friends"), companions=!strcmp(visit,"companions");
-    bool wings=!strcmp(visit,"hop") || !strcmp(visit,"rime") || !strcmp(visit,"nightpost");
+    bool wings=flightTarget(visit)>=0;
     bool coffer=!strcmp(visit,"coffer"), corrie=!strcmp(visit,"corrie");
     int find=!strcmp(visit,"lunch") ? OLD_HARROW : !strcmp(visit,"wishes") ? THE_SPOUT :
              !strcmp(visit,"basket") ? THE_DRAUGHT : !strcmp(visit,"stool") ? TANGLE_HARP : -1;
@@ -7698,9 +7728,17 @@ static int runChecks(int argc, char **argv) {
         assert(dfHostStart(argv[1],"ios/Generated/DawnforgeData"));
         g=(Game *)dfHostGame();
         if (trial || reference) {
-            loadVisit(reference,trial);
-            int k=entryHollowIndex(argv[4]);
-            assert(k>=0 && hollowOf(g->p.area)==k && g->enemy[HOLLOW_FOES+k].hp>0);
+            const char *interruption=trial ? getenv("DF_BEFORE_TITLE") : NULL;
+            if (interruption) interruptTitle(interruption);
+            loadVisit(reference || interruption,trial);
+            int k=entryHollowIndex(argv[4]),target=flightTarget(argv[4]);
+            if (target>=0) {
+                assert(g->target==target && g->p.area==sites[target].area);
+            } else if (!strcmp(argv[4],"friends")) {
+                assert(g->p.area==FIELD && (g->p.pets&WALKIES) && (g->p.pets&ON_SHOULDER));
+            } else {
+                assert(k>=0 && hollowOf(g->p.area)==k && g->enemy[HOLLOW_FOES+k].hp>0);
+            }
             printf("PASS entry, area %d, tick %d, %s\n",g->p.area,g->tick,reference ? "reference" : "trial");
         } else sceneChecks(argv[4]);
         dfGLDrain();

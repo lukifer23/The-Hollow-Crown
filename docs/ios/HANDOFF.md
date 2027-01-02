@@ -18,10 +18,13 @@ keeps the full earlier handoff, including installation chronology.
   the feather passed the cover simulator. Signed Release
   `833f484e590ce3ba` stays local. Check moving boot clearance,
   the first-person prompt, bread bin, hatbox and little clock.
-  Two Mac reruns failed at the first Metal submission and four
-  of 48 [cold entries](BUILD.md#cold-hollow-entries) failed.
-  Preserve the images and compare the two titles with matching
-  travelers. Check command memory across the whole frame.
+* [Maps before the hills](PERFORMANCE.md#maps-before-the-hills)
+  cuts Mac startup peak resident by about 13 MiB. [Six interrupted
+  starts](VALIDATION.md#maps-before-the-hills) have exact recovered
+  frames. Some failures came after terrain. Keep those open.
+  The [cold start tool](BUILD.md#maps-before-the-hills) covers both
+  sets of travelers. Signed Release `f0ec1f458c0723ed` is local.
+  Check launch, early suspension and room crossings on both displays.
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
   12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)

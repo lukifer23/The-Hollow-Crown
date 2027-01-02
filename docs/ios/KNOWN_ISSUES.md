@@ -3,8 +3,11 @@
 * [Two Mac starts](VALIDATION.md#the-sleepy-paw) failed before
   the first visible frame. Four of 48 isolated trials failed too.
   The driver logged unsuccessful GPU memory reclamation. Check
-  allocations, launch working set and the exact recovery image
-  for each traveler. Physical applicability remains open.
+  [the earlier transfers](PERFORMANCE.md#maps-before-the-hills)
+  on hardware and track pressure on the later commands. Both
+  recovered titles and four other frames matched clean references.
+  Repeated starts also passed before the change. Physical
+  applicability and the underlying pressure source remain open.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct
   taps. The wardrobe lip covered part of Upstairs. The shifted
   perch exposes more of the face. Check the angle of the head.

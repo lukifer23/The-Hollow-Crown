@@ -1331,6 +1331,22 @@ Each row starts with untouched depth. The original survey mask must
 still include all four sheets. The first visible scene resizes the
 texture to the chosen quality and display.
 
+The texture copies used to share that command. The CPU held their
+source buffers while it built the whole scene. `dfMetalSubmitPaint`
+now sends the 12 transfers after the last map, before building
+the terrain. Private textures, mipmaps and the three presentation
+buffers keep their original layout. The same queue owns both
+commands. There is no extra wait in the gameplay loop.
+
+The startup command keeps one retained reference to check its
+outcome. `commitWait` finishes it before submitting any dependent
+draws. If an upload fails, the encoder is already closed. The
+unsent work is dropped and the existing interruption path discards
+the renderer. The first frame, a background drain, a failed
+initialization and shutdown all use this path. The diagnostic
+separates bytes in temporary texture sources from geometry and
+the stream ring. See [the startup measurements](PERFORMANCE.md#maps-before-the-hills).
+
 `dfGLBeginFrame` drains the warmup command before allocating
 presentation depth. It allocates presentation color only for offline
 frames. UIKit supplies its own drawable. An initial error can therefore

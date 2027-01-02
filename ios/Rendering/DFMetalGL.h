@@ -14,6 +14,7 @@ enum DFMetalSurface {
 unsigned dfMetalProgram(enum DFMetalSurface surface);
 unsigned dfMetalPortraitSheet(void);
 unsigned dfMetalStudioSheet(void);
+void dfMetalSubmitPaint(void);
 unsigned dfMetalChartSheet(int index);
 unsigned dfMetalWorldSheet(void);
 unsigned dfMetalNightSheet(void);

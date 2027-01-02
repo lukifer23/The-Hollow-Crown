@@ -752,6 +752,41 @@ Keep API validation, encoder reports and the recovery probe on. The
 reference process also sets `DF_STARTUP_REPORT` on the audit host.
 Do not use these instrumented sessions for phone timing.
 
+### Maps before the hills
+
+Use the [cold entry tool](#cold-hollow-entries). `--travelers` uses
+the earned White Spine, Hop Hill, night post and Friends saves.
+Without it the four hollows are unchanged. Keep separate baseline
+folders for each set. Use the checkout's own resources and
+unchanged camera, quality and display settings between builds.
+
+```sh
+.venv-ios/bin/python tools/ios/cold_entries.py 8 --travelers --profile-start --pair-depth
+.venv-ios/bin/python tools/ios/cold_entries.py 2 --travelers --before-title pause --pair-depth
+.venv-ios/bin/python tools/ios/cold_entries.py 2 --travelers --before-title rebuild --pair-depth
+```
+
+Repeat without `--travelers` for the hollows. Pass
+`--baseline "$previous"` to compare all 64 reference pictures from
+an earlier run of the same set. A bad or missing frame fails
+the comparison. Do not reuse a different traveler's title.
+
+* `--before-title` interrupts the upload before the first display
+  callback. It either pauses and drops disposable frame resources
+  or releases the entire renderer, pauses and rebuilds it. All
+  16 images per trial must match an uninterrupted reference.
+* `--profile-start` reports elapsed time from Metal initialization
+  through the end of the first offscreen frame and the memory
+  readings at four boundaries in `startup.tsv`. A process may
+  reach its peak between samples. The elapsed values are cumulative.
+  The regular trial reads back only the last frame.
+* Use `report.tsv` to find all errors, incomplete encoders,
+  recovered frames, and the wall-clock start and end of each
+  process in nanoseconds. Timing summaries exclude failed or
+  mismatched launches. Keep the raw output in the ignored folder.
+  Compare pressure events within a launch interval. System logs
+  can include other work and must stay private.
+
 ## Real-time campaign measurement
 
 Use a dedicated simulator with no other UI test running. The measurement

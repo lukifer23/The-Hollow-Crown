@@ -6,6 +6,68 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Maps before the hills
+
+[Measurements](PERFORMANCE.md#maps-before-the-hills) · [Reproduce](BUILD.md#maps-before-the-hills) · [Renderer](ARCHITECTURE.md#the-first-submission)
+
+The two [failed starts](#the-sleepy-paw) and the following
+paired test used `7e29fa262efb53f0`, macOS 27.4 on M3 Pro, High,
+640 × 480 offscreen, separate shadow passes, API validation and
+encoder reports. Use the actual area and roster to reproduce
+the title. Matching only the background misses text and clothing.
+
+| Earlier isolated visit | Presentation depth | Command | Pending encoders | Recovered at |
+|---|---|---:|---|---|
+| Humming Hollow | Private | 6 | Both shadows, scene and presentation | Frame 4, tick 3 |
+| Crooked Field | Private | 4 | Character shadows | Frame 2, tick 1 |
+| Draughty Corrie | Tile | 1 | First terrain pass | Frame 0, tick 0 |
+| Humming Hollow | Private | 5 | Character shadows | Frame 3, tick 2 |
+
+All four failed with Metal code 8. During each failed process
+the Mac scheduler recorded a resource failure escalating to a
+memory error 68–92 ms after validation started. None of the 44
+successful trials or four clean references had that message
+during the same observation window. The two earlier starts
+had one 82 and 61 ms into the process. The messages refer
+to shared system resources. They do not identify which allocation
+or process exhausted them. Eight further pairs with and without
+API validation had similar footprints. All earlier failures count.
+
+The new traveler set includes Rime's aerie, Hop Hill, the Sorting
+Office and Friends. The four recovered hollow images matched the
+clean references. Both recovered titles also matched their
+corresponding fresh traveler, zero differing RGB pixels out of
+307,200 each. I inspected the White Spine and Hearthvale titles.
+Swapping those references on purpose changed 21,020 pixels. The
+tool also rejected a traveler baseline for a hollow run.
+With only the extra visit checks in the binary (`ae6bf2e58d883b2b`),
+32 traveler and 144 hollow trials passed. This quiet period came
+**before** changing how textures travel to the GPU.
+
+The earlier upload passed the full Mac suite on `945fa8199588f2c3`,
+including both three-rebuild checks, room crossings, touch layouts
+and the complete mixer sweep. The final diagnostic build
+`e23d6fe6154acef2` also records private texture bytes and allows
+a pause or teardown before the first display callback. In four
+batches across the eight visits and both depth arrangements,
+32 pauses and 32 full rebuilds matched all 1,024 trial images.
+The initial extra four rebuilds matched too. An additional 64
+traveler and 144 hollow starts passed with their ordinary final
+readback. The 64 reference frames per set matched the pre-change
+pictures. Every test used new copies of synthetic travelers. No
+change to the device installation.
+
+Local signed arm64 Release `f0ec1f458c0723ed` passed the signature,
+33 generated resources, catalog, notices and shader checks. The
+eight compiled units had no iOS warnings. The shared terrain
+stream still had seven enum conversion warnings. The cover
+simulator passed AudioTransitions, CorrieReturn, FreshJourneyAndMap
+and TravelSaveAndRecover. Five audio traces included seven resumes
+with output. While running, the longest refill interval was 21.86 ms
+against a 34.83 ms queue. Three longer returns while pausing or
+paused reached 53.28 ms. Keep them separate from the
+[physical refill](PERFORMANCE.md#a-refill-at-tick-107).
+
 ## The Sleepy Paw
 
 [Pictures and film](gallery/README.md#the-sleepy-paw) · [Cost](PERFORMANCE.md#the-sleepy-paw) · [Reproduce](BUILD.md#the-sleepy-paw)

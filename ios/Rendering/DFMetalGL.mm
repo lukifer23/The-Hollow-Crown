@@ -5,6 +5,9 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#ifdef DF_REPLAY_AUDIT
+#include <mach/mach.h>
+#endif
 #include "glapple.h"
 #include "DFMetalGL.h"
 #include "DFLighting.h"
@@ -174,12 +177,34 @@ static DFMetalMetrics metrics;
 struct Submission {
     unsigned sequence, draws, passes, uploadBytes, width, height;
     unsigned triangles, shadowTriangles, shadowSize, shadowDraws, blits, allocatedKiB;
+    unsigned stagingBytes;
     bool layered;
 };
-static unsigned sequence, blitCount;
+// Private material sources are separate from geometry and the stream ring.
+static unsigned sequence, blitCount, stagingBytes;
 static bool traceGPU, interrupted, disableTileDepth;
 #ifdef DF_REPLAY_AUDIT
-static bool traceStartup;
+static bool traceStartup, traceFirstFrame;
+static double startupBegan;
+// The working set while an upload is pending is different from the one
+// visible on the first title frame. Measure at the same boundaries even
+// if the renderer changes how many commands it records.
+static void startupFootprint(const char *stage) {
+    if (!traceFirstFrame) return;
+    const double elapsed=(CACurrentMediaTime()-startupBegan)*1000.;
+    task_vm_info_data_t v={};
+    mach_msg_type_number_t count=TASK_VM_INFO_COUNT;
+    if (task_info(mach_task_self(),TASK_VM_INFO,(task_info_t)&v,&count)!=KERN_SUCCESS ||
+        count<TASK_VM_INFO_REV1_COUNT) {
+        fprintf(stderr,"Startup %s footprint unavailable\n",stage);
+        return;
+    }
+    fprintf(stderr,"Startup sample %s %.4f ms, %llu KiB Metal, %llu KiB resident, "
+            "%llu KiB footprint, %llu KiB peak resident\n",stage,elapsed,
+            (unsigned long long)(dev.currentAllocatedSize/1024),
+            (unsigned long long)(v.resident_size/1024),(unsigned long long)(v.phys_footprint/1024),
+            (unsigned long long)(v.resident_size_peak/1024));
+}
 #endif
 static bool layeredShadows, avoidLayeredShadows;
 static MTLCommandBufferDescriptor *checkedCommands;
@@ -188,7 +213,7 @@ static Submission submitted() {
             (unsigned)defaultDepth.width,(unsigned)defaultDepth.height,
             metrics.triangles,metrics.shadowTriangles,metrics.shadowSize,metrics.shadowDraws,
             blitCount,traceGPU ? (unsigned)(dev.currentAllocatedSize/1024) : 0,
-            layeredShadows && metrics.shadowDraws>0};
+            stagingBytes,layeredShadows && metrics.shadowDraws>0};
 }
 int dfMetalInterrupted(void) { return interrupted; }
 static const char *encoderStatus(MTLCommandEncoderErrorState state) {
@@ -224,9 +249,9 @@ static void commandFailure(id<MTLCommandBuffer> buffer, const Submission &s) {
          e.localizedDescription.UTF8String ?: "No description");
     if (traceGPU) {
         fprintf(stderr,"DFMetalGL command %u, %u KiB at submission, %u blits, "
-                "frame %u triangles, %u shadow draws, %u shadow triangles, %u square, %s\n",
+                "frame %u triangles, %u shadow draws, %u shadow triangles, %u staged texture bytes, %u square, %s\n",
                 s.sequence,s.allocatedKiB,s.blits,s.triangles,s.shadowDraws,s.shadowTriangles,
-                s.shadowSize,!s.shadowDraws ? "no shadows" : s.layered ? "layered" : "separate");
+                s.stagingBytes,s.shadowSize,!s.shadowDraws ? "no shadows" : s.layered ? "layered" : "separate");
         for (id<MTLCommandBufferEncoderInfo> info in e.userInfo[MTLCommandBufferEncoderInfoErrorKey])
             fprintf(stderr,"DFMetalGL command %u, encoder %s, state %s (%ld)\n",
                     s.sequence,info.label.UTF8String ?: "unlabeled",encoderStatus(info.errorState),
@@ -274,30 +299,67 @@ static void trackDrawable(id<CAMetalDrawable> drawable, int frame) {
     }
 }
 #endif
+// The private maps need their source buffers only until the last
+// blit. Let the GPU copy those while the CPU builds the landscape.
+// Keep this command separate from the three frame fences. An upload
+// failure still invalidates the whole renderer at the same boundary
+// as a failed terrain draw, including in a recovery or shutdown.
+static id<MTLCommandBuffer> paintFence;
+static Submission paintWork;
+void dfMetalSubmitPaint(void) {
+    if (!cmd) return;
+    assert(!paintFence && !enc && !metrics.passes && !metrics.draws);
+    paintFence=cmd;
+    cmd=nil;
+    paintWork=submitted();
+#ifdef DF_REPLAY_AUDIT
+    startupFootprint("paint");
+#endif
+    [paintFence commit];
+    metrics={};
+}
+
+static bool finishWork(id<MTLCommandBuffer> c,const Submission &work) {
+    [c waitUntilCompleted];
+#ifdef DF_REPLAY_AUDIT
+    if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
+    if (traceFirstFrame && work.width && work.draws) {
+        startupFootprint("title");
+        traceFirstFrame=false;
+    }
+    if (traceStartup && work.sequence<=5)
+        fprintf(stderr,"Startup command %u status %ld, %u KiB, %u bytes, %u passes, %u blits, "
+                "%u draws, %u triangles, %u staged texture bytes, %.4f ms GPU\n",work.sequence,(long)c.status,
+                work.allocatedKiB,work.uploadBytes,work.passes,work.blits,work.draws,
+                work.triangles,work.stagingBytes,(c.GPUEndTime-c.GPUStartTime)*1000.);
+#endif
+    bool ok=c.status!=MTLCommandBufferStatusError;
+    if (!ok) commandFailure(c,work);
+    [c release];
+    return ok;
+}
 static void commitWait(void) {
     endEncoder();
+    if (paintFence) {
+        bool ok=finishWork(paintFence,paintWork);
+        paintFence=nil;
+        if (!ok) {
+            [cmd release];
+            cmd=nil;
+            return;
+        }
+    }
     if (cmd) {
-        id<MTLCommandBuffer> c = cmd;
-        cmd = nil;
+        id<MTLCommandBuffer> c=cmd;
+        cmd=nil;
         Submission work=submitted();
         [c commit];
-        [c waitUntilCompleted];
-#ifdef DF_REPLAY_AUDIT
-        if (c.GPUEndTime > c.GPUStartTime) metrics.gpuMs += (c.GPUEndTime-c.GPUStartTime)*1000.;
-        if (traceStartup && work.sequence<=4)
-            fprintf(stderr,"Startup command %u status %ld, %u KiB, %u bytes, %u passes, %u blits, "
-                    "%u draws, %u triangles, %.4f ms GPU\n",work.sequence,(long)c.status,
-                    work.allocatedKiB,work.uploadBytes,work.passes,work.blits,work.draws,
-                    work.triangles,metrics.gpuMs);
-#endif
-        if (c.status == MTLCommandBufferStatusError)
-            commandFailure(c,work);
-        [c release];
+        finishWork(c,work);
     }
 }
 static id<MTLCommandBuffer> command(void) {
     if (!cmd) {
-        blitCount=0;
+        blitCount=stagingBytes=0;
         // Held across run-loop pools. Encoder state reporting is opt-in.
         cmd = [(checkedCommands ? [queue commandBufferWithDescriptor:checkedCommands]
                                 : [queue commandBuffer]) retain];
@@ -386,10 +448,12 @@ static bool loadMaterial(id<MTLTexture> &texture, const unsigned char *data, NSS
         [upload release];
         return false;
     }
-    if (upload)
+    if (upload) {
+        stagingBytes+=(unsigned)(height*row);
         [blit copyFromBuffer:upload sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row*height
                   sourceSize:MTLSizeMake(width,height,1) toTexture:texture destinationSlice:0
             destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+    }
     [blit generateMipmapsForTexture:texture];
     [blit endEncoding];
     [upload release];
@@ -1022,7 +1086,13 @@ void dfGLUseDrawable(void *drawable) {
 int dfGLBeginFrame(int w, int h, void *layer) {
     if (!glReady || w <= 0 || h <= 0) return 0;
     // Warm-up and explicit offline frames have no presentation fence.
-    if (cmd) commitWait();
+#ifdef DF_REPLAY_AUDIT
+    startupFootprint("terrain");
+#endif
+    if (cmd || paintFence) commitWait();
+#ifdef DF_REPLAY_AUDIT
+    startupFootprint("ready");
+#endif
     if (interrupted) return 0;
     Stream &s = streams[current];
     metrics = {};
@@ -1244,6 +1314,7 @@ static bool loadBlockTexture(id<MTLTexture> &texture,const unsigned char *data,N
         [staging release];
         return false;
     }
+    stagingBytes+=(unsigned)bytes;
     NSUInteger offset = 0;
     for (int i=0; i<levels; ++i) {
         NSUInteger row = 16*((width+block-1)/block);
@@ -1921,12 +1992,12 @@ static void startEncoder(BOOL clearColor, BOOL clearDepth, BOOL store) {
         // surface. Error reports list encoders in no particular order.
         // Reuse literal labels for ordinary single-scene frames.
         if (!gCurFbo) enc.label=@"Presentation";
-        else if (metrics.passes==1 && sequence) enc.label=@"Scene 1";
+        else if (metrics.passes==1 && defaultDepth) enc.label=@"Scene 1";
         else enc.label=[NSString stringWithFormat:@"Scene %u fbo %u %lux%lu viewport %dx%d after %u draws",
                         metrics.passes,gCurFbo,(unsigned long)color.width,(unsigned long)color.height,
                         gVpW,gVpH,metrics.draws];
 #ifdef DF_REPLAY_AUDIT
-        if (traceStartup && !sequence)
+        if (traceFirstFrame)
             fprintf(stderr,"Startup encoder %s\n",enc.label.UTF8String);
 #endif
     }
@@ -2494,6 +2565,8 @@ int dfGLInit(void) {
     traceGPU=getenv("DF_METAL_DIAGNOSTICS")!=NULL;
 #ifdef DF_REPLAY_AUDIT
     traceStartup=traceGPU && getenv("DF_STARTUP_REPORT");
+    traceFirstFrame=traceStartup;
+    if (traceFirstFrame) startupBegan=CACurrentMediaTime();
 #endif
     dev = MTLCreateSystemDefaultDevice();
     memoryPressure=false;

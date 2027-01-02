@@ -1,5 +1,53 @@
 # Measuring the iOS renderer
 
+## Maps before the hills
+
+[Validation and failures](VALIDATION.md#maps-before-the-hills) · [Run the comparison](BUILD.md#maps-before-the-hills)
+
+On the M3 Pro, maps, type, portraits and materials held **30,757,456
+bytes** in temporary texture sources across 12 blits. They previously
+remained in the same command as the first 88 terrain draws. Sending
+the transfers just before the CPU prepares the landscape preserves
+private textures, their mip levels and all 82,599 startup triangles.
+The 12,949,472 geometry and stream bytes still travel in full.
+A separate experiment limiting the command queue to four outstanding
+buffers left the median footprint after warmup at 297,504 KiB in
+both groups of 12. That experiment was removed.
+
+Mac Metal, arm64, macOS 27.4, API validation and encoder reports,
+separate shadow passes, tile presentation depth, High, 640 × 480
+offscreen. Compared the same White Spine, Hop Hill, night post and
+Friends travelers. Each had 18 pairs with alternating order, 72
+pairs in all. The original instrumented checker was
+`03e7d590f26dff07`, the new one `e23d6fe6154acef2`. Both used
+`deae1419abb969c0` shaders. Each launch used a fresh process and
+save directory. All 144 final frames matched the appropriate earlier
+reference. The earlier instrumented build measured three boundaries.
+The fourth sample in the new build also includes an earlier reading
+before committing the texture copies.
+
+| Measure, median unless noted | Earlier | Maps first |
+|---|---:|---:|
+| Largest reported Metal total at startup submission, KiB | 108,208 | 78,112 |
+| Physical footprint after warmup, KiB | 297,520 | 267,280 |
+| Physical footprint at title, KiB | 295,616 | 295,584 |
+| Peak resident through title, KiB | 158,728 | 145,512 |
+| Summed startup GPU execution, ms | 4.819 | 1.971 |
+| Elapsed to terrain ready, ms | 67.862 | 64.673 |
+| Elapsed to first title frame, ms | 73.328 | 70.378 |
+| P95 elapsed to first title frame, ms | 77.959 | 75.873 |
+
+Elapsed time starts at renderer initialization and ends after
+the relevant command completes. The GPU sum covers texture transfer
+and terrain, excluding title rendering. Peak resident fell in all
+72 pairs. The first title completed sooner in 62. Peak allocation
+at submission excludes reservations in between samples. Keep
+footprint, RSS and Metal readings separate. The footprint advantage
+was gone by the title. These are startup measurements without a
+drawable. The earlier [failure history](VALIDATION.md#maps-before-the-hills)
+includes later commands too. We have no evidence of a change in
+physical phone performance, lifetime peak or fault rate yet.
+
 ## The Sleepy Paw
 
 [Matched frames](gallery/README.md#the-sleepy-paw) ·

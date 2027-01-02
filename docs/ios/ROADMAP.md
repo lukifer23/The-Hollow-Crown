@@ -53,7 +53,9 @@ good portrait cannot stand in for every character using it.
    Follow crab turns and the profile of the crown's settings.
    Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)
    and the player's banks safe. Retain the [crypt motion checks](VALIDATION.md#the-drowned-watch)
-   and [renderer recovery](VALIDATION.md#metal-command-recovery). Check
+   and [renderer recovery](VALIDATION.md#metal-command-recovery). Repeat
+   [the earlier texture submission](VALIDATION.md#maps-before-the-hills)
+   on both displays, including a pause during a cold start. Check
    [both shadow paths](VALIDATION.md#cold-launches-and-shadow-maps)
    and the [first commands before shadow draws](VALIDATION.md#a-failure-before-the-shadows).
    Record any natural recovery on the Duo. Track pending and
