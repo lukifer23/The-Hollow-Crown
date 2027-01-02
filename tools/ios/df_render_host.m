@@ -2671,7 +2671,10 @@ static bool show(Game *g, int tick, const char *name, bool save) {
     const char *clean=getenv("REVIEW_SCENE_ONLY");
     bool sceneOnly=save && clean && !strcmp(clean,"1");
     int passes = save ? BenchWarmup + repetitions : 1;
-    bool countryLog=save && view.p.area==FIELD && getenv("REVIEW_RESIDENCY");
+    const char *arrival=getenv("REVIEW_COUNTRY_FRAMES");
+    bool sequence=save && arrival && view.p.area==FIELD && !strcmp(arrival,name);
+    bool residency=save && getenv("REVIEW_RESIDENCY");
+    bool countryLog=sequence || (residency && view.p.area==FIELD);
     size_t variants = 0, changedBytes = 0, worst = 0;
     int maxChange = 0, changedX = -1, changedY = -1;
     for (int i=1; i<=passes; i++) @autoreleasepool {
@@ -2698,6 +2701,9 @@ static bool show(Game *g, int tick, const char *name, bool save) {
             fprintf(report,"P\t%d\t%.4f\t%.4f\t%.4f\t%u\n",
                     i-BenchWarmup,encoded-begin,end-begin,sample.gpuMs,sample.allocatedKiB);
         }
+        if (residency && i==passes && view.page==PLAY)
+            fprintf(stderr,"Survey %s %d %d %d %d %a %a %a %a %a\n",name,tick,view.p.area,
+                    view.p.clock,view.poseTime,eye.x,eye.y,eye.z,yaw,pitch);
         if (countryLog) {
             // Separate actual pose changes from a still settling after
             // a map jump. Keep the diagnostic out of the timing sample.
@@ -2708,6 +2714,11 @@ static bool show(Game *g, int tick, const char *name, bool save) {
                     stats.cachedRows,stats.rowLoads,stats.waitingRows,
                     stats.inkSheet,stats.inkBytes,stats.inkPending,
                     m.residentDraws,m.triangles,m.shadowTriangles);
+            if (sequence) {
+                char still[64];
+                snprintf(still,sizeof still,"country-%d-%04d",tick,i);
+                if (!writeFrame(directory,still,pixels,width,height)) return false;
+            }
         }
         if (repeatCheck && save && i>=SettleFrames) {
             size_t size = (size_t)width*height*4;

@@ -1203,6 +1203,29 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## The coast and the pass
+
+The full `tools/ios/check.sh` compares the two terrain paths on the
+Apple Silicon host. To keep the evidence, run this from the root and
+choose a new directory each time.
+
+```sh
+MTL_DEBUG_LAYER=1 DF_PROBE_INTERRUPTION=1 \
+  .venv-ios/bin/python tools/ios/terrain.py build/terrain-compare
+```
+
+The check expects B5G6R5 on the native Mac. It starts a second process
+with the audit-only `DF_EXPAND_TERRAIN=1`. Both runs exercise Kettle,
+Watch, Detour and Footprints in order. It checks the first and last
+upload state, stability at 15 marks, exact camera, clock, pose and
+draw counts on the 14 play views and final RGB differences. For the
+[frame series](gallery/README.md#the-coast-and-the-pass), use
+`REVIEW_COUNTRY_FRAMES=kettleBank` with the
+[residency trace](#a-house-with-legs). This writes one PNG per draw
+at the specified tick. Leave this off when collecting timings.
+For the old build carry only the per-draw writer over to `ca4fb353`.
+The old stability check fails after the images are written.
+
 ## A House with Legs
 
 `tools/ios/check.sh --scene` runs the normal `crabs` visit and four

@@ -88,3 +88,10 @@ borrower/1	Pin	model animation contact	improved	docs/ios/gallery/pass-the-pots.m
 borrower/2	Old Bell	model animation contact	improved	docs/ios/gallery/pass-the-pots.mp4	Two sets of knees, settling weight and a raised lid. Inspect the other fired glazes at night.
 waymark/32	A boat in the salt	lighting vfx	reviewed	docs/ios/gallery/pass-the-pots.mp4	The last kettle gives light. The honey pot still looks overly bright at 23:00.
 story/24	A House with Legs	interaction	improved	docs/ios/VALIDATION.md	Follow the five touch directions. Verify offers, permanent trades and one lamp reward.
+area/0	Hearthvale	materials	improved	docs/ios/gallery/salt-on-arrival.mp4	Salt Reach bank and the Last Watch approach. Full textures from the first draw. Near geometry still streams.
+area/7	Windmere	materials	sampled	docs/ios/VALIDATION.md	Matched ground at the summit arch and return to the bell arch.
+area/8	Bellwater Falls	materials	sampled	docs/ios/VALIDATION.md	Wick and farm crossings on two Metal formats.
+area/10	The White Spine	materials	sampled	docs/ios/VALIDATION.md	Terrain under the snow at aloneOnThePass. Review the crest during flight.
+area/13	Blackroot	materials	sampled	docs/ios/VALIDATION.md	Trail under the arch at wickWest. Inspect night contrast.
+area/31	Bellbough	materials	sampled	docs/ios/VALIDATION.md	Opening forest path at oneLamp after four other districts.
+area/33	The Drowned March	materials	sampled	docs/ios/VALIDATION.md	Road by the water at marchFirst. Review rain and reflections independently.

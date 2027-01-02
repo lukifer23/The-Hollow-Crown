@@ -72,6 +72,31 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## The coast and the pass
+
+The original renderer can share the 512² outer paint slot because
+the Salt Reach and pass lie far apart. A menu cut or restored view can
+land on either side before the shared texture has arrived. The iOS
+path in `stream.c` gives each of the four field sheets a complete,
+immutable chain at initialization and releases it with the horizon.
+The row and cell queues still have their usual budgets. There is no
+coast strip to upload on a spare tick.
+
+On an Apple2 or later Metal GPU the Apple Silicon host and native app
+sample the original little-endian 565 terrain using
+`MTLPixelFormatB5G6R5Unorm`. See the [packed 16-bit table](https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf).
+The simulator always uses RGBA8, as do devices outside the family
+check. Its implementation can reject format 40 despite its reported
+family. Both paths keep the same chains including the one-texel tail.
+Only the terrain receives this treatment. The world surface still
+needs eight bits for its material index.
+
+`DFMetalGL.mm` writes new chains directly into shared textures.
+District slots can be reassigned after the GPU samples them. Their
+updates still use staged copies in command order, with the actual row
+pitch in the blit. Do not write those textures directly from the CPU.
+The host can choose the expanded path for a comparison.
+
 ## A House with Legs
 
 The save already records a changed owner on the first frame of the

@@ -60,7 +60,7 @@ static id<MTLTexture> defaultColor, defaultDepth;
 static char lastError[512];
 static int glReady;
 static bool debugDraws;
-static bool tileDepth, memoryPressure;
+static bool tileDepth, memoryPressure, packedTerrain;
 static const char *rendererName = "Dawnforge Metal";
 
 static void fail(const char *fmt, ...) {
@@ -1130,22 +1130,42 @@ static void uploadLevel(Tex *t, int level, int x, int y, int w, int h, GLenum fm
         }
         return;
     }
+    // The offline RGB565 mip chains put blue in the low five bits.
+    // Metal can sample them directly. District textures can also be
+    // reassigned after use and must still update on the command queue.
+    bool packed=t->tex.pixelFormat==MTLPixelFormatB5G6R5Unorm;
+    if (packed && (fmt!=GL_RGB || type!=GL_UNSIGNED_SHORT_5_6_5)) {
+        fail("Wrong source format for a packed terrain upload");
+        gError=GL_INVALID_OPERATION;
+        return;
+    }
     if (t->sampled) {
         // replaceRegion is a CPU write. Order updates to previously sampled
         // atlas pages on the same GPU queue as the draws using those pages.
         endEncoder();
-        size_t start, bytes = (size_t)w * h * 4;
+        unsigned pitch=(unsigned)w*(packed ? 2u : 4u);
+        size_t start, bytes = (size_t)pitch * h;
         id<MTLBuffer> staging = reserveBytes(bytes, &start);
         if (!staging) return;
-        convertToRGBA((uint8_t *)staging.contents + start, (const uint8_t *)data,
-                      w, h, fmt, type, gUnpackAlign);
+        uint8_t *dst=(uint8_t *)staging.contents+start;
+        if (packed) {
+            unsigned sourcePitch=alignUp(pitch,gUnpackAlign);
+            if (sourcePitch==pitch) memcpy(dst,data,bytes);
+            else for (int row=0;row<h;row++)
+                memcpy(dst+row*pitch,(const uint8_t *)data+row*sourcePitch,pitch);
+        } else convertToRGBA(dst,(const uint8_t *)data,w,h,fmt,type,gUnpackAlign);
         auto blit = beginUpload(@"Atlas update");
         if (!blit) return;
-        [blit copyFromBuffer:staging sourceOffset:start sourceBytesPerRow:w*4
+        [blit copyFromBuffer:staging sourceOffset:start sourceBytesPerRow:pitch
           sourceBytesPerImage:bytes sourceSize:MTLSizeMake(w,h,1)
                     toTexture:t->tex destinationSlice:0 destinationLevel:level
             destinationOrigin:MTLOriginMake(x,y,0)];
         [blit endEncoding];
+        return;
+    }
+    if (packed) {
+        [t->tex replaceRegion:MTLRegionMake2D(x,y,w,h) mipmapLevel:level
+                    withBytes:data bytesPerRow:alignUp(w*2,gUnpackAlign)];
         return;
     }
     uint8_t *tmp = (uint8_t *)malloc((size_t)w * h * 4);
@@ -1319,9 +1339,11 @@ static void allocateTexture(Tex *t, int w, int h, GLenum fmt, GLenum type, bool 
     int levels = chain ? levelsFor(w,h) : coverage && w >= 1024 ? 3 : 1;
     MTLTextureUsage usage = MTLTextureUsageShaderRead;
     if (scene) usage |= MTLTextureUsageRenderTarget;
-    t->tex = makeTexture(w, h, scene ? MTLPixelFormatBGRA8Unorm :
-                         (coverage || fmt == GL_LUMINANCE) ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm,
-                         levels > 1, usage, levels);
+    bool packed=packedTerrain && fmt==GL_RGB && type==GL_UNSIGNED_SHORT_5_6_5;
+    MTLPixelFormat storage = scene ? MTLPixelFormatBGRA8Unorm :
+                             (coverage || fmt==GL_LUMINANCE) ? MTLPixelFormatR8Unorm :
+                             packed ? MTLPixelFormatB5G6R5Unorm : MTLPixelFormatRGBA8Unorm;
+    t->tex = makeTexture(w,h,storage,levels>1,usage,levels);
     if (!t->tex) {
         memoryPressure=true;
         fail("Could not allocate a %dx%d Metal texture",w,h);
@@ -2443,7 +2465,18 @@ int dfGLInit(void) {
         fail("no Metal device available");
         return 0;
     }
+#if TARGET_OS_SIMULATOR
+    // The simulator can report Apple2 yet reject texture format 40 at
+    // allocation. Keep the same complete mip chains in expanded RGBA.
+    packedTerrain=false;
+#else
+    packedTerrain=[dev supportsFamily:MTLGPUFamilyApple2];
+#endif
+#ifdef DF_REPLAY_AUDIT
+    if (getenv("DF_EXPAND_TERRAIN")) packedTerrain=false;
+#endif
     if (traceGPU) {
+        fprintf(stderr,"Terrain paint uses %s\n",packedTerrain ? "B5G6R5" : "RGBA8");
         checkedCommands=[MTLCommandBufferDescriptor new];
         checkedCommands.errorOptions=MTLCommandBufferErrorOptionEncoderExecutionStatus;
     }

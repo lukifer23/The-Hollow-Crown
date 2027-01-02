@@ -20,6 +20,9 @@ fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir/journey" build/ios-host/gallery
+if [[ $# == 0 ]]; then
+    "$IOS_PY" tools/ios/terrain.py "$testdir/terrain"
+fi
 if [[ $# == 0 || ${1:-} == --flights || ${1:-} == --cold-flights ]]; then
     scenes=(rime hop nightpost)
     for scene in "${scenes[@]}"; do

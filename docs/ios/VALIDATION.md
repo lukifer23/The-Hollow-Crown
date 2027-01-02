@@ -6,6 +6,68 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The coast and the pass
+
+[Matching draws](gallery/README.md#the-coast-and-the-pass) · [Procedure](BUILD.md#the-coast-and-the-pass) · [Memory and timing](PERFORMANCE.md#the-coast-and-the-pass)
+
+* On `ca4fb353`, reproduced `Stable102` with the shorter mark list
+  `byTheBells,kettleBank,shellEyes`. The first image at tick 7,012
+  needed 23 cells and 15 rows after its initial upload. The image
+  changed with the number of warmups and with the previous route.
+  At draw 10 it used 14 resident draws, 29,892 triangles and 58,814
+  shadow triangles. At 18 those became 17, 31,439 and 61,908. By 39
+  all rows and cells had arrived. The coast was still using its
+  64² fallback. Until the last mip finished at draw 50 the new
+  512² sheet could not be sampled.
+* Of 440,000 pixels, 307,197 changed between draws 40 and 52. At
+  158,662 pixels at least one channel changed by ten or more. Maximum
+  change 113. In `Both103`, giving each sheet a full texture with
+  the original RGBA expansion fixed that jump. The last frame still
+  matched the old one byte for byte. The native 565 version passed
+  the same test. Both versions held every RGB value through the
+  twelve repeats. The geometry still streams. The old check and
+  its frame-40 reference remain in force.
+* Kettle → Watch → Kettle exercised both directions between remote
+  textures. Matched 15 views on Kettle, Watch, Detour and Footprints.
+  Verified 360 exact repeats across the native and expanded paths.
+  The 14 playable views matched camera, pose, clock, page, area,
+  geometry, shadows and draws across both formats. This includes
+  the returns to Windmere and Bellwater. Largest channel RMS between
+  paths was 0.823 of 255 at `highBirches`. Direct 565 sampling skips
+  one rounding step. Some individual edges varied by up to 48 values.
+  Of 6.6 million displayed pixels, 763 differed by ten or more on
+  any channel.
+  Reviewed views from both outer sheets and all six districts.
+* `Lands103` passed 32 fresh-process host entries across four hollows
+  with both presentation depth types, plus four reference launches.
+  Another 16 trials and four references with expanded textures passed. No command failed
+  or required recovery. The older Metal allocation
+  failures remain open.
+* The separate cover simulator attempt `Lands103` failed all three launches.
+  Its runtime advertised the Apple family and rejected format 40 in
+  `makeTexture`. Metal validation reported the unsupported pixel
+  format. Kept the family check for native Metal and used the expanded
+  path explicitly on the simulator.
+  `Port103` passed the same three tests on the Duo cover simulator.
+  `BorrowedPots` reached supper and returned to play. `FieldReturn`
+  crossed into Windmere. `FreshJourneyAndMap` created a traveler,
+  saved, reloaded, walked up to Orrin and recorded a memory. Inspected
+  their screenshots. Three simulator audio traces passed, with no
+  route change or listening test in this set.
+* Full host and Metal validation passed including 3,870 subjects in
+  83 groups, 210 with evidence, and 13,776.91 seconds mixed. All
+  181 campaign routes passed at 800 × 550. Strict audit saw 133,475
+  samples, 130 pages, 1,428,818 strings, 1,036,662 targets and
+  432,318 probes including 8,500 holds and releases. All 89 groups
+  matched the [gesture register](pilot-actions.tsv). 52 observations
+  remain open.
+* Signed incremental arm64 Release `6d1f586d7915c5a5` passed the
+  warning check for the iOS sources and bundle checks including the
+  Metal library, catalog, notices and all 33 generated entries.
+  The build reported 12 warnings in shared sources. The signed build
+  stays local. Both displays still need the new format tested on
+  the physical device.
+
 ## A House with Legs
 
 [Film](gallery/README.md#a-house-with-legs) · [Reproduce](BUILD.md#a-house-with-legs) · [Measurements](PERFORMANCE.md#a-house-with-legs)

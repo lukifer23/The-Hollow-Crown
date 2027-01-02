@@ -29,6 +29,7 @@ typedef ptrdiff_t GLsizeiptr;
 #define GL_FALSE 0
 #define GL_TRUE 1
 #define GL_NO_ERROR 0
+#define GL_INVALID_OPERATION 0x0502
 #define GL_OUT_OF_MEMORY 0x0505
 #define GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT 0x8CD6
 #define GL_TRIANGLES 0x0004

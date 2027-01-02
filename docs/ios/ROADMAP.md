@@ -41,6 +41,8 @@ good portrait cannot stand in for every character using it.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.
+   Check [resident ground paint](VALIDATION.md#the-coast-and-the-pass)
+   on both displays after a cold load and a rapid return.
    Recheck the [boat](VALIDATION.md#a-house-with-legs) in darkness.
    Follow crab turns and the profile of the crown's settings.
    Keep the [physical cover baseline](PERFORMANCE.md#second-dawn-reference-on-the-cover)

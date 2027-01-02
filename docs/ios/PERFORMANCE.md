@@ -1,5 +1,48 @@
 # Measuring the iOS renderer
 
+## The coast and the pass
+
+[Cold arrival film](gallery/README.md#the-coast-and-the-pass) · [Reproduce](BUILD.md#the-coast-and-the-pass)
+
+On the Mac, the shared terrain slot used to leave the Salt Reach on
+its 64² tail for up to 49 draws in this test. Additional residency
+alone raised allocation. Storing terrain in its original 16-bit format
+more than recovered the difference. All measurements below are Metal
+allocations in KiB, including other scene resources.
+
+| High, 800 × 550, same warmups | Earlier `ca4fb353` | Both resident, RGBA8 | Both resident, B5G6R5 |
+|---|---:|---:|---:|
+| Kettle | 109,152 | 110,480 | 101,568 |
+| Following Watch | 111,360 | 112,688 | 103,776 |
+| Return to Kettle | 110,720 | 112,048 | 103,136 |
+
+Each column follows Kettle → Watch → Kettle in a single host process.
+The two outer textures now load 661 KiB more paint at startup. The
+full native change saved 7,584 KiB of Metal allocation on each leg.
+The simulator pays for both resident expanded textures. Measure that
+path independently. Across four separate cold-entry reference launches
+per format the first command used 108,208 KiB packed versus 117,120 KiB
+expanded. The second used 92,976 versus 101,888. No phone measurements.
+
+A second comparison alternated formats over Kettle, Watch, Detour and
+Footprints. Use the marks in `tools/ios/terrain.py`, 128 repetitions
+and stability checks without residency logging or frame export. Discard
+30 measured samples after the ten warmups. That leaves 98 observations
+in each of 14 matched play views per run. One non-play view contributes
+only to the picture check. Metal validation on, synchronous host draws,
+times below in ms, median / P95.
+
+| Run | Submission | Through drain | GPU | Peak KiB in retained samples |
+|---|---:|---:|---:|---:|
+| Packed 1 | 0.641 / 2.237 | 1.362 / 3.363 | 0.375 / 0.518 | 108,656 |
+| Expanded 1 | 0.641 / 1.981 | 1.350 / 3.186 | 0.377 / 0.515 | 119,616 |
+| Expanded 2 | 0.641 / 1.985 | 1.364 / 3.200 | 0.377 / 0.509 | 119,616 |
+| Packed 2 | 0.639 / 2.012 | 1.363 / 3.211 | 0.375 / 0.513 | 108,656 |
+
+The largest increase was the CPU tail on the first packed pass.
+GPU medians were close. The evidence supports lower memory use and
+stable paint, with no conclusion about sustained frame rate or power.
+
 ## A House with Legs
 
 [Matched movie](gallery/README.md#a-house-with-legs) from Apple Silicon

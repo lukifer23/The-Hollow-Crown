@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1948,3 +1948,20 @@ The last lighting pass uses a separate test clock.
 | 7 s | Pin hides under the red pot. Two eyes look out above its spout. |
 | 9.5 s | Pin's blue cup leaves the shelf on a cord. The first glow comes through the lid. |
 | 11.5 s | The same lamp at 23:00. The large honey glaze needs a lighting review. |
+
+## The coast and the pass
+
+[Cold shoreline comparison](salt-on-arrival.mp4) · [Evidence](../VALIDATION.md#the-coast-and-the-pass) · [Cost](../PERFORMANCE.md#the-coast-and-the-pass)
+
+The left side uses `ca4fb353`, the right side uses resident packed
+terrain. Both use the Mac Metal host at 800 × 550, the same Kettle
+visit and the same fixed camera at tick 7,012. This plays 52 draws
+at 12 pictures per second so each streaming step is visible. The
+simulation stays still. Watch the water's edge and the cliff behind
+the tree. Both sides fill in near geometry over the first 39 draws.
+The left side gains its pale salt streaks suddenly at draw 50.
+On the right those streaks are present as the scene opens.
+
+This shows a cold jump in the capture tool. Ordinary travel can warm
+these pages earlier. The landscape still needs work on the angular
+tree, hard edges beneath the water and repetitive cliff texture.

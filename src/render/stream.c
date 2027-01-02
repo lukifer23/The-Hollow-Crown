@@ -49,7 +49,8 @@ static Row ranks[COUNTRY_ROWS + SOUTH_SIDE], *owners[ROW_SLOTS];
 static Panorama vista[SHEETS];
 static GLuint brush;
 // The Salt Reach and the pass are over 340 m apart at the closest corners.
-// Share one full-resolution paint, with both far mip tails always available.
+// The console shares one full-resolution texture between the two outer
+// sheets. Apple keeps both mip chains ready before the first crossing.
 enum {
     COAST_SHEET = 2,
     INK_WIDTH = 512,
@@ -71,10 +72,12 @@ static const unsigned char *const paint[SHEETS] = {tile_fields, tile_bellcut, ti
                                                    tile_watch};
 static const unsigned char *paintData(int i) { return paint[i]; }
 #endif
+#if !defined(DF_IOS_PORT)
 static struct {
     GLuint texture;
     int ready, target, offset;
 } ink;
+#endif
 static uint16_t elements[SIDE * SIDE * MAX_INDICES];
 // The GPU runs the vertex program over everything between the lowest and the
 // highest index of a draw. Number the coarse ground first, row by row, so the
@@ -290,10 +293,16 @@ bool initCountry(void) {
     for (int sheet = 0; sheet < SHEETS; sheet++) {
         int side = landscape[sheet].side;
         GenTextures(1, &vista[sheet].paint);
+#if defined(DF_IOS_PORT)
+        int made = groundTexture(vista[sheet].paint, paintData(sheet), side * FIELD_CELL * 2, false);
+        if (sheet >= COAST_SHEET && made != INK_SIZE)
+            return false;
+#else
         bool outer = sheet >= COAST_SHEET;
         int made =
             groundTexture(vista[sheet].paint, paintData(sheet) + (outer ? INK_SIZE - INK_TAIL : 0),
                           outer ? INK_FAR : side * FIELD_CELL * 2, false);
+#endif
         if (!made || !prepareSheet(sheet, rows))
             return false;
         rows += side;
@@ -301,12 +310,14 @@ bool initCountry(void) {
     }
     if (!prepareRows(openingSkyline.x, openingSkyline.z, true, 0))
         return false;
+#if !defined(DF_IOS_PORT)
     ink.target = ink.ready = PASS_SHEET;
     ink.offset = INK_SIZE;
     GenTextures(1, &ink.texture);
     if (groundTexture(ink.texture, paintData(ink.ready), INK_WIDTH, false) != INK_SIZE)
         return false;
     bytes += INK_SIZE;
+#endif
     GenTextures(1, &brush);
     int b = groundTexture(brush, grain, 128, true);
     if (!b)
@@ -330,8 +341,10 @@ void freeCountry(void) {
         free(corners[k]);
         corners[k] = NULL;
     }
+#if !defined(DF_IOS_PORT)
     DeleteTextures(1, &ink.texture);
     memset(&ink, 0, sizeof ink);
+#endif
     DeleteTextures(1, &brush);
     memset(cache, 0, sizeof cache);
     memset(hills, 0, sizeof hills);
@@ -381,6 +394,7 @@ static Patch *lookup(int i, int j) {
     return NULL;
 }
 
+#if !defined(DF_IOS_PORT)
 static float sheetDistance(int n, float x, float z) {
     const Sheet *s = landscape + n;
     float a = FIELD_CELL * s->left, b = FIELD_CELL * s->bottom + HEART_Z, w = FIELD_CELL * s->side;
@@ -414,6 +428,7 @@ static bool sharePaint(float x, float z, bool available, bool cover) {
     stats.inkPending = INK_SIZE - ink.offset;
     return true;
 }
+#endif
 
 static bool streamAt(const Game *g,float x,float z,float dx,float dz) {
     // Recompute priorities. Even a complete reversal cannot leave obsolete
@@ -474,9 +489,13 @@ static bool streamAt(const Game *g,float x,float z,float dx,float dz) {
 #endif
     if (!prepareRows(rowX, rowZ, false, best))
         return false;
+#if defined(DF_IOS_PORT)
+    stats.inkSheet = surveyAt(blockX(x), blockZ(z));
+#else
     // Use only a free upload frame. A nearby page or skyline always wins.
     if (!sharePaint(x, z, !stats.waitingCells && !stats.rowLoads, g->page == TITLE))
         return false;
+#endif
     if (!stats.waitingCells || stats.rowLoads)
         return true;
     Patch *victim = NULL;
@@ -524,22 +543,22 @@ bool dfApproachCountry(const Game *g) {
 
 // A replacement queue has no detail band. Use the normal residency
 // priorities at the frozen location, before revealing the new surface.
-// Every iteration must supply one missing row, cell or strip of paint.
+// Every iteration must supply one missing row or cell. Both maps are resident.
 bool dfRestoreCountry(const Game *g) {
     if (g->p.area!=FIELD || g->page==TITLE) return true;
-    enum { batch=6, attempts=SLOTS+ROW_SLOTS+INK_SIZE/INK_LIMIT+2 };
+    enum { batch=6, attempts=SLOTS+ROW_SLOTS+2 };
     for (int i=0;i<attempts;i++) {
         stats.cellLoads=stats.rowLoads=stats.inkBytes=0;
         stats.waitingCells=stats.waitingRows=0;
         if (!streamCountry(g)) return false;
-        bool ready=!stats.waitingRows && !stats.waitingCells && !stats.inkPending;
+        bool ready=!stats.waitingRows && !stats.waitingCells;
         if (ready || i%batch==batch-1) {
             // Reuse staging pages only after their last blit completes.
             glFinish();
             if (dfMetalInterrupted() || GetError()!=GL_NO_ERROR) return false;
         }
         if (ready) return true;
-        if (!stats.cellLoads && !stats.rowLoads && !stats.inkBytes) return false;
+        if (!stats.cellLoads && !stats.rowLoads) return false;
     }
     return false;
 }
@@ -558,8 +577,12 @@ bool prepareCountry(const Game *g) {
             for (int i=0; i<PAGE_COUNT; ++i) hills[i].away = previous[i];
             stats.waitingRows = appleDisplay.paging.rows;
             stats.waitingCells = appleDisplay.paging.cells;
+#if defined(DF_IOS_PORT)
+            stats.inkSheet = surveyAt(blockX(g->p.x), blockZ(g->p.z));
+#else
             stats.inkSheet = ink.ready;
             stats.inkPending = INK_SIZE-ink.offset;
+#endif
             return true;
         }
         for (int i=0; i<PAGE_COUNT; ++i) previous[i] = hills[i].away;
@@ -867,7 +890,11 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         if (!view->visible && !view->close)
             continue;
         float size = 1.f / (map->side * FIELD_CELL);
+#if defined(DF_IOS_PORT)
+        BindTexture(GL_TEXTURE_2D, view->paint);
+#else
         BindTexture(GL_TEXTURE_2D, n == ink.ready ? ink.texture : view->paint);
+#endif
         Uniform4f(survey, 128 * size, (-map->left * FIELD_CELL - 64) * size,
                   (-HEART_Z - map->bottom * FIELD_CELL - 40) * size, 0);
         int first = stats.tris;

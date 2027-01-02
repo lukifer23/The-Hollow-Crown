@@ -1,9 +1,10 @@
 # Open issues
 
-* [Fixed shoreline test](VALIDATION.md#a-house-with-legs) failed when
-  the full coast paint arrived after the first 40 frames. Check the
-  shared texture slot and both directions of travel before judging
-  further lighting differences on the bank.
+* The [shoreline test](VALIDATION.md#the-coast-and-the-pass)
+  now holds full paint from the first draw. Rows and near geometry
+  still settle on a cold jump. Inspect those transitions on both
+  displays. Verify the packed terrain path at launch and on repeated
+  crossings on the Duo. The simulator requires expanded color.
 
 * [Ten entrance and scene reviews](CANVAS.md#ten-views-to-improve)
   cover the short outdoor camera, repeated silhouettes, exposed paths,
