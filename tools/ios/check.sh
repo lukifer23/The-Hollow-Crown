@@ -16,6 +16,7 @@ if [[ $# == 0 ]]; then
     "$MAKE_BIN" -f tools/ios/host.mk CFLAGS=-ffp-contract=off build/ios-host/canvas
     "$IOS_PY" tools/ios/canvas.py --check
     "$IOS_PY" tools/ios/test_canvas.py
+    "$IOS_PY" tools/ios/test_journey.py
 fi
 testdir=$(mktemp -d "$IOS_ROOT/build/ios-tests.XXXXXX")
 trap 'rm -rf "$testdir"' EXIT

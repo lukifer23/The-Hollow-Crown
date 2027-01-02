@@ -804,6 +804,21 @@ at 59,066–59,178 and shows the independent VM samples bracketing
 59,046–59,178 when present. Compare raw traces at the same tick ranges
 and separate device conditions. Leave the final return free of live copies.
 
+The report reads command array geometry from new measurements.
+For the [original longer run](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign)
+only, use the arm64 record size of 172 bytes, a 16,384-byte page and
+13,664 bytes of the first page available from the start of the array.
+These values came from compiling the original command structure for
+arm64, the retained binary's `_dfJourney` symbol offset and the observed
+16 KiB steps. Do not reuse these numbers for a different executable.
+The reader rejects conflicting recorded values.
+
+```sh
+python3 tools/ios/journey_report.py "$CAPTURE" --hammer --continuous-audio \
+    --reference-layout 172 16384 13664
+python3 tools/ios/test_journey.py
+```
+
 Use `--companions` for the paired walk. With no flag, the report reads
 the recorded route automatically. Interruption, thermal stop and failed
 commands invalidate the run. Set `DF_METAL_DIAGNOSTICS=1` for

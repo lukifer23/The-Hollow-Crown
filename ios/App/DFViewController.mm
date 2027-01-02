@@ -92,7 +92,7 @@
     NSString *file=[_journey stringByAppendingPathComponent:@"device.csv"];
     _conditions=fopen(file.fileSystemRepresentation,"wx");
     if (_conditions)
-        fputs("route,elapsed,tick,thermal,low_power,battery_state,battery_level,brightness,max_hz\n",_conditions);
+        fputs("route,elapsed,tick,thermal,low_power,battery_state,battery_level,brightness,max_hz,step_bytes,page_bytes,first_bytes\n",_conditions);
 }
 // A small side file keeps power checks away from the per-frame profile.
 // Record only device conditions, never its name, serial number or owner.
@@ -104,10 +104,12 @@
     CFTimeInterval now=CACurrentMediaTime();
     _nextCondition=now+5;
     _measuredHeat=process.thermalState;
-    int n=fprintf(_conditions,"%s,%.6f,%d,%ld,%d,%ld,%.4f,%.4f,%ld\n",
+    DFJourneyLayout layout=dfHostJourneyLayout();
+    int n=fprintf(_conditions,"%s,%.6f,%d,%ld,%d,%ld,%.4f,%.4f,%ld,%u,%u,%u\n",
                   dfHostJourneyName(),now-_startMeasurement,dfHostJourneyTicks(),(long)_measuredHeat,
                   process.lowPowerModeEnabled,(long)device.batteryState,device.batteryLevel,
-                  screen ? screen.brightness : -1.,(long)screen.maximumFramesPerSecond);
+                  screen ? screen.brightness : -1.,(long)screen.maximumFramesPerSecond,
+                  layout.step,layout.page,layout.first);
     return n>0 && fflush(_conditions)==0 && !ferror(_conditions);
 }
 - (void)endJourney:(NSString *)status {

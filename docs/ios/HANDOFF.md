@@ -96,13 +96,12 @@ keeps the full earlier handoff, including installation chronology.
 ## Play today
 
 The January 2 cover session started at 02:33 UTC. The first
-recording completed Dot's 75,022 ticks. At 02:54:27 UTC the
-[extended workshop measurement](BUILD.md#real-time-campaign-measurement)
-started under signed Release `0db656fa0a83fa40`. Let it finish.
-Check the result, process, paused marker and private files before
-repeating Dot's trip with the hand change. Signed ordinary Release
-`7963ccceac1d534d` is ready for the return. Retain the previous app
-and backups outside Git.
+recording completed Dot's 75,022 ticks. The [31-minute workshop journey](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign)
+passed with 375 nominal thermal readings. At 03:26:06 UTC a repeat
+of Dot's trip began with the hand change in signed measurement
+`35bf29c5da1df2cf`. Let it finish. Check the result, process, paused
+marker and private files before returning to ordinary Release
+`7963ccceac1d534d`. Keep the earlier app and backups outside Git.
 
 At 20:40 UTC on January 1 the Duo returned to ordinary signed Release
 `63096f0a982f0760` with the Gully and Corrie changes in `d8810b3a`.
@@ -117,8 +116,8 @@ Use isolated test containers. Never restore over newer progress.
 
 * [Dot's second book](VALIDATION.md#a-second-book-on-the-clock) adds a
   21-minute measurement with four hollow visits. Compare the approach
-  to each hollow and frame gaps in Blackroot on the next build. A continuous
-  30-minute route is still needed. Keep an ordinary Release for safe return.
+  to each hollow and frame gaps in Blackroot. Plan an hour including
+  repeated visits, flight and combat. Keep an ordinary Release for safe return.
 * The [audio-enabled escort](PERFORMANCE.md#the-escort-with-sound)
   finished. The [partial descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir)
   stopped on deactivation before the memory jump. The [complete retry](PERFORMANCE.md#low-crypt-with-a-complete-vm-trace)

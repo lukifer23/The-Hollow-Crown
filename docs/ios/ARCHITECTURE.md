@@ -1524,6 +1524,16 @@ unknown. Serious or critical heat ends the measurement. Stop and completion
 restore the previous battery monitoring and idle timer policies. Normal
 play has no command player or power log.
 
+The conditions file also reports the size of a command with its
+expected outcome, the runtime VM page size and the remaining bytes
+on the first page of the table. These byte counts stay out of the
+frame loop. No addresses are recorded. `reference_kib` counts the
+table pages through the last byte of the command at the recorded tick.
+At tick zero the span is zero. The memory report compares changes
+in that span against external memory on independent samples, including
+on result cards between rounds. It leaves all measured totals intact.
+Read-ahead, shared pages and eviction can separate the two series.
+
 The Mac readers share one field index and store each frame in a dense
 array of doubles. The general reader tolerates a partially flushed last
 row in a live profile. The campaign verifier requires a complete trace

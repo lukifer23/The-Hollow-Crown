@@ -17,10 +17,13 @@ void dfHostBeginJourney(void);
 const char *dfHostJourneyName(void);
 int dfHostJourneyTicks(void);
 int dfHostJourneyTotal(void);
+// Byte counts for interpreting file-backed memory, never an address.
+typedef struct { unsigned step, page, first; } DFJourneyLayout;
+DFJourneyLayout dfHostJourneyLayout(void);
 const char *dfHostJourneyError(void);
 #endif
 // Advance simulation/render and present into a CAMetalLayer (may be NULL for
-// offline frame runs). dt is seconds since the previous presentation.
+// offline frame runs). dt is seconds between display targets.
 void dfHostFrame(double dt, void *metalLayer, void *drawable, double budgetMs);
 void dfHostNoteTouch(bool active);
 // Requests made to UIKit since the previous frame, for profile runs.

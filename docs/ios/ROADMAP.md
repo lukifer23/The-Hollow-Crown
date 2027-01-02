@@ -61,7 +61,10 @@ good portrait cannot stand in for every character using it.
    Repeat the [return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
    with footprint samples beyond the [interrupted descent](PERFORMANCE.md#footprint-on-the-way-to-the-choir).
    Retain the [first recording](PERFORMANCE.md#physical-cover-through-the-crypt)
-   and gather at least 30 minutes in a single session. Link the
+   and [31-minute workshop result](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign).
+   Extend to a continuous hour with repeated movement between areas.
+   Track the [recording memory](PERFORMANCE.md#the-cost-of-reading-commands)
+   separately from the scene. Link the
    [physical touch samples](PERFORMANCE.md#the-warden-build) to frames
    and investigate delayed drawables, particularly on the title screen.
    Repeat [walks through reach](PERFORMANCE.md#within-reach) after

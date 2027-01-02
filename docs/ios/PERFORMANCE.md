@@ -1,5 +1,81 @@
 # Measuring the iOS renderer
 
+## A half hour in the workshop campaign
+
+January 2, 02:54:27 UTC. Physical Duo cover, iOS 27.4, 678 × 466 pt,
+594 × 432 safe, 2034 × 1398, High. Signed measurement
+`0db656fa0a83fa40` ran the [earned workshop trip](BUILD.md#real-time-campaign-measurement)
+with the West Yard changes. This build still rebuilt all controls on
+changes of reach. It paid out once in 111,916 simulation steps over
+1,865.33 s. That is a continuous 31 min 5 s journey including menus
+and the pause inside a round. Only the last portion repeats the drills.
+All 375 thermal samples nominal, Low Power off, battery full on USB,
+brightness 35–50%. Condition file copies stopped after tick 70,983.
+This cannot estimate battery life.
+
+| Displayed within each activity | Target Hz | Intervals | Displayed/s | P99 ms | Gaps over 1.5 periods | Longest ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Normal play | 120 | 169,236 | 119.32 | 8.335 | 906 | 37.503 |
+| Inspection walk | 120 | 7,338 | 119.99 | 8.335 | 0 | 8.335 |
+| Loose hammer | 120 | 10,095 | 119.99 | 8.335 | 0 | 8.335 |
+| Result cards | 60 | 1,781 | 60.00 | 16.669 | 0 | 16.669 |
+
+205,309 callbacks, 205,289 timestamps, 12 zero and eight unreported.
+110.07 displayed/s including all pages. At requested 120 Hz,
+169,540 play submissions had a median delay of 16.75 ms, p95 16.87,
+p99 16.96. No physical finger timing. Inspection and fight p95 GPU
+times were 6.647 and 6.649 ms, drawable waits 0.525 and 0.541 ms.
+The cards stepped down to 60 Hz with p95 GPU 8.417 ms.
+One audio start, no queue errors or refill overruns, longest active
+refill 21.622 ms. Output enabled. Listening is still open.
+
+| Simulation ticks | Play intervals | Displayed/s | P95 GPU ms | Peak RSS MiB | Peak Metal MiB |
+|---|---:|---:|---:|---:|---:|
+| 1–18,000 | 28,967 | 119.67 | 6.429 | 159.3 | 152.0 |
+| 18,001–36,000 | 30,892 | 119.73 | 6.354 | 165.8 | 157.3 |
+| 36,001–54,000 | 35,242 | 119.64 | 6.336 | 170.8 | 157.2 |
+| 54,001–72,000 | 32,153 | 119.12 | 6.416 | 176.3 | 158.1 |
+| 72,001–90,000 | 25,248 | 118.76 | 6.594 | 183.4 | 161.0 |
+| 90,001–108,000 | 12,239 | 118.46 | 6.538 | 185.5 | 161.1 |
+| 108,001–111,916 | 4,490 | 118.88 | 6.593 | 187.7 | 160.7 |
+
+These windows exclude intervals across their boundaries and workshop
+pages. The route and number of interactions vary. Of 349 play intervals
+longer than 2.5 periods, 335 followed [a hand caption change](#within-reach).
+There were 587 measured pairs after changes, with p95 33.336 ms against
+8.334 for other play. All three 37.503 ms peaks were in Blackroot.
+Higher interaction density can lower the window average. Check equivalent
+sections before attributing the difference to time or heat.
+
+### The cost of reading commands
+
+The recorded commands and expected outcomes form a large constant
+array inside measurement builds. The first and last four pairs of
+repeated inspections and catches had median resident memory of 184.56
+and 185.67 MiB. Peak reported Metal allocation held at 160.70 MiB
+in both groups. For the continuous West Yard section the 325 independent
+VM samples from ticks 98,771 to 109,483 show the following changes.
+
+| KiB | Resident | External | Internal | Compressed | Footprint | Metal |
+|---|---:|---:|---:|---:|---:|---:|
+| Last minus first | +1,840 | +1,792 | +48 | 0 | −3,264 | 0 |
+
+The [command span](ARCHITECTURE.md#timed-campaign-measurements)
+grew by exactly 1,792 KiB. All 324 external deltas matched, including
+the 112 increases of 16 KiB. The timing and size implicate paging in
+the recording. This does not identify individual resident pages or
+rule out unrelated growth. The 48 KiB internal step needs a repeat.
+Use [the original build sizes](BUILD.md#real-time-campaign-measurement)
+to reproduce the calculation.
+
+Across the entire journey the series is different. Of 3,422 samples,
+external memory rose 42,320 KiB while the command span rose 18,784 KiB.
+Peak RSS 187.67 MiB at tick 111,892, peak physical footprint 236.84 MiB
+at tick 62, peak Metal 161.11 MiB at tick 90,365. On the largest RSS
+step, ticks 87,262–87,293 into Bellbough, internal memory rose 4.13 MiB,
+external held steady and Metal rose 2.00 MiB. Compare this crossing
+separately from the repeated workshop and the [Choir](#the-return-to-the-choir).
+
 ## Within reach
 
 [Run the comparison](BUILD.md#real-time-campaign-measurement) · [Touch checks](VALIDATION.md#within-reach)

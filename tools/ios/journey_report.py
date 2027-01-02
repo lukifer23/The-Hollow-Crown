@@ -18,7 +18,61 @@ PLAY, WORLD, VAULT, KEEPER = 2, 0, 1, 1
 CHOIR, CRYPT, BEAT_UNDERTOW, CRYPT_BITS = 34, 35, 4096, 16383
 
 
-def device_report(path, expected, check):
+def table_layout(data, supplied, check):
+    """Older captures lack byte counts. Require all three from the same binary."""
+    keys = ("step_bytes", "page_bytes", "first_bytes")
+    recorded = None
+    if any(key in data[0] for key in keys):
+        check(all((row.get(key) or "").isdecimal() for row in data for key in keys),
+              "incomplete reference layout")
+        sizes = {tuple(int(row[key]) for key in keys) for row in data}
+        check(len(sizes) == 1, "reference layout changed during capture")
+        recorded = sizes.pop()
+        check(not supplied or recorded == tuple(supplied), "reference layout mismatch")
+    layout = recorded or supplied
+    if layout:
+        step, page, first = layout
+        check(0 < step <= page and page > 0 and page % 1024 == 0 and
+              (page & (page - 1)) == 0 and 0 < first <= page, "invalid reference sizes")
+        source = "recorded" if recorded else "provided"
+        print(f"Reference layout ({source}), {step} bytes per command on {page}-byte "
+              f"pages with {first} bytes available in the first page.")
+    return layout
+
+
+def reference_kib(tick, layout):
+    """Span of table pages touched in order. Residency can be lower or higher."""
+    if not tick:
+        return 0
+    step, page, first = layout
+    beyond = max(0, int(tick) * step - first)
+    return (1 + (beyond + page - 1) // page) * (page // 1024)
+
+
+def reference_report(name, samples, layout):
+    if not layout or len(samples) < 2:
+        return
+    # Match every transition, including quiet samples. A coincident change
+    # in file-backed memory alone cannot establish which pages are resident.
+    hits = rises = same_rises = 0
+    for a, b in zip(samples, samples[1:]):
+        span = reference_kib(b["journey_tick"], layout) - reference_kib(a["journey_tick"], layout)
+        external = b["external_kib"] - a["external_kib"]
+        hits += external == span
+        rises += span > 0
+        same_rises += span > 0 and external == span
+    first, last = samples[0], samples[-1]
+    extra = reference_kib(last["journey_tick"], layout) - reference_kib(first["journey_tick"], layout)
+    print(f"{name}, {len(samples)} VM samples at ticks {int(first['journey_tick'])}–"
+          f"{int(last['journey_tick'])}. Command span grew {extra} KiB. "
+          f"External delta matched {hits}/{len(samples)-1} times, "
+          f"including {same_rises}/{rises} increases in span.")
+    fields = ("rss_kib", "footprint_kib", "internal_kib", "external_kib", "compressed_kib", "metal_kib")
+    deltas = ", ".join(f"{k[:-4]} {last[k]-first[k]:+.0f}" for k in fields)
+    print(f"  Observed change in KiB, {deltas}.")
+
+
+def device_report(path, expected, check, supplied=None):
     with path.open(newline="") as src:
         data = list(csv.DictReader(src))
     check(len(data) >= 2, "missing device conditions")
@@ -47,7 +101,7 @@ def device_report(path, expected, check):
           f"Thermal nominal {heat.count(0)}, fair {heat.count(1)}. "
           f"Battery {battery} ({sources}), brightness {light}, "
           f"low power on {sum(int(d['low_power']) for d in data)} samples, maximum Hz {hz}.")
-    return route
+    return route, table_layout(data, supplied, check)
 
 
 def crypt_groups(frames, check):
@@ -123,7 +177,7 @@ def wardens_groups(frames, expected, check):
     return [("Owlhold",hall), ("Den",den), ("Kevin",kevin), ("Ash wolves",fight)]
 
 
-def hammer_report(frames, expected, check):
+def hammer_report(frames, expected, check, layout=None):
     """One earned journey and 24 alternating repeats before the same claim."""
     workshop, drill_yard = 106, 125
     fight, walk, paused, result = 12, 13, 14, 15
@@ -164,6 +218,9 @@ def hammer_report(frames, expected, check):
           "expected 13 clean catches, 12 walks and the mid-round pause")
     print("PASS 13 clean rounds, 12 inspection walks, one credit, one 75 XP payment, "
           "44 coins, 686 XP, 100 health.")
+    # Include transitions and result cards throughout the repeated visits.
+    samples = [f for f in yard if f["frame"] % 60 == 0 and f.get("footprint_kib", -1) >= 0]
+    reference_report("West Yard", samples, layout)
     for start, stop, name in ((1, 9, "First"), (17, 25, "Last")):
         subset = [f for visit in rounds[start:stop] for f in visit]
         rss = [f["rss_kib"] for f in subset if f["rss_kib"] > 0]
@@ -269,7 +326,7 @@ def stride_groups(frames, expected, check):
     return [("Road", travel), ("Guard", guard), ("Turn", turn), ("Jump", jump), ("Bridge", bridge)]
 
 
-def memory_report(frames):
+def memory_report(frames, layout=None):
     """Use independent samples, without counting the repeated values between them."""
     if "footprint_kib" not in frames[0]:
         return
@@ -283,6 +340,7 @@ def memory_report(frames):
     def sizes(row):
         return " ".join(f"{row[k]/1024:.2f}" for k in keys)
     print("  First", sizes(samples[0]), "last", sizes(samples[-1]))
+    reference_report("Whole journey", samples, layout)
     for k in keys[:2]:
         high = max(samples, key=lambda f: f[k])
         print(f"  Peak {k} at tick {int(high['journey_tick'])}", sizes(high))
@@ -463,7 +521,8 @@ def hands_groups(frames, expected, check):
     return groups
 
 
-def report(directory, required_route=None, require_resize=False, continuous_audio=False, offers=None):
+def report(directory, required_route=None, require_resize=False, continuous_audio=False,
+           offers=None, reference_layout=None):
     def check(ok, detail):
         if not ok:
             raise ValueError(f"{directory.name} failed {detail}")
@@ -475,13 +534,19 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     frames = read_frames(directory / "frames.csv")
     device = directory / "device.csv"
     # Captures before the power recorder have no route file.
-    route = device_report(device, expected, check) if device.exists() else None
+    route, layout = None, None
+    if device.exists():
+        route, layout = device_report(device, expected, check, reference_layout)
+    elif reference_layout:
+        raise ValueError("reference comparison requires device conditions")
     check(route or "undertow_hp" not in frames[0], "missing device recording")
     if require_resize:
         required_route = "stride"
     if required_route:
         legacy = route is None and required_route == "companions"
         check(legacy or route == required_route, f"expected {required_route}")
+    if layout or offers:
+        check("journey_tick" in frames[0], "missing command indices")
     if "journey_tick" in frames[0]:
         tick = 0
         for f in frames:
@@ -508,9 +573,9 @@ def report(directory, required_route=None, require_resize=False, continuous_audi
     show_gaps(frames)
     if offers:
         reach_report(frames, *offers, check)
-    memory_report(frames)
+    memory_report(frames, layout)
     if route == "hammer":
-        hammer_report(frames, expected, check)
+        hammer_report(frames, expected, check, layout)
         return
     if route == "stride":
         groups = stride_groups(frames, expected, check)
@@ -604,5 +669,8 @@ if __name__ == "__main__":
                         help="fail on active refill gaps or a one-second enqueue stall")
     parser.add_argument("--offers", nargs=2, type=Path, metavar=("REFERENCE_DIR", "CAPTURE_HEADER"),
                         help="match offline hand caption changes to the exact captured journey")
+    parser.add_argument("--reference-layout", nargs=3, type=int, metavar=("STEP", "PAGE", "FIRST"),
+                        help="older measurements only, byte counts from the exact recorded build")
     args = parser.parse_args()
-    report(args.directory, args.route, args.guard_resize, args.continuous_audio, args.offers)
+    report(args.directory, args.route, args.guard_resize, args.continuous_audio, args.offers,
+           args.reference_layout)

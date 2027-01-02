@@ -80,6 +80,11 @@
   intact. Track the remaining long intervals separately and keep
   actual finger timing distinct.
 
+* [Twenty-five West Yard rounds](PERFORMANCE.md#the-cost-of-reading-commands)
+  show a close match between external memory changes and the command
+  table. Check the 48 KiB internal step on another pass. The larger
+  step into Bellbough needs separate allocation and lifetime evidence.
+
 * [The return to the Choir](PERFORMANCE.md#the-return-to-the-choir)
   showed a late 13.9 MiB resident increase and slower presentation on
   the physical cover. The [first VM trace](PERFORMANCE.md#footprint-on-the-way-to-the-choir)

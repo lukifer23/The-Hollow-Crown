@@ -153,6 +153,11 @@ static char journeyError[256];
 const char *dfHostJourneyName(void) { return dfJourneyName; }
 int dfHostJourneyTicks(void) { return journeyTick; }
 int dfHostJourneyTotal(void) { return sizeof dfJourney / sizeof *dfJourney; }
+DFJourneyLayout dfHostJourneyLayout(void) {
+    size_t page=vm_page_size;
+    size_t first=page-(uintptr_t)dfJourney%page;
+    return (DFJourneyLayout){sizeof *dfJourney,(unsigned)page,(unsigned)first};
+}
 const char *dfHostJourneyError(void) { return journeyError; }
 void dfHostBeginJourney(void) {
     journeyError[0]=0;

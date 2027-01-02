@@ -6,6 +6,37 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## A half hour in the workshop campaign
+
+[Physical readings](PERFORMANCE.md#a-half-hour-in-the-workshop-campaign) · [Reading the command array](ARCHITECTURE.md#timed-campaign-measurements)
+
+* Signed measurement `0db656fa0a83fa40`, January 2, 02:54:27 UTC,
+  passed all 111,916 steps and the continuous audio check. A newly
+  earned traveler completed 13 clean rounds and 12 walks with the
+  brake, wheel, spring, Firefly, arrow and guard. Each result held,
+  with one credit and one 75 XP payment. Hammer repaired, spare intact,
+  44 coins, 686 XP, 100 health after Dot. The 111,916 rows from the
+  new host matched every captured submission at its recorded tick.
+* The field and the West Yard are separate page groups. Within
+  17,433 live drill intervals all presentations were within one
+  120 Hz period to clock precision. This test used recorded commands.
+  [The cover gestures](#under-the-hammer) were a separate test.
+* Independent VM samples show the command table accounts for the
+  size and timing of external growth within the repeated drills.
+  The [larger changes elsewhere](PERFORMANCE.md#the-cost-of-reading-commands)
+  remain open. Regression tests cover the first partial page,
+  boundary crossings, differing layouts and incomplete fields.
+* The additional conditions fields ran on the muted cover simulator,
+  3,264 ticks on the bell road. Twelve condition and 55 VM samples,
+  measured step 132 bytes, page size 16,384 and first span 8,136.
+  All five speeds, both guarded steps, recovery, hand and audio reports
+  passed. The unsigned arm64 workshop measurement `8d020e401bb1a06b`
+  matched the original command table and regenerated offer rows.
+  The warning audit found the same 993 shared source sites (548 comma,
+  445 enum/float), zero iOS warnings. The phone recording predates
+  these new fields. The full Mac checks passed with Metal validation,
+  renderer recovery, the page boundary tests and 13,776.91 seconds mixed.
+
 ## Within reach
 
 [Frame measurements](PERFORMANCE.md#within-reach) · [Hand and focus](ARCHITECTURE.md#the-hand-in-reach)
