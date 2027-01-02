@@ -1,6 +1,8 @@
 #include "DFWorldTap.h"
 #include "DFHollows.h"
 #include "DFSpout.h"
+#include "DFKittens.h"
+#include "DFSweetShop.h"
 #include "DFPoseClock.h"
 #include "standing.h"
 
@@ -28,9 +30,44 @@ static void object(int area,int site,DFObjectBounds f,float bottom) {
     picks.bodies[picks.count++]=(Body){site+1,base,f.h-bottom,f.w,f.d,true,{0}};
 }
 
+// None of these actions belongs to an entire piece of furniture.
+// Two kittens don't even have a walking solid. Keep a single focus
+// point on each kitten and stop at the surrounding shelf or its wares.
+static void hidingPlace(int area,int site) {
+    int k=site-KITTEN;
+    V m=dfKittenPerch(k);
+    float height=k==SWEET_HOUSE ? .24f : .448f;
+    object(area,site,(DFObjectBounds){m.x,m.z,k==SWEET_HOUSE ? .207f : .157f,0,m.y+height},m.y);
+    switch (k) {
+    case SWEET_HOUSE:
+        object(area,-1,(DFObjectBounds){m.x,m.z,.47f,2.15f,.67f},.61f);
+        for (int i=0;i<5;i++) if (i!=2) {
+            V p=dfSweetJarPlace(i);
+            object(area,-1,(DFObjectBounds){p.x,p.z,.321f,0,p.y+dfSweetJarHeight(i)},p.y);
+        }
+        break;
+    case TALLA_HOUSE:
+        object(area,-1,(DFObjectBounds){5.45f,-1.4f,.56f,1.66f,.96f},0);
+        break;
+    case CAT_HOUSE:
+        object(area,-1,(DFObjectBounds){6.45f,2.8f,.531f,1,2.5f},0);
+        object(area,-1,(DFObjectBounds){6.4f,2.8f,.58f,1.08f,2.6f},2.5f);
+        break;
+    case LOST_HOUSE:
+        object(area,-1,(DFObjectBounds){6.4f,-1,.5f,2.2f,.5f},0);
+        for (int i=0;i<5;i++)
+            object(area,-1,(DFObjectBounds){6.4f,-2.8f+.88f*i,.398f,0,.84f+.36f*(i%2)},.5f);
+        break;
+    }
+}
+
 static void furniture(const Game *g) {
     int a=g->p.area,i=g->target;
     if (i<0 || actorIndex(i)>=0 || (i>=SUN && i<=STAR)) return;
+    if (i>=KITTEN && i<KITTEN+KITTENS) {
+        if (sites[i].area==a && homesOpen(&g->p,i)) hidingPlace(a,i);
+        return;
+    }
     // Models embedded in the room or street can stand a meter beyond
     // the spot used to offer an action. Follow the art on those walls.
     if (a==FIELD && (i==COTTAGE || i==DOOR || i==WATCH_DOOR ||
@@ -273,7 +310,7 @@ static V sightRay(float u,float v) {
     return (V){r.x/depth,r.y/depth,r.z/depth};
 }
 
-static bool slab(float p,float delta,float low,float high,float *front,float *back) {
+static bool raySlab(float p,float delta,float low,float high,float *front,float *back) {
     if (fabsf(delta)<.000001f) return p>=low && p<=high;
     float a=(low-p)/delta,b=(high-p)/delta;
     *front=fmaxf(*front,fminf(a,b));
@@ -284,7 +321,7 @@ static bool slab(float p,float delta,float low,float high,float *front,float *ba
 static float bodyDepth(const Body *b,V eye,V ray) {
     float x=eye.x-b->feet.x,z=eye.z-b->feet.z;
     float front=picks.lens.near,back=INFINITY;
-    if (!slab(eye.y-b->feet.y,ray.y,0,b->height,&front,&back)) return INFINITY;
+    if (!raySlab(eye.y-b->feet.y,ray.y,0,b->height,&front,&back)) return INFINITY;
     if (b->halfDepth>0) {
         if (b->axis.x || b->axis.z) {
             // Move the finger ray into the same basis as the swinging
@@ -296,8 +333,8 @@ static float bodyDepth(const Body *b,V eye,V ray) {
             x=across;
             ray.x=dx;
         }
-        if (!slab(x,ray.x,-b->radius,b->radius,&front,&back) ||
-            !slab(z,ray.z,-b->halfDepth,b->halfDepth,&front,&back)) return INFINITY;
+        if (!raySlab(x,ray.x,-b->radius,b->radius,&front,&back) ||
+            !raySlab(z,ray.z,-b->halfDepth,b->halfDepth,&front,&back)) return INFINITY;
     } else {
         float a=ray.x*ray.x+ray.z*ray.z;
         float d=x*ray.x+z*ray.z;
@@ -321,6 +358,27 @@ static V lidLocal(const DFFindLid *q,V v) {
 static float objectDepth(const Body *b,V ray) {
     V eye=picks.lens.eye;
     float front=bodyDepth(b,eye,ray);
+    if (b->subject>KITTEN && b->subject<=KITTEN+KITTENS) {
+        // Include the particular hiding place, never the other boxes,
+        // jars or the whole work surface. Shadow and Upstairs sit free.
+        Body box;
+        switch (b->subject-KITTEN-1) {
+        case SWEET_HOUSE:
+            box=(Body){.feet=dfSweetJarPlace(2),.height=dfSweetJarHeight(2),.radius=.337f};
+            break;
+        case TALLA_HOUSE:
+            box=(Body){.feet={5.45f,.96f,-1.8f},.height=.46f,.radius=.36f,.halfDepth=.5f};
+            break;
+        case LOST_HOUSE:
+            box=(Body){.feet={5.8f,.5f,-1.6f},.height=.20f,.radius=.314f};
+            break;
+        case CLOCK_HOUSE:
+            box=(Body){.feet={-5.5f,0,-1.9f},.height=.9f,.radius=.4f,.halfDepth=.5f};
+            break;
+        default: return front;
+        }
+        return fminf(front,bodyDepth(&box,eye,ray));
+    }
     if (b->subject>HOLLOW_OUT && b->subject<=HOLLOW_OUT+HOLLOWS) {
         // One action covers the leaves and common frame. Keep the
         // daylight beside the roof and between its ornaments clear.

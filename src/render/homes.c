@@ -9,6 +9,7 @@
 #if defined(DF_IOS_PORT)
 #include "DFJoinery.h"
 #include "DFSweetShop.h"
+#include "DFKittens.h"
 #endif
 #include <stdio.h>
 
@@ -33,7 +34,7 @@ void paneledWalls(const Decor *c, float w, float d) {
     // Looking along the boards in either direction used to expose a
     // second floor through the whole width of the room at once.
 #if defined(__APPLE__)
-    dfJoineryShell();
+    dfJoineryShell(w);
     int from=nv;
 #endif
     const Color seam = shade(OAKDARK, 1.25f);
@@ -117,6 +118,28 @@ void jar(V m, float r, float h, Color c) {
     taper(m.x, m.y, m.z, r, r, h, 8, c);
     taper(m.x, m.y + h, m.z, r * .8f, r * .9f, .06f, 8, BRASSY);
 }
+#if defined(DF_IOS_PORT)
+V dfKittenPerch(int house) {
+#else
+static V dfKittenPerch(int house) {
+#endif
+    static const V feet[KITTENS] = {
+        { -5.55f, 1.52f, .1f }, {5.4f, 1.4f, -1.8f}, {-5.4f, .02f, -1.9f},
+        {6.2f, 2.6f, 2.6f}, {5.8f, .6f, -1.6f}, {-5.4f, .9f, -1.9f}
+    };
+#if defined(DF_IOS_PORT)
+    // Rest the forepaws near the lip, so the face clears it from below.
+    if (house == CAT_HOUSE)
+        return (V){6.015f, 2.6f, 2.6f};
+    if (house == SWEET_HOUSE) {
+        V nest = dfSweetJarPlace(2);
+        nest.y += .68f;
+        return nest;
+    }
+#endif
+    return feet[house];
+}
+
 // Half the size of the quay's cat, and twice as busy.
 void kitten(V at, float turn, int who, float t, bool asleep) {
     float breath = 1 + .04f * sinf(t * 2 + who);
@@ -276,11 +299,9 @@ static void sweetScene(const Game *g, float t) {
     }
     if (!hasKitten(&g->p, SWEET_HOUSE)) {
 #if defined(DF_IOS_PORT)
-        V nest = dfSweetJarPlace(2);
-        nest.y += .68f;
-        kitten(nest, PI / 2 + .22f, SWEET_HOUSE, t, true);
+        kitten(dfKittenPerch(SWEET_HOUSE), PI / 2 + .22f, SWEET_HOUSE, t, true);
 #else
-        kitten((V){-5.55f, 1.52f, .1f}, PI / 2, 0, t, false);
+        kitten(dfKittenPerch(SWEET_HOUSE), PI / 2, 0, t, false);
 #endif
     }
 }
@@ -381,7 +402,7 @@ static void kitchenScene(const Game *g, float t) {
     if (inView(-5, 3.9f, 2))
         glowPool(TALLA_KITCHEN, -4.6f, 2.8f, 1.7f, 120, 0xffa04a);
     if (!hasKitten(&g->p, TALLA_HOUSE))
-        kitten((V){5.4f, 1.4f, -1.8f}, -PI / 2, 1, t, false);
+        kitten(dfKittenPerch(TALLA_HOUSE), -PI / 2, 1, t, false);
 }
 
 // Tor's room. The world, as far as one person in bed can get it onto a wall.
@@ -487,7 +508,7 @@ static void torScene(const Game *g, float t) {
         paperBeast(shown, (V){-5.9f, 1.72f, -.6f + .06f * sinf(t * 1.1f)}, s, 0x4f7488);
     }
     if (!hasKitten(&g->p, TOR_HOUSE)) {
-        kitten((V){-5.4f, .02f, -1.9f}, PI / 2, 2, t, false);
+        kitten(dfKittenPerch(TOR_HOUSE), PI / 2, 2, t, false);
     }
 }
 
@@ -551,7 +572,7 @@ static void catScene(const Game *g, float t) {
         if (home && i != houseCat(p))
             kitten((V){beds[i].x, i < 5 ? .44f : .18f, beds[i].z}, PI / 2 + .3f * i, i, t, i != (int)(t * .1f) % KITTENS);
     if (!hasKitten(p, CAT_HOUSE)) // It has been there the whole time
-        kitten((V){6.2f, 2.6f, 2.6f}, -PI / 2 - .4f, CAT_HOUSE, t, false);
+        kitten(dfKittenPerch(CAT_HOUSE), -PI / 2 - .4f, CAT_HOUSE, t, false);
 }
 
 // A chest with four drawers. The bottom one's for things nobody ever found, so
@@ -679,7 +700,7 @@ static void lostScene(const Game *g, float t) {
     }
     if (!hasKitten(p, LOST_HOUSE)) {
         taper(5.8f, .5f, -1.6f, .3f, .32f, .2f, 11, 0xffd25a);
-        kitten((V){5.8f, .6f, -1.6f}, -PI / 2, 4, t, false);
+        kitten(dfKittenPerch(LOST_HOUSE), -PI / 2, 4, t, false);
     } else {
         taper(5.8f, .5f, -1.6f, .3f, .32f, .26f, 11, 0xffd25a);
     }
@@ -766,7 +787,7 @@ static void clockScene(const Game *g, float t) {
     }
     if (!hasKitten(&g->p, CLOCK_HOUSE)) { // In the case of one that stopped
         box3(-5.5f, 0, -1.9f, .4f, .9f, .5f, OAK);
-        kitten((V){-5.4f, .9f, -1.9f}, PI / 2, 5, t, false);
+        kitten(dfKittenPerch(CLOCK_HOUSE), PI / 2, 5, t, false);
     } else
         box3(-5.5f, 0, -1.9f, .4f, .9f, .5f, OAK);
 }

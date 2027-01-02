@@ -153,6 +153,12 @@ the door itself to enter. Tap the inside of the door to return,
 or tap the steps between the rails to leave the High Watch.
 If the door is locked the traveler still needs the key.
 
+When a hiding place has a name on screen, tap the kitten or its
+container. Try the striped jar in the Sugar Mouse. Tapping another
+jar leaves the sleeper alone. Upstairs waits for the other five.
+With **Aim assist** on, you get a view past your shoulder near
+these shelves. Switch on **Steady camera** to frame them yourself.
+
 A wall or a character can hide a target. Turn the view or
 use the action prompt if the object is covered. The ordinary reach
 and line of sight rules still apply.

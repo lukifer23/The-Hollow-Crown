@@ -26,6 +26,7 @@
 #include "DFPoseClock.h"
 #include "DFCoffer.h"
 #include "DFJoinery.h"
+#include "DFHearth.h"
 #include "PilotTouch.h"
 #include "DFTracks.h"
 #include "DFMeadow.h"
@@ -2513,6 +2514,44 @@ static bool checkPuzzles(const Game *g) {
     return true;
 }
 
+// Try the same headroom on each earned arrival, including the first
+// load before the room has ever been built. Leave the pilot untouched.
+static bool belowRafters(const Game *arrival) {
+    static Game room;
+    int a=arrival->p.area;
+    if (!dfHasRafters(a)) return true;
+    int shots=0,shorter=0;
+    float peak=0;
+    for (int steady=0;steady<2;++steady) {
+        room=*arrival;
+        room.opt.steady=steady;
+        room.opt.firstPerson=false;
+        for (int i=0;i<24;++i) {
+            room.p.yaw=PI*i/12;
+            for (int tilt=0;tilt<=10;++tilt) {
+                room.pitch=-.45f+.13f*tilt;
+                updateCamera(&room,true);
+                V raw={room.view.x,room.view.y,room.view.z},v=raw;
+                dfRafterEye(&room,&v);
+                ++shots;
+                shorter+=raw.y>v.y+.001f;
+                peak=fmaxf(peak,raw.y);
+                // Independent dimensions from the rafter and diagonal
+                // brace in paneledWalls, with a clear near plane.
+                float wall=places[a].width-fabsf(v.x);
+                if (!(isfinite(v.z) && v.y<=4.55f && v.y<=3.67f+wall &&
+                      v.y<=raw.y+.0001f && (raw.y>3.5f || v.y==raw.y))) {
+                    fprintf(stderr,"Rafter %s yaw %d tilt %d, eye %.3f %.3f %.3f at wall %.3f\n",
+                            places[a].name,i,tilt,v.x,v.y,v.z,wall);
+                    return false;
+                }
+            }
+        }
+    }
+    printf("Rafters %03d samples %d shortened %d original %.3f m\n",a,shots,shorter,peak);
+    return true;
+}
+
 // Check the actual apertures picked from the room mesh. Generic warm
 // fixtures or a nearby corridor's arch cannot stand in for these openings.
 static bool checkApertures(int area,const DFInterior *h) {
@@ -3889,6 +3928,7 @@ static int replay(const char *route, FILE *commands, FILE *index) {
             bool indoor=!outside(a) && !openAir(a) && a!=KITE_SEA;
             if (!visitedRoom[a] && (indoor || arrivals)) {
                 char id[32];
+                if (indoor && getenv("REVIEW_RAFTERS") && !belowRafters(g)) return 3;
                 snprintf(id,sizeof id,"%s%03d",indoor ? "room" : "approach",a);
                 if (!show(g,tick,id,true)) return 3;
                 if (arrivals) {

@@ -15,6 +15,8 @@ void showScene(const Game *g);
 #include "DFWorldTap.h"
 #include "DFCoffer.h"
 #include "DFHollows.h"
+#include "DFHearth.h"
+#include "DFKittens.h"
 #include "DFPoseClock.h"
 #include "DFRowan.h"
 #include "DFSeat.h"
@@ -104,11 +106,9 @@ static float overLowFixtures(const Game *g,float arm,float *lifted) {
 // The camera in the game state keeps its original aim and collision
 // history. With combat on the left, shift the presentation eye across
 // the traveler's back. Keep authored orbits and street clearances.
-static void crossShoulder(const Game *g,float arm) {
+static void crossShoulder(const Game *g,float arm,float shift) {
     const Save *p=&g->p;
     float c=cosf(yaw),s=sinf(yaw);
-    float side=(eye.x-p->x)*c-(eye.z-p->z)*s;
-    float shift=1.8f*clamp(side,0,arm*.37f);
     if (shift<.005f) return;
     V from=eye, base={p->x,eye.y-arm*tanf(pitch),p->z};
     int across=(int)ceilf(shift/.14f),steps=(int)ceilf(arm/.19f);
@@ -194,7 +194,10 @@ static void nearShoulder(const Game *g) {
     // the boat and on mounts, but give the short boom room to see.
     bool local=openAir(p->area) && !outdoors;
     bool switchSide=TOUCH_UI && appleDisplay.overlay.movementRight;
-    if (g->page != PLAY || p->area==KITE_SEA ||
+    // The kitten reply is a caption over the same room. Keep the
+    // current shoulder when the dialogue opens and closes.
+    bool found=g->page==TALK && g->dialog>=KITTEN && g->dialog<KITTEN+KITTENS;
+    if ((g->page!=PLAY && !found) || p->area==KITE_SEA ||
         (local && (rowing(g) || p->riding || g->opt.steady)) ||
         g->opt.firstPerson || g->cart.active || g->line.active || arm < .1f) return;
     if (p->riding) {
@@ -202,7 +205,21 @@ static void nearShoulder(const Game *g) {
         return;
     }
     if (!outdoors) dfHallEye(g,&eye,&arm);
-    if (switchSide) crossShoulder(g,arm);
+    bool beams=!outdoors && dfHasRafters(p->area);
+    float across=switchSide ? 1 : 0, slide=0;
+    if (switchSide) {
+        // Meet the shelf orbit from either grip. Crossing all the way
+        // back during this turn puts the cloak in front of the guest.
+        // Keep the normal mirror for a draw and when looking away.
+        if (houseOf(p->area)>=0) {
+            float t=clamp((g->view.orbit-.382f*g->view.aim)/.51f,0,1);
+            across-=t*t*(3-2*t);
+        }
+        float side=(eye.x-p->x)*cosf(yaw)-(eye.z-p->z)*sinf(yaw);
+        float shift=1.8f*across*clamp(side,0,arm*.37f);
+        if (beams) slide=shift;
+        else crossShoulder(g,arm,shift);
+    }
     if (local && arm>=3.6f) return;
     float lift=0;
     if (outdoors) {
@@ -224,7 +241,7 @@ static void nearShoulder(const Game *g) {
                 if (!shoulderClear(g,addV(base,scaleV(offset,(float)i/steps)))) return;
             eye=to;
         }
-        if (arm>=3.6f) return;
+        if (arm>=3.6f && slide<.005f) return;
     }
     float close = clamp((3.6f-arm)/2.16f,0,1);
     close *= close*(3-2*close);
@@ -236,14 +253,14 @@ static void nearShoulder(const Game *g) {
     // the actual clear distance. Ease out for manual looks and draws.
     float room = weight*clamp((pitch+.19f)/.35f,0,1)*clamp((.65f-pitch)/.34f,0,1);
     if (!g->opt.steady) lensScale *= 1-.202f*weight-.044f*room;
-    if (weight <= .001f) return;
+    if (weight <= .001f && slide<.005f) return;
     if (p->area==CRYPT) {
         // Preserve the space above a tall opponent's weapon as the
         // camera comes down to shoulder height in front of a pillar.
         float amount=close*(-appleDisplay.battleShift/.158f);
         pitch-=amount*.235f*clamp((pitch+.15f)*3,0,1)*clamp((.82f-pitch)*3,0,1);
     }
-    float shoulder = (switchSide ? -.45f : .45f)*weight*clamp(arm/1.4f,0,1);
+    float shoulder = (.45f-.9f*across)*weight*clamp(arm/1.4f,0,1)-slide;
     float rise = (.59f*weight+.40f*room)*clamp(arm/1.4f,0,1)*clamp((.68f-pitch)/.4f,0,1);
     // At the low reef a high pitch hides the horizon under the
     // objective. Use more of the space to the side instead.
@@ -291,10 +308,19 @@ static void nearShoulder(const Game *g) {
     // On a short boom a post can enter the line to the shoulder
     // before it reaches the lens. Ease the sideways step out across
     // the entire ray. Keep the height when there's room overhead.
-    if ((outdoors || local) && fabsf(shoulder)>.001f) {
+    if ((outdoors || local || beams) && fabsf(shoulder)>.001f) {
         float clearance=1, base=origin.y-arm*tanf(pitch);
         int count=(int)ceilf(arm/.14f);
         float lead=1+.22f/fmaxf(.12f,fabsf(shoulder));
+        if (beams) {
+            // Slide along a room wall instead of cancelling both axes
+            // when the orbit grazes its plaster. Test the full line
+            // to the raised eye just once for both shoulder offsets.
+            float w=places[p->area].width-.251f,d=places[p->area].depth-.251f;
+            dx=clamp(dx,-w-origin.x,w-origin.x);
+            dz=clamp(dz,-d-origin.z,d-origin.z);
+            lead=1;
+        }
         for (int i=1;i<=count && clearance>0;++i) {
             float u=(float)i/count;
             float x=p->x+(origin.x-p->x)*u, z=p->z+(origin.z-p->z)*u;
@@ -313,9 +339,17 @@ static void nearShoulder(const Game *g) {
         dz*=clearance;
     }
 #endif
-    for (int j=1; j<=6; ++j) {
-        float t = j/6.f;
-        V test = {origin.x+dx*t,origin.y+rise*t,origin.z+dz*t};
+    // A bookcase can stop a sideways step below its top. It cannot
+    // cancel a clear vertical lift. Otherwise rounding a corner can
+    // restore the full lift and tilt in one frame.
+    if (beams) {
+        if (!shoulderClear(g,(V){origin.x,origin.y+rise,origin.z})) return;
+        eye.y=origin.y+rise;
+    }
+    int samples=beams ? 1+(int)(dist(dx,dz)/.12f) : 6;
+    for (int j=1; j<=samples; ++j) {
+        float t = (float)j/samples;
+        V test = {origin.x+dx*t,origin.y+rise*(beams ? 1 : t),origin.z+dz*t};
         if (!shoulderClear(g,test)) break;
         eye = test;
     }
@@ -330,7 +364,10 @@ static void nearShoulder(const Game *g) {
             return;
         }
     }
-    pitch += (eye.y-origin.y)*(.167f+(local ? .036f : .139f)*room)+.067f*low;
+    // The lift already follows pitch in a small room. Applying the
+    // same weight twice can nearly double a deliberate vertical drag.
+    float tilt=beams ? .218f : .167f+(local ? .036f : .139f)*room;
+    pitch += (eye.y-origin.y)*tilt+.067f*low;
 }
 #endif
 static float viewSin, viewCos;
@@ -1007,7 +1044,10 @@ void scene(Game *g) {
         wingCamera(g);
     }
 #if defined(__APPLE__)
-    if (!portrait) nearShoulder(g);
+    if (!portrait) {
+        nearShoulder(g);
+        dfRafterEye(g,&eye);
+    }
 #ifdef DF_REPLAY_AUDIT
     // Fixed tracking shots on the bell road. Never turn the game camera
     // or change where the recorded traveler looks, walks or swings.
@@ -1475,6 +1515,15 @@ void scene(Game *g) {
         } else if (i >= FIRST_CLUE && i <= HOLLOW_LAST && (!hollowOpen(&p, i) || i >= HOLLOW_DOOR || (i >= HOLLOW_REST && i < HOLLOW_REST + HOLLOWS))) {
             // Not yet, or somebody's face, or a door or a peg that speaks for itself
 #if defined(DF_IOS_PORT)
+        } else if (i>=KITTEN && i<KITTEN+KITTENS) {
+            // The marker used to float in front of the face at ankle
+            // height, including on the far side of the clock case.
+            // Set it above the hiding place until the named prompt
+            // takes over. Upstairs still waits for all five friends.
+            if (g->page==PLAY && g->target!=i && homesOpen(&p,i)) {
+                V at=dfKittenPerch(i-KITTEN);
+                diamond(at.x,at.y+.59f+.064f*sinf(t*3),at.z,b.color);
+            }
         } else if (i>=HOLLOW_FIND && i<HOLLOW_FIND+HOLLOWS) {
             // The old marker pointed to the approach, sometimes a
             // metre from the find. Clear the view in reach and on reply.

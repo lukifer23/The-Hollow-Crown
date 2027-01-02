@@ -37,6 +37,12 @@
                  self.invocation.selector==@selector(testShutters) ||
                  self.invocation.selector==@selector(testStageRules) ||
                  self.invocation.selector==@selector(testLastSeat) ||
+                 self.invocation.selector==@selector(testHumbug) ||
+                 self.invocation.selector==@selector(testCrumb) ||
+                 self.invocation.selector==@selector(testShadow) ||
+                 self.invocation.selector==@selector(testUpstairs) ||
+                 self.invocation.selector==@selector(testButton) ||
+                 self.invocation.selector==@selector(testCuckoo) ||
                  self.invocation.selector==@selector(testSugarDoor) ||
                  self.invocation.selector==@selector(testClockDoor) ||
                  self.invocation.selector==@selector(testClockExit) ||
@@ -968,6 +974,33 @@
     XCTAssertFalse(self.game.buttons[@"crown.Open river chest"].exists);
     XCTAssertFalse(self.game.buttons[@"crown.Scene.13"].exists);
     [self capture:@"After the letter"];
+}
+- (void)collectKitten:(NSString *)name at:(NSString *)place {
+    [self openSite:place destination:@"OK" picture:name];
+    [self tap:@"OK"];
+    [self checkPlayControls];
+    XCTAssertFalse(self.game.buttons[[@"crown." stringByAppendingString:place]].exists);
+    NSPredicate *match=[NSPredicate predicateWithFormat:@"identifier BEGINSWITH 'crown.Scene.' AND label CONTAINS %@",place];
+    XCTAssertEqual([self.game.buttons matchingPredicate:match].count,0U);
+    [self capture:[name stringByAppendingString:@" away"]];
+}
+- (void)testHumbug {
+    [self collectKitten:@"Humbug" at:@"That jar is purring"];
+}
+- (void)testCrumb {
+    [self collectKitten:@"Crumb" at:@"Something in the bread bin"];
+}
+- (void)testShadow {
+    [self collectKitten:@"Shadow" at:@"A shadow with whiskers"];
+}
+- (void)testUpstairs {
+    [self collectKitten:@"Upstairs" at:@"On top of the wardrobe"];
+}
+- (void)testButton {
+    [self collectKitten:@"Button" at:@"A hat box, breathing"];
+}
+- (void)testCuckoo {
+    [self collectKitten:@"Cuckoo" at:@"A small meow, on the hour"];
 }
 - (void)testSugarDoor {
     [self openSite:@"Into the Sugar Mouse" destination:@"Out to Brindlewick" picture:@"Sugar Mouse"];

@@ -36,9 +36,10 @@ good portrait cannot stand in for every character using it.
 
 ## What comes next
 
-1. Follow [the shop inspection](VALIDATION.md#the-sugar-mouse) through
-   the six kittens. Compare what can actually be seen and tapped from
-   both cameras with the original conditions of discovery.
+1. Follow the [six hiding places](VALIDATION.md#six-hiding-places)
+   through the Sleepy Paw, feather game and adoption. Make each
+   guest identifiable at room distance. Verify the same guest
+   cannot be in a basket, a chair and the cottage at the same time.
    Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
    Retain the [story and pottery checks](VALIDATION.md#the-back-of-the-crown).
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)

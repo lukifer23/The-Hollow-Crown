@@ -1058,6 +1058,12 @@ job/73	Somebody went by	-	Dot	tools/ios/Canvas.c
 job/74	A very small whistle	-	Joss	tools/ios/Canvas.c
 job/75	Caught in the old net	-	Brock	tools/ios/Canvas.c
 job/76	The captain's round	-	Brock	tools/ios/Canvas.c
+kitten/0	Humbug	area/58	site/513	tools/ios/Canvas.c
+kitten/1	Crumb	area/59	site/514	tools/ios/Canvas.c
+kitten/2	Shadow	area/60	site/515	tools/ios/Canvas.c
+kitten/3	Upstairs	area/61	site/516	tools/ios/Canvas.c
+kitten/4	Button	area/62	site/517	tools/ios/Canvas.c
+kitten/5	Cuckoo	area/63	site/518	tools/ios/Canvas.c
 lake-house/0	The Tin House	area/100	-14.90 4.00	tools/ios/Canvas.c
 lake-house/1	The Boat House	area/100	14.90 4.00	tools/ios/Canvas.c
 lake-house/2	The Glass House	area/100	0.00 16.10	tools/ios/Canvas.c

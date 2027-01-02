@@ -12,11 +12,13 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
-* [The Sugar Mouse](gallery/README.md#the-sugar-mouse) has a new
-  counter display, stocked shelves and the correct jar for Humbug.
-  [Lighting and cost](PERFORMANCE.md#the-sugar-mouse) checked on the
-  Mac. Signed Release `29e799b4ccf79ba3` is local only. Follow the
-  six kittens through discovery, return home and the cottage.
+* [Six hiding places](VALIDATION.md#six-hiding-places) now have
+  direct taps. A [bookcase jump](gallery/README.md#six-hiding-places)
+  and a view through the roof are fixed. Signed Release
+  `b6fccde63753670c` stays local. Follow [the Sugar Mouse](gallery/README.md#the-sugar-mouse)
+  through all six guests, basket and chair ownership at the
+  Sleepy Paw, play with the feather and the cottage. Keep the
+  discovery order. Check the jar and wardrobe at playing distance.
 * [Within reach](PERFORMANCE.md#within-reach) shows 276 to 33 long
   gaps on the cover. All 380 changes within an area stayed below
   12.503 ms. [Holding through a door](VALIDATION.md#crossing-a-threshold)

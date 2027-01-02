@@ -962,6 +962,24 @@ linen with the room builders. Stationary meshes live with the original
 rooms in GPU memory. Glazed surfaces catch the lamplight. The coverlet
 uses the player's actual dyes and retains Mabel's woven rewards.
 
+## Six hiding places
+
+`DFKittens.h` exposes the perch used by the room, marker and
+`DFWorldTap`. The cat and its container share one subject. Other
+jars, boxes, the worktop and the wardrobe can stop a ray. The
+walking solid alone provides no pickup. The game still decides
+reach, order and eligibility. Only the last of the six can be
+found on top of the wardrobe.
+
+The assisted orbit follows the angle and distance to the shelf even
+when the prompt changes. In timber rooms, `nearShoulder` combines
+the grip offset with the short boom and allows vertical movement
+independently of a blocked sideways step. It keeps that shoulder
+through the reply. `dfRafterEye` clips the final eye along the boom
+against the lowest crossbeam and both sloping braces. The same
+limit works before the first room mesh exists. A replay audit
+checks membership and width against `paneledWalls` during carving.
+
 ## The Sugar Mouse
 
 `DFHearth.c` turns profiles of colored rings into a stationary mesh.

@@ -24,6 +24,7 @@
 #include "DFHollows.h"
 #include "DFCloth.h"
 #include "DFWorldTap.h"
+#include "DFKittens.h"
 #include "DFTouchInput.h"
 #include "DFInput.h"
 #include "DFMotion.h"
@@ -6905,7 +6906,127 @@ static void bothFloors(int hz) {
     printf("PASS inspection and three clean catches at %d Hz, %d frames\n",hz,frames);
 }
 
+// Sample a full slow turn from either side. Turning the traveler's head
+// through the assist must never make the view reverse direction.
+static void shelfTurn(void) {
+    static Game sweep;
+    float slow=10,fast=0;
+    for (int sign=-1;sign<=1;sign+=2) {
+        sweep=*g;
+        const float step=2*PI/720;
+        for (int i=0;i<=720;i++) {
+            float before=sweep.view.orbit;
+            sweep.p.yaw=g->p.yaw+sign*step*i;
+            updateCamera(&sweep,true);
+            if (i) {
+                float change=1-sign*.936f*(sweep.view.orbit-before)/step;
+                slow=fminf(slow,change);
+                fast=fmaxf(fast,change);
+            }
+        }
+    }
+    assert(slow>.2f && fast<1.8f);
+    sweep.opt.steady=true;
+    updateCamera(&sweep,true);
+    assert(!sweep.view.orbit && !sweep.view.lift && !sweep.view.rise);
+    sweep.opt.steady=false;
+    sweep.opt.assist=false;
+    updateCamera(&sweep,true);
+    assert(!sweep.view.orbit && !sweep.view.lift && !sweep.view.rise);
+    printf("Shelf %s slow %.3f fast %.3f\n",places[g->p.area].name,slow,fast);
+}
+
+// These are the neighboring jar, worktop, wall, wardrobe door, nearest
+// stack of hats and empty wall beside the case. Project each through the
+// real first-person lens rather than counting an offscreen miss.
+static void missPerch(int house,ScenePoint good) {
+    static const V adjacent[KITTENS]={
+        {-5.54f,1.04f,.52f},{5.12f,.94f,-1.03f},{-5.96f,.47f,-2.6f},
+        {5.91f,1.84f,2.34f},{6.4f,1.06f,-1.92f},{-5.98f,1.08f,-2.88f}
+    };
+    Point uv;
+    assert(dfWorldToHUD(adjacent[house],&uv));
+    DFTouchLayout l=dfHostLayout();
+    double x=l.x+l.scale*uv.x,y=l.y+l.scale*uv.z;
+    assert(x>=0 && x<l.screenWidth && y>=0 && y<l.screenHeight);
+    assert(dfWorldHit(g,l.screenWidth,l.screenHeight,x,y)!=KITTEN+house+1);
+    assert(!dfHostSceneLift(good.tap,x,y));
+}
+
+// Each visit is an actual save immediately before taking the kitten
+// in opendoors. Keep the original camera, then look at the hiding place
+// from the same spot through each lens.
+static void kittenVisit(int house) {
+    int site=KITTEN+house,count=kittensFound(&g->p);
+    assert(g->p.area==sites[site].area && g->target==site && !hasKitten(&g->p,house));
+    const char *name=kittenNames[house];
+    V face=dfKittenPerch(house);
+    face.y+=house==SWEET_HOUSE ? .12f : house==LOST_HOUSE ? .22f : .17f;
+    dfHostConfigureDisplay(60,2);
+    g->opt.res=2;
+    const float initial=g->p.yaw,level=g->pitch;
+    shelfTurn();
+    ScenePoint tap={0};
+    int probes=0;
+    for (int k=0;k<COUNT(handheldLayouts);++k) {
+        const int *p=handheldLayouts[k];
+        int w=p[0],h=p[1];
+        dfHostSetSurfaceSize(w,h,w*p[6],h*p[6],p[6],p[2],p[3],p[4],p[5]);
+        DFControlSpace space={dfHostLayout(),p[2],p[4],w-p[2]-p[3],h-p[4]-p[5]};
+        for (int hand=0;hand<2;++hand) {
+            DFControlPlan plan=dfControlVisible(dfControlPreset(space,hand),space.hud,false);
+            dfHostSetControlFrames(&plan);
+            for (int angle=0;angle<3;++angle) {
+                g->opt.firstPerson=angle==2;
+                g->p.yaw=g->face=!angle ? initial : atan2f(face.x-g->p.x,face.z-g->p.z);
+                g->pitch=!angle ? level : atan2f(1.61f-face.y,dist(face.x-g->p.x,face.z-g->p.z));
+                updateCamera(g,true);
+                draw();
+                draw();
+                assert(g->target==site && !hasKitten(&g->p,house));
+                assert(eye.y<4.55f && eye.y+fabsf(eye.x)<places[g->p.area].width+3.67f);
+                int offered=0;
+                for (int i=0;i<dfHostSceneCount();++i) {
+                    DFMenuItem item;
+                    DFSceneTarget target;
+                    if (dfHostSceneItem(i,&plan,&target,&item) && target.subject==site+1) ++offered;
+                }
+                Point uv;
+                assert(dfWorldToHUD(face,&uv));
+                double x=space.hud.x+uv.x*space.hud.scale,y=space.hud.y+uv.z*space.hud.scale;
+                int picked=dfHostSceneHit(x,y).subject;
+                if (offered!=1 || picked!=site+1)
+                    fprintf(stderr,"Miss %s layout %d hand %d angle %d, hit %d offered %d\n",
+                            name,k,hand,angle,picked,offered);
+                assert(offered==1 && picked==site+1);
+                tap=subjectPoint(&plan,site+1);
+                if (angle==2) missPerch(house,tap);
+                if (!k) {
+                    char frame[48];
+                    snprintf(frame,sizeof frame,"kitten-%s-%d",name,3*hand+angle);
+                    saveFrame(frame);
+                }
+                assert(dfHostSceneLift(tap.tap,tap.x,tap.y));
+                dfHostCancel();
+                draw();
+                assert(g->page==PLAY && g->target==site && !hasKitten(&g->p,house));
+                ++probes;
+            }
+        }
+    }
+    assert(dfHostSceneLift(tap.tap,tap.x,tap.y));
+    draw();
+    assert(g->page==TALK && g->dialog==site && hasKitten(&g->p,house));
+    assert(!dfHostSceneLift(tap.tap,tap.x,tap.y) && !dfHostSceneCount());
+    assert(kittensFound(&g->p)==count+1 && !homesOpen(&g->p,site));
+    printf("PASS kitten %s %d views and cancellations, %d of %d\n",name,probes,count+1,KITTENS);
+}
+
 static void sceneChecks(const char *visit) {
+    for (int i=0;i<KITTENS;++i) if (!strcmp(visit,kittenNames[i])) {
+        loadVisit(false,false);
+        return kittenVisit(i);
+    }
     if (!strcmp(visit,"yard30") || !strcmp(visit,"yard60") || !strcmp(visit,"yard120")) {
         loadVisit(false,false);
         return bothFloors(atoi(visit+4));

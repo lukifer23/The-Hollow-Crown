@@ -6,6 +6,51 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Six hiding places
+
+[Pictures and film](gallery/README.md#six-hiding-places) · [Steps and cost](PERFORMANCE.md#six-hiding-places) · [Reproduce](BUILD.md#six-hiding-places)
+
+* The walking solids exposed whole shelves, missed Crumb above the
+  worktop and gave Shadow and Cuckoo no direct target. Upstairs
+  was partly visible above the lip. The six named visits now replay
+  through the frame before collection. High Mac Metal, cover layout
+  at 2034 × 1398. Stills compare `46605a902101fdce` against
+  `5e84299150d97c44` on the original grip. The motion pair uses
+  the same ticks, position, facing, pose and weapon input. The older
+  replay binary predates a cast cleanup in the shop.
+* The assisted turn cleared the torso but a steep look down at
+  Shadow exposed the roof at 5.31 m. The action could still pass
+  from above it. A copy of each timber room's earned arrival now
+  checks 24 directions, 11 pitches and both Steady settings. In
+  24,288 cases across 46 rooms the new limit shortened 4,117
+  views. The original eye reached 6.595 m. The campaign passes
+  181 journeys, 7,286,798 steps and 16,846 markers. The 122 High
+  entrance pictures at 960 × 660 pass room, visibility and lamp checks.
+* On the mirrored approach to Shadow at ticks 3592–3593 the books
+  stopped a diagonal slide, cancelling the entire lift until the
+  next clear sample. Keep the height and slide along the wall.
+  A second fault dropped the shoulder while the caption was open.
+  The check rejects all three older right-grip films and an
+  intermediate 0.795 m reply step by the wardrobe. Both grips
+  passed at 30, 60 and 120 Hz. All 954 shared frame pairs matched
+  in state, camera and raw pixels. Static replies hold between ticks.
+* Six guests, seven layouts, two grips and three views passed 252
+  focus, direct hit and cancellation checks. Fourteen releases per
+  guest missed on neighboring furniture or wall. A fresh tap found
+  the right guest once. Full checks passed under Metal validation,
+  including the separate 252 village door round trips, renderer
+  recovery, 137,016 control layouts and 13,776.91 seconds mixed.
+  This covers the earned approaches. A thumb, VoiceOver, unusual
+  angles, carried equipment and the cost on the Duo need review.
+* On the cover simulator, all six UIKit tests tapped a visible 44-point
+  scene element, acknowledged the correct reply and checked both
+  the prompt and the scene action were gone. The audio traces
+  were muted. VoiceOver use and human comfort remain open.
+* Signed Release `b6fccde63753670c` stayed local. Code signing,
+  catalog, shaders, notices and the 33-line manifest passed.
+  The incremental build showed 18 shared-source warnings on
+  existing lines, 15 enum conversions and three comma expressions.
+
 ## The Sugar Mouse
 
 [Matching views](gallery/README.md#the-sugar-mouse) · [Cache and GPU](PERFORMANCE.md#the-sugar-mouse) · [Run the checks](BUILD.md#the-sugar-mouse)

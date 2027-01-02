@@ -1,5 +1,29 @@
 # Measuring the iOS renderer
 
+## Six hiding places
+
+[Watch the change](gallery/README.md#six-hiding-places) · [Checks](VALIDATION.md#six-hiding-places)
+
+Matched 60 Hz motion exports at 960 × 660, High Mac Metal, movement
+on the right. Peak displacement is one frame to the next. The reply
+column covers opening and closing. Timings use only play frames and
+include Metal validation. Values run from `19193ebd63100bbd` to
+`169bf7a55cc97c19`.
+
+| Approach | Largest play step, m | Largest pitch step, rad | Reply step, m | Peak triangles in play | Median GPU ms |
+| --- | --- | --- | --- | --- | --- |
+| Shadow | 1.2519 → 0.2769 | .2588 → .0579 | .5264 → .0029 | 24,819 → 35,371 | 2.235 → 2.100 |
+| Humbug | .2529 → .3124 | .0400 → .0442 | .9212 → .0031 | 43,394 → 43,376 | 2.245 → 2.107 |
+| Upstairs | .1787 → .1588 | 0 → .0013 | .9212 → .0020 | 35,486 → 35,471 | 2.555 → 2.388 |
+
+The Sugar Mouse trades some turn speed for a view of the jar. In
+Tor's room the revised camera reaches 28,258 moving triangles
+at tick 3613. The static room remains at 6,827. Recheck these
+views on hardware before inferring a cost or speedup. There are
+only 73 or 74 play frames per sample. The final shoulder and
+roof tests use the existing camera and room fixtures without
+making any new render targets.
+
 ## The Sugar Mouse
 
 [Pictures](gallery/README.md#the-sugar-mouse) · [Checks](VALIDATION.md#the-sugar-mouse)

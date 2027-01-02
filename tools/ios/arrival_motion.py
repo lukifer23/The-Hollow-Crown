@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the normal walking camera across two real outdoor map cuts."""
+"""Check the walking camera at two outdoor map cuts and three indoor approaches."""
 import argparse
 import csv
 import math
@@ -64,10 +64,64 @@ def inspect(path, name, mode, hz):
     print(f"{name} {grip} {hz} Hz, {side:.3f} m offset, peak step {peak:.4f} m, {tilt:.4f} rad")
 
 
+# Area and tick range of the actual kitten reply. Include both page
+# changes. Looking only at the PLAY samples misses a shoulder swap.
+SHELVES = {"humbugKitten": (58, 321, 352), "shadowKitten": (60, 3642, 3674),
+           "wardrobeKitten": (61, 7108, 7140)}
+
+
+def shelf_turn(path, name, mode, hz):
+    area, first, last = SHELVES[name]
+    with (path / "frames.csv").open() as f:
+        frames = list(csv.DictReader(f))
+    info = f"Camera test, movement {mode}, steady 0, first person 0"
+    if (info not in (path / "log").read_text().splitlines() or len(frames) != 106 * hz // 60 or
+            int(frames[0]["tick"]) != last - 97):
+        raise ValueError(f"Wrong approach at {path}")
+    keys = "tick page area x z pitch eye_x eye_y eye_z first_person changed_pixels".split()
+    rows = [{k: float(frame[k]) for k in keys} for frame in frames]
+    step = tilt = reply = 0
+    for i, r in enumerate(rows):
+        talk = first <= r["tick"] <= last
+        if (not all(map(math.isfinite, r.values())) or r["area"] != area or r["first_person"] or
+                r["page"] != (3 if talk else 2) or not .43 <= r["eye_y"] <= 4.55):
+            raise ValueError(f"Wrong view at {path} frame {i}")
+        if not i:
+            continue
+        prev = rows[i - 1]
+        dx = math.dist(position(prev, "eye"), position(r, "eye"))
+        step = max(step, dx)
+        tilt = max(tilt, abs(r["pitch"] - prev["pitch"]))
+        if prev["page"] != r["page"]:
+            reply = max(reply, dx)
+        # At 120 Hz static replies and the first tick back stay at
+        # simulation cadence. Walking and turning must still advance.
+        if not talk and r["tick"] != last + 1 and not r["changed_pixels"]:
+            raise ValueError(f"Frozen walk at {path} frame {i}")
+    # The pilot runs and turns up to .04 radians per tick. Include
+    # both the steady turn and the short boom rising above the books.
+    if step * hz > 20 or tilt * hz > 4 or reply > .025:
+        raise ValueError(f"Jump at {path}, step {step:.4f} m, tilt {tilt:.4f} rad, reply {reply:.4f} m")
+    print(f"{name} {mode} {hz} Hz peak step {step:.4f} m, pitch {tilt:.4f} rad, reply {reply:.4f} m")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--shelves", action="store_true")
     args = parser.parse_args()
+    if args.shelves:
+        for name in SHELVES:
+            for mode in ("left", "right"):
+                paths = {}
+                for hz in (30, 60, 120):
+                    path, = (args.root / mode).glob(f"opendoors-{name}-{hz}Hz.*")
+                    shelf_turn(path, name, mode, hz)
+                    paths[hz] = path
+                if not compare(paths[60], paths[120], hz30=paths[30]):
+                    raise ValueError(f"Different shared ticks on {name} with {mode} grip")
+        print("PASS three earned approaches and replies on both grips")
+        return
     for name in ENTRIES:
         for mode in ("left", "right", "steady", "eyes"):
             paths = {}

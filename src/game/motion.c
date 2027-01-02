@@ -556,7 +556,25 @@ void updateCamera(Game *g, bool snap) {
     if (!g->opt.steady && g->opt.assist && !p->riding && !g->fight.conflict) {
         float close = 0;
 #if defined(DF_IOS_PORT)
-        if (p->area==DRIPPING_POOL && settledIt(p,THE_SPOUT) &&
+        // A small guest can vanish behind the cloak. Use the ordinary
+        // assisted orbit while approaching the shelf, before and after
+        // the action. Losing the prompt shouldn't flick the camera back.
+        if (p->area>=SWEET_SHOP && p->area<=CLOCK_ROOM) {
+            int house=p->area-SWEET_SHOP;
+            const Site *perch=sites+KITTEN+house;
+            // Look past the action marker towards the wall. A broad
+            // cosine falloff keeps a slow drag turning in the player's
+            // chosen direction on both edges of the orbit.
+            float x=perch->x+copysignf(.62f,perch->x)-p->x,z=perch->z-p->z;
+            float d=dist(x,z), face=(s*x+c*z)/fmaxf(.94f,d);
+            float t=clamp((4.65f-d)*.5f,0,1);
+            float near=t*t*(3-2*t)*clamp((face-.14f)/.86f,0,1);
+            // The wardrobe is already above the traveler's head.
+            // Its lip calls for height, with a much smaller arc.
+            orbit=(house==CAT_HOUSE ? .21f : .55f)*near;
+            lift=(house==TOR_HOUSE ? .73f : house==CAT_HOUSE ? .15f : .46f)*near;
+            rise=(house==CAT_HOUSE ? .68f : .29f)*near;
+        } else if (p->area==DRIPPING_POOL && settledIt(p,THE_SPOUT) &&
             !g->enemy[HOLLOW_FOES+THE_SPOUT].fading && !drawing(g)) {
             const Site *bucket=sites+HOLLOW_REST+THE_SPOUT;
             float near=overRim(p,s,c,bucket->x,bucket->z);

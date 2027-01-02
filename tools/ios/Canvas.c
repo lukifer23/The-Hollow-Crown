@@ -90,6 +90,10 @@ static void inhabitants(void) {
         if (p->judge>=0) row("folk",i,name,s->area,"site/%d judge %d",p->site,p->judge);
         else row("folk",i,name,s->area,"site/%d%s",p->site,p->pet ? " pet" : "");
     }
+    // These six share the household story and the same adoption action,
+    // but each has a distinct hiding place, model and visit to the cottage.
+    for (int i=0;i<KITTENS;i++)
+        row("kitten",i,kittenNames[i],sites[KITTEN+i].area,"site/%d",KITTEN+i);
     const char *const animals[]={"stellum","claude","sasha"};
     _Static_assert(COUNT(animals)*TRICKS_EACH == ALL_TRICKS, "Index every trained pet");
     for (int i=0;i<ALL_TRICKS;i++)

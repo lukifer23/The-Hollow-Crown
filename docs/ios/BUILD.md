@@ -437,6 +437,31 @@ scale the scene before adding the HUD. The hour changes run on isolated copies. 
 must still pass its 28 markers. Use `tools/ios/check.sh --doors` for
 first-person and third-person views with the equipped Scout.
 
+### Six hiding places
+
+Each case is the first eligible pickup on the earned `opendoors`
+journey. Use `tools/ios/check.sh --scene` for the seven-layout tests.
+On the disposable simulator run `tools/ios/ui-test.sh` with
+`-only-testing:DuoTouchTests/DuoTouchTests/testHumbug`. Add a flag
+for each of Crumb, Shadow, Upstairs, Button and Cuckoo in place of
+Humbug. Each starts with its own copy. Inspect the controls around
+the kitten and check that the empty hiding place loses the action.
+
+```sh
+REVIEW_WIDTH=960 REVIEW_HEIGHT=660 MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 \
+  tools/ios/check-motion.sh --shelves
+REVIEW_RAFTERS=1 REVIEW_QUALITY=2 REVIEW_WIDTH=960 REVIEW_HEIGHT=660 \
+  MTL_DEBUG_LAYER=1 DF_METAL_DIAGNOSTICS=1 REVIEW_DIR=build/timber \
+  tools/ios/replay.sh --interiors --all
+.venv-ios/bin/python tools/ios/rooms.py build/timber --all --quality 2 --fields --lamps
+```
+
+Use a fresh output directory per run. The motion check keeps the
+walk, reply and first steps afterwards on both grips at 30, 60 and
+120 Hz. The second command sweeps a copy of each first visit under
+a timber roof. Inspect the first live view separately from the
+additional camera positions, which produce measurements only.
+
 ### The Sugar Mouse
 
 `tools/ios/check.sh --doors` checks the support and clearance of the

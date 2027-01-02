@@ -14,6 +14,26 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## Six hiding places
+
+[Watch the bookcase turn and the two shop visits](the-bookcase-turn.mp4).
+Look at Tor's window as the traveler rounds the books. It used to
+jump towards the ceiling. Watch the ends of the other two turns
+as the reply appears. The room now holds its position behind
+the words.
+
+[Compare all six approaches](six-hiding-places.jpg). Top to bottom,
+look for Humbug in the striped jar, Crumb on the bread bin, Shadow
+by the bookcase, Upstairs above the wardrobe, Button in the yellow
+hat box and Cuckoo on the stopped clock. The small silhouettes still
+need work. Shadow is hard to see against the blue boards.
+
+Earlier on the left, new on the right. High Mac Metal. The film
+replays the same commands on the mirrored grip at half speed.
+The pictures use the same earned positions and look inputs on
+the regular grip. The assisted camera itself changes. See
+[checks and limitations](../VALIDATION.md#six-hiding-places).
+
 ## The Sugar Mouse
 
 [From the door, up at the jars, beside the mouse and facing the west wall](the-sugar-mouse.jpg).

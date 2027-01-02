@@ -1,10 +1,12 @@
 # Open issues
 
-* In [the Sugar Mouse](gallery/README.md#the-sugar-mouse) the
-  striped jar reads clearly but Humbug's ear tips barely clear it.
-  Recheck the six kittens in both cameras. The wardrobe hides
-  Upstairs and the original fixture targets cover entire shelves.
-  Shadow and Cuckoo have no direct target.
+* [Six hiding places](gallery/README.md#six-hiding-places) have direct
+  taps. The wardrobe lip covered part of Upstairs. The shifted
+  perch exposes more of the face. Humbug's ears are easy to miss,
+  the bread bin is a solid block and Button's box overhangs its
+  shelf. Check small targets with real thumbs and VoiceOver.
+  Verify turns around other overhead fittings. At the Sleepy Paw
+  the basket and feather scenes can draw the same guest twice.
 
 * The [shoreline test](VALIDATION.md#the-coast-and-the-pass)
   now holds full paint from the first draw. Rows and near geometry

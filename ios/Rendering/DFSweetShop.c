@@ -46,10 +46,14 @@ V dfSweetJarPlace(int index) {
     return (V){-5.54f,.67f,1.38f+.86f*(index-2)};
 }
 
+float dfSweetJarHeight(int index) {
+    return (const float[]){.71f,.91f,.774f,.82f,.66f}[index];
+}
+
 static void fancyJar(int i,Color color) {
     V m=dfSweetJarPlace(i);
     if (i!=2) {
-        float h=(float[]){.71f,.91f,0,.82f,.66f}[i];
+        float h=dfSweetJarHeight(i);
         const DFLatheRing jar[]={
             {0,.245f,Honey,DFBrass},{.047f,.287f,color,DFGlaze},
             {.116f,.317f,color,DFGlaze},{.55f*h,.328f,Wax,DFGlaze},

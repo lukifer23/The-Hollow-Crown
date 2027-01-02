@@ -27,4 +27,6 @@ void dfKindling(float seconds);
 
 void dfDrapes(const Face *wall,float u,Color cloth);
 void dfSeatPads(float x,float z,float turn,Color fabric);
-void dfJoineryShell(void);
+void dfJoineryShell(float halfWidth);
+bool dfHasRafters(int area);
+void dfRafterEye(const Game *g,V *camera);

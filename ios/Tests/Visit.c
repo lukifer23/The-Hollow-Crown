@@ -65,6 +65,8 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
              cargo || pay || !strcmp(argv[1],"board") ? NOTICEBOARD :
              captain || !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
+    for (int i=0;i<KITTENS;++i)
+        if (!strcmp(argv[1],kittenNames[i])) site=KITTEN+i;
     if ((!needle && !orchard && !crown && !crabs && !rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;

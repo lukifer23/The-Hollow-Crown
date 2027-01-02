@@ -83,7 +83,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Humbug Crumb Shadow Upstairs Button Cuckoo; do
         from="$testdir/bell"
         if [[ $scene == tread || $scene == fitting ]]; then
             from="$testdir/hammer"
@@ -128,6 +128,12 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             if [[ ! -d $from ]]; then
                 mkdir "$from"
                 build/adventure "$from" footlights route
+            fi
+        elif [[ $scene =~ ^(Humbug|Crumb|Shadow|Upstairs|Button|Cuckoo)$ ]]; then
+            from="$testdir/kitten"
+            if [[ ! -d $from ]]; then
+                mkdir "$from"
+                build/adventure "$from" opendoors route
             fi
         elif [[ $scene == opponents ]]; then
             from="$testdir/crypt"

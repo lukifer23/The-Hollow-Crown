@@ -2,6 +2,8 @@
 #include "dungeon.h"
 #include "DFInterior.h"
 #include "DFHearth.h"
+#include "joinery.h"
+#include "rig.h"
 #include "DFWorldTap.h"
 #include <assert.h>
 
@@ -29,7 +31,49 @@ static Opening openings[WindowLimit];
 static int openingCount,roomId,firstVertex;
 static bool panelled;
 
-void dfJoineryShell(void) {
+// Only the rooms built by paneledWalls. The camera can be set before
+// a cold carve (and the Snug builds during the scene), so the headroom
+// cannot depend on a cached mesh having been visited previously.
+bool dfHasRafters(int area) {
+    switch (area) {
+    case SNUG: case BIG_ROOM: case GALLEY: case SHED_ROOM:
+    case WEST_ROOM: case WEIGH_HOUSE: case DRAGON_HOUSE:
+    case REED_LOFT: case AIRING: case TEAPOT_ROOM:
+    case BELLOWS_HALL: case BIRCH_LOFT: case REED_VAULT:
+        return true;
+    default: return houseOf(area)>=0 || callOf(area)>=0;
+    }
+}
+
+// Stop along the already swept boom. Intersect the underside of the
+// crossbeams and the two sloping braces from homes.c, allowing clearance
+// for their thickness and the near plane. The same convex envelope holds
+// between ticks and across the mirrored shoulder without a pitch clamp.
+void dfRafterEye(const Game *g,V *camera) {
+    const Save *p=&g->p;
+    const float edge=(float)CEILING_AT-1.47f;
+    if (camera->y<=edge || g->opt.firstPerson || !dfHasRafters(p->area)) return;
+    float top=(float)CEILING_AT-.55f,brace=edge+places[p->area].width;
+    if (camera->y<=top && camera->y+fabsf(camera->x)<=brace) return;
+    float base=g->view.y-tanf(g->view.pitch)*g->view.arm;
+    // Start inside all three planes even at the peak of a jump.
+    base=fminf(base,fminf(top,brace-fabsf(p->x))-.01f);
+    V origin={p->x,base,p->z};
+    V d=addV(*camera,scaleV(origin,-1));
+    float t=camera->y>top ? (top-base)/d.y : 1;
+    for (int side=-1;side<=1;side+=2) {
+        if (camera->y+camera->x*side>brace)
+            t=fminf(t,(brace-base-p->x*side)/(d.y+d.x*side));
+    }
+    *camera=addV(origin,scaleV(d,clamp(t,0,1)));
+}
+
+void dfJoineryShell(float halfWidth) {
+#ifdef DF_REPLAY_AUDIT
+    if (work) assert(dfHasRafters(roomId) && fabsf(places[roomId].width-halfWidth)<.01f);
+#else
+    (void)halfWidth;
+#endif
     if (!work) return;
     panelled=true;
     DFInterior *p=&work->plan;
@@ -310,6 +354,9 @@ static int surfaceFinish(DFInterior *p,Finish style,const Vertex *v) {
 void dfInteriorEnd(void) {
     if (!work) return;
     DFInterior *p=&work->plan;
+#ifdef DF_REPLAY_AUDIT
+    assert(panelled==dfHasRafters(roomId));
+#endif
     Finish style=panelled ? Joinery : finish(roomId);
     panes(p);
     for (int i=firstVertex;i+2<nv;) {
