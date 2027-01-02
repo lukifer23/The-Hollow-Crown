@@ -414,6 +414,7 @@ int dfGuardButton(int skill) {
     case DFGuardHeal: return DF_BIT_R;
     case DFGuardFrost: case DFGuardLull: return DF_BIT_A;
     case DFGuardGlow: return DF_BIT_Y;
+    case DFGuardGrow: return DF_BIT_WONDER;
     default: return 0;
     }
 }

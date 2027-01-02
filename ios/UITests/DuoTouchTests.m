@@ -59,6 +59,10 @@
                  self.invocation.selector==@selector(testOwlholdFloor) ||
                  self.invocation.selector==@selector(testTallasBench) ||
                  self.invocation.selector==@selector(testTurnTheCrown) ||
+                 self.invocation.selector==@selector(testGrowing) ||
+                 self.invocation.selector==@selector(testApplePip) ||
+                 self.invocation.selector==@selector(testLightInIce) ||
+                 self.invocation.selector==@selector(testRightGarden) ||
                  self.invocation.selector==@selector(testBorrowedPots) ||
                  self.invocation.selector==@selector(testComingBack) ||
                  self.invocation.selector==@selector(testAllWeapons) ||
@@ -307,6 +311,71 @@
     XCUIElement *reading=self.game.staticTexts[@"crown.Reading"];
     XCTAssertTrue([reading.label containsString:@"spoon"],@"%@",reading.label);
     [self capture:@"Inside the rock"];
+}
+- (void)testApplePip {
+    [self tap:@"Continue"];
+    [self button:@"A windfall"];
+    XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *glow=[[self button:@"Jump"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *grow=[[self button:@"Dodge"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [self capture:@"A windfall"];
+    [guard pressForDuration:.48 thenDragToCoordinate:glow withVelocity:320 thenHoldForDuration:.12];
+    // The field beacon appears at contact, 13 ticks into the cast.
+    // Observe that cue before inspecting its placement and aiming Grow.
+    NSPredicate *cue=[NSPredicate predicateWithFormat:
+        @"identifier BEGINSWITH 'crown.Alert.' AND label CONTAINS 'Guard to Grow'"];
+    XCTAssertTrue([[self.game.staticTexts matchingPredicate:cue].firstMatch waitForExistenceWithTimeout:2]);
+    [self checkMessages:@"Guard to Grow"];
+    [guard pressForDuration:.48 thenDragToCoordinate:grow withVelocity:320 thenHoldForDuration:.12];
+    [self checkMessages:@"An apple tree"];
+    [self capture:@"A new tree"];
+    [self tap:@"An apple tree"];
+    XCTAssertTrue([self.game.staticTexts[@"crown.Reading"].label containsString:@"half a beetle"]);
+}
+- (void)testLightInIce {
+    [self tap:@"Continue"];
+    XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *glow=[[self button:@"Jump"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *freeze=[[self button:@"Use"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    [guard pressForDuration:.5 thenDragToCoordinate:freeze withVelocity:300 thenHoldForDuration:.15];
+    [self checkMessages:@"Iron cool"];
+    [guard pressForDuration:.5 thenDragToCoordinate:glow withVelocity:300 thenHoldForDuration:.15];
+    [self checkMessages:@"Light in the ice"];
+    [self capture:@"Sun in the ice"];
+    [self tap:@"Use"];
+    XCTAssertTrue([self.game.staticTexts[@"crown.Reading"].label containsString:@"one sky glass"]);
+}
+- (void)testGrowing {
+    [self growRoots:NO];
+}
+- (void)testRightGarden {
+    [self growRoots:YES];
+}
+- (void)growRoots:(BOOL)right {
+    [self tap:@"Continue"];
+    if (right) {
+        [self openLayout];
+        [self tap:@"Reset"];
+        [self tap:@"Switch sides"];
+        [self tap:@"Done"];
+        [self tap:@"Back"];
+        [self tap:@"Resume"];
+    }
+    [self tap:@"Guide"];
+    [self button:@"What next?"];
+    [self tap:@"Back"];
+    XCUICoordinate *guard=[[self button:@"Guard"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *grow=[[self button:@"Dodge"] coordinateWithNormalizedOffset:CGVectorMake(.5,.5)];
+    XCUICoordinate *away=[guard coordinateWithOffset:CGVectorMake(right ? 75 : -75,-12)];
+    XCUIElement *vitals=self.game.staticTexts[@"crown.Vitals"];
+    XCTAssertTrue([vitals.label containsString:@"mana 100."]);
+    [guard pressForDuration:.55 thenDragToCoordinate:away withVelocity:240 thenHoldForDuration:.25];
+    XCTAssertTrue([vitals.label containsString:@"mana 100."]);
+    [self capture:right ? @"Right garden before" : @"Before the garden"];
+    [guard pressForDuration:.55 thenDragToCoordinate:grow withVelocity:240 thenHoldForDuration:.25];
+    [self checkMessages:@"Shelter"];
+    [self capture:right ? @"Right garden" : @"Shelter"];
+    [self button:@"Dodge"];
 }
 - (void)testGuardSkills {
     [self tap:@"Continue"];

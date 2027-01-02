@@ -3,6 +3,7 @@
 #include "DFGameHost.h"
 #include "DFAudio.h"
 #include "fieldcraft.h"
+#include "fieldmagic.h"
 #include "DFMetalGL.h"
 #include "DFFigures.h"
 #include "DFCompanions.h"
@@ -5357,6 +5358,168 @@ static void wayBackChecks(int k) {
            sites[id].name,steps,views,worst,when,partial,change);
 }
 
+// Use a real saved game after Cress's lesson. Check through the
+// input adapter and normal step so that a Guide tap can't spend mana.
+static void growingChecks(void) {
+    assert(g->page==PLAY && (g->p.school&(BED_LESSON|ROOT_REACH))==BED_LESSON);
+    assert(g->p.area==FIELD && g->mana>=ROOT_COST && !g->magic.roots);
+    dfHostSetSurfaceSize(678,466,1017,699,1.5,84,0,0,34);
+    DFPlayState state=dfHostPlayState();
+    assert(state.skill[DFDodge]==DFGuardGrow && !state.bowDrop);
+    static Game actor;
+    for (int right=0;right<=1;right++) {
+        DFControlSpace space={dfHostLayout(),84,0,594,432};
+        DFControlPlan plan=dfControlVisible(dfControlPreset(space,right),space.hud,false);
+        dfControlEquipment(&plan,&state,false);
+        DFControlFrame guard=plan.controls[DFGuard],leaf=plan.controls[DFDodge];
+        assert(leaf.size>=44 && guard.size>=44);
+        DFGuardAim aim=dfGuardAim(&plan,&state,(DFGuardAim){0},leaf.x,leaf.y);
+        assert(aim.skill==DFGuardGrow && dfGuardButton(aim.skill)==WONDER);
+        assert(!dfGuardAim(&plan,&state,aim,guard.x,guard.y).skill);
+        DFPlayState changed=state;
+        changed.skill[DFDodge]=DFGuardNone;
+        DFGuardAim expired=dfGuardAim(&plan,&changed,aim,leaf.x,leaf.y);
+        assert(expired.expired && !dfGuardAim(&plan,&state,expired,leaf.x,leaf.y).skill);
+        enum { GuideHeld, GuideTap, Slide, SecondFinger, Direct, Controller,
+               Off, Cancel, Lost, Change, Cases };
+        for (int how=0;how<Cases;how++) {
+            dfInputInit();
+            actor=*g;
+            if (how==Controller) {
+                dfInputSetControllerActive(1);
+                dfInputSetHeld(L,DF_SOURCE_CONTROLLER);
+            } else if (how!=Direct) dfTouchSetHeld(L);
+            // Check fingers arriving together and a Guide tap over a held Guard.
+            if (how!=GuideHeld)
+                for (int i=0;i<24;i++) step(&actor,dfInputBuild(&actor,1));
+            assert(actor.page==PLAY && !actor.magic.roots);
+            float mana=actor.mana;
+            if (how==GuideHeld) dfTouchSetHeld(L|WONDER);
+            else if (how==GuideTap) dfTouchTap(WONDER);
+            else if (how==Direct) dfTouchTap(L|WONDER);
+            else if (how==Controller) dfInputSetHeld(L|WONDER,DF_SOURCE_CONTROLLER);
+            else {
+                if (how!=Off) dfTouchGuardRelease(dfGuardButton(aim.skill));
+                if (how==Cancel) dfTouchCancel();
+                if (how==Lost) dfInputFocusLost();
+                if (how==Change) dfInputContextChanged();
+                if (how!=SecondFinger) dfTouchSetHeld(0);
+            }
+            Cmd release=dfInputBuild(&actor,1);
+            step(&actor,release);
+            assert(!actor.dodge);
+            if (how==GuideHeld || how==GuideTap) {
+                assert(!(release.held&L) && actor.page==WHAT_NEXT);
+                assert(!actor.magic.roots && actor.mana==mana);
+            } else if (how>=Off) {
+                assert(!release.held && !release.hit && actor.page==PLAY);
+                assert(!actor.magic.roots && actor.mana==mana);
+            } else {
+                assert((release.held&(L|WONDER))==(L|WONDER) && (release.hit&WONDER));
+                assert(actor.page==PLAY && actor.magic.roots==ROOT_TIME-1 && actor.magic.shelter);
+                assert(actor.mana>=mana-ROOT_COST && actor.mana<mana-ROOT_COST+1);
+                Cmd next=dfInputBuild(&actor,1);
+                assert(!next.hit && (how!=SecondFinger || next.held==L));
+                step(&actor,next);
+                assert(actor.magic.roots==ROOT_TIME-2 && actor.mana>=mana-ROOT_COST);
+            }
+        }
+    }
+    dfInputInit();
+    char copy[128];
+    touchWording("Hold L1 and click either stick here.",copy,sizeof copy);
+    assert(!strcmp(copy,"Hold Guard here, slide to Grow and lift."));
+    touchWording("Find the pip with A first",copy,sizeof copy);
+    assert(!strcmp(copy,"Tap the pip first"));
+    // When the traveler stops for a few minutes, the separate What
+    // next? suggestion arrives through navigation after dfInputBuild.
+    for (int i=0;i<190*60 && !g->welcome.offer;i++)
+        step(g,(Cmd){0});
+    assert(g->page==PLAY && g->welcome.offer && g->target<0 && !g->notice);
+    dfTouchSetHeld(L);
+    for (int i=0;i<20;i++) draw();
+    float before=g->mana;
+    activate(WONDER);
+    dfTouchSetHeld(0);
+    assert(g->page==WHAT_NEXT && !g->magic.roots && g->mana==before);
+    printf("PASS Cress, both grips, Guide, Grow, Shelter and cancellation\n");
+}
+
+static void fieldSlide(const DFControlPlan *plan,int slot,int skill) {
+    dfTouchSetHeld(L);
+    for (int j=0;j<22;j++) draw();
+    DFPlayState state=dfHostPlayState();
+    DFControlFrame f=plan->controls[slot];
+    DFGuardAim aim=dfGuardAim(plan,&state,(DFGuardAim){0},f.x,f.y);
+    assert(aim.skill==skill);
+    dfTouchGuardRelease(dfGuardButton(aim.skill));
+    dfTouchSetHeld(0);
+    for (int j=0;j<30;j++) draw();
+    assert(g->page==PLAY && !g->dodge && !g->y);
+}
+
+static DFControlPlan fieldControls(bool right) {
+    dfHostSetSurfaceSize(678,466,1017,699,1.5,84,0,0,34);
+    DFControlSpace space={dfHostLayout(),84,0,594,432};
+    DFControlPlan plan=dfControlVisible(dfControlPreset(space,right),space.hud,false);
+    DFPlayState start=dfHostPlayState();
+    dfControlEquipment(&plan,&start,false);
+    dfHostSetControlFrames(&plan);
+    draw();
+    return plan;
+}
+
+static void valveChecks(bool lightFirst) {
+    assert(g->page==PLAY && g->target==STEAM_VALVE && !(g->p.school&VALVE_GLASS));
+    int glass=stock(&g->p,SKY_GLASS);
+    DFControlPlan plan=fieldControls(lightFirst);
+    if (lightFirst) fieldSlide(&plan,DFJump,DFGuardGlow);
+    fieldSlide(&plan,DFUse,DFGuardFrost);
+    assert(!dfHostPlayState().skill[DFUse]);
+    if (!lightFirst) {
+        assert(g->magic.vent>0);
+        fieldSlide(&plan,DFJump,DFGuardGlow);
+    }
+    assert(g->magic.vent==VENT_LIT && g->magic.beacon);
+    saveFrame(lightFirst ? "lit-valve" : "valve");
+    dfTouchTap(A);
+    draw();
+    assert(g->page==TALK && (g->p.school&VALVE_GLASS));
+    assert(stock(&g->p,SKY_GLASS)==glass+1);
+    Save saved;
+    assert(load(0,&saved)>0 && valid(&saved) && (saved.school&VALVE_GLASS));
+    assert(stock(&saved,SKY_GLASS)==glass+1);
+    printf("PASS Emberfall, %s, light in the ice and one saved Sky glass\n",
+           lightFirst ? "Glow then Frost" : "Frost then Glow");
+}
+
+// Cinder has found the pip. Use the two actual field gestures in
+// sequence. Asking for roots too early must leave the pip and mana alone.
+static void pipChecks(void) {
+    assert(g->page==PLAY && g->target==APPLE_PIP && !(g->p.school&APPLE_TREE));
+    assert(g->p.school&FOUND_PIP);
+    DFControlPlan plan=fieldControls(false);
+    saveFrame("pip");
+    float mana=g->mana;
+    for (int i=0;i<3;i++) {
+        if (i==1) fieldSlide(&plan,DFJump,DFGuardGlow);
+        else fieldSlide(&plan,DFDodge,DFGuardGrow);
+        if (!i) {
+            assert(g->mana==mana && !g->magic.roots && !(g->p.school&APPLE_TREE));
+        } else if (i==1) {
+            assert(g->magic.beacon && !g->magic.roots && !(g->p.school&APPLE_TREE));
+            assert(!dfHostPlayState().skill[DFJump]);
+            saveFrame("pip-light");
+        } else {
+            assert(g->magic.roots && (g->p.school&APPLE_TREE));
+            saveFrame("pip-tree");
+        }
+    }
+    Save saved;
+    assert(load(0,&saved)>0 && valid(&saved) && (saved.school&APPLE_TREE));
+    puts("PASS Windmere pip, early Grow, Glow, Grow, apple tree in save");
+}
+
 static void pumpChecks(bool ice) {
     const Enemy *e=g->enemy+HOLLOW_FOES+THE_SPOUT;
     assert(g->p.area==DRIPPING_POOL && g->p.z<-11 && e->hp>0);
@@ -7692,6 +7855,18 @@ static void sceneChecks(const char *visit) {
     if (!strcmp(visit,"stroke")) {
         loadVisit(false,false);
         return crownStroke();
+    }
+    if (!strcmp(visit,"valve") || !strcmp(visit,"lightfirst")) {
+        loadVisit(false,false);
+        return valveChecks(!strcmp(visit,"lightfirst"));
+    }
+    if (!strcmp(visit,"pip")) {
+        loadVisit(false,false);
+        return pipChecks();
+    }
+    if (!strcmp(visit,"roots")) {
+        loadVisit(false,false);
+        return growingChecks();
     }
     bool crown=!strcmp(visit,"crown"),crabs=!strcmp(visit,"crabs");
     bool harrow=!strcmp(visit,"harrow"),pump=!strcmp(visit,"pump") || !strcmp(visit,"coldpump"),bucket=!strcmp(visit,"bucket");

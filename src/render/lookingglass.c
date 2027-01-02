@@ -211,6 +211,7 @@ static void trainingCard(const Portrait *q, const Save *p) {
 static void magicCard(const Portrait *q, const Save *p) {
     static const char *const hand[] = {"Frost", "Glow", "Growing"};
     static const char *const pad[] = {"L1 + A", "L1 + Y", "L1 + click a stick"};
+    static const char *const slide[] = {"Guard to Frost", "Guard to Glow", "Guard to Grow"};
     static const char *const learn[] = {
         "Ask Joss in Bellbough about his boat. Try the rain tub beside him.",
         "Find Tuck beside the pan shelf in Hushwater. Lend him a quiet hand.",
@@ -231,7 +232,7 @@ static void magicCard(const Portrait *q, const Save *p) {
     bool known = trained || (k == ICE_HAND && knowsFrost(p)) || (k == BRIGHT_HAND && (p->deep & KNOWS_GLOW));
     bool nursery = p->school & MET_CRESS;
     label(269, 78, 1, GOLD, "%s", hand[k]);
-    label(269, 120, 0, TEAL, "%s", known ? pad[k] : "A lesson to try");
+    label(269, 120, 0, TEAL, "%s", known ? (TOUCH_UI ? slide[k] : pad[k]) : "A lesson to try");
     seam(151);
     if (trained) {
         label(269, 165, 0, GOLD, "%s", rollText(p, 11 + k));

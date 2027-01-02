@@ -3381,6 +3381,7 @@ site/1616	The Captain's best cap	area/11	-6.90 -3.10	tools/ios/Canvas.c
 site/1617	Tick	area/11	-7.70 0.30	tools/ios/Canvas.c
 skill/DFGuardFrost	Frost	-	-	ios/App/DFActionButton.m
 skill/DFGuardGlow	Glow	-	-	ios/App/DFActionButton.m
+skill/DFGuardGrow	Grow	-	-	ios/App/DFActionButton.m
 skill/DFGuardHeal	Mend	-	-	ios/App/DFActionButton.m
 skill/DFGuardLull	Dot's song	-	-	ios/App/DFActionButton.m
 skill/DFGuardReply	Counter	-	-	ios/App/DFActionButton.m

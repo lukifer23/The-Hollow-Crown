@@ -69,6 +69,8 @@ int main(int argc,char **argv) {
     bool lake=!strcmp(argv[1],"lake"), mirrors=!strcmp(argv[1],"mirrors");
     bool forge=!strcmp(argv[1],"forge"), tick=!strcmp(argv[1],"tick");
     bool lamp=!strcmp(argv[1],"lamp"), opponents=!strcmp(argv[1],"opponents");
+    bool roots=!strcmp(argv[1],"roots"), pip=!strcmp(argv[1],"pip");
+    bool pipe=!strcmp(argv[1],"valve");
     int site=!strcmp(argv[1],"fitting") ? SMITH : !strcmp(argv[1],"tread") ? HAMMER_TREAD :
              (!strcmp(argv[1],"nursery") || !strcmp(argv[1],"feather")) ? CAT_BASKETS :
              !strcmp(argv[1],"Stew") ? HOMELY+TALLA_HOUSE :
@@ -97,13 +99,34 @@ int main(int argc,char **argv) {
              captain || !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
     for (int i=0;i<KITTENS;++i)
         if (!strcmp(argv[1],kittenNames[i])) site=KITTEN+i;
-    if ((!needle && !orchard && !crown && !crabs && !rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
+    if ((!needle && !orchard && !crown && !crabs && !rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && !roots && !pip && !pipe && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
     world();
     init(&game);
     Cmd c;
     while (readCommand(commands,&c)) {
+        if (pipe && game.page==PLAY && game.target==STEAM_VALVE &&
+            (game.p.school&(PAN_LESSON|TUB_LESSON|VALVE_GLASS))==(PAN_LESSON|TUB_LESSON) &&
+            !game.fight.glow && !game.magic.vent && !game.magic.beacon) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
+        if (pip && game.page==PLAY && game.target==APPLE_PIP &&
+            (game.p.school&(FOUND_PIP|APPLE_TREE))==FOUND_PIP && !game.fight.glow &&
+            !game.magic.beacon && game.mana>=ROOT_COST+GLOW_COST) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
+        // After earning Cress's lesson take a quiet moment on the
+        // way home. No enhanced reach or nearby foe needed for Shelter.
+        if (roots && game.page==PLAY && game.p.area==FIELD && game.p.weapon &&
+            (game.p.school & (BED_LESSON|ROOT_REACH))==BED_LESSON && !game.p.riding &&
+            game.target<0 && !game.moving && !game.attack && !game.cool && !game.dodge &&
+            !game.y && !game.gait.over && !game.magic.roots && game.mana>=ROOT_COST) {
+            fclose(commands);
+            return exportVisit(argv[4],game.target);
+        }
         // Both runs of the post are complete. The traveler gets
         // down by the orchard before trying the earned whistle.
         if (rowan && game.page==PLAY && game.p.area==WINDMERE &&

@@ -888,7 +888,10 @@ void dfNavApply(Game *g, Cmd *cmd) {
     } else if (pending.steps) {
         action = scrollCommand(g);
     } else return;
-    // A tapped action must not release a steering finger or a held guard.
+    // The bottom "What next?" offer is queued after input sampling.
+    // A live Guard must not change this tap into Growing. Leave an
+    // explicit Grow prompt (L|WONDER) and the Guard contact intact.
+    if (g->page==PLAY && action==WONDER) cmd->held &= ~L;
     cmd->hit |= action;
     cmd->held |= action&DF_SITE_TAP ? A : action;
 }

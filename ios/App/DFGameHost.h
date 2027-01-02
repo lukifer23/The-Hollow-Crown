@@ -91,7 +91,7 @@ enum DFSignal { DFUnlit, DFCharge, DFCharged, DFTimingWindow, DFRecover, DFBlock
 typedef struct { int signal; float progress; } DFActionMeter;
 enum DFGuardSkill {
     DFGuardNone, DFGuardWheel, DFGuardWeave, DFGuardReply, DFGuardHeal,
-    DFGuardFrost, DFGuardLull, DFGuardGlow
+    DFGuardFrost, DFGuardLull, DFGuardGlow, DFGuardGrow
 };
 typedef struct {
     DFActionMeter meter[DFControlCount];

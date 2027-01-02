@@ -96,6 +96,13 @@ void dfInputTap(unsigned bit) {
     // A tap for an action already held or awaiting release is not a new press.
     if (bit & (anyHeld() | blocked))
         return;
+    // A single combined request from the named Grow prompt or the
+    // Guard accessibility action is deliberate. Two independent
+    // fingers on Guide and Guard never make that request.
+    if (bit==(L|WONDER)) {
+        if (guardedRelease) return;
+        guardedRelease=WONDER;
+    }
     edges[DF_SOURCE_TOUCH] |= bit;
 }
 
@@ -346,6 +353,14 @@ Cmd dfInputBuild(Game *g, int consumeMotion) {
     // one simulation tick (including any modifier that went down with it).
     unsigned held = (raw | hit) & ~blocked;
     if (guardedRelease && (hit & guardedRelease) && !(blocked & L)) held |= L;
+    // In the original game the guide button doubles as Growing with
+    // Guard held. Only an explicit choice may spend mana on touch.
+    // Preserve physical controller chords and the live Guard contact.
+    if (g && g->page==PLAY && (hit & edges[DF_SOURCE_TOUCH] & WONDER) &&
+        guardedRelease!=WONDER) {
+        held &= ~L;
+        hit &= ~L;
+    }
     guardedRelease = 0;
     bowRelease = DFBowNoDrop;
     memset(edges, 0, sizeof edges);
@@ -418,7 +433,7 @@ void dfTouchTap(unsigned bit) { dfInputTap(bit); }
 void dfTouchGuardRelease(unsigned action) {
     ensure();
     if (controllerActive || guardedRelease || !(srcHeld[DF_SOURCE_TOUCH] & L) ||
-        (action!=X && action!=R && action!=A && action!=Y) ||
+        (action!=X && action!=R && action!=A && action!=Y && action!=WONDER) ||
         (blocked & (L|action)) || (anyHeld() & action)) return;
     edges[DF_SOURCE_TOUCH] |= action;
     guardedRelease=action;

@@ -49,6 +49,9 @@ while read -r method; do
         testOwlholdFloor)   visit=tread; routes=(hammer) ;;
         testTallasBench)    visit=fitting; routes=(hammer) ;;
         testTurnTheCrown)   visit=crown; routes=(odyssey) ;;
+        testGrowing|testRightGarden) visit=roots; routes=(odyssey) ;;
+        testApplePip)       visit=pip; routes=(odyssey) ;;
+        testLightInIce)     visit=valve; routes=(millrace) ;;
         testBorrowedPots)   visit=crabs; routes=(kettle) ;;
         testComingBack)     visit=lamp; routes=(onelamp) ;;
         testAllWeapons)     visit=loadout; routes=() ;;
@@ -88,15 +91,22 @@ while read -r method; do
           "$*" != *"-only-testing:DuoTouchTests/DuoTouchTests/$method"* ]]; then
         continue
     fi
-    journey="$testdir/journey-$method"
     if [[ $visit == loadout ]]; then
+        journey="$testdir/journey-$method"
         build/ios-host/loadout "$journey"
         visit=lamp
     else
-        mkdir "$journey"
-        for route in "${routes[@]}"; do
-            build/adventure "$journey" "$route" route
-        done
+        # Record each ordered itinerary once per invocation. Only the
+        # read-only commands are shared. Each visitor starts from an
+        # empty directory and gets its own verified pair of save banks.
+        journey="$testdir/route-${routes[*]}"
+        if [[ ! -d "$journey" ]]; then
+            mkdir "$journey"
+            for route in "${routes[@]}"; do
+                build/adventure "$journey" "$route" route
+            done
+            test -s "$journey/route"
+        fi
     fi
     build/ios-host/visit "$visit" "$journey/route" "$testdir/check-$method" "$testdir/cases/$method"
 done < <(sed -nE 's/^- \(void\)(test[a-zA-Z0-9]+) *\{.*/\1/p' ios/UITests/DuoTouchTests.m)

@@ -592,9 +592,9 @@ static bool knowsGlow(const Save *p) {
 }
 // Held shield and Y. While there is a wave to jump, or the light is already on,
 // Y is only ever a jump.
-bool askGlow(Game *g, Cmd *c) {
+bool glowAvailable(const Game *g) {
     const Save *p = &g->p;
-    if (!(c->held & L) || !(c->hit & Y) || !knowsGlow(p) || !p->weapon || p->riding || g->y || g->fight.glow ||
+    if (!knowsGlow(p) || !p->weapon || p->riding || g->y || g->fight.glow ||
         g->attack || g->dodge || g->parade.active)
         return false;
     bool dark = p->area >= LISTENING_MINE && p->area <= UNLIT_ROOMS;
@@ -609,8 +609,15 @@ bool askGlow(Game *g, Cmd *c) {
             dist(g->enemy[n].x - p->x, g->enemy[n].z - p->z) < 9)
             return false;
     }
+    return true;
+}
+bool askGlow(Game *g, Cmd *c) {
+    if (!(c->held & L) || !(c->hit & Y) || !glowAvailable(g))
+        return false;
     c->hit &= ~Y;
-    if (lens || (dark && !signedDanger(p->area))) { // No staff needed in town.
+    int area = g->p.area;
+    bool dark = area >= LISTENING_MINE && area <= UNLIT_ROOMS;
+    if (canReflect(g) || (dark && !signedDanger(area))) { // No staff needed in town.
         if (g->mana < GLOW_COST)
             note(g, "Glow needs 16 mana");
         else {

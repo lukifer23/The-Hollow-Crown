@@ -1,5 +1,6 @@
 #include "DFGameHost.h"
 #include "platform.h"
+#include "fieldmagic.h"
 #include "render.h"
 #include "DFPanels.h"
 #include "art.h"
@@ -377,8 +378,10 @@ static void guardSkills(DFPlayState *s) {
     else if (p->weapon==STAFF && rank(p,SORCERY)>=2)
         s->skill[DFAttack]=DFGuardWeave;
     if (bears(p,HEARTHFIRE)) s->skill[DFCast]=DFGuardHeal;
-    // The actual combat prompts decide which field spell is available.
-    // This also keeps a pulse that calls for Jump from turning into Glow.
+    // In Windmere the pip needs a light even without a nearby foe.
+    // The game owns the decision, including pulses that require Jump.
+    if (glowAvailable(&g)) s->skill[DFJump]=DFGuardGlow;
+    // Action can still mean talk, study or a song. Follow combat cues.
     if (appleDisplay.page!=PLAY) return;
     for (int i=0;i<appleDisplay.count;++i) {
         const TouchRegion *r=appleDisplay.regions+i;
@@ -386,7 +389,7 @@ static void guardSkills(DFPlayState *s) {
         if (r->button==(L|A)) {
             if (!strcmp(r->name,"Frost")) s->skill[DFUse]=DFGuardFrost;
             if (!strcmp(r->name,"Dot's song")) s->skill[DFUse]=DFGuardLull;
-        } else if (r->button==(L|Y) && !strcmp(r->name,"Glow")) s->skill[DFJump]=DFGuardGlow;
+        }
     }
 }
 
@@ -439,6 +442,15 @@ DFPlayState dfHostPlayState(void) {
     else if (f->parry)
         m[DFGuard]=(DFActionMeter){DFTimingWindow,clamp(f->parry/(float)parryWindow(&g),0,1)};
     else if (g.shield && f->brace) m[DFGuard]=(DFActionMeter){DFCharge,f->brace/(float)BRACE_TICKS};
+    // Cress teaches Growing to peaceful travelers too. Dodge stays
+    // within sliding distance of Guard even without a weapon. Keep
+    // the bow's cancellation target free while holding a drawn shot.
+    if (!g.line.active && !g.cart.active && !g.parade.active && !rowing(&g) &&
+        g.p.area!=KITE_SEA && g.p.area!=TRAINING && g.p.area!=MERIDIAN) {
+        if ((g.p.school&BED_LESSON) && !s.bowDrop) s.skill[DFDodge]=DFGuardGrow;
+        if (canCool(&g) && !g.magic.vent && !g.y && !g.attack && !g.dodge)
+            s.skill[DFUse]=DFGuardFrost;
+    }
     if (!s.tool || g.p.area==HOME) return s;
     guardSkills(&s);
     int k=hollowOf(g.p.area);

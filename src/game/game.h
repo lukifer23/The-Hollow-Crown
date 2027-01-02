@@ -2193,6 +2193,7 @@ bool deepFoe(int n);
 bool decoy(int n);
 void wakeUnlit(Game *g);
 bool inLight(const Game *g, float x, float z);
+bool glowAvailable(const Game *g);
 bool askGlow(Game *g, Cmd *c);
 void glowSpell(Game *g);
 int deepBlow(Game *g, int n, int amount);

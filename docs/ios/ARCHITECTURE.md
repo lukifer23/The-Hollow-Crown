@@ -326,6 +326,23 @@ the bucket swings upright. The 500-tick cycle is local to presentation.
 rest interaction can use it. The camera uses shoulder assist in play
 and a separate reply shot that respects Steady Camera.
 
+## Field magic
+
+`glowAvailable` shares the existing decision in `deep.c` between
+`askGlow` and the Guard menu. A leap over a pulse still takes
+priority. A valve uses the same `canCool` radius and cold timer as
+the interaction. Cress's lesson enables Grow even without a weapon.
+A drawn bow keeps first claim on the Dodge slot.
+
+Guard reads the current, possibly mirrored plan. The leaf borrows
+Dodge while choosing. A second finger on the leaf tracks that exact
+Guard contact. Leaving the leaf, losing Guard or losing the skill
+disarms the tap. A deliberate slide carries the held modifier on
+release. An ordinary touch on Guide and the bottom suggestion must
+both reach `openNext` while guarding. The named Grow prompt, Guard's
+accessibility action and a controller chord can still request the
+original combined command. The simulation owns all costs and timing.
+
 ## Space after a fight
 
 `dfHostPlayState` checks the settled story bit, machine health and

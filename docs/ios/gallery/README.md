@@ -14,6 +14,24 @@ Actual game output only. Host captures are not phone captures.
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
 
+## Cress and the missing light
+
+[Guide, Glow and Grow on the cover simulator](field-spells.jpg)
+· [Test record](../VALIDATION.md#cress-and-the-missing-light)
+· [How to cast](../CONTROLS.md#skills-without-a-third-finger)
+
+At Windmere the traveler's right thumb can slide from Guard to
+either of the two purple spells. The pip needs Tuck's Glow first.
+The middle row shows the new tree and the valve in Emberfall.
+The last row shows Shelter on both grips in Hearthvale.
+
+The tree is easy to miss behind the cloak. The ring by the
+traveler's feet is dim against the grass. Compare from the
+same place after improving the growth and the edge of the light.
+The held view comes from the first run's recorded frames.
+The other five come from the passing UI suite. Use these
+as gesture references. Camera positions and timing differ.
+
 ## Eight inscriptions and a red flag
 
 [On the cover simulator](watch-screens.jpg) · [Checks](../VALIDATION.md#eight-inscriptions-and-a-red-flag)

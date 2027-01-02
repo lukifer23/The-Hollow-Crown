@@ -77,7 +77,23 @@ void touchWording(const char *source, char *out, size_t capacity) {
         {"Visit the old boat again. Press A then Y to hang the tiny cup with a light in it.",
          "At the boat, choose 'Hang lamp', then 'Light the lamp'."},
         {"hold L1. Press Y for Glow, then click a stick for Growing.",
-         "slide from Guard to Glow. Then use Grow."},
+         "slide from Guard to Glow. Then slide from Guard to Grow."},
+        {"Hold L1 and click a stick. Let go of L1.", "Slide from Guard to Grow and lift."},
+        {"Hold L1 and click either stick for Growing.", "Hold Guard, slide to Grow and lift."},
+        {"Hold L1 and click either stick here.", "Hold Guard here, slide to Grow and lift."},
+        {"Hold L1 and click either stick.", "Slide from Guard to Grow and lift."},
+        {"Now hold L1 and click a stick", "Slide from Guard to Grow and lift"},
+        {"hold L1 and click a stick", "slide from Guard to Grow"},
+        {"Hold L1 and tap Y here.", "Slide from Guard to Glow here."},
+        {"Find the pip with A first", "Tap the pip first"},
+        {"Glow with L1 and Y. Freeze it with L1 and A.", "Slide from Guard to Glow. Then slide from Guard to Frost."},
+        {"Hold L1 and tap A here to cool the iron.", "Slide from Guard to Frost to cool the iron."},
+        {"Hold L1 and tap Y to shine Glow on the stitches.", "Slide from Guard to Glow to light the stitches."},
+        {"reach in with A.", "tap Reach in."},
+        {"L1 + A   Freeze the light", "Slide from Guard to Frost"},
+        {"Let go of L1 and reach in with A", "Lift and tap Reach in"},
+        {"L1 + Y for Glow.", "Slide from Guard to Glow."},
+        {"L1 + A to chill a foe.", "Slide from Guard to Frost to chill a foe."},
         {"Press A on the portrait","Tap Come with me"},
         {"with X on the portrait","in Friends"},
         {"say hello with A","tap Say hello"},
@@ -784,9 +800,14 @@ static FieldLeaf touchNotes(const Save *p, int page, FieldInk *ink) {
         FieldLeaf leaf = fieldLeaf(p, page, ink);
         for (int i=0; i<NOTE_ROWS && leaf.lines[i].name; i++) {
             const char *s = leaf.lines[i].name;
-            if (!strcmp(s, "A")) leaf.lines[i].name = "Action";
-            if (!strcmp(s, "Y")) leaf.lines[i].name = "Jump";
-            if (!strcmp(s, "Click a stick")) leaf.lines[i].name = "Guide";
+            if (!strcmp(s, "Hold L1 first"))
+                leaf.lines[i] = (FieldLine){"Hold Guard", "Slide to a spell and lift."};
+            if (!strcmp(s, "A")) leaf.lines[i].name = "Frost";
+            if (!strcmp(s, "Y")) leaf.lines[i].name = "Glow";
+            if (!strcmp(s, "Click a stick"))
+                leaf.lines[i] = (FieldLine){"Grow", "Roots can hold foes still."};
+            if (!strcmp(s, "Let go of L1"))
+                leaf.lines[i] = (FieldLine){"Cancel", "Slide off before lifting."};
             if (!strcmp(s, "L2 in Skills")) leaf.lines[i].name = "Skills";
         }
         return leaf;

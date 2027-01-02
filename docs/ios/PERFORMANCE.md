@@ -1,5 +1,30 @@
 # Measuring the iOS renderer
 
+## Cress and the missing light
+
+January 2, M3 Mac, optimized host code. Compared the eligibility
+function used by the touch menu with a separate build of the
+original `askGlow` from `f196dc2b` at recorded points. For each
+sample, copied the live game twice. Checked every byte of the game
+and the remaining command after each implementation ran. Verified
+that the eligibility query alone left the source unchanged.
+
+| Recording | Steps | Samples | Instant | Windup | Denied | Median µs | P95 µs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Odyssey | 789,044 | 3,448 | 59 | 869 | 2,520 | 0.013 | 0.031 |
+| Millrace | 96,904 | 138 | 36 | 17 | 85 | 0.012 | 0.077 |
+
+One in 101 armed play steps after learning Glow, plus every Jump
+press while armed after the lesson. Each time is the mean for
+256 repeated queries on one snapshot, with warm data. Maximum
+batch means were 1.298 and 0.086 µs. All 3,586 comparisons agreed.
+No nearby pulse in those samples. A separate comparison on
+every armed step with Glow learned in the Unlit Rooms found 4,631
+more matches in `underdeep`, including 75 near an incoming pulse.
+Another Glow was active in the recorded fight, so the pulse still
+needs a separate check without it. These measurements exclude UI
+updates, frame pacing and presentation on the phone.
+
 ## Eight inscriptions and a red flag
 
 January 2. [Release cover simulator](VALIDATION.md#eight-inscriptions-and-a-red-flag),

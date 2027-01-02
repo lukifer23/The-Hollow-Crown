@@ -12,17 +12,21 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 2 archive](HANDOFF-5630ebfb.md)
 keeps earlier handoffs and the installation history.
 
+* [Field magic](VALIDATION.md#cress-and-the-missing-light) fixes
+  Guide spending mana and gives Guard the two gestures for the
+  Windmere pip. Inspect the seed and leaf from behind the traveler.
+  Ordinary signed Release `13cbb81d23937e52` is ready locally.
+  Try the quick beacon on both grips and test VoiceOver on hardware.
 * [Eight inscriptions and a red flag](VALIDATION.md#eight-inscriptions-and-a-red-flag)
   verified the full 11-minute walk on the simulator. The
   [screens](gallery/README.md#eight-inscriptions-and-a-red-flag)
   show the travel buttons covering the hall. Check thumb
-  clearance above the stick. Test Growing with Guard and Guide.
+  clearance above the stick.
 * [Five suns through the gate](gallery/README.md#five-suns-through-the-gate)
   restores the hall from the pass and the far banner from the
   lookout. The gate itself needs depth. Protect the notch in the
   lower right sun and the fallen door. Check both paths on foot.
-  Ordinary `7e3f7fe97ee399a3`, Watch `70fa67d210e96cf9`
-  and Sailback `9e16cbcb4b27227a` are signed locally.
+  Prior Watch and Sailback builds predate the field changes.
 * [Another Mac command](VALIDATION.md#five-suns-through-the-gate)
   failed in a fresh process with the project simulator off. Record
   allocation and resource lifetime through startup. Keep [the cold

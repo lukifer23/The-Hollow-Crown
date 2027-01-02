@@ -8,7 +8,7 @@
 // Each finger keeps its initial target. A weapon drag can also aim without
 // releasing that weapon or activating anything along its path.
 enum { Move = -1, Look = -2, MenuTap = -3, More = -4, Ignored = -5, OpenMap = -6, Scroll = -7, MapCursor = -8, Pinch = -9, Press = -10, MenuButton = -11, ReelDrag = -12, TraceDrag = -13, Rotate = -14, PlayKey = -15, PlateDrag = -16, GearChoice = -17, SceneTap = -18,
-       CallRowan = -19, DismountRowan = -20, PostLook = -21 };
+       CallRowan = -19, DismountRowan = -20, PostLook = -21, TapGrow = -22 };
 static bool altitudeButton(int button) {
     return button==DF_BIT_Y || button==DF_BIT_B;
 }
@@ -16,6 +16,7 @@ static bool altitudeButton(int button) {
 @property NSInteger action;
 @property BOOL choosing, bowContact;
 @property DFGuardAim guardAim;
+@property(nonatomic,weak) DFContact *growSource;
 @property int bowDrop;
 @property DFRunDrag runDrag;
 @property DFBowSweep bowSweep;
@@ -587,7 +588,14 @@ static NSString *preferenceKey(NSString *name) {
     }
     BOOL skillsChanged=memcmp(_state.skill,state.skill,sizeof state.skill)!=0;
     BOOL bowChanged=state.bowDrop!=_state.bowDrop;
-    if (skillsChanged) _elements=nil;
+    if (skillsChanged) {
+        _elements=nil;
+        // A bow draw can briefly reclaim this spot. Never revive a
+        // second finger that stayed down across the change.
+        if (state.skill[DFDodge]!=DFGuardGrow)
+            for (DFContact *c in _contacts.objectEnumerator)
+                if (c.action==TapGrow) c.action=Ignored;
+    }
     _state=state;
     _layout = now;
     if (skillsChanged && _guardFinger.choosing) {
@@ -878,7 +886,7 @@ static NSString *preferenceKey(NSString *name) {
         BOOL down=b.bowDrop || (running && b.control==DFRun) ||
                   (b.guardSkill && b.guardSkill==guard.guardAim.skill);
         for (DFContact *c in _contacts.objectEnumerator)
-            if (c.action==b.tag || (c.action==GearChoice && c.hit==b.control)) { down=YES; break; }
+            if (c.action==b.tag || ((c.action==GearChoice || c.action==TapGrow) && c.hit==b.control)) { down=YES; break; }
         [b press:down animated:animated];
     }
 }
@@ -949,6 +957,16 @@ static NSString *preferenceKey(NSString *name) {
         for (DFActionButton *b in _buttons) {
             if (b.control==slot) {
                 c.action = b.tag;
+                // Grow temporarily replaces Dodge. A second tap on the
+                // visible leaf must never roll, even if Guard lifts first.
+                if (b.guardSkill==DFGuardGrow) {
+                    c.action=TapGrow;
+                    c.hit=slot;
+                    c.growSource=_guardFinger;
+                    for (DFContact *other in _contacts.objectEnumerator)
+                        if (other.action==TapGrow) c.action=Ignored;
+                    break;
+                }
                 if (_state.rail && (slot==DFAttack || slot==DFGuard || slot==DFShoot || slot==DFCast)) {
                     dfTouchTap((unsigned)b.tag);
                     c.action=Ignored;
@@ -1120,8 +1138,10 @@ static NSString *preferenceKey(NSString *name) {
     c.last = p;
     CGFloat dx=p.x-c.origin.x, dy=p.y-c.origin.y;
     CGFloat distance = hypot(dx,dy);
-    if (c.action==CallRowan || c.action==DismountRowan) {
-        if (dfControlHit(&_plan,p.x,p.y)!=c.hit) {
+    if (c.action==CallRowan || c.action==DismountRowan || c.action==TapGrow) {
+        if (dfControlHit(&_plan,p.x,p.y)!=c.hit ||
+            (c.action==TapGrow && (!_guardFinger || c.growSource!=_guardFinger ||
+             !_guardFinger.choosing || _guardFinger.guardAim.skill || _state.skill[c.hit]!=DFGuardGrow))) {
             c.action=Ignored;
             [self updateButtons];
         }
@@ -1373,7 +1393,9 @@ static NSString *preferenceKey(NSString *name) {
         if (!c) continue;
         CGPoint p = [touch locationInView:self];
         [self moveContact:c withTouch:touch];
-        if (c.action==CallRowan || c.action==DismountRowan) {
+        if (c.action==TapGrow) {
+            dfTouchGuardRelease(dfGuardButton(DFGuardGrow));
+        } else if (c.action==CallRowan || c.action==DismountRowan) {
             [self useRowan:c.action];
         } else if (c.action==SceneTap) {
             if (!_expanded && touch.timestamp-c.pressedAt<=.45 && dfControlHit(&_plan,p.x,p.y)<0 &&

@@ -6,6 +6,53 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Cress and the missing light
+
+January 2. [Six views](gallery/README.md#cress-and-the-missing-light)
+· [Controls](CONTROLS.md#skills-without-a-third-finger)
+· [Casting checks](PERFORMANCE.md#cress-and-the-missing-light)
+
+* At command 617,899 of `odyssey`, holding Guard and using
+  Guide after Cress's lesson spent 18 mana. The first tick left
+  82.16 including regeneration and 164 ticks of roots. The slide
+  had no Grow entry. With the [new input paths](ARCHITECTURE.md#field-magic)
+  a Guide hold, tap and the separate idle suggestion all reach
+  What next? with 100 mana. The latter failed independently before
+  the navigation fix. Verified the offer after waiting in the field.
+* Tested both cover grips in the Metal host. Slide, a second
+  finger, the combined touch command and a controller
+  command each cast once. Leaving the choice, cancellation, losing
+  focus or changing context preserved the charge. A vanished skill
+  stayed disarmed under a stationary finger. These checks exercise
+  command handling, without hardware input.
+* In Windmere the first Grow needs a light. Glow was missing
+  because there was no opponent prompt. Verified no charge for
+  the early try, followed by a light, a tree and a readback of
+  the saved tree. Emberfall's `millrace` visitor knows both
+  lessons at the hot pipe. Cooling and lighting in either order
+  produced a lasting light and one saved Sky glass per visit.
+* The first UIKit run asked for the next tip on release. The
+  recording shows it appear on contact, 13 steps into Glow.
+  Kept that failure and made the test wait for the actual text
+  and check its frame before starting Grow. The tree opened the
+  line about half a beetle. Release cover simulator
+  `427aa705a5ccb0bc` passed ApplePip, LightInIce, Growing,
+  RightGarden and GuardSkills, including the Starweave and muted
+  queue reports. The simulator still logged **Data Migration Failed**
+  at boot. No system migration claim. The one `odyssey` recording
+  served three separate sets of checks and travelers in this run.
+* The first full run caught the missing Grow skill in the coverage
+  register. Reviewed the single new subject and added five evidence
+  records. The full Metal validation and interruption suite passed
+  with host `ad8881a086bbb81f`, including three crab exchanges at
+  30, 60 and 120 Hz and 13,776.91 seconds of mixer output.
+  No speaker or human grip assessment.
+* Signed ordinary Release `13cbb81d23937e52` was verified locally.
+  Matched the 33-entry resource tree, notices and shader library
+  `e0562b46a65c16c5`. The build reported 545 shared comma
+  warnings and 418 shared enum conversions, none in iOS sources.
+  The Duo was disconnected. No device install in this pass.
+
 ## Eight inscriptions and a red flag
 
 January 2. [Screens](gallery/README.md#eight-inscriptions-and-a-red-flag)

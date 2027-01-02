@@ -279,6 +279,14 @@ Guard's Actions menu.
   the next skill.
 * With Hearthfire, Cast offers **Mend**. Watch for **Glow** on Jump and
   **Frost** or **Dot's song** on Use when the situation calls for them.
+  A wave you need to leap over leaves Jump free.
+* After Cress's lesson, slide from **Guard** to the **Grow** leaf over
+  Dodge and lift. You can grow roots with an empty hand. Put away a
+  drawn arrow first. **Guide** still opens your travel ideas.
+* At the Windmere pip, use **Glow** first. While the light shines,
+  slide from **Guard** to **Grow**. At the steam valve, try **Frost**
+  and tap **Reach in** before the ice melts. With Tuck's lesson,
+  combine **Glow** and **Frost** in either order to take your time.
 
 [See the skill and icon views](gallery/README.md#one-thumb-for-guard-and-skills).
 

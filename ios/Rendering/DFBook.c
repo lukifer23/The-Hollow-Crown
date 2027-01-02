@@ -372,8 +372,8 @@ static const char *moveTip(int form) {
         [SUNWHEEL] = "Blades 2. Hold Guard and tap Attack with Sunsteel.",
         [STARWEAVE] = "Magic 2. Hold Guard and tap Attack with the staff.",
         [KESTREL] = "Sunsteel. Jump and tap Attack at the top.",
-        [FROST_FAN] = "Joss's Frost. Hold Guard and tap Action to slow foes.",
-        [GLOW_RING] = "Tuck's Glow. Hold Guard and tap Jump to light shadows.",
+        [FROST_FAN] = "Joss's Frost. Slide from Guard to Frost to slow foes.",
+        [GLOW_RING] = "Tuck's Glow. Slide from Guard to Glow to light shadows.",
         [LULL_SONG] = "Dot's Lull. Tire a foe, then hold Guard and tap Action.",
         [FORMS] = "Hold Guard to block. Watch your stamina."
     };

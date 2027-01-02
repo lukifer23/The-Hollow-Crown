@@ -83,7 +83,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown roots pip valve crabs tread fitting needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat Stew Humbug Crumb Shadow Upstairs Button Cuckoo nursery feather; do
         from="$testdir/bell"
         if [[ $scene == tread || $scene == fitting ]]; then
             from="$testdir/hammer"
@@ -91,6 +91,10 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 mkdir "$from"
                 build/adventure "$from" hammer route
             fi
+        elif [[ $scene == valve ]]; then
+            from="$testdir/millrace"
+            mkdir "$from"
+            build/adventure "$from" millrace route
         elif [[ $scene == vault ]]; then
             build/adventure "$from" finish route
         elif [[ $scene == harrow || $scene == pump || $scene == bucket || $scene == corrie || $scene == lunch ||
@@ -110,7 +114,7 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
                 mkdir "$from"
                 build/adventure "$from" "$route" route
             fi
-        elif [[ $scene == crown || $scene == orchard || $scene == crabs || $scene == needle ]]; then
+        elif [[ $scene == crown || $scene == roots || $scene == pip || $scene == orchard || $scene == crabs || $scene == needle ]]; then
             route=odyssey
             if [[ $scene == crabs ]]; then route=kettle; fi
             if [[ $scene == needle ]]; then route=warmbrick; fi
@@ -154,6 +158,9 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             if [[ $scene == captain ]]; then jobs=owljobs; fi
             cp -R "$testdir/$scene" "$testdir/$jobs"
             build/ios-host/check "$testdir/$jobs" build/ios-host/gallery --scene "$jobs"
+        elif [[ $scene == valve ]]; then
+            cp -R "$testdir/valve" "$testdir/lightfirst"
+            build/ios-host/check "$testdir/lightfirst" build/ios-host/gallery --scene lightfirst
         elif [[ $scene == crabs ]]; then
             for speed in 30 60 120 quiet; do
                 cp -R "$testdir/crabs" "$testdir/pots$speed"

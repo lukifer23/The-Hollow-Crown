@@ -1,5 +1,10 @@
 # Open issues
 
+* [Field magic](VALIDATION.md#cress-and-the-missing-light) still
+  needs physical thumb and VoiceOver checks. At Windmere, the pip
+  and the first leaf can hide behind the traveler. Check both hands
+  against the quick beacon and the shorter shelter, including a
+  draw crossing the leaf and a third finger during a fold.
 * On the [approach to the gate](gallery/README.md#eight-inscriptions-and-a-red-flag)
   the horizontal travel shortcuts cover the front of the hall.
   Check thumb clearance, custom grips and both orientations.

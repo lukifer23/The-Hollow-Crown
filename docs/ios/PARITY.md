@@ -11,6 +11,7 @@ Compiling every source does not prove that touch can complete every route.
 | The Drowned Stage | [Three catches without combat, the red rail and both choices at the seat](VALIDATION.md#three-peaceful-catches) | Check the trip from Osier to Rill and back with uninterrupted device gestures |
 | Dragon post | [Both steering grips, Rime's bag, Rain earned and six night deliveries](VALIDATION.md#two-thumbs-in-the-sky) across host and simulator | Check both physical screens, a real two-thumb landing and the course under a display change |
 | Shadow Shepherd | [Earned first call](VALIDATION.md#the-first-whistle), staying, both flights and landing on the cover simulator | Check camera and perch contact in motion and repeat on physical screens |
+| Field spells | [Guard, Guide, Grow and the two lights](VALIDATION.md#cress-and-the-missing-light) on earned travelers. Guard slides use the original command, availability and costs. | Test both grips with a fast beacon, VoiceOver actions and interruption on the Duo |
 | Hounds | [Guarded and missed bites, interrupt and Bolt’s drive](VALIDATION.md#guarded-bite-and-clockwork-rush) with the original combat ticks | Read warning and reach from both physical displays |
 | Images and Metal | Metal validation, all 448 terrain pages, six safe areas and matched landscape and river views | Compare far terrain, weather, dense towns, combat and interiors |
 | New game | Simulator creates Duo, opens both charts, drags and zooms the chart, sets a flag, cancels removal, removes it and saves | Reopen after cold launch on hardware |

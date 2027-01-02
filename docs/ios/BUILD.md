@@ -52,6 +52,13 @@ tools/ios/run.sh
 Each method gets independent banks, a replay directory, a validation
 directory and a separate control preference key.
 Most start with Scout. A cold relaunch sees its own autosaves.
+Within one UI test run the preparation script records each ordered
+itinerary once. Only recorded input is reused. Each visit replays
+from a separate empty directory, writes two new test banks and
+checks Continue. The next invocation starts fresh. `testGrowing`,
+`testRightGarden` and `testApplePip` use `odyssey`. `testLightInIce`
+uses `millrace` so that the traveler reaches the pipe with both lessons.
+
 The adjustment test restores the default layout. For the night post test, the host replays the campaign
 up to the Sorting Office table. It writes two banks to a new folder,
 loads them from the title screen and checks the action before the

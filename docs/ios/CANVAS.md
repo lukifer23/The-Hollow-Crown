@@ -14,7 +14,7 @@ only the dimensions actually examined. A missing dimension means
 **inventoried**. A picture of Sasha in Friends says nothing about her
 stride at the garden gate. A shared rig review cannot qualify a boss.
 
-The index has 3,876 records in 84 groups, including the six
+The index has 3,877 records in 84 groups, including the six
 [kittens](gallery/README.md#the-sleepy-paw) and three
 [borrowers](gallery/README.md#a-house-with-legs) by name. Groups overlap by
 design. For instance an encounter, its species and its illustrated

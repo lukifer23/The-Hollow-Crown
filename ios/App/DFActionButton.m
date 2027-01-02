@@ -259,6 +259,7 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         case DFGuardFrost: return @"Frost";
         case DFGuardLull: return @"Dot's song";
         case DFGuardGlow: return @"Glow";
+        case DFGuardGrow: return @"Grow";
         default: return nil;
     }
 }
@@ -337,7 +338,8 @@ static void insignia(CGContextRef c,int tool,BOOL charged) {
         static NSString *const symbols[]={
             [DFGuardWheel]=@"sun.max.fill", [DFGuardWeave]=@"sparkles",
             [DFGuardReply]=@"arrow.uturn.backward", [DFGuardHeal]=@"heart.fill",
-            [DFGuardFrost]=@"snowflake", [DFGuardLull]=@"music.note", [DFGuardGlow]=@"lightbulb.fill"
+            [DFGuardFrost]=@"snowflake", [DFGuardLull]=@"music.note", [DFGuardGlow]=@"lightbulb.fill",
+            [DFGuardGrow]=@"leaf.fill"
         };
         NSString *symbol=_bowDrop==DFBowLower ? @"arrow.down.to.line" :
                          _guardSkill ? symbols[_guardSkill] : _symbol;

@@ -45,6 +45,9 @@ good portrait cannot stand in for every character using it.
    second wave and watch for detail changes on both Duo displays.
    Preserve the [peaceful route](VALIDATION.md#three-peaceful-catches).
    Retain the [story and pottery checks](VALIDATION.md#the-back-of-the-crown).
+   Check [the three field spells](VALIDATION.md#cress-and-the-missing-light)
+   with one thumb and in Guard's Actions menu. Check visibility
+   at Windmere from the arriving view and after stepping back.
    Repeat [board choices and receipts](VALIDATION.md#the-washing-line)
    on the phone. Trace the remaining [gesture differences](pilot-actions.tsv)
    through direct exits, memories and unavailable transactions.

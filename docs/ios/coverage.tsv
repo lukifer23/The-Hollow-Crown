@@ -146,3 +146,8 @@ area/0	Hearthvale	model detail	improved	docs/ios/gallery/the-road-to-gannet.mp4	
 area/0	Hearthvale	shadow	verified	docs/ios/VALIDATION.md	Matched both depth layers during the two arrivals and on the hill. Check self-shadowing on moving foliage on the Duo.
 area/7	Windmere	model detail	sampled	docs/ios/gallery/the-road-to-gannet.mp4	The Windmere entrance and the first gates of Sunhart meadow. Repeat at dusk.
 district/9	LAUREL_DISTRICT	materials detail	improved	docs/ios/gallery/laurel-stair.mp4	Sloping rock on the two flights between the perches. Check the lip in rain, on foot and at phone scale.
+skill/DFGuardGrow	Grow	interaction	verified	docs/ios/VALIDATION.md	Both grips, canceled slide, Shelter and Guard with Guide. Check VoiceOver and third touches on the Duo.
+skill/DFGuardGlow	Glow	interaction	improved	docs/ios/VALIDATION.md	The field slide lights the Windmere pip without a foe. Check the short beacon by hand.
+skill/DFGuardFrost	Frost	interaction	improved	docs/ios/VALIDATION.md	Freeze the vent and combine with a light in either order. Check thumb clearance on the pipe.
+site/1349	A windfall	visibility	sampled	docs/ios/gallery/field-spells.jpg	The pip and sprouting leaf hide behind the cloak from this angle. Review the same path from the road.
+site/1350	The scalding valve	interaction	verified	docs/ios/VALIDATION.md	Two orders through the host, one UIKit slide sequence and one saved Sky glass per visit. Try a cold start without Glow.
