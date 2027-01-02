@@ -79,7 +79,7 @@ fi
 if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
     mkdir "$testdir/bell" "$testdir/crypt"
     build/adventure "$testdir/bell" start route
-    for scene in keeper vault opponents board wardens pedal coffer crown crabs needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat; do
+    for scene in keeper vault opponents board wardens cargo washing mistake captain pedal coffer crown crabs needle orchard harrow pump bucket corrie lunch wishes basket stool fieldpath poolpath snowpath harppath fieldout poolout snowout harpout shutters stage seat; do
         from="$testdir/bell"
         if [[ $scene == vault ]]; then
             build/adventure "$from" finish route
@@ -91,6 +91,14 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             if [[ ! -d $from ]]; then
                 mkdir "$from"
                 build/adventure "$from" dotsbook route
+            fi
+        elif [[ $scene == cargo || $scene == washing || $scene == mistake || $scene == captain ]]; then
+            route=goodhands
+            if [[ $scene == captain ]]; then route=captainsround; fi
+            from="$testdir/case-$route"
+            if [[ ! -d $from ]]; then
+                mkdir "$from"
+                build/adventure "$from" "$route" route
             fi
         elif [[ $scene == crown || $scene == orchard || $scene == crabs || $scene == needle ]]; then
             route=odyssey
@@ -125,7 +133,12 @@ if [[ ${1:-} != --field && ${1:-} != --doors ]]; then
             fi
         fi
         build/ios-host/visit "$scene" "$from/route" "$testdir/verify-$scene" "$testdir/$scene"
-        if [[ $scene == pump ]]; then
+        if [[ $scene == cargo || $scene == captain ]]; then
+            jobs=belljobs
+            if [[ $scene == captain ]]; then jobs=owljobs; fi
+            cp -R "$testdir/$scene" "$testdir/$jobs"
+            build/ios-host/check "$testdir/$jobs" build/ios-host/gallery --scene "$jobs"
+        elif [[ $scene == pump ]]; then
             cp -R "$testdir/pump" "$testdir/coldpump"
             build/ios-host/check "$testdir/coldpump" build/ios-host/gallery --scene coldpump
         elif [[ $scene == corrie ]]; then

@@ -43,6 +43,9 @@ while read -r method; do
         testNightPost)      visit=nightpost; routes=(nightpost) ;;
         testBellMaul)       visit=forge; routes=(treasures) ;;
         testCallForTick)    visit=tick; routes=(oldfriend) ;;
+        testWindmillLunch)  visit=cargo; routes=(goodhands) ;;
+        testWashingLine)    visit=mistake; routes=(goodhands) ;;
+        testAnotherSlip)    visit=captain; routes=(captainsround) ;;
         testTurnTheCrown)   visit=crown; routes=(odyssey) ;;
         testBorrowedPots)   visit=crabs; routes=(kettle) ;;
         testComingBack)     visit=lamp; routes=(onelamp) ;;

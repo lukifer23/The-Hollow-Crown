@@ -58,7 +58,7 @@ int dfNavContext(const Game *g) {
     case RECAP: mode = g->storyNotes ? STORY_PRINTS : g->row; break;
     case POTTERY: mode = g->clay.mode + 8*g->clay.step + 32*g->clay.row; break;
     case MAP: mode = g->desk.mode + 16 * (g->peopleChart + 2 * g->regionChart + 4 * g->far.look); break;
-    case CONTENTS: mode = g->index.leads + 2 * g->index.work + 4 * g->index.letGo +
+    case CONTENTS: mode = g->index.choosing ? 88+g->index.answer : g->index.leads + 2 * g->index.work + 4 * g->index.letGo +
                           8 * !!g->index.reply + 16 * g->index.filter; break;
     case WHAT_NEXT: mode = g->next.tab; break;
     case SHOP: mode = g->shop + 16*!!g->shopNeeds; break;
@@ -285,6 +285,10 @@ static unsigned scrollCommand(Game *g) {
         break;
     case OPTIONS: n = 15; break;
     case CONTENTS:
+        if (g->index.choosing) {
+            pending.steps=0;
+            return 0;
+        }
         n = g->index.work ? JOB_SLOTS : g->index.count;
         row = g->index.work ? g->index.slip : g->index.cursor;
         break;
@@ -453,7 +457,16 @@ static unsigned selectTarget(Game *g, TouchRegion r) {
     case TOUCH_NOTICE:
         if ((unsigned)i < (unsigned)g->index.count) g->index.cursor = i;
         break;
+    case TOUCH_JOB_ANSWER: {
+        // All three replies are one move from each other. Keep the
+        // board's own answer handler, including its rustle and wrapping.
+        _Static_assert(REPLIES==3,"Update one-tap commission choices");
+        if (g->page!=CONTENTS || !g->index.work || !g->index.choosing ||
+            i<1 || i>REPLIES || i==g->index.answer) return 0;
+        return i==1+g->index.answer%REPLIES ? RIGHT : LEFT;
+    }
     case TOUCH_JOB:
+        if (g->index.choosing) return 0;
         if (g->index.slip != i) {
             g->index.slip = i;
             g->index.letGo = g->index.reply = g->notice = 0;

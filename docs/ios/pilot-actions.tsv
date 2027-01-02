@@ -13,10 +13,9 @@ BRAID_PAGE	back	2	2	0	0	0	0	0	odyssey	569496	exact	Close
 CABLE	back	2	2	0	0	0	0	0	line	10754	exact	Fold the letter
 CASE_PAGE	back	29	29	0	0	0	0	0	buttonline	15164	exact	Back to the notes
 CASE_PAGE	menu	2	2	0	0	0	0	0	casebook	8882	exact	Continue
-CONTENTS	book	4	0	0	0	0	0	4	notices	8016	open	none
 CONTENTS	next	2	2	0	0	0	0	0	lark	3480	exact	right
 CONTENTS	right-trigger	2	2	0	0	0	0	0	odyssey	9334	exact	Back
-CONTENTS	secondary	12	0	0	0	1	0	11	captainsround	64802	open	none
+CONTENTS	secondary	1	0	0	0	1	0	0	odyssey	70822	sound	none
 COTTAGE_BOOK	accept	4	0	0	0	0	0	4	roomtogrow	6598	open	none
 DAWN_CHOICE	accept	2	0	0	2	0	0	0	byhand	106826	idle	none
 ESCORT_PAGE	back	3	3	0	0	0	0	0	odyssey	752124	exact	Back to the cart

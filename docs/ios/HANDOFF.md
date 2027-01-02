@@ -1,6 +1,6 @@
 # iOS handoff
 
-Updated 2027-01-01 UTC on `ios/duo`. The port uses game **2.0 Definitive
+Updated 2027-01-02 UTC on `ios/duo`. The port uses game **2.0 Definitive
 Edition** at `844b890a`, with the new optional rival record in save format 29.
 The [integration record](UPSTREAM.md) also covers the source notices
 and guides at `08e996b9`. Keep iOS work and pushes on this branch.
@@ -53,10 +53,11 @@ keeps the full earlier handoff, including installation chronology.
   working shutter controls on the Mac host and cover simulator.
   [Story exits, the crown and the pot exchange](VALIDATION.md#the-back-of-the-crown)
   passed the simulator. Signed Release `d6fb7bc5060f064b` stays local.
-  The [gesture sweep](pilot-actions.tsv) has 67 open cases. Start
-  with the board. Check another slip, the windmill lunch, Fen’s
-  missing clues and the payment receipt. Revisit the handoff of
-  each pot and the profile of the gold settings as they turn.
+  [Notice board replies and pay](VALIDATION.md#the-washing-line)
+  passed five simulator cases. Signed Release `087923ebc4295f1a` stays
+  local. The [gesture sweep](pilot-actions.tsv) has 52 open cases.
+  Check memory selection and the missing exits. Revisit the handoff
+  of each pot and the profile of the gold settings as they turn.
   Keep the 310-point stress layout, both grips, screen reader focus and
   [physical display changes](VALIDATION.md#changing-displays) open.
   Recorded guard changes and a simulator resize cannot establish comfort.

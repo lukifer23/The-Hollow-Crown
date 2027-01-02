@@ -72,6 +72,22 @@ Book and Map share a row. The host also provides the current health,
 stamina, mana, equipment and goal as read-only accessibility elements.
 The values come from the same view of the game that painted the frame.
 
+## The washing line
+
+The Work panel renders `jobAsk` using the current variant. During
+a choice, `commissionPanel` replaces the scrollable list. The
+answer tap moves one step around the three replies through
+`jobInput`. A fresh confirmation commits the selected answer.
+Old touches fail when a slip, offer, question or selection changes.
+Scrolling the list can still change the highlighted job without
+canceling the drag.
+
+The game advances the offer at payment. A receipt uses the previous
+job ID and the recorded verdict, including the commissioned reply
+and integer half payment on a mistake. Only the game changes the
+purse, orders a save or decides eligibility. The Apple layer leaves
+the entire job pool and all 76 pay scales intact.
+
 ## Turning a keepsake
 
 The pedestal is an accessible menu target. A horizontal drag of at

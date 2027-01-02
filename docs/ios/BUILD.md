@@ -1203,6 +1203,29 @@ differences in `audit.py`. A different command may be intentional.
 `open` includes unsupported actions and cases that need multiple
 gestures or another kind of input.
 
+## The washing line
+
+Run `tools/ios/check.sh --scene` for touch visits and synthetic
+commission checks. The earned visits use
+`goodhands` for `cargo`, `washing` and `mistake`, and `captainsround`
+for `captain`. Each reopens just before using the board.
+`belljobs` and `owljobs` run on separate temporary copies. Use
+`WindmillLunch`, `WashingLine`, `AnotherSlip`, `ScoutJournalAndNotices`
+and `TouchVillage` on the dedicated simulator.
+
+Record the same slips on both builds with
+
+```sh
+REVIEW_DIR=$(mktemp -d "$PWD/build/jobs.XXXXXX") \
+  REVIEW_WIDTH=800 REVIEW_HEIGHT=550 REVIEW_BENCH=8 \
+  REVIEW_MARKS=whichBasket,thisBasket,goodBasket,whoWasIt,wrongThief,anotherSlip,captainsSlip,afterCopy \
+  tools/ios/replay.sh --capture goodhands captainsround notices
+```
+
+Use all 181 journeys to check the gesture index. Keep the same
+`REVIEW_MARKS` and replace the three route names with `--all` to
+limit PNG output while keeping the full set of action probes.
+
 ## The back of the crown
 
 `tools/ios/check.sh --scene` includes `crown`, `crabs`, `needle` and

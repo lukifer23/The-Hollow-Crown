@@ -44,6 +44,9 @@
                  self.invocation.selector==@selector(testPerrinsHorn) ||
                  self.invocation.selector==@selector(testCradleHall) ||
                  self.invocation.selector==@selector(testCallForTick) ||
+                 self.invocation.selector==@selector(testWindmillLunch) ||
+                 self.invocation.selector==@selector(testWashingLine) ||
+                 self.invocation.selector==@selector(testAnotherSlip) ||
                  self.invocation.selector==@selector(testTurnTheCrown) ||
                  self.invocation.selector==@selector(testBorrowedPots) ||
                  self.invocation.selector==@selector(testComingBack) ||
@@ -435,6 +438,74 @@
     [self button:@"Equip Sunsteel"];
     [self button:@"Equip Longwatch"];
 }
+- (void)testWindmillLunch {
+    [self tap:@"Continue"];
+    [self tap:@"Bell board   /   Leads + work"];
+    [self tap:@"Work"];
+    [self tap:@"Which basket?"];
+    [self tap:@"Choose cargo"];
+    [self verifyPanelWithChoices:5];
+    XCUIElement *text=self.game.staticTexts[@"crown.Reading"];
+    XCTAssertTrue([text.label containsString:@"nothing that needs a spoon"]);
+    [self tap:@"Onion soup"];
+    XCTAssertTrue([self button:@"Onion soup"].isSelected);
+    [self tap:@"Not yet"];
+    [self tap:@"Choose cargo"];
+    [self tap:@"Cold custard"];
+    [self tap:@"Cheese rolls"];
+    XCTAssertTrue([self button:@"Cheese rolls"].isSelected);
+    [self capture:@"Lunch at the mill"];
+    [self tap:@"Take this one"];
+    [self button:@"Give back"];
+    [self tap:@"Back"];
+    [self button:@"Gear"];
+}
+
+- (void)testWashingLine {
+    [self tap:@"Continue"];
+    [self tap:@"Bell board   /   Leads + work"];
+    [self tap:@"Work"];
+    [self tap:@"Which basket?"];
+    [self tap:@"Collect pay"];
+    XCUIElement *text=self.game.staticTexts[@"crown.Reading"];
+    [self button:@"Read next slip"];
+    XCTAssertTrue([text.label containsString:@"Marn paid 16 coins"]);
+    [self tap:@"Read next slip"];
+    [self tap:@"Who had the washing?"];
+    [self tap:@"Answer"];
+    [self verifyPanelWithChoices:5];
+    XCTAssertTrue([text.label containsString:@"No footprints. Not one."]);
+    XCTAssertTrue([text.label containsString:@"One sock, right at the top of a tree."]);
+    XCTAssertTrue([text.label containsString:@"piled up on one side of the wall."]);
+    [self tap:@"The wind"];
+    [self capture:@"The washing line"];
+    [self tap:@"Not yet"];
+    [self tap:@"Answer"];
+    [self tap:@"A fox"];
+    [self tap:@"The geese"];
+    XCTAssertTrue([self button:@"The geese"].isSelected);
+    [self tap:@"That's my answer"];
+    [self button:@"Read next slip"];
+    XCTAssertTrue([text.label containsString:@"Fen paid 8 coins"]);
+    XCTAssertTrue([text.label containsString:@"Half pay this time"]);
+    XCTAssertTrue([text.label containsString:@"They were asleep"]);
+    [self capture:@"Fen and the geese"];
+    [self tap:@"Read next slip"];
+    [self button:@"Back"];
+}
+
+- (void)testAnotherSlip {
+    [self tap:@"Continue"];
+    [self tap:@"Wardens' board   /   Work"];
+    [self tap:@"Noises in the ferns"];
+    [self verifyPanel];
+    for (int i=0;i<11;i++) [self tap:@"Another slip"];
+    XCTAssertTrue([self button:@"The captain's round"].isSelected);
+    [self capture:@"The last slip"];
+    [self tap:@"Accept + follow"];
+    [self button:@"Give back"];
+}
+
 - (void)testTurnTheCrown {
     [self tap:@"Continue"];
     [self tap:@"Pause"];

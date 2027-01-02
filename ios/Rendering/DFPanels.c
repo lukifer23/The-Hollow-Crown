@@ -237,17 +237,23 @@ static Slip jobSlip(const Game *g,int i) {
     int id = receipt ? q->reply : shownJob(p,i);
     const Job *j = jobAt(id);
     bool held = heldJob(p,i), ready = receipt || jobReady(p,i);
-    Slip card = {.title=j->title,.line=j->client,.text=receipt ? j->thanks : j->ask,
+    // Payment advances the offer. The receipt belongs to the old
+    // commission and the recorded verdict, even when the next ask varies.
+    bool wrong=receipt && q->wrong;
+    int coins=wrong ? j->pay/2 : j->pay;
+    const char *text=receipt ? (wrong ? commissionAt(id)->wrong : j->thanks)
+                             : jobAsk(p,i,id);
+    Slip card = {.title=j->title,.line=j->client,.text=text,
                  .icon=ready ? I_CHECK : id==SOFT_PRINTS ? I_PAW : symbol[i],
                  .pin=held && workSlot(g)==i, .done=ready,.paid=receipt};
-    snprintf(card.heading,sizeof card.heading,"%s    /    %d coins",j->client,j->pay);
+    snprintf(card.heading,sizeof card.heading,"%s    /    %d coins",j->client,coins);
     if (i!=q->slip) return card;
-    if (receipt) snprintf(card.action,sizeof card.action,"%s paid %d coins",j->client,j->pay);
+    if (receipt) snprintf(card.action,sizeof card.action,"%s paid %d coins",j->client,coins);
     else snprintf(card.action,sizeof card.action,"%s",
                   held ? jobTask(g,i)->goal : "On the board until sunrise");
     if (g->notice) touchWording(g->msg,card.status,sizeof card.status);
     else if (q->letGo) snprintf(card.status,sizeof card.status,"Give this job back? You can take it again.");
-    else if (receipt) snprintf(card.status,sizeof card.status,"A new slip is up");
+    else if (receipt) snprintf(card.status,sizeof card.status,"%s",wrong ? "Half pay this time" : "A new slip is up");
     else {
         char status[160];
         jobStatus(g,i,status,sizeof status);
@@ -406,9 +412,13 @@ static void readCard(Slip card,int x,int top,int w,int bottom,bool confirm) {
 
 static void boardHeader(const Game *g,int width,bool board) {
     const QuestList *q = &g->index;
-    icon(23,27,33,board ? I_BELL : I_BOOK,GOLD);
-    drawText(67,26,1,GOLD,board ? (eastward(&g->p) ? "Wardens' board" : "Bell board") :
-             "Quest list",width-438);
+    bool resume=q->from!=PLAY;
+    int x0=resume ? 138 : 67;
+    if (resume) touchButton(21,8,104,69,"Resume",SELECT);
+    else icon(23,27,33,board ? I_BELL : I_BOOK,GOLD);
+    int end=board ? width-368 : width-374;
+    drawText(x0,26,1,GOLD,board ? (eastward(&g->p) ? "Wardens' board" : "Bell board") :
+             "Quest list",end-x0);
     if (board) {
         int x = width-355;
         for (int tab=0; tab<2; ++tab) {
@@ -417,16 +427,16 @@ static void boardHeader(const Game *g,int width,bool board) {
                 touchBox(x,14,106,60,10,0x224848,255);
                 drawText(-x-53,32,0,TEAL,name,98);
                 touchBox(x+21,67,64,3,1,TEAL,230);
-            } else touchButton(x,14,106,60,name,Y);
+            } else touchButton(x,8,106,69,name,Y);
             x += 112;
         }
-        touchButton(x,14,106,60,"Quests",SHOT);
+        touchButton(x,8,106,69,"Quests",SHOT);
     } else {
         char line[64];
         snprintf(line,sizeof line,"%d / %d complete",q->totals[LIST_DONE],QUEST_COUNT);
         drawText(width-363,32,0,TEAL,line,173);
         snprintf(line,sizeof line,"Notices  %d",pageCount(q->missing)+sidesOpen(&g->p));
-        touchButton(width-180,14,157,60,line,SPRINT);
+        touchButton(width-180,8,157,69,line,SPRINT);
     }
     dfPanelDivider(width,80);
 }
@@ -442,7 +452,7 @@ static void filters(const QuestList *q,int width) {
         snprintf(title,sizeof title,"%s  %d",names[i],q->totals[i]);
         drawText(-x-w/2,101,0,hot ? CREAM : q->totals[i] ? MUTED : 0x8995a4,title,w-9);
         if (q->totals[i]) {
-            touchCell(x,83,w,61,TOUCH_FILTER,i,0);
+            touchCell(x,82,w,69,TOUCH_FILTER,i,0);
             touchName(names[i]);
         }
     }
@@ -459,8 +469,12 @@ static void boardActions(const Game *g,int width,int index,int count,bool done) 
         if (q->reply) choices[n++] = (Choice){"Read next slip",A};
         else if (q->letGo) choices[n++] = (Choice){"Yes, give it back",X};
         else {
-            choices[n++] = (Choice){!held ? "Accept + follow" : pay ? "Collect pay" : "Show the way",A};
+            Method method=jobMethod(shownJob(&g->p,i));
+            const char *action=!held ? (method==SORTING ? "Choose cargo" : "Accept + follow") :
+                               !pay ? "Show the way" : method==WITNESSING ? "Answer" : "Collect pay";
+            choices[n++] = (Choice){action,A};
             if (held) choices[n++] = (Choice){"Give back",X};
+            else if (mayChooseWork(&g->p)) choices[n++] = (Choice){"Another slip",X};
         }
     } else if (count && (q->leads || q->ids[index]>=QUEST_COUNT)) {
         if (!done) {
@@ -477,7 +491,7 @@ static void boardActions(const Game *g,int width,int index,int count,bool done) 
     for (int i=n-1; i>=0; --i) {
         int w = (int)fmax(93,textWidth(choices[i].name,0)+32);
         x -= w;
-        touchButton(x,398,w,62,choices[i].name,choices[i].key);
+        touchButton(x,395,w,69,choices[i].name,choices[i].key);
         x -= 8;
     }
     char pos[64];
@@ -486,15 +500,67 @@ static void boardActions(const Game *g,int width,int index,int count,bool done) 
     drawText(31,417,0,MUTED,pos,x-40);
 }
 
+// The board cannot accept another slip while a commission is open.
+// Keep all three replies visible, and require a separate confirmation.
+static void commissionPanel(const Game *g,int width) {
+    const QuestList *q=&g->index;
+    const Save *p=&g->p;
+    int slot=q->slip,id=shownJob(p,slot),variant=jobVariant(p,slot);
+    const Job *j=jobAt(id);
+    const Commission *c=commissionAt(id);
+    bool witness=heldJob(p,slot)!=0;
+    char notes[768],caption[112];
+    if (witness) {
+        _Static_assert(JOB_STOPS==3,"Review the number of clues in the witness notebook");
+        snprintf(notes,sizeof notes,"%s\n%s\n%s",c->clue[variant][0],
+                 c->clue[variant][1],c->clue[variant][2]);
+    } else {
+        touchWording(jobAsk(p,slot,id),notes,sizeof notes);
+    }
+    snprintf(caption,sizeof caption,"%s    /    %d coins",j->client,j->pay);
+    icon(29,28,35,witness ? I_BOOK : I_PACK,GOLD);
+    int right=(int)fmin(textWidth(caption,0)+16,width*.38f);
+    drawText(77,28,1,GOLD,j->title,width-right-119);
+    drawText(width-right-18,33,0,TEAL,caption,right);
+    dfPanelDivider(width,79);
+    touchBox(26,94,width-52,202,13,0xfbe8c3,255);
+    const char *lead=witness ? "My notes" : "What should I take?";
+    drawText(46,105,0,0x24665d,lead,width-92);
+    rect(46,137,width-92,1,0xb4875c,185);
+    dfPanelWrap(46,151,width-92,5,notes,0x352639);
+    appleDisplay.readingFrame=(DFPrompt){26,94,width-52,202};
+    snprintf(appleDisplay.reading,sizeof appleDisplay.reading,"%s. %s. %s %s",
+             j->title,caption,lead,notes);
+    for (int i=0;i<REPLIES;i++) {
+        int x=26+(width-42)*i/REPLIES, w=26+(width-42)*(i+1)/REPLIES-x-10;
+        bool selected=q->answer==i+1;
+        touchBox(x,310,w,74,11,selected ? GOLD : 0x42597b,255);
+        touchBox(x+2,312,w-4,70,10,selected ? 0x164c50 : 0x1c3048,255);
+        if (selected) icon(x+12,334,25,I_CHECK,TEAL);
+        drawText(-x-w/2-(selected ? 13 : 0),335,0,selected ? GOLD : CREAM,
+                 c->answer[i],w-(selected ? 52 : 20));
+        touchCell(x,310,w,74,TOUCH_JOB_ANSWER,i+1,0);
+        touchName(c->answer[i]);
+        touchStatus("",selected);
+    }
+    touchButton(26,396,150,69,"Not yet",B);
+    touchButton(width-288,396,262,69,witness ? "That's my answer" : "Take this one",A);
+    touchStatus(c->answer[q->answer-1],false);
+}
+
 void touchContents(const Game *g,const char *kind,const char *result) {
     const QuestList *q = &g->index;
     int width = touchWidth();
     bool board = q->work || q->leads;
     dfPanelPaper(width);
+    if (q->work && q->choosing) {
+        commissionPanel(g,width);
+        return;
+    }
     boardHeader(g,width,board);
     if (!board) filters(q,width);
     int count = q->work ? JOB_SLOTS : q->count, index = q->work ? q->slip : q->cursor;
-    int top = board ? 84 : 146, room = 390-top;
+    int top = board ? 84 : 152, room = 390-top;
     int rows = dfPanelRows(room,board ? 5 : 6), pitch = room/rows;
     int first = touchList(index,count,rows,index-rows/2);
     appleDisplay.list.pitch = pitch;
@@ -516,6 +582,7 @@ void touchContents(const Game *g,const char *kind,const char *result) {
                              q->work ? row.heading : row.line,w-55);
         touchCell(left,y,w,pitch,q->work ? TOUCH_JOB : TOUCH_NOTICE,i,0);
         touchName(row.title);
+        touchStatus(row.heading,hot);
     }
     dfPanelTrack(left+w+6,top+2,rows*pitch-4,first,count,rows);
     if (count)

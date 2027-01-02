@@ -1,5 +1,22 @@
 # Measuring the iOS renderer
 
+## The washing line
+
+Repeated the [eight board views](BUILD.md#the-washing-line) on
+`9b1add4d` and the new panels in the same 181-journey order.
+Ticks, page, area, focus, dimensions, shadow geometry and draw
+counts match. At 800 × 550 the two answer panels use 480 and
+568 fewer triangles. The largest increase is 28 on the Warden
+screen. The same eight new PNGs matched byte for byte on a
+three-route repeat. That shorter run used three fewer resident
+draws and six fewer shadow draws in the village. Compare counts
+only between runs with matching history.
+
+The short run supplied 64 warmed samples with Metal validation.
+Median encode was 0.740 ms, elapsed through drain 1.599 ms and
+GPU 0.519 ms. Peak GPU was 0.824 ms and reported Metal allocation
+peaked at 119,744 KiB. No prior timing sample or physical estimate.
+
 ## The back of the crown
 
 The same 96 Mac Metal readbacks on the [cover layout](BUILD.md#the-back-of-the-crown)

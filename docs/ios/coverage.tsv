@@ -74,3 +74,11 @@ page/36	KEEPSAKES	accessibility	reviewed	docs/ios/gallery/the-back-of-the-crown.
 page/39	RECAP	interaction visibility	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Resume and previous or next. Check long titles and returning players.
 page/43	POTTERY	interaction	improved	docs/ios/gallery/the-back-of-the-crown.jpg	Take or leave after an exchange. Review the kiln independently.
 activity/pottery	Pottery	animation contact	sampled	docs/ios/gallery/the-back-of-the-crown.jpg	Shell crosses the bench without support. Track each pot through the exchange.
+page/38	CONTENTS	accessibility interaction	improved	docs/ios/gallery/the-washing-line.jpg	Select an offered job or answer, read a clue, confirm separately or cancel. VoiceOver focus needs review.
+job/65	Which basket?	interaction visibility	improved	docs/ios/gallery/the-washing-line.jpg	Windmill lunch. The basket selection is visible before accepting. Inspect cold weather and birthday variants on the phone.
+job/68	Who had the washing?	interaction visibility	improved	docs/ios/gallery/the-washing-line.jpg	Three clues and three suspects. Correct and mistaken receipts now show the saved payment.
+job/71	One box for the night	interaction	verified	docs/ios/VALIDATION.md	All nine synthetic prompt and answer combinations in Owlhold using pre-completed stops. Check the earned route by touch.
+job/73	Somebody went by	interaction	verified	docs/ios/VALIDATION.md	Three sets of clues and all answers on isolated branches. Check acquisition and return by touch.
+job/76	The captain's round	interaction	reviewed	docs/ios/gallery/the-washing-line.jpg	Eleven requests for another slip and final acceptance. The hunt and its return remain separate.
+site/167	Bell board   /   Leads + work	interaction	reviewed	docs/ios/VALIDATION.md	Earned Hearthvale visits. Verify longer journal sequences and grip changes.
+site/290	Wardens' board   /   Work	interaction	improved	docs/ios/gallery/the-washing-line.jpg	Another slip on the Warden board. Verify notice and work navigation on open display.

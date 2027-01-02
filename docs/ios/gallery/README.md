@@ -3,7 +3,7 @@
 Actual game output only. Host captures are not phone captures.
 
 [By subject and dimension](../CANVAS.md#subject-index) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
-[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Review priorities](../CANVAS.md#ten-views-to-improve)
+[Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
 |---|---|---|---|---|---|
@@ -1917,3 +1917,16 @@ On the simulator, read across each row for the front and the drag,
 the single tap and the story exit, then Old Bell and Pin. The last
 two are snapshots during a trade. The old shell does separate at
 the handoff. Inspect the complete motion before judging it.
+
+## The washing line
+
+[Board comparison](the-washing-line.jpg) · [Checks](../VALIDATION.md#the-washing-line)
+· [Procedure](../BUILD.md#the-washing-line)
+
+Left to right, `9b1add4d` and the new touch panels. Mac Metal at
+800 × 550. The same traveler and command stream reach the windmill
+order (8,274), Fen's three clues (12,862), the wrong answer receipt
+(12,864) and a Warden eligible for another slip (64,802 on the
+Captain's Round route). The purse changes from 77 to 85 on both
+sides. The new receipt explains why. Check the longest replies
+and the highlighted answer at actual phone size.

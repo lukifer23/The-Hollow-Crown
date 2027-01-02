@@ -145,7 +145,7 @@ static void checkPanel(const char *name) {
     int checked=0;
     for (int k=0; k<COUNT(layouts); ++k) {
         if (layouts[k][1]==310 && g->page!=GREEN_PAGE && g->page!=POTTERY &&
-            g->page!=RECAP && g->page!=KEEPSAKES) continue;
+            g->page!=RECAP && g->page!=KEEPSAKES && g->page!=CONTENTS) continue;
         ++checked;
         const int *p = layouts[k];
         dfHostSetSurfaceSize(p[0],p[1],p[0]*p[6],p[1]*p[6],p[6],p[2],p[3],p[4],p[5]);
@@ -214,16 +214,27 @@ static void checkPanel(const char *name) {
         if (g->page==CONTENTS) {
             DFMenuItem card;
             assert(dfHostReadout(DFReading,&card) && strlen(card.name)>25);
-            int value = g->index.work ? g->index.slip : g->index.cursor;
+            int value = g->index.choosing ? g->index.answer :
+                        g->index.work ? g->index.slip : g->index.cursor;
+            int choices=0;
             int selected = 0;
             for (int i=0; i<appleDisplay.count; ++i) {
                 TouchRegion *r = appleDisplay.regions+i;
-                if (r->target==(g->index.work ? TOUCH_JOB : TOUCH_NOTICE) && r->value==value) {
+                if (g->index.choosing) {
+                    assert(r->target==TOUCH_JOB_ANSWER || r->target==TOUCH_ACTION);
+                    if (r->target!=TOUCH_JOB_ANSWER) continue;
+                    const Commission *c=commissionAt(shownJob(&g->p,g->index.slip));
+                    assert(choices<REPLIES && !strcmp(r->name,c->answer[choices]));
+                    ++choices;
+                    assert(r->selected==(r->value==value));
+                    selected+=r->selected;
+                } else if (r->target==(g->index.work ? TOUCH_JOB : TOUCH_NOTICE) && r->value==value) {
                     assert(strstr(card.name,r->name)==card.name);
                     selected++;
                 }
             }
             assert(selected==1);
+            if (g->index.choosing) assert(choices==REPLIES);
         }
         if (!k || k==1) {
             char path[64];
@@ -5617,7 +5628,220 @@ static void crownStroke(void) {
     assert(direct && g->hint && fabsf(fabsf(g->spin)-PI)<.0001f);
 }
 
+static void checkPaid(int slot,int answer,bool layouts) {
+    const QuestList *q=&g->index;
+    int id=heldJob(&g->p,slot),gold=g->p.gold;
+    const Job *job=jobAt(id);
+    const Commission *c=commissionAt(id);
+    assert(job && c && c->answer[0]);
+    bool correct=answer==1+c->right[jobVariant(&g->p,slot)];
+    int due=correct ? job->pay : job->pay/2;
+    assert(jobPay(&g->p,slot,id,answer)==due);
+    assert(id && jobReady(&g->p,slot));
+    unsigned times=timesSaved(0);
+    DFMenuItem item;
+    DFTapTarget pay=stageHold(A,&item);
+    activate(A);
+    rejectOldLift(pay,item);
+    assert(q->reply==id && !q->choosing && q->wrong==!correct);
+    assert(g->p.gold==gold+due && !heldJob(&g->p,slot));
+    Save bank;
+    assert(timesSaved(0)==times+1 && load(0,&bank)>0 && valid(&bank));
+    assert(bank.gold==g->p.gold && !heldJob(&bank,slot));
+    char receipt[96];
+    snprintf(receipt,sizeof receipt,"%s paid %d coins",job->client,due);
+    DFMenuItem read;
+    assert(dfHostReadout(DFReading,&read) && strstr(read.name,receipt));
+    assert(strstr(read.name,correct ? job->thanks : c->wrong));
+    assert(!!strstr(read.name,"Half pay this time")==!correct);
+    assert(q->slip==slot);
+    if (layouts) checkPanel(slot==DELIVER ? "delivery-paid" : correct ? "full-pay" : "half-pay");
+    activate(A);
+    assert(!q->reply && !heldJob(&g->p,slot) && g->p.gold==gold+due && timesSaved(0)==times+1);
+    printf("PASS %s, purse %d to %d, one receipt and one durable change\n",receipt,gold,g->p.gold);
+}
+
+static void chooseCommission(int slot,int id) {
+    const Commission *c=commissionAt(id);
+    int variant=jobVariant(&g->p,slot),gold=g->p.gold;
+    unsigned times=timesSaved(0);
+    QuestList *q=&g->index;
+    bool witness=slot==LOOKOUT;
+    chooseRow(TOUCH_JOB,slot,0);
+    assert(q->work && !q->choosing && q->slip==slot && shownJob(&g->p,slot)==id);
+    DFMenuItem item;
+    DFTapTarget initial=stageHold(A,&item);
+    assert(!strcmp(item.name,witness ? "Answer" : "Choose cargo"));
+    activate(A);
+    rejectOldLift(initial,item);
+    assert(q->choosing && q->answer==1);
+    checkPanel(witness ? "washing-notes" : "which-basket");
+    DFMenuItem read;
+    assert(dfHostReadout(DFReading,&read));
+    if (witness) {
+        for (int k=0;k<JOB_STOPS;k++) assert(strstr(read.name,c->clue[variant][k]));
+    } else assert(strstr(read.name,jobAsk(&g->p,slot,id)));
+    assert(!dfHostLayout().scrollable);
+    for (int i=1;i<=REPLIES;i++) {
+        DFTapTarget confirm=stageHold(A,&item);
+        assert(!strcmp(item.status,c->answer[i-1]));
+        int next=i%REPLIES+1;
+        chooseRow(TOUCH_JOB_ANSWER,next,0);
+        rejectOldLift(confirm,item);
+        dfHostScroll(0,2);
+        draw();
+        assert(q->choosing && q->slip==slot && q->answer==next);
+    }
+    activate(B);
+    assert(!q->choosing && !q->answer && q->slip==slot && g->p.gold==gold);
+    assert(timesSaved(0)==times && !!heldJob(&g->p,slot)==witness);
+    activate(A);
+    assert(q->choosing && q->answer==1);
+}
+
+static void workBoard(const char *visit) {
+    bool captain=!strcmp(visit,"captain"),delivery=!strcmp(visit,"cargo");
+    assert(g->page==PLAY && g->target==(captain ? WARDEN_BOARD : NOTICEBOARD));
+    dfHostSetSurfaceSize(678,466,1356,932,2,84,0,0,34);
+    draw();
+    DFMenuItem item;
+    stageHold(A,&item);
+    printf("At %s for %s\n",item.name,visit);
+    activate(A);
+    assert(g->page==CONTENTS);
+    if (!g->index.work) activate(Y);
+    assert(g->index.work);
+    checkPanel("work-board");
+    if (captain) {
+        assert(mayChooseWork(&g->p));
+        chooseRow(TOUCH_JOB,HUNT,0);
+        int turns=0;
+        while (offeredJob(&g->p,HUNT)!=CAPTAINS_ROUND) {
+            assert(++turns<40);
+            DFTapTarget old=stageHold(A,&item);
+            int before=offeredJob(&g->p,HUNT);
+            activate(X);
+            rejectOldLift(old,item);
+            Save bank;
+            int after=offeredJob(&g->p,HUNT);
+            assert(!heldJob(&g->p,HUNT) && after!=before);
+            assert(load(0,&bank)>0 && valid(&bank) && offeredJob(&bank,HUNT)==after);
+        }
+        assert(turns>0);
+        checkPanel("captains-slip");
+        activate(A);
+        assert(heldJob(&g->p,HUNT)==CAPTAINS_ROUND);
+        printf("PASS %d changes of slip, old lifts refused and Captain's Round accepted\n",turns);
+    } else if (delivery) {
+        chooseRow(TOUCH_JOB,LOOKOUT,0);
+        DFTapTarget hold=stageHold(A,&item);
+        chooseRow(TOUCH_JOB,GATHER,0);
+        rejectOldLift(hold,item);
+        assert(!heldJob(&g->p,GATHER));
+        chooseCommission(DELIVER,RIGHT_BASKET);
+        int answer=commissionAt(RIGHT_BASKET)->right[jobVariant(&g->p,DELIVER)]+1;
+        chooseRow(TOUCH_JOB_ANSWER,answer,0);
+        activate(A);
+        assert(heldJob(&g->p,DELIVER)==RIGHT_BASKET && jobAnswer(&g->p,DELIVER)==answer);
+        Save bank;
+        assert(load(0,&bank)>0 && valid(&bank) && jobAnswer(&bank,DELIVER)==answer);
+        printf("PASS windmill choice, cancellation and accepted cargo saved\n");
+    } else {
+        chooseRow(TOUCH_JOB,DELIVER,0);
+        checkPaid(DELIVER,jobAnswer(&g->p,DELIVER),true);
+        chooseCommission(LOOKOUT,WASHING_THIEF);
+        int answer=commissionAt(WASHING_THIEF)->right[jobVariant(&g->p,LOOKOUT)]+1;
+        if (!strcmp(visit,"mistake")) answer=answer%REPLIES+1;
+        chooseRow(TOUCH_JOB_ANSWER,answer,0);
+        checkPaid(LOOKOUT,answer,true);
+    }
+}
+
+// Isolated copies of the two board visits. Roll the offer pool and
+// the day until the actual game offers the requested variant. The only
+// skipped play after signing is travel to the job stops. Never export
+// these synthetic branches as earned journeys or as player fixtures.
+static void commissionMatrix(bool east) {
+    assert(g->page==PLAY && g->target==(east ? WARDEN_BOARD : NOTICEBOARD));
+    dfHostSetSurfaceSize(678,466,960,660,2,84,0,0,34);
+    draw();
+    activate(A);
+    if (!g->index.work) activate(Y);
+    assert(g->page==CONTENTS && g->index.work);
+    static Game board;
+    board=*g;
+    int tested=0;
+    for (int id=RIGHT_BASKET;id<JOB_END;id++) {
+        const Commission *c=commissionAt(id);
+        if (!!c->rank!=east || (c->method!=SORTING && c->method!=WITNESSING)) continue;
+        const Job *job=jobAt(id);
+        int slot=job->kind;
+        assert(!heldJob(&board.p,slot) && jobOpen(&board.p,id));
+        for (int v=0;v<VARIANTS;v++) {
+            Save offer=board.p;
+            offer.jobs[slot]=(uint32_t)v<<19;
+            for (int days=0;offeredJob(&offer,slot)!=id;days++) {
+                assert(days<JOB_TURNS);
+                passTime(&offer,DAY_TICKS);
+            }
+            assert(jobVariant(&offer,slot)==v && valid(&offer));
+            for (int answer=1;answer<=REPLIES;answer++) {
+                dfHostCancel();
+                *g=board;
+                g->p=offer;
+                draw();
+                chooseRow(TOUCH_JOB,slot,0);
+                assert(shownJob(&g->p,slot)==id);
+                DFMenuItem text;
+                assert(dfHostReadout(DFReading,&text) && strstr(text.name,jobAsk(&offer,slot,id)));
+                activate(A);
+                if (c->method==SORTING) {
+                    assert(g->index.choosing);
+                    assert(dfHostReadout(DFReading,&text) && strstr(text.name,c->ask[v]));
+                    chooseRow(TOUCH_JOB_ANSWER,answer,0);
+                    assert(!heldJob(&g->p,slot));
+                    activate(A);
+                    assert(jobAnswer(&g->p,slot)==answer);
+                }
+                assert(heldJob(&g->p,slot)==id && !jobStage(&g->p,slot));
+                g->p.jobs[slot]|=(uint32_t)job->count<<8;
+                assert(jobReady(&g->p,slot) && valid(&g->p));
+                int gold=g->p.gold;
+                g->p.gold=MAX_COINS;
+                draw();
+                unsigned before=timesSaved(0);
+                activate(A);
+                assert(!g->index.choosing && !g->index.reply && g->p.gold==MAX_COINS);
+                assert(timesSaved(0)==before && jobReady(&g->p,slot));
+                assert(dfHostReadout(DFReading,&text) && strstr(text.name,"Make room in your purse"));
+                g->p.gold=gold;
+                if (c->method==WITNESSING) {
+                    activate(A);
+                    assert(g->index.choosing && dfHostReadout(DFReading,&text));
+                    for (int k=0;k<job->count;k++) assert(strstr(text.name,c->clue[v][k]));
+                    chooseRow(TOUCH_JOB_ANSWER,answer,0);
+                    assert(g->p.gold==gold && timesSaved(0)==before);
+                }
+                checkPaid(slot,answer,false);
+                ++tested;
+            }
+        }
+    }
+    assert(tested==2*VARIANTS*REPLIES);
+    printf("PASS %s, %d synthetic commission choices, full purse holds and saved receipts\n",
+           east ? "Owlhold" : "Hearthvale",tested);
+}
+
 static void sceneChecks(const char *visit) {
+    if (!strcmp(visit,"belljobs") || !strcmp(visit,"owljobs")) {
+        loadVisit(false,false);
+        return commissionMatrix(!strcmp(visit,"owljobs"));
+    }
+    if (!strcmp(visit,"cargo") || !strcmp(visit,"washing") || !strcmp(visit,"mistake") ||
+        !strcmp(visit,"captain")) {
+        loadVisit(false,false);
+        return workBoard(visit);
+    }
     if (!strcmp(visit,"stroke")) {
         loadVisit(false,false);
         return crownStroke();

@@ -301,7 +301,19 @@ settings, or tap the visible value controls. On the notice board, select a
 notice before following it. Switch to Work to inspect jobs before accepting.
 The slip on the right shows the selected job, directions and progress.
 Give back asks once more. Tap Keep job to stay on the same slip. Selecting a
-different slip cancels that prompt too.
+different slip cancels that prompt too. **Resume** goes straight
+back to play when the list came from another menu.
+
+* For deliveries that offer a choice, tap **Choose cargo**. Read the
+  request, tap a cargo and confirm with **Take this one**.
+* When a job asks who passed by, return to the board after visiting
+  the three stops. Tap **Answer** to read your notes and choose a
+  suspect. **That's my answer** reports it. **Not yet** leaves the
+  job as it was. A mistaken delivery or answer earns half pay,
+  rounded down.
+* Once you reach Road Warden, **Another slip** replaces an unsigned
+  offer. It keeps the same kind of work. You can look before signing.
+
 When creating a traveler or changing clothes, tap the left arrow for
 the previous choice or the value for the next one. Details includes
 the cloak sign. Drag directly on the traveler, use Turn for the opposite

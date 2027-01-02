@@ -418,6 +418,16 @@ DFTapTarget dfHostTapTarget(int hit) {
     DFTapTarget target={.hit=hit, .context=context(), .site=g.page==PLAY ? dfOfferedSite(&g) : -1,
                         .kind=r->target, .value=r->value, .button=r->button,
                         .rotates=r->target==TOUCH_TURN_RELIC};
+    // The footer can stay put when a different slip, story or offer
+    // slides underneath. Keep its identity for a two-finger lift without
+    // canceling the finger that owns a scrolled list.
+    if (g.page==CONTENTS && r->target==TOUCH_ACTION) {
+        const QuestList *q=&g.index;
+        if (q->work) {
+            int job=q->reply ? q->reply : shownJob(&g.p,q->slip);
+            target.value=job*VARIANTS+jobVariant(&g.p,q->slip);
+        } else if (q->count) target.value=q->ids[q->cursor];
+    }
     _Static_assert(sizeof target.name==sizeof r->name, "A tap keeps the whole action name");
     memcpy(target.name,r->name,sizeof target.name);
     return target;

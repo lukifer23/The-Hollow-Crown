@@ -6,6 +6,51 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## The washing line
+
+[Four comparisons](gallery/README.md#the-washing-line) · [Procedure](BUILD.md#the-washing-line)
+· [Cost](PERFORMANCE.md#the-washing-line)
+
+* Reproduced on `9b1add4d`. The game had already entered the choice
+  at 8,274 and 12,862. The touch renderer kept drawing a list.
+  It also used the default question and success line after the offer
+  had changed. The wrong answer at 12,864 paid eight correctly.
+  The touch receipt claimed 17. [The board](ARCHITECTURE.md#the-washing-line)
+  now keeps the game's choice, verdict and offer identity.
+* Four earned visits exercised packing, the three clues, correct and
+  incorrect answers, cancellation and a Road Warden's 11 changes of
+  slip before taking Captain's Round. Marn paid 16 (61 to 77).
+  Fen paid 17 (77 to 94) or eight (77 to 85). Reopened each bank,
+  compared the verdict, purse, receipt and save count. Held a second
+  touch across selection, slip and payment changes. Checked 44 points,
+  separation and hit centers across seven safe areas down to 640 × 310.
+* Separate synthetic copies covered all 36 combinations of four
+  commissions, three variants and three replies. Advanced days and
+  marked the requisite stops to isolate the choice and payment.
+  Checked the solution and price independently of `jobPay`. A full
+  purse left the completed job claimable.
+* Five Release cover simulator tests passed. `WindmillLunch`,
+  `WashingLine` and `AnotherSlip` exercise the new controls. Checked
+  `ScoutJournalAndNotices` and `TouchVillage` for navigation regressions.
+  Reviewed the selected answer, notes, half pay, Warden, filter
+  and scroll captures. Phone reach and VoiceOver remain open.
+* All 181 Mac Metal journeys passed. Strict audit across 133,475
+  samples on 130 pages counted 1,428,820 strings, 1,036,662 targets,
+  432,318 probes including 8,500 holds and releases, and 46 timed
+  transitions. The [index](pilot-actions.tsv) changed only on
+  `CONTENTS`. Eleven alternate slips and four exits now have direct
+  actions. Of 1,473 observations in 89 groups, 985 matched exactly,
+  379 differed by cursor, 22 matched waiting, 25 differed by cue,
+  ten were fishing releases and 52 remain open. A strict audit on
+  just the three illustrated routes correctly rejected the incomplete
+  route set. The full sweep and regenerated index passed.
+* Full host checks passed with Metal validation, 3,867 subjects
+  (204 with evidence) and 13,776.91 seconds of mixer output.
+  Incremental arm64 Release `087923ebc4295f1a` passed strict
+  signature, 33 generated entries, shaders, catalog and notices.
+  375 compilation actions, 681 shared warnings and none in the iOS
+  layer. No device deployment.
+
 ## The back of the crown
 
 January 1 UTC after `cdc63bcd`. [Gallery](gallery/README.md#the-back-of-the-crown)

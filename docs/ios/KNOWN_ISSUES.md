@@ -26,10 +26,11 @@
   [slow frames](PERFORMANCE.md#the-spout) also appeared on the old build.
   Repeat on the phone before judging sustained cost.
 
-* The [gesture index](pilot-actions.tsv) has 67 open cases after
-  [the crown and the pot exchange](VALIDATION.md#the-back-of-the-crown).
-  Prioritize Another slip, missing commission replies and the incorrect
-  success text and payment on Fen's receipt. The animated handoff
+* The [gesture index](pilot-actions.tsv) has 52 open cases after
+  [the notice board](VALIDATION.md#the-washing-line). Check exits from
+  Gear, supplies and workshops, memory selection, Back at the court
+  and unavailable purchases. Check the longest answers and the
+  half-pay explanation on the Duo. The animated handoff
   changes the pot in midair. Check contact and the thin gold settings
   on turning the crown, including with reduced motion. Review
   the dry pipe contrast, the last seat's square profile and Rattlefin

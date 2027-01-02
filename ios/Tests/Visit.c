@@ -29,6 +29,8 @@ int main(int argc,char **argv) {
     if (argc!=5) return 1;
     bool rowan=!strcmp(argv[1],"rowan"),harrow=!strcmp(argv[1],"harrow");
     bool pump=!strcmp(argv[1],"pump");
+    bool cargo=!strcmp(argv[1],"cargo"),captain=!strcmp(argv[1],"captain");
+    bool pay=!strcmp(argv[1],"washing") || !strcmp(argv[1],"mistake");
     bool needle=!strcmp(argv[1],"needle"), orchard=!strcmp(argv[1],"orchard");
     bool crown=!strcmp(argv[1],"crown"),crabs=!strcmp(argv[1],"crabs");
     int path=!strcmp(argv[1],"fieldpath") ? OLD_HARROW : !strcmp(argv[1],"poolpath") ? THE_SPOUT :
@@ -59,7 +61,8 @@ int main(int argc,char **argv) {
              !strcmp(argv[1],"river") ? CHANNEL_FORK : !strcmp(argv[1],"pot") ? STIR_POT :
              !strcmp(argv[1],"glass") ? COPY_BELL : !strcmp(argv[1],"keeper") ? KEEPER :
              !strcmp(argv[1],"pedal") ? HORN_PEDAL+2 : !strcmp(argv[1],"perch") ? LOW_CALL :
-             !strcmp(argv[1],"board") ? NOTICEBOARD : !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
+             cargo || pay || !strcmp(argv[1],"board") ? NOTICEBOARD :
+             captain || !strcmp(argv[1],"wardens") ? WARDEN_BOARD : -1;
     if ((!needle && !orchard && !crown && !crabs && !rowan && !post && !vault && !lake && !mirrors && !forge && !tick && !lamp && !opponents && path<0 && site<0) || mkdir(argv[3],0700) || !storage(argv[3])) return 1;
     FILE *commands=fopen(argv[2],"r");
     if (!commands) return 2;
@@ -122,6 +125,12 @@ int main(int argc,char **argv) {
             return exportVisit(argv[4],game.target);
         }
         if (site>=0 && game.page==PLAY && game.target==site && (c.hit&A) &&
+            (!cargo || (!heldJob(&game.p,DELIVER) && offeredJob(&game.p,DELIVER)==RIGHT_BASKET &&
+                        offeredJob(&game.p,LOOKOUT)==WASHING_THIEF)) &&
+            (!pay || (heldJob(&game.p,LOOKOUT)==WASHING_THIEF && jobReady(&game.p,LOOKOUT) &&
+                      heldJob(&game.p,DELIVER)==RIGHT_BASKET && jobReady(&game.p,DELIVER))) &&
+            (!captain || (wardenRank(&game.p)==4 && !heldJob(&game.p,HUNT) &&
+                          offeredJob(&game.p,HUNT)!=CAPTAINS_ROUND)) &&
             (site!=LOW_CALL || (game.p.sail&(CUT_LOOSE|WING_CALL))==CUT_LOOSE) &&
             (site!=CHANNEL_FORK || ((game.p.works&(ROLL_READ|MILL_FLOW))==ROLL_READ)) &&
             (site!=STIR_POT || (game.p.herbs==3 && game.p.honey>=2 &&
