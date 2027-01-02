@@ -6,6 +6,47 @@ builds. See [current risks](KNOWN_ISSUES.md) and the [register](OBLIGATIONS.md)
 for the checks that still need to run. Private data and raw traces
 stay in ignored build directories.
 
+## Limestone over the Laurel Stair
+
+[Gallery](gallery/README.md#limestone-over-the-laurel-stair) · [Method](BUILD.md#limestone-over-the-laurel-stair) · [Measured cost](PERFORMANCE.md#limestone-over-the-laurel-stair)
+
+January 2, `1c1e50de` against Mac replay `35441040f47365d8`,
+Metal library `5db9ec92a0683a4c`. Same generated manifest
+`0d20dbeea6e9eaac`. Metal API validation enabled.
+
+* Both Watch meshes agreed to the byte at shared corners.
+  All 16,641 directions matched the playable grid within half
+  a quantization step per component. 6,614 slopes exceeded
+  45 degrees. The 448-page check and row packing still passed.
+* The same climb at 864 × 594 over 214 ticks on each profile
+  matched all raw frames on Low and Balanced. High and Ultra
+  changed the wall. All four retained identical Sailback pose
+  records. Compared the road edge, near wall and distant spurs.
+* The repeatable cover-size pair checked all 35 markers on
+  each complete replay. All 864 samples per run agreed on the
+  flight page, camera, state and dragon pose. Early single runs
+  with a video pipe gave noisier timings. Use the alternating
+  comparison without encoding above.
+* At 30, 60 and 120 Hz all 6,423 Shepherd frames retained the
+  prior gameplay, geometry counts, camera and joint records.
+  Raw images changed across builds. Within each build all
+  common ticks matched. Both hill runs matched the previous
+  2,072 raw frames. All 2,678 shadow comparisons passed.
+  The cut in the hill camera sequence remains intentional.
+* Host checks passed including renderer recovery and 13,776.91
+  seconds of mixer output. The cover simulator passed Sailback in
+  both directions with a single reward, a 46.2° pan, 7.5° tilt and
+  recenter. RightWing collected Rain and landed. Cradle Hall
+  covered 1,261 playable frames. Three audio traces passed. None
+  exercised a resume. Reviewed the valley, each landing, the
+  dragon prompt, bank and keeper captures. Dragon tips still
+  enter the bottom of the view at the low perch.
+* Signed device Release `be4cc759c8b971db` passed signature,
+  application identity, generated data, notices, shader and
+  catalogue checks. The incremental build reported two existing
+  enum comparisons in `scenery.c`. The Duo was disconnected.
+  No install, battery or physical timing for this change.
+
 ## One buffer per tree row
 
 [Memory and timing](PERFORMANCE.md#one-buffer-per-tree-row) · [Run the checks](BUILD.md#one-buffer-per-tree-row)

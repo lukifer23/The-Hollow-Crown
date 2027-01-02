@@ -2,7 +2,7 @@
 
 Actual game output only. Host captures are not phone captures.
 
-[By subject and dimension](../CANVAS.md#subject-index) · [Talla's table](#tallas-table) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
+[By subject and dimension](../CANVAS.md#subject-index) · [Laurel Stair](#limestone-over-the-laurel-stair) · [Talla's table](#tallas-table) · [Every entrance](#arrivals) · [High Tide and the Old Post Road](#over-the-reef) ·
 [The Sugar Mouse](#the-sugar-mouse) · [Crooked Field](#the-crooked-field) · [Old Harrow](#one-last-corner) · [Hidden finds](#four-hidden-finds) · [After the fight](#space-after-a-fight) · [The Spout](#the-spout) · [Four ways back](#four-ways-back) · [Keepsakes, stories and pots](#the-back-of-the-crown) · [Notice boards](#the-washing-line) · [Crabs and lamp](#a-house-with-legs) · [Coast and pass](#the-coast-and-the-pass) · [Glaze and fire](#glaze-and-fire) · [Return to play](#return-to-play) · [From the string](#from-the-string) · [Under the hammer](#under-the-hammer) · [Within reach](#within-reach) · [Clock house](#crossing-a-threshold) · [Review priorities](../CANVAS.md#ten-views-to-improve)
 
 | File | Platform | Build | Game | Size after scaling | Scene / limitations |
@@ -13,6 +13,24 @@ Actual game output only. Host captures are not phone captures.
 
 Raw first-generation captures stay in ignored `build/ios-captures/`. Full-resolution
 device screenshot: 2034 × 1398 pixels (landscape). No personal player data is shown.
+
+## Limestone over the Laurel Stair
+
+[The two perches](laurel-stair.jpg) · [Climb and bank](laurel-stair.mp4) · [GPU cost](../PERFORMANCE.md#limestone-over-the-laurel-stair) · [Checks](../VALIDATION.md#limestone-over-the-laurel-stair)
+
+Follow the ochre road up to the Citadel, then look back from
+the high perch. A pale seam now turns around the shoulders
+of the ridge. On the way down, the blue firs stand out against
+the warm rock. Some trunks still look perched on the wall.
+
+Left is `1c1e50de`. Right is replay `35441040f47365d8` with
+library `5db9ec92a0683a4c`. High on Mac Metal, 864 × 594, with
+the game HUD. Same ride, player, equipment, weather, time and
+camera. The stills show ticks 7337, 7795 and 8248. The silent
+film pairs ticks 7271–7402 and 8110–8297. Each side scales to
+640 × 440 and plays the 60 Hz capture at half speed. Inspect
+the lip by the cart track as the wingtip crosses it. UIKit and
+real finger placement need a separate check.
 
 ## The road to Gannet
 
@@ -39,8 +57,8 @@ the mountains.
 
 The verge still fills in. The near sprays on a fir have more
 folds than its distant shape. Some trees on the steep banks look
-precarious. The streaks in the cliff stand out as the dragon
-banks over the valley.
+precarious. The streaks in this flight prompted the
+[Laurel Stair review](#limestone-over-the-laurel-stair).
 
 ## Talla's table
 

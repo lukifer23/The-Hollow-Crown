@@ -2341,6 +2341,7 @@ static void drawPrepared(int kind, id<MTLBuffer> vb, size_t vo, size_t vertexCou
         compositePending = false;
     }
     if (kind == K_MEADOW || kind == K_MEADOW_SNOW) {
+        [enc setFragmentTexture:strata atIndex:4];
         GLuint t1 = gBoundTex[1];
         if (t1 > 0 && t1 < MAX_TEX && gTex[t1].used && gTex[t1].tex) {
             gTex[t1].sampled = true;

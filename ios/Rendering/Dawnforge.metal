@@ -15,14 +15,16 @@ struct WIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
 struct WSIn { float3 pos [[attribute(0)]]; float4 color [[attribute(1)]]; float2 pattern [[attribute(2)]]; };
 struct QIn { float4 pos [[attribute(0)]]; float4 color [[attribute(1)]]; };
 struct WOut { float4 position [[position]]; float4 tint; float4 coord; };
-struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float2 uv; };
+struct EarthOut { float4 position [[position]]; float4 tint; float4 haze; float3 uv; half2 face; };
 struct EarthFrag {
     float4 position [[position]];
     float4 tint, haze;
-    interpolant<float2,interpolation::perspective> uv;
+    interpolant<float3,interpolation::perspective> uv;
+    half2 face;
 };
 struct Footprint {
     float2 uv, x, y;
+    float height, hx, hy;
 };
 // Measure both axes within this pixel. At the edge of a foreshortened
 // triangle a neighbouring lane can be outside the visible face. Using
@@ -33,7 +35,9 @@ static inline T spanAcross(interpolant<T,interpolation::perspective> value,float
     return 2.*(value.interpolate_at_offset(offset)-value.interpolate_at_offset(-offset));
 }
 static inline Footprint footprint(EarthFrag in) {
-    return {in.uv.interpolate_at_center(),spanAcross(in.uv,float2(.25,0)),spanAcross(in.uv,float2(0,.25))};
+    float3 uv = in.uv.interpolate_at_center();
+    float3 x = spanAcross(in.uv,float2(.25,0)), y = spanAcross(in.uv,float2(0,.25));
+    return {uv.xy,x.xy,y.xy,uv.z,x.z,y.z};
 }
 using Pattern = interpolant<float4,interpolation::perspective>;
 struct CraftFrag { float4 position [[position]]; float4 tint; Pattern coord; };
@@ -332,13 +336,20 @@ fragment float4 leavesF(LeafFrag in [[stage_in]], constant U &u [[buffer(0)]],
     return craftColor(in.tint,in.coord,craft,tile);
 }
 
-vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
+static inline EarthOut earthVertex(WIn in,constant U &u) {
     EarthOut o; float v;
     o.position = dfPlace(in.pos, u, v);
-    o.uv = (in.pos.xz + float2(64.0, 40.0)) / 128.0;
+    o.uv = float3((in.pos.xz + float2(64.0, 40.0)) / 128.0,in.pos.y);
     o.haze = float4(u.fog.rgb, v);
-    o.tint = float4(dfLit(in.color, u), in.color.a);
+    // dfCliff packs the horizontal normal in GB on the Watch sheet.
+    // The original shade in R remains available to all four profiles.
+    o.face = half2((in.color.gb*255.-128.)/127.);
+    float4 earth = u.survey.w > .5 ? in.color.rrra : in.color;
+    o.tint = float4(dfLit(earth,u),earth.r);
     return o;
+}
+vertex EarthOut earthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
+    return earthVertex(in,u);
 }
 // The survey supplies landmarks, roads and the larger painted shapes.
 // Detail is locked to metres, independent of page size and camera. Keep
@@ -392,25 +403,79 @@ fragment float4 soilF(EarthFrag in [[stage_in]], texture2d<float> tex [[texture(
     float3 c = tex.sample(smp,area.uv,gradient2d(area.x,area.y)).rgb * in.tint.rgb;
     return groundColor(c,in.haze,area,in.position.w,ground,repeatSampler,u);
 }
+
+// The two rock faces share an up axis. Reuse the local footprint for
+// the thin warm limestone seams and the much smaller chips in the slate.
+static inline float4 rockFace(float3 p,float3 dx,float3 dy,float2 scale,half weight,
+                              texture2d<half> slate,sampler tile) {
+    half4 east = slate.sample(tile,p.yz*scale,gradient2d(dx.yz*scale,dy.yz*scale));
+    half4 south = slate.sample(tile,p.xz*scale,gradient2d(dx.xz*scale,dy.xz*scale));
+    return float4(mix(east,south,weight)-half(128./255.));
+}
+static inline float3 ridgePaint(Footprint a,float2 face,float steep,texture2d<half> slate,
+                                sampler tile,constant U &u) {
+    float3 p = float3(a.uv*128.-float2(64,40),a.height);
+    float3 dx = float3(a.x*128.,a.hx), dy = float3(a.y*128.,a.hy);
+    float3 dip = float3(.16,-.093,.99);
+    p.z = dot(p,dip);
+    dx.z = dot(dx,dip);
+    dy.z = dot(dy,dip);
+    half weight = half(face.y*face.y/steep);
+    float4 vein = rockFace(p,dx,dy,float2(.0066,.0113),weight,slate,tile);
+    float4 chips = rockFace(p,dx,dy,float2(.046,.072),weight,slate,tile);
+    float line = p.z*.80+1.54*sin(dot(p.xy,float2(.148,.17)))+.83*cos(dot(p.xy,float2(.29,-.211)))
+                 +vein.g*11.+vein.a*.78;
+    float grain = sin(line)-.57*cos(.42*line)+vein.r*3.4;
+    float layer = smoothstep(.18,.92,grain);
+    float seam = 1.-smoothstep(.06,.43,abs(grain-.66));
+    float top = smoothstep(25.,76.,a.height+vein.g*11.);
+    float up = sqrt(saturate(1.-steep));
+    float shelf = smoothstep(.46,.90,up+vein.g*.74);
+    float3 rock = mix(float3(.348,.308,.382),float3(.631,.487,.399),layer*.46+.27*top);
+    rock += float3(.073,.064,.039)*seam+float3(.146,.163,.112)*shelf;
+    float relief = dot(vein,float4(1.17,.51,.27,.52))+dot(chips,float4(1.39,.63,.29,.32));
+    float sun = dot(face,u.mode.xy);
+    return rock*max(.32,.949+.28*up+.448*sun+relief-.12*saturate(u.mode.z));
+}
+
 fragment float4 meadowF(EarthFrag in [[stage_in]], texture2d<float> tex [[texture(0)]],
                         texture2d<float> detail [[texture(1)]], sampler smp [[sampler(0)]],
                         sampler smp1 [[sampler(1)]], texture2d<half> ground [[texture(3)]],
+                        texture2d<half> strata [[texture(4)]],
                         sampler repeatSampler [[sampler(3)]], constant U &u [[buffer(0)]]) {
     Footprint area = footprint(in);
+    float2 face = float2(in.face);
+    float steep = dot(face,face);
+    float exposure = u.survey.w > .5 && u.mode.w >= 2 ? smoothstep(.148,.63,steep) : 0.;
+    float3 ridge = 0;
+    if (exposure > 0.) {
+        // Replace the baked face shade on cut stone. Preserve the
+        // weather and season tint, then skip all turf work above the lip.
+        float3 rock = ridgePaint(area,face,steep,strata,repeatSampler,u);
+        ridge = saturate(mix(rock*in.tint.rgb/max(.52,in.tint.a),in.haze.rgb,in.haze.a));
+        if (exposure >= 1.)
+            return float4(ridge,float(DFEarthSurface)/255.);
+    }
     float3 c = tex.sample(smp,area.uv*u.survey.x+u.survey.yz,
                           gradient2d(area.x*u.survey.x,area.y*u.survey.x)).rgb * in.tint.rgb;
     float grit = detail.sample(smp1,area.uv*16.,gradient2d(area.x*16.,area.y*16.)).r;
     c *= 0.39 + grit * 0.83;
-    return groundColor(c,in.haze,area,in.position.w,ground,repeatSampler,u);
+    if (exposure>0.) {
+        float lip = .94+.22*dot(face,u.mode.xy);
+        c *= mix(1.,lip/max(.52,in.tint.a),smoothstep(.148,.36,steep));
+    }
+    float4 turf = groundColor(c,in.haze,area,in.position.w,ground,repeatSampler,u);
+    if (exposure<=0.) return turf;
+    // A sheen on the road must end where the limestone breaks through.
+    return float4(mix(turf.rgb,ridge,exposure),exposure<.5 ? turf.a : float(DFEarthSurface)/255.);
 }
 
 vertex EarthOut snowEarthV(WIn in [[stage_in]], constant U &u [[buffer(1)]]) {
-    EarthOut o; float v;
-    o.position = dfPlace(in.pos, u, v);
-    o.uv = (in.pos.xz + float2(64.0, 40.0)) / 128.0;
+    EarthOut o = earthVertex(in,u);
+    float v = o.haze.a;
     float a = 1.0 - (1.0 - u.frost.a) * (1.0 - v);
     o.haze = float4(mix(u.frost.rgb, u.fog.rgb, v / max(a, 0.001)), a);
-    o.tint = float4(dfLit(in.color, u) * u.sward.rgb, in.color.a);
+    o.tint.rgb *= u.sward.rgb;
     return o;
 }
 vertex FOut facesV(WSIn in [[stage_in]], constant U &u [[buffer(1)]]) {

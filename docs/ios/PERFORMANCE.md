@@ -1,5 +1,27 @@
 # Measuring the iOS renderer
 
+## Limestone over the Laurel Stair
+
+[Matched flight](gallery/README.md#limestone-over-the-laurel-stair) · [Repeat](BUILD.md#limestone-over-the-laurel-stair) · [Checks](VALIDATION.md#limestone-over-the-laurel-stair)
+
+January 2, M3 Pro, Metal API validation, High with game HUD, 2034 ×
+1398 offscreen. Four alternating pairs of climbs and descents, 3,456
+frames per build. GPU timestamps in ms. The host reads every frame
+back and skips video encoding. These numbers exclude UIKit, touch,
+presentation and end-to-end frame time.
+
+| Mac replay / library | Median | P95 | Maximum | Peak reported Metal |
+|---|---:|---:|---:|---:|
+| `b443cf97a63304db` / `b63a9c36ad71d603` | 1.2664 | 1.8604 | 5.5551 | 132,720 KiB |
+| `35441040f47365d8` / `5db9ec92a0683a4c` | 1.3086 | 1.8590 | 4.8030 | 132,720 KiB |
+
+Every pass cost more at the median, by 0.039 to 0.048 ms. Three
+P95s rose and one fell. Both medians covered 42,960 triangles.
+A first pass applied four stone samples on top of the grass work.
+The measured build skips the turf path on exposed rock. A cheaper
+two-sample version blurred the wall behind the launch platform.
+Repeat on the Duo to measure frame pacing in the steepest turns.
+
 ## One buffer per tree row
 
 [How it works](ARCHITECTURE.md#one-buffer-per-tree-row) · [Rerun](BUILD.md#one-buffer-per-tree-row) · [Checks](VALIDATION.md#one-buffer-per-tree-row)

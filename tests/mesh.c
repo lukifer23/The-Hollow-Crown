@@ -350,11 +350,53 @@ static void treetops(void) {
 }
 #endif
 
+#if defined(DF_IOS_PORT)
+// Reconstruct the normal from the playable height surface independently.
+// Duplicated corners (including the distant joins) must agree to the byte.
+enum { WATCH_DIM = SOUTH_SIDE * FIELD_CELL / 2 + 1 };
+typedef struct {
+    unsigned short seen[WATCH_DIM][WATCH_DIM];
+    int unique, steep;
+} WatchCheck;
+static void inspectWatch(WatchCheck *check, const Vertex *data, int count, int sheet) {
+    enum { west = COUNTRY_SIDE * FIELD_CELL, low = HEART_Z + PASS_ROW * FIELD_CELL,
+           side = WATCH_DIM };
+    for (int k = 0; k < count; k++) {
+        Vertex v = data[k];
+        if (sheet != PASS_SHEET) {
+            assert(v.r == v.g && v.r == v.b);
+            continue;
+        }
+        int x = (int)v.x, z = (int)v.z;
+        int i = (x - west) / 2, j = (z - low) / 2;
+        assert(i >= 0 && i < side && j >= 0 && j < side);
+        assert(west + i * 2 == v.x && low + j * 2 == v.z && v.r >= 160 && v.a == 255);
+        unsigned short packed = (unsigned short)(v.g * 256 + v.b);
+        if (check->seen[i][j]) {
+            assert(check->seen[i][j] == packed);
+            continue;
+        }
+        int a = i ? x - 2 : x, b = i + 1 < side ? x + 2 : x;
+        int c = j ? z - 2 : z, d = j + 1 < side ? z + 2 : z;
+        float dx = (ground(b, z) - ground(a, z)) / (b - a);
+        float dz = (ground(x, d) - ground(x, c)) / (d - c);
+        float len = sqrtf(1 + dx * dx + dz * dz);
+        assert(fabsf(v.g - 128 + 127 * dx / len) < .5001f);
+        assert(fabsf(v.b - 128 + 127 * dz / len) < .5001f);
+        check->seen[i][j] = packed;
+        check->unique++;
+        if (dx * dx + dz * dz > 1)
+            check->steep++;
+    }
+}
+#endif
+
 void meshChecks(void) {
     world();
 #if defined(DF_IOS_PORT)
     treetops();
     treeRows();
+    WatchCheck watch = {0};
 #endif
     cameras();
     walls();
@@ -368,6 +410,9 @@ void meshChecks(void) {
         const Sheet *sheet = landscape + n;
         horizonVertices(sheet, data);
         assert(sheet->vertices <= COUNT(data));
+#if defined(DF_IOS_PORT)
+        inspectWatch(&watch, data, sheet->vertices, n);
+#endif
         for (int j = sheet->bottom; j < sheet->bottom + sheet->side; j++) {
             int row = 0;
             for (int i = sheet->left; i < sheet->left + sheet->side; i++) {
@@ -439,6 +484,9 @@ void meshChecks(void) {
                 FieldMesh mesh;
                 assert(fieldMesh(&mesh, i, j));
                 inspectSurface(x, z, mesh.land, true, 15);
+#if defined(DF_IOS_PORT)
+                inspectWatch(&watch, verts, mesh.land, n);
+#endif
                 int last = 0;
                 assert(mesh.soilCount == 4);
                 for (int n = 0; n < mesh.plots; n++) {
@@ -465,6 +513,11 @@ void meshChecks(void) {
         }
     }
     assert(pages == PAGE_COUNT);
+#if defined(DF_IOS_PORT)
+    assert(watch.unique == WATCH_DIM * WATCH_DIM && watch.steep > 0 && watch.steep < watch.unique);
+    printf("PASS %d Last Watch ground normals across both meshes, %d above 45 degrees\n",
+           watch.unique, watch.steep);
+#endif
     nv = 0;
     printf("PASS %d terrain pages, 16 neighbor masks, paired edges, coverage at both LODs, 192 "
            "lenses, peak near "

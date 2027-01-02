@@ -1,6 +1,23 @@
 #include "fieldmesh.h"
-
 #if defined(DF_IOS_PORT)
+#include "DFTerrain.h"
+
+// A corner belongs to as many as six triangles. Sample it once per
+// patch, including the final row shared with the neighbouring page.
+static void watchGround(int x, int z, int count) {
+    enum { side = FIELD_CELL / 2 + 1 };
+    DFCliff face[side][side];
+    for (int i = 0; i < side; i++)
+        for (int j = 0; j < side; j++)
+            face[i][j] = dfCliff(x + i * 2, z + j * 2);
+    for (int k = 0; k < count; k++) {
+        Vertex *v = &verts[k];
+        DFCliff n = face[((int)v->x - x) / 2][((int)v->z - z) / 2];
+        v->g = n.x;
+        v->b = n.z;
+    }
+}
+
 // A row is immutable. Reuse the interior packer and keep both the
 // vertices and their indices in one buffer. Leave the source intact
 // when the row is too large or sharing would cost more than it saves.
@@ -244,6 +261,10 @@ bool fieldMesh(FieldMesh *p, int i, int j) {
         }
     p->soilCount = p->plots;
     p->land = nv;
+#if defined(DF_IOS_PORT)
+    if (surveyAt(i, j) == PASS_SHEET)
+        watchGround(x, z, p->land);
+#endif
     Tree trees[64];
     int count = 0;
     for (int k = 0; k < 64; k++) {

@@ -98,6 +98,29 @@ the reflected glint the lamp's actual color, energy, falloff and the
 same occlusion checks as the diffuse pool at that quality level.
 No second list of lamps or extra render target.
 
+## Limestone over the Laurel Stair
+
+The original Watch survey paints two-metre squares on an overhead
+map. A single square can cover metres of nearly upright rock. On
+this sheet both terrain meshes use just one grey value. `dfCliff`
+keeps it in red and stores the horizontal components of the unit
+normal in green and blue, including at the stitched corners. Both
+meshes take central differences over the same height samples and
+one-sided differences at the four outer edges. `watchGround`
+visits each near corner once per build. Its 17 × 17 scratch grid
+takes 578 bytes. No new buffer or texture persists.
+
+`survey.w` selects this layout for both meadow shaders. All four
+profiles recover the original shade. At High and Ultra the rock
+emerges between roughly 23 and 53 degrees of slope. Two projections
+of the existing slate texture share the dip of the stone and follow
+the face around corners. A second scale breaks up the mineral
+bands. The ground shader uses the local perspective footprint for
+both. Each exposed pixel keeps the season, haze and moving key
+light and skips the grass samples. The road can still catch the
+wet sheen where the slope levels out. Other surveys use their
+existing colour channels.
+
 ## The coast and the pass
 
 The original renderer can share the 512² outer paint slot because

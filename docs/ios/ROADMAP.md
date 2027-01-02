@@ -180,7 +180,8 @@ good portrait cannot stand in for every character using it.
    on the Duo. Check the [Gannet grove](VALIDATION.md#the-road-to-gannet)
    on Continue, from the saddle and in flight. Measure load time,
    transfers and [row storage](PERFORMANCE.md#one-buffer-per-tree-row)
-   on the same routes. Compare distant
+   on the same routes. Check [the limestone over the Laurel Stair](VALIDATION.md#limestone-over-the-laurel-stair)
+   during the turn and on foot in rain. Compare distant
    shadows and the coarse-to-fine transition on both displays.
    Build on the [lamp and glaze comparison](VALIDATION.md#glaze-and-fire).
    Review the cottage pantry from the door and at arm's length. Compare

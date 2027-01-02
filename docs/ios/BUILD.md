@@ -1376,6 +1376,29 @@ do
 done
 ```
 
+## Limestone over the Laurel Stair
+
+Build the [two host trees](#timing-the-five-approaches) with
+`tools/ios/replay.sh sail` and matching generated data. Keep the
+previous host binary, library and manifest together. On an idle Mac
+run these in sequence from the new tree.
+
+```sh
+build/ios-host/check --mesh
+python3 tools/ios/flight_benchmark.py --watch "$REFERENCE_TREE"
+REVIEW_WIDTH=864 REVIEW_HEIGHT=594 REVIEW_QUALITY=2 tools/ios/check-motion.sh --shepherd
+```
+
+The mesh check samples the playable grade at each unique point and
+compares the packed direction at every shared corner. The benchmark
+replays all 8,666 ticks and reads back ticks 7262–7475 and 7795–8444
+at 2034 × 1398, High, 60 Hz with the game HUD. Both windows stay
+on the flight page. It compares the rider, camera, wing and body
+records across four alternating pairs, retaining the [timing report](PERFORMANCE.md#limestone-over-the-laurel-stair).
+Review the [film](gallery/README.md#limestone-over-the-laurel-stair)
+alongside all three rates from the motion check. Check the road
+edge, the ground under the birches and the pass from both sides.
+
 ## Timing the five approaches
 
 Use two trusted local builds of the iOS branch with matching game

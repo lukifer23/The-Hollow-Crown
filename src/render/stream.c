@@ -93,10 +93,10 @@ static int farBytes, nearBytes;
 static unsigned serial;
 static bool aloft;
 static float centerX(int i) {
-    return FIELD_CELL * (i + .5f);
+    return (float)FIELD_CELL * (i + .5f);
 }
 static float centerZ(int j) {
-    return HEART_Z + FIELD_CELL * (j + .5f);
+    return (float)HEART_Z + (float)FIELD_CELL * (j + .5f);
 }
 
 static void expand(Bounds *a, Bounds b) {
@@ -458,8 +458,9 @@ static bool streamAt(const Game *g,float x,float z,float dx,float dz) {
         cover = dfCoverLens(g);
 #endif
     aloft = g->page == SKY_LIFT || (g->y > .6f && g->p.secondFire);
-    for (int j = blockZ(z - REACH); j <= blockZ(z + REACH); j++)
-        for (int i = blockX(x - REACH); i <= blockX(x + REACH); i++) {
+    const float reach = (float)REACH;
+    for (int j = blockZ(z - reach); j <= blockZ(z + reach); j++)
+        for (int i = blockX(x - reach); i <= blockX(x + reach); i++) {
             if (!reliefAt(i, j) || villageBlock(i, j))
                 continue;
             float a = centerX(i) - x, b = centerZ(j) - z;
@@ -962,13 +963,15 @@ void drawCountry(GLuint meadow, GLuint world, const Frustum *f) {
         if (!view->visible && !view->close)
             continue;
         float size = 1.f / (map->side * FIELD_CELL);
+        float cliff = 0;
 #if defined(DF_IOS_PORT)
+        cliff = n == PASS_SHEET ? 1.f : 0.f;
         BindTexture(GL_TEXTURE_2D, view->paint);
 #else
         BindTexture(GL_TEXTURE_2D, n == ink.ready ? ink.texture : view->paint);
 #endif
         Uniform4f(survey, 128 * size, (-map->left * FIELD_CELL - 64) * size,
-                  (-HEART_Z - map->bottom * FIELD_CELL - 40) * size, 0);
+                  (-HEART_Z - map->bottom * FIELD_CELL - 40) * size, cliff);
         int first = stats.tris;
         for (int k = 0; k < SLOTS; k++) {
             Patch *p = cache + k;

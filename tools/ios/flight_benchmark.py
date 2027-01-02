@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alternate two built Mac Metal replays over the five earned Kite Sea approaches."""
+"""Alternate built Mac Metal replays over earned Kite Sea or Last Watch flights."""
 import argparse
 import csv
 import hashlib
@@ -17,6 +17,7 @@ from benchmark import median, p95
 # do not time a page of stationary text as if it were a moving approach.
 APPROACHES = (("sails", 176, 78), ("eggs", 178, 5), ("pears", 171, 34),
               ("fire", 32, 84), ("gate", 215, 1))
+WATCH = (("gilded", 116, 98), ("rideAlong", 355, 295))
 MATCH = ("frame tick phase page area pose x z eye_x eye_y eye_z yaw pitch lens_scale "
          "first_person precipitation character tool form mount wing_beat wing_fold").split()
 
@@ -25,7 +26,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def capture(binary, pilot, path, spec, env):
+def capture(binary, pilot, path, spec, env, watch):
     name, before, after = spec
     path.mkdir(parents=True)
     (path/"play").mkdir()
@@ -33,8 +34,11 @@ def capture(binary, pilot, path, spec, env):
     # reads back all pixels and verifies the journey. Skip the encoder.
     redirect = ('exec "$@" 3>/dev/null 4>"$REVIEW_DIR/frames.csv" '
                 '5>"$REVIEW_DIR/actors.csv" 6>"$REVIEW_DIR/shots.csv"')
-    command = ["/bin/bash", "-c", redirect, "flight", binary, "864", "594", "2", "a",
-               "kite", pilot/"route", pilot/"points.txt", path/"play", path, path/"frames.tsv"]
+    if watch:
+        redirect += ' 9>"$REVIEW_DIR/sailback.csv"'
+    width, height = ("2034", "1398") if watch else ("864", "594")
+    command = ["/bin/bash", "-c", redirect, "flight", binary, width, height, "2", "a",
+               "sail" if watch else "kite", pilot/"route", pilot/"points.txt", path/"play", path, path/"frames.tsv"]
     run = dict(env, REVIEW_DIR=str(path), REVIEW_MOTION=f"{name},{before},{after},60")
     with (path/"log").open("w") as log:
         subprocess.run(command, env=run, stdout=log, stderr=log, check=True)
@@ -47,6 +51,12 @@ def capture(binary, pilot, path, spec, env):
         if (int(row["frame"]) != i or int(row["tick"]) != start+i or float(row["phase"]) != 1
                 or not math.isfinite(float(row["gpu_ms"])) or float(row["gpu_ms"]) <= 0):
             raise ValueError(f"Invalid sample {i} in {path}")
+    if watch:
+        with (path/"sailback.csv").open() as source:
+            bodies = list(csv.DictReader(source))
+        if (len(bodies) != len(rows) or any(b["tick"] != r["tick"] or b["frame"] != r["frame"]
+                                            for b, r in zip(bodies, rows))):
+            raise ValueError(f"Incomplete Sailback pose log in {path}")
     return rows
 
 
@@ -59,7 +69,7 @@ def summary(tag, name, rows):
             f" {median(gpu):8.4f} {p95(gpu):8.4f} {max(gpu):8.4f}")
 
 
-def compare(reference):
+def compare(reference, watch=False):
     # This experiment isolates a renderer change. Both binaries read the
     # same verified data tree and input. Rebuild each host before running.
     current = Path.cwd()
@@ -82,11 +92,16 @@ def compare(reference):
     env = {k: v for k, v in os.environ.items() if not k.startswith("REVIEW_")}
     env.update(MTL_DEBUG_LAYER="1", DF_METAL_DIAGNOSTICS="1", REVIEW_WARMUP="30",
                REVIEW_SCENE_ONLY="1", REVIEW_ACTORS="1", REVIEW_SHOTS="1")
+    if watch:
+        env.update(REVIEW_SAILBACK="1", REVIEW_SCENE_ONLY="0")
+        report.append("Last Watch, Sailback at 2034x1398 High, with HUD")
+    legs = WATCH if watch else APPROACHES
+    active = pages.index("SKY_LIFT" if watch else "PLAY")
     with (out/"pilot.log").open("w") as log:
-        subprocess.run(["build/adventure", pilot, "kite", "route"], env=env,
+        subprocess.run(["build/adventure", pilot, "sail" if watch else "kite", "route"], env=env,
                        stdout=log, stderr=log, check=True)
     report.append(f"Pilot {digest(pilot/'route')}")
-    report.append("Run       Post    PLAY     Tris    GPU50    GPU95   GPUmax  (Mac Metal ms)")
+    report.append("Run       Leg   Frames     Tris    GPU50    GPU95   GPUmax  (Mac Metal ms)")
     matched = {}
     totals = {version: [] for version in bins}
     for run, reverse in enumerate((False, True, True, False), 1):
@@ -96,14 +111,19 @@ def compare(reference):
         for version in order:
             key = f"{run}-{version}"
             samples = []
-            for spec in APPROACHES[run-1:]+APPROACHES[:run-1]:
+            offset = (run-1) % len(legs)
+            for spec in legs[offset:]+legs[:offset]:
                 name = spec[0]
                 path = out/key/name
-                frames = capture(out/version/"replay", pilot, path, spec, env)
+                frames = capture(out/version/"replay", pilot, path, spec, env, watch)
                 state = [tuple(frame[k] for k in MATCH) for frame in frames]
+                if watch:
+                    state.append(digest(path/"sailback.csv"))
                 if state != matched.setdefault(name, state):
                     raise ValueError(f"Camera or gameplay mismatch in {path}")
-                playing = [row for row in frames if int(row["page"]) == pages.index("PLAY")]
+                playing = [row for row in frames if int(row["page"]) == active]
+                if watch and len(playing) != len(frames):
+                    raise ValueError(f"Sailback stopped flying in {path}")
                 report.append(summary(key, name, playing))
                 samples.extend(playing)
             report.append(summary(key, "all", samples))
@@ -118,4 +138,6 @@ def compare(reference):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("reference", type=Path, help="Source directory of the previous built version")
-    compare(cli.parse_args().reference.resolve())
+    cli.add_argument("--watch", action="store_true", help="Sailback climbs and descents at cover resolution")
+    args = cli.parse_args()
+    compare(args.reference.resolve(), args.watch)

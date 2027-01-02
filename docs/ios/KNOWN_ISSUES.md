@@ -20,9 +20,12 @@
   stems on slopes and the new leaf texture at speed on the Duo.
   [Mac measurements](PERFORMANCE.md#the-road-to-gannet) showed
   3.3 to 3.6 MiB more peak Metal here. [Packing rows](PERFORMANCE.md#one-buffer-per-tree-row)
-  saved about 1.4 MiB. Repeat the launch and evictions on hardware. The cliff
-  above the birches shows vertical streaks in flight. Check the
-  material coordinates and the underlying colour survey.
+  saved about 1.4 MiB. Repeat the launch and evictions on hardware.
+  The [cliff over the birches](gallery/README.md#limestone-over-the-laurel-stair)
+  uses height on High and Ultra. The lower profiles retain the
+  stretched survey. Check the new material on a wet road, in
+  snow and during a fast turn. Trees and flowers can appear to
+  stand in bare rock.
   On the orchard approach in the right-stick grip, Gear covers
   the attendant's face. Check the small Dismount caption in both grips.
 * [Six hiding places](gallery/README.md#six-hiding-places) have direct

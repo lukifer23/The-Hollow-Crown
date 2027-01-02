@@ -12,6 +12,13 @@ Use the [Living Canvas plan](ROADMAP.md#the-living-canvas),
 [validated comparisons](gallery/README.md). The [January 1 archive](HANDOFF-e627b9aa.md)
 keeps the full earlier handoff, including installation chronology.
 
+* [Last Watch limestone](gallery/README.md#limestone-over-the-laurel-stair)
+  now follows elevation on High and Ultra. [Four Mac pairs](PERFORMANCE.md#limestone-over-the-laurel-stair)
+  cost 0.042 ms more at the GPU median over all samples. Both
+  flights, RightWing and Cradle Hall passed in the cover simulator.
+  Signed Release `be4cc759c8b971db` is local. The Duo was disconnected.
+  Check rock and tree contact on the slope. Include the much
+  coarser terrain under distant trees.
 * [One buffer per tree row](VALIDATION.md#one-buffer-per-tree-row)
   keeps the [same pictures](gallery/README.md#the-road-to-gannet)
   while saving [about 1.4 MiB](PERFORMANCE.md#one-buffer-per-tree-row).
@@ -24,7 +31,6 @@ keeps the full earlier handoff, including installation chronology.
   fell from 42,124 pixels to 657 with the camera held. All 160
   areas loaded after [fixing a Windmere overflow](PERFORMANCE.md#windmere-at-the-packing-limit).
   Measure the distant trees' memory and GPU cost on the Duo.
-  The dragon film shows streaks on the cliffs over the birches.
   Both grips and Sailback passed on the cover simulator. Check
   Dismount and Gear over the attendant. Signed Release
   `2fb4672f08e5c75f` is local only.

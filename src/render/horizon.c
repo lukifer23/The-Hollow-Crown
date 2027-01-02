@@ -1,4 +1,7 @@
 #include "horizon.h"
+#if defined(DF_IOS_PORT)
+#include "DFTerrain.h"
+#endif
 #include <assert.h>
 
 _Static_assert(TILE_SIDE == 4 && FIELD_CELL == 32, "Four page intervals per edge");
@@ -22,6 +25,12 @@ static Vertex sample(const Sheet *sheet, int i, int j) {
     float y = ground(x, z);
     float slope = (ground(x + 2, z + 2) - ground(x - 2, z - 2)) * .25f;
     int col = (int)(255 * clamp(.947f - .038f * slope, .68f, 1));
+#if defined(DF_IOS_PORT)
+    if (sheet == &landscape[PASS_SHEET]) {
+        DFCliff n = dfCliff(x, z);
+        return (Vertex){x, y, z, col, n.x, n.z, 255};
+    }
+#endif
     return (Vertex){x, y, z, col, col, col, 255};
 }
 
